@@ -146,3 +146,24 @@
 444d10 buildFadeTable # argument: a colour; 16 steps from every colour to it, at 47c770
 43bfb0 readCheatKeys # compares each key with the coded cheats, calls checkCheats at the 7th
 4164d0 drawLaser # tv 191d0; original name, from Hellbender's messages
+
+# Named in another game, and the same function there (pairs.txt)
+4435c0 drawText # tv 13aa0
+444610 textWidth # tv 14a30
+430c30 fixSin # tv 1cc80
+430c70 fixCos # tv 1ccc0
+431470 worldToView # tv 1d080
+40bcb0 setPalette # tv 1f176
+40bcc0 flipFrame # tv 1f1bc
+41aec0 fatalError # tv 1f690
+41af00 openFile # tv 1f720
+41afc0 gameMain # main in tv 1f7b0
+40d0b0 saveEnemyState # tv 23c90, hellbender 406160
+40d140 loadEnemyState # tv 23d00, hellbender 4061e0
+446b60 waitKey # tv 2ad10
+446cc0 editLine # tv 2ae10
+442ac0 loadLevel # tv 33070
+43b350 addTunnel # tv 3a830
+445990 processPowerup # hellbender 426cf0
+41d8f0 readTextureAnim # tv 41560
+44a390 clearFrame # tv 42fa0

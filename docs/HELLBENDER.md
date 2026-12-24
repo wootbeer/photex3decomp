@@ -5,7 +5,7 @@ The target
 ----------
 `HELLBEND.EXE` as installed from the CD, 1,685,504 bytes, SHA-1 `cf4b2e345b7d363e4564434a41593c17e7abdc7d`, linked 4
 September 1996. Code at 401000 (958,057 bytes), entry 4add30. It has its relocations, and the name of its debug file,
-`C:\max\MAX\test\hellbend.pdb`, but not the file. Still to do: compare it with the CD's own copy.
+`C:\max\MAX\test\hellbend.pdb`, but not the file. The CD's own copy is identical.
 
 The compiler
 ------------
@@ -29,4 +29,6 @@ Names
   `enemyPtrToIndex` and so on. Some of those messages were copied from another function without changing the name;
   where a function gives two, we took the one before "unknown logic phase".
 - Error messages also name the MFC classes `CTRIView`, `CTRIDoc`, `CUIDialog` and `CUIFormView`.
-- 109 functions pair up with one of the other games by their strings.
+- `pairs.txt` has the functions it shares with the other games.
+- The developers left text dumps of 18 models in GAME.POD (`MODELS\*.TXT`), and labels in the level files. These are
+  their names for the fields: see [NAMES.md](NAMES.md).

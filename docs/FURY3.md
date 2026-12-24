@@ -25,8 +25,8 @@ What the code shows:
 
 The same engine as Terminal Velocity
 ------------------------------------
-106 functions pair up by the strings they use, most of the level and enemy file format too, though not compiled by
-the same compiler. 81 of them have the same name in both `symbols.txt`; `pairs.txt` has the rest.
+More than 340 of its functions are also in Terminal Velocity, though not compiled by the same compiler:
+`decomp/pairs.txt`. The level and enemy file formats are nearly the same too.
 
 `readIni` passes each setting with its key in FURY3.INI, and most of the keys are the variables' names in Terminal
 Velocity's VOX.INI. New here: DISPDIB and WinG (loaded when the game starts) for the picture, waveOut in a thread of

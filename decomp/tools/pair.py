@@ -1,0 +1,169 @@
+"""Finds the same function in the three games -> decomp/pairs.txt.
+
+    python decomp/tools/pair.py
+
+Two functions are the same if they share enough that is rare: strings, constants, variables with a name, and calls from
+and to functions already paired. Each round pairs only the clear winners, and the next one builds on them.
+"""
+import bisect
+import collections
+import multiprocessing
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import photex  # noqa: E402
+from capstone.x86 import X86_OP_IMM, X86_OP_MEM  # noqa: E402
+
+GAMES = ('tv', 'fury3', 'hellbender')
+LIBRARY = {'tv': 0x506b0, 'fury3': 0x450602, 'hellbender': 0x4a9640}  # where the run-time library begins
+COMMON = (0x80, 0xff, 0x100, 0x8000, 0xffff, 0x10000)
+
+
+def features(game):
+    """{function: size, calls in order, {variable: uses}, set of what identifies it}"""
+    photex.game = game
+    exe, m = photex.load()
+    names, starts = photex.all_names(exe, m), sorted(m.functions)
+    imports = getattr(exe, 'imports', {})
+    out = {a: (collections.Counter(), [], collections.Counter(), set()) for a in starts}
+    for a in sorted(m.ins):
+        i = m.ins[a]
+        n, calls, variables, has = out[starts[bisect.bisect_right(starts, a) - 1]]
+        n['size'] += 1
+        if i.mnemonic == 'call' and i.operands[0].type == X86_OP_IMM:
+            calls.append(m.thunks.get(i.operands[0].imm, i.operands[0].imm))
+            continue
+        if i.mnemonic[0] == 'j':
+            continue
+        fixed = [m.thunks.get(exe.fixups[x], exe.fixups[x]) for x in range(a, a + i.size) if x in exe.fixups]
+        for t in fixed:
+            if t in m.functions:
+                calls.append(t)
+            elif t in imports:
+                has.add(('string', 'import ' + imports[t]))
+            elif t in names:
+                has.add(('variable', names[t]))
+            else:
+                s = photex.string_at(exe, t)
+                if s and len(s) > 2:
+                    has.add(('string', s))
+                variables[t] += 1
+        for o in i.operands:
+            memory = o.type == X86_OP_MEM
+            v = (o.mem.disp if memory else o.imm if o.type == X86_OP_IMM else 0) & 0xffffffff
+            if v in fixed or not 0x40 <= v < 0xffffff00 or v in COMMON:
+                continue
+            if not (memory and v < 0x400 and i.reg_name(o.mem.base) in ('esp', 'ebp')):
+                has.add(('constant', v))
+    return {a: (f[0]['size'],) + f[1:] for a, f in out.items() if a < LIBRARY[game]}, names
+
+
+def known(functions, callers, number, variables):
+    """What identifies each function, with what is paired so far; number gives a pair the same number in both games."""
+    out = {}
+    for a, (_, calls, used, has) in functions.items():
+        s = out[a] = set(has)
+        for t in set(calls):
+            if t in number:
+                s |= {('calls', number[t]), ('calls', number[t], min(calls.count(t), 3))}
+        s |= {('called by', number[t]) for t in callers[a] if t in number}
+        s |= {('shares', variables[t]) for t in used if t in variables}
+    for a, (_, calls, _, _) in functions.items():
+        if a not in number:
+            continue
+        for i in range(1, len(calls)):
+            p, q = calls[i - 1], calls[i]
+            if p in number and q in out:
+                out[q].add(('after', number[a], number[p], calls[:i].count(p)))
+            if q in number and p in out:
+                out[p].add(('before', number[a], number[q], calls[i + 1:].count(q)))
+    return out
+
+
+def best(scores, least, margin):
+    """{(a, b): score} -> {a: b}, for those that beat every other pairing of a and of b by the margin."""
+    rows, columns, out = collections.defaultdict(list), collections.defaultdict(list), {}
+    for (a, b), v in scores.items():
+        rows[a].append((v, b))
+        columns[b].append((v, a))
+    for r in columns.values():
+        r.sort(reverse=True)
+    for a, r in rows.items():
+        r.sort(reverse=True)
+        v, b = r[0]
+        c = columns[b]
+        second = max(r[1][0] if len(r) > 1 else 0, c[1][0] if len(c) > 1 else 0)
+        if c[0][1] == a and v >= least and v >= margin * second:
+            out[a] = b
+    return out
+
+
+def pair(A, B, rounds=14):
+    """{function of A: function of B}, {variable of A: variable of B}"""
+    pairs, variables, callers = {}, {}, []
+    for g in (A, B):
+        c = collections.defaultdict(set)
+        for a, f in g.items():
+            for t in f[1]:
+                c[t].add(a)
+        callers.append(c)
+    for _ in range(rounds):
+        ka = known(A, callers[0], {a: a for a in pairs}, {a: a for a in variables})
+        kb = known(B, callers[1], {b: a for a, b in pairs.items()}, {b: a for a, b in variables.items()})
+        often = collections.Counter(k for s in list(ka.values()) + list(kb.values()) for k in s)
+        where = collections.defaultdict(list)
+        for b, s in kb.items():
+            for k in s:
+                where[k].append(b)
+        scores = collections.Counter()
+        for a, s in ka.items():
+            for k in s:
+                if often[k] <= 40:
+                    for b in where.get(k, ()):
+                        scores[a, b] += 1 / max(1, often[k] - 1)
+        for a, b in scores:
+            x, y = A[a][0], B[b][0]
+            scores[a, b] *= .35 + .65 * min(x, y) / max(x, y)
+        pairs = best(scores, 1, 1.6)
+
+        votes = collections.Counter()
+        for a, b in pairs.items():
+            x, y = A[a][2], B[b][2]
+            nx, ny = collections.Counter(x.values()), collections.Counter(y.values())
+            for t, c in x.items():
+                for u, d in y.items():
+                    if c == d:
+                        votes[t, u] += 1 / (nx[c] * ny[c])
+        variables = best(votes, 1, 1.8)
+    return pairs, variables
+
+
+def main():
+    with multiprocessing.Pool(3) as pool:
+        loaded = pool.map(features, GAMES)
+        f = [x[0] for x in loaded]
+        ft, fh, th = pool.starmap(pair, [(f[1], f[0]), (f[1], f[2]), (f[0], f[2])])
+    rows, bad = {}, 0
+    for a, t in ft[0].items():
+        h, h2 = fh[0].get(a), th[0].get(t)
+        bad += bool(h and h2 and h != h2)
+        rows[t, a] = (h if h == h2 or not h2 else h2 if not h else None)
+    seen = {h for h in rows.values() if h}
+    in_f, in_t = {a for _, a in rows}, {t for t, _ in rows}
+    rest = [(None, a, h) for a, h in fh[0].items() if a not in in_f and h not in seen]
+    seen |= {h for _, _, h in rest}
+    rest += [(t, None, h) for t, h in th[0].items() if t not in in_t and h not in seen]
+    rows = sorted([(t, a, h) for (t, a), h in rows.items()], key=lambda r: (r[0] or 1 << 30, r[1] or 0)) + rest
+    names = [x[1] for x in loaded]
+    with open(os.path.join(photex.ROOT, 'decomp', 'pairs.txt'), 'w', newline='\n') as out:
+        out.write('# Made by pair.py. The same function in tv, fury3, hellbender; then its name\n')
+        for r in rows:
+            n = {names[k][a] for k, a in enumerate(r) if a in names[k]}
+            out.write(' '.join('%6s' % ('%x' % a if a else '-') for a in r) + (' ' + '/'.join(sorted(n)) if n else '') + '\n')
+    print(len(rows), 'pairs,', sum(None not in r for r in rows), 'in all three;', bad, 'conflicts')
+    print(len(ft[1]), len(fh[1]), len(th[1]), 'variables')
+
+
+if __name__ == '__main__':
+    main()

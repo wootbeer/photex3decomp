@@ -139,7 +139,7 @@
 33580 calibrateJoystick
 33ba0 customizeButtons
 34230 loadTunnelModels
-342f0 loadTunnelTextures
+34310 loadTunnelTextures
 34770 readTunnel
 34c70 writeTunnel
 39d50 readTunnelList
@@ -188,6 +188,11 @@
 41eb0 endDemoPlay
 503a0 writePcx
 191d0 drawLaser # original name, from Hellbender's messages
+
+# Named in another game, and the same function there (pairs.txt)
+11000 readCheatKeys # fury3 43bfb0
+15040 buildFadeTable # fury3 444d10
+40040 processPowerup # hellbender 426cf0
 
 # Watcom's run-time library
 505a9 malloc_

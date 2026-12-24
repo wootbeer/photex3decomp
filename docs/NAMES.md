@@ -38,3 +38,16 @@ Hellbender
 - Panels: Status display, Objective display, Compass, Navigation computer, Map display, Ship Status (hull, speed, turbo
   fuel), Energy Control (shield, main cell, weapon).
 - Cloaking, beacon, headlight; energy and repair droid restores.
+
+Field names from Hellbender's files
+-----------------------------------
+In the developers' own words, from GAME.POD:
+
+| File | Fields, in order |
+|---|---|
+| `MODELS\*.TXT`, model | frameCount, timePerFrame; materialCount; materialList; angle; center; magPower; partCount |
+| the same, each part | partName; pivot; angleList; centerList; parent, partHP, legFlag; min; max; vertexCount, faceCount; vertexList; material and faceList |
+| `DATA\*.CRS`, each course | numPoints, groundCourse, periodic; then the points |
+| `DATA\*.DEF`, an enemy | NewHit; NewAtakRet; New2ndweapon; SFX; Path to follow; cannonDamage, laserDamage, missileDamage; Friendly flag; Escape and destroy sound files |
+| `DATA\*.QKE` | Ground Quake Count, Entry; Box Quake Count, Entry; Additional quake info; Box quake switch info |
+| `LEVELS\*.LVL`, the end | New story stuff; New ground additions; Redbook Audio Track; New Cinematic Info; Weather (0 none, 1 snow, 2 rain, 4 lightning, 6 rain and lightning) |

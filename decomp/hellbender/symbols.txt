@@ -206,3 +206,28 @@
 42cc10 readIni
 42de90 writeIni
 471430 writeNav
+
+# Named in another game, and the same function there (pairs.txt)
+40e600 readCheatKeys # fury3 43bfb0
+484b80 drawText # tv 13aa0
+485620 loadPalette # tv 146d0, fury3 444270
+485a00 textWidth # tv 14a30
+476ef0 playExplosionSound # tv 197f0, fury3 416b40
+429ea0 fixSin # tv 1cc80
+429ed0 fixCos # tv 1ccc0
+42a690 worldToView # tv 1d080
+430240 loadShadow # tv 1ea80, fury3 446590
+46fd30 setPalette # tv 1f176
+46f300 flipFrame # tv 1f1bc
+473a30 fatalError # tv 1f690
+473a80 openFile # tv 1f720
+473b20 gameMain # main in tv 1f7b0
+4516f0 noteName # tv 1fb80, fury3 42b0a0
+41f0b0 playSoundAt # tv 29830, fury3 434100
+41f510 waitKey # tv 2ad10
+41f720 editLine # tv 2ae10
+49a800 screenShot # tv 2c350, fury3 422290
+44c0e0 loadLevel # tv 33070
+4624c0 readTunnelList # tv 39d50, fury3 43aac0
+49ffb0 clearFrame # tv 42fa0
+484310 initShadeRamps # fury3 443040

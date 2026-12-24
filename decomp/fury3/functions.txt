@@ -74,8 +74,8 @@
 40bc00 40bc01     1   1 sub_40bc00
 40bc10 40bc36    38   2 sub_40bc10
 40bc40 40bc90    80   1 sub_40bc40
-40bcb0 40bcb5     5   9 sub_40bcb0
-40bcc0 40bd2d   109  50 sub_40bcc0
+40bcb0 40bcb5     5   9 setPalette
+40bcc0 40bd2d   109  50 flipFrame
 40bd50 40bd55     5   5 sub_40bd50
 40bd60 40bd61     1   0 sub_40bd60
 40bd70 40bd89    25   0 sub_40bd70
@@ -88,8 +88,8 @@
 40c140 40c246   262   4 sub_40c140
 40c2b0 40ca62  1970   3 loadEnemies
 40cc50 40cfc7   887   1 saveEnemies
-40d0b0 40d11d   109   1 sub_40d0b0
-40d140 40d1b3   115   1 sub_40d140
+40d0b0 40d11d   109   1 saveEnemyState
+40d140 40d1b3   115   1 loadEnemyState
 40d1d0 40d207    55   1 sub_40d1d0
 40d280 40d2b3    51   2 sub_40d280
 40d2c0 40d5b8   760   1 sub_40d2c0
@@ -205,9 +205,9 @@
 41ad60 41ae43   227   2 sub_41ad60
 41ae80 41ae9f    31   3 sub_41ae80
 41aeb0 41aeb6     6   1 sub_41aeb0
-41aec0 41aeea    42 135 sub_41aec0
-41af00 41af95   149  64 sub_41af00
-41afc0 41b144   388   1 sub_41afc0
+41aec0 41aeea    42 135 fatalError
+41af00 41af95   149  64 openFile
+41afc0 41b144   388   1 gameMain
 41b1b0 41b24d   157   2 sub_41b1b0
 41b280 41b281     1   0 sub_41b280
 41b290 41b2b2    34  52 readIniInt
@@ -230,7 +230,7 @@
 41d700 41d742    66   1 sub_41d700
 41d760 41d7df   127   5 sub_41d760
 41d800 41d8b7   183   1 sub_41d800
-41d8f0 41d9bb   203   3 sub_41d8f0
+41d8f0 41d9bb   203   3 readTextureAnim
 41d9f0 41dab9   201   0 sub_41d9f0
 41daf0 41db6a   122   0 sub_41daf0
 41db90 41dc4c   188   5 sub_41db90
@@ -442,11 +442,11 @@
 430b80 430ba2    34   1 sub_430b80
 430bb0 430c01    81   1 sub_430bb0
 430c20 430c21     1   1 sub_430c20
-430c30 430c63    51  73 sub_430c30
-430c70 430ca3    51  70 sub_430c70
+430c30 430c63    51  73 fixSin
+430c70 430ca3    51  70 fixCos
 430cb0 43116d  1213  16 sub_430cb0
 4312a0 43140e   366   2 sub_4312a0
-431470 43167a   522 170 sub_431470
+431470 43167a   522 170 worldToView
 431700 431788   136   2 sub_431700
 4317b0 4323cd  3101  32 sub_4317b0
 4326e0 4327ad   205   1 sub_4326e0
@@ -525,7 +525,7 @@
 43aac0 43aef9  1081   1 readTunnelList
 43b010 43b14e   318   0 sub_43b010
 43b1a0 43b2ee   334   1 sub_43b1a0
-43b350 43b65d   781   3 sub_43b350
+43b350 43b65d   781   3 addTunnel
 43b720 43bb0a  1002   1 sub_43b720
 43bc10 43beb3   675   1 checkCheats
 43bfb0 43c070   192   1 readCheatKeys
@@ -593,7 +593,7 @@
 442a00 442a0b    11   1 sub_442a00
 442a10 442a89   121  16 sub_442a10
 442ab0 442ab1     1   0 sub_442ab0
-442ac0 442c78   440   1 sub_442ac0
+442ac0 442c78   440   1 loadLevel
 442cf0 442f7d   653   1 writeLevel
 443020 443033    19   0 sub_443020
 443040 4431f1   433   1 initShadeRamps
@@ -603,7 +603,7 @@
 443370 443391    33   1 sub_443370
 4433a0 44352e   398   1 sub_4433a0
 4435a0 4435b9    25   1 sub_4435a0
-4435c0 44362a   106  38 sub_4435c0
+4435c0 44362a   106  38 drawText
 443650 44372c   220   1 sub_443650
 443770 443809   153   1 sub_443770
 443830 443881    81   7 sub_443830
@@ -619,7 +619,7 @@
 444460 44448e    46   0 sub_444460
 4444a0 4444d3    51   0 sub_4444a0
 4444e0 4445cf   239  14 sub_4444e0
-444610 444667    87  16 sub_444610
+444610 444667    87  16 textWidth
 444680 44470d   141   1 sub_444680
 444730 4447bd   141   1 sub_444730
 4447e0 44486d   141   1 sub_4447e0
@@ -645,7 +645,7 @@
 445680 4456e4   100   0 sub_445680
 445700 445747    71   2 sub_445700
 445760 4458f0   400  11 takePowerUp
-445990 445ab4   292   5 sub_445990
+445990 445ab4   292   5 processPowerup
 445b00 445b46    70   4 sub_445b00
 445b60 445c32   210   1 sub_445b60
 445c70 445d67   247  24 sub_445c70
@@ -661,9 +661,9 @@
 4463b0 446526   374   1 sub_4463b0
 446590 44685d   717   0 loadShadow
 446910 446ae5   469   3 sub_446910
-446b60 446bbc    92  58 sub_446b60
+446b60 446bbc    92  58 waitKey
 446be0 446c89   169   0 sub_446be0
-446cc0 446da3   227   2 sub_446cc0
+446cc0 446da3   227   2 editLine
 446de0 446de1     1   0 sub_446de0
 446df0 446df9     9   1 sub_446df0
 446e00 446e09     9   2 sub_446e00
@@ -716,7 +716,7 @@
 44a260 44a265     5   1 sub_44a260
 44a270 44a2b0    64   3 sub_44a270
 44a2c0 44a35e   158   7 sub_44a2c0
-44a390 44a3ef    95  30 sub_44a390
+44a390 44a3ef    95  30 clearFrame
 44a410 44a456    70   3 sub_44a410
 44a470 44a4e9   121   1 sub_44a470
 44a510 44a511     1   1 sub_44a510

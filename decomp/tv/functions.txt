@@ -9,7 +9,7 @@
 # 108f0 cheat
 108f0 10cdb  1003   1 sub_108f0
 10d30 10ff4   708   1 checkCheats
-11000 110d2   210   1 sub_11000
+11000 110d2   210   1 readCheatKeys
 110e0 115dd  1277   3 sub_110e0
 
 # 115e0 ship
@@ -73,7 +73,7 @@
 14d90 14f56   454   1 sub_14d90
 14f60 14fe3   131   1 sub_14f60
 14ff0 1503b    75   1 sub_14ff0
-15040 1521a   474   1 sub_15040
+15040 1521a   474   1 buildFadeTable
 15220 15276    86   6 sub_15220
 15280 152cb    75   1 sub_15280
 152d0 15336   102   4 sub_152d0
@@ -532,8 +532,8 @@
 33dc0 33efc   316   2 sub_33dc0
 33f00 34225   805   4 sub_33f00
 34230 342f0   192   1 loadTunnelModels
-342f0 342f1     1   1 loadTunnelTextures
-34310 3476d  1117   - sub_34310
+342f0 342f1     1   1 sub_342f0
+34310 3476d  1117   - loadTunnelTextures
 34770 34c68  1272   3 readTunnel
 34c70 34ed1   609   - writeTunnel
 34ee0 34f69   137   3 sub_34ee0
@@ -655,7 +655,7 @@
 3fd60 3fdc4   100   0 sub_3fd60
 3fdd0 3fe3a   106   2 sub_3fdd0
 3fe70 4003e   462  10 takePowerUp
-40040 40199   345   5 sub_40040
+40040 40199   345   5 processPowerup
 401a0 401eb    75   7 sub_401a0
 401f0 402c9   217   1 sub_401f0
 40300 40421   289  24 sub_40300
