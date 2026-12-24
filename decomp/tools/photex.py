@@ -1,4 +1,4 @@
-"""Checks your files, maps a game's program, writes an annotated listing. GAME is tv or fury3.
+"""Checks your files, maps a game's program, writes an annotated listing. GAME is tv, fury3 or hellbender.
 
     python decomp/tools/photex.py GAME check           is it a version we know?
     python decomp/tools/photex.py GAME funcs           the functions -> decomp/GAME/functions.txt
@@ -6,7 +6,8 @@
     python decomp/tools/photex.py GAME strings         the strings, with who uses them
     python decomp/tools/photex.py pod FILE [DIR]       list a .POD, or unpack it
 
-The programs are looked for in gamefiles/tv and gamefiles/fury3, or in TV_DIR and FURY3_DIR.
+The programs are looked for in gamefiles/tv, gamefiles/fury3 and gamefiles/hellbender, or in TV_DIR, FURY3_DIR
+and HELLBENDER_DIR.
 """
 import bisect
 import collections
@@ -21,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GAMES = {
     'tv': ('GAME.EXE', {'69f51c805d2c80ae1d1fdc4c7a6b08dda879fa38': 'v1.2, CD-ROM (the one we match)',
                         '8546c1e3b1b24def7e859e8c4729083f3b002014': 'v1.2, shareware'}),
+    'hellbender': ('HELLBEND.EXE', {'cf4b2e345b7d363e4564434a41593c17e7abdc7d': 'CD-ROM, 4 September 1996 (the one we match)'}),
     'fury3': ('FURY3.EXE', {'64c42dd37cedf97cb9f7434c0386896f8f437a93': 'CD-ROM, 14 August 1995 (the one we match)'}),
 }
 game = None
@@ -54,6 +56,17 @@ def table(name):
     return out
 
 
+def all_names(exe, m):
+    """symbols.txt, and the jumps to an import under the import's name."""
+    out = {}
+    for a in m.functions:
+        i = m.ins.get(a)
+        if i and i.mnemonic == 'jmp' and exe.fixups.get(a + 2) in getattr(exe, 'imports', {}):
+            out[a] = exe.imports[exe.fixups[a + 2]].replace('#', '_')
+    out.update(table('symbols.txt'))
+    return out
+
+
 def string_at(exe, a):
     for base, data, initial in exe.objects[1:]:
         if base <= a < base + initial:
@@ -74,7 +87,7 @@ def cmd_check():
 
 def cmd_funcs():
     exe, m = load()
-    names, files = table('symbols.txt'), table('objects.txt')
+    names, files = all_names(exe, m), table('objects.txt')
     ends, borders = m.ends(), [m.base] + m.objects()
     with open(here('functions.txt'), 'w', newline='\n') as f:
         f.write('# Made by photex.py funcs. start end size callers name; - = nothing refers to it\n')
@@ -136,7 +149,7 @@ def listing(exe, m, names, start, end, out):
 
 def cmd_list(where=None):
     exe, m = load()
-    names, out = table('symbols.txt'), []
+    names, out = all_names(exe, m), []
     if where:
         f = sorted(m.functions)
         a = f[bisect.bisect_right(f, int(where, 16)) - 1]
@@ -152,7 +165,7 @@ def cmd_list(where=None):
 
 def cmd_strings():
     exe, m = load()
-    names, f, use = table('symbols.txt'), sorted(m.functions), collections.defaultdict(set)
+    names, f, use = all_names(exe, m), sorted(m.functions), collections.defaultdict(set)
     for a, t in exe.fixups.items():
         if a < m.end and string_at(exe, t):
             use[t].add(f[bisect.bisect_right(f, a) - 1])

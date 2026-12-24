@@ -25,9 +25,15 @@ What the code shows:
 
 The same engine as Terminal Velocity
 ------------------------------------
-105 functions pair up by the strings they use, most of the level and enemy file format too, though not compiled by
-the same compiler. 79 of them have the same name in both `symbols.txt`; `pairs.txt` has the rest.
+106 functions pair up by the strings they use, most of the level and enemy file format too, though not compiled by
+the same compiler. 81 of them have the same name in both `symbols.txt`; `pairs.txt` has the rest.
 
 `readIni` passes each setting with its key in FURY3.INI, and most of the keys are the variables' names in Terminal
 Velocity's VOX.INI. New here: DISPDIB and WinG (loaded when the game starts) for the picture, waveOut in a thread of
 its own for the sound, MCI for the films.
+
+Another project
+---------------
+[sp00nznet/fury3](https://github.com/sp00nznet/fury3) recompiles the same FURY3.EXE automatically. We take no code from
+it. Its notes describe four functions; three pointed us to one we then read and named ourselves (443040, 444d10,
+43bfb0). It takes 444d10's table for a palette translation; the code makes a fade to one colour.

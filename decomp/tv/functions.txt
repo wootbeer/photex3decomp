@@ -162,7 +162,7 @@
 18ed0 18f30    96   1 sub_18ed0
 18f30 19063   307   1 loadExplosionTextures
 19070 1917f   271  16 sub_19070
-191d0 1932b   347   1 sub_191d0
+191d0 1932b   347   1 drawLaser
 19330 197d0  1184   1 sub_19330
 197f0 19855   101   2 playExplosionSound
 19860 19a2f   463  16 sub_19860
@@ -249,8 +249,8 @@
 
 # 1f640 main_mod
 1f640 1f680    64   1 checkMemory
-1f690 1f712   130 146 fatalError
-1f720 1f7a4   132  65 openFile
+1f690 1f712   130 147 fatalError
+1f720 1f7a4   132  66 openFile
 1f7b0 1fa78   712   1 main
 1fa80 1fb6a   234   1 sub_1fa80
 1fb80 1fbe4   100   1 noteName
@@ -530,9 +530,10 @@
 
 # 33dc0 tunnel
 33dc0 33efc   316   2 sub_33dc0
-33f00 34225   805   3 sub_33f00
+33f00 34225   805   4 sub_33f00
 34230 342f0   192   1 loadTunnelModels
 342f0 342f1     1   1 loadTunnelTextures
+34310 3476d  1117   - sub_34310
 34770 34c68  1272   3 readTunnel
 34c70 34ed1   609   - writeTunnel
 34ee0 34f69   137   3 sub_34ee0
@@ -619,7 +620,7 @@
 3c500 3c562    98  53 sub_3c500
 3c570 3c5a7    55   - sub_3c570
 3c5b0 3c93e   910   6 sub_3c5b0
-3c940 3cacb   395  47 sub_3c940
+3c940 3cacb   395  48 sub_3c940
 3cad0 3caee    30   8 sub_3cad0
 3caf0 3d092  1442  35 sub_3caf0
 3d0a0 3d557  1207  35 sub_3d0a0
@@ -638,7 +639,8 @@
 # 3ea50 nav
 3ea50 3ea88    56   1 loadJumpPoint
 3ea90 3eaa0    16   1 sub_3ea90
-3eac0 3ef57  1175   1 readNav
+3eac0 3ef57  1175   1 loadNav
+3ef80 3f223   675   - writeNav
 3f230 3f32f   255   4 warnMissionGoal
 3f350 3f9e7  1687   1 showObjectiveMessage
 3f9f0 3fa4c    92   1 sub_3f9f0
@@ -851,8 +853,8 @@
 # 50740 clib_strcmp
 50740 507ec   172  46 strcmp_
 507ec 50803    23   0 sub_507ec
-50803 50836    51 228 sprintf_
-50836 50863    45  84 fclose_
+50803 50836    51 230 sprintf_
+50836 50863    45  85 fclose_
 50863 50889    38   2 sub_50863
 50889 50899    16   3 sub_50889
 50899 50912   121   1 sub_50899
@@ -862,14 +864,14 @@
 
 # 50b90 clib_memset
 50b90 50bc1    49   4 sub_50b90
-50bc7 50c33   108   2 sub_50bc7
+50bc7 50c33   108   3 sub_50bc7
 50c41 50c53    18  20 sub_50c41
 50c54 50c59     5   0 sub_50c54
 50c59 50c5e     5   0 sub_50c59
 50c5e 50c79    27   3 sub_50c5e
 50c96 50cba    36   2 sub_50c96
 50ccd 50cd3     6   1 sub_50ccd
-50cd3 50cf5    34  58 rand_
+50cd3 50cf5    34  63 rand_
 50d05 50d57    82   0 sub_50d05
 50d57 50d6f    24   0 sub_50d57
 50d6f 50dab    60   1 sub_50d6f
@@ -910,7 +912,7 @@
 51bb8 51bf4    60   1 sub_51bb8
 51bf4 51c19    37   2 sub_51bf4
 51c19 51cbb   162   8 sub_51c19
-51cbb 51ce0    37 128 fprintf_
+51cbb 51ce0    37 145 fprintf_
 51ce0 51d0a    42   2 sub_51ce0
 51d0a 51d2d    35   2 sub_51d0a
 51d40 51e70   304   1 sub_51d40
@@ -1170,12 +1172,10 @@
 # 30950 3095c    12
 # 310fe 31100     2
 # 3187e 31880     2
-# 342f4 34770  1148
 # 3718e 3724c   190
 # 3b3fe 3b400     2
 # 3c1fe 3c200     2
 # 3cace 3cad0     2
-# 3ef58 3f230   728
 # 401ee 401f0     2
 # 41dce 41dd0     2
 # 41e5e 41e60     2

@@ -5,13 +5,14 @@ Decomp of Terminal Velocity, Fury3 and Hellbender, the games on Terminal Reality
 |---|---|
 | Terminal Velocity 1.2 (DOS, 1995) | Mapped; nothing matched yet, needs the compiler |
 | Fury3 (Windows, 1995) | Mapped; nothing matched yet, needs the compiler |
-| Hellbender (Windows 95, 1996) | Not started, needs the files |
+| Hellbender (Windows 95, 1996) | Mapped; nothing matched yet, needs the compiler |
 
 The first goal is C that compiles to the same bytes as the original programs. Ports come after that.
 
 - [docs/DECOMP.md](docs/DECOMP.md): the tools
 - [docs/TV.md](docs/TV.md): what we know of Terminal Velocity
 - [docs/FURY3.md](docs/FURY3.md): the same for Fury3
+- [docs/HELLBENDER.md](docs/HELLBENDER.md): the same for Hellbender
 - [docs/NAMES.md](docs/NAMES.md): the manuals' terms, for names
 - [docs/PLAN.md](docs/PLAN.md): the plan
 

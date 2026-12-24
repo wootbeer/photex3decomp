@@ -167,7 +167,7 @@
 4161a0 4161ef    79   1 sub_4161a0
 416210 416322   274   1 loadExplosionTextures
 416370 416485   277  20 sub_416370
-4164d0 416629   345   1 sub_4164d0
+4164d0 416629   345   1 drawLaser
 4166d0 416a56   902   1 sub_4166d0
 416b40 416bc5   133   2 playExplosionSound
 416c10 416d90   384  14 sub_416c10
@@ -528,7 +528,7 @@
 43b350 43b65d   781   3 sub_43b350
 43b720 43bb0a  1002   1 sub_43b720
 43bc10 43beb3   675   1 checkCheats
-43bfb0 43c070   192   1 sub_43bfb0
+43bfb0 43c070   192   1 readCheatKeys
 43c0a0 43c619  1401   3 sub_43c0a0
 43c780 43c8a3   291   4 sub_43c780
 43c8f0 43ca13   291   4 sub_43c8f0
@@ -581,8 +581,8 @@
 4413c0 4413e9    41   1 sub_4413c0
 441400 441439    57   1 loadJumpPoint
 441450 44145f    15   1 sub_441450
-441470 44185d  1005   1 sub_441470
-441980 441b8c   524   0 readNav
+441470 44185d  1005   1 loadNav
+441980 441b8c   524   0 writeNav
 441c40 441d77   311   4 warnMissionGoal
 441dd0 44230f  1343   1 showObjectiveMessage
 442480 44249b    27   0 sub_442480
@@ -596,7 +596,7 @@
 442ac0 442c78   440   1 sub_442ac0
 442cf0 442f7d   653   1 writeLevel
 443020 443033    19   0 sub_443020
-443040 4431f1   433   1 sub_443040
+443040 4431f1   433   1 initShadeRamps
 443260 4432c9   105   3 sub_443260
 4432f0 443320    48   2 sub_4432f0
 443330 443361    49   1 sub_443330
@@ -629,7 +629,7 @@
 444a10 444ba4   404   1 sub_444a10
 444c10 444c8e   126   1 sub_444c10
 444cb0 444cfb    75   1 sub_444cb0
-444d10 444eb2   418   1 sub_444d10
+444d10 444eb2   418   1 buildFadeTable
 444f20 444f80    96   6 sub_444f20
 444fa0 444feb    75   1 sub_444fa0
 445000 44504e    78   2 sub_445000
@@ -815,16 +815,138 @@
 450360 4503be    94   3 sub_450360
 4503e0 4504f8   280   8 sub_4503e0
 450540 4505db   155   1 sub_450540
-45087e 450884     6   1 sub_45087e
-450884 45088a     6   1 sub_450884
-45088a 450890     6   1 sub_45088a
+450602 450608     6   - Sleep
+450608 45060e     6   - ExitProcess
+45060e 450614     6   - FreeLibrary
+450614 45061a     6   - LoadModule
+45061a 450620     6   - GetCurrentProcess
+450620 450626     6   - SetThreadPriority
+450626 45062c     6   - CreateThread
+45062c 450632     6   - GetProcAddress
+450632 450638     6   - LoadLibraryA
+450638 45063e     6   - GlobalMemoryStatus
+45063e 450644     6   - GetVersion
+450644 45064a     6   - SetCurrentDirectoryA
+45064a 450650     6   - GetModuleFileNameA
+450650 450656     6   - GetCurrentDirectoryA
+450656 45065c     6   - GetModuleHandleA
+45065c 450662     6   - GetPrivateProfileIntA
+450662 450668     6   - GetPrivateProfileStringA
+450668 45066e     6   - WritePrivateProfileStringA
+45066e 450674     6   - GlobalLock
+450674 45067a     6   - GlobalAlloc
+45067a 450680     6   - GlobalFree
+450680 450686     6   - lstrlenA
+450686 45068c     6   - lstrcpyA
+45068c 450692     6   - LockResource
+450692 450698     6   - LoadResource
+450698 45069e     6   - FindResourceA
+45069e 4506a4     6   - DispatchMessageA
+4506a4 4506aa     6   - TranslateMessage
+4506aa 4506b0     6   - TranslateAcceleratorA
+4506b0 4506b6     6   - PeekMessageA
+4506b6 4506bc     6   - IsDialogMessageA
+4506bc 4506c2     6   - MoveWindow
+4506c2 4506c8     6   - GetWindowRect
+4506c8 4506ce     6   - GetDesktopWindow
+4506ce 4506d4     6   - SetFocus
+4506d4 4506da     6   - AdjustWindowRect
+4506da 4506e0     6   - GetClientRect
+4506e0 4506e6     6   - SendMessageA
+4506e6 4506ec     6   - MessageBoxA
+4506ec 4506f2     6   - ShowWindow
+4506f2 4506f8     6   - ReleaseDC
+4506f8 4506fe     6   - GetDC
+4506fe 450704     6   - SetCursor
+450704 45070a     6   - SetCursorPos
+45070a 450710     6   - ShowCursor
+450710 450716     6   - GetParent
+450716 45071c     6   - GetFocus
+45071c 450722     6   - EndPaint
+450722 450728     6   - LoadBitmapA
+450728 45072e     6   - BeginPaint
+45072e 450734     6   - CreateWindowExA
+450734 45073a     6   - DefWindowProcA
+45073a 450740     6   - InvalidateRect
+450740 450746     6   - PostQuitMessage
+450746 45074c     6   - GetSystemMetrics
+45074c 450752     6   - GetWindowLongA
+450752 450758     6   - LoadAcceleratorsA
+450758 45075e     6   - LoadMenuA
+45075e 450764     6   - LoadCursorA
+450764 45076a     6   - RegisterClassA
+45076a 450770     6   - LoadIconA
+450770 450776     6   - SetForegroundWindow
+450776 45077c     6   - IsIconic
+45077c 450782     6   - BringWindowToTop
+450782 450788     6   - GetLastActivePopup
+450788 45078e     6   - FindWindowA
+45078e 450794     6   - DestroyWindow
+450794 45079a     6   - PostMessageA
+45079a 4507a0     6   - SetWindowPos
+4507a0 4507a6     6   - OffsetRect
+4507a6 4507ac     6   - CopyRect
+4507ac 4507b2     6   - EndDialog
+4507b2 4507b8     6   - WinHelpA
+4507b8 4507be     6   - IsDlgButtonChecked
+4507be 4507c4     6   - CheckDlgButton
+4507c4 4507ca     6   - DialogBoxParamA
+4507ca 4507d0     6   - SetDlgItemTextA
+4507d0 4507d6     6   - GetDlgItem
+4507d6 4507dc     6   - EnableWindow
+4507dc 4507e2     6   - SetTimer
+4507e2 4507e8     6   - KillTimer
+4507e8 4507ee     6   - CheckMenuItem
+4507ee 4507f4     6   - EnableMenuItem
+4507f4 4507fa     6   - GetDlgItemTextA
+4507fa 450800     6   - SetRectEmpty
+450800 450806     6   - UpdateWindow
+450806 45080c     6   - DeleteObject
+45080c 450812     6   - StretchBlt
+450812 450818     6   - SetStretchBltMode
+450818 45081e     6   - BitBlt
+45081e 450824     6   - SetDIBColorTable
+450824 45082a     6   - CreatePalette
+45082a 450830     6   - GetSystemPaletteEntries
+450830 450836     6   - CreateDIBSection
+450836 45083c     6   - SelectObject
+45083c 450842     6   - CreateCompatibleDC
+450842 450848     6   - PatBlt
+450848 45084e     6   - DeleteDC
+45084e 450854     6   - DPtoLP
+450854 45085a     6   - GetObjectA
+45085a 450860     6   - SetMapMode
+450860 450866     6   - GetMapMode
+450866 45086c     6   - RealizePalette
+45086c 450872     6   - SelectPalette
+450872 450878     6   - GetDeviceCaps
+450878 45087e     6   - GetStockObject
+45087e 450884     6   1 GetOpenFileNameA
+450884 45088a     6   1 CommDlgExtendedError
+45088a 450890     6   1 GetSaveFileNameA
+450890 450896     6   - joyGetDevCapsA
+450896 45089c     6   - joyGetPos
+45089c 4508a2     6   - timeBeginPeriod
+4508a2 4508a8     6   - timeEndPeriod
+4508a8 4508ae     6   - timeGetTime
+4508ae 4508b4     6   - waveOutPrepareHeader
+4508b4 4508ba     6   - waveOutOpen
+4508ba 4508c0     6   - waveOutClose
+4508c0 4508c6     6   - waveOutGetDevCapsA
+4508c6 4508cc     6   - waveOutGetNumDevs
+4508cc 4508d2     6   - waveOutWrite
+4508d2 4508d8     6   - waveOutUnprepareHeader
+4508d8 4508de     6   - waveOutReset
+4508de 4508e4     6   - joyGetNumDevs
+4508e4 4508ea     6   - mciSendStringA
+4508ea 4508f0     6   - mciGetErrorStringA
 4508f0 45094c    92  80 sub_4508f0
 450963 450a9a   311  46 sub_450963
 450ae7 450b40    89 186 sub_450ae7
-450b56 450b69    19  42 sub_450b56
+450b56 450b69    19  47 sub_450b56
 450b6d 450c2c   191   1 sub_450b6d
-450c5b 450ca0    69   2 sub_450c5b
-450cb1 450d19   104  40 sub_450cb1
+450c5b 450ca0    69   3 sub_450c5b
+450cb1 450d19   104  50 sub_450cb1
 450d34 450d5b    39  93 sub_450d34
 450d64 450e7b   279  44 sub_450d64
 450e7b 450e88    13   7 sub_450e7b
@@ -899,20 +1021,27 @@
 451440 45148c    76   1 sub_451440
 45150c 451540    52   2 sub_45150c
 451ae9 451aec     3  46 sub_451ae9
+451aec 451aef     3   - sub_451aec
 451e51 451e65    20   0 sub_451e51
 451e6a 451e6b     1   0 sub_451e6a
 451e6b 451ea3    56   1 sub_451e6b
+451eb1 451ec1    16   - sub_451eb1
 451ec8 451ee0    24   1 sub_451ec8
 451ee0 451ee8     8   0 sub_451ee0
 451ee8 451f0a    34   0 sub_451ee8
-451f0a 451f64    90   2 sub_451f0a
+451f0a 451f64    90   3 sub_451f0a
+451f64 451f87    35   - sub_451f64
 451fb6 451fe6    48   1 sub_451fb6
 451ff2 452003    17   3 sub_451ff2
 452007 452018    17   1 sub_452007
-452040 4520bf   127   2 sub_452040
+45201c 45202b    15   - sub_45201c
+45202e 45203d    15   - sub_45202e
+452040 4520bf   127   4 sub_452040
 4520de 4520fe    32   4 sub_4520de
 452108 452110     8   - sub_452108
 452110 4521be   174   0 sub_452110
+4521be 4521d9    27   - sub_4521be
+45220d 452217    10   - sub_45220d
 452219 452237    30  60 sub_452219
 45223e 452254    22 103 sub_45223e
 452259 4522b4    91  19 sub_452259
@@ -923,8 +1052,10 @@
 4524e1 452504    35   1 sub_4524e1
 45250c 45251f    19  18 sub_45250c
 452523 45255f    60   9 sub_452523
-45256e 45259e    48   4 sub_45256e
+45256e 45259e    48   5 sub_45256e
+4525aa 4525b7    13   - sub_4525aa
 4525ba 45264e   148   7 sub_4525ba
+452673 45267b     8   - sub_452673
 45267d 452749   204  10 sub_45267d
 45277c 4528d1   341  13 sub_45277c
 452926 4529bb   149   4 sub_452926
@@ -934,7 +1065,15 @@
 452bca 452bd4    10   3 sub_452bca
 452bd4 452bdb     7   2 sub_452bd4
 452d14 452d3f    43   4 sub_452d14
+452d49 452d74    43   - sub_452d49
 452d7e 452dae    48   1 sub_452d7e
+452dba 452dea    48   - sub_452dba
+452df6 452e26    48   - sub_452df6
+452e32 452e5d    43   - sub_452e32
+452e67 452e78    17   - sub_452e67
+452e7c 452e84     8   - sub_452e7c
+452e86 452ecb    69   - sub_452e86
+452edc 452f21    69   - sub_452edc
 452f32 45303e   268   7 sub_452f32
 453081 4531ab   298   0 sub_453081
 4531ab 4531c2    23   0 sub_4531ab
@@ -956,13 +1095,14 @@
 4542ba 4542ce    20   1 sub_4542ba
 4542d3 4542e3    16   1 sub_4542d3
 4542e7 45430e    39   1 sub_4542e7
+454317 45437c   101   - sub_454317
 454395 4543eb    86   1 sub_454395
 454400 454425    37   4 sub_454400
 45442e 454439    11   7 sub_45442e
 45443b 45452b   240   2 sub_45443b
 454567 4545cc   101   1 sub_454567
 4545e5 454669   132   1 sub_4545e5
-45468a 454737   173   2 sub_45468a
+45468a 454737   173   3 sub_45468a
 454762 4547bd    91   1 sub_454762
 4547c1 454807    70   2 sub_4547c1
 454818 4548eb   211   1 sub_454818
@@ -988,11 +1128,13 @@
 455f06 455f4c    70   2 sub_455f06
 455f5d 4560f8   411   1 sub_455f5d
 45615e 45619b    61   1 sub_45615e
-4561aa 456213   105   9 sub_4561aa
+4561aa 456213   105  11 sub_4561aa
 45622d 4562a2   117  13 sub_45622d
 4562bf 4562eb    44   1 sub_4562bf
+4562f6 456328    50   - sub_4562f6
+456334 45655f   555   - sub_456334
 4565e9 456848   607   3 sub_4565e9
-4568df 45695a   123  22 sub_4568df
+4568df 45695a   123  28 sub_4568df
 456978 456b11   409   5 sub_456978
 456b78 456b81     9   0 sub_456b78
 456b81 456b8a     9   0 sub_456b81
@@ -1006,14 +1148,25 @@
 456c10 456c1a    10   0 sub_456c10
 456c44 456cb8   116   - sub_456c44
 456cb8 456cf2    58   - sub_456cb8
-456cf2 456cf9     7   1 sub_456cf2
+456cf2 456cf9     7   2 sub_456cf2
 456cf9 456e29   304   2 sub_456cf9
-456e55 456e91    60   2 sub_456e55
+456e29 456e55    44   - sub_456e29
+456e55 456e91    60   3 sub_456e55
 456f24 456f3e    26   2 sub_456f24
 456f44 4570a2   350   1 sub_456f44
 4570f9 457126    45   1 sub_4570f9
+457131 45713f    14   - sub_457131
+457142 457150    14   - sub_457142
+457153 457161    14   - sub_457153
+457164 457175    17   - sub_457164
+457179 45718a    17   - sub_457179
+45718e 45719f    17   - sub_45718e
+4571a3 4571b4    17   - sub_4571a3
+4571b8 4571c9    17   - sub_4571b8
 4571cd 4571db    14   1 sub_4571cd
-45721d 457252    53   1 sub_45721d
+4571de 4571ec    14   - sub_4571de
+4571ef 457214    37   - sub_4571ef
+45721d 457252    53  11 sub_45721d
 45725f 45732a   203   1 sub_45725f
 45735c 4573f2   150   1 sub_45735c
 457417 4575e1   458   2 sub_457417
@@ -1023,11 +1176,14 @@
 457717 4578a5   398   1 sub_457717
 457908 45790e     6   - sub_457908
 45790e 457919    11   1 sub_45790e
+45791b 457941    38   - sub_45791b
+45794a 4579a2    88   2 sub_45794a
 4579b8 4579ed    53   1 sub_4579b8
-4579fa 457a30    54   1 sub_4579fa
-457a3d 457aa7   106   1 sub_457a3d
+4579fa 457a30    54   2 sub_4579fa
+457a3d 457aa7   106   2 sub_457a3d
 457ac1 457b2e   109   1 sub_457ac1
 457b49 457b81    56   6 sub_457b49
+457b8f 457c1d   142   - sub_457b8f
 457c40 457cd1   145   1 sub_457c40
 457cdd 457d54   119   3 sub_457cdd
 457d74 457dd3    95   1 sub_457d74
@@ -1036,11 +1192,13 @@
 457ea0 4580ee   590   2 sub_457ea0
 458181 4581ea   105   4 sub_458181
 458204 458219    21   - sub_458204
+45821e 458234    22   - sub_45821e
 458239 458274    59   1 sub_458239
 458282 458299    23   1 sub_458282
+45829e 4582cb    45   - sub_45829e
 4582d6 458369   147   1 sub_4582d6
 45838d 45841a   141   1 sub_45838d
-45843d 458475    56   1 sub_45843d
+45843d 458475    56   2 sub_45843d
 458483 45848e    11   0 sub_458483
 458490 458498     8   - sub_458490
 45849a 458566   204   3 sub_45849a
@@ -1056,27 +1214,37 @@
 458a99 458aaf    22   1 sub_458a99
 458ab4 458b2e   122   - sub_458ab4
 458b4c 458b7d    49   1 sub_458b4c
+458b89 458bba    49   - sub_458b89
 458bc6 458bf7    49   1 sub_458bc6
 458c03 458c81   126   3 sub_458c03
 458ca0 458d03    99   3 sub_458ca0
 458d1b 458dd4   185   1 sub_458d1b
-458e04 458f52   334   1 sub_458e04
+458e04 458efa   246   2 sub_458e04
+458efa 458f1a    32   - sub_458efa
+458f1a 458f52    56   - sub_458f1a
 458fa8 458fda    50   1 sub_458fa8
 458fe8 458ff5    13   2 sub_458fe8
 458ff8 4590f6   254   1 sub_458ff8
-459151 459498   839   1 sub_459151
-45956c 459590    36   2 sub_45956c
+459135 45914c    23   - sub_459135
+459151 459498   839   2 sub_459151
+45956c 459590    36   3 sub_45956c
 459599 4595c7    46   0 sub_459599
+4595d2 4597aa   472   - sub_4595d2
 459820 45996b   331   4 sub_459820
-4599c0 459a27   103   1 sub_4599c0
+4599c0 459a27   103   2 sub_4599c0
 459a27 459ab3   140   2 sub_459a27
-459abc 459acb    15   0 sub_459abc
+459ab3 459abc     9   - sub_459ab3
+459abc 459abd     1   0 sub_459abc
+459abd 459ac4     7   - sub_459abd
+459ac4 459acb     7   - sub_459ac4
+459acb 459ad2     7   - sub_459acb
 459ad2 459afd    43   0 sub_459ad2
 459afd 459aff     2   0 sub_459afd
 459aff 459b27    40   0 sub_459aff
 459b27 459b66    63   0 sub_459b27
 459b66 459b68     2   0 sub_459b66
-459b68 459b8a    34   0 sub_459b68
+459b68 459b79    17   0 sub_459b68
+459b79 459b8a    17   2 sub_459b79
 459bfc 459d06   266   1 sub_459bfc
 459d48 459db2   106   2 sub_459d48
 459dcc 459def    35   7 sub_459dcc
@@ -1084,25 +1252,61 @@
 459e6c 459eaa    62   9 sub_459e6c
 459eb9 459eec    51   2 sub_459eb9
 459ef8 459fdc   228   1 sub_459ef8
-45a015 45a624  1551   2 sub_45a015
+45a015 45a624  1551   4 sub_45a015
+45a7e3 45a825    66   - sub_45a7e3
 45a835 45ab6b   822   1 sub_45a835
 45ac38 45ad6c   308   1 sub_45ac38
-45adb9 45adf3    58   1 sub_45adb9
-45b06f 45b381   786   1 sub_45b06f
-45b445 45b69d   600   1 sub_45b445
-45b7ec 45b818    44   1 sub_45b7ec
-45b896 45b899     3   1 sub_45b896
+45adb9 45adf3    58   2 sub_45adb9
+45ae01 45ae4e    77   - sub_45ae01
+45ae61 45aec1    96   - sub_45ae61
+45aed9 45af70   151   - sub_45aed9
+45af95 45b044   175   - sub_45af95
+45b06f 45b381   786   3 sub_45b06f
+45b445 45b69d   600   3 sub_45b445
+45b733 45b7c7   148   4 sub_45b733
+45b7ec 45b818    44   5 sub_45b7ec
+45b823 45b84a    39   1 sub_45b823
+45b853 45b889    54   2 sub_45b853
+45b896 45b899     3   2 sub_45b896
 45b899 45b8aa    17   1 sub_45b899
 45b8ae 45b8c0    18   1 sub_45b8ae
-45b8c4 45b8f4    48   1 sub_45b8c4
+45b8c4 45b8f4    48   7 sub_45b8c4
 45b900 45b95a    90   5 sub_45b900
 45b970 45bbb0   576   2 sub_45b970
 45bc40 45bcb5   117   2 sub_45bc40
 45bcd2 45bd4c   122   2 sub_45bcd2
 45bd6c 45bd99    45   1 sub_45bd6c
-45bda4 45bdd9    53   2 sub_45bda4
+45bda4 45bdd9    53   3 sub_45bda4
+45bde6 45bdfb    21   - sub_45bde6
+45be00 45be2c    44   - sub_45be00
+45be37 45be68    49   - sub_45be37
+45be74 45bed9   101   - sub_45be74
 45bef2 45bfc0   206   1 sub_45bef2
-45bff4 45bffa     6   1 sub_45bff4
+45bff4 45bffa     6   1 RtlUnwind
+45bffa 45c000     6   - GetLastError
+45c000 45c006     6   - DeleteFileA
+45c006 45c00c     6   - GetStartupInfoA
+45c00c 45c012     6   - GetEnvironmentStrings
+45c012 45c018     6   - GetCommandLineA
+45c018 45c01e     6   - CloseHandle
+45c01e 45c024     6   - ReadFile
+45c024 45c02a     6   - VirtualFree
+45c02a 45c030     6   - VirtualAlloc
+45c030 45c036     6   - GetStdHandle
+45c036 45c03c     6   - GetFileType
+45c03c 45c042     6   - SetFilePointer
+45c042 45c048     6   - MultiByteToWideChar
+45c048 45c04e     6   - WideCharToMultiByte
+45c04e 45c054     6   - WriteFile
+45c054 45c05a     6   - UnhandledExceptionFilter
+45c05a 45c060     6   - GetACP
+45c060 45c066     6   - GetOEMCP
+45c066 45c06c     6   - GetCPInfo
+45c06c 45c072     6   - SetStdHandle
+45c072 45c078     6   - FlushFileBuffers
+45c078 45c07e     6   - CreateFileA
+45c07e 45c084     6   - SetEndOfFile
+45c084 45c08a     6   - RaiseException
 45c08a 45c0bc    50   1 sub_45c08a
 45c0c8 45c19c   212   1 sub_45c0c8
 45c1d1 45c49e   717   1 sub_45c1d1
@@ -1112,6 +1316,7 @@
 45c830 45cb98   872   1 sub_45c830
 45cc72 45cd08   150   2 sub_45cc72
 45cd2d 45cd72    69   2 sub_45cd2d
+45cd83 45cde4    97   - sub_45cd83
 45cdfc 45ce6c   112   1 sub_45cdfc
 45ce88 45cf14   140   1 sub_45ce88
 45cf38 45cf5f    39   1 sub_45cf38
@@ -1127,95 +1332,35 @@
 45d540 45d566    38   2 sub_45d540
 45d56f 45d5fb   140   1 sub_45d56f
 45d620 45d66d    77   1 sub_45d620
-45d684 45d711   141   1 sub_45d684
+45d684 45d6c6    66   1 sub_45d684
+45d6c6 45d6fa    52   - sub_45d6c6
+45d6fa 45d711    23   - sub_45d6fa
 45d735 45d903   462   2 sub_45d735
 45d976 45d9f5   127   2 sub_45d976
 45da14 45da4e    58   0 sub_45da14
 45da5c 45da88    44   2 sub_45da5c
+45da93 45dac5    50   - sub_45da93
+45dad1 45dd10   575   - sub_45dad1
 45dd9f 45e06f   720   2 sub_45dd9f
 45e123 45e320   509   1 sub_45e123
 45e39f 45e3fc    93   1 sub_45e39f
 45e413 45e483   112   1 sub_45e413
 45e49f 45e595   246   2 sub_45e49f
-45e6f9 45e755    92   1 sub_45e6f9
+45e5d2 45e6be   236   - sub_45e5d2
+45e6f9 45e755    92   3 sub_45e6f9
 45e76c 45e7ed   129   1 sub_45e76c
 
 # Not reached as code: tables, constants, or assembly still to look at
 # 406fd7 406fda     3
-# 409aee 409af0     2
-# 40b0fa 40b0fc     2
-# 40b111 40b1bf   174
-# 40c08d 40c090     3
-# 40c0b1 40c0db    42
-# 40c246 40c248     2
-# 40c259 40c25f     6
-# 40d22e 40d253    37
-# 40d826 40d828     2
-# 40d841 40d866    37
-# 40eca2 40ecc2    32
-# 416629 41662c     3
-# 41664e 41665e    16
-# 416bc5 416bc8     3
-# 419665 41967b    22
-# 420f1e 420f20     2
-# 420f33 420f39     6
-# 4286e5 42870b    38
-# 4292ad 4292b0     3
-# 4292cd 4292f3    38
-# 429e21 429e47    38
-# 42bcf1 42bd00    15
-# 42bd19 42bd23    10
-# 434f25 434f28     3
-# 438c21 438c24     3
-# 439c3a 439c3c     2
-# 43bee5 43bef6    17
-# 44185d 441860     3
-# 44ca2a 44ca30     6
-# 44f195 44f198     3
-# 450602 45087e   636
-# 450890 4508f0    96
 # 45138c 45140c   128
 # 45148c 45150c   128
 # 451540 451ae9  1449
-# 451aec 451aef     3
-# 451eb1 451ec1    16
-# 451f64 451f87    35
-# 45201c 45203d    33
-# 4521be 452217    89
-# 4525aa 4525b7    13
-# 452673 45267b     8
 # 452ba8 452bca    34
 # 452bdb 452d08   301
-# 452d49 452d74    43
-# 452dba 452f21   359
 # 453f90 453fc5    53
-# 454317 45437c   101
 # 455963 45597b    24
-# 4562f6 45655e   616
-# 456e29 456e55    44
-# 457131 4571c9   152
-# 4571de 457214    54
-# 45791b 4579a2   135
-# 457b8f 457c1d   142
-# 45821e 458234    22
-# 45829e 4582cb    45
-# 458b89 458bba    49
 # 458e6d 458e70     3
 # 458ea1 458ea4     3
 # 458ead 458eb0     3
-# 459135 45914c    23
-# 4595d2 4597aa   472
-# 459ab3 459abc     9
-# 459abd 459ac6     9
-# 459acb 459ad2     7
-# 45a7e3 45a825    66
-# 45ae01 45b044   579
-# 45b733 45b7c7   148
-# 45b823 45b889   102
-# 45bde6 45bed9   243
-# 45bffa 45c08a   144
-# 45cd83 45cde4    97
 # 45d680 45d684     4
-# 45da93 45dd10   637
-# 45e5d2 45e6be   236
 # 45e80e 45e84a    60

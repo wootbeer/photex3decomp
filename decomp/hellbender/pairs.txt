@@ -1,0 +1,57 @@
+# Not named yet, but the same function as in another game by their strings
+406330 fury3 40d2c0, tv 23e20
+406ac0 fury3 40db10, tv 24540
+406dc0 fury3 40de60, tv 24700
+40c7d0 fury3 413fb0, tv 28b60
+40cb00 fury3 4143a0, tv 28e50
+41e3e0 fury3 44a620, tv 4c510
+41ea80 fury3 426b30
+430fc0 tv 4c880
+432f20 tv 4d280
+433380 tv 4d790
+4336a0 tv 4d930
+433780 tv 4db80
+433bb0 tv 4dd40
+434c10 tv 4e420
+436260 tv 4ef20
+4369a0 tv 4f430
+438550 fury3 40b460
+439120 fury3 44acf0
+439eb0 fury3 40b530
+43b220 fury3 44fbf0
+44d800 fury3 44daa0
+459d50 fury3 446f50, tv 49cb0
+45a2a0 fury3 4476f0, tv 4a1f0
+45a9a0 fury3 447f90
+45bc30 fury3 449450
+45bc70 fury3 4494a0, tv 4bc30
+45bde0 fury3 414aa0
+45c790 fury3 42a140, tv 49940
+462370 fury3 43a940, tv 39c20
+4649f0 fury3 42fce0, tv 12740
+46b3d0 tv 31190
+471430 fury3 readNav, tv readNav
+473c60 fury3 41b1b0
+4768a0 fury3 4164d0, tv 191d0
+47dae0 fury3 4197d0, tv 1bab0
+47f1b0 fury3 41aaa0, tv 1c8e0
+482ad0 fury3 425d90, tv 2db10
+4834c0 fury3 426890, tv 2e640
+484600 fury3 4433a0, tv 138a0
+486890 fury3 4450e0, tv 153f0
+487ef0 fury3 449700
+4882c0 fury3 449af0
+489d80 fury3 42d410, tv 10250
+48d0f0 fury3 44c280
+49a050 fury3 421010
+49af70 fury3 422580
+49f4b0 fury3 450010
+49f4d0 fury3 450030
+49f4f0 fury3 450050
+49fbd0 fury3 450540, tv 4c450
+4ae240 fury3 454818
+4aec30 fury3 454ef5
+4b8910 fury3 45a835
+4c0810 fury3 45c0c8
+4c08f0 fury3 45c1d1
+4d959b tv 51f45

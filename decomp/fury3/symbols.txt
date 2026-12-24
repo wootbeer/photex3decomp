@@ -123,7 +123,6 @@
 440c60 saveDemo # tv 41a70
 441090 endDemoPlay # tv 41eb0
 441400 loadJumpPoint # tv 3ea50
-441980 readNav # tv 3eac0
 441c40 warnMissionGoal # tv 3f230
 441dd0 showObjectiveMessage # tv 3f350
 4425c0 readLevel # tv 32d20
@@ -141,3 +140,9 @@
 41b2c0 readIni
 41b960 writeIniInt
 41b9c0 writeIni
+441470 loadNav # tv 3eac0; original name, from Hellbender's messages
+441980 writeNav # tv 3ef80
+443040 initShadeRamps # the 9 ranges of the palette, and 256 bytes that run through each evenly
+444d10 buildFadeTable # argument: a colour; 16 steps from every colour to it, at 47c770
+43bfb0 readCheatKeys # compares each key with the coded cheats, calls checkCheats at the 7th
+4164d0 drawLaser # tv 191d0; original name, from Hellbender's messages

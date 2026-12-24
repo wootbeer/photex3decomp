@@ -1,0 +1,32 @@
+Hellbender
+==========
+
+The target
+----------
+`HELLBEND.EXE` as installed from the CD, 1,685,504 bytes, SHA-1 `cf4b2e345b7d363e4564434a41593c17e7abdc7d`, linked 4
+September 1996. Code at 401000 (958,057 bytes), entry 4add30. It has its relocations, and the name of its debug file,
+`C:\max\MAX\test\hellbend.pdb`, but not the file. Still to do: compare it with the CD's own copy.
+
+The compiler
+------------
+**Microsoft Visual C++ 4.x**: the linker's version in the header is 3.10. We think that is Visual C++ 4.1 (4.0 had 3.00,
+4.2 had 4.20); to be settled with the compiler itself. MFC and the C library are linked in.
+
+What the code shows:
+
+- Not linked incrementally, unlike Fury3. Functions start at 16 bytes, filled up with lea and mov.
+- 401000 to about 4a9640 is the game, near 2,400 functions. After it come DirectPlay's start-up code, the C library
+  and MFC, which match by themselves once the compiler is right.
+- Of the 7,342 functions in `functions.txt` many are not anyone's code: the small ones that clean up after C++
+  exceptions, and the jumps to Windows' functions.
+- Where the object files begin doesn't show in the code. CC as filling marks C++ and library functions.
+
+Names
+-----
+- 126 variables have their original names, from the keys `readIni` (42cc10) uses. `writeIni` agrees on the 80 we could
+  check.
+- 18 functions have their original names, from their own error messages: `logicFollowPath`, `heightAtGrid`,
+  `enemyPtrToIndex` and so on. Some of those messages were copied from another function without changing the name;
+  where a function gives two, we took the one before "unknown logic phase".
+- Error messages also name the MFC classes `CTRIView`, `CTRIDoc`, `CUIDialog` and `CUIFormView`.
+- 109 functions pair up with one of the other games by their strings.

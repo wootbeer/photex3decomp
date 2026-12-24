@@ -1,0 +1,208 @@
+# address name
+
+# Variables, with their original names: readIni reads each under its key in HELLBEND.INI, writeIni writes it back.
+500224 useDirect3D
+500228 ditherFlag
+50022c maxD3DTextures
+50226c filterFlag
+50564c mixSpeed
+50d774 preferredDisplay
+50d778 autoFullScreen
+50d780 pixelDoubleBlit
+511038 preferredSoundDevice
+512578 joystickActive
+5125a4 musicFlag
+5125a8 soundFlag
+5125ac muteFlag
+5125b0 stereoFlag
+5125b4 redbookFlag
+5125b8 advancedSoundOptions
+5125bc musicVolume
+5125c0 soundVolume
+5125d0 skyTextureFlag
+5125ec perspectiveFlag
+512604 gamePIXX
+512608 gamePIXY
+51260c localBusVideo
+512610 aspectRatio
+512614 textureResolution
+512628 difficulty
+512638 notebookStickFlag
+512648 flipVideo
+51264c briefingFlag
+512650 cinemaFlag
+512654 showDemoFlag
+512658 commentaryFlag
+51265c cockpitHandFlag
+512668 airShadowFlag
+51266c buttonFire
+512670 buttonWeapon
+512674 buttonThrottleUp
+512678 buttonThrottleDown
+512698 boomZoom
+5126c0 autoLevel
+5126c8 partsFlag
+5126e4 flatShadeFlag
+5126e8 showQuickHelpFlag
+5126f4 showColorWarningFlag
+512708 detailLevel
+51270c autoQuality
+512710 autoMinFrameRate
+512718 useZFlag
+512748 useJoystickDeadZone
+51274c joystickDeadZonePercent
+512750 useMMXFlag
+512758 weaponKey
+51275c fireKey
+512760 leftKey
+512764 rightKey
+512768 upKey
+51276c downKey
+512770 rollLeftKey
+512774 rollRightKey
+512778 throttleUpKey
+51277c throttleDownKey
+512780 keyCloak
+512784 keyMissileLock
+512788 keyBeacon
+51278c keyHeadlight
+512790 keyNaviComp
+512794 keyNavChoose
+512798 keyMap
+51279c keyMapZoomIn
+5127a0 keyMapZoomOut
+5127a4 keyTransferWeapon
+5127a8 keyTransferShields
+5127ac keyCrosshair
+5127b0 keyVulcanCannon
+5127b4 keyDispersionCannon
+5127b8 keySKL
+5127bc keyRFL20
+5127c0 keyDOM
+5127c4 keyCruiseMissile
+5127c8 keyViperMissile
+5127cc keyClusterMissile
+5127d0 keyMIRVMissile
+5127d4 keyGuidedMIRV
+5127d8 keyMine
+5127dc keySelectPrevWeapon
+5127e0 keySelectNextWeapon
+5127e4 keyChangeViews
+5127e8 keyInstrument
+5127ec keyMultiTalk
+5127f0 keyMultiTaunt1
+5127f4 keyMultiTaunt2
+5127f8 keyMultiTaunt3
+5127fc keyMultiTaunt4
+512800 keyMultiTaunt5
+512804 keyMultiTaunt6
+512808 keyMultiTaunt7
+51280c keyEndGame
+512810 keyViewLeft
+512814 keyViewRight
+512818 keyViewForward
+51281c keyViewBack
+512820 keyCockpitLabel
+5129c8 buttonFunction0
+5129cc buttonFunction1
+5129d0 buttonFunction2
+5129d4 buttonFunction3
+5129d8 buttonFunction4
+5129dc buttonFunction5
+5129e0 buttonFunction6
+5129e4 buttonFunction7
+59cff0 throttleMax
+59d110 gameX1
+59d114 gameX2
+59d11c gameY1
+59d120 gameY2
+59d128 rudderMax
+59d12c rudderMin
+59d1fc yStickMax
+59d350 xStickMax
+5b3674 xStickMin
+5b367c throttleMin
+5b36a0 xcenter
+5b3800 yStickMin
+5b3820 rcenter
+5b388c ycenter
+5b39e8 rudderActive
+
+# Functions with their original names, from their own error messages.
+40ddd0 enemyPtrToIndex
+410ec0 processBoxQuake
+420e70 drawWeaponIcon
+421240 logicFollowGroundPath
+4213a0 logicFollowPathAttitude
+421610 logicPathDogfight
+421a50 logicFollowPath
+421d90 logicTransportDisappear
+4220f0 logicTransportTakeoffLand
+422790 logicTransportTakeoffLandLeave
+426cf0 processPowerup
+428900 groundTriangleMidpoint
+428ac0 groundTriangleInt
+428c40 heightAtGrid
+4294c0 intersectingBoxSurface
+451290 initBrightSky
+470bd0 loadNav
+4768a0 drawLaser
+
+# Functions that are also in the other games, found by the strings they use. The names are the same as there.
+404f60 loadEnemies # fury3 40c2b0, tv 230a0
+405c80 saveEnemies # fury3 40cc50, tv 238c0
+406160 saveEnemyState # tv 23c90
+4061e0 loadEnemyState # tv 23d00
+40a700 initCNomeFactory # fury3 412400, tv 27470
+40e3e0 checkCheats # fury3 43bc10, tv 10d30
+425110 calibrateJoystick # fury3 420900, tv 33580
+426320 writePcx # fury3 44ab10, tv 503a0
+426540 readPowerUps # fury3 4454b0, tv 3fb60
+426630 writePowerUps # fury3 4455d0, tv 3fcc0
+42b880 popMatrix # fury3 4327e0, tv 1da00
+44ba00 readLevel # fury3 4425c0, tv 32d20
+44c830 writeLevel # fury3 442cf0, tv 331f0
+44cc00 loadDemo # fury3 440aa0, tv 418f0
+44cd70 saveDemo # fury3 440c60, tv 41a70
+44d180 endDemoPlay # fury3 441090, tv 41eb0
+44e5e0 drawNavCode # tv 2fcb0
+44f770 loadSky # fury3 41c100, tv 17be0
+451840 loadMod # fury3 42b240, tv 1fd00
+451e30 showModRow # fury3 42b7a0, tv 20280
+456490 drawModel # fury3 41dca0, tv 157a0
+45cce0 loadTunnelTextures # fury3 434bd0, tv 342f0
+45d050 readTunnel # fury3 435020, tv 34770
+45d360 writeTunnel # fury3 4353e0, tv 34c70
+45f860 drawElectric # fury3 4380a0, tv 37260
+463490 loadShipModel # fury3 42e400, tv 11810
+470b80 loadJumpPoint # fury3 441400, tv 3ea50
+4719d0 warnMissionGoal # fury3 441c40, tv 3f230
+471df0 showObjectiveMessage # fury3 441dd0, tv 3f350
+473d30 loadModel # fury3 408160, tv 40440
+473ee0 readModelVertices # fury3 408320, tv 405b0
+474360 modelStructSize # fury3 408860, tv 40a10
+4745b0 loadPartialModel # fury3 408ac0, tv 40b70
+474a20 loadNavTarget # fury3 428c00, tv 29ed0
+476440 loadWeaponModels # fury3 416080, tv 18dc0
+47d520 fireWeapon # fury3 419270, tv 1b6d0
+47ff40 drawTargetView # fury3 415480, tv 17980
+480d00 drawLongRangeRadar # fury3 424930, tv 2ca40
+4813e0 gameKeys # tv 2cdd0
+482b80 selectSaveSlot # fury3 425e70, tv 2dbe0
+482fc0 loadMissionList # fury3 4263b0, tv 2e060
+483740 deleteSave # fury3 426ab0, tv 2e800
+483870 editSaveName # fury3 426ce0, tv 2e950
+483dd0 loadScores # fury3 4270e0, tv 2ee70
+49a1a0 showEpilogue # fury3 421110, tv 2b0c0
+49a250 showWinner # fury3 4212b0, tv 2b1f0
+49a2e0 askRetryMission # fury3 421360, tv 2b280
+49a3f0 showLevelComplete # fury3 4214b0, tv 2b360
+49a730 showLogos # fury3 4221c0, tv 2c270
+49aa90 showOrderInfo # fury3 422490, tv 2c520
+49af80 lowMemoryNoMusic # fury3 4225a0, tv 2c810
+
+# Hellbender's own
+42cbe0 readIniInt
+42cc10 readIni
+42de90 writeIni
+471430 writeNav

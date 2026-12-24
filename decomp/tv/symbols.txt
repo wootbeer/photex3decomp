@@ -148,7 +148,8 @@
 3b6d0 loadCityTextures
 3b7c0 readGround
 3ba20 writeGround
-3eac0 readNav
+3eac0 loadNav # original name, from Hellbender's messages
+3ef80 writeNav
 3f350 showObjectiveMessage
 3fb60 readPowerUps
 3fcc0 writePowerUps
@@ -186,6 +187,7 @@
 40f70 loadKeyframe
 41eb0 endDemoPlay
 503a0 writePcx
+191d0 drawLaser # original name, from Hellbender's messages
 
 # Watcom's run-time library
 505a9 malloc_
