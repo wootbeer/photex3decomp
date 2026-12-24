@@ -1,0 +1,143 @@
+# address name
+
+# Variables, with their original names: readIni passes each with its key in FURY3.INI.
+4eb5f8 gameX1
+4eb5fc gameX2
+4eb600 gameY1
+4eb604 gameY2
+4eb610 yStickMax
+4eb614 yStickMin
+4eb62c xcenter
+4eb9d8 ycenter
+4ebba4 xStickMax
+4ebbb4 throttleMax
+4ebbb8 xStickMin
+4ebbc4 throttleMin
+53b86c gamePodName
+53e728 joystickActive
+53e750 musicFlag
+53e754 soundFlag
+53e758 stereoFlag
+53e75c musicVolume
+53e760 soundVolume
+53e76c skyTextureFlag
+53e784 perspectiveFlag
+53e79c gamePIXX
+53e7a0 gamePIXY
+53e7a4 localBusVideo
+53e7a8 aspectRatio
+53e7ac textureResolution
+53e7bc difficulty
+53e7cc notebookStickFlag
+53e7dc flipVideo
+53e7e0 briefingFlag
+53e7e4 cinemaFlag
+53e7e8 showDemoFlag
+53e7f4 airShadowFlag
+53e7f8 weaponKey
+53e7fc fireKey
+53e800 leftKey
+53e804 rightKey
+53e808 upKey
+53e80c downKey
+53e810 rollLeftKey
+53e814 rollRightKey
+53e818 throttleUpKey
+53e81c throttleDownKey
+53e820 buttonFire
+53e824 buttonWeapon
+53e828 buttonThrottleUp
+53e82c buttonThrottleDown
+53e84c boomZoom
+53e874 autoLevel
+53e87c partsFlag
+53e89c showQuickHelpFlag
+53e8a8 showColorWarningFlag
+53e96c mixSpeed
+
+# Functions that are also in Terminal Velocity, found by the strings they use. The names are the same as there.
+408160 loadModel # tv 40440
+408320 readModelVertices # tv 405b0
+408860 modelStructSize # tv 40a10
+408ac0 loadPartialModel # tv 40b70
+408f30 loadCockpit # tv 2fa40
+4091e0 drawNavCode # tv 2fcb0
+40be00 modelIndex # tv 22cc0
+40c2b0 loadEnemies # tv 230a0
+40cc50 saveEnemies # tv 238c0
+412400 initCNomeFactory # tv 27470
+415480 drawTargetView # tv 17980
+416080 loadWeaponModels # tv 18dc0
+416210 loadExplosionTextures # tv 18f30
+416b40 playExplosionSound # tv 197f0
+419270 fireWeapon # tv 1b6d0
+41c100 loadSky # tv 17be0
+41dca0 drawModel # tv 157a0
+420850 showJoystickValues # tv 334f0
+420900 calibrateJoystick # tv 33580
+420f60 showTitle # tv 2af90
+421110 showEpilogue # tv 2b0c0
+4211d0 showGameOver # tv 2b160
+4212b0 showWinner # tv 2b1f0
+421360 askRetryMission # tv 2b280
+4214b0 showLevelComplete # tv 2b360
+421710 showLoadingLevel # tv 2b900
+421a00 benchmark # tv 2bd20
+4221c0 showLogos # tv 2c270
+422290 screenShot # tv 2c350
+422310 showHelpPage # tv 2c3c0
+422490 showOrderInfo # tv 2c520
+422540 showPublisher # tv 2c790
+4225a0 lowMemoryNoMusic # tv 2c810
+4248b0 showFloat # tv 2c9f0
+424930 drawLongRangeRadar # tv 2ca40
+424e60 gameKeys # tv 2cdd0
+425c30 loadMission # tv 2d9d0
+425e70 selectSaveSlot # tv 2dbe0
+4263b0 loadMissionList # tv 2e060
+426ab0 deleteSave # tv 2e800
+426ce0 editSaveName # tv 2e950
+4270e0 loadScores # tv 2ee70
+428c00 loadNavTarget # tv 29ed0
+42a960 loadKeyframe # tv 40f70
+42b0a0 noteName # tv 1fb80
+42b240 loadMod # tv 1fd00
+42b7a0 showModRow # tv 20280
+42d210 allocTextureCache # tv 10020
+42d590 loadTexture # tv 103b0
+42e400 loadShipModel # tv 11810
+4302e0 drawShieldHit # tv 12dd0
+4327e0 popMatrix # tv 1da00
+432970 fixSqrt # tv 1db70
+433ca0 loadSound # tv 29520
+434100 playSoundAt # tv 29830
+434ac0 loadTunnelModels # tv 34230
+434bd0 loadTunnelTextures # tv 342f0
+435020 readTunnel # tv 34770
+4353e0 writeTunnel # tv 34c70
+4380a0 drawElectric # tv 37260
+43aac0 readTunnelList # tv 39d50
+43bc10 checkCheats # tv 10d30
+43d600 loadCityTextures # tv 3b6d0
+440aa0 loadDemo # tv 418f0
+440c60 saveDemo # tv 41a70
+441090 endDemoPlay # tv 41eb0
+441400 loadJumpPoint # tv 3ea50
+441980 readNav # tv 3eac0
+441c40 warnMissionGoal # tv 3f230
+441dd0 showObjectiveMessage # tv 3f350
+4425c0 readLevel # tv 32d20
+442cf0 writeLevel # tv 331f0
+444270 loadPalette # tv 146d0
+4454b0 readPowerUps # tv 3fb60
+4455d0 writePowerUps # tv 3fcc0
+445760 takePowerUp # tv 3fe70
+446590 loadShadow # tv 1ea80
+44ab10 writePcx # tv 503a0
+44df00 showScores # tv 2f140
+
+# Fury3's own
+41b290 readIniInt
+41b2c0 readIni
+41b960 writeIniInt
+41b9c0 writeIni

@@ -1,12 +1,12 @@
-"""Terminal Velocity: checks and unpacks your files, maps GAME.EXE, writes an annotated listing.
+"""Checks your files, maps a game's program, writes an annotated listing. GAME is tv or fury3.
 
-    python decomp/tools/tvtool.py check           check GAME.EXE
-    python decomp/tools/tvtool.py funcs           the functions -> decomp/tv/functions.txt
-    python decomp/tools/tvtool.py list [address]  annotated disassembly -> build/tv.lst, or one function
-    python decomp/tools/tvtool.py strings         the strings, with who uses them
-    python decomp/tools/tvtool.py pod FILE [DIR]  list a .POD, or unpack it
+    python decomp/tools/photex.py GAME check           is it a version we know?
+    python decomp/tools/photex.py GAME funcs           the functions -> decomp/GAME/functions.txt
+    python decomp/tools/photex.py GAME list [address]  annotated disassembly -> build/GAME.lst, or one function
+    python decomp/tools/photex.py GAME strings         the strings, with who uses them
+    python decomp/tools/photex.py pod FILE [DIR]       list a .POD, or unpack it
 
-GAME.EXE is looked for in gamefiles/tv, or in TV_DIR.
+The programs are looked for in gamefiles/tv and gamefiles/fury3, or in TV_DIR and FURY3_DIR.
 """
 import bisect
 import collections
@@ -18,26 +18,34 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TV = os.path.join(ROOT, 'decomp', 'tv')
-SHA1 = {'69f51c805d2c80ae1d1fdc4c7a6b08dda879fa38': 'v1.2, CD-ROM (the one we match)',
-        '8546c1e3b1b24def7e859e8c4729083f3b002014': 'v1.2, shareware'}
+GAMES = {
+    'tv': ('GAME.EXE', {'69f51c805d2c80ae1d1fdc4c7a6b08dda879fa38': 'v1.2, CD-ROM (the one we match)',
+                        '8546c1e3b1b24def7e859e8c4729083f3b002014': 'v1.2, shareware'}),
+    'fury3': ('FURY3.EXE', {'64c42dd37cedf97cb9f7434c0386896f8f437a93': 'CD-ROM, 14 August 1995 (the one we match)'}),
+}
+game = None
 
 
 def exe_path():
-    return os.path.join(os.environ.get('TV_DIR', os.path.join(ROOT, 'gamefiles', 'tv')), 'GAME.EXE')
+    return os.path.join(os.environ.get(game.upper() + '_DIR', os.path.join(ROOT, 'gamefiles', game)), GAMES[game][0])
+
+
+def here(name):
+    return os.path.join(ROOT, 'decomp', game, name)
 
 
 def load():
     from codemap import Map
     from le import LE
-    exe = LE(exe_path())
+    from pe import PE
+    exe = (LE if game == 'tv' else PE)(exe_path())
     return exe, Map(exe)
 
 
 def table(name):
     """'address name [comment]' lines."""
     out = {}
-    path = os.path.join(TV, name)
+    path = here(name)
     if os.path.exists(path):
         for line in open(path, encoding='utf-8'):
             p = line.split('#')[0].split()
@@ -47,8 +55,10 @@ def table(name):
 
 
 def string_at(exe, a):
-    base, data, initial = exe.objects[1]
-    if not base <= a < base + initial:
+    for base, data, initial in exe.objects[1:]:
+        if base <= a < base + initial:
+            break
+    else:
         return None
     s = bytes(data[a - base:a - base + 200]).split(b'\0')[0]
     if len(s) >= 2 and all(32 <= c < 127 or c in (9, 10, 13) for c in s):
@@ -58,16 +68,16 @@ def string_at(exe, a):
 
 def cmd_check():
     h = hashlib.sha1(open(exe_path(), 'rb').read()).hexdigest()
-    print(h, SHA1.get(h, 'UNKNOWN: not a version we know'))
-    return h not in SHA1
+    print(h, GAMES[game][1].get(h, 'UNKNOWN: not a version we know'))
+    return h not in GAMES[game][1]
 
 
 def cmd_funcs():
     exe, m = load()
     names, files = table('symbols.txt'), table('objects.txt')
     ends, borders = m.ends(), [m.base] + m.objects()
-    with open(os.path.join(TV, 'functions.txt'), 'w', newline='\n') as f:
-        f.write('# Made by tvtool.py funcs. start end size callers name; - = nothing refers to it\n')
+    with open(here('functions.txt'), 'w', newline='\n') as f:
+        f.write('# Made by photex.py funcs. start end size callers name; - = nothing refers to it\n')
         for a in sorted(m.functions):
             if a in borders:
                 f.write('\n# %05x %s\n' % (a, files.get(a, '')))
@@ -76,13 +86,13 @@ def cmd_funcs():
         f.write('\n# Not reached as code: tables, constants, or assembly still to look at\n')
         for a, b in m.holes():
             f.write('# %05x %05x %5d\n' % (a, b, b - a))
-    print(len(m.functions), 'functions,', len(borders), 'object files')
+    print(len(m.functions), 'functions')
 
 
 def listing(exe, m, names, start, end, out):
     labels = {t for a, i in m.ins.items() if start <= a < end and i.mnemonic[0] in 'jl'
               for t in [i.operands[0].imm if i.operands and i.operands[0].type == 2 else 0]}
-    cover, a = m.covered(), start
+    cover, a, imports = m.covered(), start, getattr(exe, 'imports', {})
     while a < end:
         if a in m.functions:
             out.append('\n%s:' % names.get(a, 'sub_%05x' % a))
@@ -90,15 +100,18 @@ def listing(exe, m, names, start, end, out):
             out.append('L%05x:' % a)
         i = m.ins.get(a)
         if i is None:
+            if a in m.thunks:
+                a += 5
+                continue
             if a in m.tables:
                 out.append('%05x  dd L%05x' % (a, exe.fixups[a]))
                 a += 4
                 continue
             b = a
-            while b < end and b not in m.ins and b not in m.tables and b not in m.functions or b == a:
+            while b < end and not (b in m.ins or b in m.tables or b in m.functions or b in m.thunks) or b == a:
                 b += 1
             raw = m.code[a - m.base:b - m.base]
-            if cover[a - m.base] == 0:
+            if cover[a - m.base] == 0 and raw.strip(b'\xcc'):
                 out.append('%05x  db %s%s' % (a, raw[:24].hex(' '), ' ... (%d)' % len(raw) if len(raw) > 24 else ''))
             a = b
             continue
@@ -106,13 +119,16 @@ def listing(exe, m, names, start, end, out):
         for x in range(a, a + i.size):
             t = exe.fixups.get(x)
             if t is not None:
+                t = m.thunks.get(t, t)
                 s = string_at(exe, t)
-                if t in names:
+                if t in imports:
+                    text = '%s [%s]' % (i.mnemonic, imports[t]) if len(i.operands) == 1 else text + ' = ' + imports[t]
+                elif t in names:
                     text = text.replace('0x%x' % t, names[t])
                 elif s:
                     notes.append(repr(s))
         if i.operands and i.operands[0].type == 2 and i.mnemonic[0] in 'cj' and i.mnemonic != 'cmp':
-            t = i.operands[0].imm
+            t = m.thunks.get(i.operands[0].imm, i.operands[0].imm)
             text = '%s %s' % (i.mnemonic, names.get(t, ('sub_%05x' if t in m.functions else 'L%05x') % t))
         out.append('%05x  %s%s' % (a, text, '  ; ' + ' '.join(notes) if notes else ''))
         a += i.size
@@ -129,9 +145,9 @@ def cmd_list(where=None):
         return
     listing(exe, m, names, m.base, m.end, out)
     os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
-    with open(os.path.join(ROOT, 'build', 'tv.lst'), 'w') as f:
+    with open(os.path.join(ROOT, 'build', game + '.lst'), 'w') as f:
         f.write('\n'.join(out) + '\n')
-    print('build/tv.lst')
+    print('build/%s.lst' % game)
 
 
 def cmd_strings():
@@ -164,7 +180,10 @@ def cmd_pod(path, target=None):
 
 
 if __name__ == '__main__':
-    command = globals().get('cmd_' + sys.argv[1]) if len(sys.argv) > 1 else None
-    if not command:
+    args = sys.argv[1:]
+    if args and args[0] in GAMES:
+        game = args.pop(0)
+    command = globals().get('cmd_' + args[0]) if args else None
+    if not command or (game is None) != (args[0] == 'pod'):
         sys.exit(__doc__)
-    sys.exit(command(*sys.argv[2:]))
+    sys.exit(command(*args[1:]))

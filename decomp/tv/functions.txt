@@ -1,4 +1,4 @@
-# Made by tvtool.py funcs. start end size callers name; - = nothing refers to it
+# Made by photex.py funcs. start end size callers name; - = nothing refers to it
 10020 101ec   460   1 allocTextureCache
 101f0 10248    88   1 freeTextureCache
 10250 103a5   341   1 sub_10250
@@ -15,7 +15,7 @@
 # 115e0 ship
 115e0 116c1   225   9 sub_115e0
 116d0 11806   310   2 sub_116d0
-11810 1185b    75   1 sub_11810
+11810 1185b    75   1 loadShipModel
 11890 1191b   139   4 sub_11890
 11920 11b57   567   1 sub_11920
 11b60 11cb5   341   7 sub_11b60
@@ -24,7 +24,7 @@
 125c0 125dd    29   - sub_125c0
 125e0 1273a   346   1 sub_125e0
 12740 12db5  1653   1 sub_12740
-12dd0 12fde   526   1 sub_12dd0
+12dd0 12fde   526   1 drawShieldHit
 12fe0 131c9   489   4 sub_12fe0
 131d0 133a1   465  10 sub_131d0
 133b0 13456   166   3 sub_133b0
@@ -164,7 +164,7 @@
 19070 1917f   271  16 sub_19070
 191d0 1932b   347   1 sub_191d0
 19330 197d0  1184   1 sub_19330
-197f0 19855   101   2 sub_197f0
+197f0 19855   101   2 playExplosionSound
 19860 19a2f   463  16 sub_19860
 19a30 19c39   521   1 sub_19a30
 19c40 19dfe   446   1 sub_19c40
@@ -182,7 +182,7 @@
 1b400 1b489   137   2 sub_1b400
 1b490 1b5f2   354   3 sub_1b490
 1b600 1b673   115   1 sub_1b600
-1b6d0 1ba58   904   1 sub_1b6d0
+1b6d0 1ba58   904   1 fireWeapon
 1ba60 1baa5    69   - sub_1ba60
 1bab0 1bd62   690   1 sub_1bab0
 1bd70 1bedf   367   2 sub_1bd70
@@ -210,7 +210,7 @@
 1d1d0 1d220    80   2 sub_1d1d0
 1d220 1d905  1765  32 sub_1d220
 1d910 1d9f4   228   1 sub_1d910
-1da00 1dae6   230  33 sub_1da00
+1da00 1dae6   230  33 popMatrix
 1daf0 1db67   119   6 sub_1daf0
 1db70 1dc22   178   4 fixSqrt
 1dc30 1dca6   118   3 sub_1dc30
@@ -253,7 +253,7 @@
 1f720 1f7a4   132  65 openFile
 1f7b0 1fa78   712   1 main
 1fa80 1fb6a   234   1 sub_1fa80
-1fb80 1fbe4   100   1 sub_1fb80
+1fb80 1fbe4   100   1 noteName
 1fbf0 1fc67   119   5 sub_1fbf0
 1fc70 1fcff   143   1 sub_1fc70
 1fd00 200f2  1010  10 loadMod
@@ -297,7 +297,7 @@
 # 22c60 enemy
 22c60 22c61     1   1 sub_22c60
 22c70 22cbb    75   3 sub_22c70
-22cc0 22d8c   204   2 sub_22cc0
+22cc0 22d8c   204   2 modelIndex
 22d90 22dec    92   1 sub_22d90
 22df0 22f18   296   1 sub_22df0
 22f20 23092   370   4 sub_22f20
@@ -338,7 +338,7 @@
 27070 270d8   104   1 sub_27070
 270e0 2723c   348   1 sub_270e0
 27250 27462   530   1 sub_27250
-27470 276fb   651   1 sub_27470
+27470 276fb   651   1 initCNomeFactory
 27700 27798   152   1 sub_27700
 277a0 2789f   255   - sub_277a0
 278a0 27979   217   1 sub_278a0
@@ -372,12 +372,12 @@
 
 # 294d0 sfx
 294d0 29515    69   1 sub_294d0
-29520 296e1   449   2 sub_29520
+29520 296e1   449   2 loadSound
 296f0 296f9     9   2 sub_296f0
 29700 2972d    45   2 sub_29700
 29730 297f3   195  19 sub_29730
 29800 2982d    45   3 sub_29800
-29830 29a8e   606  28 sub_29830
+29830 29a8e   606  28 playSoundAt
 29a90 29b46   182   2 sub_29a90
 
 # 29b50 vesa
@@ -387,7 +387,7 @@
 # 29da0 nav_target
 29da0 29e37   151   2 sub_29da0
 29e40 29ed0   144   - sub_29e40
-29ed0 29ee3    19   1 sub_29ed0
+29ed0 29ee3    19   1 loadNavTarget
 29ef0 29f00    16   1 sub_29ef0
 29f00 2a03c   316   3 sub_29f00
 2a040 2a08a    74   1 sub_2a040
@@ -422,7 +422,7 @@
 # 2af90 title
 2af90 2b033   163   8 showTitle
 2b040 2b0b3   115   1 sub_2b040
-2b0c0 2b154   148   - sub_2b0c0
+2b0c0 2b154   148   - showEpilogue
 2b160 2b1ef   143   1 showGameOver
 2b1f0 2b27f   143   - showWinner
 2b280 2b359   217   1 askRetryMission
@@ -444,11 +444,11 @@
 2c560 2c78f   559   2 sub_2c560
 2c790 2c7a8    24   1 showPublisher
 2c7b0 2c80b    91   - showModifiedWarning
-2c810 2c85a    74   4 sub_2c810
+2c810 2c85a    74   4 lowMemoryNoMusic
 
 # 2c860 game
 2c860 2c9e1   385   2 sub_2c860
-2c9f0 2ca38    72   2 sub_2c9f0
+2c9f0 2ca38    72   2 showFloat
 2ca40 2cbde   414   1 drawLongRangeRadar
 2cbe0 2cc46   102  27 sub_2cbe0
 2cc50 2cd18   200   7 sub_2cc50
@@ -464,7 +464,7 @@
 2e740 2e7fa   186   1 sub_2e740
 2e800 2e867   103   0 deleteSave
 2e870 2e943   211   1 sub_2e870
-2e950 2ea5a   266   1 sub_2e950
+2e950 2ea5a   266   1 editSaveName
 2ea60 2ebb2   338   2 saveGame
 2ebc0 2ed2d   365   2 restoreGame
 2ed30 2ed50    32   0 sub_2ed30
@@ -560,7 +560,7 @@
 36fe0 370e2   258   1 sub_36fe0
 370f0 3712f    63   - sub_370f0
 37130 3718b    91   - sub_37130
-37260 37409   425   2 sub_37260
+37260 37409   425   2 drawElectric
 37410 37440    48   - sub_37410
 37440 3748c    76   - sub_37440
 37490 374dc    76   - sub_37490
@@ -586,7 +586,7 @@
 39d50 3a544  2036   1 readTunnelList
 3a550 3a706   438   - writeTunnelList
 3a710 3a82d   285   1 sub_3a710
-3a830 3ab83   851   3 sub_3a830
+3a830 3ab83   851   3 addTunnel
 
 # 3ab90 tunnel_draw
 3ab90 3ac4e   190   4 sub_3ab90
@@ -636,10 +636,10 @@
 3e880 3ea43   451   1 sub_3e880
 
 # 3ea50 nav
-3ea50 3ea88    56   1 sub_3ea50
+3ea50 3ea88    56   1 loadJumpPoint
 3ea90 3eaa0    16   1 sub_3ea90
 3eac0 3ef57  1175   1 readNav
-3f230 3f32f   255   4 sub_3f230
+3f230 3f32f   255   4 warnMissionGoal
 3f350 3f9e7  1687   1 showObjectiveMessage
 3f9f0 3fa4c    92   1 sub_3f9f0
 3fa50 3fad0   128   2 sub_3fa50
@@ -662,15 +662,15 @@
 40430 40431     1   2 sub_40430
 40440 40541   257  23 loadModel
 40550 405a5    85  15 sub_40550
-405b0 4097f   975  12 sub_405b0
-40a10 40ae0   208   3 sub_40a10
+405b0 4097f   975  12 readModelVertices
+40a10 40ae0   208   3 modelStructSize
 40ae0 40b6f   143   3 sub_40ae0
 40b70 40c55   229   1 loadPartialModel
 
 # 40c60 keyframe
 40c60 40ddd   381   1 sub_40c60
 40de0 40f66   390   1 sub_40de0
-40f70 41482  1298   0 sub_40f70
+40f70 41482  1298   0 loadKeyframe
 
 # 41490 texture_anim
 41490 41558   200   1 sub_41490
@@ -687,7 +687,7 @@
 41c50 41dcb   379   1 sub_41c50
 41dd0 41e5b   139   1 sub_41dd0
 41e60 41eaf    79   1 sub_41e60
-41eb0 4212e   638   1 sub_41eb0
+41eb0 4212e   638   1 endDemoPlay
 42130 42158    40   1 sub_42130
 
 # 42160 savegame
@@ -841,7 +841,7 @@
 
 # 502b0 pcx
 502b0 5039a   234   2 sub_502b0
-503a0 505a9   521   1 sub_503a0
+503a0 505a9   521   1 writePcx
 505a9 505b7    14  36 malloc_
 505b7 506ac   245   4 sub_505b7
 506ac 506cf    35  57 printf_
@@ -1132,7 +1132,7 @@
 5afdb 5b073   152   3 sub_5afdb
 
 # Not reached as code: tables, constants, or assembly still to look at
-# 10000 10020    32
+# 10001 10020    31
 # 1185e 11890    50
 # 1191e 11920     2
 # 13631 1371a   233

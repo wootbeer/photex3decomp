@@ -1,21 +1,25 @@
 Decomp
 ======
 
-Needs Python 3 and `pip install capstone`. Copy the installed game (the folder with GAME.EXE) to `gamefiles/tv`, or
-set `TV_DIR` to it.
+Needs Python 3 and `pip install capstone`. Copy the installed games to `gamefiles/tv` (the folder with GAME.EXE) and
+`gamefiles/fury3` (the one with FURY3.EXE), or set `TV_DIR` and `FURY3_DIR` to them.
 
 ```
-python decomp/tools/tvtool.py check         # is it a GAME.EXE we know?
-python decomp/tools/tvtool.py funcs         # every function -> decomp/tv/functions.txt
-python decomp/tools/tvtool.py list          # annotated disassembly -> build/tv.lst
-python decomp/tools/tvtool.py list 32d20    # one function
-python decomp/tools/tvtool.py strings       # the strings and who uses them
-python decomp/tools/tvtool.py pod FILE DIR  # unpack a .POD
+python decomp/tools/photex.py tv check         # is it a version we know?
+python decomp/tools/photex.py tv funcs         # every function -> decomp/tv/functions.txt
+python decomp/tools/photex.py tv list          # annotated disassembly -> build/tv.lst
+python decomp/tools/photex.py tv list 32d20    # one function
+python decomp/tools/photex.py tv strings       # the strings and who uses them
+python decomp/tools/photex.py pod FILE DIR     # unpack a .POD
 ```
+
+The same with `fury3`.
 
 | File | What |
 |---|---|
-| `decomp/tv/symbols.txt` | Names by address, written by hand |
+| `decomp/GAME/symbols.txt` | Names by address, written by hand |
+| `decomp/GAME/functions.txt` | The function map, made by `funcs` |
 | `decomp/tv/objects.txt` | The object files, written by hand |
-| `decomp/tv/functions.txt` | The function map, made by `funcs` |
-| `decomp/tools/le.py`, `codemap.py` | The LE reader; finds functions, switch tables, object files |
+| `decomp/fury3/pairs.txt` | Functions found in both games that have no name yet |
+| `decomp/tools/le.py`, `pe.py` | Readers for the DOS and the Windows programs |
+| `decomp/tools/codemap.py` | Finds functions, switch tables, object files |

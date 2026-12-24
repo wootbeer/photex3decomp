@@ -1,4 +1,4 @@
-"""Finds the functions, the switch tables and the borders between object files in a Watcom LE program."""
+"""Finds the functions, the switch tables and the borders between object files in a program."""
 import collections
 import re
 import struct
@@ -10,7 +10,7 @@ MD = Cs(CS_ARCH_X86, CS_MODE_32)
 MD.detail = True
 # What the compiler fills up to the next 4 or 16 bytes with.
 FILL = re.compile(rb'(?:\x8d\x80\0\0\0\0|\x8d\x92\0\0\0\0|\x8d\x44\x20\0|\x8d\x54\x22\0|\x8d\x40\0|\x8d\x52\0'
-                  rb'|\x8b\xc0|\x8b\xd2|\x8b\xdb|\x89\xc0|\x89\xd2|\x89\xdb|\x90|\x05\0\0\0\0)+')
+                  rb'|\x8b\xc0|\x8b\xd2|\x8b\xdb|\x89\xc0|\x89\xd2|\x89\xdb|\x90|\xcc|\x05\0\0\0\0)+')
 
 
 class Map:
@@ -22,17 +22,29 @@ class Map:
         self.ins, self.tables = {}, set()
         self.functions, self.calls, self.uncalled = set(), collections.defaultdict(set), set()
         self.todo = []
+        self.thunks, self.thunk_end = self._thunks()
         self._function(exe.entry)
+        for t in self.thunks.values():
+            self._function(t)
         for a, t in exe.fixups.items():
             if a >= self.end and self._inside(t):
                 self._function(t)
         self._run()
         self._gaps()
 
+    def _thunks(self):
+        """The table of jumps an incremental link starts the code with, one for each function: {jump: function}."""
+        i, out = len(self.code) - len(self.code.lstrip(b'\xcc')), {}
+        while self.code[i] == 0xe9:
+            out[self.base + i] = self.base + i + 5 + struct.unpack_from('<i', self.code, i + 1)[0]
+            i += 5
+        return (out, self.base + i) if len(out) > 16 else ({}, self.base)
+
     def _inside(self, a):
         return self.base <= a < self.end
 
     def _function(self, a):
+        a = self.thunks.get(a, a)
         if self._inside(a) and a not in self.functions:
             self.functions.add(a)
             self.todo.append(a)
@@ -56,7 +68,7 @@ class Map:
                 self.ins[a] = i
                 direct = i.operands and i.operands[0].type == X86_OP_IMM
                 if CS_GRP_CALL in i.groups and direct:
-                    self.calls[i.operands[0].imm].add(a)
+                    self.calls[self.thunks.get(i.operands[0].imm, i.operands[0].imm)].add(a)
                     self._function(i.operands[0].imm)
                 elif CS_GRP_JUMP in i.groups and direct:
                     work.append(i.operands[0].imm)
@@ -96,6 +108,8 @@ class Map:
         c = bytearray(len(self.code))
         for a, i in self.ins.items():
             c[a - self.base:a - self.base + i.size] = b'\1' * i.size
+        for a in self.thunks:
+            c[a - self.base:a - self.base + 5] = b'\3' * 5
         for a in self.tables:
             c[a - self.base:a - self.base + 4] = b'\2' * 4
         return c
@@ -107,8 +121,10 @@ class Map:
             s, e = m.span()
             f = FILL.match(self.code, s, e)
             s = f.end() if f else s
-            while s < e and self.code[s] == 0:
+            while s < e and self.code[s] in (0, 0xcc):
                 s += 1
+            while s < e and self.code[e - 1] == 0xcc:
+                e -= 1
             if s < e:
                 out.append((self.base + s, self.base + e))
         return out
@@ -138,6 +154,8 @@ class Map:
 
     def objects(self):
         """Where an object file begins: WLINK fills up to 16 with zeros, the compiler with lea and mov."""
+        if self.thunks:
+            return []  # an incremental link gives each function its own room, which hides them
         out, ends, f = [], self.ends(), sorted(self.functions)
         for a, b in zip(f, f[1:]):
             gap = self.code[ends[a] - self.base:b - self.base]

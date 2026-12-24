@@ -162,6 +162,30 @@
 42fa0 clearFrame
 13aa0 drawText
 14a30 textWidth
+11810 loadShipModel
+12dd0 drawShieldHit
+197f0 playExplosionSound
+1b6d0 fireWeapon
+1da00 popMatrix
+1fb80 noteName
+22cc0 modelIndex
+27470 initCNomeFactory
+29520 loadSound
+29830 playSoundAt
+29ed0 loadNavTarget
+2b0c0 showEpilogue
+2c810 lowMemoryNoMusic
+2c9f0 showFloat
+2e950 editSaveName
+37260 drawElectric
+3a830 addTunnel
+3ea50 loadJumpPoint
+3f230 warnMissionGoal
+405b0 readModelVertices
+40a10 modelStructSize
+40f70 loadKeyframe
+41eb0 endDemoPlay
+503a0 writePcx
 
 # Watcom's run-time library
 505a9 malloc_
