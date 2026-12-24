@@ -42,5 +42,6 @@ python decomp/tools/match.py src/tv/smoke.c -v  # one file; -v shows where a fun
 
 How far to trust `pairs.txt`: with half of the shared strings hidden, of the functions those strings pair it found 57 of
 81 between Fury3 and Terminal Velocity, none wrong; 26 of 80 between Fury3 and Hellbender, 2 wrong; and 19 of 52
-between Terminal Velocity and Hellbender, 1 wrong. The rest it left out. Where all three games have the function, the
-three comparisons agree.
+between Terminal Velocity and Hellbender, 1 wrong. The rest it left out. (Measured before it
+used names too; now two functions with the same name in symbols.txt are a pair, and with different ones never.) The three
+comparisons contradict each other for two functions, which are left without their Hellbender one.

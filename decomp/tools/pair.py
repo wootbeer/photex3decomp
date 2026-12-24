@@ -156,7 +156,9 @@ def main():
     rows, bad = {}, 0
     for a, t in ft[0].items():
         h, h2 = fh[0].get(a), th[0].get(t)
-        bad += bool(h and h2 and h != h2)
+        if h and h2 and h != h2:
+            bad += 1
+            print('conflict: tv %x, fury3 %x; hellbender %x or %x' % (t, a, h2, h))
         rows[t, a] = (h if h == h2 or not h2 else h2 if not h else None)
     seen = {h for h in rows.values() if h}
     in_f, in_t = {a for _, a in rows}, {t for t, _ in rows}
