@@ -1,0 +1,23 @@
+/* What several files use. D_7cfe8 and sub_1e500 have no name yet: they are called by their address. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <dos.h>
+#include "matrix.h"
+
+/* settings, with the names VOX.INI gives them */
+extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag;
+
+extern int frameTime;
+extern unsigned char *rows[];           /* the lines of the screen */
+extern int D_64da0, D_64da4;            /* its size */
+extern unsigned char D_93574[4096];     /* light table: [light][colour] */
+extern int D_7cfe4, D_7cfe8, D_7cfec;   /* where the camera is */
+extern VEC D_7cb04;                     /* where the player is */
+
+/* the sounds being played */
+extern struct { void *used; int unknown[15]; } D_b46e4[12];
+
+FILE *openFile(char *directory, char *name, char *mode);
+int *loadModel(char *name);

@@ -29,3 +29,9 @@ int fixSin(int angle);
 int fixCos(int angle);
 int fixSqrt(int n);
 VEC viewPoint(VEC *p);
+
+/* Written with inline assembly, and they change ebx */
+#pragma aux clobbers "*" parm caller [] value [eax] modify [eax ebx ecx edx];
+#pragma aux (clobbers) sub_1f0d9;
+#pragma aux (clobbers) sub_1371a;
+#pragma aux (clobbers) sub_42fe5;

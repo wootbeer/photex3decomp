@@ -17,7 +17,7 @@ import omf  # noqa: E402
 import photex  # noqa: E402
 from le import LE  # noqa: E402
 
-FLAGS = '/4s /oneatx /fpi87 /fp3 /zq'
+FLAGS = '/4s /oatx /fpi87 /fp3 /zq'
 WATCOM = os.environ.get('WATCOM_DIR', os.path.join(photex.ROOT, 'watcom'))
 
 
@@ -63,6 +63,19 @@ def functions(module):
     return out
 
 
+def filler(code):
+    """Only what the compiler puts between functions: lea eax, [eax] and mov edx, edx, or zeros"""
+    from codemap import MD
+    code = code.rstrip(b'\0')
+    size = 0
+    for i in MD.disasm(code, 0):
+        a, _, b = i.op_str.partition(', ')
+        if not (i.mnemonic == 'nop' or i.mnemonic in ('lea', 'mov') and b.replace('dword ptr ', '').strip('[]') == a):
+            return False
+        size += i.size
+    return len(code) - size < 7     # the zeros of a last lea may be cut off
+
+
 def compare(module, name, segment, start, end, exe, symbols, ends):
     """None if the function is the same, or (offset, what is different)"""
     if name not in symbols:
@@ -105,7 +118,7 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
             break
     if not wrong and len(ours) < size:
         wrong.append((len(ours), 'ours is shorter'))
-    if not wrong and any(module.segments[segment][2][start + size:end]) and bytes(ours[size:]) != bytes(theirs[size:]):
+    if not wrong and not filler(bytes(ours[size:])):
         wrong.append((size, 'ours is longer'))
     return min(wrong) if wrong else None
 

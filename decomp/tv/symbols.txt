@@ -209,6 +209,7 @@ b46d8 objectCount
 1daf0 distance
 1dc30 unitVector
 1dcb0 unitVectorFloat
+81d74 rows
 64d4c viewShift
 67b48 matrixDepth
 69284 vertices

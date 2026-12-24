@@ -1,5 +1,10 @@
-#include <stdlib.h>
-#include "matrix.h"
+#include "game.h"
+
+/* declared by address */
+extern int D_ad970;
+int sub_19a30();
+int sub_19c40();
+int sub_19e00();
 
 typedef struct {
     int time;
@@ -14,12 +19,75 @@ typedef struct {
 } PLACE;
 
 extern PUFF puffs[8];
-extern int frameTime;
+
 extern int D_ad948, D_ad94c;
-extern struct { int used; int unknown[15]; } D_b46e4[];
+
 void sub_1c610(PUFF *p);
 void sub_1e720(void (*draw)(PUFF *), PUFF *p, VEC *at, int size);
 void sub_19860(PLACE *p, int size, int a, int b);
+
+extern struct { int unknown0[2], used, unknown[20]; } D_a7d40[256];
+extern struct { int used, unknown[7]; } D_a7af8[16];
+typedef struct { int unknown0[2], used, unknown0c, model, unknown14[8]; } TRAIL;
+extern TRAIL D_a68d0[16];
+extern int D_679c4[23];
+
+void sub_1a000(unsigned *p)
+{
+    switch (*p) {
+    case 0:
+        sub_19e00(p);
+        break;
+    case 3:
+        sub_19c40(p);
+        break;
+    default:
+        sub_19a30(p);
+        break;
+    }
+}
+
+int sub_1a820(void)
+{
+    int i, n = 0;
+
+    for (i = 0; i < 256; i++)
+        if (D_a7d40[i].used)
+            n += 4096;
+    for (i = 0; i < 16; i++)
+        if (D_a7af8[i].used)
+            n += 16384;
+    return n;
+}
+
+int sub_1b3d0(int model)
+{
+    TRAIL *p = D_a68d0;
+    int found = 0, i;
+
+    for (i = 0; i < 16; i++, p++)
+        if (p->used && model == p->model) {
+            found = 1;
+            break;
+        }
+    return found;
+}
+
+int sub_1ba60(void)
+{
+    int n = 0;
+
+    do {
+        D_ad970++;
+        if (D_ad970 >= 23)
+            D_ad970 = 0;
+        n++;
+        if (D_679c4[D_ad970])
+            return D_ad970;
+    } while (n < 23);
+    fatalError("Weapon hose");
+    return D_ad970;
+}
 
 void sub_1c5a0(VEC *at, int model)
 {

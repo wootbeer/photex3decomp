@@ -1,6 +1,10 @@
 #include <stdlib.h>
 #include "matrix.h"
 
+/* declared by address */
+int clearObjects();
+int sub_1e500();
+
 /* Something to draw, sorted with the others from far to near. */
 typedef struct {
     VEC at, turn;
