@@ -1,16 +1,20 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d48, D_64d8c, D_67888, D_6788c, D_7cf30, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8;
+extern int D_64d48, D_64d8c, D_67888, D_6788c, D_7cf30, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb4, D_7cfb8, D_7cfdc;
+int popMatrix();
 int sub_107a0();
 int sub_13d40();
-int sub_17ce0();
-int sub_180b0();
-int sub_18610();
-int sub_18b60();
+int sub_157c0();
+int sub_15a80();
+int sub_15b00();
+int sub_16ba0();
+int sub_16c10();
+int sub_18270();
 int sub_1e410();
 int sub_1e7d0();
 void sub_17bd0();
+void sub_18b60();
 void sub_18ce0();
 
 extern struct { int unknown, id; char name[16]; } D_9e278;
@@ -20,6 +24,14 @@ extern int D_a4050[2000];
 extern VEC D_9e290[2000];
 
 extern unsigned char D_7cb44[256][3];
+
+/* What the functions that draw a face take: its corners are at vertex + v[] */
+typedef struct { int unknown00, count, vertex, flag, unknown10, unknown14, v[4]; } FACE;
+typedef struct { int unknown; VEC at; } CAMERA;
+extern struct { int u, v, unknown[6]; } D_69290[4];
+int worldToView(int, VEC *);
+int sub_1d220(int, int, int, int, int, int);
+extern char D_7ce14[3];
 
 void sub_17b40(void)
 {
@@ -72,6 +84,276 @@ void sub_17cd0(void)
     sub_42fe5(-1);
 }
 
+/* A sky of one colour, and the ground under it */
+void sub_17ce0(void)
+{
+    FACE face;
+    CAMERA camera;
+    VEC p;
+
+    camera.at.x = D_7cfe4;
+    camera.at.y = 0;
+    camera.at.z = D_7cfec;
+    sub_157c0(&camera);
+    viewX >>= 16;
+    viewY >>= 16;
+    viewZ >>= 16;
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(0, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(1, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(2, &p);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(3, &p);
+    D_7cfb4 = 13;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = 0;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    sub_15a80(&face);
+    camera.at.x = D_7cfe4;
+    camera.at.y = D_67888;
+    camera.at.z = D_7cfec;
+    sub_157c0(&camera);
+    viewX >>= 16;
+    viewY >>= 16;
+    viewZ >>= 16;
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(0, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(1, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(2, &p);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(3, &p);
+    D_7cfb4 = 12;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = 0;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    sub_15a80(&face);
+    camera.at.x = D_7cfe4;
+    camera.at.y = 0;
+    camera.at.z = D_7cfec;
+    sub_157c0(&camera);
+    viewX >>= 8;
+    viewY >>= 8;
+    viewZ >>= 8;
+    sub_1d220(0, 0, D_7cfdc, 0, 0, 0);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0xfffff;
+    worldToView(0, &p);
+    p.x = -p.x;
+    worldToView(1, &p);
+    p.y = 0x20000;
+    worldToView(3, &p);
+    p.x = -p.x;
+    worldToView(2, &p);
+    p.z = -p.z;
+    worldToView(5, &p);
+    p.x = p.z;
+    p.x = -p.x;
+    worldToView(4, &p);
+    D_69290[0].u = 0xff0000;
+    D_69290[1].u = 0xff0000;
+    D_69290[2].u = 0xf00000;
+    D_69290[3].u = 0xf00000;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = 0;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 3;
+    face.v[3] = 2;
+    sub_15b00(&face);
+    popMatrix();
+}
+
+/* The stars */
+void sub_180b0(void)
+{
+    int i, x, y, z, vx, vy, vz, sx, sy;
+    VEC *p;
+
+    p = D_9e290;
+    sub_42fe5(0);
+    viewX = 0;
+    viewY = 0;
+    viewZ = 0;
+    for (i = 0; i < 1000; i++, p++) {
+        x = p->x - viewX;
+        y = p->y - viewY;
+        z = p->z - viewZ;
+        vz = fixMul(m02, x) + fixMul(m12, y) + fixMul(m22, z);
+        if (vz > 0) {
+            vy = fixMul(m01, x) + fixMul(m11, y) + fixMul(m21, z);
+            if (vy > -vz && vy < vz) {
+                vx = fixMul(m00, x) + fixMul(m10, y) + fixMul(m20, z);
+                if (vx > -vz && vx < vz) {
+                    sx = centerX + mulDiv(vx, scaleX, vz);
+                    sy = centerY + mulDiv(vy, scaleY, vz);
+                    rows[sy / 65536][sx / 65536] = D_93574[D_a4050[i]];
+                }
+            }
+        }
+    }
+}
+
+/* The sky seen from above the clouds */
+void sub_18610(void)
+{
+    FACE face;
+    CAMERA camera;
+    VEC p;
+
+    camera.at.x = 0;
+    camera.at.y = D_67888;
+    camera.at.z = 0;
+    sub_157c0(&camera);
+    viewX >>= 8;
+    viewY >>= 8;
+    viewZ >>= 8;
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(0, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(1, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(2, &p);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(3, &p);
+    D_69290[0].u = 0x3fffffff;
+    D_69290[0].v = 0x3fffffff;
+    D_69290[1].u = 0;
+    D_69290[1].v = 0x3fffffff;
+    D_69290[2].u = 0;
+    D_69290[2].v = 0;
+    D_69290[3].u = 0x3fffffff;
+    D_69290[3].v = 0;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = 1;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    sub_107a0(&D_9e278);
+    sub_16c10(&face);
+    camera.at.x = D_7cfe4;
+    camera.at.y = D_67888 * 4;
+    camera.at.z = D_7cfec;
+    sub_157c0(&camera);
+    viewX >>= 8;
+    viewY >>= 8;
+    viewZ >>= 8;
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(0, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(1, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(2, &p);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(3, &p);
+    D_7cfb4 = 12;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = 0;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    sub_15a80(&face);
+    camera.at.x = D_7cfe4;
+    camera.at.y = D_67888;
+    camera.at.z = D_7cfec;
+    sub_157c0(&camera);
+    viewX >>= 8;
+    viewY >>= 8;
+    viewZ >>= 8;
+    sub_1d220(0, 0, D_7cfdc, 0, 0, 0);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0xfffff;
+    worldToView(0, &p);
+    p.x = -p.x;
+    worldToView(1, &p);
+    p.y = 0x20000;
+    worldToView(3, &p);
+    p.x = -p.x;
+    worldToView(2, &p);
+    p.z = -p.z;
+    worldToView(5, &p);
+    p.x = p.z;
+    p.x = -p.x;
+    worldToView(4, &p);
+    D_69290[0].u = 0xff0000;
+    D_69290[1].u = 0xff0000;
+    D_69290[2].u = 0xf00000;
+    D_69290[3].u = 0xf00000;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = 0;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 3;
+    face.v[3] = 2;
+    sub_15b00(&face);
+    popMatrix();
+    if (!D_7ce14[0] && !D_7ce14[1] && !D_7ce14[2])
+        sub_18270();
+}
+
 void sub_18a40(char *name)
 {
     D_64d8c = 1;
@@ -97,6 +379,79 @@ void sub_18a90(void)
         } else
             sub_180b0();
     }
+}
+
+/* The same, when the camera is not above the clouds yet */
+void sub_18b20(void)
+{
+    if (D_64d8c)
+        return;
+    if (!D_7cf30) {
+        sub_180b0();
+        return;
+    }
+    if (D_7cfe8 >= D_67888) {
+        sub_18610();
+        sub_18ce0();
+        return;
+    }
+    if (!skyTextureFlag) {
+        sub_17ce0();
+        return;
+    }
+    sub_18b60();
+}
+
+/* The clouds, seen from below */
+void sub_18b60(void)
+{
+    FACE face;
+    CAMERA camera;
+    VEC p;
+
+    sub_42fe5(-1);
+    camera.at.x = 0;
+    camera.at.y = D_67888;
+    camera.at.z = 0;
+    sub_157c0(&camera);
+    viewX >>= 8;
+    viewY >>= 8;
+    viewZ >>= 8;
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(0, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(1, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(2, &p);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(3, &p);
+    D_69290[0].u = 0x3fffffff;
+    D_69290[0].v = 0x3fffffff;
+    D_69290[1].u = 0;
+    D_69290[1].v = 0x3fffffff;
+    D_69290[2].u = 0;
+    D_69290[2].v = 0;
+    D_69290[3].u = 0x3fffffff;
+    D_69290[3].v = 0;
+    face.count = 4;
+    face.vertex = 0;
+    face.flag = -1;
+    face.unknown10 = 0;
+    face.unknown14 = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    sub_107a0(&D_9e278);
+    sub_16ba0(&face);
 }
 
 void sub_18ce0(void)

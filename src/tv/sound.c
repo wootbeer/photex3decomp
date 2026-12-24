@@ -1,7 +1,8 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64e1c, D_680c4, D_680c8, D_680cc, D_7cec4, D_7ced0, D_bd364, D_bd368, D_bd394, D_bd39c, D_bd3a8, D_bd3ac;
+extern int D_64d44, D_64e1c, D_680c4, D_680c8, D_680cc, D_7cec4, D_7ced0, D_bd364, D_bd368, D_bd394, D_bd39c, D_bd3a8,
+    D_bd3ac;
 int drawText();
 int editLine();
 int loadMod();
@@ -12,8 +13,10 @@ int sub_21870();
 int sub_218b0();
 int sub_221e0();
 int sub_22750();
+int sub_22a80();
 int testSamples();
 int waitKey();
+void sub_22a70();
 
 extern struct { int unknown[2]; short unknown8, speed; } *D_bd38c;
 extern char *D_680d0[10], *D_bd398;
@@ -157,6 +160,45 @@ void sub_227f0(int speed)
     if (D_bd3a8 == 1)
         n = 320;
     D_bd39c = n;
+}
+
+/* Plays the songs one after another, and + and - go through them */
+void sub_22980(void)
+{
+    musicFlag = 1;
+    D_64d44 = 1;
+    sub_20100();
+    do {
+        sub_13792();
+        if (D_7ce44[13]) {
+            D_bd364++;
+            D_bd368 = 0;
+            D_7ce44[13] = 0;
+        }
+        if (D_7ce44[12]) {
+            D_bd364--;
+            D_bd368 = 0;
+            if (D_bd364 < 0)
+                D_bd364 = 0;
+            D_7ce44[12] = 0;
+        }
+    } while (!D_7ce44[1]);
+    D_7ce44[1] = 0;
+    D_680cc++;
+    D_64d44 = 0;
+    sub_218b0();
+    D_680c4 = 0;
+    sub_21c90();
+    D_64e1c = 0;
+    D_bd364 = 0;
+    D_bd368 = 0;
+    D_680cc--;
+    fflush(stdout);
+    sub_22a70();
+}
+
+void sub_22a70(void)
+{
 }
 
 void sub_22a80(void)

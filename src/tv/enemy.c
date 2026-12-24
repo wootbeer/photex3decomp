@@ -12,7 +12,6 @@ int sub_1c5a0();
 int sub_1c8a0();
 int sub_27f30();
 int sub_28e50();
-int sub_290d0();
 int sub_3c940();
 int sub_3cad0();
 int sub_401f0();
@@ -26,9 +25,14 @@ typedef struct {
     int unknown10, height, unknown18[3];
     char deadName[32], name[32];
     int frame;                          /* or speed */
-    int unknown68, period, shot, unknown74[4], gunHeight, unknown88;
+    int unknown68, period, shot;
+    VEC low, high;
     VEC tip;
-    int unknown98[20], chance, item, unknownf0[49], hasVertex, vertex, unknown1bc[34];
+    int unknown98;
+    VEC reachAll;
+    int unknowna8[10];
+    VEC reach301;
+    int unknowndc[3], chance, item, unknownf0[49], hasVertex, vertex[8], reach[8], unknown1f8[19];
 } ENEMYTYPE;
 
 typedef struct {
@@ -47,6 +51,9 @@ extern ENEMYTYPE *D_68154;
 extern ENEMY *D_68158, *D_bd7ac[];
 extern int partsFlag;
 VEC sub_245e0(ENEMY *e, ENEMYTYPE *t, int n);
+
+typedef struct { VEC at, turn; int *model, size, kind, unknown24[3]; VEC low, high; } OBJECT;
+extern OBJECT objects[];
 
 void sub_22c70(void)
 {
@@ -281,7 +288,7 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
     from.x = e->at.x;
     from.y = e->at.y;
     from.z = e->at.z;
-    from.y += t->gunHeight;
+    from.y += t->high.y;
     to.x = D_7cb04.x;
     to.y = D_7cb04.y;
     to.z = D_7cb04.z;
@@ -305,7 +312,7 @@ void sub_277a0(ENEMY *e, ENEMYTYPE *t)
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        at.y += t->gunHeight;
+        at.y += t->high.y;
         angle = rand() * 2;
         s = fixSin(angle);
         c = fixCos(angle);
@@ -422,7 +429,7 @@ void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
     struct { VEC at; int unknown[13]; } o;
     VEC at;
 
-    y = sub_3c940(e->at.z, e->at.x) + t->unknown98[0];
+    y = sub_3c940(e->at.z, e->at.x) + t->unknown98;
     if (e->state == 0) {
         e->at.y = sub_3cad0(e->at.z, e->at.x);
         if (rand() <= 30000)
@@ -544,8 +551,36 @@ VEC sub_29050(ENEMY *e)
         v.y = e->at.y;
         v.z = e->at.z;
     } else
-        v = sub_245e0(e, t, t->vertex);
+        v = sub_245e0(e, t, t->vertex[0]);
     return v;
+}
+
+/* Does a place touch an enemy? */
+int sub_290d0(ENEMY *e, ENEMYTYPE *t, VEC *at)
+{
+    int i, x, y, z, reach;
+    VEC v;
+
+    if (!t->hasVertex || e->state == 100) {
+        if (e->state == 301) {
+            x = t->reach301.x;
+            y = t->reach301.y;
+            z = t->reach301.z;
+        } else {
+            x = t->reachAll.x;
+            y = t->reachAll.y;
+            z = t->reachAll.z;
+        }
+        if (DISTANCE(e->at.x, at->x) < x && DISTANCE(e->at.y, at->y) < y && DISTANCE(e->at.z, at->z) < z)
+            return 1;
+    } else
+        for (i = 0; i < t->hasVertex; i++) {
+            v = sub_245e0(e, t, t->vertex[i]);
+            reach = t->reach[i];
+            if (DISTANCE(v.x, at->x) < reach && DISTANCE(v.y, at->y) < reach && DISTANCE(v.z, at->z) < reach)
+                return 1;
+        }
+    return 0;
 }
 
 /* Something hits here with this power. Returns how many enemies it hit */
@@ -575,4 +610,36 @@ int sub_29290(VEC *at, int power)
         }
     }
     return hits;
+}
+
+/* Adds an enemy to what is drawn. True if it is too far away */
+int sub_29370(ENEMY *e)
+{
+    OBJECT *o;
+    int seen;
+
+    seen = sub_1e500(e->at.x, e->at.y, e->at.z, D_68154[e->type].size);
+    if (seen) {
+        if (seen == 2)
+            return 1;
+        o = &objects[objectCount];
+        o->at.x = e->at.x;
+        o->at.y = e->at.y;
+        o->at.z = e->at.z;
+        o->turn.x = e->pitch + e->unknown28[0];
+        o->turn.y = e->bank + e->unknown28[1];
+        o->turn.z = e->heading + e->unknown28[2];
+        o->size = D_68154[e->type].size;
+        o->low = D_68154[e->type].low;
+        o->high = D_68154[e->type].high;
+        o->kind = 0;
+        if (e->isNear)
+            o->model = D_68154[e->type].model;
+        else
+            o->model = D_68154[e->type].dead;
+        objectCount++;
+        if (objectCount > 256)
+            fatalError("FATAL! Too many objects!");
+    }
+    return 0;
 }

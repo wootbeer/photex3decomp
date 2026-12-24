@@ -1,17 +1,21 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_682f8, D_7cfb8;
+extern int D_1065b8, D_1065f8, D_682f8, D_682fc, D_68a80, D_7cfb8, D_ad970;
 int loadPalette();
 int sub_13d40();
 int sub_14c90();
 int sub_15220();
+int sub_2f6f0();
 int sub_2fb60();
 int textWidth();
 void sub_2fb50();
 
 extern struct { int start, end; } D_e2e84[];
 extern unsigned char D_dde84[], *D_7cfd0;
+
+extern char D_7ce44[128], D_1050d4[], D_dde34[], *D_67890[], *D_67a7c[];
+extern struct { VEC at; int kind, unknown[37]; } D_105124[];
 
 /* A bar that goes from one colour to another */
 void sub_2f870(int x, int y, int n, int color, int to)
@@ -151,4 +155,63 @@ void sub_2fc40(char *s, int x, int y, int width)
     }
     x += (width - textWidth(s)) / 2;
     sub_14c90(s, x, y);
+}
+
+/* The F1 window: the weapon and what to do. 5 seconds */
+void showStatus(void)
+{
+    char s[80], *t;
+    int x, y, n;
+
+    if (D_68a80 <= 1) {
+        if (D_7ce44[14]) {
+            D_7ce44[14] = 0;
+            if (D_682fc)
+                D_682fc = 0;
+            else
+                D_682fc = 5 << 16;
+        }
+        if (D_682fc) {
+            D_682fc -= frameTime;
+            if (D_682fc < 0) {
+                D_682fc = 0;
+                sub_2f6f0();
+            } else {
+                x = 16;
+                y = D_64da4 - 32;
+                sub_2f9d0(x, y, D_64da0 - 16, D_64da4 - 8, 8, 16);
+                sprintf(s, "Weapon : %s (%s)", D_67890[D_ad970], D_67a7c[D_ad970]);
+                sub_14c90(s, x + 8, y);
+                sprintf(s, "Current objective : %s (%s)", D_1050d4, D_dde34);
+                sub_14c90(s, x + 8, y + 8);
+                n = D_1065f8 + 1;
+                t = "";
+                if (n >= D_1065b8)
+                    t = "New mission";
+                else
+                    switch (D_105124[n].kind) {
+                    case 0:
+                        t = "Destroy target(s)";
+                        break;
+                    case 1:
+                        t = "Enter tunnel";
+                        break;
+                    case 2:
+                        t = "Fly to checkpoint";
+                        break;
+                    case 3:
+                        t = "Jump zone";
+                        break;
+                    case 4:
+                        t = "Exit tunnel";
+                        break;
+                    case 5:
+                        t = "Mission goal";
+                        break;
+                    }
+                sprintf(s, "Next objective : %s", t);
+                sub_14c90(s, x + 8, y + 16);
+            }
+        }
+    }
 }

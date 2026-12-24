@@ -1,8 +1,13 @@
 #include "game.h"
 
 /* declared by address */
+extern int D_64cd0, D_64dbc;
+int popMatrix();
+int pushMatrix();
+int sub_17270();
+int sub_1cd00();
+int sub_1d220();
 int sub_1e400();
-int sub_1e500();
 
 /* Something to draw, sorted with the others from far to near. */
 typedef struct {
@@ -12,7 +17,7 @@ typedef struct {
     unsigned kind;                  /* 0 a model, 1 a function */
     void (*draw)();
     int argument;
-    int unknown2c;
+    int distance;
     int box[6];
 } OBJECT;
 
@@ -23,6 +28,10 @@ void sub_157c0(void *);
 void sub_15c20(void *);
 int sub_3e650(int);
 int sub_1e500(int x, int y, int z, int size);
+
+typedef struct { int unknown[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
+typedef struct { int unknown; VEC at; } CAMERA;
+extern char D_ae3d4[4096];
 
 void sub_1e3f0(void)
 {
@@ -156,4 +165,73 @@ void sub_1e720(void (*draw)(), int argument, VEC *at, int size)
         if (objectCount > 256)
             fatalError("FATAL! Too many objects!");
     }
+}
+
+/* The far ones first */
+void sub_1e7d0(void)
+{
+    OBJECT t;
+    int i, j;
+    float x, y, z;
+    OBJECT *p;
+
+    p = objects;
+    for (i = 0; i < objectCount; i++, p++) {
+        x = (D_7cfe4 << 4) - (p->at.x << 4) >> 4;
+        y = (D_7cfe8 << 4) - (p->at.y << 4) >> 4;
+        z = (D_7cfec << 4) - (p->at.z << 4) >> 4;
+        p->distance = sqrt(x * x + y * y + z * z);
+    }
+    for (i = 0; i < objectCount - 1; i++)
+        for (j = i + 1; j < objectCount; j++)
+            if (objects[i].distance < objects[j].distance) {
+                t = objects[i];
+                objects[i] = objects[j];
+                objects[j] = t;
+            }
+}
+
+/* Draws the shadow of a model, seen from above */
+void sub_1e920(SHADOW *p)
+{
+    CAMERA camera;
+    int x, y, z, sx, sy, cx, cy, d;
+
+    x = D_7cfe4;
+    y = D_7cfe8;
+    z = D_7cfec;
+    sx = scaleX;
+    sy = scaleY;
+    cx = centerX;
+    cy = centerY;
+    d = D_64cd0;
+    pushMatrix();
+    scaleX = 0x1f0000;
+    scaleY = -0x1f0000;
+    centerX = 0x200000;
+    centerY = 0x200000;
+    D_64cd0 = 65536;
+    sub_1cd00(0x3fff, 0, 0);
+    D_7cfe4 = 0;
+    D_7cfe8 = p->height;
+    D_7cfec = 0;
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    sub_157c0(&camera);
+    sub_1d220(p->turn.x, p->turn.y, p->turn.z, 0, 0, 0);
+    D_64dbc = 1;
+    memset(D_ae3d4, 0, 4096);
+    sub_17270(p->model);
+    D_64dbc = 0;
+    popMatrix();
+    scaleX = sx;
+    scaleY = sy;
+    centerX = cx;
+    centerY = cy;
+    D_64cd0 = d;
+    D_7cfe4 = x;
+    D_7cfe8 = y;
+    D_7cfec = z;
+    popMatrix();
 }

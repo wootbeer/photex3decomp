@@ -2,7 +2,6 @@
 
 /* declared by address */
 extern int D_114398, D_11439c, D_1143a0, D_1143a4, D_1143a8, D_68aa0, D_68ccc;
-unsigned short sub_501f0();
 
 /* What COMMIT, which starts the game on every computer of the network, shares with it */
 typedef struct { short vector, command, other, size, player, players, unknown[2]; char data[2048]; } COMMIT;

@@ -1,6 +1,7 @@
 #include "game.h"
 
 /* declared by address */
+extern int D_e3510;
 int drawText();
 int showTitle();
 int sub_137d2();
@@ -9,6 +10,8 @@ int waitKey();
 
 extern char D_7ce44[128];
 extern char *D_7cfd0, *D_e3504;
+
+extern unsigned char D_82974[];
 
 int sub_30360(void)
 {
@@ -24,6 +27,34 @@ int sub_30360(void)
         sub_137d2();
     } while (key == -1);
     return key;
+}
+
+/* A box with a frame, which makes darker or lighter what is under it */
+void sub_30590(int x, int y, int w, int h, int light, int color)
+{
+    int i, j, c;
+    unsigned char *p;
+
+    for (j = 0; j <= h; j++) {
+        p = rows[y + j] + x;
+        for (i = 0; i <= w; i++) {
+            *p = D_82974[(light << 8) + *p];
+            p++;
+        }
+    }
+    if (D_e3510) {
+        for (i = 0; i < 25; i++)
+            memset(rows[y + i] + x, 100, w + 1);
+        memset(rows[y + 25] + x, D_93574[color], w + 1);
+    }
+    c = D_93574[color];
+    memset(rows[y - 1] + x - 1, c, w + 2);
+    memset(rows[y + h + 1] + x - 1, c, w + 2);
+    for (j = y - 1; j <= y + h + 1; j++) {
+        p = rows[j] + x;
+        p[-1] = c;
+        p[w + 1] = c;
+    }
 }
 
 void showNoSvgaMemory(void)

@@ -1,15 +1,24 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1134f4, D_1134f8;
+extern int D_1134f4, D_1134f8, D_64e08, D_7cf40;
 int drawText();
 int editLine();
+int showTitle();
+int sub_1371a();
+int sub_137d2();
+int sub_14d40();
 int sub_153f0();
+int sub_15650();
 int sub_20100();
 int sub_22790();
 int sub_29a90();
-int sub_4c2b0();
+int sub_2af10();
+int sub_339a0();
+int sub_4beb0();
+int textWidth();
 int waitKey();
+int sub_4c2b0();
 
 extern char *D_1134fc, *D_113500, *D_68a1c;
 
@@ -19,6 +28,12 @@ extern unsigned char D_7cb44[768], D_95e24[], D_1133e4[256];
 extern char D_e383c[], D_e37ec[];
 
 extern char *D_68a18, *D_68a20;
+
+extern char D_691e4[];
+
+extern unsigned char *D_7cfd0;
+extern char D_7ce44[128];
+extern int fireKey;
 
 /* Changes the screen's colours to those of the game's palette */
 void sub_4b880(unsigned char *to)
@@ -40,6 +55,71 @@ void sub_4b880(unsigned char *to)
     }
 }
 
+/* Shows a text, letter by letter, on a picture */
+void sub_4b930(char *name, char *picture, int noFade)
+{
+    char s[20];
+    int last, size, now, x, y, c;
+    FILE *f;
+
+    f = openFile("data", name, "rb");
+    if (!f) {
+        f = openFile(D_691e4, name, "rb");
+        if (!f)
+            return;
+    }
+    size = sub_2af10("data", name);
+    showTitle(picture);
+    if (!noFade)
+        sub_4b880(D_7cfd0);
+    last = sub_1371a();
+    x = y = 8;
+    now = 0;
+    D_64e08 = 0;
+    for (;;) {
+        sub_137d2();
+        sub_339a0();
+        if (now != -1) {
+            c = getc(f);
+            size--;
+            if (size < 0)
+                c = -1;
+            if (c != 10) {
+                sprintf(s, "%c", c);
+                sub_14d40(s, x, y);
+                x += textWidth(s);
+            } else {
+                x = 8;
+                y += 8;
+            }
+        }
+        flipFrame();
+        now = sub_1371a();
+        frameTime = (now - last) / 18;
+        if (frameTime > 0x4000)
+            frameTime = 0x4000;
+        D_64e08 += frameTime;
+        last = now;
+        if (D_7ce44[1])
+            break;
+        if (D_7ce44[fireKey])
+            break;
+        if (D_7cf40 == 1) {
+            D_7cf40 = -1;
+            break;
+        }
+        if (D_7ce44[28])
+            break;
+        if (noFade) {
+            if (D_64e08 > 10 << 16)
+                break;
+        } else if (D_64e08 > 45 << 16)
+            break;
+    }
+    fclose(f);
+    waitKey();
+}
+
 /* The films before a mission */
 void sub_4bb20(void)
 {
@@ -59,6 +139,52 @@ void sub_4bb20(void)
         if (strcmp(D_e37ec, "null"))
             sub_4c2b0("", D_e37ec);
     }
+}
+
+/* Room for the pictures and the sound of a film */
+int sub_4bc70(void)
+{
+    D_68a18 = malloc(64000);
+    if (!D_68a18)
+        return 0;
+    D_68a1c = malloc(39000);
+    if (!D_68a1c) {
+        free(D_68a18);
+        D_68a18 = 0;
+        return 0;
+    }
+    D_68a20 = malloc(16384);
+    if (!D_68a20) {
+        free(D_68a18);
+        free(D_68a1c);
+        D_68a18 = 0;
+        D_68a1c = 0;
+        return 0;
+    }
+    D_1134fc = malloc(22050);
+    if (!D_1134fc) {
+        free(D_68a18);
+        free(D_68a1c);
+        free(D_68a20);
+        D_68a18 = 0;
+        D_68a1c = 0;
+        D_68a20 = 0;
+        return 0;
+    }
+    D_113500 = malloc(11025);
+    if (!D_113500) {
+        free(D_68a18);
+        free(D_68a1c);
+        free(D_68a20);
+        free(D_1134fc);
+        D_68a18 = 0;
+        D_68a1c = 0;
+        D_68a20 = 0;
+        D_1134fc = 0;
+        return 0;
+    }
+    memset(D_113500, 0, 11025);
+    return 1;
 }
 
 void sub_4be00(void)
@@ -135,6 +261,58 @@ again:
     if (D_1134f8 < count)
         return size;
     return 0;
+}
+
+/* Plays a film; it can also be on the CD */
+int sub_4c2b0(char *directory, char *name)
+{
+    char s[80];
+    int i, count, last, now;
+    FILE *f;
+
+    sub_15650();
+    clearFrame();
+    flipFrame();
+    f = openFile(directory, name, "rb");
+    i = 0;
+    if (!f) {
+        sprintf(s, "%s\\%s", D_691e4, name);
+        f = fopen(s, "rb");
+        if (!f)
+            return 0;
+    }
+    fread(&count, 1, 4, f);
+    sub_4bc70();
+    fread(D_68a20, count, 4, f);
+    D_1134f8 = 0;
+    sub_4c200(f, count);
+    waitKey();
+    last = sub_1371a();
+    while (i < count) {
+        if (sub_137c1())
+            break;
+        sub_339a0();
+        if (D_7cf40 == 1) {
+            D_7cf40 = -1;
+            break;
+        }
+        flipFrame();
+        sub_4beb0();
+        if (!sub_4c200(f, count))
+            break;
+        sub_4c170();
+        i++;
+        frameTime = 0;
+        do {
+            now = sub_1371a();
+            frameTime = (now - last) * 10 / 182;
+        } while (frameTime < 0x1111);
+        last = now;
+    }
+    fclose(f);
+    sub_29a90(0, 0, 0);
+    sub_4be00();
+    return 1;
 }
 
 /* A menu to play films */

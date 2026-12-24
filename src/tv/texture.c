@@ -1,13 +1,16 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64e8c, D_7ceec, D_7cf0c, D_81c34, D_81c38;
+extern int D_64e8c, D_67770, D_7ceec, D_7cf0c, D_81c34, D_81c38;
 int loadTexture();
 
 typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
 extern TEXTURE D_7d434[576];
 extern void *D_7cfa4;
 extern void *D_64e80, *D_64e7c;
+
+typedef struct { int small, unknown[4]; unsigned char *data; int x, y; } PICTURE;
+extern unsigned char D_95d24[256];
 
 void freeTextureCache(void)
 {
@@ -22,6 +25,37 @@ void freeTextureCache(void)
     for (i = 0; i < 576; i++) {
         D_7d434[i].name[0] = 0;
         D_7d434[i].data = 0;
+    }
+}
+
+/* A texture without a palette of its own is made from the first one */
+void sub_10250(char *name, PICTURE *t)
+{
+    char s[80], *p;
+    unsigned char *to;
+    int i, j, x, y;
+    FILE *f;
+
+    if (!D_67770 && strcmp(name, "sky.raw")) {
+        strcpy(s, name);
+        p = strchr(s, '.');
+        if (!p)
+            fatalError("hose!");
+        sprintf(p, ".act");
+        f = openFile("art", s, "rb");
+        if (!f) {
+            to = t->data;
+            if (t->small) {
+                x = t->x / 65536;
+                y = t->y / 65536;
+                for (i = 0; i < 64; i++)
+                    for (j = 0; j < 64; j++)
+                        to[(i + y) * 256 + x + j] = D_95d24[to[(i + y) * 256 + x + j]];
+            } else
+                for (i = 0; i < 65536; i++)
+                    to[i] = D_95d24[to[i]];
+        } else
+            fclose(f);
     }
 }
 

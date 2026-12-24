@@ -1,12 +1,13 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cf0, D_64d7c, D_64f10, D_64f14, D_64f18, D_64f1c, D_64f20, D_64f24, D_7cb10, D_7cb14, D_7cb18, D_7cf4c,
-    D_7cf64;
+extern int D_64cdc, D_64cf0, D_64d7c, D_64f10, D_64f14, D_64f18, D_64f1c, D_64f20, D_64f24, D_7cb10, D_7cb14, D_7cb18,
+    D_7cb28, D_7cb34, D_7cb40, D_7cf4c, D_7cf64, D_7cf8c, D_7cf90, D_7cf94, D_81d5c;
 int sub_11b60();
 int sub_131d0();
 int sub_1cb00();
 int sub_1edd0();
+int sub_3c940();
 int sub_401a0();
 
 typedef struct { int a[10]; } TEN;
@@ -38,6 +39,35 @@ void sub_125c0(void)
 {
     sub_1cb00(&D_7cb04, 65536);
     sub_401a0(1);
+}
+
+/* The ship that was hit falls, until it is on the ground */
+void sub_125e0(void)
+{
+    int d, y;
+
+    D_7cf8c = 0;
+    D_7cf90 = 0;
+    D_7cf94 = 0;
+    D_7cb10 += frameTime / 4;
+    if (D_7cb10 > 0x1fff)
+        D_7cb10 = 0x1fff;
+    D_7cb14 += frameTime / 4;
+    D_64cdc = D_7cb10;
+    sub_11b60(&D_7cb04);
+    d = fixMul(frameTime, 500000);
+    D_7cb04.x += fixMul(D_7cb28, d);
+    D_7cb04.y += fixMul(D_7cb34, d);
+    D_7cb04.z += fixMul(D_7cb40, d);
+    y = sub_3c940(D_7cb04.z, D_7cb04.x) + 65536;
+    if (y > D_7cb04.y) {
+        D_7cb04.y = y;
+        D_81d5c = 0;
+        sub_1cb00(&D_7cb04, 65536);
+        sub_401a0(1);
+        D_64d7c = 65536;
+    } else
+        sub_1edd0(&D_7cb04, 65536, D_7cf50);
 }
 
 /* Is something so near the ship that it hits? */

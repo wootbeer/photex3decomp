@@ -1,8 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d08, D_64d3c, D_68190, D_68194, D_68198, D_6819c, D_7cee8, D_7cfb8;
-int sub_29f00();
+extern int D_64d08, D_64d3c, D_68190, D_68194, D_68198, D_6819c, D_7cee8, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8;
 int sub_2a240();
 int sub_2a4c0();
 int sub_40550();
@@ -66,6 +65,30 @@ void sub_29ef0(void)
     sub_40550(D_db184);
 }
 
+/* Where the map is on the screen, and how large */
+void sub_29f00(void)
+{
+    if (!D_64d08) {
+        D_68190 = 254;
+        D_68194 = 7;
+        D_68198 = 57;
+        D_6819c = 47;
+        if (D_64da0 != 320) {
+            D_68190 = 508;
+            D_68198 = 114;
+        }
+    } else {
+        D_68198 = fixMul(boomZoom, D_64da0 * 256 / 320);
+        D_6819c = fixMul(boomZoom, D_64da4 * 192 / 200);
+        D_68190 = (D_64da0 - D_68198) / 2;
+        D_68194 = (D_64da4 - D_6819c) / 2;
+    }
+    if (D_64d3c && !D_64d08) {
+        D_68190 -= D_64da0 - D_7cfa8;
+        D_68194 += D_7cf9c;
+    }
+}
+
 void sub_2a040(void)
 {
     switch (D_64d3c) {
@@ -82,6 +105,41 @@ void sub_2a040(void)
         sub_2a4c0(D_7cee8);
     case 2:
         break;
+    }
+}
+
+/* A target on the map: hollow when it is higher than the player */
+void sub_2a090(int x, int y, int z, int s, int c)
+{
+    int dx, dz, px, pz;
+
+    dx = (x << 4) - (D_7cb04.x << 4) >> 4;
+    dz = (z << 4) - (D_7cb04.z << 4) >> 4;
+    px = fixMul(c, dx) - fixMul(s, dz);
+    pz = fixMul(s, dx) + fixMul(c, dz);
+    px /= 4096;
+    pz = -pz / 4096;
+    if (D_64d08) {
+        px /= 4;
+        pz /= 4;
+    }
+    px = D_68190 + D_68198 * px / 2048 + D_68198 / 2;
+    pz = D_68194 + D_6819c * pz / 2048 + D_6819c / 2;
+    if (px >= D_68190 && px <= D_68190 + D_68198 && pz >= D_68194 && pz <= D_68194 + D_6819c) {
+        if (D_64d08) {
+            if (pz < D_7cf9c + 3)
+                return;
+            if (pz > D_7cf98 - 3)
+                return;
+            if (px < D_7cfac + 3)
+                return;
+            if (px > D_7cfa8 - 3)
+                return;
+        }
+        if (y < D_7cb04.y)
+            sub_29da0(px, pz, 1);
+        else
+            sub_29da0(px, pz, 0);
     }
 }
 

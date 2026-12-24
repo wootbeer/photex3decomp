@@ -1,13 +1,17 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cd0, D_64cd4, D_64ce8, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8, D_67770, D_682c4, D_682c8,
-    D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cf64, D_7cf84, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfd0,
-    D_dddec, D_dddf0, D_dddf8, D_dde00, D_dde04, D_dde08;
+extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8,
+    D_67770, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cee0, D_7cee4, D_7cef0, D_7cf64,
+    D_7cf84, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfd0, D_bd364, D_bd368, D_ddde4, D_ddde8, D_dddec, D_dddf0,
+    D_dddf8, D_dddfc, D_dde00, D_dde04, D_dde08;
 int drawText();
 int loadLevel();
+int loadMissionList();
+int selectDifficulty();
 int selectSaveSlot();
 int showOrderInfo();
+int sub_1371a();
 int sub_13cb0();
 int sub_13d00();
 int sub_14c90();
@@ -18,13 +22,13 @@ int sub_20100();
 int sub_22790();
 int sub_2e870();
 int sub_2ed50();
-int sub_2f450();
-int sub_2f700();
 int sub_2f9d0();
+int sub_401a0();
+int sub_4b750();
 int sub_4c820();
 int textWidth();
 int waitKey();
-unsigned char * sub_2db10();
+void sub_2f700(void *, int);
 
 extern char D_dc3e4[];
 extern char D_dde10[30];
@@ -36,13 +40,14 @@ extern FILE *D_dde0c;
 /* What a saved game starts with */
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, unknown68[2]; } SAVE;
 extern SAVE D_dc54c;
-typedef struct { char name[20], call[20]; int score, unknown2c, unknown30, unknown34; } SCORE;
+typedef struct { char name[20], call[20]; int score, unknown2c, unknown30, total; } SCORE;
 extern SCORE D_dc434[5];
 extern int D_dc5bc[], D_ddbe4[];
 extern char D_69234[40], D_dc7bc[][40];
 void *sub_2db10(void);
-unsigned char sub_137ab(void);
-#pragma aux sub_137ab parm caller [] value [al] modify [eax ebx ecx edx];
+
+extern unsigned char D_7cb44[256][3], D_95e24[];
+extern char D_dc7bc[][40], D_81ccc[];
 
 void showFloat(int n)
 {
@@ -50,6 +55,27 @@ void showFloat(int n)
 
     sprintf(s, " %f", 65536. / n);
     drawText(s, D_7cfa8 - 80, D_7cf98 - 16);
+}
+
+/* What the map shows for the makers of the game */
+void drawLongRangeRadar(int n)
+{
+    char s[80];
+
+    if (D_64cf0) {
+        showFloat(n);
+        sprintf(s, "Zoom : %f", 65536.0 / D_64cd0);
+        drawText(s, D_7cfa8 - 120, D_7cf9c);
+        sprintf(s, "Sector : %d,%d", D_7cb04.x / 0x100000, D_7cb04.z / 0x100000);
+        drawText(s, D_7cfac, D_7cf9c + 8);
+        sprintf(s, "Level : %s", D_dc7bc[D_dde00]);
+        drawText(s, D_7cfac, D_7cf9c);
+        sprintf(s, "Stage %d-%d", D_dde00 + 1, D_1065f8 + 1);
+        drawText(s, D_7cfac, D_7cf98 - 16);
+        sprintf(s, "Music: %d %d", D_bd364, D_bd368);
+        drawText(s, D_7cfac, D_7cf98 - 24);
+        drawText(D_81ccc, D_7cfac, D_7cf9c + 16);
+    }
 }
 
 void sub_2cbe0(char *s, int time)
@@ -171,6 +197,41 @@ unsigned char *sub_2db10(void)
     return p;
 }
 
+/* A new game. The pilot "Terminal", "Reality" gets the missions of geiger.vox */
+void sub_2e640(void)
+{
+    FILE *f;
+
+    D_7cee4 = 0;
+    D_7cef0 = 0;
+    D_7cee0 = 0;
+    D_7ced4 = 0;
+    if (!loadMissionList())
+        return;
+    loadMission(D_6925c);
+    if (!D_dde04)
+        return;
+    if (!selectDifficulty())
+        return;
+    if (!sub_4b750())
+        return;
+    if (!strcmp(D_dc3bc, "Terminal") && !strcmp(D_dc394, "Reality")) {
+        sprintf(D_6925c, "geiger.vox");
+        D_ddde8 = D_ddde4;
+        f = fopen("geiger.vox", "rb");
+        if (!f)
+            return;
+        fclose(f);
+    }
+    sub_22790();
+    D_dde00 = 0;
+    D_dde0c = 0;
+    if (D_6925c[0]) {
+        sub_401a0(1);
+        sub_2ed50();
+    }
+}
+
 void sub_2e740(char *name)
 {
     struct { char player[20], name[40], mission[40]; int level, unknown[2]; } head;
@@ -216,7 +277,7 @@ void editSaveName(char *s, int width, int x, int y, char *prefix)
         sprintf(t, "%s%s_   ", prefix, s);
         drawText(t, x, y);
         flipFrame();
-        c = sub_137ab();
+        c = (unsigned char)sub_137ab();
         if (c == 13)
             break;
         if (c == 27) {
@@ -338,7 +399,7 @@ void loadScores(void)
             D_dc434[i].score = 5 - i;
             D_dc434[i].unknown2c = 5 - i;
             D_dc434[i].unknown30 = 5 - i;
-            D_dc434[i].unknown34 = 5 - i;
+            D_dc434[i].total = 5 - i;
         }
         sprintf(D_dc434[0].name, "Mark");
         sprintf(D_dc434[1].name, "Brett");
@@ -367,6 +428,84 @@ void saveScores(void)
     fwrite(D_dde10, 1, 30, f);
     fwrite(D_dc434, 1, 280, f);
     fclose(f);
+}
+
+/* Is this one of the best five? */
+void sub_2f010(void)
+{
+    int i, rank, score;
+
+    loadScores();
+    rank = -1;
+    score = D_7cee4 + D_7cef0 - D_7cee0;
+    D_dddf8 = 0;
+    for (i = 0; i < 5; i++)
+        if (score > D_dc434[i].total) {
+            rank = i;
+            break;
+        }
+    if (rank != -1) {
+        if (rank == 0)
+            D_dddf8 = 1;
+        for (i = 4; i > rank; i--)
+            D_dc434[i] = D_dc434[i - 1];
+        strcpy(D_dc434[rank].name, D_dc3bc);
+        strcpy(D_dc434[rank].call, D_dc394);
+        D_dc434[rank].score = D_7cee4;
+        D_dc434[rank].unknown2c = D_7cef0;
+        D_dc434[rank].unknown30 = D_7cee0;
+        D_dc434[rank].total = score;
+        saveScores();
+    }
+    D_dddfc = rank;
+}
+
+/* Lets the player type a line, for 30 seconds */
+void sub_2f450(char *s, int max, int x, int y, char *question)
+{
+    char t[256];
+    int n, c, last, now, time;
+
+    *s = 0;
+    waitKey();
+    last = sub_1371a();
+    time = 0;
+    n = 0;
+    for (;;) {
+        sprintf(t, "%s%s_    ", question, s);
+        drawText(t, x, y);
+        flipFrame();
+        now = sub_1371a();
+        frameTime = (now - last) / 18;
+        if (frameTime > 0x4000)
+            frameTime = 0x4000;
+        last = now;
+        time += frameTime;
+        if (time > 30 << 16) {
+            *s = 0;
+            break;
+        }
+        c = sub_137c1();
+        if (c)
+            c = sub_137ab() & 255;
+        if (c == 13)
+            break;
+        if (c == 27) {
+            *s = 0;
+            break;
+        }
+        if ((c == 8) & (n > 0)) {
+            n--;
+            s[n] = 0;
+        }
+        if ((c > 31) & (c < 128) & (n < max)) {
+            n++;
+            s[n - 1] = c;
+            s[n] = 0;
+        }
+    }
+    flipFrame();
+    waitKey();
 }
 
 /* The best player leaves a message */
@@ -401,4 +540,32 @@ void enterHighScore(void)
 void sub_2f6f0(void)
 {
     D_682c8 = 1;
+}
+
+/* A picture in shades of one colour */
+void sub_2f700(void *picture, int color)
+{
+    unsigned char *p = picture, t[256];
+    int i, v, r, g, b;
+
+    for (i = 0; i < 256; i++) {
+        v = D_7cb44[i][0] * D_7cb44[i][0] + D_7cb44[i][1] * D_7cb44[i][1] + D_7cb44[i][2] * D_7cb44[i][2];
+        if (v > 0) {
+            v = fixSqrt(v);
+            if (v > 255)
+                v = 255;
+        } else
+            v = 0;
+        r = D_7cb44[color][0] * v / 256;
+        g = D_7cb44[color][1] * v / 256;
+        b = D_7cb44[color][2] * v / 256;
+        r /= 16;
+        g /= 16;
+        b /= 16;
+        t[i] = D_93574[D_95e24[(r << 10) + (g << 5) + b]];
+    }
+    for (i = 0; i < D_64da0 * D_64da4; i++) {
+        *p = t[*p];
+        p++;
+    }
 }

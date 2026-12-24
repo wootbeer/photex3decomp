@@ -1,38 +1,51 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1070f4, D_113a18, D_114380, D_114388, D_114390, D_114394, D_1143a0, D_68a7c, D_68a80, D_68a84, D_68a98,
+extern int D_1070f4, D_113a18, D_114380, D_114388, D_114390, D_114394, D_114398, D_11439c, D_1143a0, D_1143a8,
+    D_64ce8, D_64e0c, D_64e2c, D_68a24, D_68a48, D_68a7c, D_68a80, D_68a84, D_68a88, D_68a8c, D_68a90, D_68a98,
     D_7cb10, D_7cb14, D_7cb18, D_7ced4, D_7cf4c, D_7cf64, D_7cf78, D_7cf7c, D_7cf80, D_7cf8c, D_7cf90, D_7cf94,
-    D_7cfb8;
+    D_7cfb8, D_7cfd0;
 int addObject();
 int drawText();
 int playSoundAt();
 int sub_131d0();
 int sub_1371a();
 int sub_14d40();
+int sub_19070();
 int sub_19860();
 int sub_1c5a0();
 int sub_1cb00();
 int sub_29290();
 int sub_2a090();
 int sub_2cbe0();
+int sub_2f920();
 int sub_3c940();
+int sub_4b880();
 int sub_4cc00();
-int sub_4d8f0();
+int sub_4d280();
+int sub_4d790();
+int sub_4d9f0();
+int sub_4e720();
 int sub_4ef20();
 int sub_4f240();
 int sub_4f430();
+int sub_4fd70();
+int sub_4fe20();
 int sub_4fed0();
 int textWidth();
 int waitKey();
+char * sub_4c880();
 void sub_4d780();
+void sub_4e780();
+void sub_4e8f0();
 
 typedef struct { VEC at; int unknown[13]; } PLACE;
-typedef struct { int kind, number, unknown[7]; char name[24]; int team, unknown3[15]; } PLAYER;
+typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int ready, team, ship, game; char level[52]; } PLAYER;
 extern PLAYER D_1139d4[];
 extern struct { VEC at; int flags, unknown[2]; } D_106604[];
 extern struct { VEC at; int unknown[21], pitch, bank, heading, unknown2[14]; } D_105124[];
-typedef struct { int at[6], speed[6], here, unknown[9], size, unknown2[3], shield, weapon; } REMOTE;
+typedef struct { int unknown[9], size, unknown2[3]; } BOX;
+typedef struct { int at[6], speed[6], here; BOX box; int shield, weapon; } REMOTE;
 extern REMOTE D_113ffc[];
 
 extern struct { VEC at; int unknown[4], health, unknown2[37]; } *D_68158;
@@ -40,6 +53,17 @@ extern VEC D_113a30[2];
 
 extern int D_68a28[], D_113dfc[], *D_113ddc[], D_113a48[2];
 extern char D_113e1c[80];
+
+typedef struct { float a[10]; } TEN;
+extern TEN D_81d1c;
+TEN sub_115e0(int, int, int);
+extern struct { int distance, isNear; } D_113994[8];
+BOX readModelVertices(int *);
+char *sub_4c880(int);
+extern char D_113e6c[10][40], D_dc3bc[], D_dc394[], D_1138f4[], D_7ce44[128], D_7ce60, *D_68a4c[8];
+
+extern char D_113944[], D_113db4[], D_113a1c[];
+extern int *D_1143ac;
 
 /* What the player has set a key to say */
 char *sub_4c880(int n)
@@ -78,6 +102,43 @@ void sub_4c9b0(void)
 
     for (i = 0; i < D_68a80; i++)
         D_1139d4[i].number = -1;
+}
+
+/* Starts a game over the network, if COMMIT started this program */
+void sub_4c9e0(void)
+{
+    char s[80], *p;
+    int i;
+
+    D_64e0c = sub_4fd70();
+    printf("Net play flag is : %d\n", D_64e0c);
+    if (D_64e0c) {
+        D_68a7c = D_114398;
+        D_68a80 = D_11439c;
+        printf("I am player #%d\n", D_68a7c);
+        printf("There are %d players total.\n", D_68a80);
+        if (D_68a80 > 8) {
+            sprintf(s, "Too many players (%d max)", 8);
+            fatalError(s);
+        }
+        for (i = 0; i < 8; i++) {
+            D_113ddc[i] = loadModel(D_68a4c[i]);
+            D_113ffc[i].box = readModelVertices(D_113ddc[i]);
+        }
+        sprintf(D_dc3bc, "PN:%d", D_68a7c);
+        sprintf(D_dc394, "CS:%d", D_68a7c);
+        D_7ce60 = 1;
+        sub_4d280();
+        for (i = 0; i < 10; i++) {
+            p = sub_4c880(i);
+            if (p) {
+                strcpy(D_113e6c[i], p);
+                printf("Macro %d: %s\n", i, p);
+            }
+        }
+        for (i = 0; i < D_68a80; i++)
+            D_1139d4[i].number = -1;
+    }
 }
 
 /* Sends it to all the others */
@@ -137,6 +198,36 @@ void sub_4cdc0(void)
             sub_4cc70(packet);
         }
     }
+}
+
+/* Where another player is, and how the ship is turned */
+void sub_4cea0(int *packet)
+{
+    struct { VEC at; int turn[3], unknown18, m[9]; } p;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
+
+    p.at.x = packet[1];
+    p.at.y = packet[2];
+    p.at.z = packet[3];
+    p.turn[0] = packet[4];
+    p.turn[1] = packet[5];
+    p.turn[2] = packet[6];
+    sinA = fixSin(packet[4]);
+    cosA = fixCos(packet[4]);
+    sinB = fixSin(packet[5]);
+    cosB = fixCos(packet[5]);
+    sinC = fixSin(packet[6]);
+    cosC = fixCos(packet[6]);
+    p.m[0] = fixMul(cosB, cosC) + fixMul(fixMul(sinB, sinA), sinC);
+    p.m[1] = fixMul(sinB, -cosC) + fixMul(fixMul(cosB, sinA), sinC);
+    p.m[2] = fixMul(cosA, sinC);
+    p.m[3] = fixMul(cosA, sinB);
+    p.m[4] = fixMul(cosA, cosB);
+    p.m[5] = -sinA;
+    p.m[6] = fixMul(cosB, -sinC) + fixMul(fixMul(sinB, sinA), cosC);
+    p.m[7] = fixMul(sinB, sinC) + fixMul(fixMul(cosB, sinA), cosC);
+    p.m[8] = fixMul(cosA, cosC);
+    sub_19070(&p, packet[8], packet[9], packet[10], packet[7]);
 }
 
 void sub_4d050(void)
@@ -199,7 +290,7 @@ void sub_4d570(int *packet)
     p.at.x = D_113ffc[i].at[0];
     p.at.y = D_113ffc[i].at[1];
     p.at.z = D_113ffc[i].at[2];
-    sub_1cb00(&p, D_113ffc[i].size);
+    sub_1cb00(&p, D_113ffc[i].box.size);
 }
 
 void sub_4d5c0(int *packet)
@@ -240,6 +331,36 @@ void sub_4d740(void)
 
 void sub_4d780(void)
 {
+}
+
+/* Every five seconds the others hear who this is */
+void sub_4d790(void)
+{
+    PLAYER p;
+
+    D_68a8c += frameTime;
+    if (D_68a8c > 5 << 16) {
+        D_68a8c -= 5 << 16;
+        p = D_1139d4[D_68a7c];
+        p.kind = 13;
+        p.number = D_68a7c;
+        p.kills = D_114390;
+        p.suicides = D_114388;
+        strcpy(p.pilot, D_dc3bc);
+        strcpy(p.name, D_dc394);
+        p.ready = 1;
+        p.ship = D_68a48;
+        p.team = D_68a48 >= 2;
+        if (D_68a7c == 0) {
+            p.game = D_7ced4;
+            sprintf(p.level, "multi%d.lvl", D_114394 + 1);
+        } else {
+            p.game = -1;
+            sprintf(p.level, "bogus");
+        }
+        sub_4cc70(&p);
+        D_1139d4[D_68a7c] = p;
+    }
 }
 
 void sub_4d8f0(PLAYER *p)
@@ -283,6 +404,76 @@ void sub_4daf0(int *packet)
     sub_2cbe0(s, 0x50000);
 }
 
+/* A function key: laughs at another player, or with Shift sends what the key says */
+void sub_4db80(int n)
+{
+    struct { int kind, n; char name[20]; } ridicule;
+    VEC at;
+    struct { int kind; char text[44]; } message;
+    char s[80], *p;
+
+    if (!D_7ce44[42] && !D_7ce44[54]) {
+        ridicule.n = n;
+        ridicule.kind = 14;
+        strcpy(ridicule.name, D_dc394);
+        sub_4cc70(&ridicule);
+        sprintf(s, "Sent Remote Ridicule #%d", n, D_1139d4[D_68a88].name);
+        sub_2cbe0(s, 65536);
+        sprintf(s, "tri%d.wav", ridicule.n);
+        at.x = D_7cb04.x;
+        at.y = D_7cb04.y;
+        at.z = D_7cb04.z;
+        playSoundAt(s, 2, &at);
+        playSoundAt(s, 3, &at);
+        return;
+    }
+    p = D_113e6c[n - 1];
+    if (strlen(p)) {
+        message.kind = 3;
+        sprintf(message.text, "%s: \"%s\"", D_dc394, p);
+        sub_4cc70(&message);
+        sprintf(s, "Sent msg : %s", p);
+        sub_2cbe0(s, 65536);
+        waitKey();
+    }
+}
+
+/* The line where a message is typed */
+void sub_4dd40(void)
+{
+    struct { int kind; char text[44]; } message;
+    char s[80];
+    int n, c, width;
+
+    sub_2f920(2, D_64da4 - 10, D_64da0 - 2, D_64da4 - 2, 0);
+    sprintf(s, "Enter Msg: %s_", D_1138f4);
+    drawText(s, 2, D_64da4 - 10);
+    width = textWidth(s) + 2;
+    if (sub_137c1()) {
+        c = (unsigned char)sub_137ab();
+        n = strlen(D_1138f4);
+        if (c == 8 && n > 0)
+            D_1138f4[n - 1] = 0;
+        if (c == 13 && n > 0) {
+            message.kind = 3;
+            sprintf(message.text, "%s: \"%s\"", D_dc394, D_1138f4);
+            sub_4cc70(&message);
+            D_68a24 = 0;
+            sprintf(s, "Sent msg : %s", D_1138f4);
+            sub_2cbe0(s, 65536);
+            waitKey();
+        }
+        if (c == 13 && n == 0)
+            D_68a24 = 0;
+        if (c > 31 && c < 128 && n < 30 && width < D_64da0 - 16) {
+            D_1138f4[n] = c;
+            D_1138f4[n + 1] = 0;
+        }
+        if (c == 27)
+            D_68a24 = 0;
+    }
+}
+
 /* Another player flies past */
 void sub_4deb0(int n)
 {
@@ -305,6 +496,191 @@ void sub_4deb0(int n)
     default:
         playSoundAt("flyby81.wav", 3, &at);
     }
+}
+
+/* Do the others come near, and from the front? Then they are heard */
+void sub_4df50(void)
+{
+    int i;
+    float front;
+    TEN turn;
+
+    for (i = 0; i < D_68a80; i++)
+        if (i != D_68a7c) {
+            D_113994[i].distance = distance(D_7cb04.x, D_7cb04.y, D_7cb04.z, D_113ffc[i].at[0], D_113ffc[i].at[1],
+                D_113ffc[i].at[2]) / 65536;
+            if (D_113994[i].distance < 40) {
+                if (!D_113994[i].isNear) {
+                    turn = sub_115e0(D_113ffc[i].at[3], D_113ffc[i].at[4], D_113ffc[i].at[5]);
+                    front = turn.a[3] * D_81d1c.a[3] + turn.a[6] * D_81d1c.a[6] + turn.a[9] * D_81d1c.a[9];
+                    if (front < 0) {
+                        sub_4deb0(i);
+                        D_113994[i].isNear = 1;
+                    }
+                }
+            } else
+                D_113994[i].isNear = 0;
+        }
+}
+
+/* What the game does for the network in every picture */
+void sub_4e0c0(void)
+{
+    struct { int kind, number; } answer;
+    int i, n, *packet;
+
+    if (D_7ce44[38] && !D_68a24) {
+        sub_2cbe0(D_113944, 10 << 16);
+        D_7ce44[38] = 0;
+    }
+    if (strcmp(D_113db4, D_113a1c) && D_64e2c && D_68a7c) {
+        D_7ce44[1] = 1;
+        D_7cf64 = 0;
+        for (i = 0; i < D_68a80; i++)
+            D_1139d4[i].number = -1;
+        D_114390 = 0;
+        D_114388 = 0;
+    }
+    for (i = 0; i < D_68a80; i++) {
+        D_113dfc[i] -= frameTime;
+        if (D_113dfc[i] < 0)
+            D_113dfc[i] = 0;
+    }
+    sub_4df50();
+    if (D_68a24)
+        sub_4dd40();
+    else {
+        if (D_7ce44[20]) {
+            D_7ce44[20] = 0;
+            D_68a24 = 1;
+            waitKey();
+        }
+        sub_13792();
+        D_1138f4[0] = 0;
+    }
+    sub_4d280();
+    for (i = 59, n = 1; i <= 68; i++, n++)
+        if (D_7ce44[i]) {
+            D_7ce44[i] = 0;
+            sub_4db80(n);
+        }
+    if (D_7ce44[31] && !D_68a24) {
+        D_7ce44[31] = 0;
+        D_68a90 = 1 - D_68a90;
+        if (!D_68a90)
+            clearFrame();
+    }
+    if (D_68a90) {
+        sub_4b880(D_7cfd0);
+        switch ((unsigned)D_7ced4) {
+        case 1:
+            sub_4e720();
+            break;
+        case 2:
+            sub_4e720();
+            sub_4e780();
+            break;
+        case 3:
+            sub_4e720();
+            sub_4e8f0();
+            break;
+        }
+    }
+    D_64ce8 = 0;
+    sub_4d790();
+    sub_4d9f0();
+    if (D_64e0c) {
+        sub_4cdc0();
+        sub_4d050();
+        for (;;) {
+            if (sub_4fe20() && !D_1143a8)
+                packet = D_1143ac;
+            else
+                packet = 0;
+            if (!packet)
+                break;
+            switch (*packet) {
+            case 1:
+                sub_4cd10(packet);
+                break;
+            case 2:
+                sub_4cea0(packet);
+                break;
+            case 3:
+                sub_2cbe0(packet + 1, 5 << 16);
+                strcpy(D_113944, (char *)(packet + 1));
+                break;
+            case 4:
+            case 5:
+                break;
+            case 6:
+                n = D_7cf64;
+                sub_131d0(packet[1]);
+                if (n > 0 && D_7cf64 <= 0)
+                    sub_4d140(packet[2]);
+                break;
+            case 7:
+                sub_4d200(packet);
+                break;
+            case 8:
+                sub_4d570(packet);
+                break;
+            case 9:
+                sub_4d5c0(packet);
+                break;
+            case 10:
+                sub_4d680(packet);
+                break;
+            case 11:
+                answer.kind = 12;
+                answer.number = D_68a7c;
+                sub_4fed0(&answer, sub_4cc00(&answer), 0);
+                break;
+            case 12:
+                break;
+            case 13:
+                sub_4d8f0(packet);
+                break;
+            case 14:
+                sub_4daf0(packet);
+                break;
+            default:
+                fatalError("Unknown packet!");
+                break;
+            }
+        }
+    }
+}
+
+void sub_4e780(void)
+{
+    char s[80];
+    int i, kills, suicides, y;
+
+    y = D_64da4;
+    sprintf(s, "Team Dogfight Ranking");
+    y -= 56;
+    sub_14d40(s, (D_64da0 - textWidth(s)) / 2, y);
+    y += 16;
+    kills = 0;
+    suicides = 0;
+    for (i = 0; i < D_68a80; i++)
+        if (D_1139d4[i].team == 0) {
+            suicides += D_1139d4[i].suicides;
+            kills += D_1139d4[i].kills;
+        }
+    sprintf(s, "Arctic Team : Kills %d, Suicides %d, Score : %d", kills, suicides, kills - suicides);
+    sub_14d40(s, (D_64da0 - textWidth(s)) / 2, y);
+    y += 16;
+    kills = 0;
+    suicides = 0;
+    for (i = 0; i < D_68a80; i++)
+        if (D_1139d4[i].team == 1) {
+            suicides += D_1139d4[i].suicides;
+            kills += D_1139d4[i].kills;
+        }
+    sprintf(s, "Canyon Team : Kills %d, Suicides %d, Score : %d", kills, suicides, kills - suicides);
+    sub_14d40(s, (D_64da0 - textWidth(s)) / 2, y);
 }
 
 void sub_4e8f0(void)
@@ -342,9 +718,9 @@ void sub_4e9e0(void)
             o.unknown[0] = D_113ffc[i].at[3];
             o.unknown[1] = D_113ffc[i].at[4];
             o.unknown[2] = D_113ffc[i].at[5];
-            addObject(&o, D_113ddc[D_1139d4[i].unknown3[0]], 65536);
+            addObject(&o, D_113ddc[D_1139d4[i].ship], 65536);
             if (D_113ffc[i].shield < 16384 && smoke)
-                sub_1c5a0(&o, D_113ffc[i].size);
+                sub_1c5a0(&o, D_113ffc[i].box.size);
         }
 }
 
@@ -405,7 +781,7 @@ int sub_4ec40(VEC *at, int b, int from)
     if (from == D_68a7c)
         for (i = 0; i < D_68a80; i++)
             if (i != D_68a7c && !D_113ffc[i].weapon && !D_113dfc[i] && D_113ffc[i].shield > 0) {
-                size = D_113ffc[i].size;
+                size = D_113ffc[i].box.size;
                 if (DISTANCE(D_113ffc[i].at[0], at->x) < size && DISTANCE(D_113ffc[i].at[1], at->y) < size
                     && DISTANCE(D_113ffc[i].at[2], at->z) < size) {
                     sub_4eb90(i, b);
