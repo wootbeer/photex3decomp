@@ -38,6 +38,7 @@ extern VEC *D_9e274;
 void sub_49663(), sub_43078(), sub_4331e(), sub_43852(), sub_4981c(), sub_496aa(), sub_487f3(), sub_466b2(),
     sub_4748e(), sub_46ef8(), sub_4465a(), sub_44df7(), sub_45a34(), sub_440a6();
 void sub_492f1(), sub_43073(), sub_48234(), sub_46255(), sub_484d9();
+extern int D_9e234[];
 
 void init3D(void)
 {
@@ -217,6 +218,28 @@ int *sub_16230(int *p)
     }
 }
 
+int *sub_16270(int *p)
+{
+    int i, n, *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_43078;
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        n = 0;
+        for (i = 0; i < p[1] * 3; i += 3) {
+            D_9e234[n] = q[i];
+            vertices[q[i]].unknown[0] = q[i + 1];
+            vertices[q[i]].unknown[1] = q[i + 2];
+            n++;
+        }
+        sub_3b400(n, D_9e234);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1] * 3;
+}
+
 int *sub_16350(int *p)
 {
     int *q = p + 6;
@@ -244,6 +267,29 @@ int *sub_163b0(int *p)
     viewY = y;
     viewZ = z;
     return p + 5;
+}
+
+int *sub_16420(int *p)
+{
+    int i, n, *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_48234;
+        D_7cfc4 = sub_15900(p[2], p[3], p[4]);
+        D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+        n = 0;
+        for (i = 0; i < p[1] * 3; i += 3) {
+            D_9e234[n] = q[i];
+            vertices[q[i]].unknown[0] = q[i + 1];
+            vertices[q[i]].unknown[1] = q[i + 2];
+            n++;
+        }
+        sub_3b400(n, D_9e234);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1] * 3;
 }
 
 int *sub_16500(int *p)
@@ -425,6 +471,28 @@ int *sub_16d50(int *p)
     return (int *)((char *)p + p[2] * 32 + 28);
 }
 
+int *sub_16e00(int *p)
+{
+    int i, n, *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_43078;
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        n = 0;
+        for (i = 0; i < p[1] * 3; i += 3) {
+            D_9e234[n] = q[i];
+            vertices[q[i]].unknown[0] = q[i + 1];
+            vertices[q[i]].unknown[1] = q[i + 2];
+            n++;
+        }
+        sub_3b400(n, D_9e234);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1] * 3;
+}
+
 int *sub_16ee0(int *p)
 {
     int i, *q = p + 3;
@@ -461,6 +529,30 @@ int *sub_16f90(int *p)
 
     if (sub_15880(p + 2)) {
         D_7cfa0 = sub_43078;
+        D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_17050(int *p)
+{
+    int *q;
+    VEC n;
+
+    n.x = p[2];
+    n.y = p[3];
+    n.z = p[4];
+    n = unitVector(&n);
+    q = p + 6;
+    if (sub_15880(p + 2)) {
+        if (D_64da0 == 320)
+            D_7cfa0 = sub_4331e;
+        else
+            D_7cfa0 = sub_43852;
         D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
         sub_3b400(p[1], q);
         sub_10880();

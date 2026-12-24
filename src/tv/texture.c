@@ -1,7 +1,12 @@
 #include "game.h"
 
-typedef struct { char name[16]; void *data; int unknown[3]; } TEXTURE;
-extern TEXTURE D_7d438[576];
+/* declared by address */
+extern int D_64e8c, D_7ceec, D_7cf0c, D_81c34, D_81c38;
+int loadTexture();
+
+typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
+extern TEXTURE D_7d434[576];
+extern void *D_7cfa4;
 extern void *D_64e80, *D_64e7c;
 
 void freeTextureCache(void)
@@ -15,7 +20,36 @@ void freeTextureCache(void)
         D_64e7c = 0;
     }
     for (i = 0; i < 576; i++) {
-        D_7d438[i].name[0] = 0;
-        D_7d438[i].data = 0;
+        D_7d434[i].name[0] = 0;
+        D_7d434[i].data = 0;
     }
+}
+
+/* Sets the texture: a command of a model. Its number is kept there, plus one */
+int *sub_107a0(int *p)
+{
+    int i;
+
+    if (p[1] == -1) {
+        D_64e8c = 0;
+        p[1] = loadTexture((char *)(p + 2)) + 1;
+    }
+    while (p[1]) {
+        if (strcmp((char *)(p + 2), D_7d434[p[1] - 1].name) == 0)
+            break;
+        p[1] = 0;
+    }
+    if (!p[1])
+        for (i = 0; i < D_81c34; i++)
+            if (strcmp((char *)(p + 2), D_7d434[i].name) == 0) {
+                p[1] = i + 1;
+                break;
+            }
+    if (!p[1])
+        p[1] = loadTexture((char *)(p + 2)) + 1;
+    D_7cfa4 = D_7d434[p[1] - 1].data;
+    D_7cf0c = D_7d434[p[1] - 1].u;
+    D_7ceec = D_7d434[p[1] - 1].v;
+    D_81c38 = D_7d434[p[1] - 1].part;
+    return p + 6;
 }

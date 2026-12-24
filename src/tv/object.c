@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-int clearObjects();
+int sub_1e400();
 int sub_1e500();
 
 /* Something to draw, sorted with the others from far to near. */
@@ -26,6 +26,39 @@ int sub_1e500(int x, int y, int z, int size);
 
 void sub_1e3f0(void)
 {
+}
+
+void sub_1e400(void)
+{
+    objectCount = 0;
+    D_b46d4 = 0;
+}
+
+void sub_1e410(OBJECT *o)
+{
+    int at[4], part[8];
+
+    if (D_64d8c || D_64d48 == 1 || D_7cfe8 >= D_67888 || D_67888 >= o->at.y || !D_7cf30) {
+        switch (o->kind) {
+        case 0:
+            at[1] = o->at.x;
+            at[2] = o->at.y;
+            at[3] = o->at.z;
+            sub_157c0(at);
+            part[2] = o->turn.x;
+            part[3] = o->turn.y;
+            part[4] = o->turn.z;
+            part[5] = 0;
+            part[6] = 0;
+            part[7] = 0;
+            part[1] = o->model - (int)part;
+            sub_15c20(part);
+            break;
+        case 1:
+            o->draw(o->argument);
+            break;
+        }
+    }
 }
 
 void clearObjects(void)
@@ -93,6 +126,32 @@ void addObject(VEC *at, int model, int size)
         o->box[5] = size;
         o->box[0] = -size;
         o->model = model;
+        objectCount++;
+        if (objectCount > 256)
+            fatalError("FATAL! Too many objects!");
+    }
+}
+
+/* Something with a function to draw it */
+void sub_1e720(void (*draw)(), int argument, VEC *at, int size)
+{
+    OBJECT *o;
+
+    if (sub_1e500(at->x, at->y, at->z, size) == 1) {
+        o = &objects[objectCount];
+        o->at.x = at->x;
+        o->at.y = at->y;
+        o->at.z = at->z;
+        o->kind = 1;
+        o->box[0] = size;
+        o->box[1] = -size;
+        o->box[2] = -size;
+        o->box[3] = size;
+        o->box[4] = size;
+        o->box[5] = size;
+        o->box[0] = -size;
+        o->draw = draw;
+        o->argument = argument;
         objectCount++;
         if (objectCount > 256)
             fatalError("FATAL! Too many objects!");

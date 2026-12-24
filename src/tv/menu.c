@@ -2,7 +2,6 @@
 
 /* declared by address */
 int drawText();
-int flipFrame();
 int showTitle();
 int sub_137d2();
 int sub_2c860();

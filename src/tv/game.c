@@ -1,19 +1,27 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cd0, D_64cd4, D_64ce8, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8, D_682c4, D_682c8, D_682d0,
-    D_682f0, D_682f4, D_7ced4, D_7cf64, D_7cf98, D_7cfa8, D_7cfd0, D_dde08;
+extern int D_64cd0, D_64cd4, D_64ce8, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8, D_67770, D_682c4, D_682c8,
+    D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cf64, D_7cf84, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfd0,
+    D_dde00, D_dde08;
 int drawText();
 int selectSaveSlot();
+int sub_13cb0();
+int sub_13d00();
+int sub_14c90();
 int sub_153f0();
 int sub_22790();
-int sub_2cc50();
-int sub_2e740();
+int sub_2ed50();
 int sub_2f700();
+int sub_2f9d0();
+int textWidth();
 
 extern char D_dc3e4[];
 extern char D_dde10[30], D_dc434[280];
 extern int D_682e4[];
+extern char D_dc3bc[], D_dc394[], D_6925c[];
+extern unsigned char D_95d24[256];
+extern FILE *D_dde0c;
 
 void showFloat(int n)
 {
@@ -29,6 +37,26 @@ void sub_2cbe0(char *s, int time)
         D_682c8 = 1;
     D_682d0 = time;
     strcpy(D_dc3e4, s);
+}
+
+/* A message on the screen, big if there is room */
+void sub_2cc50(char *s)
+{
+    int x, y, left, right, top;
+
+    y = D_7cf9c + D_7cf84 / 4;
+    x = (D_64da0 - sub_13d00(s)) / 2;
+    if (x < D_7cfac || D_68a80 > 1) {
+        y = D_7cf98;
+        x = (D_64da0 - textWidth(s)) / 2;
+        left = x - 3;
+        right = x + textWidth(s) + 1;
+        top = y - 26;
+        y -= 24;
+        sub_2f9d0(left, top, right, y + 9, 8, 16);
+        sub_14c90(s, x, y);
+    } else
+        sub_13cb0(s, x, y, 3);
 }
 
 void sub_2cd20(void)
@@ -56,6 +84,52 @@ void sub_2cd70(void)
     D_64d30 = 0;
     D_64d34 = 0;
     D_64db8 = 0;
+}
+
+/* The picture behind the menus */
+unsigned char *sub_2db10(void)
+{
+    unsigned char *p = malloc(64000);
+    int i;
+    unsigned c;
+    FILE *f;
+
+    if (p) {
+        f = openFile("art", "savesc.raw", "rb");
+        if (!f)
+            fatalError("Missing savesc");
+        fread(p, 320, 200, f);
+        fclose(f);
+        if (!D_67770) {
+            for (i = 0; i < 64000; i++) {
+                c = p[i];
+                c = D_95d24[c];
+                p[i] = D_93574[c];
+            }
+        } else {
+            for (i = 0; i < 64000; i++) {
+                c = p[i];
+                p[i] = D_93574[c];
+            }
+        }
+    }
+    return p;
+}
+
+void sub_2e740(char *name)
+{
+    struct { char player[20], name[40], mission[40]; int level, unknown[2]; } head;
+    FILE *f = fopen(name, "rb");
+
+    if (f) {
+        fread(&head, 1, sizeof head, f);
+        strcpy(D_6925c, head.mission);
+        D_dde00 = head.level;
+        strcpy(D_dc3bc, head.player);
+        strcpy(D_dc394, head.name);
+        D_dde0c = f;
+        sub_2ed50();
+    }
 }
 
 void deleteSave(void)

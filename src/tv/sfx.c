@@ -2,9 +2,11 @@
 
 /* declared by address */
 extern int D_db174;
+int loadSound();
 void sub_29800();
 
-extern struct { char name[28]; void *data; } D_db074[8];
+extern struct { char name[20]; int rate, size; void *data; } D_db074[8];
+extern int soundVolume;
 
 int sub_294d0(char *name)
 {
@@ -32,6 +34,28 @@ void sub_29700(void)
     }
 }
 
+/* A sound that comes from nowhere */
+void sub_29730(char *name)
+{
+    int n;
+
+    if (soundFlag) {
+        n = loadSound(name);
+        if (n != -1) {
+            D_b46e4[11].used = D_db074[n].data;
+            D_b46e4[11].at = 0;
+            D_b46e4[11].rate = D_db074[n].rate;
+            D_b46e4[11].size = D_db074[n].size;
+            D_b46e4[11].volume = fixMul(soundVolume, 63);
+            D_b46e4[11].volumes[0] = fixMul(soundVolume, 63);
+            D_b46e4[11].volumes[1] = fixMul(soundVolume, 63);
+            D_b46e4[11].volumes[2] = fixMul(soundVolume, 63);
+            D_b46e4[11].volumes[3] = fixMul(soundVolume, 63);
+            D_b46e4[11].loop = 0;
+        }
+    }
+}
+
 void sub_29800(void *data)
 {
     int i;
@@ -40,4 +64,22 @@ void sub_29800(void *data)
         if (D_b46e4[i].used == data)
             D_b46e4[i].used = 0;
     free(data);
+}
+
+void sub_29a90(void *data, int size, int rate)
+{
+    int i;
+
+    for (i = 8; i < 12; i++) {
+        D_b46e4[i].used = data;
+        D_b46e4[i].rate = rate;
+        D_b46e4[i].size = size;
+        D_b46e4[i].at = 0;
+        D_b46e4[i].volume = fixMul(soundVolume, 63);
+        D_b46e4[i].volumes[0] = fixMul(soundVolume, 31);
+        D_b46e4[i].volumes[1] = fixMul(soundVolume, 31);
+        D_b46e4[i].volumes[2] = fixMul(soundVolume, 0);
+        D_b46e4[i].volumes[3] = fixMul(soundVolume, 0);
+        D_b46e4[i].loop = 1;
+    }
 }

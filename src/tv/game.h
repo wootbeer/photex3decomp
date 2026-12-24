@@ -18,7 +18,11 @@ extern int D_7cfe4, D_7cfe8, D_7cfec;   /* where the camera is */
 extern VEC D_7cb04;                     /* where the player is */
 
 /* the sounds being played */
-extern struct { void *used; int unknown[15]; } D_b46e4[12];
+typedef struct {
+    void *used;                         /* the samples */
+    int at, unknown08[2], rate, volume, size, loop, unknown20[4], volumes[4];
+} VOICE;
+extern VOICE D_b46e4[12];
 
 FILE *openFile(char *directory, char *name, char *mode);
 int *loadModel(char *name);

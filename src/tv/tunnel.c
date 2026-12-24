@@ -1,16 +1,60 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_10136c;
 int popMatrix();
 int sub_16510();
 int sub_17270();
 int sub_1d220();
 int sub_1e410();
+int sub_36800();
 
-extern VEC D_f2d34;
+typedef struct { int kind, scale; } SCALE;
+typedef struct { int x, y, unknown[2], count, unknown2[22]; VEC corners[1]; } SECTION;
+extern SECTION D_f2d34;
 extern struct { VEC at; int unknown[9]; int box[6]; } objects[];
-VEC sub_34ee0(VEC *);
+VEC sub_34ee0(SECTION *);
+extern int *D_101368, *D_10136c, *D_101370, *D_101378, *D_10137c, *D_101384;
+
+void loadTunnelModels(void)
+{
+    SCALE scale;
+
+    D_101368 = loadModel("jaw1.bin");
+    D_101370 = loadModel("jaw2.bin");
+    D_10136c = loadModel("beam.bin");
+    D_101378 = loadModel("iris.bin");
+    D_10137c = loadModel("blade.bin");
+    D_101384 = loadModel("fanbody.bin");
+    scale.kind = 20;
+    scale.scale = 65536;
+    *(SCALE *)D_101368 = scale;
+    *(SCALE *)D_101370 = scale;
+    *(SCALE *)D_10136c = scale;
+    *(SCALE *)D_10137c = scale;
+    *(SCALE *)D_101384 = scale;
+}
+
+void sub_342f0(void)
+{
+}
+
+/* The middle of a tunnel's section */
+VEC sub_34ee0(SECTION *p)
+{
+    VEC v;
+    int i;
+
+    v.x = 0;
+    v.y = 0;
+    v.z = 0;
+    for (i = 0; i < p->count; i++) {
+        v.x += p->corners[i].x << 8;
+        v.y += p->corners[i].y << 8;
+    }
+    v.x = v.x / p->count + (p->x << 8);
+    v.y = v.y / p->count + (p->y << 8);
+    return v;
+}
 
 void sub_34f70(void)
 {
@@ -20,6 +64,81 @@ void sub_34f70(void)
     D_7cb04.x = v.x;
     D_7cb04.y = v.y;
     D_7cb04.z = v.z;
+}
+
+void sub_36c20(int *p)
+{
+    int n;
+
+    p[139] += frameTime / 4;
+    n = p[139] & 65535;
+    if (n > 32768)
+        n = 65536 - n;
+    n *= 4;
+    p[140] = fixMul(p[11], n);
+    viewX += p[140];
+    sub_36800(p);
+}
+
+void sub_36c90(int *p)
+{
+    int n;
+
+    p[139] += frameTime / 4;
+    n = p[139] & 65535;
+    if (n > 32768)
+        n = 65536 - n;
+    n *= 4;
+    p[140] = fixMul(p[11], n);
+    viewX -= p[140];
+    sub_36800(p);
+}
+
+void sub_36d00(int *p)
+{
+    int n, a, b;
+
+    p[139] += frameTime / 4;
+    n = p[139] & 65535;
+    if (n > 32768)
+        n = 65536 - n;
+    a = p[12];
+    b = n * 4;
+    p[140] = fixMul(a, b);
+    viewY += p[140];
+    sub_36800(p);
+}
+
+void sub_36d70(int *p)
+{
+    int n, a, b;
+
+    p[139] += frameTime / 4;
+    n = p[139] & 65535;
+    if (n > 32768)
+        n = 65536 - n;
+    a = p[12];
+    b = n * 4;
+    p[140] = fixMul(a, b);
+    viewY -= p[140];
+    sub_36800(p);
+}
+
+/* A fan */
+void sub_36de0(int *p)
+{
+    SCALE scale;
+
+    p[139] += frameTime / 4;
+    scale.scale = 0x7fffffff / (p[12] << 8) * 2;
+    scale.scale = fixMul(0x12000, scale.scale);
+    sub_16510(&scale);
+    sub_17270(D_101384);
+    scale.scale = 0x14000;
+    sub_16510(&scale);
+    sub_1d220(0, p[139], 0, 0, 0, 0);
+    sub_17270(D_10137c);
+    popMatrix();
 }
 
 void sub_370f0(int *p)

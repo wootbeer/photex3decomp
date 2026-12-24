@@ -4,7 +4,6 @@
 extern int D_1070f4, D_113a18, D_114380, D_114388, D_114394, D_68a7c, D_68a80, D_7cb10, D_7cb14, D_7cb18, D_7ced4,
     D_7cf64;
 int drawText();
-int flipFrame();
 int sub_131d0();
 int sub_1371a();
 int sub_19860();

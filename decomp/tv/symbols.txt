@@ -322,7 +322,7 @@ adfd0 cosTable
 51af7 fflush
 51b11 fgets
 51bb8 vsscanf
-51bf4 fprintf
+51bf4 sscanf
 51c19 ungetc
 51ce0 segread
 51d0a int386x

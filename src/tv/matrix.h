@@ -39,3 +39,4 @@ VEC viewPoint(VEC *p);
 #pragma aux (clobbers) clearFrame;
 #pragma aux (clobbers) sub_137c1;
 #pragma aux (clobbers) sub_13792;
+#pragma aux (clobbers) flipFrame;
