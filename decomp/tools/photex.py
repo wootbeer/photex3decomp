@@ -4,6 +4,7 @@
     python decomp/tools/photex.py GAME funcs           the functions -> decomp/GAME/functions.txt
     python decomp/tools/photex.py GAME list [address]  annotated disassembly -> build/GAME.lst, or one function
     python decomp/tools/photex.py GAME strings         the strings, with who uses them
+    python decomp/tools/photex.py GAME res             menus, dialogs and key tables, with their command numbers
     python decomp/tools/photex.py pod FILE [DIR]       list a .POD, or unpack it
 
 The programs are looked for in gamefiles/GAME, or in TV_DIR, FURY3_DIR, HELLBENDER_DIR and FURYEDIT_DIR.
@@ -23,7 +24,7 @@ GAMES = {
                         '8546c1e3b1b24def7e859e8c4729083f3b002014': 'v1.2, shareware'}),
     'hellbender': ('HELLBEND.EXE', {'cf4b2e345b7d363e4564434a41593c17e7abdc7d': 'CD-ROM, 4 September 1996 (the one we match)'}),
     'fury3': ('FURY3.EXE', {'64c42dd37cedf97cb9f7434c0386896f8f437a93': 'CD-ROM, 14 August 1995 (the one we match)'}),
-    'furyedit': ('FURYEDIT.EXE', {'c1897de62cfb82bf43769f1f1e8e0434f31f858f': 'the level editor of F!Zone, 18 April 1996 (only used for names)'}),
+    'furyedit': ('FURYEDIT.EXE', {'c1897de62cfb82bf43769f1f1e8e0434f31f858f': 'the level editor of F!Zone, 18 April 1996 (the one we match)'}),
 }
 game = None
 
@@ -175,6 +176,12 @@ def cmd_strings():
             use[t].add(f[bisect.bisect_right(f, a) - 1])
     for t in sorted(use):
         print('%05x %-60r %s' % (t, string_at(exe, t), ' '.join(names.get(a, '%05x' % a) for a in sorted(use[t]))))
+
+
+def cmd_res():
+    from pe import PE
+    from res import describe
+    print('\n'.join(describe(PE(exe_path()))))
 
 
 def cmd_pod(path, target=None):

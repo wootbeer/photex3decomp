@@ -1,4 +1,4 @@
-"""Finds the same function in the three games -> decomp/pairs.txt.
+"""Finds the same function in the three games -> decomp/pairs.txt, and in Fury3 and F!Zone's editor -> decomp/furyedit/pairs.txt.
 
     python decomp/tools/pair.py
 
@@ -15,8 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photex  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM  # noqa: E402
 
-GAMES = ('tv', 'fury3', 'hellbender')
-LIBRARY = {'tv': 0x506b0, 'fury3': 0x450602, 'hellbender': 0x4a9640}  # where the run-time library begins
+GAMES = ('tv', 'fury3', 'hellbender', 'furyedit')
+LIBRARY = {'tv': 0x506b0, 'fury3': 0x450602, 'hellbender': 0x4a9640,
+           'furyedit': 0x43f7a2}  # where the run-time library begins
 COMMON = (0x80, 0xff, 0x100, 0x8000, 0xffff, 0x10000)
 
 
@@ -148,11 +149,11 @@ def pair(A, B, rounds=14, na={}, nb={}):
 
 
 def main():
-    with multiprocessing.Pool(3) as pool:
+    with multiprocessing.Pool(4) as pool:
         loaded = pool.map(features, GAMES)
         f = [x[0] for x in loaded]
         n = [x[1] for x in loaded]
-        ft, fh, th = pool.starmap(pair, [(f[a], f[b], 14, n[a], n[b]) for a, b in ((1, 0), (1, 2), (0, 2))])
+        ft, fh, th, fe = pool.starmap(pair, [(f[a], f[b], 14, n[a], n[b]) for a, b in ((1, 0), (1, 2), (0, 2), (1, 3))])
     rows, bad = {}, 0
     for a, t in ft[0].items():
         h, h2 = fh[0].get(a), th[0].get(t)
@@ -172,6 +173,11 @@ def main():
         for r in rows:
             n = {names[k][a] for k, a in enumerate(r) if a in names[k]}
             out.write(' '.join('%6s' % ('%x' % a if a else '-') for a in r) + (' ' + '/'.join(sorted(n)) if n else '') + '\n')
+    with open(os.path.join(photex.ROOT, 'decomp', 'furyedit', 'pairs.txt'), 'w', newline='\n') as out:
+        out.write('# Made by pair.py. The same function in fury3 and furyedit, their instructions, then its name\n')
+        for a, b in sorted(fe[0].items(), key=lambda p: p[1]):
+            out.write(('%x %x %4d %4d %s' % (a, b, f[1][a][0], f[3][b][0], names[1].get(a) or names[3].get(b) or '')).rstrip() + '\n')
+    print(len(fe[0]), 'in Fury3 and the editor')
     print(len(rows), 'pairs,', sum(None not in r for r in rows), 'in all three;', bad, 'conflicts')
     print(len(ft[1]), len(fh[1]), len(th[1]), 'variables')
 

@@ -1,12 +1,61 @@
-F!Zone's editor
-===============
+F!Zone
+======
 
-`FURYEDIT.EXE`, the level editor of F!Zone (WizardWorks, 1996): 545,280 bytes, linked on 18 April 1996 with linker 2.55,
-the same as Fury3. It is Fury3's engine with an editor around it, and we use it only for names: put the installed
-F!Zone in `gamefiles/furyedit`. The FURY3.EXE that F!Zone installs is the one of the Fury3 CD, byte for byte.
+The target
+----------
+F!Zone (WizardWorks, 1996) is an add-on for Fury3: new levels, and the level editor. Of its programs two are Terminal
+Reality's:
 
-Of its functions before the run-time library, 496 pair with one of Fury3, 432 of them with the same number of
-instructions. `decomp/furyedit/symbols.txt` has the ones with a name.
+- `FURY3.EXE`: the one of the Fury3 CD, byte for byte. So F!Zone's game is Fury3's decomp ([FURY3.md](FURY3.md)); its
+  levels are data (`FURYSE\FURYSE.POD`, `FURYSE.VOX`).
+- `FURYEDIT.EXE`, the editor: 545,280 bytes, SHA-1 `c1897de62cfb82bf43769f1f1e8e0434f31f858f`, linked on 18 April 1996.
+  This is what is decompiled here. Code at 401000 (297,934 bytes), entry 44189b. It has its relocations, no debug
+  information. Put the installed F!Zone in `gamefiles/furyedit`.
+
+The compiler
+------------
+**Microsoft Visual C++ 2.x**, as for Fury3: the linker's version is 2.55 in both. Nothing is matched yet, it needs that
+compiler. Two things make it easier than FURY3.EXE:
+
+- It is not linked incrementally: no table of jumps, and hardly any free room between functions.
+- What it shares with Fury3 has to be matched only once, where the source did not change in the eight months between.
+
+What it is made of
+------------------
+Fury3's engine with an editor around it. Of its 671 functions before the run-time library (43f7a2):
+
+- 496 pair with one of Fury3, 430 of them with the same number of instructions: `decomp/furyedit/pairs.txt`, made by
+  `python decomp/tools/pair.py`.
+- 175 have no pair. Most are the editor's own; some are engine functions that changed or that the pairing could not tell
+  apart, and the texture mappers in assembly.
+
+`decomp/furyedit/symbols.txt` has the names. Those of the editor's own functions are ours, from its menus, dialogs and
+messages: `python decomp/tools/photex.py furyedit res` prints the menus and dialogs with their command numbers.
+
+The editor
+----------
+`windowProc` (4067f0) passes menu commands to `windowCommand` (426a70). That does the work itself or sets a mode
+(5c35e4) and a key (5c8a24, as if it had been typed). `editLevel` (418da0) is the editor's main loop: it turns the mode
+into a key and calls the tool for it. The program still has tools without a menu item, only a key.
+
+| Menu | Function |
+|---|---|
+| New Level | 4253e0 newLevel: 414f80 createLevelFiles, 4145e0 copyTerrain, 43f5c0 makeFractalGround |
+| Open Level | 424590 askOpenLevel, then 418da0 editLevel |
+| Build Custom Pod | 414a00 buildCustomPod |
+| Play Fury3 | 4251b0 playFury3: writes POD.INI and MISSION.INI, then starts FURY3.EXE |
+| Ground Altitude Editor | 41a3b0 groundAltitudeEditor |
+| Texture Placement Editor | 419de0 texturePlacementEditor |
+| Tunnel Editor | 41ed60 tunnelEditor |
+| Tunnel Segment Editor | 41b0b0 tunnelSegmentEditor |
+| Enemy Editor | 416da0 enemyEditor |
+| Place Enemies | 4186d0 placeEnemies |
+| Move/Delete Enemies | 41bf10 editEnemies |
+| Place PowerUps | 41d460 placePowerUps |
+| Move/Delete PowerUps | 41d840 editPowerUps |
+| Place Navigation Points | 41d170 navEditor |
+| (no item) | 41db30 textureAnimEditor |
+| (File Manager, a command without an item) | 412a70 fileManager: makes, unpacks and lists .PODs, describes a mission |
 
 What an enemy does
 ------------------

@@ -2,8 +2,8 @@ Decomp
 ======
 
 Needs Python 3 and `pip install capstone`. Copy the installed games to `gamefiles/tv` (the folder with GAME.EXE),
-`gamefiles/fury3` (FURY3.EXE) and `gamefiles/hellbender` (HELLBEND.EXE), or set `TV_DIR`, `FURY3_DIR` and
-`HELLBENDER_DIR` to them.
+`gamefiles/fury3` (FURY3.EXE), `gamefiles/furyedit` (F!Zone, FURYEDIT.EXE) and `gamefiles/hellbender` (HELLBEND.EXE),
+or set `TV_DIR`, `FURY3_DIR`, `FURYEDIT_DIR` and `HELLBENDER_DIR` to them.
 
 ```
 python decomp/tools/photex.py tv check         # is it a version we know?
@@ -14,7 +14,7 @@ python decomp/tools/photex.py tv strings       # the strings and who uses them
 python decomp/tools/photex.py pod FILE DIR     # unpack a .POD
 ```
 
-The same with `fury3`, `hellbender` and `furyedit` (F!Zone's editor, only for names).
+The same with `fury3`, `hellbender` and `furyedit` (F!Zone's editor). For the Windows programs `res` prints the menus and dialogs.
 
 Matching
 --------
@@ -35,6 +35,8 @@ python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a fu
 | `decomp/GAME/functions.txt` | The function map, made by `funcs` |
 | `decomp/tv/objects.txt` | The object files, written by hand |
 | `decomp/pairs.txt` | The same function in the three games, made by `python decomp/tools/pair.py` |
+| `decomp/furyedit/pairs.txt` | The same function in Fury3 and F!Zone's editor, made by it too |
+| `decomp/tools/res.py` | Reader for menus and dialogs |
 | `decomp/tools/le.py`, `pe.py` | Readers for the DOS and the Windows programs |
 | `src/tv/` | The C, by object file |
 | `decomp/tools/omf.py` | Reader for object files and libraries |

@@ -1,10 +1,11 @@
 # photex3decomp
-Decomp of Terminal Velocity, Fury3 and Hellbender, the games on Terminal Reality's Photex engine.
+Decomp of Terminal Velocity, Fury3, F!Zone and Hellbender, the games on Terminal Reality's Photex engine.
 
 | Game | State |
 |---|---|
-| Terminal Velocity 1.2 (DOS, 1995) | Mapped; matching begun: 203 of 1,028 functions |
+| Terminal Velocity 1.2 (DOS, 1995) | Mapped; matching begun: 264 of 1,028 functions |
 | Fury3 (Windows, 1995) | Mapped; nothing matched yet, needs the compiler |
+| F!Zone (Windows, 1996): its level editor; its game is Fury3's program | Mapped; nothing matched yet, needs Fury3's compiler |
 | Hellbender (Windows 95, 1996) | Mapped; nothing matched yet, needs the compiler |
 
 The first goal is C that compiles to the same bytes as the original programs. Ports come after that.
@@ -13,7 +14,7 @@ The first goal is C that compiles to the same bytes as the original programs. Po
 - [docs/TV.md](docs/TV.md): what we know of Terminal Velocity
 - [docs/FURY3.md](docs/FURY3.md): the same for Fury3
 - [docs/HELLBENDER.md](docs/HELLBENDER.md): the same for Hellbender
-- [docs/FURYEDIT.md](docs/FURYEDIT.md): F!Zone's level editor, for names
+- [docs/FURYEDIT.md](docs/FURYEDIT.md): the same for F!Zone and its level editor
 - [docs/NAMES.md](docs/NAMES.md): the manuals' terms, for names
 - [docs/PLAN.md](docs/PLAN.md): the plan
 

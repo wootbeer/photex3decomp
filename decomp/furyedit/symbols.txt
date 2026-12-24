@@ -99,3 +99,125 @@
 43dfc0 processPowerup # fury3 445990
 43e7b0 loadShadow # fury3 446590
 43ece0 waitKey # fury3 446b60
+
+# The editor's own functions. The names are ours, from its menus, dialogs and messages
+4051d0 openModelResponse # model.mr
+405200 closeModelResponse
+4067f0 windowProc
+410810 fileExists # in the .PODs or on the disk
+410b80 listTexture # with its .ACT
+410c40 listModel # and all its textures and part models
+410cf0 listLevel # every file a level needs
+411160 addToPodList # unless it is there already
+411290 writeIntoPod # one file; returns its size
+411470 buildPod # from a list of files
+411870 askPodName
+411900 moveLevelIntoPod
+411a50 moveMissionIntoPod
+411c10 extractPod
+412080 moveStartupIntoPod
+412230 catalogPod
+4123d0 describeLevel
+412960 describeMission
+412a70 fileManager
+4138b0 selectModelDialog
+4139d0 selectModel
+4139f0 drawMapTile
+413c10 drawTextureMap
+413ea0 pickPlace # on the map, with the mouse
+4145e0 copyTerrain
+414820 buildCustomPodDialog
+414a00 buildCustomPod
+414f80 createLevelFiles
+4157c0 buildTextureList
+415b90 drawCurrentTexture
+415ed0 addTexture # the current one, to the ground's or the tunnel's
+415fc0 findListTexture
+416070 removeUnusedTunnelTextures
+416160 removeUnusedGroundTextures
+416200 markRoutePoint
+416220 markRouteLine
+4162c0 markRoute # the line from one nav point to the next
+4163a0 saveFlightPath
+416460 addEnemyDialog
+4164d0 selectEnemyTemplateDialog
+416590 askAddEnemy
+4165b0 addEnemyDefinition
+416da0 enemyEditor
+417e30 drawEnemyPreview
+418270 askJumpToNav
+4184d0 setEditView # follows the ground, or looks down on it
+4186d0 placeEnemies
+418da0 editLevel
+419590 drawTextureTile
+4197a0 textureGround # by its height
+419d60 moveCursor
+419de0 texturePlacementEditor
+41a1e0 drawAltitudeCorner
+41a3b0 groundAltitudeEditor
+41a8d0 moveTunnelRest # all sections after this one
+41a920 pickObstacle
+41a9e0 createTunnelShape
+41b0b0 tunnelSegmentEditor
+41bdb0 viewEnemy
+41be70 moveEnemyToView
+41bf10 editEnemies # move and delete
+41c430 editNavPoint
+41ca10 deleteNavPoint
+41caa0 moveNavPoint
+41cb70 insertNavPoint
+41cd30 switchCheckpointToTarget
+41ce00 tuneNavPoint
+41d170 navEditor
+41d460 placePowerUps
+41d840 editPowerUps # move and delete
+41db30 textureAnimEditor
+41e020 viewTunnelMap
+41e3a0 createTunnel
+41e580 deleteTunnel
+41e620 moveTunnel
+41ea20 editTunnelAttributes
+41ed60 tunnelEditor
+41efe0 makeCityBlock
+41f270 makeRandomCity
+420730 writeTextureAnim
+424330 centerDialog
+424590 askOpenLevel
+424690 saveChangesDialog
+424720 askSaveChanges
+424740 askNewLevel
+424810 playCustomLevels
+424c30 selectPodsDialog
+424d10 selectPods
+424d30 playFury3Dialog
+4251b0 playFury3
+4251f0 newLevelDialog
+4253e0 newLevel
+4255b0 quickHelpDialog
+425660 warningDialog
+425710 aboutTerminalRealityDialog
+425770 aboutDialog
+426a70 windowCommand
+426f70 highScoreDialog
+4294a0 freePods
+42a390 readModSample
+438760 writeGround
+43bd50 writeLevelFile
+43bfe0 writeLevel
+43db00 waitKeyPress
+43ed40 userInputDialog
+43ee10 askUser
+43eed0 askLine
+43ef70 fractalNoise
+43ef90 fractalize
+43f410 smoothGround
+43f5c0 makeFractalGround
+40e420 dropPowerUp # by the chance in the enemy's definition
+412d90 readIniInt
+412dc0 readIni # Fury3's has other settings
+413320 writeIniInt
+413370 writeIni
+425e00 updateMenus # what can be chosen now
+429240 podHasFile
+429740 nextPodFile # of a folder and an extension
+43e140 addPowerUp
