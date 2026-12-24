@@ -30,7 +30,8 @@ void sub_29da0(int x, int y, int hollow)
     p[2] = color;
     p[3] = color;
     p[4] = black;
-    p = rows[y + 1] + x;
+    p = rows[y + 1];
+    p += x;
     *--p = black;
     if (!hollow)
         p[1] = color;
@@ -78,8 +79,8 @@ void sub_29f00(void)
             D_68198 = 114;
         }
     } else {
-        D_68198 = fixMul(boomZoom, D_64da0 * 256 / 320);
-        D_6819c = fixMul(boomZoom, D_64da4 * 192 / 200);
+        D_68198 = fixMul(D_64da0 * 256 / 320, boomZoom);
+        D_6819c = fixMul(D_64da4 * 192 / 200, boomZoom);
         D_68190 = (D_64da0 - D_68198) / 2;
         D_68194 = (D_64da4 - D_6819c) / 2;
     }
@@ -115,8 +116,8 @@ void sub_2a090(int x, int y, int z, int s, int c)
 
     dx = (x << 4) - (D_7cb04.x << 4) >> 4;
     dz = (z << 4) - (D_7cb04.z << 4) >> 4;
-    px = fixMul(c, dx) - fixMul(s, dz);
-    pz = fixMul(s, dx) + fixMul(c, dz);
+    px = fixMul(dx, c) - fixMul(dz, s);
+    pz = fixMul(dx, s) + fixMul(dz, c);
     px /= 4096;
     pz = -pz / 4096;
     if (D_64d08) {

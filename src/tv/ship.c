@@ -55,10 +55,10 @@ void sub_125e0(void)
     D_7cb14 += frameTime / 4;
     D_64cdc = D_7cb10;
     sub_11b60(&D_7cb04);
-    d = fixMul(frameTime, 500000);
-    D_7cb04.x += fixMul(D_7cb28, d);
-    D_7cb04.y += fixMul(D_7cb34, d);
-    D_7cb04.z += fixMul(D_7cb40, d);
+    d = fixMul(500000, frameTime);
+    D_7cb04.x += fixMul(d, D_7cb28);
+    D_7cb04.y += fixMul(d, D_7cb34);
+    D_7cb04.z += fixMul(d, D_7cb40);
     y = sub_3c940(D_7cb04.z, D_7cb04.x) + 65536;
     if (y > D_7cb04.y) {
         D_7cb04.y = y;

@@ -39,9 +39,9 @@ VEC viewPoint(VEC *p)
     x = p->x - viewX;
     y = p->y - viewY;
     z = p->z - viewZ;
-    v.x = fixMul(m00, x) + fixMul(m10, y) + fixMul(m20, z);
-    v.y = fixMul(m01, x) + fixMul(m11, y) + fixMul(m21, z);
-    v.z = fixMul(m02, x) + fixMul(m12, y) + fixMul(m22, z);
+    v.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+    v.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+    v.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
     v.x <<= viewShift;
     v.y <<= viewShift;
     v.z <<= viewShift;

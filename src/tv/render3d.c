@@ -81,7 +81,7 @@ int *sub_15820(int *p)
 /* Does a face with this normal look at the camera? */
 int sub_15880(int *p)
 {
-    return fixMul(p[0], viewX) + fixMul(p[1], viewY) + fixMul(p[2], viewZ) >= p[3] / 65536;
+    return fixMul(viewX, p[0]) + fixMul(viewY, p[1]) + fixMul(viewZ, p[2]) >= p[3] / 65536;
 }
 
 void sub_158e0(int n)
@@ -96,13 +96,13 @@ int sub_158f0(void)
 
 int sub_15900(int x, int y, int z)
 {
-    int n = -(fixMul(x, viewA) + fixMul(y, viewB) + fixMul(z, viewC));
+    int n = -(fixMul(viewA, x) + fixMul(viewB, y) + fixMul(viewC, z));
 
     if (n < 0)
         n = 0;
     if (n > 65535)
         n = 65535;
-    return (fixMul(n, 65535 - D_67884) + D_67884) & 65535;
+    return (fixMul(65535 - D_67884, n) + D_67884) & 65535;
 }
 
 int sub_15970(int a, int b)
@@ -112,7 +112,7 @@ int sub_15970(int a, int b)
     if (a < 0)
         a = -a;
     else
-        a = D_67800[a] + fixMul(b, D_67840[a] - D_67800[a]);
+        a = D_67800[a] + fixMul(D_67840[a] - D_67800[a], b);
     color = (a << 8) + a;
     color += a << 16;
     color += a << 24;
@@ -299,9 +299,9 @@ int *sub_16500(int *p)
 
 int *sub_16510(int *p)
 {
-    viewX = fixMul(p[1], viewX);
-    viewY = fixMul(p[1], viewY);
-    viewZ = fixMul(p[1], viewZ);
+    viewX = fixMul(viewX, p[1]);
+    viewY = fixMul(viewY, p[1]);
+    viewZ = fixMul(viewZ, p[1]);
     return p + 2;
 }
 

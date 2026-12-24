@@ -89,7 +89,7 @@ void loadSoundDriver(void)
     fseek(f, 12, 0);
     fread(s, 1, 79, f);
     fclose(f);
-    for (i = 0; i < 10; i++)
+    for (i = 0; 10 > i; i++)
         if (strcmp(s, D_680d0[i]) == 0) {
             found = i;
             break;
@@ -100,8 +100,8 @@ void loadSoundDriver(void)
         soundFlag = 0;
         musicFlag = 0;
     }
-    D_bd3a8 = found;
     D_7ced0 = D_680f8[found];
+    D_bd3a8 = found;
     D_7cec4 = D_68120[found];
 }
 

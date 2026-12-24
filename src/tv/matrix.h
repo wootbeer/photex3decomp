@@ -9,8 +9,12 @@ typedef struct {
 } VERTEX;
 
 int fixMul(int a, int b);
-#pragma aux fixMul = "imul edx" "shrd eax,edx,16" parm [eax] [edx] value [eax] modify [edx];
+#pragma aux fixMul = "imul edx" "shrd eax,edx,16" parm [edx] [eax] value [eax] modify [edx];
 
+/* a * 65536 / b, for a's sign and a positive b */
+int fixDiv(int a, int b);
+#pragma aux fixDiv = "cdq" "mov ecx,edx" "xor eax,edx" "xor edx,edx" "div ebx" "cmp eax,7fffh" "jb small" "mov eax,7fffh" \
+    "small: push eax" "xor eax,eax" "div ebx" "pop edx" "shrd eax,edx,16" "xor eax,ecx" parm [eax] [ebx] value [eax] modify [ecx edx];
 int mulDiv(int a, int b, int c);
 #pragma aux mulDiv = "imul edx" "idiv ebx" parm [eax] [edx] [ebx] value [eax] modify [edx];
 

@@ -437,8 +437,8 @@ void sub_2f010(void)
 
     loadScores();
     rank = -1;
-    score = D_7cee4 + D_7cef0 - D_7cee0;
     D_dddf8 = 0;
+    score = D_7cee4 + D_7cef0 - D_7cee0;
     for (i = 0; i < 5; i++)
         if (score > D_dc434[i].total) {
             rank = i;

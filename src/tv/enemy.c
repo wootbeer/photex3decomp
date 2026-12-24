@@ -178,9 +178,9 @@ VEC sub_245e0(ENEMY *e, ENEMYTYPE *t, int n)
     r.x = e->at.x;
     r.y = e->at.y;
     r.z = e->at.z;
-    r.x += fixMul(e->m[0], v.x) + fixMul(e->m[1], v.y) + fixMul(e->m[2], v.z);
-    r.y += fixMul(e->m[3], v.x) + fixMul(e->m[4], v.y) + fixMul(e->m[5], v.z);
-    r.z += fixMul(e->m[6], v.x) + fixMul(e->m[7], v.y) + fixMul(e->m[8], v.z);
+    r.x += fixMul(v.x, e->m[0]) + fixMul(v.y, e->m[1]) + fixMul(v.z, e->m[2]);
+    r.y += fixMul(v.x, e->m[3]) + fixMul(v.y, e->m[4]) + fixMul(v.z, e->m[5]);
+    r.z += fixMul(v.x, e->m[6]) + fixMul(v.y, e->m[7]) + fixMul(v.z, e->m[8]);
     return r;
 }
 
@@ -233,17 +233,17 @@ void sub_24c30(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     o.x = e->at.x;
     o.y = e->at.y;
     o.z = e->at.z;
-    turn = fixMul(frameTime, turn);
-    speed = fixMul(frameTime, speed);
+    turn = fixMul(turn, frameTime);
+    speed = fixMul(speed, frameTime);
     sinA = fixSin(e->pitch);
     cosA = fixCos(e->pitch);
     sinB = fixSin(e->bank);
     cosB = fixCos(e->bank);
     sinC = fixSin(e->heading);
     cosC = fixCos(e->heading);
-    x = fixMul(cosA, sinC);
+    x = fixMul(sinC, cosA);
     y = -sinA;
-    z = fixMul(cosA, cosC);
+    z = fixMul(cosC, cosA);
     dp = e->aim.x - e->pitch;
     dh = (e->aim.z << 16) - (e->heading << 16) >> 16;
     if (dh > 0x8000)
@@ -251,13 +251,13 @@ void sub_24c30(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     else if (dh < -0x8000)
         dh &= 0xffff;
     if (e->state != 203)
-        e->pitch += fixMul(turn, dp);
+        e->pitch += fixMul(dp, turn);
     if (e->state != 202)
-        e->bank = -fixMul(turn, dh) / 2;
-    e->heading = fixMul(turn, dh) + e->heading & 65535;
-    e->at.x += fixMul(x, speed);
-    e->at.y += fixMul(y, speed);
-    e->at.z += fixMul(z, speed);
+        e->bank = -fixMul(dh, turn) / 2;
+    e->heading = fixMul(dh, turn) + e->heading & 65535;
+    e->at.x += fixMul(speed, x);
+    e->at.y += fixMul(speed, y);
+    e->at.z += fixMul(speed, z);
     y = sub_3c940(e->at.z, e->at.x) + t->unknown98;
     if (y > e->at.y)
         e->at.y = y;
@@ -322,13 +322,13 @@ void sub_24f80(ENEMY *e, ENEMYTYPE *t)
     cosB = fixCos(e->bank);
     sinC = fixSin(e->heading);
     cosC = fixCos(e->heading);
-    x = fixMul(cosA, sinC);
+    x = fixMul(sinC, cosA);
     y = -sinA;
-    z = fixMul(cosA, cosC);
-    d = fixMul(frameTime, speed);
-    e->at.x += fixMul(x, d);
-    e->at.y += fixMul(y, d);
-    e->at.z += fixMul(z, d);
+    z = fixMul(cosC, cosA);
+    d = fixMul(speed, frameTime);
+    e->at.x += fixMul(d, x);
+    e->at.y += fixMul(d, y);
+    e->at.z += fixMul(d, z);
     if (sub_3c940(e->at.z, e->at.x) > e->at.y) {
         e->health = 0;
         sub_24e50(e, t);
@@ -452,15 +452,15 @@ void sub_25470(ENEMY *e, ENEMYTYPE *t)
         pitch += 0x8000;
         heading += 0x8000;
     }
-    turn = fixMul(frameTime, t->turnSpeed);
+    turn = fixMul(t->turnSpeed, frameTime);
     dh = heading - e->homeTurn.z;
     dp = pitch - e->homeTurn.x;
     if (dh > 0x8000)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->homeTurn.z = fixMul(turn, dh) + e->homeTurn.z & 65535;
-    e->homeTurn.x += fixMul(turn, dp);
+    e->homeTurn.z = fixMul(dh, turn) + e->homeTurn.z & 65535;
+    e->homeTurn.x += fixMul(dp, turn);
 }
 
 /* Its gun shoots */
@@ -478,15 +478,15 @@ void sub_25620(ENEMY *e, ENEMYTYPE *t)
         cosB = fixCos(0);
         sinC = fixSin(e->homeTurn.z);
         cosC = fixCos(e->homeTurn.z);
-        p.m[0] = fixMul(cosB, cosC) + fixMul(fixMul(sinB, sinA), sinC);
-        p.m[1] = fixMul(sinB, -cosC) + fixMul(fixMul(cosB, sinA), sinC);
-        p.m[2] = fixMul(cosA, sinC);
-        p.m[3] = fixMul(cosA, sinB);
-        p.m[4] = fixMul(cosA, cosB);
+        p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+        p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+        p.m[2] = fixMul(sinC, cosA);
+        p.m[3] = fixMul(sinB, cosA);
+        p.m[4] = fixMul(cosB, cosA);
         p.m[5] = -sinA;
-        p.m[6] = fixMul(cosB, -sinC) + fixMul(fixMul(sinB, sinA), cosC);
-        p.m[7] = fixMul(sinB, sinC) + fixMul(fixMul(cosB, sinA), cosC);
-        p.m[8] = fixMul(cosA, cosC);
+        p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+        p.m[7] = fixMul(sinC, sinB) + fixMul(cosC, fixMul(sinA, cosB));
+        p.m[8] = fixMul(cosC, cosA);
         p.at.x = e->at.x;
         p.at.y = e->at.y;
         p.at.z = e->at.z;
@@ -534,7 +534,7 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
 
 void sub_25db0(ENEMY *e)
 {
-    e->bank = fixMul(e->turn, frameTime) + e->bank & 65535;
+    e->bank = fixMul(frameTime, e->turn) + e->bank & 65535;
 }
 
 void sub_25de0(ENEMY *e, ENEMYTYPE *t)
@@ -592,7 +592,7 @@ void sub_25f10(ENEMY *e, ENEMYTYPE *t)
         e->isNear = 1;
         s = abs(fixSin(e->turn));
         e->turn += frameTime / 4;
-        r = fixMul(e->time, s / 4);
+        r = fixMul(s / 4, e->time);
         p->y = e->time + r;
     } else {
         e->isNear = 0;
@@ -677,8 +677,8 @@ void sub_262d0(ENEMY *e, int speed, int turn)
 {
     int dx, dy, dz, dp, db, dh;
 
-    speed = fixMul(speed, frameTime);
-    turn = fixMul(turn, frameTime);
+    speed = fixMul(frameTime, speed);
+    turn = fixMul(frameTime, turn);
     e->target.x = e->target.x << 4 >> 4;
     e->target.z = e->target.z << 4 >> 4;
     dx = DELTA(e->target.x, e->home.x);
@@ -693,12 +693,12 @@ void sub_262d0(ENEMY *e, int speed, int turn)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->home.x = fixMul(speed, dx) + e->home.x << 4 >> 4;
-    e->home.y = fixMul(speed, dy) + e->home.y << 4 >> 4;
-    e->home.z = fixMul(speed, dz) + e->home.z << 4 >> 4;
-    e->homeTurn.x += fixMul(turn, dp);
-    e->homeTurn.y = fixMul(turn, db) + e->homeTurn.y & 65535;
-    e->homeTurn.z = fixMul(turn, dh) + e->homeTurn.z & 65535;
+    e->home.x = fixMul(dx, speed) + e->home.x << 4 >> 4;
+    e->home.y = fixMul(dy, speed) + e->home.y << 4 >> 4;
+    e->home.z = fixMul(dz, speed) + e->home.z << 4 >> 4;
+    e->homeTurn.x += fixMul(dp, turn);
+    e->homeTurn.y = fixMul(db, turn) + e->homeTurn.y & 65535;
+    e->homeTurn.z = fixMul(dh, turn) + e->homeTurn.z & 65535;
 }
 
 /* Stays where it is; only the gun turns */
@@ -775,7 +775,7 @@ void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
         z = e->at.z - (n << 20);
         e->at.x = a.x + mulDiv(b.x - a.x, z, 0x100000);
         e->at.y = a.y + mulDiv(b.y - a.y, z, 0x100000);
-        e->at.z -= fixMul(frameTime, speed);
+        e->at.z -= fixMul(speed, frameTime);
         if (e->at.z <= 0)
             e->health = 0;
         e->clock += frameTime;
@@ -792,8 +792,8 @@ void logicTakeoff(ENEMY *e)
     if (!e->state)
         e->state = 400;
     if (e->state == 400) {
-        e->at.y += fixMul(frameTime, 0x40000);
-        e->heading += fixMul(frameTime, 0x1000);
+        e->at.y += fixMul(0x40000, frameTime);
+        e->heading += fixMul(0x1000, frameTime);
         if (e->at.y > D_67888 * 2)
             e->health = 0;
     }
@@ -810,13 +810,13 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
     if (e->state == 0) {
         e->state = 500;
         e->at.y = D_67888 / 2 + y;
-        e->at.x += fixMul(0x800000, rand() - 0x4000);
-        e->at.z += fixMul(0x800000, rand() - 0x4000);
+        e->at.x += fixMul(rand() - 0x4000, 0x800000);
+        e->at.z += fixMul(rand() - 0x4000, 0x800000);
     }
-    e->at.y -= fixMul(frameTime, 64 << 16);
-    e->pitch += fixMul(frameTime, 65536);
-    e->heading += fixMul(frameTime, 0x4000);
-    e->bank += fixMul(frameTime, 0x4000);
+    e->at.y -= fixMul(64 << 16, frameTime);
+    e->pitch += fixMul(65536, frameTime);
+    e->heading += fixMul(0x4000, frameTime);
+    e->bank += fixMul(0x4000, frameTime);
     if (y >= e->at.y) {
         e->state = 0;
         o.at.x = e->at.x + t->tip.x;
@@ -872,9 +872,9 @@ void sub_277a0(ENEMY *e, ENEMYTYPE *t)
         angle = rand() * 2;
         s = fixSin(angle);
         c = fixCos(angle);
-        r = fixMul(48 << 16, rand() * 2);
-        to.x = fixMul(c, r);
-        to.z = fixMul(s, r);
+        r = fixMul(rand() * 2, 48 << 16);
+        to.x = fixMul(r, c);
+        to.z = fixMul(r, s);
         to.y = sub_3c940(to.z, to.x);
         e->clock -= period;
         sub_1bd70(&at, &to, item, 1, size * 2);
@@ -894,7 +894,7 @@ void logicMissile(ENEMY *e, ENEMYTYPE *t)
         playSoundAt("missile.wav", 2, &at);
     }
     if (e->state == 700) {
-        e->at.y += fixMul(frameTime, 0x400000);
+        e->at.y += fixMul(0x400000, frameTime);
         if (e->at.y > D_67888 * 2) {
             e->state = 0;
             e->at.y = sub_3c940(e->at.z, e->at.x);
@@ -915,7 +915,7 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
         e->state = 800;
     }
     e->clock += frameTime / 8;
-    e->at.y = fixMul(t->size / 4, fixSin(e->clock)) + e->home.y;
+    e->at.y = fixMul(fixSin(e->clock), t->size / 4) + e->home.y;
     e->heading += frameTime / 8;
 }
 
@@ -956,8 +956,8 @@ void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
     if (!e->state)
         e->state = 400;
     if (e->state == 400) {
-        e->at.y += fixMul(frameTime, 0x40000);
-        e->heading += fixMul(frameTime, 0x1000);
+        e->at.y += fixMul(0x40000, frameTime);
+        e->heading += fixMul(0x1000, frameTime);
         if (e->at.y > sub_3c940(e->at.z, e->at.x) + D_67888 / 2) {
             t->behaviour = 29;
             e->state = 0;
@@ -983,13 +983,13 @@ void logicHelicopter(ENEMY *e, ENEMYTYPE *t)
         e->state = 400;
     }
     if (e->state == 400) {
-        e->at.y += fixMul(frameTime, 0x40000);
-        e->heading += fixMul(frameTime, 0x1000);
+        e->at.y += fixMul(0x40000, frameTime);
+        e->heading += fixMul(0x1000, frameTime);
         y = sub_3c940(e->at.z, e->at.x);
         if (D_67888 / 8 + y >= e->at.y)
             return;
         e->state = 200;
-        e->time = fixMul(0x100000, rand() * 2);
+        e->time = fixMul(rand() * 2, 0x100000);
         return;
     }
     e->time += frameTime;
@@ -1043,9 +1043,9 @@ void logicForwardDrive(ENEMY *e, ENEMYTYPE *t)
     e->pitch = 0;
     e->bank = 0;
     sub_27f30(e);
-    d = fixMul(t->frame, frameTime);
-    e->at.x += fixMul(e->m[2], d);
-    e->at.z += fixMul(e->m[8], d);
+    d = fixMul(frameTime, t->frame);
+    e->at.x += fixMul(d, e->m[2]);
+    e->at.z += fixMul(d, e->m[8]);
     e->at.y = t->height + sub_3c940(e->at.z, e->at.x);
 }
 
@@ -1062,7 +1062,7 @@ void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
             return;
         e->state = 500;
     }
-    e->at.y -= fixMul(frameTime, 32 << 16);
+    e->at.y -= fixMul(32 << 16, frameTime);
     if (y >= e->at.y) {
         e->state = 0;
         o.at.x = e->at.x + t->tip.x;

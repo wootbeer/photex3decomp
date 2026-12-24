@@ -201,7 +201,7 @@ void sub_3c500(int x, int z)
     x &= 255;
     z &= 255;
     for (i = 0; i < objectCount; i++)
-        if (x == D_102bac[i].x && z == D_102bac[i].z)
+        if (x == D_102bac[i].x && D_102bac[i].z == z)
             sub_1e410(&objects[i]);
 }
 

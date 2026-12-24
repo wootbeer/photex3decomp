@@ -46,11 +46,11 @@ void sub_29730(char *name)
             D_b46e4[11].at = 0;
             D_b46e4[11].rate = D_db074[n].rate;
             D_b46e4[11].size = D_db074[n].size;
-            D_b46e4[11].volume = fixMul(soundVolume, 63);
-            D_b46e4[11].volumes[0] = fixMul(soundVolume, 63);
-            D_b46e4[11].volumes[1] = fixMul(soundVolume, 63);
-            D_b46e4[11].volumes[2] = fixMul(soundVolume, 63);
-            D_b46e4[11].volumes[3] = fixMul(soundVolume, 63);
+            D_b46e4[11].volume = fixMul(63, soundVolume);
+            D_b46e4[11].volumes[0] = fixMul(63, soundVolume);
+            D_b46e4[11].volumes[1] = fixMul(63, soundVolume);
+            D_b46e4[11].volumes[2] = fixMul(63, soundVolume);
+            D_b46e4[11].volumes[3] = fixMul(63, soundVolume);
             D_b46e4[11].loop = 0;
         }
     }
@@ -75,11 +75,11 @@ void sub_29a90(void *data, int size, int rate)
         D_b46e4[i].rate = rate;
         D_b46e4[i].size = size;
         D_b46e4[i].at = 0;
-        D_b46e4[i].volume = fixMul(soundVolume, 63);
-        D_b46e4[i].volumes[0] = fixMul(soundVolume, 31);
-        D_b46e4[i].volumes[1] = fixMul(soundVolume, 31);
-        D_b46e4[i].volumes[2] = fixMul(soundVolume, 0);
-        D_b46e4[i].volumes[3] = fixMul(soundVolume, 0);
+        D_b46e4[i].volume = fixMul(63, soundVolume);
+        D_b46e4[i].volumes[0] = fixMul(31, soundVolume);
+        D_b46e4[i].volumes[1] = fixMul(31, soundVolume);
+        D_b46e4[i].volumes[2] = fixMul(0, soundVolume);
+        D_b46e4[i].volumes[3] = fixMul(0, soundVolume);
         D_b46e4[i].loop = 1;
     }
 }

@@ -37,8 +37,8 @@ void sub_3b520(CORNER *p)
         p->scale = 0x7fffffff / z;
     else
         p->scale = 0x7fffffff;
-    p->u = fixMul(p->scale, p->u >> 8);
-    p->v = fixMul(p->scale, p->v >> 8);
+    p->u = fixMul(p->u >> 8, p->scale);
+    p->v = fixMul(p->v >> 8, p->scale);
 }
 
 void sub_3b570(void)

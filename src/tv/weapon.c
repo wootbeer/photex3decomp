@@ -483,7 +483,7 @@ void sub_1a030(void)
             at.x = p[i].at.x;
             at.y = p[i].at.y;
             at.z = p[i].at.z;
-            p[i].time += fixMul(p[i].speed, frameTime);
+            p[i].time += fixMul(frameTime, p[i].speed);
             if (p[i].time > p[i].end)
                 p[i].end = 0;
             else
@@ -604,10 +604,10 @@ void sub_1b490(int a, int b, int c)
     int d;
 
     p = *(PLACE *)&D_7cb04;
-    d = fixMul(frameTime, 0x200000);
-    p.at.x -= fixMul(D_7cb28, d);
-    p.at.y -= fixMul(D_7cb34, d);
-    p.at.z -= fixMul(D_7cb40, d);
+    d = fixMul(0x200000, frameTime);
+    p.at.x -= fixMul(d, D_7cb28);
+    p.at.y -= fixMul(d, D_7cb34);
+    p.at.z -= fixMul(d, D_7cb40);
     p.at.x += D_7cb28 / 2;
     p.at.y += D_7cb34 / 2;
     p.at.z += D_7cb40 / 2;
@@ -689,8 +689,8 @@ BOMB *sub_1bd70(VEC *from, VEC *to, int hit, int owner, int speed)
     p->vz = p->vx;
     s = fixSin(p->heading);
     c = fixCos(p->heading);
-    p->vx = fixMul(s, p->vx);
-    p->vz = fixMul(c, p->vz);
+    p->vx = fixMul(p->vx, s);
+    p->vz = fixMul(p->vz, c);
     p->vy = vy * 256.0;
     p->at.x = from->x;
     p->at.y = from->y;
@@ -714,10 +714,10 @@ void sub_1bee0(void)
     for (i = 0; i < 64; i++) {
         p = &D_a6c10[i];
         if (p->speed) {
-            p->vy += fixMul(frameTime, p->gravity);
-            p->at.x += fixMul(frameTime, p->vx);
-            p->at.y += fixMul(frameTime, p->vy);
-            p->at.z += fixMul(frameTime, p->vz);
+            p->vy += fixMul(p->gravity, frameTime);
+            p->at.x += fixMul(p->vx, frameTime);
+            p->at.y += fixMul(p->vy, frameTime);
+            p->at.z += fixMul(p->vz, frameTime);
             at.x = p->at.x;
             at.y = p->at.y;
             at.z = p->at.z;
@@ -792,12 +792,12 @@ void sub_1c0b0(VEC *at, unsigned kind)
             break;
         }
         b = rand() * 2;
-        p->speed.x = fixMul(fixCos(b), 1000000);
-        p->speed.z = fixMul(fixSin(b), 1000000);
-        p->speed.y = fixMul(fixSin(a), 1000000);
+        p->speed.x = fixMul(1000000, fixCos(b));
+        p->speed.z = fixMul(1000000, fixSin(b));
+        p->speed.y = fixMul(1000000, fixSin(a));
         c = fixCos(a);
-        p->speed.x = fixMul(c, p->speed.x);
-        p->speed.z = fixMul(c, p->speed.z);
+        p->speed.x = fixMul(p->speed.x, c);
+        p->speed.z = fixMul(p->speed.z, c);
         p->turn.x = p->turn.y = p->turn.z = 0;
         p->spin.x = rand() * 4 - 65536;
         p->spin.y = rand() * 4 - 65536;
@@ -828,11 +828,11 @@ void sub_1c220(PART *p)
             v.x = -v.x;
             v.y = -v.y;
             v.z = -v.z;
-            d = fixMul(v.x, n.x) + fixMul(v.y, n.y) + fixMul(v.z, n.z);
+            d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
             d *= 2;
-            r.x = fixMul(n.x, d) - v.x;
-            r.y = fixMul(n.y, d) - v.y;
-            r.z = fixMul(n.z, d) - v.z;
+            r.x = fixMul(d, n.x) - v.x;
+            r.y = fixMul(d, n.y) - v.y;
+            r.z = fixMul(d, n.z) - v.z;
             p->speed.x = r.x;
             p->speed.y = r.y;
             p->speed.z = r.z;
@@ -853,11 +853,11 @@ void sub_1c220(PART *p)
             v.x = -v.x;
             v.y = -v.y;
             v.z = -v.z;
-            d = fixMul(v.x, n.x) + fixMul(v.y, n.y) + fixMul(v.z, n.z);
+            d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
             d *= 2;
-            r.x = fixMul(n.x, d) - v.x;
-            r.y = fixMul(n.y, d) - v.y;
-            r.z = fixMul(n.z, d) - v.z;
+            r.x = fixMul(d, n.x) - v.x;
+            r.y = fixMul(d, n.y) - v.y;
+            r.z = fixMul(d, n.z) - v.z;
             p->speed.x = r.x;
             p->speed.y = r.y;
             p->speed.z = r.z;
@@ -875,13 +875,13 @@ void sub_1c470(void)
     p = D_a6030;
     for (i = 0; i < 32; i++, p++)
         if (p->time) {
-            p->speed.y += fixMul(frameTime, p->gravity);
-            p->at.x += fixMul(frameTime, p->speed.x);
-            p->at.y += fixMul(frameTime, p->speed.y);
-            p->at.z += fixMul(frameTime, p->speed.z);
-            p->turn.x += fixMul(frameTime, p->spin.x);
-            p->turn.y += fixMul(frameTime, p->spin.y);
-            p->turn.z += fixMul(frameTime, p->spin.z);
+            p->speed.y += fixMul(p->gravity, frameTime);
+            p->at.x += fixMul(p->speed.x, frameTime);
+            p->at.y += fixMul(p->speed.y, frameTime);
+            p->at.z += fixMul(p->speed.z, frameTime);
+            p->turn.x += fixMul(p->spin.x, frameTime);
+            p->turn.y += fixMul(p->spin.y, frameTime);
+            p->turn.z += fixMul(p->spin.z, frameTime);
             sub_1c220(p);
             place.at.x = p->at.x;
             place.at.y = p->at.y;
@@ -952,9 +952,9 @@ void sub_1cb00(VEC *at, int size)
     int i;
 
     for (i = 0; i < 10; i++) {
-        p.at.x = at->x + fixMul(rand() - 16384, size * 4);
-        p.at.y = at->y + fixMul(rand() - 16384, size * 4);
-        p.at.z = at->z + fixMul(rand() - 16384, size * 4);
+        p.at.x = at->x + fixMul(size * 4, rand() - 16384);
+        p.at.y = at->y + fixMul(size * 4, rand() - 16384);
+        p.at.z = at->z + fixMul(size * 4, rand() - 16384);
         sub_19860(&p.at, size * 2, 2, 0);
     }
     p.at.x = at->x;

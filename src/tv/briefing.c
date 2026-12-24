@@ -36,17 +36,19 @@ void sub_4b5e0(void);
 
 void sub_49c40(void)
 {
+    int v791;
     int i;
     unsigned c;
 
     if (!D_67770) {
         for (i = 0; i < 64000; i++) {
             c = D_7cfd0[i];
-            c = D_95d24[c];
+            v791 = D_95d24[c];
+            c = v791;
             D_7cfd0[i] = D_93574[c];
         }
     } else {
-        for (i = 0; i < 64000; i++) {
+        for (i = 0; 64000 > i; i++) {
             c = D_7cfd0[i];
             D_7cfd0[i] = D_93574[c];
         }
@@ -147,7 +149,7 @@ void sub_4b5e0(void)
     b = readModelVertices(D_7cf50);
     D_7cfe4 = 0;
     D_7cfe8 = 0;
-    D_7cfec = fixMul(0x18000, -b.size);
+    D_7cfec = fixMul(-b.size, 0x18000);
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;

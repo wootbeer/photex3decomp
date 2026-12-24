@@ -525,8 +525,8 @@ void sub_156a0(void)
         width = gamePIXX;
         height = gamePIXY * 3 / 5;
     } else {
-        width = fixMul(boomZoom, gamePIXX - 1);
-        height = fixMul(boomZoom, gamePIXY - 1);
+        width = fixMul(gamePIXX - 1, boomZoom);
+        height = fixMul(gamePIXY - 1, boomZoom);
     }
     left = (gamePIXX - width) / 2;
     right = gamePIXX - left;

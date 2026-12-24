@@ -218,15 +218,15 @@ void sub_4cea0(int *packet)
     cosB = fixCos(packet[5]);
     sinC = fixSin(packet[6]);
     cosC = fixCos(packet[6]);
-    p.m[0] = fixMul(cosB, cosC) + fixMul(fixMul(sinB, sinA), sinC);
-    p.m[1] = fixMul(sinB, -cosC) + fixMul(fixMul(cosB, sinA), sinC);
-    p.m[2] = fixMul(cosA, sinC);
-    p.m[3] = fixMul(cosA, sinB);
-    p.m[4] = fixMul(cosA, cosB);
+    p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+    p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+    p.m[2] = fixMul(sinC, cosA);
+    p.m[3] = fixMul(sinB, cosA);
+    p.m[4] = fixMul(cosB, cosA);
     p.m[5] = -sinA;
-    p.m[6] = fixMul(cosB, -sinC) + fixMul(fixMul(sinB, sinA), cosC);
-    p.m[7] = fixMul(sinB, sinC) + fixMul(fixMul(cosB, sinA), cosC);
-    p.m[8] = fixMul(cosA, cosC);
+    p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+    p.m[7] = fixMul(sinC, sinB) + fixMul(cosC, fixMul(sinA, cosB));
+    p.m[8] = fixMul(cosC, cosA);
     sub_19070(&p, packet[8], packet[9], packet[10], packet[7]);
 }
 
@@ -236,12 +236,12 @@ void sub_4d050(void)
 
     for (i = 0; i < D_68a80; i++)
         if (i != D_68a7c) {
-            D_113ffc[i].at[0] += fixMul(frameTime, D_113ffc[i].speed[0]);
-            D_113ffc[i].at[1] += fixMul(frameTime, D_113ffc[i].speed[1]);
-            D_113ffc[i].at[2] += fixMul(frameTime, D_113ffc[i].speed[2]);
-            D_113ffc[i].at[3] += fixMul(frameTime, D_113ffc[i].speed[3]);
-            D_113ffc[i].at[4] += fixMul(frameTime, D_113ffc[i].speed[4]);
-            D_113ffc[i].at[5] += fixMul(frameTime, D_113ffc[i].speed[5]);
+            D_113ffc[i].at[0] += fixMul(D_113ffc[i].speed[0], frameTime);
+            D_113ffc[i].at[1] += fixMul(D_113ffc[i].speed[1], frameTime);
+            D_113ffc[i].at[2] += fixMul(D_113ffc[i].speed[2], frameTime);
+            D_113ffc[i].at[3] += fixMul(D_113ffc[i].speed[3], frameTime);
+            D_113ffc[i].at[4] += fixMul(D_113ffc[i].speed[4], frameTime);
+            D_113ffc[i].at[5] += fixMul(D_113ffc[i].speed[5], frameTime);
         }
 }
 
@@ -309,13 +309,17 @@ void sub_4d5c0(int *packet)
 
 void sub_4d680(int *packet)
 {
+    int v32;
+    int v764;
     VEC at;
 
-    if (packet[2] < D_68158[packet[1]].health)
+    if (D_68158[packet[1]].health > packet[2])
         D_68158[packet[1]].health = packet[2];
-    at.x = D_68158[packet[1]].at.x;
+    v764 = D_68158[packet[1]].at.x;
+    at.x = v764;
     at.y = D_68158[packet[1]].at.y;
-    at.z = D_68158[packet[1]].at.z;
+    v32 = D_68158[packet[1]].at.z;
+    at.z = v32;
     sub_29290(&at, packet[3]);
 }
 

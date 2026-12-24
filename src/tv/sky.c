@@ -214,11 +214,11 @@ void sub_180b0(void)
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
-        vz = fixMul(m02, x) + fixMul(m12, y) + fixMul(m22, z);
+        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
-            vy = fixMul(m01, x) + fixMul(m11, y) + fixMul(m21, z);
+            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
             if (vy > -vz && vy < vz) {
-                vx = fixMul(m00, x) + fixMul(m10, y) + fixMul(m20, z);
+                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
                 if (vx > -vz && vx < vz) {
                     sx = centerX + mulDiv(vx, scaleX, vz);
                     sy = centerY + mulDiv(vy, scaleY, vz);
