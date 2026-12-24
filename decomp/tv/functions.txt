@@ -43,7 +43,8 @@
 137d2 137d7     5  13 sub_137d2
 
 # 137e0 font_fog
-137e0 13801    33   - sub_137e0
+137e0 13800    32   - sub_137e0
+13800 13801     1   0 sub_13800
 13810 13893   131   1 sub_13810
 138a0 13a79   473   1 sub_138a0
 13a80 13a9a    26   1 sub_13a80
@@ -187,7 +188,8 @@
 1bab0 1bd62   690   1 sub_1bab0
 1bd70 1bedf   367   2 sub_1bd70
 1bee0 1c013   307   1 sub_1bee0
-1c020 1c0a2   130   5 sub_1c020
+1c020 1c040    32   5 sub_1c020
+1c040 1c0a2    98   0 sub_1c040
 1c0b0 1c21b   363   3 sub_1c0b0
 1c220 1c470   592   1 sub_1c220
 1c470 1c597   295   1 sub_1c470
@@ -395,7 +397,8 @@
 2a240 2a45c   540   1 sub_2a240
 2a460 2a4b1    81   1 sub_2a460
 2a4c0 2a798   728   3 sub_2a4c0
-2a7a0 2a7b1    17   - sub_2a7a0
+2a7a0 2a7b0    16   - sub_2a7a0
+2a7b0 2a7b1     1   0 sub_2a7b0
 
 # 2a7c0 mouse
 2a7c0 2a820    96   1 sub_2a7c0

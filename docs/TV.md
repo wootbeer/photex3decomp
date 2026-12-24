@@ -21,6 +21,10 @@ later. Compared so far: "10.0 Limited Availability", the pre-release of March 19
 - Its compiler gives the same bytes for most of the C tried (below). Where the program keeps floating-point constants in
   registers (`initSinTables`, `unitVectorFloat`), it reads them from memory each time, with every option tried.
 
+- In 17 functions so far it gives the same instructions in another order: mostly `lea eax, [ebx+8]; push eax; lea esi, [ebx+24]`
+  where the program has both `lea` first. That is its scheduler; sixteen ways to write the C changed nothing. `match.py` calls
+  them ORDER and counts them apart. They should match with the right compiler; nothing proves it yet.
+
 The options that fit: `/4s /oatx /fpi87 /fp3`. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
 
 What the code shows of the options:
@@ -29,6 +33,10 @@ What the code shows of the options:
 - Optimised: `strcpy`, `strlen` and `strchr` inline, variables kept in registers, loops turned round.
 - Functions and some loops start at 16 bytes, filled with `lea eax, [eax+0]`, `mov edx, edx`.
 - No stack checks.
+- A call that is the last thing in a function becomes a jump, and no jump at all if the function called is the next one. So
+  `sub_1c020` runs on into `sub_1c040`, and `sub_137e0`, `sub_17b40` and `sub_2a7a0` into empty functions. Such functions can
+  only match with their neighbours in the same file, in the same order.
+- A loop over a table by `p[i]`, where `p` is a local that holds its address, compares with the table's end; `p++` keeps `i`.
 
 Object files
 ------------

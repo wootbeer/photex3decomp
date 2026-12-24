@@ -1,19 +1,27 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d64, D_7cfb8;
+extern int D_64d64, D_64e6c, D_7cfb8, D_e37e8;
+int sub_13810();
 int sub_13c10();
 int sub_14910();
-int sub_14a80();
-int sub_14b30();
-int sub_14be0();
+int sub_14d90();
 int sub_15040();
 int sub_152d0();
+int sub_156a0();
+void sub_13800();
+int sub_14720();
+void sub_14ff0();
 void sub_15280();
 
-extern unsigned char D_95b74[256], D_65770[][64], D_7cb44[768], D_94674[4096];
+extern unsigned char D_95b74[256], D_65770[][64], D_7cb44[256][3], D_94674[4096];
 extern void *D_9e22c;
 extern int D_95774[256];
+extern unsigned char D_65f70[][64], D_94574[256], D_95574[256], D_95674[256], D_95e24[32][32][32];
+extern unsigned char *D_7cfd0, *D_9e228;
+typedef struct { unsigned short offset, segment; } DOSMEM;
+extern DOSMEM D_9e224;
+DOSMEM sub_50230(int size);
 
 void sub_137e0(void)
 {
@@ -21,12 +29,51 @@ void sub_137e0(void)
 
     for (i = 0; i < 256; i++)
         D_95b74[i] = i;
+    sub_13800();
+}
+
+void sub_13800(void)
+{
+}
+
+int sub_13810(void)
+{
+    printf("Allocating frame buffer from DOS memory pool\n");
+    if (!D_9e224.segment) {
+        D_9e224 = sub_50230(153600);
+        if (!D_9e224.segment)
+            return 0;
+    }
+    D_7cfd0 = (unsigned char *)(D_9e224.segment << 4);
+    if (D_64e6c)
+        D_9e228 = malloc(614400);
+    else
+        D_9e228 = malloc(256000);
+    if (!D_9e228)
+        return 0;
+    return 1;
 }
 
 void sub_13a80(void)
 {
     free(D_9e22c);
     D_9e22c = 0;
+}
+
+void drawText(unsigned char *s, int left, int y)
+{
+    int i, c, x = left, n = strlen(s);
+
+    for (i = 0; i < n; i++) {
+        c = s[i];
+        if (c >= 32 && c < 128) {
+            x += sub_14720(c, x, y);
+            if (x > D_64da0) {
+                x = left;
+                y += 8;
+            }
+        }
+    }
 }
 
 void sub_13cb0(unsigned char *s, int x, int y, int c)
@@ -48,6 +95,70 @@ int sub_13d00(unsigned char *s)
     return n;
 }
 
+/* A line, in the colour D_7cfb8 */
+void sub_13d40(int x1, int y1, int x2, int y2)
+{
+    int i, t, d, dx, dy, step = 1;
+    unsigned char *p, color = D_93574[D_7cfb8 & 255];
+
+    if (y1 > y2) {
+        t = x1;
+        x1 = x2;
+        x2 = t;
+        t = y1;
+        y1 = y2;
+        y2 = t;
+    }
+    dx = x2 - x1;
+    dy = y2 - y1;
+    if (dx < 0) {
+        step = -1;
+        dx = -dx;
+    }
+    p = rows[y1] + x1;
+    if (dx > dy) {
+        d = dy * 2 - dx;
+        for (i = 0; i <= dx; i++) {
+            *p = color;
+            if (d > 0) {
+                p += D_64da0;
+                d -= dx;
+            }
+            p += step;
+            d += dy;
+        }
+    } else {
+        d = dx * 2 - dy;
+        for (i = 0; i <= dy; i++) {
+            *p = color;
+            if (d > 0) {
+                p += step;
+                d -= dy;
+            }
+            p += D_64da0;
+            d += dx;
+        }
+    }
+}
+
+/* The colour of the palette nearest to this one */
+int sub_13e00(int r, int g, int b, int from, int to)
+{
+    int i, dr, dg, db, d, best, min = 9999999;
+
+    for (i = from; i <= to; i++) {
+        dr = abs(r - D_7cb44[i][0]);
+        dg = abs(g - D_7cb44[i][1]);
+        db = abs(b - D_7cb44[i][2]);
+        d = dr * 30 + dg * 59 + db * 11;
+        if (d < min) {
+            min = d;
+            best = i;
+        }
+    }
+    return best;
+}
+
 void loadPalette(char *name)
 {
     FILE *f = openFile("art", name, "rb");
@@ -56,6 +167,31 @@ void loadPalette(char *name)
         fatalError("Unable to open VGA palette");
     fread(D_7cb44, 768, 1, f);
     fclose(f);
+}
+
+int sub_14720(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p, *from;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > D_64da0 - 8)
+        return 0;
+    if (y > D_64da4 - 8)
+        return 0;
+    p = rows[y] + x;
+    from = D_65f70[c - 32];
+    width = *from++;
+    for (j = 0; j < 8; j++) {
+        for (i = 0; i < width; i++)
+            *p++ = D_93574[*from++];
+        *p = 0;
+        p += D_64da0 - width;
+    }
+    return width + 1;
 }
 
 void sub_147e0(int x, int y)
@@ -73,6 +209,17 @@ void sub_14810(int x, int y, int z)
     unsigned char *p = rows[sy >> 16] + (sx >> 16);
 
     *p = D_93574[D_7cfb8 & 255];
+}
+
+void sub_14870(int x, int y, int z)
+{
+    int sx, sy;
+
+    if (x <= z && x >= -z && y <= z && y >= -z) {
+        sx = centerX + mulDiv(x, scaleX, z);
+        sy = centerY + mulDiv(y, scaleY, z);
+        sub_147e0(sx >> 16, sy >> 16);
+    }
 }
 
 void sub_148e0(int y)
@@ -93,6 +240,90 @@ int textWidth(unsigned char *s)
         p++;
     }
     return n;
+}
+
+int sub_14a80(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p, *from, b;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > D_64da0 - 8)
+        return 0;
+    if (y > D_64da4 - 8)
+        return 0;
+    p = rows[y] + x;
+    from = D_65f70[c - 32];
+    width = *from++;
+    for (j = 0; j < 8; j++) {
+        for (i = 0; i < width; i++, p++) {
+            b = *from;
+            if (b)
+                *p = D_93574[b + 32];
+            from++;
+        }
+        p += D_64da0 - width;
+    }
+    return width + 1;
+}
+
+int sub_14b30(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p, *from, b;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > D_64da0 - 8)
+        return 0;
+    if (y > D_64da4 - 8)
+        return 0;
+    p = rows[y] + x;
+    from = D_65f70[c - 32];
+    width = *from++;
+    for (j = 0; j < 8; j++) {
+        for (i = 0; i < width; i++, p++) {
+            b = *from;
+            if (b)
+                *p = D_93574[b + 32];
+            from++;
+        }
+        p += D_64da0 - width;
+    }
+    return width + 1;
+}
+
+int sub_14be0(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p, *from, b;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > D_64da0 - 8)
+        return 0;
+    if (y > D_64da4 - 8)
+        return 0;
+    p = rows[y] + x;
+    from = D_65f70[c - 32];
+    width = *from++;
+    for (j = 0; j < 8; j++) {
+        for (i = 0; i < width; i++, p++) {
+            b = *from;
+            if (b)
+                *p = D_93574[b];
+            from++;
+        }
+        p += D_64da0 - width;
+    }
+    return width + 1;
 }
 
 void sub_14c90(unsigned char *s, int x, int y)
@@ -131,6 +362,23 @@ void sub_14d40(unsigned char *s, int x, int y)
     }
 }
 
+void sub_14f60(char *name)
+{
+    int i;
+    FILE *f = openFile("fog", name, "rb");
+
+    if (!f) {
+        sub_14d90(D_e37e8);
+        sub_14ff0(name);
+    }
+    fread(D_94674, 256, 16, f);
+    fclose(f);
+    for (i = 0; i < 256; i++) {
+        D_94574[i] = D_94674[i];
+        D_95674[i] = D_95574[i];
+    }
+}
+
 void sub_14ff0(char *name)
 {
     FILE *f = openFile("fog", name, "wb");
@@ -162,6 +410,29 @@ void sub_15280(char *name)
         fatalError("Unable to write light tab");
     fwrite(D_93574, 256, 16, f);
     fclose(f);
+}
+
+void sub_15340(void)
+{
+    int r, g, b;
+
+    for (r = 0; r < 32; r++)
+        for (g = 0; g < 32; g++)
+            for (b = 0; b < 32; b++)
+                D_95e24[r][g][b] = sub_13e00(r * 8, g * 8, b * 8, 0, 240);
+}
+
+void sub_155d0(void)
+{
+    if (!sub_152d0(gamePIXX, gamePIXY)) {
+        gamePIXX = 320;
+        gamePIXY = 200;
+        if (!sub_152d0(320, 200))
+            fatalError("FB frag 1");
+    }
+    sub_14910(0, 0, gamePIXX - 1, gamePIXY - 1);
+    sub_1f0d9();
+    sub_156a0();
 }
 
 void sub_15650(void)

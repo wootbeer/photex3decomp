@@ -6,6 +6,7 @@ int sub_29f00();
 int sub_2a240();
 int sub_2a4c0();
 int sub_40550();
+void sub_2a7b0();
 
 extern int *D_db184;
 
@@ -52,4 +53,9 @@ void sub_2a460(int color)
 void sub_2a7a0(int n)
 {
     sub_2a4c0(n);
+    sub_2a7b0();
+}
+
+void sub_2a7b0(void)
+{
 }

@@ -2,18 +2,41 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_67884, D_7cfb4;
+extern int D_1050b4, D_1050b8, D_64dbc, D_67884, D_7cfb4, D_7cfb8, D_7cfc4;
 int allocTextureCache();
 int freeTextureCache();
+int sub_107a0();
 int sub_10880();
+int sub_172a0();
+int sub_29730();
 int sub_3b400();
 int sub_3b570();
+int sub_3b5a0();
 int sub_3b5f0();
+int sub_43078();
+int sub_4331e();
+int sub_43852();
+int sub_440a6();
+int sub_4465a();
+int sub_44df7();
+int sub_45a34();
+int sub_466b2();
+int sub_46ef8();
+int sub_4748e();
+int sub_487f3();
+int sub_49663();
+int sub_496aa();
+int sub_4981c();
+int worldToView();
 void sub_17270();
 
 extern int D_67800[], D_67840[];
 extern void (*D_7cfa0)();
 extern int *(*D_67774[])(int *);
+VEC unitVector(VEC *);
+extern VEC *D_9e274;
+void sub_49663(), sub_43078(), sub_4331e(), sub_43852(), sub_4981c(), sub_496aa(), sub_487f3(), sub_466b2(),
+    sub_4748e(), sub_46ef8(), sub_4465a(), sub_44df7(), sub_45a34(), sub_440a6();
 void sub_492f1(), sub_43073(), sub_48234(), sub_46255(), sub_484d9();
 
 void init3D(void)
@@ -41,6 +64,19 @@ int *sub_157c0(int *p)
     return p + 4;
 }
 
+int *sub_15820(int *p)
+{
+    int i;
+    VEC *v = (VEC *)(p + 3);
+
+    D_1050b4 = 0;
+    D_1050b8 = 0;
+    D_9e274 = v;
+    for (i = 0; i < p[2]; i++)
+        worldToView(p[1] + i, v++);
+    return p + 3 + p[2] * 3;
+}
+
 /* Does a face with this normal look at the camera? */
 int sub_15880(int *p)
 {
@@ -57,6 +93,17 @@ int sub_158f0(void)
     return D_67884;
 }
 
+int sub_15900(int x, int y, int z)
+{
+    int n = -(fixMul(x, viewA) + fixMul(y, viewB) + fixMul(z, viewC));
+
+    if (n < 0)
+        n = 0;
+    if (n > 65535)
+        n = 65535;
+    return (fixMul(n, 65535 - D_67884) + D_67884) & 65535;
+}
+
 int sub_15970(int a, int b)
 {
     int color;
@@ -71,15 +118,40 @@ int sub_15970(int a, int b)
     return color;
 }
 
+int *sub_159c0(int *p)
+{
+    int i;
+    VEC *v = (VEC *)(p + 3);
+
+    for (i = 0; i < p[2]; i++)
+        vertices[p[1] + i].unknown[0] = sub_15900(v[i].x, v[i].y, v[i].z) * 31;
+    return p + 3 + p[2] * 3;
+}
+
 int *sub_15a30(int *p)
 {
-    int i, *q = p + 3;
+    int i;
+    struct { int u, v; } *q = (void *)(p + 3);
 
     for (i = 0; i < p[2]; i++) {
-        vertices[p[1] + i].unknown[0] = *q++;
-        vertices[p[1] + i].unknown[1] = *q++;
+        vertices[p[1] + i].unknown[0] = q[i].u;
+        vertices[p[1] + i].unknown[1] = q[i].v;
     }
     return p + 3 + p[2] * 2;
+}
+
+int *sub_15a80(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_49663;
+        D_7cfc4 = sub_15900(p[2], p[3], p[4]);
+        D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+        sub_3b400(p[1], q);
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
 }
 
 int *sub_15b00(int *p)
@@ -89,6 +161,21 @@ int *sub_15b00(int *p)
     if (sub_15880(p + 2)) {
         D_7cfa0 = sub_492f1;
         sub_3b400(p[1], q);
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_15b50(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_43078;
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
         sub_3b5f0();
     }
     return p + 6 + p[1];
@@ -144,6 +231,21 @@ int *sub_16350(int *p)
     return p + 6 + p[1];
 }
 
+/* A part of the model, somewhere else */
+int *sub_163b0(int *p)
+{
+    int x = viewX, y = viewY, z = viewZ;
+
+    viewX = x - p[2];
+    viewY = y - p[3];
+    viewZ = z - p[4];
+    sub_17270((char *)p + p[1]);
+    viewX = x;
+    viewY = y;
+    viewZ = z;
+    return p + 5;
+}
+
 int *sub_16500(int *p)
 {
     return (int *)((char *)p + p[1]);
@@ -157,6 +259,71 @@ int *sub_16510(int *p)
     return p + 2;
 }
 
+int *sub_16560(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        if (D_64da0 == 320)
+            D_7cfa0 = sub_4331e;
+        else
+            D_7cfa0 = sub_43852;
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_16600(int *p)
+{
+    int i, *q = p + 2;
+    VERTEX a, b;
+
+    D_7cfb8 = D_67840[D_7cfb4];
+    for (i = 0; i < p[1] - 1; i++) {
+        a = vertices[q[i]];
+        b = vertices[q[i + 1]];
+        sub_172a0(b, a);
+    }
+    return p + 2 + p[1];
+}
+
+int *sub_16a40(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        if (D_64dbc)
+            D_7cfa0 = sub_4981c;
+        else
+            D_7cfa0 = sub_496aa;
+        D_7cfc4 = sub_15900(p[2], p[3], p[4]);
+        D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+        sub_3b400(p[1], q);
+        sub_3b5a0();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_16ae0(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_487f3;
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b5a0();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
 int *sub_16b60(int *p)
 {
     return p + 6 + p[1];
@@ -165,6 +332,57 @@ int *sub_16b60(int *p)
 int *sub_16b80(int *p)
 {
     return (int *)((char *)p + 24 + p[1] * 8);
+}
+
+int *sub_16ba0(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        if (D_64da0 == 320)
+            D_7cfa0 = sub_466b2;
+        else
+            D_7cfa0 = sub_4748e;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_16c10(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        if (D_64da0 == 320)
+            D_7cfa0 = sub_46ef8;
+        else
+            D_7cfa0 = sub_466b2;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_16c80(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        if (D_64da0 == 320)
+            D_7cfa0 = sub_4465a;
+        else
+            D_7cfa0 = sub_44df7;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
 }
 
 int *sub_16cf0(int *p)
@@ -179,6 +397,32 @@ int *sub_16cf0(int *p)
         sub_3b5f0();
     }
     return p + 6 + p[1];
+}
+
+/* A texture of several pictures */
+int *sub_16d50(int *p)
+{
+    int n;
+    char *name;
+    struct { int kind, unknown; char name[16]; } texture;
+
+    p[5] += frameTime;
+    n = p[5] / p[4] % p[2];
+    if (n != p[3]) {
+        p[6] = 1;
+        p[3] = n;
+    }
+    texture.unknown = 0;
+    name = (char *)(p + 7) + p[3] * 32;
+    strcpy(texture.name, name);
+    sub_107a0(&texture);
+    if (p[6]) {
+        p[6] = 0;
+        name += 16;
+        if (*name)
+            sub_29730(name);
+    }
+    return (int *)((char *)p + p[2] * 32 + 28);
 }
 
 int *sub_16ee0(int *p)
@@ -196,6 +440,65 @@ int *sub_16f30(int *p)
 
     if (sub_15880(p + 2)) {
         D_7cfa0 = sub_484d9;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_16f90(int *p)
+{
+    int *q;
+    VEC n;
+
+    n.x = p[2];
+    n.y = p[3];
+    n.z = p[4];
+    n = unitVector(&n);
+    q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_43078;
+        D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_17130(int *p)
+{
+    int *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_45a34;
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        sub_3b400(p[1], q);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1];
+}
+
+int *sub_171b0(int *p)
+{
+    int *q;
+    VEC n;
+
+    n.x = p[2];
+    n.y = p[3];
+    n.z = p[4];
+    n = unitVector(&n);
+    q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfa0 = sub_440a6;
+        D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
         sub_3b400(p[1], q);
         sub_10880();
         sub_3b570();

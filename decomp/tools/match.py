@@ -76,6 +76,19 @@ def filler(code):
     return len(code) - size < 7     # the zeros of a last lea may be cut off
 
 
+def switch_table(module, segment, start, end):
+    """Where the table of addresses begins that ends start..end, but for the filling after it. No table: end"""
+    at = {o for s, o, n, relative, target in module.fixups
+          if s == segment and start <= o < end and n == 4 and not relative and isinstance(target, tuple)
+          and module.segments[target[0]][1] == 'CODE'}
+    if not at or not filler(bytes(module.segments[segment][2][max(at) + 4:end])):
+        return end
+    first = max(at)
+    while first - 4 in at:
+        first -= 4
+    return first
+
+
 def compare(module, name, segment, start, end, exe, symbols, ends):
     """None if the function is the same, or (offset, what is different)"""
     if name not in symbols:
@@ -85,6 +98,17 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
     size = ends[at] - at
     ours, theirs = bytearray(module.segments[segment][2][start:end]), bytearray(code[at - base:at - base + end - start])
     wrong = []
+    table = switch_table(module, segment, start + size, end)
+    if table < end:                     # of the next function: it has to be the same there
+        after = [f[0] for f in functions(module) if f[1:3] == (segment, end)]
+        shift = symbols[after[0]] - end if after and after[0] in symbols else None
+        for s, o, n, relative, target in module.fixups:
+            if s == segment and table <= o < end:
+                add = int.from_bytes(module.segments[segment][2][o:o + 4], 'little')
+                if shift is None or exe.fixups.get(o + shift) != target[1] + add + shift:
+                    wrong.append((o - start, 'the switch table'))
+                    break
+        ours, theirs, end = ours[:table - start], theirs[:table - start], table
     for s, o, n, relative, target in module.fixups:
         if s != segment or not start <= o < end:
             continue
@@ -123,6 +147,30 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
     return min(wrong) if wrong else None
 
 
+def reordered(module, name, segment, start, end, exe, symbols, ends):
+    """Are the instructions the same, but not their order? That is the compiler's scheduler at work, not the C.
+    Functions with strings or tables of their own are not judged."""
+    from codemap import MD
+    base, code, _ = exe.code
+    at = symbols[name]
+    ours = bytearray(module.segments[segment][2][start:end])
+    for s, o, n, relative, target in module.fixups:
+        if s != segment or not start <= o < end:
+            continue
+        if isinstance(target, tuple) or symbols.get(target) is None or n != 4:
+            return False
+        o -= start
+        value = int.from_bytes(ours[o:o + 4], 'little') + symbols[target] - (at + o + 4 if relative else 0)
+        ours[o:o + 4] = (value & 0xffffffff).to_bytes(4, 'little')
+
+    def text(b):
+        lines = [(i.mnemonic, i.op_str) for i in MD.disasm(bytes(b), at)]
+        while lines and (lines[-1][0] in ('nop', 'lea', 'mov')):
+            lines.pop()
+        return sorted(lines)
+    return text(ours) == text(code[at - base:ends[at] - base])
+
+
 class Symbols(dict):
     """Names from symbols.txt, and those that are only an address: sub_1e500, D_7cfe8"""
     def get(self, name, default=None):
@@ -154,7 +202,7 @@ def main():
     paths = args or sorted(glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.c')))
     exe, m, symbols = load()
     ends = m.ends()
-    good = total = size = 0
+    good = total = size = order = 0
     for path, module, text in compile_all(paths):
         print(os.path.basename(path))
         if module is None or 'Error!' in text:
@@ -168,10 +216,14 @@ def main():
             if not bad:
                 good += 1
                 size += ends[symbols[f[0]]] - symbols[f[0]]
-            print('  %-7s %s%s' % ('same' if not bad else 'DIFFERS', f[0], ', at %x: %s' % bad if bad else ''))
+            swapped = bad and f[0] in symbols and reordered(module, *f, exe, symbols, ends)
+            order += bool(swapped)
+            print('  %-7s %s%s' % ('same' if not bad else 'ORDER' if swapped else 'DIFFERS', f[0], ', at %x: %s' % bad if bad else ''))
             if bad and '-v' in sys.argv and bad[1] == 'code':
                 show(module, f, exe, symbols[f[0]], bad[0])
     print('%d of %d functions the same, %d bytes of %d' % (good, total, size, sum(e - a for a, e in ends.items())))
+    if order:
+        print('%d more have the same instructions in another order' % order)
     return good != total
 
 

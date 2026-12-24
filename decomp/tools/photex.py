@@ -41,7 +41,11 @@ def load():
     from le import LE
     from pe import PE
     exe = (LE if game == 'tv' else PE)(exe_path())
-    return exe, Map(exe)
+    m = Map(exe)
+    # A function that is only reached by running on into it: the call to it was the last thing in the one before, and the
+    # compiler left the jump out. Only symbols.txt can say so.
+    m.functions |= {a for a in table('symbols.txt') if a in m.ins and a not in m.functions}
+    return exe, m
 
 
 def table(name):
