@@ -22,7 +22,7 @@ Needs DOSBox, and Watcom C/C++ 10.0 in `watcom` (the folder with BIN, BINB, H an
 
 ```
 python decomp/tools/match.py                    # compile src/tv, compare every function with GAME.EXE
-python decomp/tools/match.py src/tv/smoke.c -v  # one file; -v shows where a function begins to differ
+python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a function begins to differ
 ```
 
 "same" means the same bytes, and every address in them that of the right function, variable or constant. `sub_1e500` and

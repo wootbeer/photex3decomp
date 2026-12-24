@@ -9,7 +9,6 @@ int sub_14b30();
 int sub_14be0();
 int sub_15040();
 int sub_152d0();
-int sub_1f0d9();
 void sub_15280();
 
 extern unsigned char D_95b74[256], D_65770[][64], D_7cb44[768], D_94674[4096];

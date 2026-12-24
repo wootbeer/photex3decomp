@@ -3,7 +3,7 @@ Decomp of Terminal Velocity, Fury3 and Hellbender, the games on Terminal Reality
 
 | Game | State |
 |---|---|
-| Terminal Velocity 1.2 (DOS, 1995) | Mapped; matching begun: 16 of 1,025 functions |
+| Terminal Velocity 1.2 (DOS, 1995) | Mapped; matching begun: 170 of 1,025 functions |
 | Fury3 (Windows, 1995) | Mapped; nothing matched yet, needs the compiler |
 | Hellbender (Windows 95, 1996) | Mapped; nothing matched yet, needs the compiler |
 

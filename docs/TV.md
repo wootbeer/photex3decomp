@@ -21,7 +21,7 @@ later. Compared so far: "10.0 Limited Availability", the pre-release of March 19
 - Its compiler gives the same bytes for most of the C tried (below). Where the program keeps floating-point constants in
   registers (`initSinTables`, `unitVectorFloat`), it reads them from memory each time, with every option tried.
 
-The options that fit: `/4s /oneatx /fpi87 /fp3`. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
+The options that fit: `/4s /oatx /fpi87 /fp3`. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
 
 What the code shows of the options:
 

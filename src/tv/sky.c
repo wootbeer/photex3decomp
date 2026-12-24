@@ -1,13 +1,10 @@
 #include "game.h"
 
-extern int objectCount;
-
 /* declared by address */
 extern int D_64d8c, D_67888;
 int sub_107a0();
 int sub_1e410();
 int sub_1e7d0();
-int sub_42fe5();
 
 extern struct { int unknown, id; char name[16]; } D_9e278;
 typedef struct { VEC at; int unknown[15]; } OBJECT;

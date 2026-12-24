@@ -33,5 +33,9 @@ VEC viewPoint(VEC *p);
 /* Written with inline assembly, and they change ebx */
 #pragma aux clobbers "*" parm caller [] value [eax] modify [eax ebx ecx edx];
 #pragma aux (clobbers) sub_1f0d9;
-#pragma aux (clobbers) sub_1371a;
 #pragma aux (clobbers) sub_42fe5;
+#pragma aux (clobbers) sub_1f0c1;
+#pragma aux (clobbers) sub_137ab;
+#pragma aux (clobbers) clearFrame;
+#pragma aux (clobbers) sub_137c1;
+#pragma aux (clobbers) sub_13792;

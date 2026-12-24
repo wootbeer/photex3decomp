@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include "matrix.h"
+#include "game.h"
 
 /* declared by address */
 int clearObjects();
@@ -18,7 +17,7 @@ typedef struct {
 } OBJECT;
 
 extern int D_64d8c, D_64d48, D_7cfe8, D_67888, D_7cf30, D_7cfe4, D_7cfec;
-extern int D_b46d4, objectCount, D_b46dc, D_b46e0;
+extern int D_b46d4, D_b46dc, D_b46e0;
 extern OBJECT objects[];
 void sub_157c0(void *);
 void sub_15c20(void *);

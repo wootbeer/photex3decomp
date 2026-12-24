@@ -7,9 +7,9 @@
 #include "matrix.h"
 
 /* settings, with the names VOX.INI gives them */
-extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag;
+extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag, musicFlag, soundFlag, cinemaFlag;
 
-extern int frameTime;
+extern int frameTime, objectCount;
 extern unsigned char *rows[];           /* the lines of the screen */
 extern int D_64da0, D_64da4;            /* its size */
 extern unsigned char D_93574[4096];     /* light table: [light][colour] */

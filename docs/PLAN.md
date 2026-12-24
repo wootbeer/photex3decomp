@@ -4,7 +4,7 @@ Plan
 1. **Terminal Velocity, map** (done): LE reader, functions, object files, first names.
 2. **Compiler**: the options are known; 10.0 Limited Availability is close, but the exact one is still to be found (10.0,
    10.0a or 10.0b). See TV.md.
-3. **Match** (begun: `matrix`, `object`, `smoke`) file by file: C for the C, WASM source for the assembly. The run-time comes from the compiler's library.
+3. **Match** (Terminal Velocity begun, small functions first) file by file: C for the C, WASM source for the assembly. The run-time comes from the compiler's library.
 4. **Link** with WLINK and compare all of GAME.EXE.
 5. **Fury3**, then **Hellbender** (both mapped): the same steps, starting from the code they share with Terminal Velocity.
 6. Ports (Windows, Linux, Steam Deck, Android; SDL) start from a copy, never in the matching source.
