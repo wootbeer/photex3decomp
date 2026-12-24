@@ -1,13 +1,33 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_113704;
+extern int D_113704, D_dde00;
 int loadMod();
 int sub_12570();
+void sub_4c7d0();
 
 /* What a saved game holds: every variable that has to be in it is registered here */
 extern struct { void *data; int size; } D_113504[64];
 extern char D_e36b0[];
+
+typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+extern int D_dc5bc[], D_ddbe4[];
+extern char D_dc3bc[], D_dc394[], D_6925c[];
+
+void sub_2e870(char *name, SAVE s)
+{
+    FILE *f = fopen(name, "wb");
+
+    strcpy(s.mission, D_6925c);
+    s.level = D_dde00;
+    strcpy(s.pilot, D_dc3bc);
+    strcpy(s.name, D_dc394);
+    s.kind = D_dc5bc[D_dde00];
+    s.next = D_ddbe4[D_dde00];
+    fwrite(&s, 1, sizeof s, f);
+    sub_4c7d0(f);
+    fclose(f);
+}
 
 void sub_4c510(void *data, int size)
 {

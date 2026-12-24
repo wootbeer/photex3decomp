@@ -1,8 +1,9 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_67b3c, D_ad970, D_db060;
+extern int D_67b3c, D_68a7c, D_68a80, D_7ced4, D_ad970, D_db060;
 int playSoundAt();
+int sub_107a0();
 int sub_19330();
 int sub_19a30();
 int sub_19c40();
@@ -10,7 +11,11 @@ int sub_19e00();
 int sub_1a190();
 int sub_1bee0();
 int sub_1c470();
+int sub_29290();
+int sub_2edf0();
 int sub_40550();
+int sub_40ae0();
+int sub_4eae0();
 void sub_1c040();
 void sub_1c830();
 
@@ -35,7 +40,7 @@ void sub_1c8e0();
 void sub_1e720(void (*draw)(), void *p, VEC *at, int size);
 void sub_19860(PLACE *p, int size, int a, int b);
 
-typedef struct { int unknown0[2], used, unknown[2]; VEC at; int unknown20[15]; } SHOT;
+typedef struct { int unknown0, unknown4, used, owner, model; VEC at; int turn[3], m[9], unknown50, unknown54, unknown58; } SHOT;
 extern SHOT D_a7d40[256];
 /* An explosion */
 typedef struct { int size; VEC at; int unknown10, time, end, speed; } BLAST;
@@ -45,9 +50,38 @@ typedef struct { VEC at; int unknown[22], model, unknown2[7], alive, unknown3[11
 extern TARGET *D_68158;
 typedef struct { int time; VEC at; int model; } FLASH;
 extern FLASH D_a5f90[8];
-typedef struct { int unknown0[2], used, unknown0c, model, unknown14[8]; } TRAIL;
+typedef struct { int unknown0, clock, used, owner, model; VEC at; int turn[3], target, speed; } TRAIL;
 extern TRAIL D_a68d0[16];
 extern int D_679c4[23];
+
+typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
+extern char *D_678ec[18], *D_67ae0[4], D_a7ad0[24], D_a7ae8[16];
+extern int D_6797c[18], *D_ad950[4], partsFlag;
+
+VEC sub_29050(TARGET *);
+
+void loadWeaponModels(void)
+{
+    int i;
+
+    sprintf(D_a7ad0, "exp1.raw");
+    sprintf(D_a7ae8, "exp2.raw");
+    for (i = 0; i < 18; i++)
+        D_a7cf8[i] = loadModel(D_678ec[i]);
+    for (i = 0; i < 256; i++)
+        D_a7d40[i].used = 0;
+    for (i = 0; i < 16; i++)
+        D_a7af8[i].size = 0;
+    D_ad968 = loadModel("bradmis.bin");
+    for (i = 0; i < 16; i++)
+        D_a68d0[i].used = 0;
+    D_ad964 = loadModel("fireball.bin");
+    for (i = 0; i < 4; i++)
+        D_ad950[i] = loadModel(D_67ae0[i]);
+    if (D_68a80 > 1)
+        for (i = 0; i < 18; i++)
+            D_6797c[i] *= 2;
+}
 
 void sub_18ed0(void)
 {
@@ -61,6 +95,86 @@ void sub_18ed0(void)
     D_ad968 = 0;
     sub_40550(D_ad964);
     D_ad964 = 0;
+}
+
+/* The pictures of the explosions are loaded before they are wanted */
+void loadExplosionTextures(void)
+{
+    int i;
+    GROUNDTEXTURE t;
+
+    for (i = 0; i < 256; i++)
+        D_a7d40[i].used = 0;
+    for (i = 0; i < 16; i++)
+        D_a68d0[i].used = 0;
+    for (i = 0; i < 16; i++)
+        D_a7af8[i].size = 0;
+    for (i = 0; i < 16; i++) {
+        t.changed = 0;
+        sprintf(t.name, "blast%d.raw", i + 1);
+        sub_107a0(&t);
+        t.changed = 0;
+        sprintf(t.name, "bigex%d.raw", i + 1);
+        sub_107a0(&t);
+        t.changed = 0;
+        sprintf(t.name, "billow%d.raw", i + 1);
+        sub_107a0(&t);
+    }
+    for (i = 0; i < 4; i++) {
+        t.changed = 0;
+        sprintf(t.name, "puff%d.raw", i + 1);
+        sub_107a0(&t);
+    }
+    if (partsFlag)
+        for (i = 0; i < 4; i++)
+            sub_40ae0(D_ad950[i]);
+}
+
+/* Fires: b is whose shot it is */
+SHOT *sub_19070(PLACE *from, int a, int b, int owner, int model)
+{
+    int i, found;
+    SHOT *p;
+
+    if (!owner)
+        found = 0;
+    else
+        found = 128;
+    for (i = found; i < found + 128; i++)
+        if (!D_a7d40[i].used) {
+            found = i;
+            break;
+        }
+    p = &D_a7d40[found];
+    p->at.x = from->at.x;
+    p->at.y = from->at.y;
+    p->at.z = from->at.z;
+    p->turn[0] = from->unknown[0];
+    p->turn[1] = from->unknown[1];
+    p->turn[2] = from->unknown[2];
+    p->m[0] = from->unknown[4];
+    p->m[1] = from->unknown[5];
+    p->m[2] = from->unknown[6];
+    p->m[3] = from->unknown[7];
+    p->m[4] = from->unknown[8];
+    p->m[5] = from->unknown[9];
+    p->m[6] = from->unknown[10];
+    p->m[7] = from->unknown[11];
+    p->m[8] = from->unknown[12];
+    p->unknown4 = 0x20000;
+    p->owner = owner;
+    p->unknown0 = a;
+    p->used = b;
+    if (!owner && !D_7ced4)
+        p->unknown58 = 1;
+    else
+        p->unknown58 = 0;
+    p->model = model;
+    if (D_7ced4 && owner == D_68a7c)
+        sub_4eae0(p);
+    p->unknown54 = 0;
+    p->unknown50 = 0x7fffffff;
+    return p;
 }
 
 void playExplosionSound(VEC *at)
@@ -117,6 +231,42 @@ void sub_1a030(void)
                 sub_1e720(sub_1a000, &p[i], &at, p[i].unknown10);
         }
     }
+}
+
+/* A missile leaves */
+TRAIL *sub_1a0c0(PLACE *from, int model, int a, int target, int owner, int time)
+{
+    int i, found;
+    VEC at;
+    TRAIL *p;
+
+    found = 0;
+    for (i = 0; i < 16; i++)
+        if (!D_a68d0[i].used) {
+            found = i;
+            break;
+        }
+    p = &D_a68d0[found];
+    p->at.x = from->at.x;
+    p->at.y = from->at.y;
+    p->at.z = from->at.z;
+    p->turn[0] = from->unknown[0];
+    p->turn[1] = from->unknown[1];
+    p->turn[2] = from->unknown[2];
+    p->clock = 0x30000;
+    p->speed = 0x4000;
+    p->unknown0 = a;
+    p->used = time;
+    p->target = target;
+    p->owner = owner;
+    p->model = model;
+    if (!owner) {
+        at.x = p->at.x;
+        at.y = p->at.y;
+        at.z = p->at.z;
+        playSoundAt("missile.wav", 2, &at);
+    }
+    return p;
 }
 
 /* How much light a piece of the tunnel gets from shots and explosions */
@@ -186,6 +336,23 @@ int sub_1b400(void)
         n = 0;
     D_67b3c = n;
     return found;
+}
+
+/* Everybody is hit */
+void sub_1b600(void)
+{
+    int i;
+    TARGET *p;
+    VEC at;
+
+    for (i = 0; i < D_db060; i++) {
+        p = &D_68158[i];
+        if (p->alive) {
+            at = sub_29050(p);
+            sub_29290(&at, 65536);
+        }
+    }
+    sub_2edf0(2);
 }
 
 int sub_1ba60(void)

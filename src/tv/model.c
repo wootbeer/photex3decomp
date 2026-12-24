@@ -6,9 +6,45 @@ int lowMemoryNoMusic();
 int sub_157c0();
 int sub_17270();
 int sub_1cd00();
+int sub_2af10();
 
 typedef struct { int unknown[9], size, unknown2[3]; } BOX;
 BOX readModelVertices(int *);
+
+int *loadModel(char *name)
+{
+    char s[80];
+    int size, c;
+    char *p;
+    FILE *f;
+
+    size = sub_2af10("models", name);
+    if (!size) {
+        sprintf(s, "Unable to get lnth of: %s", name);
+        fatalError(s);
+    }
+    f = openFile("models", name, "rb");
+    if (!f) {
+        sprintf(s, "Unable to open model: %s", name);
+        fatalError(s);
+    }
+    p = malloc(size);
+    if (!p) {
+        lowMemoryNoMusic();
+        p = malloc(size);
+        if (!p) {
+            sprintf(s, "Out of model mem : %s", name);
+            fatalError(s);
+        }
+    }
+    if (fread(p, 1, size, f) != size)
+        fatalError("Model read hose");
+    fclose(f);
+    c = *(unsigned char *)p;
+    if (c != 20 && c != 32)
+        fatalError("Bad model!");
+    return (int *)p;
+}
 
 void sub_40550(int *p)
 {
@@ -108,6 +144,7 @@ int *loadPartialModel(char *name, int size)
 {
     char s[80];
     char *p;
+    int c;
     FILE *f = openFile("models", name, "rb");
 
     if (!f) {
@@ -126,7 +163,8 @@ int *loadPartialModel(char *name, int size)
     if (fread(p, 1, size, f) != size)
         fatalError("Model read hose");
     fclose(f);
-    if (*(unsigned char *)p != 20 && *(unsigned char *)p != 32)
+    c = *(unsigned char *)p;
+    if (c != 20 && c != 32)
         fatalError("Bad model!");
     *(int *)(p + size) = 0;
     return (int *)p;

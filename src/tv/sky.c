@@ -4,7 +4,6 @@
 extern int D_64d48, D_64d8c, D_67888, D_6788c, D_7cf30, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8;
 int sub_107a0();
 int sub_13d40();
-int sub_17cd0();
 int sub_17ce0();
 int sub_180b0();
 int sub_18610();
@@ -19,6 +18,8 @@ typedef struct { VEC at; int unknown[15]; } OBJECT;
 extern OBJECT objects[];
 extern int D_a4050[2000];
 extern VEC D_9e290[2000];
+
+extern unsigned char D_7cb44[256][3];
 
 void sub_17b40(void)
 {
@@ -37,6 +38,33 @@ void sub_17b40(void)
 
 void sub_17bd0(void)
 {
+}
+
+/* The sky and its colours; "stars.vox" is a black one */
+void loadSky(char *name, char *palette)
+{
+    int i;
+    FILE *f;
+
+    D_7cf30 = 0;
+    if (strcmp(name, "stars.vox")) {
+        strcpy(D_9e278.name, name);
+        D_9e278.id = -1;
+        sub_107a0(&D_9e278);
+        D_7cf30 = 1;
+        f = openFile("art", palette, "rb");
+        if (!f)
+            fatalError("Unable to open sky.act");
+        fseek(f, 576, 1);
+        fread(&D_7cb44[240], 48, 1, f);
+        fclose(f);
+        return;
+    }
+    for (i = 240; i < 256; i++) {
+        D_7cb44[i][0] = 0;
+        D_7cb44[i][1] = 0;
+        D_7cb44[i][2] = 0;
+    }
 }
 
 void sub_17cd0(void)

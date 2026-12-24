@@ -133,6 +133,7 @@
 32930 writeVoxIni
 32d20 readLevel
 33070 loadLevel
+33090 startLevel
 331f0 writeLevel
 334b0 drawCentered
 334f0 showJoystickValues
@@ -424,3 +425,4 @@ adfd0 cosTable
 13800 sub_13800
 1c040 sub_1c040
 2a7b0 sub_2a7b0
+4d780 sub_4d780

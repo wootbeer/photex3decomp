@@ -1,18 +1,18 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d64, D_64e6c, D_7cfb8, D_e37e8;
+extern int D_64d64, D_64e6c, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_e37e8;
 int sub_13810();
 int sub_13c10();
-int sub_14910();
 int sub_14d90();
 int sub_15040();
 int sub_152d0();
-int sub_156a0();
+int sub_29f00();
 void sub_13800();
 int sub_14720();
 void sub_14ff0();
 void sub_15280();
+void sub_156a0();
 
 extern unsigned char D_95b74[256], D_65770[][64], D_7cb44[256][3], D_94674[4096];
 extern void *D_9e22c;
@@ -22,6 +22,8 @@ extern unsigned char *D_7cfd0, *D_9e228;
 typedef struct { unsigned short offset, segment; } DOSMEM;
 extern DOSMEM D_9e224;
 DOSMEM sub_50230(int size);
+
+extern unsigned char *D_9de24[256];
 
 void sub_137e0(void)
 {
@@ -71,6 +73,46 @@ void drawText(unsigned char *s, int left, int y)
             if (x > D_64da0) {
                 x = left;
                 y += 8;
+            }
+        }
+    }
+}
+
+/* The black edge of a big letter */
+void sub_13b10(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p, *a, *b, *d, color;
+
+    if (y >= 1 && y + 24 < D_64da4 && x >= 1 && x + 23 < D_64da0) {
+        color = D_93574[0];
+        if (c >= 32 && c < 128) {
+            a = rows[y] + x - 1;
+            b = rows[y + 1] + x - 1;
+            d = rows[y - 1] + x - 1;
+            width = D_95774[c];
+            p = D_9de24[c];
+            for (i = 0; i < 23; i++) {
+                for (j = 0; j < width; j++) {
+                    if (*p) {
+                        a[0] = color;
+                        a[1] = color;
+                        a[2] = color;
+                        b[0] = color;
+                        b[1] = color;
+                        b[2] = color;
+                        d[0] = color;
+                        d[1] = color;
+                        d[2] = color;
+                    }
+                    p++;
+                    a++;
+                    b++;
+                    d++;
+                }
+                a += D_64da0 - width;
+                b += D_64da0 - width;
+                d += D_64da0 - width;
             }
         }
     }
@@ -225,6 +267,35 @@ void sub_14870(int x, int y, int z)
 void sub_148e0(int y)
 {
     memset(rows[y], D_64d64, D_64da0);
+}
+
+/* The part of the screen the world is seen in */
+void sub_14910(int left, int top, int right, int bottom)
+{
+    int width, height, x, y;
+
+    if (left < 0)
+        left = 0;
+    if (top < 0)
+        top = 0;
+    if (right > D_64da0 - 1)
+        right = D_64da0 - 1;
+    if (bottom > D_64da4 - 1)
+        bottom = D_64da4 - 1;
+    width = right - left + 1;
+    height = bottom - top + 1;
+    x = (width / 2 & 0xfffe) - 1;
+    y = (height / 2 & 0xfffe) - 1;
+    scaleX = x << 16;
+    scaleY = -y << 16;
+    centerX = left + x + 1 << 16;
+    centerY = top + y + 1 << 16;
+    D_7cfac = (centerX - scaleX) / 65536;
+    D_7cf9c = (centerY + scaleY) / 65536;
+    D_7cfa8 = (centerX + scaleX) / 65536;
+    D_7cf98 = (centerY - scaleY) / 65536;
+    D_7cf88 = width;
+    D_7cf84 = height;
 }
 
 int textWidth(unsigned char *s)
@@ -441,4 +512,25 @@ void sub_15650(void)
         fatalError("FB frag 2");
     sub_14910(0, 0, 319, 199);
     sub_1f0d9();
+}
+
+void sub_156a0(void)
+{
+    int width, height, left, top, right;
+
+    sub_14910(0, 0, D_64da0, D_64da4);
+    clearFrame();
+    flipFrame();
+    if (boomZoom == 0xf000) {
+        width = gamePIXX;
+        height = gamePIXY * 3 / 5;
+    } else {
+        width = fixMul(boomZoom, gamePIXX - 1);
+        height = fixMul(boomZoom, gamePIXY - 1);
+    }
+    left = (gamePIXX - width) / 2;
+    right = gamePIXX - left;
+    top = (gamePIXY - height) / 2;
+    sub_14910(left, top, right, gamePIXY - top);
+    sub_29f00();
 }

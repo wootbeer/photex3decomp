@@ -31,24 +31,61 @@ void sub_41490(void)
     }
 }
 
+void readTextureAnim(char *name)
+{
+    int i, j;
+    FILE *f = openFile("data", name, "rt");
+
+    if (!f)
+        fatalError("Unable to open tanim file");
+    fscanf(f, "%d\n", &D_109904);
+    for (i = 0; i < D_109904; i++) {
+        fscanf(f, "%s\n", D_107104[i].name);
+        fscanf(f, "%d,%d\n", &D_107104[i].count, &D_107104[i].time);
+        for (j = 0; j < D_107104[i].count; j++)
+            fscanf(f, "%s\n", D_107104[i].frames[j]);
+    }
+    fclose(f);
+    sub_41490();
+}
+
+void writeTextureAnim(char *name)
+{
+    int i, j;
+    FILE *f = openFile("data", name, "wt");
+
+    if (!f)
+        fatalError("Unable to open tanim file");
+    fprintf(f, "%d\n", D_109904);
+    for (i = 0; i < D_109904; i++) {
+        fprintf(f, "%s\n", D_107104[i].name);
+        fprintf(f, "%d,%d\n", D_107104[i].count, D_107104[i].time);
+        for (j = 0; j < D_107104[i].count; j++)
+            fprintf(f, "%s\n", D_107104[i].frames[j]);
+    }
+    fclose(f);
+}
+
 /* Puts the first names back */
 void sub_417b0(void)
 {
-    int i;
+    int i, n;
     GROUNDTEXTURE *p;
 
     if (D_64d48 == 1)
         p = D_ff91c;
     else
         p = D_1033ac;
-    for (i = 0; i < D_109904; i++)
-        if (D_107104[i].texture != -1)
-            strcpy(p[D_107104[i].texture].name, D_107104[i].name);
+    for (i = 0; i < D_109904; i++) {
+        n = D_107104[i].texture;
+        if (n != -1)
+            strcpy(p[n].name, D_107104[i].name);
+    }
 }
 
 void sub_41820(void)
 {
-    int i, all, frame;
+    int i, n, all;
     GROUNDTEXTURE *p;
     TEXTUREANIM *t;
 
@@ -58,14 +95,14 @@ void sub_41820(void)
         p = D_1033ac;
     for (i = 0; i < D_109904; i++) {
         t = &D_107104[i];
-        if (t->texture != -1) {
+        n = t->texture;
+        if (n != -1) {
             all = t->count * t->time;
             t->clock += frameTime;
-            if (t->clock > all)
+            if (all < t->clock)
                 t->clock -= all;
-            frame = t->clock / t->time;
-            strcpy(p[t->texture].name, t->frames[frame]);
-            p[t->texture].changed = 0;
+            strcpy(p[n].name, t->frames[t->clock / t->time]);
+            p[n].changed = 0;
         }
     }
 }

@@ -4,7 +4,7 @@
 extern int D_64d40, D_64d90, D_682bc, D_7ced4, D_dde00;
 int drawText();
 int loadPalette();
-int setPalette();
+int showTitle();
 int sub_1371a();
 int sub_137d2();
 int sub_13cb0();
@@ -17,10 +17,50 @@ int sub_2c560();
 int sub_4c2b0();
 int waitKey();
 int writePcx();
+void sub_2af00();
 
 extern unsigned char *D_7cfd0;
 extern char D_7ce44[128];
 extern int D_dc5bc[], D_ddbe4[];
+
+/* Lets the player type a line of at most max characters after the question */
+void editLine(char *s, int max, int x, int y, char *question)
+{
+    char t[256];
+    int n, c;
+
+    *s = 0;
+    waitKey();
+    n = 0;
+    for (;;) {
+        sprintf(t, "%s%s_    ", question, s);
+        drawText(t, x, y);
+        flipFrame();
+        c = sub_137ab() & 255;
+        if (c == 13)
+            break;
+        if (c == 27) {
+            *s = 0;
+            break;
+        }
+        if ((c == 8) & (n > 0)) {
+            n--;
+            s[n] = 0;
+        }
+        if ((c > 31) & (c < 128) & (n < max)) {
+            n++;
+            s[n - 1] = c;
+            s[n] = 0;
+        }
+    }
+    flipFrame();
+    waitKey();
+    sub_2af00();
+}
+
+void sub_2af00(void)
+{
+}
 
 void showTitle(char *name)
 {
@@ -112,6 +152,35 @@ void showWinner(void)
     while (sub_1371a() < end && !sub_137c1())
         ;
     sub_13792();
+}
+
+/* Is the mission to be flown again? No, after a minute */
+int askRetryMission(void)
+{
+    char s[40];
+    int time, last, now, c;
+
+    waitKey();
+    last = sub_1371a();
+    time = 60 << 16;
+    do {
+        clearFrame();
+        sprintf(s, "Retry Mission (Y/N)");
+        sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+        flipFrame();
+        now = sub_1371a();
+        frameTime = (now - last) / 18;
+        last = now;
+        if (sub_137c1()) {
+            c = toupper(sub_137ab() & 255);
+            if (c == 'Y')
+                return 1;
+            if (c == 'N' || c == 27)
+                return 0;
+        }
+        time -= frameTime;
+    } while (time > 0);
+    return 0;
 }
 
 void showLevelComplete(void)

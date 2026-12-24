@@ -13,21 +13,25 @@ int waitKey();
 
 extern char *D_1134fc, *D_113500, *D_68a1c;
 
-extern unsigned char D_7cb44[256][3], D_95e24[], D_1133e4[256];
+unsigned char sub_137ab(void);
+#pragma aux sub_137ab parm caller [] value [al] modify [eax ebx ecx edx];
+extern unsigned char D_7cb44[768], D_95e24[], D_1133e4[256];
 extern char D_e383c[], D_e37ec[];
 
+extern char *D_68a18, *D_68a20;
 
 /* Changes the screen's colours to those of the game's palette */
 void sub_4b880(unsigned char *to)
 {
-    int i, r, g, b;
+    int i, n = 0, r, g, b;
     unsigned c;
 
     for (i = 0; i < 256; i++) {
-        r = D_7cb44[i][0] / 16;
-        g = D_7cb44[i][1] / 16;
-        b = D_7cb44[i][2] / 16;
+        r = D_7cb44[n] / 16;
+        g = D_7cb44[n + 1] / 16;
+        b = D_7cb44[n + 2] / 16;
         c = D_95e24[r * 1024 + g * 32 + b];
+        n += 3;
         D_1133e4[i] = D_93574[c];
     }
     for (i = 0; i < D_64da0 * D_64da4; i++) {
@@ -54,6 +58,30 @@ void sub_4bb20(void)
         }
         if (strcmp(D_e37ec, "null"))
             sub_4c2b0("", D_e37ec);
+    }
+}
+
+void sub_4be00(void)
+{
+    if (D_68a18) {
+        free(D_68a18);
+        D_68a18 = 0;
+    }
+    if (D_68a1c) {
+        free(D_68a1c);
+        D_68a1c = 0;
+    }
+    if (D_68a20) {
+        free(D_68a20);
+        D_68a20 = 0;
+    }
+    if (D_1134fc) {
+        free(D_1134fc);
+        D_1134fc = 0;
+    }
+    if (D_113500) {
+        free(D_113500);
+        D_113500 = 0;
     }
 }
 
@@ -91,22 +119,22 @@ int sub_4c200(FILE *f, int count)
     int size;
 
     *D_68a1c = 13;
-    if (count <= D_1134f8)
+    if (D_1134f8 >= count)
         return 0;
 again:
     if (!fread(&size, 1, 4, f))
-        return size;
+        return 0;
     *D_68a1c = 0;
     if (!fread(D_68a1c, 1, size, f))
-        return size;
+        return 0;
     if ((*D_68a1c & 255) == 3) {
         sub_4c0f0(size);
         goto again;
     }
     D_1134f8++;
-    if (D_1134f8 >= count)
-        return 0;
-    return size;
+    if (D_1134f8 < count)
+        return size;
+    return 0;
 }
 
 /* A menu to play films */
@@ -125,11 +153,11 @@ void sub_4c450(void)
         drawText("Terminal Video Interface", 0, 0);
         drawText("2. Playback a .TVI file", 0, 24);
         flipFrame();
-        key = sub_137ab() & 255;
+        key = sub_137ab();
         if (key == '2') {
             clearFrame();
             editLine(s, 40, 0, 0, "Video to play : ");
-            sub_4c2b0("tvi", s);
+            sub_4c2b0("", s);
             waitKey();
         }
     } while (key != 27);

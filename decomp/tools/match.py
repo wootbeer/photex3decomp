@@ -99,15 +99,7 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
     ours, theirs = bytearray(module.segments[segment][2][start:end]), bytearray(code[at - base:at - base + end - start])
     wrong = []
     table = switch_table(module, segment, start + size, end)
-    if table < end:                     # of the next function: it has to be the same there
-        after = [f[0] for f in functions(module) if f[1:3] == (segment, end)]
-        shift = symbols[after[0]] - end if after and after[0] in symbols else None
-        for s, o, n, relative, target in module.fixups:
-            if s == segment and table <= o < end:
-                add = int.from_bytes(module.segments[segment][2][o:o + 4], 'little')
-                if shift is None or exe.fixups.get(o + shift) != target[1] + add + shift:
-                    wrong.append((o - start, 'the switch table'))
-                    break
+    if table < end:                     # of the next function, which is compared with it below
         ours, theirs, end = ours[:table - start], theirs[:table - start], table
     for s, o, n, relative, target in module.fixups:
         if s != segment or not start <= o < end:
@@ -121,7 +113,10 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
         if isinstance(target, tuple):       # a string or a number of its own: compare what is there
             data = module.segments[target[0]][2][target[1] + add:]
             if module.segments[target[0]][1] == 'CODE':
-                if there - at + start != target[1] + add:
+                if target[1] + add < start:     # its switch table: how far before it depends on the function before
+                    if not same_table(module, segment, target[1] + add, start, exe, there, at):
+                        wrong.append((o, 'the switch table'))
+                elif there - at + start != target[1] + add:
                     wrong.append((o, 'another place in the code'))
                 continue
             for b, d, initial in exe.objects[1:]:
@@ -145,6 +140,22 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
     if not wrong and not filler(bytes(ours[size:])):
         wrong.append((size, 'ours is longer'))
     return min(wrong) if wrong else None
+
+
+def same_table(module, segment, table, start, exe, there, at):
+    """Does every entry lead to the same place in the function?"""
+    code = module.segments[segment][2]
+    ours = {o: target[1] + int.from_bytes(code[o:o + 4], 'little') for s, o, n, relative, target in module.fixups
+            if s == segment and table <= o < start and isinstance(target, tuple)}
+    if table not in ours:                   # a constant, with what is between it and the function
+        gone = exe.code[0]
+        return at - there == start - table and bytes(code[table:start]) == bytes(exe.code[1][there - gone:at - gone])
+    n = 0
+    while table + 4 * n in ours:
+        if exe.fixups.get(there + 4 * n, 0) - at != ours[table + 4 * n] - start:
+            return False
+        n += 1
+    return n > 0
 
 
 def reordered(module, name, segment, start, end, exe, symbols, ends):

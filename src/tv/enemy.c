@@ -1,10 +1,11 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_67888, D_6815c, D_68160, D_7ced4, D_7cfdc, D_db054, D_db058, D_db05c, D_db060, D_db064;
-int distance();
+extern int D_64d48, D_67888, D_6815c, D_68160, D_7ced4, D_7cedc, D_7cef4, D_7cef8, D_7cfdc, D_db054, D_db058, D_db05c,
+    D_db060, D_db064;
 int logicStaticFiring();
 int playSoundAt();
+int sub_19860();
 int sub_1bd70();
 int sub_1c0b0();
 int sub_1c5a0();
@@ -17,6 +18,7 @@ int sub_3cad0();
 int sub_401f0();
 int sub_40550();
 int sub_4ee60();
+int sub_29290();
 
 typedef struct {
     int *dead, *model;
@@ -150,6 +152,44 @@ VEC sub_24540(ENEMY *e, ENEMYTYPE *t, int n)
     return v;
 }
 
+/* It blows up, and is counted */
+void sub_24e50(ENEMY *e, ENEMYTYPE *t)
+{
+    struct { VEC at; int unknown[13]; } o;
+
+    o.at.x = e->at.x + t->tip.x;
+    o.at.y = e->at.y + t->tip.y;
+    o.at.z = e->at.z + t->tip.z;
+    if (D_64d48 == 1) {
+        sub_19860(&o, t->size, 1, 1);
+        D_7cedc++;
+        return;
+    }
+    switch (t->behaviour) {
+    case 0:
+    case 1:
+    case 3:
+    case 9:
+    case 10:
+    case 11:
+    case 14:
+    case 15:
+    case 19:
+    case 20:
+    case 21:
+        sub_19860(&o, t->size, 0, 1);
+        D_7cef8++;
+        return;
+    case 33:
+        sub_19860(&o, t->size / 2, 3, 0);
+        D_7cef4++;
+        return;
+    default:
+        sub_19860(&o, t->size, 1, 1);
+        D_7cedc++;
+    }
+}
+
 void sub_25db0(ENEMY *e)
 {
     e->bank = fixMul(e->turn, frameTime) + e->bank & 65535;
@@ -197,6 +237,29 @@ void sub_25e40(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
+void sub_25f10(ENEMY *e, ENEMYTYPE *t)
+{
+    VEC *p = (VEC *)t->model;
+    int s, r;
+
+    if (e->state == 0) {
+        e->state = 100;
+        e->time = p->y;
+    }
+    if (e->state == 100) {
+        e->isNear = 1;
+        s = abs(fixSin(e->turn));
+        e->turn += frameTime / 4;
+        r = fixMul(e->time, s / 4);
+        p->y = e->time + r;
+    } else {
+        e->isNear = 0;
+        e->unknown28[0] += frameTime / 2;
+        e->unknown28[1] += frameTime / 4;
+        e->unknown28[2] += frameTime / 8;
+    }
+}
+
 void logicTakeoff(ENEMY *e)
 {
     if (!e->state)
@@ -226,6 +289,32 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
     if (e->clock > period) {
         e->clock -= period;
         sub_1bd70(&from, &to, shot, 1, speed * 2);
+    }
+}
+
+void sub_277a0(ENEMY *e, ENEMYTYPE *t)
+{
+    VEC to, at;
+    int item, size, period, angle, s, c, r;
+
+    size = t->frame + e->unknown74[0];
+    period = t->period;
+    item = t->shot;
+    e->clock += frameTime;
+    if (e->clock > period) {
+        at.x = e->at.x;
+        at.y = e->at.y;
+        at.z = e->at.z;
+        at.y += t->gunHeight;
+        angle = rand() * 2;
+        s = fixSin(angle);
+        c = fixCos(angle);
+        r = fixMul(48 << 16, rand() * 2);
+        to.x = fixMul(c, r);
+        to.z = fixMul(s, r);
+        to.y = sub_3c940(to.z, to.x);
+        e->clock -= period;
+        sub_1bd70(&at, &to, item, 1, size * 2);
     }
 }
 
@@ -325,6 +414,36 @@ void logicForwardDrive(ENEMY *e, ENEMYTYPE *t)
     e->at.x += fixMul(e->right, d);
     e->at.z += fixMul(e->forward, d);
     e->at.y = t->height + sub_3c940(e->at.z, e->at.x);
+}
+
+void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
+{
+    int y, isNear;
+    struct { VEC at; int unknown[13]; } o;
+    VEC at;
+
+    y = sub_3c940(e->at.z, e->at.x) + t->unknown98[0];
+    if (e->state == 0) {
+        e->at.y = sub_3cad0(e->at.z, e->at.x);
+        if (rand() <= 30000)
+            return;
+        e->state = 500;
+    }
+    e->at.y -= fixMul(frameTime, 32 << 16);
+    if (y >= e->at.y) {
+        e->state = 0;
+        o.at.x = e->at.x + t->tip.x;
+        o.at.y = t->tip.y + y;
+        o.at.z = e->at.z + t->tip.z;
+        sub_19860(&o, t->size, 0, 0);
+    }
+    at.x = e->at.x;
+    at.y = e->at.y;
+    at.z = e->at.z;
+    isNear = e->health;
+    e->health = 0;
+    sub_29290(&at, 0x7ffff);
+    e->health = isNear;
 }
 
 void sub_282a0(ENEMY *e, ENEMYTYPE *t)

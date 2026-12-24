@@ -26,3 +26,6 @@ extern VOICE D_b46e4[12];
 
 FILE *openFile(char *directory, char *name, char *mode);
 int *loadModel(char *name);
+
+/* The ground repeats: only the low 28 bits of a distance count */
+#define DISTANCE(a, b) abs(((a) << 4) - ((b) << 4) >> 4)

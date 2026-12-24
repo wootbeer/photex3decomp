@@ -2,7 +2,13 @@
 
 /* declared by address */
 extern int D_682f8, D_7cfb8;
+int loadPalette();
 int sub_13d40();
+int sub_14c90();
+int sub_15220();
+int sub_2fb60();
+int textWidth();
+void sub_2fb50();
 
 extern struct { int start, end; } D_e2e84[];
 extern unsigned char D_dde84[], *D_7cfd0;
@@ -68,6 +74,42 @@ void sub_2f9d0(int x1, int y1, int x2, int y2, int color, int border)
     sub_13d40(x2 + 1, y1, x2 + 1, y2);
 }
 
+/* The cockpit is drawn as spans, which leave out what is seen through it */
+void loadCockpit(void)
+{
+    int i, from, to, n;
+    FILE *f = openFile("art", "statbar.raw", "rb");
+
+    if (!f)
+        fatalError("Statbar missing");
+    fread(D_dde84, 320, 64, f);
+    n = 20480;
+    fclose(f);
+    i = 0;
+    do {
+        from = i;
+        while (D_dde84[i] != 0 && i < 20480)
+            i++;
+        to = i;
+        while (D_dde84[i] == 0 && i < 20480)
+            i++;
+        D_e2e84[D_682f8].start = from;
+        D_e2e84[D_682f8].end = to;
+        D_682f8++;
+        if (D_682f8 >= 200)
+            fatalError("Too many spans!");
+    } while (i < 20480);
+    loadPalette("vga.act");
+    sub_15220("vga.lte");
+    for (i = 0; i < n; i++)
+        D_dde84[i] = D_93574[D_dde84[i]];
+    sub_2fb50();
+}
+
+void sub_2fb50(void)
+{
+}
+
 void sub_2fb60(void)
 {
     int i, start, n;
@@ -98,4 +140,15 @@ void sub_2fbd0(void)
             }
         }
     }
+}
+
+/* A text in the middle, with places for a screen of 320 by 200 */
+void sub_2fc40(char *s, int x, int y, int width)
+{
+    if (D_64da0 != 320) {
+        x *= 2;
+        width *= 2;
+    }
+    x += (width - textWidth(s)) / 2;
+    sub_14c90(s, x, y);
 }

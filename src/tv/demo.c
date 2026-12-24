@@ -2,13 +2,89 @@
 
 /* declared by address */
 extern int D_68574, D_68578, D_6857c, D_68580, D_68584, D_68588;
+int editLine();
 int endDemoPlay();
-int saveDemo();
 int sub_2cbe0();
 int sub_41c50();
+int waitKey();
 
 extern char D_7ce44[128];
-extern struct { int kind, unknown, key, unknown0c[6]; } D_1099bc[];
+/* What the player did: where the ship was, or a key */
+extern struct { int kind, time; VEC at; int turn[4]; } D_1099bc[];
+extern char D_109994[40];
+
+/* Without a name, asks for one */
+void loadDemo(char *name)
+{
+    char s[80];
+    int i;
+    FILE *f;
+
+    if (!name) {
+        clearFrame();
+        waitKey();
+        editLine(s, 20, 0, 0, "Load which demo : ");
+    } else
+        strcpy(s, name);
+    f = openFile("demo", s, "rt");
+    if (!f)
+        fatalError("Unable to load demo");
+    fscanf(f, "%d\n", &D_68580);
+    fscanf(f, "%s\n", D_109994);
+    if (D_68580 > 1024)
+        D_68580 = 1024;
+    for (i = 0; i < D_68580; i++) {
+        fscanf(f, "%d,%d\n", &D_1099bc[i].kind, &D_1099bc[i].time);
+        switch (D_1099bc[i].kind) {
+        case 0:
+            fscanf(f, "%d,%d,%d\n", &D_1099bc[i].at.x, &D_1099bc[i].at.y, &D_1099bc[i].at.z);
+            fscanf(f, "%d,%d,%d,%d\n", &D_1099bc[i].turn[0], &D_1099bc[i].turn[1], &D_1099bc[i].turn[2],
+                &D_1099bc[i].turn[3]);
+            break;
+        case 1:
+            fscanf(f, "%d\n", &D_1099bc[i].at.x);
+            break;
+        default:
+            fatalError("Unknown demo record");
+        }
+    }
+    fclose(f);
+}
+
+void saveDemo(char *name)
+{
+    char s[80];
+    int i;
+    FILE *f;
+
+    if (!name) {
+        clearFrame();
+        waitKey();
+        editLine(s, 20, 0, 0, "Save demo (CR to abort) : ");
+    } else
+        strcpy(s, name);
+    f = openFile("demo", s, "wt");
+    if (f) {
+        fprintf(f, "%d\n", D_68580);
+        fprintf(f, "%s\n", D_109994);
+        for (i = 0; i < D_68580; i++) {
+            fprintf(f, "%d,%d\n", D_1099bc[i].kind, D_1099bc[i].time);
+            switch (D_1099bc[i].kind) {
+            case 0:
+                fprintf(f, "%d,%d,%d\n", D_1099bc[i].at.x, D_1099bc[i].at.y, D_1099bc[i].at.z);
+                fprintf(f, "%d,%d,%d,%d\n", D_1099bc[i].turn[0], D_1099bc[i].turn[1], D_1099bc[i].turn[2],
+                    D_1099bc[i].turn[3]);
+                break;
+            case 1:
+                fprintf(f, "%d\n", D_1099bc[i].at.x);
+                break;
+            default:
+                fatalError("Unknown demo record");
+            }
+        }
+        fclose(f);
+    }
+}
 
 void sub_41be0(void)
 {
@@ -34,9 +110,9 @@ void sub_41c20(void)
 
 void sub_41dd0(int key)
 {
-    D_1099bc[D_68580].unknown = D_6857c;
+    D_1099bc[D_68580].time = D_6857c;
     D_1099bc[D_68580].kind = 1;
-    D_1099bc[D_68580].key = key;
+    D_1099bc[D_68580].at.x = key;
     D_68580++;
     if (D_68580 > 1024) {
         sub_2cbe0("Demo Record Done", 65536);
@@ -56,7 +132,7 @@ void sub_41e60(int from, int to)
 
     for (i = from; i < to; i++)
         if (D_1099bc[i].kind == 1)
-            D_7ce44[D_1099bc[i].key] = 1;
+            D_7ce44[D_1099bc[i].at.x] = 1;
 }
 
 void sub_42130(void)

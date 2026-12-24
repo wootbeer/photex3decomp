@@ -2,16 +2,25 @@
 
 /* declared by address */
 extern int D_64e1c, D_680c4, D_680c8, D_680cc, D_7cec4, D_7ced0, D_bd364, D_bd368, D_bd394, D_bd39c, D_bd3a8, D_bd3ac;
+int drawText();
+int editLine();
+int loadMod();
 int showModRow();
+int soundDebugMenu();
+int sub_20100();
 int sub_21870();
 int sub_218b0();
 int sub_221e0();
 int sub_22750();
+int testSamples();
+int waitKey();
 
 extern struct { int unknown[2]; short unknown8, speed; } *D_bd38c;
 extern char *D_680d0[10], *D_bd398;
 extern int D_680f8[10], D_68120[10];
 extern short *D_bd3a0;
+
+extern char D_7ce44[128];
 
 void sub_218e0(union REGS *r)
 {
@@ -169,4 +178,34 @@ void sub_22a80(void)
 
 void sub_22ae0(void)
 {
+}
+
+void soundDebugMenu(void)
+{
+    char s[80];
+    int music = musicFlag, sound = soundFlag;
+
+    waitKey();
+    clearFrame();
+    do {
+        clearFrame();
+        drawText("Module/Sound debug menu", 0, 0);
+        drawText("1. Load Module", 0, 16);
+        drawText("2. Sample testing", 0, 24);
+        flipFrame();
+        switch (sub_137ab() & 255) {
+        case '1':
+            clearFrame();
+            editLine(s, 40, 0, 0, "Mod file : ");
+            loadMod(s);
+            sub_20100();
+            break;
+        case '2':
+            testSamples();
+            break;
+        }
+    } while (!D_7ce44[1]);
+    waitKey();
+    musicFlag = music;
+    soundFlag = sound;
 }
