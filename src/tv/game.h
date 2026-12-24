@@ -29,3 +29,6 @@ int *loadModel(char *name);
 
 /* The ground repeats: only the low 28 bits of a distance count */
 #define DISTANCE(a, b) abs(((a) << 4) - ((b) << 4) >> 4)
+#define DELTA(a, b) (((a) << 4) - ((b) << 4) >> 4)
+
+#define PI 3.1415926535

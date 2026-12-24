@@ -222,7 +222,10 @@ void playExplosionSound(VEC *at)
    flags: 1 parts fly away, 2 no sound, and faster */
 BLAST *sub_19860(VEC *p, int size, int kind, int flags)
 {
-    int i, n, slot, quiet;
+    int i;
+    int n;
+    int quiet;
+    int slot;
     VEC at;
 
     quiet = flags & 2;
@@ -677,7 +680,7 @@ BOMB *sub_1bd70(VEC *from, VEC *to, int hit, int owner, int speed)
     d = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
     t = d / v;
-    p->heading = atan2(x, z) / 3.14159265 * 32768.0;
+    p->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     vy = (y2 - y - -4096.0f * t * t * 0.5) / t;
@@ -720,7 +723,7 @@ void sub_1bee0(void)
             at.z = p->at.z;
             if (sub_133b0(&at, p->hit))
                 p->speed = 0;
-            p->pitch = -atan2(p->vy, p->speed) / 3.14159265 * 32768.0;
+            p->pitch = -atan2(p->vy, p->speed) / 3.1415926535 * 32768.0;
             place.at.x = p->at.x;
             place.at.y = p->at.y;
             place.at.z = p->at.z;

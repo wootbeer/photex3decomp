@@ -142,8 +142,8 @@ void sub_40ae0(int *model)
 /* The first bytes of a model: enough to show it */
 int *loadPartialModel(char *name, int size)
 {
-    char s[80];
     char *p;
+    char s[80];
     int c;
     FILE *f = openFile("models", name, "rb");
 

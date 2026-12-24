@@ -28,7 +28,7 @@ int sub_4b750();
 int sub_4c820();
 int textWidth();
 int waitKey();
-void sub_2f700(void *, int);
+void sub_2f700();
 
 extern char D_dc3e4[];
 extern char D_dde10[30];

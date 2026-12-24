@@ -259,8 +259,11 @@ void sub_38160(int n)
 
 void sub_38500(int n)
 {
-    int i, face[22], at[4];
-    SCALE scale, a;
+    int i;
+    SCALE scale;
+    SCALE a;
+    int at[4];
+    int face[22];
     SECTION *p;
 
     at[1] = D_f2d34[n].x << 8;
