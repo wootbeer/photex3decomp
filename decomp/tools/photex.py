@@ -1,4 +1,4 @@
-"""Checks your files, maps a game's program, writes an annotated listing. GAME is tv, fury3 or hellbender.
+"""Checks your files, maps a game's program, writes an annotated listing. GAME is tv, fury3, hellbender or furyedit.
 
     python decomp/tools/photex.py GAME check           is it a version we know?
     python decomp/tools/photex.py GAME funcs           the functions -> decomp/GAME/functions.txt
@@ -6,8 +6,7 @@
     python decomp/tools/photex.py GAME strings         the strings, with who uses them
     python decomp/tools/photex.py pod FILE [DIR]       list a .POD, or unpack it
 
-The programs are looked for in gamefiles/tv, gamefiles/fury3 and gamefiles/hellbender, or in TV_DIR, FURY3_DIR
-and HELLBENDER_DIR.
+The programs are looked for in gamefiles/GAME, or in TV_DIR, FURY3_DIR, HELLBENDER_DIR and FURYEDIT_DIR.
 """
 import bisect
 import collections
@@ -24,6 +23,7 @@ GAMES = {
                         '8546c1e3b1b24def7e859e8c4729083f3b002014': 'v1.2, shareware'}),
     'hellbender': ('HELLBEND.EXE', {'cf4b2e345b7d363e4564434a41593c17e7abdc7d': 'CD-ROM, 4 September 1996 (the one we match)'}),
     'fury3': ('FURY3.EXE', {'64c42dd37cedf97cb9f7434c0386896f8f437a93': 'CD-ROM, 14 August 1995 (the one we match)'}),
+    'furyedit': ('FURYEDIT.EXE', {'c1897de62cfb82bf43769f1f1e8e0434f31f858f': 'the level editor of F!Zone, 18 April 1996 (only used for names)'}),
 }
 game = None
 

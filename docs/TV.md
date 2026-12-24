@@ -13,12 +13,19 @@ It is an LE program, module name `vox`, bound to DOS/4GW Professional. Code at 1
 The compiler
 ------------
 **Watcom C/C++ 10.0 or a patch level of it (10.0a, 10.0b)**, 32-bit: the run-time says "1988-1994", and 10.5 is
-later. Which one exactly is to be settled by comparing its CLIB3S.LIB with the run-time in the program.
+later. Compared so far: "10.0 Limited Availability", the pre-release of March 1994. It is close, but not the one:
+
+- Of the 282 functions of the run-time, 205 are in its CLIB3S, MATH387S and EMU387 libraries, byte for byte. Others are nearly
+  the same: `_heapchk`, `__MemAllocator`, `__MemFree`, `__brk` and the start-up code (716 bytes here, 648 there). They
+  were changed after it.
+- Its compiler gives the same bytes for most of the C tried (below). Where the program keeps floating-point constants in
+  registers (`initSinTables`, `unitVectorFloat`), it reads them from memory each time, with every option tried.
+
+The options that fit: `/4s /oneatx /fpi87 /fp3`. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
 
 What the code shows of the options:
 
-- Arguments on the stack, the caller cleans up, ebx/esi/edi/ebp kept: the stack calling convention (`-3s`, `-4s` or
-  `-5s`).
+- Arguments on the stack, the caller cleans up, ebx/esi/edi/ebp kept: the stack calling convention (`-4s`).
 - Optimised: `strcpy`, `strlen` and `strchr` inline, variables kept in registers, loops turned round.
 - Functions and some loops start at 16 bytes, filled with `lea eax, [eax+0]`, `mov edx, edx`.
 - No stack checks.

@@ -1,0 +1,180 @@
+"""Compiles src/tv with Watcom in DOSBox and compares each function with GAME.EXE.
+
+    python decomp/tools/match.py [file.c ...] [-v]     -v shows the first difference of each function
+
+Watcom C/C++ goes in watcom/ (with its BIN, BINB, H and LIB386), or set WATCOM_DIR. Each function has to have the same
+bytes, and each address in it has to be that of the same function or variable, by decomp/tv/symbols.txt.
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import omf  # noqa: E402
+import photex  # noqa: E402
+from le import LE  # noqa: E402
+
+FLAGS = '/4s /oneatx /fpi87 /fp3 /zq'
+WATCOM = os.environ.get('WATCOM_DIR', os.path.join(photex.ROOT, 'watcom'))
+
+
+def flags(path):
+    """A file's own options, if its first line has them: /* wcc386 ... */"""
+    line = open(path, encoding='latin1').readline()
+    return line.split('wcc386', 1)[1].split('*/')[0].strip() if 'wcc386' in line else FLAGS
+
+
+def compile_all(paths, options=None):
+    """[(path, object file's modules or None, the compiler's messages)]"""
+    work = tempfile.mkdtemp()
+    try:
+        for f in glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.h')):
+            shutil.copy(f, work)
+        lines = ['@echo off', 'set INCLUDE=d:\\h', 'path d:\\bin;d:\\binb', 'c:']
+        for n, p in enumerate(paths):
+            shutil.copy(p, os.path.join(work, 'F%d.C' % n))
+            lines.append('wcc386 F%d.C %s > F%d.TXT' % (n, options or flags(p), n))
+        with open(os.path.join(work, 'RUN.BAT'), 'w', newline='\r\n') as f:
+            f.write('\n'.join(lines) + '\n')
+        env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
+        subprocess.run(['dosbox', '-conf', os.devnull, '-noconsole', '-c', 'mount c "%s"' % work,
+                        '-c', 'mount d "%s"' % WATCOM, '-c', 'cycles max', '-c', 'call c:\\run.bat', '-c', 'exit'],
+                       env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+        out = []
+        for n, p in enumerate(paths):
+            obj, text = (os.path.join(work, 'F%d.%s' % (n, x)) for x in ('OBJ', 'TXT'))
+            out.append((p, omf.read(obj)[0] if os.path.exists(obj) else None,
+                        open(text, encoding='latin1').read() if os.path.exists(text) else 'it did not run'))
+        return out
+    finally:
+        shutil.rmtree(work)
+
+
+def functions(module):
+    """[(name, segment, start, end)]"""
+    out = []
+    for s, (_, cls, data) in enumerate(module.segments):
+        if cls == 'CODE':
+            at = sorted((o, n) for n, (t, o) in module.publics.items() if t == s)
+            out += [(n, s, o, e) for (o, n), e in zip(at, [o for o, _ in at[1:]] + [len(data)])]
+    return out
+
+
+def compare(module, name, segment, start, end, exe, symbols, ends):
+    """None if the function is the same, or (offset, what is different)"""
+    if name not in symbols:
+        return 0, 'not in symbols.txt'
+    base, code, _ = exe.code
+    at = symbols[name]
+    size = ends[at] - at
+    ours, theirs = bytearray(module.segments[segment][2][start:end]), bytearray(code[at - base:at - base + end - start])
+    wrong = []
+    for s, o, n, relative, target in module.fixups:
+        if s != segment or not start <= o < end:
+            continue
+        o -= start
+        add = int.from_bytes(ours[o:o + 4], 'little', signed=True)
+        there = int.from_bytes(theirs[o:o + 4], 'little', signed=True)
+        if relative:
+            there += at + o + 4
+        ours[o:o + n] = theirs[o:o + n] = bytes(n)
+        if isinstance(target, tuple):       # a string or a number of its own: compare what is there
+            data = module.segments[target[0]][2][target[1] + add:]
+            if module.segments[target[0]][1] == 'CODE':
+                if there - at + start != target[1] + add:
+                    wrong.append((o, 'another place in the code'))
+                continue
+            for b, d, initial in exe.objects[1:]:
+                if b <= there < b + initial:
+                    k = bytes(data).find(b'\0') + 1 if n == 4 and code[at - base + o - 1] == 0x68 else 8
+                    if bytes(data[:k]) != bytes(d[there - b:there - b + k]):
+                        wrong.append((o, 'another constant, at %x' % there))
+                    break
+            else:
+                wrong.append((o, 'not data: %x' % there))
+        elif symbols.get(target) is None:
+            wrong.append((o, '%s is %x' % (target, there - add)))
+        elif symbols[target] + add != there:
+            wrong.append((o, '%s+%x is %x' % (target, add, there)))
+    for i in range(min(len(ours), size)):
+        if ours[i] != theirs[i]:
+            wrong.append((i, 'code'))
+            break
+    if not wrong and len(ours) < size:
+        wrong.append((len(ours), 'ours is shorter'))
+    if not wrong and any(module.segments[segment][2][start + size:end]) and bytes(ours[size:]) != bytes(theirs[size:]):
+        wrong.append((size, 'ours is longer'))
+    return min(wrong) if wrong else None
+
+
+class Symbols(dict):
+    """Names from symbols.txt, and those that are only an address: sub_1e500, D_7cfe8"""
+    def get(self, name, default=None):
+        try:
+            return self[name]
+        except KeyError:
+            return default
+
+    def __missing__(self, name):
+        if name + '_' in self.keys():       # the library's functions are listed with Watcom's underscore
+            return self[name + '_']
+        if name.startswith(('sub_', 'D_')):
+            return int(name.split('_')[1], 16)
+        raise KeyError(name)
+
+    def __contains__(self, name):
+        return self.get(name) is not None
+
+
+def load():
+    photex.game = 'tv'
+    exe, m = photex.load()
+    symbols = Symbols((n, a) for a, n in photex.table('symbols.txt').items())
+    return exe, m, symbols
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '-v']
+    paths = args or sorted(glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.c')))
+    exe, m, symbols = load()
+    ends = m.ends()
+    good = total = size = 0
+    for path, module, text in compile_all(paths):
+        print(os.path.basename(path))
+        if module is None or 'Error!' in text:
+            print(text)
+        if module is None:
+            total += 1
+            continue
+        for f in functions(module):
+            total += 1
+            bad = compare(module, *f, exe, symbols, ends)
+            if not bad:
+                good += 1
+                size += ends[symbols[f[0]]] - symbols[f[0]]
+            print('  %-7s %s%s' % ('same' if not bad else 'DIFFERS', f[0], ', at %x: %s' % bad if bad else ''))
+            if bad and '-v' in sys.argv and bad[1] == 'code':
+                show(module, f, exe, symbols[f[0]], bad[0])
+    print('%d of %d functions the same, %d bytes of %d' % (good, total, size, sum(e - a for a, e in ends.items())))
+    return good != total
+
+
+def show(module, f, exe, at, where, before=4, after=10):
+    """Ours and theirs side by side, around the first difference."""
+    from codemap import MD
+    _, s, start, end = f
+    ours = [(i.address, i.mnemonic + ' ' + i.op_str) for i in MD.disasm(bytes(module.segments[s][2][start:end]), 0)]
+    base, code, _ = exe.code
+    theirs = [(i.address, i.mnemonic + ' ' + i.op_str)
+              for i in MD.disasm(bytes(code[at - base:at - base + end - start + 64]), 0)]
+    k = max([n for n, (a, _) in enumerate(ours) if a <= where] or [0])
+    for n in range(max(0, k - before), k + after):
+        a, b = (x[n] if n < len(x) else (0, '') for x in (ours, theirs))
+        print('    %4x %-42s %4x %s' % (*a, *b))
+
+
+if __name__ == '__main__':
+    sys.exit(main())

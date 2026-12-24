@@ -1,4 +1,5 @@
 # Made by pair.py. The same function in tv, fury3, hellbender; then its name
+ 10020 42d210      - allocTextureCache
  10250 42d410      -
  103b0 42d590      - loadTexture
  107a0 42d9b0 48a150
@@ -41,7 +42,6 @@
  14a30 444610 485a00 textWidth
  14c90 444890 485da0
  14d40 444990 485e70
- 14d90 444a10      -
  14f60 444c10      -
  14ff0 444cb0      -
  15040 444d10      - buildFadeTable
@@ -101,6 +101,7 @@
  1b600 4191d0      -
  1b6d0 419270 47d520 fireWeapon
  1bab0 4197d0 47dae0
+ 1bd70 419b30 47e480
  1bee0 419d70      -
  1c020 419f30 47e790
  1c0b0 419f60 47e860
@@ -113,17 +114,18 @@
  1cc80 430c30 429ea0 fixSin
  1ccc0 430c70 429ed0 fixCos
  1cd00 430cb0 429f00
- 1cf90 4312a0 42a510
+ 1cf90 4312a0 42a510 viewPoint
  1d080 431470 42a690 worldToView
  1d220 4317b0 42aa30
- 1d910 4326e0 42b7a0
+ 1d910 4326e0 42b7a0 pushMatrix
  1da00 4327e0 42b880 popMatrix
- 1daf0 4328f0      -
- 1dcb0 432b10      -
+ 1daf0 4328f0      - distance
+ 1db70 432970      - fixSqrt
+ 1dcb0 432b10      - unitVectorFloat
  1e400 445e00 42f4e0
- 1e4c0 445f10      -
+ 1e4c0 445f10      - clearObjects
  1e500 445f60 42f710
- 1e660 4460f0      -
+ 1e660 4460f0      - addObject
  1e720 4461b0 42fa90
  1e920 4463b0 42fe50
  1ea80 446590 430240 loadShadow
@@ -161,23 +163,42 @@
  24540 40db10 406ac0
  245e0 40dc40      -
  24700 40de60 406dc0
+ 24a90 40e670 4077c0 logicTargeting
  24c30 40e880 407960
  24e50 40ebb0 407c10
  24f80 40ed10 407d80
- 25110 40f170 408110
+ 25110 40ef50 407f50 logicFlyingDumb
+ 252d0 40f170      - logicFlying
  25470 40f370      -
  25620 40f5a0      -
- 25810 40f9d0 4967b0
+ 25810 40f9d0 4967b0 logicAttackRetreat
+ 25c50 40fec0 4087e0 logicGroundDumb
  25de0 4100d0 42b960
  25e40 410150 4089e0
+ 26030 4103b0 408c30 logicTargetHeading
+ 26150 410520 408d50 logicTargetPitch
+ 262d0 410700      -
+ 26420 410930      -
+ 268f0 4114f0 409a50 logicCoreBoss
+ 26ac0 411760 409c30 logicCityBoss
+ 26c60 411990 409de0 logicStaticFiring
+ 26e60 411c00      - logicTunnelAttack
+ 27070 411ee0      - logicTakeoff
+ 270e0 411f80      - logicAsteroid
+ 27250 412190 40a510 logicCNome
  27470 412400 40a700 initCNomeFactory
- 278a0 412880 40aa90
- 27980 4129a0 40ab80
- 27a20 412a50      -
- 27d10 412df0      -
- 27df0 412f10 40aff0
- 281b0 413590      -
- 28330 413730 40b7e0
+ 27700 412680 40a8e0 logicVolcanoBoss
+ 277a0 412730      -
+ 278a0 412880 40aa90 logicMissile
+ 27980 4129a0 40ab80 logicBob
+ 27a20 412a50      - logicAlienBoss
+ 27bc0 412c50 40adc0 logicLavaMan
+ 27d10 412df0      - logicCanyonBoss
+ 27df0 412f10 40aff0 logicHelicopter
+ 27f30 4130a0      -
+ 28130 4134c0      - logicForwardDrive
+ 281b0 413590      - logicStalagmite
+ 28330 413730 40b7e0 logicFactory
  28610 413970 40bb00
  28b60 413fb0 40c7d0
  28e50 4143a0 40cb00
@@ -191,7 +212,7 @@
  29830 434100 41f0b0 playSoundAt
  29b60 42dcf0 420a60
  29da0 427800      -
- 29ed0 428c00      - loadNavTarget
+ 29ed0 428c00 474a20 loadNavTarget
  29f00 428c40      -
  2a090 428e90      -
  2a240 4290d0      -
@@ -201,7 +222,7 @@
  2ad10 446b60 41f510 waitKey
  2ae10 446cc0 41f720 editLine
  2af10 433b80 463170
- 2af90 420f60      - showTitle
+ 2af90 420f60 499fb0 showTitle
  2b0c0 421110 49a1a0 showEpilogue
  2b160 4211d0      - showGameOver
  2b1f0 4212b0 49a250 showWinner
@@ -213,7 +234,7 @@
  2c350 422290 49a800 screenShot
  2c3c0 422310      - showHelpPage
  2c480 4223d0      -
- 2c520 422490      - showOrderInfo
+ 2c520 422490 49aa90 showOrderInfo
  2c790 422540      - showPublisher
  2c810 4225a0 49af80 lowMemoryNoMusic
  2c860 424730      -
@@ -234,13 +255,16 @@
  2ee70 4270e0 483dd0 loadScores
  2f140 44df00      - showScores
  2f920 408df0      -
- 2f9d0 408eb0      -
+ 2f9d0 408eb0 44e1a0
  2fa40 408f30      - loadCockpit
  2fc40 409180      -
  2fcb0 4091e0 44e5e0 drawNavCode
+ 31190 44bff0      -
  31d70 44fd80 454ce0
- 32d20 4425c0      - readLevel
+ 32d20 4425c0 44ba00 readLevel
  33070 442ac0 44c0e0 loadLevel
+ 331f0 442cf0 44c830 writeLevel
+ 33490 443020 44cbe0
  334f0 420850      - showJoystickValues
  33580 420900 425110 calibrateJoystick
  33dc0 434570 45c890
@@ -249,6 +273,8 @@
  34310 434bd0 45cce0 loadTunnelTextures
  34770 435020 45d050 readTunnel
  34c70 4353e0 45d360 writeTunnel
+ 34ee0 4356b0      -
+ 34f70 435740      -
  34fc0 4357a0      -
  351a0 4359e0 45d880
  35330 435bc0      -
@@ -274,11 +300,13 @@
  38f90 439f60 4616e0
  39820 43a4a0      -
  398c0 43a510      -
+ 39970 43a5d0 462010
  39a70 43a6a0 4620c0
  39c20 43a940 462370
  39d50 43aac0 4624c0 readTunnelList
  3a710 43b1a0      -
  3a830 43b350      - addTunnel
+ 3b6d0 43d600      - loadCityTextures
  3bb50 43dab0      -
  3bc20 43dba0      -
  3c200 43e2e0      -
@@ -291,7 +319,7 @@
  3e3b0 4403c0      -
  3e5f0 440740      -
  3ea50 441400 470b80 loadJumpPoint
- 3eac0 441470      - loadNav
+ 3eac0 441470 470bd0 loadNav
  3ef80 441980 471430 writeNav
  3f230 441c40 4719d0 warnMissionGoal
  3f350 441dd0 471df0 showObjectiveMessage
@@ -318,13 +346,14 @@
  41560 41d8f0      - readTextureAnim
  41820 41db90 426060
  418f0 440aa0 44cc00 loadDemo
+ 41a70 440c60 44cd70 saveDemo
  41c50 440e80 44cf40
  41dd0 440fd0 44d0b0
  41eb0 441090 44d180 endDemoPlay
  42130 4413c0 44d470
+ 42160 422600      -
  42410 422cb0      -
  424e0 422da0      -
- 425f0 423060      -
  42800 423220      -
  42b20 423970      -
  42fa0 44a390 49ffb0 clearFrame
@@ -335,6 +364,7 @@
  4a130 447610      -
  4a1f0 4476f0 45a2a0
  4a690 447ca0 45a740
+ 4aef0 448730      -
  4b930 449160 45b850
  4bbf0 449450 45bc30
  4bc30 4494a0 45bc70
@@ -343,9 +373,13 @@
  4c510 44a620 41e3e0
  4c550 44a670 41e420
  4fce0 44a610      -
- 503a0 44ab10      - writePcx
+ 503a0 44ab10 426320 writePcx
+     - 408be0 454910
      - 408c30 454960
      - 408c40 454970
+     - 408c50 44de90
+     - 409bc0 46f920
+     - 409bd0 44e3b0
      - 409be0 43a2a0
      - 409d40 43a900
      - 40a200 46f400
@@ -354,22 +388,13 @@
      - 40b460 438550
      - 40bc00 46fad0
      - 40bc10 46fae0
-     - 40e670 4077c0
-     - 40ef50 407f50
-     - 40fec0 4087e0
-     - 4103b0 408c30
-     - 410520 408d50
-     - 4114f0 409a50
-     - 411760 409c30
-     - 411990 409de0
-     - 411c00 409fd0
-     - 412190 40a510
-     - 412680 40a8e0
-     - 412c50 40adc0
      - 414aa0 45bde0
      - 414c60 45bf80
      - 416df0 4771e0
-     - 419b30 47e480
+     - 41b290 42cbe0 readIniInt
+     - 41b2c0 42cc10 readIni
+     - 41b960 42de40 writeIniInt
+     - 41b9c0 42de90 writeIni
      - 41ce10 450b00
      - 41dc80 456470
      - 421010 49a050
@@ -381,8 +406,9 @@
      - 42e140 4631f0
      - 42e850 4637f0
      - 430c20 429e90
-     - 43a5d0 462010
+     - 43d5d0 412b70
      - 4429c0 44bf80
+     - 442a10 44bfe0
      - 443040 484310 initShadeRamps
      - 4442d0 484880
      - 446e00 46f150
@@ -404,7 +430,6 @@
      - 450030 49f4d0
      - 450050 49f4f0
  1cb00      - 47f3f0
- 41a70      - 44cd70 saveDemo
  41c20      - 44cf00
  4c880      - 430fc0
  4d280      - 432f20

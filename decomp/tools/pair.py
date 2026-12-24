@@ -99,9 +99,11 @@ def best(scores, least, margin):
     return out
 
 
-def pair(A, B, rounds=14):
-    """{function of A: function of B}, {variable of A: variable of B}"""
+def pair(A, B, rounds=14, na={}, nb={}):
+    """{function of A: function of B}, {variable of A: variable of B}; na and nb: names, two different ones are no pair"""
     pairs, variables, callers = {}, {}, []
+    na, nb = ({a: 'gameMain' if n == 'main' else n for a, n in x.items()} for x in (na, nb))
+    nb_at = {n: b for b, n in nb.items()}
     for g in (A, B):
         c = collections.defaultdict(set)
         for a, f in g.items():
@@ -122,7 +124,13 @@ def pair(A, B, rounds=14):
                 if often[k] <= 40:
                     for b in where.get(k, ()):
                         scores[a, b] += 1 / max(1, often[k] - 1)
-        for a, b in scores:
+        for a in A:
+            if a in na and nb_at.get(na[a]) in B:
+                scores[a, nb_at[na[a]]] += 100
+        for a, b in list(scores):
+            if na.get(a, nb.get(b)) != nb.get(b, na.get(a)):
+                del scores[a, b]
+                continue
             x, y = A[a][0], B[b][0]
             scores[a, b] *= .35 + .65 * min(x, y) / max(x, y)
         pairs = best(scores, 1, 1.6)
@@ -143,7 +151,8 @@ def main():
     with multiprocessing.Pool(3) as pool:
         loaded = pool.map(features, GAMES)
         f = [x[0] for x in loaded]
-        ft, fh, th = pool.starmap(pair, [(f[1], f[0]), (f[1], f[2]), (f[0], f[2])])
+        n = [x[1] for x in loaded]
+        ft, fh, th = pool.starmap(pair, [(f[a], f[b], 14, n[a], n[b]) for a, b in ((1, 0), (1, 2), (0, 2))])
     rows, bad = {}, 0
     for a, t in ft[0].items():
         h, h2 = fh[0].get(a), th[0].get(t)

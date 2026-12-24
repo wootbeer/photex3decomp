@@ -14,7 +14,20 @@ python decomp/tools/photex.py tv strings       # the strings and who uses them
 python decomp/tools/photex.py pod FILE DIR     # unpack a .POD
 ```
 
-The same with `fury3` and `hellbender`.
+The same with `fury3`, `hellbender` and `furyedit` (F!Zone's editor, only for names).
+
+Matching
+--------
+Needs DOSBox, and Watcom C/C++ 10.0 in `watcom` (the folder with BIN, BINB, H and LIB386), or `WATCOM_DIR` set to it.
+
+```
+python decomp/tools/match.py                    # compile src/tv, compare every function with GAME.EXE
+python decomp/tools/match.py src/tv/smoke.c -v  # one file; -v shows where a function begins to differ
+```
+
+"same" means the same bytes, and every address in them that of the right function, variable or constant. `sub_1e500` and
+`D_7cfe8` in the source are things without a name yet, by their address.
+
 
 | File | What |
 |---|---|
@@ -23,6 +36,8 @@ The same with `fury3` and `hellbender`.
 | `decomp/tv/objects.txt` | The object files, written by hand |
 | `decomp/pairs.txt` | The same function in the three games, made by `python decomp/tools/pair.py` |
 | `decomp/tools/le.py`, `pe.py` | Readers for the DOS and the Windows programs |
+| `src/tv/` | The C, by object file |
+| `decomp/tools/omf.py` | Reader for object files and libraries |
 | `decomp/tools/codemap.py` | Finds functions, switch tables, object files |
 
 How far to trust `pairs.txt`: with half of the shared strings hidden, of the functions those strings pair it found 57 of

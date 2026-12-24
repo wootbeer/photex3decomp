@@ -167,3 +167,36 @@
 445990 processPowerup # hellbender 426cf0
 41d8f0 readTextureAnim # tv 41560
 44a390 clearFrame # tv 42fa0
+
+# What an enemy does, by its number: the names are from the list in the F!Zone editor (docs/FURYEDIT.md)
+40e670 logicTargeting
+40ef50 logicFlyingDumb
+40f170 logicFlying
+40f9d0 logicAttackRetreat
+40fec0 logicGroundDumb
+410080 logicSpinForDrill
+410380 logicRuin
+4103b0 logicTargetHeading
+410520 logicTargetPitch
+4114f0 logicCoreBoss
+411760 logicCityBoss
+411990 logicStaticFiring
+411c00 logicTunnelAttack
+411ee0 logicTakeoff
+411f80 logicAsteroid
+412190 logicCNome
+412680 logicVolcanoBoss
+412880 logicMissile
+4129a0 logicBob
+412a50 logicAlienBoss
+412c50 logicLavaMan
+412df0 logicCanyonBoss
+412ec0 logicArcticBoss
+412f10 logicHelicopter
+413410 logicTree
+413460 logicCeilingStatic
+413490 logicBobAndAttack
+4134c0 logicForwardDrive
+413590 logicStalagmite
+413730 logicFactory
+413930 logicAnubis
