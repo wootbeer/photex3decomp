@@ -1,0 +1,1233 @@
+# Made by tvtool.py funcs. start end size callers name; - = nothing refers to it
+10020 101ec   460   1 allocTextureCache
+101f0 10248    88   1 freeTextureCache
+10250 103a5   341   1 sub_10250
+103b0 10792   994   2 loadTexture
+107a0 10880   224  31 sub_107a0
+10880 108eb   107  19 sub_10880
+
+# 108f0 cheat
+108f0 10cdb  1003   1 sub_108f0
+10d30 10ff4   708   1 checkCheats
+11000 110d2   210   1 sub_11000
+110e0 115dd  1277   3 sub_110e0
+
+# 115e0 ship
+115e0 116c1   225   9 sub_115e0
+116d0 11806   310   2 sub_116d0
+11810 1185b    75   1 sub_11810
+11890 1191b   139   4 sub_11890
+11920 11b57   567   1 sub_11920
+11b60 11cb5   341   7 sub_11b60
+11cc0 12569  2217   1 sub_11cc0
+12570 125b9    73   7 sub_12570
+125c0 125dd    29   - sub_125c0
+125e0 1273a   346   1 sub_125e0
+12740 12db5  1653   1 sub_12740
+12dd0 12fde   526   1 sub_12dd0
+12fe0 131c9   489   4 sub_12fe0
+131d0 133a1   465  10 sub_131d0
+133b0 13456   166   3 sub_133b0
+13460 134d1   113   - sub_13460
+134e0 134ff    31   - sub_134e0
+13500 13525    37   1 sub_13500
+
+# 13530 timer
+13530 135d3   163   1 sub_13530
+135d3 13631    94   2 sub_135d3
+1371a 1375c    66  63 sub_1371a
+13792 137ab    25  31 sub_13792
+137ab 137b5    10  39 sub_137ab
+137b5 137c1    12   1 sub_137b5
+137c1 137d2    17  32 sub_137c1
+137d2 137d7     5  13 sub_137d2
+
+# 137e0 font_fog
+137e0 13801    33   - sub_137e0
+13810 13893   131   1 sub_13810
+138a0 13a79   473   1 sub_138a0
+13a80 13a9a    26   1 sub_13a80
+13aa0 13b09   105  96 drawText
+13b10 13c0a   250   1 sub_13b10
+13c10 13ca1   145   1 sub_13c10
+13cb0 13cf5    69   9 sub_13cb0
+13d00 13d36    54  11 sub_13d00
+13d40 13dfd   189  13 sub_13d40
+13e00 13e95   149   7 sub_13e00
+13ea0 140c5   549   1 sub_13ea0
+140d0 146c1  1521   1 sub_140d0
+146d0 1471b    75   7 loadPalette
+14720 147dd   189   1 sub_14720
+147e0 14804    36  13 sub_147e0
+14810 14868    88   - sub_14810
+14870 148d1    97   - sub_14870
+148e0 14905    37   - sub_148e0
+14910 14a22   274  19 sub_14910
+14a30 14a7a    74  47 textWidth
+14a80 14b28   168   1 sub_14a80
+14b30 14bd8   168   - sub_14b30
+14be0 14c88   168   1 sub_14be0
+14c90 14cdc    76  37 sub_14c90
+14ce0 14d31    81   - sub_14ce0
+14d40 14d8c    76  24 sub_14d40
+14d90 14f56   454   1 sub_14d90
+14f60 14fe3   131   1 sub_14f60
+14ff0 1503b    75   1 sub_14ff0
+15040 1521a   474   1 sub_15040
+15220 15276    86   6 sub_15220
+15280 152cb    75   1 sub_15280
+152d0 15336   102   4 sub_152d0
+15340 153e5   165   1 sub_15340
+153f0 155c3   467   4 sub_153f0
+155d0 15644   116   6 sub_155d0
+15650 15691    65   8 sub_15650
+156a0 15764   196   3 sub_156a0
+
+# 15770 render3d
+15770 15782    18   1 init3D
+15790 15795     5   1 sub_15790
+157a0 157b2    18   0 drawModel
+157c0 1581a    90  36 sub_157c0
+15820 1587f    95   0 sub_15820
+15880 158d3    83  23 sub_15880
+158e0 158ea    10   5 sub_158e0
+158f0 158f6     6   1 sub_158f0
+15900 1596b   107  15 sub_15900
+15970 159bb    75   5 sub_15970
+159c0 15a22    98   0 sub_159c0
+15a30 15a80    80   0 sub_15a30
+15a80 15af9   121  13 sub_15a80
+15b00 15b48    72   2 sub_15b00
+15b50 15bd0   128  29 sub_15b50
+15bd0 15c1d    77   0 sub_15bd0
+15c20 161f6  1494  10 sub_15c20
+16200 16210    16   4 sub_16200
+16210 16228    24   0 sub_16210
+16230 1626a    58   0 sub_16230
+16270 16341   209   0 sub_16270
+16350 163a2    82   7 sub_16350
+163b0 16419   105   0 sub_163b0
+16420 164f4   212   0 sub_16420
+16500 16508     8   0 sub_16500
+16510 16556    70  36 sub_16510
+16560 165f5   149  33 sub_16560
+16600 1669d   157   0 sub_16600
+166a0 167fb   347   0 sub_166a0
+16800 1691f   287   0 sub_16800
+16920 16a3f   287   0 sub_16920
+16a40 16ad1   145   0 sub_16a40
+16ae0 16b60   128   0 sub_16ae0
+16b60 16b74    20   0 sub_16b60
+16b80 16b94    20   0 sub_16b80
+16ba0 16c0b   107   1 sub_16ba0
+16c10 16c7b   107   1 sub_16c10
+16c80 16ceb   107   4 sub_16c80
+16cf0 16d42    82   3 sub_16cf0
+16d50 16dfb   171   0 sub_16d50
+16e00 16ed1   209   0 sub_16e00
+16ee0 16f22    66   0 sub_16ee0
+16f30 16f82    82   5 sub_16f30
+16f90 1704a   186   6 sub_16f90
+17050 17121   209   6 sub_17050
+17130 171b0   128   4 sub_17130
+171b0 1726a   186   4 sub_171b0
+17270 17294    36  27 sub_17270
+172a0 174f3   595   1 sub_172a0
+
+# 17500 target_view
+17500 17557    87   - sub_17500
+17560 17642   226   1 sub_17560
+17650 17966   790   1 sub_17650
+17980 17b3c   444   2 drawTargetView
+
+# 17b40 sky
+17b40 17bd0   144   1 sub_17b40
+17bd0 17bd1     1   1 sub_17bd0
+17be0 17cd0   240   2 loadSky
+17cd0 17cdd    13   - sub_17cd0
+17ce0 180a9   969   1 sub_17ce0
+180b0 18264   436   1 sub_180b0
+18270 18414   420   1 sub_18270
+18420 18601   481   4 sub_18420
+18610 18a32  1058   2 sub_18610
+18a40 18a8d    77   - sub_18a40
+18a90 18b14   132   5 sub_18a90
+18b20 18b60    64   1 sub_18b20
+18b60 18ce0   384   1 sub_18b60
+18ce0 18d26    70   1 sub_18ce0
+18d30 18dba   138   5 sub_18d30
+
+# 18dc0 weapon
+18dc0 18ecb   267   1 loadWeaponModels
+18ed0 18f30    96   1 sub_18ed0
+18f30 19063   307   1 loadExplosionTextures
+19070 1917f   271  16 sub_19070
+191d0 1932b   347   1 sub_191d0
+19330 197d0  1184   1 sub_19330
+197f0 19855   101   2 sub_197f0
+19860 19a2f   463  16 sub_19860
+19a30 19c39   521   1 sub_19a30
+19c40 19dfe   446   1 sub_19c40
+19e00 19ff7   503   1 sub_19e00
+1a000 1a02f    47   0 sub_1a000
+1a030 1a0b7   135   1 sub_1a030
+1a0c0 1a187   199   1 sub_1a0c0
+1a190 1a79f  1551   1 sub_1a190
+1a7a0 1a814   116   1 sub_1a7a0
+1a820 1a863    67   1 sub_1a820
+1a870 1ac2e   958   2 sub_1a870
+1ac30 1b04d  1053   3 sub_1ac30
+1b050 1b3d0   896   3 sub_1b050
+1b3d0 1b3ff    47   - sub_1b3d0
+1b400 1b489   137   2 sub_1b400
+1b490 1b5f2   354   3 sub_1b490
+1b600 1b673   115   1 sub_1b600
+1b6d0 1ba58   904   1 sub_1b6d0
+1ba60 1baa5    69   - sub_1ba60
+1bab0 1bd62   690   1 sub_1bab0
+1bd70 1bedf   367   2 sub_1bd70
+1bee0 1c013   307   1 sub_1bee0
+1c020 1c0a2   130   5 sub_1c020
+1c0b0 1c21b   363   3 sub_1c0b0
+1c220 1c470   592   1 sub_1c220
+1c470 1c597   295   1 sub_1c470
+1c5a0 1c60e   110   7 sub_1c5a0
+1c610 1c82c   540   0 sub_1c610
+1c830 1c892    98   1 sub_1c830
+1c8a0 1c8d4    52   1 sub_1c8a0
+1c8e0 1cafb   539   0 sub_1c8e0
+1cb00 1cbb4   180   5 sub_1cb00
+1cbc0 1cbe2    34   2 sub_1cbc0
+
+# 1cbf0 matrix
+1cbf0 1cc70   128   1 sub_1cbf0
+1cc70 1cc71     1   1 sub_1cc70
+1cc80 1ccb9    57  71 fixSin
+1ccc0 1ccf9    57  68 fixCos
+1cd00 1cf8e   654  14 sub_1cd00
+1cf90 1d079   233   2 sub_1cf90
+1d080 1d1c1   321 165 worldToView
+1d1d0 1d220    80   2 sub_1d1d0
+1d220 1d905  1765  32 sub_1d220
+1d910 1d9f4   228   1 sub_1d910
+1da00 1dae6   230  33 sub_1da00
+1daf0 1db67   119   6 sub_1daf0
+1db70 1dc22   178   4 fixSqrt
+1dc30 1dca6   118   3 sub_1dc30
+1dcb0 1dd1e   110   6 sub_1dcb0
+1dd20 1e3ef  1743   - sub_1dd20
+
+# 1e3f0 object
+1e3f0 1e3f1     1   2 sub_1e3f0
+1e400 1e40f    15   3 sub_1e400
+1e410 1e4bd   173   3 sub_1e410
+1e4c0 1e4f9    57   5 sub_1e4c0
+1e500 1e655   341   5 sub_1e500
+1e660 1e711   177   6 sub_1e660
+1e720 1e7c2   162   4 sub_1e720
+1e7d0 1e91b   331   4 sub_1e7d0
+1e920 1ea7c   348   1 sub_1e920
+1ea80 1edc4   836   0 loadShadow
+1edd0 1efc8   504   3 sub_1edd0
+
+# 1efd0 video
+1efd0 1f0c1   241   1 sub_1efd0
+1f0c1 1f0d9    24   2 sub_1f0c1
+1f0d9 1f14e   117   3 sub_1f0d9
+1f14e 1f155     7   1 sub_1f14e
+1f155 1f160    11   1 sub_1f155
+1f160 1f16b    11   1 sub_1f160
+1f16b 1f176    11   1 sub_1f16b
+1f176 1f1bc    70  13 setPalette
+1f1bc 1f21d    97  76 flipFrame
+1f21d 1f23e    33   1 sub_1f21d
+1f23e 1f248    10   5 sub_1f23e
+1f248 1f37c   308   1 sub_1f248
+1f37c 1f386    10   1 sub_1f37c
+1f386 1f49f   281   1 sub_1f386
+1f49f 1f63c   413   1 sub_1f49f
+
+# 1f640 main_mod
+1f640 1f680    64   1 checkMemory
+1f690 1f712   130 146 fatalError
+1f720 1f7a4   132  65 openFile
+1f7b0 1fa78   712   1 main
+1fa80 1fb6a   234   1 sub_1fa80
+1fb80 1fbe4   100   1 sub_1fb80
+1fbf0 1fc67   119   5 sub_1fbf0
+1fc70 1fcff   143   1 sub_1fc70
+1fd00 200f2  1010  10 loadMod
+20100 201ba   186  27 sub_20100
+201c0 20210    80   - sub_201c0
+20280 20764  1252   3 showModRow
+20770 20c7c  1292   1 sub_20770
+20c80 21237  1463   1 sub_20c80
+21240 21866  1574   1 sub_21240
+21870 218ad    61   1 sub_21870
+218b0 218d3    35   3 sub_218b0
+
+# 218e0 sound_init
+218e0 2190d    45  25 sub_218e0
+21910 21968    88   - sub_21910
+21970 219c3    83   - sub_21970
+219d0 21a2b    91   - sub_219d0
+21c90 21cdb    75   3 sub_21c90
+21da0 21e6e   206   1 loadSoundDriver
+21e70 22130   704   1 initSound
+22130 22131     1   1 sub_22130
+22140 221d8   152   - sub_22140
+221e0 22732  1362   - sub_221e0
+22740 22750    16   - sub_22740
+22750 22782    50   1 sub_22750
+22790 227ed    93  38 sub_22790
+227f0 2283b    75   1 sub_227f0
+22840 22971   305   2 sub_22840
+22980 22a71   241   - sub_22980
+22a80 22ae0    96   - sub_22a80
+22ae0 22ae1     1   1 sub_22ae0
+
+# 22af0 joystick
+22af0 22b7d   141  13 sub_22af0
+22b7d 22ba7    42   1 sub_22b7d
+22ba7 22bcb    36   1 sub_22ba7
+22bcb 22bd0     5   1 sub_22bcb
+22bd0 22c3d   109   1 sub_22bd0
+22c3d 22c59    28   2 sub_22c3d
+
+# 22c60 enemy
+22c60 22c61     1   1 sub_22c60
+22c70 22cbb    75   3 sub_22c70
+22cc0 22d8c   204   2 sub_22cc0
+22d90 22dec    92   1 sub_22d90
+22df0 22f18   296   1 sub_22df0
+22f20 23092   370   4 sub_22f20
+230a0 238bf  2079   3 loadEnemies
+238c0 23c86   966   1 saveEnemies
+23c90 23cfe   110   1 saveEnemyState
+23d00 23d6d   109   1 loadEnemyState
+23d70 23ddb   107   - sub_23d70
+23de0 23e06    38   1 sub_23de0
+23e20 241b8   920   1 sub_23e20
+241c0 243e5   549   5 sub_241c0
+243f0 2453d   333   6 sub_243f0
+24540 245dc   156   3 sub_24540
+245e0 246f1   273   3 sub_245e0
+24700 24a86   902   8 sub_24700
+24a90 24c2f   415   3 sub_24a90
+24c30 24e43   531   4 sub_24c30
+24e50 24f72   290   2 sub_24e50
+24f80 2510f   399   3 sub_24f80
+25110 252c5   437   1 sub_25110
+252d0 2546d   413   1 sub_252d0
+25470 25613   419   1 sub_25470
+25620 257f9   473   1 sub_25620
+25810 25c4d  1085   5 sub_25810
+25c50 25da9   345   1 sub_25c50
+25db0 25dd1    33   - sub_25db0
+25de0 25e3c    92  16 sub_25de0
+25e40 25f0e   206   5 sub_25e40
+25f10 25ffb   235   1 sub_25f10
+26030 26147   279   1 sub_26030
+26150 262c8   376   1 sub_26150
+262d0 26420   336   4 sub_262d0
+26420 268f0  1232   4 sub_26420
+268f0 26ab7   455   1 sub_268f0
+26ac0 26c5a   410   1 sub_26ac0
+26c60 26e53   499   8 sub_26c60
+26e60 27067   519   1 sub_26e60
+27070 270d8   104   1 sub_27070
+270e0 2723c   348   1 sub_270e0
+27250 27462   530   1 sub_27250
+27470 276fb   651   1 sub_27470
+27700 27798   152   1 sub_27700
+277a0 2789f   255   - sub_277a0
+278a0 27979   217   1 sub_278a0
+27980 27a16   150   2 sub_27980
+27a20 27bbf   415   1 sub_27a20
+27bc0 27d09   329   1 sub_27bc0
+27d10 27d9d   141   1 sub_27d10
+27da0 27de5    69   - sub_27da0
+27df0 27f27   311   1 sub_27df0
+27f30 280a0   368   2 sub_27f30
+280a0 280e0    64   - sub_280a0
+280e0 28100    32   - sub_280e0
+28100 2812f    47   - sub_28100
+28130 281a7   119   1 sub_28130
+281b0 2829f   239   1 sub_281b0
+282a0 282c1    33   - sub_282a0
+282d0 282f1    33   - sub_282d0
+28300 28322    34   - sub_28300
+28330 2851e   494   1 sub_28330
+28520 2855b    59   - sub_28520
+28610 28b52  1346   1 sub_28610
+28b60 28d19   441   1 sub_28b60
+28d20 28d81    97   - sub_28d20
+28d90 28e42   178   1 sub_28d90
+28e50 28fd4   388   1 sub_28e50
+28fe0 2904c   108   1 sub_28fe0
+29050 290c7   119   2 sub_29050
+290d0 29283   435   1 sub_290d0
+29290 2936a   218   8 sub_29290
+29370 294c2   338   1 sub_29370
+
+# 294d0 sfx
+294d0 29515    69   1 sub_294d0
+29520 296e1   449   2 sub_29520
+296f0 296f9     9   2 sub_296f0
+29700 2972d    45   2 sub_29700
+29730 297f3   195  19 sub_29730
+29800 2982d    45   3 sub_29800
+29830 29a8e   606  28 sub_29830
+29a90 29b46   182   2 sub_29a90
+
+# 29b50 vesa
+29b50 29b51     1   2 sub_29b50
+29b60 29d92   562   1 sub_29b60
+
+# 29da0 nav_target
+29da0 29e37   151   2 sub_29da0
+29e40 29ed0   144   - sub_29e40
+29ed0 29ee3    19   1 sub_29ed0
+29ef0 29f00    16   1 sub_29ef0
+29f00 2a03c   316   3 sub_29f00
+2a040 2a08a    74   1 sub_2a040
+2a090 2a234   420   4 sub_2a090
+2a240 2a45c   540   1 sub_2a240
+2a460 2a4b1    81   1 sub_2a460
+2a4c0 2a798   728   3 sub_2a4c0
+2a7a0 2a7b1    17   - sub_2a7a0
+
+# 2a7c0 mouse
+2a7c0 2a820    96   1 sub_2a7c0
+2a820 2a821     1   0 sub_2a820
+2a8f0 2aa68   376   1 initMouse
+2aa70 2aa99    41   1 sub_2aa70
+2aaa0 2aad9    57   2 sub_2aaa0
+2aae0 2ab31    81   1 sub_2aae0
+2ab40 2ab73    51   - sub_2ab40
+2ab80 2ac7b   251   1 sub_2ab80
+2ac80 2ac8f    15   2 sub_2ac80
+2ac90 2acc4    52   1 sub_2ac90
+2acd0 2ad0f    63   1 sub_2acd0
+
+# 2ad10 input
+2ad10 2ad68    88  87 waitKey
+2ad70 2ae09   153   - sub_2ad70
+2ae10 2af00   240   7 editLine
+2af00 2af01     1   1 sub_2af00
+
+# 2af10 path
+2af10 2af8d   125   5 sub_2af10
+
+# 2af90 title
+2af90 2b033   163   8 showTitle
+2b040 2b0b3   115   1 sub_2b040
+2b0c0 2b154   148   - sub_2b0c0
+2b160 2b1ef   143   1 showGameOver
+2b1f0 2b27f   143   - showWinner
+2b280 2b359   217   1 askRetryMission
+2b360 2b3f3   147   - showLevelComplete
+2b400 2b4ba   186   1 showMissionComplete
+2b4c0 2b8a9  1001   - sub_2b4c0
+2b8b0 2b8f8    72   - sub_2b8b0
+2b900 2b9bc   188   1 showLoadingLevel
+2b9c0 2ba08    72   1 sub_2b9c0
+2ba10 2bce1   721   - sub_2ba10
+2bcf0 2bd1b    43   1 sub_2bcf0
+2bd20 2c261  1345   1 benchmark
+2c270 2c341   209   2 showLogos
+2c350 2c3b2    98   8 screenShot
+2c3c0 2c480   192   1 showHelpPage
+2c480 2c51c   156   2 sub_2c480
+2c520 2c532    18   1 showOrderInfo
+2c540 2c552    18   1 showInstructions
+2c560 2c78f   559   2 sub_2c560
+2c790 2c7a8    24   1 showPublisher
+2c7b0 2c80b    91   - showModifiedWarning
+2c810 2c85a    74   4 sub_2c810
+
+# 2c860 game
+2c860 2c9e1   385   2 sub_2c860
+2c9f0 2ca38    72   2 sub_2c9f0
+2ca40 2cbde   414   1 drawLongRangeRadar
+2cbe0 2cc46   102  27 sub_2cbe0
+2cc50 2cd18   200   7 sub_2cc50
+2cd20 2cd67    71   - sub_2cd20
+2cd70 2cdc7    87   - sub_2cd70
+2cdd0 2d9ca  3066   5 gameKeys
+2d9d0 2db09   313   4 loadMission
+2db10 2dbd7   199  11 sub_2db10
+2dbe0 2e054  1140   3 selectSaveSlot
+2e060 2e3c1   865   1 loadMissionList
+2e3d0 2e63d   621   1 selectDifficulty
+2e640 2e734   244   0 sub_2e640
+2e740 2e7fa   186   1 sub_2e740
+2e800 2e867   103   0 deleteSave
+2e870 2e943   211   1 sub_2e870
+2e950 2ea5a   266   1 sub_2e950
+2ea60 2ebb2   338   2 saveGame
+2ebc0 2ed2d   365   2 restoreGame
+2ed30 2ed50    32   0 sub_2ed30
+2ed50 2ede4   148   2 sub_2ed50
+2edf0 2ee05    21   2 sub_2edf0
+2ee10 2ee63    83   - sub_2ee10
+2ee70 2efaf   319   2 loadScores
+2efb0 2f008    88   2 saveScores
+2f010 2f13f   303   1 sub_2f010
+2f140 2f449   777   1 showScores
+2f450 2f5c2   370   1 sub_2f450
+2f5d0 2f6ec   284   1 enterHighScore
+2f6f0 2f6fb    11   9 sub_2f6f0
+2f700 2f869   361   2 sub_2f700
+
+# 2f870 cockpit
+2f870 2f916   166   3 sub_2f870
+2f920 2f9c1   161   3 sub_2f920
+2f9d0 2fa3b   107   3 sub_2f9d0
+2fa40 2fb50   272   1 loadCockpit
+2fb50 2fb51     1   1 sub_2fb50
+2fb60 2fbb2    82   1 sub_2fb60
+2fbd0 2fc37   103   1 sub_2fbd0
+2fc40 2fc8e    78   5 sub_2fc40
+2fcb0 30194  1252   1 drawNavCode
+301b0 30354   420   1 showStatus
+
+# 30360 menu
+30360 3039c    60   1 sub_30360
+303a0 30584   484   0 customizeKeyboard
+30590 306f7   359   1 sub_30590
+30700 30d35  1589   8 mainMenu
+30d40 310fb   955   - sub_30d40
+31100 31182   130   1 showNoSvgaMemory
+31190 31cb8  2856   1 sub_31190
+31ce0 31d03    35   1 sub_31ce0
+31d10 31d6a    90  15 sub_31d10
+31d70 322a8  1336   1 sub_31d70
+322b0 32465   437   1 testSamples
+32470 3253a   202   1 soundDebugMenu
+32540 3256f    47   1 sub_32540
+
+# 32570 voxini
+32570 3292f   959   1 readVoxIni
+32930 32d01   977   5 writeVoxIni
+
+# 32d10 empty_32d10
+32d10 32d11     1   1 sub_32d10
+
+# 32d20 level
+32d20 3306f   847   3 readLevel
+33070 331ea   378   3 loadLevel
+331f0 33481   657   - writeLevel
+33490 334a3    19   - sub_33490
+
+# 334b0 joy_config
+334b0 334e4    52   - drawCentered
+334f0 3357f   143   8 showJoystickValues
+33580 33994  1044   0 calibrateJoystick
+339a0 33af7   343   9 sub_339a0
+33b20 33b9f   127   1 sub_33b20
+33ba0 33db1   529   0 customizeButtons
+
+# 33dc0 tunnel
+33dc0 33efc   316   2 sub_33dc0
+33f00 34225   805   3 sub_33f00
+34230 342f0   192   1 loadTunnelModels
+342f0 342f1     1   1 loadTunnelTextures
+34770 34c68  1272   3 readTunnel
+34c70 34ed1   609   - writeTunnel
+34ee0 34f69   137   3 sub_34ee0
+34f70 34fb1    65   2 sub_34f70
+34fc0 3519c   476   1 sub_34fc0
+351a0 3532d   397   2 sub_351a0
+35330 3547d   333   2 sub_35330
+35480 35671   497   1 sub_35480
+35680 35878   504   1 sub_35680
+35880 35a78   504   1 sub_35880
+35a80 35c7e   510   1 sub_35a80
+35c80 35e38   440   1 sub_35c80
+35e40 3601f   479   1 sub_35e40
+36020 361e2   450   1 sub_36020
+361f0 363bd   461   1 sub_361f0
+363c0 364fa   314   1 sub_363c0
+36500 367fd   765   1 sub_36500
+36800 36c18  1048   8 sub_36800
+36c20 36c8f   111   - sub_36c20
+36c90 36cff   111   - sub_36c90
+36d00 36d6f   111   - sub_36d00
+36d70 36ddf   111   - sub_36d70
+36de0 36e99   185   1 sub_36de0
+36ea0 36fda   314   1 sub_36ea0
+36fe0 370e2   258   1 sub_36fe0
+370f0 3712f    63   - sub_370f0
+37130 3718b    91   - sub_37130
+37260 37409   425   2 sub_37260
+37410 37440    48   - sub_37410
+37440 3748c    76   - sub_37440
+37490 374dc    76   - sub_37490
+374e0 3752c    76   - sub_374e0
+37530 375a5   117   - sub_37530
+37620 37bb7  1431   2 sub_37620
+37bd0 38157  1415   2 sub_37bd0
+38160 381b6    86   1 sub_38160
+381c0 38340   384   3 sub_381c0
+38340 384f3   435  14 sub_38340
+38500 385f6   246   1 sub_38500
+38600 38780   384   1 sub_38600
+38780 387a2    34   - sub_38780
+38820 38f00  1760  10 sub_38820
+38f00 38f81   129   2 sub_38f00
+38f90 39812  2178   2 sub_38f90
+39820 398b4   148   4 sub_39820
+398c0 3996f   175   1 sub_398c0
+39970 39a66   246   1 sub_39970
+39a70 39c15   421   2 sub_39a70
+39c20 39d30   272   4 sub_39c20
+39d30 39d43    19   - sub_39d30
+39d50 3a544  2036   1 readTunnelList
+3a550 3a706   438   - writeTunnelList
+3a710 3a82d   285   1 sub_3a710
+3a830 3ab83   851   3 sub_3a830
+
+# 3ab90 tunnel_draw
+3ab90 3ac4e   190   4 sub_3ab90
+3ac50 3ad0a   186   4 sub_3ac50
+3ad10 3adce   190   4 sub_3ad10
+3add0 3ae8b   187   4 sub_3add0
+3aea0 3afc7   295   1 sub_3aea0
+3afe0 3b10d   301   1 sub_3afe0
+3b120 3b249   297   1 sub_3b120
+3b260 3b38f   303   1 sub_3b260
+3b390 3b3fb   107   1 sub_3b390
+3b400 3b515   277  22 sub_3b400
+3b520 3b56d    77   1 sub_3b520
+3b570 3b59d    45  16 sub_3b570
+3b5a0 3b5e8    72   3 sub_3b5a0
+3b5f0 3b60a    26  22 sub_3b5f0
+
+# 3b610 ground
+3b610 3b6c0   176   1 allocGround
+3b6c0 3b6c1     1   1 sub_3b6c0
+3b6d0 3b772   162   - loadCityTextures
+3b780 3b7be    62   - sub_3b780
+3b7c0 3ba20   608   1 readGround
+3ba20 3bb41   289   - writeGround
+3bb50 3bc11   193  12 sub_3bb50
+3bc20 3bca8   136   3 sub_3bc20
+3bcb0 3c1fb  1355  18 sub_3bcb0
+3c200 3c37d   381   2 sub_3c200
+3c380 3c500   384   1 sub_3c380
+3c500 3c562    98  53 sub_3c500
+3c570 3c5a7    55   - sub_3c570
+3c5b0 3c93e   910   6 sub_3c5b0
+3c940 3cacb   395  47 sub_3c940
+3cad0 3caee    30   8 sub_3cad0
+3caf0 3d092  1442  35 sub_3caf0
+3d0a0 3d557  1207  35 sub_3d0a0
+3d560 3d597    55   - sub_3d560
+3d5a0 3d5d7    55   - sub_3d5a0
+3d5e0 3e3a9  3529   1 sub_3d5e0
+3e3b0 3e5e8   568   7 sub_3e3b0
+3e5f0 3e643    83   2 sub_3e5f0
+3e650 3e668    24   6 sub_3e650
+
+# 3e670 shadow
+3e670 3e83d   461   1 sub_3e670
+3e840 3e876    54   4 sub_3e840
+3e880 3ea43   451   1 sub_3e880
+
+# 3ea50 nav
+3ea50 3ea88    56   1 sub_3ea50
+3ea90 3eaa0    16   1 sub_3ea90
+3eac0 3ef57  1175   1 readNav
+3f230 3f32f   255   4 sub_3f230
+3f350 3f9e7  1687   1 showObjectiveMessage
+3f9f0 3fa4c    92   1 sub_3f9f0
+3fa50 3fad0   128   2 sub_3fa50
+3fad0 3fad1     1   6 sub_3fad0
+
+# 3fae0 powerup
+3fae0 3fb19    57   1 sub_3fae0
+3fb20 3fb51    49   1 sub_3fb20
+3fb60 3fcb1   337   3 readPowerUps
+3fcc0 3fd57   151   - writePowerUps
+3fd60 3fdc4   100   0 sub_3fd60
+3fdd0 3fe3a   106   2 sub_3fdd0
+3fe70 4003e   462  10 takePowerUp
+40040 40199   345   5 sub_40040
+401a0 401eb    75   7 sub_401a0
+401f0 402c9   217   1 sub_401f0
+40300 40421   289  24 sub_40300
+
+# 40430 model
+40430 40431     1   2 sub_40430
+40440 40541   257  23 loadModel
+40550 405a5    85  15 sub_40550
+405b0 4097f   975  12 sub_405b0
+40a10 40ae0   208   3 sub_40a10
+40ae0 40b6f   143   3 sub_40ae0
+40b70 40c55   229   1 loadPartialModel
+
+# 40c60 keyframe
+40c60 40ddd   381   1 sub_40c60
+40de0 40f66   390   1 sub_40de0
+40f70 41482  1298   0 sub_40f70
+
+# 41490 texture_anim
+41490 41558   200   1 sub_41490
+41560 41686   294   3 readTextureAnim
+41690 417a1   273   - writeTextureAnim
+417b0 41820   112   - sub_417b0
+41820 418e2   194   5 sub_41820
+
+# 418f0 demo
+418f0 41a6a   378   2 loadDemo
+41a70 41bdd   365   5 saveDemo
+41be0 41c14    52   1 sub_41be0
+41c20 41c4f    47   2 sub_41c20
+41c50 41dcb   379   1 sub_41c50
+41dd0 41e5b   139   1 sub_41dd0
+41e60 41eaf    79   1 sub_41e60
+41eb0 4212e   638   1 sub_41eb0
+42130 42158    40   1 sub_42130
+
+# 42160 savegame
+42160 4240e   686   2 sub_42160
+42410 424d4   196   1 sub_42410
+424e0 425e6   262   1 sub_424e0
+425f0 427fe   526   1 sub_425f0
+42800 42b1c   796   1 sub_42800
+42b20 42bb7   151   2 sub_42b20
+42bc0 42be4    36   - sub_42bc0
+42bf0 42c21    49   1 sub_42bf0
+42c30 42f9e   878   1 sub_42c30
+
+# 42fa0 texmap
+42fa0 42fc4    36  51 clearFrame
+42fc4 42fe5    33   3 sub_42fc4
+42fe5 4303f    90   8 sub_42fe5
+4303f 43073    52   1 sub_4303f
+43073 43078     5   0 sub_43073
+43078 4331e   678   0 sub_43078
+4331e 43852  1332   0 sub_4331e
+43852 440a6  2132   0 sub_43852
+440a6 4465a  1460   0 sub_440a6
+4465a 44df7  1949   0 sub_4465a
+44df7 45a34  3133   0 sub_44df7
+45a34 46255  2081   0 sub_45a34
+46255 466b2  1117   0 sub_46255
+466b2 46ef8  2118   0 sub_466b2
+46ef8 4748e  1430   0 sub_46ef8
+4748e 48234  3494   0 sub_4748e
+48234 484d9   677   0 sub_48234
+484d9 487f3   794   0 sub_484d9
+487f3 48bf0  1021   0 sub_487f3
+48bf0 492f1  1793   0 sub_48bf0
+492f1 4942d   316   0 sub_492f1
+49663 496aa    71   0 sub_49663
+496aa 4981c   370   0 sub_496aa
+4981c 49867    75   0 sub_4981c
+49867 4986d     6   1 sub_49867
+
+# 49870 empty_49870
+49870 49871     1   1 sub_49870
+
+# 49880 pod
+49880 49936   182   2 sub_49880
+49940 499f7   183   1 sub_49940
+49a00 49a3c    60   1 sub_49a00
+49a40 49b3a   250   1 sub_49a40
+49b40 49c3e   254   1 sub_49b40
+
+# 49c40 briefing
+49c40 49caf   111   3 sub_49c40
+49cb0 4a12b  1147   1 sub_49cb0
+4a130 4a1e6   182   1 sub_4a130
+4a1f0 4a686  1174   1 sub_4a1f0
+4a690 4a8e6   598   1 sub_4a690
+4a8f0 4ae59  1385   1 sub_4a8f0
+4ae60 4aea5    69   1 sub_4ae60
+4aeb0 4aee8    56   1 sub_4aeb0
+4aef0 4b49e  1454   1 sub_4aef0
+4b4a0 4b5d6   310   4 sub_4b4a0
+4b5e0 4b747   359   0 sub_4b5e0
+4b750 4b877   295   1 sub_4b750
+4b880 4b92f   175   4 sub_4b880
+4b930 4bb1a   490   2 sub_4b930
+4bb20 4bba8   136   1 sub_4bb20
+4bbb0 4bbe2    50   1 sub_4bbb0
+4bbf0 4bc24    52   1 sub_4bbf0
+4bc30 4bc64    52   1 sub_4bc30
+
+# 4bc70 tvi
+4bc70 4bdf6   390   1 sub_4bc70
+4be00 4be8f   143   1 sub_4be00
+4beb0 4c0e7   567   1 sub_4beb0
+4c0f0 4c170   128   1 sub_4c0f0
+4c170 4c1fe   142   1 sub_4c170
+4c200 4c2a2   162   2 sub_4c200
+4c2b0 4c442   402   7 sub_4c2b0
+4c450 4c506   182   1 sub_4c450
+
+# 4c510 state
+4c510 4c547    55  39 sub_4c510
+4c550 4c7c0   624   1 sub_4c550
+4c7c0 4c7c1     1   1 sub_4c7c0
+4c7d0 4c811    65   1 sub_4c7d0
+4c820 4c873    83   2 sub_4c820
+
+# 4c880 net
+4c880 4c9aa   298   1 sub_4c880
+4c9b0 4c9df    47   - sub_4c9b0
+4c9e0 4cb9f   447   1 sub_4c9e0
+4cba0 4cbc5    37   1 sub_4cba0
+4cc00 4cc63    99   5 sub_4cc00
+4cc70 4ccac    60  10 sub_4cc70
+4cd10 4cdb1   161   1 sub_4cd10
+4cdc0 4ce97   215   2 sub_4cdc0
+4cea0 4d049   425   1 sub_4cea0
+4d050 4d133   227   1 sub_4d050
+4d140 4d1ba   122   2 sub_4d140
+4d1c0 4d1f6    54   - sub_4d1c0
+4d200 4d27a   122   1 sub_4d200
+4d280 4d564   740   2 sub_4d280
+4d570 4d5bf    79   1 sub_4d570
+4d5c0 4d67b   187   1 sub_4d5c0
+4d680 4d738   184   1 sub_4d680
+4d740 4d781    65   - sub_4d740
+4d790 4d8e1   337   2 sub_4d790
+4d8f0 4d92d    61   1 sub_4d8f0
+4d930 4d9e4   180   2 sub_4d930
+4d9f0 4daee   254   1 sub_4d9f0
+4daf0 4db80   144   1 sub_4daf0
+4db80 4dd3a   442   1 sub_4db80
+4dd40 4deaa   362   1 sub_4dd40
+4deb0 4df44   148   1 sub_4deb0
+4df50 4e07b   299   1 sub_4df50
+4e0c0 4e412   850   2 sub_4e0c0
+4e420 4e6f3   723   - sub_4e420
+4e700 4e720    32   - sub_4e700
+4e720 4e780    96   8 sub_4e720
+4e780 4e8f0   368   2 sub_4e780
+4e8f0 4e9d3   227   2 sub_4e8f0
+4e9e0 4eae0   256   1 sub_4e9e0
+4eae0 4eb44   100   1 sub_4eae0
+4eb50 4eb84    52   - sub_4eb50
+4eb90 4ec33   163   1 sub_4eb90
+4ec40 4ed43   259   1 sub_4ec40
+4ed50 4eda3    83   1 sub_4ed50
+4edb0 4ee2b   123   1 sub_4edb0
+4ee30 4ee54    36   1 sub_4ee30
+4ee60 4ee93    51   1 sub_4ee60
+4eea0 4eede    62   - sub_4eea0
+4eee0 4ef14    52   - sub_4eee0
+4ef20 4f423  1283   3 sub_4ef20
+4f430 4f6bc   652   2 sub_4f430
+4f6c0 4f6f0    48   0 sub_4f6c0
+4f6f0 4f778   136   2 sub_4f6f0
+4f780 4f7c1    65   0 sub_4f780
+4f7d0 4f7f1    33   0 sub_4f7d0
+4f800 4f9dd   477   1 sub_4f800
+4f9e0 4fc27   583   1 sub_4f9e0
+4fc30 4fcd4   164   1 sub_4fc30
+4fce0 4fce7     7   2 sub_4fce0
+4fd00 4fd63    99   1 sub_4fd00
+4fd70 4fe1a   170   1 sub_4fd70
+4fe20 4fec1   161   1 sub_4fe20
+4fed0 4ff53   131   5 sub_4fed0
+501f0 5022a    58   2 sub_501f0
+
+# 50230 lib_50230
+50230 502a4   116   6 sub_50230
+
+# 502b0 pcx
+502b0 5039a   234   2 sub_502b0
+503a0 505a9   521   1 sub_503a0
+505a9 505b7    14  36 malloc_
+505b7 506ac   245   4 sub_505b7
+506ac 506cf    35  57 printf_
+506cf 506dd    14  47 free_
+506dd 5073b    94   4 sub_506dd
+
+# 50740 clib_strcmp
+50740 507ec   172  46 strcmp_
+507ec 50803    23   0 sub_507ec
+50803 50836    51 228 sprintf_
+50836 50863    45  84 fclose_
+50863 50889    38   2 sub_50863
+50889 50899    16   3 sub_50889
+50899 50912   121   1 sub_50899
+50912 509b9   167   2 sub_50912
+509b9 50b6a   433  55 fread_
+50b6a 50b87    29  89 __CHP
+
+# 50b90 clib_memset
+50b90 50bc1    49   4 sub_50b90
+50bc7 50c33   108   2 sub_50bc7
+50c41 50c53    18  20 sub_50c41
+50c54 50c59     5   0 sub_50c54
+50c59 50c5e     5   0 sub_50c59
+50c5e 50c79    27   3 sub_50c5e
+50c96 50cba    36   2 sub_50c96
+50ccd 50cd3     6   1 sub_50ccd
+50cd3 50cf5    34  58 rand_
+50d05 50d57    82   0 sub_50d05
+50d57 50d6f    24   0 sub_50d57
+50d6f 50dab    60   1 sub_50d6f
+50dab 50dd0    37 124 fscanf_
+50dd0 50fbf   495  13 sub_50dd0
+
+# 50fc0 clib_misc
+50fc0 50fe2    34  47 memset_
+50fe2 51029    71   2 sub_50fe2
+51029 5117c   339   9 sub_51029
+51181 51186     5  49 sub_51181
+511b0 511d9    41   3 sub_511b0
+511d9 5123f   102   1 sub_511d9
+5123f 51288    73   1 sub_5123f
+51288 51324   156   1 _heapchk_
+51324 51325     1   0 sub_51324
+51325 5133f    26   3 sub_51325
+5133f 51355    22   1 sub_5133f
+51355 5140b   182   1 sub_51355
+5140b 5150e   259   1 sub_5140b
+5150e 5153d    47   1 sub_5150e
+5153d 51554    23  29 fopen_
+51554 515b7    99   - sub_51554
+515ec 51647    91   2 sub_515ec
+51648 51914   716   0 _cstart_
+51914 5191d     9   2 sub_51914
+
+# 51920 clib_misc2
+51920 51954    52   2 sub_51920
+51954 519df   139  12 sub_51954
+519df 51a0e    47   2 sub_519df
+51a0e 51ac9   187   4 sub_51a0e
+51ac9 51af7    46  16 sub_51ac9
+51af7 51b11    26   1 sub_51af7
+51b11 51b86   117  40 sub_51b11
+51b86 51bb0    42   0 sub_51b86
+51bb0 51bb8     8   0 sub_51bb0
+51bb8 51bf4    60   1 sub_51bb8
+51bf4 51c19    37   2 sub_51bf4
+51c19 51cbb   162   8 sub_51c19
+51cbb 51ce0    37 128 fprintf_
+51ce0 51d0a    42   2 sub_51ce0
+51d0a 51d2d    35   2 sub_51d0a
+51d40 51e70   304   1 sub_51d40
+51e70 51ee4   116   1 sub_51e70
+51ee4 51ef2    14   2 sub_51ee4
+51ef2 51f0b    25   1 strlen_
+51f0b 51f16    11   3 sub_51f0b
+51f16 51f45    47   1 sub_51f16
+51f45 5203b   246   1 sub_51f45
+5203b 5204b    16   1 sub_5203b
+5204b 52088    61   1 sub_5204b
+52088 520ac    36   1 sub_52088
+520ac 5214f   163   1 sub_520ac
+52164 521a5    65   1 sub_52164
+521a5 521fc    87   1 sub_521a5
+52201 522cf   206  12 sub_52201
+
+# 522d0 clib_rest
+522d0 52378   168   1 sub_522d0
+52378 52483   267   1 sub_52378
+52483 524c4    65   1 sub_52483
+524c4 52522    94   1 sub_524c4
+52654 526c8   116   2 sub_52654
+526c8 52713    75   1 sub_526c8
+52713 527e5   210   1 sub_52713
+527e5 528b4   207   1 sub_527e5
+528b4 52a0f   347   1 sub_528b4
+52a0f 52a85   118   2 sub_52a0f
+52a85 52a88     3   1 sub_52a85
+52a88 52aa8    32   0 sub_52a88
+52aa8 52b3f   151   2 sub_52aa8
+52b3f 52df6   695   2 sub_52b3f
+52df6 52f36   320   1 sub_52df6
+52f36 52f99    99   1 sub_52f36
+52f99 52fbf    38   2 sub_52f99
+52fbf 52ff0    49   1 sub_52fbf
+52ff0 53052    98   2 sub_52ff0
+53052 53135   227   1 sub_53052
+53135 53150    27   1 sub_53135
+53150 535fb  1195   1 sub_53150
+535fb 5361b    32   2 sub_535fb
+5361c 536bf   163   1 sub_5361c
+536bf 53714    85   2 sub_536bf
+53714 5371a     6   1 sub_53714
+5371a 537de   196  10 sub_5371a
+537f8 53843    75   7 sub_537f8
+53843 53878    53   1 sub_53843
+53878 53883    11   1 sub_53878
+53883 53887     4   3 sub_53883
+53897 538a3    12  22 sub_53897
+538a3 538aa     7   1 sub_538a3
+538b5 53935   128   7 sub_538b5
+53935 53960    43   2 sub_53935
+53960 539aa    74   0 sub_53960
+539aa 53a75   203   1 sub_539aa
+53a75 53a92    29   2 sub_53a75
+53a92 53adf    77   1 sub_53a92
+53adf 53b79   154   2 sub_53adf
+53b79 53bb4    59   1 sub_53b79
+53bb4 53bd5    33   2 sub_53bb4
+53bd5 53bde     9   0 sub_53bd5
+53bde 53be6     8   0 sub_53bde
+53be6 53c15    47   1 sub_53be6
+53c1f 53c5f    64   0 sub_53c1f
+53c5f 53c60     1   0 sub_53c5f
+53c9c 53cda    62   2 sub_53c9c
+53cda 53ef1   535   2 sub_53cda
+53ef1 53fce   221   2 sub_53ef1
+53fce 54005    55   1 sub_53fce
+54005 54092   141   1 sub_54005
+54092 541ab   281   1 sub_54092
+541ab 54216   107   2 sub_541ab
+54216 5425a    68   1 sub_54216
+5425a 54360   262   1 sub_5425a
+54360 546a3   835   1 sub_54360
+546a3 548cc   553   1 sub_546a3
+548cc 548fb    47   2 sub_548cc
+548fb 54922    39  15 sub_548fb
+54922 54af0   462   1 sub_54922
+54af0 54b02    18   2 sub_54af0
+54b27 54bc3   156   1 sub_54b27
+54bd1 54be3    18   4 sub_54bd1
+54c05 54de1   476   1 sub_54c05
+54e4d 54e80    51   2 sub_54e4d
+54e80 54ee3    99   1 sub_54e80
+54ee3 54f3c    89   1 sub_54ee3
+54f3c 54f87    75   1 sub_54f3c
+54f87 54fd6    79   1 sub_54f87
+54fd6 5509a   196   0 sub_54fd6
+5509a 5517f   229   2 sub_5509a
+5517f 5518a    11   1 sub_5517f
+5518a 551c1    55   2 sub_5518a
+551c1 551dc    27   1 sub_551c1
+551dc 55214    56   1 sub_551dc
+55214 55239    37   1 sub_55214
+555ba 5560f    85   1 sub_555ba
+5560f 556b3   164   1 sub_5560f
+556b3 556d5    34   2 sub_556b3
+556d5 55749   116   1 sub_556d5
+55749 55767    30   1 sub_55749
+55767 55789    34   1 sub_55767
+557a3 557c0    29   1 sub_557a3
+557c0 55830   112  10 sub_557c0
+55830 55871    65   2 sub_55830
+55871 558cc    91   1 sub_55871
+558cc 558d7    11   0 sub_558cc
+559c8 55a8a   194   1 sub_559c8
+55aaf 55b01    82   1 sub_55aaf
+55b01 55b36    53   3 sub_55b01
+55b50 55b60    16   0 sub_55b50
+55b85 55bd5    80   2 sub_55b85
+55bd5 55c0a    53   2 sub_55bd5
+55c24 55c99   117   0 sub_55c24
+55c99 55ca8    15   0 sub_55c99
+55cb3 55d0e    91   1 sub_55cb3
+55d0e 55d87   121   1 sub_55d0e
+55d87 55ddd    86   3 sub_55d87
+55ddd 55df3    22   2 sub_55ddd
+55df3 55df9     6   2 sub_55df3
+55df9 55dff     6   1 sub_55df9
+55dff 55ee7   232   0 sub_55dff
+55ee7 55f33    76   1 sub_55ee7
+55f33 55f5f    44   0 sub_55f33
+56348 5636b    35   0 sub_56348
+5636c 5657c   528   1 sub_5636c
+5657c 57a82  5382   4 sub_5657c
+57a82 57a90    14  14 sub_57a82
+57a90 57aba    42   7 sub_57a90
+57aba 57aea    48   9 sub_57aba
+57aea 57c56   364  15 sub_57aea
+57c56 57cef   153  15 sub_57c56
+57cef 57d19    42  15 sub_57cef
+57d19 57ec4   427   7 sub_57d19
+57ec4 57eee    42   8 sub_57ec4
+57eee 57fea   252  16 sub_57eee
+5803f 58044     5   6 sub_5803f
+58044 580ae   106   1 sub_58044
+580ae 580bf    17  19 sub_580ae
+580bf 580f4    53   1 sub_580bf
+580f4 58174   128   9 sub_580f4
+58174 581f3   127   2 sub_58174
+581f3 582ba   199   2 sub_581f3
+582ba 582ff    69   9 sub_582ba
+5837f 584b2   307   6 sub_5837f
+5850c 585c2   182   1 sub_5850c
+585c2 58725   355   1 sub_585c2
+58725 5878b   102   2 sub_58725
+5878b 58806   123   2 sub_5878b
+58806 588ad   167   1 sub_58806
+588f4 5890d    25   1 sub_588f4
+5890d 58950    67   1 sub_5890d
+58950 58b21   465   1 sub_58950
+58be8 58ddf   503   3 sub_58be8
+58ddf 58de9    10   2 sub_58ddf
+58de9 58df6    13   2 sub_58de9
+58df6 58e03    13   1 sub_58df6
+58e2c 59000   468   1 sub_58e2c
+59000 590cc   204   1 sub_59000
+590cc 590ec    32   - sub_590cc
+590ec 5913e    82   5 sub_590ec
+5913e 59186    72   2 sub_5913e
+59186 59257   209   2 sub_59186
+59257 592ad    86   2 sub_59257
+592ad 592ae     1   0 sub_592ad
+592ae 592d5    39   1 sub_592ae
+592d5 59367   146   1 sub_592d5
+59368 593b4    76   1 sub_59368
+593b4 593bd     9   2 sub_593b4
+593be 593c6     8   0 sub_593be
+593f7 59403    12   1 sub_593f7
+59403 5941f    28   4 sub_59403
+5941f 594fc   221   0 sub_5941f
+594fc 59507    11   1 sub_594fc
+59507 59538    49   1 sub_59507
+59538 59690   344   2 sub_59538
+59690 596e3    83   1 sub_59690
+596e3 596f0    13   1 sub_596e3
+596f0 5971e    46   3 sub_596f0
+59728 597cb   163   1 sub_59728
+597cb 5983e   115   2 sub_597cb
+5983e 598ae   112   1 sub_5983e
+598ae 59afe   592   1 sub_598ae
+59afe 59ce9   491   1 sub_59afe
+59ce9 59d1e    53   1 sub_59ce9
+59d1e 59d51    51   1 sub_59d1e
+59d51 59e4f   254   1 sub_59d51
+59e4f 59e88    57   7 sub_59e4f
+59e88 59f79   241   2 sub_59e88
+59f79 59fb5    60   1 sub_59f79
+59fb5 5a28d   728   1 sub_59fb5
+5a28d 5a2c3    54   2 sub_5a28d
+5a2c3 5a403   320   1 sub_5a2c3
+5a43a 5a455    27   1 sub_5a43a
+5a455 5a47f    42   9 sub_5a455
+5a47f 5a596   279   2 sub_5a47f
+5a596 5a69c   262   2 sub_5a596
+5a69c 5a73e   162   1 sub_5a69c
+5a73e 5a769    43   1 sub_5a73e
+5a769 5a7ec   131   2 sub_5a769
+5a7ec 5a831    69   1 sub_5a7ec
+5a831 5a889    88   2 sub_5a831
+5a889 5a97c   243   3 sub_5a889
+5a97c 5ab7c   512   1 sub_5a97c
+5ab7c 5ac0c   144   - sub_5ab7c
+5ac0c 5ac57    75   1 sub_5ac0c
+5ac57 5aca8    81   2 sub_5ac57
+5aca8 5acb2    10   - sub_5aca8
+5acb2 5acff    77   1 sub_5acb2
+5acff 5ad53    84   1 sub_5acff
+5ad54 5ad74    32   2 sub_5ad54
+5ad74 5adae    58   1 sub_5ad74
+5adae 5ae19   107   1 sub_5adae
+5ae19 5ae83   106   1 sub_5ae19
+5ae83 5af2a   167   1 sub_5ae83
+5af38 5af3a     2   1 sub_5af38
+5af3a 5afb5   123   1 sub_5af3a
+5afb6 5afbb     5   0 sub_5afb6
+5afbb 5afdb    32   1 sub_5afbb
+5afdb 5b073   152   3 sub_5afdb
+
+# Not reached as code: tables, constants, or assembly still to look at
+# 10000 10020    32
+# 1185e 11890    50
+# 1191e 11920     2
+# 13631 1371a   233
+# 1375c 13792    54
+# 1471e 14720     2
+# 1503e 15040     2
+# 152ce 152d0     2
+# 1596e 15970     2
+# 159be 159c0     2
+# 167fe 16800     2
+# 16c0e 16c10     2
+# 16c7e 16c80     2
+# 16cee 16cf0     2
+# 16dfe 16e00     2
+# 18ece 18ed0     2
+# 1932e 19330     2
+# 1c21e 1c220     2
+# 1cafe 1cb00     2
+# 1e91e 1e920     2
+# 1fb75 1fb80    11
+# 21a2e 21c90   610
+# 21cde 21da0   194
+# 2283e 22840     2
+# 22cbe 22cc0     2
+# 23dde 23de0     2
+# 25ffe 26030    50
+# 276fe 27700     2
+# 2a830 2a8f0   192
+# 2ac7e 2ac80     2
+# 2bd1e 2bd20     2
+# 2c80e 2c810     2
+# 2f6fe 2f700     2
+# 2fa3e 2fa40     2
+# 2fbc0 2fbd0    16
+# 30950 3095c    12
+# 310fe 31100     2
+# 3187e 31880     2
+# 342f4 34770  1148
+# 3718e 3724c   190
+# 3b3fe 3b400     2
+# 3c1fe 3c200     2
+# 3cace 3cad0     2
+# 3ef58 3f230   728
+# 401ee 401f0     2
+# 41dce 41dd0     2
+# 41e5e 41e60     2
+# 4942d 49663   566
+# 4a12e 4a130     2
+# 4ccb0 4cd10    96
+# 4d67e 4d680     2
+# 4e43e 4e453    21
+# 4ee2e 4ee30     2
+# 4fcf0 4fd00    16
+# 4ff60 501f0   656
+# 50c33 50c41    14
+# 50c79 50c96    29
+# 50cba 50ccd    19
+# 50cf5 50d05    16
+# 5117c 51181     5
+# 51186 511b0    42
+# 515b7 515ec    53
+# 5164a 516c0   118
+# 51d2d 51d40    19
+# 5214f 52164    21
+# 521fc 52201     5
+# 52522 52654   306
+# 537de 537f8    26
+# 53887 53897    16
+# 538aa 538b5    11
+# 53c15 53c1f    10
+# 53c60 53c9c    60
+# 54b02 54b27    37
+# 54bc3 54bd1    14
+# 54be3 54c05    34
+# 54de1 54e4d   108
+# 55239 555ba   897
+# 55789 557a3    26
+# 558d7 559c8   241
+# 55a8a 55aaf    37
+# 55b36 55b50    26
+# 55b60 55b85    37
+# 55c0a 55c24    26
+# 55ca8 55cb3    11
+# 55f6a 560d8   366
+# 562d8 56348   112
+# 564a0 5650e   110
+# 565ca 566c4   250
+# 57fea 5803f    85
+# 582ff 5837f   128
+# 584b2 5850c    90
+# 588ae 588f4    70
+# 58b22 58be8   198
+# 58e04 58e2c    40
+# 593c6 593f7    49
+# 5971e 59728    10
+# 5a403 5a43a    55
+# 5a757 5a75d     6
+# 5af2a 5af38    14
