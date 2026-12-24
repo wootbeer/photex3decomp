@@ -34,12 +34,13 @@ int *sub_107a0(int *p)
         D_64e8c = 0;
         p[1] = loadTexture((char *)(p + 2)) + 1;
     }
-    while (p[1]) {
-        if (strcmp((char *)(p + 2), D_7d434[p[1] - 1].name) == 0)
-            break;
-        p[1] = 0;
-    }
-    if (!p[1])
+again:
+    if (p[1]) {
+        if (strcmp((char *)(p + 2), D_7d434[p[1] - 1].name)) {
+            p[1] = 0;
+            goto again;
+        }
+    } else
         for (i = 0; i < D_81c34; i++)
             if (strcmp((char *)(p + 2), D_7d434[i].name) == 0) {
                 p[1] = i + 1;

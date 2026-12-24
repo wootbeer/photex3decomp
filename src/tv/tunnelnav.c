@@ -1,0 +1,65 @@
+#include "game.h"
+
+/* declared by address */
+int loadEnemies();
+int loadEnemyState();
+int readPowerUps();
+int readTextureAnim();
+int sub_11890();
+int sub_12570();
+int sub_158e0();
+int sub_1e400();
+int sub_34f70();
+int sub_42800();
+
+typedef struct { char name[28]; int unknown[2]; } NAMES;
+extern int D_112d54, D_7cb10, D_7cb14, D_7cb18, D_64d48, D_1065f8, D_7cf18, D_7cf1c, D_7cf20, D_64d60;
+extern struct { int unknown[1481]; VEC at; } D_e2de8[];
+extern struct { VEC at; int unknown[1484]; } D_e450c[];
+typedef struct { int unknown[220]; } LEVEL;
+extern LEVEL D_e3544, D_1129e4;
+extern int D_e37c8, D_e37cc, D_e37d0, D_e37d4;
+extern char D_e3750[], D_e3778[];
+VEC sub_42160(VEC *, VEC *);
+
+void sub_42410(void)
+{
+    VEC move, v, from, to;
+
+    from.x = D_7cb04.x;
+    from.y = D_7cb04.y;
+    from.z = D_7cb04.z;
+    to.x = D_e450c[D_112d54].at.x;
+    to.y = D_e450c[D_112d54].at.y;
+    to.z = D_e450c[D_112d54].at.z;
+    move = sub_42160(&from, &to);
+    sub_34f70();
+    D_7cb18 = 0;
+    D_7cb14 = 0;
+    D_7cb10 = 0;
+    D_7cb04.x += move.x;
+    D_7cb04.y += move.y;
+    D_7cb04.z += move.z;
+    sub_12570();
+}
+
+/* Out of the tunnel: the ground's enemies and power-ups come back */
+void sub_42b20(void)
+{
+    int target = D_1065f8;
+
+    D_64d48 = 4;
+    D_e3544 = D_1129e4;
+    loadEnemies("enemy.sav");
+    loadEnemyState();
+    readPowerUps(D_e3750);
+    readTextureAnim(D_e3778);
+    sub_11890();
+    sub_1e400();
+    D_1065f8 = target;
+    sub_42800();
+    D_7cf20 = D_e37c8;
+    D_7cf1c = D_e37cc;
+    D_7cf18 = D_e37d0;
+    sub_158e0(D_e37d4);
+}

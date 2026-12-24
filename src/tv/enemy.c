@@ -263,7 +263,7 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
         e->state = 800;
     }
     e->clock += frameTime / 8;
-    e->at.y = e->home.y + fixMul(t->size / 4, fixSin(e->clock));
+    e->at.y = fixMul(t->size / 4, fixSin(e->clock)) + e->home.y;
     e->heading += frameTime / 8;
 }
 

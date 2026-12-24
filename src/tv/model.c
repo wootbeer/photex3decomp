@@ -1,5 +1,15 @@
 #include "game.h"
 
+/* declared by address */
+extern int D_64cd0;
+int lowMemoryNoMusic();
+int sub_157c0();
+int sub_17270();
+int sub_1cd00();
+
+typedef struct { int unknown[9], size, unknown2[3]; } BOX;
+BOX readModelVertices(int *);
+
 void sub_40550(int *p)
 {
     int i, *q;
@@ -13,4 +23,111 @@ void sub_40550(int *p)
         }
         free(p);
     }
+}
+
+/* How long a command of a model is */
+int modelStructSize(int *p)
+{
+    switch (p[0]) {
+    case 0:
+        return 4;
+    case 1:
+        return 16;
+    case 2:
+        return p[2] * 12 + 12;
+    case 3:
+    case 31:
+        return p[2] * 4 + 12;
+    case 4:
+        return p[2] * 8 + 12;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 15:
+    case 21:
+    case 25:
+    case 26:
+    case 27:
+    case 33:
+        return p[1] * 4 + 24;
+    case 9:
+        return 32;
+    case 10:
+    case 11:
+    case 18:
+    case 20:
+        return 8;
+    case 12:
+        return 28;
+    case 13:
+        return 24;
+    case 14:
+    case 17:
+    case 24:
+    case 30:
+        return p[1] * 12 + 24;
+    case 16:
+        return 20;
+    case 22:
+        return p[1] * 4 + 8;
+    case 23:
+        return 12;
+    case 29:
+        return p[2] * 32 + 28;
+    case 32:
+        return 344;
+    default:
+        fatalError("Bad MRGL type");
+        return 4;
+    }
+}
+
+/* Draws a model alone, from a distance that suits its size */
+void sub_40ae0(int *model)
+{
+    int at[4];
+    BOX box, b;
+
+    b = readModelVertices(model);
+    box = b;
+    sub_1cd00(0, 0, 0);
+    D_64cd0 = 65536;
+    D_7cfe4 = 0;
+    D_7cfe8 = 0;
+    D_7cfec = -box.size * 16;
+    at[1] = 0;
+    at[2] = 0;
+    at[3] = 0;
+    sub_157c0(at);
+    sub_17270(model);
+}
+
+/* The first bytes of a model: enough to show it */
+int *loadPartialModel(char *name, int size)
+{
+    char s[80];
+    char *p;
+    FILE *f = openFile("models", name, "rb");
+
+    if (!f) {
+        sprintf(s, "Unable to open model: %s", name);
+        fatalError(s);
+    }
+    p = malloc(size + 4);
+    if (!p) {
+        lowMemoryNoMusic();
+        p = malloc(size + 4);
+        if (!p) {
+            sprintf(s, "Out of partial model mem : %s", name);
+            fatalError(s);
+        }
+    }
+    if (fread(p, 1, size, f) != size)
+        fatalError("Model read hose");
+    fclose(f);
+    if (*(unsigned char *)p != 20 && *(unsigned char *)p != 32)
+        fatalError("Bad model!");
+    *(int *)(p + size) = 0;
+    return (int *)p;
 }

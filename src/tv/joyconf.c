@@ -17,7 +17,7 @@ void drawCentered(char *s, int y)
 void showJoystickValues(void)
 {
     char s[80];
-    int i, c;
+    int i, c, x;
 
     sprintf(s, "%4d,%4d,%4d,%4x", D_7cf68, D_7cf60, D_7cf74, D_7cf70);
     for (i = 0; i < (int)strlen(s); i++) {
@@ -25,6 +25,7 @@ void showJoystickValues(void)
         if (c == ' ')
             s[i] = '0';
     }
-    drawText(s, (D_64da0 - textWidth(s)) / 2, 128);
+    x = (D_64da0 - textWidth(s)) / 2;
+    drawText(s, x, 128);
     flipFrame();
 }

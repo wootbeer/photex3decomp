@@ -1,13 +1,15 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1070f4, D_113a18, D_114380, D_114388, D_114394, D_68a7c, D_68a80, D_7cb10, D_7cb14, D_7cb18, D_7ced4,
-    D_7cf64;
+extern int D_1070f4, D_113a18, D_114380, D_114388, D_114390, D_114394, D_1143a0, D_68a7c, D_68a80, D_68a84, D_7cb10,
+    D_7cb14, D_7cb18, D_7ced4, D_7cf4c, D_7cf64, D_7cf78, D_7cf7c, D_7cf80, D_7cf8c, D_7cf90, D_7cf94;
 int drawText();
+int playSoundAt();
 int sub_131d0();
 int sub_1371a();
 int sub_19860();
 int sub_1cb00();
+int sub_29290();
 int sub_2cbe0();
 int sub_3c940();
 int sub_4cc00();
@@ -23,8 +25,12 @@ typedef struct { int kind, number, unknown[7]; char name[24]; int team, unknown3
 extern PLAYER D_1139d4[];
 extern struct { VEC at; int flags, unknown[2]; } D_106604[];
 extern struct { VEC at; int unknown[21], pitch, bank, heading, unknown2[14]; } D_105124[];
-extern struct { VEC at; int unknown[19], size, unknown2[5]; } D_113ffc[];
+typedef struct { int at[6], speed[6], here, unknown[9], size, unknown2[3], shield, weapon; } REMOTE;
+extern REMOTE D_113ffc[];
 extern unsigned short D_68aa4[256];
+
+extern struct { VEC at; int unknown[4], health, unknown2[37]; } *D_68158;
+extern VEC D_113a30[2];
 
 void sub_4c9b0(void)
 {
@@ -42,6 +48,72 @@ void sub_4cc70(int *packet)
     for (i = 0; i < D_68a80; i++)
         if (i != D_68a7c)
             sub_4fed0(packet, sub_4cc00(packet), i);
+}
+
+/* Where another player is */
+void sub_4cd10(int *packet)
+{
+    REMOTE *p = &D_113ffc[D_1143a0];
+
+    p->at[0] = packet[1];
+    p->at[1] = packet[2];
+    p->at[2] = packet[3];
+    p->at[3] = packet[4];
+    p->at[4] = packet[5];
+    p->at[5] = packet[6];
+    p->speed[0] = packet[7];
+    p->speed[1] = packet[8];
+    p->speed[2] = packet[9];
+    p->speed[3] = packet[10];
+    p->speed[4] = packet[11];
+    p->speed[5] = packet[12];
+    p->shield = packet[13];
+    p->weapon = packet[14];
+    p->here = 1;
+}
+
+/* Tells the others where this player is, eight times a second */
+void sub_4cdc0(void)
+{
+    int packet[16];
+
+    if (D_7ced4) {
+        D_68a84 += frameTime;
+        if (D_68a84 >= 0x2000) {
+            D_68a84 -= 0x2000;
+            packet[0] = 1;
+            packet[1] = D_7cb04.x;
+            packet[2] = D_7cb04.y;
+            packet[3] = D_7cb04.z;
+            packet[4] = D_7cb10;
+            packet[5] = D_7cb14;
+            packet[6] = D_7cb18;
+            packet[7] = D_7cf8c;
+            packet[8] = D_7cf90;
+            packet[9] = D_7cf94;
+            packet[10] = D_7cf78;
+            packet[11] = D_7cf7c;
+            packet[12] = D_7cf80;
+            packet[13] = D_7cf64;
+            packet[14] = D_7cf4c;
+            sub_4cc70(packet);
+        }
+    }
+}
+
+void sub_4d050(void)
+{
+    int i;
+
+    for (i = 0; i < D_68a80; i++)
+        if (i != D_68a7c) {
+            D_113ffc[i].at[0] += fixMul(frameTime, D_113ffc[i].speed[0]);
+            D_113ffc[i].at[1] += fixMul(frameTime, D_113ffc[i].speed[1]);
+            D_113ffc[i].at[2] += fixMul(frameTime, D_113ffc[i].speed[2]);
+            D_113ffc[i].at[3] += fixMul(frameTime, D_113ffc[i].speed[3]);
+            D_113ffc[i].at[4] += fixMul(frameTime, D_113ffc[i].speed[4]);
+            D_113ffc[i].at[5] += fixMul(frameTime, D_113ffc[i].speed[5]);
+        }
 }
 
 void sub_4d140(int player)
@@ -86,10 +158,36 @@ void sub_4d570(int *packet)
     PLACE p;
     int i = packet[1];
 
-    p.at.x = D_113ffc[i].at.x;
-    p.at.y = D_113ffc[i].at.y;
-    p.at.z = D_113ffc[i].at.z;
+    p.at.x = D_113ffc[i].at[0];
+    p.at.y = D_113ffc[i].at[1];
+    p.at.z = D_113ffc[i].at[2];
     sub_1cb00(&p, D_113ffc[i].size);
+}
+
+void sub_4d5c0(int *packet)
+{
+    char s[80];
+
+    if (D_7ced4 != 1 && D_1139d4[packet[2]].team == D_1139d4[D_68a7c].team) {
+        D_114388++;
+        sprintf(s, "Killed %s (friend)", D_1139d4[packet[2]].name);
+    } else {
+        D_114390++;
+        sprintf(s, "Killed %s", D_1139d4[packet[2]].name);
+    }
+    sub_2cbe0(s, 131072);
+}
+
+void sub_4d680(int *packet)
+{
+    VEC at;
+
+    if (packet[2] < D_68158[packet[1]].health)
+        D_68158[packet[1]].health = packet[2];
+    at.x = D_68158[packet[1]].at.x;
+    at.y = D_68158[packet[1]].at.y;
+    at.z = D_68158[packet[1]].at.z;
+    sub_29290(&at, packet[3]);
 }
 
 void sub_4d8f0(PLAYER *p)
@@ -97,6 +195,37 @@ void sub_4d8f0(PLAYER *p)
     if (!D_68a7c && !p->number)
         fatalError("Cannot send to self!");
     D_1139d4[p->number] = *p;
+}
+
+/* Player 1 puts a team's base somewhere */
+void sub_4d930(int team)
+{
+    int x, z;
+
+    if (team != 0 && team != 1)
+        fatalError("Bad base set");
+    if (D_68a7c)
+        fatalError("Non player 1 set position");
+    x = (rand() * 56 / 32767u + 4) << 20;
+    z = (rand() * 24 / 32767u + 4 + team * 32) << 20;
+    D_113a30[team].x = x;
+    D_113a30[team].z = z;
+    D_113a30[team].y = sub_3c940(z, x);
+}
+
+void sub_4daf0(int *packet)
+{
+    char s[40];
+    VEC at;
+
+    sprintf(s, "tri%d.wav", packet[1]);
+    at.x = D_7cb04.x;
+    at.y = D_7cb04.y;
+    at.z = D_7cb04.z;
+    playSoundAt(s, 2, &at);
+    playSoundAt(s, 3, &at);
+    sprintf(s, "Remote Ridicule from %s", packet + 2);
+    sub_2cbe0(s, 0x50000);
 }
 
 void sub_4eae0(int *p)
