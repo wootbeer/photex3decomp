@@ -10,12 +10,62 @@ int sub_1edd0();
 int sub_3c940();
 int sub_401a0();
 
-typedef struct { int a[10]; } TEN;
+typedef struct { int kind; float m[9]; } TEN;
 extern TEN D_81d1c;
 extern int *D_7cf50, *D_7cf54;
 TEN sub_115e0(int, int, int);
 
 TEN sub_116d0(TEN, TEN);
+
+#ifndef PI
+#define PI 3.1415926535
+#endif
+
+/* A matrix out of three angles */
+TEN sub_115e0(int pitch, int bank, int heading)
+{
+    TEN out;
+    float a, sinA, cosA, sinB, cosB, sinC, cosC, t;
+
+    a = pitch / 32768.0 * PI;
+    sinA = sin(a);
+    cosA = cos(a);
+    a = bank / 32768.0 * PI;
+    sinB = sin(a);
+    cosB = cos(a);
+    a = heading / 32768.0 * PI;
+    sinC = sin(a);
+    cosC = cos(a);
+    out.kind = 0;
+    t = sinC * sinA;
+    out.m[0] = t * sinB + cosC * cosB;
+    out.m[1] = t * cosB + -cosC * sinB;
+    out.m[2] = sinC * cosA;
+    out.m[3] = sinB * cosA;
+    out.m[4] = cosB * cosA;
+    out.m[5] = -sinA;
+    t = cosC * sinA;
+    out.m[6] = t * sinB + -sinC * cosB;
+    out.m[7] = t * cosB + sinB * sinC;
+    out.m[8] = cosC * cosA;
+    return out;
+}
+
+TEN sub_116d0(TEN a, TEN b)
+{
+    TEN out;
+
+    out.m[0] = a.m[0] * b.m[0] + a.m[1] * b.m[3] + a.m[2] * b.m[6];
+    out.m[1] = a.m[0] * b.m[1] + a.m[1] * b.m[4] + a.m[2] * b.m[7];
+    out.m[2] = a.m[0] * b.m[2] + a.m[1] * b.m[5] + a.m[2] * b.m[8];
+    out.m[3] = a.m[3] * b.m[0] + a.m[4] * b.m[3] + a.m[5] * b.m[6];
+    out.m[4] = a.m[3] * b.m[1] + a.m[4] * b.m[4] + a.m[5] * b.m[7];
+    out.m[5] = a.m[3] * b.m[2] + a.m[4] * b.m[5] + a.m[5] * b.m[8];
+    out.m[6] = a.m[6] * b.m[0] + a.m[7] * b.m[3] + a.m[8] * b.m[6];
+    out.m[7] = a.m[6] * b.m[1] + a.m[7] * b.m[4] + a.m[8] * b.m[7];
+    out.m[8] = a.m[6] * b.m[2] + a.m[7] * b.m[5] + a.m[8] * b.m[8];
+    return out;
+}
 
 void loadShipModel(void)
 {
@@ -85,18 +135,18 @@ int sub_133b0(VEC *at, int hit)
 void sub_13460(int a, int b, int c)
 {
     TEN turn = sub_115e0(a, b, c);
-    int first = D_81d1c.a[0];
+    int first = D_81d1c.kind;
 
     D_81d1c = sub_116d0(D_81d1c, turn);
-    D_81d1c.a[0] = first;
+    D_81d1c.kind = first;
 }
 
 void sub_134e0(TEN *p)
 {
-    int a = D_81d1c.a[0];
+    int a = D_81d1c.kind;
 
     D_81d1c = *p;
-    D_81d1c.a[0] = a;
+    D_81d1c.kind = a;
 }
 
 void sub_13500(void)

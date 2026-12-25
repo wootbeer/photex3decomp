@@ -11,6 +11,8 @@ int sub_2af10();
 typedef struct { int unknown[9], size, unknown2[3]; } BOX;
 BOX readModelVertices(int *);
 
+typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
+
 int *loadModel(char *name)
 {
     char s[80];
@@ -168,4 +170,73 @@ int *loadPartialModel(char *name, int size)
         fatalError("Bad model!");
     *(int *)(p + size) = 0;
     return (int *)p;
+}
+
+/* The direction a polygon faces */
+void sub_40c60(VEC *vertices, POLYGON *f)
+{
+    int ax, ay, az, bx, by, bz, x, y, z, length;
+    VEC *a, *b, *c;
+
+    b = &vertices[f->v[1]];
+    a = &vertices[f->v[0]];
+    ax = b->x - a->x;
+    ay = b->y - a->y;
+    az = b->z - a->z;
+    c = &vertices[f->v[2]];
+    bx = c->x - b->x;
+    by = c->y - b->y;
+    bz = c->z - b->z;
+    x = fixMul(ay, bz) - fixMul(by, az);
+    y = fixMul(bx, az) - fixMul(ax, bz);
+    z = fixMul(ax, by) - fixMul(bx, ay);
+    length = x * x + y * y + z * z;
+    if (length > 0)
+        length = fixSqrt(length);
+    else
+        length = 1;
+    x = (x << 15) / length * 2;
+    y = (y << 15) / length * 2;
+    z = (z << 15) / length * 2;
+    a = &vertices[f->v[0]];
+    f->normal.x = x;
+    f->normal.y = y;
+    f->normal.z = z;
+    f->distance = a->x * x + a->y * y + a->z * z;
+}
+
+/* The same for one with a texture */
+void sub_40de0(VEC *vertices, POLYGON *f)
+{
+    int ax, ay, az, bx, by, bz, x, y, z, length;
+    VEC *a, *b, *c;
+
+    b = &vertices[f->v[3]];
+    a = &vertices[f->v[0]];
+    ax = b->x - a->x;
+    ay = b->y - a->y;
+    az = b->z - a->z;
+    c = &vertices[f->v[6]];
+    bx = c->x - b->x;
+    by = c->y - b->y;
+    bz = c->z - b->z;
+    x = fixMul(ay, bz) - fixMul(by, az);
+    y = fixMul(bx, az) - fixMul(ax, bz);
+    z = fixMul(ax, by) - fixMul(bx, ay);
+    x >>= 2;
+    y >>= 2;
+    z >>= 2;
+    length = x * x + y * y + z * z;
+    if (length > 0)
+        length = fixSqrt(length);
+    else
+        length = 1;
+    x = (x << 15) / length * 2;
+    y = (y << 15) / length * 2;
+    z = (z << 15) / length * 2;
+    a = &vertices[f->v[0]];
+    f->normal.x = x;
+    f->normal.y = y;
+    f->normal.z = z;
+    f->distance = a->x * x + a->y * y + a->z * z;
 }

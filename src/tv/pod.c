@@ -70,8 +70,10 @@ void sub_49a00(void)
 /* Opens a file inside a volume */
 FILE *sub_49a40(char *name, char *mode)
 {
+    int j;
     FILE *f;
-    int i, j, found;
+    int found;
+    int i;
 
     for (i = 0; i < strlen(name); i++)
         name[i] = toupper(name[i]);

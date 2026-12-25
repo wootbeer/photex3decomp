@@ -11,6 +11,7 @@ int sub_1e720();
 int sub_29730();
 int sub_2cbe0();
 int sub_3c940();
+int sub_3fae0();
 int sub_40550();
 int sub_4ed50();
 int sub_51f0b();
@@ -27,6 +28,10 @@ typedef struct { int unknown[9], size, unknown2[3]; } MODELBOX;
 MODELBOX readModelVertices(int *);
 
 typedef struct { VEC at; int unknown[13]; } PLACE;
+
+void sub_3fad0(void)
+{
+}
 
 void sub_3fae0(void)
 {

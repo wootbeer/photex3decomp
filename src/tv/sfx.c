@@ -83,3 +83,7 @@ void sub_29a90(void *data, int size, int rate)
         D_b46e4[i].loop = 1;
     }
 }
+
+void sub_29b50(void)
+{
+}

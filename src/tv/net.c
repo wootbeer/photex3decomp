@@ -20,11 +20,10 @@ int sub_2a090();
 int sub_2cbe0();
 int sub_2f920();
 int sub_3c940();
+int sub_40550();
 int sub_4b880();
-int sub_4cc00();
 int sub_4d280();
 int sub_4d790();
-int sub_4d9f0();
 int sub_4e720();
 int sub_4ef20();
 int sub_4f240();
@@ -64,6 +63,9 @@ extern char D_113e6c[10][40], D_dc3bc[], D_dc394[], D_1138f4[], D_7ce44[128], D_
 
 extern char D_113944[], D_113db4[], D_113a1c[];
 extern int *D_1143ac;
+
+extern VEC D_113a30[2];
+extern int *D_113ddc[8];
 
 /* What the player has set a key to say */
 char *sub_4c880(int n)
@@ -139,6 +141,48 @@ void sub_4c9e0(void)
         for (i = 0; i < D_68a80; i++)
             D_1139d4[i].number = -1;
     }
+}
+
+void sub_4cba0(void)
+{
+    int i;
+
+    if (D_64e0c)
+        for (i = 0; i < 8; i++)
+            sub_40550(D_113ddc[i]);
+}
+
+/* The size of a packet */
+int sub_4cc00(int *packet)
+{
+    switch (*packet) {
+    case 4:
+    case 14:
+        return 28;
+    case 5:
+    case 11:
+        return 4;
+    case 1:
+        return 64;
+    case 2:
+        return 44;
+    case 3:
+        return 48;
+    case 6:
+    case 9:
+        return 12;
+    case 7:
+        return 20;
+    case 8:
+    case 12:
+        return 8;
+    case 10:
+        return 16;
+    case 13:
+        return 124;
+    }
+    fatalError("Bad packet size!");
+    return 4;
 }
 
 /* Sends it to all the others */
@@ -391,6 +435,34 @@ void sub_4d930(int team)
     D_113a30[team].x = x;
     D_113a30[team].z = z;
     D_113a30[team].y = sub_3c940(z, x);
+}
+
+/* Puts the flags back */
+void sub_4d9f0(void)
+{
+    int i;
+
+    if (D_7ced4 != 3)
+        return;
+    if (!D_68a7c) {
+        if (D_68158[0].unknown2[17] == 100 || D_68158[0].health <= 0) {
+            sub_4d930(0);
+            D_113a48[1]++;
+        }
+        if (D_68158[1].unknown2[17] == 100 || D_68158[1].health <= 0) {
+            sub_4d930(1);
+            D_113a48[0]++;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (D_113a30[i].x != D_68158[i].at.x || D_113a30[i].z != D_68158[i].at.z) {
+            D_68158[i].unknown2[17] = 0;
+            D_68158[i].health = D_68158[i].unknown2[1];
+        }
+        D_68158[i].at.x = D_113a30[i].x;
+        D_68158[i].at.z = D_113a30[i].z;
+        D_68158[i].at.y = sub_3c940(D_68158[i].at.z, D_68158[i].at.x);
+    }
 }
 
 void sub_4daf0(int *packet)

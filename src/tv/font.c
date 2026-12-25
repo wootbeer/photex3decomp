@@ -3,10 +3,8 @@
 /* declared by address */
 extern int D_64d64, D_64e6c, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_e37e8;
 int sub_13810();
-int sub_13c10();
 int sub_14d90();
 int sub_15040();
-int sub_152d0();
 int sub_29f00();
 void sub_13800();
 int sub_14720();
@@ -18,12 +16,15 @@ extern unsigned char D_95b74[256], D_65770[][64], D_7cb44[256][3], D_94674[4096]
 extern void *D_9e22c;
 extern int D_95774[256];
 extern unsigned char D_65f70[][64], D_94574[256], D_95574[256], D_95674[256], D_95e24[32][32][32];
-extern unsigned char *D_7cfd0, *D_9e228;
+extern unsigned char *D_7cfd0;
+extern int *D_9e228;
 typedef struct { unsigned short offset, segment; } DOSMEM;
 extern DOSMEM D_9e224;
 DOSMEM sub_50230(int size);
 
 extern unsigned char *D_9de24[256];
+
+extern int *D_92974[];
 
 void sub_137e0(void)
 {
@@ -116,6 +117,32 @@ void sub_13b10(int c, int x, int y)
             }
         }
     }
+}
+
+/* A character with its shadow, darker by a shift */
+int sub_13c10(int c, int x, int y, int shift)
+{
+    int i, j, width;
+    unsigned char *p, *from;
+
+    sub_13b10(c, x, y);
+    if (c < 32 || c >= 128)
+        width = 0;
+    else {
+    p = D_7cfd0 + (y * D_64da0 + x);
+    width = D_95774[c];
+    from = D_9de24[c];
+    for (j = 0; j < 23; j++) {
+        for (i = 0; i < width; i++) {
+            if (*from)
+                *p = D_93574[*from >> shift];
+            from++;
+            p++;
+        }
+        p += D_64da0 - width;
+    }
+    }
+    return width;
 }
 
 void sub_13cb0(unsigned char *s, int x, int y, int c)
@@ -481,6 +508,20 @@ void sub_15280(char *name)
         fatalError("Unable to write light tab");
     fwrite(D_93574, 256, 16, f);
     fclose(f);
+}
+
+/* The size of the screen, and where its rows begin */
+int sub_152d0(int w, int h)
+{
+    int y;
+
+    D_64da0 = w;
+    D_64da4 = h;
+    for (y = 0; y < D_64da4; y++) {
+        rows[y] = D_7cfd0 + y * D_64da0;
+        D_92974[y] = D_9e228 + y * w;
+    }
+    return 1;
 }
 
 void sub_15340(void)

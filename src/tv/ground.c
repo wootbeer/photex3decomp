@@ -4,6 +4,7 @@
 extern int D_102b94, D_102b9c, D_102ba0, D_102ba4, D_102ba8, D_104e18, D_104e1c, D_7cf10, D_81c38;
 int loadCityTextures();
 int sub_1e410();
+int sub_1e7d0();
 int sub_3aea0();
 int sub_3afe0();
 int sub_3b120();
@@ -16,7 +17,6 @@ int sub_3d0a0();
 
 extern int perspectiveFlag;
 extern unsigned char *D_104e2c;
-extern struct { VEC at; int unknown[15]; } objects[];
 extern struct { int x, z; } D_102bac[];
 
 typedef struct { unsigned short selector, segment; } DOSBLOCK;
@@ -27,6 +27,9 @@ extern struct { void *data; int changed; char name[16]; } D_1033ac[];
 extern struct { int u, v, unknown[6]; } D_69290[4];
 
 extern VERTEX D_102794[], D_101394[];
+
+typedef struct { VEC at; int unknown[9], box[6]; } OBJECT;
+extern OBJECT objects[];
 
 /* The part of a polygon that is in view, cut at each side in turn */
 void sub_3b400(int n, int *list)
@@ -191,6 +194,108 @@ void sub_3bc20(void)
         D_69290[2].v = 0xfe0000;
         D_69290[3].u = 0xfe0000;
         D_69290[3].v = 0x20000;
+    }
+}
+
+/* The square of the ground to draw each object with */
+void sub_3c200(int x, int z)
+{
+    int i, x0, z0, x1, z1, a, b;
+    signed char d0, d1;
+    OBJECT *o;
+
+    sub_1e7d0();
+    for (i = 0; i < objectCount; i++) {
+        o = &objects[i];
+        x0 = ((o->at.x + o->box[0]) & 0xfffffff) / 0x100000;
+        z0 = ((o->box[2] + o->at.z) & 0xfffffff) / 0x100000;
+        x1 = ((o->at.x + o->box[3]) & 0xfffffff) / 0x100000;
+        z1 = ((o->at.z + o->box[5]) & 0xfffffff) / 0x100000;
+        d0 = x0 - x;
+        d1 = x1 - x;
+        if (d0 < 0 && d1 > 0)
+            D_102bac[i].x = x;
+        else {
+            a = abs(d0);
+            b = abs(d1);
+            if (o->at.y + o->box[1] < D_7cfe8) {
+                if (a < b)
+                    D_102bac[i].x = x0;
+                else
+                    D_102bac[i].x = x1;
+            } else if (a > b)
+                D_102bac[i].x = x0;
+            else
+                D_102bac[i].x = x1;
+        }
+        d0 = z0 - z;
+        d1 = z1 - z;
+        if (d0 < 0 && d1 > 0)
+            D_102bac[i].z = z;
+        else {
+            a = abs(d0);
+            b = abs(d1);
+            if (o->at.y + o->box[1] < D_7cfe8) {
+                if (a < b)
+                    D_102bac[i].z = z0;
+                else
+                    D_102bac[i].z = z1;
+            } else if (a > b)
+                D_102bac[i].z = z0;
+            else
+                D_102bac[i].z = z1;
+        }
+    }
+}
+
+/* The same for the ceiling */
+void sub_3c380(int x, int z)
+{
+    int i, x0, z0, x1, z1, a, b;
+    signed char d0, d1;
+    OBJECT *o;
+
+    sub_1e7d0();
+    for (i = 0; i < objectCount; i++) {
+        o = &objects[i];
+        x0 = ((o->at.x + o->box[0]) & 0xfffffff) / 0x100000;
+        z0 = ((o->box[2] + o->at.z) & 0xfffffff) / 0x100000;
+        x1 = ((o->at.x + o->box[3]) & 0xfffffff) / 0x100000;
+        z1 = ((o->at.z + o->box[5]) & 0xfffffff) / 0x100000;
+        d0 = x0 - x;
+        d1 = x1 - x;
+        if (d0 < 0 && d1 > 0)
+            D_102bac[i].x = x;
+        else {
+            a = abs(d0);
+            b = abs(d1);
+            if (o->at.y + o->box[4] > D_7cfe8) {
+                if (a < b)
+                    D_102bac[i].x = x0;
+                else
+                    D_102bac[i].x = x1;
+            } else if (a > b)
+                D_102bac[i].x = x0;
+            else
+                D_102bac[i].x = x1;
+        }
+        d0 = z0 - z;
+        d1 = z1 - z;
+        if (d0 < 0 && d1 > 0)
+            D_102bac[i].z = z;
+        else {
+            a = abs(z0 - z);
+            b = abs(z1 - z);
+            if (o->at.y + o->box[4] > D_7cfe8) {
+                if (a < b)
+                    D_102bac[i].z = z0;
+                else
+                    D_102bac[i].z = z1;
+            } else if (a > b)
+                D_102bac[i].z = z0;
+            else
+                D_102bac[i].z = z1;
+        }
     }
 }
 

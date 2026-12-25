@@ -1,11 +1,33 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d0c, D_64d10, D_64d14, D_64d18, D_681c0, D_681c4, D_681c8, D_681cc, D_681d0, D_681d4, D_681d8, D_7cf98,
-    D_7cf9c, D_7cfa8, D_7cfac, D_db414, D_db418;
+extern int D_64d0c, D_64d10, D_64d14, D_64d18, D_681c0, D_681c4, D_681c8, D_681cc, D_681d0, D_681d4, D_681d8, D_681dc,
+    D_681e0, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_db414, D_db418;
 int sub_147e0();
+int sub_2aa70();
 
 extern unsigned char D_7ce44[128];
+
+void setMouse(int x, int y);
+#pragma aux setMouse = "mov eax,4" "int 33h" parm [ecx] [edx] modify [eax ebx ecx edx esi edi];
+
+/* Keeps memory from being swapped out */
+int sub_2a7c0(void *p, unsigned size)
+{
+    union REGS r;
+
+    r.w.bx = (unsigned)p >> 16;
+    r.w.si = size >> 16;
+    r.w.di = size;
+    r.w.ax = 0x600;
+    r.w.cx = (unsigned)p;
+    int386(0x31, &r, &r);
+    return r.x.cflag == 0;
+}
+
+void sub_2a820(void)
+{
+}
 
 void sub_2aa70(void)
 {
@@ -50,10 +72,52 @@ void sub_2ab40(int x, int y)
         sub_147e0(x, y);
 }
 
+/* Draws the cross, brighter and darker in turn */
+void sub_2ab80(void)
+{
+    int i, x, y;
+
+    x = D_64d10;
+    if (D_64da0 == 640)
+        x *= 2;
+    D_681dc += D_681e0;
+    if (D_681dc > 63) {
+        D_681e0 = -1;
+        D_681dc--;
+    }
+    if (D_681dc < 32) {
+        D_681e0 = 1;
+        D_681dc++;
+    }
+    D_7cfb8 = D_681dc;
+    for (i = -5; i <= 5; i++) {
+        y = D_64d14 + i;
+        if (x > D_7cfac && y > D_7cf9c && x < D_7cfa8 && y < D_7cf98)
+            sub_147e0(x, y);
+    }
+    i = x - 5;
+    do {
+        y = D_64d14;
+        if (i > D_7cfac && y > D_7cf9c && i < D_7cfa8 && y < D_7cf98)
+            sub_147e0(i, y);
+        i++;
+    } while (i != x + 6);
+}
+
 void sub_2ac80(void)
 {
     D_681c4 = 0;
     D_681c0 = 0;
+}
+
+/* Puts the mouse somewhere */
+void sub_2ac90(int x, int y)
+{
+    setMouse(x, y);
+    D_681cc = y;
+    D_64d14 = y;
+    D_681c8 = x;
+    D_64d10 = x;
 }
 
 VEC sub_2acd0(void)

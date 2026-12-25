@@ -3,6 +3,7 @@
 /* declared by address */
 extern int D_64d48, D_7cf18, D_7cf1c, D_7cf20, D_7cf4c;
 int loadEnemies();
+int loadLevel();
 int loadMod();
 int loadNav();
 int loadPalette();
@@ -29,6 +30,10 @@ void startLevel();
 
 typedef struct { int kind; char title[40], names[15][40]; VEC at; int unknown290[56]; } LEVEL;
 extern LEVEL D_e3544;
+
+void sub_32d10(void)
+{
+}
 
 void loadLevel(char *name)
 {

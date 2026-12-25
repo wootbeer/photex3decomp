@@ -9,6 +9,7 @@ int sub_20100();
 int sub_23de0();
 int sub_2cbe0();
 int sub_3c940();
+int sub_40550();
 
 typedef struct { int unknown[13]; } BOX;
 extern BOX D_1065bc;
@@ -21,6 +22,11 @@ void loadJumpPoint(void)
 {
     D_1065f0 = loadModel("jump-pnt.bin");
     D_1065bc = readModelVertices(D_1065f0);
+}
+
+void sub_3ea90(void)
+{
+    sub_40550(D_1065f0);
 }
 
 /* The next goal is that of the mission */

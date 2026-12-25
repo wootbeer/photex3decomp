@@ -1,17 +1,19 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_68574, D_68578, D_6857c, D_68580, D_68584, D_68588;
+extern int D_68574, D_68578, D_6857c, D_68580, D_68584, D_68588, D_7cb10, D_7cb14, D_7cb18, D_ad970;
 int editLine();
 int endDemoPlay();
+int sub_137b5();
 int sub_2cbe0();
-int sub_41c50();
 int waitKey();
 
 extern char D_7ce44[128];
 /* What the player did: where the ship was, or a key */
 extern struct { int kind, time; VEC at; int turn[4]; } D_1099bc[];
 extern char D_109994[40];
+
+typedef struct { VEC at; int turn[4]; } PLACE;
 
 /* Without a name, asks for one */
 void loadDemo(char *name)
@@ -106,6 +108,49 @@ void sub_41c20(void)
     }
     if (D_68578)
         D_68578 = 0;
+}
+
+/* Keeps where the ship is, and the keys pressed */
+void sub_41c50(void)
+{
+    PLACE *p;
+    int key;
+
+    D_1099bc[D_68580].time = D_6857c;
+    D_1099bc[D_68580].kind = 0;
+    p = (PLACE *)&D_1099bc[D_68580].at;
+    p->at.x = D_7cb04.x;
+    p->at.y = D_7cb04.y;
+    p->at.z = D_7cb04.z;
+    p->turn[0] = D_7cb10;
+    p->turn[1] = D_7cb14;
+    p->turn[2] = D_7cb18;
+    p->turn[3] = D_ad970 == 22;
+    D_68580++;
+    if (D_68580 > 1024) {
+        sub_2cbe0("Demo Record Done", 65536);
+        if (D_68574) {
+            D_68574 = 0;
+            saveDemo(0);
+        } else if (D_68578)
+            D_68578 = 0;
+    } else
+        while (sub_137c1()) {
+            D_1099bc[D_68580].time = D_6857c;
+            D_1099bc[D_68580].kind = 1;
+            key = sub_137b5() & 255;
+            D_1099bc[D_68580].at.x = key;
+            D_68580++;
+            if (D_68580 > 1024) {
+                sub_2cbe0("Demo Record Done", 65536);
+                if (D_68574) {
+                    D_68574 = 0;
+                    saveDemo(0);
+                } else if (D_68578)
+                    D_68578 = 0;
+                break;
+            }
+        }
 }
 
 void sub_41dd0(int key)

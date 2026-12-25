@@ -4,7 +4,7 @@
 extern int D_113704, D_dde00;
 int loadMod();
 int sub_12570();
-void sub_4c7d0();
+int sub_4c7d0();
 
 /* What a saved game holds: every variable that has to be in it is registered here */
 extern struct { void *data; int size; } D_113504[64];
@@ -36,6 +36,10 @@ void sub_4c510(void *data, int size)
     D_113704++;
     if (D_113704 >= 64)
         fatalError("Need more states!");
+}
+
+void sub_4c7c0(void)
+{
 }
 
 void sub_4c7d0(FILE *f)
