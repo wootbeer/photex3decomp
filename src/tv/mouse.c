@@ -4,8 +4,6 @@
 extern int D_64d0c, D_64d10, D_64d14, D_64d18, D_681c0, D_681c4, D_681c8, D_681cc, D_681d0, D_681d4, D_681d8, D_681dc,
     D_681e0, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_db414, D_db418, D_db41c, D_db420;
 int initMouse();
-int int386x();
-int segread();
 int sub_147e0();
 
 extern unsigned char D_7ce44[128];

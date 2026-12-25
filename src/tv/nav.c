@@ -18,6 +18,9 @@ extern char D_1065a4[20], D_e36b0[40];
 extern int *D_1065f0;
 BOX readModelVertices(int *);
 
+/* What follows the name of a place depends on its kind */
+typedef struct { VEC at; int kind; char name[80]; int count, list[4], count2, list2[11]; } ORDER;
+
 void loadJumpPoint(void)
 {
     D_1065f0 = loadModel("jump-pnt.bin");
@@ -27,6 +30,56 @@ void loadJumpPoint(void)
 void sub_3ea90(void)
 {
     sub_40550(D_1065f0);
+}
+
+void writeNav(char *name)
+{
+    FILE *f;
+    int i, j, h;
+    ORDER *p;
+
+    f = openFile("data", name, "wt");
+    if (!f)
+        fatalError("Unable to open nav file write");
+    fprintf(f, "%d\n", D_1065b8);
+    for (i = 0; i < D_1065b8; i++) {
+        fprintf(f, "%d\n", D_105124[i].kind);
+        fprintf(f, "%d,%d,%d\n", D_105124[i].at.x, D_105124[i].at.y, D_105124[i].at.z);
+        h = sub_3c940(D_105124[i].at.z, D_105124[i].at.x);
+        if (h > D_105124[i].at.y)
+            D_105124[i].at.y = h;
+        p = (ORDER *)&D_105124[i];
+        fprintf(f, "%s\n", (char *)D_105124[i].unknown10);
+        switch (D_105124[i].kind) {
+        case 0:
+            fprintf(f, "%d\n", ((ORDER *)D_105124)[i].count);
+            for (j = 0; j < ((ORDER *)D_105124)[i].count; j++)
+                fprintf(f, "%d\n", ((ORDER *)D_105124)[i].list[j]);
+            break;
+        case 1:
+            fprintf(f, "%s\n", (char *)&p->count);
+            fprintf(f, ";place1\n");
+            break;
+        case 4:
+            fprintf(f, ";place2\n");
+            fprintf(f, ";place3\n");
+            break;
+        case 5:
+            fprintf(f, "%d\n", ((ORDER *)D_105124)[i].count);
+            fprintf(f, "%s\n", (char *)p->list);
+            fprintf(f, ";place4\n");
+            fprintf(f, "!NewH\n");
+            fprintf(f, "%d\n", ((ORDER *)D_105124)[i].count2);
+            for (j = 0; j < ((ORDER *)D_105124)[i].count2; j++)
+                fprintf(f, "%d\n", ((ORDER *)D_105124)[i].list2[j]);
+            break;
+        case 6:
+            fprintf(f, "%d,%d,%d\n", ((ORDER *)D_105124)[i].count, ((ORDER *)D_105124)[i].list[0], ((ORDER *)D_105124)[i].list[1]);
+            break;
+        }
+    }
+    fclose(f);
+    D_1065f8 = 0;
 }
 
 /* The next goal is that of the mission */

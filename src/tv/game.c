@@ -2,16 +2,15 @@
 
 /* declared by address */
 extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8,
-    D_64e10, D_67770, D_680c4, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc, D_7cee0,
-    D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
-    D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
-    D_dde04, D_dde08;
+    D_64e10, D_67770, D_680c4, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc,
+    D_7cee0, D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac,
+    D_7cfb8, D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc,
+    D_dde00, D_dde04, D_dde08;
 int drawText();
 int gameKeys();
 int loadLevel();
 int loadMissionList();
 int loadMod();
-int selectDifficulty();
 int selectSaveSlot();
 int showOrderInfo();
 int sub_1371a();
@@ -54,6 +53,9 @@ extern unsigned char D_7cb44[256][3], D_95e24[];
 extern char D_dc7bc[][40], D_81ccc[];
 
 extern char D_e36b0[], D_ddbbc[];
+
+extern char *D_682d4[4];
+extern char D_7ce44[128];
 
 /* Draws the sound that is playing, between three lines */
 void sub_2c860(void)
@@ -228,6 +230,62 @@ unsigned char *sub_2db10(void)
         }
     }
     return p;
+}
+
+int selectDifficulty(void)
+{
+    char s[40];
+    int last, y, i, x, key, chosen;
+    char *picture;
+
+    picture = sub_2db10();
+    chosen = 1;
+    y = 76;
+    waitKey();
+    last = 3;
+    for (;;) {
+        if (picture)
+            memcpy(D_7cfd0, picture, 64000);
+        else
+            clearFrame();
+        sprintf(s, "Select Difficulty Level");
+        drawText(s, (320 - textWidth(s)) / 2, y - 16);
+        for (i = 0; i < 4; i++) {
+            x = (320 - textWidth(D_682d4[i])) / 2;
+            if (i == chosen)
+                sub_14c90(D_682d4[i], x, y + i * 8);
+            else
+                drawText(D_682d4[i], x, y + i * 8);
+        }
+        flipFrame();
+        key = sub_137c1();
+        if (key)
+            key = toupper(sub_137ab() & 255);
+        if (D_7ce44[72]) {
+            D_7ce44[72] = 0;
+            chosen--;
+            if (chosen < 0)
+                chosen = last;
+        }
+        if (D_7ce44[80]) {
+            D_7ce44[80] = 0;
+            chosen++;
+            if (chosen >= 4)
+                chosen = 0;
+        }
+        if (key == 27) {
+            chosen = -1;
+            break;
+        }
+        if (key == 13)
+            break;
+    }
+    if (chosen == -1)
+        return 0;
+    if (picture)
+        free(picture);
+    difficulty = chosen;
+    return 1;
 }
 
 /* A new game. The pilot "Terminal", "Reality" gets the missions of geiger.vox */

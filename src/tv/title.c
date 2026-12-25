@@ -1,3 +1,4 @@
+/* wcc386 /4s /oe=20 /onatx /fpi87 /fp3 */
 #include "game.h"
 
 /* declared by address */
@@ -13,15 +14,17 @@ int sub_15220();
 int sub_1fbf0();
 int sub_20100();
 int sub_22790();
-int sub_2c560();
 int sub_4c2b0();
 int waitKey();
 int writePcx();
 void sub_2af00();
+int sub_2c560();
 
 extern unsigned char *D_7cfd0;
 extern char D_7ce44[128];
 extern int D_dc5bc[], D_ddbe4[];
+
+extern unsigned char D_7cb44[768];
 
 /* Lets the player type a line of at most max characters after the question */
 void editLine(char *s, int max, int x, int y, char *question)
@@ -331,6 +334,48 @@ void showOrderInfo(void)
 void showInstructions(void)
 {
     sub_2c480("help", 7, 1);
+}
+
+/* A picture that appears out of the dark, stays for a while and goes again */
+int sub_2c560(char *raw, char *act, int time)
+{
+    unsigned char *palette;
+    FILE *f;
+    int i, j;
+
+    palette = malloc(768);
+    if (!palette)
+        fatalError("SPL hose");
+    f = openFile("art", raw, "rb");
+    if (!f)
+        fatalError("fade in raw missing");
+    fread(D_7cfd0, 320, 200, f);
+    fclose(f);
+    f = openFile("art", act, "rb");
+    if (!f)
+        fatalError("Publish.act missing");
+    fread(palette, 256, 3, f);
+    fclose(f);
+    waitKey();
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 768; j++)
+            D_7cb44[j] = palette[j] * i / 15;
+        setPalette();
+        sub_2b8b0(4369);
+        if (sub_137c1())
+            break;
+    }
+    sub_2b8b0(time);
+    for (i = 15; i >= 0; i--) {
+        for (j = 0; j < 768; j++)
+            D_7cb44[j] = palette[j] * i / 15;
+        setPalette();
+        sub_2b8b0(4369);
+        if (sub_137c1())
+            break;
+    }
+    free(palette);
+    waitKey();
 }
 
 void showPublisher(void)
