@@ -114,14 +114,10 @@ void sub_11860(void)
 VEC sub_11920(TEN *t)
 {
     float cosH;
-    int a;
-    float cosP;
-    int b;
-    float sinH, sinP, heading, bank, pitch;
+    int c, b, a;
+    float sinH, sinP, heading, pitch, bank;
     VEC out;
-    float cosB;
-    int c;
-    float sinB;
+    float cosB, cosP, sinB;
 
     sinP = -t->m[5];
     cosP = sqrt(1.0 - sinP * sinP);

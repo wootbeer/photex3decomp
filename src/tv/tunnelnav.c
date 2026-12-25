@@ -55,14 +55,13 @@ extern SECTION D_f2d34[];
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
 VEC sub_42160(VEC *from, VEC *to)
 {
-    int m4, pitch;
-    VEC out;
-    int m3, m2, m1;
-    VEC a;
-    int m8, m7, sinH;
+    int m7, cosP, m3;
+    VEC d, a;
+    int heading, cosB, m2, sinP, pitch, m0;
     float len;
-    VEC d;
-    int cosH, heading, cosB, sinP, cosP, m6, m0, sinB, m5;
+    int m4, m6, sinB, sinH, m8, cosH;
+    VEC out;
+    int m5, m1;
 
     d = sub_3e3b0(to->z, to->x);
     d.z = -d.z;
@@ -146,7 +145,7 @@ void sub_424e0(int n)
 /* Whether the player flies against the slope a tunnel's mouth is in, and not along it */
 int sub_425f0(int n)
 {
-    VEC move, at, slope;
+    VEC at, slope, move;
 
     at.x = D_e450c[n].at.x;
     at.y = D_e450c[n].at.y;
@@ -189,12 +188,17 @@ void sub_426a0(void)
 /* Puts the player outside, at the tunnel's other mouth */
 void sub_42800(void)
 {
-    VEC v, d, a;
+    int sinH, heading;
+    VEC a;
+    int m2, cosH;
     float len;
+    int cosB, m7, pitch, m1, sinP;
+    VEC v;
+    int cosP, m0, m3, m5;
     SECTION *s;
-    int pitch, heading;
-    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
-    int sinP, cosP, sinB, cosB, sinH, cosH;
+    int m8, m4;
+    VEC d;
+    int m6, sinB;
 
     v.x = D_e450c[D_112d54].out.x;
     v.z = D_e450c[D_112d54].out.z;
@@ -276,9 +280,7 @@ void sub_42c30(void)
     VEC v, d, a;
     float len;
     SECTION *s;
-    int pitch, heading, oldX, oldY, oldZ;
-    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
-    int sinP, cosP, sinB, cosB, sinH, cosH;
+    int pitch, heading, oldX, oldY, oldZ, m1, m2, m3, m4, m5, m6, m7, m8, sinP, cosP, sinB, cosB, m0, sinH, cosH;
 
     v.x = D_e450c[D_112d54].out.x;
     v.z = D_e450c[D_112d54].out.z;

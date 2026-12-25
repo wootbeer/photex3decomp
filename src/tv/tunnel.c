@@ -1700,30 +1700,35 @@ void sub_37620(SECTION *s)
 /* The walls of a section */
 void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
 {
+    int j, i, flash;
+    SECTION *next;
+    int light;
     FACE face;
-    int flash, light, i, j;
 
     flash = 0;
     light = s->light + sub_1a7a0(n);
     if (s->end == 25 && s->phase < 0x8000)
         light += rand() & 0x1fff;
-    if (n < 127 && s[1].end == 25 && s[1].phase < 0x8000)
-        light += rand() & 0x1fff;
+    if (n < 127) {
+        next = s + 1;
+        if (next->end == 25 && next->phase < 0x8000)
+            light += rand() & 0x1fff;
+    }
     if (light > 65535)
         light = 65535;
     sub_158e0(light);
     if (s->wall != -1) {
-        viewA = fixMul(s->normal[s->wall].x, s->level);
-        viewB = fixMul(s->normal[s->wall].y, s->level);
-        viewC = fixMul(s->normal[s->wall].z, s->level);
+        viewA = fixMul((s->normal + s->wall)->x, s->level);
+        viewB = fixMul((s->normal + s->wall)->y, s->level);
+        viewC = fixMul((s->normal + s->wall)->z, s->level);
     } else {
         viewA = 0;
         viewB = 0;
         viewC = 0;
     }
     if (s->blink) {
-        flash = 1;
         s->clock += frameTime;
+        flash = 1;
         switch (s->blink) {
         case 1:
             if (s->clock & 0x10000) {
@@ -1878,9 +1883,11 @@ void sub_381c0(int n)
 /* How far a point is outside the tunnel's walls */
 VEC sub_38340(VEC *p)
 {
-    VEC out;
-    int n, i, x, y, z, d, edge, nx, ny, nz;
+    int x, edge, i, ny, nx;
     SECTION *s;
+    int d, y, z, nz;
+    VEC out;
+    int n;
 
     out.x = 0;
     out.y = 0;
@@ -2009,10 +2016,11 @@ int sub_38780(float x, float y)
 /* How far what blocks the tunnel pushes something back */
 VEC sub_38820(VEC *p, int damage)
 {
-    VEC at, w;
+    VEC at;
     AIMED v;
-    int n, x, y, z, dx, dy, t, a, r, d, sinA, cosA;
+    int n, x, y, z, side, up, along, dx, dy, t, a, r, d, sinA, cosA;
     SECTION *s;
+    float fx, fy;
 
     n = p->z / 0x100000;
     if (n >= D_64d60) {
@@ -2100,19 +2108,20 @@ VEC sub_38820(VEC *p, int damage)
         case 18:
             sinA = fixSin(-s->phase);
             cosA = fixCos(-s->phase);
-            w.x = -dx;
-            w.y = -dy;
-            a = fixMul(cosA, w.x) - fixMul(sinA, w.y);
-            w.z = fixMul(sinA, w.x) + fixMul(cosA, w.y);
+            side = dx;
+            side = -side;
+            up = dy;
+            up = -up;
+            a = fixMul(cosA, side) - fixMul(sinA, up);
+            along = fixMul(sinA, side) + fixMul(cosA, up);
             if (a >= 0 && a < s->size / 8 * 256)
                 a = s->size / 8 * 256;
             if (a < 0 && a > -s->size / 8 * 256)
                 a = -s->size / 8 * 256;
             sinA = fixSin(s->phase);
             cosA = fixCos(s->phase);
-            w.y = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, w.z));
-            at.y = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, w.z));
-            at.x = w.y;
+            at.x = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
+            at.y = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
             break;
         case 19:
             t = (s->y - s->open) << 8;
@@ -2169,7 +2178,9 @@ VEC sub_38820(VEC *p, int damage)
                 at.x = x;
             break;
         case 30:
-            d = sqrt((float)dx * (float)dx + (float)dy * (float)dy);
+            fx = dx;
+            fy = dy;
+            d = sqrt(fx * fx + fy * fy);
             a = s->phase & 0xffff;
             if (a > 0x8000)
                 a = 0x10000 - a;
