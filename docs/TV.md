@@ -88,6 +88,7 @@ What the code shows of the options:
   (`DIVIDE` in `title.c`).
 - `n = z << 8; n += x;` is other code than `n = (z << 8) + x`.
 - Code for leaving a loop that lies around the code for going on is a `break`, with the rest behind the loop.
+- An address worked out alike in several cases of a switch is worked out once, before it: write it in each case.
 - One variable more or fewer is what most often settles stack places: `e = edge - d;` for `edge -= d;`, a pointer of its own for
   the last use, a second `d2` in another branch.
 - Globals set first and then clamped (`mouseX = mouseEventX; if (mouseX > ...)`), without locals.

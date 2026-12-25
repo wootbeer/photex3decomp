@@ -128,15 +128,21 @@ void drawText(unsigned char *s, int left, int y)
 /* The black edge of a big letter */
 void drawLetterEdge(int c, int x, int y)
 {
-    int j, width;
-    unsigned char *p, *b, *d, pixel, *a, color;
+    unsigned char *b;
+    int width;
+    unsigned char *p;
+    int j;
+    unsigned char *d, pixel, color, *a;
 
     if (y >= 1 && y + 24 < screenHeight && x >= 1 && x + 23 < screenWidth) {
         color = lightTable[0];
         if (c >= 32 && c < 128) {
-            a = rows[y] + x - 1;
-            b = rows[y + 1] + x - 1;
-            d = rows[y - 1] + x - 1;
+            a = rows[y] + x;
+            a--;
+            b = rows[y + 1] + x;
+            b--;
+            d = rows[y - 1] + x;
+            d--;
             width = bigFontWidths[c];
             p = bigFontLetters[c];
             for (y = 0; y < 23; y++) {

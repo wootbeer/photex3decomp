@@ -213,20 +213,17 @@ void nextGoal(void)
 /* What to do next, how away and in which direction it is */
 void checkGoal(void)
 {
+    float fx;
+    int n;
+    struct { VEC at, turn; int unknown[10]; } o;
     float away;
     struct PLACE *p;
-    float x2;
     VEC at;
-    float fz;
-    struct { VEC at, turn; int unknown[10]; } o;
-    float z2;
-    int target;
-    float fx, fy;
-    int d;
-    GOAL *boss;
-    int dx;
-    GOAL *goal, *kill;
-    int heading, i, n;
+    int health, target;
+    float fy, fz;
+    int d, dx;
+    GOAL *goal;
+    int i, heading;
 
     if (weapons[currentWeapon].have == -1)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
@@ -255,14 +252,13 @@ void checkGoal(void)
             p = &goals[currentGoal];
         }
     }
-    goal = &goals[currentGoal].goal;
     switch (p->kind) {
     case 0:
         target = -1;
-        kill = goal;
-        for (i = 0; i < kill->count; i++)
-            if (enemies[kill->list[i]].health > 0 && enemies[kill->list[i]].state != 301) {
-                target = kill->list[i];
+        goal = &goals[currentGoal].goal;
+        for (i = 0; i < goal->count; i++)
+            if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
+                target = goal->list[i];
                 break;
             }
         if (target == -1) {
@@ -279,17 +275,19 @@ void checkGoal(void)
         break;
     case 5:
         n = 0;
-        boss = goal;
-        for (i = 0; i < boss->count2; i++)
-            if (enemies[boss->list2[i]].health > 0) {
+        goal = &goals[currentGoal].goal;
+        for (i = 0; i < goal->count2; i++)
+            if (enemies[goal->list2[i]].health > 0) {
                 n++;
-                target = boss->list2[i];
+                target = goal->list2[i];
             }
-        if (boss->count2 == 0 || n == 0)
-            target = boss->count;
-        else
-            enemies[boss->count].health = enemies[boss->count].startHealth;
-        if (target == boss->count && (enemies[boss->count].health <= 0 || enemies[boss->count].state == 301)) {
+        if (goal->count2 == 0 || n == 0)
+            target = goal->count;
+        else {
+            health = enemies[goal->count].startHealth;
+            enemies[goal->count].health = health;
+        }
+        if (target == goal->count && (enemies[goal->count].health <= 0 || enemies[goal->count].state == 301)) {
             nextGoal();
             showMessage("Boss Destroyed", 65536);
             if (previousMusic[0]) {
@@ -299,8 +297,7 @@ void checkGoal(void)
             o.at.x = enemies[target].at.x;
             o.at.y = enemies[target].at.y;
             o.at.z = enemies[target].at.z;
-            n = enemyTypes[enemies[target].type].size;
-            explodeBig(&o.at, n);
+            explodeBig(&o.at, enemyTypes[enemies[target].type].size);
         } else {
             at.x = enemies[target].at.x;
             at.y = enemies[target].at.y;
@@ -315,16 +312,17 @@ void checkGoal(void)
         at.z = p->at.z;
         break;
     }
-    fx = dx = DELTA(ship.x, at.x);
-    fy = d = DELTA(ship.y, at.y);
-    fz = d = DELTA(ship.z, at.z);
+    dx = DELTA(ship.x, at.x);
+    fx = dx;
+    d = DELTA(ship.y, at.y);
+    fy = d;
+    d = DELTA(ship.z, at.z);
+    fz = d;
     heading = atan2(dx, d) * 32768.0 / PI;
-    z2 = fz * fz;
-    x2 = fx * fx;
     if (p->kind == 1)
-        away = sqrt(fy * fy + x2 + z2);
+        away = sqrt(fx * fx + fy * fy + fz * fz);
     else
-        away = sqrt(x2 + z2);
+        away = sqrt(fx * fx + fz * fz);
     penColor = 16;
     if (away < 60 * 65536)
         penColor = 31;
@@ -352,6 +350,8 @@ void checkGoal(void)
         break;
     case 4:
         sprintf(goalText, "Tunnel exit");
+        break;
+    case 5:
         break;
     }
     goalDistance = away * (1 / 65536.0);

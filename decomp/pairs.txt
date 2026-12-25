@@ -4,7 +4,7 @@
  10250 42d410      - recolorTexture
  103b0 42d590      - loadTexture
  107a0 42d9b0 48a150 setTexture
- 10880 42db30      - scaleTextureCorners
+ 10880 42db30 48a310 scaleTextureCorners
  108f0 43b720 40de50 moveFreely
  10d30 43bc10 40e3e0 checkCheats
  11000 43bfb0 40e600 readCheatKeys
@@ -235,7 +235,7 @@
  22af0 414c70 45bf90 readJoystick
  22b7d 414e80      - readJoystickBits
  22c60 40bd90      - initEnemies
- 22c70 40bdb0      - freeEnemyModels
+ 22c70 40bdb0 4049f0 freeEnemyModels
  22cc0 40be00      - modelIndex
  22d90 40bf10      - loadEnemyModels
  22df0 40bf80 404d40 measureEnemies
@@ -478,7 +478,7 @@
  3b520 43d490      - divideByDepth
  3b570 43d520      - divideCorners
  3b5a0 43d560      - invertDepths
- 3b5f0 43d5b0      - drawClippedFace
+ 3b5f0 43d5b0 40f8e0 drawClippedFace
  3b610 43d5d0 412b70 allocGround
  3b6c0 43d5f0 412b90 freeGround
  3b6d0 43d600      - loadCityTextures

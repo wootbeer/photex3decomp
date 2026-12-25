@@ -354,6 +354,7 @@ void trackPlayer(void)
     int angle;
     int x, z;
     char s[40];
+    int next;
     float dx, dz, x2, z2;
 
     if (!players[playerNumber].team) {
@@ -364,8 +365,8 @@ void trackPlayer(void)
         enemyBase = 0;
     }
     if (keyEnter && !typingMessage) {
-        trackedPlayer++;
-        if (trackedPlayer >= playerCount)
+        next = ++trackedPlayer;
+        if (next >= playerCount)
             trackedPlayer = -2;
         if (trackedPlayer == playerNumber) {
             trackedPlayer++;

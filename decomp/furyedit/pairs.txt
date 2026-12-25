@@ -226,7 +226,7 @@
 420130 4225e0   61   61 drawLitFaceAny
 420220 4226a0   61   61 drawPerspectiveFaceAny
 420310 422760   40   40 drawFogMaskedFace
-4203a0 4227e0   61   61
+4203a0 4227e0   61   61 drawMaskedPerspectiveFace
 420490 4228a0   23   34 drawModel
 4204f0 422910  192  192 drawLine3D
 420f60 422b90   46   46 showPicture
@@ -466,9 +466,9 @@
 43e6e0 439440  197  197 drawGround
 43e940 439630  213  211 groundHeight
 43ec80 4398c0   12   12 ceilingHeight
-43ecb0 4398e0  424  424
+43ecb0 4398e0  424  424 drawFloorSquare
 43f3d0 439e90  366  368 drawCeilingSquare
-43fa10 43a3a0   25   25
+43fa10 43a3a0   25   25 drawFloorAndObjects
 43fa50 43a3e0   25   25 drawCeilingSquareAndObjects
 43fa90 43a420  726  725 drawGroundWithCeiling
 4403c0 43ab70  235  235 groundNormal

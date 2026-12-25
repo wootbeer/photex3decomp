@@ -280,7 +280,7 @@
 420130 4201e5   181   8 drawLitFaceAny
 420220 4202d5   181  12 drawPerspectiveFaceAny
 420310 420381   113   4 drawFogMaskedFace
-4203a0 420455   181   4 sub_4203a0
+4203a0 420455   181   4 drawMaskedPerspectiveFace
 420490 4204db    75  27 drawModel
 4204f0 420766   630   1 drawLine3D
 420810 420841    49   7 drawCentered
@@ -560,9 +560,9 @@
 43e6e0 43e8c5   485  16 drawGround
 43e940 43ebd5   661  47 groundHeight
 43ec80 43ec9e    30   6 ceilingHeight
-43ecb0 43f259  1449  18 sub_43ecb0
+43ecb0 43f259  1449  18 drawFloorSquare
 43f3d0 43f8ce  1278  18 drawCeilingSquare
-43fa10 43fa41    49  17 sub_43fa10
+43fa10 43fa41    49  17 drawFloorAndObjects
 43fa50 43fa81    49  17 drawCeilingSquareAndObjects
 43fa90 4401e2  1874   1 drawGroundWithCeiling
 4403c0 44068a   714   7 groundNormal
@@ -635,7 +635,7 @@
 445000 44504e    78   2 setScreenSize
 445070 4450c0    80   1 buildColorMap
 4450e0 445295   437   3 loadColorMap
-445310 445311     1   3 sub_445310
+445310 445311     1   3 setGameScreen
 445320 445321     1   4 setMenuScreen
 445330 445407   215   2 resizeWindow
 445440 44546c    44   1 loadPowerUpModels

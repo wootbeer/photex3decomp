@@ -613,16 +613,17 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
 /* An enemy shoots */
 void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC v;
-    int up, n;
-    VEC at;
-    int cosA, cosC, sinB, side, cosB;
     AIMED shot;
-    int sinA, sinC;
+    int up, cosB;
+    VEC v;
+    int cosA, cosC, side, kind, sinA, sinC;
+    VEC at;
+    int sinB;
 
     up = enemySpreadPitch[e->spread];
     side = enemySpreadHeading[e->spread];
-    switch (t->fireSpread) {
+    kind = t->fireSpread;
+    switch (kind) {
     case 0:
         e->spread = 0;
         break;
@@ -661,8 +662,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     shot.bank = e->bank;
     shot.heading = e->heading;
     if (t->gunCount) {
-        n = (unsigned)(rand() * t->gunCount) >> 15;
-        v = modelCorner(e, t, (&t->gunCorners)[n]);
+        v = modelCorner(e, t, (&t->gunCorners)[(unsigned)(rand() * t->gunCount) >> 15]);
         shot.at.x += fixMul(v.x, shot.m[0]) + fixMul(v.y, shot.m[1]) + fixMul(v.z, shot.m[2]);
         shot.at.y += fixMul(v.x, shot.m[3]) + fixMul(v.y, shot.m[4]) + fixMul(v.z, shot.m[5]);
         shot.at.z += fixMul(v.x, shot.m[6]) + fixMul(v.y, shot.m[7]) + fixMul(v.z, shot.m[8]);
