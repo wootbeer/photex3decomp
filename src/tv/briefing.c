@@ -92,7 +92,6 @@ void sub_49c40(void)
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
 int sub_49cb0(ENEMY *e)
 {
-    int start;
     char s[80], *p, *q;
     int x, y, before, now, size, angle = 0, c, d, length;
     unsigned n = 0;
@@ -169,8 +168,7 @@ int sub_49cb0(ENEMY *e)
         sub_18d30();
         sub_14910(0, 0, D_64da0, D_64da4);
         sub_1f23e();
-        start = sub_1371a();
-        now = start;
+        now = sub_1371a();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
