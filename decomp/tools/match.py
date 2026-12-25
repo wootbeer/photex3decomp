@@ -96,6 +96,11 @@ def switch_table(module, segment, start, end):
 TEXT = (0x68, *range(0xb8, 0xc0))         # push and mov to a register: of a string, so compare up to its end
 
 
+def reads_four(op, last):
+    """Is it mov eax,[x], or mov r,[x] or one of a float (not double) with the plain address of x?"""
+    return last == 0xa1 or op in (0x8b, 0xd8, 0xd9) and last & 0xc7 == 5
+
+
 def compare(module, name, segment, start, end, exe, symbols, ends):
     """None if the function is the same, or (offset, what is different)"""
     if name not in symbols:
@@ -129,6 +134,8 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
             for b, d, initial in exe.objects[1:]:
                 if b <= there < b + initial:
                     k = bytes(data).find(b'\0') + 1 if n == 4 and code[at - base + o - 1] in TEXT else 8
+                    if reads_four(code[at - base + o - 2], code[at - base + o - 1]):
+                        k = 4               # what follows is another constant, or filler with anything in it
                     if bytes(data[:k]) != bytes(d[there - b:there - b + k]):
                         wrong.append((o, 'another constant, at %x' % there))
                     break

@@ -119,19 +119,15 @@ void setMouseSense(void)
 
 void readMouse(void)
 {
-    int x, y;
-
     mouseButtons = mouseEventButtons;
     mouseMoveX = mouseEventMoveX;
     mouseMoveY = mouseEventMoveY;
-    x = mouseEventX;
-    y = mouseEventY;
-    if (x > screenWidth - 1)
-        x = screenWidth - 1;
-    if (y > screenHeight - 1)
-        y = screenHeight - 1;
-    mouseX = x;
-    mouseY = y;
+    mouseX = mouseEventX;
+    mouseY = mouseEventY;
+    if (mouseX > screenWidth - 1)
+        mouseX = screenWidth - 1;
+    if (mouseY > screenHeight - 1)
+        mouseY = screenHeight - 1;
 }
 
 void drawPixelInWindow(int x, int y)

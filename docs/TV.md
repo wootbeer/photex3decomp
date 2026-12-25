@@ -19,7 +19,7 @@ The compiler
   the game's own (`writePcx` and those before it) or a few bytes long.
 - 10.0b has not been tried. Nothing seen so far asks for it.
 
-The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `game.c` and `title.c`, `/oe=22` for `tunnel.c` and `/oe=17` for `sound.c` (their first line says so).
+The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `font.c`, `game.c` and `title.c`, `/oe=22` for `tunnel.c` and `/oe=17` for `sound.c` (their first line says so).
 
 - Not `/on`: it turns every division by a constant into a multiplication; the game does so for powers of two only.
 - `/oe`, the size of the functions copied into their callers: 16 is too little for `sound.c`, 18 too much for `net.c`; `game.c` and `title.c` need 18 and 20 at least, `tunnel.c` 21, and nothing in them tells 20 from 22.
@@ -88,6 +88,9 @@ What the code shows of the options:
   (`DIVIDE` in `title.c`).
 - `n = z << 8; n += x;` is other code than `n = (z << 8) + x`.
 - Code for leaving a loop that lies around the code for going on is a `break`, with the rest behind the loop.
+- One variable more or fewer is what most often settles stack places: `e = edge - d;` for `edge -= d;`, a pointer of its own for
+  the last use, a second `d2` in another branch.
+- Globals set first and then clamped (`mouseX = mouseEventX; if (mouseX > ...)`), without locals.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files

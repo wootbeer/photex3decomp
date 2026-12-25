@@ -199,24 +199,24 @@ void loadTunnelTextures(void)
     tunnelSections[0].y = 0x1000;
     tunnelSections[0].x2y2[0] = 0x2000;
     tunnelSections[0].x2y2[1] = 0x1000;
-    tunnelSections[0].endAngle1 = 0x12000;
+    tunnelSections[0].sideCount = 4;
     tunnelSections[0].radiusX1 = 0x1000;
     tunnelSections[0].radiusY1 = 0x1000;
     tunnelSections[0].startAngle1 = 0x2000;
-    tunnelSections[0].sideCount = 4;
-    tunnelSections[0].wedge = 0;
+    tunnelSections[0].endAngle1 = tunnelSections[0].startAngle1 + 0x10000;
     tunnelSections[0].rotationSpeed = 0;
+    tunnelSections[0].wedge = 0;
     for (j = 0; j < 4; j++)
         tunnelSections[0].textures[j] = 0;
     for (i = 1; i < tunnelLength; i++) {
-        tunnelSections[i].wedge = 0;
+        tunnelSections[i].obstacle = 0;
         tunnelSections[i].obstacleHealth = 65535;
-        tunnelSections[i].lightSide = 0;
         tunnelSections[i].rotationSpeed = 0;
+        tunnelSections[i].wedge = 0;
         tunnelSections[i].ambient = 0x8000;
         tunnelSections[i].intensity = 65535;
         tunnelSections[i].flicker = 0;
-        tunnelSections[i].obstacle = 0;
+        tunnelSections[i].lightSide = 0;
     }
     for (k = 1; k < tunnelLength; k++) {
         x = fixMul(0x400, rand() - 0x4000);
@@ -1894,11 +1894,11 @@ void drawSection(int n)
 /* How far a point is outside the tunnel's walls */
 VEC outsideWalls(VEC *p)
 {
-    int n;
-    VEC out;
-    int y;
+    int nz, e, y, nx, edge;
     SECTION *s;
-    int edge, i, z, ny, nx, x, nz, d;
+    int n, ny, d, i, x;
+    VEC out;
+    int z;
 
     out.x = 0;
     out.y = 0;
@@ -1918,10 +1918,10 @@ VEC outsideWalls(VEC *p)
             edge = s->distance[i];
             d = x * nx + y * ny + z * nz;
             if (edge > d) {
-                edge -= d;
-                out.x += fixMul(edge, nx) / 256;
-                out.y += fixMul(edge, ny) / 256;
-                out.z += fixMul(edge, nz) / 256;
+                e = edge - d;
+                out.x += fixMul(e, nx) / 256;
+                out.y += fixMul(e, ny) / 256;
+                out.z += fixMul(e, nz) / 256;
             }
         }
     }

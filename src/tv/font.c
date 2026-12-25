@@ -1,3 +1,4 @@
+/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
@@ -478,21 +479,14 @@ void drawPoint3D(int x, int y, int z)
 {
     int sx = mulDiv(x, scaleX, z) + centerX;
     int sy = mulDiv(y, scaleY, z) + centerY;
-    unsigned char *p = rows[sy >> 16] + (sx >> 16);
 
-    *p = lightTable[penColor & 255];
+    drawPixel(sx >> 16, sy >> 16);
 }
 
 void drawClippedPoint3D(int x, int y, int z)
 {
-    int v768, sy, sx;
-
-    if (x <= z && x >= -z && y <= z && y >= -z) {
-        sx = centerX + mulDiv(x, scaleX, z);
-        v768 = mulDiv(y, scaleY, z);
-        sy = centerY + v768;
-        drawPixel(sx >> 16, sy >> 16);
-    }
+    if (x <= z && x >= -z && y <= z && y >= -z)
+        drawPoint3D(x, y, z);
 }
 
 void clearRow(int y)
@@ -509,14 +503,15 @@ void setWindow(int left, int top, int right, int bottom)
         left = 0;
     if (top < 0)
         top = 0;
-    if (right >= screenWidth)
+    if (right > screenWidth - 1)
         right = screenWidth - 1;
-    if (bottom >= screenHeight)
+    if (bottom > screenHeight - 1)
         bottom = screenHeight - 1;
     width = right - left + 1;
-    height = bottom - top + 1;
+    bottom = bottom - top + 1;
     x = (width / 2 & 0xfffe) - 1;
-    y = (height / 2 & 0xfffe) - 1;
+    y = bottom / 2;
+    y = (y & 0xfffe) - 1;
     scaleX = x << 16;
     centerX = x + left + 1 << 16;
     scaleY = -y << 16;
@@ -526,7 +521,7 @@ void setWindow(int left, int top, int right, int bottom)
     viewRight = (centerX + scaleX) / 65536;
     viewBottom = (centerY - scaleY) / 65536;
     viewWidth = width;
-    viewHeight = height;
+    viewHeight = bottom;
 }
 
 int textWidth(unsigned char *s)

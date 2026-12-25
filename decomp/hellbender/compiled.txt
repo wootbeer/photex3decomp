@@ -5,7 +5,6 @@
 146d0 485620 loadPalette
 16510 457e10 scaleView
 17b40 44f6f0 initStars
-1c020 47e790 moveWeapons
 1c8a0 47f170 explodeSmall
 1cb00 47f3f0 explodeBig
 1cbf0 429e30 initSinTables

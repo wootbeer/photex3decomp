@@ -1521,11 +1521,10 @@ void addPart(VEC *at, unsigned kind)
 /* It bounces on the ground, or in a tunnel on the walls */
 void bouncePart(PART *p)
 {
-    VEC r;
-    int d;
-    VEC n;
+    int d2, hit, d;
+    VEC n, r;
     int y;
-    VEC v, at;
+    VEC at, v;
 
     if (inTunnel != 1) {
         if (eyeY > skyHeight && skyHeight > p->at.y) {
@@ -1556,7 +1555,8 @@ void bouncePart(PART *p)
         at.y = p->at.y;
         at.z = p->at.z;
         n = tunnelPush(&at, 0);
-        if (n.x | n.y | n.z) {
+        hit = n.x | n.y | n.z;
+        if (hit) {
             n = unitVectorFloat(&n);
             p->at.x += n.x;
             p->at.y += n.y;
@@ -1567,11 +1567,11 @@ void bouncePart(PART *p)
             v.y = -v.y;
             v.z = p->speed.z;
             v.z = -v.z;
-            d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
-            d *= 2;
-            r.x = fixMul(d, n.x) - v.x;
-            r.y = fixMul(d, n.y) - v.y;
-            r.z = fixMul(d, n.z) - v.z;
+            d2 = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
+            d2 *= 2;
+            r.x = fixMul(d2, n.x) - v.x;
+            r.y = fixMul(d2, n.y) - v.y;
+            r.z = fixMul(d2, n.z) - v.z;
             p->speed.x = r.x;
             p->speed.y = r.y;
             p->speed.z = r.z;

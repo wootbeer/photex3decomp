@@ -10,8 +10,6 @@
 13e00 43c7e0 nearestColor
 146d0 43cee0 loadPalette
 147e0 43cfd0 drawPixel
-15040 43d4f0 buildFadeTable
-153f0 43d800 loadColorMap
 156a0 43d9c0 resizeWindow
 157c0 420840 setModelPlace
 15970 420a50 shadeColor

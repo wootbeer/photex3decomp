@@ -12,8 +12,8 @@
 13e00 4439d0 nearestColor
 146d0 444270 loadPalette
 147e0 444390 drawPixel
+14810 4443c0 drawPoint3D
 148e0 4444a0 clearRow
-153f0 4450e0 loadColorMap
 156a0 445330 resizeWindow
 157c0 41dcc0 setModelPlace
 15880 41dd80 facesCamera

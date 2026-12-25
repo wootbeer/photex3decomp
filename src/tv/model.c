@@ -279,12 +279,12 @@ int *loadPartialModel(char *name, int size)
 /* The direction a polygon faces */
 void setFaceNormal(VEC *vertices, POLYGON *f)
 {
-    int z, x, bz;
-    VEC *b;
-    int ax, by, ay, az, y;
-    VEC *c;
-    int length, bx;
+    int z, ax, ay, bx;
+    VEC *p, *c;
+    int y, by, bz, x, d, az;
     VEC *a;
+    int length;
+    VEC *b;
 
     b = &vertices[f->v[1]];
     c = &vertices[f->v[0]];
@@ -309,9 +309,9 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     x *= 2;
     y *= 2;
     z *= 2;
-    a = &vertices[f->v[0]];
-    f->distance = a->y * y + a->x * x;
-    f->distance = a->z * z + f->distance;
+    p = &vertices[f->v[0]];
+    d = p->x * x + p->y * y + p->z * z;
+    f->distance = d;
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;
@@ -320,11 +320,14 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
 /* The same for one with a texture */
 void setFaceNormalUV(VEC *vertices, POLYGON *f)
 {
-    int z, bz;
     VEC *a;
-    int length, ax, by, ay, bx, az, x;
-    VEC *c, *b;
-    int y;
+    int az, length, ax;
+    VEC *p;
+    int y, bz, z, d;
+    VEC *c;
+    int by, ay;
+    VEC *b;
+    int x, bx;
 
     b = &vertices[f->v[3]];
     c = &vertices[f->v[0]];
@@ -352,9 +355,9 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     x *= 2;
     y *= 2;
     z *= 2;
-    a = &vertices[f->v[0]];
-    f->distance = a->y * y + a->x * x;
-    f->distance = a->z * z + f->distance;
+    p = &vertices[f->v[0]];
+    d = p->x * x + p->y * y + p->z * z;
+    f->distance = d;
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;
@@ -363,19 +366,19 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *drawKeyframes(KEYFRAMES *k)
 {
-    int i, before, *m;
-    float u3;
+    int c, size, b;
     VEC *v;
-    int *q;
-    float u2;
-    int next, size, n, a, scale, b, *p, f;
-    float u;
-    int t;
-    VEC *v0;
-    int j, c, d;
-    VEC *v1;
     int after;
-    VEC *to, *v2, *v3;
+    VEC *v0, *v1;
+    int scale;
+    float u3;
+    int i, *p, *m, next, f, before;
+    float u2;
+    int a, j, d;
+    VEC *to;
+    int t, n, *q;
+    VEC *v2, *v3;
+    float u;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);
@@ -396,12 +399,14 @@ int *drawKeyframes(KEYFRAMES *k)
         for (i = 0; i < k->count; i++)
             if (m[1] != k->frames[i][1]) {
                 scale = fixDiv(m[1], k->frames[i][1]);
+                q = k->frames[i];
+                q += 2;
                 v = (VEC *)(k->frames[i] + 5);
-                q = k->frames[i] + 2;
                 for (j = 0; j < q[2]; j++) {
-                    v[j].x = fixMul(v[j].x, scale);
-                    v[j].y = fixMul(v[j].y, scale);
-                    v[j].z = fixMul(v[j].z, scale);
+                    v->x = fixMul(v->x, scale);
+                    v->y = fixMul(v->y, scale);
+                    v->z = fixMul(v->z, scale);
+                    v++;
                 }
             }
     }
@@ -429,8 +434,8 @@ int *drawKeyframes(KEYFRAMES *k)
     c = (2.0f * u2 + -1.5f * u3 + 0.5f * u) * 65536.0;
     d = (0.5f * u3 - 0.5f * u2) * 65536.0;
     v1 = (VEC *)(k->frames[n] + 5);
-    to = (VEC *)(k->model + 5);
     v2 = (VEC *)(k->frames[next] + 5);
+    to = (VEC *)(k->model + 5);
     v3 = (VEC *)(k->frames[after] + 5);
     v0 = (VEC *)(k->frames[before] + 5);
     for (after = 0; after < p[2]; after++) {
