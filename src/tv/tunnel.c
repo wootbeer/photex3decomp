@@ -17,6 +17,7 @@ int sub_1a7a0();
 int sub_1d220();
 int sub_1e410();
 int sub_33f00();
+int sub_34ee0();
 int sub_37180();
 int sub_371d0();
 int sub_42fc4();
