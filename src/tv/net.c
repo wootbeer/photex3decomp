@@ -450,17 +450,18 @@ void sub_4d5c0(int *packet)
 
 void sub_4d680(int *packet)
 {
-    int v32;
-    int v764;
+    int y;
     VEC at;
+    int z, x;
 
     if (D_68158[packet[1]].health > packet[2])
         D_68158[packet[1]].health = packet[2];
-    v764 = D_68158[packet[1]].at.x;
-    at.x = v764;
-    at.y = D_68158[packet[1]].at.y;
-    v32 = D_68158[packet[1]].at.z;
-    at.z = v32;
+    x = D_68158[packet[1]].at.x;
+    at.x = x;
+    y = D_68158[packet[1]].at.y;
+    at.y = y;
+    z = D_68158[packet[1]].at.z;
+    at.z = z;
     sub_29290(&at, packet[3]);
 }
 

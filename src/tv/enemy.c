@@ -973,7 +973,7 @@ void sub_25620(ENEMY *e, ENEMYTYPE *t)
 
     e->shotClock += frameTime;
     if (e->shotClock >= t->period) {
-        e->shotClock -= t->period;
+        e->shotClock = e->shotClock - t->period;
         sinA = fixSin(e->homeTurn.x);
         cosA = fixCos(e->homeTurn.x);
         sinB = fixSin(0);
@@ -987,7 +987,7 @@ void sub_25620(ENEMY *e, ENEMYTYPE *t)
         p.m[4] = fixMul(cosB, cosA);
         p.m[5] = -sinA;
         p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
-        p.m[7] = fixMul(sinC, sinB) + fixMul(cosC, fixMul(sinA, cosB));
+        p.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
         p.m[8] = fixMul(cosC, cosA);
         p.at.x = e->at.x;
         p.at.y = e->at.y;

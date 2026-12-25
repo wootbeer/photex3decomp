@@ -169,17 +169,9 @@ void sub_30590(int x, int y, int w, int h, int light, int color)
 /* The items and the title of a menu in a box. The keys only move the choice. */
 void mainMenu(void)
 {
-    int j;
-    int n;
-    int i;
-    int h;
-    int y;
-    int x;
-    int t;
-    int row;
+    int w, t, x, light, y;
     char s[80];
-    int w;
-    int light;
+    int n, h, i, row, j;
 
     if (sub_137c1())
         D_68300 = 0x1e0000;
@@ -200,8 +192,8 @@ void mainMenu(void)
         if (t > w)
             w = t;
     }
-    x = (D_64da0 - w) / 2;
     h = n * 23;
+    x = (D_64da0 - w) / 2;
     y = (D_64da4 - h) / 2;
     sub_30590(x - 2, y - 6, w + 4, h + 6, 8, 16);
     row = y;

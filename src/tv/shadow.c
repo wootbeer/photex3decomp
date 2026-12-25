@@ -13,9 +13,10 @@ void sub_49867(SHADOW *right, int y, SHADOW *left);
 /* One edge of what is drawn, from its upper end down */
 void sub_3e670(VERTEX *a, VERTEX *b)
 {
-    int top, bottom, h, f, i;
-    VERTEX *t;
+    int top, bottom, h, f;
     SHADOW *e;
+    int i;
+    VERTEX *t;
 
     top = a->sy >> 16;
     bottom = b->sy >> 16;

@@ -377,7 +377,7 @@ void sub_14870(int x, int y, int z)
     int sy, sx, v768;
 
     if (x <= z && x >= -z && y <= z && y >= -z) {
-        sx = mulDiv(x, scaleX, z) + centerX;
+        sx = centerX + mulDiv(x, scaleX, z);
         v768 = mulDiv(y, scaleY, z);
         sy = centerY + v768;
         sub_147e0(sx >> 16, sy >> 16);
