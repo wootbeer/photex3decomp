@@ -5,6 +5,7 @@
 11920 42e530 matrixToAngles
 11b60 42e850 setObjectMatrix
 12570 42fac0 setShipMatrix
+12740 42fce0 flyShip
 12dd0 4302e0 drawShieldHit
 133b0 4309f0 shipHitBy
 13460 430aa0 turnShip

@@ -84,6 +84,10 @@ What the code shows of the options:
 - How a small function copied in place is worded counts for its callers, even where it makes no difference by itself (`squareNumber`).
 - `drawGroundWithCeiling` can come out in two ways, by which files were compiled before it in the same DOS run; compile
   `ground.c` alone to judge it. How much memory the compiler has (`WCGMEMORY`) makes no difference.
+- `do { ... } while (0)` keeps its statements together, like a function copied in place, and leaves no function behind
+  (`DIVIDE` in `title.c`).
+- `n = z << 8; n += x;` is other code than `n = (z << 8) + x`.
+- Code for leaving a loop that lies around the code for going on is a `break`, with the rest behind the loop.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files

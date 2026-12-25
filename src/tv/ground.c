@@ -554,13 +554,15 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned z, unsigned x)
 {
-    int fz, fx, ha, x0, hb, hc, hd, slopeX, slopeZ, z0;
+    int hb, hc, fx, slopeX, ha, hd, x0, z0, fz, slopeZ;
 
     fx = (x & 0xfffff) >> 4;
     fz = (z & 0xfffff) >> 4;
-    x0 = x >> 20 & 255;
-    z0 = z >> 20 & 255;
-    if ((x0 & 1) == (z0 & 1)) {
+    x >>= 20;
+    z >>= 20;
+    x0 = x & 255;
+    z0 = z & 255;
+    if ((x & 1) == (z & 1)) {
         if (fx > fz) {
             ha = groundHeights[(z0 << 8) + x0] << 15;
             hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
@@ -568,14 +570,13 @@ int groundHeight(unsigned z, unsigned x)
             slopeX = hb - ha;
             slopeZ = hc - hb;
             return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
-        } else {
-            ha = groundHeights[(z0 << 8) + x0] << 15;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-            slopeX = hc - hd;
-            slopeZ = hd - ha;
-            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         }
+        ha = groundHeights[(z0 << 8) + x0] << 15;
+        hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+        hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+        slopeX = hc - hd;
+        slopeZ = hd - ha;
+        return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
     } else {
         fx = 65536 - fx;
         if (fx > fz) {
@@ -585,14 +586,13 @@ int groundHeight(unsigned z, unsigned x)
             slopeX = ha - hb;
             slopeZ = hd - ha;
             return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
-        } else {
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-            slopeX = hd - hc;
-            slopeZ = hc - hb;
-            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         }
+        hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+        hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+        hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+        slopeX = hd - hc;
+        slopeZ = hc - hb;
+        return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
     }
 }
 
@@ -742,11 +742,11 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 /* A square of the ceiling: the ground upside down */
 void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
 {
-    int oddZ, a, b;
+    int n, at[4], oddZ, a, b, dz;
     VEC p;
-    int dz;
+    int i;
     FACE face;
-    int i, scale[2], oddX, at[4], d, dx, c;
+    int scale[2], d, oddX, c, dx;
 
     at[1] = x << 20;
     at[2] = 0x7f8000;
@@ -786,7 +786,9 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     worldToView(3, &p);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
-    i = *(groundTextures + (z << 8) + x + 10);
+    n = z << 8;
+    n += x;
+    i = groundTextures[n + 10];
     setTexture(&groundTextureList[i]);
     setSquareTexture(x, z);
     oddX = x & 1;

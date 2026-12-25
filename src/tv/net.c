@@ -351,8 +351,10 @@ void receivePowerUpTaken(int *packet)
 /* The way to the player, or in a team game the base, that this player follows; the Enter key and the button pick the next */
 void trackPlayer(void)
 {
-    char s[50];
-    int angle, dz, dx, x, z;
+    int angle;
+    int x, z;
+    char s[40];
+    float dx, dz, x2, z2;
 
     if (!players[playerNumber].team) {
         ownBase = 0;
@@ -418,7 +420,9 @@ void trackPlayer(void)
     dx = DELTA(ship.x, x);
     dz = DELTA(ship.z, z);
     angle = atan2(dx, dz) * 32768.0 / PI;
-    goalDistance = sqrt((float)dx * (float)dx + (float)dz * (float)dz) / 65536.0;
+    x2 = dx * dx;
+    z2 = dz * dz;
+    goalDistance = sqrt(x2 + z2) / 65536.0;
     goalBearing = angle - shipHeading & 65535;
 }
 
@@ -837,11 +841,11 @@ void swapInts(int *a, int *b)
 void showPlayerRankings(void)
 {
     char s[40];
-    int order[8], i, y, j, score[8], n;
+    int y, j, k, n, i, order[8], score[8];
 
-    for (i = 0; i < playerCount; i++) {
-        order[i] = i;
-        score[i] = players[i].kills - players[i].suicides;
+    for (k = 0; k < playerCount; k++) {
+        order[k] = k;
+        score[k] = players[k].kills - players[k].suicides;
     }
     for (i = 0; i < playerCount - 1; i++)
         for (j = i + 1; j < playerCount; j++)
@@ -1210,21 +1214,21 @@ void playNetGame(void)
                 ownKills = 0;
                 ownSuicides = 0;
             }
-            showPicture("vel2.raw");
-            matchPalette(frameBuffer);
-            showRankings();
-            flipFrame();
-            waitNoKey();
-            do {
-                do
-                    waitIdle();
-                while (!keyWaiting());
-            } while ((readKey() & 255) != 27);
-            return;
+            break;
         }
         gameRunning = 1;
         resumeFlag = 1;
     }
+    showPicture("vel2.raw");
+    matchPalette(frameBuffer);
+    showRankings();
+    flipFrame();
+    waitNoKey();
+    do {
+        do
+            waitIdle();
+        while (!keyWaiting());
+    } while ((readKey() & 255) != 27);
 }
 
 /* The first player picks the level: -1 after Escape */

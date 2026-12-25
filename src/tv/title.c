@@ -370,10 +370,11 @@ void waitSecondsOrKey(int seconds)
 /* Rolls the lines of a text file over the picture */
 void rollTextFile(char *name)
 {
-    int passed, time;
+    int passed, y, i;
     FILE *f;
     unsigned char *picture;
-    int top, i, now, speed, y;
+    int top, time, now, speed;
+    FILE *pictureFile;
 
     passed = 0;
     speed = 0x2000;
@@ -392,11 +393,11 @@ void rollTextFile(char *name)
     picture = malloc(64000);
     if (!picture)
         return;
-    f = openFile("art", "vel2.raw", "rb");
-    if (!f)
+    pictureFile = openFile("art", "vel2.raw", "rb");
+    if (!pictureFile)
         fatalError("Unable to load credits");
-    fread(picture, 320, 200, f);
-    fclose(f);
+    fread(picture, 320, 200, pictureFile);
+    fclose(pictureFile);
     for (i = 0; i < 64000; i++)
         picture[i] = lightTable[picture[i]];
     clearFrame();
@@ -404,9 +405,9 @@ void rollTextFile(char *name)
     top = screenHeight;
     for (;;) {
         memcpy(frameBuffer, picture, 64000);
-        for (i = 0, y = top; i < textLineCount; i++) {
+        for (i = 0; i < textLineCount; i++) {
+            y = top + i * 8;
             drawClearText(textLines[i], 8, y);
-            y += 8;
         }
         memcpy(frameBuffer, picture, 2560);
         memcpy(frameBuffer + 61440, picture + 61440, 2560);
@@ -448,6 +449,12 @@ void showIntro(void)
     showPublisher();
     playLogoFilms();
 }
+
+/* The division that a Pentium with the divide bug gets wrong */
+#define DIVIDE(quotient) \
+    do { \
+        quotient = fdivA * fdivScale / (fdivB / fdivScale); \
+    } while (0)
 
 /* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
 void benchmark(void)
@@ -558,8 +565,8 @@ void benchmark(void)
         speed = screenWidth * viewBottom / speed / 1000000.0;
         x += frameTime / 16;
         y += frameTime / 8;
+        DIVIDE(quotient);
         z += frameTime / 4;
-        quotient = fdivA * fdivScale / (fdivB / fdivScale);
         if (quotient == 0x1556f) {
             sprintf(s, "Pentium divide bug");
             drawText(s, 0, 0);

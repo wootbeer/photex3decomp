@@ -4,6 +4,7 @@
 11920 42cb80 matrixToAngles
 11b60 42ce00 setObjectMatrix
 12570 42dcd0 setShipMatrix
+12740 42de80 flyShip
 12dd0 42e350 drawShieldHit
 13d40 43c720 drawLine
 13e00 43c7e0 nearestColor

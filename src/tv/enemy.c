@@ -613,10 +613,12 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
 /* An enemy shoots */
 void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC at, v;
-    int cosA, cosC, side, sinB, cosB;
+    VEC v;
+    int up, n;
+    VEC at;
+    int cosA, cosC, sinB, side, cosB;
     AIMED shot;
-    int sinA, sinC, up, yx;
+    int sinA, sinC;
 
     up = enemySpreadPitch[e->spread];
     side = enemySpreadHeading[e->spread];
@@ -646,8 +648,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     shot.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
     shot.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
     shot.m[2] = fixMul(sinC, cosA);
-    yx = fixMul(sinB, cosA);
-    shot.m[3] = yx;
+    shot.m[3] = fixMul(sinB, cosA);
     shot.m[4] = fixMul(cosB, cosA);
     shot.m[5] = -sinA;
     shot.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
@@ -660,7 +661,8 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     shot.bank = e->bank;
     shot.heading = e->heading;
     if (t->gunCount) {
-        v = modelCorner(e, t, (&t->gunCorners)[(unsigned)(rand() * t->gunCount) >> 15]);
+        n = (unsigned)(rand() * t->gunCount) >> 15;
+        v = modelCorner(e, t, (&t->gunCorners)[n]);
         shot.at.x += fixMul(v.x, shot.m[0]) + fixMul(v.y, shot.m[1]) + fixMul(v.z, shot.m[2]);
         shot.at.y += fixMul(v.x, shot.m[3]) + fixMul(v.y, shot.m[4]) + fixMul(v.z, shot.m[5]);
         shot.at.z += fixMul(v.x, shot.m[6]) + fixMul(v.y, shot.m[7]) + fixMul(v.z, shot.m[8]);
@@ -998,12 +1000,12 @@ void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
 /* Attacks, turns away, and attacks again */
 void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 {
-    float dy;
-    int side, speed, x;
     float dx;
-    int up, away, angle;
+    int side, away;
     float dz;
-    int turn, period, y, n, z;
+    int x, angle;
+    float dy;
+    int speed, turn, z, y, n, up, period;
     float d;
 
     if (!e->state)
@@ -1019,8 +1021,8 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
         side = 1;
     else
         side = -1;
-    x = shipForwardX * 8 + ship.x;
-    y = shipForwardY * 8 + ship.y;
+    x = ship.x + shipForwardX * 8;
+    y = ship.y + shipForwardY * 8;
     z = shipForwardZ * 8 + ship.z;
     dx = DELTA(x, e->at.x);
     dy = DELTA(y, e->at.y);
@@ -1094,8 +1096,8 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
                 fatalError("Bad hash");
             }
             e->aim.z = e->aim.x + angle & 65535;
-            n = t->hitRadius * 4;
-            if (groundHeight(e->at.z, e->at.x) + n > ship.y && up > 0)
+            n = t->hitRadius * 4 + groundHeight(e->at.z, e->at.x);
+            if (n > ship.y && up > 0)
                 up -= 0x3000;
             e->aim.x += up;
         }
