@@ -195,23 +195,19 @@ int playSoundAt(char *name, int channel, VEC *at)
 
 void sub_29a90(void *data, int size, int rate)
 {
-    int i, v903;
+    int volume, i;
 
-    for (i = 8; 12 > i; i++) {
+    for (i = 8; i < 12; i++) {
         D_b46e4[i].used = data;
         D_b46e4[i].rate = rate;
         D_b46e4[i].size = size;
         D_b46e4[i].at = 0;
         D_b46e4[i].volume = fixMul(63, soundVolume);
-        v903 = fixMul(31, soundVolume);
-        D_b46e4[i].volumes[0] = v903;
+        volume = fixMul(31, soundVolume);
+        D_b46e4[i].volumes[0] = volume;
         D_b46e4[i].volumes[1] = fixMul(31, soundVolume);
         D_b46e4[i].volumes[2] = fixMul(0, soundVolume);
         D_b46e4[i].volumes[3] = fixMul(0, soundVolume);
         D_b46e4[i].loop = 1;
     }
-}
-
-void sub_29b50(void)
-{
 }
