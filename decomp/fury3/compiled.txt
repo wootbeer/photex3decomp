@@ -66,8 +66,6 @@
 25f10 410280 pulseSphereBoss
 26000 410380 logicRuin
 27070 411ee0 logicTakeoff
-270e0 411f80 logicAsteroid
-27250 412190 logicCNome
 27980 4129a0 logicBob
 27da0 412ec0 logicArcticBoss
 27f30 4130a0 setEnemyMatrix

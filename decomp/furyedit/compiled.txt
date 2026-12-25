@@ -56,7 +56,7 @@
 25f10 40b160 pulseSphereBoss
 26000 40b230 logicRuin
 27070 40c850 logicTakeoff
-27250 40ca80 logicCNome
+270e0 40c8d0 logicAsteroid
 27980 40cfe0 logicBob
 27da0 40d3f0 logicArcticBoss
 27f30 40d570 setEnemyMatrix
@@ -71,7 +71,6 @@
 28520 40dc60 logicAnubis
 28fe0 40e5b0 throwEnemyPart
 290d0 40e630 touchesEnemy
-29290 40e790 hitEnemies
 29370 40e870 addEnemy
 2ad10 43ece0 waitNoKey
 2af10 430d80 fileSize

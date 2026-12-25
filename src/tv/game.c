@@ -203,9 +203,11 @@ void resetView(void)
 /* Plays a level; 1 if the next is to follow */
 int playLevel(char *name)
 {
-    int now, last;
-    char s[80], t[80];
-    int paused = 0, ended, frame = 0;
+    int last;
+    char t[80];
+    int now;
+    char s[80];
+    int paused = 0, ended, frame = 0, color;
 
     if (resumeFlag)
         setGameScreen();
@@ -301,7 +303,8 @@ int playLevel(char *name)
         } else
             drawTunnel();
         if (tintNumber != -1) {
-            tintPicture(frameBuffer, tintColors[tintNumber]);
+            color = tintColors[tintNumber];
+            tintPicture(frameBuffer, color);
             tintTime -= frameTime;
             if (tintTime < 0) {
                 tintTime = 0;

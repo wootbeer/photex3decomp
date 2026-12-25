@@ -617,7 +617,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     VEC at, v;
     int cosA, cosC, side, sinB, cosB;
     AIMED shot;
-    int sinA, sinC, up;
+    int sinA, sinC, up, yx;
 
     up = enemySpreadPitch[e->spread];
     side = enemySpreadHeading[e->spread];
@@ -647,7 +647,8 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     shot.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
     shot.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
     shot.m[2] = fixMul(sinC, cosA);
-    shot.m[3] = fixMul(sinB, cosA);
+    yx = fixMul(sinB, cosA);
+    shot.m[3] = yx;
     shot.m[4] = fixMul(cosB, cosA);
     shot.m[5] = -sinA;
     shot.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
@@ -1408,14 +1409,10 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 
 void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    float d;
-    float y;
-    float x;
-    int period;
-    float time;
-    int speed;
-    int turn;
+    float time, d, y, x;
+    int period, speed;
     float z;
+    int turn;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1449,7 +1446,10 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
         enemyGunShoots(e, t);
     }
     e->time = e->time + frameTime & 0x7ffff;
-    e->showComplex = e->time / 0x40000 != 0;
+    if (e->time / 0x40000)
+        e->showComplex = 1;
+    else
+        e->showComplex = 0;
 }
 
 void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
@@ -1636,6 +1636,7 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
     int away, z, angle, speed;
     float dz;
     int turn, x;
+    int heading;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1683,7 +1684,8 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
             default:
                 fatalError("Bad hash");
             }
-            e->aim.z = e->aim.x + angle & 65535;
+            heading = e->aim.x + angle & 65535;
+            e->aim.z = heading;
         }
         if (e->state == 201)
             speed *= 2;
@@ -1788,10 +1790,9 @@ void logicVolcano(ENEMY *e, ENEMYTYPE *t)
         r = rand() * 2;
         s = fixSin(r);
         c = fixCos(r);
-        r = rand() * 2;
-        away = fixMul(r, 48 << 16);
-        to.x = fixMul(c, away);
-        to.z = fixMul(s, away);
+        away = fixMul(rand() * 2, 48 << 16);            /* the game never uses it: r is still the angle */
+        to.x = fixMul(r, c);
+        to.z = fixMul(r, s);
         to.y = groundHeight(to.z, to.x);
         e->clock -= period;
         throwBomb(&at, &to, item, 1, size * 2);

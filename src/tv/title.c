@@ -469,8 +469,8 @@ void benchmark(void)
     x = 0;
     y = 0;
     z = 0;
-    lightX = 0;
     zoom = 65536;
+    lightX = 0;
     lightY = -46333;
     lightZ = 46333;
     loadLightTable("vga.lte");

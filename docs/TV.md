@@ -68,6 +68,10 @@ What the code shows of the options:
 - A call of `memcpy` where Watcom would copy in place: the file has `#pragma function(memcpy);`.
 - `y = s->radiusY1;` through a variable that is there already and has another use later can put registers right.
 - Of the variables on the stack the last one declared mostly lies lowest.
+- `if (c) x = 1; else x = 0;` and `x = c != 0;` are the same `setne` with other registers.
+- A value in a variable of its own just before it is passed or stored (`color = tintColors[n]; f(p, color);`) can put order,
+  registers and stack right.
+- Only registers differ, and nothing helps: look at what each one holds. In `logicVolcano` it was a mistake of ours.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files
