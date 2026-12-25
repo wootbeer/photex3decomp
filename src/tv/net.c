@@ -844,23 +844,6 @@ void sub_4e440(int *a, int *b)
     *b = t;
 }
 
-void sub_4e700(void)
-{
-    switch ((unsigned)D_7ced4) {
-    case 1:
-        sub_4e720();
-        break;
-    case 2:
-        sub_4e720();
-        sub_4e780();
-        break;
-    case 3:
-        sub_4e720();
-        sub_4e8f0();
-        break;
-    }
-}
-
 /* The players, the best first */
 void sub_4e720(void)
 {
@@ -960,6 +943,23 @@ void sub_4e8f0(void)
     sprintf(s, "Canyon Team : Bases Destroyed : %d", D_113a48[1]);
     y += 16;
     sub_14d40(s, (D_64da0 - textWidth(s)) / 2, y);
+}
+
+void sub_4e700(void)
+{
+    switch ((unsigned)D_7ced4) {
+    case 1:
+        sub_4e720();
+        break;
+    case 2:
+        sub_4e720();
+        sub_4e780();
+        break;
+    case 3:
+        sub_4e720();
+        sub_4e8f0();
+        break;
+    }
 }
 
 /* Draws the others; those badly hit smoke every second */
