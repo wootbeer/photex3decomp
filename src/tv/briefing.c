@@ -2,23 +2,23 @@
 
 /* declared by address */
 extern int D_1134e4, D_64cd0, D_67770, D_68a14, D_7cf18, D_7cf1c, D_7cf20, D_db060, D_db064;
-int drawText();
-int popMatrix();
-int showTitle();
+void drawText();
+void popMatrix();
+void showTitle();
 int sub_1371a();
-int sub_14910();
-int sub_14c90();
-int sub_15650();
+void sub_14910();
+void sub_14c90();
+void sub_15650();
 int sub_157c0();
-int sub_17270();
-int sub_18420();
-int sub_1cd00();
+void sub_17270();
+void sub_18420();
+void sub_1cd00();
 int sub_1d220();
 int sub_49cb0();
 int sub_4aef0();
-int sub_4b930();
+void sub_4b930();
 int sub_4c2b0();
-int waitKey();
+void waitKey();
 
 extern unsigned char *D_7cfd0, D_95d24[256];
 extern char D_dc394[], D_e3814[], D_e3864[], D_e388c[];

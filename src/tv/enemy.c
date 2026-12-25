@@ -8,16 +8,16 @@ int playSoundAt();
 int sub_19070();
 int sub_19860();
 int sub_1bd70();
-int sub_1c0b0();
-int sub_1c5a0();
-int sub_1c8a0();
-int sub_22c70();
+void sub_1c0b0();
+void sub_1c5a0();
+void sub_1c8a0();
+void sub_22c70();
 int sub_3c940();
 int sub_3cad0();
-int sub_401f0();
-int sub_40550();
-int sub_40ae0();
-int sub_4ee60();
+void sub_401f0();
+void sub_40550();
+void sub_40ae0();
+void sub_4ee60();
 int sub_29290();
 int sub_29370();
 
@@ -68,7 +68,7 @@ typedef struct { int unknown[13]; } BOX;
 BOX readModelVertices(int *);
 extern struct { int kind, unknown[40]; } D_105130[];
 extern int D_68168[5], D_6817c[5];
-int sub_1edd0();
+void sub_1edd0();
 void sub_28610(ENEMY *e);
 
 void sub_22c60(void)

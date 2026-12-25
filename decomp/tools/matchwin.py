@@ -76,7 +76,8 @@ def main():
     try:
         for f in glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.[ch]')):
             shutil.copy(f, work)
-        files, objects, total, size, seen = compile_all(work), glob.glob(work + '/*.obj'), 0, 0, {}
+        files, objects, total, size, seen, twins = (
+            compile_all(work), glob.glob(work + '/*.obj'), 0, 0, {}, set())
         for f in sorted(objects):
             for name, c, fixed in functions(open(f, 'rb').read()):
                 c = c.rstrip(b'\x90\xcc')
@@ -84,7 +85,9 @@ def main():
                 if len(c) - 4 * len(fixed) < 20:        # too short to tell one from another
                     continue
                 at = [m.start() + base for m in pattern(c, fixed).finditer(code)]
-                if len(at) == 1 and at[0] not in seen:
+                if len(at) == 1 and at[0] in seen:  # two of ours give the same code: which one is it?
+                    twins.add(at[0])
+                elif len(at) == 1:
                     seen[at[0]] = name
                     size += len(c)
                     if '-v' in sys.argv:
@@ -97,7 +100,7 @@ def main():
         names[n.rstrip('_')] = a
     for a, n in seen.items():
         t = int(n[4:], 16) if re.fullmatch('sub_[0-9a-f]+', n) else names.get(n.rstrip('_'))
-        if t:
+        if t and a not in twins:
             tv[t] = a, n
     photex.game = game
     with open(photex.here('compiled.txt'), 'w', newline='\n') as out:

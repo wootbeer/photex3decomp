@@ -2,10 +2,10 @@
 
 /* declared by address */
 extern int D_64cd0;
-int lowMemoryNoMusic();
+void lowMemoryNoMusic();
 int sub_157c0();
-int sub_17270();
-int sub_1cd00();
+void sub_17270();
+void sub_1cd00();
 int sub_2af10();
 
 typedef struct { int unknown[9], size, unknown2[3]; } BOX;

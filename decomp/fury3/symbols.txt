@@ -461,3 +461,6 @@
 44ec00 windowCommand
 44f840 highScoreDialog
 44fd80 sub_31880
+
+# From the other games, by pair.py --names
+432a10 unitVector

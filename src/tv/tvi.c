@@ -2,22 +2,22 @@
 
 /* declared by address */
 extern int D_1134f4, D_1134f8, D_64e08, D_7cf40;
-int drawText();
-int editLine();
-int showTitle();
+void drawText();
+void editLine();
+void showTitle();
 int sub_1371a();
 int sub_137d2();
-int sub_14d40();
-int sub_153f0();
-int sub_15650();
-int sub_20100();
-int sub_22790();
-int sub_29a90();
+void sub_14d40();
+void sub_153f0();
+void sub_15650();
+void sub_20100();
+void sub_22790();
+void sub_29a90();
 int sub_2af10();
-int sub_339a0();
+void sub_339a0();
 int sub_4beb0();
 int textWidth();
-int waitKey();
+void waitKey();
 int sub_4c2b0();
 
 extern char *D_1134fc, *D_113500, *D_68a1c;

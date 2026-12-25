@@ -2,27 +2,27 @@
 
 /* declared by address */
 extern int D_101360, D_104e20, D_64d8c, D_7ced8, D_7cfd8, D_7cfdc, D_7cfe0;
-int loadEnemies();
-int loadEnemyState();
-int popMatrix();
-int readLevel();
-int readPowerUps();
-int readTextureAnim();
-int readTunnel();
-int saveEnemies();
-int saveEnemyState();
-int sub_11890();
-int sub_12570();
-int sub_158e0();
-int sub_18b20();
-int sub_1cd00();
+void loadEnemies();
+void loadEnemyState();
+void popMatrix();
+void readLevel();
+void readPowerUps();
+void readTextureAnim();
+void readTunnel();
+void saveEnemies();
+void saveEnemyState();
+void sub_11890();
+void sub_12570();
+void sub_158e0();
+void sub_18b20();
+void sub_1cd00();
 int sub_1d220();
-int sub_1e400();
-int sub_34f70();
+void sub_1e400();
+void sub_34f70();
 int sub_3c5b0();
 int sub_3c940();
-int sub_3f9c0();
-int sub_3f9f0();
+void sub_3f9c0();
+void sub_3f9f0();
 
 typedef struct { char name[28]; int unknown[2]; } NAMES;
 extern int D_112d54, D_7cb10, D_7cb14, D_7cb18, D_64d48, D_1065f8, D_7cf18, D_7cf1c, D_7cf20, D_64d60;

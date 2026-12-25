@@ -5,24 +5,24 @@ extern int D_64cdc, D_64ce4, D_64ce8, D_64cf0, D_64cfc, D_64d48, D_64d54, D_64d5
     D_64f14, D_64f18, D_64f1c, D_64f20, D_64f24, D_64f28, D_64f30, D_64f34, D_64f38, D_67888, D_68a80, D_7cb10,
     D_7cb14, D_7cb18, D_7cb28, D_7cb34, D_7cb40, D_7ced4, D_7cf4c, D_7cf64, D_7cf8c, D_7cf90, D_7cf94, D_7cfb4,
     D_7cfdc, D_7cfe0, D_81d5c;
-int playExplosionSound();
-int popMatrix();
+void playExplosionSound();
+void popMatrix();
 int sub_107a0();
 int sub_157c0();
 int sub_15c20();
 int sub_16510();
 int sub_16f30();
-int sub_17270();
-int sub_1cb00();
-int sub_1cd00();
+void sub_17270();
+void sub_1cb00();
+void sub_1cd00();
 int sub_1d220();
-int sub_1edd0();
-int sub_2edf0();
+void sub_1edd0();
+void sub_2edf0();
 int sub_3c940();
-int sub_401a0();
-int sub_40550();
-int sub_4ee30();
-int worldToView();
+void sub_401a0();
+void sub_40550();
+void sub_4ee30();
+void worldToView();
 
 typedef struct { int kind; float m[9]; } TEN;
 extern TEN D_81d1c;

@@ -2,11 +2,11 @@
 
 /* declared by address */
 extern int D_101360, D_101364, D_101374, D_101380, D_104e20, D_1065f8, D_64d60, D_64e08, D_7cf10;
-int loadTunnelTextures();
-int popMatrix();
+void loadTunnelTextures();
+void popMatrix();
 int sub_107a0();
 int sub_157c0();
-int sub_158e0();
+void sub_158e0();
 int sub_158f0();
 int sub_15a80();
 int sub_15b50();
@@ -15,15 +15,15 @@ int sub_16350();
 int sub_16510();
 int sub_16560();
 int sub_16f30();
-int sub_17270();
+void sub_17270();
 int sub_19860();
 int sub_1a7a0();
 int sub_1d220();
-int sub_1e410();
-int sub_1e7d0();
-int sub_29730();
+void sub_1e410();
+void sub_1e7d0();
+void sub_29730();
 int sub_3c940();
-int sub_42c30();
+void sub_42c30();
 int sub_42fc4();
 
 typedef struct { int kind, scale; } SCALE;

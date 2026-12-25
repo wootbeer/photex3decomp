@@ -4,8 +4,8 @@
 extern int D_101360, D_1070f4, D_64d08, D_64d3c, D_64d48, D_68190, D_68194, D_68198, D_6819c, D_681b8, D_681bc,
     D_7ced4, D_7cee8, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_7cfdc, D_db060;
 int sub_2a4c0();
-int sub_40550();
-int sub_4fc30();
+void sub_40550();
+void sub_4fc30();
 void sub_2a240();
 void sub_2a7b0();
 

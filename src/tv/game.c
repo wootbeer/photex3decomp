@@ -6,30 +6,30 @@ extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d
     D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
     D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
     D_dde04, D_dde08;
-int drawText();
+void drawText();
 int gameKeys();
-int loadLevel();
+void loadLevel();
 int loadMod();
-int showOrderInfo();
+void showOrderInfo();
 int sub_1371a();
-int sub_13cb0();
+void sub_13cb0();
 int sub_13d00();
-int sub_13d40();
-int sub_14c90();
-int sub_153f0();
-int sub_155d0();
-int sub_15650();
-int sub_20100();
-int sub_22790();
-int sub_2b9c0();
-int sub_2e870();
-int sub_2f9d0();
-int sub_401a0();
+void sub_13d40();
+void sub_14c90();
+void sub_153f0();
+void sub_155d0();
+void sub_15650();
+void sub_20100();
+void sub_22790();
+void sub_2b9c0();
+void sub_2e870();
+void sub_2f9d0();
+void sub_401a0();
 int sub_4b750();
-int sub_4c820();
+void sub_4c820();
 int sub_51ee4();
 int textWidth();
-int waitKey();
+void waitKey();
 void sub_2ed50();
 void sub_2f700();
 
@@ -47,7 +47,7 @@ typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE
 extern SCORE D_dc434[5];
 extern int D_dc5bc[], D_ddbe4[];
 extern char D_69234[40], D_dc7bc[][40];
-void *sub_2db10(void);
+unsigned char *sub_2db10(void);
 
 extern unsigned char D_7cb44[256][3], D_95e24[];
 extern char D_dc7bc[][40], D_81ccc[];

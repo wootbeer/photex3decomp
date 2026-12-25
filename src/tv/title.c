@@ -2,24 +2,24 @@
 
 /* declared by address */
 extern int D_64d40, D_64d90, D_682bc, D_68a80, D_7ced4, D_dbd84, D_dde00;
-int drawText();
-int loadPalette();
-int showTitle();
+void drawText();
+void loadPalette();
+void showTitle();
 int sub_1371a();
 int sub_137d2();
-int sub_13cb0();
+void sub_13cb0();
 int sub_13d00();
-int sub_14c90();
-int sub_14d40();
-int sub_15220();
-int sub_153f0();
-int sub_1fbf0();
-int sub_20100();
-int sub_22790();
-int sub_4b880();
+void sub_14c90();
+void sub_14d40();
+void sub_15220();
+void sub_153f0();
+void sub_1fbf0();
+void sub_20100();
+void sub_22790();
+void sub_4b880();
 int sub_4c2b0();
 int textWidth();
-int waitKey();
+void waitKey();
 int writePcx();
 int showLogos();
 void showPublisher();

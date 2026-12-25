@@ -3,7 +3,7 @@
 /* declared by address */
 extern int D_64cd8, D_64cdc, D_64ce4, D_64ce8, D_64d48, D_64d54, D_64d58, D_64d5c, D_7cb10, D_7cb14, D_7cb18, D_7cb28,
     D_7cb30, D_7cb34, D_7cb40, D_7cf18, D_7cf1c, D_7cf20, D_7cfd8, D_7cfdc, D_7cfe0;
-int sub_1cd00();
+void sub_1cd00();
 int sub_3c940();
 
 extern struct { int unknown, id; char name[16]; } D_9e278;

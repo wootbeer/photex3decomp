@@ -2,15 +2,15 @@
 
 /* declared by address */
 extern int D_1065b8, D_1065e0, D_1065f8, D_7cb10, D_7cb14, D_7cb18;
-int addObject();
+void addObject();
 int loadMod();
 int playSoundAt();
-int sub_12570();
-int sub_20100();
-int sub_23de0();
-int sub_2cbe0();
+void sub_12570();
+void sub_20100();
+void sub_23de0();
+void sub_2cbe0();
 int sub_3c940();
-int sub_40550();
+void sub_40550();
 
 typedef struct { int unknown[13]; } BOX;
 extern BOX D_1065bc;

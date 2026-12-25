@@ -14,10 +14,12 @@ extern int airShadowFlag, aspectRatio, autoLevel, briefingFlag, buttonFire, butt
     throtUp, throttleMax, throttleMin, upKey, weaponKey, xStickMax, xStickMin, xcenter, yStickMax, yStickMin, ycenter;
 
 /* As the C library's own, but for the casts: the game's compiler compares whole ints here, ours only bytes */
+#ifdef __WATCOMC__
 #undef getc
 #define getc(f) \
     ((f)->_cnt <= 0 || (f)->_flag & _UNGET || (int)*(f)->_ptr == 13 || (int)*(f)->_ptr == 26 \
         ? fgetc(f) : ((f)->_cnt--, *(f)->_ptr++))
+#endif
 
 /* settings, with the names VOX.INI gives them */
 extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag, musicFlag, soundFlag, cinemaFlag, mouseControl;

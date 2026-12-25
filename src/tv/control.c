@@ -3,7 +3,7 @@
 /* declared by address */
 extern int D_64d00, D_64d7c, D_64f10, D_64f14, D_64f18, D_64f1c, D_64f20, D_64f24, D_81d4c, D_81d50, D_81d54, D_81d58,
     D_81d60, D_81d64;
-int sub_2ac90();
+void sub_2ac90();
 
 void sub_11890(void)
 {

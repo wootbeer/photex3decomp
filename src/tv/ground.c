@@ -3,15 +3,15 @@
 /* declared by address */
 extern int D_102b94, D_102b9c, D_102ba0, D_102ba4, D_102ba8, D_104e18, D_104e1c, D_64d8c, D_64e0c, D_67888, D_7ceec,
     D_7cf0c, D_7cf10, D_81c38;
-int loadCityTextures();
+void loadCityTextures();
 int sub_107a0();
-int sub_1e410();
-int sub_1e7d0();
-int sub_3aea0();
-int sub_3afe0();
-int sub_3b120();
-int sub_3b260();
-int sub_3b390();
+void sub_1e410();
+void sub_1e7d0();
+void sub_3aea0();
+void sub_3afe0();
+void sub_3b120();
+void sub_3b260();
+void sub_3b390();
 int sub_3bcb0();
 int sub_3caf0();
 int sub_3d0a0();

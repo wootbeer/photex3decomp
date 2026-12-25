@@ -2,28 +2,28 @@
 
 /* declared by address */
 extern int D_64d48, D_7cf18, D_7cf1c, D_7cf20, D_7cf4c;
-int loadEnemies();
+void loadEnemies();
 int loadMod();
-int loadNav();
-int loadPalette();
-int loadSky();
-int readGround();
-int readLevel();
-int readPowerUps();
-int readTextureAnim();
-int readTunnel();
+void loadNav();
+void loadPalette();
+void loadSky();
+void readGround();
+void readLevel();
+void readPowerUps();
+void readTextureAnim();
+void readTunnel();
 int readTunnelList();
-int sub_11890();
+void sub_11890();
 int sub_140d0();
-int sub_14f60();
-int sub_15220();
-int sub_153f0();
-int sub_158e0();
-int sub_1e400();
-int sub_296f0();
-int sub_29700();
-int sub_34f70();
-int sub_3fad0();
+void sub_14f60();
+void sub_15220();
+void sub_153f0();
+void sub_158e0();
+void sub_1e400();
+void sub_296f0();
+void sub_29700();
+void sub_34f70();
+void sub_3fad0();
 void startLevel();
 
 typedef struct { int kind; char title[40], names[15][40]; VEC at; int music; VEC start; int unknown2a0, unknown2a4; char story[5][40]; } LEVEL;

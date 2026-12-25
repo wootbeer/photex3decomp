@@ -6,8 +6,8 @@ extern int D_1065a4, D_1065f8, D_106604, D_1070f4, D_113704, D_64cd8, D_64cdc, D
     D_7cf64, D_81d5c, D_a6030, D_a68d0, D_a6c10, D_a7a10, D_a7af8, D_a7d40, D_ad970, D_c50c4, D_db060, D_dde00,
     D_e3544, D_e44b4;
 int loadMod();
-int sub_12570();
-int sub_4c7d0();
+void sub_12570();
+void sub_4c7d0();
 
 /* What a saved game holds: every variable that has to be in it is registered here */
 extern struct { void *data; int size; } D_113504[64];

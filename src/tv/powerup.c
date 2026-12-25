@@ -4,18 +4,18 @@
 
 /* declared by address */
 extern int D_1070f4, D_64d40, D_64d48, D_64d80, D_64d84, D_7ced4, D_7cf64, D_7cfdc, D_7cfe0, D_ad970;
-int popMatrix();
+void popMatrix();
 int sub_157c0();
-int sub_17270();
-int sub_1c5a0();
+void sub_17270();
+void sub_1c5a0();
 int sub_1d220();
-int sub_1e720();
-int sub_29730();
-int sub_2cbe0();
+void sub_1e720();
+void sub_29730();
+void sub_2cbe0();
 int sub_3c940();
-int sub_3fae0();
-int sub_40550();
-int sub_4ed50();
+void sub_3fae0();
+void sub_40550();
+void sub_4ed50();
 void sub_401a0();
 
 extern int *D_106f64[12];

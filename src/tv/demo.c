@@ -2,11 +2,11 @@
 
 /* declared by address */
 extern int D_68574, D_68578, D_6857c, D_68580, D_68584, D_68588, D_7cb10, D_7cb14, D_7cb18, D_ad970;
-int editLine();
-int sub_12570();
+void editLine();
+void sub_12570();
 int sub_137b5();
-int sub_2cbe0();
-int waitKey();
+void sub_2cbe0();
+void waitKey();
 
 extern char D_7ce44[128];
 /* What the player did: where the ship was, or a key */

@@ -2,15 +2,15 @@
 
 /* declared by address */
 extern int D_684c8, D_7cf38, D_7cf3c, D_7cf40, D_7cf44, D_7cf60, D_7cf68, D_7cf70, D_7cf74;
-int drawText();
+void drawText();
 int sub_137d2();
-int sub_14c90();
+void sub_14c90();
 int sub_22af0();
 int sub_22b7d();
-int sub_29730();
+void sub_29730();
 int textWidth();
-int waitKey();
-int writeVoxIni();
+void waitKey();
+void writeVoxIni();
 
 #pragma function(strlen, memcpy);
 

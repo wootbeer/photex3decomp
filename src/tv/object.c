@@ -2,17 +2,17 @@
 
 /* declared by address */
 extern int D_64cd0, D_64dbc, D_7ceec, D_7cf0c;
-int popMatrix();
-int pushMatrix();
+void popMatrix();
+void pushMatrix();
 int sub_107a0();
 int sub_16350();
 int sub_16f30();
-int sub_17270();
-int sub_1cd00();
+void sub_17270();
+void sub_1cd00();
 int sub_1d220();
-int sub_1e400();
+void sub_1e400();
 int sub_3c940();
-int worldToView();
+void worldToView();
 
 /* Something to draw, sorted with the others from far to near. */
 typedef struct {

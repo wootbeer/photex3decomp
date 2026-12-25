@@ -1,9 +1,9 @@
 #include "game.h"
 
 /* declared by address */
-int drawText();
+void drawText();
 int sub_1371a();
-int sub_2ac80();
+void sub_2ac80();
 
 extern char D_7ce44[128];
 

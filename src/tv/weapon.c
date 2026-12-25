@@ -5,9 +5,9 @@ extern int D_64ce8, D_64cf0, D_64d48, D_64d8c, D_67888, D_67af8, D_67afc, D_67b3
     D_68a7c, D_68a80, D_7cb10, D_7cb14, D_7cb18, D_7cb20, D_7cb24, D_7cb28, D_7cb2c, D_7cb30, D_7cb34, D_7cb38,
     D_7cb3c, D_7cb40, D_7ced4, D_7cf38, D_7cf40, D_7cf64, D_7cf8c, D_7cf90, D_7cf94, D_7cfdc, D_7cfe0, D_ad940,
     D_ad944, D_ad970, D_db060;
-int addObject();
+void addObject();
 int playSoundAt();
-int popMatrix();
+void popMatrix();
 int sub_107a0();
 int sub_133b0();
 int sub_157c0();
@@ -16,14 +16,14 @@ int sub_16510();
 int sub_16f30();
 int sub_19330();
 int sub_29290();
-int sub_2edf0();
+void sub_2edf0();
 int sub_39820();
 int sub_3c940();
 int sub_3cad0();
-int sub_40550();
-int sub_40ae0();
-int sub_41dd0();
-int sub_4eae0();
+void sub_40550();
+void sub_40ae0();
+void sub_41dd0();
+void sub_4eae0();
 void sub_1c040();
 void sub_1c0b0();
 void sub_1c470();

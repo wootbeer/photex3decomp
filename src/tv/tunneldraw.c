@@ -2,7 +2,7 @@
 
 /* declared by address */
 extern int D_102b9c;
-int sub_3e880();
+void sub_3e880();
 
 /* A corner of a face, cut off at the edges of the view */
 typedef struct { int x, y, z, u, v, scale, unknown[2]; } CORNER;

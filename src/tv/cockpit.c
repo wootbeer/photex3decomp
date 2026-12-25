@@ -2,12 +2,12 @@
 
 /* declared by address */
 extern int D_1065b8, D_1065f8, D_682f8, D_682fc, D_68a80, D_7cfb8, D_ad970;
-int loadPalette();
-int sub_13d40();
-int sub_14c90();
-int sub_15220();
-int sub_2f6f0();
-int sub_2fb60();
+void loadPalette();
+void sub_13d40();
+void sub_14c90();
+void sub_15220();
+void sub_2f6f0();
+void sub_2fb60();
 int textWidth();
 void sub_2fb50();
 

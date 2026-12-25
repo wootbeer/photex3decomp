@@ -3,18 +3,18 @@
 /* declared by address */
 extern int D_64d44, D_64d9c, D_64e1c, D_680c4, D_680c8, D_680cc, D_7cec4, D_7ced0, D_bd364, D_bd368, D_bd388, D_bd394,
     D_bd39c, D_bd3a8, D_bd3ac;
-int drawText();
-int editLine();
+void drawText();
+void editLine();
 int loadMod();
 int showModRow();
-int soundDebugMenu();
-int sub_20100();
+void soundDebugMenu();
+void sub_20100();
 int sub_21870();
-int sub_218b0();
-int sub_22140();
-int sub_22a80();
-int testSamples();
-int waitKey();
+void sub_218b0();
+void sub_22140();
+void sub_22a80();
+void testSamples();
+void waitKey();
 void sub_22840();
 void sub_22a70();
 

@@ -1678,3 +1678,6 @@
 40b530 logicForwardDrive
 40b5d0 logicStalagmite
 40b950 logicAnubis
+
+# From the other games, by pair.py --names
+42f6d0 clearObjects

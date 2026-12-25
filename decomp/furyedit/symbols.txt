@@ -433,3 +433,8 @@
 42f920 viewPoint
 430950 pushMatrix
 430b00 distance
+
+# From the other games, by pair.py --names
+430be0 unitVector
+430cb0 unitVectorFloat
+43e320 clearObjects

@@ -3,7 +3,7 @@
 
 /* declared by address */
 int sub_135d3();
-int waitKey();
+void waitKey();
 
 FILE *sub_49a40(char *path, char *mode);
 
