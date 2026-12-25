@@ -201,15 +201,22 @@ void sub_17ce0(void)
 /* The stars */
 void sub_180b0(void)
 {
-    int i, x, y, z, vx, vy, vz, sx, sy;
+    int i;
+    unsigned char *to;
+    int y;
+    int x;
+    int z;
+    int vx;
+    int vy;
+    int vz;
     VEC *p;
 
-    p = D_9e290;
     sub_42fe5(0);
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    for (i = 0; i < 1000; i++, p++) {
+    for (i = 0; i < 1000; i++) {
+        p = &D_9e290[i];
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -219,9 +226,10 @@ void sub_180b0(void)
             if (vy > -vz && vy < vz) {
                 vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
                 if (vx > -vz && vx < vz) {
-                    sx = centerX + mulDiv(vx, scaleX, vz);
-                    sy = centerY + mulDiv(vy, scaleY, vz);
-                    rows[sy / 65536][sx / 65536] = D_93574[D_a4050[i]];
+                    vx = centerX + mulDiv(vx, scaleX, vz);
+                    vy = centerY + mulDiv(vy, scaleY, vz);
+                    to = rows[vy / 65536] + vx / 65536;
+                    *to = D_93574[D_a4050[i]];
                 }
             }
         }
@@ -231,7 +239,14 @@ void sub_180b0(void)
 /* The stars, some of them */
 void sub_18270(void)
 {
-    int i, x, y, z, vx, vy, vz;
+    unsigned char *to;
+    int i;
+    int y;
+    int x;
+    int z;
+    int vx;
+    int vy;
+    int vz;
     VEC *p;
 
     viewX = 0;
@@ -240,8 +255,8 @@ void sub_18270(void)
     for (i = 0; i < 1000; i++) {
         p = &D_9e290[i];
         x = p->x - viewX;
-        z = p->z - viewZ;
         y = p->y - viewY;
+        z = p->z - viewZ;
         vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
             vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -250,7 +265,8 @@ void sub_18270(void)
                 if (vx > -vz && vx < vz) {
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
-                    rows[vy / 65536][vx / 65536] = D_93574[D_a4050[i]];
+                    to = rows[vy / 65536] + vx / 65536;
+                    *to = D_93574[D_a4050[i]];
                 }
             }
         }
@@ -259,7 +275,17 @@ void sub_18270(void)
 
 void sub_18420(void)
 {
-    int i, x, y, z, vx, vy, vz, oldX, oldY, oldZ;
+    int i;
+    unsigned char *to;
+    int oldY;
+    int oldX;
+    int oldZ;
+    int y;
+    int z;
+    int x;
+    int vx;
+    int vy;
+    int vz;
     VEC *p;
 
     oldX = viewX;
@@ -271,8 +297,8 @@ void sub_18420(void)
     for (i = 0; i < 2000; i++) {
         p = &D_9e290[i];
         x = p->x - viewX;
-        z = p->z - viewZ;
         y = p->y - viewY;
+        z = p->z - viewZ;
         vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
             vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -281,7 +307,8 @@ void sub_18420(void)
                 if (vx > -vz && vx < vz) {
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
-                    rows[vy / 65536][vx / 65536] = D_93574[D_a4050[i]];
+                    to = rows[vy / 65536] + vx / 65536;
+                    *to = D_93574[D_a4050[i]];
                 }
             }
         }

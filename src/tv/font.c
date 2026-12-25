@@ -610,7 +610,7 @@ void sub_14ff0(char *name)
 /* The same for the light table; the first 96 colours change, the others are always bright */
 void buildFadeTable(int color)
 {
-    float toR, toG, toB, r, g, b, dr, dg, db;
+    float toB, toR, toG, b, g, r, dr, db, dg;
     int i, j;
 
     toR = D_7cb44[color][0];
@@ -634,8 +634,8 @@ void buildFadeTable(int color)
                 D_93574[j * 256 + i] = i;
         }
         D_7cfb8 = i;
-        rows[D_64da4 / 2][i] = D_93574[i & 255];
-        if (!(i & 31))
+        sub_147e0(i, D_64da4 / 2);
+        if (i & 31)
             flipFrame();
     }
 }
