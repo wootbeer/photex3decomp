@@ -2431,7 +2431,7 @@ void sub_39a70(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
     heading = atan2(v.x, v.z) / PI * 32768.0;
     pitch = -atan2(v.y, length) / PI * 32768.0;
     d = 0x400000;
-    for (i = 4; i >= 0; i--) {
+    for (i = 4; i >= 0; i--, d -= 0x100000) {
         D_101374 = i == 0;
         camera.at.x = p->x + fixMul(v.x, d);
         camera.at.y = p->y + fixMul(v.y, d);
@@ -2445,7 +2445,6 @@ void sub_39a70(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
         if (i == 4)
             sub_398c0(sections, i, textures);
         sub_39970(sections, i, textures);
-        d -= 0x100000;
         popMatrix();
     }
 }
