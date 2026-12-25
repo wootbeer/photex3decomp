@@ -29,10 +29,6 @@ void loadLevelFiles();
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
 extern LEVEL currentLevel;
 
-void initLevels(void)
-{
-}
-
 void readLevel(char *name, LEVEL *l)
 {
     int c;

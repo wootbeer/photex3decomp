@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int goalCount, currentGoal, spanCount, statusTime, playerCount, penColor, currentWeapon;
+extern int goalCount, currentGoal, playerCount, penColor, currentWeapon;
 void loadPalette();
 void drawLine();
 void drawBrightText();
@@ -15,14 +15,15 @@ extern struct { int start, end; } cockpitSpans[];
 extern unsigned char cockpitPicture[], *frameBuffer;
 
 extern char keys[128], goalText[], goalCode[], *weaponNames[], *weaponCodes[];
-extern struct { VEC at; int kind, unknown[37]; } goals[];
-extern struct { int kind, unknown[20], target, unknown2[19]; } missionGoals[];
+extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
 extern struct { int ammo, guns; } weapons[23];
 extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight, viewBottom,
     invincibleTime, invisibleTime;
 int squareNumber();
 void copyCockpitDouble(void);
+
+int spanCount = 0, statusTime = 0;
 
 /* A bar that goes from one colour to another */
 void drawBar(int x, int y, int n, int color, int to)
@@ -136,6 +137,14 @@ void copyCockpit(void)
     }
 }
 
+void drawCockpitPicture(void)
+{
+    if (screenWidth == 320)
+        copyCockpit();
+    else
+        copyCockpitDouble();
+}
+
 void copyCockpitDouble(void)
 {
     int i;
@@ -172,6 +181,7 @@ void drawTextCentered(char *s, int x, int y, int width)
 }
 
 /* What the cockpit shows: the goal, the place, the weapon, the shield and the speed; the health of the boss;
+
    the seconds that something found lasts */
 void drawNavCode(void)
 {
@@ -183,7 +193,7 @@ void drawNavCode(void)
             copyCockpit();
         else
             copyCockpitDouble();
-        switch (missionGoals[currentGoal].kind) {
+        switch (goals[currentGoal].kind) {
         case 0:
             strcpy(goalCode, "TGT");
             break;
@@ -264,10 +274,10 @@ void drawNavCode(void)
                     drawBar(x, y, length, from, to);
         }
     }
-    if (missionGoals[currentGoal].kind == 5) {
+    if (goals[currentGoal].kind == 5) {
         int x, to, y, n, width, length, i, from;
 
-        i = missionGoals[currentGoal].target;
+        i = goals[currentGoal].target;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
         x = viewLeft;
         y = viewBottom - 12;

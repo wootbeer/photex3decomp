@@ -1,8 +1,8 @@
-/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
+/* wcc386 /4s /oatx /oe=20 /fpi /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
-extern int briefing, attractMode, screenShotNumber, playerCount, netGame, textLineCount, levelNumber;
+extern int briefing, attractMode, playerCount, netGame, textLineCount, levelNumber;
 void drawText();
 void loadPalette();
 void showPicture();
@@ -47,46 +47,23 @@ extern int levelPlanets[], levelStages[];
 
 extern unsigned char currentPalette[768];
 
-extern char cdRomPath[], textLines[][60], *creditLines[54];
+extern char cdRomPath[], textLines[][60];
 
-/* Lets the player type a line of at most max characters after the question */
-void editLine(char *s, int max, int x, int y, char *question)
-{
-    char t[256];
-    int n, c;
-
-    *s = 0;
-    waitNoKey();
-    n = 0;
-    for (;;) {
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
-        flipFrame();
-        c = (unsigned char)readKey();
-        if (c == 13)
-            break;
-        if (c == 27) {
-            *s = 0;
-            break;
-        }
-        if ((c == 8) & (n > 0)) {
-            n--;
-            s[n] = 0;
-        }
-        if (c > 31 & c < 128 & n < max) {
-            s[n] = c;
-            n++;
-            s[n] = 0;
-        }
-    }
-    flipFrame();
-    waitNoKey();
-    emptyTool();
-}
-
-void emptyTool(void)
-{
-}
+char *creditLines[54] = {
+    "Terminal Velocity 1.2", "iConceived, Designed, and Programmed by", "Mark Randel", "iMusic and Sound Effects by",
+    "Kyle Richards", "iOriginal Artwork and Animations by", "Karl Hagood", "Drew Haworth", "Brad Heitmeyer",
+    "Mark Humphrey", "Ray Rodriguez", "Terry Simmons", "iCreative Coordinator", "Joseph Selinske",
+    "iBiz/Resident Psychologist", "Brett Combs", "iModem/Network Transport Layer", "Mark Dochtermann", "iAdditional Art",
+    "James Storey", "Stephen Hornback", "iManual Design", "Robert M. Atkins", "iCo-produced by", "Tom Hall at 3D Realms",
+    "iSpecial Thanks to: ", "George Broussard", "Scott Miller", "Gaither Simmons", "Ron and Geoff", "iBeta Testers",
+    "iTest Pilot                           Call Sign", "Todd Aubin^Sly Fox", "Mike Bartelt^Sandman",
+    "Wayne Benner^TygerHawk", "Neil Bonner^T-Rex", "Glenn Brensinger^Doc Shadow", "Michael Callahan^Bogie",
+    "Daniel Creeron^Cupelix", "Jason Ewasiuk^Arch Mage", "Erik Harris^Leviathan", "Ken Heckbert^Islander",
+    "John Howard^Howard", "Terry Herrin^Deathstar", "Greg Hively^DocNsanE", "Doug Howell^Flash", "Lee Jackson^Fnord",
+    "Dennis Kurek^Techlord", "Hank Leukart^Covox/Baxter", "Ken Mayer^Hirsch", "Jeff Rausch^Phoenix", "Kelly Rogers^Angel",
+    "Joe Siegler^Dopefish", "iTerminal Velocity (c) 1995 Terminal Reality, Inc."
+};
+int screenShotNumber = 0;
 
 void showPicture(char *name)
 {

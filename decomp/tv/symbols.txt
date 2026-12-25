@@ -1,12 +1,26 @@
 # address name
 
 # Variables, with their original names: writeVoxIni (32930) labels each value it writes to VOX.INI.
+2fbc0 drawCockpitPicture
+4ccb0 nextPacket
+4ccd0 receiveMessage
+4ff60 receiveSync
+4ffa0 sendSync
+4ffd0 waitForSync
+50020 syncWithFirst
+500c0 dropPackets
+500f0 syncPlayers
+501d0 addToChecksum
+521fc clock
+64cec unusedView # a guess
 64cf4 joystickActive
+64d04 unreadShip # a guess
 64d1c musicFlag
 64d20 soundFlag
 64d24 stereoFlag
 64d28 musicVolume
 64d2c soundVolume
+64d30 unreadEnd # a guess
 64d38 skyTextureFlag
 64d50 perspectiveFlag
 64d68 gamePIXX
@@ -36,6 +50,7 @@
 64df4 buttonThrottleUp
 64df8 buttonThrottleDown
 64e18 boomZoom
+64e28 unusedCheat # a guess
 64e40 autoLevel
 64e44 mouseControl
 64e48 partsFlag
@@ -45,7 +60,18 @@
 64e58 mouseMotion
 64e5c mouseSenseX
 64e60 mouseSenseY
+64e68 unusedModel # a guess
+64e94 unusedTexture # a guess
+64f2c unusedShip1 # a guess
+64f3c unusedShip2 # a guess
+67b4c unusedMatrix # a guess
 67ba8 mixSpeed
+681a0 unusedRadarPlaces # a guess
+682cc unusedGame # a guess
+68544 powerUpNames
+6858c unusedDemo # a guess
+68a0c podNames
+68a94 unusedNet # a guess
 7cefc gameX1
 7cf00 gameX2
 7cf04 gameY1
@@ -60,6 +86,7 @@
 7cf6c throttleMax
 
 # Functions. The names are ours unless noted, from the strings they use and what they do.
+10010 unusedZero # a guess
 10020 allocTextureCache
 101f0 freeTextureCache
 103b0 loadTexture
@@ -1194,7 +1221,6 @@ adfd0 cosTable
 64f30 shipBlink
 64f34 crossWave
 64f38 crossWaveStep
-65770 fontWidths
 65f70 smallFont
 67770 plainPalette
 67774 modelCommands
@@ -1309,13 +1335,12 @@ adfd0 cosTable
 68a9c chosenShipAngle
 68aa0 commitReady
 68aa4 crcTable
-68ccc argCount
-68cd0 gameArgv # a guess
+68ccc _argc
+68cd0 _argv
 68cd4 __iob
 691e4 cdRomPath
 69234 missionTitle
 6925c missionFile
-69290 faceTexture
 7cb04 ship
 7cb10 shipPitch
 7cb14 shipBank
@@ -1330,10 +1355,7 @@ adfd0 cosTable
 7cb3c shipUpZ
 7cb40 shipForwardZ
 7cb44 currentPalette
-7ce14 skySwitches # a guess
 7ce44 keys
-7ce60 keyEnter
-7ce75 keyN
 7cec4 maxMonoSpeed
 7cec8 lowestThrottle
 7cecc freeMemory
@@ -1371,9 +1393,7 @@ adfd0 cosTable
 7cf80 turnSpeedHeading
 7cf84 viewHeight
 7cf88 viewWidth
-7cf8c velocityX
-7cf90 velocityY
-7cf94 velocityZ
+7cf8c velocity
 7cf98 viewBottom
 7cf9c viewTop
 7cfa0 lineFunction
@@ -1410,7 +1430,6 @@ adfd0 cosTable
 93574 lightTable
 94574 fogTableNear
 94674 fogTable
-95574 fogTableLast
 95674 fogTableEnd
 95774 bigFontWidths
 95b74 plainTable
@@ -1478,6 +1497,7 @@ bd3b0 soundBuffer
 bd3b4 mixBufferMemory
 bd3c4 enemyModels
 bd7ac liveEnemies
+bdf7c enemyTypeList
 c50c4 enemyList
 db054 targetsLeft
 db058 levelEnemyCount
@@ -1500,7 +1520,6 @@ dc394 callSign
 dc3bc pilotName
 dc3e4 messageText
 dc434 highScores
-dc448 bestCallSign
 dc54c lastSave
 dc5bc levelPlanets
 dc7bc levelNames
@@ -1514,11 +1533,11 @@ dddf8 newHighScore
 dddfc highScoreRank
 dde00 levelNumber
 dde04 levelCount
+dde08 unreadShield # a guess
 dde0c saveFile
 dde10 wordsOfWisdom
 dde34 goalCode
 dde84 cockpitPicture
-e2de8 tunnelMouthsBase # a guess
 e2e84 cockpitSpans
 e34c4 menuItems
 e3500 menuPage
@@ -1527,10 +1546,6 @@ e3508 menuItemCount
 e350c menuChoice
 e3510 menuTitle
 e3544 currentLevel
-e3548 briefingFile
-e3610 levelSky
-e3638 levelSkyPalette
-e36b0 levelMusic
 e3750 levelPowerUps
 e3778 levelTextureAnims
 e37c8 levelLightX
@@ -1550,7 +1565,6 @@ e388c endStoryText
 e38b4 mouthTextures
 e44b4 tunnelsFound
 e44dc tunnelFiles
-e450c tunnels
 f2d34 tunnelSections
 ff91c tunnelTextureList
 10111c barrierSection
@@ -1595,11 +1609,9 @@ ff91c tunnelTextureList
 1050d4 goalText
 1050fc weaponText
 105124 goals
-105130 missionGoals
 1065a4 previousMusic
 1065b8 goalCount
 1065bc jumpPointBox
-1065e0 jumpPointSize
 1065f0 jumpPointModel
 1065f4 goalDistance
 1065f8 currentGoal
@@ -1613,7 +1625,6 @@ ff91c tunnelTextureList
 1129e4 outsideLevel
 112d54 tunnelNumber
 112d64 pods
-112dc8 podFiles
 1133e4 pictureColors
 1134e4 loginTime
 1134f4 filmSoundHalf
@@ -1628,9 +1639,6 @@ ff91c tunnelTextureList
 113994 flyBys
 1139d4 players
 113a18 netGameKind
-113a1c netLevel
-113a30 basePlaces
-113a48 basesDestroyed
 113db4 netLevelPlaying
 113ddc playerModels
 113dfc hitPauses

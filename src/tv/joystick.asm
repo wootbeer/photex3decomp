@@ -1,17 +1,22 @@
 ; 22af0-22c59
         .386p
         .387
-        .model  flat
 
         extrn   joystickActive:byte
         extrn   joystickButtons:byte
         extrn   joystickThrottle:byte
         extrn   joystickX:byte
         extrn   joystickY:byte
-        extrn   notebookStick:byte
         extrn   notebookStickFlag:byte
 
-        .code
+_DATA   segment dword public use32 'DATA'
+        public  notebookStick
+notebookStick   dd      0
+_DATA   ends
+DGROUP  group   _DATA
+
+_TEXT   segment para public use32 'CODE'
+        assume  cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT
 
         public  readJoystick
 readJoystick:
@@ -174,5 +179,5 @@ readNotebookButtons:
         mov     dword ptr joystickButtons, eax
         popad
         ret
-
+_TEXT   ends
         end

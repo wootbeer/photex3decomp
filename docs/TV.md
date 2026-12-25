@@ -19,7 +19,7 @@ The compiler
   the game's own (`writePcx` and those before it) or a few bytes long.
 - 10.0b has not been tried. Nothing seen so far asks for it.
 
-The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `font.c`, `game.c` and `title.c`, `/oe=22` for `tunnel.c` and `/oe=17` for `sound.c` (their first line says so).
+The options: `/4s /oatx /oe=16 /fpi /fp3`, but `/oe=20` for `enemy.c`, `font.c`, `game.c` and `title.c`, `/oe=22` for `tunnel.c` and `/oe=17` for `sound.c` (their first line says so).
 
 - Not `/on`: it turns every division by a constant into a multiplication; the game does so for powers of two only.
 - `/oe`, the size of the functions copied into their callers: 16 is too little for `sound.c`, 18 too much for `net.c`; `game.c` and `title.c` need 18 and 20 at least, `tunnel.c` 21, and nothing in them tells 20 from 22.
@@ -29,6 +29,8 @@ The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `font.c
 - The order of the functions in a file: what a function calls last can lie right behind it, without a jump, wherever it was
   defined. A lone `ret` there is an empty function.
 - Other processors (`/3s`, `/5s`) and `/fp5` clearly don't fit.
+
+`/fpi`, the compiler's default, and `/fpi87` give the same code; the program has the library that goes with `/fpi` (`docs/LINK.md`).
 
 What the code shows of the options:
 
@@ -98,10 +100,13 @@ Object files
 ------------
 `main` and `mod` meet without a gap: the constant at 1fb70 is where the code of a file begins, so `mod.c` is a file too.
 
-WLINK fills up to the next object file with zeros, the compiler with `lea` and `mov`. That shows 54 borders, so 55
-object files; the CD and shareware versions agree on the first 53 borders, all of the game itself. One that happens to
-end at 16 bytes is not seen, so a "file" in `objects.txt` can still be two. The strings of each lie in the data
-segment in the same order as the code.
+WLINK fills up to the next object file with zeros, the compiler with `lea` and `mov`. That shows where the object files of the
+program begin; `objects.txt` has them, 55 before the library, by the names of our source files. The CD and shareware versions agree.
+A border at which nothing had to be filled is not seen, but the code can show it: `addJumpPoint` ends with a `ret`, which the
+compiler would have left out before the lone `ret` of `initPowerUps`. So that is in the next file, `initpow.c`. In a file
+the functions stand in the program's order, but for a few that the compiler puts elsewhere (`playMission`, `drawCloudsAbove`). A file
+can begin with a constant or a switch table (`commit.c`), and `sound.c` goes up to `endOfStartMusic`. The strings of each lie in
+the data segment in the same order as the code.
 
 The gaps between strings hold left-overs of other strings ("p", "Mexp1.raw"): whatever was in the compiler's
 buffer. A byte match has to give those too; the same compiler with the same source should.
@@ -128,7 +133,7 @@ fog table (`.fog`), light table (`.lte`); then light directions and the story's 
 
 ## The assembler files
 
-`timer.asm`, `video.asm`, `joystick.asm` and `texmap.asm` were written in assembler: 54 functions and 3 interrupt handlers, 29,508
+`timer.asm`, `video.asm`, `joystick.asm` and `texmap.asm` were written in assembler: 55 functions and 3 interrupt handlers, 29,513
 bytes. The assembler was **Microsoft's MASM 6.11** (`ml /c /Cp`): `python decomp/tools/matchasm.py` assembles the files with it and
 every byte is the program's. Two others write some instructions otherwise:
 

@@ -5,6 +5,7 @@
 The first line of a file says which part of which program it is; see places().
 Needs DOSBox, and MASM 6.11 in masm/ (ML.EXE, ML.ERR, DOSXNT.EXE and DOSXNT.386, unpacked), or MASM_DIR set to it.
 """
+import argparse
 import collections
 import glob
 import os
@@ -48,9 +49,9 @@ def assemble(paths):
         shutil.rmtree(work)
 
 
-def linked(module, start, symbols):
+def linked(module, start, symbols, bases):
     """The code with its addresses, as it would lie at start"""
-    s = max(range(len(module.segments)), key=lambda k: len(module.segments[k][2]))
+    s = next(k for k, segment in enumerate(module.segments) if segment[0] == '_TEXT')
     code = bytearray(module.segments[s][2])
     for segment, o, n, relative, target in module.fixups:
         if segment != s:
@@ -58,7 +59,7 @@ def linked(module, start, symbols):
         if n == 2:                          # DGROUP: DOS/4GW puts the number in
             code[o:o + 2] = bytes(2)
             continue
-        there = start + target[1] if isinstance(target, tuple) else symbols[target]
+        there = bases[target[0]] + target[1] if isinstance(target, tuple) else symbols[target]
         value = int.from_bytes(code[o:o + n], 'little') + there - (start + o + 4 if relative else 0)
         code[o:o + n] = (value & (1 << 8 * n) - 1).to_bytes(n, 'little')
     return bytes(code)
@@ -74,14 +75,22 @@ def places(path):
 
 
 def program(game):
-    """(its code, where that begins, {name: address})"""
+    """(something with its code and base, {name: address})"""
     if game == 'tv':
-        exe, m, symbols = match.load()
-        return m.code, m.base, symbols
+        return match.load()[1:]
     from pe import PE
     photex.game = game
-    base, code, _ = PE(photex.exe_path()).code
-    return code, base, {'_' + n: a for a, n in photex.table('symbols.txt').items()}
+    m = argparse.Namespace()
+    m.base, m.code, _ = PE(photex.exe_path()).code
+    return m, {'_' + n: a for a, n in photex.table('symbols.txt').items()}
+
+
+def differ(module, start, end, m, symbols):
+    """Where the code differs first, or None, and the names that are not in their places"""
+    bases = {s: symbols[p] - o for p, (s, o) in module.publics.items()}        # where its segments begin
+    ours, theirs = linked(module, start, symbols, bases), bytes(m.code[start - m.base:end - m.base])
+    return (next((i for i in range(max(len(ours), len(theirs))) if ours[i:i + 1] != theirs[i:i + 1]), None),
+            [p for p, (s, o) in module.publics.items() if symbols[p] != bases[s] + o])
 
 
 def main():
@@ -95,7 +104,7 @@ def main():
         for game, start, end in places(path):
             if game not in programs:
                 programs[game] = program(game)
-            image, base, symbols = programs[game]
+            m, symbols = programs[game]
             title = '%-9s %-14s' % (game, os.path.basename(path))
             lost = sorted({t for *_, t in module.fixups if isinstance(t, str) and t != 'DGROUP' and t not in symbols}
                           | {n for n in module.publics if n not in symbols})
@@ -103,9 +112,7 @@ def main():
                 bad += 1
                 print('DIFFERS  %s not in symbols.txt: %s' % (title, ' '.join(lost)))
                 continue
-            ours, theirs = linked(module, start, symbols), bytes(image[start - base:end - base])
-            k = next((i for i in range(max(len(ours), len(theirs))) if ours[i:i + 1] != theirs[i:i + 1]), None)
-            wrong = [p for p, (s, o) in module.publics.items() if symbols[p] != start + o]
+            k, wrong = differ(module, start, end, m, symbols)
             if k is None and not wrong:
                 size[game] += end - start
                 print('same     %s %2d functions, %5d bytes' % (title, len(module.publics), end - start))

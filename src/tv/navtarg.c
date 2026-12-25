@@ -1,8 +1,8 @@
 #include "game.h"
 
 /* declared by address */
-extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, radarX, radarY, radarWidth, radarHeight, powerUpBlipColor, powerUpBlipStep,
-    netGame, goalBearing, viewBottom, viewTop, viewRight, viewLeft, penColor, cameraHeading, enemyCount;
+extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, netGame, goalBearing, viewBottom, viewTop, viewRight,
+    viewLeft, penColor, cameraHeading, enemyCount;
 void drawCompassArrow(int angle);
 void freeModel();
 void drawPlayerBlips();
@@ -19,8 +19,12 @@ typedef struct { VEC at; int pitch, bank, heading, type, health, logicState[17],
 extern ENEMY *enemies;
 typedef struct { int startOfType[3], logic, restOfType[141]; } TYPE;
 extern TYPE *enemyTypes;
-extern struct { VEC at; int unknown[1484]; } tunnels[];
+extern struct { char name[48]; VEC at; int unknown[1472]; } tunnelFiles[10];
 extern struct { VEC at; int flags, unknown[2]; } powerUps[];
+
+int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
+int unusedRadarPlaces[6] = { 0, 20, -20, 20, -20, -20 };
+int powerUpBlipColor = 96, powerUpBlipStep = 1;
 
 /* A small diamond, for a target */
 void drawBlip(int x, int y, int hollow)
@@ -196,7 +200,7 @@ void drawRadarBlips(void)
     }
     for (i = 0; i < tunnelCount; i++) {
         penColor = 155;
-        drawRadarBlip(tunnels[i].at.x, tunnels[i].at.y, tunnels[i].at.z, s, c);
+        drawRadarBlip(tunnelFiles[i].at.x, tunnelFiles[i].at.y, tunnelFiles[i].at.z, s, c);
     }
     powerUpBlipColor += powerUpBlipStep;
     if (powerUpBlipColor > 127) {

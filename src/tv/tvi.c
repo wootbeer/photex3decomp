@@ -20,122 +20,21 @@ int textWidth();
 void waitNoKey();
 int playFilm();
 
-extern char *filmSound, *filmSoundNext, *filmBlock;
+extern char *filmSound, *filmSoundNext;
 
 unsigned char readKey(void);
 #pragma aux readKey parm caller [] value [al] modify [eax ebx ecx edx];
 extern unsigned char currentPalette[768], colorTable[], pictureColors[256];
 extern char storyFilm[], missionFilm[];
 
-extern char *filmPicture, *filmSizes;
-
 extern char cdRomPath[];
 
 extern unsigned char *frameBuffer;
 extern char keys[128];
 
-/* Changes the screen's colours to those of the game's palette */
-void matchPalette(unsigned char *to)
-{
-    int i, r, n, g, b;
-
-    for (i = 0; i < 256; i++) {
-        r = currentPalette[i * 3];
-        g = currentPalette[i * 3 + 1];
-        b = currentPalette[i * 3 + 2];
-        pictureColors[i] = lightTable[colorTable[(r / 16 << 10) + (g / 16 << 5) + b / 16]];
-    }
-    n = screenWidth * screenHeight;
-    for (i = 0; i < n; i++)
-        to[i] = pictureColors[to[i]];
-}
-
-/* Shows a text, letter by letter, on a picture */
-void typeText(char *name, char *picture, int noFade)
-{
-    char s[20];
-    int last, size, now, x, y, c;
-    FILE *f;
-
-    f = openFile("data", name, "rb");
-    if (!f) {
-        f = openFile(cdRomPath, name, "rb");
-        if (!f)
-            return;
-    }
-    size = fileSize("data", name);
-    showPicture(picture);
-    if (!noFade)
-        matchPalette(frameBuffer);
-    last = readTimer();
-    x = 8;
-    y = 8;
-    now = gameTime = 0;
-    for (;;) {
-        waitIdle();
-        readJoystickButtons();
-        if (now != -1) {
-            c = getc(f);
-            size--;
-            if (size < 0)
-                c = -1;
-            if (c != 10) {
-                sprintf(s, "%c", c);
-                drawClearText(s, x, y);
-                x += textWidth(s);
-            } else {
-                x = 8;
-                y += 8;
-            }
-        }
-        flipFrame();
-        now = readTimer();
-        c = (now - last) / 18;
-        frameTime = c;
-        if (frameTime > 0x4000)
-            frameTime = 0x4000;
-        gameTime += frameTime;
-        last = now;
-        if (keys[1])
-            break;
-        if (keys[fireKey])
-            break;
-        if (fireButton == 1) {
-            fireButton = -1;
-            break;
-        }
-        if (keys[28])
-            break;
-        if (noFade) {
-            if (gameTime > 10 << 16)
-                break;
-        } else if (gameTime > 45 << 16)
-            break;
-    }
-    fclose(f);
-    waitNoKey();
-}
-
-/* The films before a mission */
-void playMissionFilms(void)
-{
-    int music;
-
-    if (cinemaFlag) {
-        if (strcmp(storyFilm, "null")) {
-            stopMusic();
-            music = musicFlag;
-            musicFlag = 0;
-            startMusic();
-            playFilm("", storyFilm);
-            stopMusic();
-            musicFlag = music;
-            startMusic();
-        }
-        if (strcmp(missionFilm, "null"))
-            playFilm("", missionFilm);
-    }
-}
+char *filmPicture = 0;
+char *filmBlock = 0;
+char *filmSizes = 0;
 
 /* Room for the pictures and the sound of a film */
 int allocFilm(void)

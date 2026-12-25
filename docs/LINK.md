@@ -3,13 +3,13 @@ Terminal Velocity: data and link
 
 How `GAME.EXE` was put together, and what is missing until ours comes out byte for byte. `docs/TV.md` has the code.
 
-    python decomp/tools/link.py [FILE.c...]          links with WLINK 10.0a and compares with GAME.EXE
+    python decomp/tools/link.py [FILE... | ready]    links with WLINK 10.0a and compares with GAME.EXE
     python decomp/tools/data.py FILE... | check      the variables of each object file; what our declarations get wrong
     python decomp/tools/data.py compare FILE.c...    are the variables that a source file defines the program's?
 
 `link.py` makes a stand-in for every object file from your own `GAME.EXE` and puts our compiled files, those named, in
 their places. With stand-ins alone the result has the program's size, stub, header, code, data and fixups, and the
-library that WLINK takes from Watcom's own files is the game's. Only the order of the fixups differs, on 24 of 86 pages.
+library that WLINK takes from Watcom's own files is the game's. Only the order of the fixups differs, on 18 of 86 pages.
 
 The file
 --------
@@ -24,9 +24,9 @@ The file
 
 Then the object files, in the order of `decomp/tv/objects.txt`. Nothing else is needed; the libraries follow from the object
 files: CLIB3S, MATH387S, **EMU387**. The game has the emulator, so it was compiled with `/fpi`, the compiler's default, not
-with `/fpi87` as `match.py` has it. The code is the same: 702 of 729 functions with either.
+with `/fpi87`. The code is the same with either.
 
-Before `texture`, at 10010, lies one more object file, `globals` here: a single function that returns 0, and most of the
+The first object file, at 10010, is `globals.c` here: a single function that returns 0, and most of the
 variables that several files share, the settings of VOX.INI among them.
 
 The segments
@@ -60,8 +60,8 @@ So the program says something about the original names. Where an original name i
 file had a single batch. More batches, that is the right declarations between, make it fewer.
 
 A file with a `double` declared outside of functions, even `extern` within a `struct`, has its `_BSS` at a multiple of 16
-(from 691e4). From `enemy` on nearly all files do, without a `double` there: a header had such an `extern`. `cheat`, `sky`,
-`weapon` and `sound_init` don't, so they did not include it.
+(from 691e4). From `enemy` on nearly all files do, without a `double` there: a header had such an `extern`. `control`, `sky`,
+`weapon` and `sound` don't, so they did not include it.
 
 What cannot come from the source
 --------------------------------
@@ -69,32 +69,42 @@ Strings are filled up to a multiple of 4 with whatever was in the compiler's mem
 there: `sky.c` compiled alone, after itself or after `path.c` gives three different fillings. Of 1,041 such bytes
 behind the 770 strings compared, 701 differ. Nothing reads them. (Some hold `*/` and a line end: the original's comments.)
 
-Trials
-------
-`sky.c` and `mouse.c` define their variables now. `sky.c`: `_DATA` and `_BSS` are the program's, and linked in its place
-only the filling differs (1 or 2 bytes). `mouse.c`: the same, but `mouseWidth` and `mouseHeight` lie in the wrong places: their
-hashes are 159 and 73, and above 185 is wanted. With `mouseLimitX` and `mouseLimitY` (222, 223) in `mouse.c` and `ship.c` all is right.
+Which files are in
+------------------
+All C files with a `_DATA` define it, 28 with `sky.c` and `mouse.c`, and so do the four in assembly: every variable in the
+program's order and with its value (`data.py compare`). Everywhere else they are `extern`. Two things to know:
+
+- A variable that nothing uses still takes its place: `unusedShip1`, `powerUpNames`, `podNames`.
+- `smallFont` (65f70, 6,144 bytes, the first of `font.c`'s) is a picture of the game's and not in our source. `link.py` takes it from your
+  `GAME.EXE` and says so; more of the kind goes into `CONTENT` there.
+
+`link.py ready` puts in every file whose functions are all the program's: 40 of 55. Missing, for the sake of a function or
+two each: `briefing`, `cockpit`, `demo`, `enemy`, `font`, `game`, `ground`, `menu`, `nav`, `net`, `ship`, `tunnel`, `tunnelnav`, `tvi`,
+`weapon`. What our files don't define yet is `_BSS`, but for `sky.c` and `mouse.c`; a stand-in has it, and `link.py` says how many bytes.
+
+What differs then, with the program's size, stub and header the same:
+
+- 8 bytes of code, the low bytes of 8 addresses: `mouseWidth` and `mouseHeight` lie in each other's and in `mouseMoveX`'s and `mouseMoveY`'s places. Their
+  hashes are 159 and 73, and above 185 is wanted. With `mouseLimitX` and `mouseLimitY` (222, 223) in `mouse.c` and `ship.c` all is right.
+- 165 bytes of filling behind strings.
+- The order of the fixups, on 9 of 86 pages.
 
 The order of the fixups follows the pieces in which the compiler writes the code: one ends at the first instruction after 172
-bytes. For files that are ours as a whole it is the program's. It is a last check on the borders between files.
+bytes. For files that are ours as a whole it is the program's, so it checks the borders between files too: when the functions
+were moved to the right files, 8 pages more came out right.
+
+What the link showed
+--------------------
+`match.py` compares the functions that we have. The link also misses those that we don't:
+
+- `commit.c` was 656 bytes short: seven functions that nothing calls (`syncPlayers` and what it uses: how the players found
+  each other before a game, and `addToChecksum`). `nextPacket`, `receiveMessage`, `drawCockpitPicture` and `waitIdle` were missing too.
+- `addToChecksum` and `checksum` are a file of their own, `crc.c`: there are zeros before 501d0, not the compiler's `lea`.
+- `divideError` in `timer.asm` loads `DGROUP`, not 0: the linker leaves a 0 there and a fixup.
+- Two strings that nothing uses, "Select key to modify" and "Select button to modify": local variables that are never read.
 
 To do
 -----
-Functions that are in another file of ours than in the program (`data.txt`'s names):
-
-| Object file | Ours |
-|---|---|
-| `texture` | `texture.c`, `corner.c` |
-| `ship` | `ship.c`, `resetControls` from `control.c`, whose others are `cheat` |
-| `main` | `main.c`, `file.c` |
-| `input` | `input.c`, `editLine` and `emptyTool` from `title.c` |
-| `game` | `game.c`, `writeSave` from `state.c` |
-| `menu` | `menu.c`, `soundDebugMenu` from `sound.c` |
-| `empty_32d10`, `level` | `level.c`; `initLevels` is a file of its own |
-| `tunnel_draw` | `clip.c`, `tunneldraw.c`, `clipFace` from `ground.c` |
-| `nav` | `nav.c`, `initPowerUps` from `powerup.c` |
-| `model`, `keyframe` | `model.c`; `setFaceNormal`, `setFaceNormalUV` and `drawKeyframes` are the second |
-| `briefing` | `briefing.c`, `matchPalette`, `typeText` and `playMissionFilms` from `tvi.c` |
-| `net`, `lib_50230` | `net.c`, `commit.c`; `allocDosMemory` is the second |
-
-`argCount` and `gameArgv` are the library's `__argc` and `__argv`. `data.py check` lists the declarations that don't fit.
+The `_BSS` of the other files. A name must say first of all what the variable is; of names equally good, the one with the right hash.
+`data.py check` lists the declarations that don't fit: what is left are gaps of 4 to 176 bytes behind variables, unused
+ones or alignment, and `netGameKind`, a second name of `players[0].game` that `waitForPlayers` needs to match.

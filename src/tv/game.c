@@ -1,12 +1,12 @@
-/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
+/* wcc386 /4s /oatx /oe=20 /fpi /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
-extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag, throttle, D_64d04, D_64d30, levelFinished, finishing,
-    resumeFlag, plainPalette, soundPhase, saveSlot, clearAsked, messageTime, tintNumber, tintTime, playerCount, netGame, airKills, totalGreen,
-    totalAir, totalGround, greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor,
-    frameBuffer, songPosition, songRow, soundBufferHalf, soundBuffer, missionCount, missionNumber, saveListX, saveListY, newHighScore, highScoreRank, levelNumber,
-    levelCount, D_dde08;
+extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag, throttle, unreadShip, unreadEnd, levelFinished,
+    finishing, resumeFlag, plainPalette, soundPhase, playerCount, netGame, airKills, totalGreen, totalAir, totalGround,
+    greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor,
+    frameBuffer, songPosition, songRow, soundBufferHalf, soundBuffer, missionCount, missionNumber, saveListX, saveListY,
+    newHighScore, highScoreRank, levelNumber, levelCount, unreadShield;
 void checkHighScore(), enterHighScore(), showScores();
 void drawText();
 void loadLevel();
@@ -36,9 +36,11 @@ void playMission();
 void tintPicture();
 
 extern char messageText[];
-extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag, gameTime, gameRunning,
-    levelRunning, showSoundFlag, showFrameRate, skyHeight, gameSpeed, demoPlaying, playerNumber, tunnelVisits, hasSky;
-extern char briefingFile[], **gameArgv;
+extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag, gameTime,
+    gameRunning, levelRunning, showSoundFlag, showFrameRate, skyHeight, demoPlaying, playerNumber, tunnelVisits, hasSky;
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+extern char **_argv;
+extern LEVEL currentLevel;
 void askClear(void);
 int playLevel(char *name);
 int askRetryMission();
@@ -51,7 +53,7 @@ void drawGround(), addJumpPoint(), initPowerUps(), animateTextures(), startDemo(
 void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(), typeEndStory();
 void processNet(), addPlayers(), placeNetPlayer();
 extern char wordsOfWisdom[30];
-extern int tintColors[];
+
 extern char pilotName[], callSign[], missionFile[];
 extern unsigned char colorMap[256];
 extern FILE *saveFile;
@@ -59,6 +61,7 @@ extern FILE *saveFile;
 /* What a saved game starts with */
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
 extern SAVE lastSave;
+void writeStates();
 typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
 extern SCORE highScores[5];
 extern int levelPlanets[], levelStages[];
@@ -68,14 +71,18 @@ unsigned char *loadMenuPicture(void);
 extern unsigned char currentPalette[256][3], colorTable[];
 extern char levelNames[][40], debugText[];
 
-extern char levelMusic[], lastBriefing[];
+extern char lastBriefing[];
 
-extern char *difficultyNames[4];
 extern char keys[128];
 
 extern char missionFiles[16][16], missionTitles[16][80];
 
-extern char bestCallSign[], wordsOfWisdom[];
+extern char wordsOfWisdom[];
+
+int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageTime = 0;
+char *difficultyNames[4] = { "Easy", "Normal", "Hard", "Terminal" };
+int tintColors[] = { 144, 127, 31 };
+int tintNumber = -1, tintTime = 0;
 
 /* Draws the sound that is playing, between three lines */
 void drawSoundWave(void)
@@ -189,13 +196,13 @@ void resetView(void)
 {
     zoom = 65536;
     shipFlies = 1;
-    D_64d04 = 1;
+    unreadShip = 1;
     throttle = 0;
     crossHairFlag = 1;
     chaseView = 0;
     shield = 65535;
-    D_dde08 = 0;
-    D_64d30 = 0;
+    unreadShield = 0;
+    unreadEnd = 0;
     levelFinished = 0;
     finishing = 0;
 }
@@ -232,7 +239,7 @@ int playLevel(char *name)
             startMusic();
         } else {
             startMusic();
-            if (!netGame && !attractMode && strcmp(lastBriefing, briefingFile)) {
+            if (!netGame && !attractMode && strcmp(lastBriefing, currentLevel.briefingFile)) {
                 typeStory();
                 briefMission();
                 playMissionFilms();
@@ -260,10 +267,10 @@ int playLevel(char *name)
     viewPitch = 0;
     viewBank = 0;
     viewHeading = 0;
-    strcpy(lastBriefing, briefingFile);
-    if (!strcmp(gameArgv[1], "-hyper"))
+    strcpy(lastBriefing, currentLevel.briefingFile);
+    if (!strcmp(_argv[1], "-hyper"))
         gameSpeed = 0x20000;
-    if (!strcmp(gameArgv[1], "-turbo"))
+    if (!strcmp(_argv[1], "-turbo"))
         gameSpeed = 0x18000;
     tintNumber = -1;
     tintTime = 0x2000;
@@ -941,6 +948,21 @@ void askRestoreGame(void)
     }
 }
 
+void writeSave(char *name, SAVE s)
+{
+    FILE *f = fopen(name, "wb");
+
+    strcpy(s.mission, missionFile);
+    s.level = levelNumber;
+    strcpy(s.pilot, pilotName);
+    strcpy(s.name, callSign);
+    s.kind = levelPlanets[levelNumber];
+    s.next = levelStages[levelNumber];
+    fwrite(&s, 1, sizeof s, f);
+    writeStates(f);
+    fclose(f);
+}
+
 /* Lets the player type a line no wider than width, with prefix before it */
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
@@ -1051,7 +1073,7 @@ void restoreGame(int quick)
 void resumeGame(void)
 {
     resumeFlag = 1;
-    loadMod(levelMusic);
+    loadMod(currentLevel.files[8]);
     startMusic();
     playMission();
 }
@@ -1164,7 +1186,7 @@ void showScores(void)
     sprintf(s, "Top Aces");
     x = (320 - textWidth(s)) / 2;
     drawText(s, x, 32);
-    sprintf(s, "Words of Wisdom from %s", bestCallSign);
+    sprintf(s, "Words of Wisdom from %s", highScores[0].call);
     x = (320 - textWidth(s)) / 2;
     drawText(s, x, 48);
     sprintf(s, "\"%s\"", wordsOfWisdom);

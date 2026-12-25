@@ -1,12 +1,13 @@
 #include "game.h"
 
 /* declared by address */
-extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime, invisibleTime, invincibleTime, speedRight,
-    speedUp, speedForward, turnPitch, turnBank, turnHeading, shieldHitTime, shipBlink, crossWave, crossWaveStep, skyHeight, playerCount, shipPitch,
-    shipBank, shipHeading, shipForwardX, shipForwardY, shipForwardZ, netGame, shieldTime, shield, velocityX, velocityY, velocityZ, faceColor,
-    cameraHeading, cameraPitch, shipFalling, throttle, lowestThrottle, rollRightHeld, leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld,
-    finishing, mouseWidth, mouseHeight, mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton,
-    throttleUpButton, typingMessage, hoverCheat, burnCheat, currentWeapon, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, shipRightX,
+extern VEC velocity;
+extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime,
+    invisibleTime, invincibleTime, skyHeight, playerCount, shipPitch, shipBank, shipHeading, shipForwardX, shipForwardY,
+    shipForwardZ, netGame, shieldTime, shield, faceColor, cameraHeading, cameraPitch, shipFalling, throttle,
+    lowestThrottle, rollRightHeld, leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld, finishing, mouseWidth, mouseHeight,
+    mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton, throttleUpButton,
+    typingMessage, hoverCheat, burnCheat, currentWeapon, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, shipRightX,
     shipRightY, shipRightZ, shipUpX, shipUpY, shipUpZ, ceilingFlag;
 extern char keys[128], *buttonKeys[6];
 void playExplosionSound();
@@ -27,7 +28,7 @@ void resetWeapons();
 void freeModel();
 void sendExplosion();
 void worldToView();
-void readJoystick(), playSound(), countSuicide();
+void readJoystick(), moveMouse(), playSound(), countSuicide();
 int ceilingHeight(), hitEnemies(), keepShipInTunnel();
 VEC mouseMickeys(void);
 void hitShip(int damage);
@@ -52,8 +53,11 @@ typedef struct { int command, offset, pitch, bank, heading, x, y, z; } PIECE;
 typedef struct { int command, scale; } SCALE;
 /* What the functions that draw a face take: its corners are at vertex + v[] */
 typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
-extern struct { int u, v, unknown[6]; } faceTexture[4];
+extern VERTEX vertices[];
 void drawShieldHit(void);
+
+int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, turnHeading = 0, shieldHitTime = -1,
+    unusedShip1 = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1, unusedShip2 = 0;
 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
@@ -112,6 +116,26 @@ void freeShipModel(void)
 {
     freeModel(shipModel);
     freeModel(targetModel);
+}
+
+void resetControls(void)
+{
+    speedRight = 0;
+    speedUp = 0;
+    speedForward = 0;
+    turnPitch = 0;
+    turnBank = 0;
+    turnHeading = 0;
+    deadTime = 0;
+    upHeld = 0;
+    downHeld = 0;
+    leftHeld = 0;
+    rightHeld = 0;
+    rollLeftHeld = 0;
+    rollRightHeld = 0;
+    throttle = 32768;
+    if (mouseControl)
+        moveMouse(screenWidth / 2, screenHeight / 2);
 }
 
 /* The three angles of a matrix */
@@ -333,12 +357,12 @@ void steerShip(void)
     shipBank = v.y;
     shipHeading = v.z;
     setObjectMatrix(&ship);
-    velocityX = fixMul(speedRight, shipRightX) + fixMul(speedUp, shipUpX) + fixMul(speedForward, shipForwardX);
-    velocityY = fixMul(speedRight, shipRightY) + fixMul(speedUp, shipUpY) + fixMul(speedForward, shipForwardY);
-    velocityZ = fixMul(speedRight, shipRightZ) + fixMul(speedUp, shipUpZ) + fixMul(speedForward, shipForwardZ);
-    dx = fixMul(velocityX, frameTime);
-    dy = fixMul(velocityY, frameTime);
-    dz = fixMul(velocityZ, frameTime);
+    velocity.x = fixMul(speedRight, shipRightX) + fixMul(speedUp, shipUpX) + fixMul(speedForward, shipForwardX);
+    velocity.y = fixMul(speedRight, shipRightY) + fixMul(speedUp, shipUpY) + fixMul(speedForward, shipForwardY);
+    velocity.z = fixMul(speedRight, shipRightZ) + fixMul(speedUp, shipUpZ) + fixMul(speedForward, shipForwardZ);
+    dx = fixMul(velocity.x, frameTime);
+    dy = fixMul(velocity.y, frameTime);
+    dz = fixMul(velocity.z, frameTime);
     ship.x += dx;
     ship.y += dy;
     ship.z += dz;
@@ -373,9 +397,9 @@ void crashShip(void)
 {
     int d, y;
 
-    velocityX = 0;
-    velocityY = 0;
-    velocityZ = 0;
+    velocity.x = 0;
+    velocity.y = 0;
+    velocity.z = 0;
     shipPitch += frameTime / 4;
     if (shipPitch > 0x1fff)
         shipPitch = 0x1fff;
@@ -536,9 +560,9 @@ void flyShip(void)
     if (hitEnemies(&at, n) && !shieldTime)
         hitShip(0x1000);
     if (invisibleTime) {
-        velocityX = 0;
-        velocityY = 0;
-        velocityZ = 0;
+        velocity.x = 0;
+        velocity.y = 0;
+        velocity.z = 0;
         invisibleTime -= frameTime;
         if (invisibleTime < 0)
             invisibleTime = 0;
@@ -586,14 +610,14 @@ void drawShieldHit(void)
             c.at.y = ship.y;
             c.at.z = ship.z;
             setModelPlace(&c);
-            faceTexture[0].u = 0x40000;
-            faceTexture[0].v = 0x40000;
-            faceTexture[1].u = 0xfb0000;
-            faceTexture[1].v = 0x40000;
-            faceTexture[2].u = 0xfb0000;
-            faceTexture[2].v = 0xfb0000;
-            faceTexture[3].u = 0x40000;
-            faceTexture[3].v = 0xfb0000;
+            vertices[0].texture[0] = 0x40000;
+            vertices[0].texture[1] = 0x40000;
+            vertices[1].texture[0] = 0xfb0000;
+            vertices[1].texture[1] = 0x40000;
+            vertices[2].texture[0] = 0xfb0000;
+            vertices[2].texture[1] = 0xfb0000;
+            vertices[3].texture[0] = 0x40000;
+            vertices[3].texture[1] = 0xfb0000;
             scale.scale = 256;
             scaleView(&scale);
             pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);

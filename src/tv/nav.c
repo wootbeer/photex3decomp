@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int goalCount, jumpPointSize, currentGoal, shipPitch, shipBank, shipHeading;
+extern int goalCount, currentGoal, shipPitch, shipBank, shipHeading;
 void addObject();
 void loadMod();
 int playSoundAt();
@@ -12,13 +12,15 @@ void showMessage();
 int groundHeight();
 void freeModel();
 
-typedef struct { int limits[13]; } BOX;
+typedef struct { int limits[9], size, hitBox[3]; } BOX;
 extern BOX jumpPointBox;
 /* The list of a kind 0 begins where the name of the goal's music is */
 typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
 #define GOAL_MOD(goal) ((char *)(goal)->list)
 extern struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } goals[];
-extern char previousMusic[20], levelMusic[40];
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+extern LEVEL currentLevel;
+extern char previousMusic[20];
 extern int *jumpPointModel;
 BOX measureModel(int *);
 
@@ -31,7 +33,7 @@ extern struct { int unknown[2], size, unknown0c[142]; } *enemyTypes;
 extern struct { int have, guns; } weapons[23];
 extern struct { int unknown[2], x, y, unknown10[141]; } tunnelSections[];
 extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, penColor, goalBearing, goalDistance;
-extern unsigned char keyN;
+extern char keys[128];
 extern char *weaponNames[], goalText[], weaponText[];
 void explodeBig();
 
@@ -195,9 +197,9 @@ void nextGoal(void)
     resetSpawner();
     if (goals[currentGoal].kind == 5) {
         p = &goals[currentGoal].goal;
-        if (strcmp(levelMusic, GOAL_MOD(p))) {
-            strcpy(previousMusic, levelMusic);
-            strcpy(levelMusic, GOAL_MOD(p));
+        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
+            strcpy(previousMusic, currentLevel.files[8]);
+            strcpy(currentLevel.files[8], GOAL_MOD(p));
             loadMod(GOAL_MOD(p));
             startMusic();
         } else
@@ -233,8 +235,8 @@ void checkGoal(void)
         goalDistance = tunnelLength * 16 - ship.z / 65536;
         strcpy(goalText, "Exit Tunnel");
         goalBearing = -shipHeading + 0x8000;
-        if (keyN && developerFlag) {
-            keyN = 0;
+        if (keys[49] && developerFlag) {
+            keys[49] = 0;
             ship.x = tunnelSections[tunnelLength - 1].x << 8;
             ship.y = tunnelSections[tunnelLength - 1].y << 8;
             ship.z = tunnelLength << 20;
@@ -242,10 +244,10 @@ void checkGoal(void)
         return;
     }
     p = &goals[currentGoal];
-    if (keyN && developerFlag) {
+    if (keys[49] && developerFlag) {
         ship.x = p->at.x;
         ship.y = p->at.y;
-        keyN = 0;
+        keys[49] = 0;
         ship.z = p->at.z;
         if (p->kind == 0 || p->kind == 5) {
             nextGoal();
@@ -291,7 +293,7 @@ void checkGoal(void)
             nextGoal();
             showMessage("Boss Destroyed", 65536);
             if (previousMusic[0]) {
-                loadMod(strcpy(levelMusic, previousMusic));
+                loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
             }
             o.at.x = enemies[target].at.x;
@@ -386,6 +388,6 @@ void addJumpPoint(void)
         o.turn.x = 0;
         o.turn.y = 0;
         o.turn.z = 0;
-        addObject(&o.at, jumpPointModel, jumpPointSize);
+        addObject(&o.at, jumpPointModel, jumpPointBox.size);
     }
 }

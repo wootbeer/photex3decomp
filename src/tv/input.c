@@ -2,6 +2,7 @@
 
 /* declared by address */
 void drawText();
+void emptyTool();
 int readTimer();
 void clearMouseButtons();
 
@@ -52,4 +53,43 @@ void showTextFile(char *name)
         readKey();
     }
     waitNoKey();
+}
+
+/* Lets the player type a line of at most max characters after the question */
+void editLine(char *s, int max, int x, int y, char *question)
+{
+    char t[256];
+    int n, c;
+
+    *s = 0;
+    waitNoKey();
+    n = 0;
+    for (;;) {
+        sprintf(t, "%s%s_    ", question, s);
+        drawText(t, x, y);
+        flipFrame();
+        c = (unsigned char)readKey();
+        if (c == 13)
+            break;
+        if (c == 27) {
+            *s = 0;
+            break;
+        }
+        if ((c == 8) & (n > 0)) {
+            n--;
+            s[n] = 0;
+        }
+        if (c > 31 & c < 128 & n < max) {
+            s[n] = c;
+            n++;
+            s[n] = 0;
+        }
+    }
+    flipFrame();
+    waitNoKey();
+    emptyTool();
+}
+
+void emptyTool(void)
+{
 }

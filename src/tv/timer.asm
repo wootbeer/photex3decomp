@@ -1,30 +1,44 @@
-; 13530-137d2
+; 13530-137d7
         .386p
         .387
-        .model  flat
 
-        extrn   biosTicks:byte
-        extrn   inTimer:byte
-        extrn   interruptedESP:byte
-        extrn   interruptedSS:byte
         extrn   keys:byte
-        extrn   oldDivideError:byte
-        extrn   oldDivideErrorSelector:byte
-        extrn   oldKey:byte
-        extrn   oldKeySelector:byte
-        extrn   oldTimer:byte
-        extrn   oldTimerSelector:byte
         extrn   soundTick:near
-        extrn   timerRunning:byte
-        extrn   timerStackEnd:byte
-        extrn   timerTicks:byte
         extrn   windowsFlag:byte
 
-_DATA   segment dword public 'DATA'
+_DATA   segment dword public use32 'DATA'
+        public  oldDivideError
+oldDivideError  dd      0
+        public  oldDivideErrorSelector
+oldDivideErrorSelector dd      0
+        public  oldTimer
+oldTimer        dd      0
+        public  oldTimerSelector
+oldTimerSelector dd      0
+        public  oldKey
+oldKey          dd      0
+        public  oldKeySelector
+oldKeySelector  dd      0
+        public  timerRunning
+timerRunning    dd      0
+        public  timerTicks
+timerTicks      dd      0
+        public  biosTicks
+biosTicks       dd      0
+        public  interruptedSS
+interruptedSS   dd      0
+        public  interruptedESP
+interruptedESP  dd      0
+        public  inTimer
+inTimer         dd      0
+                dd      1023 dup (0)        ; the stack of the interrupt
+        public  timerStackEnd
+timerStackEnd   dd      0
 _DATA   ends
 DGROUP  group   _DATA
 
-        .code
+_TEXT   segment para public use32 'CODE'
+        assume  cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT
 
         public  startTimer
 startTimer:
@@ -127,7 +141,7 @@ divideError:
         cmp     word ptr [eax], 0fbf7h
         pop     eax
         je      short L13652
-        mov     ax, 0
+        mov     ax, DGROUP
         mov     ds, ax
         push    dword ptr oldDivideErrorSelector
         push    dword ptr oldDivideError
@@ -306,4 +320,13 @@ keyWaiting:
         pop     esi
         ret
 
+; The timer goes on by itself: nothing to do while waiting
+        public  waitIdle
+waitIdle:
+        push    esi
+        push    edi
+        pop     edi
+        pop     esi
+        ret
+_TEXT   ends
         end

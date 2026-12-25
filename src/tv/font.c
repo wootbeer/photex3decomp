@@ -1,8 +1,8 @@
-/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
+/* wcc386 /4s /oatx /oe=20 /fpi /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
-extern int clearColor, svgaFlag, plainPalette, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor, fogColor;
+extern int clearColor, svgaFlag, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor, fogColor;
 int allocFrameBuffer();
 void buildFadeTable();
 void placeRadar();
@@ -17,10 +17,10 @@ void saveLightTable();
 int setScreenSize();
 void resizeWindow();
 
-extern unsigned char plainTable[256], fontWidths[][64], currentPalette[256][3], fogTable[4096];
+extern unsigned char plainTable[256], currentPalette[256][3], fogTable[4096];
 extern void *bigFont;
 extern int bigFontWidths[256];
-extern unsigned char smallFont[][64], fogTableNear[256], fogTableLast[256], fogTableEnd[256], colorTable[32][32][32];
+extern unsigned char fogTableNear[256], fogTableEnd[256], colorTable[32][32][32];
 extern unsigned char *frameBuffer;
 extern int *depthBuffer;
 typedef struct { unsigned short offset, segment; } DOSMEM;
@@ -32,6 +32,11 @@ extern unsigned char *bigFontLetters[256];
 extern int *depthRows[];
 
 extern unsigned char mixTable[65536], colorMap[256];
+
+/* The small letters, from the space: 64 bytes each, the width and then 8 rows. They stand here in the program, before
+   plainPalette, and are the game's picture: link.py takes them from your GAME.EXE. */
+extern unsigned char smallFont[96][64];
+int plainPalette = 1;
 
 void initLightTables(void)
 {
@@ -539,7 +544,7 @@ int textWidth(unsigned char *s)
     for (i = 0; i < strlen(s); i++) {
         c = *p;
         if (c >= 32 && c < 128)
-            n += fontWidths[c][0] + 1;
+            n += smallFont[c - 32][0] + 1;
         p++;
     }
     return n;
@@ -708,7 +713,7 @@ void loadFogTable(char *name)
     fclose(f);
     for (i = 0; i < 256; i++) {
         fogTableNear[i] = fogTable[i];
-        fogTableEnd[i] = fogTableLast[i];
+        fogTableEnd[i] = fogTable[15 * 256 + i];
     }
 }
 

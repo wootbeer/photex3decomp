@@ -28,10 +28,10 @@ extern unsigned char currentPalette[256][3];
 /* What the functions that draw a face take: its corners are at vertex + v[] */
 typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
 typedef struct { int command; VEC at; } CAMERA;
-extern struct { int u, v, unknown[6]; } faceTexture[4];
+extern VERTEX vertices[];
 int worldToView(int, VEC *);
 int pushTurnedMatrix(int, int, int, int, int, int);
-extern char skySwitches[3];
+extern unsigned char currentPalette[256][3];
 
 void initStars(void)
 {
@@ -182,10 +182,10 @@ void drawPlainSky(void)
     p.x = p.z;
     p.x = -p.x;
     worldToView(4, &p);
-    faceTexture[0].u = 0xff0000;
-    faceTexture[1].u = 0xff0000;
-    faceTexture[2].u = 0xf00000;
-    faceTexture[3].u = 0xf00000;
+    vertices[0].texture[0] = 0xff0000;
+    vertices[1].texture[0] = 0xff0000;
+    vertices[2].texture[0] = 0xf00000;
+    vertices[3].texture[0] = 0xf00000;
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -349,14 +349,14 @@ void drawCloudsBelow(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    faceTexture[0].u = 0x3fffffff;
-    faceTexture[0].v = 0x3fffffff;
-    faceTexture[1].u = 0;
-    faceTexture[1].v = 0x3fffffff;
-    faceTexture[2].u = 0;
-    faceTexture[2].v = 0;
-    faceTexture[3].u = 0x3fffffff;
-    faceTexture[3].v = 0;
+    vertices[0].texture[0] = 0x3fffffff;
+    vertices[0].texture[1] = 0x3fffffff;
+    vertices[1].texture[0] = 0;
+    vertices[1].texture[1] = 0x3fffffff;
+    vertices[2].texture[0] = 0;
+    vertices[2].texture[1] = 0;
+    vertices[3].texture[0] = 0x3fffffff;
+    vertices[3].texture[1] = 0;
     face.count = 4;
     face.normalX = 0;
     face.normalY = 1;
@@ -425,10 +425,10 @@ void drawCloudsBelow(void)
     p.x = p.z;
     p.x = -p.x;
     worldToView(4, &p);
-    faceTexture[0].u = 0xff0000;
-    faceTexture[1].u = 0xff0000;
-    faceTexture[2].u = 0xf00000;
-    faceTexture[3].u = 0xf00000;
+    vertices[0].texture[0] = 0xff0000;
+    vertices[1].texture[0] = 0xff0000;
+    vertices[2].texture[0] = 0xf00000;
+    vertices[3].texture[0] = 0xf00000;
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -440,7 +440,7 @@ void drawCloudsBelow(void)
     face.v[3] = 2;
     drawShadedFace(&face);
     popMatrix();
-    if (!skySwitches[0] && !skySwitches[1] && !skySwitches[2])
+    if (!currentPalette[240][0] && !currentPalette[240][1] && !currentPalette[240][2])
         drawSomeStars();
 }
 
@@ -482,14 +482,14 @@ void drawCloudsAbove(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    faceTexture[0].u = 0x3fffffff;
-    faceTexture[0].v = 0x3fffffff;
-    faceTexture[1].u = 0;
-    faceTexture[1].v = 0x3fffffff;
-    faceTexture[2].u = 0;
-    faceTexture[2].v = 0;
-    faceTexture[3].u = 0x3fffffff;
-    faceTexture[3].v = 0;
+    vertices[0].texture[0] = 0x3fffffff;
+    vertices[0].texture[1] = 0x3fffffff;
+    vertices[1].texture[0] = 0;
+    vertices[1].texture[1] = 0x3fffffff;
+    vertices[2].texture[0] = 0;
+    vertices[2].texture[1] = 0;
+    vertices[3].texture[0] = 0x3fffffff;
+    vertices[3].texture[1] = 0;
     face.count = 4;
     face.normalX = 0;
     face.normalY = -1;

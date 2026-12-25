@@ -25,7 +25,7 @@ extern unsigned char *groundTextures;
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 extern GROUNDTEXTURE groundTextureList[], tunnelTextures[10];      /* the second: the ground at the tunnels, which are at tunnelSquares */
 extern VEC tunnelSquares[10];
-extern struct { int u, v, unknown[6]; } faceTexture[4];
+extern VERTEX vertices[];
 
 extern VERTEX clippedFace[], faceToClip[];
 
@@ -36,7 +36,7 @@ extern unsigned char groundColors[256], *texturePage;
 
 /* what the functions that draw a polygon take */
 typedef struct { int command, count; VEC normal; int distance, corner[4]; } FACE;
-extern int tunnelSquareCount, briefing, inTunnel, atTunnel, bossLightX, bossLightY, bossLightZ, bossAmbientLight;
+extern int tunnelSquareCount, briefing, inTunnel, bossLightX, bossLightY, bossLightZ, bossAmbientLight;
 VEC unitVectorFloat(VEC *);
 void addTunnel();
 int setModelPlace();
@@ -53,45 +53,7 @@ int allShotLight();
 void worldToView();
 void drawGroundWithCeiling(void);
 
-/* The part of a polygon that is in view, cut at each side in turn */
-void clipFace(int n, int *list)
-{
-    int i, out = 0;
-
-    for (i = 0; i < n; i++)
-        if (vertices[list[i]].sx == -1)
-            out++;
-    if (out == 0) {
-        clippedCount = 0;
-        for (i = 0; i < n; i++) {
-            clippedFace[clippedCount] = vertices[list[i]];
-            clippedCount++;
-        }
-    } else {
-        faceCorners = 0;
-        rightCorners = 0;
-        leftCorners = 0;
-        bottomCorners = 0;
-        clippedCount = 0;
-        for (i = 0; i < n; i++) {
-            faceToClip[faceCorners] = vertices[list[i]];
-            faceCorners++;
-        }
-        clipFaceRight();
-        if (rightCorners < 3)
-            return;
-        clipFaceLeft();
-        if (leftCorners < 3)
-            return;
-        clipFaceBottom();
-        if (bottomCorners < 3)
-            return;
-        clipFaceTop();
-        if (clippedCount < 3)
-            return;
-        clampCorners();
-    }
-}
+int atTunnel = 0;
 
 /* The lists of textures and lights of the ground: under 1 MB if there is room */
 void allocGround(void)
@@ -245,23 +207,23 @@ void setSquareDetail(int x, int z, int a, int b, int c, int d, int e, int f)
 void setSquareTexture(int x, int z)
 {
     if (!smallTexture) {
-        faceTexture[0].u = 0x4000;
-        faceTexture[0].v = 0x4000;
-        faceTexture[1].u = 0x4000;
-        faceTexture[1].v = 0xffc000;
-        faceTexture[2].u = 0xffc000;
-        faceTexture[2].v = 0xffc000;
-        faceTexture[3].u = 0xffc000;
-        faceTexture[3].v = 0x4000;
+        vertices[0].texture[0] = 0x4000;
+        vertices[0].texture[1] = 0x4000;
+        vertices[1].texture[0] = 0x4000;
+        vertices[1].texture[1] = 0xffc000;
+        vertices[2].texture[0] = 0xffc000;
+        vertices[2].texture[1] = 0xffc000;
+        vertices[3].texture[0] = 0xffc000;
+        vertices[3].texture[1] = 0x4000;
     } else {
-        faceTexture[0].u = 0x20000;
-        faceTexture[0].v = 0x20000;
-        faceTexture[1].u = 0x20000;
-        faceTexture[1].v = 0xfe0000;
-        faceTexture[2].u = 0xfe0000;
-        faceTexture[2].v = 0xfe0000;
-        faceTexture[3].u = 0xfe0000;
-        faceTexture[3].v = 0x20000;
+        vertices[0].texture[0] = 0x20000;
+        vertices[0].texture[1] = 0x20000;
+        vertices[1].texture[0] = 0x20000;
+        vertices[1].texture[1] = 0xfe0000;
+        vertices[2].texture[0] = 0xfe0000;
+        vertices[2].texture[1] = 0xfe0000;
+        vertices[3].texture[0] = 0xfe0000;
+        vertices[3].texture[1] = 0x20000;
     }
 }
 

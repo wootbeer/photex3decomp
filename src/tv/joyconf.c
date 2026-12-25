@@ -1,7 +1,8 @@
 #include "game.h"
 
 /* declared by address */
-extern int joystickActionCount, weaponButton, throttleUpButton, fireButton, throttleDownButton, joystickY, joystickX, joystickButtons, joystickThrottle;
+extern int weaponButton, throttleUpButton, fireButton, throttleDownButton, joystickY, joystickX, joystickButtons,
+    joystickThrottle;
 void drawText();
 int waitIdle();
 void drawBrightText();
@@ -16,10 +17,15 @@ void writeVoxIni();
 
 #pragma function(strlen, memcpy);
 
-extern char keys[128], *joystickActionNames[], *joystickButtonNames[];
-extern int *joystickActionButtons[];
+extern char keys[128];
+
 extern void *frameBuffer;
 void *loadMenuPicture(void);
+
+int joystickActionCount = 4;
+char *joystickActionNames[] = { "FIRE", "AFTERBURNER", "THROT UP", "THROT DOWN" };
+int *joystickActionButtons[] = { &buttonFire, &buttonWeapon, &buttonThrottleUp, &buttonThrottleDown };
+char *joystickButtonNames[] = { "x", "Button 1", "Button 2", "x", "Button 3", "x", "x", "x", "Button 4" };
 
 void drawCentered(char *s, int y)
 {
@@ -251,7 +257,7 @@ void customizeButtons(void)
 {
     int i, x, y, key, chosen, button, column;
     void *picture;
-    char s[80];
+    char s[80], *title = "Select button to modify";       /* never shown */
     int x2;
 
     chosen = 0;

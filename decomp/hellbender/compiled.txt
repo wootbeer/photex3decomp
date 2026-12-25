@@ -5,13 +5,13 @@
 146d0 485620 loadPalette
 16510 457e10 scaleView
 17b40 44f6f0 initStars
+1a000 477790 drawExplosion
 1c8a0 47f170 explodeSmall
 1cb00 47f3f0 explodeBig
 1cbf0 429e30 initSinTables
 1d910 42b7a0 pushMatrix
 1da00 42b880 popMatrix
 1db70 42b9d0 fixSqrt
-1dc30 42ba50 unitVector
 1e4c0 42f6d0 clearObjects
 1fb80 4516f0 noteName
 1fc70 4517b0 readModSample
@@ -34,7 +34,6 @@
 34ee0 45d5b0 sectionMiddle
 34f70 45d630 moveShipToTunnelStart
 34fc0 45d6a0 drawDoorway
-351a0 45d880 drawRim
 36800 45ee00 drawSlidingDoor
 36de0 45f400 drawFan
 370f0 45f700 drawTopTwistedBeam
@@ -53,10 +52,7 @@
 39c20 462370 findTunnelTexture
 3ea50 470b80 loadJumpPoint
 3fb20 426510 freePowerUpModels
-3fcc0 426630 writePowerUps
 3fd60 4266c0 drawPowerUp
-418f0 44cc00 loadDemo
-41a70 44cd70 saveDemo
 41be0 44cec0 startDemo
 41c20 44cf00 stopDemo
 41dd0 44d0b0 recordKey
@@ -64,6 +60,7 @@
 4aeb0 45afb0 insertCallSign
 4bbf0 45bc30 typeStory
 4bc30 45bc70 typeEndStory
+4ccd0 431330 receiveMessage
 4d570 433020 receiveExplosion
 4deb0 433e80 playFlyBy
 4eb50 435560 explodeAt

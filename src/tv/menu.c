@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int mouseFound, attractMode, quitFlag, netFlag, gameRunning, musicStarted, svgaFlag, bigMemory, modVoices, menuIdleLimit, demoNumber, demoRecording,
+extern int mouseFound, attractMode, quitFlag, netFlag, gameRunning, musicStarted, svgaFlag, bigMemory, modVoices, demoRecording,
     demoPlaying, playerNumber, maxMonoSpeed, maxStereoSpeed, songLength, instrumentCount;
 void allocTextureCache();
 void benchmark();
@@ -16,6 +16,7 @@ void screenShot();
 void showScores();
 void showPicture();
 void soundDebugMenu();
+void testSamples();
 int readTimer();
 int waitIdle();
 void drawBigText();
@@ -33,7 +34,7 @@ void emptyTool();
 void showCredits();
 void drawSoundWave();
 void initLevels();
-int endOfLines();
+void endOfLines();
 void filmMenu();
 int textWidth();
 void waitNoKey();
@@ -46,18 +47,35 @@ extern char *frameBuffer, *menuBackground;
 
 extern unsigned char mixTable[];
 
-extern char *keyActionNames[10], *keyNames[128];
-extern int *keyActions[10];
 extern struct { char name[20]; int size, unknown[4]; } instruments[];
 extern void *modSamples[];
 char *loadMenuPicture(void);
 
 typedef void (*FUNCTION)(void);
-extern char *menuItems[6], *menuTitle, *mouseActionNames[6], demoLevel[], modName[], levelSky[], levelSkyPalette[];
+extern char *menuItems[15], *menuTitle, demoLevel[], modName[];
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+extern LEVEL currentLevel;
 extern int menuPage, menuItemCount, menuChoice;
 void showInstructions(void), showScoresAndCredits(void), showOrderInfo(void), calibrateJoystick(void), customizeKeyboard(void);
 void customizeButtons(void), joinNetGame(void), playDogfight(void), playTeamDogfight(void), newGame(void), askRestoreGame(void);
 void resumeGame(void);
+
+int menuIdleLimit = 0x1e0000;
+char *keyActionNames[10] = {
+    "UP", "DOWN", "LEFT", "RIGHT", "FIRE", "AFTERBURNER", "THROTTLE UP", "THROTTLE DOWN", "ROLL LEFT", "ROLL RIGHT"
+};
+int *keyActions[10] = {
+    &upKey, &downKey, &leftKey, &rightKey, &fireKey, &weaponKey, &throtUp, &throtDown, &rollLeftKey, &rollRightKey
+};
+char *keyNames[86] = {
+    "hose", "ESC", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "BACKSPACE", "TAB", "Q", "W", "E", "R", "T",
+    "Y", "U", "I", "O", "P", "[", "]", "ENTER", "LCTRL", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "`",
+    "LSHIFT", "hose", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "RSHIFT", "*", "LALT", "SPACE", "CAPSLOCK", "F1",
+    "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "NUMLOCK", "SCROLLLOCK", "HOME", "UP", "PGUP", "-", "LEFT",
+    "CENTER", "RIGHT", "+", "END", "DOWN", "PGDN", "INSERT", "DEL", "F11", "F12"
+};
+char *mouseActionNames[6] = { "Fire", "Burn", "Throt Up", "Throt Dn", "Roll L", "Roll R" };
+int demoNumber = 0;
 
 int waitScanCode(void)
 {
@@ -78,7 +96,7 @@ int waitScanCode(void)
 void customizeKeyboard(void)
 {
     int chosen, x, y, key, x2, i;
-    char s[80], *picture;
+    char s[80], *picture, *title = "Select key to modify";        /* never shown */
 
     chosen = 0;
     picture = loadMenuPicture();
@@ -595,7 +613,7 @@ FUNCTION graphicsOptionsMenu(void)
                 freeTextureCache();
                 allocTextureCache();
                 if (gameRunning)
-                    loadSky(levelSky, levelSkyPalette);
+                    loadSky(currentLevel.files[4], currentLevel.files[5]);
             } else {
                 textureResolution = 0;
                 showNoTextureMemory();
@@ -1138,6 +1156,36 @@ void testSamples(void)
         }
     } while (key != 27);
     waitNoKey();
+}
+
+void soundDebugMenu(void)
+{
+    char s[80];
+    int music = musicFlag, sound = soundFlag;
+
+    waitNoKey();
+    clearFrame();
+    do {
+        clearFrame();
+        drawText("Module/Sound debug menu", 0, 0);
+        drawText("1. Load Module", 0, 16);
+        drawText("2. Sample testing", 0, 24);
+        flipFrame();
+        switch (readKey() & 255) {
+        case '1':
+            clearFrame();
+            editLine(s, 40, 0, 0, "Mod file : ");
+            loadMod(s);
+            startMusic();
+            break;
+        case '2':
+            testSamples();
+            break;
+        }
+    } while (!keys[1]);
+    waitNoKey();
+    musicFlag = music;
+    soundFlag = sound;
 }
 
 void watchSoundWave(void)

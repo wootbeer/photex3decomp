@@ -95,12 +95,13 @@ def cmd_check():
 def cmd_funcs():
     exe, m = load()
     names, files = all_names(exe, m), table('objects.txt')
-    ends, borders = m.ends(), [m.base] + m.objects()
+    ends, borders = m.ends(), sorted(files or [m.base] + m.objects(), reverse=True)
     with open(here('functions.txt'), 'w', newline='\n') as f:
         f.write('# Made by photex.py funcs. start end size callers name; - = nothing refers to it\n')
         for a in sorted(m.functions):
-            if a in borders:
-                f.write('\n# %05x %s\n' % (a, files.get(a, '')))
+            while borders and borders[-1] <= a:
+                b = borders.pop()
+                f.write('\n# %05x %s\n' % (b, files.get(b, '')))
             f.write('%05x %05x %5d %3s %s\n' % (a, ends[a], ends[a] - a, '-' if a in m.uncalled else len(m.calls[a]),
                                               names.get(a, 'sub_%05x' % a)))
         f.write('\n# Not reached as code: tables, constants, or assembly still to look at\n')

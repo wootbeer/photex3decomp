@@ -1,10 +1,12 @@
 """Links Terminal Velocity with WLINK 10.0a, as the game was, and compares the result with GAME.EXE.
 
     python decomp/tools/link.py                  every object file is a stand-in, made from the bytes of your GAME.EXE
-    python decomp/tools/link.py sky.c mouse.c    these are what the compiler makes of src/tv; they must define their variables
+    python decomp/tools/link.py sky.c mouse.c    these are what the compiler makes of src/tv
+    python decomp/tools/link.py ready            so are all files whose functions are all the program's
 
 A stand-in has the code, the values and the fixups of its part of the program (objects.txt, data.txt), so the link
 shows what is right about the borders, the options and the libraries, and our own files can take the places one by one.
+Of a file that is ours, stand-ins still have the _BSS, if it doesn't define it, and the game's content (CONTENT).
 Nothing of it is kept but build/tv/vox.exe and vox.map. WATCOM_DIR, MASM_DIR and DOSBox as in match.py and matchasm.py.
 """
 import bisect
@@ -26,7 +28,10 @@ import photex
 LIBRARY = 0x505a9               # from here on the code is the C library's
 LINK = 'system dos4g\nname vox\noption map=vox.map\noption stack=16k\n'
 SEGMENTS = ['_TEXT', 'CONST', 'CONST2', '_DATA', '_BSS']
-LIBRARY_NAMES = {'gameArgv': '_argv', 'argCount': '_argc'}      # as our sources call them: what they are
+LIBRARY_NAMES = {'_argv': '_argv', '_argc': '_argc'}      # variables of the library that our sources use
+
+
+CONTENT = {'font': ['smallFont']}       # what isn't in our sources because it is the game's content: comes from your GAME.EXE
 
 
 def record(kind, body):
@@ -55,14 +60,12 @@ def pieces(raw):
 
 
 class Program:
-    def __init__(self, modules):
+    def __init__(self, modules, assembled):
         self.exe, self.map, self.symbols = match.load()
-        self.modules = modules
+        self.modules, self.assembled = modules, assembled
         self.code_base, self.code, _ = self.exe.code
         self.data_base, self.data, _ = self.exe.objects[1]
-        starts = sorted((a, f) for a, f in photex.table('objects.txt').items() if a < LIBRARY)
-        starts[0] = (0x10020, starts[0][1])
-        starts.insert(0, (0x10010, 'globals'))
+        starts = sorted((a, f) for a, f in photex.table('objects.txt').items() if 0x10010 <= a < LIBRARY)
         self.files = [f for _, f in starts]
         self.starts = [a for a, _ in starts]
         self.parts = {'_TEXT': {f: (a, b) for (a, f), b in zip(starts, self.starts[1:] + [LIBRARY])}}
@@ -117,7 +120,6 @@ class Program:
         for file, names in self.wanted.items():
             known = [LIBRARY_NAMES.get(n, n) for n in names if n in LIBRARY_NAMES or n not in ours and n[:2] != 'D_']
             self.wanted[file] = list(dict.fromkeys(known))
-        self.wanted['lib_50230'].append('clock')        # asked for by a function that nothing calls now, or by a missing one
 
     def cuts(self, file, start, end):
         """Ends of the pieces of a file's code. The compiler begins a new one after 172 bytes, at the next instruction"""
@@ -144,15 +146,15 @@ class Program:
                 last = a
         return out
 
-    def stand_in(self, file):
-        """An object file with this file's part of the program"""
-        libraries = {b for s in self.sources[file] for c, b in self.modules[s].comments if c == 0x9f}
+    def stand_in(self, file, only=None):
+        """An object file with this file's part of the program, or with the parts {segment: (from, to)} of it"""
+        libraries = {b for s in self.sources[file] for c, b in self.modules[s].comments if c == 0x9f and only is None}
         out = [record(0x80, name(file + '.c'))]
         out += [record(0x88, b'\x80\x9f' + b) for b in (b'clib3s', b'math387s', b'emu387') if b in libraries]
         out.append(record(0x96, b''.join(map(name, ['', 'CODE', 'DATA', 'BSS', 'FLAT', 'DGROUP'] + SEGMENTS))))
-        size, externs = {}, list(self.wanted[file])
+        size, externs = {}, [] if only else list(self.wanted[file])
         for n, s in enumerate(SEGMENTS):
-            a, b = self.parts.get(s, {}).get(file, (0, 0))
+            a, b = only.get(s, (0, 0)) if only else self.parts.get(s, {}).get(file, (0, 0))
             if s == '_TEXT':            # without the zeros that the linker puts between two files
                 fixed = max((q + 4 for q in self.exe.fixups if a <= q < b), default=a)
                 while b > fixed and not self.code[b - 1 - self.code_base]:
@@ -223,11 +225,37 @@ class Program:
         for number, s in enumerate(SEGMENTS):
             if size[s][0] == size[s][1]:
                 continue
-            here = [(size[s][0], file + s)] + self.publics[file, s]
+            here = [x for x in self.publics[file, s] if size[s][0] <= x[0] < size[s][1]]
+            if not only:
+                here.insert(0, (size[s][0], file + s))
             for i in range(0, len(here), 25):
                 out.append(record(0x91, b'\x02' + bytes([number + 1])
                                   + b''.join(name(n) + struct.pack('<I', a - size[s][0]) + b'\0' for a, n in here[i:i + 25])))
         return b''.join(out + body + [record(0x8a, b'\0')])
+
+    def differ(self, file):
+        """Is something of our file's code not the program's?"""
+        if file in self.assembled:
+            start = self.parts['_TEXT'][file][0]
+            k, wrong = matchasm.differ(self.modules[file], start, start + len(self.modules[file].segment('_TEXT')[2]), self.map, self.symbols)
+            return k is not None or wrong
+        ends = self.map.ends()
+        return [f[0] for f in match.functions(self.modules[file]) if match.compare(self.modules[file], *f, self.exe, self.symbols, ends)]
+
+    def ours(self, file, module):
+        """Our object file, and stand-ins for what it leaves to the program: a segment that it has nothing in, or its CONTENT"""
+        size = {s: 0 for s in SEGMENTS}
+        for s, _, data in module.segments:
+            size[s] = size.get(s, 0) + len(data)
+        before = {}
+        for n in CONTENT.get(file, ()):
+            a = self.symbols[n]
+            before['_DATA'] = a, min(b for b in self.symbols.values() if b > a)
+        after = {s: self.parts[s][file] for s in SEGMENTS if file in self.parts.get(s, {}) and not size[s] and s != '_TEXT'}
+        after = {s: x for s, x in after.items() if x[0] < x[1]}
+        left = ['%d bytes of %s' % (b - a, s) for s, (a, b) in list(before.items()) + list(after.items())]
+        print('%s is ours%s' % (file, ', but for ' + ' and '.join(left) if left else ''))
+        return [self.stand_in(file, x) for x in [before] if x] + [module.raw] + [self.stand_in(file, x) for x in [after] if x]
 
 
 def wlink(objects):
@@ -281,9 +309,27 @@ def compare(ours, exe):
     header = struct.unpack_from('<I', ours, 0x3c)[0]
     print('size %d, the game has %d behind the %d of DOS/4GW Professional' % (len(ours), len(whole) or len(exe.data), begin))
     print('stub and header: %s' % ('the same' if ours[:header + 0xc4] == whole[:header + 0xc4] else 'different'))
-    for (base, a, size), (_, b, size2) in zip(mine.objects, exe.objects):
+    places = [sorted((a, f) for a, f in photex.table('objects.txt').items())] + [[]]
+    for s, starts in data.layout().items():
+        places[1] += [(a, f) for a, f in starts]
+    places[1].sort()
+    strings = [data.layout()[s] for s in ('CONST',)][0]
+    for (base, a, size), (_, b, size2), where in zip(mine.objects, exe.objects, places):
         wrong = [base + i for i, (x, y) in enumerate(zip(a, b)) if x != y]
-        print('object at %x: %d bytes, the game has %d; %d differ %s' % (base, size, size2, len(wrong), ' '.join('%x' % x for x in wrong[:12])))
+        # behind the 0 of a string, up to a multiple of 4, lies what was in the compiler's memory
+        filling = [x for x in wrong if strings[0][0] <= x < data.layout()['_DATA'][0][0] and 0 in a[x - base & ~3:x - base]]
+        print('object at %x: %d bytes, the game has %d; %d differ%s' % (
+            base, size, size2, len(wrong), ', %d of them filling behind strings' % len(filling) if filling else ''))
+        pointers = {q + k: q for q in exe.fixups for k in range(4)} if len(wrong) > len(filling) else {}
+        seen = set()
+        for x in sorted(set(wrong) - set(filling)):
+            q = pointers.get(x, x)
+            if q in seen or len(seen) > 40:
+                continue
+            seen.add(q)
+            i = bisect.bisect_right(where, (q, '~')) - 1
+            print('  %x in %s: %s' % (q, where[i][1], 'points to %x, there to %x' % (mine.fixups.get(q, 0), exe.fixups[q])
+                                      if q in exe.fixups else '%02x, there %02x' % (a[q - base], b[q - base])))
     a, b = pages(mine), pages(exe)
     print('fixups: %d of %d pages have the same ones, %d in the same order' % (
         sum(sorted(x[1]) == sorted(y[1]) for x, y in zip(a, b)), len(b), sum(x == y for x, y in zip(a, b))))
@@ -296,29 +342,31 @@ def main():
     folder = os.path.join(photex.ROOT, 'src', 'tv')
     sources = sorted(glob.glob(os.path.join(folder, '*.c')))
     modules = {}
-    for p in sources:           # /fpi is what the game was compiled with: the code of /fpi87, but the library of the emulator
-        modules.setdefault(match.flags(p).replace('/fpi87', '/fpi'), []).append(p)
+    for p in sources:
+        modules.setdefault(match.flags(p), []).append(p)
     groups, modules = modules, {}
     for options, paths in groups.items():
         for p, m, said in match.compile_all(paths, options):
             if m is None:
                 raise SystemExit('%s: %s' % (p, said))
             modules[os.path.basename(p)[:-2]] = m
+    assembled = set()
     for p, m, said in matchasm.assemble(sorted(glob.glob(os.path.join(folder, '*.asm')))):
         if m is None:
             raise SystemExit('%s: %s' % (p, said))
         modules[os.path.basename(p)[:-4]] = m
-    program = Program(modules)
-    objects = {f: program.stand_in(f) for f in program.files}
-    for p in sys.argv[1:]:
-        n = os.path.splitext(os.path.basename(p))[0]
-        places = [f for f in program.files if n in program.sources[f]]
-        if len(places) != 1 or len(program.sources[places[0]]) != 1:
-            raise SystemExit('%s: its functions are in %s, with those of %s' % (
-                p, ', '.join(places), ', '.join(sorted(set().union(*(program.sources[f] for f in places))))))
-        objects[places[0]] = modules[n].raw
-        print('%s is ours' % places[0])
-    said, exe = wlink([objects[f] for f in program.files])
+        assembled.add(os.path.basename(p)[:-4])
+    program = Program(modules, assembled)
+    objects = {f: [program.stand_in(f)] for f in program.files}
+    names = [os.path.splitext(os.path.basename(p))[0] for p in sys.argv[1:]]
+    if names == ['ready']:
+        names = [f for f in program.files if f in modules and program.sources[f] == {f} and not program.differ(f)]
+    for n in names:
+        if n not in program.files or program.sources[n] != {n}:
+            raise SystemExit('%s: its functions are not those of one object file' % n)
+        objects[n] = program.ours(n, modules[n])
+    print('%d of %d object files are ours' % (len(names), len(program.files)))
+    said, exe = wlink([o for f in program.files for o in objects[f]])
     bad = [line for line in said.splitlines() if 'undefined' in line or 'rror' in line or 'arning' in line]
     if bad or exe is None:
         raise SystemExit('\n'.join(bad[:30] or [said[-1000:]]))

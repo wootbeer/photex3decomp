@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int loginTime, zoom, plainPalette, loginAngle, lightZ, lightY, lightX, enemyCount, enemyTypeCount;
+extern int loginTime, zoom, plainPalette, lightZ, lightY, lightX, enemyCount, enemyTypeCount;
 void drawText();
 void popMatrix();
 void showPicture();
@@ -16,10 +16,16 @@ void setCameraMatrix();
 void pushTurnedMatrix();
 int missionBriefing(void);
 void typeText();
+int waitIdle();
+void drawClearText();
+void startMusic();
+void stopMusic();
+void matchPalette();
 int playFilm();
 void waitNoKey();
 
-extern unsigned char *frameBuffer, colorMap[256];
+extern unsigned char *frameBuffer, colorMap[256], currentPalette[768], colorTable[], pictureColors[256];
+extern char storyFilm[], missionFilm[], cdRomPath[];
 extern char callSign[], endFilm[], storyText[], endStoryText[];
 
 typedef struct { int startOfType[38], modelRadius, boxesAndWeapon[17], showOnBriefing, powerUpData[3]; char description[340]; } TYPE;
@@ -40,7 +46,9 @@ typedef struct { void *data; int changed; char name[16]; } TEXTURE;
 extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag, quitFlag, finishing, gameTime,
     skyHeight, shipPitch, shipBank, airKills, greenKills, groundKills, hasSky, fireButton, shieldTime, shield, cameraBank, cameraHeading, cameraPitch,
     tunnelsFound[];
-extern char keys[128], briefingFile[];
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+extern char keys[128];
+extern LEVEL currentLevel;
 void clearObjects();
 void setCamera();
 int playSoundAt();
@@ -67,6 +75,8 @@ void initPowerUps();
 void freeModel();
 void animateTextures();
 int textWidth();
+
+int loginAngle = 0;
 
 void recolorPicture(void)
 {
@@ -447,7 +457,7 @@ void debriefing(void)
     TEXTURE t;
 
     freeEnemyModels();
-    if (!strcmp(briefingFile, "null.txt"))
+    if (!strcmp(currentLevel.briefingFile, "null.txt"))
         return;
     setMenuScreen();
     f = openFile("art", "brief.raw", "rb");
@@ -456,7 +466,7 @@ void debriefing(void)
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
-    f = openFile("data", briefingFile, "rt");
+    f = openFile("data", currentLevel.briefingFile, "rt");
     if (!f)
         fatalError("Cannot find descr!");
     fscanf(f, "%s\n", name);
@@ -588,7 +598,7 @@ int missionBriefing(void)
     int time, lines;
     char picture[20];
 
-    if (!strcmp(briefingFile, "null.txt"))
+    if (!strcmp(currentLevel.briefingFile, "null.txt"))
         return 0;
     setMenuScreen();
     f = openFile("art", "brief.raw", "rb");
@@ -597,10 +607,10 @@ int missionBriefing(void)
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
-    f = openFile("data", briefingFile, "rt");
+    f = openFile("data", currentLevel.briefingFile, "rt");
     if (!f)
         fatalError("Cannot find descr!");
-    size = fileSize("data", briefingFile);
+    size = fileSize("data", currentLevel.briefingFile);
     fscanf(f, "%s\n", name);
     fscanf(f, "%s\n", picture);
     if (!strcmp(name, "aliensh.bin"))
@@ -812,6 +822,109 @@ int loginScreen(void)
     strcpy(pilotName, s.pilot);
     strcpy(callSign, s.name);
     return 1;
+}
+
+/* Changes the screen's colours to those of the game's palette */
+void matchPalette(unsigned char *to)
+{
+    int i, r, n, g, b;
+
+    for (i = 0; i < 256; i++) {
+        r = currentPalette[i * 3];
+        g = currentPalette[i * 3 + 1];
+        b = currentPalette[i * 3 + 2];
+        pictureColors[i] = lightTable[colorTable[(r / 16 << 10) + (g / 16 << 5) + b / 16]];
+    }
+    n = screenWidth * screenHeight;
+    for (i = 0; i < n; i++)
+        to[i] = pictureColors[to[i]];
+}
+
+/* Shows a text, letter by letter, on a picture */
+void typeText(char *name, char *picture, int noFade)
+{
+    char s[20];
+    int last, size, now, x, y, c;
+    FILE *f;
+
+    f = openFile("data", name, "rb");
+    if (!f) {
+        f = openFile(cdRomPath, name, "rb");
+        if (!f)
+            return;
+    }
+    size = fileSize("data", name);
+    showPicture(picture);
+    if (!noFade)
+        matchPalette(frameBuffer);
+    last = readTimer();
+    x = 8;
+    y = 8;
+    now = gameTime = 0;
+    for (;;) {
+        waitIdle();
+        readJoystickButtons();
+        if (now != -1) {
+            c = getc(f);
+            size--;
+            if (size < 0)
+                c = -1;
+            if (c != 10) {
+                sprintf(s, "%c", c);
+                drawClearText(s, x, y);
+                x += textWidth(s);
+            } else {
+                x = 8;
+                y += 8;
+            }
+        }
+        flipFrame();
+        now = readTimer();
+        c = (now - last) / 18;
+        frameTime = c;
+        if (frameTime > 0x4000)
+            frameTime = 0x4000;
+        gameTime += frameTime;
+        last = now;
+        if (keys[1])
+            break;
+        if (keys[fireKey])
+            break;
+        if (fireButton == 1) {
+            fireButton = -1;
+            break;
+        }
+        if (keys[28])
+            break;
+        if (noFade) {
+            if (gameTime > 10 << 16)
+                break;
+        } else if (gameTime > 45 << 16)
+            break;
+    }
+    fclose(f);
+    waitNoKey();
+}
+
+/* The films before a mission */
+void playMissionFilms(void)
+{
+    int music;
+
+    if (cinemaFlag) {
+        if (strcmp(storyFilm, "null")) {
+            stopMusic();
+            music = musicFlag;
+            musicFlag = 0;
+            startMusic();
+            playFilm("", storyFilm);
+            stopMusic();
+            musicFlag = music;
+            startMusic();
+        }
+        if (strcmp(missionFilm, "null"))
+            playFilm("", missionFilm);
+    }
 }
 
 void playEndFilm(void)

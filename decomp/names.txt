@@ -1,6 +1,7 @@
 # Where the names come from: game address name (sure, likely or a guess): why. "its code": from what it does.
 # The names are ours unless a text, a menu or a file of the games has them; the manuals and the games gave the words.
 
+tv 10010 unusedZero (guess): returns 0, nothing calls it; the only function of the first object file
 tv 10250 recolorTexture (sure): maps a texture without a palette of its own to the level's
 tv 107a0 setTexture (sure): command of a model: finds or loads the texture
 tv 10880 scaleTextureCorners (sure): u, v for a 64x64 texture within a 256x256 page
@@ -346,6 +347,7 @@ tv 2f920 fillRectangle (sure): its code
 tv 2f9d0 drawBox (sure): filled, with a border
 tv 2fb50 freeCockpit (likely): empty; called at the end of the program and of loadCockpit
 tv 2fb60 copyCockpit (sure): copies the spans of statbar.raw to the screen, 320 wide
+tv 2fbc0 drawCockpitPicture (sure): copyCockpit at 320 across, otherwise copyCockpitDouble; drawCockpit has a copy in place
 tv 2fbd0 copyCockpitDouble (sure): the same twice as wide
 tv 2fc40 drawTextCentered (sure): small text in the middle of a field of the cockpit
 tv 301b0 showStatus (sure): manual: Backspace "Mission and weapons status"
@@ -570,6 +572,8 @@ tv 4c9e0 initNet (sure): "Net play flag is : %d"
 tv 4cba0 freeNet (sure): frees the ships' models
 tv 4cc00 packetLength (sure): "Bad packet size!"
 tv 4cc70 sendToAll (sure): its code
+tv 4ccb0 nextPacket (sure): a good packet or 0; handlePackets has a copy in place
+tv 4ccd0 receiveMessage (likely): shows the text behind the number and keeps it in lastMessage; nothing calls it
 tv 4cd10 receivePosition (sure): its code
 tv 4cdc0 sendPosition (sure): eight times a second
 tv 4cea0 receiveShot (sure): fires another player's weapon
@@ -625,10 +629,18 @@ tv 4fd00 findArgument (sure): number of the word on the command line
 tv 4fd70 initCommit (sure): "COMMIT: Communicating on vector"
 tv 4fe20 receivePacket (sure): asks COMMIT's driver for a packet and checks its sum
 tv 4fed0 sendPacket (sure): hands a packet to COMMIT's driver
+tv 4ff60 receiveSync (likely): a packet that begins with 12345678 gives the number after it
+tv 4ffa0 sendSync (likely): 12345678 and a number, to one player
+tv 4ffd0 waitForSync (likely): until this player has sent 1
+tv 50020 syncWithFirst (likely): sends 1 to the first player every second until it answers 2
+tv 500c0 dropPackets (likely): reads packets for up to a second and forgets them
+tv 500f0 syncPlayers (likely): the first player waits for all others and answers them; nothing calls it
+tv 501d0 addToChecksum (likely): one byte more in the sum of checksum; nothing calls it
 tv 501f0 checksum (sure): CRC-16 of a packet
 tv 50230 allocDosMemory (sure): DPMI function 100h
 tv 502b0 writePcxLine (sure): a line of the screen without runs
 tv 51ee4 remove (sure): C library: only calls unlink
+tv 521fc clock (sure): the library's
 tv 64cd0 zoom (sure): "Zoom : %f"
 tv 64cd4 shipFlies (sure): 0: moveFreely moves the player and not flyShip
 tv 64cd8 viewDistance (sure): of the camera from the ship
@@ -636,15 +648,18 @@ tv 64cdc viewPitch (sure): of the outside view
 tv 64ce0 viewBank (guess): saved and reset with the other two
 tv 64ce4 viewHeading (sure): its code
 tv 64ce8 chaseView (sure): manual: B toggle chase view; the ship is drawn when set
+tv 64cec unusedView (guess): 0; nothing uses it
 tv 64cf0 developerFlag (likely): shows zoom/sector/level, makes the player invulnerable, F1 ends the level
 tv 64cf8 joystickDead (sure): how far the stick may be from its centre and count as centred
 tv 64cfc crossHairFlag (sure): manual: X toggle cross hair; target.bin is drawn when set
 tv 64d00 throttle (sure): "Throttle Status"
+tv 64d04 unreadShip (guess): resetView sets it to 1 next to shipFlies; nothing reads it
 tv 64d08 longRangeRadar (sure): manual: TAB
 tv 64d0c mouseFound (sure): its code
 tv 64d10 mouseX (sure): its code
 tv 64d14 mouseY (sure): its code
 tv 64d18 mouseButtons (likely): its code
+tv 64d30 unreadEnd (guess): resetView clears it with levelFinished, which is next to it; nothing reads it
 tv 64d34 levelFinished (sure): ends playLevel with the debriefing
 tv 64d3c cockpitMode (sure): manual: C "Cockpit display on/off"
 tv 64d40 briefing (likely): set while the world is drawn for a briefing: no fog, nothing picked up
@@ -676,12 +691,14 @@ tv 64e14 gameRunning (sure): there is a game to resume
 tv 64e1c musicStarted (likely): set by startMusic
 tv 64e20 invincibleCheat (likely): keeps the shield full; turned over by a key in the list of cheats; manual "TRISHLD" gives a full shield
 tv 64e24 hoverCheat (likely): set by a cheat code; the ship may stand still
+tv 64e28 unusedCheat (guess): 0; nothing uses it
 tv 64e2c levelRunning (sure): set while playLevel runs
 tv 64e30 showSoundFlag (sure): has drawSoundWave called
 tv 64e34 burnCheat (likely): set by a cheat code; for the afterburner
 tv 64e38 showFrameRate (sure): has showFloat(frame time) called
 tv 64e3c graphicsStarted (guess): set in main just before finding the video mode
 tv 64e64 flatModels (likely): draws models without textures
+tv 64e68 unusedModel (guess): 0; nothing uses it
 tv 64e6c svgaFlag (sure): "SVGA enabled!" if memory is over 3000000
 tv 64e70 bigMemory (sure): memory over 8000000
 tv 64e74 largeCacheSize (sure): 64
@@ -692,6 +709,7 @@ tv 64e84 largeCache (sure): aligned
 tv 64e88 smallCache (sure): aligned
 tv 64e8c nextSmall (sure): its code
 tv 64e90 nextLarge (sure): its code
+tv 64e94 unusedTexture (guess): 0; nothing uses it
 tv 64e98 cheatLength (sure): how many keys of the cheat code were typed
 tv 64e9c cheatCodes (sure): scan codes of the cheat codes
 tv 64f0c developerStep (sure): how much of NACHOS was typed (makes a developer of the player)
@@ -702,10 +720,11 @@ tv 64f1c turnPitch (sure): its code
 tv 64f20 turnBank (sure): its code
 tv 64f24 turnHeading (sure): its code
 tv 64f28 shieldHitTime (sure): time in the shield's animation, -1 none
+tv 64f2c unusedShip1 (guess): 0; nothing uses it
 tv 64f30 shipBlink (sure): alternates while 7cf4c runs
 tv 64f34 crossWave (likely): counts between 32 and 63 and back
 tv 64f38 crossWaveStep (likely): 1 or -1
-tv 65770 fontWidths (sure): small font from character 0: textWidth uses [c][0]
+tv 64f3c unusedShip2 (guess): 0; nothing uses it
 tv 65f70 smallFont (sure): 64 bytes a letter from ' ': width, then 8 rows
 tv 67770 plainPalette (sure): the level's palette is vga.act
 tv 67774 modelCommands (sure): table of functions by command number
@@ -731,6 +750,7 @@ tv 67b28 spreadSide (sure): its code
 tv 67b3c lastMissileTarget (sure): its code
 tv 67b40 missileWing (sure): its code
 tv 67b44 nextPart (sure): its code
+tv 67b4c unusedMatrix (guess): 0; nothing uses it
 tv 67b50 screenSelector (sure): its code
 tv 67b58 screenBank (sure): its code
 tv 67b5c vesaFlag (sure): its code
@@ -759,6 +779,7 @@ tv 68190 radarX (sure): its code
 tv 68194 radarY (sure): its code
 tv 68198 radarWidth (sure): its code
 tv 6819c radarHeight (sure): its code
+tv 681a0 unusedRadarPlaces (guess): 20 and -20 in pairs; nothing uses it
 tv 681b8 powerUpBlipColor (sure): "Pulsing Blue Blips"
 tv 681bc powerUpBlipStep (sure): its code
 tv 681c0 mouseQueueEnd (sure): where mouseEvent puts the next press, 0 to 31
@@ -775,6 +796,7 @@ tv 682bc screenShotNumber (sure): vel%s.pcx
 tv 682c0 gameSpeed (sure): -turbo 1.5, -hyper 2
 tv 682c4 saveSlot (sure): slot last saved to or restored from
 tv 682c8 clearAsked (sure): the main loop clears the screen when set
+tv 682cc unusedGame (guess): 0; nothing uses it
 tv 682d0 messageTime (sure): time left for the message
 tv 682d4 difficultyNames (sure): its code
 tv 682e4 tintColors (likely): palette indexes for tinting
@@ -794,13 +816,16 @@ tv 684dc joystickActionButtons (sure): addresses of buttonFire...
 tv 684ec joystickButtonNames (sure): its code
 tv 68510 atTunnel (sure): this square is a tunnel's mouth
 tv 68514 powerUpModelNames (sure): its code
+tv 68544 powerUpNames (sure): after the names of the models, what each is called; nothing uses it
 tv 68574 demoRecording (sure): its code
 tv 68578 demoPlaying (sure): its code
 tv 6857c demoTime (sure): its code
 tv 68580 demoLength (sure): its code
 tv 68584 demoKeysFrom (sure): its code
 tv 68588 demoKeysTo (sure): its code
+tv 6858c unusedDemo (guess): 0; nothing uses it
 tv 68a08 podCount (sure): its code
+tv 68a0c podNames (sure): "startup.pod", "share.pod"; nothing uses it
 tv 68a14 loginAngle (sure): its code
 tv 68a18 filmPicture (sure): 64000, allocated only
 tv 68a1c filmBlock (sure): one piece of the file
@@ -816,16 +841,16 @@ tv 68a84 positionClock (sure): its code
 tv 68a88 trackedPlayer (sure): -2 own base, -1 enemy base
 tv 68a8c infoClock (sure): its code
 tv 68a90 showRankingsFlag (sure): manual: S "See everyone's statistics"
+tv 68a94 unusedNet (guess): 0; nothing uses it
 tv 68a98 smokeClock (sure): its code
 tv 68a9c chosenShipAngle (sure): its code
 tv 68aa0 commitReady (sure): its code
 tv 68aa4 crcTable (sure): its code
-tv 68ccc argCount (likely): its code
-tv 68cd0 gameArgv (guess): compared with -hyper, -turbo
+tv 68ccc _argc (sure): the library's, module argcv386
+tv 68cd0 _argv (sure): the library's, module argcv386
 tv 691e4 cdRomPath (sure): from cdrom.ini
 tv 69234 missionTitle (sure): its code
 tv 6925c missionFile (sure): .vox file chosen
-tv 69290 faceTexture (sure): u, v of the first four vertices
 tv 7cb04 ship (sure): position, angles and matrix of the player's ship
 tv 7cb10 shipPitch (sure): its code
 tv 7cb14 shipBank (sure): its code
@@ -840,10 +865,7 @@ tv 7cb38 shipRightZ (sure): its code
 tv 7cb3c shipUpZ (sure): its code
 tv 7cb40 shipForwardZ (sure): its code
 tv 7cb44 currentPalette (sure): [256][3]
-tv 7ce14 skySwitches (guess): its code
 tv 7ce44 keys (sure): by scan code
-tv 7ce60 keyEnter (sure): keys[28]
-tv 7ce75 keyN (sure): keys[0x31]
 tv 7cec4 maxMonoSpeed (sure): from limitMixSpeed
 tv 7cec8 lowestThrottle (likely): the throttle doesn't go below it
 tv 7cecc freeMemory (sure): from checkMemory
@@ -881,9 +903,7 @@ tv 7cf7c turnSpeedBank (likely): its code
 tv 7cf80 turnSpeedHeading (likely): its code
 tv 7cf84 viewHeight (sure): of the window the game is drawn in
 tv 7cf88 viewWidth (sure): its code
-tv 7cf8c velocityX (sure): its code
-tv 7cf90 velocityY (sure): its code
-tv 7cf94 velocityZ (sure): its code
+tv 7cf8c velocity (sure): the ship's; a VEC: every user matches with it, and facesTunnel gives its address to unitVectorFloat
 tv 7cf98 viewBottom (sure): its code
 tv 7cf9c viewTop (sure): its code
 tv 7cfa0 lineFunction (sure): the function that draws one line of a polygon
@@ -920,7 +940,6 @@ tv 92974 depthRows (sure): rows of the depth buffer
 tv 93574 lightTable (sure): [light][colour]
 tv 94574 fogTableNear (likely): the first 256 bytes before fogTable
 tv 94674 fogTable (sure): [16][256]
-tv 95574 fogTableLast (likely): the last row of the fog table
 tv 95674 fogTableEnd (likely): a copy after it
 tv 95774 bigFontWidths (sure): font.ndx
 tv 95b74 plainTable (likely): identity table of 256 bytes
@@ -988,6 +1007,7 @@ tv bd3b0 soundBuffer (sure): the one the card plays
 tv bd3b4 mixBufferMemory (sure): its code
 tv bd3c4 enemyModels (sure): its code
 tv bd7ac liveEnemies (sure): its code
+tv bdf7c enemyTypeList (sure): what enemyTypes points to: 50 of 580 bytes; loadEnemies stops at more
 tv c50c4 enemyList (likely): 90000 bytes: 500 of 180
 tv db054 targetsLeft (sure): those that have to be destroyed
 tv db058 levelEnemyCount (sure): before any were added
@@ -1010,7 +1030,6 @@ tv dc394 callSign (sure): its code
 tv dc3bc pilotName (sure): its code
 tv dc3e4 messageText (sure): its code
 tv dc434 highScores (sure): its code
-tv dc448 bestCallSign (sure): highScores[0].call
 tv dc54c lastSave (sure): header of the last save
 tv dc5bc levelPlanets (likely): first number in the mission's list, "Paused %d-%d"
 tv dc7bc levelNames (sure): its code
@@ -1024,11 +1043,11 @@ tv dddf8 newHighScore (sure): set if the pilot is the first
 tv dddfc highScoreRank (sure): place among the five, -1 none
 tv dde00 levelNumber (sure): index of the current level
 tv dde04 levelCount (sure): number of levels in the mission
+tv dde08 unreadShield (guess): resetView clears it after shield; nothing reads it
 tv dde0c saveFile (sure): saved game being restored
 tv dde10 wordsOfWisdom (sure): "Words of Wisdom from %s"
 tv dde34 goalCode (sure): in brackets after the goal's text: TGT, TUN...
 tv dde84 cockpitPicture (sure): statbar.raw
-tv e2de8 tunnelMouthsBase (guess): its code
 tv e2e84 cockpitSpans (sure): its code
 tv e34c4 menuItems (sure): its code
 tv e3500 menuPage (sure): its code
@@ -1037,10 +1056,6 @@ tv e3508 menuItemCount (sure): its code
 tv e350c menuChoice (sure): its code
 tv e3510 menuTitle (sure): its code
 tv e3544 currentLevel (sure): its code
-tv e3548 briefingFile (sure): first name in the level file
-tv e3610 levelSky (sure): names[4]
-tv e3638 levelSkyPalette (sure): names[5]
-tv e36b0 levelMusic (sure): song of the level
 tv e3750 levelPowerUps (sure): currentLevel.names[12]
 tv e3778 levelTextureAnims (sure): names[13]
 tv e37c8 levelLightX (sure): its code
@@ -1060,7 +1075,6 @@ tv e388c endStoryText (sure): story[4]
 tv e38b4 mouthTextures (sure): its code
 tv e44b4 tunnelsFound (sure): "Tunnels found : %d%%"
 tv e44dc tunnelFiles (likely): e450c less 48: the record from its name on
-tv e450c tunnels (sure): its code
 tv f2d34 tunnelSections (sure): its code
 tv ff91c tunnelTextureList (sure): its code
 tv 10111c barrierSection (sure): copy of the section for the barrier over a mouth
@@ -1105,11 +1119,9 @@ tv 1050c4 firstLine (sure): its code
 tv 1050d4 goalText (sure): "Current objective : %s"
 tv 1050fc weaponText (sure): its code
 tv 105124 goals (sure): the .nav file's points
-tv 105130 missionGoals (sure): the parts of the level's mission
 tv 1065a4 previousMusic (sure): song to go back to after the boss
 tv 1065b8 goalCount (sure): its code
 tv 1065bc jumpPointBox (sure): its code
-tv 1065e0 jumpPointSize (sure): its code
 tv 1065f0 jumpPointModel (sure): jump-pnt.bin
 tv 1065f4 goalDistance (sure): its code
 tv 1065f8 currentGoal (sure): index of the current objective; "Stage %d-%d"
@@ -1123,7 +1135,6 @@ tv 1099bc demoRecords (sure): its code
 tv 1129e4 outsideLevel (sure): the level kept while in a tunnel
 tv 112d54 tunnelNumber (sure): the tunnel entered
 tv 112d64 pods (sure): its code
-tv 112dc8 podFiles (likely): its code
 tv 1133e4 pictureColors (sure): its code
 tv 1134e4 loginTime (sure): its code
 tv 1134f4 filmSoundHalf (sure): its code
@@ -1138,9 +1149,6 @@ tv 113944 lastMessage (sure): manual: L "Display last message received"
 tv 113994 flyBys (sure): its code
 tv 1139d4 players (sure): its code
 tv 113a18 netGameKind (sure): game in the record of player 1
-tv 113a1c netLevel (sure): level name in the record of player 1
-tv 113a30 basePlaces (sure): its code
-tv 113a48 basesDestroyed (sure): its code
 tv 113db4 netLevelPlaying (sure): its code
 tv 113ddc playerModels (sure): its code
 tv 113dfc hitPauses (sure): time in which a player cannot be hit again

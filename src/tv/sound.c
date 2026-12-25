@@ -1,9 +1,9 @@
-/* wcc386 /4s /oatx /oe=17 /fpi87 /fp3 /zq */
+/* wcc386 /4s /oatx /oe=17 /fpi /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
-extern int showModFlag, windowsFlag, musicStarted, soundPhase, backfillMode, soundBusy, maxMonoSpeed, maxStereoSpeed, songPosition, songRow, digpakPending, mixBufferAt,
-    soundBufferHalf, soundCard, mixBufferFilled;
+extern int showModFlag, windowsFlag, musicStarted, maxMonoSpeed, maxStereoSpeed, songPosition, songRow, digpakPending,
+    mixBufferAt, soundBufferHalf, soundCard, mixBufferFilled;
 void drawText();
 void editLine();
 void loadMod();
@@ -20,8 +20,8 @@ void endOfSongMenu();
 
 extern struct { short at, segment, size, pending, pendingSegment, speed; } *digpakSound;
 extern char *soundBuffer;
-extern char *soundCardNames[10], *mixBuffer;
-extern int stereoSpeeds[10], monoSpeeds[10];
+extern char *mixBuffer;
+
 extern short *digpakSemaphore;
 
 extern char keys[128];
@@ -31,6 +31,15 @@ extern char keys[128];
 typedef struct { unsigned short selector, segment; } DOSBLOCK;
 extern DOSBLOCK digpakSoundMemory, soundBufferMemory, mixBufferMemory;
 DOSBLOCK allocDosMemory(int size);
+
+int soundPhase = -1, backfillMode = 1, soundBusy = 0;
+char *soundCardNames[10] = {
+    "Aria, Sierra Semiconductor", "Advanced Gravis UltraSound", "No digital sound card", "ProAudio Spectrum 16",
+    "ProAudio Spectrum 8", "Sound Blaster 16", "SoundBlaster CLONE", "SoundBlaster, Creative Labs", "Sound Blaster Pro",
+    "Default"
+};
+int stereoSpeeds[10] = { 22050, 22050, 11025, 22050, 22050, 22050, 22050, 11025, 11025, 22050 };
+int monoSpeeds[12] = { 22050, 44100, 11025, 22050, 22050, 44100, 22050, 22050, 22050, 22050, 0, 0 };
 
 void callDigpak(union REGS *r)
 {
@@ -418,32 +427,25 @@ void endOfSongMenu(void)
 {
 }
 
-void soundDebugMenu(void)
+/* Called by the timer: goes on with the sound if the driver is free. The game calls stopDigpak here, where the compiler
+   would copy it in place; what kept it from that is not known, so it is called through its address */
+void soundTick(void)
 {
-    char s[80];
-    int music = musicFlag, sound = soundFlag;
-
-    waitNoKey();
-    clearFrame();
-    do {
-        clearFrame();
-        drawText("Module/Sound debug menu", 0, 0);
-        drawText("1. Load Module", 0, 16);
-        drawText("2. Sample testing", 0, 24);
-        flipFrame();
-        switch (readKey() & 255) {
-        case '1':
-            clearFrame();
-            editLine(s, 40, 0, 0, "Mod file : ");
-            loadMod(s);
-            startMusic();
-            break;
-        case '2':
-            testSamples();
-            break;
+    if (musicStarted && !*digpakSemaphore) {
+        soundBusy++;
+        if (soundBusy == 1) {
+            if (musicFlag || soundFlag) {
+                if (backfillMode)
+                    feedBackfill();
+                else
+                    feedPolled();
+            } else
+                (*stopDigpak)();
         }
-    } while (!keys[1]);
-    waitNoKey();
-    musicFlag = music;
-    soundFlag = sound;
+        soundBusy--;
+    }
+}
+
+void endOfStartMusic(void)
+{
 }

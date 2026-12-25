@@ -40,16 +40,50 @@ def order(name):
     return h % 241
 
 
+def statements(text):
+    """What stands outside of functions, without its values"""
+    at, depth, start, value, out = 0, 0, 0, None, ''
+    while at < len(text):
+        c = text[at]
+        if value is None and c == '=' and not depth:
+            value = at
+        elif c in '{([':
+            if c == '{' and not depth and value is None and out.rstrip().endswith(')'):     # a function
+                level = 0
+                while True:
+                    level += (text[at] == '{') - (text[at] == '}')
+                    at += 1
+                    if not level:
+                        break
+                out = ''
+                continue
+            depth += 1
+        elif c in '])}':
+            depth -= 1
+        elif c in ',;' and not depth:
+            value = None
+        if value is None:
+            if c == ';' and not depth:
+                yield ' '.join(out.split())
+                out = ''
+            else:
+                out += c
+        at += 1
+
+
 def declarations(text):
-    """[(name, type as written, open array?)] of the variables that a file declares outside of functions"""
+    """[(name, type as written, open array?)] of the variables that a file declares or defines outside of functions"""
     text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
     text = re.sub(r'^\s*#(?:[^\n]*\\\n)*[^\n]*', '', text, flags=re.M)
     text = re.sub(r'"(?:\\.|[^"\\])*"', '""', text)
+    text = re.sub(r"'(?:\\.|[^'\\])+'", '0', text)
     out = []
-    for m in re.finditer(r'\bextern\b\s*((?:[^;{]|\{(?:[^{}]|\{[^{}]*\})*\})*);', text):
-        d = ' '.join(m[1].split())
+    for d in statements(text):
+        d = re.sub(r'^(?:extern|static)\s+', '', d)
+        if not d or d.startswith('typedef'):
+            continue
         body = re.match(r'(?:struct|union)\s*\w*\s*\{(?:[^{}]|\{[^{}]*\})*\}', d)
-        base = body[0] if body else re.match(r'(?:(?:unsigned|signed|short|long|const|volatile|struct|union)\s+)*\w+', d)[0]
+        base = body[0] if body else re.match(r'(?:const\s+)?(?:(?:(?:unsigned|signed|short|long)\b\s*)+(?:(?:int|char)\b)?|(?:(?:struct|union)\s+)?\w+)', d)[0]
         rest, depth, parts = d[len(base):], 0, ['']
         for c in rest:
             depth += (c in '([') - (c in ')]')
@@ -59,7 +93,7 @@ def declarations(text):
                 parts[-1] += c
         for p in parts:
             n = re.search(r'\w+', p)
-            if n and not re.match(r'[\s*]*\w+\s*\(', p):
+            if n and not re.match(r'[\s*\w]*\w\s*\(', p):
                 out.append((n[0], (base if len(base) < 60 else 'struct') + ' ' + p.strip(), bool(re.match(r'[\s*(]*\w+\s*\[\s*\]', p))))
     return out
 
@@ -82,7 +116,7 @@ def sizes():
             q = os.path.join(work, os.path.basename(p))
             with open(q, 'w', encoding='latin1') as f:
                 f.write(text)
-                f.write('\nint data_sizes[] = {%s, 0};\n' % ',\n'.join('sizeof(%s)' % (n + '[0]' * o) for n, _, o in found))
+                f.write('\nint data_sizes[] = {%s 0};\n' % '\n'.join('sizeof(%s),' % (n + '[0]' * o) for n, _, o in found))
             jobs.append((q, found))
         for (q, found), (_, modules, said) in zip(jobs, match.compile_all([q for q, _ in jobs], '/4s /od /zq')):
             if not modules:
@@ -92,6 +126,16 @@ def sizes():
             values = data[-4 * len(found) - 4:]
             for n, (name, kind, is_open) in enumerate(found):
                 out[name][os.path.basename(q)] = int.from_bytes(values[4 * n:4 * n + 4], 'little'), kind, is_open
+    for p in glob.glob(os.path.join(folder, '*.asm')):
+        name = None
+        for line in open(p, encoding='latin1'):
+            m = re.match(r'(\w*)\s+(d[bwd])\s+(?:(\d+) dup)?', line)
+            if m and (m[1] or name):
+                name = m[1] or name
+                size = {'db': 1, 'dw': 2, 'dd': 4}[m[2]] * int(m[3] or 1) + out[name].get(os.path.basename(p), (0,))[0]
+                out[name][os.path.basename(p)] = size, m[2], False
+            elif line.startswith('_DATA   ends'):
+                break
     return out
 
 
@@ -217,6 +261,11 @@ def compare(paths):
                     if there != symbols[target] + int.from_bytes(ours[at:at + 4], 'little'):
                         print('    %x points to %s, there to %x' % (begin + at, target, there))
             other = [k for k in range(len(ours)) if k not in pointers and ours[k] != image[begin - base + k]]
+            if segment == 'CONST':      # behind the 0 of a string, up to a multiple of 4, lies what was in the compiler's memory
+                filling = [k for k in other if 0 in ours[k & ~3:k]]
+                other = [k for k in other if k not in filling]
+                if filling:
+                    print('    %d bytes of filling behind strings differ' % len(filling))
             if other:
                 print('    %d bytes differ, the first at %x' % (len(other), begin + other[0]))
 

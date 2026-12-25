@@ -18,8 +18,8 @@ void freeModel();
 void sendPowerUpTaken();
 void resetWeapons();
 
-extern int *powerUpModels[12];
-extern char *powerUpModelNames[12];
+extern int *powerUpModels[100];
+
 extern struct { int have, guns; } weapons[23];
 
 typedef struct { VEC at; int kind, size, time; } POWERUP;
@@ -30,9 +30,14 @@ MODELBOX measureModel(int *);
 
 typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
 
-void initPowerUps(void)
-{
-}
+char *powerUpModelNames[12] = {
+    "powerlas.bin", "powerpla.bin", "powerant.bin", "powermis.bin", "powergmi.bin", "powersup.bin", "powershe.bin",
+    "powervis.bin", "powerinv.bin", "powerfir.bin", "powerzap.bin", "powercan.bin"
+};
+char *powerUpNames[12] = {
+    "Laser", "Plasma", "Ion Burst", "Missile", "Guided Missile", "Super Missile", "Shield Restore", "Invisibility",
+    "Invincibility", "Smart Bomb", "Afterburner", "Energy can"
+};
 
 void loadPowerUpModels(void)
 {

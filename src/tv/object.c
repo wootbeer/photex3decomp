@@ -44,7 +44,7 @@ extern char shadowPicture[4096];
 typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
 extern SHADOWED shadows[64];
 typedef struct { int command, count, normalX, normalY, normalZ, distance, v[3]; } FACE;
-extern struct { int u, v, unknown[6]; } faceTexture[4];
+extern VERTEX vertices[];
 extern char *texturePage;
 
 void initObjects(void)
@@ -294,14 +294,14 @@ void drawShadow(SHADOWED *o)
     v.y -= o->at.y;
     v.z -= o->at.z;
     worldToView(3, &v);
-    faceTexture[0].u = 0xfb0000;
-    faceTexture[0].v = 0x40000;
-    faceTexture[1].u = 0x40000;
-    faceTexture[1].v = 0x40000;
-    faceTexture[2].u = 0x40000;
-    faceTexture[2].v = 0xfb0000;
-    faceTexture[3].u = 0xfb0000;
-    faceTexture[3].v = 0xfb0000;
+    vertices[0].texture[0] = 0xfb0000;
+    vertices[0].texture[1] = 0x40000;
+    vertices[1].texture[0] = 0x40000;
+    vertices[1].texture[1] = 0x40000;
+    vertices[2].texture[0] = 0x40000;
+    vertices[2].texture[1] = 0xfb0000;
+    vertices[3].texture[0] = 0xfb0000;
+    vertices[3].texture[1] = 0xfb0000;
     t.loaded = 0;
     strcpy(t.name, "shadow.raw");
     setTexture(&t);

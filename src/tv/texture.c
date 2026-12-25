@@ -1,19 +1,26 @@
 #include "game.h"
 
 /* declared by address */
-extern int graphicsStarted, bigMemory, largeCacheSize, smallCacheSize, nextSmall, nextLarge, plainPalette, freeMemory, textureV, textureU, cacheSize, smallTexture;
+extern int graphicsStarted, plainPalette, freeMemory, textureV, textureU, cacheSize, smallTexture, clippedCount;
 
 typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
 extern TEXTURE textures[576];
 extern void *texturePage;
-extern void *smallCacheMemory, *largeCacheMemory;
 
+extern VERTEX clippedFace[];
 typedef struct { int part, name[4]; unsigned char *data; int u, v; } PICTURE;
 extern unsigned char colorMap[256];
 
-extern unsigned char *largeCache, *smallCache, textureRows[1024], colorTable[32][32][32], currentPalette[256][3];
+extern unsigned char textureRows[1024], colorTable[32][32][32], currentPalette[256][3];
 
 int fileSize(char *, char *);
+
+int bigMemory = 0, largeCacheSize = 64, smallCacheSize = 512;
+void *largeCacheMemory = 0;
+void *smallCacheMemory = 0;
+unsigned char *largeCache = 0;
+unsigned char *smallCache = 0;
+int nextSmall = 1, nextLarge = 0, unusedTexture = 0;
 
 void allocTextureCache(void)
 {
@@ -215,4 +222,19 @@ again:
     textureV = textures[p[1] - 1].v;
     smallTexture = textures[p[1] - 1].part;
     return p + 6;
+}
+
+/* Pictures of 64 x 64 in one of 256 x 256: textureU and textureV say which */
+void scaleTextureCorners(void)
+{
+    int i;
+    VERTEX *p;
+
+    if (smallTexture) {
+        p = clippedFace;
+        for (i = 0; i < clippedCount; i++, p++) {
+            p->texture[0] = p->texture[0] / 4 + textureU;
+            p->texture[1] = p->texture[1] / 4 + textureV;
+        }
+    }
 }

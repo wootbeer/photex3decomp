@@ -1,10 +1,10 @@
 #include "game.h"
 
 /* declared by address */
-extern int powerUpCount, netGameKind, frameClock, ownSuicides, ownKills, netLevelNumber, consolePlayer, commitPlayers, packetFrom, packetBad,
-    chaseView, netFlag, levelRunning, typingMessage, chosenShip, playerNumber, playerCount, positionClock, trackedPlayer, infoClock, showRankingsFlag, smokeClock,
-    shipPitch, shipBank, shipHeading, netGame, shieldTime, shield, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, velocityX, velocityY, velocityZ,
-    penColor, frameBuffer;
+extern VEC velocity;
+extern int powerUpCount, frameClock, ownSuicides, ownKills, netLevelNumber, consolePlayer, commitPlayers, packetFrom, packetBad,
+    chaseView, netFlag, levelRunning, shipPitch, shipBank, shipHeading, netGame, shieldTime, shield, turnSpeedPitch,
+    turnSpeedBank, turnSpeedHeading, penColor, frameBuffer;
 void showRankings();
 void addObject();
 void drawText();
@@ -39,8 +39,9 @@ void showTeamRanking();
 void showBaseRanking();
 
 typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
-typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int version, team, ship, game; char level[52]; } PLAYER;
-extern PLAYER players[];
+typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int version, team, ship, game; char level[20]; VEC basePlaces[2]; int basesDestroyed[2]; } PLAYER;
+extern PLAYER players[8];
+extern int netGameKind;          /* is players[0].game; with that waitForPlayers has other registers */
 extern struct { VEC at; int flags, unknown[2]; } powerUps[];
 extern struct { VEC at; int kind, unknown[20], pitch, bank, heading, unknown2[14]; } goals[];
 typedef struct { int limits[9], size, hitBox[3]; } BOX;
@@ -48,9 +49,8 @@ typedef struct { int at[6], speed[6], known; BOX box; int shield, shieldTime; } 
 extern REMOTE remotes[];
 
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, logicPlaces[15], state, restOfEnemy[19]; } *enemies;
-extern VEC basePlaces[2];
 
-extern int playerColors[], hitPauses[], *playerModels[], basesDestroyed[2];
+extern int hitPauses[], *playerModels[];
 extern char macroLine[80];
 
 typedef struct { float a[10]; } TEN;
@@ -59,17 +59,16 @@ TEN anglesToMatrix(int, int, int);
 extern struct { int distance, isNear; } flyBys[8];
 BOX measureModel(int *);
 char *readMacro(int);
-extern char macros[10][40], pilotName[], callSign[], typedMessage[], keys[128], keyEnter, *playerModelNames[8];
+extern char macros[10][40], pilotName[], callSign[], typedMessage[], keys[128];
 
-extern char lastMessage[], netLevelPlaying[], netLevel[];
+extern char lastMessage[], netLevelPlaying[];
 extern int *receivedPacket;
 
-extern VEC basePlaces[2];
 extern int *playerModels[8];
 
-extern int goalDistance, currentGoal, ownBase, enemyBase, chosenShipTime, zoom, resumeFlag, gameRunning, chosenShipAngle, goalBearing, lightZ, lightY,
-    lightX;
-extern char *netGameNames[4], planetNames[6][80];
+extern int goalDistance, currentGoal, ownBase, enemyBase, chosenShipTime, zoom, resumeFlag, gameRunning, goalBearing, lightZ,
+    lightY, lightX;
+extern char planetNames[6][80];
 typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 void *loadMenuPicture(void);
 int playLevel();
@@ -88,6 +87,16 @@ void stopMusic();
 void resetWeapons();
 int editLineAnimated();
 void drawChosenShip();
+
+int typingMessage = 0;
+int playerColors[] = { 223, 48, 80, 31, 127, 140, 175, 156 };
+int chosenShip = 0;
+char *playerModelNames[8] = {
+    "snowftr.bin", "icebrd.bin", "hawk.bin", "gull1.bin", "snowftr.bin", "icebrd.bin", "hawk.bin", "gull1.bin"
+};
+char *netGameNames[4] = { "Normal", "Dogfight", "Team Dogfight", "Base Defender" };
+int playerNumber = 0, playerCount = 1, positionClock = 0, trackedPlayer = 0, infoClock = 0, showRankingsFlag = 0,
+    unusedNet = 0, smokeClock = 0, chosenShipAngle = 0;
 
 /* What the player has set a key to say */
 char *readMacro(int n)
@@ -151,7 +160,7 @@ void initNet(void)
         }
         sprintf(pilotName, "PN:%d", playerNumber);
         sprintf(callSign, "CS:%d", playerNumber);
-        keyEnter = 1;
+        keys[28] = 1;
         trackPlayer();
         for (i = 0; i < 10; i++) {
             p = readMacro(i);
@@ -217,6 +226,23 @@ void sendToAll(int *packet)
             sendPacket(packet, packetLength(packet), i);
 }
 
+/* The next good packet, or 0 */
+int *nextPacket(void)
+{
+    if (receivePacket()) {
+        if (!packetBad)
+            return receivedPacket;
+        return 0;
+    }
+    return 0;
+}
+
+void receiveMessage(int *packet)
+{
+    showMessage(packet + 1, 5 << 16);
+    strcpy(lastMessage, (char *)(packet + 1));
+}
+
 /* Where another player is */
 void receivePosition(int *packet)
 {
@@ -253,9 +279,9 @@ void sendPosition(void)
             packet[4] = shipPitch;
             packet[5] = shipBank;
             packet[6] = shipHeading;
-            packet[7] = velocityX;
-            packet[8] = velocityY;
-            packet[9] = velocityZ;
+            packet[7] = velocity.x;
+            packet[8] = velocity.y;
+            packet[9] = velocity.z;
             packet[10] = turnSpeedPitch;
             packet[11] = turnSpeedBank;
             packet[12] = turnSpeedHeading;
@@ -354,7 +380,6 @@ void trackPlayer(void)
     int angle;
     int x, z;
     char s[40];
-    int next;
     float dx, dz, x2, z2;
 
     if (!players[playerNumber].team) {
@@ -364,9 +389,9 @@ void trackPlayer(void)
         ownBase = 1;
         enemyBase = 0;
     }
-    if (keyEnter && !typingMessage) {
-        next = ++trackedPlayer;
-        if (next >= playerCount)
+    if (keys[28] && !typingMessage) {
+        trackedPlayer++;
+        if (trackedPlayer >= playerCount)
             trackedPlayer = -2;
         if (trackedPlayer == playerNumber) {
             trackedPlayer++;
@@ -383,8 +408,8 @@ void trackPlayer(void)
         if (trackedPlayer < 0 && netGame == 1)
             trackedPlayer = 0;
     }
-    if ((keyEnter || keys[14]) && !typingMessage) {
-        keyEnter = 0;
+    if ((keys[28] || keys[14]) && !typingMessage) {
+        keys[28] = 0;
         keys[14] = 0;
         switch (trackedPlayer) {
         case -2:
@@ -534,9 +559,9 @@ void placeBase(int team)
     z += team * 32;
     x <<= 20;
     z <<= 20;
-    basePlaces[team].x = x;
-    basePlaces[team].z = z;
-    basePlaces[team].y = groundHeight(z, x);
+    players[0].basePlaces[team].x = x;
+    players[0].basePlaces[team].z = z;
+    players[0].basePlaces[team].y = groundHeight(z, x);
 }
 
 /* Puts the bases back */
@@ -549,20 +574,20 @@ void updateBases(void)
     if (!playerNumber) {
         if (enemies[0].state == 100 || enemies[0].health <= 0) {
             placeBase(0);
-            basesDestroyed[1]++;
+            players[0].basesDestroyed[1]++;
         }
         if (enemies[1].state == 100 || enemies[1].health <= 0) {
             placeBase(1);
-            basesDestroyed[0]++;
+            players[0].basesDestroyed[0]++;
         }
     }
     for (i = 0; i < 2; i++) {
-        if (basePlaces[i].x != enemies[i].at.x || basePlaces[i].z != enemies[i].at.z) {
+        if (players[0].basePlaces[i].x != enemies[i].at.x || players[0].basePlaces[i].z != enemies[i].at.z) {
             enemies[i].health = enemies[i].startHealth;
             enemies[i].state = 0;
         }
-        enemies[i].at.x = basePlaces[i].x;
-        enemies[i].at.z = basePlaces[i].z;
+        enemies[i].at.x = players[0].basePlaces[i].x;
+        enemies[i].at.z = players[0].basePlaces[i].z;
         enemies[i].at.y = groundHeight(enemies[i].at.z, enemies[i].at.x);
     }
 }
@@ -713,7 +738,7 @@ void processNet(void)
         showMessage(lastMessage, 10 << 16);
         keys[38] = 0;
     }
-    if (strcmp(netLevelPlaying, netLevel) && levelRunning && playerNumber) {
+    if (strcmp(netLevelPlaying, players[0].level) && levelRunning && playerNumber) {
         keys[1] = 1;
         shield = 0;
         for (i = 0; i < playerCount; i++)
@@ -761,10 +786,7 @@ void processNet(void)
         sendPosition();
         movePlayers();
         for (;;) {
-            if (receivePacket() && !packetBad)
-                packet = receivedPacket;
-            else
-                packet = 0;
+            packet = nextPacket();
             if (!packet)
                 break;
             switch (*packet) {
@@ -775,8 +797,7 @@ void processNet(void)
                 receiveShot(packet);
                 break;
             case 3:
-                showMessage(packet + 1, 5 << 16);
-                strcpy(lastMessage, (char *)(packet + 1));
+                receiveMessage(packet);
                 break;
             case 4:
             case 5:
@@ -930,10 +951,10 @@ void showBaseRanking(void)
     sprintf(s, "Base Defender Team Ranking");
     y -= 56;
     drawClearText(s, (screenWidth - textWidth(s)) / 2, y);
-    sprintf(s, "Arctic Team : Bases Destroyed : %d", basesDestroyed[0]);
+    sprintf(s, "Arctic Team : Bases Destroyed : %d", players[0].basesDestroyed[0]);
     y += 16;
     drawClearText(s, (screenWidth - textWidth(s)) / 2, y);
-    sprintf(s, "Canyon Team : Bases Destroyed : %d", basesDestroyed[1]);
+    sprintf(s, "Canyon Team : Bases Destroyed : %d", players[0].basesDestroyed[1]);
     y += 16;
     drawClearText(s, (screenWidth - textWidth(s)) / 2, y);
 }
@@ -1189,8 +1210,8 @@ void playNetGame(void)
         remotes[i].known = 0;
         remotes[i].shield = 0;
     }
-    loadLevel(netLevel);
-    strcpy(netLevelPlaying, netLevel);
+    loadLevel(players[0].level);
+    strcpy(netLevelPlaying, players[0].level);
     gameRunning = 0;
     resumeFlag = 0;
     for (;;) {
@@ -1199,7 +1220,7 @@ void playNetGame(void)
         if (gameRunning)
             resumeFlag = 1;
         resetWeapons(1);
-        playLevel(netLevel);
+        playLevel(players[0].level);
         if (keys[1]) {
             message.kind = 3;
             sprintf(message.text, "%s leaves the game", callSign);
@@ -1367,7 +1388,7 @@ void joinNetGame(void)
 {
     if (!waitForPlayers())
         return;
-    netGame = netGameKind;
+    netGame = players[0].game;
     if (!checkTeams())
         return;
     playNetGame();

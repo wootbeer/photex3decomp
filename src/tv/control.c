@@ -1,16 +1,25 @@
 #include "game.h"
 
 /* declared by address */
-extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld, rollLeftHeld, rightHeld,
-    upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield, invincibleCheat, hoverCheat, showSoundFlag, burnCheat,
-    showFrameRate, levelFinished, levelNumber, cheatLength, cheatPossible[28], shipFlies, velocityX, velocityY, velocityZ, developerFlag,
-    developerStep, crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom, cockpitMode, netGame, chaseView,
-    viewHeading, viewPitch, longRangeRadar, songPosition, songRow;
-extern char keys[128], *cheatCodes[28];
+extern VEC velocity;
+extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld,
+    rollLeftHeld, rightHeld, upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield,
+    invincibleCheat, hoverCheat, showSoundFlag, burnCheat, showFrameRate, levelFinished, levelNumber, cheatPossible[28],
+    shipFlies, developerFlag, crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom,
+    cockpitMode, netGame, chaseView, viewHeading, viewPitch, longRangeRadar, songPosition, songRow;
+extern char keys[128];
 void moveMouse(), setShipMatrix(), showMessage(), playSound(), giveWeapon(), askClear(), flyShip(), startMusic(), stopMusic(), resizeWindow();
 int groundHeight(), keepShipInTunnel();
 void readJoystick();
 int readKey(), keyWaiting();
+
+int cheatLength = 0;
+char *cheatCodes[28] = {
+    "TRIGODS", "TRISHLD", "TRINEXT", "TRIHOVR", "MANIACS", "TRSCOPE", "TRIBURN", "TRFRAME", "3DREALM", "TRWARP1",
+    "TRWARP2", "TRWARP3", "TRWARP4", "TRWARP5", "TRWARP6", "TRWARP7", "TRWARP8", "TRWARP9", "TRIFIR1", "TRIFIR2",
+    "TRIFIR3", "TRIFIR4", "TRIFIR5", "TRIFIR6", "TRIFIR7", "TRIFIR8", "TRIFIR9", "TRIFIR0"
+};
+int developerStep = 0;
 
 /* Moves the ship freely, by the keys and without the laws of flight: for the developers */
 void moveFreely(void)
@@ -218,9 +227,9 @@ void readCheatKeys(void)
 /* Moves the ship, and reads the keys that change the view */
 void moveShip(void)
 {
-    velocityX = 0;
-    velocityY = 0;
-    velocityZ = 0;
+    velocity.x = 0;
+    velocity.y = 0;
+    velocity.z = 0;
     if (!shipFlies)
         moveFreely();
     else
@@ -351,24 +360,4 @@ void moveShip(void)
         songPosition++;
         keys[20] = 0;
     }
-}
-
-void resetControls(void)
-{
-    speedRight = 0;
-    speedUp = 0;
-    speedForward = 0;
-    turnPitch = 0;
-    turnBank = 0;
-    turnHeading = 0;
-    deadTime = 0;
-    upHeld = 0;
-    downHeld = 0;
-    leftHeld = 0;
-    rightHeld = 0;
-    rollLeftHeld = 0;
-    rollRightHeld = 0;
-    throttle = 32768;
-    if (mouseControl)
-        moveMouse(screenWidth / 2, screenHeight / 2);
 }

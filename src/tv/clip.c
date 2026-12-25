@@ -9,6 +9,9 @@ int clipDiv(int a, int b);
 int clipMul(int a, int b);
 #pragma aux clipMul = "imul edx" "add eax,eax" "adc edx,edx" "mov eax,edx" parm [eax] [edx] value [eax] modify [edx];
 
+void drawPolygon();
+
+/* The corners of a face, cut off at the edges of the view. texture[2] is 1 / z once it is divided */
 extern VERTEX faceToClip[], faceClippedRight[], faceClippedLeft[], faceClippedBottom[], clippedFace[];
 
 void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
@@ -215,4 +218,105 @@ void clipFaceTop(void)
             break;
         }
     }
+}
+
+void clampCorners(void)
+{
+    int i;
+    VERTEX *p;
+
+    for (i = 0; i < clippedCount; i++) {
+        p = &clippedFace[i];
+        if (p->z == 0) {
+            p->x = 0;
+            p->y = 0;
+            p->z = 1;
+        } else if (p->x > p->z)
+            p->x = p->z;
+        else if (p->x < -p->z)
+            p->x = -p->z;
+        else if (p->y > p->z)
+            p->y = p->z;
+        else if (p->y < -p->z)
+            p->y = -p->z;
+    }
+}
+
+/* The part of a polygon that is in view, cut at each side in turn */
+void clipFace(int n, int *list)
+{
+    int i, out = 0;
+
+    for (i = 0; i < n; i++)
+        if (vertices[list[i]].sx == -1)
+            out++;
+    if (out == 0) {
+        clippedCount = 0;
+        for (i = 0; i < n; i++) {
+            clippedFace[clippedCount] = vertices[list[i]];
+            clippedCount++;
+        }
+    } else {
+        faceCorners = 0;
+        rightCorners = 0;
+        leftCorners = 0;
+        bottomCorners = 0;
+        clippedCount = 0;
+        for (i = 0; i < n; i++) {
+            faceToClip[faceCorners] = vertices[list[i]];
+            faceCorners++;
+        }
+        clipFaceRight();
+        if (rightCorners < 3)
+            return;
+        clipFaceLeft();
+        if (leftCorners < 3)
+            return;
+        clipFaceBottom();
+        if (bottomCorners < 3)
+            return;
+        clipFaceTop();
+        if (clippedCount < 3)
+            return;
+        clampCorners();
+    }
+}
+
+void divideByDepth(VERTEX *p)
+{
+    int z = p->z >> 8;
+
+    if (z)
+        p->texture[2] = 0x7fffffff / z;
+    else
+        p->texture[2] = 0x7fffffff;
+    p->texture[0] = fixMul(p->texture[0] >> 8, p->texture[2]);
+    p->texture[1] = fixMul(p->texture[1] >> 8, p->texture[2]);
+}
+
+void divideCorners(void)
+{
+    int i;
+
+    for (i = 0; i < clippedCount; i++)
+        divideByDepth(&clippedFace[i]);
+}
+
+void invertDepths(void)
+{
+    int i, z;
+
+    for (i = 0; i < clippedCount; i++) {
+        z = clippedFace[i].z >> 8;
+        if (z)
+            clippedFace[i].texture[2] = 0x7fffffff / z;
+        else
+            clippedFace[i].texture[2] = 0x7fffffff;
+    }
+}
+
+void drawClippedFace(void)
+{
+    if (clippedCount > 2)
+        drawPolygon(clippedFace, clippedCount);
 }

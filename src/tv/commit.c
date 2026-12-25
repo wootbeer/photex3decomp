@@ -1,17 +1,21 @@
+/* wcc386 /4s /oatx /oe=17 /fpi /fp3 /zq */
 #include "game.h"
+#include <time.h>
 
 /* declared by address */
-extern int consolePlayer, commitPlayers, packetFrom, packetSize, packetBad, commitReady, argCount;
+extern int consolePlayer, commitPlayers, packetFrom, packetSize, packetBad;
 
 /* What COMMIT, which starts the game on every computer of the network, shares with it */
 typedef struct { short vector, command, other, size, player, players, unusedWords[2]; char data[2048]; } COMMIT;
 extern COMMIT *commit;
 extern union REGS commitRegs;
-extern char **gameArgv;
+/* The library keeps them for every program */
+extern int _argc;
+extern char **_argv;
 extern void *receivedPacket;
-extern unsigned short crcTable[256];
-typedef struct { unsigned short selector, segment; } DOSMEMORY;
 unsigned short checksum(unsigned char *p, unsigned n);
+
+int commitReady = 0;
 
 /* The number of the word on the command line */
 signed char findArgument(char *name)
@@ -19,8 +23,8 @@ signed char findArgument(char *name)
     char *p, separators[3] = { '\\', '-', '/' };
     signed char i;
 
-    for (i = 1; i < argCount; i++) {
-        p = strtok(gameArgv[i], separators);
+    for (i = 1; i < _argc; i++) {
+        p = strtok(_argv[i], separators);
         if (p && !stricmp(name, p))
             return i;
     }
@@ -38,7 +42,7 @@ int initCommit(void)
     if (n) {
         commitReady = 1;
         n++;
-        commit = (COMMIT *)atol(gameArgv[n]);
+        commit = (COMMIT *)atol(_argv[n]);
         printf("COMMIT: Communicating on vector %ld\n", commit->vector);
         printf("COMMIT: consoleplayer=%ld\n", commit->player);
         receivedPacket = malloc(2048);
@@ -83,36 +87,77 @@ int sendPacket(void *packet, unsigned size, int to)
     return 1;
 }
 
-unsigned short checksum(unsigned char *p, unsigned n)
+/* The players find each other before a game: the first waits until all others have sent 1, and answers with 2.
+   Nothing calls this any more. */
+int receiveSync(int *value)
 {
-    int sum = 0, c;
-    unsigned i;
-
-    for (i = 0; i < n; i++) {
-        c = (*p++ ^ sum) & 255;
-        sum >>= 8;
-        sum ^= crcTable[c];
+    if (receivePacket() && !packetBad && ((int *)receivedPacket)[0] == 0x12345678) {
+        *value = ((int *)receivedPacket)[1];
+        return 1;
     }
-    return sum;
+    return 0;
 }
 
-/* Memory below 1 MB, for the network's driver: 0 if there is none */
-DOSMEMORY allocDosMemory(int size)
+void sendSync(int value, int to)
 {
-    union REGS r;
-    struct SREGS s;
-    DOSMEMORY m;
+    int packet[2], size = sizeof packet;
 
-    memset(&s, 0, sizeof s);
-    r.w.ax = 0x100;
-    r.w.bx = size / 16 + 1;
-    int386(0x31, &r, &r);
-    if (!r.x.cflag) {
-        m.segment = r.x.eax;
-        m.selector = r.x.edx;
-    } else {
-        m.segment = 0;
-        m.selector = 0;
+    packet[0] = 0x12345678;
+    packet[1] = value;
+    sendPacket(packet, size, to);
+}
+
+void waitForSync(int from)
+{
+    int value;
+
+    do {
+        while (!receiveSync(&value))
+            ;
+    } while (value != 1 || packetFrom != from);
+}
+
+void syncWithFirst(void)
+{
+    int value, answered = 0;
+    unsigned now, last = -1;
+
+    clock();
+    do {
+        if (receiveSync(&value) == 1 && packetFrom == 0 && value == 2)
+            answered = 1;
+        now = clock() / CLOCKS_PER_SEC;
+        if (now != last) {
+            last = now;
+            sendSync(1, 0);
+        }
+    } while (!answered);
+}
+
+void dropPackets(void)
+{
+    unsigned now, end;
+
+    now = clock() / CLOCKS_PER_SEC;
+    end = now + 1;
+    while (end > now) {
+        receivePacket();
+        now = clock() / CLOCKS_PER_SEC;
     }
-    return m;
+}
+
+void syncPlayers(void)
+{
+    int i;
+
+    if (consolePlayer == 0) {
+        for (i = 1; i < commitPlayers; i++)
+            waitForSync(i);
+        for (i = 1; i < commitPlayers; i++) {
+            sendSync(2, i);
+            sendSync(2, i);
+        }
+    } else
+        syncWithFirst();
+    dropPackets();
 }

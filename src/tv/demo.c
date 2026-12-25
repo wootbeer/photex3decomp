@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int demoRecording, demoPlaying, demoTime, demoLength, demoKeysFrom, demoKeysTo, shipPitch, shipBank, shipHeading, currentWeapon;
+extern int shipPitch, shipBank, shipHeading, currentWeapon;
 void editLine();
 void setShipMatrix();
 int readScanCode();
@@ -14,6 +14,8 @@ extern struct { int kind, time; VEC at; int turn[4]; } demoRecords[];
 extern char demoLevel[40];
 
 typedef struct { VEC at; int turn[4]; } PLACE;
+
+int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0, unusedDemo = 0;
 
 /* Without a name, asks for one */
 void loadDemo(char *name)

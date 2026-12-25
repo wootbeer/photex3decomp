@@ -1,58 +1,91 @@
 ; 42fa0-4986d
         .386p
         .387
-        .model  flat
 
         extrn   depthBuffer:byte
         extrn   depthRows:byte
-        extrn   depthStart:byte
-        extrn   depthStep:byte
-        extrn   endScale:byte
-        extrn   endU:byte
-        extrn   endV:byte
         extrn   faceLight:byte
-        extrn   fogStep:byte
         extrn   fogTableEnd:byte
         extrn   fogTableNear:byte
         extrn   frameBuffer:byte
-        extrn   leftDepth:byte
         extrn   lightTable:byte
         extrn   lineFunction:byte
-        extrn   maskStepU:byte
-        extrn   maskStepV:byte
         extrn   mixTable:byte
-        extrn   nextFog:byte
-        extrn   nextScale:byte
-        extrn   nextTextureU:byte
-        extrn   nextTextureV:byte
-        extrn   nextU:byte
-        extrn   nextV:byte
         extrn   penColor:byte
-        extrn   pixelsLeft:byte
         extrn   rows:byte
         extrn   screenHeight:byte
         extrn   screenWidth:byte
         extrn   shadowPicture:byte
-        extrn   spanFog:byte
-        extrn   spanPixels:byte
-        extrn   spanScale:byte
-        extrn   spanStart:byte
-        extrn   spanTextureU:byte
-        extrn   spanTextureV:byte
-        extrn   spanU:byte
-        extrn   spanV:byte
-        extrn   stepScale:byte
-        extrn   stepU:byte
-        extrn   stepV:byte
         extrn   texturePage:byte
-        extrn   textureStepU:byte
-        extrn   textureStepV:byte
         extrn   viewBottom:byte
         extrn   viewLeft:byte
         extrn   viewRight:byte
         extrn   viewTop:byte
 
-        .code
+_DATA   segment dword public use32 'DATA'
+        public  pixelsLeft
+pixelsLeft      dd      0
+        public  spanU
+spanU           dd      0
+        public  spanV
+spanV           dd      0
+        public  spanScale
+spanScale       dd      0
+        public  nextU
+nextU           dd      0
+        public  nextV
+nextV           dd      0
+        public  nextScale
+nextScale       dd      0
+        public  endU
+endU            dd      0
+        public  endV
+endV            dd      0
+        public  endScale
+endScale        dd      0
+        public  stepU
+stepU           dd      0
+        public  stepV
+stepV           dd      0
+        public  stepScale
+stepScale       dd      0
+        public  spanTextureU
+spanTextureU    dd      0
+        public  spanTextureV
+spanTextureV    dd      0
+        public  nextTextureU
+nextTextureU    dd      0
+        public  nextTextureV
+nextTextureV    dd      2 dup (0)
+        public  leftDepth
+leftDepth       dd      0
+        public  textureStepU
+textureStepU    dd      0
+        public  textureStepV
+textureStepV    dd      2 dup (0)
+        public  spanFog
+spanFog         dd      0
+        public  nextFog
+nextFog         dd      0
+        public  fogStep
+fogStep         dd      0
+        public  spanStart
+spanStart       dd      0
+        public  depthStart
+depthStart      dd      0
+        public  spanPixels
+spanPixels      dd      256 dup (0)
+        public  maskStepU
+maskStepU       dd      0
+        public  maskStepV
+maskStepV       dd      0
+        public  depthStep
+depthStep       dd      0
+_DATA   ends
+DGROUP  group   _DATA
+
+_TEXT   segment para public use32 'CODE'
+        assume  cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT
 
         public  clearFrame
 clearFrame:
@@ -8415,5 +8448,5 @@ L49862:
         public  drawSpan
 drawSpan:
         jmp     dword ptr lineFunction
-
+_TEXT   ends
         end

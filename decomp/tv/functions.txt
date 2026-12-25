@@ -1,4 +1,11 @@
 # Made by photex.py funcs. start end size callers name; - = nothing refers to it
+
+# 10000 begtext
+
+# 10010 globals
+10010 10013     3   0 unusedZero
+
+# 10020 texture
 10020 101ec   460   1 allocTextureCache
 101f0 10248    88   1 freeTextureCache
 10250 103a5   341   1 recolorTexture
@@ -6,7 +13,7 @@
 107a0 10880   224  31 setTexture
 10880 108eb   107  19 scaleTextureCorners
 
-# 108f0 cheat
+# 108f0 control
 108f0 10cdb  1003   1 moveFreely
 10d30 10ff4   708   1 checkCheats
 11000 110d2   210   1 readCheatKeys
@@ -46,7 +53,7 @@
 137c1 137d2    17  32 keyWaiting
 137d2 137d7     5  13 waitIdle
 
-# 137e0 font_fog
+# 137e0 font
 137e0 13800    32   - initLightTables
 13800 13801     1   0 finishLightTables
 13810 13893   131   1 allocFrameBuffer
@@ -139,7 +146,7 @@
 17270 17294    36  29 drawModel
 172a0 174f3   595   1 drawLine3D
 
-# 17500 target_view
+# 17500 view
 17500 17557    87   - setCockpitView
 17560 17642   226   1 setOutsideView
 17650 17966   790   1 setChaseView
@@ -253,12 +260,14 @@
 1f386 1f49f   281   1 copyFrame800
 1f49f 1f63c   413   1 copyFrame1024
 
-# 1f640 main_mod
+# 1f640 main
 1f640 1f680    64   1 checkMemory
 1f690 1f712   130 147 fatalError
 1f720 1f7a4   132  66 openFile
 1f7b0 1fa78   712   1 main
 1fa80 1fb6a   234   1 endProgram
+
+# 1fb70 mod
 1fb80 1fbe4   100   1 noteName
 1fbf0 1fc67   119   5 freeMod
 1fc70 1fcff   143   1 readModSample
@@ -272,7 +281,7 @@
 21870 218ad    61   1 mixSound
 218b0 218d3    35   3 stopVoices
 
-# 218e0 sound_init
+# 218e0 sound
 218e0 2190d    45  25 callDigpak
 21910 21968    88   - setDpmiMode
 21970 219c3    83   - digPlay
@@ -400,7 +409,7 @@
 29b50 29b51     1   2 freeSfx
 29b60 29d92   562   1 lookAround
 
-# 29da0 nav_target
+# 29da0 navtarg
 29da0 29e37   151   2 drawBlip
 29e40 29ed0   144   - drawBlip3D
 29ed0 29ee3    19   1 loadNavTarget
@@ -453,7 +462,8 @@
 2ba10 2bce1   721   - rollTextFile
 2bcf0 2bd00    16   1 showIntro
 2bd00 2bd1b    27   0 playLogoFilms
-2bd20 2c261  1345   1 benchmark
+2bd20 2c260  1344   1 benchmark
+2c260 2c261     1   0 emptyBenchmark
 2c270 2c340   208   2 showLogos
 2c340 2c341     1   0 endOfLogoFilms
 2c350 2c3b2    98   8 screenShot
@@ -467,10 +477,11 @@
 2c810 2c85a    74   4 lowMemoryNoMusic
 
 # 2c860 game
-2c860 2c9e1   385   2 drawSoundWave
+2c860 2c9e0   384   2 drawSoundWave
+2c9e0 2c9e1     1   0 emptySoundWave
 2c9f0 2ca38    72   2 showFloat
 2ca40 2cbde   414   1 drawDebugInfo
-2cbe0 2cc46   102  27 showMessage
+2cbe0 2cc46   102  28 showMessage
 2cc50 2cd18   200   7 drawMessage
 2cd20 2cd67    71   - drawTimedMessage
 2cd70 2cdc7    87   - resetView
@@ -507,6 +518,7 @@
 2fa40 2fb50   272   1 loadCockpit
 2fb50 2fb51     1   1 freeCockpit
 2fb60 2fbb2    82   1 copyCockpit
+2fbc0 2fbd0    16   0 drawCockpitPicture
 2fbd0 2fc37   103   1 copyCockpitDouble
 2fc40 2fc8e    78   5 drawTextCentered
 2fcb0 30194  1252   1 drawNavCode
@@ -540,7 +552,7 @@
 32570 3292f   959   1 readVoxIni
 32930 32d01   977   5 writeVoxIni
 
-# 32d10 empty_32d10
+# 32d10 initlev
 32d10 32d11     1   1 initLevels
 
 # 32d20 level
@@ -550,7 +562,7 @@
 331f0 33481   657   - writeLevel
 33490 334a3    19   - saveLevel
 
-# 334b0 joy_config
+# 334b0 joyconf
 334b0 334e4    52   - drawCentered
 334f0 3357f   143   8 showJoystickValues
 33580 33994  1044   0 calibrateJoystick
@@ -621,7 +633,7 @@
 3a710 3a82d   285   1 drawMouthBarrier
 3a830 3ab83   851   3 addTunnel
 
-# 3ab90 tunnel_draw
+# 3ab90 clip
 3ab90 3ac4e   190   4 clipRight
 3ac50 3ad0a   186   4 clipLeft
 3ad10 3adce   190   4 clipBottom
@@ -678,6 +690,8 @@
 3f9c0 3f9e7    39   0 leaveTunnelGoal
 3f9f0 3fa4c    92   1 enterTunnelGoal
 3fa50 3fad0   128   2 addJumpPoint
+
+# 3fad0 initpow
 3fad0 3fad1     1   6 initPowerUps
 
 # 3fae0 powerup
@@ -707,7 +721,7 @@
 40de0 40f66   390   1 setFaceNormalUV
 40f70 41482  1298   0 drawKeyframes
 
-# 41490 texture_anim
+# 41490 textanim
 41490 41558   200   1 findAnimatedTextures
 41560 41686   294   3 readTextureAnim
 41690 417a1   273   - writeTextureAnim
@@ -725,7 +739,7 @@
 41eb0 4212e   638   1 playDemo
 42130 42158    40   1 runDemo
 
-# 42160 savegame
+# 42160 tunnelnav
 42160 4240e   686   2 turnToTunnelAxes
 42410 424d4   196   1 moveShipIntoTunnel
 424e0 425e6   262   1 enterTunnel
@@ -765,7 +779,7 @@
 4981c 49867    75   0 lineShadow
 49867 4986d     6   1 drawSpan
 
-# 49870 empty_49870
+# 49870 lines
 49870 49871     1   1 endOfLines
 
 # 49880 pod
@@ -819,6 +833,8 @@
 4cba0 4cbc5    37   1 freeNet
 4cc00 4cc63    99   5 packetLength
 4cc70 4ccac    60  10 sendToAll
+4ccb0 4cccb    27   0 nextPacket
+4ccd0 4cd09    57   0 receiveMessage
 4cd10 4cdb1   161   1 receivePosition
 4cdc0 4ce97   215   2 sendPosition
 4cea0 4d049   425   1 receiveShot
@@ -864,19 +880,31 @@
 4f430 4f6bc   652   2 selectPlanet
 4f6c0 4f6f0    48   0 playDogfight
 4f6f0 4f778   136   2 checkTeams
-4f780 4f7c1    65   0 playTeamDogfight
+4f780 4f7c0    64   0 playTeamDogfight
+4f7c0 4f7c1     1   0 emptyDogfight
 4f7d0 4f7f1    33   0 joinNetGame
 4f800 4f9dd   477   1 drawChosenShip
 4f9e0 4fc27   583   1 chooseShip
 4fc30 4fcd4   164   1 drawPlayerBlips
 4fce0 4fce7     7   2 countSuicide
+
+# 4fcf0 commit
 4fd00 4fd63    99   1 findArgument
 4fd70 4fe1a   170   1 initCommit
-4fe20 4fec1   161   1 receivePacket
-4fed0 4ff53   131   5 sendPacket
+4fe20 4fec1   161   7 receivePacket
+4fed0 4ff53   131   9 sendPacket
+4ff60 4ff91    49   1 receiveSync
+4ffa0 4ffce    46   0 sendSync
+4ffd0 50018    72   0 waitForSync
+50020 500b8   152   1 syncWithFirst
+500c0 500ef    47   0 dropPackets
+500f0 501ce   222   0 syncPlayers
+
+# 501d0 crc
+501d0 501ed    29   0 addToChecksum
 501f0 5022a    58   2 checksum
 
-# 50230 lib_50230
+# 50230 dosmem
 50230 502a4   116   6 allocDosMemory
 
 # 502b0 pcx
@@ -978,6 +1006,7 @@
 5214f 52164    21   0 _getdiskfree
 52164 521a5    65   2 stricmp
 521a5 521fc    87   1 atol
+521fc 52201     5   6 clock
 52201 522cf   206  12 fputc
 
 # 522d0 clib_rest
@@ -1217,15 +1246,11 @@
 5afdb 5b073   152   3 fputs
 
 # Not reached as code: tables, constants, or assembly still to look at
-# 10001 10020    31
+# 10001 10010    15
 # 1fb75 1fb80    11
-# 2fbc0 2fbd0    16
-# 4ccb0 4cd10    96
 # 4fcf0 4fd00    16
-# 4ff60 501f0   656
 # 50c8d 50c96     9
 # 5164a 516c0   118
-# 521fc 52201     5
 # 552ba 555ba   768
 # 55a8a 55aaf    37
 # 55b60 55b85    37

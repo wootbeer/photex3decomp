@@ -1,14 +1,13 @@
 #include "game.h"
 #include <direct.h>
 
-/* declared by address */
-extern int podCount;
-
-extern struct { void *data; int unknown[25]; } podFiles[];
 
 typedef struct { char name[32]; int size, offset; } PODFILE;
 typedef struct { char name[16]; int count; char title[80]; PODFILE *files; } VOLUME;
-extern VOLUME pods[];
+extern VOLUME pods[16];
+
+int podCount = 0;
+char *podNames[2] = { "startup.pod", "share.pod" };
 
 /* A volume: files packed together */
 void mountPod(char *name)
@@ -64,8 +63,8 @@ void unmountPods(void)
     int i;
 
     for (i = 0; i < podCount; i++) {
-        free(podFiles[i].data);
-        podFiles[i].data = 0;
+        free(pods[i].files);
+        pods[i].files = 0;
     }
 }
 

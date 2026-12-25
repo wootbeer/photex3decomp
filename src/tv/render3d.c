@@ -2,12 +2,12 @@
 #include "game.h"
 
 /* declared by address */
-extern int lineCount, polygonCount, drawingShadow, flatModels, ambientLight, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor,
+extern int lineCount, polygonCount, drawingShadow, flatModels, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor,
     faceLight;
 void allocTextureCache();
 void freeTextureCache();
 void projectVertex();
-int setTexture();
+int *setTexture(int *);
 void scaleTextureCorners();
 void drawLine();
 void playSound();
@@ -24,9 +24,8 @@ void worldToView();
 void drawModel();
 void drawLine3D();
 
-extern int shadesDark[], shadesLight[];
 extern void (*lineFunction)();
-extern int *(*modelCommands[])(int *);
+
 VEC unitVector(VEC *);
 extern VEC *modelVertices;
 void lineFlat(), lineLit(), linePerspective16(), linePerspective32(), lineShadow(), lineDepthFlat(), lineDepth(), lineSky16(),
@@ -34,8 +33,26 @@ void lineFlat(), lineLit(), linePerspective16(), linePerspective32(), lineShadow
 void lineShaded(), lineNothing(), lineMasked(), lineFogFlat(), lineMixed();
 extern int faceVertices[];
 
-extern int emptyModel[];
 void lineDepthPerspective();
+
+int *badModelCommand(int *), *setModelPlace(int *), *transformVertices(int *), *lightVertices(int *),
+    *setTextureCoords(int *), *drawFlatFace(int *), *drawShadedFace(int *), *drawLitFace(int *), *drawBlankFace(int *),
+    *drawSubModel(int *), *setModelColor(int *), *callModel(int *), *drawByPlane(int *), *drawLitFaceUV(int *),
+    *drawMaskedFace(int *), *drawMovedModel(int *), *drawMaskedFaceUV(int *), *skipCommand(int *), *scaleView(int *),
+    *drawPerspectiveFace(int *), *drawLines(int *), *clearDepthBox(int *), *drawDepthFaceUV(int *), *drawDepthFlatFace(int
+    *), *drawDepthFace(int *), *skipFace(int *), *skipPairs(int *), *animateTexture(int *), *drawLitFaceUV2(int *),
+    *setVertexColors(int *), *drawKeyframes(int *), *drawMixedFace(int *), *drawDepthPerspectiveFace(int *);
+int *(*modelCommands[])(int *) = {
+    badModelCommand, setModelPlace, transformVertices, lightVertices, setTextureCoords, drawFlatFace, drawShadedFace,
+    drawLitFace, drawBlankFace, drawSubModel, setModelColor, callModel, drawByPlane, setTexture, drawLitFaceUV,
+    drawMaskedFace, drawMovedModel, drawMaskedFaceUV, skipCommand, badModelCommand, scaleView, drawPerspectiveFace,
+    drawLines, clearDepthBox, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, skipFace, skipPairs, animateTexture,
+    drawLitFaceUV2, setVertexColors, drawKeyframes, drawMixedFace, drawDepthPerspectiveFace
+};
+int shadesDark[] = { 0, 0, 32, 64, 144, 152, 160, 168, 176, 184, 0, 0, 240, 255, 0, 216 };
+int shadesLight[] = { 31, 15, 63, 95, 151, 159, 167, 175, 183, 191, 7, 24, 240, 255, 0, 216 };
+int emptyModel[] = { 0 };
+int ambientLight = 0x8000;
 
 void init3D(void)
 {

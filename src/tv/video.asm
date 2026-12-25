@@ -1,24 +1,40 @@
 ; 1efd0-1f63c
         .386p
         .387
-        .model  flat
 
-        extrn   bankShift:byte
-        extrn   bankSize:byte
         extrn   currentPalette:byte
         extrn   frameBuffer:byte
-        extrn   realEAX:byte
-        extrn   realECX:byte
-        extrn   realES:byte
-        extrn   realRegisters:byte
-        extrn   screenBank:byte
-        extrn   screenSelector:byte
         extrn   screenWidth:byte
-        extrn   vesaFlag:byte
-        extrn   vesaInfoSegment:byte
-        extrn   vesaInfoSelector:byte
 
-        .code
+_DATA   segment dword public use32 'DATA'
+        public  screenSelector
+screenSelector  dd      2 dup (0)
+        public  screenBank
+screenBank      dd      0
+        public  vesaFlag
+vesaFlag        dd      0
+        public  bankSize
+bankSize        dd      0
+        public  vesaInfoSegment
+vesaInfoSegment dd      0
+        public  vesaInfoSelector
+vesaInfoSelector dd      0
+        public  bankShift
+bankShift       dd      0
+        public  realRegisters           ; what int 31h/300h gives an interrupt of real mode: edi, esi, ebp, 0, ebx, edx
+realRegisters   dd      6 dup (0)
+        public  realECX
+realECX         dd      0
+        public  realEAX
+realEAX         dd      0
+                dw      0               ; flags
+        public  realES
+realES          dw      9 dup (0)       ; es, ds, fs, gs, ip, cs, sp, ss
+_DATA   ends
+DGROUP  group   _DATA
+
+_TEXT   segment para public use32 'CODE'
+        assume  cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT
 
         public  findVideoMode
 findVideoMode:
@@ -634,5 +650,5 @@ copyFrame1024:
         rep movsd
         pop     es
         ret
-
+_TEXT   ends
         end
