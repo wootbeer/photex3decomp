@@ -163,7 +163,7 @@ void popMatrix(void)
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
 void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
-    int cosH, sinB, y, x, z, sinP, cosP, cosB, r20, r01, r02, sinH, r21, r10, r11, r22, r00, r12;
+    int sinP, r11, sinB, r00, r10, z, r22, r20, r01, r12, cosH, cosP, r21, cosB, y, r02, sinH, x;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
@@ -194,8 +194,7 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
     r02 = fixMul(sinH, cosP);
     r10 = fixMul(sinB, cosP);
     r11 = fixMul(cosB, cosP);
-    r12 = sinP;
-    r12 = -r12;
+    r12 = -sinP;
     r20 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     r21 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     r22 = fixMul(cosH, cosP);

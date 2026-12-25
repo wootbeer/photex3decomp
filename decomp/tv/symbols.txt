@@ -304,8 +304,8 @@ adfd0 cosTable
 50b90 __STOSB
 50bc7 __STOSD
 50c41 toupper
-50c5e IF@ASIN
-50c96 IF@ACOS
+50c5e IF@DASIN
+50c96 IF@DACOS
 50d6f vfscanf
 50dd0 fwrite
 51029 fseek

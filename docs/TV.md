@@ -67,7 +67,10 @@ What the code shows of the options:
 - `*(table + (z << 8) + x)` and `table[(z << 8) + x]` give other registers, and so does the order in `fixMul(a, b)`.
 - A call of `memcpy` where Watcom would copy in place: the file has `#pragma function(memcpy);`.
 - `y = s->radiusY1;` through a variable that is there already and has another use later can put registers right.
-- Of the variables on the stack the last one declared mostly lies lowest.
+- Of the variables on the stack the last one declared mostly lies lowest. The compiler sorts them by size with a shell sort that
+  does not keep the order of equals (gaps g/2 + 1, g/2, by turns), so one more or fewer value on the stack moves the others.
+  Variables that are never used, or only ever constants, do not count.
+- Natural orders of the declarations are worth trying first: `sinP, cosP, sinB, cosB, sinH, cosH`, a matrix by rows or columns.
 - `if (c) x = 1; else x = 0;` and `x = c != 0;` are the same `setne` with other registers.
 - A value in a variable of its own just before it is passed or stored (`color = tintColors[n]; f(p, color);`) can put order,
   registers and stack right.

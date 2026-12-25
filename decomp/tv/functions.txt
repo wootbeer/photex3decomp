@@ -907,9 +907,9 @@
 50c41 50c53    18  21 toupper
 50c54 50c59     5   0 sub_50c54
 50c59 50c5e     5   0 sub_50c59
-50c5e 50c79    27   4 IF@ASIN
+50c5e 50c79    27   4 IF@DASIN
 50c79 50c8c    19   0 asin
-50c96 50cba    36   3 IF@ACOS
+50c96 50cba    36   3 IF@DACOS
 50cba 50ccd    19   0 acos
 50ccd 50cd3     6   2 sub_50ccd
 50cd3 50cf5    34  63 rand_

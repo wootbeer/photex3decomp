@@ -117,8 +117,7 @@ void freeShipModel(void)
 /* The three angles of a matrix */
 VEC matrixToAngles(TEN *t)
 {
-    int b;
-    float pitch, cosP, cosB, sinP, sinB, bank, cosH, sinH;
+    float pitch, cosP, cosB, sinB, sinH, bank, cosH, sinP;
     VEC out;
     int a;
     float heading;
@@ -162,11 +161,10 @@ VEC matrixToAngles(TEN *t)
             bank = -bank;
     }
     a = pitch / PI * 32768.0;
-    b = bank / PI * 32768.0;
     out.x = a & 65535;
     out.x = out.x << 16 >> 16;
+    out.y = (int)(bank / PI * 32768.0) & 65535;
     a = heading / PI * 32767.0;
-    out.y = b & 65535;
     out.z = a & 65535;
     return out;
 }
