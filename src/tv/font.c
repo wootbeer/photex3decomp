@@ -66,7 +66,7 @@ int sub_13810(int width, int height)
 /* The frame buffer, the palette and the large letters */
 void sub_138a0(void)
 {
-    int i, n;
+    int i, n, at;
     FILE *f;
 
     D_64da0 = 0;
@@ -95,10 +95,10 @@ void sub_138a0(void)
         fatalError("Unable to open font.bin");
     fread(D_9e22c, n, 1, f);
     fclose(f);
-    n = 0;
+    at = 0;
     for (i = 32; i < 128; i++) {
-        D_9de24[i] = (unsigned char *)D_9e22c + n;
-        n += D_95774[i] * 23;
+        D_9de24[i] = (unsigned char *)D_9e22c + at;
+        at += D_95774[i] * 23;
     }
 }
 

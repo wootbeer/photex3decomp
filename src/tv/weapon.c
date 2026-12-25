@@ -734,14 +734,14 @@ int sub_1a7a0(int n)
 {
     SHOT *p = D_a7d40;
     BLAST *q;
-    int i, light = 0, from = n << 20, to = (n + 1) << 20;
+    int from = n << 20, to = (n + 1) << 20, i, light = 0;
 
     for (i = 0; i < 256; i++)
         if (p[i].used && from < p[i].at.z && to > p[i].at.z)
             light += 4096;
     q = D_a7af8;
     for (i = 0; i < 16; i++)
-        if (q[i].size && from < q[i].at.z && to > q[i].at.z)
+        if (q[i].kind && from < q[i].at.z && to > q[i].at.z)
             light += 16384;
     return light;
 }

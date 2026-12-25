@@ -105,12 +105,12 @@ void sub_42410(void)
     to.z = D_e450c[D_112d54].at.z;
     move = sub_42160(&from, &to);
     sub_34f70();
-    D_7cb18 = 0;
-    D_7cb14 = 0;
-    D_7cb10 = 0;
     D_7cb04.x += move.x;
     D_7cb04.y += move.y;
     D_7cb04.z += move.z;
+    D_7cb18 = 0;
+    D_7cb14 = 0;
+    D_7cb10 = 0;
     sub_12570();
 }
 

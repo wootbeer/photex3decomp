@@ -136,13 +136,11 @@ void sub_2ab80(void)
         if (x > D_7cfac && y > D_7cf9c && x < D_7cfa8 && y < D_7cf98)
             sub_147e0(x, y);
     }
-    i = x - 5;
-    do {
+    for (i = -5; i <= 5; i++) {
         y = D_64d14;
-        if (i > D_7cfac && y > D_7cf9c && i < D_7cfa8 && y < D_7cf98)
-            sub_147e0(i, y);
-        i++;
-    } while (i != x + 6);
+        if (x + i > D_7cfac && y > D_7cf9c && x + i < D_7cfa8 && y < D_7cf98)
+            sub_147e0(x + i, y);
+    }
 }
 
 void sub_2ac80(void)

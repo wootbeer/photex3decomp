@@ -70,12 +70,10 @@ void sub_2f9d0(int x1, int y1, int x2, int y2, int color, int border)
 {
     sub_2f920(x1, y1, x2, y2, color);
     D_7cfb8 = border;
-    y1--;
-    sub_13d40(x1, y1, x2, y1);
-    y2++;
-    sub_13d40(x1, y2, x2, y2);
-    sub_13d40(x1 - 1, y1, x1 - 1, y2);
-    sub_13d40(x2 + 1, y1, x2 + 1, y2);
+    sub_13d40(x1, y1 - 1, x2, y1 - 1);
+    sub_13d40(x1, y2 + 1, x2, y2 + 1);
+    sub_13d40(x1 - 1, y1 - 1, x1 - 1, y2 + 1);
+    sub_13d40(x2 + 1, y1 - 1, x2 + 1, y2 + 1);
 }
 
 /* The cockpit is drawn as spans, which leave out what is seen through it */
@@ -161,7 +159,7 @@ void sub_2fc40(char *s, int x, int y, int width)
 void showStatus(void)
 {
     char s[80], *t;
-    int x, y, n;
+    int x, y, x2, y2, n;
 
     if (D_68a80 <= 1) {
         if (D_7ce44[14]) {
@@ -179,7 +177,9 @@ void showStatus(void)
             } else {
                 x = 16;
                 y = D_64da4 - 32;
-                sub_2f9d0(x, y, D_64da0 - 16, D_64da4 - 8, 8, 16);
+                x2 = D_64da0 - x;
+                y2 = D_64da4 - 8;
+                sub_2f9d0(x, y, x2, y2, 8, 16);
                 sprintf(s, "Weapon : %s (%s)", D_67890[D_ad970], D_67a7c[D_ad970]);
                 sub_14c90(s, x + 8, y);
                 sprintf(s, "Current objective : %s (%s)", D_1050d4, D_dde34);
