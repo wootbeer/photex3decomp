@@ -254,7 +254,7 @@ void readModSample(FILE *f, SAMPLE *p)
 /* Starts the music */
 void sub_20100(void)
 {
-    int i, j, n, two = 2;
+    int i, j, n;
 
     D_bd364 = 0;
     D_bd368 = 0;
@@ -271,7 +271,7 @@ void sub_20100(void)
             n = j;
             if (n > 127)
                 n |= 0xffffff00;
-            D_b49e4[i][j] = n * i / two;
+            D_b49e4[i][j] = n * i / 2;
         }
     D_64e1c = 1;
     sub_22ae0();

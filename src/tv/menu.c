@@ -1147,9 +1147,10 @@ void sub_32540(void)
         clearFrame();
         sub_2c860();
         flipFrame();
-        key = sub_137c1();
-        if (key)
+        if (sub_137c1())
             key = sub_137ab() & 255;
+        else
+            key = 0;
     } while (key != 27);
     waitKey();
 }

@@ -1066,11 +1066,12 @@ void sub_4f780(void)
 
 void sub_4f7d0(void)
 {
-    if (sub_4ef20()) {
-        D_7ced4 = D_113a18;
-        if (sub_4f6f0())
-            sub_4f240();
-    }
+    if (!sub_4ef20())
+        return;
+    D_7ced4 = D_113a18;
+    if (!sub_4f6f0())
+        return;
+    sub_4f240();
 }
 
 /* The others on the radar */

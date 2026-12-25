@@ -104,7 +104,10 @@ void loadCityTextures(void)
     D_104e18 = 6;
     for (i = 0; i < 256; i++)
         for (j = 0; j < 256; j++)
-            D_104e24[j * 256 + i] = rand() * D_104e18 / 32768;
+            {
+                int n = rand() * D_104e18 / 32768;
+                D_104e24[j * 256 + i] = n;
+            }
     for (i = 0; i < D_104e18; i++)
         sprintf(D_1033ac[i].name, "city%d.raw", i + 1);
 }

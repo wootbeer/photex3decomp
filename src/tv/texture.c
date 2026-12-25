@@ -195,17 +195,16 @@ int *sub_107a0(int *p)
         p[1] = loadTexture((char *)(p + 2)) + 1;
     }
 again:
-    if (p[1]) {
-        if (strcmp((char *)(p + 2), D_7d434[p[1] - 1].name)) {
-            p[1] = 0;
-            goto again;
-        }
-    } else
+    if (!p[1]) {
         for (i = 0; i < D_81c34; i++)
             if (strcmp((char *)(p + 2), D_7d434[i].name) == 0) {
                 p[1] = i + 1;
                 break;
             }
+    } else if (strcmp((char *)(p + 2), D_7d434[p[1] - 1].name)) {
+        p[1] = 0;
+        goto again;
+    }
     if (!p[1])
         p[1] = loadTexture((char *)(p + 2)) + 1;
     D_7cfa4 = D_7d434[p[1] - 1].data;

@@ -138,13 +138,12 @@ void addObject(VEC *at, int model, int size)
         o->turn.y = at[1].y;
         o->turn.z = at[1].z;
         o->kind = 0;
-        o->box[0] = size;
+        o->box[0] = -size;
         o->box[1] = -size;
         o->box[2] = -size;
         o->box[3] = size;
         o->box[4] = size;
         o->box[5] = size;
-        o->box[0] = -size;
         o->model = model;
         objectCount++;
         if (objectCount > 256)
@@ -163,13 +162,12 @@ void sub_1e720(void (*draw)(), int argument, VEC *at, int size)
         o->at.y = at->y;
         o->at.z = at->z;
         o->kind = 1;
-        o->box[0] = size;
+        o->box[0] = -size;
         o->box[1] = -size;
         o->box[2] = -size;
         o->box[3] = size;
         o->box[4] = size;
         o->box[5] = size;
-        o->box[0] = -size;
         o->draw = draw;
         o->argument = argument;
         objectCount++;
@@ -330,7 +328,7 @@ void loadShadow(SHADOWED *o)
 }
 
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
-void sub_1edd0(VEC *at, int size)
+void sub_1edd0(VEC *at, int size, int model)
 {
     VEC p;
     OBJECT *o;
@@ -361,13 +359,12 @@ void sub_1edd0(VEC *at, int size)
                 o->kind = 1;
                 o->draw = loadShadow;
                 o->unknown1c = size;
-                o->box[0] = size;
+                o->box[0] = -size;
                 o->box[1] = -size;
                 o->box[2] = -size;
                 o->box[3] = size;
                 o->box[4] = size;
                 o->box[5] = size;
-                o->box[0] = -size;
                 o->argument = (int)&D_af3d4[D_b46d4];
                 D_af3d4[D_b46d4].at.x = p.x;
                 D_af3d4[D_b46d4].at.y = p.y;
@@ -379,7 +376,7 @@ void sub_1edd0(VEC *at, int size)
                 D_af3d4[D_b46d4].turn.x = at[1].x;
                 D_af3d4[D_b46d4].turn.y = at[1].y;
                 D_af3d4[D_b46d4].turn.z = at[1].z;
-                D_af3d4[D_b46d4].model = size;
+                D_af3d4[D_b46d4].model = model;
                 D_b46d4++;
                 objectCount++;
                 if (objectCount > 256)

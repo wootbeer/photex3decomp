@@ -874,9 +874,10 @@ void sub_2f450(char *s, int max, int x, int y, char *question)
             *s = 0;
             break;
         }
-        c = sub_137c1();
-        if (c)
+        if (sub_137c1())
             c = sub_137ab() & 255;
+        else
+            c = 0;
         if (c == 13)
             break;
         if (c == 27) {
