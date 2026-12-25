@@ -187,6 +187,170 @@ void sub_22f20(ENEMY *e, int n)
     }
 }
 
+/* What kinds of enemies there are, and where each one is */
+void loadEnemies(char *name)
+{
+    char s[160], names[80];
+    int dummy, i, j, c;
+    FILE *f;
+
+    sub_22c70();
+    if (strcmp(name, "enemy.sav") == 0)
+        f = fopen(name, "rt");
+    else
+        f = openFile("data", name, "rt");
+    if (!f)
+        fatalError("Unable to open enemy description file");
+    fscanf(f, "%d\n", &D_db064);
+    if (D_db064 > 50)
+        fatalError("Too many enemy defs");
+    for (i = 0; i < D_db064; i++) {
+        if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &D_68154[i].behaviour, &D_68154[i].unknown18[1], &D_68154[i].size, &D_68154[i].unknown10, &D_68154[i].height, &D_68154[i].unknown18[0], names) != 7)
+            fatalError("Out of sync enemy 1!");
+        D_68154[i].shape = 0;
+        fscanf(f, "%d,%d,%d,%d,%d\n", &D_68154[i].frame, &D_68154[i].turnSpeed, &D_68154[i].period, &D_68154[i].shot, &D_68154[i].shape);
+        fscanf(f, "%d,%d,%d,%d\n", &D_68154[i].unknowne0, &D_68154[i].spawns, &D_68154[i].chance, &D_68154[i].item);
+        fgets(s, 159, f);
+        sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d", &D_68154[i].hasGun, &D_68154[i].gun, &D_68154[i].unknown198[0], &D_68154[i].unknown198[1], &D_68154[i].unknown198[2], &D_68154[i].unknown198[3], &D_68154[i].unknown198[4], &D_68154[i].unknown198[5], &D_68154[i].unknown198[6]);
+        c = getc(f);
+        ungetc(c, f);
+        if (c == ';') {
+            fgets(s, 159, f);
+            fgets(s, 159, f);
+            sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &D_68154[i].hasVertex, &D_68154[i].vertex[0], &D_68154[i].reach[0], &D_68154[i].vertex[1], &D_68154[i].reach[1], &D_68154[i].vertex[2], &D_68154[i].reach[2], &D_68154[i].vertex[3], &D_68154[i].reach[3], &D_68154[i].vertex[3], &D_68154[i].reach[4], &D_68154[i].vertex[3], &D_68154[i].reach[5], &D_68154[i].vertex[3], &D_68154[i].reach[6], &D_68154[i].vertex[3], &D_68154[i].reach[7]);
+        } else {
+            D_68154[i].hasVertex = 0;
+            for (j = 0; j < 4; j++) {
+                D_68154[i].vertex[j] = 0;
+                D_68154[i].reach[j] = 0;
+            }
+        }
+        c = getc(f);
+        ungetc(c, f);
+        if (c == '!') {
+            fgets(s, 79, f);
+            fscanf(f, "%d,%d,%d,%d\n", &D_68154[i].reachFar, &D_68154[i].reachNear, &D_68154[i].twoShots, &dummy);
+        } else {
+            D_68154[i].reachFar = 32;
+            D_68154[i].reachNear = 16;
+        }
+        fgets((char *)D_68154[i].unknownf0, 160, f);
+        c = getc(f);
+        ungetc(c, f);
+        if (c == '#') {
+            fgets(s, 79, f);
+            fscanf(f, "%d,%d,%d,%d\n", &D_68154[i].spread, &D_68154[i].shotModel, &D_68154[i].shotReach, &D_68154[i].shotSpeed);
+        } else {
+            D_68154[i].spread = 0;
+            D_68154[i].shotModel = 0;
+            D_68154[i].shotReach = 0;
+            D_68154[i].shotSpeed = D_68154[i].frame * 2;
+        }
+        c = getc(f);
+        ungetc(c, f);
+        if (c == '%') {
+            fgets(s, 79, f);
+            fscanf(f, "%s\n", D_68154[i].sound);
+            fscanf(f, "%s\n", D_68154[i].call);
+            if (strcmp(D_68154[i].sound, "null") == 0)
+                D_68154[i].sound[0] = 0;
+            if (strcmp(D_68154[i].call, "null") == 0)
+                D_68154[i].call[0] = 0;
+        } else {
+            D_68154[i].sound[0] = 0;
+            D_68154[i].call[0] = 0;
+        }
+        j = strlen((char *)D_68154[i].unknownf0);
+        if (j < 1)
+            fatalError("Hose enemy crlf");
+        ((char *)D_68154[i].unknownf0)[j - 1] = 0;
+        for (j = 0; j < strlen(names); j++)
+            if ((int)names[j] == ',')
+                break;
+        names[j] = 0;
+        j++;
+        strcpy(D_68154[i].deadName, names + j);
+        strcpy(D_68154[i].name, names);
+        D_68154[i].unknown18[2] = 0;
+    }
+    sub_22d90();
+    fscanf(f, "%d\n", &D_db060);
+    if (D_db060 > 500)
+        fatalError("Too many enemies!");
+    for (i = 0; i < D_db060; i++) {
+        D_68158[i].pitch = 0;
+        D_68158[i].bank = 0;
+        D_68158[i].heading = 0;
+        fscanf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", &D_68158[i].type, &D_68158[i].health, &D_68158[i].at.x, &D_68158[i].at.y,
+            &D_68158[i].at.z, &D_68158[i].pitch, &D_68158[i].bank, &D_68158[i].heading);
+        D_68158[i].at.x = D_68158[i].at.x << 4 >> 4;
+        D_68158[i].at.z = D_68158[i].at.z << 4 >> 4;
+        if (D_64d48 != 1)
+            D_68158[i].at.y = sub_3c940(D_68158[i].at.z, D_68158[i].at.x);
+        if (difficulty == 2)
+            D_68158[i].health = D_68158[i].health * 3 / 2;
+        if (difficulty == 3)
+            D_68158[i].health *= 2;
+    }
+    fclose(f);
+    sub_22df0();
+    for (i = 0; i < D_db060; i++)
+        sub_22f20(&D_68158[i], i);
+    for (i = 0; i < D_db064; i++) {
+        sub_40ae0(D_68154[i].model);
+        sub_40ae0(D_68154[i].dead);
+    }
+    if (difficulty < 2)
+        D_68160 = -0x40000;
+    else
+        D_68160 = -0x20000;
+    D_db058 = D_db060;
+}
+
+void saveEnemies(char *name)
+{
+    int i, x, y, z;
+    FILE *f;
+
+    if (strcmp(name, "enemy.sav") == 0)
+        f = fopen(name, "wt");
+    else
+        f = openFile("data", name, "wt");
+    if (!f)
+        fatalError("Cannot save enemy!");
+    fprintf(f, "%d\n", D_db064);
+    for (i = 0; i < D_db064; i++) {
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%s,%s\n", D_68154[i].behaviour, D_68154[i].unknown18[1], D_68154[i].size, D_68154[i].unknown10, D_68154[i].height, D_68154[i].unknown18[0], D_68154[i].name, D_68154[i].deadName);
+        fprintf(f, "%d,%d,%d,%d,%d\n", D_68154[i].frame, D_68154[i].turnSpeed, D_68154[i].period, D_68154[i].shot, D_68154[i].shape);
+        fprintf(f, "%d,%d,%d,%d\n", D_68154[i].unknowne0, D_68154[i].spawns, D_68154[i].chance, D_68154[i].item);
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d\n", D_68154[i].hasGun, D_68154[i].gun, D_68154[i].unknown198[0], D_68154[i].unknown198[1], D_68154[i].unknown198[2], D_68154[i].unknown198[3], D_68154[i].unknown198[4], D_68154[i].unknown198[5], D_68154[i].unknown198[6]);
+        fprintf(f, ";NewHit\n");
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", D_68154[i].hasVertex, D_68154[i].vertex[0], D_68154[i].reach[0], D_68154[i].vertex[1], D_68154[i].reach[1], D_68154[i].vertex[2], D_68154[i].reach[2], D_68154[i].vertex[3], D_68154[i].reach[3], D_68154[i].vertex[3], D_68154[i].reach[3], D_68154[i].vertex[3], D_68154[i].reach[4], D_68154[i].vertex[3], D_68154[i].reach[5], D_68154[i].vertex[3], D_68154[i].reach[6], D_68154[i].vertex[3], D_68154[i].reach[7]);
+        fprintf(f, "!NewAtakRet\n");
+        fprintf(f, "%d,%d,%d,0\n", D_68154[i].reachFar, D_68154[i].reachNear, D_68154[i].twoShots);
+        fprintf(f, "%s\n", (char *)D_68154[i].unknownf0);
+        fprintf(f, "#New2ndweapon\n");
+        fprintf(f, "%d,%d,%d,%d\n", D_68154[i].spread, D_68154[i].shotModel, D_68154[i].shotReach, D_68154[i].shotSpeed);
+        fprintf(f, "%%SFX\n");
+        if (D_68154[i].sound[0])
+            fprintf(f, "%s\n", D_68154[i].sound);
+        else
+            fprintf(f, "null\n");
+        if (D_68154[i].call[0])
+            fprintf(f, "%s\n", D_68154[i].call);
+        else
+            fprintf(f, "null\n");
+    }
+    fprintf(f, "%d\n", D_db060);
+    for (i = 0; i < D_db060; i++) {
+        x = D_68158[i].at.x - D_68154[D_68158[i].type].unknown10;
+        y = D_68158[i].at.y - D_68154[D_68158[i].type].height;
+        z = D_68158[i].at.z - D_68154[D_68158[i].type].unknown18[0];
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", D_68158[i].type, D_68158[i].health, x, y, z, D_68158[i].pitch, D_68158[i].bank, D_68158[i].heading);
+    }
+    fclose(f);
+}
+
 void saveEnemyState(void)
 {
     int i;
@@ -986,6 +1150,7 @@ void sub_25de0(ENEMY *e, ENEMYTYPE *t)
 /* The noise of one that comes past */
 void sub_25e40(ENEMY *e, ENEMYTYPE *t)
 {
+    int v412;
     int n, before = e->distance;
     VEC at;
 
@@ -996,7 +1161,8 @@ void sub_25e40(ENEMY *e, ENEMYTYPE *t)
             n = rand() / 8192;
             at.x = e->at.x;
             at.y = e->at.y;
-            at.z = e->at.z;
+            v412 = e->at.z;
+            at.z = v412;
             switch (n) {
             case 0:
                 playSoundAt("flyby56.wav", 3, &at);

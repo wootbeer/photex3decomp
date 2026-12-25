@@ -9,7 +9,6 @@ extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d
 int drawText();
 int gameKeys();
 int loadLevel();
-int loadMissionList();
 int loadMod();
 int selectSaveSlot();
 int showOrderInfo();
@@ -56,6 +55,8 @@ extern char D_e36b0[], D_ddbbc[];
 
 extern char *D_682d4[4];
 extern char D_7ce44[128];
+
+extern char D_dc294[16][16], D_dbd94[16][80];
 
 /* Draws the sound that is playing, between three lines */
 void sub_2c860(void)
@@ -230,6 +231,99 @@ unsigned char *sub_2db10(void)
         }
     }
     return p;
+}
+
+/* Lets the player choose an episode: 0 if none */
+int loadMissionList(void)
+{
+    char s[40];
+    int count, dummy, i, y, key, chosen;
+    char *picture;
+    FILE *f;
+
+    picture = sub_2db10();
+    waitKey();
+    chosen = 0;
+    f = fopen("mission.ini", "rt");
+    if (!f) {
+        count = 3;
+        D_ddde4 = 3;
+        sprintf(D_dc294[0], "share.vox");
+        sprintf(D_dc294[1], "retail1.vox");
+        sprintf(D_dc294[2], "retail2.vox");
+        sprintf(D_dbd94[0], "Episode One: Tactical Strike");
+        sprintf(D_dbd94[1], "Episode Two: Heavy Fire");
+        sprintf(D_dbd94[2], "Episode Three: The Mad God");
+    }
+    if (f) {
+        dummy = 0;
+        fscanf(f, "%d\n", &count);
+        D_ddde8 = 0;
+        D_ddde4 = count;
+        if (count < 1)
+            fatalError("Bad mission file");
+        if (count > 16)
+            fatalError("Too many missions!");
+        for (i = 0; i < count; i++)
+            fscanf(f, "%s\n", D_dc294[i]);
+        fclose(f);
+        for (i = 0; i < count; i++) {
+            f = fopen(D_dc294[i], "rt");
+            if (!f)
+                fatalError("Unable to find mission");
+            fscanf(f, "%d\n", &dummy);
+            fgets(D_dbd94[i], 79, f);
+            fclose(f);
+        }
+    }
+    for (;;) {
+        if (!picture)
+            clearFrame();
+        else
+            memcpy(D_7cfd0, picture, 64000);
+        y = (200 - (count * 8 + 16)) / 2;
+        sprintf(s, "Select Mission");
+        drawText(s, (320 - textWidth(s)) / 2, y - 16);
+        for (i = 0; i < count; i++) {
+            if (i == chosen)
+                sub_14c90(D_dbd94[i], (320 - textWidth(D_dbd94[i])) / 2, y);
+            else
+                drawText(D_dbd94[i], (320 - textWidth(D_dbd94[i])) / 2, y);
+            y += 8;
+        }
+        flipFrame();
+        if (sub_137c1())
+            key = toupper(sub_137ab() & 255);
+        else
+            key = 0;
+        if (D_7ce44[72]) {
+            D_7ce44[72] = 0;
+            chosen--;
+            if (chosen < 0)
+                chosen = count - 1;
+        }
+        if (D_7ce44[80]) {
+            D_7ce44[80] = 0;
+            chosen++;
+            if (chosen >= count)
+                chosen = 0;
+        }
+        if (key == 27) {
+            chosen = -1;
+            break;
+        }
+        if (key == 13)
+            break;
+    }
+    if (chosen == -1)
+        D_6925c[0] = 0;
+    else {
+        strcpy(D_6925c, D_dc294[chosen]);
+        D_ddde8 = chosen;
+    }
+    if (picture)
+        free(picture);
+    return key != 27;
 }
 
 int selectDifficulty(void)

@@ -6,6 +6,12 @@
 #include <dos.h>
 #include "matrix.h"
 
+/* As the C library's own, but for the casts: the game's compiler compares whole ints here, ours only bytes */
+#undef getc
+#define getc(f) \
+    ((f)->_cnt <= 0 || (f)->_flag & _UNGET || (int)*(f)->_ptr == 13 || (int)*(f)->_ptr == 26 \
+        ? fgetc(f) : ((f)->_cnt--, *(f)->_ptr++))
+
 /* settings, with the names VOX.INI gives them */
 extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag, musicFlag, soundFlag, cinemaFlag, mouseControl;
 extern int gamePIXX, gamePIXY, boomZoom;

@@ -1,8 +1,10 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_102b94, D_102b9c, D_102ba0, D_102ba4, D_102ba8, D_104e18, D_104e1c, D_7cf10, D_81c38;
+extern int D_102b94, D_102b9c, D_102ba0, D_102ba4, D_102ba8, D_104e18, D_104e1c, D_64d8c, D_64e0c, D_67888, D_7ceec,
+    D_7cf0c, D_7cf10, D_81c38;
 int loadCityTextures();
+int sub_107a0();
 int sub_1e410();
 int sub_1e7d0();
 int sub_3aea0();
@@ -29,6 +31,8 @@ extern VERTEX D_102794[], D_101394[];
 
 typedef struct { VEC at; int unknown[9], box[6]; } OBJECT;
 extern OBJECT objects[];
+
+extern unsigned char D_104d14[256], *D_7cfa4;
 
 /* The part of a polygon that is in view, cut at each side in turn */
 void sub_3b400(int n, int *list)
@@ -116,6 +120,44 @@ void sub_3b780(void)
         c = (int)c * 7 / 8;
         D_104e2c[i] = c;
     }
+}
+
+/* The ground: its textures' names, then the height and the texture of each of 256 x 256 squares */
+void readGround(char *heights, char *squares, char *name)
+{
+    int i, j;
+    FILE *f;
+
+    f = openFile("data", name, "rt");
+    if (!f)
+        fatalError("Bad ground filename!");
+    fscanf(f, "%d\n", &D_104e18);
+    for (i = 0; i < D_104e18; i++) {
+        fscanf(f, "%s\n", D_1033ac[i].name);
+        D_1033ac[i].changed = 0;
+        for (j = 0; j < strlen(D_1033ac[i].name); j++)
+            D_1033ac[i].name[j] = toupper((unsigned char)D_1033ac[i].name[j]);
+    }
+    fclose(f);
+    f = openFile("data", heights, "rb");
+    if (!f)
+        fatalError("Cannot open ground alt file!");
+    fread(D_104e2c, 65536, 1, f);
+    fclose(f);
+    f = openFile("data", squares, "rb");
+    if (!f)
+        fatalError("Cannot open ground clr file!");
+    fread(D_104e24, 65536, 1, f);
+    fclose(f);
+    for (i = 0; i < D_104e18; i++) {
+        sub_107a0(&D_1033ac[i]);
+        D_104d14[i] = D_7cfa4[D_7cf0c / 65536 + (D_7ceec / 65536 << 8)];
+    }
+    D_67888 = 0x7f8000;
+    D_64d8c = 0;
+    if (D_64e0c)
+        for (i = 0; i < 65536; i++)
+            D_104e2c[i] = D_104e2c[i] * 7 / 8;
 }
 
 /* The names of the textures, the heights and the textures of the squares */

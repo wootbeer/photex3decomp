@@ -1,10 +1,11 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1065b8, D_1065e0, D_1065f8;
+extern int D_1065b8, D_1065e0, D_1065f8, D_7cb10, D_7cb14, D_7cb18;
 int addObject();
 int loadMod();
 int playSoundAt();
+int sub_12570();
 int sub_20100();
 int sub_23de0();
 int sub_2cbe0();
@@ -21,6 +22,8 @@ BOX readModelVertices(int *);
 /* What follows the name of a place depends on its kind */
 typedef struct { VEC at; int kind; char name[80]; int count, list[4], count2, list2[11]; } ORDER;
 
+extern struct { VEC at; int unknown[42]; } *D_68158;
+
 void loadJumpPoint(void)
 {
     D_1065f0 = loadModel("jump-pnt.bin");
@@ -30,6 +33,92 @@ void loadJumpPoint(void)
 void sub_3ea90(void)
 {
     sub_40550(D_1065f0);
+}
+
+void loadNav(char *name)
+{
+    char s[80];
+    int i, n, h;
+    FILE *f;
+
+    f = openFile("data", name, "rt");
+    if (!f)
+        fatalError("Unable to open nav file");
+    fscanf(f, "%d\n", &D_1065b8);
+    for (i = 0; i < D_1065b8; i++) {
+        fscanf(f, "%d\n", &((ORDER *)D_105124)[i].kind);
+        fscanf(f, "%d,%d,%d\n", &((ORDER *)D_105124)[i].at.x, &((ORDER *)D_105124)[i].at.y, &((ORDER *)D_105124)[i].at.z);
+        h = sub_3c940(((ORDER *)D_105124)[i].at.z, ((ORDER *)D_105124)[i].at.x);
+        if (h > ((ORDER *)D_105124)[i].at.y)
+            ((ORDER *)D_105124)[i].at.y = h;
+        fgets(((ORDER *)D_105124)[i].name, 80, f);
+        n = strlen(((ORDER *)D_105124)[i].name);
+        if (n < 1)
+            fatalError("Hose nav crlf");
+        ((ORDER *)D_105124)[i].name[n - 1] = 0;
+        switch (((ORDER *)D_105124)[i].kind) {
+        case 0:
+            fscanf(f, "%d\n", &((ORDER *)D_105124)[i].count);
+            for (n = 0; n < ((ORDER *)D_105124)[i].count; n++)
+                fscanf(f, "%d\n", &((ORDER *)D_105124)[i].list[n]);
+            n = ((ORDER *)D_105124)[i].list[0];
+            ((ORDER *)D_105124)[i].at.x = D_68158[n].at.x;
+            ((ORDER *)D_105124)[i].at.y = D_68158[n].at.y;
+            ((ORDER *)D_105124)[i].at.z = D_68158[n].at.z;
+            break;
+        case 1:
+            fscanf(f, "%s\n", (char *)&((ORDER *)D_105124)[i].count);
+            fgets(s, 80, f);
+            break;
+        case 4:
+            fgets(s, 80, f);
+            fgets(s, 80, f);
+            break;
+        case 5:
+            fscanf(f, "%d\n", &n);
+            ((ORDER *)D_105124)[i].count = n;
+            fscanf(f, "%s\n", (char *)((ORDER *)D_105124)[i].list);
+            fgets(s, 80, f);
+            n = getc(f);
+            ungetc(n, f);
+            if (n == '!') {
+                fgets(s, 80, f);
+                fscanf(f, "%d\n", &((ORDER *)D_105124)[i].count2);
+                for (n = 0; n < ((ORDER *)D_105124)[i].count2; n++)
+                    fscanf(f, "%d\n", &((ORDER *)D_105124)[i].list2[n]);
+            } else {
+                ((ORDER *)D_105124)[i].count2 = 0;
+                for (n = 0; n < ((ORDER *)D_105124)[i].count2; n++)
+                    ((ORDER *)D_105124)[i].list2[n] = 0;
+            }
+            ((ORDER *)D_105124)[i].at.x = D_68158[n].at.x;
+            ((ORDER *)D_105124)[i].at.y = D_68158[n].at.y;
+            ((ORDER *)D_105124)[i].at.z = D_68158[n].at.z;
+            break;
+        case 6:
+            fscanf(f, "%d,%d,%d\n", &((ORDER *)D_105124)[i].count, &((ORDER *)D_105124)[i].list[0], &((ORDER *)D_105124)[i].list[1]);
+            break;
+        }
+    }
+    fclose(f);
+    D_1065f8 = 0;
+    if (D_105124[0].kind == 6) {
+        D_7cb04.x = D_105124[0].at.x;
+        D_7cb04.z = D_105124[0].at.z;
+        D_7cb04.y = sub_3c940(D_7cb04.z, D_7cb04.x) + 0x80000;
+        D_7cb10 = ((ORDER *)D_105124)[0].count;
+        D_7cb14 = ((ORDER *)D_105124)[0].list[0];
+        D_7cb18 = ((ORDER *)D_105124)[0].list[1];
+        D_1065f8 = 1;
+    } else {
+        D_7cb04.x = 0;
+        D_7cb04.z = 0;
+        D_7cb04.y = sub_3c940(0, 0) + 0x80000;
+        D_7cb10 = 0;
+        D_7cb14 = 0;
+        D_7cb18 = 0;
+    }
+    sub_12570();
 }
 
 void writeNav(char *name)

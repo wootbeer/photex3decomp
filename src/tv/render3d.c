@@ -714,7 +714,7 @@ void sub_17270(int *p)
     if (p)
         for (;;) {
             n = *p;
-            if (!n || n < 0 || n > 34)
+            if (!n || 0 > n || 34 < n)
                 break;
             v437 = D_67774[n](p);
             p = v437;

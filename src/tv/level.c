@@ -3,7 +3,6 @@
 /* declared by address */
 extern int D_64d48, D_7cf18, D_7cf1c, D_7cf20, D_7cf4c;
 int loadEnemies();
-int loadLevel();
 int loadMod();
 int loadNav();
 int loadPalette();
@@ -32,6 +31,56 @@ extern LEVEL D_e3544;
 
 void sub_32d10(void)
 {
+}
+
+void readLevel(char *name, LEVEL *l)
+{
+    char s[80];
+    int c;
+    FILE *f;
+
+    f = openFile("levels", name, "rt");
+    if (!f)
+        fatalError("Unable to read level");
+    fscanf(f, "%d\n", &l->kind);
+    fscanf(f, "%s\n", l->title);
+    fscanf(f, "%s\n", l->names[0]);
+    fscanf(f, "%s\n", l->names[1]);
+    fscanf(f, "%s\n", l->names[2]);
+    fscanf(f, "%s\n", l->names[3]);
+    fscanf(f, "%s\n", l->names[11]);
+    fscanf(f, "%s\n", l->names[12]);
+    fscanf(f, "%s\n", l->names[13]);
+    fscanf(f, "%s\n", l->names[14]);
+    fscanf(f, "%s\n", l->names[4]);
+    fscanf(f, "%s\n", l->names[5]);
+    fscanf(f, "%s\n", l->names[6]);
+    fscanf(f, "%s\n", l->names[7]);
+    fscanf(f, "%s\n", l->names[8]);
+    fscanf(f, "%s\n", l->names[9]);
+    fscanf(f, "%s\n", l->names[10]);
+    fscanf(f, "%d,%d,%d\n", &l->at.x, &l->at.y, &l->at.z);
+    fscanf(f, "%d\n", &l->music);
+    fscanf(f, "%d,%d,%d\n", &l->start.x, &l->start.y, &l->start.z);
+    fscanf(f, "%d\n", &l->unknown2a0);
+    fscanf(f, "%d\n", &l->unknown2a4);
+    c = getc(f);
+    ungetc(c, f);
+    if (c == ';') {
+        fgets(s, 79, f);
+        fscanf(f, "%s\n", l->story[0]);
+        fscanf(f, "%s\n", l->story[1]);
+        fscanf(f, "%s\n", l->story[2]);
+        fscanf(f, "%s\n", l->story[3]);
+        fscanf(f, "%s\n", l->story[4]);
+    } else {
+        sprintf(l->story[0], "null");
+        sprintf(l->story[1], "null");
+        sprintf(l->story[2], "null");
+        sprintf(l->story[3], "null");
+        sprintf(l->story[4], "null");
+    }
+    fclose(f);
 }
 
 void loadLevel(char *name)
