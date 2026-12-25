@@ -36,7 +36,10 @@
 # 13530 timer
 13530 135d3   163   1 startTimer
 135d3 13631    94   2 stopTimer
+13631 1366c    59   0 divideError
+1366c 1371a   174   0 timerInterrupt
 1371a 1375c    66  63 readTimer
+1375c 13792    54   0 keyInterrupt
 13792 137ab    25  31 clearKeyBuffer
 137ab 137b5    10  39 readKey
 137b5 137c1    12   1 readScanCode
@@ -756,6 +759,7 @@
 487f3 48bf0  1021   0 lineDepth
 48bf0 492f1  1793   0 lineDepthPerspective
 492f1 4942d   316   0 lineShaded
+4942d 49663   566   0 lineDepthShaded
 49663 496aa    71   0 lineFlat
 496aa 4981c   370   0 lineDepthFlat
 4981c 49867    75   0 lineShadow
@@ -1214,11 +1218,8 @@
 
 # Not reached as code: tables, constants, or assembly still to look at
 # 10001 10020    31
-# 13631 1371a   233
-# 1375c 13792    54
 # 1fb75 1fb80    11
 # 2fbc0 2fbd0    16
-# 4942d 49663   566
 # 4ccb0 4cd10    96
 # 4fcf0 4fd00    16
 # 4ff60 501f0   656

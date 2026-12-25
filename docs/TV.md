@@ -70,3 +70,16 @@ A level (`LEVELS\*.LVL`) is text: a number, then the names of its files, in orde
 (`.raw`), ground textures (`.clr`), palette (`.act`), texture list (`.tex`), `.qke`, power-ups (`.pup`), animated
 textures (`.ani`), tunnels (`.tdf`), sky, sky palette, enemies (`.def`), navigation (`.nav`), music (`.mod`),
 fog table (`.fog`), light table (`.lte`); then light directions and the story's cinematics.
+
+## The assembler files
+
+`timer.asm`, `video.asm`, `joystick.asm` and `texmap.asm` were written in assembler: 54 functions and 3 interrupt handlers, 29,508
+bytes. `python decomp/tools/matchasm.py` assembles them with Watcom's WASM and compares every byte. They come out the same after two
+encoding choices are made up for, so the original was made with another assembler, by its frames (`add esp, -10h`) probably
+Borland's Turbo Assembler. With that one nothing would have to be made up for.
+
+- `divideError` catches the overflow of an `idiv`: it steps over the instruction and returns the largest number instead.
+- `timerInterrupt` runs the sound (`soundTick`) on a stack of its own; every 16th tick goes to the BIOS.
+- The `line...` functions of `texmap.asm` draw one line of a polygon each. The perspective is right at every 16th pixel (32nd in
+  those with 32 in the name) and straight between. `render3d.c` puts the right one in `lineFunction`; `drawSpan` jumps to it.
+- `lineDepthShaded` is used by nothing.

@@ -36,6 +36,7 @@ Hellbender Visual C++ 4.1 in `vc41`) and looks for the functions in that program
 | File | What |
 |---|---|
 | `decomp/GAME/symbols.txt` | Names by address, written by hand |
+| `src/tv/*.asm` | What was written in assembler; `python decomp/tools/matchasm.py` checks it |
 | `decomp/names.txt` | Why things have the names they have, and how sure that is |
 | `decomp/GAME/functions.txt` | The function map, made by `funcs` |
 | `decomp/tv/objects.txt` | The object files, written by hand |

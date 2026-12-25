@@ -1636,3 +1636,59 @@ ff91c tunnelTextureList
 1143ac receivedPacket
 1143b0 commit
 1143b4 commitRegs
+
+# The interrupt handlers of timer.asm
+13631 divideError # returns the largest number and goes on after the idiv
+1366c timerInterrupt
+1375c keyInterrupt
+
+# Variables of the assembler files
+64f40 oldDivideError
+64f44 oldDivideErrorSelector
+64f48 oldTimer
+64f4c oldTimerSelector
+64f50 oldKey
+64f54 oldKeySelector
+64f58 timerRunning
+64f5c timerTicks
+64f60 biosTicks # every 16th tick is the BIOS's
+64f64 interruptedSS
+64f68 interruptedESP
+64f6c inTimer
+65f6c timerStackEnd
+67b64 vesaInfoSegment
+67b68 vesaInfoSelector
+67b70 realRegisters # for DPMI's call 300h: EDI first
+67b88 realECX
+67b8c realEAX
+67b92 realES
+68590 pixelsLeft
+68594 spanU
+68598 spanV
+6859c spanScale # 1/z
+685a0 nextU
+685a4 nextV
+685a8 nextScale
+685ac endU
+685b0 endV
+685b4 endScale
+685b8 stepU
+685bc stepV
+685c0 stepScale
+685c4 spanTextureU # u and v after the division
+685c8 spanTextureV
+685cc nextTextureU
+685d0 nextTextureV
+685d8 leftDepth
+685dc textureStepU
+685e0 textureStepV
+685e8 spanFog
+685ec nextFog
+685f0 fogStep
+685f4 spanStart
+685f8 depthStart
+685fc spanPixels # the colours of a line, before the depth is compared
+689fc maskStepU
+68a00 maskStepV
+68a04 depthStep
+4942d lineDepthShaded # nothing uses it: lineShaded with the depth compared
