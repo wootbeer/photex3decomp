@@ -127,8 +127,11 @@ void drawText(unsigned char *s, int left, int y)
 /* The black edge of a big letter */
 void sub_13b10(int c, int x, int y)
 {
-    int i, j, width;
-    unsigned char *p, *a, *b, *d, color;
+    unsigned char *d;
+    int j, width;
+    unsigned char color, *a;
+    int i;
+    unsigned char *p, *b;
 
     if (y >= 1 && y + 24 < D_64da4 && x >= 1 && x + 23 < D_64da0) {
         color = D_93574[0];
@@ -167,27 +170,28 @@ void sub_13b10(int c, int x, int y)
 /* A character with its shadow, darker by a shift */
 int sub_13c10(int c, int x, int y, int shift)
 {
-    int i, j, width;
-    unsigned char *p, *from;
+    int i, width;
+    unsigned char *p, *from, pixel;
 
     sub_13b10(c, x, y);
-    if (c < 32 || c >= 128)
-        width = 0;
-    else {
-    p = D_7cfd0 + (y * D_64da0 + x);
-    width = D_95774[c];
-    from = D_9de24[c];
-    for (j = 0; j < 23; j++) {
-        for (i = 0; i < width; i++) {
-            if (*from)
-                *p = D_93574[*from >> shift];
-            from++;
-            p++;
+    if (c >= 32 && c < 128) {
+        width = D_95774[c];
+        from = D_9de24[c];
+        p = D_7cfd0 + (y * D_64da0 + x);
+        for (y = 0; y < 23; y++) {
+            for (i = 0; i < width; i++) {
+                pixel = *from;
+                if (pixel)
+                    *p = D_93574[pixel >> shift];
+                from++;
+                p++;
+            }
+            p += D_64da0 - width;
         }
-        p += D_64da0 - width;
-    }
-    }
-    return width;
+        i = width;
+    } else
+        i = 0;
+    return i;
 }
 
 void sub_13cb0(unsigned char *s, int x, int y, int c)
@@ -276,9 +280,13 @@ int sub_13e00(int r, int g, int b, int from, int to)
 /* The table of what two colours make together, or the file it was once kept in */
 void sub_13ea0(char *name)
 {
-    char s[80], *p;
-    int i, j, r, g, b, r1, g1, b1, r2, g2, b2;
+    int b1;
+    char *p;
+    int g1, i, g2, b;
     FILE *f;
+    int j;
+    char s[80];
+    int r2, b2, r1, r, g;
 
     strcpy(s, name);
     p = strchr(s, '.');
@@ -286,9 +294,10 @@ void sub_13ea0(char *name)
         fatalError("hose!");
     sprintf(p, ".mix");
     f = openFile("fog", s, "rb");
-    if (f)
+    if (f) {
         fread(D_82974, 256, 256, f);
-    else {
+        fclose(f);
+    } else {
         for (i = 0; i < 256; i++)
             for (j = 0; j < 256; j++) {
                 r1 = D_7cb44[i][0];
@@ -316,8 +325,8 @@ void sub_13ea0(char *name)
         if (!f)
             fatalError("Unable to create mix file");
         fwrite(D_82974, 256, 256, f);
+        fclose(f);
     }
-    fclose(f);
 }
 
 void loadPalette(char *name)
@@ -574,8 +583,8 @@ void sub_14d90(int color)
             D_94674[j * 256 + i] = sub_13e00((int)r, (int)g, (int)b, 0, 255);
         }
         D_7cfb8 = i;
-        rows[D_64da4 / 2][i] = D_93574[i & 255];
-        if (!(i & 31))
+        sub_147e0(i, D_64da4 / 2);
+        if (i & 31)
             flipFrame();
     }
 }
@@ -693,6 +702,7 @@ void sub_153f0(char *name)
     char s[80], *p;
     unsigned char *palette;
     int i, n;
+    int r, g, b;
     FILE *f;
 
     palette = malloc(768);
@@ -710,9 +720,11 @@ void sub_153f0(char *name)
         if (!f)
             fatalError("Unable to write quick map!");
         fwrite(D_95e24, 1, 32768, f);
-    } else
+        fclose(f);
+    } else {
         fread(D_95e24, 1, 32768, f);
-    fclose(f);
+        fclose(f);
+    }
     f = openFile("art", "vga.act", "rb");
     if (!f)
         fatalError("vga.act hose");
@@ -726,8 +738,12 @@ void sub_153f0(char *name)
         D_67770 = 1;
     else {
         D_67770 = 0;
-        for (i = 0; i < 256; i++)
-            D_95d24[i] = sub_13e00(palette[i * 3], palette[i * 3 + 1], palette[i * 3 + 2], 0, 239);
+        for (i = 0; i < 256; i++) {
+            r = palette[i * 3];
+            g = palette[i * 3 + 1];
+            b = palette[i * 3 + 2];
+            D_95d24[i] = sub_13e00(r, g, b, 0, 239);
+        }
     }
     free(palette);
 }
