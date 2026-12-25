@@ -1,5 +1,7 @@
 #include "game.h"
 
+#pragma function(labs)
+
 /* declared by address */
 extern int D_1070f4, D_64d40, D_64d48, D_64d80, D_64d84, D_7ced4, D_7cf64, D_7cfdc, D_7cfe0, D_ad970;
 int popMatrix();
