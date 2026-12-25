@@ -80,8 +80,9 @@ extern char bestCallSign[], wordsOfWisdom[];
 /* Draws the sound that is playing, between three lines */
 void drawSoundWave(void)
 {
-    int i, y, last, step, at;
+    int m, n, i, y, last, at;
     unsigned char *p;
+    int step;
 
     if (soundPhase == 2)
         at = soundBufferHalf;
@@ -95,13 +96,24 @@ void drawSoundWave(void)
     at <<= 8;
     penColor = 63;
     for (i = 0; i < viewWidth; i++) {
-        p = soundBuffer + (at / 256 & 0xfffe);
-        y = ((p[0] - 128) + (p[1] - 128)) / 4 + screenHeight / 2;
+        n = at / 256;
+        n &= 0xfffe;
+        p = soundBuffer + n;
+        n = p[0];
+        m = p[1];
+        n -= 128;
+        m -= 128;
+        y = (m + n) / 4 + screenHeight / 2;
         if (i)
             drawLine(viewLeft + i - 1, last, viewLeft + i, y);
         last = y;
         at += step;
     }
+}
+
+/* Nothing calls it */
+void emptySoundWave(void)
+{
 }
 
 void showFloat(int n)

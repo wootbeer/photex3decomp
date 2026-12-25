@@ -1773,10 +1773,8 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
 
 void logicVolcano(ENEMY *e, ENEMYTYPE *t)
 {
-    int r, c;
-    VEC at;
-    int size, period, s, item;
-    VEC to;
+    int size, r, c, period, s, item, away;
+    VEC at, to;
 
     size = t->thrustSpeed + e->extraSpeed;
     period = t->fireSpeed;
@@ -1791,9 +1789,9 @@ void logicVolcano(ENEMY *e, ENEMYTYPE *t)
         s = fixSin(r);
         c = fixCos(r);
         r = rand() * 2;
-        r = fixMul(48 << 16, r);
-        to.x = fixMul(r, c);
-        to.z = fixMul(r, s);
+        away = fixMul(r, 48 << 16);
+        to.x = fixMul(c, away);
+        to.z = fixMul(s, away);
         to.y = groundHeight(to.z, to.x);
         e->clock -= period;
         throwBomb(&at, &to, item, 1, size * 2);

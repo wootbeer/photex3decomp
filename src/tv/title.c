@@ -572,6 +572,11 @@ void benchmark(void)
     freeModel(box);
 }
 
+/* Nothing calls it */
+void emptyBenchmark(void)
+{
+}
+
 int showLogos(void)
 {
     return fadePicture("trilogo.raw", "trilogo.act", 0x20000);

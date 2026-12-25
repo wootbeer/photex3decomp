@@ -1087,10 +1087,10 @@ again:
 /* A list of the samples of the music, to hear them */
 void testSamples(void)
 {
-    char s[80];
-    char *letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
-    int x, i, y, key, n, any;
+    char s[80], *letters;
+    int x, i, y, key, n, any, j;
 
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
     clearFrame();
     drawText("Press letter/number for sample", 0, 0);
     x = 0;
@@ -1117,21 +1117,21 @@ void testSamples(void)
         if (n != -1) {
             stopMusic();
             songLength = 0;
-            voices[4].used = modSamples[n];
             voices[4].at = 0;
             voices[4].loop = 0;
             voices[4].control[0] = 0;
             musicFlag = 1;
             soundFlag = 1;
             modVoices = 8;
+            voices[4].used = modSamples[n];
             voices[4].rate = 428;
             voices[4].volume = 63;
             voices[4].size = instruments[n].size;
             do {
                 clearKeyBuffer();
                 any = 0;
-                for (i = 0; i < 128; i++)
-                    if (keys[i])
+                for (j = 0; j < 128; j++)
+                    if (keys[j])
                         any = 1;
             } while (!any);
             stopMusic();

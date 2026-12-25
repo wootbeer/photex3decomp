@@ -51,7 +51,6 @@
 28520 40dc60 logicAnubis
 28d20 40e3e0 dropToLegs
 28fe0 40e5b0 throwEnemyPart
-29370 40e870 addEnemy
 2ad10 43ece0 waitNoKey
 2af10 430d80 fileSize
 2af90 422b90 showPicture

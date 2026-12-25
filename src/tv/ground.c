@@ -145,7 +145,7 @@ void lowerGround(void)
 /* The ground: its textures' names, then the height and the texture of each of 256 x 256 squares */
 void readGround(char *heights, char *squares, char *name)
 {
-    int i, j;
+    int i, n, u, v, j;
     FILE *f;
 
     f = openFile("data", name, "rt");
@@ -171,13 +171,18 @@ void readGround(char *heights, char *squares, char *name)
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
         setTexture(&groundTextureList[i]);
-        groundColors[i] = texturePage[(textureV / 65536 << 8) + textureU / 65536];
+        v = textureV / 65536;
+        u = textureU / 65536;
+        groundColors[i] = texturePage[(v << 8) + u];
     }
     skyHeight = 0x7f8000;
     ceilingFlag = 0;
     if (netFlag)
-        for (j = 0; j < 65536; j++)
-            groundHeights[j] = groundHeights[j] * 7 / 8;
+        for (j = 0; j < 65536; j++) {
+            n = groundHeights[j];
+            n = n * 7 / 8;
+            groundHeights[j] = n;
+        }
 }
 
 /* The names of the textures, the heights and the textures of the squares */
@@ -388,47 +393,50 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
 /* The square of the ground to draw each object with */
 void placeObjects(int x, int z)
 {
-    int i, x0, z0, x1, z1, a, b;
-    signed char d0, d1;
+    int i, x0, az, z0, x1, z1, ax;
     OBJECT *o;
+    signed char dx0, dx1;
+    int bx;
+    signed char dz0, dz1;
+    int bz;
 
     sortObjects();
     for (i = 0; i < objectCount; i++) {
         o = &objects[i];
         x0 = ((o->at.x + o->box[0]) & 0xfffffff) / 0x100000;
         z0 = ((o->box[2] + o->at.z) & 0xfffffff) / 0x100000;
-        x1 = ((o->at.x + o->box[3]) & 0xfffffff) / 0x100000;
+        x1 = ((o->box[3] + o->at.x) & 0xfffffff) / 0x100000;
         z1 = ((o->at.z + o->box[5]) & 0xfffffff) / 0x100000;
-        d0 = x0 - x;
-        d1 = x1 - x;
-        if (d0 < 0 && d1 > 0)
+        dx0 = x0 - x;
+        dx1 = x1 - x;
+        if (dx0 < 0 && dx1 > 0)
             objectSquares[i].x = x;
         else {
-            a = abs(d0);
-            b = abs(d1);
+            ax = abs(dx0);
+            bx = abs(dx1);
             if (o->at.y + o->box[1] < eyeY) {
-                if (a < b)
+                if (ax < bx)
                     objectSquares[i].x = x0;
                 else
                     objectSquares[i].x = x1;
-            } else if (a > b)
+            } else if (ax > bx)
                 objectSquares[i].x = x0;
             else
                 objectSquares[i].x = x1;
         }
-        d0 = z0 - z;
-        d1 = z1 - z;
-        if (d0 < 0 && d1 > 0)
+        dz0 = z0 - z;
+        dz1 = z1 - z;
+        if (dz0 < 0 && dz1 > 0)
             objectSquares[i].z = z;
         else {
-            a = abs(d0);
-            b = abs(d1);
+            az = abs(dz0);
+            bz = abs(dz1);
             if (o->at.y + o->box[1] < eyeY) {
-                if (a < b)
+                if (az < bz)
                     objectSquares[i].z = z0;
                 else
                     objectSquares[i].z = z1;
-            } else if (a > b)
+            } else if (az > bz)
                 objectSquares[i].z = z0;
             else
                 objectSquares[i].z = z1;
@@ -782,7 +790,7 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     worldToView(3, &p);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
-    i = groundTextures[(z << 8) + x + 10];
+    i = *(groundTextures + (z << 8) + x + 10);
     setTexture(&groundTextureList[i]);
     setSquareTexture(x, z);
     oddX = x & 1;

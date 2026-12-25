@@ -61,6 +61,10 @@ What the code shows of the options:
 - `v[i].x` in a loop keeps `v` in memory and loads a pointer of its own that runs along; `v->x; v++` does not.
 - A product written out twice (`sinC * sinA * sinB`) gives `fst; fmul`, one in a variable `fstp; fld`.
 - The order of a run of `a = 0; b = 0;` decides the registers of the constants.
+- A `ret` alone at 16 bytes behind a function is an empty function of the source: `emptySoundWave`, `emptyDogfight` and
+  `emptyBenchmark` are such, and nothing calls them. Their names are ours.
+- A variable that is there already can serve for a passing value: in `typeText` `c` is the character and the time step.
+- `*(table + (z << 8) + x)` and `table[(z << 8) + x]` give other registers, and so does the order in `fixMul(a, b)`.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files

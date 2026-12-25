@@ -101,6 +101,7 @@
 2b400 showMissionComplete
 2b900 showLoadingLevel
 2bd20 benchmark
+2c260 emptyBenchmark # does nothing, and nothing calls it
 2c270 showLogos
 2c350 screenShot
 2c3c0 showHelpPage
@@ -177,6 +178,7 @@
 29ed0 loadNavTarget
 2b0c0 showEpilogue
 2c810 lowMemoryNoMusic
+2c9e0 emptySoundWave # does nothing, and nothing calls it
 2c9f0 showFloat
 2e950 editDescription
 37260 drawElectric
@@ -1102,6 +1104,7 @@ adfd0 cosTable
 4f6c0 playDogfight
 4f6f0 checkTeams
 4f780 playTeamDogfight
+4f7c0 emptyDogfight # does nothing, and nothing calls it
 4f7d0 joinNetGame
 4f800 drawChosenShip
 4f9e0 chooseShip
@@ -1308,6 +1311,7 @@ adfd0 cosTable
 68aa4 crcTable
 68ccc argCount
 68cd0 gameArgv # a guess
+68cd4 __iob
 691e4 cdRomPath
 69234 missionTitle
 6925c missionFile

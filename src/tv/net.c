@@ -1353,6 +1353,11 @@ void playTeamDogfight(void)
         playNetGame();
 }
 
+/* Nothing calls it */
+void emptyDogfight(void)
+{
+}
+
 void joinNetGame(void)
 {
     if (!waitForPlayers())

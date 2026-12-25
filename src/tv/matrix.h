@@ -43,6 +43,5 @@ VEC viewPoint(VEC *p);
 #pragma aux (clobbers) readKey;
 #pragma aux (clobbers) clearFrame;
 #pragma aux (clobbers) keyWaiting;
-#pragma aux (clobbers) clearKeyBuffer;
 #pragma aux (clobbers) flipFrame;
 #pragma aux (clobbers) setPalette;

@@ -90,7 +90,8 @@ void typeText(char *name, char *picture, int noFade)
         }
         flipFrame();
         now = readTimer();
-        frameTime = (now - last) / 18;
+        c = (now - last) / 18;
+        frameTime = c;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         gameTime += frameTime;

@@ -59,7 +59,6 @@
 28520 413930 logicAnubis
 28fe0 4144d0 throwEnemyPart
 29050 414570 enemyTarget
-29370 4148f0 addEnemy
 29800 4340c0 freeSound
 2ad10 446b60 waitNoKey
 2ad70 446be0 showTextFile
