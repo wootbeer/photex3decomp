@@ -161,7 +161,7 @@ void shapeSection(SECTION *s)
     }
 }
 
-void loadTunnelModels(void)
+void initTunnels(void)
 {
     SCALE scale;
 
@@ -180,7 +180,7 @@ void loadTunnelModels(void)
     *(SCALE *)fanBodyModel = scale;
 }
 
-void freeTunnelModels(void)
+void freeTunnels(void)
 {
 }
 

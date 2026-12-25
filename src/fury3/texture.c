@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int graphicsStarted, bigMemory, largeCacheSize, smallCacheSize, nextSmall, nextLarge, plainPalette, physicalMemory, textureV, textureU, cacheSize, smallTexture;
+extern int videoStarted, bigMemory, largeCacheSize, smallCacheSize, nextSmall, nextLarge, plainPalette, physicalMemory, textureV, textureU, cacheSize, smallTexture;
 
 typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
 extern TEXTURE textures[576];
@@ -29,7 +29,7 @@ void allocTextureCache(void)
             fatalError("Insufficient memory for texture maps.   If you are using Windows for Workgroups 3.11, "
                 "see README for information on creating a swap file.");
     }
-    if (!graphicsStarted)
+    if (!videoStarted)
         printf("Texture cache size : %d\n", smallCacheSize);
     if (!smallCacheMemory)
         fatalError("Insufficient memory for texture maps.   If you are using Windows for Workgroups 3.11, "

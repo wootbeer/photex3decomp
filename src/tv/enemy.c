@@ -422,7 +422,7 @@ void resetSpawner(void)
 void spawnEnemies(void)
 {
     ENEMY *from = 0;
-    int i, n, kind, angle;
+    int i, n, kind, angle, z, away;
 
     if (inTunnel == 1 || ceilingFlag)
         return;
@@ -491,7 +491,9 @@ void spawnEnemies(void)
         else
             angle = rand() * 2;
         enemies[n].at.x = ship.x + fixMul(0x300000, fixSin(angle));
-        enemies[n].at.z = ship.z + fixMul(0x300000, fixCos(angle));
+        away = fixMul(0x300000, fixCos(angle));
+        z = ship.z;
+        enemies[n].at.z = z + away;
         enemies[n].health = enemies[n].startHealth;
     }
 }

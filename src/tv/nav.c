@@ -17,7 +17,7 @@ typedef struct { int limits[9], size, hitBox[3]; } BOX;
 /* The list of a kind 0 begins where the name of the goal's music is */
 typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
 #define GOAL_MOD(goal) ((char *)(goal)->list)
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 extern LEVEL currentLevel;
 BOX measureModel(int *);
 
@@ -35,19 +35,19 @@ extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, 
 extern char keys[128];
 extern char *weaponNames[];
 void explodeBig();
-void loadJumpPoint(), freeJumpPoint(), loadNav(), writeNav(), nextGoal(), checkGoal(), leaveTunnelGoal(),
+void initNav(), freeNav(), loadNav(), writeNav(), nextGoal(), checkGoal(), leaveTunnelGoal(),
     enterTunnelGoal(), addJumpPoint();
 
 struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } goals[32];
 int goalCount;
 
-void loadJumpPoint(void)
+void initNav(void)
 {
     jumpPointModel = loadModel("jump-pnt.bin");
     jumpPointBox = measureModel(jumpPointModel);
 }
 
-void freeJumpPoint(void)
+void freeNav(void)
 {
     freeModel(jumpPointModel);
 }

@@ -41,8 +41,8 @@
 53e80c downKey
 53e810 rollLeftKey
 53e814 rollRightKey
-53e818 throtUp
-53e81c throtDown
+53e818 throttleUpKey
+53e81c throttleDownKey
 53e820 buttonFire
 53e824 buttonWeapon
 53e828 buttonThrottleUp
@@ -66,7 +66,7 @@
 40cc50 saveEnemies # tv 238c0
 412400 logicCNomeFactory # tv 27470
 415480 setCamera # tv 17980
-416080 loadWeaponModels # tv 18dc0
+416080 initWeapons # tv 18dc0
 416210 loadExplosionTextures # tv 18f30
 416b40 playExplosionSound # tv 197f0
 419270 fireWeapon # tv 1b6d0
@@ -97,20 +97,20 @@
 426ab0 askRestoreGame # tv 2e800
 426ce0 editDescription # tv 2e950
 4270e0 loadScores # tv 2ee70
-428c00 loadNavTarget # tv 29ed0
+428c00 initCompass # tv 29ed0
 42a960 drawKeyframes # tv 40f70
 42b0a0 noteName # tv 1fb80
 42b240 loadMod # tv 1fd00
 42b7a0 playModRow # tv 20280
 42d210 allocTextureCache # tv 10020
 42d590 loadTexture # tv 103b0
-42e400 loadShipModel # tv 11810
+42e400 initShip # tv 11810
 4302e0 drawShieldHit # tv 12dd0
 4327e0 popMatrix # tv 1da00
 432970 fixSqrt # tv 1db70
 433ca0 loadSound # tv 29520
 434100 playSoundAt # tv 29830
-434ac0 loadTunnelModels # tv 34230
+434ac0 initTunnels # tv 34230
 434bd0 loadTunnelTextures # tv 342f0
 435020 readTunnel # tv 34770
 4353e0 writeTunnel # tv 34c70
@@ -121,7 +121,7 @@
 440aa0 loadDemo # tv 418f0
 440c60 saveDemo # tv 41a70
 441090 playDemo # tv 41eb0
-441400 loadJumpPoint # tv 3ea50
+441400 initNav # tv 3ea50
 441c40 nextGoal # tv 3f230
 441dd0 checkGoal # tv 3f350
 4425c0 readLevel # tv 32d20
@@ -542,7 +542,7 @@
 420220 drawPerspectiveFaceAny
 420310 drawFogMaskedFace
 420cd0 readJoystickButtons
-421010 showTitlePicture
+421010 showTitle
 421570 drawBigTextInMiddle
 4215d0 showVictory
 4216b0 waitSeconds
@@ -577,7 +577,7 @@
 427f40 drawMapGround
 428180 drawMapModels
 428870 drawSatelliteMap
-428c20 freeNavTarget
+428c20 freeCompass
 428db0 drawRadar
 429380 clearRadar
 429770 drawNavTarget
@@ -596,10 +596,10 @@
 42e460 freeShipModel
 42fb20 explodeShip
 430b50 setShipTurn
-430bb0 initSinTables
+430bb0 initMatrix
 431700 projectVertex
 432c10 pushMatrixToward
-433ee0 resetSounds
+433ee0 resetSfx
 434440 loopSound
 437910 slideDoorRight
 4379a0 slideDoorLeft
@@ -790,7 +790,7 @@
 4148f0 addEnemy
 414c70 readJoystick
 415070 setChaseView
-4161a0 freeWeaponModels
+4161a0 freeWeapons
 416370 addShot
 4166d0 moveShots
 416c10 startExplosion
@@ -879,7 +879,7 @@
 4290d0 drawRadarBlips
 429400 drawCompassArrow
 429740 drawCompassOnly
-42a060 initPowerUps
+42a060 initQuakes
 42a550 setFaceNormal
 42a750 setFaceNormalUV
 42b120 freeMod
@@ -902,7 +902,7 @@
 4309f0 shipHitBy
 430aa0 turnShip
 430b80 addShipShadow
-430c20 nullMatrix
+430c20 freeMatrix
 430cb0 setCameraMatrix
 4317b0 pushTurnedMatrix
 433b80 fileSize
@@ -912,7 +912,7 @@
 4340c0 freeSound
 434570 wallNormal
 434750 shapeSection
-434bc0 freeTunnelModels
+434bc0 freeTunnels
 4356b0 sectionMiddle
 435740 moveShipToTunnelStart
 4357a0 drawDoorway
@@ -985,7 +985,7 @@
 440fd0 recordKey
 441040 playDemoKeys
 4413c0 runDemo
-441450 freeJumpPoint
+441450 freeNav
 4424b0 enterTunnelGoal
 442530 addJumpPoint
 443020 saveLevel
@@ -1010,8 +1010,8 @@
 445070 buildColorMap
 4450e0 loadColorMap
 445330 resizeWindow
-445440 loadPowerUpModels
-445480 freePowerUpModels
+445440 initPowerUps
+445480 freePowerUps
 445680 drawPowerUp
 445700 upgradeWeapon
 445b00 resetWeapons
@@ -1365,7 +1365,7 @@
 53f9a0 smallFont
 53e73c longRangeRadar
 53e8a4 bigMemory
-53e870 graphicsStarted
+53e870 videoStarted
 53f010 largeCacheSize
 53f014 smallCacheSize
 53f020 largeCache
@@ -1648,7 +1648,7 @@
 45fc80 movieFullScreen
 4eb930 freeMemory
 53e8a0 svgaFlag
-40bc00 findVideoMode
+40bc00 initVideo
 4080f7 readPortButtons
 45f018 joystickFlags
 53cb48 hasHat

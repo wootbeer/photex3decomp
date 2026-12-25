@@ -52,7 +52,7 @@ typedef struct {
     int hasStart, hasFinish, ceiling;
 } TUNNEL;
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; int light[9]; char story[5][40]; } LEVEL;
+#include "level.h"
 void readLevel(char *name, LEVEL *l);
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
@@ -73,7 +73,7 @@ VEC groundNormal(int z, int x);
 void drawElectric(SECTION *);
 #define PI 3.1415926535
 VEC wallNormal(), sectionMiddle(), outsideWalls(), tunnelPush();
-void shapeSection(), loadTunnelModels(), freeTunnelModels(), readTunnel(), writeTunnel(), moveShipToTunnelStart(),
+void shapeSection(), initTunnels(), freeTunnels(), readTunnel(), writeTunnel(), moveShipToTunnelStart(),
     drawDoorway(), drawRim(), drawClosedDoor(), drawTopBeam(), drawBottomBeam(), drawRightBeam(), drawLeftBeam(),
     drawTopHalfBeam();
 int *beamModel, *jaw2Model;
@@ -175,7 +175,7 @@ void shapeSection(SECTION *s)
     }
 }
 
-void loadTunnelModels(void)
+void initTunnels(void)
 {
     SCALE scale;
 
@@ -198,7 +198,7 @@ GROUNDTEXTURE mouthTextures[128];
 int tunnelsFound[10];
 SECTION barrierSection;
 
-void freeTunnelModels(void)
+void freeTunnels(void)
 {
 }
 

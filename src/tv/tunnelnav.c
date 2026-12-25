@@ -31,7 +31,7 @@ extern int shipPitch, shipBank, shipHeading, inTunnel, currentGoal, lightZ, ligh
 VEC turnToTunnelAxes(VEC *, VEC *);
 
 void moveShipIntoTunnel(), enterTunnel(), checkTunnelMouths(), moveShipOutOfTunnel();
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 LEVEL outsideLevel;
 int tunnelNumber;
 extern LEVEL currentLevel;
@@ -191,17 +191,14 @@ void checkTunnelMouths(void)
 /* Puts the player outside, at the tunnel's other mouth */
 void moveShipOutOfTunnel(void)
 {
-    int sinH, heading;
-    VEC a;
-    int m2, cosH;
-    float len;
-    int cosB, m7, pitch, m1, sinP;
-    VEC v;
-    int cosP, m6, m3, m5;
     SECTION *s;
-    int m8, m4;
+    int sinH, cosH, sinP, cosP, sinB, cosB;
+    int m8, m7, m6, m5, m4, m3, m2, m1, m0;
     VEC d;
-    int m0, sinB;
+    int pitch, heading;
+    float len;
+    VEC v;
+    VEC a;
 
     v.x = tunnelFiles[tunnelNumber].exit.x;
     v.z = tunnelFiles[tunnelNumber].exit.z;
@@ -280,11 +277,13 @@ void checkTunnels(void)
 /* Draws what is seen of the ground through the tunnel's mouth */
 void drawTunnelExit(void)
 {
-    VEC v, d, a;
-    float len;
+    int m8, m7, oldY, m5, m4, m3, m2, m1, m0, oldX, m6, oldZ;
+    VEC d, a;
+    int heading, pitch;
+    VEC v;
     SECTION *s;
-    int pitch, m2, oldZ, m4, sinB, cosP, m0, m6, m3, oldY, heading, m7, oldX, sinP, m1, cosB, m5, m8;
-    int sinH, cosH;
+    int cosP, sinP, sinH, cosH, cosB, sinB;
+    float len;
 
     v.x = tunnelFiles[tunnelNumber].exit.x;
     v.z = tunnelFiles[tunnelNumber].exit.z;

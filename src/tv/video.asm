@@ -36,8 +36,8 @@ DGROUP  group   _DATA
 _TEXT   segment para public use32 'CODE'
         assume  cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT
 
-        public  findVideoMode
-findVideoMode:
+        public  initVideo
+initVideo:
         push    esi
         push    edi
         mov     ax, 100h

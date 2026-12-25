@@ -41,7 +41,7 @@ void tintPicture();
 extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag,
     gameTime, gameRunning, levelRunning, showSoundFlag, showFrameRate, skyHeight, demoPlaying, playerNumber, tunnelVisits,
     hasSky;
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 extern char **_argv;
 extern LEVEL currentLevel;
 void askClear(void);
@@ -53,7 +53,7 @@ void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), check
 void moveShip(), resetControls(), drawShip(), addShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), moveWeapons();
 void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), drawMouseCross(), readJoystickButtons(),
     drawTunnel();
-void drawGround(), addJumpPoint(), initPowerUps(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
+void drawGround(), addJumpPoint(), initQuakes(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
 void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(),
     typeEndStory();
 void processNet(), addPlayers(), placeNetPlayer();
@@ -305,7 +305,7 @@ int playLevel(char *name)
         checkWeaponKeys();
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         if (netGame)
             addPlayers();

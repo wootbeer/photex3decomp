@@ -89,7 +89,7 @@ extern int chaseView, developerFlag, inTunnel, ceilingFlag, skyHeight, otherWing
 extern TRAIL missiles[16];
 extern char *shotModelNames[18], *partModelNames[4], explosionPicture1[24], explosionPicture2[16];
 
-void loadWeaponModels(void)
+void initWeapons(void)
 {
     int i;
 
@@ -112,7 +112,7 @@ void loadWeaponModels(void)
             shotPowers[i] *= 2;
 }
 
-void freeWeaponModels(void)
+void freeWeapons(void)
 {
     int i;
 

@@ -30,13 +30,13 @@ extern char keys[128];
 void enterTunnelGoal(char *name);
 void addJumpPoint(void);
 
-void loadJumpPoint(void)
+void initNav(void)
 {
     jumpPointModel = loadModel("jump-pnt.bin");
     jumpPointBox = measureModel(jumpPointModel);
 }
 
-void freeJumpPoint(void)
+void freeNav(void)
 {
     freeModel(jumpPointModel);
 }

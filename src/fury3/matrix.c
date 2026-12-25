@@ -3,7 +3,7 @@
 
 extern int aspectRatio, screenWidth, zoom, longRangeRadar;
 
-void initSinTables(void)
+void initMatrix(void)
 {
     int i;
 
@@ -13,7 +13,7 @@ void initSinTables(void)
     }
 }
 
-void nullMatrix(void)
+void freeMatrix(void)
 {
 }
 

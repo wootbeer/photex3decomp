@@ -60,8 +60,8 @@
 51276c downKey
 512770 rollLeftKey
 512774 rollRightKey
-512778 throtUp
-51277c throtDown
+512778 throttleUpKey
+51277c throttleDownKey
 512780 keyCloak
 512784 keyMissileLock
 512788 keyBeacon
@@ -174,16 +174,16 @@
 45d050 readTunnel # fury3 435020, tv 34770
 45d360 writeTunnel # fury3 4353e0, tv 34c70
 45f860 drawElectric # fury3 4380a0, tv 37260
-463490 loadShipModel # fury3 42e400, tv 11810
-470b80 loadJumpPoint # fury3 441400, tv 3ea50
+463490 initShip # fury3 42e400, tv 11810
+470b80 initNav # fury3 441400, tv 3ea50
 4719d0 nextGoal # fury3 441c40, tv 3f230
 471df0 checkGoal # fury3 441dd0, tv 3f350
 473d30 loadModel # fury3 408160, tv 40440
 473ee0 measureModel # fury3 408320, tv 405b0
 474360 modelStructSize # fury3 408860, tv 40a10
 4745b0 loadPartialModel # fury3 408ac0, tv 40b70
-474a20 loadNavTarget # fury3 428c00, tv 29ed0
-476440 loadWeaponModels # fury3 416080, tv 18dc0
+474a20 initCompass # fury3 428c00, tv 29ed0
+476440 initWeapons # fury3 416080, tv 18dc0
 47d520 fireWeapon # fury3 419270, tv 1b6d0
 47ff40 setCamera # fury3 415480, tv 17980
 480d00 drawDebugInfo # fury3 424930, tv 2ca40
@@ -1651,7 +1651,7 @@
 40aff0 logicHelicopter
 40b7e0 logicFactory
 420a60 lookAround
-429e30 initSinTables
+429e30 initMatrix
 42a510 viewPoint
 42b7a0 pushMatrix
 42b9d0 fixSqrt
@@ -1890,7 +1890,7 @@
 40da00 addEnemy
 40de50 moveFreely
 40e700 moveShip
-4122a0 initPowerUps
+4122a0 initQuakes
 412b70 allocGround
 412b90 freeGround
 41ab70 drawGround
@@ -1903,12 +1903,12 @@
 425bd0 readJoystickButtons
 425c20 waitJoystickButton
 426060 animateTextures
-4264e0 loadPowerUpModels
-426510 freePowerUpModels
+4264e0 initPowerUps
+426510 freePowerUps
 4266c0 drawPowerUp
 426e90 resetWeapons
 427090 giveWeapon
-429e90 nullMatrix
+429e90 freeMatrix
 429f00 setCameraMatrix
 42aa30 pushTurnedMatrix
 42ba50 unitVector
@@ -1981,7 +1981,7 @@
 45bf90 readJoystick
 45c890 wallNormal
 45c9e0 shapeSection
-45ccd0 freeTunnelModels
+45ccd0 freeTunnels
 45d5b0 sectionMiddle
 45d630 moveShipToTunnelStart
 45d6a0 drawDoorway
@@ -2048,7 +2048,7 @@
 46fa20 textMode
 46fae0 quitWindow
 46fd70 drawFrame
-470bc0 freeJumpPoint
+470bc0 freeNav
 473c60 endProgram
 473d20 initModels
 473e70 freeModel
@@ -2091,7 +2091,7 @@
 48a150 setTexture
 48a630 freeTextures
 48d0f0 changeKeyDialog
-49a050 showTitlePicture
+49a050 showTitle
 49a5e0 waitSecondsOrKey
 49a620 fadeMusic
 49f920 playFilm

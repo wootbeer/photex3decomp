@@ -11,7 +11,7 @@
  110e0 43c0a0 40e700 moveShip
  115e0 42e140 4631f0 anglesToMatrix
  116d0 42e250      - multiplyMatrices
- 11810 42e400 463490 loadShipModel
+ 11810 42e400 463490 initShip
  11860 42e460      - freeShipModel
  11890 42e490 463500 resetControls
  11920 42e530 465e20 matrixToAngles
@@ -140,8 +140,8 @@
  18b60 41c220      - drawCloudsAbove
  18ce0 41d610      - drawObjectsAbove
  18d30 41d760 46fd70 drawFrame
- 18dc0 416080 476440 loadWeaponModels
- 18ed0 4161a0      - freeWeaponModels
+ 18dc0 416080 476440 initWeapons
+ 18ed0 4161a0      - freeWeapons
  18f30 416210      - loadExplosionTextures
  19070 416370 476780 addShot
  191d0 4164d0 4768a0 drawLaser
@@ -181,8 +181,8 @@
  1c8e0 41aaa0 47f1b0 drawFlash
  1cb00 41ad60 47f3f0 explodeBig
  1cbc0 41ae80      - stopAfterburner
- 1cbf0 430bb0 429e30 initSinTables
- 1cc70 430c20 429e90 nullMatrix
+ 1cbf0 430bb0 429e30 initMatrix
+ 1cc70 430c20 429e90 freeMatrix
  1cc80 430c30 429ea0 fixSin
  1ccc0 430c70 429ed0 fixCos
  1cd00 430cb0 429f00 setCameraMatrix
@@ -208,7 +208,7 @@
  1e920 4463b0 42fe50 renderShadow
  1ea80 446590 430240 drawShadow
  1edd0 446910 430550 addShadow
- 1efd0 40bc00 46fad0 findVideoMode
+ 1efd0 40bc00 46fad0 initVideo
  1f0c1 40b420 46fa20 textMode
  1f176 40bcb0 46fd30 setPalette
  1f1bc 40bcc0 46f300 flipFrame
@@ -316,7 +316,7 @@
  29370 4148f0 40da00 addEnemy
  294d0 433c20      - findSound
  29520 433ca0      - loadSound
- 296f0 433ee0      - resetSounds
+ 296f0 433ee0      - resetSfx
  29700 433f10      - freeSounds
  29730 433f60 41f030 playSound
  29800 4340c0      - freeSound
@@ -325,8 +325,8 @@
  29b60 42dcf0 420a60 lookAround
  29da0 427800      - drawBlip
  29e40 4278d0      - drawBlip3D
- 29ed0 428c00 474a20 loadNavTarget
- 29ef0 428c20      - freeNavTarget
+ 29ed0 428c00 474a20 initCompass
+ 29ef0 428c20      - freeCompass
  29f00 428c40      - placeRadar
  2a040 428db0      - drawRadar
  2a090 428e90      - drawRadarBlip
@@ -345,7 +345,7 @@
  2ae10 446cc0 41f720 editLine
  2af10 433b80 463170 fileSize
  2af90 420f60 499fb0 showPicture
- 2b040 421010 49a050 showTitlePicture
+ 2b040 421010 49a050 showTitle
  2b0c0 421110 49a1a0 showEpilogue
  2b160 4211d0      - showGameOver
  2b1f0 4212b0 49a250 showWinner
@@ -420,8 +420,8 @@
  33b20 420ea0 425c20 waitJoystickButton
  33dc0 434570 45c890 wallNormal
  33f00 434750 45c9e0 shapeSection
- 34230 434ac0      - loadTunnelModels
- 342f0 434bc0 45ccd0 freeTunnelModels
+ 34230 434ac0      - initTunnels
+ 342f0 434bc0 45ccd0 freeTunnels
  34310 434bd0 45cce0 loadTunnelTextures
  34770 435020 45d050 readTunnel
  34c70 4353e0 45d360 writeTunnel
@@ -519,8 +519,8 @@
  3e670 424280      - addEdge
  3e840 4244f0      - findEdge
  3e880 424530 437f90 drawPolygon
- 3ea50 441400 470b80 loadJumpPoint
- 3ea90 441450 470bc0 freeJumpPoint
+ 3ea50 441400 470b80 initNav
+ 3ea90 441450 470bc0 freeNav
  3eac0 441470 470bd0 loadNav
  3ef80 441980 471430 writeNav
  3f230 441c40 4719d0 nextGoal
@@ -528,9 +528,9 @@
  3f9c0 442480      - leaveTunnelGoal
  3f9f0 4424b0      - enterTunnelGoal
  3fa50 442530 472cd0 addJumpPoint
- 3fad0 42a060 4122a0 initPowerUps
- 3fae0 445440 4264e0 loadPowerUpModels
- 3fb20 445480 426510 freePowerUpModels
+ 3fad0 42a060 4122a0 initQuakes
+ 3fae0 445440 4264e0 initPowerUps
+ 3fb20 445480 426510 freePowerUps
  3fb60 4454b0 426540 readPowerUps
  3fcc0 4455d0 426630 writePowerUps
  3fd60 445680 4266c0 drawPowerUp

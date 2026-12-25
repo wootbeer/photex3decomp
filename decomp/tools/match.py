@@ -27,8 +27,24 @@ def flags(path):
     return line.split('wcc386', 1)[1].split('*/')[0].strip() if 'wcc386' in line else FLAGS
 
 
+# The compiler decides something in two functions, drawGroundWithCeiling and turnToTunnelAxes, by what earlier programs left in
+# memory (docs/TV.md). So their files are compiled in a DOS of their own, behind the files named here, whatever else is asked for.
+OWN = {'ground.c': ['game.c'], 'tunnelnav.c': []}
+
+
 def compile_all(paths, options=None):
     """[(path, object file's modules or None, the compiler's messages)]"""
+    paths = list(paths)
+    alone = [p for p in paths if os.path.basename(p) in OWN]
+    rest = [p for p in paths if p not in alone]
+    done = {r[0]: r for r in _compile(rest, options)} if rest else {}
+    for p in alone:
+        before = [os.path.join(photex.ROOT, 'src', 'tv', b) for b in OWN[os.path.basename(p)]]
+        done[p] = _compile(before + [p], options)[-1]
+    return [done[p] for p in paths]
+
+
+def _compile(paths, options):
     work = tempfile.mkdtemp()
     try:
         for f in glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.h')):

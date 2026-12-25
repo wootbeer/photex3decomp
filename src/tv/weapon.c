@@ -129,7 +129,7 @@ FLASH flashes[8];
 PART parts[32];
 int weaponBefore;
 
-void loadWeaponModels(void)
+void initWeapons(void)
 {
     int i;
 
@@ -152,7 +152,7 @@ void loadWeaponModels(void)
             shotPowers[i] *= 2;
 }
 
-void freeWeaponModels(void)
+void freeWeapons(void)
 {
     int i;
 
@@ -916,12 +916,14 @@ int allShotLight(void)
 void fireStraight(int kind, int speed, int model)
 {
     AIMED shot;
-    GUNS *w;
-    int d;
+    int d, x, y, z;
 
-    shot.at.x = ship.x;
-    shot.at.y = ship.y;
-    shot.at.z = ship.z;
+    x = ship.x;
+    shot.at.x = x;
+    y = ship.y;
+    shot.at.y = y;
+    z = ship.z;
+    shot.at.z = z;
     shot.pitch = shipPitch;
     shot.bank = shipBank;
     shot.heading = shipHeading;
@@ -947,8 +949,7 @@ void fireStraight(int kind, int speed, int model)
     shot.at.x += shipForwardX / 2;
     shot.at.y += shipForwardY / 2;
     shot.at.z += shipForwardZ / 2;
-    w = &weapons[kind];
-    if (w->guns == 1) {
+    if (weapons[kind].guns == 1) {
         otherWing = 1 - otherWing;
         if (otherWing) {
             shot.at.x += shipRightX / 2;
@@ -960,7 +961,7 @@ void fireStraight(int kind, int speed, int model)
             shot.at.z -= shipRightZ / 2;
         }
         addShot(&shot, model, speed, playerNumber, kind);
-    } else if (w->guns == 2) {
+    } else if (weapons[kind].guns == 2) {
         shot.at.x += shipRightX / 2;
         shot.at.y += shipRightY / 2;
         shot.at.z += shipRightZ / 2;
@@ -969,9 +970,11 @@ void fireStraight(int kind, int speed, int model)
         shot.at.y -= shipRightY;
         shot.at.z -= shipRightZ;
         addShot(&shot, model, speed, playerNumber, kind);
-    } else if (w->guns == 4) {
-        shot.at.x += (shipRightX + shipUpX) / 2;
-        shot.at.y += (shipRightY + shipUpY) / 2;
+    } else if (weapons[kind].guns == 4) {
+        x = shipRightX + shipUpX;
+        shot.at.x += x / 2;
+        y = shipRightY + shipUpY;
+        shot.at.y += y / 2;
         shot.at.z += (shipRightZ + shipUpZ) / 2;
         addShot(&shot, model, speed, playerNumber, kind);
         shot.at.x -= shipRightX;
@@ -993,6 +996,7 @@ void fireBelow(int kind, int speed, int model)
 {
     AIMED shot;
     int d;
+    int x, y, z, z2;
 
     shot.at.x = ship.x;
     shot.at.y = ship.y;
@@ -1041,13 +1045,17 @@ void fireBelow(int kind, int speed, int model)
         shot.at.z += shipRightZ / 2;
         addShot(&shot, model, speed, playerNumber, kind);
         shot.at.x -= shipRightX;
-        shot.at.y -= shipRightY;
-        shot.at.z -= shipRightZ;
+        y = shipRightY;
+        shot.at.y -= y;
+        z = shipRightZ;
+        shot.at.z -= z;
         addShot(&shot, model, speed, playerNumber, kind);
     } else if (weapons[kind].guns == 4) {
-        shot.at.x += (shipRightX + shipUpX) / 2;
+        x = shipRightX + shipUpX;
+        shot.at.x += x / 2;
         shot.at.y += (shipRightY + shipUpY) / 2;
-        shot.at.z += (shipRightZ + shipUpZ) / 2;
+        z2 = (shipRightZ + shipUpZ) / 2;
+        shot.at.z += z2;
         addShot(&shot, model, speed, playerNumber, kind);
         shot.at.x -= shipRightX;
         shot.at.y -= shipRightY;

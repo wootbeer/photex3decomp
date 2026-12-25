@@ -49,7 +49,7 @@ void readVoxIni(void)
     fgets(s, 80, f);
     fscanf(f, "%d,%d,%d\n", &stereoFlag, &musicVolume, &soundVolume);
     fgets(s, 80, f);
-    fscanf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", &weaponKey, &fireKey, &leftKey, &rightKey, &upKey, &downKey, &throtUp, &throtDown);
+    fscanf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", &weaponKey, &fireKey, &leftKey, &rightKey, &upKey, &downKey, &throttleUpKey, &throttleDownKey);
     fgets(s, 80, f);
     fscanf(f, "%d,%d,%d,%d\n", &buttonFire, &buttonWeapon, &buttonThrottleUp, &buttonThrottleDown);
     fgets(s, 80, f);
@@ -97,7 +97,7 @@ void writeVoxIni(void)
     fprintf(f, "stereoFlag,musicVolume,soundVolume\n");
     fprintf(f, "%d,%d,%d\n", stereoFlag, musicVolume, soundVolume);
     fprintf(f, "weaponKey,fireKey,leftKey,rightKey,upKey,downKey,throtUp,throtDown\n");
-    fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", weaponKey, fireKey, leftKey, rightKey, upKey, downKey, throtUp, throtDown);
+    fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", weaponKey, fireKey, leftKey, rightKey, upKey, downKey, throttleUpKey, throttleDownKey);
     fprintf(f, "buttonFire,buttonWeapon,buttonThrottleUp,buttonThrottleDown\n");
     fprintf(f, "%d,%d,%d,%d\n", buttonFire, buttonWeapon, buttonThrottleUp, buttonThrottleDown);
     fprintf(f, "boomZoom\n");

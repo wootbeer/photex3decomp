@@ -10,8 +10,8 @@
 extern int airShadowFlag, aspectRatio, autoLevel, briefingFlag, buttonFire, buttonThrottleDown, buttonThrottleUp,
     buttonWeapon, downKey, fireKey, flipVideo, gameX1, gameX2, gameY1, gameY2, joystickActive, leftKey, localBusVideo,
     mouseFlip, mouseLeftButton, mouseMotion, mouseRightButton, musicVolume, notebookStickFlag, partsFlag,
-    perspectiveFlag, rightKey, rollLeftKey, rollRightKey, showDemoFlag, soundVolume, textureResolution, throtDown,
-    throtUp, throttleMax, throttleMin, upKey, weaponKey, xStickMax, xStickMin, xcenter, yStickMax, yStickMin, ycenter;
+    perspectiveFlag, rightKey, rollLeftKey, rollRightKey, showDemoFlag, soundVolume, textureResolution, throttleDownKey,
+    throttleUpKey, throttleMax, throttleMin, upKey, weaponKey, xStickMax, xStickMin, xcenter, yStickMax, yStickMin, ycenter;
 
 /* As the C library's own, but for the casts: the game's compiler compares whole ints here, ours only bytes */
 #ifdef __WATCOMC__

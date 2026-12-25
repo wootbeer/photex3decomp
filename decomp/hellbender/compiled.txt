@@ -1,5 +1,5 @@
 # Made by matchwin.py. The same code from the same source: in tv, here, its name
-11810 463490 loadShipModel
+11810 463490 initShip
 11890 463500 resetControls
 12dd0 464fb0 drawShieldHit
 135d3 46f150 stopTimer
@@ -15,8 +15,8 @@
 1a000 477790 drawExplosion
 1c8a0 47f170 explodeSmall
 1cb00 47f3f0 explodeBig
-1cbf0 429e30 initSinTables
-1cc70 429e90 nullMatrix
+1cbf0 429e30 initMatrix
+1cc70 429e90 freeMatrix
 1cc80 429ea0 fixSin
 1ccc0 429ed0 fixCos
 1d910 42b7a0 pushMatrix
@@ -58,7 +58,7 @@
 2fb50 44e3c0 freeCockpit
 33490 44cbe0 saveLevel
 33b20 425c20 waitJoystickButton
-342f0 45ccd0 freeTunnelModels
+342f0 45ccd0 freeTunnels
 34ee0 45d5b0 sectionMiddle
 34f70 45d630 moveShipToTunnelStart
 34fc0 45d6a0 drawDoorway
@@ -80,9 +80,9 @@
 39970 462010 drawMouthSection
 3b610 412b70 allocGround
 3b6c0 412b90 freeGround
-3ea50 470b80 loadJumpPoint
-3ea90 470bc0 freeJumpPoint
-3fb20 426510 freePowerUpModels
+3ea50 470b80 initNav
+3ea90 470bc0 freeNav
+3fb20 426510 freePowerUps
 3fcc0 426630 writePowerUps
 3fd60 4266c0 drawPowerUp
 40430 473d20 initModels

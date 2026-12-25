@@ -25,10 +25,24 @@ def layout():
     out = {'CONST': [], '_DATA': [], '_BSS': []}
     for line in open(photex.here('data.txt'), encoding='utf-8'):
         p = line.split('#')[0].split()
+        if p[:1] in (['order'], ['alias']):
+            continue
         for segment, a in zip(out, p[1:]):
             if a != '-':
                 out[segment].append((int(a, 16), p[0]))
     return out
+
+
+def declared():
+    """What data.txt says besides: {file: [name or number of unused bytes]} for _BSS; {file: [(name, variable, offset)]}"""
+    orders, aliases = collections.defaultdict(list), collections.defaultdict(list)
+    for line in open(photex.here('data.txt'), encoding='utf-8'):
+        p = line.split('#')[0].split()
+        if p[:1] == ['order']:
+            orders[p[1]] += [int(x) if x[0] == '+' else x for x in p[2:]]
+        elif p[:1] == ['alias']:
+            aliases[p[1]].append((p[2], p[3], int(p[4], 16)))
+    return orders, aliases
 
 
 def order(name):
@@ -251,6 +265,9 @@ def compare(paths):
             else:
                 continue
             wrong = ['%s is at %x, there at %x' % (n, begin + at, symbols.get(n, 0)) for at, n in mine if symbols.get(n) != begin + at]
+            if segment == '_BSS' and os.path.basename(path)[:-2] in declared()[0]:
+                print('  _BSS   %d variables; their order is declared in data.txt and doesn\'t come from the source' % len(mine))
+                continue
             print('  %-6s %x-%x, %d variables%s' % (segment, begin, begin + len(ours), len(mine), ''.join('\n    ' + w for w in wrong)))
             if segment == '_BSS':
                 continue

@@ -61,7 +61,7 @@ char *loadMenuPicture(void);
 typedef void (*FUNCTION)(void);
 extern char demoLevel[], modName[];
 int menuPage;
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 extern LEVEL currentLevel;
 void showInstructions(void), showScoresAndCredits(void), showOrderInfo(void), calibrateJoystick(void), customizeKeyboard(void);
 void customizeButtons(void), joinNetGame(void), playDogfight(void), playTeamDogfight(void), newGame(void), askRestoreGame(void);
@@ -73,7 +73,7 @@ char *keyActionNames[10] = {
 };
 char *menuItems[15];
 int *keyActions[10] = {
-    &upKey, &downKey, &leftKey, &rightKey, &fireKey, &weaponKey, &throtUp, &throtDown, &rollLeftKey, &rollRightKey
+    &upKey, &downKey, &leftKey, &rightKey, &fireKey, &weaponKey, &throttleUpKey, &throttleDownKey, &rollLeftKey, &rollRightKey
 };
 char *keyNames[86] = {
     "hose", "ESC", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "BACKSPACE", "TAB", "Q", "W", "E", "R", "T",

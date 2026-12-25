@@ -14,7 +14,7 @@ void addDrawing();
 void playSound();
 void showMessage();
 int groundHeight();
-void loadPowerUpModels();
+void initPowerUps();
 void freeModel();
 void sendPowerUpTaken();
 void resetWeapons();
@@ -39,7 +39,7 @@ char *powerUpNames[12] = {
     "Invincibility", "Smart Bomb", "Afterburner", "Energy can"
 };
 
-void loadPowerUpModels(void)
+void initPowerUps(void)
 {
     int i;
 
@@ -48,7 +48,7 @@ void loadPowerUpModels(void)
     resetWeapons(1);
 }
 
-void freePowerUpModels(void)
+void freePowerUps(void)
 {
     int i;
 

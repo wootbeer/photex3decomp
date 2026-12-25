@@ -12,7 +12,7 @@
 #define SCREEN ((void *)0xa0000)
 
 /* declared by address */
-extern int levelRunning, attractMode, graphicsStarted, frameTime, aspectRatio, soundFlag, musicFlag, movieOpen, moviePlaying,
+extern int levelRunning, attractMode, videoStarted, frameTime, aspectRatio, soundFlag, musicFlag, movieOpen, moviePlaying,
     waveOutOpened, quitFlag, physicalMemory, virtualMemory;
 extern unsigned char *frameBuffer, currentPalette[768], paletteMap[256], keys[128];
 void finishScore();
@@ -444,7 +444,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
         return DefWindowProc(hwnd, message, wParam, lParam);
     }
     updateMenu();
-    if (!waveOutOpened && !minimized && active == 1 && graphicsStarted && !movieOpen && !moviePlaying) {
+    if (!waveOutOpened && !minimized && active == 1 && videoStarted && !movieOpen && !moviePlaying) {
         openWaveOut();
         if (levelRunning == 1)
             startMusic();
@@ -812,6 +812,6 @@ void endBusy(void)
 {
 }
 
-void findVideoMode(void)
+void initVideo(void)
 {
 }

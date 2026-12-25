@@ -107,7 +107,7 @@ TEN multiplyMatrices(TEN a, TEN b)
     return out;
 }
 
-void loadShipModel(void)
+void initShip(void)
 {
     speedRight = 0;
     speedUp = 0;
@@ -263,8 +263,8 @@ void steerShip(void)
             pitch -= fixMul(0x2492, y / (mouseLimitY / 2));
             buttonKeys[0] = &keys[fireKey];
             buttonKeys[1] = &keys[weaponKey];
-            buttonKeys[2] = &keys[throtUp];
-            buttonKeys[3] = &keys[throtDown];
+            buttonKeys[2] = &keys[throttleUpKey];
+            buttonKeys[3] = &keys[throttleDownKey];
             buttonKeys[4] = &keys[rollLeftKey];
             buttonKeys[5] = &keys[rollRightKey];
             if (mouseButtons & 1)
@@ -314,9 +314,9 @@ void steerShip(void)
         }
         if (joystickActive < 3) {
             if (!typingMessage) {
-                if (keys[throtDown] || throttleDownButton == 1)
+                if (keys[throttleDownKey] || throttleDownButton == 1)
                     throttle -= frameTime;
-                if (keys[throtUp] || throttleUpButton == 1)
+                if (keys[throttleUpKey] || throttleUpButton == 1)
                     throttle += frameTime;
             }
             lowestThrottle = 0x4000;
@@ -430,8 +430,10 @@ void crashShip(void)
 /* A step of the ship: the keys, the ground, the walls and the enemies it runs into */
 void flyShip(void)
 {
+    int passed, height;
     int y, low, n;
     VEC at;
+    int step;
 
     if (keys[29] && (keys[47] || keys[46]) && developerFlag) {
         developerFlag = 0;
@@ -446,60 +448,73 @@ void flyShip(void)
         return;
     }
     if (keys[leftKey]) {
-        leftHeld += frameTime * 2;
+        step = frameTime * 2;
+        leftHeld += step;
         if (leftHeld > 65536)
             leftHeld = 65536;
     } else {
-        leftHeld -= frameTime * 4;
+        step = frameTime * 4;
+        leftHeld -= step;
         if (leftHeld < 0)
             leftHeld = 0;
     }
     if (keys[rightKey]) {
-        rightHeld += frameTime * 2;
+        step = frameTime * 2;
+        rightHeld += step;
         if (rightHeld > 65536)
             rightHeld = 65536;
     } else {
-        rightHeld -= frameTime * 4;
+        step = frameTime * 4;
+        rightHeld -= step;
         if (rightHeld < 0)
             rightHeld = 0;
     }
     if (keys[upKey]) {
-        upHeld += frameTime * 2;
+        step = frameTime * 2;
+        upHeld += step;
         if (upHeld > 65536)
             upHeld = 65536;
     } else {
-        upHeld -= frameTime * 4;
+        step = frameTime * 4;
+        upHeld -= step;
         if (upHeld < 0)
             upHeld = 0;
     }
     if (keys[downKey]) {
-        downHeld += frameTime * 2;
+        step = frameTime * 2;
+        downHeld += step;
         if (downHeld > 65536)
             downHeld = 65536;
     } else {
-        downHeld -= frameTime * 4;
+        step = frameTime * 4;
+        downHeld -= step;
         if (downHeld < 0)
             downHeld = 0;
     }
     if (keys[rollLeftKey]) {
-        rollLeftHeld += frameTime * 2;
+        step = frameTime * 2;
+        rollLeftHeld += step;
         if (rollLeftHeld > 65536)
             rollLeftHeld = 65536;
     } else {
-        rollLeftHeld -= frameTime * 4;
+        step = frameTime * 4;
+        rollLeftHeld -= step;
         if (rollLeftHeld < 0)
             rollLeftHeld = 0;
     }
     if (keys[rollRightKey]) {
-        rollRightHeld += frameTime * 2;
+        step = frameTime * 2;
+        rollRightHeld += step;
         if (rollRightHeld > 65536)
             rollRightHeld = 65536;
     } else {
-        rollRightHeld -= frameTime * 4;
+        step = frameTime * 4;
+        rollRightHeld -= step;
         if (rollRightHeld < 0)
             rollRightHeld = 0;
     }
-    shieldTime -= frameTime;
+    passed = frameTime;
+    shieldTime -= passed;
     if (shieldTime < 0)
         shieldTime = 0;
     steerShip();
@@ -553,7 +568,8 @@ void flyShip(void)
         }
     }
     ship.x = ship.x << 4 >> 4;
-    ship.y = ship.y << 4 >> 4;
+    height = ship.y << 4 >> 4;
+    ship.y = height;
     ship.z = ship.z << 4 >> 4;
     if (inTunnel == 1 && keepShipInTunnel() && !shieldTime) {
         playSound("scrape.wav");
@@ -561,7 +577,8 @@ void flyShip(void)
     }
     n = fixMul(0x2000, frameTime);
     at.x = ship.x;
-    at.y = ship.y;
+    height = ship.y;
+    at.y = height;
     at.z = ship.z;
     if (hitEnemies(&at, n) && !shieldTime)
         hitShip(0x1000);
@@ -569,7 +586,8 @@ void flyShip(void)
         velocity.x = 0;
         velocity.y = 0;
         velocity.z = 0;
-        invisibleTime -= frameTime;
+        passed = frameTime;
+        invisibleTime -= passed;
         if (invisibleTime < 0)
             invisibleTime = 0;
     }

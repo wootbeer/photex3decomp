@@ -134,7 +134,7 @@ tv 18b20 drawSkyAt (likely): the same without the layer in between
 tv 18b60 drawCloudsAbove (sure): the clouds, seen from below
 tv 18ce0 drawObjectsAbove (sure): sorted objects above the clouds
 tv 18d30 drawFrame (sure): a frame round the picture
-tv 18ed0 freeWeaponModels (sure): frees what loadWeaponModels loaded
+tv 18ed0 freeWeapons (sure): frees what initWeapons loaded
 tv 19070 addShot (sure): takes a free place among the shots: the first 128 are the player's, the rest the others'
 tv 19330 moveShots (likely): called with moveExplosions, moveMissiles...; not in C yet
 tv 19860 startExplosion (sure): its code
@@ -182,7 +182,7 @@ tv 1e7d0 sortObjects (sure): distance to camera, far ones first
 tv 1e920 renderShadow (sure): draws the model from above into a 64x64 picture
 tv 1ea80 drawShadow (sure): draws shadow.raw or the rendered shadow on the ground; REPLACES loadShadow
 tv 1edd0 addShadow (sure): puts an object's shadow among the things to draw
-tv 1efd0 findVideoMode (sure): VESA mode 101h, and a selector for A0000
+tv 1efd0 initVideo (sure): VESA mode 101h, and a selector for A0000
 tv 1f0c1 textMode (sure): frees the selector, mode 3
 tv 1f0d9 setVideoMode (sure): by screenWidth
 tv 1f14e setMode320 (sure): int 10h mode 13h
@@ -276,7 +276,7 @@ tv 290d0 touchesEnemy (sure): its code
 tv 29290 hitEnemies (sure): returns how many
 tv 29370 addEnemy (sure): to the objects to be drawn
 tv 294d0 findSound (sure): among the last eight
-tv 296f0 resetSounds (sure): its code
+tv 296f0 resetSfx (sure): its code
 tv 29700 freeSounds (sure): its code
 tv 29730 playSound (sure): from nowhere
 tv 29800 freeSound (sure): and stops it
@@ -285,7 +285,7 @@ tv 29b50 freeSfx (guess): empty; called at start and end
 tv 29b60 lookAround (sure): manual: Hat "Look around"; REPLACES pickPlace, the editor's name
 tv 29da0 drawBlip (sure): manual: blips; "+" above, "-" below
 tv 29e40 drawBlip3D (sure): the same for a point in the world
-tv 29ef0 freeNavTarget (sure): its code
+tv 29ef0 freeCompass (sure): its code
 tv 29f00 placeRadar (sure): where the short or long range radar is on the screen
 tv 2a040 drawRadar (sure): radar and compass arrow, by the cockpit's mode
 tv 2a090 drawRadarBlip (sure): its code
@@ -310,7 +310,7 @@ tv 2ad70 showTextFile (sure): shows a text of the directory help, page by page
 tv 2af00 emptyTool (likely): empty; Ctrl+D in the menu and the end of editLine come here
 tv 2af10 fileSize (sure): a file's size in the .POD or on the disk
 tv 2af90 showPicture (sure): shows any 320 by 200 picture of "art"; REPLACES showTitle
-tv 2b040 showTitlePicture (sure): a picture for some time or until a key
+tv 2b040 showTitle (sure): a picture for some time or until a key
 tv 2b4c0 showCredits (sure): "Unable to load credits"
 tv 2b8b0 waitSeconds (sure): shows the picture for so long, 65536 a second, or until a key
 tv 2b9c0 waitSecondsOrKey (sure): the same function once more
@@ -376,7 +376,7 @@ tv 339a0 readJoystickButtons (sure): sets each button's state: 0 up, 1 just pres
 tv 33b20 waitJoystickButton (sure): its code
 tv 33dc0 wallNormal (sure): its code
 tv 33f00 shapeSection (sure): its code
-tv 342f0 freeTunnelModels (guess): empty; stands after loadTunnelModels
+tv 342f0 freeTunnels (guess): empty; stands after initTunnels
 tv 34ee0 sectionMiddle (sure): its code
 tv 34f70 moveShipToTunnelStart (sure): its code
 tv 34fc0 drawDoorway (sure): obstacle 1, F!Zone's list: "Doorway"
@@ -464,15 +464,15 @@ tv 3e650 squareNumber (sure): its code
 tv 3e670 addEdge (sure): one edge of a polygon, from its upper end down
 tv 3e840 findEdge (sure): the edge that begins at line n
 tv 3e880 drawPolygon (sure): line by line between its left and right edges
-tv 3ea90 freeJumpPoint (sure): its code
+tv 3ea90 freeNav (sure): its code
 tv 3f230 nextGoal (sure): goes to the next objective, "Mission Goal Ahead!"; REPLACES warnMissionGoal
 tv 3f350 checkGoal (sure): is the current objective done, how far and where is it; REPLACES showObjectiveMessage
 tv 3f9c0 leaveTunnelGoal (sure): next objective if this was "Exit tunnel"
 tv 3f9f0 enterTunnelGoal (sure): looks for the objective "Enter tunnel" with this name and goes to the next
 tv 3fa50 addJumpPoint (sure): puts jump-pnt.bin among the objects if the objective is the jump zone (the comment in nav.c says tunnel)
-tv 3fad0 initPowerUps (guess): empty; gets the .qke name in startLevel, but Hellbender has the reader of .QKE there
-tv 3fae0 loadPowerUpModels (sure): its code
-tv 3fb20 freePowerUpModels (sure): its code
+tv 3fad0 initQuakes (guess): empty; gets the .qke name in startLevel, but Hellbender has the reader of .QKE there
+tv 3fae0 initPowerUps (sure): its code
+tv 3fb20 freePowerUps (sure): its code
 tv 3fd60 drawPowerUp (sure): its code
 tv 3fdd0 upgradeWeapon (sure): twice the power and 100 shots, manual p.11
 tv 401a0 resetWeapons (sure): ends invisibility and invincibility, and leaves only the PAC if asked
@@ -696,7 +696,7 @@ tv 64e2c levelRunning (sure): set while playLevel runs
 tv 64e30 showSoundFlag (sure): has drawSoundWave called
 tv 64e34 burnCheat (likely): set by a cheat code; for the afterburner
 tv 64e38 showFrameRate (sure): has showFloat(frame time) called
-tv 64e3c graphicsStarted (guess): set in main just before finding the video mode
+tv 64e3c videoStarted (guess): set in main just before finding the video mode
 tv 64e64 flatModels (likely): draws models without textures
 tv 64e68 unusedModel (guess): 0; nothing uses it
 tv 64e6c svgaFlag (sure): "SVGA enabled!" if memory is over 3000000
@@ -1441,7 +1441,7 @@ fury3 420130 drawLitFaceAny (likely): as tv 16f90; matched by order in the file 
 fury3 420220 drawPerspectiveFaceAny (likely): as tv 17050; matched by order in the file and callers, size 240 (tv 224)
 fury3 420310 drawFogMaskedFace (sure): as tv 17130; matched by order in the file and callers, size 144 (tv 128)
 fury3 420cd0 readJoystickButtons (sure): as tv 339a0; matched by order in the file and callers, size 464 (tv 384)
-fury3 421010 showTitlePicture (likely): as tv 2b040; matched by order in the file and callers, size 256 (tv 128)
+fury3 421010 showTitle (likely): as tv 2b040; matched by order in the file and callers, size 256 (tv 128)
 fury3 421570 drawBigTextInMiddle (sure): bigTextWidth, drawBigText
 fury3 4215d0 showVictory (sure): "You have saved", "the Coalition!", ending.avi
 fury3 4216b0 waitSeconds (sure): as tv 2b8b0; matched by order in the file and callers, size 96 (tv 80)
@@ -1476,7 +1476,7 @@ fury3 427b70 drawPlanet (sure): mplanet.raw and stars
 fury3 427f40 drawMapGround (sure): the ground in the radar's window
 fury3 428180 drawMapModels (sure): the models in the radar's window
 fury3 428870 drawSatelliteMap (sure): mapback.raw; F!Zone's version says "Satellite Communication Unavailable."
-fury3 428c20 freeNavTarget (likely): as tv 29ef0; matched by order in the file and callers, size 32 (tv 16)
+fury3 428c20 freeCompass (likely): as tv 29ef0; matched by order in the file and callers, size 32 (tv 16)
 fury3 428db0 drawRadar (likely): as tv 2a040; matched by order in the file and callers, size 224 (tv 80)
 fury3 429380 clearRadar (sure): as tv 2a460; matched by order in the file and callers, size 128 (tv 96)
 fury3 429770 drawNavTarget (sure): "navtar01.raw"
@@ -1495,10 +1495,10 @@ fury3 42dbf0 showCockpitText (likely): "Distance : %d  Weapon: %s", "Objective: 
 fury3 42e460 freeShipModel (sure): as tv 11860; matched by order in the file and callers, size 48 (tv 48)
 fury3 42fb20 explodeShip (sure): as tv 125c0; matched by order in the file and callers, size 48 (tv 32)
 fury3 430b50 setShipTurn (sure): as tv 134e0; matched by order in the file and callers, size 48 (tv 32)
-fury3 430bb0 initSinTables (sure): as tv 1cbf0; matched by order in the file and callers, size 112 (tv 128)
+fury3 430bb0 initMatrix (sure): as tv 1cbf0; matched by order in the file and callers, size 112 (tv 128)
 fury3 431700 projectVertex (likely): as tv 1d1d0; matched by order in the file and callers, size 176 (tv 80)
 fury3 432c10 pushMatrixToward (sure): as tv 1dd20: "Matrix unbalance"; matched by order in the file and callers, size 3952 (tv 1744)
-fury3 433ee0 resetSounds (likely): as tv 296f0; matched by order in the file and callers, size 48 (tv 16)
+fury3 433ee0 resetSfx (likely): as tv 296f0; matched by order in the file and callers, size 48 (tv 16)
 fury3 434440 loopSound (likely): as tv 29a90; matched by order in the file and callers, size 304 (tv 192)
 fury3 437910 slideDoorRight (sure): as tv 36c20; matched by order in the file and callers, size 144 (tv 112)
 fury3 4379a0 slideDoorLeft (sure): as tv 36c90; matched by order in the file and callers, size 144 (tv 112)
@@ -1703,7 +1703,7 @@ furyedit 422550 setVertexColors (sure): as tv 16ee0; matched by order in the fil
 furyedit 4225e0 drawLitFaceAny (likely): as tv 16f90 and fury3 420130; matched by order in the file and callers, size 192 (tv 192)
 furyedit 4226a0 drawPerspectiveFaceAny (likely): as tv 17050 and fury3 420220; matched by order in the file and callers, size 192 (tv 224)
 furyedit 422760 drawFogMaskedFace (sure): as tv 17130 and fury3 420310; matched by order in the file and callers, size 128 (tv 128)
-furyedit 422c20 showTitlePicture (sure): as tv 2b040 and fury3 421010; matched by order in the file and callers, size 208 (tv 128)
+furyedit 422c20 showTitle (sure): as tv 2b040 and fury3 421010; matched by order in the file and callers, size 208 (tv 128)
 furyedit 422cf0 waitSeconds (sure): as tv 2b8b0 and fury3 4216b0; matched by order in the file and callers, size 80 (tv 80)
 furyedit 422e50 showIntro (likely): as tv 2bcf0 and fury3 4219b0: fury.avi; matched by order in the file and callers, size 48 (tv 16)
 furyedit 423490 showLogos (sure): as tv 2c270 and fury3 4221a0: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
@@ -1735,7 +1735,7 @@ furyedit 427c20 drawPlanet (sure): as fury3 427b70: mplanet.raw and stars
 furyedit 427f30 drawMapGround (sure): as fury3 427f40: the ground in the radar's window
 furyedit 428100 drawMapModels (sure): as fury3 428180: it stands before drawSatelliteMap
 furyedit 428690 drawSatelliteMap (sure): called by drawRadar; mapback.raw, "Satellite Communication Unavailable."
-furyedit 428990 freeNavTarget (likely): as tv 29ef0 and fury3 428c20; matched by order in the file and callers, size 32 (tv 16)
+furyedit 428990 freeCompass (likely): as tv 29ef0 and fury3 428c20; matched by order in the file and callers, size 32 (tv 16)
 furyedit 428ad0 drawRadar (likely): as tv 2a040 and fury3 428db0; matched by order in the file and callers, size 176 (tv 80)
 furyedit 429330 openPodFile (sure): as tv 49a40 and fury3 42a070: "Unable to open .POD file."; matched by order in the file and callers, size 176 (tv 256)
 furyedit 4293e0 mountPods (sure): as tv 49940 and fury3 42a140: "pod.ini"; matched by order in the file and callers, size 192 (tv 192)
@@ -1762,9 +1762,9 @@ furyedit 42efc0 initSound (sure): as tv 21e70 and fury3 449d50: "Unable to read 
 furyedit 42f070 freeSoundDriver (likely): as tv 22130 and fury3 449e30; matched by order in the file and callers, size 32 (tv 16)
 furyedit 42f1e0 feedWaveOut (sure): as fury3 44a000: fills the buffers that have been played
 furyedit 42f290 setMixSpeed (likely): as tv 227f0 and fury3 44a0d0: sets mixSpeed; matched by order in the file and callers, size 48 (tv 80)
-furyedit 42f370 initSinTables (sure): as tv 1cbf0 and fury3 430bb0; matched by order in the file and callers, size 96 (tv 128)
+furyedit 42f370 initMatrix (sure): as tv 1cbf0 and fury3 430bb0; matched by order in the file and callers, size 96 (tv 128)
 furyedit 42fca0 projectVertex (likely): as tv 1d1d0 and fury3 431700; matched by order in the file and callers, size 144 (tv 80)
-furyedit 431030 resetSounds (likely): as tv 296f0 and fury3 433ee0; matched by order in the file and callers, size 48 (tv 16)
+furyedit 431030 resetSfx (likely): as tv 296f0 and fury3 433ee0; matched by order in the file and callers, size 48 (tv 16)
 furyedit 433dc0 slideDoorRight (sure): as tv 36c20 and fury3 437910; matched by order in the file and callers, size 112 (tv 112)
 furyedit 433e30 slideDoorLeft (sure): as tv 36c90 and fury3 4379a0; matched by order in the file and callers, size 112 (tv 112)
 furyedit 433ea0 slideDoorTop (sure): as tv 36d00 and fury3 437a30; matched by order in the file and callers, size 112 (tv 112)

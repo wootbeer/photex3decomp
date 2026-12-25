@@ -28,7 +28,7 @@ void drawLitFace();
 void worldToView();
 
 void drawBlip(int x, int y, int hollow);
-void loadNavTarget(void);
+void initCompass(void);
 
 /* A small diamond, for a target */
 void drawBlip(int x, int y, int hollow)
@@ -77,7 +77,7 @@ void drawBlip3D(int x, int y, int z, int hollow)
     }
 }
 
-void loadNavTarget(void)
+void initCompass(void)
 {
     compassModel = loadModel("navtarg.bin");
     loadShellModel();
@@ -85,7 +85,7 @@ void loadNavTarget(void)
 
 void freeShellModel(void);
 
-void freeNavTarget(void)
+void freeCompass(void)
 {
     freeModel(compassModel);
     freeShellModel();

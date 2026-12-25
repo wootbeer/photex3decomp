@@ -6,7 +6,7 @@ extern int musicFlag, soundFlag, mixSpeed, skyTextureFlag, joystickActive, xcent
     throttleMax, perspectiveFlag, airShadowFlag, gamePIXX, gamePIXY, gameX1, gameY1, gameX2, gameY2,
     localBusVideo, aspectRatio, flipVideo, textureResolution, difficulty, briefingFlag, cinemaFlag,
     showDemoFlag, xStickMin, yStickMin, xStickMax, yStickMax, notebookStickFlag, stereoFlag, musicVolume,
-    soundVolume, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, throtUp, throtDown, buttonFire,
+    soundVolume, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, throttleUpKey, throttleDownKey, buttonFire,
     buttonWeapon, buttonThrottleUp, buttonThrottleDown, boomZoom, autoLevel, rollLeftKey, rollRightKey,
     partsFlag, showQuickHelpFlag, showColorWarningFlag;
 extern char cdRomPath[], startupPodName[], gamePodName[];
@@ -60,8 +60,8 @@ void readIni(void)
     readIniInt(controlSection, "rightKey", &rightKey);
     readIniInt(controlSection, "upKey", &upKey);
     readIniInt(controlSection, "downKey", &downKey);
-    readIniInt(controlSection, "throttleUpKey", &throtUp);
-    readIniInt(controlSection, "throttleDownKey", &throtDown);
+    readIniInt(controlSection, "throttleUpKey", &throttleUpKey);
+    readIniInt(controlSection, "throttleDownKey", &throttleDownKey);
     readIniInt(controlSection, "buttonFire", &buttonFire);
     readIniInt(controlSection, "buttonWeapon", &buttonWeapon);
     readIniInt(controlSection, "buttonThrottleUp", &buttonThrottleUp);
@@ -127,8 +127,8 @@ void writeIni(void)
     writeIniInt(controlSection, "rightKey", &rightKey);
     writeIniInt(controlSection, "upKey", &upKey);
     writeIniInt(controlSection, "downKey", &downKey);
-    writeIniInt(controlSection, "throttleUpKey", &throtUp);
-    writeIniInt(controlSection, "throttleDownKey", &throtDown);
+    writeIniInt(controlSection, "throttleUpKey", &throttleUpKey);
+    writeIniInt(controlSection, "throttleDownKey", &throttleDownKey);
     writeIniInt(controlSection, "buttonFire", &buttonFire);
     writeIniInt(controlSection, "buttonWeapon", &buttonWeapon);
     writeIniInt(controlSection, "buttonThrottleUp", &buttonThrottleUp);

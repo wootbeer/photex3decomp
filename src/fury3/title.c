@@ -75,7 +75,7 @@ void showPicture(char *name)
     }
 }
 
-void showTitlePicture(char *name, int time)
+void showTitle(char *name, int time)
 {
     int end;
     unsigned char *picture;

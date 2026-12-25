@@ -104,7 +104,7 @@ TEN multiplyMatrices(TEN a, TEN b)
     return out;
 }
 
-void loadShipModel(void)
+void initShip(void)
 {
     speedRight = 0;
     speedUp = 0;
@@ -261,8 +261,8 @@ void steerShip(void)
             pitch -= fixMul(0x2492, y / (mouseLimitY / 2));
             buttonKeys[0] = &keys[fireKey];
             buttonKeys[1] = &keys[weaponKey];
-            buttonKeys[2] = &keys[throtUp];
-            buttonKeys[3] = &keys[throtDown];
+            buttonKeys[2] = &keys[throttleUpKey];
+            buttonKeys[3] = &keys[throttleDownKey];
             buttonKeys[4] = &keys[rollLeftKey];
             buttonKeys[5] = &keys[rollRightKey];
             if (mouseButtons & 1)
@@ -310,9 +310,9 @@ void steerShip(void)
         }
         if (joystickActive < 3) {
             if (!typingMessage) {
-                if (keys[throtDown] || throttleDownButton == 1)
+                if (keys[throttleDownKey] || throttleDownButton == 1)
                     throttle -= frameTime;
-                if (keys[throtUp] || throttleUpButton == 1)
+                if (keys[throttleUpKey] || throttleUpButton == 1)
                     throttle += frameTime;
             }
             lowestThrottle = 0x4000;

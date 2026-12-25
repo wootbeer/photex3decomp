@@ -192,7 +192,7 @@ void playDemo(void)
     PLACE *to;
     int last, k;
     PLACE *from;
-    int keysTo, i, end, turn, next;
+    int i, end, turn, next, x;
 
     next = -1;
     for (k = 0; k < demoLength; k++)
@@ -220,7 +220,8 @@ void playDemo(void)
         from = (PLACE *)&demoRecords[last].at;
         start = demoRecords[last].time;
     }
-    ship.x = from->at.x + mulDiv(to->at.x - from->at.x, demoTime - start, end - start);
+    x = from->at.x + mulDiv(to->at.x - from->at.x, demoTime - start, end - start);
+    ship.x = x;
     ship.y = from->at.y + mulDiv(to->at.y - from->at.y, demoTime - start, end - start);
     ship.z = from->at.z + mulDiv(to->at.z - from->at.z, demoTime - start, end - start);
     turn = ((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16;
@@ -240,8 +241,7 @@ void playDemo(void)
     else
         keys[weaponKey] = 0;
     if (demoKeysTo != next) {
-        keysTo = demoKeysTo;
-        playDemoKeys(demoKeysFrom, keysTo);
+        playDemoKeys(demoKeysFrom, demoKeysTo);
         demoKeysFrom = demoKeysTo;
         demoKeysTo = next;
     }

@@ -58,7 +58,7 @@ void moveEnemies(void);
 int readJoystickNow();
 void drawGround();
 int groundHeight();
-void initPowerUps();
+void initQuakes();
 void animateTextures(void);
 
 int loginAngle = 0;
@@ -141,7 +141,7 @@ int briefEnemy(ENEMY *e)
         briefing = 1;
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         briefing = 0;
         animateTextures();
@@ -307,7 +307,7 @@ void finishMission(void)
         readJoystickNow();
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         animateTextures();
         addJumpPoint();
@@ -373,7 +373,7 @@ void finishMission(void)
         readJoystickNow();
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         animateTextures();
         drawSky();
@@ -460,7 +460,7 @@ void sinkToPlayer(void)
         briefing = 1;
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         briefing = 0;
         animateTextures();

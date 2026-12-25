@@ -19,7 +19,7 @@ void loadLightTable();
 void loadColorMap();
 void setAmbientLight();
 void resetObjects();
-void resetSounds();
+void resetSfx();
 void freeSounds();
 void moveShipToTunnelStart();
 void readQuakes();
@@ -130,7 +130,7 @@ void finishLoadingBar(void)
 void loadLevelFiles(void)
 {
     freeSounds();
-    resetSounds();
+    resetSfx();
     resetLargeTextures();
     lightX = currentLevel.lightVector.x;
     lightY = currentLevel.lightVector.y;

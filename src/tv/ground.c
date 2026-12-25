@@ -31,7 +31,7 @@ extern unsigned char *texturePage;
 /* what the functions that draw a polygon take */
 typedef struct { int command, count; VEC normal; int distance, corner[4]; } FACE;
 extern int briefing, inTunnel;
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 extern LEVEL currentLevel;
 VEC unitVectorFloat(VEC *);
 void addTunnel();

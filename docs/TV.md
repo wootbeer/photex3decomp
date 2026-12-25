@@ -84,8 +84,17 @@ What the code shows of the options:
 - `return a < b;` and `if (a < b) return 1; return 0;` use other places on the stack.
 - An index that several branches use is worked out before the `if` by the compiler itself: write it inside each branch.
 - How a small function copied in place is worded counts for its callers, even where it makes no difference by itself (`squareNumber`).
-- `drawGroundWithCeiling` can come out in two ways, by which files were compiled before it in the same DOS run; compile
-  `ground.c` alone to judge it. How much memory the compiler has (`WCGMEMORY`) makes no difference.
+- `drawGroundWithCeiling` and `turnToTunnelAxes` come out in two ways, by what earlier programs left in memory: the compiler reads
+  something there it never wrote. Of 741 functions these are the only two (every file compiled 24 times, with other values in all
+  of the compiler's memory). So `match.py` compiles `ground.c` and `tunnelnav.c` in a DOS of their own, `ground.c` behind `game.c`.
+- **A value by way of a variable of its own** (`x = ship.x; shot.at.x = x;`) leaves the instructions as they are, but it is one more
+  thing for the compiler to give a register, and that moves the others, even far from it. It settled `setWindow`, `spawnEnemies`,
+  `playDemo`, `fireStraight`, `fireBelow` and `flyShip`. Which values had one can't be told: mostly several choices give the same code.
+- A constant by way of a variable (`height = 24; y -= height; f(y + 9);`) isn't folded into the next expression: `sub esi, 24`
+  and `[esi + 9]` instead of `[esi - 15]`.
+- The order of the declarations is worth a real search, by the ten thousand, with one variable to a line: `moveShipOutOfTunnel` came out
+  with a natural one, `drawTunnelExit` only with some where `oldX`, `oldY` and `oldZ` stand between the matrix's. That order says
+  nothing about the original.
 - `do { ... } while (0)` keeps its statements together, like a function copied in place, and leaves no function behind
   (`DIVIDE` in `title.c`).
 - `n = z << 8; n += x;` is other code than `n = (z << 8) + x`.
@@ -96,6 +105,29 @@ What the code shows of the options:
 - Globals set first and then clamped (`mouseX = mouseEventX; if (mouseX > ...)`), without locals.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
+What is still open
+------------------
+14 functions. All of them do the same as the game's; only registers, stack places or the order of a few instructions differ. The
+number is that of the instructions that differ in the best wording found, some of them with more variables than src has.
+
+| Function | Differ | What is known |
+|---|---|---|
+| `logicAttackRetreat` | 3 | alone keeps `enemy` out; 30,000 wordings and all sorts of orders of the declarations |
+| `loadNav` | 2 | more or fewer variables make no difference |
+| `checkGoal` | 9 | from 33, by values in variables of their own and the order of the declarations |
+| `throwBomb` | 2 | alone keeps `weapon` out; matches only with long chains of copies, which nobody would write |
+| `drawMessage` | 2 | matches with `height = 24; ... y -= height;` and a senseless `n = x; x = n;` |
+| `playLevel` | 7 | two stack places; 2 with copies of `keys[1]` and of constants |
+| `groundHeight` | 10 | alone keeps `ground` out |
+| `testSamples` | 5 | our code keeps 0 in `ebx` in the last loop, the game's doesn't; 100,000 wordings |
+| `swapInts` | 5 | the difference is in `showPlayerRankings`, whose code the exe has behind it; what mends one breaks the other |
+| `briefEnemy` | 6 | matches only with a pointer kept in an `int` |
+| `drawFilmPicture` | 6 | alone keeps `tvi` out |
+| `drawNavCode` | 37 | stack places of addresses the compiler works out by itself |
+| `readTunnel`, `readTunnelList` | 55, 63 | the same: the places of `&s->x` and its like |
+
+What the compiler finds in memory is not the reason for any of them (see above).
+
 Object files
 ------------
 `main` and `mod` meet without a gap: the constant at 1fb70 is where the code of a file begins, so `mod.c` is a file too.
@@ -103,7 +135,7 @@ Object files
 WLINK fills up to the next object file with zeros, the compiler with `lea` and `mov`. That shows where the object files of the
 program begin; `objects.txt` has them, 55 before the library, by the names of our source files. The CD and shareware versions agree.
 A border at which nothing had to be filled is not seen, but the code can show it: `addJumpPoint` ends with a `ret`, which the
-compiler would have left out before the lone `ret` of `initPowerUps`. So that is in the next file, `initpow.c`. In a file
+compiler would have left out before the lone `ret` of `initQuakes`. So that is in the next file, `initpow.c`. In a file
 the functions stand in the program's order, but for a few that the compiler puts elsewhere (`playMission`, `drawCloudsAbove`). A file
 can begin with a constant or a switch table (`commit.c`), and `sound.c` goes up to `endOfStartMusic`. The strings of each lie in
 the data segment in the same order as the code.

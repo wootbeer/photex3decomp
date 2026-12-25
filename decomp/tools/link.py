@@ -60,6 +60,73 @@ def pieces(raw):
     return out
 
 
+def number(b, i):
+    """An index of the object file's lists, and where it ends"""
+    return ((b[i] & 127) << 8 | b[i + 1], i + 2) if b[i] & 128 else (b[i], i + 1)
+
+
+def arrange(module, names):
+    """The object file with the variables of its _BSS in this order; a number is that many bytes that nothing uses"""
+    bss = next(n for n, s in enumerate(module.segments) if s[0] == '_BSS')
+    ours = sorted((o, n) for n, (s, o) in module.publics.items() if s == bss)
+    starts = [o for o, _ in ours]
+    sizes = {n: b - a for (a, n), b in zip(ours, starts[1:] + [len(module.segments[bss][2])])}
+    if sorted(sizes) != sorted(n for n in names if isinstance(n, str)):
+        raise SystemExit('data.txt: the order has not the variables of the file: %s' % sorted(set(sizes) ^ set(map(str, names))))
+    places, end = {}, 0
+    for n in names:
+        if isinstance(n, str):
+            places[n] = end
+        end += sizes[n] if isinstance(n, str) else n
+
+    def moved(at):
+        o, n = ours[max(bisect.bisect_right(starts, at) - 1, 0)]
+        return places[n] + at - o
+
+    out, raw, i, at = [], module.raw, 0, 0
+    while i < len(raw):
+        kind, size = raw[i], struct.unpack_from('<H', raw, i + 1)[0]
+        b, i = bytearray(raw[i + 3:i + 2 + size]), i + 3 + size
+        if kind & 0xfe == 0x98:
+            at += 1
+            if at == bss + 1:
+                struct.pack_into('<I' if kind & 1 else '<H', b, 1, end)
+        elif kind & 0xfe == 0x90 and b[1] == bss + 1:
+            j = 2
+            while j < len(b):
+                j += 1 + b[j]
+                form = '<I' if kind & 1 else '<H'
+                struct.pack_into(form, b, j, moved(struct.unpack_from(form, b, j)[0]))
+                j = number(b, j + struct.calcsize(form))[1]
+        elif kind & 0xfe == 0x9c:
+            piece, j = bytearray(out[-1][1]), 0
+            begin = 5 if out[-1][0] & 1 else 3
+            while j < len(b):
+                if not b[j] & 0x80 or b[j + 2] & 0x88 or not b[j + 2] & 4:
+                    raise SystemExit('a fixup of a kind that isn\'t known here')
+                where, how, j = (b[j] & 3) << 8 | b[j + 1], b[j + 2], j + 3
+                if how >> 4 & 7 < 3:
+                    j = number(b, j)[1]
+                target, j = number(b, j)
+                if how & 3 == 0 and target == bss + 1:
+                    struct.pack_into('<I', piece, begin + where, moved(struct.unpack_from('<I', piece, begin + where)[0]))
+            out[-1] = out[-1][0], piece
+        out.append((kind, b))
+    return b''.join(record(k, bytes(b)) for k, b in out)
+
+
+def second_names(module, aliases):
+    """The object file with more names for places in its variables"""
+    out = b''
+    for n, variable, offset in aliases:
+        s, at = module.publics[variable]
+        out += record(0x91, b'\x02' + index(s + 1) + name(n) + struct.pack('<I', at + offset) + b'\0')
+    i = 0
+    while module.raw[i] & 0xfe not in (0x90, 0xa0):
+        i += 3 + struct.unpack_from('<H', module.raw, i + 1)[0]
+    return module.raw[:i] + out + module.raw[i:]
+
+
 class Program:
     def __init__(self, modules, assembled):
         self.exe, self.map, self.symbols = match.load()
@@ -246,8 +313,8 @@ class Program:
     def ours(self, file, module):
         """Our object file, and stand-ins for what it leaves to the program: a segment that it has nothing in, or its CONTENT"""
         size = {s: 0 for s in SEGMENTS}
-        for s, _, data in module.segments:
-            size[s] = size.get(s, 0) + len(data)
+        for s, _, content in module.segments:
+            size[s] = size.get(s, 0) + len(content)
         before = {}
         for n in CONTENT.get(file, ()):
             a = self.symbols[n]
@@ -255,8 +322,16 @@ class Program:
         after = {s: self.parts[s][file] for s in SEGMENTS if file in self.parts.get(s, {}) and not size[s] and s != '_TEXT'}
         after = {s: x for s, x in after.items() if x[0] < x[1]}
         left = ['%d bytes of %s' % (b - a, s) for s, (a, b) in list(before.items()) + list(after.items())]
-        print('%s is ours%s' % (file, ', but for ' + ' and '.join(left) if left else ''))
-        return [self.stand_in(file, x) for x in [before] if x] + [module.raw] + [self.stand_in(file, x) for x in [after] if x]
+        orders, aliases = data.declared()
+        raw, said = module.raw, []
+        if file in orders:
+            raw = arrange(module, orders[file])
+            said.append('the order of its _BSS is declared in data.txt and doesn\'t come from the source')
+        if file in aliases:
+            raw = second_names(module, aliases[file])
+            said += ['%s is declared in data.txt as a second name in %s' % (n, v) for n, v, _ in aliases[file]]
+        print('%s is ours%s' % (file, ', but for ' + ' and '.join(left) if left else '') + ''.join('; ' + x for x in said))
+        return [self.stand_in(file, x) for x in [before] if x] + [raw] + [self.stand_in(file, x) for x in [after] if x]
 
 
 def wlink(objects):

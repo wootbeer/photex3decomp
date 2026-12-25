@@ -43,7 +43,7 @@
 40dad0 logicFactory # fury3 413730
 40dc60 logicAnubis # fury3 413930
 40f3e0 setCamera # fury3 415480
-40fd80 loadWeaponModels # fury3 416080
+40fd80 initWeapons # fury3 416080
 40ffe0 playExplosionSound # fury3 416b40
 4107e0 fatalError # fury3 41aec0
 4108b0 openFile # fury3 41af00
@@ -60,14 +60,14 @@
 423560 lowMemoryNoMusic # fury3 4225a0
 425900 highScoresDialog # fury3 44df00
 4275c0 loadScores # fury3 4270e0
-428970 loadNavTarget # fury3 428c00
+428970 initCompass # fury3 428c00
 429d00 drawKeyframes # fury3 42a960
 42a2d0 noteName # fury3 42b0a0
 42a420 loadMod # fury3 42b240
 42a880 playModRow # fury3 42b7a0
 42bda0 allocTextureCache # fury3 42d210
 42c070 loadTexture # fury3 42d590
-42cab0 loadShipModel # fury3 42e400
+42cab0 initShip # fury3 42e400
 42e350 drawShieldHit # fury3 4302e0
 42f3e0 fixSin # fury3 430c30
 42f420 fixCos # fury3 430c70
@@ -76,14 +76,14 @@
 430b60 fixSqrt # fury3 432970
 430e60 loadSound # fury3 433ca0
 4311f0 playSoundAt # fury3 434100
-4318d0 loadTunnelModels # fury3 434ac0
+4318d0 initTunnels # fury3 434ac0
 4319b0 loadTunnelTextures # fury3 434bd0
 431cd0 readTunnel # fury3 435020
 431fd0 writeTunnel # fury3 4353e0
 4343d0 drawElectric # fury3 4380a0
 436550 readTunnelList # fury3 43aac0
 436c20 addTunnel # fury3 43b350
-43b100 loadJumpPoint # fury3 441400
+43b100 initNav # fury3 441400
 43b150 loadNav # fury3 441470
 43b560 writeNav # fury3 441980
 43b790 readLevel # fury3 4425c0
@@ -506,7 +506,7 @@
 4225e0 drawLitFaceAny
 4226a0 drawPerspectiveFaceAny
 422760 drawFogMaskedFace
-422c20 showTitlePicture
+422c20 showTitle
 422cf0 waitSeconds
 422e50 showIntro
 423490 showLogos
@@ -538,7 +538,7 @@
 427f30 drawMapGround
 428100 drawMapModels
 428690 drawSatelliteMap
-428990 freeNavTarget
+428990 freeCompass
 428ad0 drawRadar
 429330 mountPod
 4293e0 mountPods
@@ -565,9 +565,9 @@
 42f070 freeSoundDriver
 42f1e0 feedWaveOut
 42f290 setMixSpeed
-42f370 initSinTables
+42f370 initMatrix
 42fca0 projectVertex
-431030 resetSounds
+431030 resetSfx
 433dc0 slideDoorRight
 433e30 slideDoorLeft
 433ea0 slideDoorTop
@@ -659,7 +659,7 @@
 40e870 addEnemy
 40ed60 readJoystick
 40f0a0 setChaseView
-40fe70 freeWeaponModels
+40fe70 freeWeapons
 40fec0 addShot
 410080 startExplosion
 4102b0 throwBomb
@@ -734,7 +734,7 @@
 42f090 fillMixBuffer
 42f2c0 stopMusic
 42f360 endOfStartMusic
-42f3d0 nullMatrix
+42f3d0 freeMatrix
 42f460 setCameraMatrix
 42fd30 pushTurnedMatrix
 430d80 fileSize
@@ -744,7 +744,7 @@
 4311c0 freeSound
 431490 wallNormal
 431610 shapeSection
-4319a0 freeTunnelModels
+4319a0 freeTunnels
 432210 sectionMiddle
 432290 moveShipToTunnelStart
 4322e0 drawDoorway
@@ -810,7 +810,7 @@
 43a420 drawGroundWithCeiling
 43ab70 groundNormal
 43ae40 squareAt
-43b140 freeJumpPoint
+43b140 freeNav
 43c2d0 initGraphics
 43c680 drawBigText
 43c6e0 bigTextWidth
@@ -831,8 +831,8 @@
 43dac0 readTimer
 43daf0 clearKeyBuffer
 43db30 keyWaiting
-43db60 loadPowerUpModels
-43db90 freePowerUpModels
+43db60 initPowerUps
+43db90 freePowerUps
 43dd40 drawPowerUp
 43ddb0 upgradeWeapon
 43e0f0 resetWeapons
@@ -1184,7 +1184,7 @@
 5c67f8 attractMode
 5c6828 airShadowFlag
 5c6888 invincibleCheat
-5c68a4 graphicsStarted
+5c68a4 videoStarted
 5c68ac mouseControl
 5c68cc flatModels
 5c68d8 bigMemory
@@ -1203,7 +1203,7 @@
 # The same place in functions that come out of the same source, by matchwin.py --names
 405dd0 beginBusy
 405de0 endBusy
-4077d0 findVideoMode
+4077d0 initVideo
 4270b0 showHighScores
 42f120 startWaveOut
 43ec60 initNet
@@ -1284,8 +1284,8 @@
 5c681c showDemoFlag
 5c682c weaponKey
 5c6830 fireKey
-5c684c throtUp
-5c6850 throtDown
+5c684c throttleUpKey
+5c6850 throttleDownKey
 5c6854 buttonFire
 5c6858 buttonWeapon
 5c685c buttonThrottleUp

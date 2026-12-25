@@ -43,8 +43,8 @@
 64dd8 downKey
 64ddc rollLeftKey
 64de0 rollRightKey
-64de4 throtUp
-64de8 throtDown
+64de4 throttleUpKey
+64de8 throttleDownKey
 64dec buttonFire
 64df0 buttonWeapon
 64df4 buttonThrottleUp
@@ -96,7 +96,7 @@
 157a0 badModelCommand
 17980 setCamera
 17be0 loadSky
-18dc0 loadWeaponModels
+18dc0 initWeapons
 18f30 loadExplosionTextures
 1cc80 fixSin # table adbcc, interpolated
 1ccc0 fixCos # table adfd0
@@ -167,7 +167,7 @@
 334f0 showJoystickValues
 33580 calibrateJoystick
 33ba0 customizeButtons
-34230 loadTunnelModels
+34230 initTunnels
 34310 loadTunnelTextures
 34770 readTunnel
 34c70 writeTunnel
@@ -192,7 +192,7 @@
 42fa0 clearFrame
 13aa0 drawText
 14a30 textWidth
-11810 loadShipModel
+11810 initShip
 12dd0 drawShieldHit
 197f0 playExplosionSound
 1b6d0 fireWeapon
@@ -202,7 +202,7 @@
 27470 logicCNomeFactory
 29520 loadSound
 29830 playSoundAt
-29ed0 loadNavTarget
+29ed0 initCompass
 2b0c0 showEpilogue
 2c810 lowMemoryNoMusic
 2c9e0 emptySoundWave # does nothing, and nothing calls it
@@ -210,7 +210,7 @@
 2e950 editDescription
 37260 drawElectric
 3a830 addTunnel
-3ea50 loadJumpPoint
+3ea50 initNav
 3f230 nextGoal
 405b0 measureModel
 40a10 modelStructSize
@@ -234,8 +234,8 @@ afed4 objects
 b46d8 objectCount
 1e660 addObject
 1e4c0 clearObjects
-1cbf0 initSinTables
-1cc70 nullMatrix
+1cbf0 initMatrix
+1cc70 freeMatrix
 1cf90 viewPoint
 1d1d0 projectVertex
 1d910 pushMatrix
@@ -689,7 +689,7 @@ adfd0 cosTable
 18b60 drawCloudsAbove
 18ce0 drawObjectsAbove
 18d30 drawFrame
-18ed0 freeWeaponModels
+18ed0 freeWeapons
 19070 addShot
 19330 moveShots
 19860 startExplosion
@@ -735,7 +735,7 @@ adfd0 cosTable
 1e7d0 sortObjects
 1e920 renderShadow
 1edd0 addShadow
-1efd0 findVideoMode
+1efd0 initVideo
 1f0c1 textMode
 1f0d9 setVideoMode
 1f14e setMode320
@@ -826,7 +826,7 @@ adfd0 cosTable
 29290 hitEnemies
 29370 addEnemy
 294d0 findSound
-296f0 resetSounds
+296f0 resetSfx
 29700 freeSounds
 29730 playSound
 29800 freeSound
@@ -834,7 +834,7 @@ adfd0 cosTable
 29b50 freeSfx # a guess
 29da0 drawBlip
 29e40 drawBlip3D
-29ef0 freeNavTarget
+29ef0 freeCompass
 29f00 placeRadar
 2a040 drawRadar
 2a090 drawRadarBlip
@@ -856,7 +856,7 @@ adfd0 cosTable
 2ad70 showTextFile
 2af00 emptyTool
 2af10 fileSize
-2b040 showTitlePicture
+2b040 showTitle
 2b4c0 showCredits
 2b8b0 waitSeconds
 2b9c0 waitSecondsOrKey
@@ -901,7 +901,7 @@ adfd0 cosTable
 33b20 waitJoystickButton
 33dc0 wallNormal
 33f00 shapeSection
-342f0 freeTunnelModels # a guess
+342f0 freeTunnels # a guess
 34ee0 sectionMiddle
 34f70 moveShipToTunnelStart
 34fc0 drawDoorway
@@ -989,12 +989,12 @@ adfd0 cosTable
 3e670 addEdge
 3e840 findEdge
 3e880 drawPolygon
-3ea90 freeJumpPoint
+3ea90 freeNav
 3f9f0 enterTunnelGoal
 3fa50 addJumpPoint
-3fad0 initPowerUps # a guess
-3fae0 loadPowerUpModels
-3fb20 freePowerUpModels
+3fad0 initQuakes # a guess
+3fae0 initPowerUps
+3fb20 freePowerUps
 3fd60 drawPowerUp
 3fdd0 upgradeWeapon
 401a0 resetWeapons
@@ -1199,7 +1199,7 @@ adfd0 cosTable
 64e30 showSoundFlag
 64e34 burnCheat
 64e38 showFrameRate
-64e3c graphicsStarted # a guess
+64e3c videoStarted # a guess
 64e64 flatModels
 64e6c svgaFlag
 64e70 bigMemory

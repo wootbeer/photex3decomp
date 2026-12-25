@@ -70,7 +70,7 @@ int loadSound(char *name)
     return n;
 }
 
-void resetSounds(void)
+void resetSfx(void)
 {
     nextSound = 0;
 }

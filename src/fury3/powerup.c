@@ -8,7 +8,7 @@ void addDrawing();
 void playSound();
 void showMessage(char *s, int time);
 int groundHeight();
-void loadPowerUpModels();
+void initPowerUps();
 void freeModel();
 void sendPowerUpTaken();
 void upgradeWeapon(int n);
@@ -26,11 +26,11 @@ MODELBOX measureModel(int *);
 
 typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
 
-void initPowerUps(void)
+void initQuakes(void)
 {
 }
 
-void loadPowerUpModels(void)
+void initPowerUps(void)
 {
     int i;
 
@@ -39,7 +39,7 @@ void loadPowerUpModels(void)
     resetWeapons(1);
 }
 
-void freePowerUpModels(void)
+void freePowerUps(void)
 {
     int i;
 

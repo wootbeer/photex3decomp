@@ -52,3 +52,23 @@ commit        64914  68aa0 1143a4
 crc               -  68aa4      -
 pcx           6495c      -      -
 library       64974  68ca4 1143d4
+
+# The order of the _BSS of two files is declared here and doesn't come from the source: our names would give another one, and
+# no good names are known that give this one (docs/LINK.md). link.py puts the variables that the compiler has placed in this
+# order. +4, +8: so many bytes that nothing uses.
+order globals cdRomPath missionTitle missionFile vertices ship shipPitch shipBank shipHeading +4 shipRightX shipUpX
+order globals shipForwardX shipRightY shipUpY shipForwardY shipRightZ shipUpZ shipForwardZ currentPalette keys
+order globals maxMonoSpeed lowestThrottle freeMemory maxStereoSpeed netGame tunnelVisits airKills totalGreen totalAir
+order globals goalBearing textureV totalGround greenKills groundKills gameX1 gameX2 gameY1 gameY2 textureU
+order globals squareDistance +4 lightZ lightY lightX yStickMin xStickMax xStickMin hasSky yStickMax weaponButton
+order globals throttleUpButton fireButton throttleDownButton throttleMin shieldTime shipModel targetModel xcenter
+order globals ycenter joystickY shield joystickX throttleMax joystickButtons joystickThrottle turnSpeedPitch
+order globals turnSpeedBank turnSpeedHeading viewHeight viewWidth velocity viewBottom viewTop lineFunction texturePage
+order globals viewRight viewLeft frameTime faceColor penColor scaleX scaleY faceLight +4 centerX frameBuffer centerY
+order globals cameraBank cameraHeading cameraPitch eyeX eyeY eyeZ m00 m01 m02 m10 m11 viewX m12 m20 m21 m22 viewY
+order globals viewZ viewA viewB viewC +8
+order matrix s21 s22 sViewA sViewB sViewC sViewX s11 s12 sViewY s20 sViewZ s00 s01 s02 s10 sinTable cosTable
+
+# A second name for the linker: file, name, variable, how far into it. waitForPlayers has the program's registers only with a
+# name of its own for players[0].game.
+alias net netGameKind players 44

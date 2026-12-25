@@ -48,7 +48,7 @@ typedef struct { void *data; int changed; char name[16]; } TEXTURE;
 extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag,
     quitFlag, finishing, gameTime, skyHeight, shipPitch, shipBank, airKills, greenKills, groundKills, hasSky, fireButton,
     shieldTime, shield, cameraBank, cameraHeading, cameraPitch, tunnelsFound[];
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 extern char keys[128];
 extern LEVEL currentLevel;
 void clearObjects();
@@ -73,7 +73,7 @@ void readJoystickButtons();
 void drawGround();
 int groundHeight();
 void addJumpPoint();
-void initPowerUps();
+void initQuakes();
 void freeModel();
 void animateTextures();
 int textWidth();
@@ -148,7 +148,7 @@ int briefEnemy(ENEMY *e)
         briefing = 1;
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         briefing = 0;
         animateTextures();
@@ -275,7 +275,7 @@ void finishMission(void)
         readJoystickButtons();
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         animateTextures();
         addJumpPoint();
@@ -329,7 +329,7 @@ void finishMission(void)
         readJoystickButtons();
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         animateTextures();
         drawSky();
@@ -404,7 +404,7 @@ void sinkToPlayer(void)
         briefing = 1;
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         briefing = 0;
         animateTextures();

@@ -45,7 +45,7 @@ void drawClippedPoint3D(), clearRow(), drawBrightText(), drawColoredText(), draw
 int drawBigLetter(), bigTextWidth(), nearestColor(), textWidth(), drawBrightLetter(), drawColoredLetter(),
     drawClearLetter();
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 unsigned char *rows[768];
 unsigned char mixedColors[65536];
 DOSMEM frameBufferMemory;
@@ -521,7 +521,7 @@ void clearRow(int y)
 /* The part of the screen the world is seen in */
 void setWindow(int left, int top, int right, int bottom)
 {
-    int x, height, y, width;
+    int width, height, x, y, edge;
 
     if (left < 0)
         left = 0;
@@ -532,20 +532,22 @@ void setWindow(int left, int top, int right, int bottom)
     if (bottom > screenHeight - 1)
         bottom = screenHeight - 1;
     width = right - left + 1;
-    bottom = bottom - top + 1;
+    height = bottom - top;
+    height++;
     x = (width / 2 & 0xfffe) - 1;
-    y = bottom / 2;
+    y = height / 2;
     y = (y & 0xfffe) - 1;
     scaleX = x << 16;
     centerX = x + left + 1 << 16;
     scaleY = -y << 16;
     centerY = top + y + 1 << 16;
-    viewLeft = (centerX - scaleX) / 65536;
+    edge = (centerX - scaleX) / 65536;
+    viewLeft = edge;
     viewTop = (centerY + scaleY) / 65536;
     viewRight = (centerX + scaleX) / 65536;
     viewBottom = (centerY - scaleY) / 65536;
     viewWidth = width;
-    viewHeight = bottom;
+    viewHeight = height;
 }
 
 int textWidth(unsigned char *s)

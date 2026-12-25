@@ -9,7 +9,7 @@ void loadMod();
 void setShipMatrix();
 void writeStates();
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 extern LEVEL currentLevel;
 /* What a saved game holds: every variable that has to be in it is registered here */
 /* Their types are in the files they belong to */

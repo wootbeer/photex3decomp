@@ -20,13 +20,13 @@ void loadLightTable();
 void loadColorMap();
 void setAmbientLight();
 void resetObjects();
-void resetSounds();
+void resetSfx();
 void freeSounds();
 void moveShipToTunnelStart();
-void initPowerUps();
+void initQuakes();
 void loadLevelFiles();
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+#include "level.h"
 LEVEL currentLevel;
 
 void readLevel(char *name, LEVEL *l)
@@ -91,7 +91,7 @@ void loadLevel(char *name)
 void loadLevelFiles(void)
 {
     freeSounds();
-    resetSounds();
+    resetSfx();
     lightX = currentLevel.lightVector.x;
     lightY = currentLevel.lightVector.y;
     lightZ = currentLevel.lightVector.z;
@@ -106,7 +106,7 @@ void loadLevelFiles(void)
         loadSky(currentLevel.files[4], currentLevel.files[5]);
         readGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
         setPalette();
-        initPowerUps(currentLevel.files[11]);
+        initQuakes(currentLevel.files[11]);
     }
     setPalette();
     loadLevelMixTable(currentLevel.files[2]);

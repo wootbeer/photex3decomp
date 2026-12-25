@@ -51,7 +51,7 @@
 40b530 407220  216  234 initApplication
 40b85b 407580   76   76
 40ba90 4076a0   97   97 runProgram
-40bc00 4077d0    1    1 findVideoMode
+40bc00 4077d0    1    1 initVideo
 40bc10 4077e0   11   11 quitWindow
 40bc40 407810   17   17 closeSplash
 40bcb0 407860    1    1 setPalette
@@ -142,8 +142,8 @@
 414f00 40ef70   79   79 setOutsideView
 415070 40f0a0  207  207 setChaseView
 415480 40f3e0  521  522 setCamera
-416080 40fd80   59   59 loadWeaponModels
-4161a0 40fe70   23   23 freeWeaponModels
+416080 40fd80   59   59 initWeapons
+4161a0 40fe70   23   23 freeWeapons
 416370 40fec0   85   85 addShot
 416b40 40ffe0   43   43 playExplosionSound
 416c10 410080  122  122 startExplosion
@@ -232,7 +232,7 @@
 420490 4228a0   23   34 drawModel
 4204f0 422910  192  192 drawLine3D
 420f60 422b90   46   46 showPicture
-421010 422c20   59   59 showTitlePicture
+421010 422c20   59   59 showTitle
 4216b0 422cf0   24   24 waitSeconds
 421710 422d40   75   77 showLoadingLevel
 4219b0 422e50   13   11 showIntro
@@ -287,8 +287,8 @@
 427f40 427f30  103  103 drawMapGround
 428180 428100  342  342 drawMapModels
 428870 428690  222  222 drawSatelliteMap
-428c00 428970    5    5 loadNavTarget
-428c20 428990    5    5 freeNavTarget
+428c00 428970    5    5 initCompass
+428c20 428990    5    5 freeCompass
 428c40 4289b0   62   62 placeRadar
 428db0 428ad0   44   44 drawRadar
 428e90 428b80  151  151 drawRadarBlip
@@ -330,7 +330,7 @@
 42dbd0 42c860    6    6 freeCockpitModels
 42e140 42c880   72   72 anglesToMatrix
 42e250 42c960   93   93 multiplyMatrices
-42e400 42cab0   16   16 loadShipModel
+42e400 42cab0   16   16 initShip
 42e490 42cb00   29   29 resetControls
 42e530 42cb80  170  170 matrixToAngles
 42e850 42ce00  179  179 setObjectMatrix
@@ -359,8 +359,8 @@
 44a0d0 42f290   10   10 setMixSpeed
 44a110 42f2c0   44   44 stopMusic
 44a260 42f360    1    1 endOfStartMusic
-430bb0 42f370   25   25 initSinTables
-430c20 42f3d0    1    1 nullMatrix
+430bb0 42f370   25   25 initMatrix
+430c20 42f3d0    1    1 freeMatrix
 430c30 42f3e0   17   17 fixSin
 430c70 42f420   17   17 fixCos
 430cb0 42f460  285  285 setCameraMatrix
@@ -377,15 +377,15 @@
 433b80 430d80   46   46 fileSize
 433c20 430e00   42   42 findSound
 433ca0 430e60  159  159 loadSound
-433ee0 431030    5    5 resetSounds
+433ee0 431030    5    5 resetSfx
 433f10 431060   22   22 freeSounds
 433f60 4310a0   60   60 playSound
 4340c0 4311c0   12   12 freeSound
 434100 4311f0  196  196 playSoundAt
 434570 431490  120  120 wallNormal
 434750 431610  215  212 shapeSection
-434ac0 4318d0   46   46 loadTunnelModels
-434bc0 4319a0    1    1 freeTunnelModels
+434ac0 4318d0   46   46 initTunnels
+434bc0 4319a0    1    1 freeTunnels
 434bd0 4319b0  212  192 loadTunnelTextures
 435020 431cd0  236  236 readTunnel
 4353e0 431fd0  187  187 writeTunnel
@@ -483,8 +483,8 @@
 4407a0 43ae90    4    4 sectorX
 4407b0 43aea0    4    4 sectorZ
 4407c0 43aeb0  208  208 drawMapSquares
-441400 43b100   20   20 loadJumpPoint
-441450 43b140    5    5 freeJumpPoint
+441400 43b100   20   20 initNav
+441450 43b140    5    5 freeNav
 441470 43b150  277  277 loadNav
 441980 43b560  168  168 writeNav
 4425c0 43b790  246  246 readLevel
@@ -534,8 +534,8 @@
 446e90 43db30    4    4 keyWaiting
 446eb0 43db40    3    3 setPressedKey
 446ec0 43db50    3    3 setScanCode
-445440 43db60   15   15 loadPowerUpModels
-445480 43db90   12   12 freePowerUpModels
+445440 43db60   15   15 initPowerUps
+445480 43db90   12   12 freePowerUps
 4454b0 43dbc0   76   76 readPowerUps
 4455d0 43dcb0   48   48 writePowerUps
 445680 43dd40   32   32 drawPowerUp

@@ -78,14 +78,15 @@ A file with a `typedef` of a struct that has a `double` in it has its `_BSS` at 
 one; `control`, `sky`, `weapon`, `sound` and `ground` cannot have. In the others it can't be told. What the struct was is not known:
 `double.h` has one, and the 18 include it.
 
-Not settled:
+Two files have no names that would give their order, so it is declared, in `data.txt` (`order`): `link.py` compiles them and then
+puts their variables in that order, and says so.
 
 - `matrix.c`. The 15 stacks of the matrices lie in the order 21 22, A B C, X, 11 12, Y, 20, Z, 00 01 02 10 (after `s21`, `sViewA`,
   `sViewX` ...). Our names need 9 batches, and there are only two or three before `pushTurnedMatrix`. Regular names, a prefix and a
   suffix around the same 15 endings, were tried by the ten thousand: the best that read well still need 4.
-- `globals.c`. 105 variables whose names are used everywhere, in 51 runs; four or five batches would be natural. It is also at least two
-  object files: arrays whose size is a multiple of 8 come first in a file, and here `currentPalette` and `keys` come after
-  `shipForwardZ`. So the first has `cdRomPath` to `shipForwardZ`, the second `currentPalette` to `viewC`.
+- `globals.c`. 105 variables whose names are used everywhere, in 51 runs; four or five batches would be natural. The original had at
+  least two object files here: arrays whose size is a multiple of 8 come first in a file, and here `currentPalette` and `keys` come
+  after `shipForwardZ`.
 
 What cannot come from the source
 --------------------------------
@@ -102,11 +103,10 @@ program's order and with its value (`data.py compare`). Everywhere else they are
 - `smallFont` (65f70, 6,144 bytes, the first of `font.c`'s) is a picture of the game's and not in our source. `link.py` takes it from your
   `GAME.EXE` and says so; more of the kind goes into `CONTENT` there.
 
-`link.py ready` puts in every file whose functions are all the program's: 40 of 55. Missing, for the sake of a function or
-two each: `briefing`, `cockpit`, `demo`, `enemy`, `font`, `game`, `ground`, `menu`, `nav`, `net`, `ship`, `tunnel`, `tunnelnav`, `tvi`,
-`weapon`. A stand-in has the `_BSS` of `matrix.c` and `globals.c`; `link.py` says how many bytes.
+`link.py ready` puts in every file whose functions are all the program's: 44 of 55. Missing, for the sake of a function or
+two each: `briefing`, `cockpit`, `enemy`, `game`, `ground`, `menu`, `nav`, `net`, `tunnel`, `tvi`, `weapon`.
 
-What differs then: 167 bytes of filling behind strings, and the order of the fixups on 8 of 86 pages. Size, stub, header, every byte
+What differs then: 184 bytes of filling behind strings, and the order of the fixups on 3 of 86 pages, all of stand-ins. Size, stub, header, every byte
 of code and all fixups are the same. With `--whole` the filling, DOS/4GW Professional and `smallFont` come from your
 `GAME.EXE`, each with its number of bytes; `build/tv/GAME.EXE` is the result, and what is still different is the order of the fixups.
 
@@ -114,21 +114,20 @@ The order of the fixups follows the pieces in which the compiler writes the code
 bytes. For files that are ours as a whole it is the program's, so it checks the borders between files too: when the functions
 were moved to the right files, 8 pages more came out right.
 
-Of the 8 pages 6 are in files that aren't ours yet or whose data isn't (`ship`, `game`, `weapon`, `menu`). Two are in
-files of ours: `main` (at 1f980) and `voxini` (from 32828). The code there is the same, but the compiler cut it at other places. It also
-cuts a piece short when it has many fixups, and what it counts there isn't understood.
+The compiler ends a piece when the next instruction could make it longer than 187 bytes, **or when the names of other files'
+functions and variables that are used for the first time in it come to 192 bytes** (each its length and 2), or its fixup records
+do. So the cuts say how long the original names were, and two of our files had other cuts for that reason alone:
 
-What the link showed
---------------------
-`match.py` compares the functions that we have. The link also misses those that we don't:
+- `voxini`: up to `rollLeftKey` 192 bytes at least, with our names 187. Every one of them is written in VOX.INI itself, but only
+  `throtUp` and `throtDown` aren't like the others: the variables are `throttleUpKey` and `throttleDownKey` now.
+- `main`: from `svgaFlag` to `initMouse` 191 at most, with our names 204; from `strcmp` to `showTitlePicture` 191 at most, with ours
+  224. So what `main` starts had short names. Now they are pairs with those that `endProgram` calls: `initWeapons` and `freeWeapons`,
+  `initMatrix`, `initNav`, `initTunnels`, `initPowerUps`, `initShip`, `initCompass`, `initVideo`; also `resetSfx`, `showTitle`,
+  `videoStarted`, and `initQuakes` for the one that gets the `.qke` file. They are guesses; only the sums are certain.
 
-- `commit.c` was 656 bytes short: seven functions that nothing calls (`syncPlayers` and what it uses: how the players found
-  each other before a game, and `addToChecksum`). `nextPacket`, `receiveMessage`, `drawCockpitPicture` and `waitIdle` were missing too.
-- `addToChecksum` and `checksum` are a file of their own, `crc.c`: there are zeros before 501d0, not the compiler's `lea`.
-- `divideError` in `timer.asm` loads `DGROUP`, not 0: the linker leaves a 0 there and a fixup.
-- Two strings that nothing uses, "Select key to modify" and "Select button to modify": local variables that are never read.
+When a file is new in the link and its page has another order, look for a name of another length.
 
 To do
 -----
-The names of `globals.c` and `matrix.c`, or a declared order for them. `netGameKind` is a second name of `players[0].game` that
-`waitForPlayers` needs to match; when `net.c` goes into the link it needs an answer.
+The functions that aren't the program's yet (docs/TV.md). `netGameKind` is a second name of `players[0].game` that `waitForPlayers`
+needs to match; `data.txt` has it as an `alias`, which `link.py` puts into `net`'s object file when that is ours.

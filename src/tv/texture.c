@@ -1,6 +1,6 @@
 #include "game.h"
 /* declared by address */
-extern int graphicsStarted, plainPalette, freeMemory, textureV, textureU, clippedCornerCount;
+extern int videoStarted, plainPalette, freeMemory, textureV, textureU, clippedCornerCount;
 
 typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
 TEXTURE textures[576];
@@ -41,7 +41,7 @@ void allocTextureCache(void)
         if (smallCacheSize < 128)
             fatalError("No memory for texture maps!");
     }
-    if (!graphicsStarted)
+    if (!videoStarted)
         printf("Texture cache size : %d\n", smallCacheSize);
     if (!smallCacheMemory)
         fatalError("Out of memory for texture maps!");
@@ -52,16 +52,16 @@ void allocTextureCache(void)
         largeCacheMemory = malloc(0x410000);
         if (largeCacheMemory) {
             largeCache = (unsigned char *)((int)largeCacheMemory + 65536 & 0xffff0000);
-            if (!graphicsStarted)
+            if (!videoStarted)
                 printf("High resolution texture mapping enabled.\n");
         } else {
-            if (!graphicsStarted)
+            if (!videoStarted)
                 printf("Low resolution texture mapping enabled\n");
             bigMemory = 0;
             textureResolution = 0;
         }
     }
-    if (!graphicsStarted)
+    if (!videoStarted)
         printf("%x,%x\n", smallCache, largeCache);
     cacheSize = smallCacheSize + largeCacheSize;
     for (i = 0; i < cacheSize; i++) {

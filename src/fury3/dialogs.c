@@ -183,8 +183,8 @@ void clearControlKeys(void)
     keys[rightKey] = 0;
     keys[upKey] = 0;
     keys[downKey] = 0;
-    keys[throtUp] = 0;
-    keys[throtDown] = 0;
+    keys[throttleUpKey] = 0;
+    keys[throttleDownKey] = 0;
     keys[rollLeftKey] = 0;
     keys[rollRightKey] = 0;
 }
@@ -634,8 +634,8 @@ BOOL CALLBACK customizeKeyboardDialog(HWND dialog, UINT message, WPARAM wParam, 
         newRightKey = rightKey;
         newFireKey = fireKey;
         newWeaponKey = weaponKey;
-        newThrotUp = throtUp;
-        newThrotDown = throtDown;
+        newThrotUp = throttleUpKey;
+        newThrotDown = throttleDownKey;
         newRollLeftKey = rollLeftKey;
         newRollRightKey = rollRightKey;
         describeKey();
@@ -650,8 +650,8 @@ BOOL CALLBACK customizeKeyboardDialog(HWND dialog, UINT message, WPARAM wParam, 
             rightKey = newRightKey;
             fireKey = newFireKey;
             weaponKey = newWeaponKey;
-            throtUp = newThrotUp;
-            throtDown = newThrotDown;
+            throttleUpKey = newThrotUp;
+            throttleDownKey = newThrotDown;
             rollLeftKey = newRollLeftKey;
             rollRightKey = newRollRightKey;
             same = 0;

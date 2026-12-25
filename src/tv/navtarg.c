@@ -74,12 +74,12 @@ void drawBlip3D(int x, int y, int z, int hollow)
     }
 }
 
-void loadNavTarget(void)
+void initCompass(void)
 {
     compassModel = loadModel("navtarg.bin");
 }
 
-void freeNavTarget(void)
+void freeCompass(void)
 {
     freeModel(compassModel);
 }

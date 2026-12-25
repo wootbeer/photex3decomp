@@ -218,7 +218,7 @@ void resetView(void)
 }
 
 void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), checkGoal(), showStatus();
-void drawGround(), addJumpPoint(), initPowerUps(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
+void drawGround(), addJumpPoint(), initQuakes(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
 
 int playLevel(char *name)
 {
@@ -312,7 +312,7 @@ int playLevel(char *name)
         checkWeaponKeys();
         moveWeapons();
         moveEnemies();
-        initPowerUps();
+        initQuakes();
         processPowerup();
         if (netGame)
             addPlayers();
