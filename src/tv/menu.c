@@ -10,7 +10,7 @@ void editLine();
 void freeTextureCache();
 int gameKeys();
 void loadDemo();
-int loadMod();
+void loadMod();
 void loadSky();
 void screenShot();
 void showScores();

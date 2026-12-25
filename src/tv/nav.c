@@ -3,7 +3,7 @@
 /* declared by address */
 extern int D_1065b8, D_1065e0, D_1065f8, D_7cb10, D_7cb14, D_7cb18;
 void addObject();
-int loadMod();
+void loadMod();
 int playSoundAt();
 void sub_12570();
 void sub_20100();

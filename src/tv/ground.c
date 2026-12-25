@@ -12,9 +12,6 @@ void sub_3afe0();
 void sub_3b120();
 void sub_3b260();
 void sub_3b390();
-int sub_3bcb0();
-int sub_3caf0();
-int sub_3d0a0();
 
 extern unsigned char *D_104e2c;
 extern struct { int x, z; } D_102bac[];
@@ -23,7 +20,9 @@ typedef struct { unsigned short selector, segment; } DOSBLOCK;
 extern DOSBLOCK D_104e28, D_104e14;
 DOSBLOCK sub_50230(int size);
 extern unsigned char *D_104e24;
-extern struct { void *data; int changed; char name[16]; } D_1033ac[];
+typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
+extern GROUNDTEXTURE D_1033ac[], D_104c24[10];      /* the second: the ground at the tunnels, which are at D_104bac */
+extern VEC D_104bac[10];
 extern struct { int u, v, unknown[6]; } D_69290[4];
 
 extern VERTEX D_102794[], D_101394[];
@@ -32,6 +31,25 @@ typedef struct { VEC at; int unknown[9], box[6]; } OBJECT;
 extern OBJECT objects[];
 
 extern unsigned char D_104d14[256], *D_7cfa4;
+
+/* what the functions that draw a polygon take */
+typedef struct { int unknown, count; VEC normal; int distance, corner[4]; } FACE;
+extern int D_104e20, D_64d40, D_64d48, D_68510, D_e37d8, D_e37dc, D_e37e0, D_e37e4;
+VEC unitVectorFloat(VEC *);
+void addTunnel();
+int sub_157c0();
+void sub_158e0();
+int sub_16510();
+int sub_16560();
+int sub_16c80();
+int sub_16cf0();
+int sub_16f90();
+int sub_17050();
+int sub_17130();
+int sub_171b0();
+int sub_1a820();
+void worldToView();
+void sub_3d5e0(void);
 
 /* The part of a polygon that is in view, cut at each side in turn */
 void sub_3b400(int n, int *list)
@@ -217,7 +235,7 @@ void sub_3bb50(int x, int z, int a, int b, int c, int d, int e, int f)
 }
 
 /* The corners of a tile's texture */
-void sub_3bc20(void)
+void sub_3bc20(int x, int z)
 {
     if (!D_81c38) {
         D_69290[0].u = 0x4000;
@@ -237,6 +255,132 @@ void sub_3bc20(void)
         D_69290[2].v = 0xfe0000;
         D_69290[3].u = 0xfe0000;
         D_69290[3].v = 0x20000;
+    }
+}
+
+/* A square of the ground: two triangles, whose common side goes the other way in every second one */
+void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
+{
+    FACE face;
+    int at[4];
+    VEC p;
+    int scale[2], i, dx, dz, a, b, c, d;
+
+    at[1] = x << 20;
+    at[2] = 0;
+    at[3] = z << 20;
+    sub_157c0(at);
+    dx = x - cameraX;
+    dz = z - cameraZ;
+    scale[1] = 0x4000;
+    sub_16510(scale);
+    x &= 255;
+    z &= 255;
+    a = D_104e2c[(z << 8) + x];
+    b = D_104e2c[(z << 8) + (x + 1 & 255)];
+    c = D_104e2c[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    d = D_104e2c[((z + 1 & 255) << 8) + x];
+    p.x = 0;
+    p.y = (a << 15) / 4;
+    p.z = 0;
+    worldToView(0, &p);
+    p.x = 0x40000;
+    p.y = (b << 15) / 4;
+    p.z = 0;
+    worldToView(1, &p);
+    p.x = 0x40000;
+    p.y = (c << 15) / 4;
+    p.z = 0x40000;
+    worldToView(2, &p);
+    p.x = 0;
+    p.y = (d << 15) / 4;
+    p.z = 0x40000;
+    worldToView(3, &p);
+    if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
+        return;
+    sub_107a0(&D_1033ac[D_104e24[(z << 8) + x]]);
+    sub_3bc20(x, z);
+    D_68510 = 0;
+    for (i = 0; i < D_104e20; i++)
+        if (x == D_104bac[i].x && z == D_104bac[i].z) {
+            D_68510 = 1;
+            sub_107a0(&D_104c24[i]);
+            break;
+        }
+    if ((x & 1) == (z & 1)) {
+        face.count = 3;
+        face.normal.x = (a - b) << 5;
+        face.normal.y = 0x400;
+        face.normal.z = (b - c) << 5;
+        face.distance = a << 17;
+        face.corner[0] = 0;
+        face.corner[1] = 1;
+        face.corner[2] = 2;
+        sub_3bb50(dx, dz, dx, dz, 1, 0, 1, 1);
+        if (!D_64d40) {
+            if (D_68510)
+                sub_17130(&face);
+            else if (D_104e1c)
+                sub_16c80(&face);
+            else
+                sub_16cf0(&face);
+        } else
+            sub_16560(&face);
+        face.count = 3;
+        face.normal.x = (d - c) << 5;
+        face.normal.y = 0x400;
+        face.normal.z = (a - d) << 5;
+        face.distance = a << 17;
+        face.corner[0] = 0;
+        face.corner[1] = 2;
+        face.corner[2] = 3;
+        sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+        if (!D_64d40) {
+            if (D_68510)
+                sub_17130(&face);
+            else if (D_104e1c)
+                sub_16c80(&face);
+            else
+                sub_16cf0(&face);
+        } else
+            sub_16560(&face);
+    } else {
+        face.count = 3;
+        face.normal.x = (a - b) << 5;
+        face.normal.y = 0x400;
+        face.normal.z = (a - d) << 5;
+        face.distance = a << 17;
+        face.corner[0] = 0;
+        face.corner[1] = 1;
+        face.corner[2] = 3;
+        sub_3bb50(dx, dz, dx, dz, 1, 0, 0, 1);
+        if (!D_64d40) {
+            if (D_68510)
+                sub_17130(&face);
+            else if (D_104e1c)
+                sub_16c80(&face);
+            else
+                sub_16cf0(&face);
+        } else
+            sub_16560(&face);
+        face.count = 3;
+        face.normal.x = (d - c) << 5;
+        face.normal.y = 0x400;
+        face.normal.z = (b - c) << 5;
+        face.distance = (b + d - c) << 17;
+        face.corner[0] = 1;
+        face.corner[1] = 2;
+        face.corner[2] = 3;
+        sub_3bb50(dx, dz, dx + 1, dz, 0, 1, -1, 1);
+        if (!D_64d40) {
+            if (D_68510)
+                sub_17130(&face);
+            else if (D_104e1c)
+                sub_16c80(&face);
+            else
+                sub_16cf0(&face);
+        } else
+            sub_16560(&face);
     }
 }
 
@@ -359,6 +503,47 @@ void sub_3c570(int x, int z, int a, int b)
     sub_3c500(x, z, a, b);
 }
 
+/* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
+void sub_3c5b0(void)
+{
+    int n, m, x, z, atX, atZ;
+
+    if (D_64d8c)
+        sub_3d5e0();
+    else {
+        atX = D_7cfe4 & 0xfffffff;
+        atX /= 0x100000;
+        atZ = D_7cfec & 0xfffffff;
+        atZ /= 0x100000;
+        x = atX;
+        z = atZ;
+        if (D_64d48 != 1)
+            addTunnel(atX, atZ);
+        sub_3c200(x, z);
+        for (n = 5; n > 0; n--) {
+            sub_3c570(x + n, z + n, x, z);
+            sub_3c570(x - n, z + n, x, z);
+            sub_3c570(x - n, z - n, x, z);
+            sub_3c570(x + n, z - n, x, z);
+            for (m = n - 1; m > 0; m--) {
+                sub_3c570(x - m, z + n, x, z);
+                sub_3c570(x + m, z + n, x, z);
+                sub_3c570(x - m, z - n, x, z);
+                sub_3c570(x + m, z - n, x, z);
+                sub_3c570(x - n, z + m, x, z);
+                sub_3c570(x + n, z + m, x, z);
+                sub_3c570(x - n, z - m, x, z);
+                sub_3c570(x + n, z - m, x, z);
+            }
+            sub_3c570(x, z + n, x, z);
+            sub_3c570(x, z - n, x, z);
+            sub_3c570(x - n, z, x, z);
+            sub_3c570(x + n, z, x, z);
+        }
+        sub_3c570(x, z, x, z);
+    }
+}
+
 /* How high the ground is */
 int sub_3c940(unsigned x, unsigned z)
 {
@@ -411,6 +596,255 @@ int sub_3cad0(int x, int z)
     return 0xff0000 - sub_3c940(x, z);
 }
 
+/* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
+void sub_3caf0(int x, int z, int cameraX, int cameraZ)
+{
+    FACE face;
+    int at[4];
+    VEC p;
+    int scale[2], i, dx, dz, a, b, c, d;
+
+    at[1] = x << 20;
+    at[2] = 0;
+    at[3] = z << 20;
+    sub_157c0(at);
+    dx = x - cameraX;
+    dz = z - cameraZ;
+    scale[1] = 0x4000;
+    sub_16510(scale);
+    x &= 255;
+    z &= 255;
+    a = D_104e2c[(z << 8) + x];
+    b = D_104e2c[(z << 8) + (x + 1 & 255)];
+    c = D_104e2c[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    d = D_104e2c[((z + 1 & 255) << 8) + x];
+    if (a == 255 && b == 255 && c == 255 && d == 255)
+        return;
+    p.x = 0;
+    p.y = (a << 15) / 4;
+    p.z = 0;
+    worldToView(0, &p);
+    p.x = 0x40000;
+    p.y = (b << 15) / 4;
+    p.z = 0;
+    worldToView(1, &p);
+    p.x = 0x40000;
+    p.y = (c << 15) / 4;
+    p.z = 0x40000;
+    worldToView(2, &p);
+    p.x = 0;
+    p.y = (d << 15) / 4;
+    p.z = 0x40000;
+    worldToView(3, &p);
+    if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
+        return;
+    sub_107a0(&D_1033ac[D_104e24[(z << 8) + x]]);
+    sub_3bc20(x, z);
+    D_68510 = 0;
+    for (i = 0; i < D_104e20; i++)
+        if (x == D_104bac[i].x && z == D_104bac[i].z) {
+            D_68510 = 1;
+            sub_107a0(&D_104c24[i]);
+            break;
+        }
+    if ((x & 1) == (z & 1)) {
+        if (a != 255 || b != 255 || c != 255) {
+            face.count = 3;
+            face.normal.x = (a - b) << 5;
+            face.normal.y = 0x400;
+            face.normal.z = (b - c) << 5;
+            face.distance = a << 17;
+            face.corner[0] = 0;
+            face.corner[1] = 1;
+            face.corner[2] = 2;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40) {
+                if (D_68510)
+                    sub_171b0(&face);
+                else if (!D_104e1c)
+                    sub_16f90(&face);
+                else
+                    sub_17050(&face);
+            } else
+                sub_17050(&face);
+        }
+        if (a != 255 || c != 255 || d != 255) {
+            face.count = 3;
+            face.normal.x = (d - c) << 5;
+            face.normal.y = 0x400;
+            face.normal.z = (a - d) << 5;
+            face.distance = a << 17;
+            face.corner[0] = 0;
+            face.corner[1] = 2;
+            face.corner[2] = 3;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40) {
+                if (D_68510)
+                    sub_171b0(&face);
+                else if (!D_104e1c)
+                    sub_16f90(&face);
+                else
+                    sub_17050(&face);
+            } else
+                sub_17050(&face);
+        }
+    } else {
+        if (a != 255 || b != 255 || d != 255) {
+            face.count = 3;
+            face.normal.x = (a - b) << 5;
+            face.normal.y = 0x400;
+            face.normal.z = (a - d) << 5;
+            face.distance = a << 17;
+            face.corner[0] = 0;
+            face.corner[1] = 1;
+            face.corner[2] = 3;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40) {
+                if (D_68510)
+                    sub_171b0(&face);
+                else if (!D_104e1c)
+                    sub_16f90(&face);
+                else
+                    sub_17050(&face);
+            } else
+                sub_17050(&face);
+        }
+        if (b != 255 || c != 255 || d != 255) {
+            face.count = 3;
+            face.normal.x = (d - c) << 5;
+            face.normal.y = 0x400;
+            face.normal.z = (b - c) << 5;
+            face.distance = (b + d - c) << 17;
+            face.corner[0] = 1;
+            face.corner[1] = 2;
+            face.corner[2] = 3;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40) {
+                if (D_68510)
+                    sub_171b0(&face);
+                else if (!D_104e1c)
+                    sub_16f90(&face);
+                else
+                    sub_17050(&face);
+            } else
+                sub_17050(&face);
+        }
+    }
+}
+
+/* A square of the ceiling: the ground upside down */
+void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
+{
+    FACE face;
+    int at[4];
+    VEC p;
+    int scale[2], dx, dz, a, b, c, d;
+
+    at[1] = x << 20;
+    at[2] = 0x7f8000;
+    at[3] = z << 20;
+    sub_157c0(at);
+    dx = x - cameraX;
+    dz = z - cameraZ;
+    scale[1] = 0x4000;
+    sub_16510(scale);
+    x &= 255;
+    z &= 255;
+    a = D_104e2c[(z << 8) + x];
+    b = D_104e2c[(z << 8) + (x + 1 & 255)];
+    c = D_104e2c[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    d = D_104e2c[((z + 1 & 255) << 8) + x];
+    a = 255 - a;
+    b = 255 - b;
+    c = 255 - c;
+    d = 255 - d;
+    if (!(a | b | c | d))
+        return;
+    p.x = 0;
+    p.y = (a << 15) / 4;
+    p.z = 0;
+    worldToView(0, &p);
+    p.x = 0x40000;
+    p.y = (b << 15) / 4;
+    p.z = 0;
+    worldToView(1, &p);
+    p.x = 0x40000;
+    p.y = (c << 15) / 4;
+    p.z = 0x40000;
+    worldToView(2, &p);
+    p.x = 0;
+    p.y = (d << 15) / 4;
+    p.z = 0x40000;
+    worldToView(3, &p);
+    if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
+        return;
+    sub_107a0(&D_1033ac[D_104e24[(z << 8) + x + 10]]);
+    sub_3bc20(x, z);
+    if ((x & 1) == (z & 1)) {
+        if (a | b | c) {
+            face.count = 3;
+            face.normal.x = -(a - b) << 5;
+            face.normal.y = -0x400;
+            face.normal.z = -(b - c) << 5;
+            face.distance = -a << 17;
+            face.corner[0] = 0;
+            face.corner[1] = 1;
+            face.corner[2] = 2;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40 && !D_104e1c)
+                sub_16f90(&face);
+            else
+                sub_17050(&face);
+        }
+        if (a | c | d) {
+            face.count = 3;
+            face.normal.x = -(d - c) << 5;
+            face.normal.y = -0x400;
+            face.normal.z = -(a - d) << 5;
+            face.distance = -a << 17;
+            face.corner[0] = 0;
+            face.corner[1] = 2;
+            face.corner[2] = 3;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40 && !D_104e1c)
+                sub_16f90(&face);
+            else
+                sub_17050(&face);
+        }
+    } else {
+        if (a | b | d) {
+            face.count = 3;
+            face.normal.x = -(a - b) << 5;
+            face.normal.y = -0x400;
+            face.normal.z = -(a - d) << 5;
+            face.distance = -a << 17;
+            face.corner[0] = 0;
+            face.corner[1] = 1;
+            face.corner[2] = 3;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40 && !D_104e1c)
+                sub_16f90(&face);
+            else
+                sub_17050(&face);
+        }
+        if (b | c | d) {
+            face.count = 3;
+            face.normal.x = -(d - c) << 5;
+            face.normal.y = -0x400;
+            face.normal.z = -(b - c) << 5;
+            face.distance = -(d + b - c) << 17;
+            face.corner[0] = 1;
+            face.corner[1] = 2;
+            face.corner[2] = 3;
+            sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
+            if (!D_64d40 && !D_104e1c)
+                sub_16f90(&face);
+            else
+                sub_17050(&face);
+        }
+    }
+}
+
 void sub_3d560(int x, int z, int a, int b)
 {
     sub_3caf0(x, z, a, b);
@@ -421,6 +855,198 @@ void sub_3d5a0(int x, int z, int a, int b)
 {
     sub_3d0a0(x, z, a, b);
     sub_3c500(x, z, a, b);
+}
+
+/* The same for a level with a ceiling: the one of the two that is farther from the camera first */
+void sub_3d5e0(void)
+{
+    int light, n, m, i, x, z, atX, atZ;
+
+    light = sub_1a820() + D_e37e4;
+    if (light > 65535)
+        light = 65535;
+    sub_158e0(light);
+    viewA = D_e37d8;
+    viewB = D_e37dc;
+    viewC = D_e37e0;
+    atX = D_7cfe4 & 0xfffffff;
+    atX /= 0x100000;
+    atZ = D_7cfec & 0xfffffff;
+    atZ /= 0x100000;
+    x = atX;
+    z = atZ;
+    for (i = -7; i <= 7; i++) {
+        if (D_104e2c[((atZ + i & 255) << 8) + (atX - 7 & 255)] != 255) {
+            clearFrame();
+            break;
+        }
+        if (D_104e2c[((atZ + i & 255) << 8) + (atX + 7 & 255)] != 255) {
+            clearFrame();
+            break;
+        }
+        if (D_104e2c[((atZ - 7 & 255) << 8) + (atX + i & 255)] != 255) {
+            clearFrame();
+            break;
+        }
+        if (D_104e2c[((atZ + 7 & 255) << 8) + (atX + i & 255)] != 255) {
+            clearFrame();
+            break;
+        }
+    }
+    if (D_7cfe8 < 0x7f8000) {
+        sub_3c200(x, z);
+        for (n = 7; n > 0; n--) {
+            sub_3d0a0(x + n, z + n, x, z);
+            sub_3d0a0(x - n, z + n, x, z);
+            sub_3d0a0(x - n, z - n, x, z);
+            sub_3d0a0(x + n, z - n, x, z);
+            for (m = n - 1; m > 0; m--) {
+                sub_3d0a0(x - m, z + n, x, z);
+                sub_3d0a0(x + m, z + n, x, z);
+                sub_3d0a0(x - m, z - n, x, z);
+                sub_3d0a0(x + m, z - n, x, z);
+                sub_3d0a0(x - n, z + m, x, z);
+                sub_3d0a0(x + n, z + m, x, z);
+                sub_3d0a0(x - n, z - m, x, z);
+                sub_3d0a0(x + n, z - m, x, z);
+            }
+            sub_3d0a0(x, z + n, x, z);
+            sub_3d0a0(x, z - n, x, z);
+            sub_3d0a0(x - n, z, x, z);
+            sub_3d0a0(x + n, z, x, z);
+        }
+        sub_3d0a0(x, z, x, z);
+        if (D_64d48 != 1)
+            addTunnel(x, z);
+        for (n = 7; n > 0; n--) {
+            sub_3d560(x + n, z + n, x, z);
+            sub_3d560(x - n, z + n, x, z);
+            sub_3d560(x - n, z - n, x, z);
+            sub_3d560(x + n, z - n, x, z);
+            for (m = n - 1; m > 0; m--) {
+                sub_3d560(x - m, z + n, x, z);
+                sub_3d560(x + m, z + n, x, z);
+                sub_3d560(x - m, z - n, x, z);
+                sub_3d560(x + m, z - n, x, z);
+                sub_3d560(x - n, z + m, x, z);
+                sub_3d560(x + n, z + m, x, z);
+                sub_3d560(x - n, z - m, x, z);
+                sub_3d560(x + n, z - m, x, z);
+            }
+            sub_3d560(x, z + n, x, z);
+            sub_3d560(x, z - n, x, z);
+            sub_3d560(x - n, z, x, z);
+            sub_3d560(x + n, z, x, z);
+        }
+        sub_3d560(x, z, x, z);
+    } else {
+        if (D_64d48 != 1)
+            addTunnel(x, z);
+        sub_3c380(x, z);
+        for (n = 7; n > 0; n--) {
+            sub_3caf0(x + n, z + n, x, z);
+            sub_3caf0(x - n, z + n, x, z);
+            sub_3caf0(x - n, z - n, x, z);
+            sub_3caf0(x + n, z - n, x, z);
+            for (m = n - 1; m > 0; m--) {
+                sub_3caf0(x - m, z + n, x, z);
+                sub_3caf0(x + m, z + n, x, z);
+                sub_3caf0(x - m, z - n, x, z);
+                sub_3caf0(x + m, z - n, x, z);
+                sub_3caf0(x - n, z + m, x, z);
+                sub_3caf0(x + n, z + m, x, z);
+                sub_3caf0(x - n, z - m, x, z);
+                sub_3caf0(x + n, z - m, x, z);
+            }
+            sub_3caf0(x, z + n, x, z);
+            sub_3caf0(x, z - n, x, z);
+            sub_3caf0(x - n, z, x, z);
+            sub_3caf0(x + n, z, x, z);
+        }
+        sub_3caf0(x, z, x, z);
+        for (n = 7; n > 0; n--) {
+            sub_3d5a0(x + n, z + n, x, z);
+            sub_3d5a0(x - n, z + n, x, z);
+            sub_3d5a0(x - n, z - n, x, z);
+            sub_3d5a0(x + n, z - n, x, z);
+            for (m = n - 1; m > 0; m--) {
+                sub_3d5a0(x - m, z + n, x, z);
+                sub_3d5a0(x + m, z + n, x, z);
+                sub_3d5a0(x - m, z - n, x, z);
+                sub_3d5a0(x + m, z - n, x, z);
+                sub_3d5a0(x - n, z + m, x, z);
+                sub_3d5a0(x + n, z + m, x, z);
+                sub_3d5a0(x - n, z - m, x, z);
+                sub_3d5a0(x + n, z - m, x, z);
+            }
+            sub_3d5a0(x, z + n, x, z);
+            sub_3d5a0(x, z - n, x, z);
+            sub_3d5a0(x - n, z, x, z);
+            sub_3d5a0(x + n, z, x, z);
+        }
+        sub_3d5a0(x, z, x, z);
+    }
+}
+
+/* Which way the ground looks */
+VEC sub_3e3b0(unsigned x, unsigned z)
+{
+    int fx = (x & 0xfffff) >> 4, fz = (z & 0xfffff) >> 4;
+    int a, b, c, d;
+    int oddX, oddZ, x1, z1;
+    VEC v, n;
+
+    x >>= 20;
+    z >>= 20;
+    oddX = x & 1;
+    oddZ = z & 1;
+    x &= 255;
+    z &= 255;
+    x1 = (x + 1) & 255;
+    z1 = (z + 1) & 255;
+    a = (x << 8) + z;
+    b = (x << 8) + z1;
+    c = (x1 << 8) + z1;
+    d = (x1 << 8) + z;
+    if (oddX == oddZ) {
+        if (fz > fx) {
+            a = D_104e2c[a] << 7;
+            b = D_104e2c[b] << 7;
+            c = D_104e2c[c] << 7;
+            v.x = a - b;
+            v.y = 0x1000;
+            v.z = b - c;
+            n = v = unitVectorFloat(&v);
+        } else {
+            a = D_104e2c[a] << 7;
+            c = D_104e2c[c] << 7;
+            d = D_104e2c[d] << 7;
+            v.x = d - c;
+            v.y = 0x1000;
+            v.z = a - d;
+            n = v = unitVectorFloat(&v);
+        }
+    } else {
+        fz = 65536 - fz;
+        if (fz > fx) {
+            a = D_104e2c[a] << 7;
+            b = D_104e2c[b] << 7;
+            d = D_104e2c[d] << 7;
+            v.x = a - b;
+            v.y = 0x1000;
+            v.z = a - d;
+            n = v = unitVectorFloat(&v);
+        } else {
+            b = D_104e2c[b] << 7;
+            c = D_104e2c[c] << 7;
+            d = D_104e2c[d] << 7;
+            v.x = d - c;
+            v.y = 0x1000;
+            v.z = b - c;
+            n = v = unitVectorFloat(&v);
+        }
+    }
+    return n;
 }
 
 VEC sub_3e5f0(int x, int z)

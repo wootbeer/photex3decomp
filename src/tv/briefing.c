@@ -60,7 +60,7 @@ void sub_22c70();
 void sub_241c0();
 int sub_2af10();
 void sub_339a0();
-int sub_3c5b0();
+void sub_3c5b0();
 int sub_3c940();
 void sub_3fa50();
 void sub_3fad0();

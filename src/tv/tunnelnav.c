@@ -19,7 +19,7 @@ void sub_1cd00();
 int sub_1d220();
 void sub_1e400();
 void sub_34f70();
-int sub_3c5b0();
+void sub_3c5b0();
 int sub_3c940();
 void sub_3f9c0();
 void sub_3f9f0();

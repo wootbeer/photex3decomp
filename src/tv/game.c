@@ -9,7 +9,7 @@ extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d
 void drawText();
 int gameKeys();
 void loadLevel();
-int loadMod();
+void loadMod();
 void showOrderInfo();
 int sub_1371a();
 void sub_13cb0();

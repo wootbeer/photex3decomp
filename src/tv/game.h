@@ -35,7 +35,7 @@ extern VEC D_7cb04;                     /* where the player is */
 /* the sounds being played */
 typedef struct {
     void *used;                         /* the samples */
-    int at, unknown08[2], rate, volume, size, loop, unknown20[4], volumes[4];
+    int at, step, instrument, rate, volume, size, loop, unknown20[4], volumes[4];     /* at, step: 24.8 */
 } VOICE;
 extern VOICE D_b46e4[12];
 

@@ -3,7 +3,7 @@
 /* declared by address */
 extern int D_64d48, D_7cf18, D_7cf1c, D_7cf20, D_7cf4c;
 void loadEnemies();
-int loadMod();
+void loadMod();
 void loadNav();
 void loadPalette();
 void loadSky();

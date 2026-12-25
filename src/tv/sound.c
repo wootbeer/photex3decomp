@@ -5,7 +5,7 @@ extern int D_64d44, D_64d9c, D_64e1c, D_680c4, D_680c8, D_680cc, D_7cec4, D_7ced
     D_bd39c, D_bd3a8, D_bd3ac;
 void drawText();
 void editLine();
-int loadMod();
+void loadMod();
 int showModRow();
 void soundDebugMenu();
 void sub_20100();

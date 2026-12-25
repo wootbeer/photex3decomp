@@ -5,7 +5,7 @@ extern int D_1065a4, D_1065f8, D_106604, D_1070f4, D_113704, D_64cd8, D_64cdc, D
     D_64d3c, D_64d48, D_64d7c, D_64d8c, D_64e20, D_64f30, D_7cedc, D_7cee0, D_7cee4, D_7cef0, D_7cef4, D_7cef8,
     D_7cf64, D_81d5c, D_a6030, D_a68d0, D_a6c10, D_a7a10, D_a7af8, D_a7d40, D_ad970, D_c50c4, D_db060, D_dde00,
     D_e3544, D_e44b4;
-int loadMod();
+void loadMod();
 void sub_12570();
 void sub_4c7d0();
 
