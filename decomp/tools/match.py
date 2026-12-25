@@ -17,7 +17,7 @@ import omf  # noqa: E402
 import photex  # noqa: E402
 from le import LE  # noqa: E402
 
-FLAGS = '/4s /oatx /fpi87 /fp3 /zq'
+FLAGS = os.environ.get('TV_FLAGS', '/4s /oatx /fpi87 /fp3 /zq')
 WATCOM = os.environ.get('WATCOM_DIR', os.path.join(photex.ROOT, 'watcom'))
 
 

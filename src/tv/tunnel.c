@@ -35,11 +35,9 @@ typedef struct {
 } SECTION;
 extern SECTION D_f2d34[];
 extern struct { VEC at; int unknown[9]; int box[6]; } objects[];
-VEC sub_34ee0(SECTION *);
 extern int *D_101368, *D_10136c, *D_101370, *D_101378, *D_10137c, *D_101384;
 
 VEC sub_38820(VEC *, int);
-VEC sub_38340(VEC *);
 
 typedef struct {
     char name[48];
@@ -52,31 +50,10 @@ extern TUNNEL D_e44dc[10];
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 extern GROUNDTEXTURE D_e38b4[128], D_ff91c[];
 
-void sub_34fc0(SECTION *s);
-void sub_351a0(SECTION *s, int n);
-void sub_35330(SECTION *s, int clear);
-void sub_35480(SECTION *s);
-void sub_35680(SECTION *s);
-void sub_35880(SECTION *s);
-void sub_35a80(SECTION *s);
-void sub_35c80(SECTION *s);
-void sub_35e40(SECTION *s);
-void sub_36020(SECTION *s);
-void sub_361f0(SECTION *s);
-void sub_363c0(SECTION *s);
-void sub_36500(SECTION *s);
-void sub_36800(SECTION *s);
-void sub_36ea0(SECTION *s);
-void sub_37130(SECTION *s);
-void sub_37530(SECTION *s);
-void sub_37620(SECTION *s);
-void sub_381c0(int n);
 void drawElectric(SECTION *);
-void sub_38160(int);
 void worldToView(int, VEC *);
 
 extern int D_64d40;
-void sub_37bd0(SECTION *, int, GROUNDTEXTURE *);
 
 void loadTunnelModels(void)
 {
@@ -199,8 +176,8 @@ void sub_351a0(SECTION *s, int n)
         worldToView(i, &p);
     }
     for (i = 0; i < 4; i++) {
-        p.x = fixMul(0x14000, s[n].corners[i].x);
-        p.y = fixMul(0x14000, s[n].corners[i].y);
+        p.x = fixMul(s[n].corners[i].x, 0x14000);
+        p.y = fixMul(s[n].corners[i].y, 0x14000);
         p.z = 0;
         worldToView(4 + i, &p);
     }
