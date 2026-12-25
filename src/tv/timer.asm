@@ -226,7 +226,7 @@ L1373b:
         in      al, 40h
         mov     ah, al
         in      al, 40h
-        xchg    ah, al
+        xchg    al, ah
         not     ax
         popf
         pop     edi

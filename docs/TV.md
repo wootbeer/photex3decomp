@@ -118,18 +118,15 @@ fog table (`.fog`), light table (`.lte`); then light directions and the story's 
 ## The assembler files
 
 `timer.asm`, `video.asm`, `joystick.asm` and `texmap.asm` were written in assembler: 54 functions and 3 interrupt handlers, 29,508
-bytes. `python decomp/tools/matchasm.py` assembles them with Watcom's WASM and compares every byte. They come out the same after two
-encoding choices are made up for, so the original was made with another assembler. Most likely that is **Microsoft's MASM 6**
-(not tried yet). It is not Borland's Turbo Assembler: 4.1 assembles the files as they are and has `xor al, al` right, but
+bytes. The assembler was **Microsoft's MASM 6.11** (`ml /c /Cp`): `python decomp/tools/matchasm.py` assembles the files with it and
+every byte is the program's. Two others write some instructions otherwise:
 
-| | The game | Turbo Assembler 4.1 |
-|---|---|---|
-| `pushf`, `popf` | `66 9c`, `66 9d` | `9c`, `9d` |
-| `mov ds, ax`, `mov x, es` | with `66` | without |
-| `cmp ax, 4fh` | `66 83 f8 4f` | `66 3d 4f 00` |
-| `xchg edi, esi` | `87 f7` | `87 fe` |
-
-The files write `mov ds, ax` and so on without the prefix; `matchasm.py` puts it in for WASM.
+| | The game, MASM 6.11 | Turbo Assembler 4.1 | Watcom's WASM 10.0a |
+|---|---|---|---|
+| `xor al, al` | `32 c0` | `32 c0` | `30 c0` |
+| `mov ds, ax` | `66 8e d8` | `8e d8` | `8e d8` |
+| `pushf` | `66 9c` | `9c` | |
+| `cmp ax, 4fh` | `66 83 f8 4f` | `66 3d 4f 00` | |
 
 - `divideError` catches the overflow of an `idiv`: it steps over the instruction and returns the largest number instead.
 - `timerInterrupt` runs the sound (`soundTick`) on a stack of its own; every 16th tick goes to the BIOS.

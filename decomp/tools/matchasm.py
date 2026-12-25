@@ -1,15 +1,12 @@
-"""Assembles src/tv/*.asm with Watcom's WASM and compares every byte with the program's.
+"""Assembles src/tv/*.asm with Microsoft's MASM 6.11 and compares every byte with the program's.
 
     python decomp/tools/matchasm.py [src/tv/FILE.asm ...]
 
 The first line of a file says which part of the program it is: ; 42fa0-4986d
-The original was not assembled with WASM, by two choices that are made up for here: an instruction with two registers can be
-written in two ways, 'xor al, al' as 30 c0 (WASM) or 32 c0 (the original, always); and the original has a 66h before
-'mov ds, ax', which WASM leaves out. It was not Borland's Turbo Assembler either: see docs/TV.md. Microsoft's MASM 6 fits.
+Needs DOSBox, and MASM 6.11 in masm/ (ML.EXE, ML.ERR, DOSXNT.EXE and DOSXNT.386, unpacked), or MASM_DIR set to it.
 """
 import glob
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -19,24 +16,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match  # noqa: E402
 import omf  # noqa: E402
 import photex  # noqa: E402
-from codemap import MD  # noqa: E402
+
+MASM = os.path.realpath(os.environ.get('MASM_DIR', os.path.join(photex.ROOT, 'masm')))
 
 
 def assemble(paths):
     """[(path, object file or None, messages)]"""
     work = tempfile.mkdtemp()
     try:
-        lines = ['@echo off', 'path d:\\binb;d:\\bin', 'c:']
+        for f in ('ML.EXE', 'ML.ERR', 'DOSXNT.EXE', 'DOSXNT.386'):
+            shutil.copy(os.path.join(MASM, f), work)
+        lines = ['@echo off', 'c:', 'set PATH=c:\\']
         for n, p in enumerate(paths):
-            source = re.sub(r'^( +mov +[defgs]s, [a-d]x\b)', r'        db      66h\n\1', open(p).read(), flags=re.M)
             with open(os.path.join(work, 'A%d.ASM' % n), 'w', newline='\r\n') as f:
-                f.write(source)
-            lines.append('wasm A%d.ASM > A%d.TXT' % (n, n))
+                f.write(open(p).read())
+            lines.append('ml /c /Cp /nologo A%d.ASM > A%d.TXT' % (n, n))
         with open(os.path.join(work, 'RUN.BAT'), 'w', newline='\r\n') as f:
             f.write('\n'.join(lines) + '\n')
         env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
         subprocess.run(['dosbox', '-conf', os.devnull, '-noconsole', '-c', 'mount c "%s"' % work,
-                        '-c', 'mount d "%s"' % match.WATCOM, '-c', 'cycles max', '-c', 'call c:\\run.bat', '-c', 'exit'],
+                        '-c', 'cycles max', '-c', 'call c:\\run.bat', '-c', 'exit'],
                        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
         out = []
         for n, p in enumerate(paths):
@@ -61,18 +60,6 @@ def linked(module, start, symbols):
         there = start + target[1] if isinstance(target, tuple) else symbols[target]
         value = int.from_bytes(code[o:o + n], 'little') + there - (start + o + 4 if relative else 0)
         code[o:o + n] = (value & (1 << 8 * n) - 1).to_bytes(n, 'little')
-    x = 0
-    while x < len(code):
-        i = next(MD.disasm(bytes(code[x:x + 16]), x), None)
-        if not i:
-            x += 1
-            continue
-        y = x + (code[x] == 0x66)
-        if (code[y] & 0xc6 == 0 or code[y] in (0x88, 0x89)) and code[y + 1] >= 0xc0:
-            code[y] |= 2
-            r = code[y + 1]
-            code[y + 1] = 0xc0 | (r & 7) << 3 | r >> 3 & 7
-        x += i.size
     return bytes(code)
 
 

@@ -185,7 +185,7 @@ lineLit:
         cmp     eax, ecx
         jbe     short L4308e
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L4308e:
         shr     eax, 10h
         shr     ecx, 10h
@@ -433,7 +433,7 @@ linePerspective16:
         cmp     eax, ecx
         jbe     short L4332e
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L4332e:
         shr     eax, 10h
         shr     ecx, 10h
@@ -847,7 +847,7 @@ linePerspective32:
         cmp     eax, ecx
         jbe     short L43862
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L43862:
         shr     eax, 10h
         shr     ecx, 10h
@@ -1517,7 +1517,7 @@ lineMaskedPerspective:
         cmp     eax, ecx
         jbe     short L440b6
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L440b6:
         shr     eax, 10h
         shr     ecx, 10h
@@ -2027,7 +2027,7 @@ lineFog16:
         cmp     eax, ecx
         jbe     short L4466a
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L4466a:
         shr     eax, 10h
         shr     ecx, 10h
@@ -2559,7 +2559,7 @@ lineFog32:
         cmp     eax, ecx
         jbe     short L44e07
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L44e07:
         shr     eax, 10h
         shr     ecx, 10h
@@ -3411,7 +3411,7 @@ lineFogMasked:
         cmp     eax, ecx
         jbe     short L45a44
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L45a44:
         shr     eax, 10h
         shr     ecx, 10h
@@ -4039,7 +4039,7 @@ lineFogFlat:
         cmp     eax, ecx
         jbe     short L46265
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L46265:
         shr     eax, 10h
         shr     ecx, 10h
@@ -4382,7 +4382,7 @@ lineSky16:
         cmp     eax, ecx
         jbe     short L466c2
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L466c2:
         shr     eax, 10h
         shr     ecx, 10h
@@ -4937,7 +4937,7 @@ lineSky8:
         cmp     eax, ecx
         jbe     short L46f08
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L46f08:
         shr     eax, 10h
         shr     ecx, 10h
@@ -5316,7 +5316,7 @@ lineSky32:
         cmp     eax, ecx
         jbe     short L4749e
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L4749e:
         shr     eax, 10h
         shr     ecx, 10h
@@ -6226,7 +6226,7 @@ lineMasked:
         cmp     eax, ecx
         jbe     short L4824a
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L4824a:
         shr     eax, 10h
         shr     ecx, 10h
@@ -6536,7 +6536,7 @@ lineMixed:
         cmp     eax, ecx
         jbe     short L484ef
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L484ef:
         shr     eax, 10h
         shr     ecx, 10h
@@ -6822,7 +6822,7 @@ lineDepth:
         cmp     eax, ecx
         jbe     short L48803
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L48803:
         shr     eax, 10h
         shr     ecx, 10h
@@ -7198,7 +7198,7 @@ lineDepthPerspective:
         cmp     eax, ecx
         jbe     short L48c00
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L48c00:
         shr     eax, 10h
         shr     ecx, 10h
@@ -7792,7 +7792,7 @@ lineShaded:
         cmp     eax, ecx
         jbe     short L49307
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L49307:
         shr     eax, 10h
         shr     ecx, 10h
@@ -7934,7 +7934,7 @@ lineDepthShaded:
         cmp     eax, ecx
         jbe     short L49443
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L49443:
         shr     eax, 10h
         shr     ecx, 10h
@@ -8177,7 +8177,7 @@ lineFlat:
         cmp     eax, ecx
         jbe     short L49672
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L49672:
         shr     eax, 10h
         shr     ecx, 10h
@@ -8213,7 +8213,7 @@ lineDepthFlat:
         cmp     eax, ecx
         jbe     short L496b9
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L496b9:
         shr     eax, 10h
         shr     ecx, 10h
@@ -8383,7 +8383,7 @@ lineShadow:
         cmp     eax, ecx
         jbe     short L4982b
         xchg    ecx, eax
-        xchg    edi, esi
+        xchg    esi, edi
 L4982b:
         shr     eax, 10h
         shr     ecx, 10h
