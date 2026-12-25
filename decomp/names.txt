@@ -934,7 +934,7 @@ tv 9e234 faceVertices (sure): its code
 tv 9e274 modelVertices (sure): its code
 tv 9e278 skyTexture (sure): name and number of the sky's texture
 tv 9e290 stars (sure): its code
-tv a4050 starColors (sure): its code
+tv a4050 starTones (sure): its code
 tv a5f90 flashes (sure): its code
 tv a6030 parts (sure): its code
 tv a68d0 missiles (sure): its code

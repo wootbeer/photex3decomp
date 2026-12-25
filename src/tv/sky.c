@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int inTunnel, ceilingFlag, skyHeight, cloudThickness, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
+extern int inTunnel, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
 void popMatrix();
 int setTexture();
 void drawLine();
@@ -16,11 +16,12 @@ void freeStars();
 void drawCloudsAbove();
 void drawObjectsAbove();
 
-extern struct { int kind, id; char name[16]; } skyTexture;
+int skyHeight = 0x800000, cloudThickness = 0x20000;
+struct { int kind, id; char name[16]; } skyTexture;
 typedef struct { VEC at; int restOfObject[15]; } OBJECT;
 extern OBJECT objects[];
-extern int starColors[2000];
-extern VEC stars[2000];
+int starTones[2000];
+VEC stars[2000];
 
 extern unsigned char currentPalette[256][3];
 
@@ -40,7 +41,7 @@ void initStars(void)
         stars[i].x = (rand() << 8) - 0x400000;
         stars[i].y = rand() << 8;
         stars[i].z = (rand() << 8) - 0x400000;
-        starColors[i] = rand() / 1024;
+        starTones[i] = rand() / 1024;
         if (i > 1000)
             stars[i].y = -stars[i].y;
     }
@@ -229,7 +230,7 @@ void drawStars(void)
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
                     to = rows[vy / 65536] + vx / 65536;
-                    *to = lightTable[starColors[i]];
+                    *to = lightTable[starTones[i]];
                 }
             }
         }
@@ -266,7 +267,7 @@ void drawSomeStars(void)
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
                     to = rows[vy / 65536] + vx / 65536;
-                    *to = lightTable[starColors[i]];
+                    *to = lightTable[starTones[i]];
                 }
             }
         }
@@ -308,7 +309,7 @@ void drawAllStars(void)
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
                     to = rows[vy / 65536] + vx / 65536;
-                    *to = lightTable[starColors[i]];
+                    *to = lightTable[starTones[i]];
                 }
             }
         }

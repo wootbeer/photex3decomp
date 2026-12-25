@@ -170,4 +170,8 @@ def modules(data):
 
 
 def read(path):
-    return list(modules(open(path, 'rb').read()))
+    data = open(path, 'rb').read()
+    out = list(modules(data))
+    for m in out:
+        m.raw = data
+    return out

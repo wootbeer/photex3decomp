@@ -1,0 +1,329 @@
+"""Links Terminal Velocity with WLINK 10.0a, as the game was, and compares the result with GAME.EXE.
+
+    python decomp/tools/link.py                  every object file is a stand-in, made from the bytes of your GAME.EXE
+    python decomp/tools/link.py sky.c mouse.c    these are what the compiler makes of src/tv; they must define their variables
+
+A stand-in has the code, the values and the fixups of its part of the program (objects.txt, data.txt), so the link
+shows what is right about the borders, the options and the libraries, and our own files can take the places one by one.
+Nothing of it is kept but build/tv/vox.exe and vox.map. WATCOM_DIR, MASM_DIR and DOSBox as in match.py and matchasm.py.
+"""
+import bisect
+import collections
+import glob
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+import data
+import match
+import matchasm
+import omf
+import photex
+
+LIBRARY = 0x505a9               # from here on the code is the C library's
+LINK = 'system dos4g\nname vox\noption map=vox.map\noption stack=16k\n'
+SEGMENTS = ['_TEXT', 'CONST', 'CONST2', '_DATA', '_BSS']
+LIBRARY_NAMES = {'gameArgv': '_argv', 'argCount': '_argc'}      # as our sources call them: what they are
+
+
+def record(kind, body):
+    r = bytes([kind]) + struct.pack('<H', len(body) + 1) + body
+    return r + bytes([-sum(r) & 255])
+
+
+def name(s):
+    return bytes([len(s)]) + s.encode()
+
+
+def index(i):
+    return bytes([i]) if i < 128 else bytes([0x80 | i >> 8, i & 255])
+
+
+def pieces(raw):
+    """Where the pieces of code (LEDATA records) of an object file end. The linker writes the fixups in their order"""
+    i, out = 0, []
+    while i < len(raw):
+        kind, size = raw[i], struct.unpack_from('<H', raw, i + 1)[0]
+        if kind in (0xa0, 0xa1) and raw[i + 3] == 1:
+            wide = 4 if kind & 1 else 2
+            out.append(int.from_bytes(raw[i + 4:i + 4 + wide], 'little') + size - 2 - wide)
+        i += 3 + size
+    return out
+
+
+class Program:
+    def __init__(self, modules):
+        self.exe, self.map, self.symbols = match.load()
+        self.modules = modules
+        self.code_base, self.code, _ = self.exe.code
+        self.data_base, self.data, _ = self.exe.objects[1]
+        starts = sorted((a, f) for a, f in photex.table('objects.txt').items() if a < LIBRARY)
+        starts[0] = (0x10020, starts[0][1])
+        starts.insert(0, (0x10010, 'globals'))
+        self.files = [f for _, f in starts]
+        self.starts = [a for a, _ in starts]
+        self.parts = {'_TEXT': {f: (a, b) for (a, f), b in zip(starts, self.starts[1:] + [LIBRARY])}}
+        for segment, places in data.layout().items():
+            self.parts[segment] = {f: (a, b) for (a, f), (b, _) in zip(places, places[1:])}
+        self.where = sorted((a, b, f, s) for s in self.parts for f, (a, b) in self.parts[s].items())
+        self.publics = collections.defaultdict(list)
+        self.place_library()
+        for n, a in self.symbols.items():
+            w = self.find(a)
+            if w and n not in LIBRARY_NAMES:
+                self.publics[w[2], w[3]].append((a, n))
+        for v in self.publics.values():
+            v.sort()
+
+    def find(self, a):
+        i = bisect.bisect_right(self.where, (a, 1 << 40)) - 1
+        return self.where[i] if i >= 0 and a < self.where[i][1] else None
+
+    def place_library(self):
+        """What our object files call of the library: {address: name}, and by file, in the order of the code"""
+        ours = {n for m in self.modules.values() for n in m.publics}
+        ours |= {n for n, a in self.symbols.items() if self.find(a)}
+        self.library, self.sources, calls = {}, collections.defaultdict(set), []
+        ends = self.map.ends()
+        for source, m in self.modules.items():
+            for f, s, start, end in match.functions(m):
+                if f not in self.symbols or self.symbols[f] >= LIBRARY:
+                    continue
+                at = self.symbols[f]
+                file = self.files[bisect.bisect_right(self.starts, at) - 1]
+                self.sources[file].add(source)
+                same = not match.compare(m, f, s, start, end, self.exe, self.symbols, ends)
+                for s2, o, _, relative, target in m.fixups:
+                    if s2 != s or not start <= o < end or not isinstance(target, str) or target in ('DGROUP', 'FLAT'):
+                        continue
+                    calls.append((at + o - start, file, target))
+                    if same and target not in ours:
+                        p = at + o - start - self.code_base
+                        to = int.from_bytes(self.code[p:p + 4], 'little', signed=True)
+                        to += at + o - start + 4 if relative else -int.from_bytes(m.segments[s][2][o:o + 4], 'little', signed=True)
+                        if to >= LIBRARY and not self.find(to):
+                            self.library.setdefault(to, target)
+        for n, real in LIBRARY_NAMES.items():
+            self.library[self.symbols[n]] = real
+        self.wanted = collections.defaultdict(list)
+        for _, file, target in sorted(calls):
+            self.wanted[file].append(target)
+        for file, sources in self.sources.items():
+            for source in sorted(sources):
+                self.wanted[file] += [n for n in self.modules[source].externs[1:] if n[0] == '_']
+        for file, names in self.wanted.items():
+            known = [LIBRARY_NAMES.get(n, n) for n in names if n in LIBRARY_NAMES or n not in ours and n[:2] != 'D_']
+            self.wanted[file] = list(dict.fromkeys(known))
+        self.wanted['lib_50230'].append('clock')        # asked for by a function that nothing calls now, or by a missing one
+
+    def cuts(self, file, start, end):
+        """Ends of the pieces of a file's code. The compiler begins a new one after 172 bytes, at the next instruction"""
+        for source in self.sources[file]:
+            m = self.modules[source]
+            if len(self.sources[file]) == 1 and abs(len(m.segments[0][2]) - (end - start)) < 16:
+                out = [start + e for e in pieces(m.raw)]
+                if not any(e - k in self.exe.fixups or e - k in self.map.ins and self.map.ins[e - k].size > k
+                           for e in out[:-1] for k in range(1, 12) if k < 4 or e - k in self.map.ins):
+                    return out
+        out, a, last = [], start, start
+        while a < end:
+            i = self.map.ins.get(a)
+            if i:
+                a += i.size
+            elif a in self.exe.fixups:
+                a += 4
+            else:
+                a += 1
+                while a < end and a not in self.map.ins and a not in self.exe.fixups:
+                    a += 1
+            if a - last >= 172:
+                out.append(a)
+                last = a
+        return out
+
+    def stand_in(self, file):
+        """An object file with this file's part of the program"""
+        libraries = {b for s in self.sources[file] for c, b in self.modules[s].comments if c == 0x9f}
+        out = [record(0x80, name(file + '.c'))]
+        out += [record(0x88, b'\x80\x9f' + b) for b in (b'clib3s', b'math387s', b'emu387') if b in libraries]
+        out.append(record(0x96, b''.join(map(name, ['', 'CODE', 'DATA', 'BSS', 'FLAT', 'DGROUP'] + SEGMENTS))))
+        size, externs = {}, list(self.wanted[file])
+        for n, s in enumerate(SEGMENTS):
+            a, b = self.parts.get(s, {}).get(file, (0, 0))
+            if s == '_TEXT':            # without the zeros that the linker puts between two files
+                fixed = max((q + 4 for q in self.exe.fixups if a <= q < b), default=a)
+                while b > fixed and not self.code[b - 1 - self.code_base]:
+                    b -= 1
+            size[s] = a, b
+            out.append(record(0x99, bytes([0x69 if s == '_TEXT' else 0xa9]) + struct.pack('<I', b - a) + index(7 + n)
+                              + index({'_TEXT': 2, '_BSS': 4}.get(s, 3)) + index(1)))
+        out += [record(0x9a, b'\x06' + b''.join(b'\xff' + bytes([i]) for i in (2, 3, 4, 5))), record(0x9a, b'\x05')]
+
+        def extern(n):
+            if n not in externs:
+                externs.append(n)
+            return b'\x16\x02' + index(externs.index(n) + 1)
+
+        def target(t, relative):
+            w = None if relative and t >= LIBRARY else self.find(t)
+            if w and w[2] == file:
+                return b'\x14\x02' + index(SEGMENTS.index(w[3]) + 1), t - w[0]
+            if w:
+                named = self.publics[w[2], w[3]]
+                i = max(bisect.bisect_right(named, (t, '~')) - 1, 0)
+                return (extern(named[i][1]), t - named[i][0]) if named else (extern(w[2] + w[3]), t - w[0])
+            known = max((a for a in self.library if a <= t), default=0)
+            if t - known > (0 if relative else 0x1f):
+                raise SystemExit('%s: %x is in the library, but none of our files names it' % (file, t))
+            return extern(self.library[known]), t - known
+
+        body = []
+        for number, s in enumerate(SEGMENTS):
+            a, b = size[s]
+            if s in ('CONST2', '_BSS') or a == b:
+                continue
+            image, base = (self.code, self.code_base) if s == '_TEXT' else (self.data, self.data_base)
+            fixups = [(q, 'to', t) for q, t in self.exe.fixups.items() if a <= q < b]
+            cuts = []
+            if s == '_TEXT':
+                cuts = self.cuts(file, a, b)
+                fixups += [(q, 'group', 0) for q, kind, _, _ in self.exe.other_fixups if a <= q < b and kind == 2]
+                for q in range(a, b):
+                    i = self.map.ins.get(q)
+                    if i and i.size >= 5 and i.mnemonic in ('call', 'jmp') and i.operands[0].type == 2 and i.operands[0].imm >= LIBRARY:
+                        fixups.append((q + i.size - 4, 'call', i.operands[0].imm))
+            fixups.sort()
+            k = 0
+            while a < b:
+                c = bisect.bisect_right(cuts, a)
+                end = min([a + 1000 + 20 * (s == '_TEXT'), b] + cuts[c:c + 1])
+                part = [f for f in fixups[k:k + 1100] if f[0] < end]
+                if part and part[-1][0] + 4 > end and part[-1][1] != 'group':
+                    end = part.pop()[0]
+                k += len(part)
+                piece, fix = bytearray(image[a - base:end - base]), b''
+                for q, kind, t in part:
+                    o = q - a
+                    if kind == 'group':
+                        fix += bytes([0xc8 | o >> 8, o & 255, 0x15, 1, 1])
+                        piece[o:o + 2] = b'\0\0'
+                        continue
+                    to, add = target(t, kind == 'call')
+                    piece[o:o + 4] = struct.pack('<I', add & 0xffffffff)
+                    fix += bytes([(0xa4 if kind == 'call' else 0xe4) | o >> 8, o & 255]) + to
+                body.append(record(0xa1, bytes([number + 1]) + struct.pack('<I', a - size[s][0]) + bytes(piece)))
+                if fix:
+                    body.append(record(0x9d, fix))
+                a = end
+        for i in range(0, len(externs), 20):
+            out.append(record(0x8c, b''.join(name(e) + b'\0' for e in externs[i:i + 20])))
+        for number, s in enumerate(SEGMENTS):
+            if size[s][0] == size[s][1]:
+                continue
+            here = [(size[s][0], file + s)] + self.publics[file, s]
+            for i in range(0, len(here), 25):
+                out.append(record(0x91, b'\x02' + bytes([number + 1])
+                                  + b''.join(name(n) + struct.pack('<I', a - size[s][0]) + b'\0' for a, n in here[i:i + 25])))
+        return b''.join(out + body + [record(0x8a, b'\0')])
+
+
+def wlink(objects):
+    """The object files (bytes), in order -> what WLINK said, and vox.exe, or None"""
+    work, keep = tempfile.mkdtemp(), os.path.join(photex.ROOT, 'build', 'tv')
+    os.makedirs(keep, exist_ok=True)
+    try:
+        for n, b in enumerate(objects):
+            with open(os.path.join(work, 'O%d.OBJ' % n), 'wb') as f:
+                f.write(b)
+        with open(os.path.join(work, 'L.LNK'), 'w', newline='\r\n') as f:
+            f.write(LINK + ''.join('file o%d\n' % n for n in range(len(objects))))
+        with open(os.path.join(work, 'RUN.BAT'), 'w', newline='\r\n') as f:
+            f.write('@echo off\nset WATCOM=d:\npath d:\\bin;d:\\binb\nc:\nwlink @l.lnk > out.txt\n')
+        env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
+        subprocess.run(['dosbox', '-conf', os.devnull, '-noconsole', '-c', 'mount c "%s"' % work, '-c', 'mount d "%s"' % match.WATCOM,
+                        '-c', 'cycles max', '-c', 'call c:\\run.bat', '-c', 'exit'],
+                       env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+        for n in ('VOX.EXE', 'VOX.MAP'):
+            if os.path.exists(os.path.join(work, n)):
+                shutil.copy(os.path.join(work, n), os.path.join(keep, n.lower()))
+        out = os.path.join(work, 'OUT.TXT')
+        said = open(out, encoding='latin1').read() if os.path.exists(out) else 'it did not run'
+        done = os.path.join(work, 'VOX.EXE')
+        return said, open(done, 'rb').read() if os.path.exists(done) else None
+    finally:
+        shutil.rmtree(work)
+
+
+def pages(exe):
+    """[(address, [fixup records])] of an LE file"""
+    out = []
+    for _, base, _, first, count, _ in exe.table:
+        for k in range(count):
+            i, end = (exe.records + x for x in struct.unpack_from('<2I', exe.data, exe.page_fixups + 4 * (first - 1 + k)))
+            here = []
+            while i < end:
+                n = 5 + (0 if exe.data[i] & 15 == 2 else 4 if exe.data[i + 1] & 16 else 2)
+                here.append(exe.data[i:i + n])
+                i += n
+            out.append((base + 0x1000 * k, here))
+    return out
+
+
+def compare(ours, exe):
+    from le import LE
+    begin = len(exe.data) - len(ours)
+    whole = exe.data[begin:] if begin >= 0 else b''
+    path = os.path.join(photex.ROOT, 'build', 'tv', 'vox.exe')
+    mine = LE(path)
+    header = struct.unpack_from('<I', ours, 0x3c)[0]
+    print('size %d, the game has %d behind the %d of DOS/4GW Professional' % (len(ours), len(whole) or len(exe.data), begin))
+    print('stub and header: %s' % ('the same' if ours[:header + 0xc4] == whole[:header + 0xc4] else 'different'))
+    for (base, a, size), (_, b, size2) in zip(mine.objects, exe.objects):
+        wrong = [base + i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        print('object at %x: %d bytes, the game has %d; %d differ %s' % (base, size, size2, len(wrong), ' '.join('%x' % x for x in wrong[:12])))
+    a, b = pages(mine), pages(exe)
+    print('fixups: %d of %d pages have the same ones, %d in the same order' % (
+        sum(sorted(x[1]) == sorted(y[1]) for x, y in zip(a, b)), len(b), sum(x == y for x, y in zip(a, b))))
+    print('  other order: ' + ' '.join('%x' % x[0] for x, y in zip(a, b) if x != y))
+    if ours == whole:
+        print('THE SAME, byte for byte')
+
+
+def main():
+    folder = os.path.join(photex.ROOT, 'src', 'tv')
+    sources = sorted(glob.glob(os.path.join(folder, '*.c')))
+    modules = {}
+    for p in sources:           # /fpi is what the game was compiled with: the code of /fpi87, but the library of the emulator
+        modules.setdefault(match.flags(p).replace('/fpi87', '/fpi'), []).append(p)
+    groups, modules = modules, {}
+    for options, paths in groups.items():
+        for p, m, said in match.compile_all(paths, options):
+            if m is None:
+                raise SystemExit('%s: %s' % (p, said))
+            modules[os.path.basename(p)[:-2]] = m
+    for p, m, said in matchasm.assemble(sorted(glob.glob(os.path.join(folder, '*.asm')))):
+        if m is None:
+            raise SystemExit('%s: %s' % (p, said))
+        modules[os.path.basename(p)[:-4]] = m
+    program = Program(modules)
+    objects = {f: program.stand_in(f) for f in program.files}
+    for p in sys.argv[1:]:
+        n = os.path.splitext(os.path.basename(p))[0]
+        places = [f for f in program.files if n in program.sources[f]]
+        if len(places) != 1 or len(program.sources[places[0]]) != 1:
+            raise SystemExit('%s: its functions are in %s, with those of %s' % (
+                p, ', '.join(places), ', '.join(sorted(set().union(*(program.sources[f] for f in places))))))
+        objects[places[0]] = modules[n].raw
+        print('%s is ours' % places[0])
+    said, exe = wlink([objects[f] for f in program.files])
+    bad = [line for line in said.splitlines() if 'undefined' in line or 'rror' in line or 'arning' in line]
+    if bad or exe is None:
+        raise SystemExit('\n'.join(bad[:30] or [said[-1000:]]))
+    compare(exe, program.exe)
+
+
+if __name__ == '__main__':
+    main()

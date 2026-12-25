@@ -1424,7 +1424,7 @@ adfd0 cosTable
 9e274 modelVertices
 9e278 skyTexture
 9e290 stars
-a4050 starColors
+a4050 starTones
 a5f90 flashes
 a6030 parts
 a68d0 missiles

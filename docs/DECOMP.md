@@ -32,6 +32,9 @@ Hellbender Visual C++ 4.1 in `vc41`) and looks for the functions in that program
 `python decomp/tools/matchasm.py` assembles `src/tv/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.
 
+`python decomp/tools/link.py` links Terminal Velocity with WLINK, with stand-ins from your own GAME.EXE for the files that are not
+ready, and compares the whole program; `docs/LINK.md` has how it was put together and what is missing.
+
 "same" means the same bytes, and every address in them that of the right function, variable or constant. A name like
 `sub_1e500` or `D_7cfe8` is a thing without a name yet, by its address.
 

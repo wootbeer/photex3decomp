@@ -1,8 +1,10 @@
 #include "game.h"
 
 /* declared by address */
-extern int mouseFound, mouseX, mouseY, mouseButtons, mouseQueueEnd, mouseQueueStart, mouseEventX, mouseEventY, mouseEventButtons, mouseEventMoveX, mouseEventMoveY, mouseCrossColor,
-    mouseCrossStep, viewBottom, viewTop, viewRight, viewLeft, penColor, mouseMoveY, mouseMoveX, mouseWidth, mouseHeight;
+extern int mouseFound, mouseX, mouseY, mouseButtons, viewBottom, viewTop, viewRight, viewLeft, penColor;
+int mouseQueueEnd = 0, mouseQueueStart = 0, mouseEventX = 0, mouseEventY = 0, mouseEventButtons = 0, mouseEventMoveX = 0,
+    mouseEventMoveY = 0, mouseCrossColor = 32, mouseCrossStep = 1;
+int mouseMoveX, mouseMoveY, mouseWidth, mouseHeight;
 void initMouse();
 void drawPixel();
 
@@ -13,7 +15,7 @@ void setMouse(int x, int y);
 
 /* The last 32 presses; nothing reads them */
 typedef struct { int x, y, buttons, moveX, moveY; } MOUSEEVENT;
-extern MOUSEEVENT mouseQueue[32];
+MOUSEEVENT mouseQueue[32];
 
 void __loadds __far mouseEvent(int events, int buttons, int x, int y, int moveX, int moveY);
 #pragma aux mouseEvent parm [eax] [ebx] [ecx] [edx] [esi] [edi];
