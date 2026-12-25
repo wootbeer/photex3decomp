@@ -34,7 +34,7 @@ void sub_4c510(void *data, int size)
     D_113504[D_113704].data = data;
     D_113504[D_113704].size = size;
     D_113704++;
-    if (64 <= D_113704)
+    if (D_113704 >= 64)
         fatalError("Need more states!");
 }
 

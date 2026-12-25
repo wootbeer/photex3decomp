@@ -986,11 +986,11 @@ void sub_25de0(ENEMY *e, ENEMYTYPE *t)
 /* The noise of one that comes past */
 void sub_25e40(ENEMY *e, ENEMYTYPE *t)
 {
-    int n, before = e->distance;
     VEC at;
+    int n, before = e->distance;
 
     sub_25de0(e, t);
-    if (before > 0x200000 && e->distance < 0x200000) {
+    if (before > 0x200000 && 0x200000 > e->distance) {
         n = e->heading - D_7cfdc & 65535;
         if (0x6000 < n && n < 0xa000) {
             n = rand() / 8192;

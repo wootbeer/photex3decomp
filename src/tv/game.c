@@ -2,9 +2,10 @@
 
 /* declared by address */
 extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8,
-    D_64e10, D_67770, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc, D_7cee0, D_7cee4,
-    D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfd0, D_bd364, D_bd368,
-    D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00, D_dde04, D_dde08;
+    D_64e10, D_67770, D_680c4, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc, D_7cee0,
+    D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
+    D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
+    D_dde04, D_dde08;
 int drawText();
 int gameKeys();
 int loadLevel();
@@ -16,6 +17,7 @@ int showOrderInfo();
 int sub_1371a();
 int sub_13cb0();
 int sub_13d00();
+int sub_13d40();
 int sub_14c90();
 int sub_153f0();
 int sub_155d0();
@@ -52,6 +54,33 @@ extern unsigned char D_7cb44[256][3], D_95e24[];
 extern char D_dc7bc[][40], D_81ccc[];
 
 extern char D_e36b0[], D_ddbbc[];
+
+/* Draws the sound that is playing, between three lines */
+void sub_2c860(void)
+{
+    int i, y, last, step, at;
+    unsigned char *p;
+
+    if (D_680c4 == 2)
+        at = D_bd39c;
+    else
+        at = 0;
+    step = (D_bd39c << 8) / D_7cf88;
+    D_7cfb8 = 56;
+    sub_13d40(0, D_64da4 / 2 - 64, D_64da0 - 1, D_64da4 / 2 - 64);
+    sub_13d40(0, D_64da4 / 2, D_64da0 - 1, D_64da4 / 2);
+    sub_13d40(0, D_64da4 / 2 + 64, D_64da0 - 1, D_64da4 / 2 + 64);
+    at <<= 8;
+    D_7cfb8 = 63;
+    for (i = 0; i < D_7cf88; i++) {
+        p = D_bd3b0 + (at / 256 & 0xfffe);
+        y = ((p[0] - 128) + (p[1] - 128)) / 4 + D_64da4 / 2;
+        if (i)
+            sub_13d40(D_7cfac + i - 1, last, D_7cfac + i, y);
+        last = y;
+        at += step;
+    }
+}
 
 void showFloat(int n)
 {

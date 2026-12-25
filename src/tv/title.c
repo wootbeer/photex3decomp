@@ -262,6 +262,11 @@ void sub_2b9c0(int seconds)
     } while (now < end);
 }
 
+int showLogos(void)
+{
+    return sub_2c560("trilogo.raw", "trilogo.act", 0x20000);
+}
+
 void screenShot(void)
 {
     char name[80], number[80];

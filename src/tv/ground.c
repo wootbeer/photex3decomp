@@ -11,7 +11,6 @@ int sub_3b120();
 int sub_3b260();
 int sub_3b390();
 int sub_3bcb0();
-int sub_3c940();
 int sub_3caf0();
 int sub_3d0a0();
 
@@ -314,6 +313,53 @@ void sub_3c570(int x, int z, int a, int b)
 {
     sub_3bcb0(x, z, a, b);
     sub_3c500(x, z, a, b);
+}
+
+/* How high the ground is */
+int sub_3c940(unsigned x, unsigned z)
+{
+    int fx = (x & 0xfffff) >> 4, fz = (z & 0xfffff) >> 4;
+    int a, b, c, d;
+    int oddX, oddZ, x1, z1;
+
+    x >>= 20;
+    z >>= 20;
+    oddZ = z & 1;
+    oddX = x & 1;
+    x &= 255;
+    z &= 255;
+    x1 = (x + 1) & 255;
+    z1 = (z + 1) & 255;
+    a = (x << 8) + z;
+    b = (x << 8) + z1;
+    c = (x1 << 8) + z1;
+    d = (x1 << 8) + z;
+    if (oddZ == oddX) {
+        if (fz > fx) {
+            a = D_104e2c[a] << 15;
+            b = D_104e2c[b] << 15;
+            c = D_104e2c[c] << 15;
+            return a + fixMul(b - a, fz) + fixMul(c - b, fx);
+        } else {
+            a = D_104e2c[a] << 15;
+            c = D_104e2c[c] << 15;
+            d = D_104e2c[d] << 15;
+            return a + fixMul(c - d, fz) + fixMul(d - a, fx);
+        }
+    } else {
+        fz = 65536 - fz;
+        if (fz > fx) {
+            a = D_104e2c[a] << 15;
+            b = D_104e2c[b] << 15;
+            d = D_104e2c[d] << 15;
+            return b + fixMul(a - b, fz) + fixMul(d - a, fx);
+        } else {
+            b = D_104e2c[b] << 15;
+            c = D_104e2c[c] << 15;
+            d = D_104e2c[d] << 15;
+            return b + fixMul(d - c, fz) + fixMul(c - b, fx);
+        }
+    }
 }
 
 int sub_3cad0(int x, int z)

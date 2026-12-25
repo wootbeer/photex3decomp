@@ -2,17 +2,24 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1050b4, D_1050b8, D_64dbc, D_67884, D_7cfb4, D_7cfb8, D_7cfc4;
+extern int D_1050b4, D_1050b8, D_64dbc, D_64e64, D_67884, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb4, D_7cfb8,
+    D_7cfc4;
 int allocTextureCache();
 int freeTextureCache();
+int projectVertex();
 int sub_107a0();
 int sub_10880();
-int sub_172a0();
+int sub_13d40();
 int sub_29730();
+int sub_3ab90();
+int sub_3ac50();
+int sub_3ad10();
+int sub_3add0();
 int sub_3b400();
 int sub_3b570();
 int sub_3b5a0();
 int sub_3b5f0();
+int sub_4303f();
 int sub_43078();
 int sub_4331e();
 int sub_43852();
@@ -29,6 +36,7 @@ int sub_496aa();
 int sub_4981c();
 int worldToView();
 void sub_17270();
+void sub_172a0();
 
 extern int D_67800[], D_67840[];
 extern void (*D_7cfa0)();
@@ -39,6 +47,9 @@ void sub_49663(), sub_43078(), sub_4331e(), sub_43852(), sub_4981c(), sub_496aa(
     sub_4748e(), sub_46ef8(), sub_4465a(), sub_44df7(), sub_45a34(), sub_440a6();
 void sub_492f1(), sub_43073(), sub_48234(), sub_46255(), sub_484d9();
 extern int D_9e234[];
+
+extern int D_67880[];
+void sub_48bf0();
 
 void init3D(void)
 {
@@ -337,6 +348,103 @@ int *sub_16600(int *p)
     return p + 2 + p[1];
 }
 
+/* Narrows the window to what these vertices cover; with nothing to see, the model ends here */
+int *sub_166a0(int *p)
+{
+    int n, i, right = D_7cfa8 << 16, left = D_7cfac << 16, bottom = D_7cf98 << 16, top = D_7cf9c << 16;
+    VERTEX *v;
+
+    for (i = 0; i < p[2]; i++) {
+        v = &vertices[p[1] + i];
+        if (v->sx == -1) {
+            if (v->x >= v->z)
+                left = scaleX + centerX;
+            n = -v->z;
+            if (v->x <= n)
+                right = centerX - scaleX;
+            if (v->y >= v->z)
+                bottom = scaleY + centerY;
+            if (v->y <= -v->z)
+                top = centerY - scaleY;
+        } else {
+            if (right > v->sx)
+                right = v->sx;
+            if (left < v->sx)
+                left = v->sx;
+            if (bottom > v->sy)
+                bottom = v->sy;
+            if (top < v->sy)
+                top = v->sy;
+        }
+    }
+    right >>= 16;
+    left >>= 16;
+    bottom >>= 16;
+    top >>= 16;
+    if (left == D_7cfac || top == D_7cf9c || right == D_7cfa8 || bottom == D_7cf98)
+        return D_67880;
+    sub_4303f(right, left, bottom, top);
+    return p + 3;
+}
+
+int *sub_16800(int *p)
+{
+    int i, n, *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        if (D_64dbc)
+            D_7cfa0 = sub_4981c;
+        else if (!D_64e64)
+            D_7cfa0 = sub_487f3;
+        else {
+            D_7cfa0 = sub_496aa;
+            D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+        }
+        n = 0;
+        for (i = 0; i < p[1] * 3; i += 3) {
+            D_9e234[n] = q[i];
+            vertices[q[i]].unknown[0] = q[i + 1];
+            vertices[q[i]].unknown[1] = q[i + 2];
+            n++;
+        }
+        sub_3b400(n, D_9e234);
+        sub_10880();
+        sub_3b5a0();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1] * 3;
+}
+
+int *sub_16920(int *p)
+{
+    int i, n, *q = p + 6;
+
+    if (sub_15880(p + 2)) {
+        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+        if (D_64dbc)
+            D_7cfa0 = sub_4981c;
+        else if (!D_64e64)
+            D_7cfa0 = sub_48bf0;
+        else {
+            D_7cfa0 = sub_496aa;
+            D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+        }
+        n = 0;
+        for (i = 0; i < p[1] * 3; i += 3) {
+            D_9e234[n] = q[i];
+            vertices[q[i]].unknown[0] = q[i + 1];
+            vertices[q[i]].unknown[1] = q[i + 2];
+            n++;
+        }
+        sub_3b400(n, D_9e234);
+        sub_10880();
+        sub_3b570();
+        sub_3b5f0();
+    }
+    return p + 6 + p[1] * 3;
+}
+
 int *sub_16a40(int *p)
 {
     int *q = p + 6;
@@ -601,6 +709,62 @@ int *sub_171b0(int *p)
 
 void sub_17270(int *p)
 {
-    while (p && *p && *p > 0 && *p <= 34)
-        p = D_67774[*p](p);
+    int n;
+
+    if (p)
+        for (;;) {
+            n = *p;
+            if (!n || n < 0 || n > 34)
+                break;
+            p = D_67774[n](p);
+        }
+}
+
+/* Draws a line between two points, cut off at the edges of the window */
+void sub_172a0(VERTEX a, VERTEX b)
+{
+    VERTEX t;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        if (b.x > b.z) {
+            sub_3ab90(&a, &b, &t);
+            b = t;
+        }
+        if (-b.z > b.x) {
+            sub_3ac50(&a, &b, &t);
+            b = t;
+        }
+        if (b.y > b.z) {
+            sub_3ad10(&a, &b, &t);
+            b = t;
+        }
+        if (-b.z > b.y) {
+            sub_3add0(&a, &b, &t);
+            b = t;
+        }
+        if (a.x > a.z) {
+            sub_3ab90(&b, &a, &t);
+            a = t;
+        }
+        if (-a.z > a.x) {
+            sub_3ac50(&b, &a, &t);
+            a = t;
+        }
+        if (a.y > a.z) {
+            sub_3ad10(&b, &a, &t);
+            a = t;
+        }
+        if (-a.z > a.y) {
+            sub_3add0(&b, &a, &t);
+            a = t;
+        }
+    }
+    if (a.x < a.z && -a.z < a.x && a.y < a.z && -a.z < a.y && b.x < b.z && -b.z < b.x && b.y < b.z && -b.z < b.y) {
+        vertices[2046] = a;
+        vertices[2047] = b;
+        projectVertex(2046);
+        projectVertex(2047);
+        sub_13d40(vertices[2046].sx >> 16, vertices[2046].sy >> 16, vertices[2047].sx >> 16, vertices[2047].sy >> 16);
+    }
 }

@@ -10,7 +10,6 @@ int sub_15a80();
 int sub_15b00();
 int sub_16ba0();
 int sub_16c10();
-int sub_18270();
 int sub_1e410();
 int sub_1e7d0();
 void sub_17bd0();
@@ -227,6 +226,69 @@ void sub_180b0(void)
             }
         }
     }
+}
+
+/* The stars, some of them */
+void sub_18270(void)
+{
+    int i, x, y, z, vx, vy, vz;
+    VEC *p;
+
+    viewX = 0;
+    viewY = 0;
+    viewZ = 0;
+    for (i = 0; i < 1000; i++) {
+        p = &D_9e290[i];
+        x = p->x - viewX;
+        z = p->z - viewZ;
+        y = p->y - viewY;
+        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (vz > 0) {
+            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (vy > -vz && vy < vz) {
+                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (vx > -vz && vx < vz) {
+                    vx = centerX + mulDiv(vx, scaleX, vz);
+                    vy = centerY + mulDiv(vy, scaleY, vz);
+                    rows[vy / 65536][vx / 65536] = D_93574[D_a4050[i]];
+                }
+            }
+        }
+    }
+}
+
+void sub_18420(void)
+{
+    int i, x, y, z, vx, vy, vz, oldX, oldY, oldZ;
+    VEC *p;
+
+    oldX = viewX;
+    oldY = viewY;
+    oldZ = viewZ;
+    viewX = 0;
+    viewY = 0;
+    viewZ = 0;
+    for (i = 0; i < 2000; i++) {
+        p = &D_9e290[i];
+        x = p->x - viewX;
+        z = p->z - viewZ;
+        y = p->y - viewY;
+        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (vz > 0) {
+            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (vy > -vz && vy < vz) {
+                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (vx > -vz && vx < vz) {
+                    vx = centerX + mulDiv(vx, scaleX, vz);
+                    vy = centerY + mulDiv(vy, scaleY, vz);
+                    rows[vy / 65536][vx / 65536] = D_93574[D_a4050[i]];
+                }
+            }
+        }
+    }
+    viewX = oldX;
+    viewY = oldY;
+    viewZ = oldZ;
 }
 
 /* The sky seen from above the clouds */

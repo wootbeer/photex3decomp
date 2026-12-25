@@ -262,3 +262,51 @@ void sub_401f0(VEC *at, int kind)
         D_1070f4++;
     }
 }
+
+void sub_40300(int kind)
+{
+    POWERUP p;
+
+    switch (kind) {
+    case 1:
+        p.kind = 1;
+        takePowerUp(&p);
+        break;
+    case 2:
+        p.kind = 2;
+        takePowerUp(&p);
+        break;
+    case 3:
+        p.kind = 0;
+        takePowerUp(&p);
+        break;
+    case 4:
+        p.kind = 3;
+        takePowerUp(&p);
+        break;
+    case 5:
+        p.kind = 4;
+        takePowerUp(&p);
+        break;
+    case 6:
+        p.kind = 5;
+        takePowerUp(&p);
+        break;
+    case 7:
+        p.kind = 9;
+        takePowerUp(&p);
+        break;
+    case 8:
+        p.kind = 10;
+        takePowerUp(&p);
+        break;
+    case 9:
+        p.kind = 7;
+        takePowerUp(&p);
+        break;
+    case 10:
+        p.kind = 8;
+        takePowerUp(&p);
+        break;
+    }
+}

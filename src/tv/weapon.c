@@ -211,6 +211,63 @@ SHOT *sub_19070(PLACE *from, int a, int b, int owner, int model)
     return p;
 }
 
+/* Draws something that was shot, and lets it be heard when it passes by */
+void drawLaser(SHOT *s)
+{
+    PLACE p;
+    VEC at;
+    int n, model;
+
+    if ((s->owner != 2 || D_68a80 != 1) && s->owner != D_68a7c && !s->unknown54) {
+        n = distance(D_7cfe4, D_7cfe8, D_7cfec, s->at.x, s->at.y, s->at.z) / 65536.0;
+        if (n < s->unknown50 && n < 16) {
+            at.x = s->at.x;
+            at.y = s->at.y;
+            at.z = s->at.z;
+            if (s->model == 17)
+                playSoundAt("missile.wav", 3, &at);
+            else
+                playSoundAt("whiz3.wav", 2, &at);
+            s->unknown54 = 1;
+        }
+        s->unknown50 = n;
+    }
+    p.at.x = s->at.x;
+    p.at.y = s->at.y;
+    p.at.z = s->at.z;
+    p.unknown[0] = s->turn[0];
+    p.unknown[1] = s->turn[1];
+    p.unknown[2] = s->turn[2];
+    model = s->model;
+    switch (model) {
+    case 0:
+    case 1:
+    case 3:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 17:
+        addObject(&p, D_a7cf8[model], 65536);
+        break;
+    case 2:
+    case 4:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        p.unknown[0] = D_7cfe0;
+        p.unknown[1] = 0;
+        p.unknown[2] = D_7cfdc;
+        addObject(&p, D_a7cf8[model], 65536);
+        break;
+    }
+}
+
 void playExplosionSound(VEC *at)
 {
     switch (rand() * 5U / 32767) {

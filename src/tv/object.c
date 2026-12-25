@@ -1,13 +1,18 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cd0, D_64dbc;
+extern int D_64cd0, D_64dbc, D_7ceec, D_7cf0c;
 int popMatrix();
 int pushMatrix();
+int sub_107a0();
+int sub_16350();
+int sub_16f30();
 int sub_17270();
 int sub_1cd00();
 int sub_1d220();
 int sub_1e400();
+int sub_3c940();
+int worldToView();
 
 /* Something to draw, sorted with the others from far to near. */
 typedef struct {
@@ -32,6 +37,13 @@ int sub_1e500(int x, int y, int z, int size);
 typedef struct { int unknown[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
 typedef struct { int unknown; VEC at; } CAMERA;
 extern char D_ae3d4[4096];
+
+typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
+extern SHADOWED D_af3d4[64];
+typedef struct { int unknown00, count, vertex, flag, unknown10, unknown14, v[4]; } FACE;
+extern struct { int u, v, unknown[6]; } D_69290[4];
+extern int airShadowFlag;
+extern char *D_7cfa4;
 
 void sub_1e3f0(void)
 {
@@ -234,4 +246,146 @@ void sub_1e920(SHADOW *p)
     D_7cfe8 = y;
     D_7cfec = z;
     popMatrix();
+}
+
+/* Draws a shadow on the ground, made earlier out of the object's model or always the same */
+void loadShadow(SHADOWED *o)
+{
+    struct { int unknown, loaded; char name[16]; } t;
+    CAMERA c;
+    VEC v;
+    FACE f;
+    int i, p;
+
+    if (airShadowFlag == 2)
+        sub_1e920(o);
+    c.at.x = o->at.x;
+    c.at.y = o->at.y;
+    c.at.z = o->at.z;
+    sub_157c0(&c);
+    v.x = o->at.x + o->size / 2;
+    v.z = o->at.z + o->size / 2;
+    v.y = sub_3c940(v.z, v.x);
+    v.x -= o->at.x;
+    v.y -= o->at.y;
+    v.z -= o->at.z;
+    worldToView(0, &v);
+    v.x = o->at.x - o->size / 2;
+    v.z = o->at.z + o->size / 2;
+    v.y = sub_3c940(v.z, v.x);
+    v.x -= o->at.x;
+    v.y -= o->at.y;
+    v.z -= o->at.z;
+    worldToView(1, &v);
+    v.x = o->at.x - o->size / 2;
+    v.z = o->at.z - o->size / 2;
+    v.y = sub_3c940(v.z, v.x);
+    v.x -= o->at.x;
+    v.y -= o->at.y;
+    v.z -= o->at.z;
+    worldToView(2, &v);
+    v.x = o->at.x + o->size / 2;
+    v.z = o->at.z - o->size / 2;
+    v.y = sub_3c940(v.z, v.x);
+    v.x -= o->at.x;
+    v.y -= o->at.y;
+    v.z -= o->at.z;
+    worldToView(3, &v);
+    D_69290[0].u = 0xfb0000;
+    D_69290[0].v = 0x40000;
+    D_69290[1].u = 0x40000;
+    D_69290[1].v = 0x40000;
+    D_69290[2].u = 0x40000;
+    D_69290[2].v = 0xfb0000;
+    D_69290[3].u = 0xfb0000;
+    D_69290[3].v = 0xfb0000;
+    t.loaded = 0;
+    strcpy(t.name, "shadow.raw");
+    sub_107a0(&t);
+    if (airShadowFlag == 2) {
+        p = D_7cf0c / 65536 + (D_7ceec / 65536 << 8);
+        for (i = 0; i < 64; i++) {
+            memcpy(D_7cfa4 + p, D_ae3d4 + i * 64, 64);
+            p += 256;
+        }
+    }
+    f.count = 3;
+    f.vertex = 0;
+    f.flag = 65536;
+    f.unknown10 = 0;
+    f.unknown14 = 0;
+    f.v[0] = 0;
+    f.v[1] = 1;
+    f.v[2] = 2;
+    if (airShadowFlag == 2)
+        sub_16f30(&f);
+    else
+        sub_16350(&f);
+    f.v[0] = 0;
+    f.v[1] = 3;
+    f.v[2] = 2;
+    if (airShadowFlag == 2)
+        sub_16f30(&f);
+    else
+        sub_16350(&f);
+}
+
+/* Puts an object's shadow among the things to draw: where the light through it meets the ground */
+void sub_1edd0(VEC *at, int size)
+{
+    VEC p;
+    OBJECT *o;
+    int i, h, d;
+
+    if (airShadowFlag && D_64d48 != 1 && D_b46d4 < 64) {
+        p.x = at->x;
+        p.y = at->y;
+        p.z = at->z;
+        for (i = 0; i < 256; i++) {
+            p.x += viewA;
+            p.y += viewB;
+            p.z += viewC;
+            h = sub_3c940(p.z, p.x);
+            if (h > p.y)
+                break;
+        }
+        if (i <= 255) {
+            d = h - p.y;
+            p.x -= fixMul(viewA, d);
+            p.y -= fixMul(viewB, d);
+            p.z -= fixMul(viewC, d);
+            if (sub_1e500(p.x, p.y, p.z, size) == 1) {
+                o = &objects[objectCount];
+                o->at.x = p.x;
+                o->at.y = p.y;
+                o->at.z = p.z;
+                o->kind = 1;
+                o->draw = loadShadow;
+                o->unknown1c = size;
+                o->box[0] = size;
+                o->box[1] = -size;
+                o->box[2] = -size;
+                o->box[3] = size;
+                o->box[4] = size;
+                o->box[5] = size;
+                o->box[0] = -size;
+                o->argument = (int)&D_af3d4[D_b46d4];
+                D_af3d4[D_b46d4].at.x = p.x;
+                D_af3d4[D_b46d4].at.y = p.y;
+                D_af3d4[D_b46d4].at.z = p.z;
+                D_af3d4[D_b46d4].size = size;
+                D_af3d4[D_b46d4].from.x = at[0].x;
+                D_af3d4[D_b46d4].from.y = at[0].y;
+                D_af3d4[D_b46d4].from.z = at[0].z;
+                D_af3d4[D_b46d4].turn.x = at[1].x;
+                D_af3d4[D_b46d4].turn.y = at[1].y;
+                D_af3d4[D_b46d4].turn.z = at[1].z;
+                D_af3d4[D_b46d4].model = size;
+                D_b46d4++;
+                objectCount++;
+                if (objectCount > 256)
+                    fatalError("FATAL! Too many objects!");
+            }
+        }
+    }
 }
