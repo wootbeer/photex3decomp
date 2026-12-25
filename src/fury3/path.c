@@ -1,0 +1,24 @@
+#include "game.h"
+#include <sys/types.h>
+#include <sys/stat.h>
+
+/* declared by address */
+int podFileSize();
+
+/* A file's size, in the .POD or on the disk */
+int fileSize(char *directory, char *name)
+{
+    char path[80];
+    struct stat st;
+    int size;
+
+    if (directory)
+        sprintf(path, "%s\\%s", directory, name);
+    else
+        strcpy(path, name);
+    size = podFileSize(path);
+    if (size != -1)
+        return size;
+    stat(path, &st);
+    return st.st_size;
+}

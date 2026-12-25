@@ -19,10 +19,14 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3`, and `src/tv` for the files that are not in `src/fury3`, and
-compares the code and the addresses in it with FURY3.EXE: 381 functions are the same (77,639 bytes),
-377 of them with all addresses, and in F!Zone's editor 266 (53,182 bytes). Terminal Velocity's source, not changed at
-all, gave 181 and 142. 4 of
-the 48 files (commit, mouse, pod, sound) are for DOS and do not compile.
+compares the code and the addresses in it with FURY3.EXE: 554 functions are the same (110,146 bytes),
+549 of them with all addresses, and in F!Zone's editor 343 (65,353 bytes), 339 with all. Terminal Velocity's source, not changed at
+all, gave 181 and 142.
+
+What is new for Windows is written too: `window.c` (the window, DISPDIB, WinG, start-up), `sound.c` (waveOut in its thread),
+`dialogs.c`, `menu.c`, `joyapi.c`, `pod.c`, `palette.c`, `map.c`, `cockmdl.c`. `joystick.asm` is the same in both programs.
+Without source are only 24 functions that do nothing, as nothing says what they were. Most of the others that are not the same differ in
+registers and order only. The files' division is ours, not the original's.
 
 `fixMul`, `fixDiv` and `mulDiv` are inline functions in assembler (`matrix.h`): the arguments go over the stack, then the same
 instructions as in Terminal Velocity. They are in some 900 places. A function that is not found can still have the right

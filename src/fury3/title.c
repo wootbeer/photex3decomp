@@ -2,9 +2,9 @@
 #include "game.h"
 
 /* declared by address */
-extern int briefing, attractMode, screenShotNumber, playerCount, netGame, textLineCount, levelNumber;
+extern int directScreen, fullScreen;
 extern int windowChanged, cinemaFlag;
-extern char missionFile[], commandFile[], *planetNames[];
+extern char callSign[], missionFile[], commandFile[], *planetNames[];
 void closeSplash();
 void drawText();
 void loadPalette();
@@ -27,17 +27,14 @@ void waitNoKey();
 void endOfLogoFilms();
 void showLogos();
 void showPublisher();
-void emptyTool();
 void playLogoFilms();
 void waitSecondsOrKey(int seconds);
+void endBusy();
 void fadePicture();
-
-/* what drawSubModel draws; the model's address counts from here */
-typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
 extern int zoom, lightZ, lightY, lightX, viewBottom, faceColor, cameraBank, cameraHeading, cameraPitch, eyeX, eyeY, eyeZ;
 extern int localBusVideo;
 extern float fdivA, fdivScale, fdivB;     /* 4195835, 256 and 3145727 as integers */
-void editLine(char *s, int max, int x, int y, char *question);
+void editLine();
 int *loadModel(char *);
 void drawSubModel();
 int *setModelPlace();
@@ -53,39 +50,7 @@ extern unsigned char currentPalette[768];
 
 extern char cdRomPath[], textLines[][60], *creditLines[54];
 
-/* Lets the player type a line of at most max characters after the question */
-void editLine(char *s, int max, int x, int y, char *question)
-{
-    char t[256];
-    int n, c;
-
-    *s = 0;
-    waitNoKey();
-    n = 0;
-    for (;;) {
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
-        flipFrame();
-        c = (char)readKey();
-        if (c == 13)
-            break;
-        if (c == 27) {
-            *s = 0;
-            break;
-        }
-        if ((c == 8) & (n > 0)) {
-            n--;
-            s[n] = 0;
-        }
-        if (n < max & c > 31 & c < 128) {
-            s[n] = c;
-            n++;
-            s[n] = 0;
-        }
-    }
-    flipFrame();
-    waitNoKey();
-}
+void emptyTool();
 
 void emptyTool(void)
 {
@@ -345,6 +310,35 @@ void showCredits(void)
     free(picture);
 }
 
+void drawBigTextInMiddle(char *s, int line)
+{
+    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2 - line + line * 24, 3);
+}
+
+/* The end of the whole game */
+void showVictory(void)
+{
+    char s[20];
+    int music, end;
+
+    music = musicFlag;
+    musicFlag = 0;
+    startMusic();
+    clearFrame();
+    drawBigTextInMiddle("You have saved", -1);
+    drawBigTextInMiddle("the Coalition!", 0);
+    sprintf(s, "Thanks, %s!", callSign);
+    drawBigTextInMiddle(s, 2);
+    flipFrame();
+    end = readTimer() + 90 * 65536;
+    while (readTimer() < end)
+        clearKeyBuffer();
+    startMusic();
+    playFilm("", "ending.avi");
+    stopMusic();
+    musicFlag = music;
+}
+
 void waitSeconds(int seconds)
 {
     int now, end = readTimer() / 18 + seconds;
@@ -356,7 +350,10 @@ void waitSeconds(int seconds)
         if (keyWaiting())
             break;
     } while (now < end);
+    endBusy();
 }
+
+extern int briefing, attractMode, screenShotNumber, playerCount, netGame, textLineCount, levelNumber;
 
 void showLoadingLevel(void)
 {
@@ -469,6 +466,29 @@ void rollTextFile(char *name)
     free(picture);
 }
 
+/* From one volume to another, for the four voices of the music. A key ends it */
+void fadeMusic(int from, int to, int time)
+{
+    int i, last, speed, volume;
+
+    from = from << 16;
+    to = to << 16;
+    speed = fixDiv(to - from, time);
+    last = readTimer();
+    volume = from;
+    while (volume >= 0 && volume <= 63 * 65536) {
+        for (i = 8; i < 12; i++)
+            voices[i].volume = voices[i].volumes[1] = voices[i].volumes[0] = volume / 65536;
+        waitIdle();
+        if (keys[1] || keys[28])
+            break;
+        i = readTimer();
+        frameTime = (i - last) / 18;
+        last = i;
+        volume += fixMul(frameTime, speed);
+    }
+}
+
 void showIntro(void)
 {
     waitSeconds(0x30000);
@@ -477,10 +497,15 @@ void showIntro(void)
         playFilm("", "fury.avi");
 }
 
+/* what drawSubModel draws; the model's address counts from here */
+typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
+
 /* The division that a Pentium with the divide bug gets wrong */
 #define DIVIDE(quotient) \
     do { \
-        quotient = fdivA * fdivScale / (fdivB / fdivScale); \
+        float a = fdivScale * fdivA, b = fdivB / fdivScale; \
+\
+        quotient = a / b; \
     } while (0)
 
 /* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
@@ -489,7 +514,8 @@ void benchmark(void)
     int y;
     char s[80];
     int cube, now, x, end, z, quotient, flip, at[4], before;
-    float speed, blit;
+    float speed, blit, slowest, fastest;
+    int shortest = 0x7fffffff, longest = 0x80000000, shown = 0;
     int ball;
     NODE node;
     int *sphere, *box;
@@ -573,23 +599,43 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         if (localBusVideo) {
-            sprintf(s, "Copy BW: %f MB/sec %f blit time", speed, blit);
+            sprintf(s, "Copy : %f MB/s  %f%% blit", speed, blit);
             drawText(s, 0, viewBottom - 8);
         }
-        speed = (now - before) / 18.0 / 65536.0;
-        speed = screenWidth * viewBottom * 5 / speed / 1000000.0;
+        speed = (now - before) * (1 / 18.0 / 65536.0);
+        speed = screenWidth * viewBottom * 5 / speed * 0.000001;
         sprintf(s, "Memory Write BW : %f MB/Sec", speed);
         drawText(s, 0, viewBottom - 16);
-        sprintf(s, "%f", 65536.0 / frameTime);
+        sprintf(s, "fps:%f", 65536.0 / frameTime);
         drawText(s, screenWidth - 80, viewBottom - 8);
+        if (frameTime > longest)
+            longest = frameTime;
+        if (frameTime < shortest)
+            shortest = frameTime;
+        shown += frameTime;
+        if (shown > 0x50000) {
+            shortest = 0x7fffffff;
+            longest = 0x80000000;
+            shown = 0;
+        }
+        slowest = 65536.0 / longest;
+        fastest = 65536.0 / shortest;
+        sprintf(s, "Min/Max/Avg : %f,%f,%f", slowest, fastest, (fastest + slowest) * 0.5f);
+        drawText(s, 0, 0);
+        if (directScreen && fullScreen)
+            drawText("Direct", 0, 8);
+        else
+            drawText("GDI", 0, 8);
         flip = readTimer();
         flipFrame();
         end = readTimer();
         blit = ((float)end - (float)flip) / ((float)end - (float)before) * 100.0;
         frameTime = (end - before) / 18;
+        if (frameTime > 0x4000)
+            frameTime = 0x4000;
         before = end;
-        speed = (end - flip) / 18.0 / 65536.0;
-        speed = screenWidth * viewBottom / speed / 1000000.0;
+        speed = (end - flip) * (1 / 18.0 / 65536.0);
+        speed = screenWidth * viewBottom / speed * 0.000001;
         x += frameTime / 16;
         y += frameTime / 8;
         DIVIDE(quotient);
@@ -598,8 +644,10 @@ void benchmark(void)
             sprintf(s, "Pentium divide bug");
             drawText(s, 0, 0);
         }
-        if (keys[61])
+        if (keys[61]) {
             keys[61] = 0;
+            endOfLogoFilms();
+        }
     } while (!keys[1]);
     waitNoKey();
     freeModel(sphere);
@@ -759,4 +807,9 @@ void lowMemoryNoMusic(void)
         flipFrame();
         readKey();
     }
+}
+
+void hiJohn(void)
+{
+    printf("->Hi, John!<-");
 }

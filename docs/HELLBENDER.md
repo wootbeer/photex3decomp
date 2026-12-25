@@ -15,7 +15,7 @@ functions found that way have their names in `symbols.txt` (`decomp/tools/libnam
 
 The options: `/O2 /Ob2 /Gy /G5` fits best so far. Without `/G5` (for the Pentium) only 29 functions of Terminal
 Velocity's source come out as they are here, with it 69 (11,146 bytes); with the short ones and the addresses compared,
-88 (11,735 bytes): `python decomp/tools/matchwin.py hellbender -v`. `/Ox` (71) and `/MT` (70) are too near to tell apart; `/Ob1` (65) and `/Gr` (10) give fewer.
+and from Fury3's source where there is one, 123 (14,703 bytes), 117 with all addresses: `python decomp/tools/matchwin.py hellbender -v`. Of an earlier state, `/Ox` (71) and `/MT` (70) are too near to tell apart; `/Ob1` (65) and `/Gr` (10) give fewer.
 
 What the code shows:
 

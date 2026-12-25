@@ -2,6 +2,7 @@
 
 # 401000 
 401000 401077   119   1 readJoystickPort
+401077 401090    25   0 readPortButtons
 401090 401095     5   0 lineNothing
 401095 40133b   678   0 lineLit
 40133b 40186f  1332   0 linePerspective16
@@ -36,15 +37,15 @@
 405d80 405d81     1   1 freeCockpit
 405d90 405d9c    12   7 deleteBitmap
 405da0 405dc6    38   0 soundThread
-405dd0 405dd1     1   7 sub_405dd0
-405de0 405de1     1   3 sub_405de0
+405dd0 405dd1     1   7 beginBusy
+405de0 405de1     1   3 endBusy
 405df0 405efb   267   3 handleMessages
 405f00 405f05     5  36 waitIdle
 405f10 406104   500   2 setFullScreen
 406110 4062d8   456   1 paintWindow
 4062e0 4064ad   461   1 createPalette
 4064b0 406669   441   1 createFrameBitmap
-406670 406684    20   2 startSplash
+406670 406684    20   2 openSoundOrFilm
 406690 406774   228   1 windowSizeChanged
 406780 4067db    91   9 toggleFullScreen
 4067e0 4067e1     1   2 sub_4067e0
@@ -54,9 +55,9 @@
 407170 407216   166   1 openDisplayDib
 407220 40757a   858   1 initApplication
 40757a 407580     6   0 sub_40757a
-407580 40769c   284   0 initInstance
+407580 40769c   284   0 sub_407580
 4076a0 4077c3   291   1 runProgram
-4077d0 4077d1     1   1 sub_4077d0
+4077d0 4077d1     1   1 findVideoMode
 4077e0 407806    38   2 quitWindow
 407810 407860    80   1 closeSplash
 407860 407865     5   7 setPalette
@@ -352,13 +353,14 @@
 425660 42570f   175   0 warningDialog
 425710 425764    84   0 aboutTerminalRealityDialog
 425770 4258f4   388   0 aboutDialog
-425900 425df5  1269   0 showScores
+425900 425df5  1269   0 highScoresDialog
 425e00 4269f2  3058   1 updateMenus
 426a10 426a3e    46   1 showQuickHelp
 426a40 426a6e    46   1 showColorWarning
 426a70 426ec8  1112   1 windowCommand
 426f70 42703f   207   0 highScoreDialog
-427040 42710b   203   1 askWordsOfWisdom
+427040 4270a5   101   1 askWordsOfWisdom
+4270b0 42710b    91   0 showHighScores
 427110 427189   121   5 drawTitle
 427190 4271ad    29   5 freeTitle
 4271b0 4271b5     5   2 playMenuMusic
@@ -391,10 +393,10 @@
 429220 42922e    14   2 drawCompassOnly
 429230 429231     1   1 readQuakes
 429240 429321   225   1 podHasFile
-429330 4293d4   164   3 openPodFile
+429330 4293d4   164   3 mountPod
 4293e0 42949b   187   1 mountPods
-4294a0 4294d8    56   1 freePods
-4294e0 429631   337   1 openInPod
+4294a0 4294d8    56   1 unmountPods
+4294e0 429631   337   1 openPodFile
 429640 42973a   250   1 podFileSize
 429740 4299c0   640   4 nextPodFile
 4299c0 429b55   405   1 setFaceNormal
@@ -449,7 +451,8 @@
 42ef80 42efb7    55   3 closeWaveOut
 42efc0 42f064   164   1 initSound
 42f070 42f085    21   2 freeSoundDriver
-42f090 42f1dd   333   2 fillMixBuffer
+42f090 42f11e   142   2 fillMixBuffer
+42f120 42f1dd   189   0 startWaveOut
 42f1e0 42f284   164   2 feedWaveOut
 42f290 42f2b8    40   1 setMixSpeed
 42f2c0 42f351   145   6 stopMusic
@@ -653,7 +656,7 @@
 43e630 43e7a5   373   1 renderShadow
 43e7b0 43ea7d   717   0 drawShadow
 43ea80 43ec55   469   2 addShadow
-43ec60 43ec61     1   1 sub_43ec60
+43ec60 43ec61     1   1 initNet
 43ec70 43ec71     1   1 freeNet
 43ec80 43ec81     1   1 sub_43ec80
 43ec90 43ec91     1   1 sendPowerUpTaken
@@ -665,7 +668,7 @@
 43ed40 43ee05   197   0 userInputDialog
 43ee10 43eec5   181   1 askUser
 43eed0 43eefb    43  86 askLine
-43ef00 43ef01     1   1 sub_43ef00
+43ef00 43ef01     1   1 initMouse
 43ef10 43ef11     1   1 freeMouse
 43ef20 43ef21     1   2 sub_43ef20
 43ef30 43ef31     1   2 sub_43ef30
@@ -785,7 +788,7 @@
 4409fa 440a54    90   3 __local_unwind2
 440a54 440a77    35   - __abnormal_termination
 440a77 440aa7    48   1 __cinit
-440aa7 440ab8    17   3 sub_440aa7
+440aa7 440ab8    17   3 _exit
 440ab8 440ac9    17   1 sub_440ab8
 440ac9 440b48   127   2 sub_440ac9
 440b48 440b68    32   4 sub_440b48
@@ -800,7 +803,7 @@
 440d49 440e0c   195  18 __filbuf
 440e0c 440e4a    62   7 _sscanf
 440e4a 440edf   149   4 _atol
-440edf 440eec    13  58 sub_440edf
+440edf 440eec    13  58 _atoi
 440eec 440f28    60   8 _printf
 440f28 440f4d    37  23 _strchr
 440f4d 441059   268  13 __flsbuf
@@ -1025,7 +1028,7 @@
 448efc 448f02     6   1 RtlUnwind
 448f02 448f34    50  14 sub_448f02
 448f34 449008   212   1 sub_448f34
-449008 4492d5   717   1 _stat
+449008 4492d5   717   1 __stat
 4492d5 4493f9   292   4 __mbsicmp
 4493f9 449461   104   1 __mbsrchr
 449461 4497c9   872   1 __fullpath
@@ -1041,7 +1044,6 @@
 449b90 449bce    62   1 _strpbrk
 
 # Not reached as code: tables, constants, or assembly still to look at
-# 401077 401090    25
 # 405177 40517a     3
 # 4426ed 442722    53
 # 443e16 443e2e    24

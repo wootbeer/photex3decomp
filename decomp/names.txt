@@ -1446,7 +1446,7 @@ fury3 421570 drawBigTextInMiddle (sure): bigTextWidth, drawBigText
 fury3 4215d0 showVictory (sure): "You have saved", "the Coalition!", ending.avi
 fury3 4216b0 waitSeconds (sure): as tv 2b8b0; matched by order in the file and callers, size 96 (tv 80)
 fury3 421850 waitSecondsOrKey (sure): as tv 2b9c0; matched by order in the file and callers, size 80 (tv 80)
-fury3 4218a0 changePalette (likely): steps the palette from one to the other over a time
+fury3 4218a0 fadeMusic (likely): steps the volume of the song's voices from one to the other over a time; nothing calls it
 fury3 4219b0 showIntro (likely): as tv 2bcf0: fury.avi; matched by order in the file and callers, size 80 (tv 16)
 fury3 4221a0 showLogos (sure): as tv 2c270: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
 fury3 4224b0 showInstructions (sure): as tv 2c540: "help"; matched by order in the file and callers, size 32 (tv 32)

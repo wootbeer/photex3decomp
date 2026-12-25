@@ -2,11 +2,12 @@
 #include "game.h"
 
 /* declared by address */
+extern VEC velocity;
 extern int currentGoal, briefing, invisibleTime, inTunnel, tunnelLength, ceilingFlag, skyHeight, enemyModelCount, spawnClock, spawnType, shipHeading, shipForwardX,
-    shipForwardY, shipForwardZ, netGame, airKills, greenKills, groundKills, velocityX, velocityY, velocityZ, cameraHeading, targetsLeft, levelEnemyCount,
+    shipForwardY, shipForwardZ, netGame, airKills, greenKills, groundKills, cameraHeading, targetsLeft, levelEnemyCount,
     liveEnemyCount, enemyCount, enemyTypeCount;
 int playSoundAt();
-int startExplosion();
+int startExplosion(VEC *p, int size, int kind, int flags);
 int throwBomb();
 void addPart();
 void addPuff();
@@ -18,7 +19,6 @@ void dropPowerUp();
 void freeModel();
 void drawModelAlone();
 void sendEnemyHealth();
-int hitEnemies();
 int addEnemy();
 
 typedef struct {
@@ -54,9 +54,6 @@ extern ENEMYTYPE *enemyTypes;
 
 extern struct { char name[16]; int *model; } enemyModels[];
 extern ENEMY *enemies, *liveEnemies[];
-
-typedef struct { VEC at, turn; int *model, size, kind, drawData[3]; VEC low, high; } OBJECT;
-extern OBJECT objects[];
 
 typedef struct { int x, y, x2, y2, restOfSection[141]; } SECTION;
 extern SECTION tunnelSections[];
@@ -470,7 +467,7 @@ void spawnEnemies(void)
 }
 
 typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
-extern struct { int kind, unknown[40]; } missionGoals[];
+extern struct { VEC at; int kind, unknown[37]; } goals[];
 
 /* All enemies in a frame */
 void moveEnemies(void)
@@ -487,7 +484,7 @@ void moveEnemies(void)
         t = enemyTypes + e->type;
         e->alive = 0;
         if (e->health > 0) {
-            if (t->isBoss && missionGoals[currentGoal].kind != 5 && !briefing)
+            if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
                 continue;
             hit = addEnemy(e);
             if (briefing)
@@ -683,9 +680,9 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
     z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z);
     time /= t->fireVelocity;
-    x += velocityX * time;
-    y += velocityY * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    y += velocity.y * time;
+    z += velocity.z * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -924,9 +921,9 @@ void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
     y = DELTA(ship.y, e->at.y);
     z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z) / t->fireVelocity;
-    x += velocityX * time;
-    y += velocityY * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    y += velocity.y * time;
+    z += velocity.z * time;
     d = sqrt(x * x + z * z);
     heading = atan2(x, z) / PI * 32768.0;
     pitch = -atan2(y, d) / PI * 32768.0;
@@ -1248,8 +1245,8 @@ void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
     time = sqrt(x * x + y * y + z * z);
     e->aim.y = 0;
     time /= t->fireVelocity;
-    x += velocityX * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    z += velocity.z * time;
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = 0;
     moveEnemyTo(e, speed, turn);
@@ -1278,9 +1275,9 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
     time = sqrt(x * x + y * y + z * z);
     e->aim.y = 0;
     time /= t->fireVelocity;
-    x += velocityX * time;
-    y += velocityY * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    y += velocity.y * time;
+    z += velocity.z * time;
     d = sqrt(x * x + z * z);
     e->aim.x = -atan2(y, d) / PI * 32768.0;
     e->aim.z = 0;
@@ -1340,6 +1337,8 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
     int cosC;
     VEC v;
 
+    if (invisibleTime > 0)
+        return;
     t = &enemyTypes[e->type];
     sinA = fixSin(e->gunTurn.x);
     cosA = fixCos(e->gunTurn.x);
@@ -1413,9 +1412,9 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
     y = DELTA(ship.y, e->at.y);
     z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z) / (speed * 2);
-    x += velocityX * time;
-    y += velocityY * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    y += velocity.y * time;
+    z += velocity.z * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1456,9 +1455,9 @@ void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
     y = DELTA(ship.y, e->at.y);
     z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z) / (speed * 2);
-    x += velocityX * time;
-    y += velocityY * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    y += velocity.y * time;
+    z += velocity.z * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1503,9 +1502,9 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
     y = DELTA(ship.y, from.y);
     z = DELTA(ship.z, from.z);
     time = sqrt(x * x + y * y + z * z) / t->fireVelocity;
-    x += velocityX * time;
-    y += velocityY * time;
-    z += velocityZ * time;
+    x += velocity.x * time;
+    y += velocity.y * time;
+    z += velocity.z * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1577,6 +1576,8 @@ void logicTakeoff(ENEMY *e)
             e->health = 0;
     }
 }
+
+int hitEnemies();
 
 /* Comes down somewhere, again and again */
 void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
@@ -2531,6 +2532,9 @@ int hitEnemies(VEC *at, int power)
     return hits;
 }
 
+typedef struct { VEC at, turn; int *model, size, kind, drawData[3]; VEC low, high; } OBJECT;
+extern OBJECT objects[];
+
 /* Adds an enemy to what is drawn. True if it is too away away */
 int addEnemy(ENEMY *e)
 {
@@ -2561,4 +2565,9 @@ int addEnemy(ENEMY *e)
             fatalError("FATAL! Too many objects!");
     }
     return 0;
+}
+
+void callFreeEnemyModels(void)
+{
+    freeEnemyModels();
 }

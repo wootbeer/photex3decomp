@@ -1,5 +1,5 @@
 # Made by pair.py. The same function in tv, fury3, hellbender; then its name
- 10020 42d210      - allocTextureCache
+ 10020 42d210 489650 allocTextureCache
  101f0 42d3b0      - freeTextureCache
  10250 42d410      - recolorTexture
  103b0 42d590      - loadTexture
@@ -82,7 +82,7 @@
  158e0 41de30      - setAmbientLight
  158f0 41de40      - getAmbientLight
  15900 41de50 48a6a0 lightAt
- 15970 41df40      - shadeColor
+ 15970 41df40 4566c0 shadeColor
  159c0 41dfb0      - lightVertices
  15a30 41e020      - setTextureCoords
  15a80 41e080 456810 drawFlatFace
@@ -192,7 +192,7 @@
  1d220 4317b0 42aa30 pushTurnedMatrix
  1d910 4326e0 42b7a0 pushMatrix
  1da00 4327e0 42b880 popMatrix
- 1daf0 4328f0      - distance
+ 1daf0 4328f0 42b960 distance
  1db70 432970 42b9d0 fixSqrt
  1dc30 432a10 42ba50 unitVector
  1dcb0 432b10      - unitVectorFloat
@@ -208,6 +208,7 @@
  1e920 4463b0 42fe50 renderShadow
  1ea80 446590 430240 drawShadow
  1edd0 446910 430550 addShadow
+ 1efd0 40bc00 46fad0 findVideoMode
  1f0c1 40b420 46fa20 textMode
  1f176 40bcb0 46fd30 setPalette
  1f1bc 40bcc0 46f300 flipFrame
@@ -227,13 +228,13 @@
  20c80 42c430      - mixStereo
  21240 42caa0      - mixSurround
  21870 42d180      - mixSound
- 218b0 42d1f0      - stopVoices
+ 218b0 42d1f0 453dd0 stopVoices
  21e70 449d50 488540 initSound
  22130 449e30 488a10 freeSoundDriver
  22140 449e50      - fillMixBuffer
  22790 44a110 489150 stopMusic
  227f0 44a0d0      - setMixSpeed
- 22840 44a1d0      - restartSound
+ 22840 44a1d0 4891f0 restartSound
  22ae0 44a260      - endOfStartMusic
  22af0 414c70 45bf90 readJoystick
  22b7d 414e80      - readJoystickBits
@@ -333,7 +334,10 @@
  2a460 429380      - clearRadar
  2a4c0 429400 475290 drawCompassArrow
  2a7a0 429740 475430 drawCompassOnly
+ 2a8f0 408be0 454910 initMouse
  2aa70 408bf0 454920 freeMouse
+ 2aae0 408c00      - readMouse
+ 2ab80 408c10      - drawMouseCross
  2ac80 408c20 454950 clearMouseButtons
  2ac90 408c30 454960 moveMouse
  2ad10 446b60 41f510 waitNoKey
@@ -347,13 +351,15 @@
  2b1f0 4212b0 49a250 showWinner
  2b280 421360 49a2e0 askRetryMission
  2b360 4214b0 49a3f0 showLevelComplete
- 2b8b0 4216b0      - waitSeconds
+ 2b8b0 4216b0 49a4e0 waitSeconds
  2b900 421710      - showLoadingLevel
  2b9c0 421850 49a5e0 waitSecondsOrKey
  2bcf0 4219b0      - showIntro
  2bd00 4221c0 49a730 playLogoFilms
  2bd20 421a00      - benchmark
+ 2c260 422190      - emptyBenchmark
  2c270 4221a0      - showLogos
+ 2c340 422280      - endOfLogoFilms
  2c350 422290 49a800 screenShot
  2c3c0 422310      - showHelpPage
  2c480 4223d0      - showPages
@@ -363,6 +369,7 @@
  2c790 422540      - showPublisher
  2c810 4225a0 49af80 lowMemoryNoMusic
  2c860 424730      - drawSoundWave
+ 2c9e0 4248a0      - emptySoundWave
  2c9f0 4248b0      - showFloat
  2ca40 424930 480d00 drawDebugInfo
  2cbe0 424b70 480ee0 showMessage
@@ -384,11 +391,10 @@
  2ed30 427020      - resumeGame
  2ed50 426690 483210 playMission
  2edf0 427050 483d60 startTint
- 2ee10 427070      - drawTint
+ 2ee10 427070 483d80 drawTint
  2ee70 4270e0 483dd0 loadScores
  2efb0 427460      - saveScores
  2f010 4274f0 4840b0 checkHighScore
- 2f140 44df00      - showScores
  2f450 427650      - editLineTimed
  2f6f0 4277e0      - askClear
  2f870 408c50 44de90 drawBar
@@ -401,7 +407,6 @@
  2fc40 409180      - drawTextCentered
  2fcb0 4091e0 44e5e0 drawNavCode
  301b0 409960      - showStatus
- 31240 44bff0      - graphicsOptionsMenu
  31880 44fd80 454ce0 playMenu
  32d20 4425c0 44ba00 readLevel
  33070 4429c0 44bf80 loadLevel
@@ -496,11 +501,11 @@
  3ba20 43d950      - writeGround
  3bb50 43dab0      - setSquareDetail
  3bc20 43dba0      - setSquareTexture
- 3bcb0 43dc40      - drawGroundSquare
+ 3bcb0 43dc40 4107a0 drawGroundSquare
  3c200 43e2e0      - placeObjects
  3c380 43e480      - placeObjectsAbove
- 3c500 43e630      - drawSquareObjects
- 3c570 43e6a0      - drawGroundAndObjects
+ 3c500 43e630 4108a0 drawSquareObjects
+ 3c570 43e6a0 410b80 drawGroundAndObjects
  3c5b0 43e6e0 41ab70 drawGround
  3c940 43e940 41adf0 groundHeight
  3cad0 43ec80 41c4d0 ceilingHeight
@@ -535,7 +540,7 @@
  401a0 445b00 426e90 resetWeapons
  401f0 445b60      - dropPowerUp
  40300 445c70 427090 giveWeapon
- 40430 408150 473d20 initModels
+ 40430 408140 473d20 initModels
  40440 408160 473d30 loadModel
  40550 4082b0 473e70 freeModel
  405b0 408320 473ee0 measureModel
@@ -592,22 +597,25 @@
  496aa 406e40 4a770b lineDepthFlat
  4981c 406fda 4a7892 lineShadow
  49867 406fbd 4a9581 drawSpan
+ 49880 42a070      - mountPod
  49940 42a140      - mountPods
- 49a40 42a070      - openPodFile
- 49b40 42a400      - podFileSize
+ 49a00 42a200 4308e0 unmountPods
+ 49a40 42a250 430920 openPodFile
+ 49b40 42a400 430a70 podFileSize
  49c40 446ee0      - recolorPicture
  49cb0 446f50 459d50 briefEnemy
  4a130 447610      - briefMission
  4a1f0 4476f0 45a2a0 finishMission
  4a690 447ca0 45a740 sinkToPlayer
  4a8f0 447f90 45a9a0 debriefing
- 4ae60 4486c0      - rollBriefingText
+ 4ae60 4486c0 45af80 rollBriefingText
  4aeb0 448700 45afb0 insertCallSign
  4aef0 448730      - missionBriefing
- 4b4a0 448e30      - editLineAnimated
+ 4b4a0 448e30 45b5e0 editLineAnimated
  4b5e0 448f80      - drawLoginShip
+ 4b880 449150      - matchPalette
  4b930 449160 45b850 typeText
- 4bb20 4493a0      - playMissionFilms
+ 4bb20 4493a0 45b9f0 playMissionFilms
  4bbb0 449410 45ba50 playEndFilm
  4bbf0 449450 45bc30 typeStory
  4bc30 4494a0 45bc70 typeEndStory
@@ -618,33 +626,42 @@
  4c7c0 44a9b0 41e880 freeStates
  4c7d0 44a9c0      - writeStates
  4c820 44aa20      - readStates
+ 4c9e0 44a510 48a620 initNet
  4cba0 44a520 4311e0 freeNet
+ 4e0c0 44a530 434180 processNet
+ 4e9e0 44a550      - addPlayers
+ 4eae0 44a560      - sendShot
  4ec40 44a5f0      - shotHitsPlayer
  4ed50 44a580      - sendPowerUpTaken
+ 4edb0 44a5a0      - placeNetPlayer
+ 4ee30 44a5b0      - sendExplosion
  4ee60 44a5c0      - sendEnemyHealth
+ 4fc30 44a600      - drawPlayerBlips
  4fce0 44a610      - countSuicide
  502b0 44aa80      - writePcxLine
  503a0 44ab10 426320 writePcx
-     - 408be0 454910
      - 408c40 454970
-     - 409bc0 46f920
-     - 409bd0 44e3b0
+     - 409b90 46f750 soundThread
+     - 409bc0 46f920 beginBusy
+     - 409bd0 46f910 endBusy
      - 409be0 43a2a0 handleMessages
      - 40a200 46f400 createPalette
      - 40a460 46faf0 createFrameBitmap
      - 40ab30 43ba10 windowProc
      - 40b460 438550 openDisplayDib
      - 40b530 439820 initApplication
-     - 40bc00 46fad0
+     - 40b85b 43a153
      - 40bc10 46fae0 quitWindow
      - 414aa0 45bde0 findJoystickCalls
      - 41b290 42cbe0 readIniInt
      - 41b2c0 42cc10 readIni
      - 41b960 42de40 writeIniInt
      - 41b9c0 42de90 writeIni
-     - 4218a0 49a620 changePalette
+     - 4218a0 49a620 fadeMusic
      - 422580 49af70 hiJohn
      - 42a020 40f970 readQuakes
+     - 4407a0 41ba30 sectorX
+     - 4407b0 41ba40 sectorZ
      - 442a10 44bfe0 showLoadingBar
      - 443040 484310 initShadeRamps
      - 4494f0 487d40 allocSoundBuffers
@@ -654,9 +671,12 @@
      - 4499a0 488150 getSoundBoardName
      - 449af0 4882c0 openWaveOut
      - 449d00 488470 closeWaveOut
-     - 44a510 48a620
+     - 44a000 488fc0 feedWaveOut
      - 44acf0 439120 decodeProductId
      - 44afd0 439380 readProductId
+     - 44b2b0 43a6f0 getComboItem
+     - 44bbf0 48fb80 soundOptionsDialog
+     - 44bff0 48f320 graphicsOptionsDialog
      - 44c280 48d0f0 changeKeyDialog
      - 44d2c0 4905b0 calibrateWindowsJoystick
      - 44dc80 44db00 askSaveFile
@@ -678,7 +698,6 @@
  4db80      - 433780 sendRidicule
  4dd40      - 433bb0 typeMessage
  4deb0      - 433e80 playFlyBy
- 4e0c0      - 434180 processNet
  4e440      - 434c10 swapInts
  4eb50      - 435560 explodeAt
  4eea0      - 4361f0 measureFrameTime

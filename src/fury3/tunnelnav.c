@@ -1,6 +1,7 @@
 #include "game.h"
 
 /* declared by address */
+extern VEC velocity;
 extern int tunnelCount, tunnelSquareCount, ceilingFlag, tunnelVisits, invisibleTime, invincibleTime, cameraBank, cameraHeading, cameraPitch;
 void loadEnemies(char *name);
 void loadEnemyState();
@@ -26,7 +27,6 @@ void enterTunnelGoal();
 
 typedef struct { char name[28]; int counts[2]; } NAMES;
 extern int tunnelNumber, shipPitch, shipBank, shipHeading, inTunnel, currentGoal, lightZ, lightY, lightX, tunnelLength;
-extern struct { int unknown[1481]; VEC at; } tunnelMouthsBase[];
 VEC turnToTunnelAxes(VEC *, VEC *);
 
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight, restOfLevel[55]; } LEVEL;
@@ -44,7 +44,7 @@ extern TUNNEL tunnelFiles[];
 extern struct { VEC at; int kind, unknown10[37]; } goals[];
 
 VEC groundNormal(int, int), unitVectorFloat(VEC *);
-extern VEC velocityX;
+
 typedef struct { int unknown[2], x, y, unknown2[141]; } SECTION;
 
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
@@ -89,7 +89,6 @@ VEC turnToTunnelAxes(VEC *from, VEC *to)
 }
 
 void moveShipToTunnelStart();
-extern struct { VEC at, out; int unknown[1481]; } tunnels[];
 
 void moveShipIntoTunnel(void)
 {
@@ -100,9 +99,9 @@ void moveShipIntoTunnel(void)
     from.x = ship.x;
     from.y = ship.y;
     from.z = ship.z;
-    to.x = tunnels[tunnelNumber].at.x;
-    to.y = tunnels[tunnelNumber].at.y;
-    to.z = tunnels[tunnelNumber].at.z;
+    to.x = tunnelFiles[tunnelNumber].at.x;
+    to.y = tunnelFiles[tunnelNumber].at.y;
+    to.z = tunnelFiles[tunnelNumber].at.z;
     move = turnToTunnelAxes(&from, &to);
     moveShipToTunnelStart();
     ship.x += move.x;
@@ -147,11 +146,11 @@ int facesTunnel(int n)
 
     if (invisibleTime || invincibleTime)
         return 1;
-    at.x = tunnels[n].at.x;
-    at.y = tunnels[n].at.y;
-    at.z = tunnels[n].at.z;
+    at.x = tunnelFiles[n].at.x;
+    at.y = tunnelFiles[n].at.y;
+    at.z = tunnelFiles[n].at.z;
     slope = groundNormal(at.z, at.x);
-    move = unitVectorFloat(&velocityX);
+    move = unitVectorFloat(&velocity.x);
     d = fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z);
     if (d < -46333)
         return 1;
@@ -205,8 +204,8 @@ void moveShipOutOfTunnel(void)
     VEC d;
     int m0, sinB;
 
-    v.x = tunnels[tunnelNumber].out.x;
-    v.z = tunnels[tunnelNumber].out.z;
+    v.x = tunnelFiles[tunnelNumber].exit.x;
+    v.z = tunnelFiles[tunnelNumber].exit.z;
     v.y = groundHeight(v.z, v.x);
     d = groundNormal(v.z, v.x);
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
@@ -285,8 +284,8 @@ void drawTunnelExit(void)
     int pitch, m2, oldZ, m4, sinB, cosP, m0, m6, m3, oldY, heading, m7, oldX, sinP, m1, cosB, m5, m8;
     int sinH, cosH;
 
-    v.x = tunnels[tunnelNumber].out.x;
-    v.z = tunnels[tunnelNumber].out.z;
+    v.x = tunnelFiles[tunnelNumber].exit.x;
+    v.z = tunnelFiles[tunnelNumber].exit.z;
     v.y = groundHeight(v.z, v.x);
     d = groundNormal(v.z, v.x);
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);

@@ -25,7 +25,7 @@ python decomp/tools/match.py                    # compile src/tv, compare every 
 python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a function begins to differ
 ```
 
-`python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]` compiles `src/fury3` (for Hellbender `src/hellbender`), and
+`python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]` compiles `src/fury3` (for Hellbender `src/hellbender`, then `src/fury3`), and
 `src/tv` for the files that are not there, with Visual C++ 2.2 (in `vc22`: BIN and INCLUDE
 of its MSVC20; Wine outside Windows; for
 Hellbender Visual C++ 4.1 in `vc41`) and compares the functions and the addresses in them with that program; `--names` adds the names that follow to its `symbols.txt`. `libnames.py` names the library's functions.

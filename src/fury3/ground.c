@@ -1,97 +1,48 @@
 #include "game.h"
-void loadCityTextures();
 int setTexture();
+void loadCityTextures();
 void drawObject();
 void sortObjects();
 int sectorX(int x);
 void lowerGround(void);
-int sectorZ(int z);
 
 void clipFaceRight();
-void clipFaceLeft();
+void clipFaceLeft(void);
 void clipFaceBottom();
 void clipFaceTop();
 void clampCorners();
-
-extern unsigned char *groundHeights;
 extern struct { int x, z; } objectSquares[];
-
-extern unsigned char groundHeightSpace[65536], groundTextureSpace[65536];
 extern unsigned char *groundTextures;
-typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern GROUNDTEXTURE groundTextureTable[], tunnelTextures[10];      /* the second: the ground at the tunnels, which are at tunnelSquares */
-extern struct { int u, v, unknown[6]; } faceTexture[4];
-extern VEC tunnelSquares[10];
 
 extern VERTEX clippedFace[], faceToClip[];
+extern VEC tunnelSquares[10];
 
 typedef struct { VEC at; int turnModelAndDraw[9], box[6]; } OBJECT;
 extern OBJECT objects[];
 
 extern unsigned char groundColors[256], *texturePage;
-
-/* what the functions that draw a polygon take */
-typedef struct { int command, count; VEC normal; int distance, corner[4]; } FACE;
-extern int tunnelSquareCount, briefing, inTunnel, atTunnel, bossLightX, bossLightY, bossLightZ, bossAmbientLight;
 void addTunnel();
-int setModelPlace();
-void setAmbientLight();
-int scaleView();
+VEC squareAt(int x, int z);
+int setModelPlace(int *p);
+void drawSquareObjects(int x, int z);
 int drawPerspectiveFace();
 int drawFogFace();
 int drawFlatFogFace();
 int drawLitFaceAny();
 int drawPerspectiveFaceAny();
 int drawFogMaskedFace(int *p);
-int drawMaskedPerspectiveFace();
 int allShotLight();
-void worldToView();
 void drawGroundWithCeiling(void);
-void clipFace(int n, int *list);
 
 /* declared by address */
 extern int cornersToClip, clippedCornerCount, rightCorners, bottomCorners, leftCorners, groundTextureCount, squarePerspective, ceilingFlag, netFlag, skyHeight, textureV,
     textureU, squareDistance, smallTexture;
+void clipFace(int n, int *list);
 
-/* The part of a polygon that is in view, cut at each side in turn */
-void clipFace(int n, int *list)
-{
-    int i, out = 0;
+extern unsigned char *groundHeights;
+void allocGround(void);
 
-    for (i = 0; i < n; i++)
-        if (vertices[list[i]].sx == -1)
-            out++;
-    if (out == 0) {
-        clippedCornerCount = 0;
-        for (i = 0; i < n; i++) {
-            clippedFace[clippedCornerCount] = vertices[list[i]];
-            clippedCornerCount++;
-        }
-    } else {
-        cornersToClip = 0;
-        rightCorners = 0;
-        leftCorners = 0;
-        bottomCorners = 0;
-        clippedCornerCount = 0;
-        for (i = 0; i < n; i++) {
-            faceToClip[cornersToClip] = vertices[list[i]];
-            cornersToClip++;
-        }
-        clipFaceRight();
-        if (rightCorners < 3)
-            return;
-        clipFaceLeft();
-        if (leftCorners < 3)
-            return;
-        clipFaceBottom();
-        if (bottomCorners < 3)
-            return;
-        clipFaceTop();
-        if (clippedCornerCount < 3)
-            return;
-        clampCorners();
-    }
-}
+extern unsigned char groundHeightSpace[65536], groundTextureSpace[65536];
 
 /* The lists of textures and lights of the ground: under 1 MB if there is room */
 void allocGround(void)
@@ -104,6 +55,10 @@ void allocGround(void)
 void freeGround(void)
 {
 }
+
+typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
+
+extern GROUNDTEXTURE groundTextureTable[], tunnelTextures[10];      /* the second: the ground at the tunnels, which are at tunnelSquares */
 
 void loadCityTextures(void)
 {
@@ -226,25 +181,34 @@ void setSquareDetail(int x, int z, int a, int b, int c, int d, int e, int f)
 void setSquareTexture(int x, int z)
 {
     if (!smallTexture) {
-        faceTexture[0].u = 0x4000;
-        faceTexture[0].v = 0x4000;
-        faceTexture[1].u = 0x4000;
-        faceTexture[1].v = 0xffc000;
-        faceTexture[2].u = 0xffc000;
-        faceTexture[2].v = 0xffc000;
-        faceTexture[3].u = 0xffc000;
-        faceTexture[3].v = 0x4000;
+        vertices[0].texture[0] = 0x4000;
+        vertices[0].texture[1] = 0x4000;
+        vertices[1].texture[0] = 0x4000;
+        vertices[1].texture[1] = 0xffc000;
+        vertices[2].texture[0] = 0xffc000;
+        vertices[2].texture[1] = 0xffc000;
+        vertices[3].texture[0] = 0xffc000;
+        vertices[3].texture[1] = 0x4000;
     } else {
-        faceTexture[0].u = 0x20000;
-        faceTexture[0].v = 0x20000;
-        faceTexture[1].u = 0x20000;
-        faceTexture[1].v = 0xfe0000;
-        faceTexture[2].u = 0xfe0000;
-        faceTexture[2].v = 0xfe0000;
-        faceTexture[3].u = 0xfe0000;
-        faceTexture[3].v = 0x20000;
+        vertices[0].texture[0] = 0x20000;
+        vertices[0].texture[1] = 0x20000;
+        vertices[1].texture[0] = 0x20000;
+        vertices[1].texture[1] = 0xfe0000;
+        vertices[2].texture[0] = 0xfe0000;
+        vertices[2].texture[1] = 0xfe0000;
+        vertices[3].texture[0] = 0xfe0000;
+        vertices[3].texture[1] = 0x20000;
     }
 }
+
+int scaleView();
+void worldToView();
+
+/* what the functions that draw a polygon take */
+typedef struct { int command, count; VEC normal; int distance, corner[4]; } FACE;
+extern int tunnelSquareCount, briefing, inTunnel, atTunnel;
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
+extern LEVEL currentLevel;
 
 /* A square of the ground: two triangles, whose common side goes the other way in every second one */
 void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
@@ -582,6 +546,8 @@ int ceilingHeight(int z, int x)
     return 0xff0000 - groundHeight(z, x);
 }
 
+int drawMaskedPerspectiveFace();
+
 /* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
 void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 {
@@ -723,11 +689,11 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 /* A square of the ceiling: the ground upside down */
 void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
 {
-    int n, at[4], oddZ, a, b, dz;
+    int n, at[4], a, b, dz;
     VEC p;
     int i;
     FACE face;
-    int scale[2], d, oddX, c, dx;
+    int scale[2], d, c, dx;
 
     at[1] = x << 20;
     at[2] = 0x7f8000;
@@ -739,14 +705,10 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     z &= 255;
     scale[1] = 0x4000;
     scaleView(scale);
-    a = groundHeights[(z << 8) + x];
-    b = groundHeights[(z << 8) + (x + 1 & 255)];
-    c = groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
-    d = groundHeights[((z + 1 & 255) << 8) + x];
-    a = 255 - a;
-    b = 255 - b;
-    c = 255 - c;
-    d = 255 - d;
+    a = 255 - groundHeights[(z << 8) + x];
+    b = 255 - groundHeights[(z << 8) + (x + 1 & 255)];
+    c = 255 - groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    d = 255 - groundHeights[((z + 1 & 255) << 8) + x];
     if (!(a | b | c | d))
         return;
     p.x = 0;
@@ -772,9 +734,7 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     i = groundTextures[n + 10];
     setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
-    oddX = x & 1;
-    oddZ = z & 1;
-    if (oddX == oddZ) {
+    if (!((x ^ z) & 1)) {
         if (a | b | c) {
             face.count = 3;
             face.normal.x = -(a - b) << 5;
@@ -800,9 +760,12 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
             face.corner[1] = 2;
             face.corner[2] = 3;
             setSquareDetail(dx, dz, dx, dz, 1, 1, 0, 1);
-            if (!briefing && !squarePerspective)
-                drawLitFaceAny(&face);
-            else
+            if (!briefing) {
+                if (squarePerspective)
+                    drawPerspectiveFaceAny(&face);
+                else
+                    drawLitFaceAny(&face);
+            } else
                 drawPerspectiveFaceAny(&face);
         }
     } else {
@@ -854,19 +817,21 @@ void drawCeilingAndObjects(int x, int z, int a, int b)
     drawSquareObjects(x, z, a, b);
 }
 
+void setAmbientLight();
+
 /* The same for a level with a ceiling: the one of the two that is farther from the camera first */
 void drawGroundWithCeiling(void)
 {
     int n, x, z, m;
 
     n = allShotLight();
-    n += bossAmbientLight;
+    n += currentLevel.bossAmbientLight;
     if (n > 65535)
         n = 65535;
     setAmbientLight(n);
-    viewA = bossLightX;
-    viewB = bossLightY;
-    viewC = bossLightZ;
+    viewA = currentLevel.bossLightVector.x;
+    viewB = currentLevel.bossLightVector.y;
+    viewC = currentLevel.bossLightVector.z;
     x = sectorX(eyeX);
     z = sectorZ(eyeZ);
     for (n = -7; n <= 7; n++) {
@@ -1066,4 +1031,49 @@ int sectorZ(int z)
     square = z & 0xfffffff;
     square /= 0x100000;
     return square;
+}
+
+/* The squares around the ship for the satellite's map, the farthest first, all in the same light */
+void drawMapSquares(void)
+{
+    int oldBriefing, oldViewA, oldViewB, oldViewC, light, x, z, i, r;
+
+    oldBriefing = briefing;
+    briefing = 1;
+    oldViewA = viewA;
+    oldViewB = viewB;
+    oldViewC = viewC;
+    viewA = -37835;
+    viewB = -37835;
+    viewC = -37835;
+    light = getAmbientLight();
+    setAmbientLight(65535);
+    x = sectorX(eyeX);
+    z = sectorZ(eyeZ);
+    for (r = 20; r > 0; r--) {
+        drawGroundSquare(x + r, z + r, x, z);
+        drawGroundSquare(x - r, z + r, x, z);
+        drawGroundSquare(x - r, z - r, x, z);
+        drawGroundSquare(x + r, z - r, x, z);
+        for (i = r - 1; i > 0; i--) {
+            drawGroundSquare(x - i, z + r, x, z);
+            drawGroundSquare(x + i, z + r, x, z);
+            drawGroundSquare(x - i, z - r, x, z);
+            drawGroundSquare(x + i, z - r, x, z);
+            drawGroundSquare(x - r, z + i, x, z);
+            drawGroundSquare(x + r, z + i, x, z);
+            drawGroundSquare(x - r, z - i, x, z);
+            drawGroundSquare(x + r, z - i, x, z);
+        }
+        drawGroundSquare(x, z + r, x, z);
+        drawGroundSquare(x, z - r, x, z);
+        drawGroundSquare(x - r, z, x, z);
+        drawGroundSquare(x + r, z, x, z);
+    }
+    drawGroundSquare(x, z, x, z);
+    briefing = oldBriefing;
+    viewA = oldViewA;
+    viewB = oldViewB;
+    viewC = oldViewC;
+    setAmbientLight(light);
 }

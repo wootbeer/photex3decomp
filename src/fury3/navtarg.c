@@ -3,30 +3,32 @@
 /* declared by address */
 extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, radarX, radarY, radarWidth, radarHeight, powerUpBlipColor, powerUpBlipStep,
     netGame, goalBearing, viewBottom, viewTop, viewRight, viewLeft, penColor, cameraHeading, enemyCount;
-void drawCompassArrow(int angle);
 void freeModel();
 void drawPlayerBlips(int a, int b);
 void drawNavCode(void);
+void placeRadar(void);
 void loadShellModel(void);
-void freeShellModel(void);
 void drawPlanet(void);
 void drawSatelliteMap(void);
 extern int attractMode, chaseView;
 void drawCompassOnly(int n);
 
 extern int *compassModel;
-extern int zoom, lookPitch, lookHeading, joystickButtons;
 extern unsigned char keys[128];
 
 typedef struct { VEC at; int pitch, bank, heading, type, health, logicState[17], state, logicTimers[7], alive, matrixAndGun[11]; } ENEMY;
 extern ENEMY *enemies;
 typedef struct { int startOfType[3], logic, restOfType[141]; } TYPE;
-extern TYPE *enemyTypes;
-extern struct { VEC at; int unknown[1484]; } tunnels[];
+extern struct { char name[48]; VEC at; int unknown[1472]; } tunnelFiles[10];
 extern struct { VEC at; int flags, unknown[2]; } powerUps[];
-void loadNavTarget(void);
+typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
+extern int shipHeading, *simpleCockpitModel;
+int *setTexture();
+void drawLitFace();
+void worldToView();
 
 void drawBlip(int x, int y, int hollow);
+void loadNavTarget(void);
 
 /* A small diamond, for a target */
 void drawBlip(int x, int y, int hollow)
@@ -80,6 +82,8 @@ void loadNavTarget(void)
     compassModel = loadModel("navtarg.bin");
     loadShellModel();
 }
+
+void freeShellModel(void);
 
 void freeNavTarget(void)
 {
@@ -179,6 +183,8 @@ void drawRadarBlip(int x, int y, int z, int s, int c)
     }
 }
 
+extern TYPE *enemyTypes;
+
 /* The map of what is near the ship: enemies, tunnels and power-ups, which blink */
 void drawRadarBlips(void)
 {
@@ -192,7 +198,7 @@ void drawRadarBlips(void)
     c = fixCos(cameraHeading);
     for (i = 0; i < tunnelCount; i++) {
         penColor = 155;
-        drawRadarBlip(tunnels[i].at.x, tunnels[i].at.y, tunnels[i].at.z, s, c);
+        drawRadarBlip(tunnelFiles[i].at.x, tunnelFiles[i].at.y, tunnelFiles[i].at.z, s, c);
     }
     if (!cockpitMode || chaseView) {
     penColor = 151;
@@ -251,6 +257,9 @@ void clearRadar(int color)
         memset(p, lightTable[color], radarWidth);
     }
 }
+
+void drawCompassArrow(int angle);
+extern int zoom, lookPitch, lookHeading, joystickButtons;
 
 /* The arrow of the compass, turned by the angle */
 void drawCompassArrow(int angle)
@@ -328,3 +337,96 @@ void drawCompassOnly(int n)
     drawCompassArrow(n);
 }
 
+typedef struct { int command, id; char name[16]; } TEXTURE;
+
+int triangleX[4] = { 0, 20, -20 }, triangleY[4] = { 20, -20, -20 };
+
+/* The screen with the radar in the cockpit, which is a part of the cockpit's model */
+void drawNavTarget(void)
+{
+    TEXTURE t;
+    FACE f;
+    VEC from, size, at;
+    VEC *v;
+    ENEMY *e;
+    TYPE *type;
+    int i, x, y, dx, dz, s, c, below;
+
+    v = (VEC *)(simpleCockpitModel + 5);
+    from.x = v[29].x;
+    size.x = mulDiv(v[30].x - from.x, 45, 53);
+    from.y = v[17].y + mulDiv(v[29].y - v[17].y, 80, 125);
+    size.y = mulDiv(v[29].y - from.y, 26, 45);
+    from.z = v[17].z + mulDiv(v[29].z - v[17].z, 80, 125);
+    size.z = mulDiv(v[29].z - from.z, 26, 45);
+    s = fixSin(goalBearing);
+    c = fixCos(goalBearing);
+    for (i = 0; i < 3; i++) {
+        x = fixMul(triangleX[i], c) - fixMul(triangleY[i], s);
+        y = fixMul(triangleX[i], s) + fixMul(triangleY[i], c);
+        at.x = from.x + mulDiv(x, size.x, 24);
+        at.y = from.y - mulDiv(y, size.y, 24);
+        at.z = from.z - mulDiv(y, size.z, 24);
+        worldToView(i, &at);
+    }
+    vertices[0].texture[0] = 128 * 65536;
+    vertices[0].texture[1] = 0;
+    vertices[1].texture[0] = 255 * 65536;
+    vertices[1].texture[1] = 255 * 65536;
+    vertices[2].texture[0] = 65536;
+    vertices[2].texture[1] = 255 * 65536;
+    strcpy(t.name, "navtar01.raw");
+    t.id = 0;
+    setTexture(&t);
+    f.count = 3;
+    f.normalX = 0;
+    f.normalY = 0;
+    f.normalZ = -65535;
+    f.distance = 0;
+    f.v[0] = 0;
+    f.v[1] = 1;
+    f.v[2] = 2;
+    drawLitFace(&f);
+    s = fixSin(shipHeading);
+    c = fixCos(shipHeading);
+    penColor = 63;
+    for (i = 0; i < enemyCount; i++) {
+        e = &enemies[i];
+        if (e->health <= 0 || e->state == 301)
+            continue;
+        type = &enemyTypes[e->type];
+        if (type->logic == 18 || type->logic == 33)
+            continue;
+        switch ((unsigned)type->logic) {
+        case 2:
+        case 4:
+        case 7:
+        case 8:
+        case 16:
+        case 38:
+        case 39:
+        case 40:
+            penColor = 148;
+            break;
+        default:
+            penColor = 63;
+            break;
+        }
+        dx = DELTA(e->at.x, ship.x);
+        dz = DELTA(e->at.z, ship.z);
+        x = fixMul(dx, c) - fixMul(dz, s);
+        y = fixMul(dx, s) + fixMul(dz, c);
+        x /= 4096;
+        y /= 4096;
+        if (x < -2048 || x > 2048 || y < -2048 || y > 2048)
+            continue;
+        at.x = from.x + mulDiv(x, size.x, 2048);
+        at.y = mulDiv(y, size.y, 2048) + from.y;
+        at.z = mulDiv(y, size.z, 2048) + from.z;
+        worldToView(0, &at);
+        below = 0;
+        if (e->at.y < ship.y)
+            below = 1;
+        drawBlip3D(vertices[0].x, vertices[0].y, vertices[0].z, below);
+    }
+}

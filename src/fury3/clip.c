@@ -249,3 +249,108 @@ void clipFaceTop(void)
         }
     }
 }
+
+extern VERTEX clippedFace[], faceToClip[];
+void drawPolygon();
+void clampCorners(void);
+
+void clampCorners(void)
+{
+    int i;
+    VERTEX *p;
+
+    for (i = 0; i < clippedCornerCount; i++) {
+        p = &clippedFace[i];
+        if (p->z == 0) {
+            p->z = 1;
+            p->x = 0;
+            p->y = 0;
+        } else if (p->x > p->z)
+            p->x = p->z;
+        else if (p->x < -p->z)
+            p->x = -p->z;
+        else if (p->y > p->z)
+            p->y = p->z;
+        else if (p->y < -p->z)
+            p->y = -p->z;
+    }
+}
+
+/* The part of a polygon that is in view, cut at each side in turn */
+void clipFace(int n, int *list)
+{
+    int i, out = 0;
+
+    for (i = 0; i < n; i++)
+        if (vertices[list[i]].sx == -1)
+            out++;
+    if (out == 0) {
+        clippedCornerCount = 0;
+        for (i = 0; i < n; i++) {
+            clippedFace[clippedCornerCount] = vertices[list[i]];
+            clippedCornerCount++;
+        }
+    } else {
+        cornersToClip = 0;
+        rightCorners = 0;
+        leftCorners = 0;
+        bottomCorners = 0;
+        clippedCornerCount = 0;
+        for (i = 0; i < n; i++) {
+            faceToClip[cornersToClip] = vertices[list[i]];
+            cornersToClip++;
+        }
+        clipFaceRight();
+        if (rightCorners < 3)
+            return;
+        clipFaceLeft();
+        if (leftCorners < 3)
+            return;
+        clipFaceBottom();
+        if (bottomCorners < 3)
+            return;
+        clipFaceTop();
+        if (clippedCornerCount < 3)
+            return;
+        clampCorners();
+    }
+}
+
+void divideByDepth(VERTEX *p)
+{
+    int z = p->z >> 8;
+
+    if (z)
+        p->texture[2] = 0x7fffffff / z;
+    else
+        p->texture[2] = 0x7fffffff;
+    p->texture[0] = fixMul(p->texture[0] >> 8, p->texture[2]);
+    p->texture[1] = fixMul(p->texture[1] >> 8, p->texture[2]);
+}
+
+void divideCorners(void)
+{
+    int i;
+
+    for (i = 0; i < clippedCornerCount; i++)
+        divideByDepth(&clippedFace[i]);
+}
+
+void invertDepths(void)
+{
+    int i, z;
+
+    for (i = 0; i < clippedCornerCount; i++) {
+        z = clippedFace[i].z >> 8;
+        if (z)
+            clippedFace[i].texture[2] = 0x7fffffff / z;
+        else
+            clippedFace[i].texture[2] = 0x7fffffff;
+    }
+}
+
+void drawClippedFace(void)
+{
+    if (clippedCornerCount > 2)
+        drawPolygon(clippedFace, clippedCornerCount);
+}

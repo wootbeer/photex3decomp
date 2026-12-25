@@ -58,7 +58,7 @@
 422e80 benchmark # fury3 421a00
 4234c0 screenShot # fury3 422290
 423560 lowMemoryNoMusic # fury3 4225a0
-425900 showScores # fury3 44df00
+425900 highScoresDialog # fury3 44df00
 4275c0 loadScores # fury3 4270e0
 428970 loadNavTarget # fury3 428c00
 429d00 drawKeyframes # fury3 42a960
@@ -199,7 +199,7 @@
 425770 aboutDialog
 426a70 windowCommand
 426f70 highScoreDialog
-4294a0 freePods
+4294a0 unmountPods
 42a390 readModSample
 438760 writeGround
 43bd50 writeLevel
@@ -457,13 +457,12 @@
 406110 paintWindow
 4062e0 createPalette
 4064b0 createFrameBitmap
-406670 startSplash # a guess
+406670 openSoundOrFilm
 406690 windowSizeChanged
 406780 toggleFullScreen
 406f90 freeDisplay
 407170 openDisplayDib
 407220 initApplication
-407580 initInstance
 4076a0 runProgram
 4077e0 quitWindow
 407810 closeSplash
@@ -541,9 +540,9 @@
 428690 drawSatelliteMap
 428990 freeNavTarget
 428ad0 drawRadar
-429330 openPodFile
+429330 mountPod
 4293e0 mountPods
-4294e0 openInPod
+4294e0 openPodFile
 429640 podFileSize
 42a830 tunePeriod
 42ae10 mixMono
@@ -902,7 +901,6 @@
 438280 clampCorners
 43ecb0 sendEnemyHealth
 43f840 _fprintf
-449008 _stat
 48f030 objectCount
 490040 objects
 494840 cameraColumn
@@ -914,7 +912,6 @@
 4b26a8 currentGoal
 4b26ac jumpPointModel
 4b26b0 jumpPointBox
-4b26fc missionGoals
 4b5380 tunnelTextures
 4b5470 tunnelSquareCount
 4b5480 tunnelSquares
@@ -1017,14 +1014,11 @@
 50e9c0 viewZ
 50e9c4 hasSky
 50e9c8 targetModel
-50e9f0 velocityX
-50e9f4 velocityY
-50e9f8 velocityZ
+50e9f0 velocity
 50ea84 shield
 50ea94 faceColor
 50ea98 greenKills
 50eb10 vertices
-50eb1c faceTexture
 522eb0 messageText
 52370c groundHeights
 52c290 skyTexture
@@ -1140,7 +1134,6 @@
 4f4d50 sounds
 500b00 cacheSize
 50e3fc totalGreen
-50e6e0 skySwitches
 50e91c totalGround
 50e978 textureU
 50e9cc totalAir
@@ -1206,3 +1199,117 @@
 
 # The same place in functions that come out of the same source, by matchwin.py --names
 43ec90 sendPowerUpTaken
+
+# The same place in functions that come out of the same source, by matchwin.py --names
+405dd0 beginBusy
+405de0 endBusy
+4077d0 findVideoMode
+4270b0 showHighScores
+42f120 startWaveOut
+43ec60 initNet
+43ef00 initMouse
+440aa7 _exit
+440edf _atoi
+44a218 productOwner
+44a318 productCompany
+44a418 productId
+44a818 oldFileName
+4a1d20 paletteMap
+4a2320 mixedColors
+4f5a34 waveOut
+4f5a90 soundBoardName
+4f5b90 stereoBoard
+4f5ba0 waveCaps
+5008ec cockpitModel
+5008f0 simpleCockpitModel
+50e3d8 gameX1
+50e3dc gameX2
+50e3e0 gameY1
+50e3e4 gameY2
+50e3f0 yStickMax
+50e3f4 yStickMin
+50e40c xcenter
+50e710 freeMemory
+50e7b4 ycenter
+50e7c0 cdRomPath
+50e984 xStickMax
+50e994 throttleMax
+50e998 xStickMin
+50e9a4 throttleMin
+50ea00 missionFile
+50ea30 gamePodName
+50eab0 startupPodName
+522390 pods
+522e20 shellBox
+522e54 shellModel
+522e8c newHighScore
+522e90 wordsOfWisdom
+523100 highScores
+523700 answer
+599c34 movieWindow
+599c38 movieFullScreen
+5b78fc instance
+5b7900 fullScreen
+5b7904 windowsVersion
+5b7f68 arrowCursor
+5b7f6c window
+5b80a0 programDirectory
+5b81a0 helpFile
+5c06a8 manyColors
+5c06d8 programName
+5c06ec displayDib
+5c1644 moviePlaying
+5c1648 movieOpen
+5c3294 gameSection
+5c3298 soundSection
+5c329c graphicsSection
+5c32a0 controlSection
+5c32a4 helpSection
+5c32a8 iniFile
+5c32ac cdRomSection
+5c5e90 titlePicture
+5c6600 podCount
+5c6758 joystickActive
+5c6780 musicFlag
+5c678c musicVolume
+5c67b8 perspectiveFlag
+5c67bc lookPitch
+5c67c4 lookHeading
+5c67d8 localBusVideo
+5c67fc quitFlag
+5c6800 notebookStickFlag
+5c6810 flipVideo
+5c6814 briefingFlag
+5c6818 cinemaFlag
+5c681c showDemoFlag
+5c682c weaponKey
+5c6830 fireKey
+5c684c throtUp
+5c6850 throtDown
+5c6854 buttonFire
+5c6858 buttonWeapon
+5c685c buttonThrottleUp
+5c6860 buttonThrottleDown
+5c68a8 autoLevel
+5c68d0 showQuickHelpFlag
+5c68d4 svgaFlag
+5c68dc showColorWarningFlag
+5c693c mixSpeed
+5c6edc nextLarge
+5c701c soundBufferSize
+5c7020 monoBufferSize
+5c7024 stereoBufferSize
+5c7028 waveBlocks
+5c702c noSoundBoard
+5c7030 soundInf
+5c7034 waveBlocksKey
+5c7038 waveBlockLenKey
+5c703c userSection
+5c7040 soundStarted
+5c7044 waveOutOpened
+5c8a24 pressedKey
+401077 readPortButtons
+50e400 joystickX
+50e404 joystickY
+50e3f8 joystickThrottle
+50ea8c joystickButtons

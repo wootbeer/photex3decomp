@@ -3,24 +3,22 @@
 /* declared by address */
 extern int goalCount, currentGoal, spanCount, statusTime, playerCount, penColor, currentWeapon;
 void loadPalette();
-void drawLine();
+void drawLine(int x1, int y1, int x2, int y2);
 void drawBox(int x1, int y1, int x2, int y2, int color, int border);
 void drawBrightText(char *s, int x, int y);
 void loadLightTable();
-int textWidth(char *s);
-void freeCockpit();
+int textWidth();
+void freeCockpit(void);
 extern char cockpitPicture[], *frameBuffer;
 
 extern struct { int start, end; } cockpitSpans[];
 
 extern char keys[128], goalText[], goalCode[], *weaponNames[], *weaponCodes[];
-extern struct { VEC at; int kind, unknown[37]; } goals[];
-extern struct { int kind, unknown[20], target, unknown2[19]; } missionGoals[];
+extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
 extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight, viewBottom,
     invincibleTime, invisibleTime;
 extern struct { int ammo, guns; } weapons[23];
 extern int levelCount, levelNumber;
-void copyCockpitScaled();
 int sectorX();
 
 /* A bar that goes from one colour to another */
@@ -202,6 +200,8 @@ void drawTextCentered(char *s, int x, int y, int width)
     drawBrightText(s, x, y);
 }
 
+void copyCockpitScaled();
+
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
 
 /* What the cockpit shows: the goal, the place, the weapon, the shield and the speed; the health of the boss;
@@ -213,7 +213,7 @@ void drawNavCode(void)
 
     if (cockpitMode != 2) {
         copyCockpitScaled();
-        switch (missionGoals[currentGoal].kind) {
+        switch (goals[currentGoal].kind) {
         case 0:
             strcpy(goalCode, "Destroy Target");
             break;
@@ -280,10 +280,10 @@ void drawNavCode(void)
                 drawBarUpright(x, y, length, from, to);
         }
     }
-    if (missionGoals[currentGoal].kind == 5) {
+    if (goals[currentGoal].kind == 5) {
         int width, length, from, to;
 
-        i = missionGoals[currentGoal].target;
+        i = goals[currentGoal].target;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
         x = viewLeft + 4;
         y = viewBottom - 12;
@@ -361,7 +361,7 @@ void showStatus(void)
                     if (levelNumber >= levelCount - 1)
                         t = "Return Home";
                 } else
-                    switch (missionGoals[n].kind) {
+                    switch (goals[n].kind) {
                     case 0:
                         t = "Destroy Target(s)";
                         break;
@@ -386,4 +386,12 @@ void showStatus(void)
             }
         }
     }
+}
+
+void copyCockpitScaled(void)
+{
+    if (screenWidth == 320)
+        copyCockpit();
+    else
+        copyCockpitDouble();
 }

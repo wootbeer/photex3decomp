@@ -27,10 +27,10 @@ void resetLargeTextures();
 void drawBar();
 void showLoadingLevel();
 void finishLoadingBar();
-void sub_409bd0();
+void endBusy();
 void loadLevelFiles();
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
 extern LEVEL currentLevel;
 
 void initLevels(void)
@@ -74,31 +74,31 @@ void readLevel(char *name, LEVEL *l)
     ungetc(c, f);
     if (c == ';') {
         fgets(s, 79, f);
-        fscanf(f, "%s\n", l->story[0]);
-        fscanf(f, "%s\n", l->story[1]);
-        fscanf(f, "%s\n", l->story[2]);
-        fscanf(f, "%s\n", l->story[3]);
-        fscanf(f, "%s\n", l->story[4]);
+        fscanf(f, "%s\n", l->missionFilm);
+        fscanf(f, "%s\n", l->endFilm);
+        fscanf(f, "%s\n", l->storyFilm);
+        fscanf(f, "%s\n", l->storyText);
+        fscanf(f, "%s\n", l->endStoryText);
     } else {
-        sprintf(l->story[0], "null");
-        sprintf(l->story[1], "null");
-        sprintf(l->story[2], "null");
-        sprintf(l->story[3], "null");
-        sprintf(l->story[4], "null");
+        sprintf(l->missionFilm, "null");
+        sprintf(l->endFilm, "null");
+        sprintf(l->storyFilm, "null");
+        sprintf(l->storyText, "null");
+        sprintf(l->endStoryText, "null");
     }
     fclose(f);
 }
 
-void sub_409bc0();
+void beginBusy();
 
 void loadLevel(char *name)
 {
-    sub_409bc0();
+    beginBusy();
     readLevel(name, &currentLevel);
     resetControls();
     resetObjects();
     loadLevelFiles();
-    sub_409bd0();
+    endBusy();
 }
 
 /* The bar on the picture shown while a level is loaded */
@@ -159,10 +159,10 @@ void loadLevelFiles(void)
     setPalette();
     showLoadingBar();
     loadLevelMixTable(currentLevel.files[2]);
-    sub_409bc0();
+    beginBusy();
     showLoadingBar();
     loadEnemies(currentLevel.files[6]);
-    sub_409bc0();
+    beginBusy();
     showLoadingBar();
     loadMod(currentLevel.files[8]);
     showLoadingBar();
@@ -214,11 +214,11 @@ void writeLevel(char *name, LEVEL *l)
     fprintf(f, "%d\n", l->bossAmbientLight);
     fprintf(f, "%d\n", l->fogColor);
     fprintf(f, ";New story stuff\n");
-    fprintf(f, "%s\n", l->story[0]);
-    fprintf(f, "%s\n", l->story[1]);
-    fprintf(f, "%s\n", l->story[2]);
-    fprintf(f, "%s\n", l->story[3]);
-    fprintf(f, "%s\n", l->story[4]);
+    fprintf(f, "%s\n", l->missionFilm);
+    fprintf(f, "%s\n", l->endFilm);
+    fprintf(f, "%s\n", l->storyFilm);
+    fprintf(f, "%s\n", l->storyText);
+    fprintf(f, "%s\n", l->endStoryText);
     fclose(f);
 }
 

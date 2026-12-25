@@ -8,6 +8,7 @@ int groundHeight();
 
 extern struct { int kind, id; char name[16]; } skyTexture;
 
+extern int m00, m01, m02, m10, m11, m12, m20, m21, m22;
 VEC outsideWalls(VEC *), tunnelPush(VEC *, int);
 
 void setCockpitView(void)
@@ -84,6 +85,9 @@ void setChaseView(void)
 void setCamera(void)
 {
     VEC p;
+    int sinP, cosP, sinB, cosB, sinH, cosH;
+    int r00, r01, r02, r10, r11, r12, r20, r21, r22;
+    int a00, a01, a10, a11, a20, a21;
 
     viewA = lightX;
     viewB = lightY;
@@ -119,4 +123,36 @@ void setCamera(void)
     eyeX = eyeX << 4 >> 4;
     eyeZ = eyeZ << 4 >> 4;
     setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
+    if (chaseView == 0 && (lookPitch || lookHeading)) {
+        sinP = fixSin(lookPitch);
+        cosP = fixCos(lookPitch);
+        sinB = fixSin(0);
+        cosB = fixCos(0);
+        sinH = fixSin(-lookHeading);
+        cosH = fixCos(-lookHeading);
+        r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+        r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+        r02 = fixMul(sinH, cosP);
+        r10 = fixMul(sinB, cosP);
+        r11 = fixMul(cosB, cosP);
+        r12 = -sinP;
+        r20 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+        r21 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+        r22 = fixMul(cosH, cosP);
+        a00 = m00;
+        a01 = m01;
+        a10 = m10;
+        a11 = m11;
+        a20 = m20;
+        a21 = m21;
+        m00 = fixMul(a00, r00) + fixMul(m01, r01) + fixMul(m02, r02);
+        m01 = fixMul(a00, r10) + fixMul(m01, r11) + fixMul(m02, r12);
+        m02 = fixMul(a00, r20) + fixMul(a01, r21) + fixMul(m02, r22);
+        m10 = fixMul(a10, r00) + fixMul(m11, r01) + fixMul(m12, r02);
+        m11 = fixMul(a10, r10) + fixMul(m11, r11) + fixMul(m12, r12);
+        m12 = fixMul(a10, r20) + fixMul(a11, r21) + fixMul(m12, r22);
+        m20 = fixMul(a20, r00) + fixMul(m21, r01) + fixMul(m22, r02);
+        m21 = fixMul(a20, r10) + fixMul(m21, r11) + fixMul(m22, r12);
+        m22 = fixMul(a20, r20) + fixMul(a21, r21) + fixMul(m22, r22);
+    }
 }

@@ -215,3 +215,27 @@ again:
     smallTexture = textures[p[1] - 1].part;
     return p + 6;
 }
+
+extern int clippedCornerCount;
+extern VERTEX clippedFace[];
+
+/* Pictures of 64 x 64 in one of 256 x 256: textureU and textureV say which */
+void scaleTextureCorners(void)
+{
+    int i;
+    VERTEX *p;
+
+    if (smallTexture) {
+        p = clippedFace;
+        for (i = 0; i < clippedCornerCount; i++) {
+            p->texture[0] = p->texture[0] / 4 + textureU;
+            p->texture[1] = p->texture[1] / 4 + textureV;
+            p++;
+        }
+    }
+}
+
+void resetLargeTextures(void)
+{
+    nextLarge = 0;
+}

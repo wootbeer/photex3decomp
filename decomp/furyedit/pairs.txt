@@ -1,5 +1,6 @@
 # Made by pair.py. The same function in fury3 and furyedit, their instructions, then its name
-408080 401000   61   48 readJoystickPort
+408080 401000   48   48 readJoystickPort
+4080f7 401077   13   13 readPortButtons
 402ef0 401090    5    5 lineNothing
 402ef5 401095  244  244 lineLit
 40319b 40133b  407  407 linePerspective16
@@ -32,14 +33,15 @@
 409080 405d80    1    1 freeCockpit
 409b80 405d90    4    4 deleteBitmap
 409b90 405da0   12   12 soundThread
-409bc0 405dd0    1    1
-409bd0 405de0    1    1
+409bc0 405dd0    1    1 beginBusy
+409bd0 405de0    1    1 endBusy
 409be0 405df0   82   82 handleMessages
 409d30 405f00    1    1 waitIdle
 409d40 405f10  143  143 setFullScreen
 409fc0 406110  142  142 paintWindow
 40a200 4062e0  117  115 createPalette
 40a460 4064b0  113  114 createFrameBitmap
+40a690 406670   23    4 openSoundOrFilm
 40a720 406690   58   58 windowSizeChanged
 40a840 406780   29   29 toggleFullScreen
 40ab30 4067f0  422  520 windowProc
@@ -47,9 +49,9 @@
 40b420 4070f0   11   41 textMode
 40b460 407170   57   57 openDisplayDib
 40b530 407220  216  234 initApplication
-40b85b 407580   76   76 initInstance
+40b85b 407580   76   76
 40ba90 4076a0   97   97 runProgram
-40bc00 4077d0    1    1
+40bc00 4077d0    1    1 findVideoMode
 40bc10 4077e0   11   11 quitWindow
 40bc40 407810   17   17 closeSplash
 40bcb0 407860    1    1 setPalette
@@ -236,7 +238,7 @@
 4219b0 422e50   13   11 showIntro
 421a00 422e80  406  406 benchmark
 4221a0 423490    6    6 showLogos
-422280 4234b0    1    1
+422280 4234b0    1    1 endOfLogoFilms
 422290 4234c0   30   30 screenShot
 4224d0 423520   22   17 fadePicture
 4225a0 423560   18   18 lowMemoryNoMusic
@@ -258,12 +260,13 @@
 44b5d0 425660   54   54 warningDialog
 44b6b0 425710   25   25 aboutTerminalRealityDialog
 44b720 425770   99   99 aboutDialog
-44df00 425900  399  399 showScores
+44df00 425900  399  399 highScoresDialog
 44eb80 426a10   12   12 showQuickHelp
 44ebc0 426a40   12   12 showColorWarning
 44ec00 426a70  412  280 windowCommand
 44f840 426f70   63   63 highScoreDialog
-44f950 427040   30   51 askWordsOfWisdom
+44f950 427040   30   30 askWordsOfWisdom
+44fad0 4270b0   10   21 showHighScores
 44fbf0 427110   35   35 drawTitle
 44fc90 427190    8    8 freeTitle
 44fcc0 4271b0    5    1 playMenuMusic
@@ -293,10 +296,10 @@
 429400 428f80  164  164 drawCompassArrow
 429740 429220    5    5 drawCompassOnly
 42a020 429230    1    1 readQuakes
-42a070 429330   61   61 openPodFile
+42a070 429330   61   61 mountPod
 42a140 4293e0   48   57 mountPods
-42a200 4294a0   18   18 freePods
-42a250 4294e0  124  124 openInPod
+42a200 4294a0   18   18 unmountPods
+42a250 4294e0  124  124 openPodFile
 42a400 429640   96   96 podFileSize
 42a550 4299c0  132  133 setFaceNormal
 42a750 429b60  134  133 setFaceNormalUV
@@ -350,7 +353,8 @@
 449d00 42ef80   14   14 closeWaveOut
 449d50 42efc0   36   36 initSound
 449e30 42f070    6    6 freeSoundDriver
-449e50 42f090   44   95 fillMixBuffer
+449e50 42f090   44   44 fillMixBuffer
+449f10 42f120   51   51 startWaveOut
 44a000 42f1e0   50   50 feedWaveOut
 44a0d0 42f290   10   10 setMixSpeed
 44a110 42f2c0   44   44 stopMusic
@@ -528,6 +532,8 @@
 446e10 43dac0    9    9 readTimer
 446e50 43daf0    3    3 clearKeyBuffer
 446e90 43db30    4    4 keyWaiting
+446eb0 43db40    3    3 setPressedKey
+446ec0 43db50    3    3 setScanCode
 445440 43db60   15   15 loadPowerUpModels
 445480 43db90   12   12 freePowerUpModels
 4454b0 43dbc0   76   76 readPowerUps
@@ -549,16 +555,16 @@
 4463b0 43e630   86   86 renderShadow
 446590 43e7b0  213  213 drawShadow
 446910 43ea80  126  126 addShadow
-44a510 43ec60    1    1
+44a510 43ec60    1    1 initNet
 44a520 43ec70    1    1 freeNet
-44a560 43ec80    1    1
+44a560 43ec80    1    1 sendShot
 44a580 43ec90    1    1 sendPowerUpTaken
-44a5b0 43eca0    1    1
+44a5b0 43eca0    1    1 sendExplosion
 44a5c0 43ecb0    1    1 sendEnemyHealth
-44a600 43ecc0    1    1
+44a600 43ecc0    1    1 drawPlayerBlips
 44a610 43ecd0    1    1 countSuicide
 446b60 43ece0   29   29 waitNoKey
-408be0 43ef00    1    1
+408be0 43ef00    1    1 initMouse
 408bf0 43ef10    1    1 freeMouse
 408c20 43ef40    1    4 clearMouseButtons
 408c30 43ef50    1    1 moveMouse

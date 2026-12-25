@@ -4,6 +4,7 @@ int playSoundAt();
 void fireWeapon(void);
 void popMatrix(void);
 int setTexture();
+void playExplosionSound(VEC *at);
 int shipHitBy();
 int setModelPlace();
 int drawMaskedFace();
@@ -12,7 +13,7 @@ void moveShots(void);
 void stopAfterburner(void);
 int hitEnemies();
 void startTint();
-int touchesTunnel();
+int touchesTunnel(VEC *p, int damage);
 int groundHeight();
 int ceilingHeight();
 void freeModel();
@@ -37,6 +38,7 @@ typedef struct {
 
 extern PUFF puffs[8];
 
+extern VEC velocity;
 extern int afterburnerOn, afterburnerVoice;
 
 void drawPuff(PUFF *p);
@@ -55,8 +57,6 @@ typedef struct { int time; VEC at; int model; } FLASH;
 void drawFlash(FLASH *p);
 typedef struct { int power, clock, used, owner, target; VEC at; int turn[3], speed, smokeClock; } TRAIL;
 extern int weaponUsable[23];
-
-typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 extern int shotPowers[18], *partModels[4];
 
 VEC enemyTarget(TARGET *);
@@ -64,8 +64,8 @@ VEC enemyTarget(TARGET *);
 /* What the functions that draw a face take: its corners are at vertex + v[] */
 typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
 typedef struct { int command; VEC at; } CAMERA;
-extern struct { int u, v, unknown[6]; } faceTexture[4];
 int worldToView(int, VEC *);
+void drawExplosion(BLAST *p);
 int pushTurnedMatrix(int, int, int, int, int, int);
 
 typedef struct { VEC at; int pitch, bank, heading, speed, owner, power, gravity, vx, vy, vz, time; } BOMB;
@@ -83,7 +83,7 @@ void addPuff(VEC *at, int model);
 /* declared by address */
 extern int chaseView, developerFlag, inTunnel, ceilingFlag, skyHeight, otherWing, spreadPlace, lastMissileTarget, missileWing, nextPart, demoRecording, typingMessage,
     playerNumber, playerCount, shipPitch, shipBank, shipHeading, shipRightX, shipUpX, shipForwardX, shipRightY, shipUpY, shipForwardY, shipRightZ,
-    shipUpZ, shipForwardZ, netGame, weaponButton, fireButton, shield, velocityX, velocityY, velocityZ, cameraHeading, cameraPitch, weaponBefore,
+    shipUpZ, shipForwardZ, netGame, weaponButton, fireButton, shield, cameraHeading, cameraPitch, weaponBefore,
     fireClock, currentWeapon, enemyCount;
 
 extern TRAIL missiles[16];
@@ -125,6 +125,8 @@ void freeWeaponModels(void)
     freeModel(fireballModel);
     fireballModel = 0;
 }
+
+typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 
 void drawModelAlone();
 
@@ -476,14 +478,14 @@ void drawAirExplosion(BLAST *p)
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
     setModelPlace(&camera);
-    faceTexture[0].u = 0x40000;
-    faceTexture[0].v = 0x40000;
-    faceTexture[1].u = 0xfb0000;
-    faceTexture[1].v = 0x40000;
-    faceTexture[2].u = 0xfb0000;
-    faceTexture[2].v = 0xfb0000;
-    faceTexture[3].u = 0x40000;
-    faceTexture[3].v = 0xfb0000;
+    vertices[0].texture[0] = 0x40000;
+    vertices[0].texture[1] = 0x40000;
+    vertices[1].texture[0] = 0xfb0000;
+    vertices[1].texture[1] = 0x40000;
+    vertices[2].texture[0] = 0xfb0000;
+    vertices[2].texture[1] = 0xfb0000;
+    vertices[3].texture[0] = 0x40000;
+    vertices[3].texture[1] = 0xfb0000;
     light.scale = 256;
     scaleView(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
@@ -535,14 +537,14 @@ void drawBillow(BLAST *p)
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
     setModelPlace(&camera);
-    faceTexture[0].u = 0x40000;
-    faceTexture[0].v = 0x40000;
-    faceTexture[1].u = 0xfb0000;
-    faceTexture[1].v = 0x40000;
-    faceTexture[2].u = 0xfb0000;
-    faceTexture[2].v = 0xfb0000;
-    faceTexture[3].u = 0x40000;
-    faceTexture[3].v = 0xfb0000;
+    vertices[0].texture[0] = 0x40000;
+    vertices[0].texture[1] = 0x40000;
+    vertices[1].texture[0] = 0xfb0000;
+    vertices[1].texture[1] = 0x40000;
+    vertices[2].texture[0] = 0xfb0000;
+    vertices[2].texture[1] = 0xfb0000;
+    vertices[3].texture[0] = 0x40000;
+    vertices[3].texture[1] = 0xfb0000;
     light.scale = 256;
     scaleView(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
@@ -595,14 +597,14 @@ void drawGroundExplosion(BLAST *p)
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
     setModelPlace(&camera);
-    faceTexture[0].u = 0x40000;
-    faceTexture[0].v = 0xfb0000;
-    faceTexture[1].u = 0xfb0000;
-    faceTexture[1].v = 0xfb0000;
-    faceTexture[2].u = 0xfb0000;
-    faceTexture[2].v = 0x40000;
-    faceTexture[3].u = 0x40000;
-    faceTexture[3].v = 0x40000;
+    vertices[0].texture[0] = 0x40000;
+    vertices[0].texture[1] = 0xfb0000;
+    vertices[1].texture[0] = 0xfb0000;
+    vertices[1].texture[1] = 0xfb0000;
+    vertices[2].texture[0] = 0xfb0000;
+    vertices[2].texture[1] = 0x40000;
+    vertices[3].texture[0] = 0x40000;
+    vertices[3].texture[1] = 0x40000;
     light.scale = 256;
     scaleView(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
@@ -1186,9 +1188,9 @@ void fireWeapon(void)
     p = &weapons[currentWeapon];
     if (!p->ammo)
         currentWeapon = 1;
-    x = velocityX;
-    y = velocityY;
-    z = velocityZ;
+    x = velocity.x;
+    y = velocity.y;
+    z = velocity.z;
     from.x = ship.x;
     from.y = ship.y;
     from.z = ship.z;
@@ -1668,14 +1670,14 @@ void drawPuff(PUFF *p)
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
     setModelPlace(&camera);
-    faceTexture[0].u = 0x40000;
-    faceTexture[0].v = 0x40000;
-    faceTexture[1].u = 0xfb0000;
-    faceTexture[1].v = 0x40000;
-    faceTexture[2].u = 0xfb0000;
-    faceTexture[2].v = 0xfb0000;
-    faceTexture[3].u = 0x40000;
-    faceTexture[3].v = 0xfb0000;
+    vertices[0].texture[0] = 0x40000;
+    vertices[0].texture[1] = 0x40000;
+    vertices[1].texture[0] = 0xfb0000;
+    vertices[1].texture[1] = 0x40000;
+    vertices[2].texture[0] = 0xfb0000;
+    vertices[2].texture[1] = 0xfb0000;
+    vertices[3].texture[0] = 0x40000;
+    vertices[3].texture[1] = 0xfb0000;
     scale.scale = 256;
     scaleView(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
@@ -1755,14 +1757,14 @@ void drawFlash(FLASH *p)
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
     setModelPlace(&camera);
-    faceTexture[0].u = 0x40000;
-    faceTexture[0].v = 0x40000;
-    faceTexture[1].u = 0xfb0000;
-    faceTexture[1].v = 0x40000;
-    faceTexture[2].u = 0xfb0000;
-    faceTexture[2].v = 0xfb0000;
-    faceTexture[3].u = 0x40000;
-    faceTexture[3].v = 0xfb0000;
+    vertices[0].texture[0] = 0x40000;
+    vertices[0].texture[1] = 0x40000;
+    vertices[1].texture[0] = 0xfb0000;
+    vertices[1].texture[1] = 0x40000;
+    vertices[2].texture[0] = 0xfb0000;
+    vertices[2].texture[1] = 0xfb0000;
+    vertices[3].texture[0] = 0x40000;
+    vertices[3].texture[1] = 0xfb0000;
     scale.scale = 256;
     scaleView(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);

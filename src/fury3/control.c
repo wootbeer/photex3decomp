@@ -1,9 +1,10 @@
 #include "game.h"
 
 /* declared by address */
+extern VEC velocity;
 extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld, rollLeftHeld, rightHeld,
     upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield, invincibleCheat, hoverCheat, showSoundFlag, burnCheat,
-    showFrameRate, levelFinished, levelNumber, cheatLength, cheatPossible[28], shipFlies, velocityX, velocityY, velocityZ, developerFlag,
+    showFrameRate, levelFinished, levelNumber, cheatLength, cheatPossible[28], shipFlies, developerFlag,
     developerStep, crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom, cockpitMode, netGame, chaseView,
     viewHeading, viewPitch, longRangeRadar, songAt, songRow, joystickButtons;
 extern int hatUp, hatLeft, hatRight, hatDown;               /* the small stick on top */
@@ -225,9 +226,9 @@ void readCheatKeys(void)
 /* Moves the ship, and reads the keys that change the view */
 void moveShip(void)
 {
-    velocityX = 0;
-    velocityY = 0;
-    velocityZ = 0;
+    velocity.x = 0;
+    velocity.y = 0;
+    velocity.z = 0;
     if (!shipFlies)
         moveFreely();
     else
@@ -377,21 +378,3 @@ void moveShip(void)
     }
 }
 
-void resetControls(void)
-{
-    speedRight = 0;
-    speedUp = 0;
-    speedForward = 0;
-    turnPitch = 0;
-    turnBank = 0;
-    turnHeading = 0;
-    deadTime = 0;
-    upHeld = 0;
-    downHeld = 0;
-    leftHeld = 0;
-    rightHeld = 0;
-    rollLeftHeld = 0;
-    rollRightHeld = 0;
-    if (mouseControl)
-        moveMouse(screenWidth / 2, screenHeight / 2);
-}

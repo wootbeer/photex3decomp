@@ -1,8 +1,6 @@
 #include "game.h"
 void initShadeRamps();
-void placeRadar();
-void loadPalette();
-void saveFogTable(char *name);
+void saveFogTable();
 extern int bigWidths[256];
 extern int *depthBuffer;
 
@@ -10,12 +8,16 @@ extern unsigned char mixedColors[65536], colorMap[256];
 int fileSize();
 
 extern unsigned char *bigFontPictures[256];
+void freeFont(void);
 
 void loadMixTable();
 extern void *bigFont;
 
 int allocDepthBuffer();
+void buildFadeTable();
 int setScreenSize();
+
+void loadPalette();
 
 void setWindow();
 
@@ -177,7 +179,9 @@ int bigTextWidth(char *s)
 void drawLine(int x1, int y1, int x2, int y2);
 
 /* declared by address */
-extern int clearColor, plainPalette, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor, fogColor;
+extern int clearColor, plainPalette, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor;
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
+extern LEVEL currentLevel;
 
 /* A line, in the colour penColor */
 void drawLine(int x1, int y1, int x2, int y2)
@@ -225,7 +229,7 @@ void drawLine(int x1, int y1, int x2, int y2)
     }
 }
 
-extern unsigned char fontWidths[][72], currentPalette[256][3], fogTable[4096];
+extern unsigned char currentPalette[256][3], fogTable[4096];
 
 /* The colour of the palette nearest to this one */
 int nearestColor(int r, int g, int b, int from, int to)
@@ -507,7 +511,7 @@ int textWidth(char *s)
     for (i = 0; i < strlen(s); i++) {
         c = s[i];
         if (c >= 32 && c < 128)
-            n += fontWidths[c][0] + 1;
+            n += smallFont[c - 32][0] + 1;
     }
     return n;
 }
@@ -670,7 +674,7 @@ void loadFogTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFogTable(fogColor);
+        buildFogTable(currentLevel.fogColor);
         saveFogTable(name);
     }
     fread(fogTable, 256, 16, f);
@@ -726,6 +730,8 @@ void buildFadeTable(int color)
             flipFrame();
     }
 }
+
+void saveLightTable(char *name);
 
 void translateLightTable();
 void saveLightTable();
@@ -840,6 +846,8 @@ void setGameScreen(void)
 void setMenuScreen(void)
 {
 }
+
+void placeRadar();
 
 void resizeWindow();
 

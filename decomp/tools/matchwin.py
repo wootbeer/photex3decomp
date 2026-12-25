@@ -4,8 +4,8 @@
 
 -v lists the functions; --names puts the new names into symbols.txt.
 
-A file is taken from src/fury3 (for Hellbender src/hellbender) if there is one of that name, otherwise from src/tv; so are
-the headers. Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/
+A file is taken from src/fury3 if there is one of that name, otherwise from src/tv; so are the headers. For Hellbender
+src/hellbender comes before both. Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/
 (VC41/MSDEV from its CD), or set VC_DIR. Outside Windows it needs Wine.
 
 A function is compared where symbols.txt has its name; without an address there it is looked for in the whole program.
@@ -32,7 +32,10 @@ import photex  # noqa: E402
 OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/O2 /Ob2 /Gy /G5'}
 # What the linker of Visual C++ 4.1 puts between two functions: nop, mov, lea and add that change nothing
 FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
-OWN = {'fury3': 'fury3', 'furyedit': 'fury3', 'hellbender': 'hellbender'}
+# Where the source is; a file in a later folder is taken before one in an earlier folder
+FOLDERS = {'fury3': ('tv', 'fury3'), 'furyedit': ('tv', 'fury3'), 'hellbender': ('tv', 'fury3', 'hellbender')}
+# Fury3 has no network game, Hellbender has the one of Terminal Velocity
+NOT_TAKEN = {'hellbender': ('fury3/net.c',)}
 
 
 def compile_all(work):
@@ -70,7 +73,8 @@ class Object:
             name = r[:8].rstrip(b'\0') if r[:4] != b'\0' * 4 else \
                 d[text + struct.unpack_from('<I', r, 4)[0]:].split(b'\0', 1)[0]
             value, section, kind, storage, more = struct.unpack('<IhHBB', r[8:])
-            self.symbols[i] = name.decode('latin1'), value, section, kind, storage
+            # WinMain is _WinMain@16 for the linker
+            self.symbols[i] = re.sub(r'^(_\w+)@\d+$', r'\1', name.decode('latin1')), value, section, kind, storage
             i += 1 + more
 
     def functions(self):
@@ -112,7 +116,7 @@ class Program:
 
     def ends(self, a, n):
         """Is there only what fills the room from n bytes after a on to the next function?"""
-        b = self.starts[bisect.bisect(self.starts, a)]
+        b = self.starts[bisect.bisect(self.starts, a + n - 1)]     # an exception filter begins inside
         if self.map.thunks:
             return not self.code[a + n - self.base:b - self.base].strip(b'\x90\xcc')
         end = self.base + FILLER.match(self.code, a + n - self.base).end()
@@ -124,6 +128,8 @@ class Program:
             return None
         out = []
         for at, name, sec, value, add, relative in relocs:
+            if sec < 0:                                    # a number: fs:[0], where the exception handlers hang
+                continue
             v, = struct.unpack_from('<i', self.code, a - self.base + at)
             t = (v + a + at + 4 if relative else v - add) & 0xffffffff
             t = self.map.thunks.get(t, t)
@@ -152,8 +158,10 @@ def main():
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
     twins = set()
     try:
-        for folder in ('tv', OWN[photex.game]):
+        for folder in FOLDERS[photex.game]:
             for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.[ch]')):
+                if folder + '/' + os.path.basename(f) in NOT_TAKEN.get(photex.game, ()):
+                    continue
                 if f.endswith('.h') or not only or os.path.basename(f) in only:
                     shutil.copy(f, work)
         files, said = compile_all(work)

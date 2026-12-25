@@ -1,9 +1,10 @@
 #include "game.h"
 
 /* declared by address */
+extern VEC velocity;
 extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime, invisibleTime, invincibleTime, speedRight,
     speedUp, speedForward, turnPitch, turnBank, turnHeading, shieldHitTime, shipBlink, crossWave, crossWaveStep, skyHeight, playerCount, shipPitch,
-    shipBank, shipHeading, shipForwardX, shipForwardY, shipForwardZ, netGame, shieldTime, shield, velocityX, velocityY, velocityZ, faceColor,
+    shipBank, shipHeading, shipForwardX, shipForwardY, shipForwardZ, netGame, shieldTime, shield, faceColor,
     cameraHeading, cameraPitch, shipFalling, throttle, lowestThrottle, rollRightHeld, leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld,
     finishing, mouseLimitX, mouseLimitY, mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton,
     throttleUpButton, typingMessage, hoverCheat, burnCheat, currentWeapon, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, shipRightX,
@@ -55,32 +56,35 @@ void turnShip(int a, int b, int c);
 /* What the functions that draw a face take: its corners are at vertex + v[] */
 typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
 void drawShieldHit(void);
-extern struct { int u, v, unknown[6]; } faceTexture[4];
 void setShipTurn(TEN *p);
 void setObjectMatrix(TURNED *o);
 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
 {
-    float sinA, sinB, cosB, cosA, sinC, cosC;
+    float sinA, cosA, sinB, cosB, sinC, cosC, sinSin, cosCos, sinCos, cosSin;
     TEN out;
 
-    sinA = sin(pitch / 32768.0 * PI);
-    cosA = cos(pitch / 32768.0 * PI);
-    sinB = sin(bank / 32768.0 * PI);
-    cosB = cos(bank / 32768.0 * PI);
-    sinC = sin(heading / 32768.0 * PI);
-    cosC = cos(heading / 32768.0 * PI);
-    out.kind = 0;
-    out.m[0] = sinC * sinA * sinB + cosC * cosB;
-    out.m[1] = sinC * sinA * cosB + -cosC * sinB;
+    sinA = sin(pitch * (PI / 32768.0));
+    cosA = cos(pitch * (PI / 32768.0));
+    sinB = sin(bank * (PI / 32768.0));
+    cosB = cos(bank * (PI / 32768.0));
+    sinC = sin(heading * (PI / 32768.0));
+    cosC = cos(heading * (PI / 32768.0));
+    sinSin = sinC * sinB;
+    cosCos = cosC * cosB;
+    out.m[0] = sinSin * sinA + cosCos;
+    sinCos = sinC * cosB;
+    cosSin = cosC * sinB;
+    out.m[1] = sinCos * sinA - cosSin;
     out.m[2] = sinC * cosA;
     out.m[3] = sinB * cosA;
     out.m[4] = cosB * cosA;
     out.m[5] = -sinA;
-    out.m[6] = cosC * sinA * sinB + -sinC * cosB;
-    out.m[7] = cosC * sinA * cosB + sinB * sinC;
+    out.m[6] = cosSin * sinA - sinCos;
+    out.m[7] = cosCos * sinA + sinSin;
     out.m[8] = cosC * cosA;
+    out.kind = 0;
     return out;
 }
 
@@ -121,6 +125,25 @@ void freeShipModel(void)
 VEC matrixToAngles(TEN *t);
 
 /* The three angles of a matrix */
+void resetControls(void)
+{
+    speedRight = 0;
+    speedUp = 0;
+    speedForward = 0;
+    turnPitch = 0;
+    turnBank = 0;
+    turnHeading = 0;
+    deadTime = 0;
+    upHeld = 0;
+    downHeld = 0;
+    leftHeld = 0;
+    rightHeld = 0;
+    rollLeftHeld = 0;
+    rollRightHeld = 0;
+    if (mouseControl)
+        moveMouse(screenWidth / 2, screenHeight / 2);
+}
+
 VEC matrixToAngles(TEN *t)
 {
     float pitch, cosP, cosB, sinB, sinH, bank, cosH, sinP;
@@ -337,12 +360,12 @@ void steerShip(void)
     shipBank = v.y;
     shipHeading = v.z;
     setObjectMatrix(&ship);
-    velocityX = fixMul(speedRight, shipRightX) + fixMul(speedUp, shipUpX) + fixMul(speedForward, shipForwardX);
-    velocityY = fixMul(speedRight, shipRightY) + fixMul(speedUp, shipUpY) + fixMul(speedForward, shipForwardY);
-    velocityZ = fixMul(speedRight, shipRightZ) + fixMul(speedUp, shipUpZ) + fixMul(speedForward, shipForwardZ);
-    dx = fixMul(velocityX, frameTime);
-    dy = fixMul(velocityY, frameTime);
-    dz = fixMul(velocityZ, frameTime);
+    velocity.x = fixMul(speedRight, shipRightX) + fixMul(speedUp, shipUpX) + fixMul(speedForward, shipForwardX);
+    velocity.y = fixMul(speedRight, shipRightY) + fixMul(speedUp, shipUpY) + fixMul(speedForward, shipForwardY);
+    velocity.z = fixMul(speedRight, shipRightZ) + fixMul(speedUp, shipUpZ) + fixMul(speedForward, shipForwardZ);
+    dx = fixMul(velocity.x, frameTime);
+    dy = fixMul(velocity.y, frameTime);
+    dz = fixMul(velocity.z, frameTime);
     ship.x += dx;
     ship.y += dy;
     ship.z += dz;
@@ -377,9 +400,9 @@ void crashShip(void)
 {
     int d, y;
 
-    velocityX = 0;
-    velocityY = 0;
-    velocityZ = 0;
+    velocity.x = 0;
+    velocity.y = 0;
+    velocity.z = 0;
     shipPitch += frameTime / 4;
     if (shipPitch > 0x1fff)
         shipPitch = 0x1fff;
@@ -539,9 +562,9 @@ void flyShip(void)
     if (hitEnemies(&at, n) && !shieldTime)
         hitShip(0x1000);
     if (invisibleTime) {
-        velocityX = 0;
-        velocityY = 0;
-        velocityZ = 0;
+        velocity.x = 0;
+        velocity.y = 0;
+        velocity.z = 0;
         invisibleTime -= frameTime;
         if (invisibleTime < 0)
             invisibleTime = 0;
@@ -589,14 +612,14 @@ void drawShieldHit(void)
             c.at.y = ship.y;
             c.at.z = ship.z;
             setModelPlace(&c);
-            faceTexture[0].u = 0x40000;
-            faceTexture[0].v = 0x40000;
-            faceTexture[1].u = 0xfb0000;
-            faceTexture[1].v = 0x40000;
-            faceTexture[2].u = 0xfb0000;
-            faceTexture[2].v = 0xfb0000;
-            faceTexture[3].u = 0x40000;
-            faceTexture[3].v = 0xfb0000;
+            vertices[0].texture[0] = 0x40000;
+            vertices[0].texture[1] = 0x40000;
+            vertices[1].texture[0] = 0xfb0000;
+            vertices[1].texture[1] = 0x40000;
+            vertices[2].texture[0] = 0xfb0000;
+            vertices[2].texture[1] = 0xfb0000;
+            vertices[3].texture[0] = 0x40000;
+            vertices[3].texture[1] = 0xfb0000;
             scale.scale = 256;
             scaleView(&scale);
             pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
@@ -694,7 +717,7 @@ void hitShip(int damage)
     VEC at;
     int height, a, b, c;
 
-    if (!invincibleTime && !invisibleTime) {
+    if (!invincibleTime) {
         startTint(0);
         if (!difficulty)
             damage = damage / 2 + 1;
@@ -716,8 +739,7 @@ void hitShip(int damage)
                 shipFalling = 0;
                 viewPitch = 0;
                 viewHeading = 0;
-                explodeBig(&ship, 65536);
-                resetWeapons(1);
+                explodeShip();
                 if (netGame)
                     sendExplosion();
             }
