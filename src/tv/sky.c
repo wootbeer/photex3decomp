@@ -424,47 +424,6 @@ void sub_18a40(char *name)
     sub_107a0(&D_9e278);
 }
 
-void sub_18a90(void)
-{
-    if (D_64d48 != 1 && !D_64d8c) {
-        if (D_7cf30) {
-            if (D_67888 - D_6788c > D_7cfe8) {
-                if (skyTextureFlag)
-                    sub_18b60();
-                else
-                    sub_17ce0();
-            } else if (D_67888 + D_6788c < D_7cfe8) {
-                sub_18610();
-                sub_18ce0();
-            } else
-                sub_42fe5(-1);
-        } else
-            sub_180b0();
-    }
-}
-
-/* The same, when the camera is not above the clouds yet */
-void sub_18b20(void)
-{
-    if (D_64d8c)
-        return;
-    if (!D_7cf30) {
-        sub_180b0();
-        return;
-    }
-    if (D_7cfe8 >= D_67888) {
-        sub_18610();
-        sub_18ce0();
-        return;
-    }
-    if (!skyTextureFlag) {
-        sub_17ce0();
-        return;
-    }
-    sub_18b60();
-}
-
-/* The clouds, seen from below */
 void sub_18b60(void)
 {
     FACE face;
@@ -516,6 +475,44 @@ void sub_18b60(void)
     sub_16ba0(&face);
 }
 
+void sub_18a90(void)
+{
+    if (D_64d48 != 1 && !D_64d8c) {
+        if (D_7cf30) {
+            if (D_67888 - D_6788c > D_7cfe8) {
+                if (skyTextureFlag)
+                    sub_18b60();
+                else
+                    sub_17ce0();
+            } else if (D_67888 + D_6788c < D_7cfe8) {
+                sub_18610();
+                sub_18ce0();
+            } else
+                sub_42fe5(-1);
+        } else
+            sub_180b0();
+    }
+}
+
+void sub_18b20(void)
+{
+    if (D_64d8c)
+        return;
+    if (!D_7cf30) {
+        sub_180b0();
+        return;
+    }
+    if (D_7cfe8 < D_67888) {
+        if (skyTextureFlag)
+            sub_18b60();
+        else
+            sub_17ce0();
+    } else {
+        sub_18610();
+        sub_18ce0();
+    }
+}
+
 void sub_18ce0(void)
 {
     int i;
@@ -526,6 +523,8 @@ void sub_18ce0(void)
             sub_1e410(objects + i);
 }
 
+/* The same, when the camera is not above the clouds yet */
+/* The clouds, seen from below */
 /* A frame round the picture */
 void sub_18d30(void)
 {

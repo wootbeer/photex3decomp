@@ -1143,7 +1143,7 @@ void fireWeapon(void)
     }
 }
 
-int sub_1ba60(void)
+void sub_1ba60(void)
 {
     int n = 0;
 
@@ -1153,10 +1153,9 @@ int sub_1ba60(void)
             D_ad970 = 0;
         n++;
         if (D_679c4[D_ad970])
-            return D_ad970;
+            return;
     } while (n < 23);
     fatalError("Weapon hose");
-    return D_ad970;
 }
 
 /* The keys that choose weapons and shoot */

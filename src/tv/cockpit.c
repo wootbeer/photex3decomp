@@ -46,6 +46,9 @@ void sub_2f870(int x, int y, int n, int color, int to)
 
 void sub_2f920(int x1, int y1, int x2, int y2, int color)
 {
+    int i;
+    unsigned char *p;
+
     if (x1 < 0)
         x1 = 0;
     if (x1 >= D_64da0)
@@ -62,8 +65,10 @@ void sub_2f920(int x1, int y1, int x2, int y2, int color)
         y2 = 0;
     if (y2 >= D_64da4)
         y2 = D_64da4 - 1;
-    for (; y1 <= y2; y1++)
-        memset(rows[y1] + x1, D_93574[color], x2 - x1 + 1);
+    for (i = y1; i <= y2; i++) {
+        p = rows[i] + x1;
+        memset(p, D_93574[color], x2 - x1 + 1);
+    }
 }
 
 void sub_2f9d0(int x1, int y1, int x2, int y2, int color, int border)

@@ -18,12 +18,13 @@ void sub_2aaa0(void);
 int sub_2a7c0(void *p, unsigned size)
 {
     union REGS r;
+    unsigned at = (unsigned)p;
 
-    r.w.bx = (unsigned)p >> 16;
+    r.w.bx = at >> 16;
     r.w.si = size >> 16;
     r.w.di = size;
     r.w.ax = 0x600;
-    r.w.cx = (unsigned)p;
+    r.w.cx = at;
     int386(0x31, &r, &r);
     return r.x.cflag == 0;
 }

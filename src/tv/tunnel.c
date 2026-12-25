@@ -76,7 +76,7 @@ void drawElectric(SECTION *);
 VEC sub_33dc0(VEC *a, VEC *b, VEC *c)
 {
     VEC out;
-    float ax, ay, az, bx, by, bz, x, y, z, length;
+    float ax, ay, az, bx, by, bz, length, x, y, z;
 
     ax = b->x - a->x;
     ay = b->y - a->y;
@@ -84,8 +84,8 @@ VEC sub_33dc0(VEC *a, VEC *b, VEC *c)
     bx = c->x - b->x;
     by = c->y - b->y;
     bz = c->z - b->z;
-    x = ay * bz - az * by;
-    y = az * bx - ax * bz;
+    x = ay * bz - by * az;
+    y = bx * az - bz * ax;
     z = ax * by - ay * bx;
     length = sqrt(x * x + y * y + z * z);
     if (length == 0)
@@ -2389,9 +2389,7 @@ void sub_39970(SECTION *p, int n, GROUNDTEXTURE *textures)
     if (p[n].end != 2)
         sub_37bd0(&p[n], n, textures);
     if (n > 0) {
-        a = &p[n - 1];
-        b = &p[n];
-        if (a->count == b->count && b->turn != a->unknown1c && b->count == 4 && a->count == b->count)
+        if (p[n].count == p[n - 1].count && p[n].turn != p[n - 1].unknown1c && p[n].count == 4 && p[n - 1].count == 4)
             sub_351a0(p, n);
     }
     b = &p[n];
