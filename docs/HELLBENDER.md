@@ -26,6 +26,18 @@ What the code shows:
   exceptions, and the jumps to Windows' functions.
 - Where the object files begin doesn't show in the code. CC as filling marks C++ and library functions.
 
+The assembler
+-------------
+49ffb0-4a95c7, 38,423 bytes, is one file in assembler: `src/hellbender/texmap.asm`. With **MASM 6.11** every byte is the same. It is
+Terminal Velocity's, 32-pixel lines included, taken further:
+
+- A table of reciprocals takes the place of most divisions (`reciprocals`, 0xffffffff / n).
+- New lines: with a light that changes along the line (`...Shaded...`), such a light and fog together, `lineDepthFog` (a model with
+  one fog for all of it), `lineDepthOnly`. Their names are ours.
+- The screen and the depth buffer are cleared 8 bytes at a time through the floating point unit.
+- With Direct3D on, `clearFrame` and `fillWindow` hand over to it.
+- `lineLitMaskedFine`, `lineDepth`, `linePerspective32`, `lineFog32`, `lineSky32` and `lineDepthShaded` are used by nothing.
+
 Names
 -----
 - 126 variables have their original names, from the keys `readIni` (42cc10) uses. `writeIni` agrees on the 80 we could

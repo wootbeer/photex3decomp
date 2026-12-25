@@ -1098,3 +1098,9 @@
 53b46c maskStepU
 53b470 maskStepV
 53b474 depthStep
+
+# From the other games, by pair.py --names
+4203a0 drawMaskedPerspectiveFace
+43ecb0 drawFloorSquare
+43fa10 drawFloorAndObjects
+445310 setGameScreen

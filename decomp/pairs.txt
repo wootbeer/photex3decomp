@@ -78,12 +78,12 @@
  15880 41dd80      - facesCamera
  158e0 41de30      - setAmbientLight
  158f0 41de40      - getAmbientLight
- 15900 41de50      - lightAt
+ 15900 41de50 48a6a0 lightAt
  15970 41df40      - shadeColor
  159c0 41dfb0      - lightVertices
  15a30 41e020      - setTextureCoords
  15a80 41e080 456810 drawFlatFace
- 15b00 41e110      - drawShadedFace
+ 15b00 41e110 456930 drawShadedFace
  15b50 41e160 4569f0 drawLitFace
  15bd0 41e1f0      - drawBlankFace
  15c20 41e250 456ba0 drawSubModel
@@ -106,17 +106,17 @@
  16b60 41fcf0      - skipFace
  16b80 41fd00      - skipPairs
  16ba0 41fd10      - drawSkyFace
- 16c10 41fd70      - drawCloudFace
- 16c80 41fdf0      - drawFogFace
- 16cf0 41fe50      - drawFlatFogFace
+ 16c10 41fd70 458d80 drawCloudFace
+ 16c80 41fdf0 458e50 drawFogFace
+ 16cf0 41fe50 458f10 drawFlatFogFace
  16d50 41feb0      - animateTexture
  16e00 41ff80      - drawLitFaceUV2
  16ee0 420080      - setVertexColors
  16f30 4200d0 459200 drawMixedFace
  16f90 420130      - drawLitFaceAny
  17050 420220      - drawPerspectiveFaceAny
- 17130 420310      - drawFogMaskedFace
- 171b0 4203a0      - drawMaskedPerspectiveFace
+ 17130 420310 459500 drawFogMaskedFace
+ 171b0 4203a0 4595f0 drawMaskedPerspectiveFace
  17270 420490 459a10 drawModel
  172a0 4204f0 459a40 drawLine3D
  17500 414eb0      - setCockpitView
@@ -129,9 +129,9 @@
  17cd0 41c3d0      - fillSky
  17ce0 41c3e0      - drawPlainSky
  180b0 41c840      - drawStars
- 18270 41cb30      - drawSomeStars
+ 18270 41cb30 450920 drawSomeStars
  18420 41ce10 450b00 drawAllStars
- 18610 41d150      - drawCloudsBelow
+ 18610 41d150 450d10 drawCloudsBelow
  18a90 41d670 4657d0 drawSky
  18b20 41d700      - drawSkyAt
  18b60 41c220      - drawCloudsAbove
@@ -474,7 +474,7 @@
  3afe0 43cea0      - clipFaceLeft
  3b120 43d000      - clipFaceBottom
  3b260 43d160      - clipFaceTop
- 3b400 43d340      - clipFace
+ 3b400 43d340 40f7b0 clipFace
  3b520 43d490      - divideByDepth
  3b570 43d520      - divideCorners
  3b5a0 43d560      - invertDepths
@@ -503,7 +503,7 @@
  3e5f0 440740      - squareAt
  3e670 424280      - addEdge
  3e840 4244f0      - findEdge
- 3e880 424530      - drawPolygon
+ 3e880 424530 437f90 drawPolygon
  3ea50 441400 470b80 loadJumpPoint
  3ea90 441450 470bc0 freeJumpPoint
  3eac0 441470 470bd0 loadNav
@@ -563,24 +563,24 @@
  42fc4 44a410 4a0032 clearDepthBuffer
  42fe5 44a2c0 4a00da fillWindow
  43073 402ef0      - lineNothing
- 43078 402ef5      - lineLit
- 4331e 40319b      - linePerspective16
- 440a6 4036cf      - lineMaskedPerspective
- 4465a 403c83      - lineFog16
- 45a34 404420      - lineFogMasked
- 46255 404c41      - lineFogFlat
- 466b2 40509e      - lineSky16
- 46ef8 4058e4      - lineSky8
- 48234 405e7a      - lineMasked
- 484d9 405e8e      - lineMixed
- 487f3 405ea2      - lineDepth
- 48bf0 40629f      - lineDepthPerspective
- 492f1 4069a0      - lineShaded
- 4942d 406bac      - lineDepthShaded
- 49663 406de2      - lineFlat
- 496aa 406e40      - lineDepthFlat
+ 43078 402ef5 4a01e9 lineLit
+ 4331e 40319b 4a044c linePerspective16
+ 440a6 4036cf 4a1210 lineMaskedPerspective
+ 4465a 403c83 4a17e2 lineFog16
+ 45a34 404420 4a30d6 lineFogMasked
+ 46255 404c41 4a3925 lineFogFlat
+ 466b2 40509e 4a3f44 lineSky16
+ 46ef8 4058e4 4a47a6 lineSky8
+ 48234 405e7a 4a5b1a lineMasked
+ 484d9 405e8e 4a5e14 lineMixed
+ 487f3 405ea2 4a5f11 lineDepth
+ 48bf0 40629f 4a6b0d lineDepthPerspective
+ 492f1 4069a0 4a723f lineShaded
+ 4942d 406bac 4a7467 lineDepthShaded
+ 49663 406de2 4a76ac lineFlat
+ 496aa 406e40 4a770b lineDepthFlat
  4981c 406fda 4a7892 lineShadow
- 49867 406fbd      - drawSpan
+ 49867 406fbd 4a9581 drawSpan
  49940 42a140      - mountPods
  49a40 42a070      - openPodFile
  49b40 42a400      - podFileSize
@@ -652,6 +652,10 @@
      - 450030 49f4d0 closeVideo
      - 450050 49f4f0 placeMovie
      - 425860 482720 setMissionLevels
+ 4303f      - 4a0163 clearDepthRectangle
+ 43852      - 4a099e linePerspective32
+ 44df7      - 4a246b lineFog32
+ 4748e      - 4a4d58 lineSky32
  4c880      - 430fc0 readMacro
  4cba0      - 4311e0 freeNet
  4d280      - 432f20 trackPlayer
