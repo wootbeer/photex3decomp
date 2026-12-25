@@ -880,8 +880,9 @@ int allShotLight(void)
 /* The player's guns shoot straight ahead */
 void fireStraight(int kind, int speed, int model)
 {
-    int d;
     AIMED shot;
+    GUNS *w;
+    int d;
 
     shot.at.x = ship.x;
     shot.at.y = ship.y;
@@ -899,20 +900,20 @@ void fireStraight(int kind, int speed, int model)
     shot.m[7] = shipUpZ;
     shot.m[8] = shipForwardZ;
     d = fixMul(speed, frameTime);
-    if (chaseView) {
-        d = d / 2;
+    if (!chaseView) {
         shot.at.x -= fixMul(d, shipForwardX);
         shot.at.y -= fixMul(d, shipForwardY);
         shot.at.z -= fixMul(d, shipForwardZ);
     } else {
-        shot.at.x -= fixMul(d, shipForwardX);
-        shot.at.y -= fixMul(d, shipForwardY);
-        shot.at.z -= fixMul(d, shipForwardZ);
+        shot.at.x -= fixMul(d / 2, shipForwardX);
+        shot.at.y -= fixMul(d / 2, shipForwardY);
+        shot.at.z -= fixMul(d / 2, shipForwardZ);
     }
     shot.at.x += shipForwardX / 2;
     shot.at.y += shipForwardY / 2;
     shot.at.z += shipForwardZ / 2;
-    if (weapons[kind].guns == 1) {
+    w = &weapons[kind];
+    if (w->guns == 1) {
         otherWing = 1 - otherWing;
         if (otherWing) {
             shot.at.x += shipRightX / 2;
@@ -924,7 +925,7 @@ void fireStraight(int kind, int speed, int model)
             shot.at.z -= shipRightZ / 2;
         }
         addShot(&shot, model, speed, playerNumber, kind);
-    } else if (weapons[kind].guns == 2) {
+    } else if (w->guns == 2) {
         shot.at.x += shipRightX / 2;
         shot.at.y += shipRightY / 2;
         shot.at.z += shipRightZ / 2;
@@ -933,7 +934,7 @@ void fireStraight(int kind, int speed, int model)
         shot.at.y -= shipRightY;
         shot.at.z -= shipRightZ;
         addShot(&shot, model, speed, playerNumber, kind);
-    } else if (weapons[kind].guns == 4) {
+    } else if (w->guns == 4) {
         shot.at.x += (shipRightX + shipUpX) / 2;
         shot.at.y += (shipRightY + shipUpY) / 2;
         shot.at.z += (shipRightZ + shipUpZ) / 2;

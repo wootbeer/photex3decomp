@@ -81,7 +81,6 @@
 32d20 4425c0 readLevel
 33b20 420ea0 waitJoystickButton
 34230 434ac0 loadTunnelModels
-34ee0 4356b0 sectionMiddle
 34f70 435740 moveShipToTunnelStart
 34fc0 4357a0 drawDoorway
 35330 435bc0 drawClosedDoor
@@ -107,8 +106,10 @@
 374e0 4383b0 drawRightCrystal
 381c0 438df0 drawSection
 38500 4391c0 drawFarEnd
+38780 4394c0 length2d
 38f00 439eb0 tunnelPush
 398c0 43a510 drawMouthEnd
+3a550 43b010 writeTunnelList
 3a710 43b1a0 drawMouthBarrier
 3a830 43b350 addTunnel
 3afe0 43cea0 clipFaceLeft

@@ -114,10 +114,14 @@ void recolorTexture(char *name, PICTURE *t)
    Sixteen small ones share 64K. */
 int loadTexture(char *name)
 {
-    int n, x, y, i, j, r, g, b, size;
-    FILE *f;
+    int y, g, size;
+    unsigned char *q;
+    int b, i, r, j, row;
     char s[80];
-    unsigned char *p, *q;
+    FILE *f;
+    int n;
+    unsigned char *p;
+    int x;
 
     size = fileSize("art", name);
     f = openFile("art", name, "rb");
@@ -128,7 +132,7 @@ int loadTexture(char *name)
     if (size == 4096) {
         n = nextSmall;
         p = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
-        for (i = 0; i < 64; i++) {
+        for (row = 0; row < 64; row++) {
             fread(p, 1, 64, f);
             p += 256;
         }
@@ -157,14 +161,14 @@ int loadTexture(char *name)
             fread(textureRows, 256, 4, f);
             q = p;
             for (x = 0; x < 64; x++) {
-                r = 0;
-                g = 0;
                 b = 0;
+                g = 0;
+                r = 0;
                 for (j = 0; j < 4; j++)
                     for (i = 0; i < 4; i++) {
                         r += currentPalette[textureRows[x * 4 + i + j * 256]][0];
                         g += currentPalette[textureRows[x * 4 + i + j * 256]][1];
-                        b += currentPalette[textureRows[x * 4 + i + j * 256]][2];
+                        b += currentPalette[textureRows[x * 4 + i + 256 * j]][2];
                     }
                 *q++ = colorTable[r / 128][g / 128][b / 128];
             }

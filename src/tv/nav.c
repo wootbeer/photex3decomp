@@ -217,11 +217,14 @@ void checkGoal(void)
     VEC at;
     float fz;
     struct { VEC at, turn; int unknown[10]; } o;
-    int target, dx, heading, i, n;
-    GOAL *goal;
-    float fx, z2;
+    float z2;
+    int target;
+    float fx, fy;
     int d;
-    float fy;
+    GOAL *boss;
+    int dx;
+    GOAL *goal, *kill;
+    int heading, i, n;
 
     if (weapons[currentWeapon].have == -1)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
@@ -243,8 +246,8 @@ void checkGoal(void)
     if (keyN && developerFlag) {
         ship.x = p->at.x;
         ship.y = p->at.y;
-        ship.z = p->at.z;
         keyN = 0;
+        ship.z = p->at.z;
         if (p->kind == 0 || p->kind == 5) {
             nextGoal();
             p = &goals[currentGoal];
@@ -254,9 +257,10 @@ void checkGoal(void)
     switch (p->kind) {
     case 0:
         target = -1;
-        for (i = 0; i < goal->count; i++)
-            if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
-                target = goal->list[i];
+        kill = goal;
+        for (i = 0; i < kill->count; i++)
+            if (enemies[kill->list[i]].health > 0 && enemies[kill->list[i]].state != 301) {
+                target = kill->list[i];
                 break;
             }
         if (target == -1) {
@@ -273,16 +277,17 @@ void checkGoal(void)
         break;
     case 5:
         n = 0;
-        for (i = 0; i < goal->count2; i++)
-            if (enemies[goal->list2[i]].health > 0) {
+        boss = goal;
+        for (i = 0; i < boss->count2; i++)
+            if (enemies[boss->list2[i]].health > 0) {
                 n++;
-                target = goal->list2[i];
+                target = boss->list2[i];
             }
-        if (goal->count2 == 0 || n == 0)
-            target = goal->count;
+        if (boss->count2 == 0 || n == 0)
+            target = boss->count;
         else
-            enemies[goal->count].health = enemies[goal->count].startHealth;
-        if (target == goal->count && (enemies[goal->count].health <= 0 || enemies[goal->count].state == 301)) {
+            enemies[boss->count].health = enemies[boss->count].startHealth;
+        if (target == boss->count && (enemies[boss->count].health <= 0 || enemies[boss->count].state == 301)) {
             nextGoal();
             showMessage("Boss Destroyed", 65536);
             if (previousMusic[0]) {
@@ -292,7 +297,8 @@ void checkGoal(void)
             o.at.x = enemies[target].at.x;
             o.at.y = enemies[target].at.y;
             o.at.z = enemies[target].at.z;
-            explodeBig(&o.at, enemyTypes[enemies[target].type].size);
+            n = enemyTypes[enemies[target].type].size;
+            explodeBig(&o.at, n);
         } else {
             at.x = enemies[target].at.x;
             at.y = enemies[target].at.y;

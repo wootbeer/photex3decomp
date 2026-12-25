@@ -9,7 +9,6 @@
 1d910 42b7a0 pushMatrix
 1da00 42b880 popMatrix
 1db70 42b9d0 fixSqrt
-1dcb0 42bb80 unitVectorFloat
 1e4c0 42f6d0 clearObjects
 1fc70 4517b0 readModSample
 23de0 4062f0 resetSpawner
@@ -24,6 +23,8 @@
 2e740 483670 playSavedGame
 2e800 483740 askRestoreGame
 33b20 425c20 waitJoystickButton
+34c70 45d360 writeTunnel
+34ee0 45d5b0 sectionMiddle
 34f70 45d630 moveShipToTunnelStart
 34fc0 45d6a0 drawDoorway
 36800 45ee00 drawSlidingDoor

@@ -105,21 +105,23 @@ void placeRadar(void)
 
 void drawRadar(void)
 {
-    switch (cockpitMode) {
-    default:
+    int n;
+
+    if (cockpitMode != 1) {
+        if (cockpitMode == 2)
+            return;
         if (!longRangeRadar) {
-            drawCompassArrow(goalBearing);
+            n = goalBearing;
+            drawCompassArrow(n);
             placeRadar();
             drawRadarBlips();
             return;
         }
-    case 1:
-        placeRadar();
-        drawRadarBlips();
-        drawCompassArrow(goalBearing);
-    case 2:
-        break;
     }
+    placeRadar();
+    drawRadarBlips();
+    n = goalBearing;
+    drawCompassArrow(n);
 }
 
 /* A target on the map: hollow when it is higher than the player */

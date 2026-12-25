@@ -139,16 +139,23 @@ unsigned modelStructSize(int *p)
 
 BOX measureModel(int *model)
 {
-    BOX box;
-    int scale;
-    VEC *v;
-    float y, z;
-    int *p, maxX, minX, maxY;
-    float x;
-    int minZ, *m, minY, i;
     char s[80];
-    int maxZ;
+    int scale;
+    float halfZ;
+    int minZ, maxY;
+    float x;
+    int maxX, *c, i;
+    BOX box;
+    float halfY;
+    int *m;
+    float y;
+    VEC *v;
+    float halfX;
+    int *p, maxZ;
+    float z;
+    int minX, minY;
 
+    c = model;
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
         box = measureModel(m);
@@ -156,40 +163,39 @@ BOX measureModel(int *model)
         return box;
     }
     p = model + 2;
-    v = (VEC *)(model + 5);
-    if (model[0] != 20)
+    v = (VEC *)(p + 3);
+    if (c[0] != 20)
         fatalError("Unable to read magnify!");
-    scale = 0x7fffffff / model[1] * 2;
+    scale = 0x7fffffff / c[1] * 2;
     if (p[0] != 2) {
         sprintf(s, "Unable to read verticies in model!");
         fatalError(s);
     }
-    maxX = 0x80000000;
-    maxY = 0x80000000;
     maxZ = 0x80000000;
-    minX = 0x7fffffff;
-    minY = 0x7fffffff;
+    maxY = 0x80000000;
+    maxX = 0x80000000;
     minZ = 0x7fffffff;
-    x = 0;
-    y = 0;
+    minY = 0x7fffffff;
+    minX = 0x7fffffff;
     z = 0;
+    y = 0;
+    x = 0;
     for (i = 0; i < p[2]; i++) {
-        if (v->x > maxX)
-            maxX = v->x;
-        if (v->y > maxY)
-            maxY = v->y;
-        if (v->z > maxZ)
-            maxZ = v->z;
-        if (v->x < minX)
-            minX = v->x;
-        if (v->y < minY)
-            minY = v->y;
-        if (v->z < minZ)
-            minZ = v->z;
-        x += v->x;
-        y += v->y;
-        z += v->z;
-        v++;
+        if (v[i].x > maxX)
+            maxX = v[i].x;
+        if (v[i].y > maxY)
+            maxY = v[i].y;
+        if (v[i].z > maxZ)
+            maxZ = v[i].z;
+        if (v[i].x < minX)
+            minX = v[i].x;
+        if (v[i].y < minY)
+            minY = v[i].y;
+        if (v[i].z < minZ)
+            minZ = v[i].z;
+        x += v[i].x;
+        y += v[i].y;
+        z += v[i].z;
     }
     box.high.x = fixMul(maxX, scale);
     box.high.y = fixMul(maxY, scale);
@@ -212,10 +218,10 @@ BOX measureModel(int *model)
     box.half.z = abs(box.high.z);
     if (box.half.z < abs(box.low.z))
         box.half.z = abs(box.low.z);
-    x = box.half.x;
-    y = box.half.y;
-    z = box.half.z;
-    box.size = sqrt(x * x + y * y + z * z);
+    halfX = box.half.x;
+    halfY = box.half.y;
+    halfZ = box.half.z;
+    box.size = sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ);
     return box;
 }
 
@@ -311,17 +317,19 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
 /* The same for one with a texture */
 void setFaceNormalUV(VEC *vertices, POLYGON *f)
 {
-    int x, ax, ay, y, az;
-    VEC *c, *b;
-    int length;
+    int x;
+    VEC *b;
+    int by, ax, y;
     VEC *a;
-    int by, bz, z, bx;
+    int ay, az, length;
+    VEC *c;
+    int bz, z, bx;
 
     b = &vertices[f->v[3]];
-    a = &vertices[f->v[0]];
-    ax = b->x - a->x;
-    ay = b->y - a->y;
-    az = b->z - a->z;
+    c = &vertices[f->v[0]];
+    ax = b->x - c->x;
+    ay = b->y - c->y;
+    az = b->z - c->z;
     c = &vertices[f->v[6]];
     bx = c->x - b->x;
     by = c->y - b->y;
@@ -344,31 +352,28 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     y *= 2;
     z *= 2;
     a = &vertices[f->v[0]];
+    f->distance = a->z * z + (a->x * x + a->y * y);
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;
-    f->distance = a->x * x + a->y * y + a->z * z;
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *drawKeyframes(KEYFRAMES *k)
 {
+    int i;
     float u3;
-    int c, next, *q, f;
     VEC *v3;
-    int before;
-    float u2;
-    int *m, scale, a;
-    VEC *v2;
-    int t;
-    VEC *v0;
-    int j;
-    float u;
-    int b;
+    int a;
     VEC *v;
-    int n, i, *p, d;
-    VEC *v1, *to;
-    int after, size;
+    float u;
+    int size, *q, n, f, b, scale, next, *p, *m, before;
+    VEC *v0;
+    int j, d, c, t;
+    VEC *v1;
+    float u2;
+    VEC *v2, *to;
+    int after;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);
@@ -392,10 +397,9 @@ int *drawKeyframes(KEYFRAMES *k)
                 v = (VEC *)(k->frames[i] + 5);
                 q = k->frames[i] + 2;
                 for (j = 0; j < q[2]; j++) {
-                    v->x = fixMul(v->x, scale);
-                    v->y = fixMul(v->y, scale);
-                    v->z = fixMul(v->z, scale);
-                    v++;
+                    v[j].x = fixMul(v[j].x, scale);
+                    v[j].y = fixMul(v[j].y, scale);
+                    v[j].z = fixMul(v[j].z, scale);
                 }
             }
     }
@@ -427,7 +431,7 @@ int *drawKeyframes(KEYFRAMES *k)
     v2 = (VEC *)(k->frames[next] + 5);
     v3 = (VEC *)(k->frames[after] + 5);
     v0 = (VEC *)(k->frames[before] + 5);
-    for (i = 0; i < p[2]; i++) {
+    for (after = 0; after < p[2]; after++) {
         to->x = fixMul(v0->x, a) + fixMul(v1->x, b) + fixMul(v2->x, c) + fixMul(v3->x, d);
         to->y = fixMul(v0->y, a) + fixMul(v1->y, b) + fixMul(v2->y, c) + fixMul(v3->y, d);
         to->z = fixMul(v0->z, a) + fixMul(v1->z, b) + fixMul(v2->z, c) + fixMul(v3->z, d);

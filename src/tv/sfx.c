@@ -168,7 +168,8 @@ int playSoundAt(char *name, int channel, VEC *at)
         left = 0;
     voices[voice].volumes[0] = fixMul(right, soundVolume);
     voices[voice].volumes[1] = fixMul(left, soundVolume);
-    if (stereoFlag == 2) {
+    left = stereoFlag;
+    if (left == 2) {
         int front, back;
 
         a = v.z / 16384;

@@ -222,14 +222,12 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
 void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
-    int sinH, pitch;
-    double d;
-    int r21, r10, heading;
-    double e;
-    int cosH, r22, x, r11, r20, sinB, cosP, sinP, z, cosB, r00, r12, r01, y, r02;
+    int sinP, r21, cosH, cosP, r00, sinH, r20, heading, z, sinB, y;
+    float d;
+    int x, r01, r10;
+    int cosB, pitch, r11, r02, r22, r12;
 
     d = dirZ;
-    e = dirX;
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
     sViewZ[matrixDepth] = viewZ;
@@ -245,11 +243,11 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     s20[matrixDepth] = m20;
     s21[matrixDepth] = m21;
     s22[matrixDepth] = m22;
-    heading = atan2(e, d) / 3.1415926535 * 32768.0;
-    pitch = -atan2(dirY, d) / 3.1415926535 * 32768.0;
     x = viewX;
     y = viewY;
     z = viewZ;
+    heading = atan2(dirX, d) / 3.1415926535 * 32768.0;
+    pitch = -atan2(dirY, d) / 3.1415926535 * 32768.0;
     sinP = fixSin(pitch);
     cosP = fixCos(pitch);
     sinB = fixSin(0);

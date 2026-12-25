@@ -183,13 +183,16 @@ void playDemoKeys(int from, int to)
 /* One moment of a demo: the ship between the place before and the one after it */
 void playDemo(void)
 {
-    PLACE *from, *to;
-    int i, next, last, start, end, turn;
+    int start;
+    PLACE *to;
+    int i;
+    PLACE *from;
+    int next, last, keysTo, end, turn, k;
 
     next = -1;
-    for (i = 0; i < demoLength; i++)
-        if (demoTime < demoRecords[i].time && demoRecords[i].kind == 0) {
-            next = i;
+    for (k = 0; k < demoLength; k++)
+        if (demoRecords[k].time > demoTime && demoRecords[k].kind == 0) {
+            next = k;
             break;
         }
     if (next == -1) {
@@ -236,7 +239,8 @@ void playDemo(void)
     else
         keys[weaponKey] = 0;
     if (demoKeysTo != next) {
-        playDemoKeys(demoKeysFrom, demoKeysTo);
+        keysTo = demoKeysTo;
+        playDemoKeys(demoKeysFrom, keysTo);
         demoKeysFrom = demoKeysTo;
         demoKeysTo = next;
     }

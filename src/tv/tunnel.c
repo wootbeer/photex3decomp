@@ -186,10 +186,10 @@ void freeTunnelModels(void)
 /* Makes up a tunnel */
 void loadTunnelTextures(void)
 {
-    int i, j, x, y, kind, n, turn, texture;
+    int j, texture, kind, i, y, turn, n, k, x;
 
-    tunnelTextureCount = 8;
     kind = 0;
+    tunnelTextureCount = 8;
     sprintf(tunnelTextureList[0].name, "DOOR1X.RAW");
     for (i = 1; i < 8; i++)
         sprintf(tunnelTextureList[i].name, "TUNNEL%d.RAW", i);
@@ -198,90 +198,90 @@ void loadTunnelTextures(void)
     tunnelSections[0].y = 0x1000;
     tunnelSections[0].x2y2[0] = 0x2000;
     tunnelSections[0].x2y2[1] = 0x1000;
+    tunnelSections[0].endAngle1 = 0x12000;
     tunnelSections[0].radiusX1 = 0x1000;
     tunnelSections[0].radiusY1 = 0x1000;
     tunnelSections[0].startAngle1 = 0x2000;
-    tunnelSections[0].endAngle1 = 0x12000;
     tunnelSections[0].sideCount = 4;
     tunnelSections[0].wedge = 0;
     tunnelSections[0].rotationSpeed = 0;
-    for (i = 0; i < 4; i++)
-        tunnelSections[0].textures[i] = 0;
+    for (j = 0; j < 4; j++)
+        tunnelSections[0].textures[j] = 0;
     for (i = 1; i < tunnelLength; i++) {
-        tunnelSections[i].obstacle = 0;
-        tunnelSections[i].obstacleHealth = 65535;
-        tunnelSections[i].rotationSpeed = 0;
         tunnelSections[i].wedge = 0;
-        tunnelSections[i].flicker = 0;
+        tunnelSections[i].obstacleHealth = 65535;
         tunnelSections[i].lightSide = 0;
-        tunnelSections[i].intensity = 65535;
+        tunnelSections[i].rotationSpeed = 0;
         tunnelSections[i].ambient = 0x8000;
+        tunnelSections[i].intensity = 65535;
+        tunnelSections[i].flicker = 0;
+        tunnelSections[i].obstacle = 0;
     }
-    for (i = 1; i < tunnelLength; i++) {
+    for (k = 1; k < tunnelLength; k++) {
         x = fixMul(0x400, rand() - 0x4000);
         y = fixMul(0x400, rand() - 0x4000);
         if (!kind) {
             x = 0;
             y = 0;
         }
-        tunnelSections[i].x = tunnelSections[i - 1].x2y2[0];
-        tunnelSections[i].y = tunnelSections[i - 1].x2y2[1];
-        tunnelSections[i].x2y2[0] = tunnelSections[i].x + x * 2;
-        tunnelSections[i].x2y2[1] = tunnelSections[i].y + y * 2;
-        if (!(i & 15)) {
+        tunnelSections[k].x = tunnelSections[k - 1].x2y2[0];
+        tunnelSections[k].y = tunnelSections[k - 1].x2y2[1];
+        tunnelSections[k].x2y2[0] = tunnelSections[k].x + x * 2;
+        tunnelSections[k].x2y2[1] = tunnelSections[k].y + y * 2;
+        if (!(k & 15)) {
             kind = rand() / 0x2000;
-            tunnelSections[i].obstacle = 2;
+            tunnelSections[k].obstacle = 2;
             turn = 0x2000;
         }
-        if (!tunnelSections[i].obstacle) {
+        if (!tunnelSections[k].obstacle) {
             n = rand() / 0x800;
-            if (n == 1 && i < tunnelLength - 4) {
-                tunnelSections[i].obstacle = 4;
-                tunnelSections[i + 1].obstacle = 5;
-                tunnelSections[i + 2].obstacle = 4;
-                tunnelSections[i + 3].obstacle = 5;
+            if (n == 1 && k < tunnelLength - 4) {
+                tunnelSections[k].obstacle = 4;
+                tunnelSections[k + 1].obstacle = 5;
+                tunnelSections[k + 2].obstacle = 4;
+                tunnelSections[k + 3].obstacle = 5;
             }
-            if (n == 2 && i < tunnelLength - 4) {
-                tunnelSections[i].obstacle = 6;
-                tunnelSections[i + 1].obstacle = 7;
-                tunnelSections[i + 2].obstacle = 6;
-                tunnelSections[i + 3].obstacle = 7;
+            if (n == 2 && k < tunnelLength - 4) {
+                tunnelSections[k].obstacle = 6;
+                tunnelSections[k + 1].obstacle = 7;
+                tunnelSections[k + 2].obstacle = 6;
+                tunnelSections[k + 3].obstacle = 7;
             }
             if (n == 3)
-                tunnelSections[i].obstacle = 9;
+                tunnelSections[k].obstacle = 9;
             if (n == 4)
-                tunnelSections[i].obstacle = 8;
+                tunnelSections[k].obstacle = 8;
             if (n == 5)
-                tunnelSections[i].obstacle = 10;
+                tunnelSections[k].obstacle = 10;
             if (n == 6)
-                tunnelSections[i].obstacle = 11;
+                tunnelSections[k].obstacle = 11;
         }
         switch ((unsigned)kind) {
         case 0:
-            tunnelSections[i].sideCount = 4;
+            tunnelSections[k].sideCount = 4;
             turn += 0x1000;
             break;
         case 1:
-            tunnelSections[i].sideCount = 4;
+            tunnelSections[k].sideCount = 4;
             turn = 0x2000;
             break;
         case 2:
-            tunnelSections[i].sideCount = 6;
+            tunnelSections[k].sideCount = 6;
             turn = 0;
             break;
         case 3:
-            tunnelSections[i].sideCount = 8;
+            tunnelSections[k].sideCount = 8;
             turn = 0x1000;
             break;
         }
-        tunnelSections[i].startAngle1 = turn;
-        tunnelSections[i].endAngle1 = turn + 0x10000;
+        tunnelSections[k].startAngle1 = turn;
+        tunnelSections[k].endAngle1 = turn + 0x10000;
     }
     for (i = 0; i < tunnelLength; i++) {
         tunnelSections[i].radiusX1 = 0x400;
-        tunnelSections[i].radiusY1 = 0x400;
-        tunnelSections[i].radius2[0] = 0x400;
         tunnelSections[i].radius2[1] = 0x400;
+        tunnelSections[i].radius2[0] = 0x400;
+        tunnelSections[i].radiusY1 = 0x400;
         tunnelSections[i].startAngle2 = tunnelSections[i].startAngle1;
         tunnelSections[i].endAngle2 = tunnelSections[i].endAngle1;
         if (!(i & 15))
@@ -294,10 +294,10 @@ void loadTunnelTextures(void)
 
 void readTunnel(char *name, char *textures, int unused)
 {
-    int i;
+    FILE *g;
     SECTION *s;
+    int i, j;
     FILE *f;
-    int j;
 
     f = openFile("data", name, "rt");
     if (!f)
@@ -329,17 +329,17 @@ void readTunnel(char *name, char *textures, int unused)
     fclose(f);
     if (tunnelLength < 89)
         tunnelSections[tunnelLength] = tunnelSections[tunnelLength - 1];
-    f = openFile("data", textures, "rt");
-    if (!f)
+    g = openFile("data", textures, "rt");
+    if (!g)
         fatalError("Unable to open tunnel texture");
-    fscanf(f, "%d\n", &tunnelTextureCount);
+    fscanf(g, "%d\n", &tunnelTextureCount);
     for (i = 0; i < tunnelTextureCount; i++) {
         tunnelTextureList[i].changed = 0;
-        fscanf(f, "%s\n", tunnelTextureList[i].name);
+        fscanf(g, "%s\n", tunnelTextureList[i].name);
         for (j = 0; j < strlen(tunnelTextureList[i].name); j++)
             tunnelTextureList[i].name[j] = toupper(tunnelTextureList[i].name[j]);
     }
-    fclose(f);
+    fclose(g);
 }
 
 void writeTunnel(char *name, char *textures)

@@ -1,5 +1,6 @@
 # Made by matchwin.py. The same code from the same source: in tv, here, its name
 101f0 42bef0 freeTextureCache
+116d0 42c960 multiplyMatrices
 11810 42cab0 loadShipModel
 11920 42cb80 matrixToAngles
 12570 42dcd0 setShipMatrix
@@ -60,7 +61,6 @@
 32d20 43b790 readLevel
 331f0 43bd50 writeLevel
 34230 4318d0 loadTunnelModels
-34ee0 432210 sectionMiddle
 34f70 432290 moveShipToTunnelStart
 34fc0 4322e0 drawDoorway
 35330 432630 drawClosedDoor
@@ -86,9 +86,9 @@
 374e0 434650 drawRightCrystal
 381c0 434e90 drawSection
 38500 4351a0 drawFarEnd
+38780 435410 length2d
 38f00 435c00 tunnelPush
 398c0 4360c0 drawMouthEnd
-3a550 436990 writeTunnelList
 3a710 436ad0 drawMouthBarrier
 3a830 436c20 addTunnel
 3afe0 437f30 clipFaceLeft

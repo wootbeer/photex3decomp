@@ -575,16 +575,17 @@ void insertCallSign(char *s)
 int missionBriefing(void)
 {
     char picture[20];
-    int *model, kept, x, now, *loaded;
+    int kept, done, now, *loaded;
     char s[80], name[20];
-    TEXTURE t;
-    int lines, angle, done, size;
     NODE node;
+    TEXTURE t;
+    int lines, angle, x, size;
     FILE *f;
     int time, before, at[4];
     BOX b;
     int y;
     char *p;
+    int *model;
 
     if (!strcmp(briefingFile, "null.txt"))
         return 0;
@@ -607,23 +608,23 @@ int missionBriefing(void)
     loaded = model;
     b = measureModel(loaded);
     waitNoKey();
-    lightX = 0;
     lightY = -46333;
     kept = zoom;
-    lightZ = 46333;
+    lightX = 0;
     zoom = 65536;
+    lightZ = 46333;
     setWindow(80, 22, 239, 99);
     done = 0;
     lines = 8;
     time = 0;
     before = readTimer();
-    angle = 0;
     cameraHeading = 0;
+    angle = 0;
     cameraPitch = 0;
     cameraBank = 0;
     do {
         setWindow(80, 22, 239, 99);
-        time += frameTime;
+        time = time + frameTime;
         if (time > 0x2801) {
             rollBriefingText();
             lines++;
@@ -634,7 +635,7 @@ int missionBriefing(void)
                     x = 62;
                     y = 172;
                     p = fgets(s, 80, f);
-                    size -= strlen(s);
+                    size = size - strlen(s);
                     if (size <= 0)
                         p = 0;
                     if ((int)s[0] == '.') {
@@ -662,9 +663,9 @@ int missionBriefing(void)
         cameraHeading = -angle + 0xc000;
         eyeX = fixMul(b.size, fixCos(angle));
         eyeZ = fixMul(b.size, fixSin(angle));
+        viewC = lightZ;
         viewA = lightX;
         viewB = lightY;
-        viewC = lightZ;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         at[1] = 0;
         at[2] = 0;
@@ -691,8 +692,8 @@ int missionBriefing(void)
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
-        before = now;
         gameTime += frameTime;
+        before = now;
         if (keys[1])
             break;
         if (keys[59])

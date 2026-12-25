@@ -56,6 +56,12 @@ What the code shows of the options:
 - `(float)dx * (float)dx` with an `int dx` takes no place on the stack, a `float` local always does.
 - `y = 32; f(x, y); y = 48;` gives other registers than the constants in the calls, though the constants are still in the code.
 - The terms of a sum are worked out in the order they are written.
+- `float` variables that never leave the floating-point registers have places on the stack all the same. Unused places in the
+  frame mean separate `float` variables.
+- `v[i].x` in a loop keeps `v` in memory and loads a pointer of its own that runs along; `v->x; v++` does not.
+- A product written out twice (`sinC * sinA * sinB`) gives `fst; fmul`, one in a variable `fstp; fld`.
+- The order of a run of `a = 0; b = 0;` decides the registers of the constants.
+- A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files
 ------------

@@ -58,8 +58,8 @@ void drawShieldHit(void);
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
 {
+    float sinA, sinB, cosB, cosA, sinC, cosC;
     TEN out;
-    float sinC, cosC, t, sinB, sinA, cosA, cosB;
 
     sinA = sin(pitch / 32768.0 * PI);
     cosA = cos(pitch / 32768.0 * PI);
@@ -68,16 +68,14 @@ TEN anglesToMatrix(int pitch, int bank, int heading)
     sinC = sin(heading / 32768.0 * PI);
     cosC = cos(heading / 32768.0 * PI);
     out.kind = 0;
-    t = sinC * sinA;
-    out.m[0] = t * sinB + cosC * cosB;
-    out.m[1] = t * cosB + -cosC * sinB;
+    out.m[0] = sinC * sinA * sinB + cosC * cosB;
+    out.m[1] = sinC * sinA * cosB + -cosC * sinB;
     out.m[2] = sinC * cosA;
     out.m[3] = sinB * cosA;
     out.m[4] = cosB * cosA;
     out.m[5] = -sinA;
-    t = cosC * sinA;
-    out.m[6] = t * sinB + -sinC * cosB;
-    out.m[7] = t * cosB + sinB * sinC;
+    out.m[6] = cosC * sinA * sinB + -sinC * cosB;
+    out.m[7] = cosC * sinA * cosB + sinB * sinC;
     out.m[8] = cosC * cosA;
     return out;
 }
@@ -119,12 +117,12 @@ void freeShipModel(void)
 /* The three angles of a matrix */
 VEC matrixToAngles(TEN *t)
 {
-    int b, c;
-    float cosH;
-    int a;
-    float sinH, sinP, heading, pitch, bank;
+    int b;
+    float pitch, cosP, cosB, sinP, sinB, bank;
+    float cosH, sinH;
     VEC out;
-    float cosB, cosP, sinB;
+    int a;
+    float heading;
 
     sinP = -t->m[5];
     cosP = sqrt(1.0 - sinP * sinP);
@@ -166,11 +164,11 @@ VEC matrixToAngles(TEN *t)
     }
     a = pitch / PI * 32768.0;
     b = bank / PI * 32768.0;
-    c = heading / PI * 32767.0;
     out.x = a & 65535;
     out.x = out.x << 16 >> 16;
+    a = heading / PI * 32767.0;
     out.y = b & 65535;
-    out.z = c & 65535;
+    out.z = a & 65535;
     return out;
 }
 

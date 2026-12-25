@@ -191,7 +191,7 @@
  1daf0 4328f0      - distance
  1db70 432970 42b9d0 fixSqrt
  1dc30 432a10      - unitVector
- 1dcb0 432b10 42bb80 unitVectorFloat
+ 1dcb0 432b10      - unitVectorFloat
  1dd20 432c10 42bc40 pushMatrixToward
  1e3f0 445de0 42f4c0 initObjects
  1e400 445e00 42f4e0 resetObjects
