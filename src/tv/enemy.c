@@ -1105,8 +1105,13 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 
 void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period, dx, dy, dz;
     float d;
+    int speed;
+    int turn;
+    int period;
+    float dx;
+    float dy;
+    float dz;
 
     speed = t->frame + e->moreSpeed;
     turn = t->turnSpeed + e->moreTurn;
@@ -1117,7 +1122,7 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
     dx = DELTA(D_7cb04.x, e->at.x);
     dy = DELTA(D_7cb04.y, e->at.y);
     dz = DELTA(D_7cb04.z, e->at.z);
-    d = sqrt((float)dx * (float)dx + (float)dz * (float)dz);
+    d = sqrt(dx * dx + dz * dz);
     e->aim.z = atan2(dx, dz) / PI * 32768.0;
     e->aim.x = -atan2(dy, d) / PI * 32768.0;
     e->aim.y = 0;
@@ -1796,8 +1801,8 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
 
 void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period, dx, dy, dz;
-    float d;
+    int speed, turn, period;
+    float dx, dy, dz, d;
 
     if (!e->state)
         e->state = 100;
@@ -1815,7 +1820,7 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
     dx = DELTA(D_7cb04.x, e->at.x);
     dy = DELTA(D_7cb04.y, e->at.y);
     dz = DELTA(D_7cb04.z, e->at.z);
-    d = sqrt((float)dx * (float)dx + (float)dz * (float)dz);
+    d = sqrt(dx * dx + dz * dz);
     e->aim.z = atan2(dx, dz) / PI * 32768.0;
     e->aim.x = -atan2(dy, d) / PI * 32768.0;
     e->aim.y = 0;
@@ -1840,8 +1845,8 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
 
 void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, dx, dy, dz;
-    float d;
+    int speed, turn;
+    float x, y, z, d;
 
     e->isNear = 1;
     speed = t->frame + e->moreSpeed;
@@ -1849,12 +1854,12 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     e->home.x = e->target.x = e->at.x;
     e->home.y = e->target.y = e->at.y;
     e->home.z = e->target.z = e->at.z;
-    dx = DELTA(D_7cb04.x, e->at.x);
-    dy = DELTA(D_7cb04.y, e->at.y);
-    dz = DELTA(D_7cb04.z, e->at.z);
-    d = sqrt((float)dx * (float)dx + (float)dz * (float)dz);
-    e->aim.z = atan2(dx, dz) / PI * 32768.0;
-    e->aim.x = -atan2(dy, d) / PI * 32768.0;
+    x = DELTA(D_7cb04.x, e->at.x);
+    y = DELTA(D_7cb04.y, e->at.y);
+    z = DELTA(D_7cb04.z, e->at.z);
+    d = sqrt(x * x + z * z);
+    e->aim.z = atan2(x, z) / PI * 32768.0;
+    e->aim.x = -atan2(y, d) / PI * 32768.0;
     e->aim.y = 0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;

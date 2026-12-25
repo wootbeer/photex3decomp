@@ -15,6 +15,7 @@ void sub_49880(char *name)
 {
     VOLUME *v;
     FILE *f;
+    int n;
 
     printf("Mounting volume : %s\n", name);
     f = fopen(name, "rb");
@@ -24,8 +25,9 @@ void sub_49880(char *name)
     D_68a08++;
     strcpy(v->name, name);
     fread(&v->count, 1, 84, f);
-    v->files = malloc(v->count * sizeof(PODFILE));
-    fread(v->files, v->count, sizeof(PODFILE), f);
+    n = v->count;
+    v->files = malloc(n * sizeof(PODFILE));
+    fread(v->files, n, sizeof(PODFILE), f);
     fclose(f);
 }
 

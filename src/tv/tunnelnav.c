@@ -93,7 +93,9 @@ VEC sub_42160(VEC *from, VEC *to)
 
 void sub_42410(void)
 {
-    VEC to, from, move;
+    VEC from;
+    VEC to;
+    VEC move;
 
     from.x = D_7cb04.x;
     from.y = D_7cb04.y;
