@@ -193,11 +193,11 @@ void sub_42800(void)
     float len;
     int cosB, m7, pitch, m1, sinP;
     VEC v;
-    int cosP, m0, m3, m5;
+    int cosP, m6, m3, m5;
     SECTION *s;
     int m8, m4;
     VEC d;
-    int m6, sinB;
+    int m0, sinB;
 
     v.x = D_e450c[D_112d54].out.x;
     v.z = D_e450c[D_112d54].out.z;
@@ -279,7 +279,7 @@ void sub_42c30(void)
     VEC v, d, a;
     float len;
     SECTION *s;
-    int pitch, heading, oldX, oldY, oldZ, m1, m2, m3, m4, m5, m6, m7, m8, sinP, cosP, sinB, cosB, m0, sinH, cosH;
+    int pitch, m6, oldX, oldY, oldZ, heading, m2, m3, m4, sinB, m8, m7, m5, sinP, cosP, m1, cosB, m0, sinH, cosH;
 
     v.x = D_e450c[D_112d54].out.x;
     v.z = D_e450c[D_112d54].out.z;
@@ -314,7 +314,7 @@ void sub_42c30(void)
     D_7cfe8 = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
     D_7cfec = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
     sub_1d220(0, 0, 0, 0, 0, 0);
-    sub_1cd00(D_7cfe0 + pitch, D_7cfd8, D_7cfdc + heading);
+    sub_1cd00(pitch + D_7cfe0, D_7cfd8, heading + D_7cfdc);
     D_104e20 = 0;
     sub_18b20();
     sub_3c5b0();
