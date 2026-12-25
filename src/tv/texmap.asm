@@ -3,14 +3,14 @@
         .387
 
         extrn   depthBuffer:byte
-        extrn   depthRows:byte
+        extrn   depthLines:byte
         extrn   faceLight:byte
         extrn   fogTableEnd:byte
         extrn   fogTableNear:byte
         extrn   frameBuffer:byte
         extrn   lightTable:byte
         extrn   lineFunction:byte
-        extrn   mixTable:byte
+        extrn   mixedColors:byte
         extrn   penColor:byte
         extrn   rows:byte
         extrn   screenHeight:byte
@@ -185,7 +185,7 @@ clearDepthRectangle:
         shl     edx, 2
 L4305c:
         push    ecx
-        mov     edi, dword ptr depthRows[ebx*4]
+        mov     edi, dword ptr depthLines[ebx*4]
         add     edi, edx
         rep stosd
         pop     ecx
@@ -6644,7 +6644,7 @@ L484ef:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi], al
         inc     edi
         dec     dword ptr pixelsLeft
@@ -6659,7 +6659,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi], al
         mov     bl, dl
         add     edx, ebp
@@ -6668,7 +6668,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 1]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 1], al
         mov     bl, dl
         add     edx, ebp
@@ -6677,7 +6677,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 2]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 2], al
         mov     bl, dl
         add     edx, ebp
@@ -6686,7 +6686,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 3]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 3], al
         add     edi, 4
         sub     dword ptr pixelsLeft, 4
@@ -6698,7 +6698,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi], al
         mov     bl, dl
         add     edx, ebp
@@ -6707,7 +6707,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 1]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 1], al
         mov     bl, dl
         add     edx, ebp
@@ -6716,7 +6716,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 2]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 2], al
         mov     bl, dl
         add     edx, ebp
@@ -6725,7 +6725,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 3]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 3], al
         add     edi, 4
         sub     dword ptr pixelsLeft, 4
@@ -6737,7 +6737,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi], al
         mov     bl, dl
         add     edx, ebp
@@ -6746,7 +6746,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 1]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 1], al
         mov     bl, dl
         add     edx, ebp
@@ -6755,7 +6755,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 2]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 2], al
         mov     bl, dl
         add     edx, ebp
@@ -6764,7 +6764,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 3]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 3], al
         add     edi, 4
         sub     dword ptr pixelsLeft, 4
@@ -6776,7 +6776,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi], al
         mov     bl, dl
         add     edx, ebp
@@ -6785,7 +6785,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 1]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 1], al
         mov     bl, dl
         add     edx, ebp
@@ -6794,7 +6794,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 2]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 2], al
         mov     bl, dl
         add     edx, ebp
@@ -6803,7 +6803,7 @@ L485ca:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 3]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 3], al
         add     edi, 4
         jmp     near ptr L485ca
@@ -6817,7 +6817,7 @@ L48793:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi], al
         dec     dword ptr pixelsLeft
         jle     short L487ee
@@ -6828,7 +6828,7 @@ L48793:
         mov     al, byte ptr [ebx]
         adc     edx, 0
         mov     ah, byte ptr [edi + 1]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 1], al
         dec     dword ptr pixelsLeft
         jle     short L487ee
@@ -6836,7 +6836,7 @@ L48793:
         mov     bh, cl
         mov     al, byte ptr [ebx]
         mov     ah, byte ptr [edi + 2]
-        mov     al, byte ptr mixTable[eax]
+        mov     al, byte ptr mixedColors[eax]
         mov     byte ptr [edi + 2], al
 L487ee:
         pop     ebp
@@ -6860,7 +6860,7 @@ L48803:
         shr     eax, 10h
         shr     ecx, 10h
         sub     ecx, eax
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         inc     ecx
         add     ebx, eax
@@ -7235,7 +7235,7 @@ lineDepthPerspective:
 L48c00:
         shr     eax, 10h
         shr     ecx, 10h
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         sub     ecx, eax
         add     ebx, eax

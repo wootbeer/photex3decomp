@@ -852,7 +852,7 @@
 40186f lineMaskedPerspective
 404d4c lineDepthShaded
 40515d drawSpan
-496260 depthRows
+496260 depthLines
 49ee60 rows
 49fa60 lightTable
 4a0a60 depthBuffer
@@ -918,9 +918,9 @@
 4b5380 tunnelTextures
 4b5470 tunnelSquareCount
 4b5480 tunnelSquares
-4d5e10 clippedCount
+4d5e10 clippedCornerCount
 4d5e20 clippedFace
-4d6220 faceCorners
+4d6220 cornersToClip
 4d6230 faceToClip
 4d6630 faceClippedLeft
 4d6a30 leftCorners
@@ -1121,7 +1121,7 @@
 440c61 _fscanf
 440eec _printf
 48f040 shadowPicture
-495e60 bigFontWidths
+495e60 bigWidths
 496e60 colorTable
 4a0a64 bigFont
 4a2220 colorMap
@@ -1129,7 +1129,7 @@
 4b2690 previousMusic
 4b26a4 goalCount
 4b26f0 goals
-4b3b70 groundTextureList
+4b3b70 groundTextureTable
 4b5500 groundHeightSpace
 4c5500 groundTextureSpace
 4d5500 objectSquares
@@ -1157,8 +1157,8 @@
 5239e0 edges
 523c60 polygonCount
 523c64 edgeCount
-523c68 lastLine
-523c6c firstLine
+523c68 lastScanline
+523c6c firstScanline
 523c70 lineCount
 523c78 modelVertices
 523c80 faceVertices

@@ -1,10 +1,10 @@
 #include "game.h"
-
+#include "double.h"
 /* declared by address */
-extern int lineCount, polygonCount, lastLine, edgeCount, firstLine;
 
 typedef struct { int edge[10]; } SHADOW;
-extern SHADOW edges[];
+SHADOW edges[16];
+int lineCount, polygonCount, lastScanline, edgeCount, firstScanline;
 
 SHADOW *findEdge(int n, SHADOW *not);
 void drawSpan(SHADOW *right, int y, SHADOW *left);
@@ -32,10 +32,10 @@ void addEdge(VERTEX *a, VERTEX *b)
         e = &edges[edgeCount];
         e->edge[0] = top;
         e->edge[1] = bottom;
-        if (top < firstLine)
-            firstLine = top;
-        if (bottom > lastLine)
-            lastLine = bottom;
+        if (top < firstScanline)
+            firstScanline = top;
+        if (bottom > lastScanline)
+            lastScanline = bottom;
         e->edge[2] = a->sx;
         e->edge[6] = a->texture[0];
         e->edge[8] = a->texture[1];
@@ -79,18 +79,18 @@ void drawPolygon(VERTEX *v, int n)
             p->sx = mulDiv(p->x, scaleX, p->z) + centerX;
             p->sy = mulDiv(p->y, scaleY, p->z) + centerY;
         }
-    firstLine = screenHeight;
-    lastLine = 0;
+    firstScanline = screenHeight;
+    lastScanline = 0;
     edgeCount = 0;
     for (i = 0; i < n; i++)
         addEdge(&v[i], &v[i + 1 < n ? i + 1 : 0]);
-    l = findEdge(firstLine, 0);
+    l = findEdge(firstScanline, 0);
     if (!l)
         return;
-    r = findEdge(firstLine, l);
+    r = findEdge(firstScanline, l);
     if (!r)
         return;
-    y = firstLine;
+    y = firstScanline;
     for (;; y++) {
         if (y >= l->edge[1]) {
             l->edge[0] = -1;

@@ -8,7 +8,7 @@ void writeTextureAnim(char *name);
 void restoreTextures(void);
 void animateTextures(void);
 
-extern GROUNDTEXTURE tunnelTextureList[], groundTextureList[];
+extern GROUNDTEXTURE tunnelTextureList[], groundTextureTable[];
 extern int tunnelTextureCount, groundTextureCount, textureAnimCount, inTunnel;
 
 /* Finds the texture each of them changes */
@@ -22,7 +22,7 @@ void findAnimatedTextures(void)
         p = tunnelTextureList;
         count = &tunnelTextureCount;
     } else {
-        p = groundTextureList;
+        p = groundTextureTable;
         count = &groundTextureCount;
     }
     for (i = 0; i < textureAnimCount; i++) {
@@ -80,7 +80,7 @@ void restoreTextures(void)
     if (inTunnel == 1)
         p = tunnelTextureList;
     else
-        p = groundTextureList;
+        p = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
         n = textureAnims[i].texture;
         if (n != -1)
@@ -97,7 +97,7 @@ void animateTextures(void)
     if (inTunnel == 1)
         p = tunnelTextureList;
     else
-        p = groundTextureList;
+        p = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
         t = &textureAnims[i];
         n = t->texture;

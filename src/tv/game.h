@@ -25,10 +25,8 @@ extern int airShadowFlag, aspectRatio, autoLevel, briefingFlag, buttonFire, butt
 extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag, musicFlag, soundFlag, cinemaFlag, mouseControl;
 extern int gamePIXX, gamePIXY, boomZoom;
 
-extern int frameTime, objectCount;
-extern unsigned char *rows[];           /* the lines of the screen */
+extern int frameTime;
 extern int screenWidth, screenHeight;            /* its size */
-extern unsigned char lightTable[4096];     /* light table: [light][colour] */
 extern int eyeX, eyeY, eyeZ;   /* where the camera is */
 extern VEC ship;                     /* where the player is */
 
@@ -37,7 +35,6 @@ typedef struct {
     void *used;                         /* the samples */
     int at, step, instrument, rate, volume, size, loop, control[4], volumes[4];     /* at, step: 24.8 */
 } VOICE;
-extern VOICE voices[12];
 
 FILE *openFile(char *directory, char *name, char *mode);
 int *loadModel(char *name);

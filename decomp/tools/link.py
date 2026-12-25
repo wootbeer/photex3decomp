@@ -3,6 +3,7 @@
     python decomp/tools/link.py                  every object file is a stand-in, made from the bytes of your GAME.EXE
     python decomp/tools/link.py sky.c mouse.c    these are what the compiler makes of src/tv
     python decomp/tools/link.py ready            so are all files whose functions are all the program's
+    python decomp/tools/link.py ready --whole    and the complete file, with what isn't in our sources from your GAME.EXE
 
 A stand-in has the code, the values and the fixups of its part of the program (objects.txt, data.txt), so the link
 shows what is right about the borders, the options and the libraries, and our own files can take the places one by one.
@@ -160,7 +161,7 @@ class Program:
                 while b > fixed and not self.code[b - 1 - self.code_base]:
                     b -= 1
             size[s] = a, b
-            out.append(record(0x99, bytes([0x69 if s == '_TEXT' else 0xa9]) + struct.pack('<I', b - a) + index(7 + n)
+            out.append(record(0x99, bytes([0x69 if s == '_TEXT' or s == '_BSS' and not (a - data.SEGMENTS['_BSS'][0]) % 16 else 0xa9]) + struct.pack('<I', b - a) + index(7 + n)
                               + index({'_TEXT': 2, '_BSS': 4}.get(s, 3)) + index(1)))
         out += [record(0x9a, b'\x06' + b''.join(b'\xff' + bytes([i]) for i in (2, 3, 4, 5))), record(0x9a, b'\x05')]
 
@@ -300,8 +301,49 @@ def pages(exe):
     return out
 
 
-def compare(ours, exe):
+def gaps(program, image, base):
+    """The bytes of CONST that nothing uses: behind a string or a double, up to a multiple of 4"""
+    start, end = data.layout()['CONST'][0][0], data.layout()['_DATA'][0][0]
+    out = {x for x in range(start, end) if 0 in image[x - base & ~3:x - base]}
+    for q, t in program.exe.fixups.items():
+        i = next((program.map.ins[k] for k in range(q - 3, q) if k in program.map.ins), None)
+        if start <= t < end and i and i.mnemonic[0] == 'f' and 'qword' in i.op_str:
+            out -= set(range(t, t + 8))
+            out |= set(range(t + 8, t + 11 & ~3))
+    return out - {q + k for q in program.exe.fixups for k in range(4)}
+
+
+def whole(program, ours, names):
+    """The complete file: our program, and from the user's GAME.EXE what isn't in the sources"""
     from le import LE
+    exe, path = program.exe, os.path.join(photex.ROOT, 'build', 'tv', 'GAME.EXE')
+    mine, out = LE(os.path.join(photex.ROOT, 'build', 'tv', 'vox.exe')), bytearray(ours)
+    code = -(-mine.objects[0][2] // mine.page_size)
+    base, image, _ = mine.objects[1]
+    fill = [x for x in gaps(program, image, base) if image[x - base] != exe.objects[1][1][x - base]]
+    for x in fill:
+        out[mine.page_base + code * mine.page_size + x - base] = exe.objects[1][1][x - base]
+    extender = exe.data[:len(exe.data) - len(ours)]
+    others = {f: sum(b - a for s in ('_TEXT', 'CONST', '_DATA') for a, b in [program.parts[s].get(f, (0, 0))])
+              for f in program.files if f not in names}
+    print('\nWith what is not in the sources, from your GAME.EXE: build/tv/GAME.EXE')
+    print('  %7d bytes of DOS/4GW Professional, in front of the program' % len(extender))
+    print('  %7d bytes behind strings, which nothing reads' % len(fill))
+    for f in names:
+        for n in CONTENT.get(f, ()):
+            a = program.symbols[n]
+            print('  %7d bytes of %s' % (min(b for b in program.symbols.values() if b > a) - a, n))
+    if others:
+        print('  %7d bytes of the %d object files that are not ours: %s' % (sum(others.values()), len(others), ' '.join(others)))
+    with open(path, 'wb') as f:
+        f.write(extender + bytes(out))
+    wrong = sum(x != y for x, y in zip(extender + bytes(out), exe.data)) + abs(len(extender) + len(out) - len(exe.data))
+    print('THE SAME as your GAME.EXE, byte for byte' if not wrong else '%d bytes of the file differ from your GAME.EXE' % wrong)
+
+
+def compare(ours, program):
+    from le import LE
+    exe = program.exe
     begin = len(exe.data) - len(ours)
     whole = exe.data[begin:] if begin >= 0 else b''
     path = os.path.join(photex.ROOT, 'build', 'tv', 'vox.exe')
@@ -313,11 +355,9 @@ def compare(ours, exe):
     for s, starts in data.layout().items():
         places[1] += [(a, f) for a, f in starts]
     places[1].sort()
-    strings = [data.layout()[s] for s in ('CONST',)][0]
     for (base, a, size), (_, b, size2), where in zip(mine.objects, exe.objects, places):
         wrong = [base + i for i, (x, y) in enumerate(zip(a, b)) if x != y]
-        # behind the 0 of a string, up to a multiple of 4, lies what was in the compiler's memory
-        filling = [x for x in wrong if strings[0][0] <= x < data.layout()['_DATA'][0][0] and 0 in a[x - base & ~3:x - base]]
+        filling = set(wrong) & gaps(program, a, base) if where is places[1] else set()
         print('object at %x: %d bytes, the game has %d; %d differ%s' % (
             base, size, size2, len(wrong), ', %d of them filling behind strings' % len(filling) if filling else ''))
         pointers = {q + k: q for q in exe.fixups for k in range(4)} if len(wrong) > len(filling) else {}
@@ -358,7 +398,7 @@ def main():
         assembled.add(os.path.basename(p)[:-4])
     program = Program(modules, assembled)
     objects = {f: [program.stand_in(f)] for f in program.files}
-    names = [os.path.splitext(os.path.basename(p))[0] for p in sys.argv[1:]]
+    names = [os.path.splitext(os.path.basename(p))[0] for p in sys.argv[1:] if p != '--whole']
     if names == ['ready']:
         names = [f for f in program.files if f in modules and program.sources[f] == {f} and not program.differ(f)]
     for n in names:
@@ -370,7 +410,9 @@ def main():
     bad = [line for line in said.splitlines() if 'undefined' in line or 'rror' in line or 'arning' in line]
     if bad or exe is None:
         raise SystemExit('\n'.join(bad[:30] or [said[-1000:]]))
-    compare(exe, program.exe)
+    compare(exe, program)
+    if '--whole' in sys.argv:
+        whole(program, exe, names)
 
 
 if __name__ == '__main__':

@@ -928,6 +928,7 @@ tv 81c3c cheatPossible (sure): for each cheat code: the keys typed so far fit it
 tv 81cb4 buttonKeys (sure): the keys that the mouse buttons can stand for
 tv 81ccc debugText (likely): printed by the debug display
 tv 81d1c shipMatrix (sure): float
+tv 81d44 unusedShip3 (guess): nothing uses it; the place between its neighbours
 tv 81d4c rollRightHeld (sure): how long the key is down, to 65536
 tv 81d50 leftHeld (sure): its code
 tv 81d54 rollLeftHeld (sure): its code
@@ -935,17 +936,18 @@ tv 81d58 rightHeld (sure): its code
 tv 81d5c shipFalling (sure): the ship is hit and falls
 tv 81d60 upHeld (sure): its code
 tv 81d64 downHeld (sure): its code
-tv 82974 mixTable (sure): .mix
-tv 92974 depthRows (sure): rows of the depth buffer
+tv 82974 mixedColors (sure): .mix
+tv 92974 depthLines (sure): rows of the depth buffer
 tv 93574 lightTable (sure): [light][colour]
 tv 94574 fogTableNear (likely): the first 256 bytes before fogTable
 tv 94674 fogTable (sure): [16][256]
 tv 95674 fogTableEnd (likely): a copy after it
-tv 95774 bigFontWidths (sure): font.ndx
+tv 95774 bigWidths (sure): font.ndx
 tv 95b74 plainTable (likely): identity table of 256 bytes
+tv 95c74 unusedLetters (guess): nothing uses it; the place between its neighbours
 tv 95d24 colorMap (sure): vga.act's colours in the level's palette
 tv 95e24 colorTable (sure): nearest palette colour of a 15-bit rgb
-tv 9de24 bigFontLetters (sure): where each letter begins
+tv 9de24 bigFontPictures (sure): where each letter begins
 tv 9e224 frameBufferMemory (sure): DOS memory of the frame buffer
 tv 9e228 depthBuffer (sure): its code
 tv 9e22c bigFont (sure): font.bin
@@ -971,6 +973,7 @@ tv ad94c afterburnerVoice (sure): its code
 tv ad950 partModels (sure): its code
 tv ad964 fireballModel (sure): fireball.bin
 tv ad968 missileModel (sure): bradmis.bin
+tv ad96c unusedWeapon1 (guess): nothing uses it; the place between its neighbours
 tv ad970 currentWeapon (sure): its code
 tv ae3d4 shadowPicture (sure): 64x64
 tv af3d4 shadows (sure): its code
@@ -978,25 +981,25 @@ tv b46d4 shadowCount (sure): its code
 tv b46dc cameraColumn (likely): the camera's square on the map
 tv b46e0 cameraRow (likely): its code
 tv b46e4 voices (sure): the 12 sounds playing; is VOICE array
-tv b49e4 volumeTable (sure): [volume][sample]
+tv b49e4 volumeLookup (sure): [volume][sample]
 tv bc9e4 instruments (sure): its code
 tv bcebc modPatterns (sure): its code
 tv bd0bc modOrder (sure): its code
 tv bd2bc modName (sure): its code
 tv bd2d0 songLength (sure): its code
 tv bd2d4 patternCount (sure): its code
-tv bd2d8 instrumentCount (sure): 31 or 15
+tv bd2d8 instrumentsUsed (sure): 31 or 15
 tv bd2dc modTick (sure): tick within the row
 tv bd2e0 modSamples (sure): its code
-tv bd35c patternsStart (sure): offset of patterns in the file
+tv bd35c patternsOffset (sure): offset of patterns in the file
 tv bd360 orderStart (sure): offset of the order list
-tv bd364 songPosition (sure): its code
+tv bd364 songAt (sure): its code
 tv bd368 songRow (sure): its code
 tv bd36c songTitle (sure): its code
-tv bd388 digpakPending (sure): its code
+tv bd388 pendingAt (sure): its code
 tv bd38c digpakSound (sure): sound structure for the driver
-tv bd390 digpakSoundMemory (sure): its code
-tv bd394 mixBufferAt (sure): its code
+tv bd390 digpakDosMemory (sure): its code
+tv bd394 mixPosition (sure): its code
 tv bd398 mixBuffer (sure): "Out of mixBuffer memory!"
 tv bd39c soundBufferHalf (sure): its code
 tv bd3a0 digpakSemaphore (sure): its code
@@ -1020,8 +1023,8 @@ tv db184 compassModel (sure): navtarg.bin
 tv db194 mouseQueue (sure): the last 32 presses: x, y, buttons, movement
 tv db414 mouseMoveY (likely): its code
 tv db418 mouseMoveX (likely): its code
-tv db41c mouseWidth (likely): its code
-tv db420 mouseHeight (likely): its code
+tv db41c mouseLimitX (likely): its code
+tv db420 mouseLimitY (likely): its code
 tv db424 textLines (sure): of the file rolled over the picture
 tv dbd84 textLineCount (sure): its code
 tv dbd94 missionTitles (sure): its code
@@ -1039,6 +1042,7 @@ tv ddde4 missionCount (sure): first number in mission.ini
 tv ddde8 missionNumber (sure): the chosen one
 tv dddec saveListX (sure): where the descriptions of the saves are drawn
 tv dddf0 saveListY (sure): its code
+tv dddf4 unusedMission (guess): nothing uses it; the place between its neighbours
 tv dddf8 newHighScore (sure): set if the pilot is the first
 tv dddfc highScoreRank (sure): place among the five, -1 none
 tv dde00 levelNumber (sure): index of the current level
@@ -1055,23 +1059,8 @@ tv e3504 menuBackground (sure): its code
 tv e3508 menuItemCount (sure): its code
 tv e350c menuChoice (sure): its code
 tv e3510 menuTitle (sure): its code
+tv e3514 unusedMenu (guess): nothing uses it; the place between its neighbours
 tv e3544 currentLevel (sure): its code
-tv e3750 levelPowerUps (sure): currentLevel.names[12]
-tv e3778 levelTextureAnims (sure): names[13]
-tv e37c8 levelLightX (sure): its code
-tv e37cc levelLightY (sure): its code
-tv e37d0 levelLightZ (sure): its code
-tv e37d4 levelAmbientLight (sure): its code
-tv e37d8 bossLightX (sure): F!Zone: "Enter new boss light vector"; light under a ceiling
-tv e37dc bossLightY (sure): the same
-tv e37e0 bossLightZ (sure): the same
-tv e37e4 bossAmbientLight (sure): F!Zone: "Enter new boss ambient light"
-tv e37e8 fogColor (sure): passed to buildFogTable
-tv e37ec missionFilm (sure): story[0], played before a mission
-tv e3814 endFilm (sure): story[1]
-tv e383c storyFilm (sure): story[2], played before missionFilm without music
-tv e3864 storyText (sure): story[3]
-tv e388c endStoryText (sure): story[4]
 tv e38b4 mouthTextures (sure): its code
 tv e44b4 tunnelsFound (sure): "Tunnels found : %d%%"
 tv e44dc tunnelFiles (likely): e450c less 48: the record from its name on
@@ -1093,13 +1082,14 @@ tv 101794 faceClippedBottom (likely): its code
 tv 101b94 faceClippedLeft (sure): its code
 tv 102394 faceClippedRight (sure): its code
 tv 102794 clippedFace (sure): the corners after clipping
-tv 102b94 faceCorners (sure): number before clipping
-tv 102b9c clippedCount (sure): its code
+tv 102b94 cornersToClip (sure): number before clipping
+tv 102b98 unusedClip (guess): nothing uses it; the place between its neighbours
+tv 102b9c clippedCornerCount (sure): its code
 tv 102ba0 rightCorners (likely): its code
 tv 102ba4 bottomCorners (likely): its code
 tv 102ba8 leftCorners (likely): its code
 tv 102bac objectSquares (sure): its code
-tv 1033ac groundTextureList (sure): names from the .tex file
+tv 1033ac groundTextureTable (sure): names from the .tex file
 tv 104bac tunnelSquares (sure): where they are
 tv 104c24 tunnelTextures (sure): the ground at the tunnels' mouths
 tv 104d14 groundColors (sure): first pixel of each texture, for the map
@@ -1113,9 +1103,9 @@ tv 104e2c groundHeights (sure): its code
 tv 104e34 edges (sure): its code
 tv 1050b4 lineCount (sure): drawn lines, a statistic
 tv 1050b8 polygonCount (sure): drawn polygons, a statistic
-tv 1050bc lastLine (sure): its code
+tv 1050bc lastScanline (sure): its code
 tv 1050c0 edgeCount (sure): its code
-tv 1050c4 firstLine (sure): its code
+tv 1050c4 firstScanline (sure): its code
 tv 1050d4 goalText (sure): "Current objective : %s"
 tv 1050fc weaponText (sure): its code
 tv 105124 goals (sure): the .nav file's points
@@ -1130,8 +1120,10 @@ tv 106f64 powerUpModels (sure): its code
 tv 1070f4 powerUpCount (sure): its code
 tv 107104 textureAnims (sure): its code
 tv 109904 textureAnimCount (sure): its code
+tv 109908 unusedAnim (guess): nothing uses it; the place between its neighbours
 tv 109994 demoLevel (likely): second line of a demo file
 tv 1099bc demoRecords (sure): its code
+tv 1129bc unusedDemo2 (guess): nothing uses it; the place between its neighbours
 tv 1129e4 outsideLevel (sure): the level kept while in a tunnel
 tv 112d54 tunnelNumber (sure): the tunnel entered
 tv 112d64 pods (sure): its code
@@ -1165,11 +1157,12 @@ tv 114394 netLevelNumber (sure): multi%d.lvl
 tv 114398 consolePlayer (sure): "COMMIT: consoleplayer=%ld"
 tv 11439c commitPlayers (sure): its code
 tv 1143a0 packetFrom (sure): player who sent it
-tv 1143a4 packetSize (sure): its code
+tv 1143a4 packetBytes (sure): its code
 tv 1143a8 packetBad (sure): checksum wrong
-tv 1143ac receivedPacket (sure): its code
+tv 1143ac receivedData (sure): its code
 tv 1143b0 commit (sure): what COMMIT shares
 tv 1143b4 commitRegs (sure): its code
+tv 1143d0 unusedAnswer (guess): nothing uses it; the place between its neighbours
 
 # Fields of TV's structures
 ENEMYTYPE in enemy.c simpleModel (sure): F!Zone enemy editor: "E. Simple model file"; drawn when it is far, and for a ruin

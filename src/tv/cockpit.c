@@ -1,6 +1,10 @@
 #include "game.h"
-
+char goalCode[80];
+unsigned char cockpitPicture[20480];
+struct { int start, end; } cockpitSpans[200];
 /* declared by address */
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
 extern int goalCount, currentGoal, playerCount, penColor, currentWeapon;
 void loadPalette();
 void drawLine();
@@ -10,16 +14,13 @@ void askClear();
 void copyCockpit();
 int textWidth();
 void freeCockpit();
-
-extern struct { int start, end; } cockpitSpans[];
-extern unsigned char cockpitPicture[], *frameBuffer;
-
-extern char keys[128], goalText[], goalCode[], *weaponNames[], *weaponCodes[];
+extern unsigned char *frameBuffer;
+extern char keys[128], goalText[], *weaponNames[], *weaponCodes[];
 extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
-extern struct { int ammo, guns; } weapons[23];
-extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight, viewBottom,
-    invincibleTime, invisibleTime;
+extern struct { int ammo, guns; } weapons[24];
+extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight,
+    viewBottom, invincibleTime, invisibleTime;
 int squareNumber();
 void copyCockpitDouble(void);
 
@@ -149,7 +150,7 @@ void copyCockpitDouble(void)
 {
     int i;
     unsigned char *from;
-    unsigned short c;
+    unsigned char c;
     int start;
     unsigned short *to;
     int n;
@@ -158,7 +159,8 @@ void copyCockpitDouble(void)
         start = cockpitSpans[i].start;
         n = cockpitSpans[i].end - start;
         if (n) {
-            from = cockpitPicture + start;
+            from = cockpitPicture;
+            from += start;
             to = (unsigned short *)(frameBuffer + start * 2);
             while (n > 0) {
                 c = *from++;
@@ -189,10 +191,7 @@ void drawNavCode(void)
     char s[80];
 
     if (!cockpitMode) {
-        if (screenWidth == 320)
-            copyCockpit();
-        else
-            copyCockpitDouble();
+        drawCockpitPicture();
         switch (goals[currentGoal].kind) {
         case 0:
             strcpy(goalCode, "TGT");

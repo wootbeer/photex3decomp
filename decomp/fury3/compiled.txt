@@ -149,8 +149,11 @@
 1f690 41aec0 fatalError
 1f720 41af00 openFile
 1fa80 41b1b0 endProgram
+1fb80 42b0a0 noteName
 1fbf0 42b120 freeMod
 1fc70 42b190 readModSample
+20100 42b680 startMusic
+201c0 42b740 tunePeriod
 218b0 42d1f0 stopVoices
 22c60 40bd90 initEnemies
 22cc0 40be00 modelIndex
@@ -233,7 +236,6 @@
 2c810 4225a0 lowMemoryNoMusic
 2c9f0 4248b0 showFloat
 2cbe0 424b70 showMessage
-2cd20 424d20 drawTimedMessage
 2cd70 424df0 resetView
 2e740 4269b0 playSavedGame
 2e800 426ab0 askRestoreGame
@@ -361,7 +363,6 @@
 42bc0 423a30 checkTunnelEnd
 42bf0 423a60 checkTunnels
 49c40 446ee0 recolorPicture
-4a130 447610 briefMission
 4aeb0 448700 insertCallSign
 4bbb0 449410 playEndFilm
 4bbf0 449450 typeStory

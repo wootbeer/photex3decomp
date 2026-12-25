@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int faceCorners, clippedCount, rightCorners, bottomCorners, leftCorners;
+extern int cornersToClip, clippedCornerCount, rightCorners, bottomCorners, leftCorners;
 
 void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
 {
@@ -99,9 +99,9 @@ void clipFaceRight(void)
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < faceCorners; i++) {
+    for (i = 0; i < cornersToClip; i++) {
         j = i + 1;
-        if (j == faceCorners)
+        if (j == cornersToClip)
             j = 0;
         a = &faceToClip[i];
         b = &faceToClip[j];
@@ -229,20 +229,20 @@ void clipFaceTop(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            clippedFace[clippedCount] = *a;
-            clippedCount++;
+            clippedFace[clippedCornerCount] = *a;
+            clippedCornerCount++;
             break;
         case 1:
-            clipTop(b, a, &clippedFace[clippedCount]);
-            clippedCount++;
-            clippedFace[clippedCount] = *b;
-            clippedCount++;
+            clipTop(b, a, &clippedFace[clippedCornerCount]);
+            clippedCornerCount++;
+            clippedFace[clippedCornerCount] = *b;
+            clippedCornerCount++;
             break;
         case 2:
-            clippedFace[clippedCount] = *a;
-            clippedCount++;
-            clipTop(a, b, &clippedFace[clippedCount]);
-            clippedCount++;
+            clippedFace[clippedCornerCount] = *a;
+            clippedCornerCount++;
+            clipTop(a, b, &clippedFace[clippedCornerCount]);
+            clippedCornerCount++;
             break;
         case 3:
             break;

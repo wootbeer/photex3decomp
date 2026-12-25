@@ -1,11 +1,11 @@
 #include "game.h"
 
 /* declared by address */
+extern VOICE voices[12];
 extern VEC velocity;
-extern int chaseView, developerFlag, inTunnel, ceilingFlag, skyHeight, demoRecording, typingMessage, playerNumber, playerCount,
-    shipPitch, shipBank, shipHeading, shipRightX, shipUpX, shipForwardX, shipRightY, shipUpY, shipForwardY, shipRightZ,
-    shipUpZ, shipForwardZ, netGame, weaponButton, fireButton, shield, cameraHeading, cameraPitch, weaponBefore, fireClock,
-    currentWeapon, enemyCount;
+extern int chaseView, developerFlag, inTunnel, ceilingFlag, skyHeight, demoRecording, typingMessage, playerNumber,
+    playerCount, shipPitch, shipBank, shipHeading, shipRightX, shipUpX, shipForwardX, shipRightY, shipUpY, shipForwardY,
+    shipRightZ, shipUpZ, shipForwardZ, netGame, weaponButton, fireButton, shield, cameraHeading, cameraPitch, enemyCount;
 void addObject();
 int playSoundAt();
 void popMatrix();
@@ -30,6 +30,7 @@ void addFlashes();
 void addPart();
 void moveParts();
 void addPuffs();
+void stopAfterburner();
 
 typedef struct {
     int time;
@@ -43,34 +44,25 @@ typedef struct {
     int turnAndMatrix[13];
 } PLACE;
 
-extern PUFF puffs[8];
-
-extern int afterburnerOn, afterburnerVoice;
-
 void drawPuff(PUFF *p);
 void addDrawing(void (*draw)(), void *p, VEC *at, int size);
 
 typedef struct { int power, lifeTime, speed, owner, model; VEC at; int turn[3], m[9], lastDistance, heard, mustDraw; } SHOT;
-extern SHOT shots[256];
+int *shotModels[18];
+SHOT shots[256];
 void explodeSmall(VEC *at);
 void drawLaser(SHOT *s);
 /* An explosion */
 typedef struct { int kind; VEC at; int size, time, end, speed; } BLAST;
-extern BLAST explosions[16];
 BLAST *startExplosion(VEC *p, int size, int kind, int flags);
-
-extern int *shotModels[18], *fireballModel, *missileModel;
 typedef struct { VEC at; int turnAndType[4], health, logicState[17], state, logicTimers[7], alive, matrixAndGun[11]; } TARGET;
 extern TARGET *enemies;
 typedef struct { int time; VEC at; int model; } FLASH;
-extern FLASH flashes[8];
 void drawFlash(FLASH *p);
 typedef struct { int power, clock, used, owner, target; VEC at; int turn[3], speed, smokeClock; } TRAIL;
-extern TRAIL missiles[16];
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern char explosionPicture1[24], explosionPicture2[16];
-extern int *partModels[5];
+BLAST explosions[16];
 
 VEC enemyTarget(TARGET *);
 
@@ -82,15 +74,12 @@ int worldToView(int, VEC *);
 int pushTurnedMatrix(int, int, int, int, int, int);
 
 typedef struct { VEC at; int pitch, bank, heading, speed, owner, power, gravity, vx, vy, vz, time; } BOMB;
-extern BOMB bombs[64];
 /* A part of something that exploded */
 typedef struct { int time; VEC at, speed; int gravity; VEC turn, spin; int unused38, model; } PART;
-extern PART parts[32];
 VEC groundNormal(int, int), tunnelPush(VEC *, int), unitVectorFloat(VEC *);
 
 typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } AIMED;
 typedef struct { int ammo, guns; } GUNS;
-extern GUNS weapons[23];
 
 extern char keys[128];
 SHOT *addShot(PLACE *from, int a, int b, int owner, int model);
@@ -102,11 +91,17 @@ char *weaponNames[] = {
     "Boss W6", "Boss W7", "Boss W8", "Enemy Missile", "Missile", "Guided Missile", "Super Missile", "Smart Bomb",
     "Afterburner"
 };
+struct { int ammo, guns; } weapons[24];
+char explosionPicture1[24];
+char explosionPicture2[16];
+int *partModels[5], *fireballModel, *missileModel, unusedWeapon1, currentWeapon;
 char *shotModelNames[18] = {
     "laser.bin", "laser3.bin", "laser4.bin", "laser5.bin", "laser6.bin", "laser7.bin", "laser8.bin", "laser9.bin",
     "bullet.bin", "wboss1.bin", "wboss2.bin", "wboss3.bin", "wboss4.bin", "wboss5.bin", "wboss6.bin", "wboss7.bin",
     "wboss8.bin", "missile.bin"
 };
+BOMB bombs[64];
+int afterburnerOn, afterburnerVoice;
 int shotSpeeds[18] = {
     0x400000, 0x200000, 0x180000, 0x400000, 0x200000, 0x200000, 0x200000, 0x200000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
@@ -120,12 +115,19 @@ char *weaponCodes[25] = {
     "", "PAC", "ION", "RTL", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "MAM", "SAD", "SWT", "DAM", "FLY", 0,
     0
 };
+PUFF puffs[8];
+TRAIL missiles[16];
+int fireClock;
 char *partModelNames[6] = { "frag1.bin", "frag2.bin", "frag3.bin", "pipe.bin", "chunk.bin", 0 };
 int otherWing = 0, spreadPlace = 0;
 int spreadHeading[5] = { 0, -2048, 0, 2048, 0 };
 int spreadPitch[5] = { -2048, 0, 0, 0, 2048 };
 int spreadSide[5] = { -1, -1, 0, 1, 1 };
 int lastMissileTarget = 0, missileWing = 0, nextPart = 0;
+
+FLASH flashes[8];
+PART parts[32];
+int weaponBefore;
 
 void loadWeaponModels(void)
 {
@@ -1334,10 +1336,7 @@ void checkWeaponKeys(void)
             }
         }
         if (currentWeapon != 22 && afterburnerOn) {
-            if (afterburnerOn) {
-                afterburnerOn = 0;
-                voices[afterburnerVoice].used = 0;
-            }
+            stopAfterburner();
             at.x = ship.x;
             at.y = ship.y;
             at.z = ship.z;

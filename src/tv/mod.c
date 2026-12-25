@@ -1,20 +1,15 @@
 #include "game.h"
-
+int modOrder[128], songAt, songRow;
+char songTitle[28];
 /* declared by address */
-extern int musicStarted, songLength, modTick, songPosition, songRow;
+extern int musicStarted;
 void endOfStartMusic();
 void freeMod();
 
 extern short periods[][36];
 typedef struct { char name[20]; int length, finetune, volume, loop, loopLength; } SAMPLE;
-extern void *modSamples[31], *modPatterns[128];
-
-extern short volumeTable[64][256];
-
 /* The song: its patterns' order and how many there are, the rows' period in ticks and what a row takes */
-extern int showModFlag, modOrder[128], patternCount, instrumentCount, patternsStart, orderStart;
-extern char modName[], songTitle[28];
-extern SAMPLE instruments[31];
+extern int showModFlag;
 void lowMemoryNoMusic();
 void stopMusic();
 enum { LOOP_LENGTH, TARGET, SLIDE, END };       /* in VOICE.control */
@@ -25,6 +20,12 @@ char noteNames[36][4] = {
     "F-2", "F#2", "G-2", "G#2", "A#2", "A#2", "B-2", "C-3", "C#3", "D-3", "D#3", "E-3", "F-3", "F#3", "G-3", "G#3", "A#3",
     "A#3", "B-3"
 };
+short volumeLookup[64][256];
+SAMPLE instruments[31];
+void *modPatterns[128];
+int instrumentsUsed, modTick;
+void *modSamples[31];
+int patternsOffset, orderStart;
 short periods[16][36] = {
     { 856, 808, 762, 720, 678, 640, 604, 570, 538, 508, 480, 453, 428, 404, 381, 360, 339, 320, 302, 285, 269, 254, 240,
       226, 214, 202, 190, 180, 170, 160, 151, 143, 135, 127, 120, 113 },
@@ -59,6 +60,12 @@ short periods[16][36] = {
     { 862, 814, 768, 725, 684, 646, 610, 575, 543, 513, 484, 457, 431, 407, 384, 363, 342, 323, 305, 288, 272, 256, 242,
       228, 216, 203, 192, 181, 171, 161, 152, 144, 136, 128, 121, 114 }
 };
+void noteName(), readModSample(), loadMod(), startMusic(), mixSound(), stopVoices();
+int tunePeriod(), playModRow(), mixMono(), mixStereo(), mixSurround();
+
+VOICE voices[12];
+char modName[20];
+int songLength, patternCount;
 
 /* The note a period stands for */
 void noteName(char *s, int period)
@@ -125,8 +132,8 @@ void loadMod(char *name)
     stopMusic();
     freeMod();
     orderStart = 950;
-    patternsStart = 1084;
-    instrumentCount = 31;
+    patternsOffset = 1084;
+    instrumentsUsed = 31;
     f = openFile("music", name, "rb");
     if (!f) {
         f = fopen(name, "rb");
@@ -148,11 +155,11 @@ void loadMod(char *name)
         modVoices = 4;
     else if (strcmp(mark, "M.K.")) {
         orderStart = 470;
-        patternsStart = 600;
-        instrumentCount = 15;
+        patternsOffset = 600;
+        instrumentsUsed = 15;
     }
     fseek(f, start + 20, 0);
-    for (i = 0; i < instrumentCount; i++)
+    for (i = 0; i < instrumentsUsed; i++)
         readModSample(f, &instruments[i]);
     fseek(f, orderStart + start, 0);
     songLength = getc(f);
@@ -171,7 +178,7 @@ void loadMod(char *name)
     }
     patternCount++;
     size = modVoices * 256;
-    fseek(f, patternsStart + start, 0);
+    fseek(f, patternsOffset + start, 0);
     for (i = 0; i < patternCount; i++) {
         modPatterns[i] = malloc(size);
         if (!modPatterns[i]) {
@@ -182,7 +189,7 @@ void loadMod(char *name)
         }
         fread(modPatterns[i], size, 1, f);
     }
-    for (i = 0; i < instrumentCount; i++)
+    for (i = 0; i < instrumentsUsed; i++)
         if (instruments[i].length > 0) {
             modSamples[i] = malloc(instruments[i].length);
             if (!modSamples[i]) {
@@ -201,7 +208,7 @@ void startMusic(void)
 {
     int i, j, n;
 
-    songPosition = 0;
+    songAt = 0;
     songRow = 0;
     modTick = 0;
     for (i = 0; i < 8; i++) {
@@ -216,7 +223,7 @@ void startMusic(void)
             n = j;
             if (n > 127)
                 n |= 0xffffff00;
-            volumeTable[i][j] = n * i / 2;
+            volumeLookup[i][j] = n * i / 2;
         }
     musicStarted = 1;
     endOfStartMusic();
@@ -244,17 +251,17 @@ int playModRow(void)
     char s[4];
 
     if (patternCount) {
-        if (songPosition >= songLength) {
-            songPosition = 0;
+        if (songAt >= songLength) {
+            songAt = 0;
             songRow = 0;
             modTick = 0;
         }
         if (showModFlag && !modTick)
-            printf("T%3d P%3d S%2d : ", songPosition, modOrder[songPosition], songRow);
+            printf("T%3d P%3d S%2d : ", songAt, modOrder[songAt], songRow);
         for (i = 0; i < modVoices; i++) {
             v = &voices[i];
             note = songRow;
-            note = ((int *)modPatterns[modOrder[songPosition]])[i + note * modVoices];
+            note = ((int *)modPatterns[modOrder[songAt]])[i + note * modVoices];
             sample = (note & 0xf0) + (note >> 20 & 15);
             period = ((note & 15) << 8) + (note >> 8 & 255);
             effect = (note >> 24 & 255) + ((note >> 16 & 15) << 8);
@@ -326,7 +333,7 @@ int playModRow(void)
                 break;
             case 11:
                 if (modTick >= ticksPerRow - 1) {
-                    songPosition = (effect & 255) - 1;
+                    songAt = (effect & 255) - 1;
                     songRow = 63;
                     modTick = ticksPerRow;
                 }
@@ -386,9 +393,9 @@ int playModRow(void)
             songRow++;
             if (songRow > 63) {
                 songRow = 0;
-                songPosition++;
-                if (songPosition >= songLength)
-                    songPosition = 0;
+                songAt++;
+                if (songAt >= songLength)
+                    songAt = 0;
             }
         }
         if (showModFlag && !modTick)
@@ -414,7 +421,7 @@ int playModRow(void)
 /* Adds a voice of the song */
 #define MUSIC(to, v) \
     if (voices[v].used) { \
-        to += volumeTable[voices[v].volume][NOW(v)]; \
+        to += volumeLookup[voices[v].volume][NOW(v)]; \
         voices[v].at += voices[v].step; \
         if (voices[v].at >= voices[v].control[END]) \
             voices[v].used = 0; \
@@ -456,7 +463,7 @@ int mixMono(unsigned char *to)
 #define SOUND(v) \
         if (voices[v].used) { \
             c = NOW(v) + 128 & 255; \
-            n += volumeTable[voices[v].volume][c]; \
+            n += volumeLookup[voices[v].volume][c]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -500,8 +507,8 @@ int mixStereo(unsigned char *to)
 #define SOUND(v) \
         if (voices[v].used) { \
             c = NOW(v) + 128 & 255; \
-            left += volumeTable[voices[v].volumes[0]][c]; \
-            right += volumeTable[voices[v].volumes[1]][c]; \
+            left += volumeLookup[voices[v].volumes[0]][c]; \
+            right += volumeLookup[voices[v].volumes[1]][c]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -548,9 +555,9 @@ int mixSurround(unsigned char *to)
 #define SOUND(v) \
         if (voices[v].used) { \
             c = NOW(v) + 128 & 255; \
-            left += volumeTable[voices[v].volumes[0]][c]; \
-            right += volumeTable[voices[v].volumes[1]][c]; \
-            behind += volumeTable[voices[v].volumes[3]][c]; \
+            left += volumeLookup[voices[v].volumes[0]][c]; \
+            right += volumeLookup[voices[v].volumes[1]][c]; \
+            behind += volumeLookup[voices[v].volumes[3]][c]; \
             NEXT(v) \
         }
         if (soundFlag) {

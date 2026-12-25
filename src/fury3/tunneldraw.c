@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int clippedCount;
+extern int clippedCornerCount;
 void drawPolygon();
 
 /* A corner of a face, cut off at the edges of the view */
@@ -13,7 +13,7 @@ void clampCorners(void)
     int i;
     CORNER *p;
 
-    for (i = 0; i < clippedCount; i++) {
+    for (i = 0; i < clippedCornerCount; i++) {
         p = &clippedFace[i];
         if (p->z == 0) {
             p->z = 1;
@@ -46,7 +46,7 @@ void divideCorners(void)
 {
     int i;
 
-    for (i = 0; i < clippedCount; i++)
+    for (i = 0; i < clippedCornerCount; i++)
         divideByDepth(&clippedFace[i]);
 }
 
@@ -54,7 +54,7 @@ void invertDepths(void)
 {
     int i, z;
 
-    for (i = 0; i < clippedCount; i++) {
+    for (i = 0; i < clippedCornerCount; i++) {
         z = clippedFace[i].z >> 8;
         if (z)
             clippedFace[i].scale = 0x7fffffff / z;
@@ -65,6 +65,6 @@ void invertDepths(void)
 
 void drawClippedFace(void)
 {
-    if (clippedCount > 2)
-        drawPolygon(clippedFace, clippedCount);
+    if (clippedCornerCount > 2)
+        drawPolygon(clippedFace, clippedCornerCount);
 }

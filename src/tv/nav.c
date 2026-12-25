@@ -1,7 +1,8 @@
 #include "game.h"
-
+#include "double.h"
+int goalDistance, currentGoal;
 /* declared by address */
-extern int goalCount, currentGoal, shipPitch, shipBank, shipHeading;
+extern int shipPitch, shipBank, shipHeading;
 void addObject();
 void loadMod();
 int playSoundAt();
@@ -13,29 +14,32 @@ int groundHeight();
 void freeModel();
 
 typedef struct { int limits[9], size, hitBox[3]; } BOX;
-extern BOX jumpPointBox;
 /* The list of a kind 0 begins where the name of the goal's music is */
 typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
 #define GOAL_MOD(goal) ((char *)(goal)->list)
-extern struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } goals[];
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
 extern LEVEL currentLevel;
-extern char previousMusic[20];
-extern int *jumpPointModel;
 BOX measureModel(int *);
 
 /* What follows the name of a place depends on its kind */
 typedef struct { VEC at; int kind; char name[80]; int count, list[4], count2, list2[11]; } ORDER;
 
 typedef struct { VEC at; int pitch, bank, heading, type, health, showComplex, startHealth, logicPlaces[15], state, restOfEnemy[19]; } ENEMY;
+BOX jumpPointBox;
+int *jumpPointModel;
 extern ENEMY *enemies;
 extern struct { int unknown[2], size, unknown0c[142]; } *enemyTypes;
-extern struct { int have, guns; } weapons[23];
+extern struct { int have, guns; } weapons[24];
 extern struct { int unknown[2], x, y, unknown10[141]; } tunnelSections[];
-extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, penColor, goalBearing, goalDistance;
+extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, penColor, goalBearing;
 extern char keys[128];
-extern char *weaponNames[], goalText[], weaponText[];
+extern char *weaponNames[];
 void explodeBig();
+void loadJumpPoint(), freeJumpPoint(), loadNav(), writeNav(), nextGoal(), checkGoal(), leaveTunnelGoal(),
+    enterTunnelGoal(), addJumpPoint();
+
+struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } goals[32];
+int goalCount;
 
 void loadJumpPoint(void)
 {
@@ -186,6 +190,10 @@ void writeNav(char *name)
     fclose(f);
     currentGoal = 0;
 }
+
+char goalText[40];
+char weaponText[40];
+char previousMusic[20];
 
 /* The next goal is that of the mission */
 void nextGoal(void)

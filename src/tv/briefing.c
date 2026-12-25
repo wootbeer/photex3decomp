@@ -1,7 +1,9 @@
 #include "game.h"
-
+int loginTime;
 /* declared by address */
-extern int loginTime, zoom, plainPalette, lightZ, lightY, lightX, enemyCount, enemyTypeCount;
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int zoom, plainPalette, lightZ, lightY, lightX, enemyCount, enemyTypeCount;
 void drawText();
 void popMatrix();
 void showPicture();
@@ -19,14 +21,14 @@ void typeText();
 int waitIdle();
 void drawClearText();
 void startMusic();
+unsigned char pictureColors[256];
 void stopMusic();
 void matchPalette();
 int playFilm();
 void waitNoKey();
-
-extern unsigned char *frameBuffer, colorMap[256], currentPalette[768], colorTable[], pictureColors[256];
-extern char storyFilm[], missionFilm[], cdRomPath[];
-extern char callSign[], endFilm[], storyText[], endStoryText[];
+extern unsigned char *frameBuffer, colorMap[256], currentPalette[768], colorTable[];
+extern char cdRomPath[];
+extern char callSign[];
 
 typedef struct { int startOfType[38], modelRadius, boxesAndWeapon[17], showOnBriefing, powerUpData[3]; char description[340]; } TYPE;
 extern TYPE *enemyTypes;
@@ -43,9 +45,9 @@ void drawLoginShip(void);
 /* what drawSubModel draws; the model's address counts from here */
 typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
 typedef struct { void *data; int changed; char name[16]; } TEXTURE;
-extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag, quitFlag, finishing, gameTime,
-    skyHeight, shipPitch, shipBank, airKills, greenKills, groundKills, hasSky, fireButton, shieldTime, shield, cameraBank, cameraHeading, cameraPitch,
-    tunnelsFound[];
+extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag,
+    quitFlag, finishing, gameTime, skyHeight, shipPitch, shipBank, airKills, greenKills, groundKills, hasSky, fireButton,
+    shieldTime, shield, cameraBank, cameraHeading, cameraPitch, tunnelsFound[];
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
 extern char keys[128];
 extern LEVEL currentLevel;
@@ -912,35 +914,35 @@ void playMissionFilms(void)
     int music;
 
     if (cinemaFlag) {
-        if (strcmp(storyFilm, "null")) {
+        if (strcmp(currentLevel.story[2], "null")) {
             stopMusic();
             music = musicFlag;
             musicFlag = 0;
             startMusic();
-            playFilm("", storyFilm);
+            playFilm("", currentLevel.story[2]);
             stopMusic();
             musicFlag = music;
             startMusic();
         }
-        if (strcmp(missionFilm, "null"))
-            playFilm("", missionFilm);
+        if (strcmp(currentLevel.story[0], "null"))
+            playFilm("", currentLevel.story[0]);
     }
 }
 
 void playEndFilm(void)
 {
-    if (cinemaFlag && strcmp(endFilm, "null"))
-        playFilm("", endFilm);
+    if (cinemaFlag && strcmp(currentLevel.story[1], "null"))
+        playFilm("", currentLevel.story[1]);
 }
 
 void typeStory(void)
 {
-    if (cinemaFlag && strcmp(storyText, "null"))
-        typeText(storyText, "vel2.raw", 0);
+    if (cinemaFlag && strcmp(currentLevel.story[3], "null"))
+        typeText(currentLevel.story[3], "vel2.raw", 0);
 }
 
 void typeEndStory(void)
 {
-    if (cinemaFlag && strcmp(endStoryText, "null"))
-        typeText(endStoryText, "planet.raw", 1);
+    if (cinemaFlag && strcmp(currentLevel.story[4], "null"))
+        typeText(currentLevel.story[4], "planet.raw", 1);
 }

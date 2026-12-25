@@ -1057,7 +1057,7 @@
 4036cf lineMaskedPerspective
 406bac lineDepthShaded
 406fbd drawSpan
-472f70 depthRows
+472f70 depthLines
 47bb70 rows
 47c770 lightTable
 47d770 depthBuffer
@@ -1138,9 +1138,9 @@
 49b2e0 tunnelSquares
 49b358 groundHeights
 4bb360 objectSquares
-4bbc74 clippedCount
+4bbc74 clippedCornerCount
 4bbc80 clippedFace
-4bc080 faceCorners
+4bc080 cornersToClip
 4bc090 faceToClip
 4bc4a0 faceClippedLeft
 4bc8a0 leftCorners
@@ -1364,12 +1364,12 @@
 502430 lineCount
 502420 polygonCount
 501a00 levelStages
-47eb30 bigFontLetters
-472b70 bigFontWidths
+47eb30 bigFontPictures
+472b70 bigWidths
 47d774 bigFont
 443650 drawLetterEdge
 443770 drawBigLetter
-47f030 mixTable
+47f030 mixedColors
 473b70 colorTable
 4ebc1c viewWidth
 4ebc4c viewHeight
@@ -1436,7 +1436,7 @@
 4eb620 joystickX
 4eb624 joystickY
 53e72c joystickDead
-4e3138 songPosition
+4e3138 songAt
 4eb5f4 songRow
 53e858 hoverCheat
 53e864 showSoundFlag
@@ -1464,7 +1464,7 @@
 44a5f0 shotHitsPlayer
 471570 shadows
 48f2d4 fogColor
-4999d0 groundTextureList
+4999d0 groundTextureTable
 49b360 groundHeightSpace
 4ab360 groundTextureSpace
 4bbb60 groundTextureCount
@@ -1478,8 +1478,8 @@
 500140 levelPlanets
 5021a0 edges
 502424 edgeCount
-502428 lastLine
-50242c firstLine
+502428 lastScanline
+50242c firstScanline
 502800 textureAnims
 505000 textureAnimCount
 50cd70 bombs

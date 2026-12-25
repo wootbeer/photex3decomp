@@ -1,5 +1,7 @@
 #include "game.h"
 
+extern unsigned char *rows[];
+
 /* The screen as a PCX file */
 extern unsigned char currentPalette[768];
 

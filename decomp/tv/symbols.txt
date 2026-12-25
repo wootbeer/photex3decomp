@@ -226,7 +226,10 @@
 
 # matrix.c, object.c and what is before them
 7cfb0 frameTime
+81d44 unusedShip3 # a guess
+95c74 unusedLetters # a guess
 a6830 puffs
+ad96c unusedWeapon1 # a guess
 afed4 objects
 b46d8 objectCount
 1e660 addObject
@@ -1425,17 +1428,17 @@ adfd0 cosTable
 81d5c shipFalling
 81d60 upHeld
 81d64 downHeld
-82974 mixTable
-92974 depthRows
+82974 mixedColors
+92974 depthLines
 93574 lightTable
 94574 fogTableNear
 94674 fogTable
 95674 fogTableEnd
-95774 bigFontWidths
+95774 bigWidths
 95b74 plainTable
 95d24 colorMap
 95e24 colorTable
-9de24 bigFontLetters
+9de24 bigFontPictures
 9e224 frameBufferMemory
 9e228 depthBuffer
 9e22c bigFont
@@ -1468,25 +1471,25 @@ b46d4 shadowCount
 b46dc cameraColumn
 b46e0 cameraRow
 b46e4 voices
-b49e4 volumeTable
+b49e4 volumeLookup
 bc9e4 instruments
 bcebc modPatterns
 bd0bc modOrder
 bd2bc modName
 bd2d0 songLength
 bd2d4 patternCount
-bd2d8 instrumentCount
+bd2d8 instrumentsUsed
 bd2dc modTick
 bd2e0 modSamples
-bd35c patternsStart
+bd35c patternsOffset
 bd360 orderStart
-bd364 songPosition
+bd364 songAt
 bd368 songRow
 bd36c songTitle
-bd388 digpakPending
+bd388 pendingAt
 bd38c digpakSound
-bd390 digpakSoundMemory
-bd394 mixBufferAt
+bd390 digpakDosMemory
+bd394 mixPosition
 bd398 mixBuffer
 bd39c soundBufferHalf
 bd3a0 digpakSemaphore
@@ -1510,8 +1513,8 @@ db184 compassModel
 db194 mouseQueue
 db414 mouseMoveY
 db418 mouseMoveX
-db41c mouseWidth
-db420 mouseHeight
+db41c mouseLimitX
+db420 mouseLimitY
 db424 textLines
 dbd84 textLineCount
 dbd94 missionTitles
@@ -1529,6 +1532,7 @@ ddde4 missionCount
 ddde8 missionNumber
 dddec saveListX
 dddf0 saveListY
+dddf4 unusedMission # a guess
 dddf8 newHighScore
 dddfc highScoreRank
 dde00 levelNumber
@@ -1545,23 +1549,8 @@ e3504 menuBackground
 e3508 menuItemCount
 e350c menuChoice
 e3510 menuTitle
+e3514 unusedMenu # a guess
 e3544 currentLevel
-e3750 levelPowerUps
-e3778 levelTextureAnims
-e37c8 levelLightX
-e37cc levelLightY
-e37d0 levelLightZ
-e37d4 levelAmbientLight
-e37d8 bossLightX
-e37dc bossLightY
-e37e0 bossLightZ
-e37e4 bossAmbientLight
-e37e8 fogColor
-e37ec missionFilm
-e3814 endFilm
-e383c storyFilm
-e3864 storyText
-e388c endStoryText
 e38b4 mouthTextures
 e44b4 tunnelsFound
 e44dc tunnelFiles
@@ -1583,13 +1572,14 @@ ff91c tunnelTextureList
 101b94 faceClippedLeft
 102394 faceClippedRight
 102794 clippedFace
-102b94 faceCorners
-102b9c clippedCount
+102b94 cornersToClip
+102b98 unusedClip # a guess
+102b9c clippedCornerCount
 102ba0 rightCorners
 102ba4 bottomCorners
 102ba8 leftCorners
 102bac objectSquares
-1033ac groundTextureList
+1033ac groundTextureTable
 104bac tunnelSquares
 104c24 tunnelTextures
 104d14 groundColors
@@ -1603,9 +1593,9 @@ ff91c tunnelTextureList
 104e34 edges
 1050b4 lineCount
 1050b8 polygonCount
-1050bc lastLine
+1050bc lastScanline
 1050c0 edgeCount
-1050c4 firstLine
+1050c4 firstScanline
 1050d4 goalText
 1050fc weaponText
 105124 goals
@@ -1620,8 +1610,10 @@ ff91c tunnelTextureList
 1070f4 powerUpCount
 107104 textureAnims
 109904 textureAnimCount
+109908 unusedAnim # a guess
 109994 demoLevel
 1099bc demoRecords
+1129bc unusedDemo2 # a guess
 1129e4 outsideLevel
 112d54 tunnelNumber
 112d64 pods
@@ -1655,9 +1647,9 @@ ff91c tunnelTextureList
 114398 consolePlayer
 11439c commitPlayers
 1143a0 packetFrom
-1143a4 packetSize
+1143a4 packetBytes
 1143a8 packetBad
-1143ac receivedPacket
+1143ac receivedData
 1143b0 commit
 1143b4 commitRegs
 
@@ -1716,3 +1708,4 @@ ff91c tunnelTextureList
 68a00 maskStepV
 68a04 depthStep
 4942d lineDepthShaded # nothing uses it: lineShaded with the depth compared
+1143d0 unusedAnswer # a guess

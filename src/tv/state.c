@@ -1,21 +1,20 @@
 #include "game.h"
-
+int stateCount;
 /* declared by address */
-extern int currentGoal, powerUpCount, stateCount, viewDistance, viewPitch, viewBank, viewHeading, chaseView, throttle,
-    cockpitMode, inTunnel, deadTime, ceilingFlag, invincibleCheat, shipBlink, airKills, totalGreen, totalAir, totalGround, greenKills, groundKills,
-    shield, shipFalling, currentWeapon, enemyCount, levelNumber;
+extern int currentGoal, powerUpCount, viewDistance, viewPitch, viewBank, viewHeading, chaseView, throttle, cockpitMode,
+    inTunnel, deadTime, ceilingFlag, invincibleCheat, shipBlink, airKills, totalGreen, totalAir;
+struct { void *data; int size; } states[64];
+extern int totalGround, greenKills, groundKills, shield, shipFalling, currentWeapon, enemyCount, levelNumber;
 void loadMod();
 void setShipMatrix();
 void writeStates();
 
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
 extern LEVEL currentLevel;
-
 /* What a saved game holds: every variable that has to be in it is registered here */
-extern struct { void *data; int size; } states[64];
 /* Their types are in the files they belong to */
-extern char enemyList[90000], shots[23552], explosions[512], missiles[832], bombs[3584], weapons[184], puffs[160], parts[2048],
-    previousMusic[20], tunnelsFound[40], powerUps[2400];
+extern char enemyList[90000], shots[23552], explosions[512], missiles[832], bombs[3584], weapons[184], puffs[160],
+    parts[2048], previousMusic[20], tunnelsFound[40], powerUps[2400];
 
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
 extern int levelPlanets[], levelStages[];

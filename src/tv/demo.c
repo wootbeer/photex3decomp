@@ -1,5 +1,5 @@
 #include "game.h"
-
+struct { int kind, time; VEC at; int turn[4]; } demoRecords[1024];
 /* declared by address */
 extern int shipPitch, shipBank, shipHeading, currentWeapon;
 void editLine();
@@ -10,12 +10,14 @@ void waitNoKey();
 
 extern char keys[128];
 /* What the player did: where the ship was, or a key */
-extern struct { int kind, time; VEC at; int turn[4]; } demoRecords[];
-extern char demoLevel[40];
 
 typedef struct { VEC at; int turn[4]; } PLACE;
 
 int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0, unusedDemo = 0;
+
+void loadDemo(), saveDemo(), startDemo(), stopDemo(), recordDemo(), recordKey(), playDemoKeys(), playDemo(), runDemo();
+char demoLevel[40];
+int unusedDemo2[9];
 
 /* Without a name, asks for one */
 void loadDemo(char *name)
@@ -199,11 +201,7 @@ void playDemo(void)
             break;
         }
     if (next == -1) {
-        if (demoRecording) {
-            demoRecording = 0;
-            saveDemo(0);
-        } else if (demoPlaying)
-            demoPlaying = 0;
+        stopDemo();
         showMessage("Demo Play Done", 0x10000);
         return;
     }

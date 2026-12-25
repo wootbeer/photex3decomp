@@ -1,9 +1,10 @@
 #include "game.h"
-
+#include "double.h"
+int powerUpCount;
 #pragma function(labs)
 
 /* declared by address */
-extern int powerUpCount, briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
+extern int briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
 void popMatrix();
 int setModelPlace();
 void drawModel();
@@ -18,12 +19,11 @@ void freeModel();
 void sendPowerUpTaken();
 void resetWeapons();
 
-extern int *powerUpModels[100];
-
-extern struct { int have, guns; } weapons[23];
+extern struct { int have, guns; } weapons[24];
 
 typedef struct { VEC at; int kind, size, time; } POWERUP;
-extern POWERUP powerUps[];
+POWERUP powerUps[100];
+int *powerUpModels[100];
 
 typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
 MODELBOX measureModel(int *);

@@ -1,6 +1,9 @@
 #include <math.h>
 #include "matrix.h"
 
+extern int s00[10], s01[10], s02[10], s10[10], s11[10], s12[10], s20[10], s21[10], s22[10];
+extern int sViewX[10], sViewY[10], sViewZ[10], sViewA[10], sViewB[10], sViewC[10];
+extern int cosTable[257], sinTable[257];
 extern int aspectRatio, screenWidth, zoom;
 
 int matrixDepth = 0, unusedMatrix = 0;

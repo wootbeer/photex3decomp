@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int clippedCount, textureV, textureU, smallTexture;
+extern int clippedCornerCount, textureV, textureU, smallTexture;
 
 typedef struct { int x, y, z, u, v, scale, screen[2]; } CORNER;
 extern CORNER clippedFace[];
@@ -14,7 +14,7 @@ void scaleTextureCorners(void)
 
     if (smallTexture) {
         p = clippedFace;
-        for (i = 0; i < clippedCount; i++) {
+        for (i = 0; i < clippedCornerCount; i++) {
             p->u = p->u / 4 + textureU;
             p->v = p->v / 4 + textureV;
             p++;

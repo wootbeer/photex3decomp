@@ -1,11 +1,13 @@
 #include "game.h"
+#include "double.h"
 
 /* Animated textures: the names the ground or the tunnel uses are changed in time */
 typedef struct { char name[16]; int count, time, clock; char frames[8][16]; int texture; } TEXTUREANIM;
-extern TEXTUREANIM textureAnims[64];
+TEXTUREANIM textureAnims[64];
+int textureAnimCount, unusedAnim[35];
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern GROUNDTEXTURE tunnelTextureList[], groundTextureList[];
-extern int tunnelTextureCount, groundTextureCount, textureAnimCount, inTunnel;
+extern GROUNDTEXTURE tunnelTextureList[], groundTextureTable[];
+extern int tunnelTextureCount, groundTextureCount, inTunnel;
 
 /* Finds the texture each of them changes */
 void findAnimatedTextures(void)
@@ -18,7 +20,7 @@ void findAnimatedTextures(void)
         p = tunnelTextureList;
         count = &tunnelTextureCount;
     } else {
-        p = groundTextureList;
+        p = groundTextureTable;
         count = &groundTextureCount;
     }
     for (i = 0; i < textureAnimCount; i++) {
@@ -76,7 +78,7 @@ void restoreTextures(void)
     if (inTunnel == 1)
         p = tunnelTextureList;
     else
-        p = groundTextureList;
+        p = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
         n = textureAnims[i].texture;
         if (n != -1)
@@ -93,7 +95,7 @@ void animateTextures(void)
     if (inTunnel == 1)
         p = tunnelTextureList;
     else
-        p = groundTextureList;
+        p = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
         t = &textureAnims[i];
         n = t->texture;

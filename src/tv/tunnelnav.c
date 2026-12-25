@@ -1,4 +1,5 @@
 #include "game.h"
+#include "double.h"
 
 /* declared by address */
 extern VEC velocity;
@@ -26,13 +27,14 @@ void leaveTunnelGoal();
 void enterTunnelGoal();
 
 typedef struct { char name[28]; int counts[2]; } NAMES;
-extern int tunnelNumber, shipPitch, shipBank, shipHeading, inTunnel, currentGoal, lightZ, lightY, lightX, tunnelLength;
-extern int levelLightX, levelLightY, levelLightZ, levelAmbientLight;
-extern char levelPowerUps[], levelTextureAnims[];
+extern int shipPitch, shipBank, shipHeading, inTunnel, currentGoal, lightZ, lightY, lightX, tunnelLength;
 VEC turnToTunnelAxes(VEC *, VEC *);
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int restOfLevel[56]; } LEVEL;
-extern LEVEL currentLevel, outsideLevel;
+void moveShipIntoTunnel(), enterTunnel(), checkTunnelMouths(), moveShipOutOfTunnel();
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+LEVEL outsideLevel;
+int tunnelNumber;
+extern LEVEL currentLevel;
 extern int tunnelsFound[10];
 typedef struct { int startOfSection[11], radiusX1, radiusY1; } MOUTH;
 typedef struct {
@@ -244,16 +246,16 @@ void leaveTunnel(void)
     currentLevel = outsideLevel;
     loadEnemies("enemy.sav");
     loadEnemyState();
-    readPowerUps(levelPowerUps);
-    readTextureAnim(levelTextureAnims);
+    readPowerUps(currentLevel.files[12]);
+    readTextureAnim(currentLevel.files[13]);
     resetControls();
     resetObjects();
     currentGoal = target;
     moveShipOutOfTunnel();
-    lightX = levelLightX;
-    lightY = levelLightY;
-    lightZ = levelLightZ;
-    setAmbientLight(levelAmbientLight);
+    lightX = currentLevel.lightVector.x;
+    lightY = currentLevel.lightVector.y;
+    lightZ = currentLevel.lightVector.z;
+    setAmbientLight(currentLevel.ambientLight);
 }
 
 void checkTunnelEnd(void)

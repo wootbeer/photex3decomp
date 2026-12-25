@@ -1,8 +1,8 @@
 /* wcc386 /4s /oatx /oe=22 /fpi /fp3 /zq */
 #include "game.h"
-
+int *fanBodyModel;
 /* declared by address */
-extern int tunnelCount, mouthTextureCount, exactTexture, tunnelTextureCount, tunnelSquareCount, currentGoal, tunnelLength, gameTime, squareDistance;
+extern int objectCount, tunnelSquareCount, currentGoal, tunnelLength, gameTime, squareDistance;
 void loadTunnelTextures();
 void popMatrix();
 int setTexture();
@@ -17,6 +17,7 @@ int scaleView();
 int drawPerspectiveFace();
 int drawMixedFace();
 void drawModel();
+int *bladeModel, tunnelTextureCount;
 int startExplosion();
 int tunnelShotLight();
 void pushTurnedMatrix();
@@ -39,9 +40,7 @@ typedef struct {
     VEC normal2[8];
     int distance2[8], phase, open, flicker, clock, intensity, ambient;
 } SECTION;
-extern SECTION tunnelSections[];
 extern struct { VEC at; int unknown[9]; int box[6]; } objects[];
-extern int *jaw1Model, *beamModel, *jaw2Model, *irisModel, *bladeModel, *fanBodyModel;
 
 VEC hitObstacle(VEC *, int);
 
@@ -52,14 +51,11 @@ typedef struct {
     SECTION start[5], finish[5];
     int hasStart, hasFinish, ceiling;
 } TUNNEL;
-extern TUNNEL tunnelFiles[10];
 
 typedef struct { int kind; char briefingFile[40], files[15][40]; int light[9]; char story[5][40]; } LEVEL;
 void readLevel(char *name, LEVEL *l);
-extern int tunnelsFound[];
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern GROUNDTEXTURE mouthTextures[128], tunnelTextureList[];
 
 void drawElectric(SECTION *);
 void worldToView(int, VEC *);
@@ -68,7 +64,7 @@ extern int briefing;
 
 typedef struct { int unusedWords; VEC at; } CAMERA;
 typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } AIMED;
-extern SECTION barrierSection;
+int exactTexture, *irisModel;
 extern VEC tunnelSquares[10];
 extern GROUNDTEXTURE tunnelTextures[10];
 extern struct { VEC at; int kind, unknown[37]; } goals[];
@@ -76,6 +72,20 @@ VEC squareAt(int x, int z);
 VEC groundNormal(int z, int x);
 void drawElectric(SECTION *);
 #define PI 3.1415926535
+VEC wallNormal(), sectionMiddle(), outsideWalls(), tunnelPush();
+void shapeSection(), loadTunnelModels(), freeTunnelModels(), readTunnel(), writeTunnel(), moveShipToTunnelStart(),
+    drawDoorway(), drawRim(), drawClosedDoor(), drawTopBeam(), drawBottomBeam(), drawRightBeam(), drawLeftBeam(),
+    drawTopHalfBeam();
+int *beamModel, *jaw2Model;
+void drawBottomHalfBeam(), drawRightHalfBeam(), drawLeftHalfBeam(), drawRotatingHalfBeam(), drawRotatingQuarterBeam(),
+    drawSlidingDoor(), slideDoorRight(), slideDoorLeft(), slideDoorTop(), slideDoorBottom(), drawFan(), drawTopBottomJaws(),
+    drawLeftRightJaws(), drawTopTwistedBeam(), drawBottomTwistedBeam(), drawLeftTwistedBeam(), drawRightTwistedBeam(),
+    drawTopCrystal(), drawBottomCrystal(), drawLeftCrystal(), drawRightCrystal(), drawIris();
+void drawObstacle(), drawSectionWalls();
+int *jaw1Model;
+void drawSectionObjects(), drawSection(), drawFarEnd(), drawTunnel(), drawMouthEnd(), drawMouthSection(),
+    drawTunnelMouth(), swapNumbers(), readTunnelList(), writeTunnelList(), drawMouthBarrier(), addTunnel();
+int keepShipInTunnel(), touchesTunnel(), findTunnelTexture();
 
 /* The direction a wall faces */
 VEC wallNormal(VEC *a, VEC *b, VEC *c)
@@ -103,6 +113,11 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
     out.z = z;
     return out;
 }
+
+TUNNEL tunnelFiles[10];
+SECTION tunnelSections[90];
+GROUNDTEXTURE tunnelTextureList[256];
+int tunnelCount, mouthTextureCount;
 
 /* Works out the shape of a section */
 void shapeSection(SECTION *s)
@@ -178,6 +193,10 @@ void loadTunnelModels(void)
     *(SCALE *)bladeModel = scale;
     *(SCALE *)fanBodyModel = scale;
 }
+
+GROUNDTEXTURE mouthTextures[128];
+int tunnelsFound[10];
+SECTION barrierSection;
 
 void freeTunnelModels(void)
 {

@@ -19,7 +19,7 @@ extern struct { int x, z; } objectSquares[];
 extern unsigned char groundHeightSpace[65536], groundTextureSpace[65536];
 extern unsigned char *groundTextures;
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern GROUNDTEXTURE groundTextureList[], tunnelTextures[10];      /* the second: the ground at the tunnels, which are at tunnelSquares */
+extern GROUNDTEXTURE groundTextureTable[], tunnelTextures[10];      /* the second: the ground at the tunnels, which are at tunnelSquares */
 extern struct { int u, v, unknown[6]; } faceTexture[4];
 extern VEC tunnelSquares[10];
 
@@ -50,7 +50,7 @@ void drawGroundWithCeiling(void);
 void clipFace(int n, int *list);
 
 /* declared by address */
-extern int faceCorners, clippedCount, rightCorners, bottomCorners, leftCorners, groundTextureCount, squarePerspective, ceilingFlag, netFlag, skyHeight, textureV,
+extern int cornersToClip, clippedCornerCount, rightCorners, bottomCorners, leftCorners, groundTextureCount, squarePerspective, ceilingFlag, netFlag, skyHeight, textureV,
     textureU, squareDistance, smallTexture;
 
 /* The part of a polygon that is in view, cut at each side in turn */
@@ -62,20 +62,20 @@ void clipFace(int n, int *list)
         if (vertices[list[i]].sx == -1)
             out++;
     if (out == 0) {
-        clippedCount = 0;
+        clippedCornerCount = 0;
         for (i = 0; i < n; i++) {
-            clippedFace[clippedCount] = vertices[list[i]];
-            clippedCount++;
+            clippedFace[clippedCornerCount] = vertices[list[i]];
+            clippedCornerCount++;
         }
     } else {
-        faceCorners = 0;
+        cornersToClip = 0;
         rightCorners = 0;
         leftCorners = 0;
         bottomCorners = 0;
-        clippedCount = 0;
+        clippedCornerCount = 0;
         for (i = 0; i < n; i++) {
-            faceToClip[faceCorners] = vertices[list[i]];
-            faceCorners++;
+            faceToClip[cornersToClip] = vertices[list[i]];
+            cornersToClip++;
         }
         clipFaceRight();
         if (rightCorners < 3)
@@ -87,7 +87,7 @@ void clipFace(int n, int *list)
         if (bottomCorners < 3)
             return;
         clipFaceTop();
-        if (clippedCount < 3)
+        if (clippedCornerCount < 3)
             return;
         clampCorners();
     }
@@ -114,7 +114,7 @@ void loadCityTextures(void)
         for (j = 0; j < 65536; j += 256)
             groundTextures[j + i] = rand() * groundTextureCount / 32768;
     for (i = 0; i < groundTextureCount; i++)
-        sprintf(groundTextureList[i].name, "city%d.raw", i + 1);
+        sprintf(groundTextureTable[i].name, "city%d.raw", i + 1);
 }
 
 void lowerGround(void)
@@ -140,10 +140,10 @@ void readGround(char *heights, char *squares, char *name)
         fatalError("Bad ground filename!");
     fscanf(f, "%d\n", &groundTextureCount);
     for (i = 0; i < groundTextureCount; i++) {
-        fscanf(f, "%s\n", groundTextureList[i].name);
-        groundTextureList[i].changed = 0;
-        for (j = 0; j < strlen(groundTextureList[i].name); j++)
-            groundTextureList[i].name[j] = toupper(groundTextureList[i].name[j]);
+        fscanf(f, "%s\n", groundTextureTable[i].name);
+        groundTextureTable[i].changed = 0;
+        for (j = 0; j < strlen(groundTextureTable[i].name); j++)
+            groundTextureTable[i].name[j] = toupper(groundTextureTable[i].name[j]);
     }
     fclose(f);
     f = openFile("data", heights, "rb");
@@ -157,7 +157,7 @@ void readGround(char *heights, char *squares, char *name)
     fread(groundTextures, 65536, 1, f);
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
-        setTexture(&groundTextureList[i]);
+        setTexture(&groundTextureTable[i]);
         v = textureV / 65536;
         u = textureU / 65536;
         groundColors[i] = texturePage[(v << 8) + u];
@@ -178,8 +178,8 @@ void writeGround(char *heights, char *squares, char *name)
         fatalError("Bad ground filename!");
     fprintf(f, "%d\n", groundTextureCount);
     for (i = 0; i < groundTextureCount; i++) {
-        fprintf(f, "%s\n", groundTextureList[i].name);
-        groundTextureList[i].changed = 0;
+        fprintf(f, "%s\n", groundTextureTable[i].name);
+        groundTextureTable[i].changed = 0;
     }
     fclose(f);
     f = openFile("data", heights, "wb");
@@ -287,7 +287,7 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[(z << 8) + x];
-    setTexture(&groundTextureList[i]);
+    setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
     atTunnel = 0;
     for (i = 0; i < tunnelSquareCount; i++)
@@ -626,7 +626,7 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[(z << 8) + x];
-    setTexture(&groundTextureList[i]);
+    setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
     atTunnel = 0;
     for (i = 0; i < tunnelSquareCount; i++)
@@ -770,7 +770,7 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     n = z << 8;
     n += x;
     i = groundTextures[n + 10];
-    setTexture(&groundTextureList[i]);
+    setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
     oddX = x & 1;
     oddZ = z & 1;

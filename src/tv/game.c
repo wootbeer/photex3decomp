@@ -1,12 +1,16 @@
 /* wcc386 /4s /oatx /oe=20 /fpi /fp3 /zq */
 #include "game.h"
+char lastBriefing[40];
+int levelStages[128];
+#include "double.h"
 
 /* declared by address */
-extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag, throttle, unreadShip, unreadEnd, levelFinished,
-    finishing, resumeFlag, plainPalette, soundPhase, playerCount, netGame, airKills, totalGreen, totalAir, totalGround,
-    greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor,
-    frameBuffer, songPosition, songRow, soundBufferHalf, soundBuffer, missionCount, missionNumber, saveListX, saveListY,
-    newHighScore, highScoreRank, levelNumber, levelCount, unreadShield;
+extern unsigned char lightTable[4096];
+extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag, throttle, unreadShip, unreadEnd,
+    levelFinished, finishing, resumeFlag, plainPalette, soundPhase, playerCount, netGame, airKills, totalGreen;
+char levelNames[128][40];
+extern int totalAir, totalGround, greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight,
+    viewLeft, penColor, frameBuffer, songAt, songRow, soundBufferHalf, soundBuffer;
 void checkHighScore(), enterHighScore(), showScores();
 void drawText();
 void loadLevel();
@@ -34,10 +38,9 @@ int textWidth();
 void waitNoKey();
 void playMission();
 void tintPicture();
-
-extern char messageText[];
-extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag, gameTime,
-    gameRunning, levelRunning, showSoundFlag, showFrameRate, skyHeight, demoPlaying, playerNumber, tunnelVisits, hasSky;
+extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag,
+    gameTime, gameRunning, levelRunning, showSoundFlag, showFrameRate, skyHeight, demoPlaying, playerNumber, tunnelVisits,
+    hasSky;
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
 extern char **_argv;
 extern LEVEL currentLevel;
@@ -48,41 +51,42 @@ void restoreGame(int quick), saveGame(int quick);
 void clearObjects(), setCamera(), loadExplosionTextures(), lookAround(), processPowerup(), readCheatKeys();
 void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), checkGoal(), showStatus();
 void moveShip(), resetControls(), drawShip(), addShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), moveWeapons();
-void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), drawMouseCross(), readJoystickButtons(), drawTunnel();
+void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), drawMouseCross(), readJoystickButtons(),
+    drawTunnel();
 void drawGround(), addJumpPoint(), initPowerUps(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
-void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(), typeEndStory();
+void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(),
+    typeEndStory();
 void processNet(), addPlayers(), placeNetPlayer();
-extern char wordsOfWisdom[30];
-
-extern char pilotName[], callSign[], missionFile[];
+extern char missionFile[];
 extern unsigned char colorMap[256];
-extern FILE *saveFile;
 
 /* What a saved game starts with */
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
-extern SAVE lastSave;
 void writeStates();
 typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
-extern SCORE highScores[5];
-extern int levelPlanets[], levelStages[];
-extern char missionTitle[40], levelNames[][40];
+SAVE lastSave;
+int levelPlanets[128];
+char wordsOfWisdom[36];
+extern char missionTitle[40];
 unsigned char *loadMenuPicture(void);
 
 extern unsigned char currentPalette[256][3], colorTable[];
-extern char levelNames[][40], debugText[];
-
-extern char lastBriefing[];
+extern char debugText[];
 
 extern char keys[128];
-
-extern char missionFiles[16][16], missionTitles[16][80];
-
-extern char wordsOfWisdom[];
 
 int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageTime = 0;
 char *difficultyNames[4] = { "Easy", "Normal", "Hard", "Terminal" };
 int tintColors[] = { 144, 127, 31 };
 int tintNumber = -1, tintTime = 0;
+void drawSoundWave(), emptySoundWave(), showFloat(), drawDebugInfo();
+char messageText[80];
+SCORE highScores[5];
+int levelCount, unreadShield;
+FILE *saveFile;
+void showMessage(), drawMessage(), drawTimedMessage(), resetView(), loadMission(), newGame(), playSavedGame(),
+    askRestoreGame(), editDescription(), resumeGame(), startTint(), drawTint(), loadScores(), saveScores(), editLineTimed();
+int selectSaveSlot(), selectMission(), selectDifficulty();
 
 /* Draws the sound that is playing, between three lines */
 void drawSoundWave(void)
@@ -118,6 +122,10 @@ void drawSoundWave(void)
     }
 }
 
+char callSign[40];
+char pilotName[40];
+int levelNumber;
+
 /* Nothing calls it */
 void emptySoundWave(void)
 {
@@ -146,7 +154,7 @@ void drawDebugInfo(int n)
         drawText(s, viewLeft, viewTop);
         sprintf(s, "Stage %d-%d", levelNumber + 1, currentGoal + 1);
         drawText(s, viewLeft, viewBottom - 16);
-        sprintf(s, "Music: %d %d", songPosition, songRow);
+        sprintf(s, "Music: %d %d", songAt, songRow);
         drawText(s, viewLeft, viewBottom - 24);
         drawText(debugText, viewLeft, viewTop + 16);
     }
@@ -179,6 +187,9 @@ void drawMessage(char *s)
     } else
         drawBigText(s, x, y, 3);
 }
+
+char missionFiles[16][16];
+int newHighScore, highScoreRank;
 
 void drawTimedMessage(void)
 {
@@ -584,6 +595,9 @@ unsigned char *loadMenuPicture(void)
     }
     return p;
 }
+
+char missionTitles[16][80];
+int missionCount, missionNumber, saveListX, saveListY, unusedMission;
 
 /* Lets the player choose one of eight saved games: -1 if none */
 int selectSaveSlot(char *title, int canDelete, int first)

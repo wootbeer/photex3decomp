@@ -1,9 +1,11 @@
 /* Draws a model: a list of commands, each a number and its data. Each function returns where the next one is. */
 #include "game.h"
-
+#include "double.h"
+int faceVertices[16];
+VEC *modelVertices;
 /* declared by address */
-extern int lineCount, polygonCount, drawingShadow, flatModels, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor,
-    faceLight;
+extern int lineCount, polygonCount, drawingShadow, flatModels, viewBottom, viewTop, viewRight, viewLeft, faceColor,
+    penColor, faceLight;
 void allocTextureCache();
 void freeTextureCache();
 void projectVertex();
@@ -27,11 +29,9 @@ void drawLine3D();
 extern void (*lineFunction)();
 
 VEC unitVector(VEC *);
-extern VEC *modelVertices;
 void lineFlat(), lineLit(), linePerspective16(), linePerspective32(), lineShadow(), lineDepthFlat(), lineDepth(), lineSky16(),
     lineSky32(), lineSky8(), lineFog16(), lineFog32(), lineFogMasked(), lineMaskedPerspective();
 void lineShaded(), lineNothing(), lineMasked(), lineFogFlat(), lineMixed();
-extern int faceVertices[];
 
 void lineDepthPerspective();
 

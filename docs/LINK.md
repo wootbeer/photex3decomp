@@ -4,6 +4,7 @@ Terminal Velocity: data and link
 How `GAME.EXE` was put together, and what is missing until ours comes out byte for byte. `docs/TV.md` has the code.
 
     python decomp/tools/link.py [FILE... | ready]    links with WLINK 10.0a and compares with GAME.EXE
+    python decomp/tools/link.py ready --whole        and the complete file, with what isn't in the sources from your GAME.EXE
     python decomp/tools/data.py FILE... | check      the variables of each object file; what our declarations get wrong
     python decomp/tools/data.py compare FILE.c...    are the variables that a source file defines the program's?
 
@@ -56,12 +57,35 @@ Tested with the compiler:
 3. In a batch by a hash of the name (`order` in `data.py`), 0 to 240, upwards; equals: the last declared first.
 
 So the program says something about the original names. Where an original name is known it fits (`gameX1` 2, `gameX2` 5,
-`gameY1` 18, `gameY2` 21). Our invented names mostly don't: 394 names in `_BSS`, and 255 of them would need another if each
-file had a single batch. More batches, that is the right declarations between, make it fewer.
+`gameY1` 18, `gameY2` 21). For our invented ones there is a freedom that the original had too: where among a file's
+declarations a variable is defined decides its batch. All files but two define their `_BSS` that way, every variable in its
+place (`data.py compare`). 20 variables got another name, as good as the one before, because no batch was free for the old one.
 
-A file with a `double` declared outside of functions, even `extern` within a `struct`, has its `_BSS` at a multiple of 16
-(from 691e4). From `enemy` on nearly all files do, without a `double` there: a header had such an `extern`. `control`, `sky`,
-`weapon` and `sound` don't, so they did not include it.
+What this needed, and what it says about the original:
+
+- Where a file's declarations alone gave too few batches, it now declares its own functions at the head (`enemy`, `font`, `game`,
+  `ground`, `mod`, `nav`, `sound`, `tunnel` and others). The original surely had them in headers.
+- `rows`, `lightTable`, `voices`, `objectCount` and the matrices' stacks are declared in the files that use them, not in
+  `game.h` and `matrix.h`: they come after other names in the files that define them.
+- Variables that nothing uses take their places here too: `unusedShip3`, `unusedLetters`, `unusedWeapon1`, `unusedMission`,
+  `unusedMenu`, `unusedClip`, `unusedAnim`, `unusedDemo2`, `unusedAnswer`. Their sizes are certain only to the next multiple of 4 or 16.
+- `objectSquares` belongs to `ground`, not to `clip`, and has 256 elements; `weapons` has 24, not 23.
+- What we called `levelPowerUps`, `levelLightX`, `bossLightX`, `fogColor`, `missionFilm` and so on are fields of `currentLevel`.
+- The number of names also decides registers now and then: `turnToTunnelAxes` and `drawGroundWithCeiling` match only with
+  certain numbers of names before them.
+
+A file with a `typedef` of a struct that has a `double` in it has its `_BSS` at a multiple of 16 (from 691e4). 18 files must have had
+one; `control`, `sky`, `weapon`, `sound` and `ground` cannot have. In the others it can't be told. What the struct was is not known:
+`double.h` has one, and the 18 include it.
+
+Not settled:
+
+- `matrix.c`. The 15 stacks of the matrices lie in the order 21 22, A B C, X, 11 12, Y, 20, Z, 00 01 02 10 (after `s21`, `sViewA`,
+  `sViewX` ...). Our names need 9 batches, and there are only two or three before `pushTurnedMatrix`. Regular names, a prefix and a
+  suffix around the same 15 endings, were tried by the ten thousand: the best that read well still need 4.
+- `globals.c`. 105 variables whose names are used everywhere, in 51 runs; four or five batches would be natural. It is also at least two
+  object files: arrays whose size is a multiple of 8 come first in a file, and here `currentPalette` and `keys` come after
+  `shipForwardZ`. So the first has `cdRomPath` to `shipForwardZ`, the second `currentPalette` to `viewC`.
 
 What cannot come from the source
 --------------------------------
@@ -80,18 +104,19 @@ program's order and with its value (`data.py compare`). Everywhere else they are
 
 `link.py ready` puts in every file whose functions are all the program's: 40 of 55. Missing, for the sake of a function or
 two each: `briefing`, `cockpit`, `demo`, `enemy`, `font`, `game`, `ground`, `menu`, `nav`, `net`, `ship`, `tunnel`, `tunnelnav`, `tvi`,
-`weapon`. What our files don't define yet is `_BSS`, but for `sky.c` and `mouse.c`; a stand-in has it, and `link.py` says how many bytes.
+`weapon`. A stand-in has the `_BSS` of `matrix.c` and `globals.c`; `link.py` says how many bytes.
 
-What differs then, with the program's size, stub and header the same:
-
-- 8 bytes of code, the low bytes of 8 addresses: `mouseWidth` and `mouseHeight` lie in each other's and in `mouseMoveX`'s and `mouseMoveY`'s places. Their
-  hashes are 159 and 73, and above 185 is wanted. With `mouseLimitX` and `mouseLimitY` (222, 223) in `mouse.c` and `ship.c` all is right.
-- 165 bytes of filling behind strings.
-- The order of the fixups, on 9 of 86 pages.
+What differs then: 167 bytes of filling behind strings, and the order of the fixups on 8 of 86 pages. Size, stub, header, every byte
+of code and all fixups are the same. With `--whole` the filling, DOS/4GW Professional and `smallFont` come from your
+`GAME.EXE`, each with its number of bytes; `build/tv/GAME.EXE` is the result, and what is still different is the order of the fixups.
 
 The order of the fixups follows the pieces in which the compiler writes the code: one ends at the first instruction after 172
 bytes. For files that are ours as a whole it is the program's, so it checks the borders between files too: when the functions
 were moved to the right files, 8 pages more came out right.
+
+Of the 8 pages 6 are in files that aren't ours yet or whose data isn't (`ship`, `game`, `weapon`, `menu`). Two are in
+files of ours: `main` (at 1f980) and `voxini` (from 32828). The code there is the same, but the compiler cut it at other places. It also
+cuts a piece short when it has many fixups, and what it counts there isn't understood.
 
 What the link showed
 --------------------
@@ -105,6 +130,5 @@ What the link showed
 
 To do
 -----
-The `_BSS` of the other files. A name must say first of all what the variable is; of names equally good, the one with the right hash.
-`data.py check` lists the declarations that don't fit: what is left are gaps of 4 to 176 bytes behind variables, unused
-ones or alignment, and `netGameKind`, a second name of `players[0].game` that `waitForPlayers` needs to match.
+The names of `globals.c` and `matrix.c`, or a declared order for them. `netGameKind` is a second name of `players[0].game` that
+`waitForPlayers` needs to match; when `net.c` goes into the link it needs an answer.

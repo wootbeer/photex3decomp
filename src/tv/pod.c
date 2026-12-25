@@ -1,10 +1,11 @@
 #include "game.h"
+#include "double.h"
 #include <direct.h>
 
 
 typedef struct { char name[32]; int size, offset; } PODFILE;
 typedef struct { char name[16]; int count; char title[80]; PODFILE *files; } VOLUME;
-extern VOLUME pods[16];
+VOLUME pods[16];
 
 int podCount = 0;
 char *podNames[2] = { "startup.pod", "share.pod" };

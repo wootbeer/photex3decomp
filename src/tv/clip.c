@@ -1,7 +1,10 @@
 #include "game.h"
-
+#include "double.h"
+VERTEX faceClippedLeft[64];
+VERTEX faceClippedRight[32];
+VERTEX clippedFace[32];
+int leftCorners;
 /* declared by address */
-extern int faceCorners, clippedCount, rightCorners, bottomCorners, leftCorners;
 
 /* A triangle that goes out of view is cut where its edge meets the border */
 int clipDiv(int a, int b);
@@ -10,9 +13,13 @@ int clipMul(int a, int b);
 #pragma aux clipMul = "imul edx" "add eax,eax" "adc edx,edx" "mov eax,edx" parm [eax] [edx] value [eax] modify [edx];
 
 void drawPolygon();
-
 /* The corners of a face, cut off at the edges of the view. texture[2] is 1 / z once it is divided */
-extern VERTEX faceToClip[], faceClippedRight[], faceClippedLeft[], faceClippedBottom[], clippedFace[];
+void clipRight(), clipLeft(), clipBottom(), clipTop(), clipFaceRight(), clipFaceLeft(), clipFaceBottom(), clipFaceTop(),
+    clampCorners(), clipFace(), divideByDepth(), divideCorners(), invertDepths(), drawClippedFace();
+
+VERTEX faceToClip[32];
+VERTEX faceClippedBottom[32];
+int cornersToClip, unusedClip, clippedCornerCount, rightCorners, bottomCorners;
 
 void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
 {
@@ -69,9 +76,9 @@ void clipFaceRight(void)
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < faceCorners; i++) {
+    for (i = 0; i < cornersToClip; i++) {
         j = i + 1;
-        if (j == faceCorners)
+        if (j == cornersToClip)
             j = 0;
         a = &faceToClip[i];
         b = &faceToClip[j];
@@ -199,20 +206,20 @@ void clipFaceTop(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            clippedFace[clippedCount] = *a;
-            clippedCount++;
+            clippedFace[clippedCornerCount] = *a;
+            clippedCornerCount++;
             break;
         case 1:
-            clipTop(b, a, &clippedFace[clippedCount]);
-            clippedCount++;
-            clippedFace[clippedCount] = *b;
-            clippedCount++;
+            clipTop(b, a, &clippedFace[clippedCornerCount]);
+            clippedCornerCount++;
+            clippedFace[clippedCornerCount] = *b;
+            clippedCornerCount++;
             break;
         case 2:
-            clippedFace[clippedCount] = *a;
-            clippedCount++;
-            clipTop(a, b, &clippedFace[clippedCount]);
-            clippedCount++;
+            clippedFace[clippedCornerCount] = *a;
+            clippedCornerCount++;
+            clipTop(a, b, &clippedFace[clippedCornerCount]);
+            clippedCornerCount++;
             break;
         case 3:
             break;
@@ -225,7 +232,7 @@ void clampCorners(void)
     int i;
     VERTEX *p;
 
-    for (i = 0; i < clippedCount; i++) {
+    for (i = 0; i < clippedCornerCount; i++) {
         p = &clippedFace[i];
         if (p->z == 0) {
             p->x = 0;
@@ -251,20 +258,20 @@ void clipFace(int n, int *list)
         if (vertices[list[i]].sx == -1)
             out++;
     if (out == 0) {
-        clippedCount = 0;
+        clippedCornerCount = 0;
         for (i = 0; i < n; i++) {
-            clippedFace[clippedCount] = vertices[list[i]];
-            clippedCount++;
+            clippedFace[clippedCornerCount] = vertices[list[i]];
+            clippedCornerCount++;
         }
     } else {
-        faceCorners = 0;
+        cornersToClip = 0;
         rightCorners = 0;
         leftCorners = 0;
         bottomCorners = 0;
-        clippedCount = 0;
+        clippedCornerCount = 0;
         for (i = 0; i < n; i++) {
-            faceToClip[faceCorners] = vertices[list[i]];
-            faceCorners++;
+            faceToClip[cornersToClip] = vertices[list[i]];
+            cornersToClip++;
         }
         clipFaceRight();
         if (rightCorners < 3)
@@ -276,7 +283,7 @@ void clipFace(int n, int *list)
         if (bottomCorners < 3)
             return;
         clipFaceTop();
-        if (clippedCount < 3)
+        if (clippedCornerCount < 3)
             return;
         clampCorners();
     }
@@ -298,7 +305,7 @@ void divideCorners(void)
 {
     int i;
 
-    for (i = 0; i < clippedCount; i++)
+    for (i = 0; i < clippedCornerCount; i++)
         divideByDepth(&clippedFace[i]);
 }
 
@@ -306,7 +313,7 @@ void invertDepths(void)
 {
     int i, z;
 
-    for (i = 0; i < clippedCount; i++) {
+    for (i = 0; i < clippedCornerCount; i++) {
         z = clippedFace[i].z >> 8;
         if (z)
             clippedFace[i].texture[2] = 0x7fffffff / z;
@@ -317,6 +324,6 @@ void invertDepths(void)
 
 void drawClippedFace(void)
 {
-    if (clippedCount > 2)
-        drawPolygon(clippedFace, clippedCount);
+    if (clippedCornerCount > 2)
+        drawPolygon(clippedFace, clippedCornerCount);
 }

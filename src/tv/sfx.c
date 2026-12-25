@@ -1,11 +1,11 @@
 #include "game.h"
-
+#include "double.h"
+struct { char name[20]; int rate, size; void *data; } sounds[8];
+int nextSound;
 /* declared by address */
-extern int nextSound;
+extern VOICE voices[12];
 int setModelPlace();
 void freeSound();
-
-extern struct { char name[20]; int rate, size; void *data; } sounds[8];
 
 typedef struct { int command; VEC at; } CAMERA;
 

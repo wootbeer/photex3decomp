@@ -2,7 +2,6 @@
 
 /* the original calls it here */
 #pragma function(memcpy);
-
 /* declared by address */
 extern int zoom, drawingShadow, textureV, textureU;
 void popMatrix();
@@ -28,10 +27,11 @@ typedef struct {
     int distance;
     int box[6];
 } OBJECT;
-
+OBJECT objects[256];
+int objectCount, cameraColumn, cameraRow;
+OBJECT objects[256];
+int objectCount, cameraColumn, cameraRow;
 extern int ceilingFlag, inTunnel, eyeY, skyHeight, hasSky, eyeX, eyeZ;
-extern int shadowCount, cameraColumn, cameraRow;
-extern OBJECT objects[];
 void setModelPlace(void *);
 void drawSubModel(void *);
 int squareNumber(int);
@@ -39,10 +39,14 @@ int inSight(int x, int y, int z, int size);
 
 typedef struct { int start[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
 typedef struct { int command; VEC at; } CAMERA;
-extern char shadowPicture[4096];
 
 typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
-extern SHADOWED shadows[64];
+char shadowPicture[4096];
+SHADOWED shadows[64];
+int shadowCount;
+char shadowPicture[4096];
+SHADOWED shadows[64];
+int shadowCount;
 typedef struct { int command, count, normalX, normalY, normalZ, distance, v[3]; } FACE;
 extern VERTEX vertices[];
 extern char *texturePage;

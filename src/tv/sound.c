@@ -1,9 +1,7 @@
 /* wcc386 /4s /oatx /oe=17 /fpi /fp3 /zq */
 #include "game.h"
-
 /* declared by address */
-extern int showModFlag, windowsFlag, musicStarted, maxMonoSpeed, maxStereoSpeed, songPosition, songRow, digpakPending,
-    mixBufferAt, soundBufferHalf, soundCard, mixBufferFilled;
+extern int showModFlag, windowsFlag, musicStarted, maxMonoSpeed, maxStereoSpeed, songAt, songRow;
 void drawText();
 void editLine();
 void loadMod();
@@ -18,18 +16,13 @@ void waitNoKey();
 void restartSound();
 void endOfSongMenu();
 
-extern struct { short at, segment, size, pending, pendingSegment, speed; } *digpakSound;
-extern char *soundBuffer;
-extern char *mixBuffer;
-
-extern short *digpakSemaphore;
-
 extern char keys[128];
 
 #pragma function(memset);
 
 typedef struct { unsigned short selector, segment; } DOSBLOCK;
-extern DOSBLOCK digpakSoundMemory, soundBufferMemory, mixBufferMemory;
+char *soundBuffer;
+DOSBLOCK mixBufferMemory;
 DOSBLOCK allocDosMemory(int size);
 
 int soundPhase = -1, backfillMode = 1, soundBusy = 0;
@@ -40,6 +33,12 @@ char *soundCardNames[10] = {
 };
 int stereoSpeeds[10] = { 22050, 22050, 11025, 22050, 22050, 22050, 22050, 11025, 11025, 22050 };
 int monoSpeeds[12] = { 22050, 44100, 11025, 22050, 22050, 44100, 22050, 22050, 22050, 22050, 0, 0 };
+void callDigpak(), setDpmiMode(), digPlay(), stopDigpak(), setPlayMode(), loadSoundDriver();
+int mixBufferFilled;
+void initSound(), freeSoundDriver(), feedBackfill(), feedPolled(), feedSound(), stopMusic(), setMixSpeed(), songMenu(),
+    soundTick(), endOfStartMusic();
+int postAudioPending(), audioCapabilities(), massageAudio(), reportDmac(), pendingAddress(), semaphoreAddress(),
+    setBackFillMode(), audioPendingStatus();
 
 void callDigpak(union REGS *r)
 {
@@ -78,6 +77,11 @@ int postAudioPending(int n)
     callDigpak(&r);
     return r.x.eax & 0xffff;
 }
+
+int soundBufferHalf;
+short *digpakSemaphore;
+DOSBLOCK soundBufferMemory;
+int soundCard;
 
 int audioCapabilities(void)
 {
@@ -170,6 +174,12 @@ void setPlayMode(int n)
     callDigpak(&r);
 }
 
+int pendingAt;
+struct { short at, segment, size, pending, pendingSegment, speed; } *digpakSound;
+DOSBLOCK digpakDosMemory;
+int mixPosition;
+char *mixBuffer;
+
 void loadSoundDriver(void)
 {
     char s[80];
@@ -207,8 +217,8 @@ void initSound(void)
     loadSoundDriver();
     if (soundCard == 1)
         windowsFlag = 1;
-    digpakSoundMemory = allocDosMemory(12);
-    digpakSound = (void *)(digpakSoundMemory.segment << 4);
+    digpakDosMemory = allocDosMemory(12);
+    digpakSound = (void *)(digpakDosMemory.segment << 4);
     soundBufferMemory = allocDosMemory(0x20000);
     soundBufferMemory.segment = (soundBufferMemory.segment + 0x1000) & 0xf000;
     soundBuffer = (char *)(soundBufferMemory.segment << 4);
@@ -224,7 +234,7 @@ void initSound(void)
     digpakSound->segment = soundBufferMemory.segment;
     soundPhase = 0;
     digpakSound->at = 0;
-    digpakPending = pendingAddress();
+    pendingAt = pendingAddress();
     digpakSemaphore = (short *)semaphoreAddress();
     soundBufferHalf = mixSpeed / 8;
     n = audioCapabilities();
@@ -262,18 +272,18 @@ void fillMixBuffer(char *to)
     int n, room, done = 0;
 
     do {
-        if (mixBufferAt >= mixBufferFilled) {
+        if (mixPosition >= mixBufferFilled) {
             playModRow();
-            mixBufferAt = 0;
+            mixPosition = 0;
             mixBufferFilled = mixSound(mixBuffer);
         }
         room = soundBufferHalf - done;
-        n = mixBufferFilled - mixBufferAt;
+        n = mixBufferFilled - mixPosition;
         if (room < n)
             n = room;
-        memcpy(to + done, mixBuffer + mixBufferAt, n);
+        memcpy(to + done, mixBuffer + mixPosition, n);
         done += n;
-        mixBufferAt += n;
+        mixPosition += n;
     } while (done < soundBufferHalf);
 }
 
@@ -284,7 +294,7 @@ void feedBackfill(void)
     case 0:
         playModRow();
         mixBufferFilled = 0;
-        mixBufferAt = 0;
+        mixPosition = 0;
         fillMixBuffer(soundBuffer);
         fillMixBuffer(soundBuffer + soundBufferHalf);
         digpakSound->at = 0;
@@ -322,7 +332,7 @@ void feedPolled(void)
     case 0:
         playModRow();
         mixBufferFilled = 0;
-        mixBufferAt = 0;
+        mixPosition = 0;
         fillMixBuffer(soundBuffer);
         digpakSound->at = 0;
         digpakSound->size = soundBufferHalf;
@@ -366,7 +376,7 @@ void stopMusic(void)
     soundPhase = 0;
     stopDigpak();
     songRow = 0;
-    songPosition = 0;
+    songAt = 0;
     musicStarted = 0;
     soundBusy--;
 }
@@ -404,15 +414,15 @@ void songMenu(void)
     do {
         clearKeyBuffer();
         if (keys[13]) {
-            songPosition++;
+            songAt++;
             songRow = 0;
             keys[13] = 0;
         }
         if (keys[12]) {
-            songPosition--;
+            songAt--;
             songRow = 0;
-            if (songPosition < 0)
-                songPosition = 0;
+            if (songAt < 0)
+                songAt = 0;
             keys[12] = 0;
         }
     } while (!keys[1]);

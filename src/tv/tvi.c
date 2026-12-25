@@ -1,7 +1,13 @@
 #include "game.h"
+#include "double.h"
+char *filmSound;
+char *filmSoundNext;
 
 /* declared by address */
-extern int filmSoundHalf, filmPictureNumber, gameTime, fireButton;
+extern VOICE voices[12];
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int gameTime, fireButton;
 void drawText();
 void editLine();
 void showPicture();
@@ -16,16 +22,14 @@ void loopSound();
 int fileSize();
 void readJoystickButtons();
 void drawFilmPicture();
+int filmSoundHalf, filmPictureNumber;
 int textWidth();
 void waitNoKey();
 int playFilm();
 
-extern char *filmSound, *filmSoundNext;
-
 unsigned char readKey(void);
 #pragma aux readKey parm caller [] value [al] modify [eax ebx ecx edx];
 extern unsigned char currentPalette[768], colorTable[], pictureColors[256];
-extern char storyFilm[], missionFilm[];
 
 extern char cdRomPath[];
 

@@ -1,10 +1,11 @@
 #include "game.h"
+#include "double.h"
 
+int mouseMoveX, mouseMoveY, mouseLimitX, mouseLimitY;
 /* declared by address */
 extern int mouseFound, mouseX, mouseY, mouseButtons, viewBottom, viewTop, viewRight, viewLeft, penColor;
 int mouseQueueEnd = 0, mouseQueueStart = 0, mouseEventX = 0, mouseEventY = 0, mouseEventButtons = 0, mouseEventMoveX = 0,
     mouseEventMoveY = 0, mouseCrossColor = 32, mouseCrossStep = 1;
-int mouseMoveX, mouseMoveY, mouseWidth, mouseHeight;
 void initMouse();
 void drawPixel();
 
@@ -84,8 +85,8 @@ void initMouse(void)
         in.w.cx = 0;
         in.w.dx = screenHeight - 1;
         int386(0x33, &in, &out);
-        mouseWidth = screenWidth;
-        mouseHeight = screenHeight;
+        mouseLimitX = screenWidth;
+        mouseLimitY = screenHeight;
         in.w.ax = 12;
         in.w.cx = 0xffff;
         in.x.edx = FP_OFF(mouseEvent);

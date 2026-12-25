@@ -1,8 +1,11 @@
 #include "game.h"
-
+#include "double.h"
+int *compassModel;
 /* declared by address */
-extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, netGame, goalBearing, viewBottom, viewTop, viewRight,
-    viewLeft, penColor, cameraHeading, enemyCount;
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, netGame, goalBearing, viewBottom, viewTop,
+    viewRight, viewLeft, penColor, cameraHeading, enemyCount;
 void drawCompassArrow(int angle);
 void freeModel();
 void drawPlayerBlips();
@@ -10,8 +13,6 @@ void drawRadarBlips();
 void drawNavCode(void);
 void endOfRadar();
 void popMatrix(), drawPixel(), setModelPlace(), drawModel(), setCameraMatrix(), pushTurnedMatrix(), clearRadar();
-
-extern int *compassModel;
 extern int zoom, lookPitch, lookHeading, joystickButtons;
 extern unsigned char keys[128];
 

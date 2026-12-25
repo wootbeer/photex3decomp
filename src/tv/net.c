@@ -1,10 +1,11 @@
 #include "game.h"
+#include "double.h"
+int packetFrom;
 
 /* declared by address */
 extern VEC velocity;
-extern int powerUpCount, frameClock, ownSuicides, ownKills, netLevelNumber, consolePlayer, commitPlayers, packetFrom, packetBad,
-    chaseView, netFlag, levelRunning, shipPitch, shipBank, shipHeading, netGame, shieldTime, shield, turnSpeedPitch,
-    turnSpeedBank, turnSpeedHeading, penColor, frameBuffer;
+extern int powerUpCount, packetBad, chaseView, netFlag, levelRunning, shipPitch, shipBank, shipHeading, netGame,
+    shieldTime, shield, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, penColor, frameBuffer;
 void showRankings();
 void addObject();
 void drawText();
@@ -40,35 +41,29 @@ void showBaseRanking();
 
 typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
 typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int version, team, ship, game; char level[20]; VEC basePlaces[2]; int basesDestroyed[2]; } PLAYER;
-extern PLAYER players[8];
-extern int netGameKind;          /* is players[0].game; with that waitForPlayers has other registers */
 extern struct { VEC at; int flags, unknown[2]; } powerUps[];
 extern struct { VEC at; int kind, unknown[20], pitch, bank, heading, unknown2[14]; } goals[];
 typedef struct { int limits[9], size, hitBox[3]; } BOX;
 typedef struct { int at[6], speed[6], known; BOX box; int shield, shieldTime; } REMOTE;
-extern REMOTE remotes[];
+char macros[10][40];
+REMOTE remotes[8];
+int commitPlayers;
 
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, logicPlaces[15], state, restOfEnemy[19]; } *enemies;
-
-extern int hitPauses[], *playerModels[];
-extern char macroLine[80];
 
 typedef struct { float a[10]; } TEN;
 extern TEN shipMatrix;
 TEN anglesToMatrix(int, int, int);
-extern struct { int distance, isNear; } flyBys[8];
 BOX measureModel(int *);
 char *readMacro(int);
-extern char macros[10][40], pilotName[], callSign[], typedMessage[], keys[128];
-
-extern char lastMessage[], netLevelPlaying[];
-extern int *receivedPacket;
-
-extern int *playerModels[8];
-
-extern int goalDistance, currentGoal, ownBase, enemyBase, chosenShipTime, zoom, resumeFlag, gameRunning, goalBearing, lightZ,
-    lightY, lightX;
-extern char planetNames[6][80];
+extern char pilotName[], callSign[];
+extern char keys[128];
+extern int *receivedData;
+extern int goalDistance, currentGoal;
+int hitPauses[8];
+char macroLine[80];
+int netLevelNumber, consolePlayer;
+extern int zoom, resumeFlag, gameRunning, goalBearing, lightZ, lightY, lightX;
 typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 void *loadMenuPicture(void);
 int playLevel();
@@ -83,6 +78,8 @@ void drawModel();
 void drawAllStars();
 void setCameraMatrix();
 void pushTurnedMatrix();
+char netLevelPlaying[40];
+int *playerModels[8], enemyBase, ownKills;
 void stopMusic();
 void resetWeapons();
 int editLineAnimated();
@@ -97,6 +94,9 @@ char *playerModelNames[8] = {
 char *netGameNames[4] = { "Normal", "Dogfight", "Team Dogfight", "Base Defender" };
 int playerNumber = 0, playerCount = 1, positionClock = 0, trackedPlayer = 0, infoClock = 0, showRankingsFlag = 0,
     unusedNet = 0, smokeClock = 0, chosenShipAngle = 0;
+PLAYER players[8];
+extern int netGameKind;          /* is players[0].game; with that waitForPlayers has other registers */
+int ownSuicides;
 
 /* What the player has set a key to say */
 char *readMacro(int n)
@@ -174,6 +174,11 @@ void initNet(void)
     }
 }
 
+char typedMessage[80];
+char lastMessage[80];
+struct { int distance, isNear; } flyBys[8];
+int frameClock, ownBase;
+
 void freeNet(void)
 {
     int i;
@@ -231,7 +236,7 @@ int *nextPacket(void)
 {
     if (receivePacket()) {
         if (!packetBad)
-            return receivedPacket;
+            return receivedData;
         return 0;
     }
     return 0;
@@ -262,6 +267,9 @@ void receivePosition(int *packet)
     remotes[packetFrom].shieldTime = packet[14];
     remotes[packetFrom].known = 1;
 }
+
+char planetNames[6][80];
+int chosenShipTime;
 
 /* Tells the others where this player is, eight times a second */
 void sendPosition(void)

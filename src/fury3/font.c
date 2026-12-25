@@ -3,13 +3,13 @@ void initShadeRamps();
 void placeRadar();
 void loadPalette();
 void saveFogTable(char *name);
-extern int bigFontWidths[256];
+extern int bigWidths[256];
 extern int *depthBuffer;
 
-extern unsigned char mixTable[65536], colorMap[256];
+extern unsigned char mixedColors[65536], colorMap[256];
 int fileSize();
 
-extern unsigned char *bigFontLetters[256];
+extern unsigned char *bigFontPictures[256];
 
 void loadMixTable();
 extern void *bigFont;
@@ -39,7 +39,7 @@ void initGraphics(void)
     if (!f)
         fatalError("Unable to open font.ndx");
     for (i = 32; i < 128; i++)
-        fscanf(f, "%d\n", &bigFontWidths[i]);
+        fscanf(f, "%d\n", &bigWidths[i]);
     fclose(f);
     n = fileSize("startup", "font.bin");
     bigFont = malloc(n);
@@ -52,8 +52,8 @@ void initGraphics(void)
     fclose(f);
     at = 0;
     for (i = 32; i < 128; i++) {
-        bigFontLetters[i] = (unsigned char *)bigFont + at;
-        at += bigFontWidths[i] * 23;
+        bigFontPictures[i] = (unsigned char *)bigFont + at;
+        at += bigWidths[i] * 23;
     }
 }
 
@@ -98,8 +98,8 @@ void drawLetterEdge(int c, int x, int y)
             b--;
             d = rows[y - 1] + x;
             d--;
-            width = bigFontWidths[c];
-            p = bigFontLetters[c];
+            width = bigWidths[c];
+            p = bigFontPictures[c];
             for (y = 0; y < 23; y++) {
                 for (j = 0; j < width; j++) {
                     pixel = *p;
@@ -137,8 +137,8 @@ int drawBigLetter(int c, int x, int y, int shift)
 
     drawLetterEdge(c, x, y);
     if (c >= 32 && c < 128) {
-        width = bigFontWidths[c];
-        from = bigFontLetters[c];
+        width = bigWidths[c];
+        from = bigFontPictures[c];
         p = frameBuffer + (y * screenWidth + x);
         for (y = 0; y < 23; y++) {
             for (i = 0; i < width; i++) {
@@ -170,7 +170,7 @@ int bigTextWidth(char *s)
     unsigned i;
 
     for (i = 0; i < strlen(s); i++)
-        n += bigFontWidths[s[i]];
+        n += bigWidths[s[i]];
     return n;
 }
 
@@ -263,7 +263,7 @@ void loadMixTable(char *name)
     sprintf(p, ".mix");
     f = openFile("fog", s, "rb");
     if (f) {
-        fread(mixTable, 256, 256, f);
+        fread(mixedColors, 256, 256, f);
         fclose(f);
         translateMixTable();
     } else {
@@ -288,12 +288,12 @@ void loadMixTable(char *name)
                     g = g1;
                     b = b1;
                 }
-                mixTable[i * 256 + j] = nearestColor(r, g, b, 0, 256);
+                mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
             }
         f = openFile("fog", s, "wb");
         if (!f)
             fatalError("Unable to create mix file");
-        fwrite(mixTable, 256, 256, f);
+        fwrite(mixedColors, 256, 256, f);
         fclose(f);
         translateMixTable();
     }
@@ -333,7 +333,7 @@ void loadLevelMixTable(char *name)
                     g = g1;
                     b = b1;
                 }
-                mixTable[i * 256 + j] = colorTable[r / 8][g / 8][b / 8];
+                mixedColors[i * 256 + j] = colorTable[r / 8][g / 8][b / 8];
             }
         translateMixTable();
         return;
@@ -346,8 +346,8 @@ void loadLevelMixTable(char *name)
     f = openFile("fog", s, "rb");
     if (f) {
         for (i = 0; i < 240; i++)
-            fread(&mixTable[i * 256 + 240], 16, 1, f);
-        fread(&mixTable[240 * 256], 4096, 1, f);
+            fread(&mixedColors[i * 256 + 240], 16, 1, f);
+        fread(&mixedColors[240 * 256], 4096, 1, f);
         fclose(f);
     } else {
         for (i = 0; i < 240; i++)
@@ -371,7 +371,7 @@ void loadLevelMixTable(char *name)
                     g = g1;
                     b = b1;
                 }
-                mixTable[i * 256 + j] = nearestColor(r, g, b, 0, 256);
+                mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
             }
         for (i = 240; i < 256; i++)
             for (j = 0; j < 256; j++) {
@@ -394,14 +394,14 @@ void loadLevelMixTable(char *name)
                     g = g1;
                     b = b1;
                 }
-                mixTable[i * 256 + j] = nearestColor(r, g, b, 0, 256);
+                mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
             }
         f = openFile("fog", s, "wb");
         if (!f)
             fatalError("Unable to create mix file");
         for (i = 0; i < 240; i++)
-            fwrite(&mixTable[i * 256 + 240], 16, 1, f);
-        fwrite(&mixTable[240 * 256], 4096, 1, f);
+            fwrite(&mixedColors[i * 256 + 240], 16, 1, f);
+        fwrite(&mixedColors[240 * 256], 4096, 1, f);
         fclose(f);
     }
 }
@@ -755,7 +755,7 @@ void saveLightTable(char *name)
     fclose(f);
 }
 
-extern int *depthRows[];
+extern int *depthLines[];
 
 /* The size of the screen, and where its rows begin */
 int setScreenSize(int w, int h)
@@ -766,7 +766,7 @@ int setScreenSize(int w, int h)
     screenHeight = h;
     for (y = 0; y < screenHeight; y++) {
         rows[y] = frameBuffer + y * screenWidth;
-        depthRows[y] = depthBuffer + y * screenWidth;
+        depthLines[y] = depthBuffer + y * screenWidth;
     }
     return 1;
 }

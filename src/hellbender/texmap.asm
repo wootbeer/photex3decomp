@@ -5,7 +5,7 @@
 
         extrn   clearFrame3D:near
         extrn   depthBuffer:byte
-        extrn   depthRows:byte
+        extrn   depthLines:byte
         extrn   depthStart:byte
         extrn   depthStep:byte
         extrn   direct3DActive:byte
@@ -26,7 +26,7 @@
         extrn   lineFunction:byte
         extrn   maskStepU:byte
         extrn   maskStepV:byte
-        extrn   mixTable:byte
+        extrn   mixedColors:byte
         extrn   modelFog:byte
         extrn   nextFog:byte
         extrn   nextScale:byte
@@ -254,7 +254,7 @@ clearDepthRectangle proc    uses esi edi, left:dword, right:dword, top:dword, bo
         shl     edx, 2
 L4a018a:
         push    ecx
-        mov     edi, dword ptr depthRows[ebx*4]
+        mov     edi, dword ptr depthLines[ebx*4]
         add     edi, edx
         rep stosd
         pop     ecx
@@ -277,7 +277,7 @@ L4a01a2:
         fld     qword ptr zeroDouble
 L4a01c0:
         push    ecx
-        mov     edi, dword ptr depthRows[ebx*4]
+        mov     edi, dword ptr depthLines[ebx*4]
         add     edi, edx
         and     edi, 0fffffff8h
         shr     ecx, 1
@@ -7167,7 +7167,7 @@ L4a5eef:
         add     edx, ebp
         mov     al, byte ptr [ebx]
         mov     ah, byte ptr [edi]
-        mov     bl, byte ptr mixTable[eax]
+        mov     bl, byte ptr mixedColors[eax]
         mov     byte ptr [edi], bl
         inc     edi
         sub     esi, 10000h
@@ -7193,7 +7193,7 @@ lineDepth:
 L4a5f21:
         shr     ecx, 10h
         shr     eax, 10h
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         sub     ecx, eax
         jle     near ptr L4a635c
@@ -7593,7 +7593,7 @@ lineDepthFog:
 L4a6370:
         shr     ecx, 10h
         shr     eax, 10h
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         sub     ecx, eax
         jle     near ptr L4a67b8
@@ -8258,7 +8258,7 @@ lineDepthPerspective:
 L4a6b1d:
         shr     eax, 10h
         shr     ecx, 10h
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         sub     ecx, eax
         jle     near ptr L4a723b
@@ -9318,7 +9318,7 @@ lineDepthFlat:
 L4a771b:
         shr     eax, 10h
         shr     ecx, 10h
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         sub     ecx, eax
         jle     near ptr L4a788e
@@ -11456,7 +11456,7 @@ lineDepthOnly:
 L4a94be:
         shr     eax, 10h
         shr     ecx, 10h
-        mov     ebx, dword ptr depthRows[ebx*4]
+        mov     ebx, dword ptr depthLines[ebx*4]
         sub     ecx, eax
         jle     near ptr L4a9578
         lea     ebx, [ebx + eax*4]

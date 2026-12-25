@@ -1,12 +1,13 @@
 #include "game.h"
+int cheatPossible[28];
 
 /* declared by address */
 extern VEC velocity;
-extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld,
-    rollLeftHeld, rightHeld, upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield,
-    invincibleCheat, hoverCheat, showSoundFlag, burnCheat, showFrameRate, levelFinished, levelNumber, cheatPossible[28],
-    shipFlies, developerFlag, crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom,
-    cockpitMode, netGame, chaseView, viewHeading, viewPitch, longRangeRadar, songPosition, songRow;
+extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld,
+    leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield,
+    invincibleCheat, hoverCheat, showSoundFlag, burnCheat, showFrameRate, levelFinished, levelNumber, shipFlies, developerFlag,
+    crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom, cockpitMode, netGame, chaseView,
+    viewHeading, viewPitch, longRangeRadar, songAt, songRow;
 extern char keys[128];
 void moveMouse(), setShipMatrix(), showMessage(), playSound(), giveWeapon(), askClear(), flyShip(), startMusic(), stopMusic(), resizeWindow();
 int groundHeight(), keepShipInTunnel();
@@ -357,7 +358,7 @@ void moveShip(void)
     }
     if (keys[20] && developerFlag) {
         songRow = 0;
-        songPosition++;
+        songAt++;
         keys[20] = 0;
     }
 }

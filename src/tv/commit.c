@@ -1,21 +1,25 @@
 /* wcc386 /4s /oatx /oe=17 /fpi /fp3 /zq */
 #include "game.h"
 #include <time.h>
-
 /* declared by address */
-extern int consolePlayer, commitPlayers, packetFrom, packetSize, packetBad;
+extern int consolePlayer, commitPlayers, packetFrom;
 
 /* What COMMIT, which starts the game on every computer of the network, shares with it */
 typedef struct { short vector, command, other, size, player, players, unusedWords[2]; char data[2048]; } COMMIT;
-extern COMMIT *commit;
-extern union REGS commitRegs;
+void *receivedData;
+COMMIT *commit;
+union REGS commitRegs;
+int unusedAnswer;
 /* The library keeps them for every program */
 extern int _argc;
 extern char **_argv;
-extern void *receivedPacket;
 unsigned short checksum(unsigned char *p, unsigned n);
 
 int commitReady = 0;
+
+signed char findArgument();
+int initCommit(), receivePacket(), sendPacket(), receiveSync();
+void sendSync(), waitForSync(), syncWithFirst(), dropPackets(), syncPlayers();
 
 /* The number of the word on the command line */
 signed char findArgument(char *name)
@@ -31,6 +35,8 @@ signed char findArgument(char *name)
     return 0;
 }
 
+int packetBytes, packetBad;
+
 /* COMMIT, which starts the game on every computer, passes the address of what it shares */
 int initCommit(void)
 {
@@ -45,7 +51,7 @@ int initCommit(void)
         commit = (COMMIT *)atol(_argv[n]);
         printf("COMMIT: Communicating on vector %ld\n", commit->vector);
         printf("COMMIT: consoleplayer=%ld\n", commit->player);
-        receivedPacket = malloc(2048);
+        receivedData = malloc(2048);
         commitPlayers = commit->players;
         consolePlayer = commit->player - 1;
         return 1;
@@ -66,9 +72,9 @@ int receivePacket(void)
         sum = checksum(commit->data, n);
         good = *(unsigned short *)(commit->data + n);
         packetBad = sum != good;
-        packetSize = n;
+        packetBytes = n;
         packetFrom = commit->other - 1;
-        memcpy(receivedPacket, commit->data, n);
+        memcpy(receivedData, commit->data, n);
         return 1;
     }
     return 0;
@@ -91,8 +97,8 @@ int sendPacket(void *packet, unsigned size, int to)
    Nothing calls this any more. */
 int receiveSync(int *value)
 {
-    if (receivePacket() && !packetBad && ((int *)receivedPacket)[0] == 0x12345678) {
-        *value = ((int *)receivedPacket)[1];
+    if (receivePacket() && !packetBad && ((int *)receivedData)[0] == 0x12345678) {
+        *value = ((int *)receivedData)[1];
         return 1;
     }
     return 0;

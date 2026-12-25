@@ -1,8 +1,8 @@
 #include "game.h"
-
+unsigned char *groundHeights;
 /* declared by address */
-extern int faceCorners, clippedCount, rightCorners, bottomCorners, leftCorners, groundTextureCount, squarePerspective, ceilingFlag, netFlag, skyHeight, textureV,
-    textureU, squareDistance, smallTexture;
+extern int objectCount, cornersToClip, clippedCornerCount, rightCorners, bottomCorners, leftCorners, ceilingFlag, netFlag,
+    skyHeight, textureV, textureU, squareDistance, smallTexture;
 void loadCityTextures();
 int setTexture();
 void drawObject();
@@ -11,32 +11,28 @@ int squareNumber(int x);
 
 void clipFaceRight();
 void clipFaceLeft();
+unsigned char groundColors[256];
 void clipFaceBottom();
 void clipFaceTop();
 void clampCorners();
 
-extern unsigned char *groundHeights;
-extern struct { int x, z; } objectSquares[];
-
 typedef struct { unsigned short selector, segment; } DOSBLOCK;
-extern DOSBLOCK groundTextureMemory, groundHeightMemory;
 DOSBLOCK allocDosMemory(int size);
-extern unsigned char *groundTextures;
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern GROUNDTEXTURE groundTextureList[], tunnelTextures[10];      /* the second: the ground at the tunnels, which are at tunnelSquares */
-extern VEC tunnelSquares[10];
+      /* the second: the ground at the tunnels, which are at tunnelSquares */
 extern VERTEX vertices[];
 
 extern VERTEX clippedFace[], faceToClip[];
 
 typedef struct { VEC at; int turnModelAndDraw[9], box[6]; } OBJECT;
 extern OBJECT objects[];
-
-extern unsigned char groundColors[256], *texturePage;
+extern unsigned char *texturePage;
 
 /* what the functions that draw a polygon take */
 typedef struct { int command, count; VEC normal; int distance, corner[4]; } FACE;
-extern int tunnelSquareCount, briefing, inTunnel, bossLightX, bossLightY, bossLightZ, bossAmbientLight;
+extern int briefing, inTunnel;
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
+extern LEVEL currentLevel;
 VEC unitVectorFloat(VEC *);
 void addTunnel();
 int setModelPlace();
@@ -45,6 +41,12 @@ int scaleView();
 int drawPerspectiveFace();
 int drawFogFace();
 int drawFlatFogFace();
+GROUNDTEXTURE groundTextureTable[256];
+VEC tunnelSquares[10];
+GROUNDTEXTURE tunnelTextures[10];
+int tunnelSquareCount;
+unsigned char *groundTextures;
+DOSBLOCK groundTextureMemory;
 int drawLitFaceAny();
 int drawPerspectiveFaceAny();
 int drawFogMaskedFace();
@@ -54,6 +56,15 @@ void worldToView();
 void drawGroundWithCeiling(void);
 
 int atTunnel = 0;
+void allocGround(), freeGround(), lowerGround(), readGround(), writeGround(), setSquareDetail(), setSquareTexture(),
+    drawGroundSquare(), placeObjects(), placeObjectsAbove();
+void drawSquareObjects(), drawGroundAndObjects();
+struct { int x, z; } objectSquares[256];
+DOSBLOCK groundHeightMemory;
+int groundTextureCount, squarePerspective;
+void drawGround(), drawFloorSquare(), drawCeilingSquare(), drawFloorAndObjects(), drawCeilingAndObjects();
+int groundHeight(), ceilingHeight();
+VEC groundNormal(), squareAt();
 
 /* The lists of textures and lights of the ground: under 1 MB if there is room */
 void allocGround(void)
@@ -91,7 +102,7 @@ void loadCityTextures(void)
                 groundTextures[j * 256 + i] = n;
             }
     for (i = 0; i < groundTextureCount; i++)
-        sprintf(groundTextureList[i].name, "city%d.raw", i + 1);
+        sprintf(groundTextureTable[i].name, "city%d.raw", i + 1);
 }
 
 void lowerGround(void)
@@ -117,10 +128,10 @@ void readGround(char *heights, char *squares, char *name)
         fatalError("Bad ground filename!");
     fscanf(f, "%d\n", &groundTextureCount);
     for (i = 0; i < groundTextureCount; i++) {
-        fscanf(f, "%s\n", groundTextureList[i].name);
-        groundTextureList[i].changed = 0;
-        for (j = 0; j < strlen(groundTextureList[i].name); j++)
-            groundTextureList[i].name[j] = toupper((unsigned char)groundTextureList[i].name[j]);
+        fscanf(f, "%s\n", groundTextureTable[i].name);
+        groundTextureTable[i].changed = 0;
+        for (j = 0; j < strlen(groundTextureTable[i].name); j++)
+            groundTextureTable[i].name[j] = toupper((unsigned char)groundTextureTable[i].name[j]);
     }
     fclose(f);
     f = openFile("data", heights, "rb");
@@ -134,7 +145,7 @@ void readGround(char *heights, char *squares, char *name)
     fread(groundTextures, 65536, 1, f);
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
-        setTexture(&groundTextureList[i]);
+        setTexture(&groundTextureTable[i]);
         v = textureV / 65536;
         u = textureU / 65536;
         groundColors[i] = texturePage[(v << 8) + u];
@@ -159,8 +170,8 @@ void writeGround(char *heights, char *squares, char *name)
         fatalError("Bad ground filename!");
     fprintf(f, "%d\n", groundTextureCount);
     for (i = 0; i < groundTextureCount; i++) {
-        fprintf(f, "%s\n", groundTextureList[i].name);
-        groundTextureList[i].changed = 0;
+        fprintf(f, "%s\n", groundTextureTable[i].name);
+        groundTextureTable[i].changed = 0;
     }
     fclose(f);
     f = openFile("data", heights, "wb");
@@ -268,7 +279,7 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[(z << 8) + x];
-    setTexture(&groundTextureList[i]);
+    setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
     atTunnel = 0;
     for (i = 0; i < tunnelSquareCount; i++)
@@ -607,7 +618,7 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[(z << 8) + x];
-    setTexture(&groundTextureList[i]);
+    setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
     atTunnel = 0;
     for (i = 0; i < tunnelSquareCount; i++)
@@ -751,7 +762,7 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     n = z << 8;
     n += x;
     i = groundTextures[n + 10];
-    setTexture(&groundTextureList[i]);
+    setTexture(&groundTextureTable[i]);
     setSquareTexture(x, z);
     oddX = x & 1;
     oddZ = z & 1;
@@ -841,13 +852,13 @@ void drawGroundWithCeiling(void)
     int n, x, z, m;
 
     n = allShotLight();
-    n += bossAmbientLight;
+    n += currentLevel.bossAmbientLight;
     if (n > 65535)
         n = 65535;
     setAmbientLight(n);
-    viewA = bossLightX;
-    viewB = bossLightY;
-    viewC = bossLightZ;
+    viewA = currentLevel.bossLightVector.x;
+    viewB = currentLevel.bossLightVector.y;
+    viewC = currentLevel.bossLightVector.z;
     x = squareNumber(eyeX);
     z = squareNumber(eyeZ);
     for (n = -7; n <= 7; n++) {

@@ -1,11 +1,12 @@
 /* wcc386 /4s /oatx /oe=20 /fpi /fp3 /zq */
 #include "game.h"
+#include "double.h"
+int enemyTypeCount;
 
 /* declared by address */
 extern VEC velocity;
-extern int currentGoal, briefing, inTunnel, tunnelLength, ceilingFlag, skyHeight, shipHeading, shipForwardX, shipForwardY,
-    shipForwardZ, netGame, airKills, greenKills, groundKills, cameraHeading, targetsLeft, levelEnemyCount, liveEnemyCount,
-    enemyCount, enemyTypeCount;
+extern int objectCount, currentGoal, briefing, inTunnel, tunnelLength, ceilingFlag, skyHeight, shipHeading, shipForwardX,
+    shipForwardY, shipForwardZ, netGame, airKills, greenKills, groundKills, cameraHeading;
 int playSoundAt();
 int addShot();
 int startExplosion();
@@ -52,11 +53,7 @@ typedef struct {
     int m[9];
     int spread, shotClock;
 } ENEMY;
-
-extern struct { char name[16]; int *model; } enemyModels[50];
-
-extern ENEMY *liveEnemies[500], enemyList[500];
-extern ENEMYTYPE enemyTypeList[50];
+ENEMY enemyList[500];
 
 typedef struct { VEC at, turn; int *model, size, kind, drawData[3]; VEC low, high; } OBJECT;
 extern OBJECT objects[];
@@ -69,6 +66,8 @@ typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
 typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } AIMED;
 typedef struct { int limits[13]; } BOX;
 BOX measureModel(int *);
+ENEMYTYPE enemyTypeList[50];
+int enemyCount;
 extern struct { VEC at; int kind, unknown[37]; } goals[];
 
 void addShadow();
@@ -79,6 +78,23 @@ ENEMY *enemies = enemyList;
 int enemyModelCount = 0, spawnClock = 0, spawnType = 0;
 int enemySpreadPitch[5] = { 0, -2048, 0, 2048, 0 };
 int enemySpreadHeading[5] = { 0, 0, -2048, 0, 2048 };
+void initEnemies(), loadEnemyModels(), measureEnemies(), resetEnemy(), loadEnemies(), saveEnemies(), saveEnemyState(),
+    loadEnemyState(), countTarget(), resetSpawner(), spawnEnemies(), moveEnemies(), moveEnemyTo(), enemyShoots();
+ENEMY *liveEnemies[500];
+int levelEnemyCount, liveEnemyCount;
+void logicTargeting(), flyEnemy(), explodeEnemy(), fallEnemy(), logicFlyingDumb(), logicFlying(), aimSecondGun(),
+    shootSecondGun(), logicAttackRetreat(), logicGroundDumb(), logicSpinForDrill(), checkEnemyNear(), checkEnemyFlyBy(),
+    pulseSphereBoss(), logicRuin(), logicTargetHeading(), logicTargetPitch(), turnGunTo(), enemyGunShoots(), logicCoreBoss(),
+    logicCityBoss(), logicStaticFiring();
+struct { char name[16]; int *model; } enemyModels[50];
+int targetsLeft;
+void logicTunnelAttack(), logicTakeoff(), logicAsteroid(), logicCNome(), logicCNomeFactory(), logicVolcanoBoss(),
+    logicVolcano(), logicMissile(), logicBob(), logicAlienBoss(), logicLavaMan(), logicCanyonBoss(), logicArcticBoss(),
+    logicHelicopter(), setEnemyMatrix(), logicTree(), logicCeilingStatic(), logicBobAndAttack(), logicForwardDrive(),
+    logicStalagmite(), keepBelowSky(), keepAboveSky(), bobAboveSky(), logicFactory(), logicAnubis(), splitEnemy(),
+    dropToLegs(), leavePowerUp(), killEnemy(), throwEnemyPart();
+int *modelIndex(), touchesEnemy();
+VEC modelCorner(), enemyCorner(), enemyTarget();
 
 void initEnemies(void)
 {
@@ -313,11 +329,7 @@ void loadEnemies(char *name)
         drawModelAlone(enemyTypes[i].complexModel);
         drawModelAlone(enemyTypes[i].simpleModel);
     }
-    if (difficulty < 2)
-        spawnClock = -0x40000;
-    else
-        spawnClock = -0x20000;
-    levelEnemyCount = enemyCount;
+    resetSpawner();
 }
 
 void saveEnemies(char *name)
@@ -507,21 +519,7 @@ void moveEnemies(void)
             if (!hit) {
                 runEnemyLogic(e);
                 t = &enemyTypes[e->type];
-                switch (t->logic) {
-                case 1:
-                case 2:
-                case 4:
-                case 7:
-                case 8:
-                case 10:
-                case 11:
-                case 14:
-                case 32:
-                case 35:
-                case 38:
-                case 39:
-                    targetsLeft++;
-                }
+                countTarget(e);
                 e->alive = 1;
                 liveEnemies[liveEnemyCount] = e;
                 liveEnemyCount++;
@@ -2181,7 +2179,7 @@ void runEnemyLogic(ENEMY *e)
         checkEnemyFlyBy(e, t);
         break;
     case 5:
-        e->bank = fixMul(frameTime, e->turn) + e->bank & 65535;
+        logicSpinForDrill(e);
         checkEnemyNear(e, t);
         break;
     case 6:

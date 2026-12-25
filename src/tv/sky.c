@@ -1,7 +1,9 @@
 #include "game.h"
 
 /* declared by address */
-extern int inTunnel, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int objectCount, inTunnel, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
 void popMatrix();
 int setTexture();
 void drawLine();

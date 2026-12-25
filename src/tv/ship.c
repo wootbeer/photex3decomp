@@ -1,15 +1,18 @@
 #include "game.h"
+#include "double.h"
+int downHeld;
 
 /* declared by address */
 extern VEC velocity;
 extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime,
-    invisibleTime, invincibleTime, skyHeight, playerCount, shipPitch, shipBank, shipHeading, shipForwardX, shipForwardY,
-    shipForwardZ, netGame, shieldTime, shield, faceColor, cameraHeading, cameraPitch, shipFalling, throttle,
-    lowestThrottle, rollRightHeld, leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld, finishing, mouseWidth, mouseHeight,
-    mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton, throttleUpButton,
+    invisibleTime, invincibleTime, skyHeight, playerCount, shipPitch, shipBank, shipHeading;
+extern int shipForwardX, shipForwardY, shipForwardZ, netGame;
+int unusedShip3[2], rightHeld, shipFalling, upHeld;
+extern int shieldTime, shield, faceColor, cameraHeading, cameraPitch, throttle, lowestThrottle, finishing, mouseLimitX,
+    mouseLimitY, mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton, throttleUpButton,
     typingMessage, hoverCheat, burnCheat, currentWeapon, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, shipRightX,
     shipRightY, shipRightZ, shipUpX, shipUpY, shipUpZ, ceilingFlag;
-extern char keys[128], *buttonKeys[6];
+extern char keys[128];
 void playExplosionSound();
 void popMatrix();
 int setTexture();
@@ -35,11 +38,15 @@ void hitShip(int damage);
 void setShipMatrix(void);
 
 typedef struct { int kind; float m[9]; } TEN;
-extern TEN shipMatrix;
+char debugText[80];
+TEN shipMatrix;
+int leftHeld, rollLeftHeld;
 extern int *shipModel, *targetModel;
 TEN anglesToMatrix(int, int, int);
 
 TEN multiplyMatrices(TEN, TEN);
+char *buttonKeys[6];
+int rollRightHeld;
 
 #ifndef PI
 #define PI 3.1415926535
@@ -241,8 +248,8 @@ void steerShip(void)
         if (mouseControl) {
             m = mouseMickeys();
             if (!mouseMotion) {
-                x = mouseX - mouseWidth / 2;
-                y = mouseY - mouseHeight / 2;
+                x = mouseX - mouseLimitX / 2;
+                y = mouseY - mouseLimitY / 2;
             } else {
                 x = m.x << 16 >> 16;
                 y = m.y << 16 >> 16;
@@ -250,10 +257,10 @@ void steerShip(void)
             if (mouseFlip)
                 y = -y;
             x <<= 16;
-            x /= mouseWidth / 2;
+            x /= mouseLimitX / 2;
             heading += fixMul(0x2492, x);
             y <<= 16;
-            pitch -= fixMul(0x2492, y / (mouseHeight / 2));
+            pitch -= fixMul(0x2492, y / (mouseLimitY / 2));
             buttonKeys[0] = &keys[fireKey];
             buttonKeys[1] = &keys[weaponKey];
             buttonKeys[2] = &keys[throtUp];
@@ -414,8 +421,7 @@ void crashShip(void)
     if (y > ship.y) {
         ship.y = y;
         shipFalling = 0;
-        explodeBig(&ship, 65536);
-        resetWeapons(1);
+        explodeShip();
         deadTime = 65536;
     } else
         addShadow(&ship, 65536, shipModel);

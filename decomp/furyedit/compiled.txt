@@ -101,8 +101,11 @@
 1f690 4107e0 fatalError
 1f720 4108b0 openFile
 1fa80 410ae0 endProgram
+1fb80 42a2d0 noteName
 1fbf0 42a330 freeMod
 1fc70 42a390 readModSample
+20100 42a790 startMusic
+201c0 42a830 tunePeriod
 218b0 42bd80 stopVoices
 22c60 407ab0 initEnemies
 22c70 407ad0 freeEnemyModels
@@ -159,6 +162,7 @@
 2b040 422c20 showTitlePicture
 2c270 423490 showLogos
 2cbe0 427390 showMessage
+2cd20 4274f0 drawTimedMessage
 2edf0 4275a0 startTint
 2f6f0 427a20 askClear
 2f9d0 405c00 drawBox

@@ -5,7 +5,7 @@ extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, tur
     upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield, invincibleCheat, hoverCheat, showSoundFlag, burnCheat,
     showFrameRate, levelFinished, levelNumber, cheatLength, cheatPossible[28], shipFlies, velocityX, velocityY, velocityZ, developerFlag,
     developerStep, crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom, cockpitMode, netGame, chaseView,
-    viewHeading, viewPitch, longRangeRadar, songPosition, songRow, joystickButtons;
+    viewHeading, viewPitch, longRangeRadar, songAt, songRow, joystickButtons;
 extern int hatUp, hatLeft, hatRight, hatDown;               /* the small stick on top */
 extern char keys[128], *cheatCodes[28];
 void waitNoKey();
@@ -372,7 +372,7 @@ void moveShip(void)
     }
     if (keys[20] && developerFlag) {
         songRow = 0;
-        songPosition++;
+        songAt++;
         keys[20] = 0;
     }
 }

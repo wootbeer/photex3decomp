@@ -1,5 +1,5 @@
 #include "game.h"
-
+#include "double.h"
 /* declared by address */
 extern int inTunnel, lightZ, lightY, lightX, shieldTime;
 void loadEnemies();
@@ -27,7 +27,7 @@ void initPowerUps();
 void loadLevelFiles();
 
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
-extern LEVEL currentLevel;
+LEVEL currentLevel;
 
 void readLevel(char *name, LEVEL *l)
 {

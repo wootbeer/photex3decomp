@@ -64,12 +64,9 @@ __inline int mulDiv(int a, int b, int c)
 
 void fatalError(char *format, ...);
 
-extern int cosTable[257], sinTable[257];
 extern int matrixDepth;
 extern int m00, m01, m02, m10, m11, m12, m20, m21, m22;
 extern int viewX, viewY, viewZ, viewA, viewB, viewC;
-extern int s00[10], s01[10], s02[10], s10[10], s11[10], s12[10], s20[10], s21[10], s22[10];
-extern int sViewX[10], sViewY[10], sViewZ[10], sViewA[10], sViewB[10], sViewC[10];
 extern int viewShift, scaleX, scaleY, centerX, centerY;
 extern VERTEX vertices[];
 

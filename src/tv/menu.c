@@ -1,9 +1,14 @@
 #include "game.h"
-
+int unusedMenu[11];
 /* declared by address */
-extern int mouseFound, attractMode, quitFlag, netFlag, gameRunning, musicStarted, svgaFlag, bigMemory, modVoices, demoRecording,
-    demoPlaying, playerNumber, maxMonoSpeed, maxStereoSpeed, songLength, instrumentCount;
+extern VOICE voices[12];
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int mouseFound, attractMode, quitFlag, netFlag, gameRunning, musicStarted, svgaFlag, bigMemory, modVoices,
+    demoRecording, demoPlaying, playerNumber, maxMonoSpeed, maxStereoSpeed, songLength, instrumentsUsed;
 void allocTextureCache();
+int menuChoice;
+char *menuTitle;
 void benchmark();
 void drawText();
 void editLine();
@@ -27,6 +32,8 @@ void drawClearText();
 void startMusic();
 void stopMusic();
 void setMixSpeed();
+char *menuBackground;
+int menuItemCount;
 void restartSound();
 void playSound();
 void setMouseSense();
@@ -43,19 +50,19 @@ void loadMenuBackground();
 void watchSoundWave();
 
 extern char keys[128];
-extern char *frameBuffer, *menuBackground;
+extern char *frameBuffer;
 
-extern unsigned char mixTable[];
+extern unsigned char mixedColors[];
 
 extern struct { char name[20]; int size, unknown[4]; } instruments[];
 extern void *modSamples[];
 char *loadMenuPicture(void);
 
 typedef void (*FUNCTION)(void);
-extern char *menuItems[15], *menuTitle, demoLevel[], modName[];
+extern char demoLevel[], modName[];
+int menuPage;
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char story[5][40]; } LEVEL;
 extern LEVEL currentLevel;
-extern int menuPage, menuItemCount, menuChoice;
 void showInstructions(void), showScoresAndCredits(void), showOrderInfo(void), calibrateJoystick(void), customizeKeyboard(void);
 void customizeButtons(void), joinNetGame(void), playDogfight(void), playTeamDogfight(void), newGame(void), askRestoreGame(void);
 void resumeGame(void);
@@ -64,6 +71,7 @@ int menuIdleLimit = 0x1e0000;
 char *keyActionNames[10] = {
     "UP", "DOWN", "LEFT", "RIGHT", "FIRE", "AFTERBURNER", "THROTTLE UP", "THROTTLE DOWN", "ROLL LEFT", "ROLL RIGHT"
 };
+char *menuItems[15];
 int *keyActions[10] = {
     &upKey, &downKey, &leftKey, &rightKey, &fireKey, &weaponKey, &throtUp, &throtDown, &rollLeftKey, &rollRightKey
 };
@@ -161,7 +169,7 @@ void drawShadedBox(int x, int y, int w, int h, int light, int color)
     for (j = 0; j <= h; j++) {
         p = rows[y + j] + x;
         for (i = 0; i <= w; i++) {
-            *p = mixTable[(light << 8) + *p];
+            *p = mixedColors[(light << 8) + *p];
             p++;
         }
     }
@@ -1113,7 +1121,7 @@ void testSamples(void)
     drawText("Press letter/number for sample", 0, 0);
     x = 0;
     y = 16;
-    for (i = 0; i < instrumentCount; i++) {
+    for (i = 0; i < instrumentsUsed; i++) {
         sprintf(s, "%c : %s", letters[i], instruments[i].name);
         drawText(s, x, y);
         y += 8;
@@ -1126,7 +1134,7 @@ void testSamples(void)
     do {
         n = -1;
         key = toupper(readKey() & 255);
-        for (i = 0; i < instrumentCount; i++)
+        for (i = 0; i < instrumentsUsed; i++)
             if (key == letters[i]) {
                 n = i;
                 break;

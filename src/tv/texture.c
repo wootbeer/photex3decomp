@@ -1,17 +1,16 @@
 #include "game.h"
-
 /* declared by address */
-extern int graphicsStarted, plainPalette, freeMemory, textureV, textureU, cacheSize, smallTexture, clippedCount;
+extern int graphicsStarted, plainPalette, freeMemory, textureV, textureU, clippedCornerCount;
 
 typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
-extern TEXTURE textures[576];
+TEXTURE textures[576];
+int smallTexture;
 extern void *texturePage;
 
 extern VERTEX clippedFace[];
 typedef struct { int part, name[4]; unsigned char *data; int u, v; } PICTURE;
 extern unsigned char colorMap[256];
-
-extern unsigned char textureRows[1024], colorTable[32][32][32], currentPalette[256][3];
+extern unsigned char colorTable[32][32][32], currentPalette[256][3];
 
 int fileSize(char *, char *);
 
@@ -21,6 +20,9 @@ void *smallCacheMemory = 0;
 unsigned char *largeCache = 0;
 unsigned char *smallCache = 0;
 int nextSmall = 1, nextLarge = 0, unusedTexture = 0;
+
+unsigned char textureRows[1024];
+int cacheSize;
 
 void allocTextureCache(void)
 {
@@ -232,7 +234,7 @@ void scaleTextureCorners(void)
 
     if (smallTexture) {
         p = clippedFace;
-        for (i = 0; i < clippedCount; i++, p++) {
+        for (i = 0; i < clippedCornerCount; i++, p++) {
             p->texture[0] = p->texture[0] / 4 + textureU;
             p->texture[1] = p->texture[1] / 4 + textureV;
         }

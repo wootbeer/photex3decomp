@@ -1,8 +1,10 @@
 /* wcc386 /4s /oatx /oe=20 /fpi /fp3 /zq */
 #include "game.h"
-
+int textLineCount;
 /* declared by address */
-extern int briefing, attractMode, playerCount, netGame, textLineCount, levelNumber;
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int briefing, attractMode, playerCount, netGame, levelNumber;
 void drawText();
 void loadPalette();
 void showPicture();
@@ -15,6 +17,7 @@ void drawClearText();
 void loadLightTable();
 void loadColorMap();
 void freeMod();
+char textLines[40][60];
 void startMusic();
 void stopMusic();
 void matchPalette();
@@ -46,8 +49,7 @@ extern char keys[128];
 extern int levelPlanets[], levelStages[];
 
 extern unsigned char currentPalette[768];
-
-extern char cdRomPath[], textLines[][60];
+extern char cdRomPath[];
 
 char *creditLines[54] = {
     "Terminal Velocity 1.2", "iConceived, Designed, and Programmed by", "Mark Randel", "iMusic and Sound Effects by",

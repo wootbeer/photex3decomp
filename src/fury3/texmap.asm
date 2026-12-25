@@ -4,7 +4,7 @@
         .model  flat, c
 
         extrn   depthBuffer:byte
-        extrn   depthRows:byte
+        extrn   depthLines:byte
         extrn   depthStart:byte
         extrn   depthStep:byte
         extrn   endScale:byte
@@ -3701,7 +3701,7 @@ L48803:
         shr     eax, 10h
         shr     ecx, 10h
         sub     ecx, eax
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         inc     ecx
         add     ebx, eax
@@ -4076,7 +4076,7 @@ lineDepthPerspective:
 L48c00:
         shr     eax, 10h
         shr     ecx, 10h
-        mov     ebp, dword ptr depthRows[ebx*4]
+        mov     ebp, dword ptr depthLines[ebx*4]
         mov     ebx, dword ptr rows[ebx*4]
         sub     ecx, eax
         add     ebx, eax

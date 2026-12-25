@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3`, and `src/tv` for the files that are not in `src/fury3`, and
-compares the code and the addresses in it with FURY3.EXE: 380 functions are the same (77,553 bytes),
-376 of them with all addresses, and in F!Zone's editor 262 (52,819 bytes). Terminal Velocity's source, not changed at
+compares the code and the addresses in it with FURY3.EXE: 381 functions are the same (77,639 bytes),
+377 of them with all addresses, and in F!Zone's editor 266 (53,182 bytes). Terminal Velocity's source, not changed at
 all, gave 181 and 142. 4 of
 the 48 files (commit, mouse, pod, sound) are for DOS and do not compile.
 
