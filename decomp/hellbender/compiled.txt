@@ -10,8 +10,8 @@
 1da00 42b880 popMatrix
 1db70 42b9d0 fixSqrt
 1e4c0 42f6d0 clearObjects
-1fb80 4516f0 noteName
 1fc70 4517b0 readModSample
+201c0 451de0 sub_201c0
 23de0 4062f0 sub_23de0
 26000 408c00 logicRuin
 28100 40b500 logicBobAndAttack
@@ -37,6 +37,7 @@
 374e0 45fae0 sub_374e0
 38500 460bd0 sub_38500
 38f00 461640 sub_38f00
+39820 461ec0 sub_39820
 398c0 461f70 sub_398c0
 3ea50 470b80 loadJumpPoint
 3fb20 426510 sub_3fb20

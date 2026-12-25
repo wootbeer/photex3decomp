@@ -35,8 +35,8 @@
 1da00 4327e0 popMatrix
 1db70 432970 fixSqrt
 1e4c0 445f10 clearObjects
-1fb80 42b0a0 noteName
 1fc70 42b190 readModSample
+201c0 42b740 sub_201c0
 22c70 40bdb0 sub_22c70
 22cc0 40be00 modelIndex
 23d70 40d1d0 sub_23d70
@@ -50,9 +50,8 @@
 280e0 413460 logicCeilingStatic
 28100 413490 logicBobAndAttack
 282a0 4136d0 sub_282a0
-282d0 4136f0 sub_282d0
 28300 413710 sub_28300
-28520 413930 logicAnubis
+28d20 414280 sub_28d20
 28fe0 4144d0 sub_28fe0
 29050 414570 sub_29050
 290d0 414620 sub_290d0
@@ -64,6 +63,7 @@
 2af90 420f60 showTitle
 2b0c0 421110 showEpilogue
 2b360 4214b0 showLevelComplete
+2b9c0 421850 sub_2b9c0
 2c810 4225a0 lowMemoryNoMusic
 2c9f0 4248b0 showFloat
 2cd70 424df0 sub_2cd70
@@ -108,7 +108,6 @@
 3b780 43d6a0 sub_3b780
 3bc20 43dba0 sub_3bc20
 3cad0 43ec80 sub_3cad0
-3d5a0 43fa10 sub_3d5a0
 3ef80 441980 writeNav
 3f9f0 4424b0 sub_3f9f0
 3fa50 442530 sub_3fa50
