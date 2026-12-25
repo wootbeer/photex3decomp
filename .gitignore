@@ -3,3 +3,4 @@
 /watcom
 __pycache__/
 *.pyc
+/vc22

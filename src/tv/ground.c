@@ -301,7 +301,7 @@ void sub_3c380(int x, int z)
         x0 = ((o->at.x + o->box[0]) & 0xfffffff) / 0x100000;
         z0 = ((o->box[2] + o->at.z) & 0xfffffff) / 0x100000;
         x1 = ((o->at.x + o->box[3]) & 0xfffffff) / 0x100000;
-        z1 = ((o->at.z + o->box[5]) & 0xfffffff) / 0x100000;
+        z1 = ((o->box[5] + o->at.z) & 0xfffffff) / 0x100000;
         d0 = x0 - x;
         d1 = x1 - x;
         if (d0 < 0 && d1 > 0)

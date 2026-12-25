@@ -1350,7 +1350,7 @@ void sub_1c040(void)
 /* A part flies away */
 void sub_1c0b0(VEC *at, unsigned kind)
 {
-    int i, a, b, c;
+    int v982, i, a, b, c;
     PART *p;
 
     if (partsFlag) {
@@ -1361,14 +1361,16 @@ void sub_1c0b0(VEC *at, unsigned kind)
         p = &D_a6030[i];
         p->gravity = -0x100000;
         p->at.x = at->x;
-        p->at.y = at->y;
+        v982 = at->y;
+        p->at.y = v982;
         p->at.z = at->z;
         switch (kind) {
         case 0:
             a = rand() / 4 + 0x2000;
             break;
         case 1:
-            a = rand() - 0x4000;
+            a = rand();
+            a -= 0x4000;
             break;
         }
         b = rand() * 2;

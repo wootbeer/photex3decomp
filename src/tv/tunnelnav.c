@@ -153,9 +153,10 @@ int sub_425f0(int n)
 /* Into the tunnel whose mouth the player flies through, unless there is something else to do first */
 void sub_426a0(void)
 {
-    VEC to, d, at;
+    VEC to, at;
     MOUTH *m;
     int i;
+    VEC d;
 
     if (D_105124[D_1065f8].kind == 5)
         return;
@@ -171,7 +172,7 @@ void sub_426a0(void)
         d.x /= 256;
         d.y /= 256;
         d.z /= 256;
-        if (d.z <= 0 && d.z > -256 && abs(d.x) < fixMul(m->w, 46333) && abs(d.y) < fixMul(m->h, 46333)) {
+        if (0 >= d.z && d.z > -256 && abs(d.x) < fixMul(m->w, 46333) && abs(d.y) < fixMul(m->h, 46333)) {
             if (sub_425f0(i))
                 sub_424e0(i);
             break;

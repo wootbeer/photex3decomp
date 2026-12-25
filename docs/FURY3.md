@@ -13,6 +13,10 @@ The compiler
 45,366 bytes, are in FURY3.EXE, of 2.0's 213, 37,934 bytes. Its compiler is of 14 December 1994. 2.1 has not been
 compared; its compiler may be the same one.
 
+The options: `/Ox /Gy` fits best so far. Terminal Velocity's source, not changed at all, gives the code of 51 functions
+with it (9,617 bytes), and of 28 in F!Zone's editor: `python decomp/tools/matchwin.py -v`. The addresses in them are
+not compared yet, and only 27 of the 44 files compile (the others need DOS or Watcom).
+
 What the code shows:
 
 - **Linked incrementally.** The code starts with a table of 792 jumps, one for each function, and calls go through

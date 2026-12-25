@@ -35,9 +35,9 @@ void sub_32d10(void)
 
 void readLevel(char *name, LEVEL *l)
 {
-    char s[80];
     int c;
     FILE *f;
+    char s[80];
 
     f = openFile("levels", name, "rt");
     if (!f)

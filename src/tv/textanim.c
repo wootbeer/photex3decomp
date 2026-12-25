@@ -10,8 +10,9 @@ extern int D_101380, D_104e18, D_109904, D_64d48;
 /* Finds the texture each of them changes */
 void sub_41490(void)
 {
-    int i, j, found, *count;
+    int i;
     GROUNDTEXTURE *p;
+    int j, found, *count;
 
     if (D_64d48 == 1) {
         p = D_ff91c;

@@ -25,6 +25,9 @@ python decomp/tools/match.py                    # compile src/tv, compare every 
 python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a function begins to differ
 ```
 
+`python decomp/tools/matchwin.py [fury3|furyedit] [-v]` compiles the same source with Visual C++ 2.2 (in `vc22`: BIN and INCLUDE
+of its MSVC20; Wine outside Windows) and looks for the functions in Fury3 or the editor.
+
 "same" means the same bytes, and every address in them that of the right function, variable or constant. `sub_1e500` and
 `D_7cfe8` in the source are things without a name yet, by their address.
 

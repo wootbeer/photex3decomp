@@ -374,11 +374,12 @@ void sub_14810(int x, int y, int z)
 
 void sub_14870(int x, int y, int z)
 {
-    int sx, sy;
+    int sy, sx, v768;
 
     if (x <= z && x >= -z && y <= z && y >= -z) {
-        sx = centerX + mulDiv(x, scaleX, z);
-        sy = centerY + mulDiv(y, scaleY, z);
+        sx = mulDiv(x, scaleX, z) + centerX;
+        v768 = mulDiv(y, scaleY, z);
+        sy = centerY + v768;
         sub_147e0(sx >> 16, sy >> 16);
     }
 }

@@ -1935,7 +1935,7 @@ void sub_38500(int n)
 /* Draws the tunnel, the farthest sections first */
 void sub_38600(void)
 {
-    int i, n, from, to, found;
+    int i, found, n, to, from;
 
     n = D_7cfec / 0x100000;
     from = n;

@@ -834,10 +834,12 @@ void sub_24f80(ENEMY *e, ENEMYTYPE *t)
 
 void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period, side;
-    float x, y, z, d;
+    int period, side, speed;
+    float d, y, z;
+    int turn;
+    float x;
 
-    if (e->state == 600)
+    if (600 == e->state)
         sub_24f80(e, t);
     else {
         speed = t->frame + e->moreSpeed;
@@ -859,7 +861,7 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
                 e->aim.z += 0x8000;
             }
             if (e->aim.x < -0x4000) {
-                e->aim.x += 0x8000;
+                e->aim.x = e->aim.x + 0x8000;
                 e->aim.z += 0x8000;
             }
             e->target.x = D_7cb04.x;
