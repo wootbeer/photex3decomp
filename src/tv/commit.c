@@ -53,12 +53,15 @@ int initCommit(void)
 int receivePacket(void)
 {
     int n;
+    unsigned short sum, good;
 
     commit->command = 2;
     int386(commit->vector, &commitRegs, &commitRegs);
     if (commit->other != -1) {
         n = commit->size - 2;
-        packetBad = checksum(commit->data, n) != *(unsigned short *)(commit->data + n);
+        sum = checksum(commit->data, n);
+        good = *(unsigned short *)(commit->data + n);
+        packetBad = sum != good;
         packetSize = n;
         packetFrom = commit->other - 1;
         memcpy(receivedPacket, commit->data, n);
@@ -112,18 +115,4 @@ DOSMEMORY allocDosMemory(int size)
         m.selector = 0;
     }
     return m;
-}
-
-/* A line of the screen, as a PCX file has it, but without runs */
-void writePcxLine(int row, FILE *f)
-{
-    int i;
-    unsigned char *p = rows[row];
-
-    for (i = 0; i < screenWidth; i++) {
-        if (*p >= 0xc0)
-            putc(0xc1, f);
-        putc(*p, f);
-        p++;
-    }
 }

@@ -48,9 +48,10 @@ void freeJumpPoint(void)
 
 void loadNav(char *name)
 {
-    char s[80];
-    int i, n, h;
+    int i, n;
     FILE *f;
+    int h;
+    char s[80];
 
     f = openFile("data", name, "rt");
     if (!f)

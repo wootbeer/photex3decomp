@@ -15,6 +15,7 @@
 16210 421990 callModel
 16230 4219b0 drawByPlane
 163b0 421b10 drawMovedModel
+16600 421d50 drawLines
 16a40 422150 drawDepthFlatFace
 16d50 4223d0 animateTexture
 17be0 41f640 loadSky
@@ -31,8 +32,8 @@
 1dcb0 430cb0 unitVectorFloat
 1e4c0 43e320 clearObjects
 1e500 43e360 inSight
+1fbf0 42a330 freeMod
 1fc70 42a390 readModSample
-201c0 42a830 tunePeriod
 22cc0 407b10 modelIndex
 23d70 408a10 countTarget
 23de0 408aa0 resetSpawner
@@ -54,6 +55,8 @@
 2af10 430d80 fileSize
 2af90 422b90 showPicture
 2cbe0 427390 showMessage
+2f920 405b60 fillRectangle
+2f9d0 405c00 drawBox
 32d20 43b790 readLevel
 331f0 43bd50 writeLevel
 34230 4318d0 loadTunnelModels
@@ -83,8 +86,9 @@
 374e0 434650 drawRightCrystal
 381c0 434e90 drawSection
 38500 4351a0 drawFarEnd
-38780 435410 length2d
 38f00 435c00 tunnelPush
+398c0 4360c0 drawMouthEnd
+3a550 436990 writeTunnelList
 3a710 436ad0 drawMouthBarrier
 3a830 436c20 addTunnel
 3afe0 437f30 clipFaceLeft

@@ -103,8 +103,8 @@ int podFileSize(char *name)
 {
     int i, j, found;
 
-    for (i = 0; i < strlen(name); i++)
-        name[i] = toupper(name[i]);
+    for (j = 0; j < strlen(name); j++)
+        name[j] = toupper(name[j]);
     found = -1;
     for (j = 0; j < podCount; j++) {
         for (i = 0; i < pods[j].count; i++)

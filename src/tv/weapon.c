@@ -14,7 +14,8 @@ int setModelPlace();
 int drawMaskedFace();
 int scaleView();
 int drawMixedFace();
-int moveShots();
+void moveShots(void);
+int shotHitsPlayer();
 int hitEnemies();
 void startTint();
 int touchesTunnel();
@@ -50,6 +51,8 @@ void addDrawing(void (*draw)(), void *p, VEC *at, int size);
 
 typedef struct { int power, lifeTime, speed, owner, model; VEC at; int turn[3], m[9], lastDistance, heard, mustDraw; } SHOT;
 extern SHOT shots[256];
+void explodeSmall(VEC *at);
+void drawLaser(SHOT *s);
 /* An explosion */
 typedef struct { int kind; VEC at; int size, time, end, speed; } BLAST;
 extern BLAST explosions[16];
@@ -208,6 +211,107 @@ SHOT *addShot(PLACE *from, int a, int b, int owner, int model)
     p->heard = 0;
     p->lastDistance = 0x7fffffff;
     return p;
+}
+
+/* Moves what was shot, in eight small steps, and draws it */
+void moveShots(void)
+{
+    int j;
+    SHOT *s;
+    int y, z, x;
+    VEC at;
+    int speed, i;
+
+    for (i = 0; i < 256; i++) {
+        s = &shots[i];
+        speed = s->speed;
+        if (speed)
+            for (j = 0; j < 8; j++) {
+                if (!s->speed)
+                    break;
+                at.x = s->at.x;
+                at.y = s->at.y;
+                at.z = s->at.z;
+                if (netGame) {
+                    if (shotHitsPlayer(&at, s->power, s->owner)) {
+                        s->speed = 0;
+                        continue;
+                    }
+                    if (s->owner == playerNumber && hitEnemies(&at, s->power)) {
+                        s->speed = 0;
+                        continue;
+                    }
+                } else if (!s->owner) {
+                    if (hitEnemies(&at, s->power)) {
+                        s->speed = 0;
+                        continue;
+                    }
+                    if (inTunnel == 1 && touchesTunnel(&at, s->power)) {
+                        s->speed = 0;
+                        explodeSmall(&at);
+                        continue;
+                    }
+                } else {
+                    if (shipHitBy(&at, s->power)) {
+                        s->speed = 0;
+                        continue;
+                    }
+                    if (inTunnel == 1 && touchesTunnel(&at, s->power)) {
+                        s->speed = 0;
+                        if (s->model == 17) {
+                            PLACE p;
+
+                            p.at.x = at.x;
+                            p.at.y = at.y;
+                            p.at.z = at.z;
+                            startExplosion(&p.at, 65536, 1, 1);
+                        } else
+                            explodeSmall(&at);
+                        continue;
+                    }
+                }
+                x = s->at.x += fixMul(speed, fixMul(s->m[2], frameTime / 8));
+                y = s->at.y += fixMul(speed, fixMul(s->m[5], frameTime / 8));
+                z = s->at.z += fixMul(speed, fixMul(s->m[8], frameTime / 8));
+                if (inTunnel != 1) {
+                    if (groundHeight(z, x) > y) {
+                        s->speed = 0;
+                        if (s->model == 17) {
+                            PLACE p;
+
+                            p.at.x = at.x;
+                            p.at.y = at.y;
+                            p.at.z = at.z;
+                            startExplosion(&p.at, 65536, 1, 1);
+                        } else
+                            explodeSmall(&at);
+                    }
+                    if (ceilingFlag && ceilingHeight(z, x) < y) {
+                        s->speed = 0;
+                        if (s->model == 17) {
+                            PLACE p;
+
+                            p.at.x = at.x;
+                            p.at.y = at.y;
+                            p.at.z = at.z;
+                            startExplosion(&p.at, 65536, 1, 1);
+                        } else
+                            explodeSmall(&at);
+                    }
+                }
+            }
+    }
+    for (i = 0; i < 256; i++) {
+        s = &shots[i];
+        speed = s->speed;
+        if (speed || s->mustDraw) {
+            drawLaser(s);
+            s->lifeTime -= frameTime;
+            if (s->lifeTime < 0)
+                s->speed = 0;
+            s->mustDraw = 0;
+        }
+    }
 }
 
 /* Draws something that was shot, and lets it be heard when it passes by */
@@ -601,17 +705,25 @@ TRAIL *fireMissile(PLACE *from, int target, int a, int speed, int owner, int tim
 /* The guided missiles fly */
 void moveMissiles(void)
 {
-    PLACE smoke, o, shape;
-    VEC at, v;
+    VEC at;
+    PLACE shape;
+    int fy;
+    PLACE smoke;
+    VEC v;
     TRAIL *p;
-    int i, j, x, y, z, heading, pitch, speed, dx, dy, dz, fx, fy, fz, sinH, cosH, sinP, cosP;
-    float d;
+    int i, j, pitch, x, y, z, heading, speed, fx;
+    PLACE o;
+    int fz, sinH, cosH, sinP, cosP;
+    float d, dx, dy, dz;
+    TARGET *t;
 
-    p = missiles;
-    for (i = 0; i < 16; i++, p++) {
-        if (p->used)
-            for (j = 0; j < 4 && p->used; j++) {
-                speed = p->used;
+    for (i = 0; i < 16; i++) {
+        p = &missiles[i];
+        speed = p->used;
+        if (speed)
+            for (j = 0; j < 4; j++) {
+                if (!p->used)
+                    break;
                 at.x = p->at.x;
                 at.y = p->at.y;
                 at.z = p->at.z;
@@ -649,13 +761,14 @@ void moveMissiles(void)
                     heading = p->turn[2];
                     pitch = p->turn[0];
                 } else {
-                    if (enemies[p->target].health <= 0)
+                    t = &enemies[p->target];
+                    if (t->health <= 0)
                         p->target = -1;
-                    v = enemyTarget(&enemies[p->target]);
+                    v = enemyTarget(t);
                     dx = DELTA(v.x, x);
                     dy = DELTA(v.y, y);
                     dz = DELTA(v.z, z);
-                    d = sqrt((float)dx * (float)dx + (float)dz * (float)dz);
+                    d = sqrt(dx * dx + dz * dz);
                     heading = atan2(dx, dz) / PI * 32768.0;
                     pitch = -atan2(dy, d) / PI * 32768.0;
                     if (pitch > 0x4000) {
@@ -667,7 +780,7 @@ void moveMissiles(void)
                         heading += 0x8000;
                     }
                 }
-                speed = speed + fixMul(frameTime, 0x100000);
+                speed += fixMul(0x100000, frameTime);
                 if (speed > p->speed)
                     speed = p->speed;
                 p->turn[0] = pitch;
@@ -705,9 +818,10 @@ void moveMissiles(void)
                 }
             }
     }
-    p = missiles;
-    for (i = 0; i < 16; i++, p++)
-        if (p->used) {
+    for (i = 0; i < 16; i++) {
+        p = &missiles[i];
+        speed = p->used;
+        if (speed) {
             shape.at.x = p->at.x;
             shape.at.y = p->at.y;
             shape.at.z = p->at.z;
@@ -727,6 +841,7 @@ void moveMissiles(void)
                 addPuff(&smoke, 0x10000);
             }
         }
+    }
 }
 
 /* How much light a piece of the tunnel gets from shots and explosions */
@@ -765,8 +880,8 @@ int allShotLight(void)
 /* The player's guns shoot straight ahead */
 void fireStraight(int kind, int speed, int model)
 {
-    AIMED shot;
     int d;
+    AIMED shot;
 
     shot.at.x = ship.x;
     shot.at.y = ship.y;
@@ -1242,9 +1357,14 @@ void checkWeaponKeys(void)
 /* Throws something so that it comes down at a place */
 BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 {
-    int i, s, c;
+    float vy, v;
+    int s;
     BOMB *p;
-    float x, z, d, v, t, y, y2, vy;
+    float x, z, t;
+    int i, c;
+    float y, d;
+    int n;
+    float y2;
 
     p = 0;
     for (i = 0; i < 64; i++)
@@ -1254,15 +1374,17 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
         }
     if (!p)
         p = bombs;
-    x = (to->x - from->x) * (1 / 256.0);
-    z = (to->z - from->z) * (1 / 256.0);
+    n = to->x - from->x;
+    x = n * (1 / 256.0);
+    n = to->z - from->z;
+    z = n * (1 / 256.0);
     d = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
     t = d / v;
     p->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
-    vy = (y2 - y - -4096.0f * t * t * 0.5) / t;
+    vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
     p->vx = v * 256.0;
     p->gravity = -0x100000;
     p->vz = p->vx;
@@ -1392,8 +1514,11 @@ void addPart(VEC *at, unsigned kind)
 /* It bounces on the ground, or in a tunnel on the walls */
 void bouncePart(PART *p)
 {
-    VEC n, v, at, r;
-    int d, y;
+    VEC r;
+    int d;
+    VEC n, v;
+    int y;
+    VEC at;
 
     if (inTunnel != 1) {
         if (eyeY > skyHeight && skyHeight > p->at.y) {

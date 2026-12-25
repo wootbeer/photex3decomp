@@ -195,9 +195,9 @@ int *drawBlankFace(int *p)
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
 int *drawSubModel(int *p)
 {
-    int oldX, oldY, oldZ, oldA, oldB, sinB, old01, old02, old10, old11, old12, x, old20, oldC, old21;
-    int old22, y, z, sinP, cosP, r11, cosB, sinH, cosH, r00, old00, r01, r02, r10, r12, r20, r21;
-    int r22;
+    int oldX, oldY, oldZ, oldA, oldB, old10, sinB, old21, r01, old11, old22, old12, old01, oldC;
+    int cosB, y, x, sinH, old20, r11, z, cosP, cosH, sinP, r00, old00, old02, r02, r10, r12, r20;
+    int r21, r22;
 
     oldX = viewX;
     oldY = viewY;
@@ -404,7 +404,7 @@ int *drawLines(int *p)
     for (i = 0; i < p[1] - 1; i++) {
         a = vertices[q[i]];
         b = vertices[q[i + 1]];
-        drawLine3D(b, a);
+        drawLine3D(a, b);
     }
     return p + 2 + p[1];
 }

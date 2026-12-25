@@ -184,7 +184,7 @@ void playDemoKeys(int from, int to)
 void playDemo(void)
 {
     PLACE *from, *to;
-    int i, next, last, start, end;
+    int i, next, last, start, end, turn;
 
     next = -1;
     for (i = 0; i < demoLength; i++)
@@ -219,11 +219,14 @@ void playDemo(void)
     ship.x = mulDiv(to->at.x - from->at.x, demoTime - start, end - start) + from->at.x;
     ship.y = mulDiv(to->at.y - from->at.y, demoTime - start, end - start) + from->at.y;
     ship.z = mulDiv(to->at.z - from->at.z, demoTime - start, end - start) + from->at.z;
-    shipPitch = mulDiv(((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16, demoTime - start, end - start) + from->turn[0];
+    turn = ((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16;
+    shipPitch = from->turn[0] + mulDiv(turn, demoTime - start, end - start);
     shipPitch &= 65535;
-    shipBank = mulDiv(((to->turn[1] << 16) - (from->turn[1] << 16)) >> 16, demoTime - start, end - start) + from->turn[1];
+    turn = ((to->turn[1] << 16) - (from->turn[1] << 16)) >> 16;
+    shipBank = from->turn[1] + mulDiv(turn, demoTime - start, end - start);
     shipBank &= 65535;
-    shipHeading = mulDiv(((to->turn[2] << 16) - (from->turn[2] << 16)) >> 16, demoTime - start, end - start) + from->turn[2];
+    turn = ((to->turn[2] << 16) - (from->turn[2] << 16)) >> 16;
+    shipHeading = from->turn[2] + mulDiv(turn, demoTime - start, end - start);
     shipHeading &= 65535;
     setShipMatrix();
     for (i = 0; i < 128; i++)

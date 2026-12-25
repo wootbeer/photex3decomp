@@ -16,6 +16,13 @@ extern unsigned char cockpitPicture[], *frameBuffer;
 
 extern char keys[128], goalText[], goalCode[], *weaponNames[], *weaponCodes[];
 extern struct { VEC at; int kind, unknown[37]; } goals[];
+extern struct { int kind, unknown[20], target, unknown2[19]; } missionGoals[];
+extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
+extern struct { int ammo, guns; } weapons[23];
+extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight, viewBottom,
+    invincibleTime, invisibleTime;
+int squareNumber();
+void copyCockpitDouble(void);
 
 /* A bar that goes from one colour to another */
 void drawBar(int x, int y, int n, int color, int to)
@@ -158,6 +165,135 @@ void drawTextCentered(char *s, int x, int y, int width)
     }
     x += (width - textWidth(s)) / 2;
     drawBrightText(s, x, y);
+}
+
+/* What the cockpit shows: the goal, the place, the weapon, the shield and the speed; the health of the boss;
+   the seconds that something found lasts */
+void drawNavCode(void)
+{
+    int y;
+    char s[80];
+    int n, x, z;
+
+    if (!cockpitMode) {
+        if (screenWidth == 320)
+            copyCockpit();
+        else
+            copyCockpitDouble();
+        switch (missionGoals[currentGoal].kind) {
+        case 0:
+            strcpy(goalCode, "TGT");
+            break;
+        case 1:
+            strcpy(goalCode, "TUN");
+            break;
+        case 2:
+            strcpy(goalCode, "CHK");
+            break;
+        case 3:
+            strcpy(goalCode, "DUN");
+            break;
+        case 4:
+            strcpy(goalCode, "XIT");
+            break;
+        case 5:
+            strcpy(goalCode, "BOS");
+            break;
+        case 6:
+            strcpy(goalCode, "STR");
+            break;
+        }
+        drawTextCentered(goalCode, 41, 27, 23);
+        sprintf(s, "%d", goalDistance);
+        drawTextCentered(s, 41, 16, 30);
+        x = squareNumber(ship.x);
+        z = squareNumber(ship.z);
+        if (inTunnel != 1 && !ceilingFlag)
+            sprintf(s, "%3d,%3d", x, z);
+        else
+            sprintf(s, "??,??");
+        drawTextCentered(s, 41, 5, 51);
+        drawTextCentered(weaponCodes[currentWeapon], 137, 5, 32);
+        if (weapons[currentWeapon].ammo != -1)
+            sprintf(s, "%d", weapons[currentWeapon].ammo);
+        else
+            sprintf(s, "inf");
+        drawTextCentered(s, 115, 16, 32);
+        {
+            int x, to, middle, length, from, y, i;
+
+            length = fixMul(73, shield);
+            from = 0xb40000;
+            to = shield * 11 + from;
+            x = 175;
+            if (screenWidth != 320) {
+                length *= 2;
+                x = 350;
+            }
+            middle = from + (to - from) * 3 / 4;
+            for (i = 0, y = 3; i < 3; i++, y++)
+                if (!i)
+                    drawBar(x, y, length, from, middle);
+                else
+                    drawBar(x, y, length, from, to);
+        }
+        n = mulDiv(throttle - lowestThrottle, 0x4000, 65536 - lowestThrottle) * 4;
+        if (n < 0)
+            n = 0;
+        if (n > 65000)
+            n = 65535;
+        {
+            int middle, length, i, x, y, to, from;
+
+            length = fixMul(73, n);
+            from = 0x680000;
+            to = n * 23 + from;
+            x = 175;
+            if (screenWidth != 320) {
+                length *= 2;
+                x = 350;
+            }
+            middle = from + (to - from) * 3 / 4;
+            for (i = 0, y = 12; i < 3; i++, y++)
+                if (!i)
+                    drawBar(x, y, length, from, middle);
+                else
+                    drawBar(x, y, length, from, to);
+        }
+    }
+    if (missionGoals[currentGoal].kind == 5) {
+        int x, i, y, width, n, length, to, from;
+
+        i = missionGoals[currentGoal].target;
+        n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
+        x = viewLeft;
+        y = viewBottom - 12;
+        width = textWidth("Boss");
+        x += 4;
+        fillRectangle(x - 1, y, x + width, y + 8, 8);
+        width += 2;
+        drawBrightText("Boss", x, y);
+        x += width;
+        from = 0x680000;
+        to = n * 23 + from;
+        length = fixMul(viewRight - x - 4, n);
+        if (length + x > viewRight - 4)
+            length = viewRight - 4 - x;
+        for (i = 0; i < 7; i++)
+            drawBar(x, y + i, length, from, to);
+    }
+    n = 0;
+    if (invincibleTime > 0)
+        n = invincibleTime / 65536;
+    if (invisibleTime > 0)
+        n = invisibleTime / 65536;
+    if (n) {
+        sprintf(s, "%d", n);
+        n = textWidth(s);
+        x = viewRight - n - 2;
+        drawBox(x, viewBottom - 10, x + n, viewBottom - 2, 8, 16);
+        drawBrightText(s, x, viewBottom - 10);
+    }
 }
 
 /* The window of the Backspace key: the weapon and what to do. 5 seconds */

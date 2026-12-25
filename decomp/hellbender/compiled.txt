@@ -12,7 +12,6 @@
 1dcb0 42bb80 unitVectorFloat
 1e4c0 42f6d0 clearObjects
 1fc70 4517b0 readModSample
-201c0 451de0 tunePeriod
 23de0 4062f0 resetSpawner
 26000 408c00 logicRuin
 28100 40b500 logicBobAndAttack
@@ -22,11 +21,9 @@
 2af10 463170 fileSize
 2b0c0 49a1a0 showEpilogue
 2b360 49a3f0 showLevelComplete
-2b9c0 49a5e0 waitSecondsOrKey
 2e740 483670 playSavedGame
 2e800 483740 askRestoreGame
 33b20 425c20 waitJoystickButton
-34ee0 45d5b0 sectionMiddle
 34f70 45d630 moveShipToTunnelStart
 34fc0 45d6a0 drawDoorway
 36800 45ee00 drawSlidingDoor
@@ -42,9 +39,7 @@
 38780 460e40 length2d
 38f00 461640 tunnelPush
 39820 461ec0 touchesTunnel
-398c0 461f70 drawMouthEnd
 39970 462010 drawMouthSection
-3a550 4624c0 writeTunnelList
 3ea50 470b80 loadJumpPoint
 3fb20 426510 freePowerUpModels
 3fd60 4266c0 drawPowerUp

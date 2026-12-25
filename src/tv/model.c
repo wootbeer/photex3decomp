@@ -274,15 +274,15 @@ int *loadPartialModel(char *name, int size)
 void setFaceNormal(VEC *vertices, POLYGON *f)
 {
     VEC *c, *b;
-    int y, az, bx, ax, length, ay, by, z, x;
+    int y, z, by, ax, length, ay, bx, az, x;
     VEC *a;
     int bz;
 
     b = &vertices[f->v[1]];
-    a = &vertices[f->v[0]];
-    ax = b->x - a->x;
-    ay = b->y - a->y;
-    az = b->z - a->z;
+    c = &vertices[f->v[0]];
+    ax = b->x - c->x;
+    ay = b->y - c->y;
+    az = b->z - c->z;
     c = &vertices[f->v[2]];
     bx = c->x - b->x;
     by = c->y - b->y;
@@ -302,10 +302,10 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     y *= 2;
     z *= 2;
     a = &vertices[f->v[0]];
+    f->distance = a->z * z + (a->x * x + a->y * y);
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;
-    f->distance = a->x * x + a->y * y + a->z * z;
 }
 
 /* The same for one with a texture */
@@ -354,20 +354,21 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 int *drawKeyframes(KEYFRAMES *k)
 {
     float u3;
-    int next, *q, f;
+    int c, next, *q, f;
     VEC *v3;
     int before;
     float u2;
     int *m, scale, a;
     VEC *v2;
-    int t, j;
+    int t;
+    VEC *v0;
+    int j;
     float u;
-    int c, b;
+    int b;
     VEC *v;
     int n, i, *p, d;
     VEC *v1, *to;
     int after, size;
-    VEC *v0;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);

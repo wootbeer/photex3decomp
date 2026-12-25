@@ -81,7 +81,7 @@ void freeTextureCache(void)
 void recolorTexture(char *name, PICTURE *t)
 {
     char s[80], *p;
-    unsigned char *to;
+    unsigned char *to, *q;
     int i, j, x, y;
     FILE *f;
 
@@ -98,8 +98,10 @@ void recolorTexture(char *name, PICTURE *t)
                 x = t->u / 65536;
                 y = t->v / 65536;
                 for (i = 0; i < 64; i++)
-                    for (j = 0; j < 64; j++)
-                        to[(i + y) * 256 + x + j] = colorMap[to[(i + y) * 256 + x + j]];
+                    for (j = 0; j < 64; j++) {
+                        q = &to[(i + y) * 256 + j + x];
+                        *q = colorMap[*q];
+                    }
             } else
                 for (i = 0; i < 65536; i++)
                     to[i] = colorMap[to[i]];
@@ -112,9 +114,9 @@ void recolorTexture(char *name, PICTURE *t)
    Sixteen small ones share 64K. */
 int loadTexture(char *name)
 {
-    char s[80];
     int n, x, y, i, j, r, g, b, size;
     FILE *f;
+    char s[80];
     unsigned char *p, *q;
 
     size = fileSize("art", name);
@@ -125,7 +127,7 @@ int loadTexture(char *name)
     }
     if (size == 4096) {
         n = nextSmall;
-        p = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
+        p = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
         for (i = 0; i < 64; i++) {
             fread(p, 1, 64, f);
             p += 256;
@@ -160,14 +162,11 @@ int loadTexture(char *name)
                 b = 0;
                 for (j = 0; j < 4; j++)
                     for (i = 0; i < 4; i++) {
-                        r += currentPalette[textureRows[j * 256 + x * 4 + i]][0];
-                        g += currentPalette[textureRows[j * 256 + x * 4 + i]][1];
-                        b += currentPalette[textureRows[j * 256 + x * 4 + i]][2];
+                        r += currentPalette[textureRows[x * 4 + i + j * 256]][0];
+                        g += currentPalette[textureRows[x * 4 + i + j * 256]][1];
+                        b += currentPalette[textureRows[x * 4 + i + j * 256]][2];
                     }
-                r /= 128;
-                g /= 128;
-                b /= 128;
-                *q++ = colorTable[r][g][b];
+                *q++ = colorTable[r / 128][g / 128][b / 128];
             }
             p += 256;
         }

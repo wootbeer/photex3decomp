@@ -46,6 +46,11 @@ What the code shows of the options:
 - A fixed address read twice needs a local pointer to it.
 - In `a != b` the order decides which one is loaded. So does a new variable (`x = x0 & 255`) in place of the parameter.
 - Where the game has a copy of a function and ours calls it, `/oe` of that file is too small.
+- Variables of an inner block get registers and stack places of their own in each block; one variable used by two loops keeps its place.
+- A parameter copied to a local (`left = x`) can decide which one gets the register.
+- `q = &to[i]; *q = colorMap[*q];` is other code than `to[i] = colorMap[to[i]]`.
+- A 16-bit compare (`cmp ax, si`) is one of two `unsigned short` variables; a value used right in the comparison makes it 32 bits.
+- A `static` function that is copied everywhere is still in the object file. Where the game has none, it was a block or a macro.
 
 Object files
 ------------

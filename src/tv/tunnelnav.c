@@ -279,7 +279,8 @@ void drawTunnelExit(void)
     VEC v, d, a;
     float len;
     SECTION *s;
-    int pitch, m6, oldX, oldY, oldZ, heading, m2, m3, m4, sinB, m8, m7, m5, sinP, cosP, m1, cosB, m0, sinH, cosH;
+    int pitch, m2, oldZ, m4, sinB, cosP, m5, m6, m3, oldY, heading, m7, oldX, sinP, m1, cosB, m0;
+    int m8, sinH, cosH;
 
     v.x = tunnels[tunnelNumber].out.x;
     v.z = tunnels[tunnelNumber].out.z;

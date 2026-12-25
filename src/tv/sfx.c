@@ -123,7 +123,7 @@ int playSoundAt(char *name, int channel, VEC *at)
 {
     CAMERA c;
     VEC v;
-    int n, a, left, right, front, back;
+    int n, voice, a, left, right;
 
     c.at.x = at->x;
     c.at.y = at->y;
@@ -143,13 +143,13 @@ int playSoundAt(char *name, int channel, VEC *at)
     n = loadSound(name);
     if (n == -1)
         return -1;
-    channel += 8;
-    voices[channel].used = sounds[n].data;
-    voices[channel].at = 0;
-    voices[channel].volume = 63;
-    voices[channel].loop = 0;
-    voices[channel].rate = sounds[n].rate;
-    voices[channel].size = sounds[n].size;
+    voice = channel + 8;
+    voices[voice].used = sounds[n].data;
+    voices[voice].at = 0;
+    voices[voice].volume = 63;
+    voices[voice].loop = 0;
+    voices[voice].rate = sounds[n].rate;
+    voices[voice].size = sounds[n].size;
     a = v.x / 16384;
     if (a < -63)
         a = -63;
@@ -166,9 +166,11 @@ int playSoundAt(char *name, int channel, VEC *at)
         left = 63;
     if (left < 0)
         left = 0;
-    voices[channel].volumes[0] = fixMul(right, soundVolume);
-    voices[channel].volumes[1] = fixMul(left, soundVolume);
+    voices[voice].volumes[0] = fixMul(right, soundVolume);
+    voices[voice].volumes[1] = fixMul(left, soundVolume);
     if (stereoFlag == 2) {
+        int front, back;
+
         a = v.z / 16384;
         if (a < -63)
             a = -63;
@@ -185,12 +187,12 @@ int playSoundAt(char *name, int channel, VEC *at)
             back = 63;
         if (back < 0)
             back = 0;
-        voices[channel].volumes[2] = fixMul(front, soundVolume);
-        voices[channel].volumes[3] = fixMul(back, soundVolume);
-        voices[channel].volumes[0] = voices[channel].volumes[0] * front / 64;
-        voices[channel].volumes[1] = voices[channel].volumes[1] * front / 64;
+        voices[voice].volumes[2] = fixMul(front, soundVolume);
+        voices[voice].volumes[3] = fixMul(back, soundVolume);
+        voices[voice].volumes[0] = voices[voice].volumes[0] * front / 64;
+        voices[voice].volumes[1] = voices[voice].volumes[1] * front / 64;
     }
-    return channel;
+    return voice;
 }
 
 void loopSound(void *data, int size, int rate)

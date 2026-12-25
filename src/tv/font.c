@@ -327,6 +327,110 @@ void loadMixTable(char *name)
     }
 }
 
+/* The table of a level's palette: with a plain palette all of it is worked out; else only the last 16 rows
+   and columns, the others stay */
+void loadLevelMixTable(char *name)
+{
+    int r, g, b, r1, g1, b1, r2, g2, b2;
+    char *p;
+    int i, j;
+    FILE *f;
+    char s[80];
+
+    if (!plainPalette) {
+        for (i = 0; i < 256; i++)
+            for (j = 0; j < 256; j++) {
+                r1 = currentPalette[i][0];
+                g1 = currentPalette[i][1];
+                b1 = currentPalette[i][2];
+                r2 = currentPalette[j][0];
+                g2 = currentPalette[j][1];
+                b2 = currentPalette[j][2];
+                r = (r1 + r2) / 2;
+                g = (g1 + g2) / 2;
+                b = (b1 + b2) / 2;
+                if (!(r1 | g1 | b1)) {
+                    r = r2;
+                    g = g2;
+                    b = b2;
+                }
+                if (!(r2 | g2 | b2)) {
+                    r = r1;
+                    g = g1;
+                    b = b1;
+                }
+                mixTable[i * 256 + j] = colorTable[r / 8][g / 8][b / 8];
+            }
+        return;
+    }
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("hose!");
+    sprintf(p, ".mix");
+    f = openFile("fog", s, "rb");
+    if (f) {
+        for (i = 0; i < 240; i++)
+            fread(&mixTable[i * 256 + 240], 16, 1, f);
+        fread(&mixTable[240 * 256], 4096, 1, f);
+        fclose(f);
+    } else {
+        for (i = 0; i < 240; i++)
+            for (j = 240; j < 256; j++) {
+                r1 = currentPalette[i][0];
+                g1 = currentPalette[i][1];
+                b1 = currentPalette[i][2];
+                r2 = currentPalette[j][0];
+                g2 = currentPalette[j][1];
+                b2 = currentPalette[j][2];
+                r = (r1 + r2) / 2;
+                g = (g1 + g2) / 2;
+                b = (b1 + b2) / 2;
+                if (!(r1 | g1 | b1)) {
+                    r = r2;
+                    g = g2;
+                    b = b2;
+                }
+                if (!(r2 | g2 | b2)) {
+                    r = r1;
+                    g = g1;
+                    b = b1;
+                }
+                mixTable[i * 256 + j] = nearestColor(r, g, b, 0, 256);
+            }
+        for (i = 240; i < 256; i++)
+            for (j = 0; j < 256; j++) {
+                r1 = currentPalette[i][0];
+                g1 = currentPalette[i][1];
+                b1 = currentPalette[i][2];
+                r2 = currentPalette[j][0];
+                g2 = currentPalette[j][1];
+                b2 = currentPalette[j][2];
+                r = (r1 + r2) / 2;
+                g = (g1 + g2) / 2;
+                b = (b1 + b2) / 2;
+                if (!(r1 | g1 | b1)) {
+                    r = r2;
+                    g = g2;
+                    b = b2;
+                }
+                if (!(r2 | g2 | b2)) {
+                    r = r1;
+                    g = g1;
+                    b = b1;
+                }
+                mixTable[i * 256 + j] = nearestColor(r, g, b, 0, 256);
+            }
+        f = openFile("fog", s, "wb");
+        if (!f)
+            fatalError("Unable to create mix file");
+        for (i = 0; i < 240; i++)
+            fwrite(&mixTable[i * 256 + 240], 16, 1, f);
+        fwrite(&mixTable[240 * 256], 4096, 1, f);
+        fclose(f);
+    }
+}
+
 void loadPalette(char *name)
 {
     FILE *f = openFile("art", name, "rb");
@@ -560,11 +664,11 @@ void drawClearText(unsigned char *s, int x, int y)
 /* Sixteen steps of every colour towards one of them */
 void buildFogTable(int color)
 {
-    float dr, toR, r, toG, g;
+    float toR, dr, r, toG, g;
     int j;
-    float b, toB, db;
+    float b, toB, dg;
     int i;
-    float dg;
+    float db;
 
     toR = currentPalette[color][0];
     toG = currentPalette[color][1];

@@ -47,7 +47,7 @@ int playSoundAt();
 void processPowerup();
 void screenShot();
 int setTexture();
-int moveShip();
+void moveShip();
 void setShipMatrix();
 void drawShip();
 void hitShip();
@@ -575,11 +575,10 @@ void insertCallSign(char *s)
 int missionBriefing(void)
 {
     char picture[20];
-    int kept, x;
-    TEXTURE t;
-    int *loaded;
+    int *model, kept, x, now, *loaded;
     char s[80], name[20];
-    int now, *model, lines, angle, done, size;
+    TEXTURE t;
+    int lines, angle, done, size;
     NODE node;
     FILE *f;
     int time, before, at[4];
@@ -720,20 +719,22 @@ int missionBriefing(void)
 int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw)())
 {
     char t[256];
-    int n, c;
+    int n, c, left;
 
     *s = 0;
     waitNoKey();
     n = 0;
+    left = x;
     for (;;) {
         sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
+        drawText(t, left, y);
         if (draw)
             draw();
         flipFrame();
-        c = keyWaiting();
-        if (c)
+        if (keyWaiting())
             c = readKey() & 255;
+        else
+            c = 0;
         if (c == 13)
             break;
         if (c == 27) {
@@ -745,8 +746,8 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
             s[n] = 0;
         }
         if ((c > 31) & (c < 128) & (n < max)) {
+            s[n] = c;
             n++;
-            s[n - 1] = c;
             s[n] = 0;
         }
     }

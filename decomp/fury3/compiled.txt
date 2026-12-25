@@ -16,6 +16,7 @@
 16210 41f230 callModel
 16230 41f250 drawByPlane
 163b0 41f400 drawMovedModel
+16600 41f6c0 drawLines
 16a40 41fbb0 drawDepthFlatFace
 16d50 41feb0 animateTexture
 17be0 41c100 loadSky
@@ -40,8 +41,8 @@
 1e4c0 445f10 clearObjects
 1e500 445f60 inSight
 1e920 4463b0 renderShadow
+1fbf0 42b120 freeMod
 1fc70 42b190 readModSample
-201c0 42b740 tunePeriod
 22c70 40bdb0 freeEnemyModels
 22cc0 40be00 modelIndex
 23d70 40d1d0 countTarget
@@ -75,11 +76,11 @@
 2e740 4269b0 playSavedGame
 2e800 426ab0 askRestoreGame
 2f870 408c50 drawBar
+2f9d0 408eb0 drawBox
 2fc40 409180 drawTextCentered
 32d20 4425c0 readLevel
 33b20 420ea0 waitJoystickButton
 34230 434ac0 loadTunnelModels
-34770 435020 readTunnel
 34ee0 4356b0 sectionMiddle
 34f70 435740 moveShipToTunnelStart
 34fc0 4357a0 drawDoorway
@@ -106,8 +107,8 @@
 374e0 4383b0 drawRightCrystal
 381c0 438df0 drawSection
 38500 4391c0 drawFarEnd
-38780 4394c0 length2d
 38f00 439eb0 tunnelPush
+398c0 43a510 drawMouthEnd
 3a710 43b1a0 drawMouthBarrier
 3a830 43b350 addTunnel
 3afe0 43cea0 clipFaceLeft

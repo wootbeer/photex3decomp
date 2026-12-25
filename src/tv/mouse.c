@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int mouseFound, mouseX, mouseY, mouseButtons, D_681c0, D_681c4, mouseEventX, mouseEventY, mouseEventButtons, mouseEventMoveX, mouseEventMoveY, mouseCrossColor,
+extern int mouseFound, mouseX, mouseY, mouseButtons, mouseQueueEnd, mouseQueueStart, mouseEventX, mouseEventY, mouseEventButtons, mouseEventMoveX, mouseEventMoveY, mouseCrossColor,
     mouseCrossStep, viewBottom, viewTop, viewRight, viewLeft, penColor, mouseMoveY, mouseMoveX, mouseWidth, mouseHeight;
 void initMouse();
 void drawPixel();
@@ -11,7 +11,12 @@ extern unsigned char keys[128];
 void setMouse(int x, int y);
 #pragma aux setMouse = "mov eax,4" "int 33h" parm [ecx] [edx] modify [eax ebx ecx edx esi edi];
 
-void mouseEvent(void);
+/* The last 32 presses; nothing reads them */
+typedef struct { int x, y, buttons, moveX, moveY; } MOUSEEVENT;
+extern MOUSEEVENT mouseQueue[32];
+
+void __loadds __far mouseEvent(int events, int buttons, int x, int y, int moveX, int moveY);
+#pragma aux mouseEvent parm [eax] [ebx] [ecx] [edx] [esi] [edi];
 void setMouseSense(void);
 
 /* Keeps memory from being swapped out */
@@ -31,6 +36,27 @@ int lockMemory(void *p, unsigned size)
 
 void mouseEventEnd(void)
 {
+}
+
+/* The mouse driver calls this at each movement and press */
+void __loadds __far mouseEvent(int events, int buttons, int x, int y, int moveX, int moveY)
+{
+    buttons &= 0xffff;
+    x &= 0xffff;
+    y &= 0xffff;
+    if (buttons && buttons != mouseButtons) {
+        mouseQueue[mouseQueueEnd].x = x / 2;
+        mouseQueue[mouseQueueEnd].y = y;
+        mouseQueue[mouseQueueEnd].buttons = buttons;
+        mouseQueue[mouseQueueEnd].moveX = moveX;
+        mouseQueue[mouseQueueEnd].moveY = moveY;
+        mouseQueueEnd = (mouseQueueEnd + 1) & 31;
+    }
+    mouseEventX = x / 2;
+    mouseEventY = y;
+    mouseEventButtons = buttons;
+    mouseEventMoveX = moveX;
+    mouseEventMoveY = moveY;
 }
 
 void initMouse(void)
@@ -146,8 +172,8 @@ void drawMouseCross(void)
 
 void clearMouseButtons(void)
 {
-    D_681c4 = 0;
-    D_681c0 = 0;
+    mouseQueueStart = 0;
+    mouseQueueEnd = 0;
 }
 
 /* Puts the mouse somewhere */

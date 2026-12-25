@@ -637,6 +637,7 @@ tv 64ce0 viewBank (guess): saved and reset with the other two
 tv 64ce4 viewHeading (sure): its code
 tv 64ce8 chaseView (sure): manual: B toggle chase view; the ship is drawn when set
 tv 64cf0 developerFlag (likely): shows zoom/sector/level, makes the player invulnerable, F1 ends the level
+tv 64cf8 joystickDead (sure): how far the stick may be from its centre and count as centred
 tv 64cfc crossHairFlag (sure): manual: X toggle cross hair; target.bin is drawn when set
 tv 64d00 throttle (sure): "Throttle Status"
 tv 64d08 longRangeRadar (sure): manual: TAB
@@ -674,8 +675,10 @@ tv 64e10 resumeFlag (sure): set by resumeGame: do not load the level again
 tv 64e14 gameRunning (sure): there is a game to resume
 tv 64e1c musicStarted (likely): set by startMusic
 tv 64e20 invincibleCheat (likely): keeps the shield full; turned over by a key in the list of cheats; manual "TRISHLD" gives a full shield
+tv 64e24 hoverCheat (likely): set by a cheat code; the ship may stand still
 tv 64e2c levelRunning (sure): set while playLevel runs
 tv 64e30 showSoundFlag (sure): has drawSoundWave called
+tv 64e34 burnCheat (likely): set by a cheat code; for the afterburner
 tv 64e38 showFrameRate (sure): has showFloat(frame time) called
 tv 64e3c graphicsStarted (guess): set in main just before finding the video mode
 tv 64e64 flatModels (likely): draws models without textures
@@ -689,6 +692,9 @@ tv 64e84 largeCache (sure): aligned
 tv 64e88 smallCache (sure): aligned
 tv 64e8c nextSmall (sure): its code
 tv 64e90 nextLarge (sure): its code
+tv 64e98 cheatLength (sure): how many keys of the cheat code were typed
+tv 64e9c cheatCodes (sure): scan codes of the cheat codes
+tv 64f0c developerStep (sure): how much of NACHOS was typed (makes a developer of the player)
 tv 64f10 speedRight (sure): along the ship's own axes
 tv 64f14 speedUp (sure): its code
 tv 64f18 speedForward (sure): its code
@@ -755,6 +761,8 @@ tv 68198 radarWidth (sure): its code
 tv 6819c radarHeight (sure): its code
 tv 681b8 powerUpBlipColor (sure): "Pulsing Blue Blips"
 tv 681bc powerUpBlipStep (sure): its code
+tv 681c0 mouseQueueEnd (sure): where mouseEvent puts the next press, 0 to 31
+tv 681c4 mouseQueueStart (likely): only set to 0 with mouseQueueEnd; the place to read from, but nothing reads
 tv 681c8 mouseEventX (sure): its code
 tv 681cc mouseEventY (sure): its code
 tv 681d0 mouseEventButtons (sure): its code
@@ -837,6 +845,7 @@ tv 7ce44 keys (sure): by scan code
 tv 7ce60 keyEnter (sure): keys[28]
 tv 7ce75 keyN (sure): keys[0x31]
 tv 7cec4 maxMonoSpeed (sure): from limitMixSpeed
+tv 7cec8 lowestThrottle (likely): the throttle doesn't go below it
 tv 7cecc freeMemory (sure): from checkMemory
 tv 7ced0 maxStereoSpeed (sure): from limitMixSpeed
 tv 7ced4 netGame (sure): not 0 in Comm-bat
@@ -895,6 +904,8 @@ tv 7d034 textureRows (sure): four rows of a picture being halved
 tv 7d434 textures (sure): the cache's table
 tv 81c34 cacheSize (sure): both
 tv 81c38 smallTexture (sure): the texture set is one of 64 x 64
+tv 81c3c cheatPossible (sure): for each cheat code: the keys typed so far fit it
+tv 81cb4 buttonKeys (sure): the keys that the mouse buttons can stand for
 tv 81ccc debugText (likely): printed by the debug display
 tv 81d1c shipMatrix (sure): float
 tv 81d4c rollRightHeld (sure): how long the key is down, to 65536
@@ -986,6 +997,7 @@ tv db064 enemyTypeCount (sure): its code
 tv db074 sounds (sure): the last eight
 tv db174 nextSound (sure): its code
 tv db184 compassModel (sure): navtarg.bin
+tv db194 mouseQueue (sure): the last 32 presses: x, y, buttons, movement
 tv db414 mouseMoveY (likely): its code
 tv db418 mouseMoveX (likely): its code
 tv db41c mouseWidth (likely): its code

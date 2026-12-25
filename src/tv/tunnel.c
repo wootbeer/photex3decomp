@@ -46,13 +46,17 @@ extern int *jaw1Model, *beamModel, *jaw2Model, *irisModel, *bladeModel, *fanBody
 VEC hitObstacle(VEC *, int);
 
 typedef struct {
-    char name[48];
+    char name[16], sectionFile[16], textureFile[16];
     VEC from, to;
     char startLevelFile[16], startTexture[16], finishLevelFile[16], finishTexture[16];
     SECTION start[5], finish[5];
     int hasStart, hasFinish, ceiling;
 } TUNNEL;
 extern TUNNEL tunnelFiles[10];
+
+typedef struct { int kind; char briefingFile[40], files[15][40]; int light[9]; char story[5][40]; } LEVEL;
+void readLevel(char *name, LEVEL *l);
+extern int tunnelsFound[];
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 extern GROUNDTEXTURE mouthTextures[128], tunnelTextureList[];
@@ -288,11 +292,12 @@ void loadTunnelTextures(void)
     }
 }
 
-void readTunnel(char *name, char *textures)
+void readTunnel(char *name, char *textures, int unused)
 {
-    FILE *f;
+    int i;
     SECTION *s;
-    int i, j;
+    FILE *f;
+    int j;
 
     f = openFile("data", name, "rt");
     if (!f)
@@ -2231,7 +2236,7 @@ int keepShipInTunnel(void)
             hit = 1;
     }
     {
-        VEC a, b;
+        VEC b, a;
 
         at.x = ship.x - 0x8000;
         at.y = ship.y + 0x8000;
@@ -2249,7 +2254,7 @@ int keepShipInTunnel(void)
             hit = 1;
     }
     {
-        VEC a, b;
+        VEC b, a;
 
         at.x = ship.x - 0x8000;
         at.y = ship.y - 0x8000;
@@ -2267,7 +2272,7 @@ int keepShipInTunnel(void)
             hit = 1;
     }
     {
-        VEC a, b;
+        VEC b, a;
 
         at.x = ship.x + 0x8000;
         at.y = ship.y - 0x8000;
@@ -2285,7 +2290,7 @@ int keepShipInTunnel(void)
             hit = 1;
     }
     {
-        VEC a, b;
+        VEC b, a;
 
         at.x = ship.x + 0x8000;
         at.y = ship.y + 0x8000;
@@ -2303,7 +2308,7 @@ int keepShipInTunnel(void)
             hit = 1;
     }
     {
-        VEC a, b;
+        VEC b, a;
 
         at.x = ship.x - 0x8000;
         at.y = ship.y + 0x8000;
@@ -2321,7 +2326,7 @@ int keepShipInTunnel(void)
             hit = 1;
     }
     {
-        VEC a, b;
+        VEC b, a;
 
         at.x = ship.x - 0x8000;
         at.y = ship.y - 0x8000;
@@ -2481,6 +2486,74 @@ void swapNumbers(int *a, int *b)
 
     *a = *b;
     *b = t;
+}
+
+/* The list of tunnels of a mission, and how the first and last five sections of each look from outside */
+void readTunnelList(char *name)
+{
+    LEVEL level;
+    int i;
+    SECTION *s;
+    int k, j;
+    GROUNDTEXTURE texture;
+    FILE *f = openFile("data", name, "rt");
+
+    if (!f)
+        fatalError("Unable to open tunnel list");
+    fscanf(f, "%d\n", &tunnelCount);
+    if (tunnelCount > 10)
+        fatalError("Too many tunnels!");
+    for (i = 0; i < tunnelCount; i++) {
+        fscanf(f, "%s\n", tunnelFiles[i].name);
+        fscanf(f, "%d,%d,%d\n", &tunnelFiles[i].from.x, &tunnelFiles[i].from.y, &tunnelFiles[i].from.z);
+        fscanf(f, "%d,%d,%d\n", &tunnelFiles[i].to.x, &tunnelFiles[i].to.y, &tunnelFiles[i].to.z);
+        fscanf(f, "%d\n", &tunnelFiles[i].hasStart);
+        fscanf(f, "%s\n", tunnelFiles[i].startLevelFile);
+        fscanf(f, "%s\n", tunnelFiles[i].startTexture);
+        fscanf(f, "%d\n", &tunnelFiles[i].hasFinish);
+        fscanf(f, "%s\n", tunnelFiles[i].finishLevelFile);
+        fscanf(f, "%s\n", tunnelFiles[i].finishTexture);
+        fscanf(f, "%d\n", &tunnelFiles[i].ceiling);
+        tunnelFiles[i].from.y = groundHeight(tunnelFiles[i].from.z, tunnelFiles[i].from.x);
+        tunnelFiles[i].to.y = groundHeight(tunnelFiles[i].to.z, tunnelFiles[i].to.x);
+        tunnelsFound[i] = 0;
+    }
+    fclose(f);
+    for (i = 0; i < tunnelCount; i++) {
+        readLevel(tunnelFiles[i].name, &level);
+        strcpy(tunnelFiles[i].sectionFile, level.files[0]);
+        strcpy(tunnelFiles[i].textureFile, level.files[3]);
+    }
+    for (i = 0; i < tunnelCount; i++) {
+        texture.changed = 0;
+        strcpy(texture.name, tunnelFiles[i].startTexture);
+        setTexture(&texture);
+        texture.changed = 0;
+        strcpy(texture.name, tunnelFiles[i].finishTexture);
+        setTexture(&texture);
+    }
+    mouthTextureCount = 0;
+    for (i = 0; i < tunnelCount; i++) {
+        readTunnel(tunnelFiles[i].sectionFile, tunnelFiles[i].textureFile, 0);
+        for (j = 0; j < 5; j++) {
+            tunnelFiles[i].start[j] = tunnelSections[j];
+            tunnelFiles[i].finish[j] = tunnelSections[tunnelLength - j - 1];
+            s = &tunnelFiles[i].finish[j];      /* the end is seen from the other side */
+            swapNumbers(&s->x, &s->x2y2[0]);
+            swapNumbers(&s->y, &s->x2y2[1]);
+            swapNumbers(&s->radiusX1, &s->radius2[0]);
+            swapNumbers(&s->radiusY1, &s->radius2[1]);
+            shapeSection(s);
+            for (k = 0; k < tunnelFiles[i].start[j].sideCount; k++)
+                tunnelFiles[i].start[j].textures[k] = findTunnelTexture(tunnelFiles[i].start[j].textures[k]);
+            if (tunnelFiles[i].start[j].obstacle)
+                tunnelFiles[i].start[j].obstacleTexture = findTunnelTexture(tunnelFiles[i].start[j].obstacleTexture);
+            for (k = 0; k < tunnelFiles[i].finish[j].sideCount; k++)
+                tunnelFiles[i].finish[j].textures[k] = findTunnelTexture(tunnelFiles[i].finish[j].textures[k]);
+            if (tunnelFiles[i].finish[j].obstacle)
+                tunnelFiles[i].finish[j].obstacleTexture = findTunnelTexture(tunnelFiles[i].finish[j].obstacleTexture);
+        }
+    }
 }
 
 void writeTunnelList(char *name)

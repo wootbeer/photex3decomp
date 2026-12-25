@@ -21,7 +21,7 @@ void matchPalette();
 int playFilm();
 int textWidth();
 void waitNoKey();
-int writePcx();
+void writePcx();
 int showLogos();
 void endOfLogoFilms();
 void showPublisher();

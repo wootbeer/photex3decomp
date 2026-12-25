@@ -40,7 +40,7 @@ extern char shadowPicture[4096];
 
 typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
 extern SHADOWED shadows[64];
-typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
+typedef struct { int command, count, normalX, normalY, normalZ, distance, v[3]; } FACE;
 extern struct { int u, v, unknown[6]; } faceTexture[4];
 extern char *texturePage;
 

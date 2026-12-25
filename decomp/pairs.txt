@@ -462,7 +462,7 @@
  39c20 43a940 462370 findTunnelTexture
  39d30 43aaa0      - swapNumbers
  39d50 43aac0 4624c0 readTunnelList
- 3a550 43b010 4624c0 readTunnelList/writeTunnelList
+ 3a550 43b010      - writeTunnelList
  3a710 43b1a0      - drawMouthBarrier
  3a830 43b350      - addTunnel
  3ab90 43c780      - clipRight
