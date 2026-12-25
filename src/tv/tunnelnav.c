@@ -57,11 +57,10 @@ VEC sub_42160(VEC *from, VEC *to)
 {
     int m7, cosP, m3;
     VEC d, a;
-    int heading, cosB, m2, sinP, pitch, m0;
-    float len;
-    int m4, m6, sinB, sinH, m8, cosH;
+    int heading, cosB, m2, sinH, pitch, m0, sinP, m4, m6, sinB, m1, m8, cosH;
     VEC out;
-    int m5, m1;
+    int m5;
+    float len;
 
     d = sub_3e3b0(to->z, to->x);
     d.z = -d.z;

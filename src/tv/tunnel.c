@@ -2008,9 +2008,7 @@ void sub_38600(void)
 
 int sub_38780(float x, float y)
 {
-    int d = sqrt(x * x + y * y);
-
-    return d;
+    return sqrt(x * x + y * y);
 }
 
 /* How far what blocks the tunnel pushes something back */
@@ -2018,9 +2016,8 @@ VEC sub_38820(VEC *p, int damage)
 {
     VEC at;
     AIMED v;
-    int n, x, y, z, side, up, along, dx, dy, t, a, r, d, sinA, cosA;
+    int n, x, y, z, along, side, dx, dy, t, a, r, d, sinA, cosA;
     SECTION *s;
-    float fx, fy;
 
     n = p->z / 0x100000;
     if (n >= D_64d60) {
@@ -2108,20 +2105,20 @@ VEC sub_38820(VEC *p, int damage)
         case 18:
             sinA = fixSin(-s->phase);
             cosA = fixCos(-s->phase);
-            side = dx;
-            side = -side;
-            up = dy;
-            up = -up;
-            a = fixMul(cosA, side) - fixMul(sinA, up);
-            along = fixMul(sinA, side) + fixMul(cosA, up);
+            side = -dx;
+            a = fixMul(cosA, side) - fixMul(sinA, -dy);
+            along = fixMul(sinA, side) + fixMul(cosA, -dy);
             if (a >= 0 && a < s->size / 8 * 256)
                 a = s->size / 8 * 256;
             if (a < 0 && a > -s->size / 8 * 256)
                 a = -s->size / 8 * 256;
             sinA = fixSin(s->phase);
             cosA = fixCos(s->phase);
-            at.x = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
-            at.y = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
+            t = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
+            a = fixMul(sinA, a) + fixMul(cosA, along);
+            r = s->y << 8;
+            at.x = t;
+            at.y = r + a;
             break;
         case 19:
             t = (s->y - s->open) << 8;
@@ -2178,9 +2175,7 @@ VEC sub_38820(VEC *p, int damage)
                 at.x = x;
             break;
         case 30:
-            fx = dx;
-            fy = dy;
-            d = sqrt(fx * fx + fy * fy);
+            d = sub_38780(dx, dy);
             a = s->phase & 0xffff;
             if (a > 0x8000)
                 a = 0x10000 - a;
