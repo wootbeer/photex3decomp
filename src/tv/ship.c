@@ -113,9 +113,15 @@ void sub_11860(void)
 /* The three angles of a matrix */
 VEC sub_11920(TEN *t)
 {
+    float cosH;
+    int a;
+    float cosP;
+    int b;
+    float sinH, sinP, heading, bank, pitch;
     VEC out;
-    float sinP, cosP, sinH, cosH, sinB, cosB, pitch, heading, bank;
-    int a, b, c;
+    float cosB;
+    int c;
+    float sinB;
 
     sinP = -t->m[5];
     cosP = sqrt(1.0 - sinP * sinP);

@@ -127,11 +127,8 @@ void drawText(unsigned char *s, int left, int y)
 /* The black edge of a big letter */
 void sub_13b10(int c, int x, int y)
 {
-    unsigned char *d;
     int j, width;
-    unsigned char color, *a;
-    int i;
-    unsigned char *p, *b;
+    unsigned char *p, *b, *d, pixel, *a, color;
 
     if (y >= 1 && y + 24 < D_64da4 && x >= 1 && x + 23 < D_64da0) {
         color = D_93574[0];
@@ -141,9 +138,10 @@ void sub_13b10(int c, int x, int y)
             d = rows[y - 1] + x - 1;
             width = D_95774[c];
             p = D_9de24[c];
-            for (i = 0; i < 23; i++) {
+            for (y = 0; y < 23; y++) {
                 for (j = 0; j < width; j++) {
-                    if (*p) {
+                    pixel = *p;
+                    if (pixel) {
                         a[0] = color;
                         a[1] = color;
                         a[2] = color;
@@ -562,8 +560,11 @@ void sub_14d40(unsigned char *s, int x, int y)
 /* Sixteen steps of every colour towards one of them */
 void sub_14d90(int color)
 {
-    float toR, toG, toB, r, g, b, dr, dg, db;
-    int i, j;
+    float dr, toR, r, toG, g;
+    int j;
+    float b, toB, db;
+    int i;
+    float dg;
 
     toR = D_7cb44[color][0];
     toG = D_7cb44[color][1];

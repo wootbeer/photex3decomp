@@ -1286,17 +1286,18 @@ BOMB *sub_1bd70(VEC *from, VEC *to, int hit, int owner, int speed)
 void sub_1bee0(void)
 {
     BOMB *p;
-    int i;
+    int i, time;
     PLACE place;
     VEC at;
 
+    time = frameTime;
     for (i = 0; i < 64; i++) {
         p = &D_a6c10[i];
         if (p->speed) {
-            p->vy += fixMul(p->gravity, frameTime);
-            p->at.x += fixMul(p->vx, frameTime);
-            p->at.y += fixMul(p->vy, frameTime);
-            p->at.z += fixMul(p->vz, frameTime);
+            p->vy += fixMul(p->gravity, time);
+            p->at.x += fixMul(p->vx, time);
+            p->at.y += fixMul(p->vy, time);
+            p->at.z += fixMul(p->vz, time);
             at.x = p->at.x;
             at.y = p->at.y;
             at.z = p->at.z;

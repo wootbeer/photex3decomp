@@ -48,17 +48,21 @@ extern struct { VEC at; int kind, unknown10[37]; } D_105124[];
 
 VEC sub_3e3b0(int, int), unitVectorFloat(VEC *);
 extern VEC D_7cf8c;
-extern struct { int unknown[2], x, y, unknown2[141]; } D_f2d34[];
+typedef struct { int unknown[2], x, y, unknown2[141]; } SECTION;
+extern SECTION D_f2d34[];
 
 
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
 VEC sub_42160(VEC *from, VEC *to)
 {
-    VEC d, a, out;
+    int m4, pitch;
+    VEC out;
+    int m3, m2, m1;
+    VEC a;
+    int m8, m7, sinH;
     float len;
-    int pitch, heading;
-    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
-    int sinP, cosP, sinB, cosB, sinH, cosH;
+    VEC d;
+    int cosH, heading, cosB, sinP, cosP, m6, m0, sinB, m5;
 
     d = sub_3e3b0(to->z, to->x);
     d.z = -d.z;
@@ -187,6 +191,7 @@ void sub_42800(void)
 {
     VEC v, d, a;
     float len;
+    SECTION *s;
     int pitch, heading;
     int m0, m1, m2, m3, m4, m5, m6, m7, m8;
     int sinP, cosP, sinB, cosB, sinH, cosH;
@@ -213,8 +218,9 @@ void sub_42800(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    a.x = (D_f2d34[D_64d60 - 1].x << 8) - D_7cb04.x;
-    a.y = (D_f2d34[D_64d60 - 1].y << 8) - D_7cb04.y;
+    s = &D_f2d34[D_64d60 - 1];
+    a.x = (s->x << 8) - D_7cb04.x;
+    a.y = (s->y << 8) - D_7cb04.y;
     a.z = (D_64d60 << 20) - D_7cb04.z;
     D_7cb04.x = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
     D_7cb04.y = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
@@ -269,6 +275,7 @@ void sub_42c30(void)
 {
     VEC v, d, a;
     float len;
+    SECTION *s;
     int pitch, heading, oldX, oldY, oldZ;
     int m0, m1, m2, m3, m4, m5, m6, m7, m8;
     int sinP, cosP, sinB, cosB, sinH, cosH;
@@ -295,8 +302,9 @@ void sub_42c30(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    a.x = (D_f2d34[D_64d60 - 1].x << 8) - D_7cb04.x;
-    a.y = (D_f2d34[D_64d60 - 1].y << 8) - D_7cb04.y;
+    s = &D_f2d34[D_64d60 - 1];
+    a.x = (s->x << 8) - D_7cb04.x;
+    a.y = (s->y << 8) - D_7cb04.y;
     a.z = (D_64d60 << 20) - D_7cb04.z;
     oldX = D_7cfe4;
     oldY = D_7cfe8;

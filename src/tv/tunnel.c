@@ -61,7 +61,7 @@ void worldToView(int, VEC *);
 
 extern int D_64d40;
 
-typedef struct { VEC at; int unknown[4]; } CAMERA;
+typedef struct { int unknown; VEC at; } CAMERA;
 typedef struct { VEC at; int pitch, bank, heading, unknown18, m[9]; } AIMED;
 extern SECTION D_10111c;
 extern VEC D_104bac[10];
@@ -123,8 +123,10 @@ void sub_33f00(SECTION *s)
     for (i = 0; i < s->count - s->unknown14; i++) {
         d = fixSin(angle + first);
         c = fixCos(angle + first);
-        s->outer[i].x = fixMul(s->unknown34[0], c) + s->unknown[0] - s->x;
-        s->outer[i].y = fixMul(s->unknown34[1], d) + s->unknown[1] - s->y;
+        x = fixMul(s->unknown34[0], c);
+        y = fixMul(s->unknown34[1], d);
+        s->outer[i].x = s->unknown[0] + x - s->x;
+        s->outer[i].y = s->unknown[1] + y - s->y;
         s->outer[i].z = 0x1000;
         angle += step;
     }
@@ -142,14 +144,14 @@ void sub_33f00(SECTION *s)
         if (j >= s->count)
             j = 0;
         s->normal[i] = sub_33dc0(&s->corners[i], &s->corners[j], &s->outer[j]);
-        s->distance[i] = s->corners[i].x * s->normal[i].x + s->corners[i].y * s->normal[i].y + s->corners[i].z * s->normal[i].z;
+        s->distance[i] = s->normal[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
     }
     for (i = 0; i < s->count; i++) {
         j = i + 1;
         if (j >= s->count)
             j = 0;
         s->normal2[i] = sub_33dc0(&s->outer[j], &s->outer[i], &s->corners[i]);
-        s->distance2[i] = s->corners[i].x * s->normal2[i].x + s->corners[i].y * s->normal[i].y + s->corners[i].z * s->normal[i].z;
+        s->distance2[i] = s->normal2[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
     }
 }
 
@@ -182,8 +184,8 @@ void loadTunnelTextures(void)
     int i, j, x, y, kind, n, turn, texture;
 
     D_101380 = 8;
-    i = 0;
-    sprintf(D_ff91c[i].name, "DOOR1X.RAW");
+    kind = 0;
+    sprintf(D_ff91c[0].name, "DOOR1X.RAW");
     for (i = 1; i < 8; i++)
         sprintf(D_ff91c[i].name, "TUNNEL%d.RAW", i);
     D_64d60 = 127;
@@ -1106,8 +1108,8 @@ void sub_36500(SECTION *s)
     worldToView(4, &p);
     p.x = -p.x;
     worldToView(5, &p);
-    p.y = 0;
     p.x = -p.x;
+    p.y = 0;
     worldToView(6, &p);
     p.x = s->size;
     p.y = 0;
@@ -1877,25 +1879,32 @@ void sub_381c0(int n)
 VEC sub_38340(VEC *p)
 {
     VEC out;
-    int n, i, x, y, z, d;
+    int n, i, x, y, z, d, edge, nx, ny, nz;
     SECTION *s;
 
     out.x = 0;
     out.y = 0;
     out.z = 0;
     n = p->z / 0x100000;
-    if (n < D_64d60 && n >= 0) {
+    if (n >= D_64d60 || n < 0)
+        return out;
+    {
         s = &D_f2d34[n];
         x = p->x / 256 - s->x;
         y = p->y / 256 - s->y;
         z = p->z / 256 - (n << 12);
         for (i = 0; i < s->count; i++) {
-            d = x * s->normal[i].x + y * s->normal[i].y + z * s->normal[i].z;
-            if (d < s->distance[i]) {
-                d = s->distance[i] - d;
-                out.x += fixMul(d, s->normal[i].x) / 256;
-                out.y += fixMul(d, s->normal[i].y) / 256;
-                out.z += fixMul(d, s->normal[i].z) / 256;
+            nx = s->normal[i].x;
+            ny = s->normal[i].y;
+            nz = s->normal[i].z;
+            d = x * nx + y * ny;
+            d += z * nz;
+            edge = s->distance[i];
+            if (edge > d) {
+                edge -= d;
+                out.x += fixMul(edge, nx) / 256;
+                out.y += fixMul(edge, ny) / 256;
+                out.z += fixMul(edge, nz) / 256;
             }
         }
     }
@@ -2493,11 +2502,11 @@ void writeTunnelList(char *name)
 
 void sub_3a710(VEC *p, SECTION *s)
 {
-    CAMERA camera;
-    SCALE scale;
-    VEC v;
     int heading, pitch;
+    VEC v;
+    CAMERA camera;
     float length;
+    SCALE scale;
 
     v = sub_3e3b0(p->z, p->x);
     v.x = -v.x;
@@ -2524,7 +2533,7 @@ void addTunnel(int x, int z)
 {
     VEC at, v;
     int i, a, b, c, state;
-    int dx, dz;
+    signed char dx, dz;
 
     a = viewA;
     b = viewB;
@@ -2538,9 +2547,11 @@ void addTunnel(int x, int z)
             at.x = D_e44dc[i].from.x;
             at.z = D_e44dc[i].from.z;
             v = sub_3e5f0(at.x, at.z);
-            dx = abs((signed char)(v.x - x));
-            dz = abs((signed char)(v.z - z));
-            if ((signed char)dx < 5 && (signed char)dz < 5) {
+            dx = v.x - x;
+            dx = abs(dx);
+            dz = v.z - z;
+            dz = abs(dz);
+            if (dx < 5 && dz < 5) {
                 D_104bac[D_104e20] = v;
                 D_104c24[D_104e20].changed = 0;
                 strcpy(D_104c24[D_104e20].name, D_e44dc[i].unknown58);
@@ -2555,9 +2566,11 @@ void addTunnel(int x, int z)
             at.x = D_e44dc[i].to.x;
             at.z = D_e44dc[i].to.z;
             v = sub_3e5f0(at.x, at.z);
-            dx = abs((signed char)(v.x - x));
-            dz = abs((signed char)(v.z - z));
-            if ((signed char)dx < 5 && (signed char)dz < 5) {
+            dx = v.x - x;
+            dx = abs(dx);
+            dz = v.z - z;
+            dz = abs(dz);
+            if (dx < 5 && dz < 5) {
                 D_104bac[D_104e20] = v;
                 D_104c24[D_104e20].changed = 0;
                 strcpy(D_104c24[D_104e20].name, D_e44dc[i].unknown78);
