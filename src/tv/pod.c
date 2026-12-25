@@ -66,3 +66,52 @@ void sub_49a00(void)
         D_112dc8[i].data = 0;
     }
 }
+
+/* Opens a file inside a volume */
+FILE *sub_49a40(char *name, char *mode)
+{
+    FILE *f;
+    int i, j, found;
+
+    for (i = 0; i < strlen(name); i++)
+        name[i] = toupper(name[i]);
+    found = -1;
+    for (j = 0; j < D_68a08; j++) {
+        for (i = 0; i < D_112d64[j].count; i++)
+            if (!strcmp(D_112d64[j].files[i].name, name)) {
+                found = D_112d64[j].files[i].offset;
+                break;
+            }
+        if (found != -1)
+            break;
+    }
+    if (found == -1)
+        f = 0;
+    else {
+        f = fopen(D_112d64[j].name, mode);
+        fseek(f, found, 0);
+    }
+    return f;
+}
+
+/* The size of a file inside a volume */
+int sub_49b40(char *name)
+{
+    int i, j, found;
+
+    for (i = 0; i < strlen(name); i++)
+        name[i] = toupper(name[i]);
+    found = -1;
+    for (j = 0; j < D_68a08; j++) {
+        for (i = 0; i < D_112d64[j].count; i++)
+            if (!strcmp(D_112d64[j].files[i].name, name)) {
+                found = D_112d64[j].files[i].offset;
+                break;
+            }
+        if (found != -1)
+            break;
+    }
+    if (found == -1)
+        return -1;
+    return D_112d64[j].files[i].size;
+}

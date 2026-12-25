@@ -1,24 +1,31 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_101360, D_101364, D_101374, D_101380, D_64d60;
+extern int D_101360, D_101364, D_101374, D_101380, D_104e20, D_1065f8, D_64d60, D_64e08, D_7cf10;
+int loadTunnelTextures();
 int popMatrix();
 int sub_107a0();
 int sub_157c0();
 int sub_158e0();
+int sub_158f0();
 int sub_15a80();
 int sub_15b50();
 int sub_16200();
 int sub_16350();
 int sub_16510();
 int sub_16560();
+int sub_16f30();
 int sub_17270();
+int sub_19860();
 int sub_1a7a0();
 int sub_1d220();
 int sub_1e410();
-int sub_33f00();
+int sub_1e7d0();
+int sub_29730();
 int sub_37180();
 int sub_371d0();
+int sub_3c940();
+int sub_42c30();
 int sub_42fc4();
 
 typedef struct { int kind, scale; } SCALE;
@@ -43,7 +50,8 @@ typedef struct {
     char name[48];
     VEC from, to;
     char unknown48[16], unknown58[16], unknown68[16], unknown78[16];
-    int unknown88[1450], unknown1730, unknown1734, unknown1738;
+    SECTION start[5], finish[5];
+    int hasStart, hasFinish, unknown1738;
 } TUNNEL;
 extern TUNNEL D_e44dc[10];
 
@@ -54,6 +62,99 @@ void drawElectric(SECTION *);
 void worldToView(int, VEC *);
 
 extern int D_64d40;
+
+typedef struct { VEC at; int unknown[4]; } CAMERA;
+typedef struct { VEC at; int pitch, bank, heading, unknown18, m[9]; } AIMED;
+extern SECTION D_10111c;
+extern int perspectiveFlag;
+extern VEC D_104bac[10];
+extern GROUNDTEXTURE D_104c24[10];
+extern struct { int unknown, unknown2[40]; } D_105130[];
+VEC sub_3e5f0(int x, int z);
+VEC sub_3e3b0(int z, int x);
+void drawElectric(SECTION *);
+#define PI 3.1415926535
+
+/* The direction a wall faces */
+VEC sub_33dc0(VEC *a, VEC *b, VEC *c)
+{
+    VEC out;
+    float ax, ay, az, bx, by, bz, x, y, z, length;
+
+    ax = b->x - a->x;
+    ay = b->y - a->y;
+    az = b->z - a->z;
+    bx = c->x - b->x;
+    by = c->y - b->y;
+    bz = c->z - b->z;
+    x = ay * bz - az * by;
+    y = az * bx - ax * bz;
+    z = ax * by - ay * bx;
+    length = sqrt(x * x + y * y + z * z);
+    if (length == 0)
+        length = 1;
+    x = -x / length * 65535.0;
+    y = -y / length * 65535.0;
+    z = -z / length * 65535.0;
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    return out;
+}
+
+/* Works out the shape of a section */
+void sub_33f00(SECTION *s)
+{
+    int i, j, angle, step, first, c, d, x, y;
+
+    angle = 0;
+    step = (s->unknown1c - s->turn) / (s->count - s->unknown14);
+    first = s->turn;
+    for (i = 0; i < s->count - s->unknown14; i++) {
+        d = fixSin(angle + first);
+        c = fixCos(angle + first);
+        x = fixMul(s->size, c);
+        y = fixMul(s->height, d);
+        s->corners[i].x = x;
+        s->corners[i].y = y;
+        s->corners[i].z = 0;
+        angle += step;
+    }
+    angle = 0;
+    step = (s->unknown24 - s->unknown20) / (s->count - s->unknown14);
+    first = s->unknown20;
+    for (i = 0; i < s->count - s->unknown14; i++) {
+        d = fixSin(angle + first);
+        c = fixCos(angle + first);
+        s->outer[i].x = fixMul(s->unknown34[0], c) + s->unknown[0] - s->x;
+        s->outer[i].y = fixMul(s->unknown34[1], d) + s->unknown[1] - s->y;
+        s->outer[i].z = 0x1000;
+        angle += step;
+    }
+    if (s->unknown14) {
+        i = s->count - s->unknown14;
+        s->corners[i].x = 0;
+        s->corners[i].y = 0;
+        s->corners[i].z = 0;
+        s->outer[i].x = 0;
+        s->outer[i].y = 0;
+        s->outer[i].z = 0x1000;
+    }
+    for (i = 0; i < s->count; i++) {
+        j = i + 1;
+        if (j >= s->count)
+            j = 0;
+        s->normal[i] = sub_33dc0(&s->corners[i], &s->corners[j], &s->outer[j]);
+        s->distance[i] = s->corners[i].x * s->normal[i].x + s->corners[i].y * s->normal[i].y + s->corners[i].z * s->normal[i].z;
+    }
+    for (i = 0; i < s->count; i++) {
+        j = i + 1;
+        if (j >= s->count)
+            j = 0;
+        s->normal2[i] = sub_33dc0(&s->outer[j], &s->outer[i], &s->corners[i]);
+        s->distance2[i] = s->corners[i].x * s->normal2[i].x + s->corners[i].y * s->normal[i].y + s->corners[i].z * s->normal[i].z;
+    }
+}
 
 void loadTunnelModels(void)
 {
@@ -76,6 +177,204 @@ void loadTunnelModels(void)
 
 void sub_342f0(void)
 {
+}
+
+/* Makes up a tunnel */
+void loadTunnelTextures(void)
+{
+    int i, j, x, y, kind, n, turn, texture;
+
+    D_101380 = 8;
+    i = 0;
+    sprintf(D_ff91c[i].name, "DOOR1X.RAW");
+    for (i = 1; i < 8; i++)
+        sprintf(D_ff91c[i].name, "TUNNEL%d.RAW", i);
+    D_64d60 = 127;
+    D_f2d34[0].x = 0x2000;
+    D_f2d34[0].y = 0x1000;
+    D_f2d34[0].unknown[0] = 0x2000;
+    D_f2d34[0].unknown[1] = 0x1000;
+    D_f2d34[0].size = 0x1000;
+    D_f2d34[0].height = 0x1000;
+    D_f2d34[0].turn = 0x2000;
+    D_f2d34[0].unknown1c = 0x12000;
+    D_f2d34[0].count = 4;
+    D_f2d34[0].unknown14 = 0;
+    D_f2d34[0].spin = 0;
+    for (i = 0; i < 4; i++)
+        D_f2d34[0].textures[i] = 0;
+    for (i = 1; i < D_64d60; i++) {
+        D_f2d34[i].end = 0;
+        D_f2d34[i].unknown40 = 65535;
+        D_f2d34[i].spin = 0;
+        D_f2d34[i].unknown14 = 0;
+        D_f2d34[i].blink = 0;
+        D_f2d34[i].wall = 0;
+        D_f2d34[i].level = 65535;
+        D_f2d34[i].light = 0x8000;
+    }
+    for (i = 1; i < D_64d60; i++) {
+        x = fixMul(0x400, rand() - 0x4000);
+        y = fixMul(0x400, rand() - 0x4000);
+        if (!kind) {
+            x = 0;
+            y = 0;
+        }
+        D_f2d34[i].x = D_f2d34[i - 1].unknown[0];
+        D_f2d34[i].y = D_f2d34[i - 1].unknown[1];
+        D_f2d34[i].unknown[0] = D_f2d34[i].x + x * 2;
+        D_f2d34[i].unknown[1] = D_f2d34[i].y + y * 2;
+        if (!(i & 15)) {
+            kind = rand() / 0x2000;
+            D_f2d34[i].end = 2;
+            turn = 0x2000;
+        }
+        if (!D_f2d34[i].end) {
+            n = rand() / 0x800;
+            if (n == 1 && i < D_64d60 - 4) {
+                D_f2d34[i].end = 4;
+                D_f2d34[i + 1].end = 5;
+                D_f2d34[i + 2].end = 4;
+                D_f2d34[i + 3].end = 5;
+            }
+            if (n == 2 && i < D_64d60 - 4) {
+                D_f2d34[i].end = 6;
+                D_f2d34[i + 1].end = 7;
+                D_f2d34[i + 2].end = 6;
+                D_f2d34[i + 3].end = 7;
+            }
+            if (n == 3)
+                D_f2d34[i].end = 9;
+            if (n == 4)
+                D_f2d34[i].end = 8;
+            if (n == 5)
+                D_f2d34[i].end = 10;
+            if (n == 6)
+                D_f2d34[i].end = 11;
+        }
+        switch ((unsigned)kind) {
+        case 0:
+            D_f2d34[i].count = 4;
+            turn += 0x1000;
+            break;
+        case 1:
+            D_f2d34[i].count = 4;
+            turn = 0x2000;
+            break;
+        case 2:
+            D_f2d34[i].count = 6;
+            turn = 0;
+            break;
+        case 3:
+            D_f2d34[i].count = 8;
+            turn = 0x1000;
+            break;
+        }
+        D_f2d34[i].turn = turn;
+        D_f2d34[i].unknown1c = turn + 0x10000;
+    }
+    for (i = 0; i < D_64d60; i++) {
+        D_f2d34[i].size = 0x400;
+        D_f2d34[i].height = 0x400;
+        D_f2d34[i].unknown34[0] = 0x400;
+        D_f2d34[i].unknown34[1] = 0x400;
+        D_f2d34[i].unknown20 = D_f2d34[i].turn;
+        D_f2d34[i].unknown24 = D_f2d34[i].unknown1c;
+        if (!(i & 15))
+            texture = rand() * 7 / 32768 + 1;
+        for (j = 0; j < D_f2d34[i].count; j++)
+            D_f2d34[i].textures[j] = texture;
+        sub_33f00(&D_f2d34[i]);
+    }
+}
+
+void readTunnel(char *name, char *textures)
+{
+    FILE *f;
+    SECTION *s;
+    int i, j;
+
+    f = openFile("data", name, "rt");
+    if (!f)
+        fatalError("Unable to open save tunnel file");
+    fscanf(f, "%d\n", &D_64d60);
+    if (D_64d60 > 90)
+        fatalError("Tunnel is too big!");
+    for (i = 0; i < D_64d60; i++) {
+        s = &D_f2d34[i];
+        fscanf(f, "%d,%d,%d,%d,%d\n", &s->x, &s->y, &s->unknown[0], &s->unknown[1], &s->count);
+        fscanf(f, "%d,%d,%d\n", &s->turn, &s->unknown1c, &s->spin);
+        fscanf(f, "%d,%d\n", &s->size, &s->height);
+        fscanf(f, "%d,%d\n", &s->unknown20, &s->unknown24);
+        fscanf(f, "%d,%d\n", &s->unknown34[0], &s->unknown34[1]);
+        fscanf(f, "%d\n", &s->unknown40);
+        fscanf(f, "%d\n", &s->wall);
+        fscanf(f, "%d\n", &s->unknown14);
+        fscanf(f, "%d\n", &s->end);
+        fscanf(f, "%d\n", &s->texture);
+        for (j = 0; j < s->count; j++)
+            fscanf(f, "%d\n", &s->textures[j]);
+        fscanf(f, "%d\n", &s->blink);
+        fscanf(f, "%d\n", &s->level);
+        fscanf(f, "%d\n", &s->light);
+        sub_33f00(s);
+        s->phase = rand() & 0xffff;
+        s->open = rand() & 0xffff;
+    }
+    fclose(f);
+    if (D_64d60 < 89)
+        D_f2d34[D_64d60] = D_f2d34[D_64d60 - 1];
+    f = openFile("data", textures, "rt");
+    if (!f)
+        fatalError("Unable to open tunnel texture");
+    fscanf(f, "%d\n", &D_101380);
+    for (i = 0; i < D_101380; i++) {
+        D_ff91c[i].changed = 0;
+        fscanf(f, "%s\n", D_ff91c[i].name);
+        for (j = 0; j < strlen(D_ff91c[i].name); j++)
+            D_ff91c[i].name[j] = toupper(D_ff91c[i].name[j]);
+    }
+    fclose(f);
+}
+
+void writeTunnel(char *name, char *textures)
+{
+    FILE *f;
+    SECTION *s;
+    int i, j;
+
+    f = openFile("data", name, "wt");
+    if (!f)
+        fatalError("Unable to open save tunnel file");
+    fprintf(f, "%d\n", D_64d60);
+    for (i = 0; i < D_64d60; i++) {
+        s = &D_f2d34[i];
+        fprintf(f, "%d,%d,%d,%d,%d\n", s->x, s->y, s->unknown[0], s->unknown[1], s->count);
+        fprintf(f, "%d,%d,%d\n", s->turn, s->unknown1c, s->spin);
+        fprintf(f, "%d,%d\n", s->size, s->height);
+        fprintf(f, "%d,%d\n", s->unknown20, s->unknown24);
+        fprintf(f, "%d,%d\n", s->unknown34[0], s->unknown34[1]);
+        fprintf(f, "%d\n", s->unknown40);
+        fprintf(f, "%d\n", s->wall);
+        fprintf(f, "%d\n", s->unknown14);
+        fprintf(f, "%d\n", s->end);
+        fprintf(f, "%d\n", s->texture);
+        for (j = 0; j < s->count; j++)
+            fprintf(f, "%d\n", s->textures[j]);
+        fprintf(f, "%d\n", s->blink);
+        fprintf(f, "%d\n", s->level);
+        fprintf(f, "%d\n", s->light);
+    }
+    fclose(f);
+    f = openFile("data", textures, "wt");
+    if (!f)
+        fatalError("Unable to open tunnel texture write");
+    fprintf(f, "%d\n", D_101380);
+    for (i = 0; i < D_101380; i++) {
+        D_ff91c[i].changed = 0;
+        fprintf(f, "%s\n", D_ff91c[i].name);
+    }
+    fclose(f);
 }
 
 /* The middle of a tunnel's section */
@@ -1177,6 +1476,68 @@ void sub_37130(SECTION *s)
     popMatrix();
 }
 
+/* The electric barrier across a tunnel */
+void drawElectric(SECTION *s)
+{
+    int n;
+    FACE face;
+    GROUNDTEXTURE texture;
+    VEC v;
+
+    s->phase += frameTime;
+    if (s->phase > 0x10000) {
+        s->phase &= 0xffff;
+        sub_29730("electric.wav");
+    }
+    n = s->phase / 0x2000 & 7;
+    texture.changed = 0;
+    switch ((unsigned)n) {
+    case 0:
+        strcpy(texture.name, "electri3.raw");
+        break;
+    case 1:
+        strcpy(texture.name, "electri2.raw");
+        break;
+    case 2:
+        strcpy(texture.name, "electri1.raw");
+        break;
+    case 3:
+        strcpy(texture.name, "electri0.raw");
+        break;
+    default:
+        return;
+    }
+    sub_107a0(&texture);
+    v.x = s->size;
+    v.y = s->height;
+    v.z = 0;
+    worldToView(0, &v);
+    v.x = -v.x;
+    worldToView(1, &v);
+    v.y = -v.y;
+    worldToView(2, &v);
+    v.x = -v.x;
+    worldToView(3, &v);
+    D_69290[0].u = 0x10000;
+    D_69290[0].v = 0x10000;
+    D_69290[1].u = 0xff0000;
+    D_69290[1].v = 0x10000;
+    D_69290[2].u = 0xff0000;
+    D_69290[2].v = 0xff0000;
+    D_69290[3].u = 0x10000;
+    D_69290[3].v = 0xff0000;
+    face.count = 4;
+    face.normal.x = 0;
+    face.normal.y = 0;
+    face.normal.z = -32767;
+    face.distance = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    sub_16f30(&face);
+}
+
 void sub_37410(SECTION *p)
 {
     int scale[2];
@@ -1560,6 +1921,252 @@ void sub_38500(int n)
     sub_15a80(face);
 }
 
+/* Draws the tunnel, the farthest sections first */
+void sub_38600(void)
+{
+    int i, n, from, to, found;
+
+    n = D_7cfec / 0x100000;
+    from = n;
+    if (from < 0)
+        from = 0;
+    to = n + 5;
+    if (to > D_64d60 - 1) {
+        to = D_64d60 - 1;
+        sub_42c30();
+    } else {
+        found = 0;
+        for (i = to; i > from; i--)
+            if (D_f2d34[i].end == 2) {
+                found = 1;
+                to = i;
+            }
+        if (!found)
+            sub_38500(to);
+    }
+    if (n < 0 || n > 127 || from >= D_64d60)
+        return;
+    sub_1e7d0();
+    for (i = to; i > from; i--) {
+        if (perspectiveFlag)
+            D_101374 = 1;
+        else if (i <= from + 2)
+            D_101374 = 1;
+        else
+            D_101374 = 0;
+        D_7cf10 = 0;
+        sub_381c0(i);
+    }
+    i = from - 1;
+    if (i >= 0) {
+        if (perspectiveFlag)
+            D_101374 = 1;
+        else if (i <= from + 2)
+            D_101374 = 1;
+        else
+            D_101374 = 0;
+        D_7cf10 = 0;
+        sub_381c0(i);
+    }
+    i = from;
+    if (perspectiveFlag)
+        D_101374 = 1;
+    else if (i <= from + 2)
+        D_101374 = 1;
+    else
+        D_101374 = 0;
+    D_7cf10 = 0;
+    sub_381c0(i);
+}
+
+int sub_38780(float x, float y)
+{
+    int d = sqrt(x * x + y * y);
+
+    return d;
+}
+
+/* How far what blocks the tunnel pushes something back */
+VEC sub_38820(VEC *p, int damage)
+{
+    VEC at, w;
+    AIMED v;
+    int n, x, y, z, dx, dy, t, a, r, d, sinA, cosA;
+    SECTION *s;
+
+    n = p->z / 0x100000;
+    if (n >= D_64d60) {
+        at.x = at.y = at.z = 0;
+        return at;
+    }
+    at = *p;
+    z = at.z / 256 - (n << 12);
+    if (z > 0 && z < 0x200) {
+        s = &D_f2d34[n];
+        x = s->x << 8;
+        dx = x - at.x;
+        y = s->y << 8;
+        dy = y - at.y;
+        switch (s->end) {
+        case 2:
+            at.x = p->x + 1;
+            at.y = p->y + 1;
+            s->unknown40 -= damage * 4;
+            if (s->unknown40 <= 0) {
+                s->end = 3;
+                v.at.x = at.x;
+                v.at.y = at.y;
+                v.at.z = at.z;
+                sub_19860(&v, s->size << 8, 1, 1);
+            }
+            break;
+        case 4:
+            if (-s->height / 8 * 256 > dy)
+                at.y = s->y << 8;
+            break;
+        case 5:
+            if (s->height / 8 * 256 < dy)
+                at.y = s->y << 8;
+            break;
+        case 6:
+            if (s->size / 8 * 256 < dx)
+                at.x = s->x << 8;
+            break;
+        case 7:
+            if (-s->size / 8 * 256 > dx)
+                at.x = s->x << 8;
+            break;
+        case 8:
+            t = (s->x - s->open + s->size) << 8;
+            if (t > at.x)
+                at.x = t;
+            break;
+        case 9:
+            t = (s->x + s->open - s->size) << 8;
+            if (t < at.x)
+                at.x = t;
+            break;
+        case 10:
+            t = (s->y - s->open + s->height) << 8;
+            if (t > at.y)
+                at.y = t;
+            break;
+        case 11:
+            t = (s->y + s->open - s->height) << 8;
+            if (t < at.y)
+                at.y = t;
+            break;
+        case 12:
+            if (dy < 0)
+                at.y = s->y << 8;
+            break;
+        case 13:
+            if (dy > 0)
+                at.y = s->y << 8;
+            break;
+        case 14:
+            if (dx > 0)
+                at.x = s->x << 8;
+            break;
+        case 15:
+            if (dx < 0)
+                at.x = s->x << 8;
+            break;
+        case 1:
+        case 3:
+        case 16:
+        case 17:
+            break;
+        case 18:
+            sinA = fixSin(-s->phase);
+            cosA = fixCos(-s->phase);
+            w.x = -dx;
+            w.y = -dy;
+            a = fixMul(cosA, w.x) - fixMul(sinA, w.y);
+            w.z = fixMul(sinA, w.x) + fixMul(cosA, w.y);
+            if (a >= 0 && a < s->size / 8 * 256)
+                a = s->size / 8 * 256;
+            if (a < 0 && a > -s->size / 8 * 256)
+                a = -s->size / 8 * 256;
+            sinA = fixSin(s->phase);
+            cosA = fixCos(s->phase);
+            w.y = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, w.z));
+            at.y = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, w.z));
+            at.x = w.y;
+            break;
+        case 19:
+            t = (s->y - s->open) << 8;
+            if (t > at.y)
+                at.y = t;
+            t = (s->y + s->open) << 8;
+            if (t < at.y)
+                at.y = t;
+            break;
+        case 20:
+            t = (s->x - s->open) << 8;
+            if (t > at.x)
+                at.x = t;
+            t = (s->x + s->open) << 8;
+            if (t < at.x)
+                at.x = t;
+            break;
+        case 21:
+            if (-s->height / 8 * 256 > dy)
+                at.y = y;
+            break;
+        case 22:
+            if (s->height / 8 * 256 < dy)
+                at.y = y;
+            break;
+        case 23:
+            if (s->size / 8 * 256 < dx)
+                at.x = x;
+            break;
+        case 24:
+            if (-s->size / 8 * 256 > dx)
+                at.x = x;
+            break;
+        case 25:
+            if (s->phase < 0x8000) {
+                at.x = x;
+                at.y = y;
+            }
+            break;
+        case 26:
+            if (-s->height / 8 * 256 > dy)
+                at.y = y;
+            break;
+        case 27:
+            if (s->height / 8 * 256 < dy)
+                at.y = y;
+            break;
+        case 28:
+            if (s->size / 8 * 256 < dx)
+                at.x = x;
+            break;
+        case 29:
+            if (-s->size / 8 * 256 > dx)
+                at.x = x;
+            break;
+        case 30:
+            d = sqrt((float)dx * (float)dx + (float)dy * (float)dy);
+            a = s->phase & 0xffff;
+            if (a > 0x8000)
+                a = 0x10000 - a;
+            r = fixMul(s->size << 8, a);
+            if (d > r) {
+                at.x = (s->x << 8) - mulDiv(dx, r, d);
+                at.y = (s->y << 8) - mulDiv(dy, r, d);
+            }
+            break;
+        }
+    }
+    at.x -= p->x;
+    at.y -= p->y;
+    at.z -= p->z;
+    return at;
+}
+
 VEC sub_38f00(VEC *p, int section)
 {
     VEC a, b;
@@ -1570,6 +2177,159 @@ VEC sub_38f00(VEC *p, int section)
     b.y += a.y;
     b.z += a.z;
     return b;
+}
+
+/* Keeps the player's ship inside the tunnel */
+int sub_38f90(void)
+{
+    VEC at;
+    int hit = 0;
+
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x + 0x8000;
+        at.y = D_7cb04.y + 0x8000;
+        at.z = D_7cb04.z - 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x - 0x8000;
+        at.y = D_7cb04.y + 0x8000;
+        at.z = D_7cb04.z - 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x - 0x8000;
+        at.y = D_7cb04.y - 0x8000;
+        at.z = D_7cb04.z - 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x + 0x8000;
+        at.y = D_7cb04.y - 0x8000;
+        at.z = D_7cb04.z - 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x + 0x8000;
+        at.y = D_7cb04.y + 0x8000;
+        at.z = D_7cb04.z + 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x - 0x8000;
+        at.y = D_7cb04.y + 0x8000;
+        at.z = D_7cb04.z + 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x - 0x8000;
+        at.y = D_7cb04.y - 0x8000;
+        at.z = D_7cb04.z + 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    {
+        VEC a, b;
+
+        at.x = D_7cb04.x + 0x8000;
+        at.y = D_7cb04.y - 0x8000;
+        at.z = D_7cb04.z + 0x8000;
+        a = sub_38820(&at, 0x10000);
+        b = sub_38340(&at);
+        b.x += a.x;
+        b.y += a.y;
+        b.z += a.z;
+        at = b;
+        D_7cb04.x += at.x;
+        D_7cb04.y += at.y;
+        D_7cb04.z += at.z;
+        if (at.x || at.y || at.z)
+            hit = 1;
+    }
+    return hit;
 }
 
 /* Whether it touches the wall of the tunnel */
@@ -1588,7 +2348,7 @@ int sub_39820(VEC *p, int section)
 }
 
 /* Draws the end of a tunnel */
-void sub_398c0(SECTION *sections, int n)
+void sub_398c0(SECTION *sections, int n, GROUNDTEXTURE *textures)
 {
     int i, face[22];
     SCALE scale;
@@ -1626,6 +2386,42 @@ void sub_39970(SECTION *p, int n, GROUNDTEXTURE *textures)
     if (b->end) {
         sub_107a0(&textures[b->texture]);
         sub_37620(b);
+    }
+}
+
+/* The mouth of a tunnel in the ground */
+void sub_39a70(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
+{
+    CAMERA camera;
+    SCALE scale;
+    VEC v;
+    int i, d, heading, pitch;
+    float length;
+
+    v = sub_3e3b0(p->z, p->x);
+    v.x = -v.x;
+    v.y = -v.y;
+    v.z = -v.z;
+    length = sqrt((float)v.x * (float)v.x + (float)v.z * (float)v.z);
+    heading = atan2(v.x, v.z) / PI * 32768.0;
+    pitch = -atan2(v.y, length) / PI * 32768.0;
+    d = 0x400000;
+    for (i = 4; i >= 0; i--) {
+        D_101374 = i == 0;
+        camera.at.x = p->x + fixMul(v.x, d);
+        camera.at.y = p->y + fixMul(v.y, d);
+        camera.at.z = p->z + fixMul(v.z, d);
+        sub_157c0(&camera);
+        scale.scale = 256;
+        sub_16510(&scale);
+        sub_1d220(pitch, 0, heading, 0, 0, 0);
+        viewX += sections->x - sections[i].x;
+        viewY += sections->y - sections[i].y;
+        if (i == 4)
+            sub_398c0(sections, i, textures);
+        sub_39970(sections, i, textures);
+        d -= 0x100000;
+        popMatrix();
     }
 }
 
@@ -1674,13 +2470,101 @@ void writeTunnelList(char *name)
         fprintf(f, "%s\n", D_e44dc[i].name);
         fprintf(f, "%d,%d,%d\n", D_e44dc[i].from.x, D_e44dc[i].from.y, D_e44dc[i].from.z);
         fprintf(f, "%d,%d,%d\n", D_e44dc[i].to.x, D_e44dc[i].to.y, D_e44dc[i].to.z);
-        fprintf(f, "%d\n", D_e44dc[i].unknown1730);
+        fprintf(f, "%d\n", D_e44dc[i].hasStart);
         fprintf(f, "%s\n", D_e44dc[i].unknown48);
         fprintf(f, "%s\n", D_e44dc[i].unknown58);
-        fprintf(f, "%d\n", D_e44dc[i].unknown1734);
+        fprintf(f, "%d\n", D_e44dc[i].hasFinish);
         fprintf(f, "%s\n", D_e44dc[i].unknown68);
         fprintf(f, "%s\n", D_e44dc[i].unknown78);
         fprintf(f, "%d\n", D_e44dc[i].unknown1738);
     }
     fclose(f);
+}
+
+void sub_3a710(VEC *p, SECTION *s)
+{
+    CAMERA camera;
+    SCALE scale;
+    VEC v;
+    int heading, pitch;
+    float length;
+
+    v = sub_3e3b0(p->z, p->x);
+    v.x = -v.x;
+    v.y = -v.y;
+    v.z = -v.z;
+    length = sqrt((float)v.x * (float)v.x + (float)v.z * (float)v.z);
+    heading = atan2(v.x, v.z) / PI * 32768.0;
+    pitch = -atan2(v.y, length) / PI * 32768.0;
+    camera.at.x = p->x;
+    camera.at.y = p->y;
+    camera.at.z = p->z;
+    sub_157c0(&camera);
+    scale.scale = 256;
+    sub_16510(&scale);
+    sub_1d220(pitch, 0, heading, 0, 0, 0);
+    D_10111c = *s;
+    D_10111c.phase = (D_64e08 & 0x7fff) - frameTime;
+    drawElectric(&D_10111c);
+    popMatrix();
+}
+
+/* Draws the tunnels' mouths near a place on the map */
+void addTunnel(int x, int z)
+{
+    VEC at, v;
+    int i, a, b, c, state;
+    int dx, dz;
+
+    a = viewA;
+    b = viewB;
+    c = viewC;
+    state = sub_158f0();
+    D_104e20 = 0;
+    if (D_105130[D_1065f8].unknown == 5)
+        return;
+    for (i = 0; i < D_101360; i++) {
+        if (D_e44dc[i].hasStart) {
+            at.x = D_e44dc[i].from.x;
+            at.z = D_e44dc[i].from.z;
+            v = sub_3e5f0(at.x, at.z);
+            dx = abs((signed char)(v.x - x));
+            dz = abs((signed char)(v.z - z));
+            if ((signed char)dx < 5 && (signed char)dz < 5) {
+                D_104bac[D_104e20] = v;
+                D_104c24[D_104e20].changed = 0;
+                strcpy(D_104c24[D_104e20].name, D_e44dc[i].unknown58);
+                D_104e20++;
+                if (D_104e20 >= 10)
+                    fatalError("Too many tunnels!");
+                at.y = sub_3c940(at.z, at.x);
+                sub_39a70(&at, D_e44dc[i].start, D_e38b4);
+            }
+        }
+        if (D_e44dc[i].hasFinish) {
+            at.x = D_e44dc[i].to.x;
+            at.z = D_e44dc[i].to.z;
+            v = sub_3e5f0(at.x, at.z);
+            dx = abs((signed char)(v.x - x));
+            dz = abs((signed char)(v.z - z));
+            if ((signed char)dx < 5 && (signed char)dz < 5) {
+                D_104bac[D_104e20] = v;
+                D_104c24[D_104e20].changed = 0;
+                strcpy(D_104c24[D_104e20].name, D_e44dc[i].unknown78);
+                D_104e20++;
+                if (D_104e20 >= 10)
+                    fatalError("Too many tunnels!");
+                at.y = sub_3c940(at.z, at.x);
+                sub_39a70(&at, D_e44dc[i].finish, D_e38b4);
+                at.x = D_e44dc[i].to.x;
+                at.z = D_e44dc[i].to.z;
+                at.y = sub_3c940(at.z, at.x);
+                sub_3a710(&at, D_e44dc[i].finish);
+            }
+        }
+    }
+    viewA = a;
+    viewB = b;
+    viewC = c;
+    sub_158e0(state);
 }
