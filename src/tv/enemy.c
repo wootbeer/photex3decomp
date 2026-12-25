@@ -1,3 +1,4 @@
+/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
@@ -479,10 +480,10 @@ void spawnEnemies(void)
 /* All enemies in a frame */
 void moveEnemies(void)
 {
-    int i, hit;
-    ENEMY *e;
-    ENEMYTYPE *t;
+    int hit, i;
     PLACE o;
+    ENEMYTYPE *t;
+    ENEMY *e;
 
     targetsLeft = 0;
     liveEnemyCount = 0;
@@ -611,9 +612,10 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
 /* An enemy shoots */
 void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
+    VEC at, v;
+    int cosA, cosC, side, sinB, cosB;
     AIMED shot;
-    VEC v, at;
-    int up, side, sinA, cosA, sinB, cosB, sinC, cosC;
+    int sinA, sinC, up;
 
     up = enemySpreadPitch[e->spread];
     side = enemySpreadHeading[e->spread];
@@ -656,7 +658,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     shot.bank = e->bank;
     shot.heading = e->heading;
     if (t->gunCount) {
-        v = modelCorner(e, t, (&t->gunCorners)[rand() * t->gunCount >> 15]);
+        v = modelCorner(e, t, (&t->gunCorners)[(unsigned)(rand() * t->gunCount) >> 15]);
         shot.at.x += fixMul(v.x, shot.m[0]) + fixMul(v.y, shot.m[1]) + fixMul(v.z, shot.m[2]);
         shot.at.y += fixMul(v.x, shot.m[3]) + fixMul(v.y, shot.m[4]) + fixMul(v.z, shot.m[5]);
         shot.at.z += fixMul(v.x, shot.m[6]) + fixMul(v.y, shot.m[7]) + fixMul(v.z, shot.m[8]);
@@ -716,19 +718,9 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 /* Flies on, turning a little to where it wants to go; not into the ground */
 void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
 {
-    int sinA;
+    int x, dh, sinA, cosC, d;
     VEC o;
-    int dh;
-    int d;
-    int z;
-    int sinB;
-    int y;
-    int cosC;
-    int sinC;
-    int cosB;
-    int x;
-    int dp;
-    int cosA;
+    int sinB, z, dp, dy, ground, cosA, cosB, y, sinC;
 
     o.x = e->at.x;
     o.y = e->at.y;
@@ -758,13 +750,13 @@ void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     e->at.x += fixMul(speed, x);
     e->at.y += fixMul(speed, y);
     e->at.z += fixMul(speed, z);
-    y = groundHeight(e->at.z, e->at.x) + t->modelRadius;
-    if (y > e->at.y)
-        e->at.y = y;
-    y = DELTA(e->at.y, o.y);
+    ground = groundHeight(e->at.z, e->at.x) + t->modelRadius;
+    if (ground > e->at.y)
+        e->at.y = ground;
+    dy = DELTA(e->at.y, o.y);
     d = distance(e->at.x, o.x, 0, 0, e->at.z, o.z);
-    d = atan2(y, d) / PI * 32768.0;
-    e->spin.x = -d;
+    ground = atan2(dy, d) / PI * 32768.0;
+    e->spin.x = -ground;
 }
 
 /* It blows up, and is counted */
@@ -891,8 +883,10 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 
 void logicFlying(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period, side;
-    float x, y, z, d;
+    int period;
+    float x, z, d;
+    int turn, speed, side;
+    float y;
 
     if (e->state == 600)
         fallEnemy(e, t);
@@ -1002,8 +996,14 @@ void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
 /* Attacks, turns away, and attacks again */
 void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period, side, x, y, z, away, angle, up;
-    float dx, dy, dz, d;
+    float dy;
+    int x;
+    float dx;
+    int up, away, turn, side, z, y;
+    float dz;
+    int n;
+    float d;
+    int angle, speed, period;
 
     if (!e->state)
         e->state = 200;
@@ -1018,9 +1018,9 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
         side = 1;
     else
         side = -1;
-    x = ship.x + shipForwardX * 8;
-    y = ship.y + shipForwardY * 8;
-    z = ship.z + shipForwardZ * 8;
+    x = shipForwardX * 8 + ship.x;
+    y = shipForwardY * 8 + ship.y;
+    z = shipForwardZ * 8 + ship.z;
     dx = DELTA(x, e->at.x);
     dy = DELTA(y, e->at.y);
     dz = DELTA(z, e->at.z);
@@ -1031,10 +1031,10 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
             e->state = 200;
         if (e->state == 200 && away < t->retreatDistance << 16) {
             e->state = 201;
-            away = rand();
-            if (away > 0x6000)
+            n = rand();
+            if (n > 0x6000)
                 e->state = 202;
-            if (away > 0x7800)
+            if (n > 0x7800)
                 e->state = 203;
         }
         if (e->state == 202) {
@@ -1161,11 +1161,14 @@ void logicSpinForDrill(ENEMY *e)
 
 void checkEnemyNear(ENEMY *e, ENEMYTYPE *t)
 {
-    int n;
+    int n, d;
 
-    e->distance = n = distance(eyeX, eyeY, eyeZ, e->at.x, e->at.y, e->at.z);
-    if (n)
-        n = (t->hitRadius << 8) / n;
+    e->distance = distance(eyeX, eyeY, eyeZ, e->at.x, e->at.y, e->at.z);
+    d = e->distance;
+    if (d)
+        n = (t->hitRadius << 8) / d;
+    else
+        n = 0;
     e->showComplex = n >= 16;
 }
 
@@ -1308,10 +1311,10 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
 /* Goes from home to the target, and turns to where it aims */
 void turnGunTo(ENEMY *e, int speed, int turn)
 {
-    int dx, dy, dz, dp, db, dh;
+    int move, spin, dh, dz, db, dx, dy, dp;
 
-    speed = fixMul(frameTime, speed);
-    turn = fixMul(frameTime, turn);
+    move = fixMul(frameTime, speed);
+    spin = fixMul(frameTime, turn);
     e->target.x = e->target.x << 4 >> 4;
     e->target.z = e->target.z << 4 >> 4;
     dx = DELTA(e->target.x, e->gunAt.x);
@@ -1326,21 +1329,24 @@ void turnGunTo(ENEMY *e, int speed, int turn)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->gunAt.x = fixMul(dx, speed) + e->gunAt.x << 4 >> 4;
-    e->gunAt.y = fixMul(dy, speed) + e->gunAt.y << 4 >> 4;
-    e->gunAt.z = fixMul(dz, speed) + e->gunAt.z << 4 >> 4;
-    e->gunTurn.x += fixMul(dp, turn);
-    e->gunTurn.y = fixMul(db, turn) + e->gunTurn.y & 65535;
-    e->gunTurn.z = fixMul(dh, turn) + e->gunTurn.z & 65535;
+    e->gunAt.x = fixMul(dx, move) + e->gunAt.x << 4 >> 4;
+    e->gunAt.y = fixMul(dy, move) + e->gunAt.y << 4 >> 4;
+    e->gunAt.z = fixMul(dz, move) + e->gunAt.z << 4 >> 4;
+    e->gunTurn.x += fixMul(dp, spin);
+    e->gunTurn.y = fixMul(db, spin) + e->gunTurn.y & 65535;
+    e->gunTurn.z = fixMul(dh, spin) + e->gunTurn.z & 65535;
 }
 
 /* An enemy whose gun turns by itself shoots */
 void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 {
+    int cosB;
+    VEC at;
+    int sinC;
+    VEC v;
+    int sinA, cosA, m[9], sinB;
     AIMED shot;
-    VEC v, at;
-    int sinA, cosA, sinB, cosB, sinC, cosC;
-    int m[9];
+    int cosC;
 
     t = &enemyTypes[e->type];
     sinA = fixSin(e->gunTurn.x);
@@ -1487,7 +1493,7 @@ void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
 void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 {
     VEC from;
-    int speed, turn, period;
+    int speed, period, turn;
     float x, y, z, d, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
@@ -1533,9 +1539,13 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 /* Comes along the middle of a tunnel */
 void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, period, n, z;
-    float d, dx, dz;
-    VEC a, b;
+    int speed;
+    float dz, x;
+    int n, period;
+    float dx, y;
+    VEC b, a;
+    int z;
+    float d;
     SECTION *p;
 
     speed = t->thrustSpeed + e->extraSpeed;
@@ -1546,8 +1556,10 @@ void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
     if (d < 5242880.0f) {
         n = e->at.z / 0x100000;
         p = &tunnelSections[n];
-        e->heading = atan2(p->x - p->x2, -4096.0) / PI * 32768.0;
-        e->pitch = -atan2(p->y - p->y2, d) / PI * 32768.0;
+        x = p->x - p->x2;
+        y = p->y - p->y2;
+        e->heading = atan2(x, -4096.0) / PI * 32768.0;
+        e->pitch = -atan2(y, d) / PI * 32768.0;
         e->bank = 0;
         a = sectionMiddle(p);
         if (n >= tunnelLength - 1)
@@ -1617,8 +1629,12 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
 
 void logicCNome(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, side, x, z, away, angle;
-    float dx, dz, d;
+    float d;
+    int side;
+    float dx;
+    int away, z, angle, speed;
+    float dz;
+    int turn, x;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1756,8 +1772,10 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
 
 void logicVolcano(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC to, at;
-    int item, size, period, angle, s, c, r;
+    int r, c;
+    VEC at;
+    int size, period, s, item;
+    VEC to;
 
     size = t->thrustSpeed + e->extraSpeed;
     period = t->fireSpeed;
@@ -1768,10 +1786,11 @@ void logicVolcano(ENEMY *e, ENEMYTYPE *t)
         at.y = e->at.y;
         at.z = e->at.z;
         at.y += t->high.y;
-        angle = rand() * 2;
-        s = fixSin(angle);
-        c = fixCos(angle);
-        r = fixMul(rand() * 2, 48 << 16);
+        r = rand() * 2;
+        s = fixSin(r);
+        c = fixCos(r);
+        r = rand() * 2;
+        r = fixMul(48 << 16, r);
         to.x = fixMul(r, c);
         to.z = fixMul(r, s);
         to.y = groundHeight(to.z, to.x);
@@ -1807,6 +1826,8 @@ void logicMissile(ENEMY *e, ENEMYTYPE *t)
 
 void logicBob(ENEMY *e, ENEMYTYPE *t)
 {
+    int n;
+
     if (!e->state) {
         e->gunAt.x = e->at.x;
         e->gunAt.y = e->at.y;
@@ -1814,7 +1835,8 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
         e->state = 800;
     }
     e->clock += frameTime / 8;
-    e->at.y = fixMul(fixSin(e->clock), t->hitRadius / 4) + e->gunAt.y;
+    n = fixSin(e->clock);
+    e->at.y = fixMul(n, t->hitRadius / 4) + e->gunAt.y;
     e->heading += frameTime / 8;
 }
 
@@ -2152,7 +2174,7 @@ void runEnemyLogic(ENEMY *e)
         checkEnemyFlyBy(e, t);
         break;
     case 5:
-        e->bank = fixMul(e->turn, frameTime) + e->bank & 65535;
+        e->bank = fixMul(frameTime, e->turn) + e->bank & 65535;
         checkEnemyNear(e, t);
         break;
     case 6:
@@ -2165,11 +2187,7 @@ void runEnemyLogic(ENEMY *e)
         checkEnemyFlyBy(e, t);
         break;
     case 9:
-        if (e->state != 301) {
-            e->state = 300;
-            e->showComplex = 1;
-        } else
-            e->showComplex = 0;
+        logicRuin(e);
         break;
     case 10:
         logicTargetHeading(e, t);
@@ -2348,9 +2366,9 @@ void dropToLegs(ENEMY *e)
 
     for (i = 0; i < enemyTypeCount; i++)
         if (enemyTypes[i].logic == 20) {
-            e->state = 301;
             e->type = i;
             e->health = e->startHealth * 2;
+            e->state = 301;
             break;
         }
 }
@@ -2368,9 +2386,11 @@ void leavePowerUp(ENEMY *e)
     if (t->powerUpChance) {
         n = rand() * 100U / 32767;
         if (n <= t->powerUpChance) {
-            item = t->powerUpType;
-            if (item == -1)
-                item = rand() * 12U / 32767;
+            if (t->powerUpType == -1)
+                n = rand() * 12U / 32767;
+            else
+                n = t->powerUpType;
+            item = n;
             at.x = e->at.x;
             at.y = e->at.y;
             at.z = e->at.z;
@@ -2389,15 +2409,15 @@ void killEnemy(ENEMY *e, ENEMYTYPE *t)
     kind = t->logic;
     state = e->state;
     if (state == 100) {
-        e->state = 101;
         e->health = e->startHealth * 2;
+        e->state = 101;
         e->startHealth = e->health;
     }
     if (kind == 8)
         splitEnemy(e);
     if (state == 300) {
-        e->state = 301;
         e->health = e->startHealth * 2;
+        e->state = 301;
         e->startHealth = e->health;
     }
     if (kind == 12) {
@@ -2413,12 +2433,14 @@ void killEnemy(ENEMY *e, ENEMYTYPE *t)
     case 4:
     case 7:
         if (state == 201) {
-            if (rand() >= 32767U / 2)
-                break;
-        } else if (rand() >= 32767U / 4)
-            break;
-        e->state = 600;
-        e->health = e->startHealth * 2;
+            if (rand() < 32767U / 2) {
+                e->state = 600;
+                e->health = e->startHealth * 2;
+            }
+        } else if (rand() < 32767U / 4) {
+            e->state = 600;
+            e->health = e->startHealth * 2;
+        }
         break;
     }
     leavePowerUp(e);

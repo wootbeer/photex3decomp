@@ -62,7 +62,7 @@ void clipFace(int n, int *list)
     if (out == 0) {
         clippedCount = 0;
         for (i = 0; i < n; i++) {
-            clippedFace[i] = vertices[list[i]];
+            clippedFace[clippedCount] = vertices[list[i]];
             clippedCount++;
         }
     } else {
@@ -72,7 +72,7 @@ void clipFace(int n, int *list)
         bottomCorners = 0;
         clippedCount = 0;
         for (i = 0; i < n; i++) {
-            faceToClip[i] = vertices[list[i]];
+            faceToClip[faceCorners] = vertices[list[i]];
             faceCorners++;
         }
         clipFaceRight();
@@ -507,7 +507,7 @@ void drawGroundAndObjects(int x, int z, int a, int b)
 /* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
 void drawGround(void)
 {
-    int m, n, atZ, z, x, atX;
+    int n, z, m, atZ, x, atX;
 
     if (ceilingFlag)
         drawGroundWithCeiling();
@@ -870,7 +870,7 @@ void drawCeilingAndObjects(int x, int z, int a, int b)
 /* The same for a level with a ceiling: the one of the two that is farther from the camera first */
 void drawGroundWithCeiling(void)
 {
-    int light, n, m, i, x, z, atX, atZ;
+    int n, m, light, x, z, i, atZ, atX;
 
     light = allShotLight() + bossAmbientLight;
     if (light > 65535)

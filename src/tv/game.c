@@ -7,6 +7,7 @@ extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag
     totalAir, totalGround, greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor,
     frameBuffer, songPosition, songRow, soundBufferHalf, soundBuffer, missionCount, missionNumber, saveListX, saveListY, newHighScore, highScoreRank, levelNumber,
     levelCount, D_dde08;
+void checkHighScore(), enterHighScore(), showScores();
 void drawText();
 void loadLevel();
 void loadMod();
@@ -666,10 +667,13 @@ int selectSaveSlot(char *title, int canDelete, int first)
 /* Lets the player choose an episode: 0 if none */
 int selectMission(void)
 {
-    char s[40];
-    int dummy, count, i, j, x, y, key, chosen;
+    int dummy, j, y;
     char *picture;
-    FILE *f, *g;
+    int x, i, chosen, key;
+    FILE *g;
+    char s[40];
+    int count;
+    FILE *f;
 
     picture = loadMenuPicture();
     waitNoKey();
@@ -686,7 +690,7 @@ int selectMission(void)
         sprintf(missionTitles[2], "Episode Three: The Mad God");
     }
     if (f) {
-        dummy = 0;
+        count = 0;
         fscanf(f, "%d\n", &count);
         missionNumber = 0;
         missionCount = count;
@@ -763,30 +767,31 @@ int selectMission(void)
 int selectDifficulty(void)
 {
     char s[40];
-    int last, y, i, x, key, chosen;
+    int count, y, i, x, key, chosen;
     char *picture;
 
     picture = loadMenuPicture();
     chosen = 1;
-    y = 76;
     waitNoKey();
-    last = 3;
+    count = 4;
     for (;;) {
-        if (picture)
-            memcpy(frameBuffer, picture, 64000);
-        else
+        if (!picture)
             clearFrame();
+        else
+            memcpy(frameBuffer, picture, 64000);
+        y = (200 - (count * 8 + 16)) / 2;
+        y -= 16;
         sprintf(s, "Select Difficulty Level");
         x = (320 - textWidth(s)) / 2;
-        y -= 16;
         drawText(s, x, y);
         y += 16;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < count; i++) {
             x = (320 - textWidth(difficultyNames[i])) / 2;
             if (i == chosen)
-                drawBrightText(difficultyNames[i], x, y + i * 8);
+                drawBrightText(difficultyNames[i], x, y);
             else
-                drawText(difficultyNames[i], x, y + i * 8);
+                drawText(difficultyNames[i], x, y);
+            y += 8;
         }
         flipFrame();
         key = keyWaiting();
@@ -796,12 +801,12 @@ int selectDifficulty(void)
             keys[72] = 0;
             chosen--;
             if (chosen < 0)
-                chosen = last;
+                chosen = count - 1;
         }
         if (keys[80]) {
             keys[80] = 0;
             chosen++;
-            if (chosen >= 4)
+            if (chosen >= count)
                 chosen = 0;
         }
         if (key == 27) {
@@ -817,6 +822,45 @@ int selectDifficulty(void)
         free(picture);
     difficulty = chosen;
     return 1;
+}
+
+void playMission(void)
+{
+    int escape;
+
+    if (!resumeFlag) {
+        lastBriefing[0] = 0;
+        loadMission(missionFile);
+    }
+again:
+    while (levelNumber < levelCount && playLevel(levelNames[levelNumber])) {
+        totalAir += airKills;
+        totalGround += groundKills;
+        totalGreen += greenKills;
+        levelNumber++;
+    }
+    totalAir += airKills;
+    totalGround += groundKills;
+    totalGreen += greenKills;
+    escape = keys[1];
+    keys[1] = 0;
+    if (shield > 0 && levelNumber == levelCount && levelCount != 0) {
+        missionNumber++;
+        if (missionNumber < missionCount) {
+            strcpy(missionFile, missionFiles[missionNumber]);
+            loadMission(missionFile);
+            levelNumber = 0;
+            goto again;
+        }
+        showMissionComplete();
+    }
+    if (!escape) {
+        checkHighScore();
+        if (newHighScore)
+            enterHighScore();
+        newHighScore = 0;
+        showScores();
+    }
 }
 
 /* A new game. The pilot "Terminal", "Reality" gets the missions of geiger.vox */
@@ -1000,24 +1044,6 @@ void resumeGame(void)
     loadMod(levelMusic);
     startMusic();
     playMission();
-}
-
-void playMission(void)
-{
-    int i;
-
-    if (!resumeFlag) {
-        lastBriefing[0] = 0;
-        loadMission(missionFile);
-    }
-    for (i = 0; levelNumber < levelCount; i++) {
-        if (!playLevel(levelNames[levelNumber]))
-            break;
-        totalAir += airKills;
-        totalGround += groundKills;
-        totalGreen += greenKills;
-        levelNumber++;
-    }
 }
 
 void startTint(int n)
@@ -1215,8 +1241,8 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
             s[n] = 0;
         }
         if ((c > 31) & (c < 128) & (n < max)) {
+            s[n] = c;
             n++;
-            s[n - 1] = c;
             s[n] = 0;
         }
     }

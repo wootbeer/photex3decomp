@@ -52,8 +52,8 @@ extern char cdRomPath[], textLines[][60], *creditLines[54];
 /* Lets the player type a line of at most max characters after the question */
 void editLine(char *s, int max, int x, int y, char *question)
 {
-    char t[256];
     int n, c;
+    char t[256];
 
     *s = 0;
     waitNoKey();
@@ -248,11 +248,17 @@ void showMissionComplete(void)
 /* The credits roll. A line can begin with i for a bright one, or give a name and what it is between quotes */
 void showCredits(void)
 {
-    char s[80], name[40], nick[40];
-    int top, time, passed, speed, now, i, x, y;
-    char *p;
+    int passed;
+    char name[40];
     unsigned char *picture;
+    int time;
     FILE *f;
+    int top, i, y;
+    char *p;
+    int x;
+    char s[80];
+    int speed, now;
+    char nick[40];
 
     passed = 0;
     speed = 0x2000;
@@ -372,9 +378,10 @@ void waitSecondsOrKey(int seconds)
 /* Rolls the lines of a text file over the picture */
 void rollTextFile(char *name)
 {
-    unsigned char *picture;
-    int time, top, passed, speed, now, i, y;
+    int passed, time;
     FILE *f;
+    unsigned char *picture;
+    int top, i, now, speed, y;
 
     passed = 0;
     speed = 0x2000;
@@ -405,8 +412,7 @@ void rollTextFile(char *name)
     top = screenHeight;
     for (;;) {
         memcpy(frameBuffer, picture, 64000);
-        y = top;
-        for (i = 0; i < textLineCount; i++) {
+        for (i = 0, y = top; i < textLineCount; i++) {
             drawClearText(textLines[i], 8, y);
             y += 8;
         }
@@ -454,12 +460,14 @@ void showIntro(void)
 /* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
 void benchmark(void)
 {
+    int before, now;
     char s[80];
+    float speed;
+    int x, y, *sphere, quotient;
+    float blit;
+    int *box, at[4], flip, end;
     NODE node;
-    int at[4];
-    int quotient, flip, end, now, before, x, y, z;
-    int *sphere, *box;
-    float blit, speed;
+    int z;
 
     loadPalette("vga.act");
     loadLightTable("vga.lte");

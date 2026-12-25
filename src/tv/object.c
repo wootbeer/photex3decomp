@@ -107,7 +107,9 @@ int inSight(int x, int y, int z, int size)
     at[2] = y;
     at[3] = z;
     setModelPlace(at);
-    v.x = v.y = v.z = 0;
+    v.x = 0;
+    v.y = 0;
+    v.z = 0;
     v = viewPoint(&v);
     v.x >>= viewShift;
     v.y >>= viewShift;
@@ -203,8 +205,9 @@ void sortObjects(void)
 /* Draws the shadow of a model, seen from above */
 void renderShadow(SHADOW *p)
 {
+    int sx, sy;
     CAMERA camera;
-    int x, y, z, sx, sy, cx, cy, d;
+    int y, x, cy, cx, z, d;
 
     x = eyeX;
     y = eyeY;

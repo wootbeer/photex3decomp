@@ -77,9 +77,11 @@ int waitScanCode(void)
 
 void customizeKeyboard(void)
 {
+    int chosen;
     char s[80];
+    int x, y, key;
     char *picture;
-    int i, x, x2, y, key, chosen;
+    int x2, i;
 
     chosen = 0;
     picture = loadMenuPicture();
@@ -428,10 +430,10 @@ FUNCTION soundOptionsMenu(void)
             break;
         case 1:
             musicFlag = 1 - musicFlag;
-            if (musicFlag || soundFlag)
-                startMusic();
-            else
+            if (!musicFlag && !soundFlag)
                 stopMusic();
+            else
+                startMusic();
             break;
         case 2:
             switch ((unsigned)mixSpeed) {

@@ -12,7 +12,6 @@ void startMusic();
 int mixSound();
 void stopVoices();
 void fillMixBuffer();
-void soundTick();
 void testSamples();
 void waitNoKey();
 void restartSound();
@@ -407,33 +406,13 @@ void songMenu(void)
         }
     } while (!keys[1]);
     keys[1] = 0;
+    showModFlag = 0;
     stopMusic();
     fflush(stdout);
     endOfSongMenu();
 }
 
 void endOfSongMenu(void)
-{
-}
-
-void soundTick(void)
-{
-    if (musicStarted && !*digpakSemaphore) {
-        soundBusy++;
-        if (soundBusy == 1) {
-            if (musicFlag || soundFlag) {
-                if (backfillMode)
-                    feedBackfill();
-                else
-                    feedPolled();
-            } else
-                stopDigpak();
-        }
-        soundBusy--;
-    }
-}
-
-void endOfStartMusic(void)
 {
 }
 

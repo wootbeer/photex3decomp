@@ -266,8 +266,8 @@ void loadMod(char *name)
     strcpy(modName, name);
     stopMusic();
     freeMod();
-    patternsStart = 1084;
     orderStart = 950;
+    patternsStart = 1084;
     instrumentCount = 31;
     f = openFile("music", name, "rb");
     if (!f) {
@@ -307,7 +307,7 @@ void loadMod(char *name)
             patternCount = modOrder[i];
     patternCount++;
     size = modVoices * 256;
-    fseek(f, patternsStart + start, 0);
+    fseek(f, start + patternsStart, 0);
     for (i = 0; i < patternCount; i++) {
         modPatterns[i] = malloc(size);
         if (!modPatterns[i]) {
@@ -375,9 +375,10 @@ int tunePeriod(int key, int row)
 /* One tick of the song: what the row says for each voice */
 int playModRow(void)
 {
-    char s[4];
-    int i, note, sample, period, effect, command, n;
+    int i, command, note, n;
     VOICE *v;
+    char s[4];
+    int effect, sample, period;
 
     if (patternCount) {
         if (songPosition >= songLength) {

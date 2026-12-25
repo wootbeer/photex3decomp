@@ -5,6 +5,7 @@ extern int powerUpCount, netGameKind, frameClock, ownSuicides, ownKills, netLeve
     chaseView, netFlag, levelRunning, typingMessage, chosenShip, playerNumber, playerCount, positionClock, trackedPlayer, infoClock, showRankingsFlag, smokeClock,
     shipPitch, shipBank, shipHeading, netGame, shieldTime, shield, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, velocityX, velocityY, velocityZ,
     penColor, frameBuffer;
+void showRankings();
 void addObject();
 void drawText();
 int playSoundAt();
@@ -558,8 +559,8 @@ void updateBases(void)
     }
     for (i = 0; i < 2; i++) {
         if (basePlaces[i].x != enemies[i].at.x || basePlaces[i].z != enemies[i].at.z) {
-            enemies[i].state = 0;
             enemies[i].health = enemies[i].startHealth;
+            enemies[i].state = 0;
         }
         enemies[i].at.x = basePlaces[i].x;
         enemies[i].at.z = basePlaces[i].z;
@@ -690,7 +691,9 @@ void checkFlyBys(void)
             if (flyBys[i].distance < 40) {
                 if (!flyBys[i].isNear) {
                     turn = anglesToMatrix(remotes[i].at[3], remotes[i].at[4], remotes[i].at[5]);
-                    front = turn.a[3] * shipMatrix.a[3] + turn.a[6] * shipMatrix.a[6] + turn.a[9] * shipMatrix.a[9];
+                    front = turn.a[3] * shipMatrix.a[3];
+                    front += turn.a[6] * shipMatrix.a[6];
+                    front += turn.a[9] * shipMatrix.a[9];
                     if (front < 0) {
                         playFlyBy(i);
                         flyBys[i].isNear = 1;
@@ -750,19 +753,7 @@ void processNet(void)
     }
     if (showRankingsFlag) {
         matchPalette(frameBuffer);
-        switch ((unsigned)netGame) {
-        case 1:
-            showPlayerRankings();
-            break;
-        case 2:
-            showPlayerRankings();
-            showTeamRanking();
-            break;
-        case 3:
-            showPlayerRankings();
-            showBaseRanking();
-            break;
-        }
+        showRankings();
     }
     chaseView = 0;
     sendPlayerInfo();
@@ -852,8 +843,7 @@ void swapInts(int *a, int *b)
 void showPlayerRankings(void)
 {
     char s[40];
-    int order[8], score[8];
-    int i, j, y, n;
+    int order[8], i, y, j, score[8], n;
 
     for (i = 0; i < playerCount; i++) {
         order[i] = i;
@@ -1225,19 +1215,7 @@ void playNetGame(void)
             }
             showPicture("vel2.raw");
             matchPalette(frameBuffer);
-            switch ((unsigned)netGame) {
-            case 1:
-                showPlayerRankings();
-                break;
-            case 2:
-                showPlayerRankings();
-                showTeamRanking();
-                break;
-            case 3:
-                showPlayerRankings();
-                showBaseRanking();
-                break;
-            }
+            showRankings();
             flipFrame();
             waitNoKey();
             do {

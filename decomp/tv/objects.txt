@@ -13,6 +13,7 @@
 1efd0 video
 1f640 main_mod
 218e0 sound_init
+22a80 sound_tick
 22af0 joystick
 22c60 enemy
 294d0 sfx

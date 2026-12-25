@@ -3,10 +3,10 @@ Decomp of Terminal Velocity, Fury3, F!Zone and Hellbender, the games on Terminal
 
 | Game | State |
 |---|---|
-| Terminal Velocity 1.2 (DOS, 1995) | Mapped; matching: 595 functions the same, 133,945 of 293,384 bytes, and 263 more are the C library's, found in the compiler's own. Another 119 are written but not yet the same |
-| Fury3 (Windows, 1995) | Mapped; its compiler found; 142 functions come out the same from Terminal Velocity's source (addresses not compared yet) |
-| F!Zone (Windows, 1996): its level editor; its game is Fury3's program | Mapped; the same compiler; 101 functions the same way |
-| Hellbender (Windows 95, 1996) | Mapped; its compiler found; 60 functions come out the same from Terminal Velocity's source (addresses not compared yet) |
+| Terminal Velocity 1.2 (DOS, 1995) | Mapped; matching: 616 functions the same, 142,136 of 293,384 bytes, and 263 more are the C library's, found in the compiler's own. Another 98 are written but not yet the same |
+| Fury3 (Windows, 1995) | Mapped; its compiler found; 143 functions come out the same from Terminal Velocity's source (addresses not compared yet) |
+| F!Zone (Windows, 1996): its level editor; its game is Fury3's program | Mapped; the same compiler; 105 functions the same way |
+| Hellbender (Windows 95, 1996) | Mapped; its compiler found; 63 functions come out the same from Terminal Velocity's source (addresses not compared yet) |
 
 The first goal is C that compiles to the same bytes as the original programs. Ports come after that.
 

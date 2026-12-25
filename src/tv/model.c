@@ -143,7 +143,7 @@ BOX measureModel(int *model)
     int scale;
     VEC *v;
     float y, z;
-    int maxY, *p, maxX, minX;
+    int *p, maxX, minX, maxY;
     float x;
     int minZ, *m, minY, i;
     char s[80];
@@ -273,8 +273,10 @@ int *loadPartialModel(char *name, int size)
 /* The direction a polygon faces */
 void setFaceNormal(VEC *vertices, POLYGON *f)
 {
-    int ax, ay, az, bx, by, bz, x, y, z, length;
-    VEC *a, *b, *c;
+    VEC *c, *b;
+    int y, az, bx, ax, length, ay, by, z, x;
+    VEC *a;
+    int bz;
 
     b = &vertices[f->v[1]];
     a = &vertices[f->v[0]];
@@ -293,9 +295,12 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
         length = fixSqrt(length);
     else
         length = 1;
-    x = (x << 15) / length * 2;
-    y = (y << 15) / length * 2;
-    z = (z << 15) / length * 2;
+    x = (x << 15) / length;
+    y = (y << 15) / length;
+    z = (z << 15) / length;
+    x *= 2;
+    y *= 2;
+    z *= 2;
     a = &vertices[f->v[0]];
     f->normal.x = x;
     f->normal.y = y;
@@ -306,8 +311,11 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
 /* The same for one with a texture */
 void setFaceNormalUV(VEC *vertices, POLYGON *f)
 {
-    int ax, ay, az, bx, by, bz, x, y, z, length;
-    VEC *a, *b, *c;
+    int x, ax, ay, y, az;
+    VEC *c, *b;
+    int length;
+    VEC *a;
+    int by, bz, z, bx;
 
     b = &vertices[f->v[3]];
     a = &vertices[f->v[0]];
@@ -329,9 +337,12 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
         length = fixSqrt(length);
     else
         length = 1;
-    x = (x << 15) / length * 2;
-    y = (y << 15) / length * 2;
-    z = (z << 15) / length * 2;
+    x = (x << 15) / length;
+    y = (y << 15) / length;
+    z = (z << 15) / length;
+    x *= 2;
+    y *= 2;
+    z *= 2;
     a = &vertices[f->v[0]];
     f->normal.x = x;
     f->normal.y = y;
@@ -342,18 +353,21 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *drawKeyframes(KEYFRAMES *k)
 {
-    float u2;
-    int *m, j, *p;
-    float u;
-    int *q;
-    VEC *v0;
-    int b;
-    VEC *v, *to;
-    int c, i, scale, after, next, f, t, a;
-    VEC *v1, *v3;
-    int d, n, size, before;
     float u3;
+    int next, *q, f;
+    VEC *v3;
+    int before;
+    float u2;
+    int *m, scale, a;
     VEC *v2;
+    int t, j;
+    float u;
+    int c, b;
+    VEC *v;
+    int n, i, *p, d;
+    VEC *v1, *to;
+    int after, size;
+    VEC *v0;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);

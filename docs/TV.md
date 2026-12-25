@@ -19,7 +19,7 @@ The compiler
   the game's own (`writePcx` and those before it) or a few bytes long.
 - 10.0b has not been tried. Nothing seen so far asks for it.
 
-The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `game.c` and `title.c` and `/oe=22` for `tunnel.c` (their first line says so).
+The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `game.c` and `title.c` and `/oe=22` for `tunnel.c` (their first line says so).
 
 - Not `/on`: it turns every division by a constant into a multiplication; the game does so for powers of two only.
 - `/oe`, the size of the functions copied into their callers: 14 is too little for `sound.c`, 18 too much for `net.c`; `game.c` and `title.c` need 18 and 20 at least, `tunnel.c` 21, and nothing in them tells 20 from 22.

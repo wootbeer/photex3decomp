@@ -575,26 +575,17 @@ void insertCallSign(char *s)
 int missionBriefing(void)
 {
     char picture[20];
-    int kept;
-    int x;
+    int kept, x;
     TEXTURE t;
     int *loaded;
-    char s[80];
-    char name[20];
-    int now;
-    int *model;
-    int lines;
-    int angle;
-    int done;
-    int size;
+    char s[80], name[20];
+    int now, *model, lines, angle, done, size;
     NODE node;
     FILE *f;
-    int time;
-    int at[4];
+    int time, before, at[4];
     BOX b;
     int y;
     char *p;
-    int before;
 
     if (!strcmp(briefingFile, "null.txt"))
         return 0;

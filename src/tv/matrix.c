@@ -222,9 +222,11 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
 void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
-    int y, z, pitch, heading, r20, r01, sinB, cosB, sinH, r22, x, cosH, r00, r02, r10, r11, r12;
-    int cosP, r21, sinP;
-    double e, d;
+    int sinH, pitch;
+    double d;
+    int r21, r00, heading;
+    double e;
+    int cosH, x, r11, r12, cosP, y, r10, z, cosB, sinP, r20, sinB, r22, r01, r02;
 
     d = dirZ;
     e = dirX;
@@ -326,8 +328,11 @@ VEC unitVectorFloat(VEC *p)
     float x = p->x, y = p->y, z = p->z;
     float n = sqrt(x * x + y * y + z * z);
 
-    v.x = x / n * 65535.;
-    v.y = y / n * 65535.;
-    v.z = z / n * 65535.;
+    x = x / n * 65535.;
+    y = y / n * 65535.;
+    z = z / n * 65535.;
+    v.x = x;
+    v.y = y;
+    v.z = z;
     return v;
 }
