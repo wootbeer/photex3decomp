@@ -190,7 +190,7 @@
  1da00 4327e0 42b880 popMatrix
  1daf0 4328f0      - distance
  1db70 432970 42b9d0 fixSqrt
- 1dc30 432a10      - unitVector
+ 1dc30 432a10 42ba50 unitVector
  1dcb0 432b10      - unitVectorFloat
  1dd20 432c10 42bc40 pushMatrixToward
  1e3f0 445de0 42f4c0 initObjects
@@ -431,7 +431,7 @@
  36c90 4379a0      - slideDoorLeft
  36d00 437a30      - slideDoorTop
  36d70 437ac0      - slideDoorBottom
- 36de0 437b50      - drawFan
+ 36de0 437b50 45f400 drawFan
  36ea0 437c30 45f4c0 drawTopBottomJaws
  36fe0 437dc0 45f600 drawLeftRightJaws
  370f0 437f00 45f700 drawTopTwistedBeam
@@ -439,7 +439,7 @@
  37190 437fc0 45f7a0 drawLeftTwistedBeam
  371f0 438030 45f800 drawRightTwistedBeam
  37260 4380a0 45f860 drawElectric
- 37410 4382b0      - drawTopCrystal
+ 37410 4382b0 45fa10 drawTopCrystal
  37440 4382f0 45fa40 drawBottomCrystal
  37490 438350 45fa90 drawLeftCrystal
  374e0 4383b0 45fae0 drawRightCrystal

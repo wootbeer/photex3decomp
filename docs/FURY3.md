@@ -13,9 +13,14 @@ The compiler
 45,366 bytes, are in FURY3.EXE, of 2.0's 213, 37,934 bytes. Its compiler is of 14 December 1994. 2.1 has not been
 compared; its compiler may be the same one.
 
-The options: `/Ox /Gy` fits best so far. Terminal Velocity's source, not changed at all, gives the code of 51 functions
-with it (9,617 bytes), and of 28 in F!Zone's editor: `python decomp/tools/matchwin.py -v`. The addresses in them are
-not compared yet, and only 27 of the 44 files compile (the others need DOS or Watcom).
+The options: `/Ox /Gy` fits best so far. Terminal Velocity's source, not changed at all, gives the code of 180 functions
+with it (37,395 bytes), and of 142 in F!Zone's editor: `python decomp/tools/matchwin.py -v`. The addresses in them are
+not compared yet, and 4 of the 48 files do not compile (they need DOS). `/O2` (177), `/Ob2` (160), `/Op` (175), `/Oa` (112)
+and `/G5` (53) give fewer.
+
+`fixMul`, `fixDiv` and `mulDiv` are inline functions in assembler (`matrix.h`): the arguments go over the stack, then the same
+instructions as in Terminal Velocity. They are in some 900 places. A function that is not found can still have the right
+source: the compiler's choice between equal ways changes with what else is in the file.
 
 What the code shows:
 

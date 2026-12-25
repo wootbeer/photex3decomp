@@ -1911,6 +1911,7 @@
 429e90 nullMatrix
 429f00 setCameraMatrix
 42aa30 pushTurnedMatrix
+42ba50 unitVector
 42f4c0 initObjects
 42f4e0 resetObjects
 42f4f0 drawSectionObjects
@@ -1997,12 +1998,14 @@
 45e9f0 drawRotatingHalfBeam
 45eb20 drawRotatingQuarterBeam
 45ee00 drawSlidingDoor
+45f400 drawFan
 45f4c0 drawTopBottomJaws
 45f600 drawLeftRightJaws
 45f700 drawTopTwistedBeam
 45f740 drawBottomTwistedBeam
 45f7a0 drawLeftTwistedBeam
 45f800 drawRightTwistedBeam
+45fa10 drawTopCrystal
 45fa40 drawBottomCrystal
 45fa90 drawLeftCrystal
 45fae0 drawRightCrystal
@@ -2071,6 +2074,7 @@
 480ee0 showMessage
 482ad0 loadMenuPicture
 483210 playMission
+483670 playSavedGame
 483d60 startTint
 4840b0 checkHighScore
 484600 initGraphics

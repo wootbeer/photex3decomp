@@ -13,9 +13,9 @@ The compiler
 for byte: 386 pieces of LIBCMT.LIB (the multithreaded C library) and 1,568 of NAFXCW.LIB (MFC 4.1, linked in). The
 functions found that way have their names in `symbols.txt` (`decomp/tools/libnames.py`).
 
-The options: `/O2 /Ob2 /Gy /G5` fits best so far. Without `/G5` (for the Pentium) only 8 functions of Terminal
-Velocity's source come out as they are here, with it 23 (2,875 bytes). `python decomp/tools/matchwin.py hellbender -v`
-shows them; the addresses in them are not compared yet.
+The options: `/O2 /Ob2 /Gy /G5` fits best so far. Without `/G5` (for the Pentium) only 29 functions of Terminal
+Velocity's source come out as they are here, with it 69 (11,146 bytes). `python decomp/tools/matchwin.py hellbender -v`
+shows them; the addresses in them are not compared yet. `/Ox` (71) and `/MT` (70) are too near to tell apart; `/Ob1` (65) and `/Gr` (10) give fewer.
 
 What the code shows:
 
