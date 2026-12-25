@@ -512,3 +512,17 @@ adfd0 cosTable
 5acb2 __rterrmsg
 5acff _matherr
 5afdb fputs
+
+# From the other games, by pair.py --names
+1fc70 readModSample
+29b60 pickPlace
+2e640 newLevel
+
+# From the other games: the enemy logic stands in the same order in all of them
+25db0 logicSpinForDrill
+26000 logicRuin
+27da0 logicArcticBoss
+280a0 logicTree
+280e0 logicCeilingStatic
+28100 logicBobAndAttack
+28520 logicAnubis

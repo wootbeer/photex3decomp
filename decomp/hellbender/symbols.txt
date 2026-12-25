@@ -1629,3 +1629,52 @@
 4eacb5 ??1AUX_DATA@@QAE@XZ
 4ead14 ??1CDocManager@@UAE@XZ
 4eadae ?AfxWinTerm@@YGXXZ
+
+# From the other games, by pair.py --names
+4077c0 logicTargeting
+407f50 logicFlyingDumb
+408110 logicFlying
+4087e0 logicGroundDumb
+408c30 logicTargetHeading
+408d50 logicTargetPitch
+409a50 logicCoreBoss
+409c30 logicCityBoss
+409de0 logicStaticFiring
+409fd0 logicTunnelAttack
+40a230 logicTakeoff
+40a2c0 logicAsteroid
+40a510 logicCNome
+40a8e0 logicVolcanoBoss
+40aa90 logicMissile
+40ab80 logicBob
+40adc0 logicLavaMan
+40aff0 logicHelicopter
+40b7e0 logicFactory
+420a60 pickPlace
+429e30 initSinTables
+42a510 viewPoint
+42b7a0 pushMatrix
+42b9d0 fixSqrt
+42de40 writeIniInt
+436500 sub_4f240
+43ba10 windowProc
+4517b0 readModSample
+454ce0 sub_31880
+464fb0 drawShieldHit
+4834c0 newLevel
+4967b0 attackRetreat
+499fb0 showTitle
+
+# From the other games: the enemy logic stands in the same order in all of them
+4087c0 logicAttackRetreat
+408940 logicSpinForDrill
+408c00 logicRuin
+40ac30 logicAlienBoss
+40aef0 logicCanyonBoss
+40afa0 logicArcticBoss
+40b480 logicTree
+40b4d0 logicCeilingStatic
+40b500 logicBobAndAttack
+40b530 logicForwardDrive
+40b5d0 logicStalagmite
+40b950 logicAnubis

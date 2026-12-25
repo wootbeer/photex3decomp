@@ -1138,7 +1138,7 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void sub_25db0(ENEMY *e)
+void logicSpinForDrill(ENEMY *e)
 {
     e->bank = fixMul(frameTime, e->turn) + e->bank & 65535;
 }
@@ -1210,7 +1210,7 @@ void sub_25f10(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void sub_26000(ENEMY *e)
+void logicRuin(ENEMY *e)
 {
     if (e->state != 301) {
         e->state = 300;
@@ -1884,7 +1884,7 @@ void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void sub_27da0(ENEMY *e, ENEMYTYPE *t)
+void logicArcticBoss(ENEMY *e, ENEMYTYPE *t)
 {
     logicStaticFiring(e, t);
     e->heading += frameTime / 8;
@@ -1951,7 +1951,7 @@ void sub_27f30(ENEMY *e)
     e->m[8] = fixMul(cosC, cosA);
 }
 
-void sub_280a0(ENEMY *e)
+void logicTree(ENEMY *e)
 {
     if (!e->state) {
         e->state = 100;
@@ -1965,13 +1965,13 @@ void sub_280a0(ENEMY *e)
     }
 }
 
-void sub_280e0(ENEMY *e)
+void logicCeilingStatic(ENEMY *e)
 {
     e->at.y = sub_3cad0(e->at.z, e->at.x);
     e->pitch = -32768;
 }
 
-void sub_28100(ENEMY *e, ENEMYTYPE *t)
+void logicBobAndAttack(ENEMY *e, ENEMYTYPE *t)
 {
     e->heading += frameTime / 8;
     logicStaticFiring(e, t);
@@ -2085,7 +2085,7 @@ void logicFactory(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void sub_28520(ENEMY *e, ENEMYTYPE *t)
+void logicAnubis(ENEMY *e, ENEMYTYPE *t)
 {
     if (t->model[4] / t->model[3] != t->frame)
         e->clock = 0;
@@ -2230,14 +2230,14 @@ void sub_28610(ENEMY *e)
         sub_25de0(e, t);
         break;
     case 33:
-        sub_280a0(e);
+        logicTree(e);
         break;
     case 34:
-        sub_280e0(e);
+        logicCeilingStatic(e);
         sub_25de0(e, t);
         break;
     case 35:
-        sub_28100(e, t);
+        logicBobAndAttack(e, t);
         break;
     case 36:
         logicForwardDrive(e, t);
@@ -2264,7 +2264,7 @@ void sub_28610(ENEMY *e)
         sub_25de0(e, t);
         break;
     case 42:
-        sub_28520(e, t);
+        logicAnubis(e, t);
         break;
     }
 }

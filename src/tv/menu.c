@@ -56,7 +56,7 @@ typedef void (*FUNCTION)(void);
 extern char *D_e34c4[6], *D_e3510, *D_684ac[6], D_109994[], D_bd2bc[], D_e3610[], D_e3638[];
 extern int D_e3500, D_e3508, D_e350c;
 void showInstructions(void), sub_30950(void), showOrderInfo(void), calibrateJoystick(void), customizeKeyboard(void);
-void customizeButtons(void), sub_4f7d0(void), sub_4f6c0(void), sub_4f780(void), sub_2e640(void), deleteSave(void);
+void customizeButtons(void), sub_4f7d0(void), sub_4f6c0(void), sub_4f780(void), newLevel(void), deleteSave(void);
 void sub_2ed30(void);
 
 int sub_30360(void)
@@ -788,7 +788,7 @@ FUNCTION sub_31880(void)
             if (D_64e0c)
                 f = sub_4f6c0;
             else
-                f = sub_2e640;
+                f = newLevel;
             D_e3500 = 1;
             D_e350c = 0;
             break;

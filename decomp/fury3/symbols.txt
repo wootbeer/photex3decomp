@@ -435,3 +435,29 @@
 45e49f _realloc
 45e5d2 __expand
 45e76c __mbschr
+
+# From the other games, by pair.py --names
+40ab30 windowProc
+41ace0 sub_1c040
+420810 drawCentered
+423060 sub_426a0
+426890 newLevel
+42a200 freePods
+42b190 readModSample
+42d3b0 freeTextureCache
+42dcf0 pickPlace
+4312a0 viewPoint
+4326e0 pushMatrix
+4328f0 distance
+432b10 unitVectorFloat
+445f10 clearObjects
+4460f0 addObject
+44b110 centerDialog
+44b4f0 quickHelpDialog
+44b5d0 warningDialog
+44b720 aboutDialog
+44bff0 sub_31240
+44daa0 askOpenLevel
+44ec00 windowCommand
+44f840 highScoreDialog
+44fd80 sub_31880

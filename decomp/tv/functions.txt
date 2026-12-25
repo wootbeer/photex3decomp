@@ -259,7 +259,7 @@
 1fa80 1fb6a   234   1 sub_1fa80
 1fb80 1fbe4   100   1 noteName
 1fbf0 1fc67   119   5 sub_1fbf0
-1fc70 1fcff   143   1 sub_1fc70
+1fc70 1fcff   143   1 readModSample
 1fd00 200f2  1010  10 loadMod
 20100 201ba   186  27 sub_20100
 201c0 20210    80   - sub_201c0
@@ -336,11 +336,11 @@
 25620 257f9   473   1 sub_25620
 25810 25c4d  1085   5 logicAttackRetreat
 25c50 25da9   345   1 logicGroundDumb
-25db0 25dd1    33   - sub_25db0
+25db0 25dd1    33   - logicSpinForDrill
 25de0 25e3c    92  16 sub_25de0
 25e40 25f0e   206   5 sub_25e40
 25f10 25ffb   235   1 sub_25f10
-26000 26024    36   - sub_26000
+26000 26024    36   - logicRuin
 26030 26147   279   1 logicTargetHeading
 26150 262c8   376   1 logicTargetPitch
 262d0 26420   336   4 sub_262d0
@@ -360,19 +360,19 @@
 27a20 27bbf   415   1 logicAlienBoss
 27bc0 27d09   329   1 logicLavaMan
 27d10 27d9d   141   1 logicCanyonBoss
-27da0 27de5    69   - sub_27da0
+27da0 27de5    69   - logicArcticBoss
 27df0 27f27   311   1 logicHelicopter
 27f30 280a0   368   2 sub_27f30
-280a0 280e0    64   - sub_280a0
-280e0 28100    32   - sub_280e0
-28100 2812f    47   - sub_28100
+280a0 280e0    64   - logicTree
+280e0 28100    32   - logicCeilingStatic
+28100 2812f    47   - logicBobAndAttack
 28130 281a7   119   1 logicForwardDrive
 281b0 2829f   239   1 logicStalagmite
 282a0 282c1    33   - sub_282a0
 282d0 282f1    33   - sub_282d0
 28300 28322    34   - sub_28300
 28330 2851e   494   1 logicFactory
-28520 2855b    59   - sub_28520
+28520 2855b    59   - logicAnubis
 28610 28b52  1346   1 sub_28610
 28b60 28d19   441   1 sub_28b60
 28d20 28d81    97   - sub_28d20
@@ -396,7 +396,7 @@
 
 # 29b50 vesa
 29b50 29b51     1   2 sub_29b50
-29b60 29d92   562   1 sub_29b60
+29b60 29d92   562   1 pickPlace
 
 # 29da0 nav_target
 29da0 29e37   151   2 sub_29da0
@@ -476,7 +476,7 @@
 2dbe0 2e054  1140   3 selectSaveSlot
 2e060 2e3c1   865   1 loadMissionList
 2e3d0 2e63d   621   1 selectDifficulty
-2e640 2e734   244   0 sub_2e640
+2e640 2e734   244   0 newLevel
 2e740 2e7fa   186   1 sub_2e740
 2e800 2e867   103   0 deleteSave
 2e870 2e943   211   1 sub_2e870

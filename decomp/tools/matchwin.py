@@ -4,6 +4,7 @@
 
 Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/ (VC41/MSDEV from its
 CD), or set VC_DIR. Outside Windows it needs Wine.
+The list goes to decomp/GAME/compiled.txt, for pair.py: Terminal Velocity's address, the program's, the name.
 "found" means the same code; the addresses in it are not compared yet. Files that need DOS do not compile here.
 """
 import glob
@@ -90,6 +91,18 @@ def main():
                         print('  %x %s %s, %d bytes' % (at[0], os.path.basename(f)[:-4], name, len(c)))
     finally:
         shutil.rmtree(work)
+    tv, names = {}, {}
+    photex.game, game = 'tv', photex.game
+    for a, n in photex.table('symbols.txt').items():
+        names[n.rstrip('_')] = a
+    for a, n in seen.items():
+        t = int(n[4:], 16) if re.fullmatch('sub_[0-9a-f]+', n) else names.get(n.rstrip('_'))
+        if t:
+            tv[t] = a, n
+    photex.game = game
+    with open(photex.here('compiled.txt'), 'w', newline='\n') as out:
+        out.write('# Made by matchwin.py. The same code from the same source: in tv, here, its name\n')
+        out.writelines('%x %x %s\n' % (t, a, n) for t, (a, n) in sorted(tv.items()))
     print('%d of %d files compile; %d of their %d functions found in %s, %d bytes' % (
         len(objects), files, len(seen), total, exe.name, size))
 

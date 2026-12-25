@@ -3,7 +3,7 @@
 /* declared by address */
 extern int D_64d64, D_64e6c, D_67770, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_e37e8;
 int sub_13810();
-int sub_15040();
+int buildFadeTable();
 int sub_29f00();
 int sub_2af10();
 void loadPalette();
@@ -648,7 +648,7 @@ void sub_15220(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        sub_15040(0);
+        buildFadeTable(0);
         sub_15280(name);
         return;
     }

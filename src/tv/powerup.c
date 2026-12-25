@@ -14,7 +14,7 @@ int sub_3c940();
 int sub_3fae0();
 int sub_40550();
 int sub_4ed50();
-int sub_51f0b();
+int labs();
 void sub_401a0();
 
 extern int *D_106f64[12];
@@ -210,9 +210,9 @@ void processPowerup(void)
             place.at.z = p->at.z;
             sub_1c5a0(&place, p->size);
         }
-        if (!D_64d40 && sub_51f0b((p->at.x << 4) - (D_7cb04.x << 4) >> 4) < p->size
-            && sub_51f0b((p->at.y << 4) - (D_7cb04.y << 4) >> 4) < p->size
-            && sub_51f0b((p->at.z << 4) - (D_7cb04.z << 4) >> 4) < p->size) {
+        if (!D_64d40 && labs((p->at.x << 4) - (D_7cb04.x << 4) >> 4) < p->size
+            && labs((p->at.y << 4) - (D_7cb04.y << 4) >> 4) < p->size
+            && labs((p->at.z << 4) - (D_7cb04.z << 4) >> 4) < p->size) {
             took = takePowerUp(p);
             if (D_7ced4 && took)
                 sub_4ed50(i);

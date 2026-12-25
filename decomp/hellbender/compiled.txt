@@ -1,0 +1,24 @@
+# Made by matchwin.py. The same code from the same source: in tv, here, its name
+11810 463490 loadShipModel
+12dd0 464fb0 drawShieldHit
+146d0 485620 loadPalette
+17b40 44f6f0 sub_17b40
+1a000 477790 sub_1a000
+1c8a0 47f170 sub_1c8a0
+1cbf0 429e30 initSinTables
+1d910 42b7a0 pushMatrix
+1da00 42b880 popMatrix
+1db70 42b9d0 fixSqrt
+1fb80 4516f0 noteName
+1fc70 4517b0 sub_1fc70
+2ad10 41f510 waitKey
+2af10 463170 sub_2af10
+33b20 425c20 sub_33b20
+41a70 44cd70 saveDemo
+41be0 44cec0 sub_41be0
+41c20 44cf00 sub_41c20
+41dd0 44d0b0 sub_41dd0
+41e60 44d140 sub_41e60
+4aeb0 45afb0 sub_4aeb0
+4bbf0 45bc30 sub_4bbf0
+4bc30 45bc70 sub_4bc30

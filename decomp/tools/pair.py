@@ -1,6 +1,6 @@
 """Finds the same function in the three games -> decomp/pairs.txt, and in Fury3 and F!Zone's editor -> decomp/furyedit/pairs.txt.
 
-    python decomp/tools/pair.py
+    python decomp/tools/pair.py [--names]     --names writes the names the games lack, but another has, to symbols.txt
 
 Two functions are the same if they share enough that is rare: strings, constants, variables with a name, and calls from
 and to functions already paired. Each round pairs only the clear winners, and the next one builds on them.
@@ -100,7 +100,27 @@ def best(scores, least, margin):
     return out
 
 
-def pair(A, B, rounds=14, na={}, nb={}):
+def compiled(game):
+    """{function of tv: function of the game}, from matchwin.py: the same source compiles to both"""
+    path = os.path.join(photex.ROOT, 'decomp', game, 'compiled.txt')
+    if game == 'tv' or not os.path.exists(path):
+        return {}
+    return {int(p[0], 16): int(p[1], 16) for p in (x.split() for x in open(path)) if p and p[0] != '#'}
+
+
+def anchors(a, b):
+    """{function of a: function of b} by way of the source, and from same.txt"""
+    x, y = compiled(a), compiled(b)
+    out = y if a == 'tv' else {v: y[t] for t, v in x.items() if t in y}
+    if b != 'furyedit':
+        for line in open(os.path.join(photex.ROOT, 'decomp', 'same.txt')):
+            p = line.split()
+            if p and p[0] != '#' and '-' not in (p[GAMES.index(a)], p[GAMES.index(b)]):
+                out[int(p[GAMES.index(a)], 16)] = int(p[GAMES.index(b)], 16)
+    return out
+
+
+def pair(A, B, rounds=14, na={}, nb={}, sure={}):
     """{function of A: function of B}, {variable of A: variable of B}; na and nb: names, two different ones are no pair"""
     pairs, variables, callers = {}, {}, []
     na, nb = ({a: 'gameMain' if n == 'main' else n for a, n in x.items()} for x in (na, nb))
@@ -128,8 +148,11 @@ def pair(A, B, rounds=14, na={}, nb={}):
         for a in A:
             if a in na and nb_at.get(na[a]) in B:
                 scores[a, nb_at[na[a]]] += 100
+        for a, b in sure.items():
+            if a in A and b in B:
+                scores[a, b] += 1000
         for a, b in list(scores):
-            if na.get(a, nb.get(b)) != nb.get(b, na.get(a)):
+            if sure.get(a) != b and na.get(a, nb.get(b)) != nb.get(b, na.get(a)):
                 del scores[a, b]
                 continue
             x, y = A[a][0], B[b][0]
@@ -148,12 +171,39 @@ def pair(A, B, rounds=14, na={}, nb={}):
     return pairs, variables
 
 
+def invert(p):
+    return tuple({b: a for a, b in x.items()} for x in p)
+
+
+def carry(names, links):
+    """Gives each function and variable the name its twin has in another game, in symbols.txt"""
+    new = [{} for _ in GAMES]
+    found = [dict(n) for n in names]
+    for _ in range(4):
+        for a, b, link in links:
+            for x, y in [p for part in link for p in part.items()]:
+                for g, u, h, v in ((a, x, b, y), (b, y, a, x)):
+                    n = found[g].get(u)
+                    if n and v not in found[h] and n not in found[h].values() and n not in ('main', 'gameMain'):
+                        found[h][v] = new[h][v] = n
+                    elif n and found[h].get(v, n) not in (n, 'gameMain') and g < h:
+                        print('two names: %s %x %s, %s %x %s' % (GAMES[g], u, n, GAMES[h], v, found[h][v]))
+    for g, x in zip(GAMES, new):
+        print(g, len(x), 'new names')
+        if x:
+            with open(os.path.join(photex.ROOT, 'decomp', g, 'symbols.txt'), 'a', newline='\n') as out:
+                out.write('\n# From the other games, by pair.py --names\n')
+                out.writelines('%x %s\n' % i for i in sorted(x.items()))
+
+
 def main():
     with multiprocessing.Pool(4) as pool:
         loaded = pool.map(features, GAMES)
         f = [x[0] for x in loaded]
         n = [x[1] for x in loaded]
-        ft, fh, th, fe = pool.starmap(pair, [(f[a], f[b], 14, n[a], n[b]) for a, b in ((1, 0), (1, 2), (0, 2), (1, 3))])
+        ft, fh, th, fe = pool.starmap(pair, [(f[a], f[b], 14, n[a], n[b], anchors(GAMES[a], GAMES[b])) for a, b in (
+            (0, 1), (1, 2), (0, 2), (1, 3))])
+    ft = tuple({b: a for a, b in x.items()} for x in ft)
     rows, bad = {}, 0
     for a, t in ft[0].items():
         h, h2 = fh[0].get(a), th[0].get(t)
@@ -177,6 +227,8 @@ def main():
         out.write('# Made by pair.py. The same function in fury3 and furyedit, their instructions, then its name\n')
         for a, b in sorted(fe[0].items(), key=lambda p: p[1]):
             out.write(('%x %x %4d %4d %s' % (a, b, f[1][a][0], f[3][b][0], names[1].get(a) or names[3].get(b) or '')).rstrip() + '\n')
+    if '--names' in sys.argv:
+        carry(names, [(0, 1, invert(ft)), (1, 2, fh), (0, 2, th), (1, 3, fe)])
     print(len(fe[0]), 'in Fury3 and the editor')
     print(len(rows), 'pairs,', sum(None not in r for r in rows), 'in all three;', bad, 'conflicts')
     print(len(ft[1]), len(fh[1]), len(th[1]), 'variables')

@@ -426,3 +426,10 @@
 449ab8 __ismbstrail
 449afe __ismbcalpha
 449b90 _strpbrk
+
+# From the other games, by pair.py --names
+4271d0 sub_31880
+42bef0 freeTextureCache
+42f920 viewPoint
+430950 pushMatrix
+430b00 distance

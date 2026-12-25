@@ -238,7 +238,7 @@ void sub_1fbf0(void)
 }
 
 /* An instrument of a .MOD: its numbers have the high byte first and count words */
-void sub_1fc70(FILE *f, SAMPLE *p)
+void readModSample(FILE *f, SAMPLE *p)
 {
     unsigned char b[8];
 

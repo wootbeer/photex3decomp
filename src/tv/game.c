@@ -494,7 +494,7 @@ int selectDifficulty(void)
 }
 
 /* A new game. The pilot "Terminal", "Reality" gets the missions of geiger.vox */
-void sub_2e640(void)
+void newLevel(void)
 {
     FILE *f;
 
