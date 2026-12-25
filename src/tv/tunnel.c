@@ -2537,9 +2537,12 @@ void sub_3a710(VEC *p, SECTION *s)
 /* Draws the tunnels' mouths near a place on the map */
 void addTunnel(int x, int z)
 {
-    VEC at, v;
-    int i, a, b, c, state;
+    int c, a;
+    VEC v;
+    int b, i;
+    VEC at;
     signed char dx, dz;
+    int state;
 
     a = viewA;
     b = viewB;
