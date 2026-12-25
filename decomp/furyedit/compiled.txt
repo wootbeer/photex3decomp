@@ -49,6 +49,7 @@
 22cc0 407b10 modelIndex
 23d70 408a10 countTarget
 23de0 408aa0 resetSpawner
+245e0 4092b0 enemyCorner
 24e50 409f10 explodeEnemy
 25470 40a560 aimSecondGun
 25620 40a720 shootSecondGun
@@ -72,6 +73,7 @@
 28520 40dc60 logicAnubis
 28fe0 40e5b0 throwEnemyPart
 290d0 40e630 touchesEnemy
+29290 40e790 hitEnemies
 29370 40e870 addEnemy
 2ad10 43ece0 waitNoKey
 2af10 430d80 fileSize
@@ -128,6 +130,7 @@
 3b5a0 4384a0 invertDepths
 3b780 438530 lowerGround
 3bc20 438b70 setSquareTexture
+3c5b0 439440 drawGround
 3cad0 4398c0 ceilingHeight
 3fae0 43db60 loadPowerUpModels
 3fb20 43db90 freePowerUpModels

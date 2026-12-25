@@ -77,6 +77,10 @@ What the code shows of the options:
 - A loop that runs once (`for (j = 0; j < 1; j++)`, in `moveBombs`) leaves nothing but other registers. Visual C++ keeps it.
 - The order of assignments that do not depend on each other counts as much as that of the declarations.
 - `return a < b;` and `if (a < b) return 1; return 0;` use other places on the stack.
+- An index that several branches use is worked out before the `if` by the compiler itself: write it inside each branch.
+- How a small function copied in place is worded counts for its callers, even where it makes no difference by itself (`squareNumber`).
+- `drawGroundWithCeiling` can come out in two ways, by which files were compiled before it in the same DOS run; compile
+  `ground.c` alone to judge it. How much memory the compiler has (`WCGMEMORY`) makes no difference.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files

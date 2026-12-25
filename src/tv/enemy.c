@@ -402,7 +402,7 @@ void resetSpawner(void)
 void spawnEnemies(void)
 {
     ENEMY *from = 0;
-    int i, n, kind, y, angle;
+    int i, n, kind, angle;
 
     if (inTunnel == 1 || ceilingFlag)
         return;
@@ -465,8 +465,7 @@ void spawnEnemies(void)
         }
         enemies[n] = *from;
         resetEnemy(&enemies[n], n);
-        y = groundHeight(ship.z, ship.x);
-        enemies[n].at.y = y + fixMul(skyHeight, rand() * 2);
+        enemies[n].at.y = groundHeight(ship.z, ship.x) + fixMul(skyHeight, rand() * 2);
         if (rand() > 0x2000)
             angle = shipHeading + (rand() - 0x4000) / 2;
         else
@@ -1345,10 +1344,10 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
     int cosB;
     VEC at;
     int sinC;
-    VEC v;
-    int sinA, cosA, m[9], sinB;
-    AIMED shot;
+    int sinA, cosA, sinB;
+    AIMED shot, body;
     int cosC;
+    VEC v;
 
     t = &enemyTypes[e->type];
     sinA = fixSin(e->gunTurn.x);
@@ -1362,8 +1361,7 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
     shot.m[2] = fixMul(sinC, cosA);
     shot.m[3] = fixMul(sinB, cosA);
     shot.m[4] = fixMul(cosB, cosA);
-    shot.m[5] = sinA;
-    shot.m[5] = -shot.m[5];
+    shot.m[5] = -sinA;
     shot.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
     shot.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
     shot.m[8] = fixMul(cosC, cosA);
@@ -1380,20 +1378,19 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
         cosB = fixCos(e->bank);
         sinC = fixSin(e->heading);
         cosC = fixCos(e->heading);
-        m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
-        m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
-        m[2] = fixMul(sinC, cosA);
-        m[3] = fixMul(sinB, cosA);
-        m[4] = fixMul(cosB, cosA);
-        m[5] = sinA;
-        m[5] = -m[5];
-        m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
-        m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
-        m[8] = fixMul(cosC, cosA);
-        v = modelCorner(e, t, (&t->gunCorners)[rand() * t->gunCount >> 15]);
-        shot.at.x += fixMul(v.x, m[0]) + fixMul(v.y, m[1]) + fixMul(v.z, m[2]);
-        shot.at.y += fixMul(v.x, m[3]) + fixMul(v.y, m[4]) + fixMul(v.z, m[5]);
-        shot.at.z += fixMul(v.x, m[6]) + fixMul(v.y, m[7]) + fixMul(v.z, m[8]);
+        body.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+        body.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+        body.m[2] = fixMul(sinC, cosA);
+        body.m[3] = fixMul(sinB, cosA);
+        body.m[4] = fixMul(cosB, cosA);
+        body.m[5] = -sinA;
+        body.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+        body.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
+        body.m[8] = fixMul(cosC, cosA);
+        v = modelCorner(e, t, (&t->gunCorners)[(unsigned)(rand() * t->gunCount) >> 15]);
+        shot.at.x += fixMul(v.x, body.m[0]) + fixMul(v.y, body.m[1]) + fixMul(v.z, body.m[2]);
+        shot.at.y += fixMul(v.x, body.m[3]) + fixMul(v.y, body.m[4]) + fixMul(v.z, body.m[5]);
+        shot.at.z += fixMul(v.x, body.m[6]) + fixMul(v.y, body.m[7]) + fixMul(v.z, body.m[8]);
     }
     if (t->fireSound[0]) {
         at.x = e->at.x;

@@ -68,6 +68,7 @@
 25f10 410280 pulseSphereBoss
 26000 410380 logicRuin
 27070 411ee0 logicTakeoff
+27470 412400 logicCNomeFactory
 27980 4129a0 logicBob
 27da0 412ec0 logicArcticBoss
 27f30 4130a0 setEnemyMatrix
@@ -153,6 +154,7 @@
 3b780 43d6a0 lowerGround
 3bc20 43dba0 setSquareTexture
 3c500 43e630 drawSquareObjects
+3c5b0 43e6e0 drawGround
 3cad0 43ec80 ceilingHeight
 3fa50 442530 addJumpPoint
 3fae0 445440 loadPowerUpModels

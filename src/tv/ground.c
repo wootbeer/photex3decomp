@@ -7,6 +7,8 @@ void loadCityTextures();
 int setTexture();
 void drawObject();
 void sortObjects();
+int squareNumber(int x);
+
 void clipFaceRight();
 void clipFaceLeft();
 void clipFaceBottom();
@@ -403,10 +405,10 @@ void placeObjects(int x, int z)
     sortObjects();
     for (i = 0; i < objectCount; i++) {
         o = &objects[i];
-        x0 = ((o->at.x + o->box[0]) & 0xfffffff) / 0x100000;
-        z0 = ((o->box[2] + o->at.z) & 0xfffffff) / 0x100000;
-        x1 = ((o->box[3] + o->at.x) & 0xfffffff) / 0x100000;
-        z1 = ((o->at.z + o->box[5]) & 0xfffffff) / 0x100000;
+        x0 = squareNumber(o->at.x + o->box[0]);
+        z0 = squareNumber(o->at.z + o->box[2]);
+        x1 = squareNumber(o->at.x + o->box[3]);
+        z1 = squareNumber(o->at.z + o->box[5]);
         dx0 = x0 - x;
         dx1 = x1 - x;
         if (dx0 < 0 && dx1 > 0)
@@ -454,10 +456,10 @@ void placeObjectsAbove(int x, int z)
     sortObjects();
     for (i = 0; i < objectCount; i++) {
         o = &objects[i];
-        x0 = ((o->at.x + o->box[0]) & 0xfffffff) / 0x100000;
-        z0 = ((o->box[2] + o->at.z) & 0xfffffff) / 0x100000;
-        x1 = ((o->at.x + o->box[3]) & 0xfffffff) / 0x100000;
-        z1 = ((o->box[5] + o->at.z) & 0xfffffff) / 0x100000;
+        x0 = squareNumber(o->at.x + o->box[0]);
+        z0 = squareNumber(o->box[2] + o->at.z);
+        x1 = squareNumber(o->at.x + o->box[3]);
+        z1 = squareNumber(o->box[5] + o->at.z);
         d0 = x0 - x;
         d1 = x1 - x;
         if (d0 < 0 && d1 > 0)
@@ -515,19 +517,15 @@ void drawGroundAndObjects(int x, int z, int a, int b)
 /* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
 void drawGround(void)
 {
-    int m, atX, atZ, z, x, n;
+    int m, n, z, x;
 
     if (ceilingFlag)
         drawGroundWithCeiling();
     else {
-        atX = eyeX & 0xfffffff;
-        atX /= 0x100000;
-        x = atX;
-        atZ = eyeZ & 0xfffffff;
-        atZ /= 0x100000;
-        z = atZ;
+        x = squareNumber(eyeX);
+        z = squareNumber(eyeZ);
         if (inTunnel != 1)
-            addTunnel(atX, atZ);
+            addTunnel(x, z);
         placeObjects(x, z);
         for (n = 5; n > 0; n--) {
             drawGroundAndObjects(x + n, z + n, x, z);
@@ -554,55 +552,53 @@ void drawGround(void)
 }
 
 /* How high the ground is */
-int groundHeight(unsigned x, unsigned z)
+int groundHeight(unsigned z, unsigned x)
 {
-    int fx, x0, fz, a, b, c, oddX, oddZ, z0, z1, d, ha, hb, hc, hd, x1;
+    int fz, fx, ha, x0, hb, hc, hd, slopeX, slopeZ, z0;
 
-    fz = (z & 0xfffff) >> 4;
     fx = (x & 0xfffff) >> 4;
-    z >>= 20;
-    x >>= 20;
-    z0 = z & 255;
-    x0 = x & 255;
-    oddZ = z & 1;
-    oddX = x & 1;
-    x1 = x0 + 1;
-    z1 = z0 + 1;
-    a = (x0 << 8) + z0;
-    b = (x0 << 8) + (z1 & 255);
-    c = ((x1 & 255) << 8) + (z1 & 255);
-    d = ((x1 & 255) << 8) + z0;
-    if (oddZ == oddX) {
-        if (fz > fx) {
-            ha = groundHeights[a] << 15;
-            hb = groundHeights[b] << 15;
-            hc = groundHeights[c] << 15;
-            return ha + fixMul(hb - ha, fz) + fixMul(hc - hb, fx);
+    fz = (z & 0xfffff) >> 4;
+    x0 = x >> 20 & 255;
+    z0 = z >> 20 & 255;
+    if ((x0 & 1) == (z0 & 1)) {
+        if (fx > fz) {
+            ha = groundHeights[(z0 << 8) + x0] << 15;
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            slopeX = hb - ha;
+            slopeZ = hc - hb;
+            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         } else {
-            ha = groundHeights[a] << 15;
-            hc = groundHeights[c] << 15;
-            hd = groundHeights[d] << 15;
-            return ha + fixMul(hc - hd, fz) + fixMul(hd - ha, fx);
+            ha = groundHeights[(z0 << 8) + x0] << 15;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = hc - hd;
+            slopeZ = hd - ha;
+            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         }
     } else {
-        fz = 65536 - fz;
-        if (fz > fx) {
-            ha = groundHeights[a] << 15;
-            hb = groundHeights[b] << 15;
-            hd = groundHeights[d] << 15;
-            return hb + fixMul(ha - hb, fz) + fixMul(hd - ha, fx);
+        fx = 65536 - fx;
+        if (fx > fz) {
+            ha = groundHeights[(z0 << 8) + x0] << 15;
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = ha - hb;
+            slopeZ = hd - ha;
+            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         } else {
-            hb = groundHeights[b] << 15;
-            hc = groundHeights[c] << 15;
-            hd = groundHeights[d] << 15;
-            return hb + fixMul(hd - hc, fz) + fixMul(hc - hb, fx);
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = hd - hc;
+            slopeZ = hc - hb;
+            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         }
     }
 }
 
-int ceilingHeight(int x, int z)
+int ceilingHeight(int z, int x)
 {
-    return 0xff0000 - groundHeight(x, z);
+    return 0xff0000 - groundHeight(z, x);
 }
 
 /* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
@@ -878,36 +874,32 @@ void drawCeilingAndObjects(int x, int z, int a, int b)
 /* The same for a level with a ceiling: the one of the two that is farther from the camera first */
 void drawGroundWithCeiling(void)
 {
-    int z, x, n, m, i, light, atZ, atX;
+    int n, x, z, m;
 
-    light = allShotLight();
-    light += bossAmbientLight;
-    if (light > 65535)
-        light = 65535;
-    setAmbientLight(light);
+    n = allShotLight();
+    n += bossAmbientLight;
+    if (n > 65535)
+        n = 65535;
+    setAmbientLight(n);
     viewA = bossLightX;
     viewB = bossLightY;
     viewC = bossLightZ;
-    atX = eyeX & 0xfffffff;
-    atX /= 0x100000;
-    x = atX;
-    atZ = eyeZ & 0xfffffff;
-    atZ /= 0x100000;
-    z = atZ;
-    for (i = -7; i <= 7; i++) {
-        if (groundHeights[((z + i & 255) << 8) + (x - 7 & 255)] != 255) {
+    x = squareNumber(eyeX);
+    z = squareNumber(eyeZ);
+    for (n = -7; n <= 7; n++) {
+        if (groundHeights[((z + n & 255) << 8) + (x - 7 & 255)] != 255) {
             clearFrame();
             break;
         }
-        if (groundHeights[((z + i & 255) << 8) + (x + 7 & 255)] != 255) {
+        if (groundHeights[((z + n & 255) << 8) + (x + 7 & 255)] != 255) {
             clearFrame();
             break;
         }
-        if (groundHeights[((z - 7 & 255) << 8) + (x + i & 255)] != 255) {
+        if (groundHeights[((z - 7 & 255) << 8) + (x + n & 255)] != 255) {
             clearFrame();
             break;
         }
-        if (groundHeights[((z + 7 & 255) << 8) + (x + i & 255)] != 255) {
+        if (groundHeights[((z + 7 & 255) << 8) + (x + n & 255)] != 255) {
             clearFrame();
             break;
         }
@@ -1008,65 +1000,57 @@ void drawGroundWithCeiling(void)
 }
 
 /* Which way the ground looks */
-VEC groundNormal(unsigned x, unsigned z)
+VEC groundNormal(unsigned z, unsigned x)
 {
-    int fz, fx, a, z0, b, oddX, c, oddZ, x0, hc, d;
+    int hb;
     VEC v;
-    int x1, z1, ha, hb, hd;
-    VEC n;
+    int fz, x0, hc, ha, fx, hd, z0;
 
     fx = (x & 0xfffff) >> 4;
     fz = (z & 0xfffff) >> 4;
-    x >>= 20;
-    z >>= 20;
-    oddX = x & 1;
-    x0 = x & 255;
-    oddZ = z & 1;
-    z0 = z & 255;
-    x1 = (x0 + 1) & 255;
-    z1 = (z0 + 1) & 255;
-    a = (x0 << 8) + z0;
-    b = (x0 << 8) + z1;
-    c = (x1 << 8) + z1;
-    d = (x1 << 8) + z0;
-    if (oddX == oddZ) {
-        if (fz > fx) {
-            ha = groundHeights[a] << 7;
-            hb = groundHeights[b] << 7;
-            hc = groundHeights[c] << 7;
+    x0 = x >> 20 & 255;
+    z0 = z >> 20 & 255;
+    if ((x0 & 1) == (z0 & 1)) {
+        if (fx > fz) {
+            ha = groundHeights[(z0 << 8) + x0] << 7;
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
             v.x = ha - hb;
             v.y = 0x1000;
             v.z = hb - hc;
-            n = v = unitVectorFloat(&v);
+            v = unitVectorFloat(&v);
+            return v;
         } else {
-            ha = groundHeights[a] << 7;
-            hc = groundHeights[c] << 7;
-            hd = groundHeights[d] << 7;
+            ha = groundHeights[(z0 << 8) + x0] << 7;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
             v.x = hd - hc;
             v.y = 0x1000;
             v.z = ha - hd;
-            n = v = unitVectorFloat(&v);
+            v = unitVectorFloat(&v);
+            return v;
         }
     } else {
-        if (fx < 65536 - fz) {
-            ha = groundHeights[a] << 7;
-            hb = groundHeights[b] << 7;
-            hd = groundHeights[d] << 7;
+        if (65536 - fx > fz) {
+            ha = groundHeights[(z0 << 8) + x0] << 7;
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
             v.x = ha - hb;
             v.y = 0x1000;
             v.z = ha - hd;
-            n = v = unitVectorFloat(&v);
+            v = unitVectorFloat(&v);
+            return v;
         } else {
-            hb = groundHeights[b] << 7;
-            hc = groundHeights[c] << 7;
-            hd = groundHeights[d] << 7;
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
             v.x = hd - hc;
             v.y = 0x1000;
             v.z = hb - hc;
-            n = v = unitVectorFloat(&v);
+            v = unitVectorFloat(&v);
+            return v;
         }
     }
-    return n;
 }
 
 VEC squareAt(int x, int z)
@@ -1084,5 +1068,9 @@ VEC squareAt(int x, int z)
 
 int squareNumber(int x)
 {
-    return (x & 0xfffffff) / 1048576;
+    int square;
+
+    square = x & 0xfffffff;
+    square /= 0x100000;
+    return square;
 }
