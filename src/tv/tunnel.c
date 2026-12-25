@@ -2346,7 +2346,7 @@ int sub_38f90(void)
 /* Whether it touches the wall of the tunnel */
 int sub_39820(VEC *p, int section)
 {
-    VEC a, b, sum;
+    VEC b, a, sum;
 
     a = sub_38820(p, section);
     b = sub_38340(p);
@@ -2356,6 +2356,7 @@ int sub_39820(VEC *p, int section)
     sum = b;
     if (sum.x || sum.y || sum.z)
         return 1;
+    return 0;
 }
 
 /* Draws the end of a tunnel */

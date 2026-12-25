@@ -547,10 +547,10 @@ void sub_241c0(void)
 /* Moves an enemy to where it wants to be, and turns it */
 void sub_243f0(ENEMY *e, int speed, int turn)
 {
-    int dx, dy, dz, dp, db, dh;
+    int dx, dy, dz, dp, db, dh, t, s;
 
-    turn = fixMul(turn, frameTime);
-    speed = fixMul(speed, frameTime);
+    t = fixMul(frameTime, turn);
+    s = fixMul(frameTime, speed);
     e->target.x = e->target.x << 4 >> 4;
     e->target.z = e->target.z << 4 >> 4;
     dx = DELTA(e->target.x, e->at.x);
@@ -565,12 +565,12 @@ void sub_243f0(ENEMY *e, int speed, int turn)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->at.x = fixMul(dx, speed) + e->at.x << 4 >> 4;
-    e->at.y = fixMul(dy, speed) + e->at.y << 4 >> 4;
-    e->at.z = fixMul(dz, speed) + e->at.z << 4 >> 4;
-    e->pitch += fixMul(dp, turn);
-    e->bank = fixMul(db, turn) + e->bank & 65535;
-    e->heading = fixMul(dh, turn) + e->heading & 65535;
+    e->at.x = fixMul(dx, s) + e->at.x << 4 >> 4;
+    e->at.y = fixMul(dy, s) + e->at.y << 4 >> 4;
+    e->at.z = fixMul(dz, s) + e->at.z << 4 >> 4;
+    e->pitch += fixMul(dp, t);
+    e->bank = fixMul(db, t) + e->bank & 65535;
+    e->heading = fixMul(dh, t) + e->heading & 65535;
 }
 
 /* A corner of the model */
@@ -716,8 +716,19 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 /* Flies on, turning a little to where it wants to go; not into the ground */
 void sub_24c30(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
 {
+    int sinA;
     VEC o;
-    int sinA, cosA, sinB, cosB, sinC, cosC, x, y, z, dp, dh, d;
+    int dh;
+    int d;
+    int z;
+    int sinB;
+    int y;
+    int cosC;
+    int sinC;
+    int cosB;
+    int x;
+    int dp;
+    int cosA;
 
     o.x = e->at.x;
     o.y = e->at.y;
@@ -1328,7 +1339,7 @@ void sub_26420(ENEMY *e, ENEMYTYPE *t)
 {
     AIMED shot;
     VEC v, at;
-    int sinA, cosA, sinB, cosB, sinC, cosC, sinP, cosP, sinK, cosK, sinH, cosH;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
     int m[9];
 
     t = &D_68154[e->type];
@@ -1343,7 +1354,8 @@ void sub_26420(ENEMY *e, ENEMYTYPE *t)
     shot.m[2] = fixMul(sinC, cosA);
     shot.m[3] = fixMul(sinB, cosA);
     shot.m[4] = fixMul(cosB, cosA);
-    shot.m[5] = -sinA;
+    shot.m[5] = sinA;
+    shot.m[5] = -shot.m[5];
     shot.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
     shot.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
     shot.m[8] = fixMul(cosC, cosA);
@@ -1354,21 +1366,22 @@ void sub_26420(ENEMY *e, ENEMYTYPE *t)
     shot.bank = e->homeTurn.y;
     shot.heading = e->homeTurn.z;
     if (t->hasGun) {
-        sinP = fixSin(e->pitch);
-        cosP = fixCos(e->pitch);
-        sinK = fixSin(e->bank);
-        cosK = fixCos(e->bank);
-        sinH = fixSin(e->heading);
-        cosH = fixCos(e->heading);
-        m[0] = fixMul(cosH, cosK) + fixMul(sinH, fixMul(sinP, sinK));
-        m[1] = fixMul(-cosH, sinK) + fixMul(sinH, fixMul(sinP, cosK));
-        m[2] = fixMul(sinH, cosP);
-        m[3] = fixMul(sinK, cosP);
-        m[4] = fixMul(cosK, cosP);
-        m[5] = -sinP;
-        m[6] = fixMul(-sinH, cosK) + fixMul(cosH, fixMul(sinP, sinK));
-        m[7] = fixMul(sinK, sinH) + fixMul(cosH, fixMul(sinP, cosK));
-        m[8] = fixMul(cosH, cosP);
+        sinA = fixSin(e->pitch);
+        cosA = fixCos(e->pitch);
+        sinB = fixSin(e->bank);
+        cosB = fixCos(e->bank);
+        sinC = fixSin(e->heading);
+        cosC = fixCos(e->heading);
+        m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+        m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+        m[2] = fixMul(sinC, cosA);
+        m[3] = fixMul(sinB, cosA);
+        m[4] = fixMul(cosB, cosA);
+        m[5] = sinA;
+        m[5] = -m[5];
+        m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+        m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
+        m[8] = fixMul(cosC, cosA);
         v = sub_24540(e, t, (&t->gun)[rand() * t->hasGun >> 15]);
         shot.at.x += fixMul(v.x, m[0]) + fixMul(v.y, m[1]) + fixMul(v.z, m[2]);
         shot.at.y += fixMul(v.x, m[3]) + fixMul(v.y, m[4]) + fixMul(v.z, m[5]);
@@ -1388,8 +1401,14 @@ void sub_26420(ENEMY *e, ENEMYTYPE *t)
 
 void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period;
-    float x, y, z, d, time;
+    float d;
+    float y;
+    float x;
+    int period;
+    float time;
+    int speed;
+    int turn;
+    float z;
 
     speed = t->frame + e->moreSpeed;
     turn = t->turnSpeed + e->moreTurn;
@@ -2277,8 +2296,8 @@ void sub_28610(ENEMY *e)
 /* An enemy that breaks into two halves */
 void sub_28b60(ENEMY *e)
 {
-    int i, half, n;
-    ENEMY *base, *a, *b;
+    int i, half;
+    ENEMY *a, *b;
     VEC at;
 
     if (D_db060 >= 498)
@@ -2291,19 +2310,17 @@ void sub_28b60(ENEMY *e)
         }
     if (half == -1)
         fatalError("Unable to find half in list");
-    base = D_68158;
-    n = D_db060;
-    b = &base[n + 1];
-    base[n] = *e;
-    *b = *e;
-    a = &base[n];
-    a->health = b->health = e->unknown24;
-    a->type = b->type = half;
+    D_68158[D_db060] = *e;
+    D_68158[D_db060 + 1] = *e;
+    a = &D_68158[D_db060];
+    b = &D_68158[D_db060 + 1];
+    b->health = a->health = e->unknown24;
+    b->type = a->type = half;
     a->state = 201;
     b->state = 200;
     a->heading += 0x4000;
     b->heading -= 0x4000;
-    D_db060 = n + 2;
+    D_db060 += 2;
     i = rand() / 8192;
     at.x = e->at.x;
     at.y = e->at.y;

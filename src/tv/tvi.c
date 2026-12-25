@@ -323,9 +323,9 @@ again:
         goto again;
     }
     D_1134f8++;
-    if (D_1134f8 < count)
-        return size;
-    return 0;
+    if (D_1134f8 >= count)
+        return 0;
+    return size;
 }
 
 /* Plays a film; it can also be on the CD */

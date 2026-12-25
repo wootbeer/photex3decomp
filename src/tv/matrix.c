@@ -54,7 +54,10 @@ void sub_1cd00(int pitch, int bank, int heading)
     if (aspectRatio)
         r = -mulDiv(65536, scaleY / 200 * 3, scaleX / 320 * 4);
     else if (D_64da0 == 320)
-        r = -mulDiv(65536, scaleY, scaleX) * 4 / 3;
+    {
+        r = -mulDiv(65536, scaleY, scaleX);
+        r = r * 4 / 3;
+    }
     else {
         a = scaleX >> 16;
         b = scaleY >> 16;
