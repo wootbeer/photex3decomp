@@ -5,6 +5,7 @@
 146d0 485620 loadPalette
 16510 457e10 scaleView
 17b40 44f6f0 initStars
+1c020 47e790 moveWeapons
 1c8a0 47f170 explodeSmall
 1cb00 47f3f0 explodeBig
 1cbf0 429e30 initSinTables
@@ -48,6 +49,8 @@
 38500 460bd0 drawFarEnd
 38f00 461640 tunnelPush
 39820 461ec0 touchesTunnel
+398c0 461f70 drawMouthEnd
+39970 462010 drawMouthSection
 39c20 462370 findTunnelTexture
 3ea50 470b80 loadJumpPoint
 3fb20 426510 freePowerUpModels

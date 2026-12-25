@@ -435,14 +435,16 @@ void sinkToPlayer(void)
 /* The mission is won: what was destroyed, and a model that turns */
 void debriefing(void)
 {
-    BOX b;
-    char s[80];
+    char picture[20], s[80];
     NODE node;
-    TEXTURE t;
-    char picture[20], name[20];
-    int at[4], kept, *model, before, now, time = 0, i;
+    int n, before;
     FILE *f;
-    int n, y, angle;
+    int at[4];
+    BOX b;
+    int *model, y, angle, kept;
+    char name[20];
+    int now, time = 0, i;
+    TEXTURE t;
 
     freeEnemyModels();
     if (!strcmp(briefingFile, "null.txt"))
@@ -483,17 +485,15 @@ void debriefing(void)
         drawBrightText(s, 62, y);
     }
     waitNoKey();
-    lightY = -46333;
-    lightX = 0;
-    lightZ = 46333;
     kept = zoom;
     zoom = 65536;
+    lightX = 0;
+    lightY = -46333;
+    lightZ = 46333;
     setWindow(80, 22, 239, 99);
-    angle = 0;
     before = readTimer();
-    cameraBank = 0;
-    cameraHeading = 0;
-    cameraPitch = 0;
+    cameraPitch = cameraBank = cameraHeading = 0;
+    angle = 0;
     do {
         readJoystickButtons();
         setWindow(80, 22, 239, 99);
@@ -510,8 +510,8 @@ void debriefing(void)
         viewB = lightY;
         viewC = lightZ;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
-        at[2] = 0;
         at[1] = 0;
+        at[2] = 0;
         at[3] = 0;
         setModelPlace(at);
         if (strcmp(picture, "null.raw")) {
@@ -574,18 +574,19 @@ void insertCallSign(char *s)
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
 int missionBriefing(void)
 {
-    char picture[20];
-    int kept, done, now, *loaded;
-    char s[80], name[20];
+    int before, size, *loaded, now;
+    char *p, s[80];
+    int angle;
     NODE node;
-    TEXTURE t;
-    int lines, angle, x, size;
-    FILE *f;
-    int time, before, at[4];
+    int *model, done, kept;
     BOX b;
-    int y;
-    char *p;
-    int *model;
+    int y, at[4];
+    FILE *f;
+    int x;
+    TEXTURE t;
+    char name[20];
+    int time, lines;
+    char picture[20];
 
     if (!strcmp(briefingFile, "null.txt"))
         return 0;
@@ -608,27 +609,27 @@ int missionBriefing(void)
     loaded = model;
     b = measureModel(loaded);
     waitNoKey();
-    lightY = -46333;
     kept = zoom;
-    lightX = 0;
     zoom = 65536;
+    lightX = 0;
+    lightY = -46333;
     lightZ = 46333;
     setWindow(80, 22, 239, 99);
-    done = 0;
-    lines = 8;
     time = 0;
+    lines = 8;
+    done = 0;
     before = readTimer();
-    cameraHeading = 0;
     angle = 0;
-    cameraPitch = 0;
+    cameraHeading = 0;
     cameraBank = 0;
+    cameraPitch = 0;
     do {
         setWindow(80, 22, 239, 99);
         time = time + frameTime;
         if (time > 0x2801) {
             rollBriefingText();
-            lines++;
             time -= 0x2801;
+            lines++;
             if (!done) {
                 if (lines >= 8) {
                     lines = 0;
@@ -663,9 +664,9 @@ int missionBriefing(void)
         cameraHeading = -angle + 0xc000;
         eyeX = fixMul(b.size, fixCos(angle));
         eyeZ = fixMul(b.size, fixSin(angle));
-        viewC = lightZ;
         viewA = lightX;
         viewB = lightY;
+        viewC = lightZ;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         at[1] = 0;
         at[2] = 0;
@@ -678,11 +679,11 @@ int missionBriefing(void)
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
-        node.heading = 0;
         node.bank = 0;
+        node.heading = 0;
         node.at.x = 0;
-        node.at.z = 0;
         node.at.y = 0;
+        node.at.z = 0;
         drawSubModel(&node);
         setWindow(0, 0, screenWidth, screenHeight);
         flipFrame();

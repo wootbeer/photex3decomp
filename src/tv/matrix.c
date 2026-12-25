@@ -223,11 +223,9 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
 void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
     int sinP, r21, cosH, cosP, r00, sinH, r20, heading, z, sinB, y;
-    float d;
     int x, r01, r10;
     int cosB, pitch, r11, r02, r22, r12;
 
-    d = dirZ;
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
     sViewZ[matrixDepth] = viewZ;
@@ -246,8 +244,8 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     x = viewX;
     y = viewY;
     z = viewZ;
-    heading = atan2(dirX, d) / 3.1415926535 * 32768.0;
-    pitch = -atan2(dirY, d) / 3.1415926535 * 32768.0;
+    heading = atan2(dirX, (float)dirZ) / 3.1415926535 * 32768.0;
+    pitch = -atan2(dirY, (float)dirZ) / 3.1415926535 * 32768.0;
     sinP = fixSin(pitch);
     cosP = fixCos(pitch);
     sinB = fixSin(0);

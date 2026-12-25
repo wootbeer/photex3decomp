@@ -363,19 +363,19 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *drawKeyframes(KEYFRAMES *k)
 {
-    int i;
+    int i, before, *m;
     float u3;
-    VEC *v3;
-    int a;
     VEC *v;
-    float u;
-    int size, *q, n, f, b, scale, next, *p, *m, before;
-    VEC *v0;
-    int j, d, c, t;
-    VEC *v1;
+    int *q;
     float u2;
-    VEC *v2, *to;
+    int next, size, n, a, scale, b, *p, f;
+    float u;
+    int t;
+    VEC *v0;
+    int j, c, d;
+    VEC *v1;
     int after;
+    VEC *to, *v2, *v3;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);
@@ -428,8 +428,8 @@ int *drawKeyframes(KEYFRAMES *k)
     b = (1.5f * u3 + -2.5f * u2 + 1) * 65536.0;
     c = (2.0f * u2 + -1.5f * u3 + 0.5f * u) * 65536.0;
     d = (0.5f * u3 - 0.5f * u2) * 65536.0;
-    to = (VEC *)(k->model + 5);
     v1 = (VEC *)(k->frames[n] + 5);
+    to = (VEC *)(k->model + 5);
     v2 = (VEC *)(k->frames[next] + 5);
     v3 = (VEC *)(k->frames[after] + 5);
     v0 = (VEC *)(k->frames[before] + 5);

@@ -1361,13 +1361,13 @@ void checkWeaponKeys(void)
 BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 {
     float vy, v;
-    int s;
+    int i;
     BOMB *p;
-    float x, z, t;
-    int i, c;
-    float y, d;
+    int s;
+    float z, x, d, t, y;
     int n;
     float y2;
+    int c;
 
     p = 0;
     for (i = 0; i < 64; i++)
@@ -1410,15 +1410,18 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 /* What was thrown */
 void moveBombs(void)
 {
-    BOMB *p;
-    int i, time;
-    PLACE place;
     VEC at;
+    int time;
+    PLACE place;
+    int i;
+    BOMB *p;
 
     time = frameTime;
     for (i = 0; i < 64; i++) {
         p = &bombs[i];
         if (p->speed) {
+            int j;
+
             p->vy += fixMul(p->gravity, time);
             p->at.x += fixMul(p->vx, time);
             p->at.y += fixMul(p->vy, time);
@@ -1426,8 +1429,9 @@ void moveBombs(void)
             at.x = p->at.x;
             at.y = p->at.y;
             at.z = p->at.z;
-            if (shipHitBy(&at, p->power))
-                p->speed = 0;
+            for (j = 0; j < 1; j++)
+                if (shipHitBy(&at, p->power))
+                    p->speed = 0;
             p->pitch = -atan2(p->vy, p->speed) / 3.1415926535 * 32768.0;
             place.at.x = p->at.x;
             place.at.y = p->at.y;

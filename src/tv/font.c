@@ -503,15 +503,15 @@ void clearRow(int y)
 /* The part of the screen the world is seen in */
 void setWindow(int left, int top, int right, int bottom)
 {
-    int width, y, x, height;
+    int x, height, y, width;
 
     if (left < 0)
         left = 0;
     if (top < 0)
         top = 0;
-    if (right > screenWidth - 1)
+    if (right >= screenWidth)
         right = screenWidth - 1;
-    if (bottom > screenHeight - 1)
+    if (bottom >= screenHeight)
         bottom = screenHeight - 1;
     width = right - left + 1;
     height = bottom - top + 1;
@@ -525,8 +525,8 @@ void setWindow(int left, int top, int right, int bottom)
     viewTop = (centerY + scaleY) / 65536;
     viewRight = (centerX + scaleX) / 65536;
     viewBottom = (centerY - scaleY) / 65536;
-    viewHeight = height;
     viewWidth = width;
+    viewHeight = height;
 }
 
 int textWidth(unsigned char *s)

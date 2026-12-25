@@ -280,9 +280,9 @@ void loadTunnelTextures(void)
     }
     for (i = 0; i < tunnelLength; i++) {
         tunnelSections[i].radiusX1 = 0x400;
-        tunnelSections[i].radius2[1] = 0x400;
-        tunnelSections[i].radius2[0] = 0x400;
         tunnelSections[i].radiusY1 = 0x400;
+        tunnelSections[i].radius2[0] = tunnelSections[i].radiusX1;
+        tunnelSections[i].radius2[1] = tunnelSections[i].radiusY1;
         tunnelSections[i].startAngle2 = tunnelSections[i].startAngle1;
         tunnelSections[i].endAngle2 = tunnelSections[i].endAngle1;
         if (!(i & 15))
@@ -1894,19 +1894,17 @@ void drawSection(int n)
 /* How far a point is outside the tunnel's walls */
 VEC outsideWalls(VEC *p)
 {
-    int ny, edge, nz;
+    int n;
     VEC out;
-    int i, nx, y, n;
+    int y;
     SECTION *s;
-    int d, x, z;
+    int edge, i, z, ny, nx, x, nz, d;
 
     out.x = 0;
     out.y = 0;
     out.z = 0;
     n = p->z / 0x100000;
-    if (n >= tunnelLength)
-        return out;
-    if (n < 0)
+    if (n >= tunnelLength || n < 0)
         return out;
     {
         s = &tunnelSections[n];
@@ -2205,11 +2203,11 @@ VEC hitObstacle(VEC *p, int damage)
     return at;
 }
 
-VEC tunnelPush(VEC *p, int section)
+VEC tunnelPush(VEC *p, int damage)
 {
-    VEC a, b;
+    VEC b, a;
 
-    a = hitObstacle(p, section);
+    a = hitObstacle(p, damage);
     b = outsideWalls(p);
     b.x += a.x;
     b.y += a.y;
@@ -2223,165 +2221,88 @@ int keepShipInTunnel(void)
     VEC at;
     int hit = 0;
 
-    {
-        VEC a, b;
-
-        at.x = ship.x + 0x8000;
-        at.y = ship.y + 0x8000;
-        at.z = ship.z - 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC b, a;
-
-        at.x = ship.x - 0x8000;
-        at.y = ship.y + 0x8000;
-        at.z = ship.z - 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC b, a;
-
-        at.x = ship.x - 0x8000;
-        at.y = ship.y - 0x8000;
-        at.z = ship.z - 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC b, a;
-
-        at.x = ship.x + 0x8000;
-        at.y = ship.y - 0x8000;
-        at.z = ship.z - 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC b, a;
-
-        at.x = ship.x + 0x8000;
-        at.y = ship.y + 0x8000;
-        at.z = ship.z + 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC b, a;
-
-        at.x = ship.x - 0x8000;
-        at.y = ship.y + 0x8000;
-        at.z = ship.z + 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC b, a;
-
-        at.x = ship.x - 0x8000;
-        at.y = ship.y - 0x8000;
-        at.z = ship.z + 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
-    {
-        VEC a, b;
-
-        at.x = ship.x + 0x8000;
-        at.y = ship.y - 0x8000;
-        at.z = ship.z + 0x8000;
-        a = hitObstacle(&at, 0x10000);
-        b = outsideWalls(&at);
-        b.x += a.x;
-        b.y += a.y;
-        b.z += a.z;
-        at = b;
-        ship.x += at.x;
-        ship.y += at.y;
-        ship.z += at.z;
-        if (at.x || at.y || at.z)
-            hit = 1;
-    }
+    at.x = ship.x + 0x8000;
+    at.y = ship.y + 0x8000;
+    at.z = ship.z - 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x - 0x8000;
+    at.y = ship.y + 0x8000;
+    at.z = ship.z - 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x - 0x8000;
+    at.y = ship.y - 0x8000;
+    at.z = ship.z - 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x + 0x8000;
+    at.y = ship.y - 0x8000;
+    at.z = ship.z - 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x + 0x8000;
+    at.y = ship.y + 0x8000;
+    at.z = ship.z + 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x - 0x8000;
+    at.y = ship.y + 0x8000;
+    at.z = ship.z + 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x - 0x8000;
+    at.y = ship.y - 0x8000;
+    at.z = ship.z + 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
+    at.x = ship.x + 0x8000;
+    at.y = ship.y - 0x8000;
+    at.z = ship.z + 0x8000;
+    at = tunnelPush(&at, 0x10000);
+    ship.x += at.x;
+    ship.y += at.y;
+    ship.z += at.z;
+    if (at.x || at.y || at.z)
+        hit = 1;
     return hit;
 }
 
 /* Whether it touches the wall of the tunnel */
-int touchesTunnel(VEC *p, int section)
+int touchesTunnel(VEC *p, int damage)
 {
-    VEC b, a, sum;
+    VEC push;
 
-    a = hitObstacle(p, section);
-    b = outsideWalls(p);
-    b.x += a.x;
-    b.y += a.y;
-    b.z += a.z;
-    sum = b;
-    if (sum.x || sum.y || sum.z)
+    push = tunnelPush(p, damage);
+    if (push.x || push.y || push.z)
         return 1;
     return 0;
 }

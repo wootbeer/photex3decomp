@@ -145,13 +145,17 @@ void enterTunnel(int n)
 int facesTunnel(int n)
 {
     VEC at, slope, move;
+    int d;
 
     at.x = tunnels[n].at.x;
     at.y = tunnels[n].at.y;
     at.z = tunnels[n].at.z;
     slope = groundNormal(at.z, at.x);
     move = unitVectorFloat(&velocityX);
-    return fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z) < -46333;
+    d = fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z);
+    if (d < -46333)
+        return 1;
+    return 0;
 }
 
 /* Into the tunnel whose mouth the player flies through, unless there is something else to do first */

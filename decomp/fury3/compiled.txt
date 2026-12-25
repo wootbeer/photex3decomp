@@ -47,10 +47,12 @@
 1c8e0 41aaa0 drawFlash
 1cb00 41ad60 explodeBig
 1cbf0 430bb0 initSinTables
+1cf90 4312a0 viewPoint
 1d1d0 431700 projectVertex
 1d910 4326e0 pushMatrix
 1da00 4327e0 popMatrix
 1db70 432970 fixSqrt
+1dc30 432a10 unitVector
 1e4c0 445f10 clearObjects
 1e500 445f60 inSight
 1fbf0 42b120 freeMod
@@ -136,9 +138,8 @@
 38500 4391c0 drawFarEnd
 38780 4394c0 length2d
 38f00 439eb0 tunnelPush
-398c0 43a510 drawMouthEnd
-39970 43a5d0 drawMouthSection
-3a550 43b010 writeTunnelList
+38f90 439f60 keepShipInTunnel
+39820 43a4a0 touchesTunnel
 3a710 43b1a0 drawMouthBarrier
 3a830 43b350 addTunnel
 3aea0 43cd40 clipFaceRight
@@ -153,7 +154,6 @@
 3bc20 43dba0 setSquareTexture
 3c500 43e630 drawSquareObjects
 3cad0 43ec80 ceilingHeight
-3ef80 441980 writeNav
 3fa50 442530 addJumpPoint
 3fae0 445440 loadPowerUpModels
 3fb20 445480 freePowerUpModels

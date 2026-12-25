@@ -72,6 +72,11 @@ What the code shows of the options:
 - A value in a variable of its own just before it is passed or stored (`color = tintColors[n]; f(p, color);`) can put order,
   registers and stack right.
 - Only registers differ, and nothing helps: look at what each one holds. In `logicVolcano` it was a mistake of ours.
+- The same lines again and again are mostly a small function of the same file, copied in place: call it. Eight blocks of
+  `keepShipInTunnel` were `tunnelPush`. The order of the small function's variables then decides the caller's stack.
+- A loop that runs once (`for (j = 0; j < 1; j++)`, in `moveBombs`) leaves nothing but other registers. Visual C++ keeps it.
+- The order of assignments that do not depend on each other counts as much as that of the declarations.
+- `return a < b;` and `if (a < b) return 1; return 0;` use other places on the stack.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files

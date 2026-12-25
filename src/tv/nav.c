@@ -48,10 +48,11 @@ void freeJumpPoint(void)
 
 void loadNav(char *name)
 {
-    int i, n;
+    ENEMY *e;
     FILE *f;
     int h;
     char s[80];
+    int i, n;
 
     f = openFile("data", name, "rt");
     if (!f)
@@ -103,9 +104,10 @@ void loadNav(char *name)
                 for (n = 0; n < ((ORDER *)goals)[i].count2; n++)
                     ((ORDER *)goals)[i].list2[n] = 0;
             }
-            ((ORDER *)goals)[i].at.x = enemies[n].at.x;
-            ((ORDER *)goals)[i].at.y = enemies[n].at.y;
-            ((ORDER *)goals)[i].at.z = enemies[n].at.z;
+            e = &enemies[n];
+            ((ORDER *)goals)[i].at.x = e->at.x;
+            ((ORDER *)goals)[i].at.y = e->at.y;
+            ((ORDER *)goals)[i].at.z = e->at.z;
             break;
         case 6:
             fscanf(f, "%d,%d,%d\n", &((ORDER *)goals)[i].count, &((ORDER *)goals)[i].list[0], &((ORDER *)goals)[i].list[1]);

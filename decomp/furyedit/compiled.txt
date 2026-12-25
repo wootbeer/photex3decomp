@@ -40,6 +40,7 @@
 1da00 430a20 popMatrix
 1daf0 430b00 distance
 1db70 430b60 fixSqrt
+1dc30 430be0 unitVector
 1dcb0 430cb0 unitVectorFloat
 1e4c0 43e320 clearObjects
 1e500 43e360 inSight
@@ -114,8 +115,7 @@
 38500 4351a0 drawFarEnd
 38780 435410 length2d
 38f00 435c00 tunnelPush
-398c0 4360c0 drawMouthEnd
-39970 436160 drawMouthSection
+38f90 435c90 keepShipInTunnel
 3a710 436ad0 drawMouthBarrier
 3a830 436c20 addTunnel
 3aea0 437e20 clipFaceRight
@@ -129,7 +129,6 @@
 3b780 438530 lowerGround
 3bc20 438b70 setSquareTexture
 3cad0 4398c0 ceilingHeight
-3ef80 43b560 writeNav
 3fae0 43db60 loadPowerUpModels
 3fb20 43db90 freePowerUpModels
 3fcc0 43dcb0 writePowerUps
