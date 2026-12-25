@@ -138,6 +138,11 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
             wrong.append((o, '%s is %x' % (target, there - add)))
         elif symbols[target] + add != there:
             wrong.append((o, '%s+%x is %x' % (target, add, there)))
+    for o, goes in outside(module, segment, start, start + min(len(ours), size)):
+        there = at + o + 4 + int.from_bytes(theirs[o:o + 4], 'little', signed=True)
+        for name, s, first, last in functions(module):
+            if s == segment and first <= goes < last and name in symbols and symbols[name] + goes - first == there:
+                ours[o:o + 4] = theirs[o:o + 4] = bytes(4)
     for i in range(min(len(ours), size)):
         if ours[i] != theirs[i]:
             wrong.append((i, 'code'))
@@ -147,6 +152,20 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
     if not wrong and not filler(bytes(ours[size:])):
         wrong.append((size, 'ours is longer'))
     return min(wrong) if wrong else None
+
+
+def outside(module, segment, start, end):
+    """[(offset, where it goes)] of the calls and jumps to other functions of this file that need no fixup: how far
+    they go depends on what lies between, so the place they reach is what has to be the same"""
+    from codemap import MD
+    fixed = {o for s, o, *_ in module.fixups if s == segment}
+    out = []
+    for i in MD.disasm(bytes(module.segments[segment][2][start:end]), start):
+        if i.size >= 5 and (i.mnemonic == 'call' or i.mnemonic[0] == 'j') and i.op_str.startswith('0x'):
+            goes = int(i.op_str, 16)
+            if not start <= goes < end and i.address + i.size - 4 not in fixed:
+                out.append((i.address + i.size - 4 - start, goes))
+    return out
 
 
 def same_table(module, segment, table, start, exe, there, at, symbols):

@@ -451,7 +451,8 @@
 2bcf0 2bd00    16   1 sub_2bcf0
 2bd00 2bd1b    27   0 sub_2bd00
 2bd20 2c261  1345   1 benchmark
-2c270 2c341   209   2 showLogos
+2c270 2c340   208   2 showLogos
+2c340 2c341     1   0 sub_2c340
 2c350 2c3b2    98   8 screenShot
 2c3c0 2c480   192   1 showHelpPage
 2c480 2c51c   156   2 sub_2c480

@@ -195,8 +195,7 @@ int playSoundAt(char *name, int channel, VEC *at)
 
 void sub_29a90(void *data, int size, int rate)
 {
-    int v903;
-    int i;
+    int i, v903;
 
     for (i = 8; 12 > i; i++) {
         D_b46e4[i].used = data;

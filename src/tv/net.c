@@ -268,8 +268,8 @@ void sub_4cdc0(void)
 /* Where another player is, and how the ship is turned */
 void sub_4cea0(int *packet)
 {
+    int cosB, cosC, cosA, sinC, sinA, sinB;
     struct { VEC at; int turn[3], unknown18, m[9]; } p;
-    int sinA, cosA, sinB, cosB, sinC, cosC;
 
     p.at.x = packet[1];
     p.at.y = packet[2];
@@ -290,7 +290,7 @@ void sub_4cea0(int *packet)
     p.m[4] = fixMul(cosB, cosA);
     p.m[5] = -sinA;
     p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
-    p.m[7] = fixMul(sinC, sinB) + fixMul(cosC, fixMul(sinA, cosB));
+    p.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
     p.m[8] = fixMul(cosC, cosA);
     sub_19070(&p, packet[8], packet[9], packet[10], packet[7]);
 }

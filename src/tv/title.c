@@ -22,6 +22,7 @@ int textWidth();
 void waitKey();
 int writePcx();
 int showLogos();
+void sub_2c340();
 void showPublisher();
 void sub_2af00();
 void sub_2bd00();
@@ -437,7 +438,11 @@ void sub_2bcf0(void)
     sub_2bd00();
 }
 
-/* The makers' films, or in a game over a network only their pictures */
+int showLogos(void)
+{
+    return sub_2c560("trilogo.raw", "trilogo.act", 0x20000);
+}
+
 void sub_2bd00(void)
 {
     int music, end, now;
@@ -453,7 +458,7 @@ void sub_2bd00(void)
     loadPalette("vga.act");
     sub_15220("vga.lte");
     clearFrame();
-    if (!sub_4c2b0("cinema", "logo.tvi"))
+    if (!sub_4c2b0("", "logo.tvi"))
         showLogos();
     end = sub_1371a() / 18 + 0x8000;
     do {
@@ -463,14 +468,15 @@ void sub_2bd00(void)
         if (sub_137c1())
             break;
     } while (now < end);
-    sub_4c2b0("cinema", "depa.tvi");
+    sub_4c2b0("", "depa.tvi");
     sub_22790();
     musicFlag = music;
+    sub_2c340();
 }
 
-int showLogos(void)
+/* The makers' films, or in a game over a network only their pictures */
+void sub_2c340(void)
 {
-    return sub_2c560("trilogo.raw", "trilogo.act", 0x20000);
 }
 
 void screenShot(void)
@@ -487,15 +493,17 @@ void showHelpPage(char *name)
 {
     unsigned char line[256], *p;
     char s[80];
-    int i;
+    int i, y;
     FILE *f = openFile("art", name, "rb");
 
     if (!f) {
         sprintf(s, "Unable to open help: %s", name);
         fatalError(s);
     }
+    y = 30;
     for (i = 0; i < 108; i++) {
-        p = rows[i + 30] + 34;
+        p = rows[y] + 34;
+        y++;
         fread(line, 1, 256, f);
         memcpy(p, line, 256);
     }
