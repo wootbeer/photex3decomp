@@ -14,7 +14,6 @@ int sub_3c940();
 int sub_3fae0();
 int sub_40550();
 int sub_4ed50();
-int labs();
 void sub_401a0();
 
 extern int *D_106f64[12];
