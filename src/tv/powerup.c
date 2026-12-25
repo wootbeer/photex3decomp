@@ -8,7 +8,7 @@ void popMatrix();
 int sub_157c0();
 void sub_17270();
 void sub_1c5a0();
-int sub_1d220();
+void sub_1d220();
 void sub_1e720();
 void sub_29730();
 void sub_2cbe0();

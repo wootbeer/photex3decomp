@@ -18,7 +18,7 @@ int sub_16f30();
 void sub_17270();
 int sub_19860();
 int sub_1a7a0();
-int sub_1d220();
+void sub_1d220();
 void sub_1e410();
 void sub_1e7d0();
 void sub_29730();

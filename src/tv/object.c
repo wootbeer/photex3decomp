@@ -9,7 +9,7 @@ int sub_16350();
 int sub_16f30();
 void sub_17270();
 void sub_1cd00();
-int sub_1d220();
+void sub_1d220();
 void sub_1e400();
 int sub_3c940();
 void worldToView();

@@ -82,7 +82,7 @@ int sub_157c0();
 void sub_17270();
 void sub_18420();
 void sub_1cd00();
-int sub_1d220();
+void sub_1d220();
 void sub_22790();
 void sub_401a0();
 int sub_4b4a0();

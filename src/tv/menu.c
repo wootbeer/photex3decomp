@@ -4,7 +4,7 @@
 extern int D_64d0c, D_64d90, D_64d94, D_64e0c, D_64e14, D_64e1c, D_64e6c, D_64e70, D_67bb0, D_68300, D_684c4, D_68574,
     D_68578, D_68a7c, D_7cec4, D_7ced0, D_bd2d0, D_bd2d8;
 void allocTextureCache();
-int benchmark();
+void benchmark();
 void drawText();
 void editLine();
 void freeTextureCache();

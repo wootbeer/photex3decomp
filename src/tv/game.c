@@ -7,10 +7,10 @@ extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d
     D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
     D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
     D_dde04, D_dde08;
-int drawText();
-int loadLevel();
-int loadMod();
-int showOrderInfo();
+void drawText();
+void loadLevel();
+void loadMod();
+void showOrderInfo();
 int gameKeys();
 int sub_1371a();
 void sub_13cb0();

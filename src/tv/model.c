@@ -2,7 +2,7 @@
 
 /* declared by address */
 extern int D_64cd0, D_64e08;
-int lowMemoryNoMusic();
+void lowMemoryNoMusic();
 int sub_157c0();
 void sub_17270();
 void sub_1cd00();

@@ -1,3 +1,4 @@
+/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
