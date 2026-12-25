@@ -5,7 +5,7 @@
 The first line of a file says which part of the program it is: ; 42fa0-4986d
 The original was not assembled with WASM, by two choices that are made up for here: an instruction with two registers can be
 written in two ways, 'xor al, al' as 30 c0 (WASM) or 32 c0 (the original, always); and the original has a 66h before
-'mov ds, ax', which WASM leaves out. The frames ('add esp, -10h') look like Borland's Turbo Assembler.
+'mov ds, ax', which WASM leaves out. It was not Borland's Turbo Assembler either: see docs/TV.md. Microsoft's MASM 6 fits.
 """
 import glob
 import os
