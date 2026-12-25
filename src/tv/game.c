@@ -2,10 +2,10 @@
 
 /* declared by address */
 extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8,
-    D_64e10, D_67770, D_680c4, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc,
-    D_7cee0, D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac,
-    D_7cfb8, D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc,
-    D_dde00, D_dde04, D_dde08;
+    D_64e10, D_67770, D_680c4, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc, D_7cee0,
+    D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
+    D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
+    D_dde04, D_dde08;
 int drawText();
 int gameKeys();
 int loadLevel();

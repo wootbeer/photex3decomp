@@ -1,15 +1,19 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d64, D_64e6c, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_e37e8;
+extern int D_64d64, D_64e6c, D_67770, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_e37e8;
 int sub_13810();
-int sub_14d90();
 int sub_15040();
 int sub_29f00();
+int sub_2af10();
+void loadPalette();
 void sub_13800();
+void sub_13ea0();
 int sub_14720();
+void sub_14910();
 void sub_14ff0();
 void sub_15280();
+int sub_152d0();
 void sub_156a0();
 
 extern unsigned char D_95b74[256], D_65770[][64], D_7cb44[256][3], D_94674[4096];
@@ -26,6 +30,8 @@ extern unsigned char *D_9de24[256];
 
 extern int *D_92974[];
 
+extern unsigned char D_82974[65536], D_95d24[256];
+
 void sub_137e0(void)
 {
     int i;
@@ -39,7 +45,7 @@ void sub_13800(void)
 {
 }
 
-int sub_13810(void)
+int sub_13810(int width, int height)
 {
     printf("Allocating frame buffer from DOS memory pool\n");
     if (!D_9e224.segment) {
@@ -55,6 +61,45 @@ int sub_13810(void)
     if (!D_9e228)
         return 0;
     return 1;
+}
+
+/* The frame buffer, the palette and the large letters */
+void sub_138a0(void)
+{
+    int i, n;
+    FILE *f;
+
+    D_64da0 = 0;
+    D_64da4 = 0;
+    if (!sub_13810(gamePIXX, gamePIXY))
+        fatalError("No room for frame buffer.  Please run SETUP");
+    if (!sub_152d0(320, 200))
+        fatalError("VRAM hose!");
+    for (i = 0; i < 256; i++)
+        D_95b74[i] = i;
+    sub_14910(0, 0, D_64da0, D_64da4);
+    loadPalette("vga.act");
+    sub_13ea0("vga.act");
+    f = openFile("startup", "font.ndx", "rb");
+    if (!f)
+        fatalError("Unable to open font.ndx");
+    for (i = 32; i < 128; i++)
+        fscanf(f, "%d\n", &D_95774[i]);
+    fclose(f);
+    n = sub_2af10("startup", "font.bin");
+    D_9e22c = malloc(n);
+    if (!D_9e22c)
+        fatalError("Unable to malloc font memory");
+    f = openFile("startup", "font.bin", "rb");
+    if (!f)
+        fatalError("Unable to open font.bin");
+    fread(D_9e22c, n, 1, f);
+    fclose(f);
+    n = 0;
+    for (i = 32; i < 128; i++) {
+        D_9de24[i] = (unsigned char *)D_9e22c + n;
+        n += D_95774[i] * 23;
+    }
 }
 
 void sub_13a80(void)
@@ -226,6 +271,53 @@ int sub_13e00(int r, int g, int b, int from, int to)
         }
     }
     return best;
+}
+
+/* The table of what two colours make together, or the file it was once kept in */
+void sub_13ea0(char *name)
+{
+    char s[80], *p;
+    int i, j, r, g, b, r1, g1, b1, r2, g2, b2;
+    FILE *f;
+
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("hose!");
+    sprintf(p, ".mix");
+    f = openFile("fog", s, "rb");
+    if (f)
+        fread(D_82974, 256, 256, f);
+    else {
+        for (i = 0; i < 256; i++)
+            for (j = 0; j < 256; j++) {
+                r1 = D_7cb44[i][0];
+                g1 = D_7cb44[i][1];
+                b1 = D_7cb44[i][2];
+                r2 = D_7cb44[j][0];
+                g2 = D_7cb44[j][1];
+                b2 = D_7cb44[j][2];
+                r = (r2 + r1) / 2;
+                g = (g2 + g1) / 2;
+                b = (b1 + b2) / 2;
+                if (!(r1 | g1 | b1)) {
+                    r = r2;
+                    g = g2;
+                    b = b2;
+                }
+                if (!(r2 | g2 | b2)) {
+                    r = r1;
+                    g = g1;
+                    b = b1;
+                }
+                D_82974[i * 256 + j] = sub_13e00(r, g, b, 0, 256);
+            }
+        f = openFile("fog", s, "wb");
+        if (!f)
+            fatalError("Unable to create mix file");
+        fwrite(D_82974, 256, 256, f);
+    }
+    fclose(f);
 }
 
 void loadPalette(char *name)
@@ -460,6 +552,36 @@ void sub_14d40(unsigned char *s, int x, int y)
     }
 }
 
+/* Sixteen steps of every colour towards one of them */
+void sub_14d90(int color)
+{
+    float toR, toG, toB, r, g, b, dr, dg, db;
+    int i, j;
+
+    toR = D_7cb44[color][0];
+    toG = D_7cb44[color][1];
+    toB = D_7cb44[color][2];
+    for (i = 0; i < 256; i++) {
+        r = D_7cb44[i][0];
+        g = D_7cb44[i][1];
+        b = D_7cb44[i][2];
+        dr = (toR - r) / 15.0f;
+        dg = (toG - g) / 15.0f;
+        db = (toB - b) / 15.0f;
+        D_94674[i] = i;
+        for (j = 1; j < 16; j++) {
+            r += dr;
+            g += dg;
+            b += db;
+            D_94674[j * 256 + i] = sub_13e00((int)r, (int)g, (int)b, 0, 255);
+        }
+        D_7cfb8 = i;
+        rows[D_64da4 / 2][i] = D_93574[i & 255];
+        if (!(i & 31))
+            flipFrame();
+    }
+}
+
 void sub_14f60(char *name)
 {
     int i;
@@ -485,6 +607,39 @@ void sub_14ff0(char *name)
         fatalError("Unable to write fog tab");
     fwrite(D_94674, 256, 16, f);
     fclose(f);
+}
+
+/* The same for the light table; the first 96 colours change, the others are always bright */
+void buildFadeTable(int color)
+{
+    float toR, toG, toB, r, g, b, dr, dg, db;
+    int i, j;
+
+    toR = D_7cb44[color][0];
+    toG = D_7cb44[color][1];
+    toB = D_7cb44[color][2];
+    for (i = 0; i < 256; i++) {
+        r = D_7cb44[i][0];
+        g = D_7cb44[i][1];
+        b = D_7cb44[i][2];
+        dr = (toR - r) / 15.0f;
+        dg = (toG - g) / 15.0f;
+        db = (toB - b) / 15.0f;
+        D_93574[i] = i;
+        for (j = 1; j < 16; j++) {
+            r += dr;
+            g += dg;
+            b += db;
+            if (i < 96)
+                D_93574[j * 256 + i] = sub_13e00((int)r, (int)g, (int)b, 0, 239);
+            else
+                D_93574[j * 256 + i] = i;
+        }
+        D_7cfb8 = i;
+        rows[D_64da4 / 2][i] = D_93574[i & 255];
+        if (!(i & 31))
+            flipFrame();
+    }
 }
 
 void sub_15220(char *name)
@@ -532,6 +687,51 @@ void sub_15340(void)
         for (g = 0; g < 32; g++)
             for (b = 0; b < 32; b++)
                 D_95e24[r][g][b] = sub_13e00(r * 8, g * 8, b * 8, 0, 240);
+}
+
+/* Which colour of the palette is nearest to every other, and how its first one becomes this one */
+void sub_153f0(char *name)
+{
+    char s[80], *p;
+    unsigned char *palette;
+    int i, n;
+    FILE *f;
+
+    palette = malloc(768);
+    if (!palette)
+        fatalError("Cannot malloc 768");
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("hose!");
+    sprintf(p, ".map");
+    f = openFile("fog", s, "rb");
+    if (!f) {
+        sub_15340();
+        f = openFile("fog", s, "wb");
+        if (!f)
+            fatalError("Unable to write quick map!");
+        fwrite(D_95e24, 1, 32768, f);
+    } else
+        fread(D_95e24, 1, 32768, f);
+    fclose(f);
+    f = openFile("art", "vga.act", "rb");
+    if (!f)
+        fatalError("vga.act hose");
+    fread(palette, 1, 768, f);
+    fclose(f);
+    n = 0;
+    for (i = 0; i < 768; i++)
+        if (((unsigned char *)D_7cb44)[i] == palette[i])
+            n++;
+    if (n == 768)
+        D_67770 = 1;
+    else {
+        D_67770 = 0;
+        for (i = 0; i < 256; i++)
+            D_95d24[i] = sub_13e00(palette[i * 3], palette[i * 3 + 1], palette[i * 3 + 2], 0, 239);
+    }
+    free(palette);
 }
 
 void sub_155d0(void)

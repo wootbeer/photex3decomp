@@ -33,7 +33,6 @@ int sub_4fe20();
 int sub_4fed0();
 int textWidth();
 int waitKey();
-char * sub_4c880();
 void sub_4d780();
 void sub_4e780();
 void sub_4e8f0();

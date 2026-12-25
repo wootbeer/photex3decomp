@@ -91,8 +91,8 @@ VEC viewPoint(VEC *p)
 /* Puts a point where the camera sees it, as vertex n */
 void worldToView(int n, VEC *p)
 {
-    int x = p->x - viewX, y = p->y - viewY, z = p->z - viewZ;
     VERTEX *v = &vertices[n];
+    int x = p->x - viewX, y = p->y - viewY, z = p->z - viewZ;
 
     v->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
     v->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);

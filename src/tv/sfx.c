@@ -23,10 +23,11 @@ int sub_294d0(char *name)
 /* The number of a sound, loaded if it is not there yet. The last eight are kept */
 int loadSound(char *name)
 {
-    int n, i;
-    struct { short tag, channels; int rate, bytes; short align, bits, extra; char more[10]; } format;
+    int n;
     struct { char wave[8]; int size; } head;
+    int i;
     struct { int id, size; } riff, data;
+    struct { short tag, channels; int rate, bytes; short align, bits, extra; char more[10]; } format;
     FILE *f;
 
     n = sub_294d0(name);

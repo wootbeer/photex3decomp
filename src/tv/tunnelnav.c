@@ -1,9 +1,10 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d8c, D_7ced8;
+extern int D_104e20, D_64d8c, D_7ced8, D_7cfd8, D_7cfdc, D_7cfe0;
 int loadEnemies();
 int loadEnemyState();
+int popMatrix();
 int readLevel();
 int readPowerUps();
 int readTextureAnim();
@@ -13,15 +14,19 @@ int saveEnemyState();
 int sub_11890();
 int sub_12570();
 int sub_158e0();
+int sub_18b20();
+int sub_1cd00();
+int sub_1d220();
 int sub_1e400();
 int sub_34f70();
+int sub_3c5b0();
+int sub_3c940();
 int sub_3f9f0();
-int sub_42800();
 
 typedef struct { char name[28]; int unknown[2]; } NAMES;
 extern int D_112d54, D_7cb10, D_7cb14, D_7cb18, D_64d48, D_1065f8, D_7cf18, D_7cf1c, D_7cf20, D_64d60;
 extern struct { int unknown[1481]; VEC at; } D_e2de8[];
-extern struct { VEC at; int unknown[1484]; } D_e450c[];
+extern struct { VEC at, out; int unknown[1481]; } D_e450c[];
 extern int D_e37c8, D_e37cc, D_e37d0, D_e37d4;
 extern char D_e3750[], D_e3778[];
 VEC sub_42160(VEC *, VEC *);
@@ -32,9 +37,53 @@ extern int D_e44b4[10];
 typedef struct { char name[5940]; int unknown1734, unknown1738; } TUNNEL;
 extern TUNNEL D_e44dc[];
 
+VEC sub_3e3b0(int, int), unitVectorFloat(VEC *);
+extern VEC D_7cf8c;
+extern struct { int unknown[2], x, y, unknown2[141]; } D_f2d34[];
+
+/* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
+VEC sub_42160(VEC *from, VEC *to)
+{
+    VEC d, a, out;
+    float len;
+    int pitch, heading;
+    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
+    int sinP, cosP, sinB, cosB, sinH, cosH;
+
+    d = sub_3e3b0(to->z, to->x);
+    d.z = -d.z;
+    d.x = -d.x;
+    len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
+    heading = atan2(d.x, d.z) / PI * 32768.0;
+    d.y = -d.y;
+    pitch = -atan2(d.y, len) / PI * 32768.0;
+    sinP = fixSin(pitch);
+    cosP = fixCos(pitch);
+    sinB = fixSin(0);
+    cosB = fixCos(0);
+    sinH = fixSin(heading);
+    cosH = fixCos(heading);
+    m0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    m1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    m2 = fixMul(sinH, cosP);
+    m3 = fixMul(sinB, cosP);
+    m4 = fixMul(cosB, cosP);
+    m5 = -sinP;
+    m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    m8 = fixMul(cosH, cosP);
+    a.x = from->x - to->x;
+    a.y = from->y - to->y;
+    a.z = from->z - to->z;
+    out.x = fixMul(a.x, m0) + fixMul(a.y, m3) + fixMul(a.z, m6);
+    out.y = fixMul(a.x, m1) + fixMul(a.y, m4) + fixMul(a.z, m7);
+    out.z = fixMul(a.x, m2) + fixMul(a.y, m5) + fixMul(a.z, m8);
+    return out;
+}
+
 void sub_42410(void)
 {
-    VEC move, from, to;
+    VEC to, from, move;
 
     from.x = D_7cb04.x;
     from.y = D_7cb04.y;
@@ -78,6 +127,61 @@ void sub_424e0(int n)
     D_64d8c = D_e44dc[n].unknown1738;
 }
 
+/* Whether the player flies against the slope a tunnel's mouth is in, and not along it */
+int sub_425f0(int n)
+{
+    VEC move, at, slope;
+
+    at.x = D_e450c[n].at.x;
+    at.y = D_e450c[n].at.y;
+    at.z = D_e450c[n].at.z;
+    slope = sub_3e3b0(at.z, at.x);
+    move = unitVectorFloat(&D_7cf8c);
+    return fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z) < -46333;
+}
+
+/* Puts the player outside, at the tunnel's other mouth */
+void sub_42800(void)
+{
+    VEC v, d, a;
+    float len;
+    int pitch, heading;
+    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
+    int sinP, cosP, sinB, cosB, sinH, cosH;
+
+    v.x = D_e450c[D_112d54].out.x;
+    v.z = D_e450c[D_112d54].out.z;
+    v.y = sub_3c940(v.z, v.x);
+    d = sub_3e3b0(v.z, v.x);
+    len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
+    heading = atan2(d.x, d.z) / PI * 32768.0;
+    pitch = -atan2(d.y, len) / PI * 32768.0;
+    sinP = fixSin(pitch);
+    cosP = fixCos(pitch);
+    sinB = fixSin(0);
+    cosB = fixCos(0);
+    sinH = fixSin(heading);
+    cosH = fixCos(heading);
+    m0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    m1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    m2 = fixMul(sinH, cosP);
+    m3 = fixMul(sinB, cosP);
+    m4 = fixMul(cosB, cosP);
+    m5 = -sinP;
+    m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    m8 = fixMul(cosH, cosP);
+    a.x = (D_f2d34[D_64d60 - 1].x << 8) - D_7cb04.x;
+    a.y = (D_f2d34[D_64d60 - 1].y << 8) - D_7cb04.y;
+    a.z = (D_64d60 << 20) - D_7cb04.z;
+    D_7cb04.x = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
+    D_7cb04.y = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
+    D_7cb04.z = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
+    D_7cb10 += pitch;
+    D_7cb18 += heading;
+    sub_12570();
+}
+
 /* Out of the tunnel: the ground's enemies and power-ups come back */
 void sub_42b20(void)
 {
@@ -97,4 +201,55 @@ void sub_42b20(void)
     D_7cf1c = D_e37cc;
     D_7cf18 = D_e37d0;
     sub_158e0(D_e37d4);
+}
+
+/* Draws what is seen of the ground through the tunnel's mouth */
+void sub_42c30(void)
+{
+    VEC v, d, a;
+    float len;
+    int pitch, heading, oldX, oldY, oldZ;
+    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
+    int sinP, cosP, sinB, cosB, sinH, cosH;
+
+    v.x = D_e450c[D_112d54].out.x;
+    v.z = D_e450c[D_112d54].out.z;
+    v.y = sub_3c940(v.z, v.x);
+    d = sub_3e3b0(v.z, v.x);
+    len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
+    heading = atan2(d.x, d.z) / PI * 32768.0;
+    pitch = -atan2(d.y, len) / PI * 32768.0;
+    sinP = fixSin(pitch);
+    cosP = fixCos(pitch);
+    sinB = fixSin(0);
+    cosB = fixCos(0);
+    sinH = fixSin(heading);
+    cosH = fixCos(heading);
+    m0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    m1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    m2 = fixMul(sinH, cosP);
+    m3 = fixMul(sinB, cosP);
+    m4 = fixMul(cosB, cosP);
+    m5 = -sinP;
+    m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    m8 = fixMul(cosH, cosP);
+    a.x = (D_f2d34[D_64d60 - 1].x << 8) - D_7cb04.x;
+    a.y = (D_f2d34[D_64d60 - 1].y << 8) - D_7cb04.y;
+    a.z = (D_64d60 << 20) - D_7cb04.z;
+    oldX = D_7cfe4;
+    oldY = D_7cfe8;
+    oldZ = D_7cfec;
+    D_7cfe4 = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
+    D_7cfe8 = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
+    D_7cfec = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
+    sub_1d220(0, 0, 0, 0, 0, 0);
+    sub_1cd00(D_7cfe0 + pitch, D_7cfd8, D_7cfdc + heading);
+    D_104e20 = 0;
+    sub_18b20();
+    sub_3c5b0();
+    popMatrix();
+    D_7cfe4 = oldX;
+    D_7cfe8 = oldY;
+    D_7cfec = oldZ;
 }

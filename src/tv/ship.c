@@ -110,6 +110,61 @@ void sub_11860(void)
     sub_40550(D_7cf54);
 }
 
+/* The three angles of a matrix */
+VEC sub_11920(TEN *t)
+{
+    VEC out;
+    float sinP, cosP, sinH, cosH, sinB, cosB, pitch, heading, bank;
+    int a, b, c;
+
+    sinP = -t->m[5];
+    cosP = sqrt(1.0 - sinP * sinP);
+    if (sinP > -1.0 && sinP < 1.0)
+        pitch = asin(sinP);
+    else if (sinP <= -1.0)
+        pitch = -16383.0;
+    else
+        pitch = 16383.0;
+    sinH = t->m[2] / cosP;
+    cosH = t->m[8] / cosP;
+    if (cosH > 1.0)
+        cosH = 1.0;
+    if (cosH < -1.0)
+        cosH = -1.0;
+    if (sinH < 0.707 && sinH > -0.707) {
+        heading = asin(sinH);
+        if (cosH < 0)
+            heading = PI - heading;
+    } else {
+        heading = acos(cosH);
+        if (sinH < 0)
+            heading = -heading;
+    }
+    sinB = t->m[3] / cosP;
+    cosB = t->m[4] / cosP;
+    if (cosB > 1.0)
+        cosB = 1.0;
+    if (cosB < -1.0)
+        cosB = -1.0;
+    if (sinB < 0.707 && sinB > -0.707) {
+        bank = asin(sinB);
+        if (cosB < 0)
+            bank = PI - bank;
+    } else {
+        bank = acos(cosB);
+        if (sinB < 0)
+            bank = -bank;
+    }
+    a = pitch / PI * 32768.0;
+    b = bank / PI * 32768.0;
+    c = heading / PI * 32767.0;
+    out.x = a & 65535;
+    out.x = out.x << 16 >> 16;
+    out.y = b & 65535;
+    out.z = c & 65535;
+    return out;
+}
+
 /* The matrix of an object's angles */
 void sub_11b60(TURNED *o)
 {

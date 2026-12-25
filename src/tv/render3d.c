@@ -709,14 +709,15 @@ int *sub_171b0(int *p)
 
 void sub_17270(int *p)
 {
-    int n;
+    int v437, n;
 
     if (p)
         for (;;) {
             n = *p;
             if (!n || n < 0 || n > 34)
                 break;
-            p = D_67774[n](p);
+            v437 = D_67774[n](p);
+            p = v437;
         }
 }
 

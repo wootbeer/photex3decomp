@@ -986,8 +986,8 @@ void sub_25de0(ENEMY *e, ENEMYTYPE *t)
 /* The noise of one that comes past */
 void sub_25e40(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC at;
     int n, before = e->distance;
+    VEC at;
 
     sub_25de0(e, t);
     if (before > 0x200000 && 0x200000 > e->distance) {
