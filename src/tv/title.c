@@ -28,6 +28,18 @@ void sub_2af00();
 void sub_2bd00();
 int sub_2c560();
 
+/* what sub_15c20 draws; the model's address counts from here */
+typedef struct { int unknown, model, pitch, bank, heading; VEC at; } NODE;
+extern int D_64cd0, D_7cf18, D_7cf1c, D_7cf20, D_7cf98, D_7cfb4, D_7cfd8, D_7cfdc, D_7cfe0, D_7cfe4, D_7cfe8, D_7cfec;
+extern int localBusVideo;
+extern float D_64dfc, D_64e00, D_64e04;     /* 4195835, 256 and 3145727 as integers */
+int *loadModel(char *);
+void sub_15c20();
+int *sub_157c0();
+void sub_1cd00();
+void sub_40550();
+void sub_42fc4();
+
 extern unsigned char *D_7cfd0;
 extern char D_7ce44[128];
 extern int D_dc5bc[], D_ddbe4[];
@@ -436,6 +448,128 @@ void sub_2bcf0(void)
 {
     showPublisher();
     sub_2bd00();
+}
+
+/* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
+void benchmark(void)
+{
+    char s[80];
+    NODE node;
+    int at[4];
+    int quotient, flip, end, now, before, x, y, z;
+    int *sphere, *box;
+    float blit, speed;
+
+    loadPalette("vga.act");
+    sub_15220("vga.lte");
+    setPalette();
+    sphere = loadModel("sphere.bin");
+    box = loadModel("rectangl.bin");
+    waitKey();
+    D_7cf20 = 0;
+    D_7cf1c = -46333;
+    D_7cf18 = 46333;
+    D_64cd0 = 65536;
+    sub_15220("vga.lte");
+    before = sub_1371a();
+    x = 0;
+    y = 0;
+    z = 0;
+    do {
+        clearFrame();
+        sub_42fc4();
+        now = sub_1371a();
+        D_7cfe4 = 0;
+        D_7cfe8 = 0;
+        D_7cfec = -0x2000;
+        D_7cfe0 = 0;
+        D_7cfd8 = 0;
+        D_7cfdc = 0;
+        viewA = D_7cf20;
+        viewB = D_7cf1c;
+        viewC = D_7cf18;
+        sub_1cd00(D_7cfe0, D_7cfd8, D_7cfdc);
+        at[1] = 0;
+        at[2] = 0;
+        at[3] = 0;
+        sub_157c0(at);
+        D_7cfb4 = 0;
+        node.model = (char *)sphere - (char *)&node;
+        node.pitch = x;
+        node.bank = y;
+        node.heading = z;
+        node.at.x = 0;
+        node.at.y = 0;
+        node.at.z = 0;
+        sub_15c20(&node);
+        D_7cfb4 = 1;
+        node.model = (char *)box - (char *)&node;
+        node.pitch = y;
+        node.bank = x;
+        node.heading = z;
+        node.at.x = 0;
+        node.at.y = 0;
+        node.at.z = 0;
+        sub_15c20(&node);
+        D_7cfb4 = 2;
+        node.model = (char *)box - (char *)&node;
+        node.pitch = z;
+        node.bank = x;
+        node.heading = y;
+        node.at.x = 0;
+        node.at.y = 0;
+        node.at.z = 0;
+        sub_15c20(&node);
+        D_7cfb4 = 3;
+        node.model = (char *)box - (char *)&node;
+        node.pitch = 0;
+        node.bank = 0;
+        node.heading = z;
+        node.at.x = 0;
+        node.at.y = 0;
+        node.at.z = 0;
+        sub_15c20(&node);
+        D_7cfb4 = 3;
+        node.model = (char *)box - (char *)&node;
+        node.pitch = x;
+        node.bank = 0;
+        node.heading = 0;
+        node.at.x = 0;
+        node.at.y = 0;
+        node.at.z = 0;
+        sub_15c20(&node);
+        if (localBusVideo) {
+            sprintf(s, "Copy BW: %f MB/sec %f blit time", speed, blit);
+            drawText(s, 0, D_7cf98 - 8);
+        }
+        speed = (now - before) / 18.0 / 65536.0;
+        speed = D_64da0 * D_7cf98 * 5 / speed / 1000000.0;
+        sprintf(s, "Memory Write BW : %f MB/Sec", speed);
+        drawText(s, 0, D_7cf98 - 16);
+        sprintf(s, "%f", 65536.0 / frameTime);
+        drawText(s, D_64da0 - 80, D_7cf98 - 8);
+        flip = sub_1371a();
+        flipFrame();
+        end = sub_1371a();
+        blit = ((float)end - (float)flip) / ((float)end - (float)before) * 100.0;
+        frameTime = (end - before) / 18;
+        before = end;
+        speed = (end - flip) / 18.0 / 65536.0;
+        speed = D_64da0 * D_7cf98 / speed / 1000000.0;
+        x += frameTime / 16;
+        y += frameTime / 8;
+        z += frameTime / 4;
+        quotient = D_64dfc * D_64e00 / (D_64e04 / D_64e00);
+        if (quotient == 0x1556f) {
+            sprintf(s, "Pentium divide bug");
+            drawText(s, 0, 0);
+        }
+        if (D_7ce44[61])
+            D_7ce44[61] = 0;
+    } while (!D_7ce44[1]);
+    waitKey();
+    sub_40550(sphere);
+    sub_40550(box);
 }
 
 int showLogos(void)
