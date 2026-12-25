@@ -262,9 +262,9 @@ void sub_3bc20(int x, int z)
 void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
-    int at[4];
+    int d;
     VEC p;
-    int scale[2], i, dx, dz, a, b, c, d;
+    int b, a, scale[2], dx, i, at[4], c, dz;
 
     at[1] = x << 20;
     at[2] = 0;
@@ -298,7 +298,8 @@ void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
     worldToView(3, &p);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
-    sub_107a0(&D_1033ac[D_104e24[(z << 8) + x]]);
+    i = D_104e24[(z << 8) + x];
+    sub_107a0(&D_1033ac[i]);
     sub_3bc20(x, z);
     D_68510 = 0;
     for (i = 0; i < D_104e20; i++)
@@ -312,7 +313,7 @@ void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
         face.normal.x = (a - b) << 5;
         face.normal.y = 0x400;
         face.normal.z = (b - c) << 5;
-        face.distance = a << 17;
+        face.distance = a << 23;
         face.corner[0] = 0;
         face.corner[1] = 1;
         face.corner[2] = 2;
@@ -330,7 +331,7 @@ void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
         face.normal.x = (d - c) << 5;
         face.normal.y = 0x400;
         face.normal.z = (a - d) << 5;
-        face.distance = a << 17;
+        face.distance = a << 23;
         face.corner[0] = 0;
         face.corner[1] = 2;
         face.corner[2] = 3;
@@ -349,7 +350,7 @@ void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
         face.normal.x = (a - b) << 5;
         face.normal.y = 0x400;
         face.normal.z = (a - d) << 5;
-        face.distance = a << 17;
+        face.distance = a << 23;
         face.corner[0] = 0;
         face.corner[1] = 1;
         face.corner[2] = 3;
@@ -367,7 +368,7 @@ void sub_3bcb0(int x, int z, int cameraX, int cameraZ)
         face.normal.x = (d - c) << 5;
         face.normal.y = 0x400;
         face.normal.z = (b - c) << 5;
-        face.distance = (b + d - c) << 17;
+        face.distance = (b + d - c) << 23;
         face.corner[0] = 1;
         face.corner[1] = 2;
         face.corner[2] = 3;
@@ -506,16 +507,16 @@ void sub_3c570(int x, int z, int a, int b)
 /* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
 void sub_3c5b0(void)
 {
-    int n, m, x, z, atX, atZ;
+    int m, n, atZ, z, x, atX;
 
     if (D_64d8c)
         sub_3d5e0();
     else {
         atX = D_7cfe4 & 0xfffffff;
         atX /= 0x100000;
+        x = atX;
         atZ = D_7cfec & 0xfffffff;
         atZ /= 0x100000;
-        x = atX;
         z = atZ;
         if (D_64d48 != 1)
             addTunnel(atX, atZ);
@@ -599,10 +600,11 @@ int sub_3cad0(int x, int z)
 /* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
 void sub_3caf0(int x, int z, int cameraX, int cameraZ)
 {
+    int scale[2];
     FACE face;
     int at[4];
     VEC p;
-    int scale[2], i, dx, dz, a, b, c, d;
+    int i, dz, a, tile, b, c, d, dx;
 
     at[1] = x << 20;
     at[2] = 0;
@@ -638,7 +640,8 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
     worldToView(3, &p);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
-    sub_107a0(&D_1033ac[D_104e24[(z << 8) + x]]);
+    i = D_104e24[(z << 8) + x];
+    sub_107a0(&D_1033ac[i]);
     sub_3bc20(x, z);
     D_68510 = 0;
     for (i = 0; i < D_104e20; i++)
@@ -653,7 +656,7 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = (a - b) << 5;
             face.normal.y = 0x400;
             face.normal.z = (b - c) << 5;
-            face.distance = a << 17;
+            face.distance = a << 23;
             face.corner[0] = 0;
             face.corner[1] = 1;
             face.corner[2] = 2;
@@ -673,7 +676,7 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = (d - c) << 5;
             face.normal.y = 0x400;
             face.normal.z = (a - d) << 5;
-            face.distance = a << 17;
+            face.distance = a << 23;
             face.corner[0] = 0;
             face.corner[1] = 2;
             face.corner[2] = 3;
@@ -694,7 +697,7 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = (a - b) << 5;
             face.normal.y = 0x400;
             face.normal.z = (a - d) << 5;
-            face.distance = a << 17;
+            face.distance = a << 23;
             face.corner[0] = 0;
             face.corner[1] = 1;
             face.corner[2] = 3;
@@ -714,7 +717,7 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = (d - c) << 5;
             face.normal.y = 0x400;
             face.normal.z = (b - c) << 5;
-            face.distance = (b + d - c) << 17;
+            face.distance = (b + d - c) << 23;
             face.corner[0] = 1;
             face.corner[1] = 2;
             face.corner[2] = 3;
@@ -722,10 +725,10 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
             if (!D_64d40) {
                 if (D_68510)
                     sub_171b0(&face);
-                else if (!D_104e1c)
-                    sub_16f90(&face);
-                else
+                else if (D_104e1c)
                     sub_17050(&face);
+                else
+                    sub_16f90(&face);
             } else
                 sub_17050(&face);
         }
@@ -736,9 +739,9 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
 void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
-    int at[4];
+    int tile, at[4];
     VEC p;
-    int scale[2], dx, dz, a, b, c, d;
+    int scale[2], i, dx, dz, a, b, c, d;
 
     at[1] = x << 20;
     at[2] = 0x7f8000;
@@ -778,7 +781,8 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
     worldToView(3, &p);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
-    sub_107a0(&D_1033ac[D_104e24[(z << 8) + x + 10]]);
+    i = D_104e24[(z << 8) + x + 10];
+    sub_107a0(&D_1033ac[i]);
     sub_3bc20(x, z);
     if ((x & 1) == (z & 1)) {
         if (a | b | c) {
@@ -786,7 +790,7 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = -(a - b) << 5;
             face.normal.y = -0x400;
             face.normal.z = -(b - c) << 5;
-            face.distance = -a << 17;
+            face.distance = -a << 23;
             face.corner[0] = 0;
             face.corner[1] = 1;
             face.corner[2] = 2;
@@ -801,7 +805,7 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = -(d - c) << 5;
             face.normal.y = -0x400;
             face.normal.z = -(a - d) << 5;
-            face.distance = -a << 17;
+            face.distance = -a << 23;
             face.corner[0] = 0;
             face.corner[1] = 2;
             face.corner[2] = 3;
@@ -817,7 +821,7 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = -(a - b) << 5;
             face.normal.y = -0x400;
             face.normal.z = -(a - d) << 5;
-            face.distance = -a << 17;
+            face.distance = -a << 23;
             face.corner[0] = 0;
             face.corner[1] = 1;
             face.corner[2] = 3;
@@ -832,7 +836,7 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
             face.normal.x = -(d - c) << 5;
             face.normal.y = -0x400;
             face.normal.z = -(b - c) << 5;
-            face.distance = -(d + b - c) << 17;
+            face.distance = -(d + b - c) << 23;
             face.corner[0] = 1;
             face.corner[1] = 2;
             face.corner[2] = 3;
@@ -871,9 +875,9 @@ void sub_3d5e0(void)
     viewC = D_e37e0;
     atX = D_7cfe4 & 0xfffffff;
     atX /= 0x100000;
+    x = atX;
     atZ = D_7cfec & 0xfffffff;
     atZ /= 0x100000;
-    x = atX;
     z = atZ;
     for (i = -7; i <= 7; i++) {
         if (D_104e2c[((atZ + i & 255) << 8) + (atX - 7 & 255)] != 255) {
