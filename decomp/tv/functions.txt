@@ -878,10 +878,10 @@
 502b0 5039a   234   2 sub_502b0
 503a0 505a9   521   1 writePcx
 505a9 505b7    14  36 malloc_
-505b7 506ac   245   4 sub_505b7
+505b7 506ac   245   4 _nmalloc
 506ac 506cf    35  57 printf_
 506cf 506dd    14  47 free_
-506dd 5073b    94   4 sub_506dd
+506dd 5073b    94   5 _nfree
 
 # 50740 clib_strcmp
 50740 507ec   172  46 strcmp_
@@ -898,13 +898,17 @@
 # 50b90 clib_memset
 50b90 50bc1    49   4 __STOSB
 50bc7 50c33   108   3 __STOSD
-50c41 50c53    18  20 toupper
+50c33 50c41    14   0 _toupper
+50c41 50c53    18  21 toupper
 50c54 50c59     5   0 sub_50c54
 50c59 50c5e     5   0 sub_50c59
-50c5e 50c79    27   3 IF@ASIN
-50c96 50cba    36   2 IF@ACOS
-50ccd 50cd3     6   1 sub_50ccd
+50c5e 50c79    27   4 IF@ASIN
+50c79 50c8c    19   0 asin
+50c96 50cba    36   3 IF@ACOS
+50cba 50ccd    19   0 acos
+50ccd 50cd3     6   2 sub_50ccd
 50cd3 50cf5    34  63 rand_
+50cf5 50d05    16   0 srand
 50d05 50d57    82   0 sub_50d05
 50d57 50d6f    24   0 sub_50d57
 50d6f 50dab    60   1 vfscanf
@@ -915,7 +919,10 @@
 50fc0 50fe2    34  55 memset_
 50fe2 51029    71   2 sub_50fe2
 51029 5117c   339   9 fseek
-51181 51186     5  49 IF@DATAN2
+5117c 51181     5   1 IF@DATAN
+51181 51186     5  50 IF@DATAN2
+51186 51199    19   0 atan
+51199 511b0    23   0 atan2
 511b0 511d9    41   3 memcpy
 511d9 5123f   102   1 sub_511d9
 5123f 51288    73   1 sub_5123f
@@ -924,13 +931,16 @@
 51325 5133f    26   3 exit
 5133f 51355    22   1 _exit
 51355 5140b   182   1 __open_flags
-5140b 5150e   259   1 sub_5140b
+5140b 5150e   259   2 sub_5140b
 5150e 5153d    47   1 _fsopen
 5153d 51554    23  29 fopen_
 51554 515b7    99   - sub_51554
+515b7 515ec    53   0 freopen
 515ec 51647    91   2 getenv
-51648 51914   716   0 _cstart_
-51914 5191d     9   2 sub_51914
+51648 518d7   655   0 _cstart_
+518d7 518da     3   0 __exit
+518da 51914    58   0 __do_exit_with_msg__
+51914 5191d     9   2 __GETDS
 
 # 51920 clib_misc2
 51920 51954    52   2 ftell
@@ -948,36 +958,39 @@
 51cbb 51ce0    37 145 fprintf_
 51ce0 51d0a    42   2 segread
 51d0a 51d2d    35   2 int386x
-51d40 51e70   304   1 stat
+51d2d 51d40    19   0 _stat
+51d40 51e70   304   2 stat
 51e70 51ee4   116   1 sub_51e70
 51ee4 51ef2    14   2 sub_51ee4
 51ef2 51f0b    25   1 strlen_
-51f0b 51f16    11   3 sub_51f0b
+51f0b 51f16    11   3 labs
 51f16 51f45    47   1 sub_51f16
 51f45 5203b   246   1 _opendir
 5203b 5204b    16   1 opendir
 5204b 52088    61   1 readdir
 52088 520ac    36   1 closedir
 520ac 5214f   163   1 strtok
-52164 521a5    65   1 stricmp
+5214f 52164    21   0 _getdiskfree
+52164 521a5    65   2 stricmp
 521a5 521fc    87   1 atol
 52201 522cf   206  12 fputc
 
 # 522d0 clib_rest
-522d0 52378   168   1 sub_522d0
-52378 52483   267   1 sub_52378
-52483 524c4    65   1 sub_52483
-524c4 52522    94   1 sub_524c4
-52654 526c8   116   2 sub_52654
-526c8 52713    75   1 sub_526c8
+522d0 52378   168   1 __MemAllocator
+52378 52483   267   1 __MemFree
+52483 524c4    65   2 sub_52483
+524c4 52522    94   2 __FreeDPMIBlocks
+52522 52654   306   0 __ReAllocDPMIBlock
+52654 526c8   116   3 sub_52654
+526c8 52713    75   1 __LastFree
 52713 527e5   210   1 sub_52713
 527e5 528b4   207   1 sub_527e5
-528b4 52a0f   347   1 sub_528b4
+528b4 52a0f   347   1 __ExpandDGROUP
 52a0f 52a85   118   2 sub_52a0f
 52a85 52a88     3   1 sub_52a85
 52a88 52aa8    32   0 sub_52a88
 52aa8 52b3f   151   2 __fprtf
-52b3f 52df6   695   2 sub_52b3f
+52b3f 52df6   695   2 __prtf
 52df6 52f36   320   1 sub_52df6
 52f36 52f99    99   1 sub_52f36
 52f99 52fbf    38   2 sub_52f99
@@ -988,31 +1001,40 @@
 53150 535fb  1195   1 sub_53150
 535fb 5361b    32   2 sub_535fb
 5361c 536bf   163   1 __allocfp
-536bf 53714    85   2 __freefp
+536bf 536f6    55   2 __freefp
+536f6 53714    30   0 __purgefp
 53714 5371a     6   1 sub_53714
 5371a 537de   196  10 __flush
-537f8 53843    75   7 lseek
+537de 537f8    26   0 _lseek
+537f8 53843    75   8 lseek
 53843 53878    53   1 __close
 53878 53883    11   1 __set_EDOM
 53883 53887     4   3 __set_ERANGE
-53897 538a3    12  22 __set_errno
+53887 53897    16   0 __set_EINVAL
+53897 538a3    12  23 __set_errno
 538a3 538aa     7   1 __set_doserrno
+538aa 538b5    11   0 __FPE_exception_
 538b5 53935   128   7 __ioalloc
 53935 53960    43   2 __qread
-53960 539aa    74   0 sub_53960
+53960 53979    25   0 __setEFGfmt
+5397a 539aa    48   0 __sys_init_387_emulator
 539aa 53a75   203   1 sub_539aa
 53a75 53a92    29   2 sub_53a75
 53a92 53adf    77   1 sub_53a92
-53adf 53b79   154   2 sub_53adf
+53adf 53aff    32   2 sub_53adf
+53aff 53b79   122   0 __sys_fini_387_emulator
 53b79 53bb4    59   1 sub_53b79
 53bb4 53bd5    33   2 sub_53bb4
 53bd5 53bde     9   0 sub_53bd5
 53bde 53be6     8   0 sub_53bde
 53be6 53c15    47   1 __init_8087
+53c15 53c1f    10   0 _fpreset
 53c1f 53c5f    64   0 __chk8087
 53c5f 53c60     1   0 sub_53c5f
+53c60 53c9a    58   0 sqrt
+53c9a 53c9c     2   0 IF@DSQRT
 53c9c 53cda    62   2 __@DSQRT
-53cda 53ef1   535   2 sub_53cda
+53cda 53ef1   535   2 __scnf
 53ef1 53fce   221   2 sub_53ef1
 53fce 54005    55   1 sub_53fce
 54005 54092   141   1 sub_54005
@@ -1026,9 +1048,14 @@
 548fb 54922    39  15 sub_548fb
 54922 54af0   462   1 write
 54af0 54b02    18   2 tell
-54b27 54bc3   156   1 sub_54b27
-54bd1 54be3    18   4 tolower
-54c05 54de1   476   1 sopen
+54b02 54b10    14   0 _heapwalk
+54b10 54b27    23   1 _nheapwalk
+54b27 54bc3   156   2 __NHeapWalk
+54bc3 54bd1    14   0 _tolower
+54bd1 54be3    18   5 tolower
+54be3 54c05    34   0 open
+54c05 54de1   476   2 sopen
+54de1 54e4d   108   0 __set_binary
 54e4d 54e80    51   2 __chktty
 54e80 54ee3    99   1 strnicmp
 54ee3 54f3c    89   1 __CMain
@@ -1041,36 +1068,47 @@
 551c1 551dc    27   1 getche
 551dc 55214    56   1 __int386x_
 55214 55239    37   1 sub_55214
+55239 55286    77   0 _DoINTR_
+55286 552ba    52   1 sub_55286
 555ba 5560f    85   1 strpbrk
 5560f 556b3   164   1 getcwd
 556b3 556d5    34   2 chdir
 556d5 55749   116   1 _d2ttime
 55749 55767    30   1 strchr
 55767 55789    34   1 unlink
-557a3 557c0    29   1 _dosretax
-557c0 55830   112  10 __set_errno_dos
+55789 557a3    26   0 _dosret0
+557a3 557c0    29   2 _dosretax
+557c0 55830   112  11 __set_errno_dos
 55830 55871    65   2 __setbits
-55871 558cc    91   1 sub_55871
+55871 558cc    91   2 sub_55871
 558cc 558d7    11   0 __clock_init
-559c8 55a8a   194   1 sub_559c8
+558d7 558f6    31   0 __clock
+558f6 55906    16   0 _heapenable
+55906 559c8   194   0 sbrk
+559c8 55a8a   194   2 __brk
 55aaf 55b01    82   1 utoa
-55b01 55b36    53   3 itoa
-55b50 55b60    16   0 sub_55b50
+55b01 55b36    53   4 itoa
+55b36 55b50    26   0 _itoa
+55b50 55b60    16   0 _Not_Enough_Memory
 55b85 55bd5    80   2 ultoa
-55bd5 55c0a    53   2 ltoa
+55bd5 55c0a    53   3 ltoa
+55c0a 55c24    26   0 _ltoa
 55c24 55c99   117   0 __InitFiles
 55c99 55ca8    15   0 __full_io_exit
-55cb3 55d0e    91   1 sub_55cb3
+55ca8 55cb3    11   0 fcloseall
+55cb3 55d0e    91   2 sub_55cb3
 55d0e 55d87   121   1 __qwrite
-55d87 55ddd    86   3 __IOMode
-55ddd 55df3    22   2 __SetIOMode
-55df3 55df9     6   2 sub_55df3
+55d87 55ddd    86   4 __IOMode
+55ddd 55df3    22   3 __SetIOMode
+55df3 55df9     6   4 sub_55df3
 55df9 55dff     6   1 sub_55df9
 55dff 55ee7   232   0 _EFG_Format
 55ee7 55f33    76   1 sub_55ee7
 55f33 55f5f    44   0 __cnvs2d
+562d8 562f9    33   0 __int7_pl3
+562fc 56346    74   0 __int7_X32VM
 56348 5636b    35   0 __int7
-5636c 5657c   528   1 sub_5636c
+5636c 5657c   528   3 sub_5636c
 5657c 57a82  5382   4 sub_5657c
 57a82 57a90    14  14 sub_57a82
 57a90 57aba    42   7 sub_57a90
@@ -1111,19 +1149,23 @@
 59257 592ad    86   2 __unhook387
 592ad 592ae     1   0 sub_592ad
 592ae 592d5    39   1 __init_80x87
-592d5 59367   146   1 __math87_err
+592d5 59367   146   2 __math87_err
 59368 593b4    76   1 __FDFS
 593b4 593bd     9   2 sub_593b4
 593be 593c6     8   0 sub_593be
-593f7 59403    12   1 sub_593f7
+593c6 593d6    16   0 __CHK
+593d6 593d9     3   0 __GRO
+593d9 593f7    30   1 __STK
+593f7 59403    12   1 __STKOVERFLOW
 59403 5941f    28   4 isatty
 5941f 594fc   221   0 __setenvp
 594fc 59507    11   1 sub_594fc
 59507 59538    49   1 strncpy
-59538 59690   344   2 sub_59538
+59538 59690   344   2 mktime
 59690 596e3    83   1 intdos
 596e3 596f0    13   1 __exit_with_msg
 596f0 5971e    46   3 __fatal_runtime_error
+5971e 59728    10   0 _SetMaxPrec
 59728 597cb   163   1 sub_59728
 597cb 5983e   115   2 sub_597cb
 5983e 598ae   112   1 sub_5983e
@@ -1132,12 +1174,15 @@
 59ce9 59d1e    53   1 _dos_setvect
 59d1e 59d51    51   1 __math1err
 59d51 59e4f   254   1 __math2err
-59e4f 59e88    57   7 sub_59e4f
+59e4f 59e88    57   7 __leapyear
 59e88 59f79   241   2 sub_59e88
 59f79 59fb5    60   1 sub_59f79
-59fb5 5a28d   728   1 sub_59fb5
+59fb5 5a28d   728   1 __isindst
 5a28d 5a2c3    54   2 sub_5a28d
-5a2c3 5a403   320   1 __brktime
+5a2c3 5a403   320   2 __brktime
+5a403 5a426    35   1 _gmtime
+5a426 5a439    19   0 gmtime
+5a439 5a43a     1   0 tryOSTimeZone
 5a43a 5a455    27   1 tzset
 5a455 5a47f    42   9 sub_5a455
 5a47f 5a596   279   2 sub_5a47f
@@ -1152,9 +1197,9 @@
 5ab7c 5ac0c   144   - __ModF
 5ac0c 5ac57    75   1 __ZBuf2F
 5ac57 5aca8    81   2 sub_5ac57
-5aca8 5acb2    10   - sub_5aca8
-5acb2 5acff    77   1 sub_5acb2
-5acff 5ad53    84   1 sub_5acff
+5aca8 5acb2    10   - _set_matherr
+5acb2 5acff    77   1 __rterrmsg
+5acff 5ad53    84   1 _matherr
 5ad54 5ad74    32   2 modf
 5ad74 5adae    58   1 __CmpBigInt
 5adae 5ae19   107   1 __Rnd2Int
@@ -1164,7 +1209,7 @@
 5af3a 5afb5   123   1 frexp
 5afb6 5afbb     5   0 sub_5afb6
 5afbb 5afdb    32   1 __get_std_stream
-5afdb 5b073   152   3 sub_5afdb
+5afdb 5b073   152   3 fputs
 
 # Not reached as code: tables, constants, or assembly still to look at
 # 10001 10020    31
@@ -1177,37 +1222,15 @@
 # 4ccb0 4cd10    96
 # 4fcf0 4fd00    16
 # 4ff60 501f0   656
-# 50c33 50c41    14
-# 50c79 50c96    29
-# 50cba 50ccd    19
-# 50cf5 50d05    16
-# 5117c 51181     5
-# 51186 511b0    42
-# 515b7 515ec    53
+# 50c8d 50c96     9
 # 5164a 516c0   118
-# 51d2d 51d40    19
-# 5214f 52164    21
 # 521fc 52201     5
-# 52522 52654   306
-# 537de 537f8    26
-# 53887 53897    16
-# 538aa 538b5    11
-# 53c15 53c1f    10
-# 53c60 53c9c    60
-# 54b02 54b27    37
-# 54bc3 54bd1    14
-# 54be3 54c05    34
-# 54de1 54e4d   108
-# 55239 555ba   897
-# 55789 557a3    26
-# 558d7 559c8   241
+# 552ba 555ba   768
 # 55a8a 55aaf    37
-# 55b36 55b50    26
 # 55b60 55b85    37
-# 55c0a 55c24    26
-# 55ca8 55cb3    11
 # 55f6a 560d8   366
-# 562d8 56348   112
+# 562f9 562fc     3
+# 56346 56348     2
 # 564a0 5650e   110
 # 565ca 566c4   250
 # 57fea 5803f    85
@@ -1216,8 +1239,5 @@
 # 588ae 588f4    70
 # 58b22 58be8   198
 # 58e04 58e2c    40
-# 593c6 593f7    49
-# 5971e 59728    10
-# 5a403 5a43a    55
 # 5a757 5a75d     6
 # 5af2a 5af38    14

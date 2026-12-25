@@ -12,21 +12,18 @@ It is an LE program, module name `vox`, bound to DOS/4GW Professional. Code at 1
 
 The compiler
 ------------
-**Watcom C/C++ 10.0 or a patch level of it (10.0a, 10.0b)**, 32-bit: the run-time says "1988-1994", and 10.5 is
-later. Compared so far: "10.0 Limited Availability", the pre-release of March 1994. It is close, but not the one:
+**Watcom C/C++ 10.0a**, 32-bit, September 1994 (the libraries and the compiler agree):
 
-- Of the 282 functions of the run-time, 205 are in its CLIB3S, MATH387S and EMU387 libraries, byte for byte. Others are nearly
-  the same: `_heapchk`, `__MemAllocator`, `__MemFree`, `__brk` and the start-up code (716 bytes here, 648 there). They
-  were changed after it.
-- Its compiler gives the same bytes for most of the C tried (below). Where the program keeps floating-point constants in
-  registers (`initSinTables`, `unitVectorFloat`), it reads them from memory each time, with every option tried.
+- Of the 282 functions from 50000 on, 263 are in its CLIB3S, MATH387S, EMU387 and CSTRTX3S, byte for byte: 43,521
+  bytes, start-up code and heap too. The pre-release, "10.0 Limited Availability", has 31,142. The other 19 are
+  the game's own (`writePcx` and those before it) or a few bytes long.
+- 10.0b has not been tried. Nothing seen so far asks for it.
 
-- In 17 functions so far it gives the same instructions in another order: mostly `lea eax, [ebx+8]; push eax; lea esi, [ebx+24]`
-  where the program has both `lea` first. That is its scheduler; sixteen ways to write the C changed nothing. `match.py` calls
-  them ORDER and counts them apart. They should match with the right compiler; nothing proves it yet.
+The options: `/4s /oatx /oe=16 /fpi87 /fp3`, for all files.
 
-The options that fit: `/4s /onatx /fpi87 /fp3`, and in some files `/oe=20` with them, where the original has its small
-functions copied into those that call them; such a file says so in its first line. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
+- Not `/on`: it turns every division by a constant into a multiplication; the game does so for powers of two only.
+- `/oe`, the size of the functions copied into their callers: 14 is too little for `sound.c`, 18 too much for `net.c`.
+- Other processors (`/3s`, `/5s`) and `/fp5` clearly don't fit.
 
 What the code shows of the options:
 

@@ -9,8 +9,9 @@ information, but it still has its relocations, so every address in it is known.
 
 The compiler
 ------------
-**Microsoft Visual C++ 2.x**: the linker's version in the header is 2.55. We think that is Visual C++ 2.1 (2.0 had
-2.50); to be settled with the compiler itself, from its LIBC.LIB.
+**Microsoft Visual C++ 2.2**, by its linker (2.55, as in the header; 2.0 has 2.50) and its LIBC.LIB: 227 pieces of it,
+45,366 bytes, are in FURY3.EXE, of 2.0's 213, 37,934 bytes. Its compiler is of 14 December 1994. 2.1 has not been
+compared; its compiler may be the same one.
 
 What the code shows:
 

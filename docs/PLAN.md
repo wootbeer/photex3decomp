@@ -2,8 +2,8 @@ Plan
 ====
 
 1. **Terminal Velocity, map** (done): LE reader, functions, object files, first names.
-2. **Compiler**: the options are known; 10.0 Limited Availability is close, but the exact one is still to be found (10.0,
-   10.0a or 10.0b). See TV.md.
+2. **Compiler** (done): Watcom C/C++ 10.0a. For Fury3 and F!Zone's editor, Visual C++ 2.2 by its linker and library. See TV.md
+   and FURY3.md.
 3. **Match** (Terminal Velocity begun, small functions first) file by file: C for the C, WASM source for the assembly. The run-time comes from the compiler's library.
 4. **Link** with WLINK and compare all of GAME.EXE.
 5. **Fury3**, **F!Zone's editor** (the same compiler, most of the same code), then **Hellbender** (all mapped): the same steps, starting from the code they share with Terminal Velocity.

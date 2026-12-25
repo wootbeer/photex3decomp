@@ -18,7 +18,7 @@ The same with `fury3`, `hellbender` and `furyedit` (F!Zone's editor). For the Wi
 
 Matching
 --------
-Needs DOSBox, and Watcom C/C++ 10.0 in `watcom` (the folder with BIN, BINB, H and LIB386), or `WATCOM_DIR` set to it.
+Needs DOSBox, and Watcom C/C++ 10.0a in `watcom` (the folder with BIN, BINB, H and LIB386), or `WATCOM_DIR` set to it.
 
 ```
 python decomp/tools/match.py                    # compile src/tv, compare every function with GAME.EXE

@@ -14,8 +14,8 @@ Reality's:
 
 The compiler
 ------------
-**Microsoft Visual C++ 2.x**, as for Fury3: the linker's version is 2.55 in both. Nothing is matched yet, it needs that
-compiler. Two things make it easier than FURY3.EXE:
+**Microsoft Visual C++ 2.2**, as for Fury3: the linker's version is 2.55 in both. Nothing is matched yet.
+Two things make it easier than FURY3.EXE:
 
 - It is not linked incrementally: no table of jumps, and hardly any free room between functions.
 - What it shares with Fury3 has to be matched only once, where the source did not change in the eight months between.
