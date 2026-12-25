@@ -1,3 +1,4 @@
+/* wcc386 /4s /oe=20 /onatx /fpi87 /fp3 */
 #include "game.h"
 
 /* declared by address */
@@ -7,6 +8,7 @@ int sub_137d2();
 int sub_14c90();
 int sub_22af0();
 int sub_22b7d();
+int sub_29730();
 int textWidth();
 int waitKey();
 int writeVoxIni();
@@ -39,6 +41,140 @@ void showJoystickValues(void)
     x = (D_64da0 - textWidth(s)) / 2;
     drawText(s, x, 128);
     flipFrame();
+}
+
+void calibrateJoystick(void)
+{
+    void *p;
+    int y;
+
+    p = sub_2db10();
+    if (p)
+        memcpy(D_7cfd0, p, 64000);
+    else
+        clearFrame();
+    waitKey();
+    drawCentered("Joystick/Gamepad Calibration", 40);
+    y = 56;
+    drawCentered("Center joystick, press a button", y);
+    flipFrame();
+    for (;;) {
+        sub_13792();
+        sub_22af0();
+        showJoystickValues();
+        if (D_7ce44[1]) {
+            joystickActive = 0;
+            return;
+        }
+        if (D_7cf70)
+            break;
+    }
+    xcenter = D_7cf68;
+    ycenter = D_7cf60;
+    sub_29730("laser.wav");
+    while (D_7cf70) {
+        sub_13792();
+        showJoystickValues();
+        sub_22af0();
+        if (D_7ce44[1]) {
+            joystickActive = 0;
+            return;
+        }
+    }
+    y += 16;
+    drawCentered("Move joystick to all extremeties.", y);
+    y += 8;
+    drawCentered("Press button when done", y);
+    y += 16;
+    flipFrame();
+    xStickMin = 0x7fffffff;
+    xStickMax = 0x80000000;
+    yStickMin = 0x7fffffff;
+    yStickMax = 0x80000000;
+    for (;;) {
+        sub_13792();
+        sub_22af0();
+        showJoystickValues();
+        if (xStickMin > D_7cf68)
+            xStickMin = D_7cf68;
+        if (xStickMax < D_7cf68)
+            xStickMax = D_7cf68;
+        if (yStickMin > D_7cf60)
+            yStickMin = D_7cf60;
+        if (yStickMax < D_7cf60)
+            yStickMax = D_7cf60;
+        if (D_7ce44[1]) {
+            joystickActive = 0;
+            return;
+        }
+        if (D_7cf70)
+            break;
+    }
+    sub_29730("laser.wav");
+    while (D_7cf70) {
+        sub_13792();
+        showJoystickValues();
+        sub_22af0();
+        if (D_7ce44[1]) {
+            joystickActive = 0;
+            return;
+        }
+    }
+    if (joystickActive >= 3) {
+        drawCentered("Set throttle to min, press button", y);
+        y += 16;
+        flipFrame();
+        for (;;) {
+            sub_13792();
+            sub_22af0();
+            showJoystickValues();
+            if (D_7ce44[1]) {
+                joystickActive = 0;
+                return;
+            }
+            if (D_7cf70)
+                break;
+        }
+        throttleMin = D_7cf74;
+        sub_29730("laser.wav");
+        while (D_7cf70) {
+            sub_13792();
+            sub_22af0();
+            showJoystickValues();
+            if (D_7ce44[1]) {
+                joystickActive = 0;
+                return;
+            }
+        }
+        drawCentered("Set throttle to max, press button", y);
+        flipFrame();
+        for (;;) {
+            sub_13792();
+            sub_22af0();
+            showJoystickValues();
+            if (D_7ce44[1]) {
+                joystickActive = 0;
+                return;
+            }
+            if (D_7cf70)
+                break;
+        }
+        throttleMax = D_7cf74;
+        sub_29730("laser.wav");
+        while (D_7cf70) {
+            sub_13792();
+            sub_22af0();
+            showJoystickValues();
+            if (D_7ce44[1]) {
+                joystickActive = 0;
+                return;
+            }
+        }
+    }
+    sub_13792();
+    writeVoxIni();
+    if (p)
+        free(p);
 }
 
 /* What the joystick's buttons do */

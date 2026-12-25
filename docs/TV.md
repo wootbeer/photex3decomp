@@ -25,7 +25,8 @@ later. Compared so far: "10.0 Limited Availability", the pre-release of March 19
   where the program has both `lea` first. That is its scheduler; sixteen ways to write the C changed nothing. `match.py` calls
   them ORDER and counts them apart. They should match with the right compiler; nothing proves it yet.
 
-The options that fit: `/4s /oatx /fpi87 /fp3`. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
+The options that fit: `/4s /onatx /fpi87 /fp3`, and in some files `/oe=20` with them, where the original has its small
+functions copied into those that call them; such a file says so in its first line. Other processors (`/3s`, `/5s`) and `/fp5` clearly don't.
 
 What the code shows of the options:
 

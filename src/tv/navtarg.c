@@ -1,13 +1,22 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d08, D_64d3c, D_68190, D_68194, D_68198, D_6819c, D_7cee8, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8;
-int sub_2a240();
+extern int D_101360, D_1070f4, D_64d08, D_64d3c, D_64d48, D_68190, D_68194, D_68198, D_6819c, D_681b8, D_681bc,
+    D_7ced4, D_7cee8, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_7cfdc, D_db060;
 int sub_2a4c0();
 int sub_40550();
+int sub_4fc30();
+void sub_2a240();
 void sub_2a7b0();
 
 extern int *D_db184;
+
+typedef struct { VEC at; int pitch, bank, heading, type, health, unknown20[17], state, unknown68[7], unknown84, unknown88[11]; } ENEMY;
+extern ENEMY *D_68158;
+typedef struct { int unknown[3], behaviour, unknown10[141]; } TYPE;
+extern TYPE *D_68154;
+extern struct { VEC at; int unknown[1484]; } D_e450c[];
+extern struct { VEC at; int flags, unknown[2]; } D_106604[];
 
 /* A small diamond, for a target */
 void sub_29da0(int x, int y, int hollow)
@@ -142,6 +151,63 @@ void sub_2a090(int x, int y, int z, int s, int c)
         else
             sub_29da0(px, pz, 0);
     }
+}
+
+/* The map of what is near the ship: enemies, tunnels and power-ups, which blink */
+void sub_2a240(void)
+{
+    int i, s, c;
+    ENEMY *p;
+    TYPE *t;
+
+    if (D_64d48 == 1)
+        return;
+    s = fixSin(D_7cfdc);
+    c = fixCos(D_7cfdc);
+    D_7cfb8 = 151;
+    for (i = 0; i < D_db060; i++) {
+        p = &D_68158[i];
+        if ((D_64d08 || p->unknown84) && p->health > 0 && p->state != 301) {
+            t = &D_68154[p->type];
+            if (t->behaviour != 18 && t->behaviour != 33) {
+                switch ((unsigned)t->behaviour) {
+                case 2:
+                case 4:
+                case 7:
+                case 8:
+                case 16:
+                case 38:
+                case 39:
+                    D_7cfb8 = 148;
+                    break;
+                default:
+                    D_7cfb8 = 63;
+                    break;
+                }
+                sub_2a090(p->at.x, p->at.y, p->at.z, s, c);
+            }
+        }
+    }
+    for (i = 0; i < D_101360; i++) {
+        D_7cfb8 = 155;
+        sub_2a090(D_e450c[i].at.x, D_e450c[i].at.y, D_e450c[i].at.z, s, c);
+    }
+    D_681b8 += D_681bc;
+    if (D_681b8 > 127) {
+        D_681b8 = 126;
+        D_681bc = -1;
+    }
+    if (D_681b8 < 96) {
+        D_681b8 = 97;
+        D_681bc = 1;
+    }
+    for (i = 0; i < D_1070f4; i++) {
+        D_7cfb8 = D_681b8;
+        if (!(D_106604[i].flags & 0x80000000))
+            sub_2a090(D_106604[i].at.x, D_106604[i].at.y, D_106604[i].at.z, s, c);
+    }
+    if (D_7ced4)
+        sub_4fc30(s, c);
 }
 
 void sub_2a460(int color)

@@ -3,7 +3,7 @@
 /* declared by address */
 extern int D_68574, D_68578, D_6857c, D_68580, D_68584, D_68588, D_7cb10, D_7cb14, D_7cb18, D_ad970;
 int editLine();
-int endDemoPlay();
+int sub_12570();
 int sub_137b5();
 int sub_2cbe0();
 int waitKey();
@@ -178,6 +178,65 @@ void sub_41e60(int from, int to)
     for (i = from; i < to; i++)
         if (D_1099bc[i].kind == 1)
             D_7ce44[D_1099bc[i].at.x] = 1;
+}
+
+/* One moment of a demo: the ship between the place before and the one after it */
+void endDemoPlay(void)
+{
+    PLACE *from, *to;
+    int i, next, last, start, end;
+
+    next = -1;
+    for (i = 0; i < D_68580; i++)
+        if (D_6857c < D_1099bc[i].time && D_1099bc[i].kind == 0) {
+            next = i;
+            break;
+        }
+    if (next == -1) {
+        if (D_68574) {
+            D_68574 = 0;
+            saveDemo(0);
+        } else if (D_68578)
+            D_68578 = 0;
+        sub_2cbe0("Demo Play Done", 0x10000);
+        return;
+    }
+    to = (PLACE *)&D_1099bc[next].at;
+    end = D_1099bc[next].time;
+    last = -1;
+    for (i = next - 1; i >= 0; i--)
+        if (D_1099bc[i].kind == 0) {
+            last = i;
+            break;
+        }
+    if (last == -1) {
+        from = (PLACE *)&D_1099bc[0].at;
+        start = 0;
+    } else {
+        from = (PLACE *)&D_1099bc[last].at;
+        start = D_1099bc[last].time;
+    }
+    D_7cb04.x = mulDiv(to->at.x - from->at.x, D_6857c - start, end - start) + from->at.x;
+    D_7cb04.y = mulDiv(to->at.y - from->at.y, D_6857c - start, end - start) + from->at.y;
+    D_7cb04.z = mulDiv(to->at.z - from->at.z, D_6857c - start, end - start) + from->at.z;
+    D_7cb10 = mulDiv(((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16, D_6857c - start, end - start) + from->turn[0];
+    D_7cb10 &= 65535;
+    D_7cb14 = mulDiv(((to->turn[1] << 16) - (from->turn[1] << 16)) >> 16, D_6857c - start, end - start) + from->turn[1];
+    D_7cb14 &= 65535;
+    D_7cb18 = mulDiv(((to->turn[2] << 16) - (from->turn[2] << 16)) >> 16, D_6857c - start, end - start) + from->turn[2];
+    D_7cb18 &= 65535;
+    sub_12570();
+    for (i = 0; i < 128; i++)
+        D_7ce44[i] = 0;
+    if (to->turn[3])
+        D_7ce44[weaponKey] = 1;
+    else
+        D_7ce44[weaponKey] = 0;
+    if (D_68588 != next) {
+        sub_41e60(D_68584, D_68588);
+        D_68584 = D_68588;
+        D_68588 = next;
+    }
 }
 
 void sub_42130(void)
