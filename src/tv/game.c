@@ -703,7 +703,9 @@ void sub_2edf0(int n)
 void sub_2ee10(void)
 {
     if (D_682f0 != -1) {
-        sub_2f700(D_7cfd0, D_682e4[D_682f0]);
+        int p = D_682e4[D_682f0];
+
+        sub_2f700(D_7cfd0, p);
         D_682f4 -= frameTime;
         if (D_682f4 < 0) {
             D_682f4 = 0;

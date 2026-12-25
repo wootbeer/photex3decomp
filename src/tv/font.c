@@ -522,10 +522,9 @@ void sub_14c90(unsigned char *s, int x, int y)
     int i, c, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = *s;
+        c = s[i];
         if (c >= 32 && c < 128)
             x += sub_14a80(c, x, y);
-        s++;
     }
 }
 
@@ -534,10 +533,9 @@ void sub_14ce0(unsigned char *s, int x, int y, int color)
     int i, c, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = *s;
+        c = s[i];
         if (c >= 32 && c < 128)
             x += sub_14b30(c, x, y, color);
-        s++;
     }
 }
 
@@ -546,10 +544,9 @@ void sub_14d40(unsigned char *s, int x, int y)
     int i, c, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = *s;
+        c = s[i];
         if (c >= 32 && c < 128)
             x += sub_14be0(c, x, y);
-        s++;
     }
 }
 
@@ -675,7 +672,7 @@ int sub_152d0(int w, int h)
     D_64da4 = h;
     for (y = 0; y < D_64da4; y++) {
         rows[y] = D_7cfd0 + y * D_64da0;
-        D_92974[y] = D_9e228 + y * w;
+        D_92974[y] = D_9e228 + y * D_64da0;
     }
     return 1;
 }

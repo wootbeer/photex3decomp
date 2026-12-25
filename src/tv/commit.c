@@ -86,7 +86,8 @@ unsigned short sub_501f0(unsigned char *p, unsigned n)
 
     for (i = 0; i < n; i++) {
         c = (*p++ ^ sum) & 255;
-        sum = (sum >> 8) ^ D_68aa4[c];
+        sum >>= 8;
+        sum ^= D_68aa4[c];
     }
     return sum;
 }

@@ -1022,8 +1022,9 @@ void sub_4f6c0(void)
             return;
     }
     D_7ced4 = 1;
-    if (sub_4ef20())
-        sub_4f240();
+    if (!sub_4ef20())
+        return;
+    sub_4f240();
 }
 
 /* There have to be two teams for a team game */

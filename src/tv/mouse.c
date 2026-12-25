@@ -35,7 +35,10 @@ void sub_2a820(void)
 void initMouse(void)
 {
     struct SREGS s;
-    union REGS in, out;
+    union REGS out;
+    union REGS in;
+    union REGS out2;
+    union REGS in2;
 
     segread(&s);
     in.w.ax = 0;
@@ -59,14 +62,10 @@ void initMouse(void)
         in.x.edx = FP_OFF(sub_2a830);
         s.es = FP_SEG(sub_2a830);
         int386x(0x33, &in, &out, &s);
-        {
-            union REGS in2, out2;
-
-            in2.w.ax = 15;
-            in2.w.cx = mouseSenseX;
-            in2.w.dx = mouseSenseY;
-            int386(0x33, &in2, &out2);
-        }
+        in2.w.ax = 15;
+        in2.w.cx = mouseSenseX;
+        in2.w.dx = mouseSenseY;
+        int386(0x33, &in2, &out2);
     } else
         mouseControl = 0;
 }

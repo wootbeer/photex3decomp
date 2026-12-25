@@ -11,9 +11,10 @@ extern CORNER D_102794[];
 void sub_3b390(void)
 {
     int i;
-    CORNER *p = D_102794;
+    CORNER *p;
 
-    for (i = 0; i < D_102b9c; i++, p++) {
+    for (i = 0; i < D_102b9c; i++) {
+        p = &D_102794[i];
         if (p->z == 0) {
             p->x = 0;
             p->y = 0;
