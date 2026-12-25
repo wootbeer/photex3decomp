@@ -10,7 +10,7 @@ MD = Cs(CS_ARCH_X86, CS_MODE_32)
 MD.detail = True
 # What the compiler fills up to the next 4 or 16 bytes with.
 FILL = re.compile(rb'(?:\x8d\x80\0\0\0\0|\x8d\x92\0\0\0\0|\x8d\x44\x20\0|\x8d\x54\x22\0|\x8d\x40\0|\x8d\x52\0'
-                  rb'|\x8b\xc0|\x8b\xd2|\x8b\xdb|\x89\xc0|\x89\xd2|\x89\xdb|\x90|\xcc|\x05\0\0\0\0)+')
+                  rb'|\x8b\xc0|\x8b\xd2|\x8b\xdb|\x89\xc0|\x89\xd2|\x89\xdb|\x8b\xc9|\x89\xc9|\x90|\xcc|\x05\0\0\0\0)+')
 
 # The same for Microsoft's compiler; CC is its linker's.
 FILL_MS = re.compile(rb'(?:\x8b\xff|\x8d\x49\0|\x8d\x64\x24\0|\x05\0\0\0\0|\x8d\x9b\0\0\0\0|\x8d\xa4\x24\0\0\0\0|\x90|\xcc)+')

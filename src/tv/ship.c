@@ -9,6 +9,7 @@ int sub_1cb00();
 int sub_1edd0();
 int sub_3c940();
 int sub_401a0();
+int sub_40550();
 
 typedef struct { int kind; float m[9]; } TEN;
 extern TEN D_81d1c;
@@ -77,6 +78,12 @@ void loadShipModel(void)
     D_64f24 = 0;
     D_7cf50 = loadModel("ship.bin");
     D_7cf54 = loadModel("target.bin");
+}
+
+void sub_11860(void)
+{
+    sub_40550(D_7cf50);
+    sub_40550(D_7cf54);
 }
 
 void sub_12570(void)

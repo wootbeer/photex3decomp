@@ -1,3 +1,4 @@
+/* wcc386 /4s /oe=20 /oatx /fpi87 /fp3 */
 #include "game.h"
 
 /* declared by address */
@@ -22,8 +23,6 @@ int sub_1d220();
 int sub_1e410();
 int sub_1e7d0();
 int sub_29730();
-int sub_37180();
-int sub_371d0();
 int sub_3c940();
 int sub_42c30();
 int sub_42fc4();
@@ -1319,60 +1318,52 @@ void sub_36800(SECTION *s)
 
 void sub_36c20(SECTION *p)
 {
-    int n, a, b;
+    int n;
 
     p->phase += frameTime / 4;
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    b = n * 4;
-    a = p->size;
-    p->open = fixMul(b, a);
+    p->open = fixMul(n * 4, p->size);
     viewX += p->open;
     sub_36800(p);
 }
 
 void sub_36c90(SECTION *p)
 {
-    int n, a, b;
+    int n;
 
     p->phase += frameTime / 4;
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    b = n * 4;
-    a = p->size;
-    p->open = fixMul(b, a);
+    p->open = fixMul(n * 4, p->size);
     viewX -= p->open;
     sub_36800(p);
 }
 
 void sub_36d00(SECTION *p)
 {
-    int n, a, b;
+    int n;
 
     p->phase += frameTime / 4;
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    b = n * 4;
-    a = p->height;
-    p->open = fixMul(b, a);
+    p->open = fixMul(n * 4, p->height);
     viewY += p->open;
     sub_36800(p);
 }
 
 void sub_36d70(SECTION *p)
 {
-    int n, a, b;
+    int n;
 
     p->phase += frameTime / 4;
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    b = n * 4;
-    a = p->height;
-    p->open = fixMul(b, a);
+    p->open = fixMul(n * 4, p->height);
     viewY -= p->open;
     sub_36800(p);
 }
@@ -1472,6 +1463,28 @@ void sub_37130(SECTION *s)
     scale.scale = 0x7fffffff / (s->size << 8) * 2;
     sub_16510(&scale);
     sub_1d220(0, 0x8000, 0, 0, 0, 0);
+    sub_17270(D_10136c);
+    popMatrix();
+}
+
+void sub_37190(SECTION *s)
+{
+    SCALE scale;
+
+    scale.scale = 0x7fffffff / (s->height << 8) * 2;
+    sub_16510(&scale);
+    sub_1d220(0, 0x4000, 0, 0, 0, 0);
+    sub_17270(D_10136c);
+    popMatrix();
+}
+
+void sub_371f0(SECTION *s)
+{
+    SCALE scale;
+
+    scale.scale = 0x7fffffff / (s->height << 8) * 2;
+    sub_16510(&scale);
+    sub_1d220(0, 0xc000, 0, 0, 0, 0);
     sub_17270(D_10136c);
     popMatrix();
 }
@@ -1658,10 +1671,10 @@ void sub_37620(SECTION *s)
         sub_37130(s);
         break;
     case 23:
-        sub_37180(s);
+        sub_37190(s);
         break;
     case 24:
-        sub_371d0(s);
+        sub_371f0(s);
         break;
     case 25:
         drawElectric(s);

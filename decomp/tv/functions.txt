@@ -16,6 +16,7 @@
 115e0 116c1   225   9 sub_115e0
 116d0 11806   310   2 sub_116d0
 11810 1185b    75   1 loadShipModel
+11860 11881    33   - sub_11860
 11890 1191b   139   4 sub_11890
 11920 11b57   567   1 sub_11920
 11b60 11cb5   341   7 sub_11b60
@@ -110,7 +111,7 @@
 163b0 16419   105   0 sub_163b0
 16420 164f4   212   0 sub_16420
 16500 16508     8   0 sub_16500
-16510 16556    70  36 sub_16510
+16510 16556    70  38 sub_16510
 16560 165f5   149  33 sub_16560
 16600 1669d   157   0 sub_16600
 166a0 167fb   347   0 sub_166a0
@@ -132,7 +133,7 @@
 17050 17121   209   6 sub_17050
 17130 171b0   128   4 sub_17130
 171b0 1726a   186   4 sub_171b0
-17270 17294    36  27 sub_17270
+17270 17294    36  29 sub_17270
 172a0 174f3   595   1 sub_172a0
 
 # 17500 target_view
@@ -154,7 +155,8 @@
 18a40 18a8d    77   - sub_18a40
 18a90 18b14   132   5 sub_18a90
 18b20 18b60    64   1 sub_18b20
-18b60 18ce0   384   1 sub_18b60
+18b60 18cd1   369   1 sub_18b60
+18cd1 18ce0    15   0 sub_18cd1
 18ce0 18d26    70   1 sub_18ce0
 18d30 18dba   138   5 sub_18d30
 
@@ -210,9 +212,9 @@
 1cf90 1d079   233   2 viewPoint
 1d080 1d1c1   321 165 worldToView
 1d1d0 1d220    80   2 projectVertex
-1d220 1d905  1765  32 sub_1d220
+1d220 1d905  1765  34 sub_1d220
 1d910 1d9f4   228   1 pushMatrix
-1da00 1dae6   230  33 popMatrix
+1da00 1dae6   230  35 popMatrix
 1daf0 1db67   119   6 distance
 1db70 1dc22   178   4 fixSqrt
 1dc30 1dca6   118   3 unitVector
@@ -273,7 +275,15 @@
 21910 21968    88   - sub_21910
 21970 219c3    83   - sub_21970
 219d0 21a2b    91   - sub_219d0
+21a30 21a83    83   - sub_21a30
+21a90 21aeb    91   - sub_21a90
+21af0 21b43    83   - sub_21af0
+21b50 21bb2    98   - sub_21b50
+21bc0 21c23    99   - sub_21bc0
+21c30 21c8b    91   - sub_21c30
 21c90 21cdb    75   3 sub_21c90
+21ce0 21d33    83   - sub_21ce0
+21d40 21d93    83   - sub_21d40
 21da0 21e6e   206   1 loadSoundDriver
 21e70 22130   704   1 initSound
 22130 22131     1   1 sub_22130
@@ -284,7 +294,8 @@
 22790 227ed    93  38 sub_22790
 227f0 2283b    75   1 sub_227f0
 22840 22971   305   2 sub_22840
-22980 22a71   241   - sub_22980
+22980 22a70   240   - sub_22980
+22a70 22a71     1   0 sub_22a70
 22a80 22ae0    96   - sub_22a80
 22ae0 22ae1     1   1 sub_22ae0
 
@@ -329,6 +340,7 @@
 25de0 25e3c    92  16 sub_25de0
 25e40 25f0e   206   5 sub_25e40
 25f10 25ffb   235   1 sub_25f10
+26000 26024    36   - sub_26000
 26030 26147   279   1 logicTargetHeading
 26150 262c8   376   1 logicTargetPitch
 262d0 26420   336   4 sub_262d0
@@ -519,7 +531,8 @@
 
 # 32d20 level
 32d20 3306f   847   3 readLevel
-33070 331ea   378   3 loadLevel
+33070 33090    32   3 loadLevel
+33090 331ea   346   0 startLevel
 331f0 33481   657   - writeLevel
 33490 334a3    19   - sub_33490
 
@@ -564,6 +577,8 @@
 36fe0 370e2   258   1 sub_36fe0
 370f0 3712f    63   - sub_370f0
 37130 3718b    91   - sub_37130
+37190 371eb    91   - sub_37190
+371f0 3724b    91   - sub_371f0
 37260 37409   425   2 drawElectric
 37410 37440    48   - sub_37410
 37440 3748c    76   - sub_37440
@@ -666,7 +681,7 @@
 # 40430 model
 40430 40431     1   2 sub_40430
 40440 40541   257  23 loadModel
-40550 405a5    85  15 sub_40550
+40550 405a5    85  17 sub_40550
 405b0 4097f   975  12 readModelVertices
 40a10 40ae0   208   3 modelStructSize
 40ae0 40b6f   143   3 sub_40ae0
@@ -798,7 +813,8 @@
 4d570 4d5bf    79   1 sub_4d570
 4d5c0 4d67b   187   1 sub_4d5c0
 4d680 4d738   184   1 sub_4d680
-4d740 4d781    65   - sub_4d740
+4d740 4d780    64   - sub_4d740
+4d780 4d781     1   0 sub_4d780
 4d790 4d8e1   337   2 sub_4d790
 4d8f0 4d92d    61   1 sub_4d8f0
 4d930 4d9e4   180   2 sub_4d930
@@ -809,7 +825,8 @@
 4deb0 4df44   148   1 sub_4deb0
 4df50 4e07b   299   1 sub_4df50
 4e0c0 4e412   850   2 sub_4e0c0
-4e420 4e6f3   723   - sub_4e420
+4e420 4e43b    27   - sub_4e420
+4e440 4e6f3   691   - sub_4e440
 4e700 4e720    32   - sub_4e700
 4e720 4e780    96   8 sub_4e720
 4e780 4e8f0   368   2 sub_4e780
@@ -882,7 +899,7 @@
 50dd0 50fbf   495  13 fwrite
 
 # 50fc0 clib_misc
-50fc0 50fe2    34  47 memset_
+50fc0 50fe2    34  55 memset_
 50fe2 51029    71   2 sub_50fe2
 51029 5117c   339   9 fseek
 51181 51186     5  49 IF@DATAN2
@@ -907,13 +924,13 @@
 51954 519df   139  12 fgetc
 519df 51a0e    47   2 __filbuf
 51a0e 51ac9   187   4 __fill_buffer
-51ac9 51af7    46  16 int386
+51ac9 51af7    46  24 int386
 51af7 51b11    26   1 fflush
 51b11 51b86   117  40 fgets
 51b86 51bb0    42   0 sub_51b86
 51bb0 51bb8     8   0 sub_51bb0
 51bb8 51bf4    60   1 vsscanf
-51bf4 51c19    37   2 fprintf
+51bf4 51c19    37   2 sscanf
 51c19 51cbb   162   8 ungetc
 51cbb 51ce0    37 145 fprintf_
 51ce0 51d0a    42   2 segread
@@ -1138,56 +1155,14 @@
 
 # Not reached as code: tables, constants, or assembly still to look at
 # 10001 10020    31
-# 1185e 11890    50
-# 1191e 11920     2
 # 13631 1371a   233
 # 1375c 13792    54
-# 1471e 14720     2
-# 1503e 15040     2
-# 152ce 152d0     2
-# 1596e 15970     2
-# 159be 159c0     2
-# 167fe 16800     2
-# 16c0e 16c10     2
-# 16c7e 16c80     2
-# 16cee 16cf0     2
-# 16dfe 16e00     2
-# 18ece 18ed0     2
-# 1932e 19330     2
-# 1c21e 1c220     2
-# 1cafe 1cb00     2
-# 1e91e 1e920     2
 # 1fb75 1fb80    11
-# 21a2e 21c90   610
-# 21cde 21da0   194
-# 2283e 22840     2
-# 22cbe 22cc0     2
-# 23dde 23de0     2
-# 25ffe 26030    50
-# 276fe 27700     2
 # 2a830 2a8f0   192
-# 2ac7e 2ac80     2
-# 2bd1e 2bd20     2
-# 2c80e 2c810     2
-# 2f6fe 2f700     2
-# 2fa3e 2fa40     2
 # 2fbc0 2fbd0    16
 # 30950 3095c    12
-# 310fe 31100     2
-# 3187e 31880     2
-# 3718e 3724c   190
-# 3b3fe 3b400     2
-# 3c1fe 3c200     2
-# 3cace 3cad0     2
-# 401ee 401f0     2
-# 41dce 41dd0     2
-# 41e5e 41e60     2
 # 4942d 49663   566
-# 4a12e 4a130     2
 # 4ccb0 4cd10    96
-# 4d67e 4d680     2
-# 4e43e 4e453    21
-# 4ee2e 4ee30     2
 # 4fcf0 4fd00    16
 # 4ff60 501f0   656
 # 50c33 50c41    14

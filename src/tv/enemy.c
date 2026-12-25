@@ -1,3 +1,4 @@
+/* wcc386 /4s /oe=20 /oatx /fpi87 /fp3 */
 #include "game.h"
 
 /* declared by address */
@@ -1035,6 +1036,15 @@ void sub_25f10(ENEMY *e, ENEMYTYPE *t)
         e->spin.y += frameTime / 4;
         e->spin.z += frameTime / 8;
     }
+}
+
+void sub_26000(ENEMY *e)
+{
+    if (e->state != 301) {
+        e->state = 300;
+        e->isNear = 1;
+    } else
+        e->isNear = 0;
 }
 
 /* Only turns left and right */
