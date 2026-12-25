@@ -247,9 +247,10 @@ int waitJoystickButton(void)
 
 void customizeButtons(void)
 {
-    char s[80];
-    int i, x, x2, y, key, chosen, button;
+    int i, x, y, key, chosen, button, column;
     void *picture;
+    char s[80];
+    int x2;
 
     chosen = 0;
     if (joystickActive < 3)
@@ -263,13 +264,12 @@ void customizeButtons(void)
             memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        i = screenWidth / 8;
-        x = i - 8;
-        x2 = i + 40;
+        column = screenWidth / 8;
+        x = column - 8;
+        x2 = column + 40;
         sprintf(s, "Use UP and DOWN to select.  ENTER to change");
         drawText(s, x, 56);
-        y = 72;
-        for (i = 0; i < joystickActionCount; i++) {
+        for (y = 72, i = 0; i < joystickActionCount; i++) {
             sprintf(s, "%s : %s", joystickActionNames[i], joystickButtonNames[*joystickActionButtons[i]]);
             if (i == chosen)
                 drawBrightText(s, x2, y);

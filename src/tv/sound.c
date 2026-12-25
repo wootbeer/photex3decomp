@@ -1,3 +1,4 @@
+/* wcc386 /4s /oatx /oe=17 /fpi87 /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
@@ -188,9 +189,10 @@ void loadSoundDriver(void)
 /* Starts the sound */
 void initSound(void)
 {
-    int n;
+    int *vector, n;
 
-    if (!*(int *)0x198 || *(int *)0x198 == -1)
+    vector = (int *)0x198;
+    if (!*vector || *vector == -1)
         fatalError("Sound driver not loaded!");
     setDpmiMode();
     loadSoundDriver();
@@ -208,11 +210,11 @@ void initSound(void)
         if (!mixBuffer)
             fatalError("Out of mixBuffer memory!");
     }
-    soundPhase = 0;
     digpakSound->speed = mixSpeed;
-    digpakSound->segment = soundBufferMemory.segment;
-    digpakSound->at = 0;
     *(int *)&digpakSound->pending = 0;
+    digpakSound->segment = soundBufferMemory.segment;
+    soundPhase = 0;
+    digpakSound->at = 0;
     digpakPending = pendingAddress();
     digpakSemaphore = (short *)semaphoreAddress();
     soundBufferHalf = mixSpeed / 8;

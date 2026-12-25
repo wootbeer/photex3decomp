@@ -480,16 +480,16 @@ void spawnEnemies(void)
 /* All enemies in a frame */
 void moveEnemies(void)
 {
+    ENEMY *e;
     int hit, i;
     PLACE o;
     ENEMYTYPE *t;
-    ENEMY *e;
 
     targetsLeft = 0;
     liveEnemyCount = 0;
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
-        t = &enemyTypes[e->type];
+        t = enemyTypes + e->type;
         e->alive = 0;
         if (e->health > 0) {
             if (t->isBoss && missionGoals[currentGoal].kind != 5 && !briefing)
@@ -499,7 +499,8 @@ void moveEnemies(void)
                 continue;
             if (!hit) {
                 runEnemyLogic(e);
-                switch (enemyTypes[e->type].logic) {
+                t = &enemyTypes[e->type];
+                switch (t->logic) {
                 case 1:
                 case 2:
                 case 4:
@@ -515,7 +516,8 @@ void moveEnemies(void)
                     targetsLeft++;
                 }
                 e->alive = 1;
-                liveEnemies[liveEnemyCount++] = e;
+                liveEnemies[liveEnemyCount] = e;
+                liveEnemyCount++;
             } else if (hit != 1 && e->state == 600)
                 e->health = 0;
         }
@@ -997,13 +999,12 @@ void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
 void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 {
     float dy;
-    int x;
+    int side, speed, x;
     float dx;
-    int up, away, turn, side, z, y;
+    int up, away, angle;
     float dz;
-    int n;
+    int turn, period, y, n, z;
     float d;
-    int angle, speed, period;
 
     if (!e->state)
         e->state = 200;
@@ -1093,8 +1094,8 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
                 fatalError("Bad hash");
             }
             e->aim.z = e->aim.x + angle & 65535;
-            y = t->hitRadius * 4;
-            if (groundHeight(e->at.z, e->at.x) + y > ship.y && up > 0)
+            n = t->hitRadius * 4;
+            if (groundHeight(e->at.z, e->at.x) + n > ship.y && up > 0)
                 up -= 0x3000;
             e->aim.x += up;
         }

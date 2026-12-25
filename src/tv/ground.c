@@ -208,18 +208,18 @@ void writeGround(char *heights, char *squares, char *name)
 
 void setSquareDetail(int x, int z, int a, int b, int c, int d, int e, int f)
 {
-    int n, m;
+    int m, n, k;
 
     c += a;
     d += b;
     e += a;
     f += b;
-    n = abs(a + c + e);
+    k = abs(a + c + e);
     m = abs(b + d + f);
-    if (n > m)
-        n = m / 2 + n;
+    if (k > m)
+        n = m / 2 + k;
     else
-        n = n / 2 + m;
+        n = k / 2 + m;
     n -= 5;
     if (n < 0)
         n = 0;
@@ -1001,58 +1001,59 @@ void drawGroundWithCeiling(void)
 /* Which way the ground looks */
 VEC groundNormal(unsigned x, unsigned z)
 {
-    int fx = (x & 0xfffff) >> 4, fz = (z & 0xfffff) >> 4;
-    int a, b, c, d;
-    int oddX, oddZ, x1, z1;
-    VEC v, n;
+    int fz, fx, a, z0, b, oddX, c, oddZ, x0, hc, d;
+    VEC v;
+    int x1, z1, ha, hb, hd;
+    VEC n;
 
+    fx = (x & 0xfffff) >> 4;
+    fz = (z & 0xfffff) >> 4;
     x >>= 20;
     z >>= 20;
     oddX = x & 1;
+    x0 = x & 255;
     oddZ = z & 1;
-    x &= 255;
-    z &= 255;
-    x1 = (x + 1) & 255;
-    z1 = (z + 1) & 255;
-    a = (x << 8) + z;
-    b = (x << 8) + z1;
+    z0 = z & 255;
+    x1 = (x0 + 1) & 255;
+    z1 = (z0 + 1) & 255;
+    a = (x0 << 8) + z0;
+    b = (x0 << 8) + z1;
     c = (x1 << 8) + z1;
-    d = (x1 << 8) + z;
+    d = (x1 << 8) + z0;
     if (oddX == oddZ) {
         if (fz > fx) {
-            a = groundHeights[a] << 7;
-            b = groundHeights[b] << 7;
-            c = groundHeights[c] << 7;
-            v.x = a - b;
+            ha = groundHeights[a] << 7;
+            hb = groundHeights[b] << 7;
+            hc = groundHeights[c] << 7;
+            v.x = ha - hb;
             v.y = 0x1000;
-            v.z = b - c;
+            v.z = hb - hc;
             n = v = unitVectorFloat(&v);
         } else {
-            a = groundHeights[a] << 7;
-            c = groundHeights[c] << 7;
-            d = groundHeights[d] << 7;
-            v.x = d - c;
+            ha = groundHeights[a] << 7;
+            hc = groundHeights[c] << 7;
+            hd = groundHeights[d] << 7;
+            v.x = hd - hc;
             v.y = 0x1000;
-            v.z = a - d;
+            v.z = ha - hd;
             n = v = unitVectorFloat(&v);
         }
     } else {
-        fz = 65536 - fz;
-        if (fz > fx) {
-            a = groundHeights[a] << 7;
-            b = groundHeights[b] << 7;
-            d = groundHeights[d] << 7;
-            v.x = a - b;
+        if (fx < 65536 - fz) {
+            ha = groundHeights[a] << 7;
+            hb = groundHeights[b] << 7;
+            hd = groundHeights[d] << 7;
+            v.x = ha - hb;
             v.y = 0x1000;
-            v.z = a - d;
+            v.z = ha - hd;
             n = v = unitVectorFloat(&v);
         } else {
-            b = groundHeights[b] << 7;
-            c = groundHeights[c] << 7;
-            d = groundHeights[d] << 7;
-            v.x = d - c;
+            hb = groundHeights[b] << 7;
+            hc = groundHeights[c] << 7;
+            hd = groundHeights[d] << 7;
+            v.x = hd - hc;
             v.y = 0x1000;
-            v.z = b - c;
+            v.z = hb - hc;
             n = v = unitVectorFloat(&v);
         }
     }
@@ -1062,10 +1063,13 @@ VEC groundNormal(unsigned x, unsigned z)
 VEC squareAt(int x, int z)
 {
     VEC v;
+    int y;
 
     v.x = (x & 0xfffffff) / 0x100000;
     v.z = (z & 0xfffffff) / 0x100000;
-    v.y = 0;
+    y = v.z;
+    y ^= v.z;
+    v.y = y;
     return v;
 }
 

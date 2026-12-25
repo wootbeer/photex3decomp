@@ -933,12 +933,11 @@ void askRestoreGame(void)
 /* Lets the player type a line no wider than width, with prefix before it */
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
+    int c, w, n;
     char t[256];
-    int n, c, w, most;
 
     n = strlen(s);
     waitNoKey();
-    most = width - 8;
     for (;;) {
         sprintf(t, "%s%s_   ", prefix, s);
         drawText(t, x, y);
@@ -955,9 +954,9 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
             s[n] = 0;
         }
         w = textWidth(s);
-        if ((c > 31) & (c < 128) & (w < most)) {
+        if ((c > 31) & (c < 128) & (w < width - 8)) {
+            s[n] = c;
             n++;
-            s[n - 1] = c;
             s[n] = 0;
         }
     }
@@ -1287,11 +1286,14 @@ void askClear(void)
 /* A picture in shades of one colour */
 void tintPicture(void *picture, int color)
 {
-    unsigned char *p = picture, t[256];
-    int i, v, r, g, b;
+    int r, g, i, b, v, n;
+    unsigned char t[256], *p;
 
     for (i = 0; i < 256; i++) {
-        v = currentPalette[i][0] * currentPalette[i][0] + currentPalette[i][1] * currentPalette[i][1] + currentPalette[i][2] * currentPalette[i][2];
+        r = currentPalette[i][0];
+        g = currentPalette[i][1];
+        b = currentPalette[i][2];
+        v = r * r + g * g + b * b;
         if (v > 0) {
             v = fixSqrt(v);
             if (v > 255)
@@ -1301,13 +1303,10 @@ void tintPicture(void *picture, int color)
         r = currentPalette[color][0] * v / 256;
         g = currentPalette[color][1] * v / 256;
         b = currentPalette[color][2] * v / 256;
-        r /= 16;
-        g /= 16;
-        b /= 16;
-        t[i] = lightTable[colorTable[(r << 10) + (g << 5) + b]];
+        t[i] = lightTable[colorTable[(r / 16 << 10) + (g / 16 << 5) + b / 16]];
     }
-    for (i = 0; i < screenWidth * screenHeight; i++) {
-        *p = t[*p];
-        p++;
-    }
+    n = screenWidth * screenHeight;
+    p = picture;
+    for (i = 0; i < n; i++)
+        p[i] = t[p[i]];
 }

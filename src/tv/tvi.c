@@ -37,21 +37,17 @@ extern char keys[128];
 /* Changes the screen's colours to those of the game's palette */
 void matchPalette(unsigned char *to)
 {
-    int i, n = 0, r, g, b;
-    unsigned c;
+    int i, r, n, g, b;
 
     for (i = 0; i < 256; i++) {
-        r = currentPalette[n] / 16;
-        g = currentPalette[n + 1] / 16;
-        b = currentPalette[n + 2] / 16;
-        c = colorTable[r * 1024 + g * 32 + b];
-        n += 3;
-        pictureColors[i] = lightTable[c];
+        r = currentPalette[i * 3];
+        g = currentPalette[i * 3 + 1];
+        b = currentPalette[i * 3 + 2];
+        pictureColors[i] = lightTable[colorTable[(r / 16 << 10) + (g / 16 << 5) + b / 16]];
     }
-    for (i = 0; i < screenWidth * screenHeight; i++) {
-        c = to[i];
-        to[i] = pictureColors[c];
-    }
+    n = screenWidth * screenHeight;
+    for (i = 0; i < n; i++)
+        to[i] = pictureColors[to[i]];
 }
 
 /* Shows a text, letter by letter, on a picture */
@@ -340,7 +336,7 @@ again:
 int playFilm(char *directory, char *name)
 {
     char s[80];
-    int i, count, last, now;
+    int i, count, now, last;
     FILE *f;
 
     setMenuScreen();
@@ -376,10 +372,10 @@ int playFilm(char *directory, char *name)
         feedFilmSound();
         i++;
         frameTime = 0;
-        do {
+        while (frameTime < 0x1111) {
             now = readTimer();
             frameTime = (now - last) * 10 / 182;
-        } while (frameTime < 0x1111);
+        }
         last = now;
     }
     fclose(f);

@@ -708,7 +708,7 @@ void checkFlyBys(void)
 void processNet(void)
 {
     struct { int kind, number; } answer;
-    int i, n, *packet;
+    int i, *packet, n;
 
     if (keys[38] && !typingMessage) {
         showMessage(lastMessage, 10 << 16);
@@ -740,10 +740,10 @@ void processNet(void)
         typedMessage[0] = 0;
     }
     trackPlayer();
-    for (i = 59, n = 1; i <= 68; i++, n++)
+    for (i = 59; i <= 68; i++)
         if (keys[i]) {
             keys[i] = 0;
-            sendRidicule(n);
+            sendRidicule(i - 58);
         }
     if (keys[31] && !typingMessage) {
         keys[31] = 0;

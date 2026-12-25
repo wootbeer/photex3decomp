@@ -143,8 +143,8 @@ void customizeKeyboard(void)
 /* A box with a frame, which makes darker or lighter what is under it */
 void drawShadedBox(int x, int y, int w, int h, int light, int color)
 {
-    int i, j, c;
     unsigned char *p;
+    int i, j, c;
 
     for (j = 0; j <= h; j++) {
         p = rows[y + j] + x;
@@ -156,15 +156,19 @@ void drawShadedBox(int x, int y, int w, int h, int light, int color)
     if (menuTitle) {
         for (i = 0; i < 25; i++)
             memset(rows[y + i] + x, 100, w + 1);
-        memset(rows[y + 25] + x, lightTable[color], w + 1);
+        c = lightTable[color];
+        i = y + 25;
+        p = rows[i] + x;
+        memset(p, c, w + 1);
     }
     c = lightTable[color];
     memset(rows[y - 1] + x - 1, c, w + 2);
-    memset(rows[y + h + 1] + x - 1, c, w + 2);
-    for (j = y - 1; j <= y + h + 1; j++) {
-        p = rows[j] + x;
-        p[-1] = c;
-        p[w + 1] = c;
+    p = rows[y + h + 1];
+    memset(p + x - 1, c, w + 2);
+    for (j = -1; j <= h + 1; j++) {
+        p = rows[y + j];
+        p[x - 1] = c;
+        p[x + w + 1] = c;
     }
 }
 
@@ -934,8 +938,8 @@ void runMenus(void)
     FUNCTION f;
 
     loadMenuBackground("title.raw");
-    menuPage = 1;
     menuChoice = 0;
+    menuPage = 1;
     loadMod("sex.mod");
     startMusic();
     setWindow(0, 0, screenWidth, screenHeight);
@@ -953,7 +957,7 @@ void runMenus(void)
         else
             clearFrame();
         f = runMenuPage();
-        if (menuPage != page || menuChoice != chosen) {
+        if (page != menuPage || chosen != menuChoice) {
             menuIdleLimit = 0x1e0000;
             idle = 0;
         }
@@ -998,8 +1002,8 @@ again:
             menuBackground = 0;
             stopMusic();
             loadDemo(name);
-            demoRecording = 0;
             attractMode = 1;
+            demoRecording = 0;
             demoPlaying = 1;
             playLevel(demoLevel);
             waitNoKey();
@@ -1042,11 +1046,11 @@ again:
             goto again;
         }
         if (keys[29] && keys[38]) {
-            keys[38] = 0;
             music = musicFlag;
             sound = soundFlag;
             musicFlag = 0;
             soundFlag = 0;
+            keys[38] = 0;
             stopMusic();
             initLevels();
             musicFlag = music;

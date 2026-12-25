@@ -175,7 +175,11 @@ def same_table(module, segment, table, start, exe, there, at, symbols):
             else symbols.get(target) for s, o, n, relative, target in module.fixups if s == segment and table <= o < start}
     if table not in ours:                   # a constant, with what is between it and the function
         gone = exe.code[0]
-        return at - there == start - table and bytes(code[table:start]) == bytes(exe.code[1][there - gone:at - gone])
+        between, theirs = bytearray(code[table:start]), bytearray(exe.code[1][there - gone:at - gone])
+        for s, o, size, _, _ in module.fixups:  # another function's, compared with it
+            if s == segment and table <= o < start:
+                between[o - table:o - table + size] = theirs[o - table:o - table + size] = bytes(size)
+        return bytes(between) == bytes(theirs)
     n = 0
     while table + 4 * n in ours:
         if exe.fixups.get(there + 4 * n) != ours[table + 4 * n]:

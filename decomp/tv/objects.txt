@@ -11,7 +11,8 @@
 1cbf0 matrix
 1e3f0 object
 1efd0 video
-1f640 main_mod
+1f640 main
+1fb70 mod
 218e0 sound_init
 22a80 sound_tick
 22af0 joystick

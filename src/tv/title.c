@@ -52,8 +52,8 @@ extern char cdRomPath[], textLines[][60], *creditLines[54];
 /* Lets the player type a line of at most max characters after the question */
 void editLine(char *s, int max, int x, int y, char *question)
 {
-    int n, c;
     char t[256];
+    int n, c;
 
     *s = 0;
     waitNoKey();
@@ -62,7 +62,7 @@ void editLine(char *s, int max, int x, int y, char *question)
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
-        c = readKey() & 255;
+        c = (unsigned char)readKey();
         if (c == 13)
             break;
         if (c == 27) {
@@ -73,9 +73,9 @@ void editLine(char *s, int max, int x, int y, char *question)
             n--;
             s[n] = 0;
         }
-        if ((c > 31) & (c < 128) & (n < max)) {
+        if (c > 31 & c < 128 & n < max) {
+            s[n] = c;
             n++;
-            s[n - 1] = c;
             s[n] = 0;
         }
     }
@@ -248,17 +248,11 @@ void showMissionComplete(void)
 /* The credits roll. A line can begin with i for a bright one, or give a name and what it is between quotes */
 void showCredits(void)
 {
-    int passed;
-    char name[40];
+    int passed, time, top, i, x, speed;
+    char s[80], nick[40], name[40];
     unsigned char *picture;
-    int time;
     FILE *f;
-    int top, i, y;
     char *p;
-    int x;
-    char s[80];
-    int speed, now;
-    char nick[40];
 
     passed = 0;
     speed = 0x2000;
@@ -279,23 +273,21 @@ void showCredits(void)
     top = screenHeight;
     for (;;) {
         memcpy(frameBuffer, picture, 64000);
-        y = top;
         for (i = 0; i < 54; i++) {
             x = (screenWidth - textWidth(creditLines[i])) / 2;
             strcpy(s, creditLines[i]);
             p = strchr(s, '^');
             if (p) {
                 *p = 0;
-                p++;
                 strcpy(name, s);
+                p++;
                 sprintf(nick, "\"%s\"", p);
-                drawClearText(name, screenWidth / 4 - screenWidth / 8, y);
-                drawClearText(nick, screenWidth - screenWidth / 4 - screenWidth / 8, y);
+                drawClearText(name, screenWidth / 4 - screenWidth / 8, top + i * 16);
+                drawClearText(nick, screenWidth - screenWidth / 4 - screenWidth / 8, top + i * 16);
             } else if ((int)*creditLines[i] == 'i')
-                drawBrightText(creditLines[i] + 1, x, y);
+                drawBrightText(creditLines[i] + 1, x, top + i * 16);
             else
-                drawClearText(creditLines[i], x, y);
-            y += 16;
+                drawClearText(creditLines[i], x, top + i * 16);
         }
         memcpy(frameBuffer, picture, 2560);
         memcpy(frameBuffer + 61440, picture + 61440, 2560);
@@ -305,11 +297,11 @@ void showCredits(void)
             top--;
         }
         flipFrame();
-        now = readTimer();
-        frameTime = (now - time) / 18;
+        i = readTimer();
+        frameTime = (i - time) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
-        time = now;
+        time = i;
         if (keyWaiting())
             readKey();
         if (keys[1] || top < -864)

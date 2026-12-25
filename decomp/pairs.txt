@@ -191,7 +191,7 @@
  1daf0 4328f0      - distance
  1db70 432970 42b9d0 fixSqrt
  1dc30 432a10      - unitVector
- 1dcb0 432b10      - unitVectorFloat
+ 1dcb0 432b10 42bb80 unitVectorFloat
  1dd20 432c10 42bc40 pushMatrixToward
  1e3f0 445de0 42f4c0 initObjects
  1e400 445e00 42f4e0 resetObjects
@@ -368,7 +368,7 @@
  2dbe0 425e70 482b80 selectSaveSlot
  2e060 4263b0 482fc0 selectMission
  2e640 426890 4834c0 newGame
- 2e740 4269b0      - playSavedGame
+ 2e740 4269b0 483670 playSavedGame
  2e800 426ab0 483740 askRestoreGame
  2e870 426b30      - writeSave
  2e950 426ce0 483870 editDescription

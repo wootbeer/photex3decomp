@@ -19,10 +19,10 @@ The compiler
   the game's own (`writePcx` and those before it) or a few bytes long.
 - 10.0b has not been tried. Nothing seen so far asks for it.
 
-The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `game.c` and `title.c` and `/oe=22` for `tunnel.c` (their first line says so).
+The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `enemy.c`, `game.c` and `title.c`, `/oe=22` for `tunnel.c` and `/oe=17` for `sound.c` (their first line says so).
 
 - Not `/on`: it turns every division by a constant into a multiplication; the game does so for powers of two only.
-- `/oe`, the size of the functions copied into their callers: 14 is too little for `sound.c`, 18 too much for `net.c`; `game.c` and `title.c` need 18 and 20 at least, `tunnel.c` 21, and nothing in them tells 20 from 22.
+- `/oe`, the size of the functions copied into their callers: 16 is too little for `sound.c`, 18 too much for `net.c`; `game.c` and `title.c` need 18 and 20 at least, `tunnel.c` 21, and nothing in them tells 20 from 22.
 - The names count: where the compiler puts variables on the stack can change with the name of a function or a variable, even
   with one from another function. The same source always gives the same code. So a function that differs only in the places
   on the stack may need nothing but other names of its variables, and a change of names has to be compared like any other.
@@ -40,9 +40,17 @@ What the code shows of the options:
   `moveWeapons` runs on into `addFlashes`, and `initLightTables`, `initStars` and `drawCompassOnly` into empty functions. Such functions can
   only match with their neighbours in the same file, in the same order.
 - A loop over a table by `p[i]`, where `p` is a local that holds its address, compares with the table's end; `p++` keeps `i`.
+- `while (i < n) { ...; i++; }` has the padding before the `i++`; a `for` does not.
+- `top + i * 16` written in a loop loads its start after the loop's test; a variable of its own that runs along, before it.
+- For a loop over a whole picture: the count in a local first (`n = screenWidth * screenHeight`), then `to[i] = t[to[i]]`.
+- A fixed address read twice needs a local pointer to it.
+- In `a != b` the order decides which one is loaded. So does a new variable (`x = x0 & 255`) in place of the parameter.
+- Where the game has a copy of a function and ours calls it, `/oe` of that file is too small.
 
 Object files
 ------------
+`main` and `mod` meet without a gap: the constant at 1fb70 is where the code of a file begins, so `mod.c` is a file too.
+
 WLINK fills up to the next object file with zeros, the compiler with `lea` and `mov`. That shows 54 borders, so 55
 object files; the CD and shareware versions agree on the first 53 borders, all of the game itself. One that happens to
 end at 16 bytes is not seen, so a "file" in `objects.txt` can still be two. The strings of each lie in the data
