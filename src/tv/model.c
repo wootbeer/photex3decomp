@@ -1,15 +1,27 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cd0;
-void lowMemoryNoMusic();
+extern int D_64cd0, D_64e08;
+int lowMemoryNoMusic();
 int sub_157c0();
 void sub_17270();
 void sub_1cd00();
 int sub_2af10();
 
-typedef struct { int unknown[9], size, unknown2[3]; } BOX;
+/* What a model fills, from its middle; size: the distance of its farthest corner */
+typedef struct { VEC low, high, middle; int size; VEC half; } BOX;
 BOX readModelVertices(int *);
+unsigned modelStructSize(int *);
+int *loadPartialModel(char *name, int size);
+void sub_40550(int *);
+void sub_40c60(), sub_40de0();
+
+/* A model that moves: the places of its corners at up to 16 moments */
+typedef struct {
+    int kind, size, count, length, time, *model;
+    char names[16][16];
+    int *frames[16];
+} KEYFRAMES;
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
@@ -68,7 +80,7 @@ void sub_40550(int *p)
 }
 
 /* How long a command of a model is */
-int modelStructSize(int *p)
+unsigned modelStructSize(int *p)
 {
     switch (p[0]) {
     case 0:
@@ -123,6 +135,85 @@ int modelStructSize(int *p)
         fatalError("Bad MRGL type");
         return 4;
     }
+}
+
+BOX readModelVertices(int *model)
+{
+    char s[80];
+    BOX box;
+    float x, y, z;
+    int minX, minY, minZ, maxX, maxY, maxZ;
+    int i, scale, *p, *m;
+    VEC *v;
+
+    if (model[0] == 32) {
+        m = loadModel((char *)(model + 6));
+        box = readModelVertices(m);
+        sub_40550(m);
+        return box;
+    }
+    p = model + 2;
+    v = (VEC *)(model + 5);
+    if (model[0] != 20)
+        fatalError("Unable to read magnify!");
+    scale = 0x7fffffff / model[1] * 2;
+    if (p[0] != 2) {
+        sprintf(s, "Unable to read verticies in model!");
+        fatalError(s);
+    }
+    maxX = 0x80000000;
+    maxY = 0x80000000;
+    maxZ = 0x80000000;
+    minX = 0x7fffffff;
+    minY = 0x7fffffff;
+    minZ = 0x7fffffff;
+    x = 0;
+    y = 0;
+    z = 0;
+    for (i = 0; i < p[2]; i++) {
+        if (v->x > maxX)
+            maxX = v->x;
+        if (v->y > maxY)
+            maxY = v->y;
+        if (v->z > maxZ)
+            maxZ = v->z;
+        if (v->x < minX)
+            minX = v->x;
+        if (v->y < minY)
+            minY = v->y;
+        if (v->z < minZ)
+            minZ = v->z;
+        x += v->x;
+        y += v->y;
+        z += v->z;
+        v++;
+    }
+    box.high.x = fixMul(maxX, scale);
+    box.high.y = fixMul(maxY, scale);
+    box.high.z = fixMul(maxZ, scale);
+    box.low.x = fixMul(minX, scale);
+    box.low.y = fixMul(minY, scale);
+    box.low.z = fixMul(minZ, scale);
+    x /= p[2];
+    y /= p[2];
+    z /= p[2];
+    box.middle.x = fixMul(x, scale);
+    box.middle.y = fixMul(y, scale);
+    box.middle.z = fixMul(z, scale);
+    box.half.x = abs(box.high.x);
+    if (box.half.x < abs(box.low.x))
+        box.half.x = abs(box.low.x);
+    box.half.y = abs(box.high.y);
+    if (box.half.y < abs(box.low.y))
+        box.half.y = abs(box.low.y);
+    box.half.z = abs(box.high.z);
+    if (box.half.z < abs(box.low.z))
+        box.half.z = abs(box.low.z);
+    x = box.half.x;
+    y = box.half.y;
+    z = box.half.z;
+    box.size = sqrt(x * x + y * y + z * z);
+    return box;
 }
 
 /* Draws a model alone, from a distance that suits its size */
@@ -243,4 +334,99 @@ void sub_40de0(VEC *vertices, POLYGON *f)
     f->normal.y = y;
     f->normal.z = z;
     f->distance = a->x * x + a->y * y + a->z * z;
+}
+
+/* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
+int *loadKeyframe(KEYFRAMES *k)
+{
+    int size, i, j, t, n, next, after, before, f, scale;
+    int a, b, c, d, *p, *q, *m;
+    VEC *v, *to, *v0, *v1, *v2, *v3;
+    float u, u2, u3;
+
+    if (!k->model) {
+        k->model = loadModel(k->names[0]);
+        size = modelStructSize(k->model);
+        size += modelStructSize((int *)((char *)k->model + size));
+        for (i = 0; i < k->count; i++)
+            if (!k->frames[i])
+                k->frames[i] = loadPartialModel(k->names[i], size);
+        p = k->model + 2;
+        for (i = 0; i < k->count; i++) {
+            q = k->frames[i] + 2;
+            if (q[0] != 2)
+                fatalError("Bad key frame");
+            if (p[2] != q[2])
+                fatalError("Key frame vertex mismatch");
+        }
+        m = k->model;
+        for (i = 0; i < k->count; i++)
+            if (m[1] != k->frames[i][1]) {
+                scale = fixDiv(m[1], k->frames[i][1]);
+                q = k->frames[i] + 2;
+                v = (VEC *)(k->frames[i] + 5);
+                for (j = 0; j < q[2]; j++) {
+                    v->x = fixMul(v->x, scale);
+                    v->y = fixMul(v->y, scale);
+                    v->z = fixMul(v->z, scale);
+                    v++;
+                }
+            }
+    }
+    k->time = D_64e08 % (k->count * k->length);
+    t = fixDiv(k->time, k->length);
+    n = t >> 16;
+    f = t & 65535;
+    next = n + 1;
+    if (next >= k->count)
+        next = 0;
+    after = next + 1;
+    if (after >= k->count)
+        after = 0;
+    before = n - 1;
+    if (before < 0)
+        before = k->count - 1;
+    p = k->model + 2;
+    if (p[0] != 2)
+        fatalError("Bad keyframe 1");
+    u = f * (1 / 65536.0);
+    u2 = u * u;
+    u3 = u2 * u;
+    a = (-0.5f * u3 + u2 - 0.5f * u) * 65536.0;
+    b = (1.5f * u3 + -2.5f * u2 + 1) * 65536.0;
+    c = (2.0f * u2 + -1.5f * u3 + 0.5f * u) * 65536.0;
+    d = (0.5f * u3 - 0.5f * u2) * 65536.0;
+    to = (VEC *)(k->model + 5);
+    v1 = (VEC *)(k->frames[n] + 5);
+    v2 = (VEC *)(k->frames[next] + 5);
+    v3 = (VEC *)(k->frames[after] + 5);
+    v0 = (VEC *)(k->frames[before] + 5);
+    for (i = 0; i < p[2]; i++) {
+        to->x = fixMul(v0->x, a) + fixMul(v1->x, b) + fixMul(v2->x, c) + fixMul(v3->x, d);
+        to->y = fixMul(v0->y, a) + fixMul(v1->y, b) + fixMul(v2->y, c) + fixMul(v3->y, d);
+        to->z = fixMul(v0->z, a) + fixMul(v1->z, b) + fixMul(v2->z, c) + fixMul(v3->z, d);
+        v0++;
+        v1++;
+        v2++;
+        v3++;
+        to++;
+    }
+    q = (int *)to;
+    if (q[0] != 23)
+        fatalError("ZBP not found!");
+    q += 3;
+    v = (VEC *)(k->model + 5);
+    do {
+        switch (q[0]) {
+        case 24:
+            sub_40de0(v, q);
+            break;
+        case 25:
+            sub_40c60(v, q);
+            break;
+        }
+        q += modelStructSize(q) / 4;
+    } while (q[0]);
+    sub_17270(k->model);
+    return (int *)(k + 1);
 }

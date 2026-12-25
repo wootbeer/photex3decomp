@@ -738,10 +738,11 @@ void sub_3caf0(int x, int z, int cameraX, int cameraZ)
 /* A square of the ceiling: the ground upside down */
 void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
 {
-    FACE face;
-    int tile, at[4];
+    int oddZ, a, b;
     VEC p;
-    int scale[2], i, dx, dz, a, b, c, d;
+    int dz;
+    FACE face;
+    int i, scale[2], oddX, at[4], d, dx, c;
 
     at[1] = x << 20;
     at[2] = 0x7f8000;
@@ -749,10 +750,10 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
     sub_157c0(at);
     dx = x - cameraX;
     dz = z - cameraZ;
-    scale[1] = 0x4000;
-    sub_16510(scale);
     x &= 255;
     z &= 255;
+    scale[1] = 0x4000;
+    sub_16510(scale);
     a = D_104e2c[(z << 8) + x];
     b = D_104e2c[(z << 8) + (x + 1 & 255)];
     c = D_104e2c[((z + 1 & 255) << 8) + (x + 1 & 255)];
@@ -784,7 +785,9 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
     i = D_104e24[(z << 8) + x + 10];
     sub_107a0(&D_1033ac[i]);
     sub_3bc20(x, z);
-    if ((x & 1) == (z & 1)) {
+    oddX = x & 1;
+    oddZ = z & 1;
+    if (oddX == oddZ) {
         if (a | b | c) {
             face.count = 3;
             face.normal.x = -(a - b) << 5;
@@ -841,9 +844,12 @@ void sub_3d0a0(int x, int z, int cameraX, int cameraZ)
             face.corner[1] = 2;
             face.corner[2] = 3;
             sub_3bb50(dx, dz, dx, dz, 1, 1, 0, 1);
-            if (!D_64d40 && !D_104e1c)
-                sub_16f90(&face);
-            else
+            if (!D_64d40) {
+                if (D_104e1c)
+                    sub_17050(&face);
+                else
+                    sub_16f90(&face);
+            } else
                 sub_17050(&face);
         }
     }

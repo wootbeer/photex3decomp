@@ -192,6 +192,81 @@ int *sub_15bd0(int *p)
     return p + 6 + p[1];
 }
 
+/* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
+int *sub_15c20(int *p)
+{
+    int oldX, oldY, oldZ, oldA, oldB, sinB, old01, old02, old10, old11, old12, old20, oldC, old21;
+    int old22, x, y, z, sinP, cosP, r11, cosB, sinH, cosH, r00, old00, r01, r02, r10, r12, r20;
+    int r21, r22;
+
+    oldX = viewX;
+    oldY = viewY;
+    oldZ = viewZ;
+    oldA = viewA;
+    oldB = viewB;
+    oldC = viewC;
+    old00 = m00;
+    old01 = m01;
+    old02 = m02;
+    old10 = m10;
+    old11 = m11;
+    old12 = m12;
+    old20 = m20;
+    old21 = m21;
+    old22 = m22;
+    x = oldX - p[5];
+    y = oldY - p[6];
+    z = oldZ - p[7];
+    sinP = fixSin(p[2]);
+    cosP = fixCos(p[2]);
+    sinB = fixSin(p[3]);
+    cosB = fixCos(p[3]);
+    sinH = fixSin(p[4]);
+    cosH = fixCos(p[4]);
+    r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    r02 = fixMul(sinH, cosP);
+    r10 = fixMul(sinB, cosP);
+    r11 = fixMul(cosB, cosP);
+    r12 = sinP;
+    r12 = -r12;
+    r20 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    r21 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    r22 = fixMul(cosH, cosP);
+    viewX = fixMul(x, r00) + fixMul(y, r10) + fixMul(z, r20);
+    viewY = fixMul(x, r01) + fixMul(y, r11) + fixMul(z, r21);
+    viewZ = fixMul(x, r02) + fixMul(y, r12) + fixMul(z, r22);
+    viewA = fixMul(oldA, r00) + fixMul(oldB, r10) + fixMul(oldC, r20);
+    viewB = fixMul(oldA, r01) + fixMul(oldB, r11) + fixMul(oldC, r21);
+    viewC = fixMul(oldA, r02) + fixMul(oldB, r12) + fixMul(oldC, r22);
+    m00 = fixMul(r00, old00) + fixMul(r10, old10) + fixMul(r20, old20);
+    m01 = fixMul(r00, old01) + fixMul(r10, old11) + fixMul(r20, old21);
+    m02 = fixMul(r00, old02) + fixMul(r10, old12) + fixMul(r20, old22);
+    m10 = fixMul(r01, old00) + fixMul(r11, old10) + fixMul(r21, old20);
+    m11 = fixMul(r01, old01) + fixMul(r11, old11) + fixMul(r21, old21);
+    m12 = fixMul(r01, old02) + fixMul(r11, old12) + fixMul(r21, old22);
+    m20 = fixMul(r02, old00) + fixMul(r12, old10) + fixMul(r22, old20);
+    m21 = fixMul(r02, old01) + fixMul(r12, old11) + fixMul(r22, old21);
+    m22 = fixMul(r02, old02) + fixMul(r12, old12) + fixMul(r22, old22);
+    sub_17270((int *)((char *)p + p[1]));
+    m00 = old00;
+    m01 = old01;
+    m02 = old02;
+    m10 = old10;
+    m11 = old11;
+    m12 = old12;
+    m20 = old20;
+    m21 = old21;
+    m22 = old22;
+    viewX = oldX;
+    viewY = oldY;
+    viewZ = oldZ;
+    viewA = oldA;
+    viewB = oldB;
+    viewC = oldC;
+    return p + 8;
+}
+
 int *sub_16200(int *p)
 {
     D_7cfb4 = p[1];

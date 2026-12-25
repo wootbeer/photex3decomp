@@ -160,6 +160,130 @@ void popMatrix(void)
     viewC = sViewC[matrixDepth];
 }
 
+/* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
+void sub_1d220(int pitch, int bank, int heading, int atX, int atY, int atZ)
+{
+    int cosH, sinB, x, y, z, sinP, cosP, cosB, r00, r01, r02, sinH, r21, r10, r11, r22, r20, r12;
+
+    sViewX[matrixDepth] = viewX;
+    sViewY[matrixDepth] = viewY;
+    sViewZ[matrixDepth] = viewZ;
+    sViewA[matrixDepth] = viewA;
+    sViewB[matrixDepth] = viewB;
+    sViewC[matrixDepth] = viewC;
+    s00[matrixDepth] = m00;
+    s01[matrixDepth] = m01;
+    s02[matrixDepth] = m02;
+    s10[matrixDepth] = m10;
+    s11[matrixDepth] = m11;
+    s12[matrixDepth] = m12;
+    s20[matrixDepth] = m20;
+    s21[matrixDepth] = m21;
+    s22[matrixDepth] = m22;
+    x = viewX - atX;
+    y = viewY - atY;
+    z = viewZ - atZ;
+    sinP = fixSin(pitch);
+    cosP = fixCos(pitch);
+    sinB = fixSin(bank);
+    cosB = fixCos(bank);
+    sinH = fixSin(heading);
+    cosH = fixCos(heading);
+    r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    r02 = fixMul(sinH, cosP);
+    r10 = fixMul(sinB, cosP);
+    r11 = fixMul(cosB, cosP);
+    r12 = sinP;
+    r12 = -r12;
+    r20 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    r21 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    r22 = fixMul(cosH, cosP);
+    viewX = fixMul(x, r00) + fixMul(y, r10) + fixMul(z, r20);
+    viewY = fixMul(x, r01) + fixMul(y, r11) + fixMul(z, r21);
+    viewZ = fixMul(x, r02) + fixMul(y, r12) + fixMul(z, r22);
+    viewA = fixMul(sViewA[matrixDepth], r00) + fixMul(sViewB[matrixDepth], r10) + fixMul(sViewC[matrixDepth], r20);
+    viewB = fixMul(sViewA[matrixDepth], r01) + fixMul(sViewB[matrixDepth], r11) + fixMul(sViewC[matrixDepth], r21);
+    viewC = fixMul(sViewA[matrixDepth], r02) + fixMul(sViewB[matrixDepth], r12) + fixMul(sViewC[matrixDepth], r22);
+    m00 = fixMul(r00, s00[matrixDepth]) + fixMul(r10, s10[matrixDepth]) + fixMul(r20, s20[matrixDepth]);
+    m01 = fixMul(r00, s01[matrixDepth]) + fixMul(r10, s11[matrixDepth]) + fixMul(r20, s21[matrixDepth]);
+    m02 = fixMul(r00, s02[matrixDepth]) + fixMul(r10, s12[matrixDepth]) + fixMul(r20, s22[matrixDepth]);
+    m10 = fixMul(r01, s00[matrixDepth]) + fixMul(r11, s10[matrixDepth]) + fixMul(r21, s20[matrixDepth]);
+    m11 = fixMul(r01, s01[matrixDepth]) + fixMul(r11, s11[matrixDepth]) + fixMul(r21, s21[matrixDepth]);
+    m12 = fixMul(r01, s02[matrixDepth]) + fixMul(r11, s12[matrixDepth]) + fixMul(r21, s22[matrixDepth]);
+    m20 = fixMul(r02, s00[matrixDepth]) + fixMul(r12, s10[matrixDepth]) + fixMul(r22, s20[matrixDepth]);
+    m21 = fixMul(r02, s01[matrixDepth]) + fixMul(r12, s11[matrixDepth]) + fixMul(r22, s21[matrixDepth]);
+    m22 = fixMul(r02, s02[matrixDepth]) + fixMul(r12, s12[matrixDepth]) + fixMul(r22, s22[matrixDepth]);
+    matrixDepth++;
+    if (matrixDepth > 9)
+        fatalError("Matrix unbalance");
+}
+
+/* Saves the camera's place and turns it so that the direction x, y, z is ahead */
+void sub_1dd20(int dirX, int dirY, int dirZ)
+{
+    int y, z, pitch, heading, r20, cosP, sinB, cosB, sinH, r22, x, cosH, r00, r02, r10, r11, r12;
+    int r01, r21, sinP;
+    double e, d;
+
+    d = dirZ;
+    e = dirX;
+    sViewX[matrixDepth] = viewX;
+    sViewY[matrixDepth] = viewY;
+    sViewZ[matrixDepth] = viewZ;
+    sViewA[matrixDepth] = viewA;
+    sViewB[matrixDepth] = viewB;
+    sViewC[matrixDepth] = viewC;
+    s00[matrixDepth] = m00;
+    s01[matrixDepth] = m01;
+    s02[matrixDepth] = m02;
+    s10[matrixDepth] = m10;
+    s11[matrixDepth] = m11;
+    s12[matrixDepth] = m12;
+    s20[matrixDepth] = m20;
+    s21[matrixDepth] = m21;
+    s22[matrixDepth] = m22;
+    heading = atan2(e, d) / 3.1415926535 * 32768.0;
+    pitch = -atan2(dirY, d) / 3.1415926535 * 32768.0;
+    x = viewX;
+    y = viewY;
+    z = viewZ;
+    sinP = fixSin(pitch);
+    cosP = fixCos(pitch);
+    sinB = fixSin(0);
+    cosB = fixCos(0);
+    sinH = fixSin(heading);
+    cosH = fixCos(heading);
+    r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    r02 = fixMul(sinH, cosP);
+    r10 = fixMul(sinB, cosP);
+    r11 = fixMul(cosB, cosP);
+    r12 = sinP;
+    r12 = -r12;
+    r20 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    r21 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    r22 = fixMul(cosH, cosP);
+    viewX = fixMul(x, r00) + fixMul(y, r10) + fixMul(z, r20);
+    viewY = fixMul(x, r01) + fixMul(y, r11) + fixMul(z, r21);
+    viewZ = fixMul(x, r02) + fixMul(y, r12) + fixMul(z, r22);
+    viewA = fixMul(sViewA[matrixDepth], r00) + fixMul(sViewB[matrixDepth], r10) + fixMul(sViewC[matrixDepth], r20);
+    viewB = fixMul(sViewA[matrixDepth], r01) + fixMul(sViewB[matrixDepth], r11) + fixMul(sViewC[matrixDepth], r21);
+    viewC = fixMul(sViewA[matrixDepth], r02) + fixMul(sViewB[matrixDepth], r12) + fixMul(sViewC[matrixDepth], r22);
+    m00 = fixMul(r00, s00[matrixDepth]) + fixMul(r10, s10[matrixDepth]) + fixMul(r20, s20[matrixDepth]);
+    m01 = fixMul(r00, s01[matrixDepth]) + fixMul(r10, s11[matrixDepth]) + fixMul(r20, s21[matrixDepth]);
+    m02 = fixMul(r00, s02[matrixDepth]) + fixMul(r10, s12[matrixDepth]) + fixMul(r20, s22[matrixDepth]);
+    m10 = fixMul(r01, s00[matrixDepth]) + fixMul(r11, s10[matrixDepth]) + fixMul(r21, s20[matrixDepth]);
+    m11 = fixMul(r01, s01[matrixDepth]) + fixMul(r11, s11[matrixDepth]) + fixMul(r21, s21[matrixDepth]);
+    m12 = fixMul(r01, s02[matrixDepth]) + fixMul(r11, s12[matrixDepth]) + fixMul(r21, s22[matrixDepth]);
+    m20 = fixMul(r02, s00[matrixDepth]) + fixMul(r12, s10[matrixDepth]) + fixMul(r22, s20[matrixDepth]);
+    m21 = fixMul(r02, s01[matrixDepth]) + fixMul(r12, s11[matrixDepth]) + fixMul(r22, s21[matrixDepth]);
+    m22 = fixMul(r02, s02[matrixDepth]) + fixMul(r12, s12[matrixDepth]) + fixMul(r22, s22[matrixDepth]);
+    matrixDepth++;
+    if (matrixDepth > 9)
+        fatalError("Matrix unbalance");
+}
+
 int distance(int x1, int y1, int z1, int x2, int y2, int z2)
 {
     float x = ((x1 << 4) - (x2 << 4)) >> 4;

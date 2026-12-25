@@ -14,7 +14,10 @@ void sub_40550();
 
 typedef struct { int unknown[13]; } BOX;
 extern BOX D_1065bc;
-extern struct { VEC at; int kind, unknown10[20]; struct GOAL { int unknown; char mod[40]; } goal; char unknown8c[24]; } D_105124[];
+/* The list of a kind 0 begins where the name of the goal's music is */
+typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
+#define GOAL_MOD(goal) ((char *)(goal)->list)
+extern struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } D_105124[];
 extern char D_1065a4[20], D_e36b0[40];
 extern int *D_1065f0;
 BOX readModelVertices(int *);
@@ -22,7 +25,15 @@ BOX readModelVertices(int *);
 /* What follows the name of a place depends on its kind */
 typedef struct { VEC at; int kind; char name[80]; int count, list[4], count2, list2[11]; } ORDER;
 
-extern struct { VEC at; int unknown[42]; } *D_68158;
+typedef struct { VEC at; int pitch, bank, heading, type, health, unknown20, full, unknown28[15], state, unknown68[19]; } ENEMY;
+extern ENEMY *D_68158;
+extern struct { int unknown[2], size, unknown0c[142]; } *D_68154;
+extern struct { int have, unknown; } D_a7a10[23];
+extern struct { int unknown[2], x, y, unknown10[141]; } D_f2d34[];
+extern int D_ad970, D_64d48, D_64d60, D_64cf0, D_64d34, D_7cfb8, D_7cee8, D_1065f4;
+extern unsigned char D_7ce75;
+extern char *D_67890[], D_1050d4[], D_1050fc[];
+void sub_1cb00();
 
 void loadJumpPoint(void)
 {
@@ -175,16 +186,16 @@ void writeNav(char *name)
 void warnMissionGoal(void)
 {
     VEC at;
-    struct GOAL *p;
+    GOAL *p;
 
     D_1065f8++;
     sub_23de0();
     if (D_105124[D_1065f8].kind == 5) {
         p = &D_105124[D_1065f8].goal;
-        if (strcmp(D_e36b0, p->mod)) {
+        if (strcmp(D_e36b0, GOAL_MOD(p))) {
             strcpy(D_1065a4, D_e36b0);
-            strcpy(D_e36b0, p->mod);
-            loadMod(p->mod);
+            strcpy(D_e36b0, GOAL_MOD(p));
+            loadMod(GOAL_MOD(p));
             sub_20100();
         } else
             D_1065a4[0] = 0;
@@ -194,6 +205,142 @@ void warnMissionGoal(void)
         playSoundAt("warning.wav", 3, &at);
         sub_2cbe0("Mission Goal Ahead!", 65536);
     }
+}
+
+/* What to do next, how away and in which direction it is */
+void showObjectiveMessage(void)
+{
+    GOAL *goal;
+    struct { VEC at, turn; int unknown[10]; } o;
+    VEC at;
+    int dx, d, heading, i, n, target;
+    float x2, z2, fy, fx, fz, away;
+    struct PLACE *p;
+
+    if (D_a7a10[D_ad970].have == -1)
+        sprintf(D_1050fc, "%s", D_67890[D_ad970]);
+    else
+        sprintf(D_1050fc, "%s", D_67890[D_ad970], D_a7a10[D_ad970].have);
+    if (D_64d48 == 1) {
+        D_1065f4 = D_64d60 * 16 - D_7cb04.z / 65536;
+        strcpy(D_1050d4, "Exit Tunnel");
+        D_7cee8 = -D_7cb18 + 0x8000;
+        if (D_7ce75 && D_64cf0) {
+            D_7ce75 = 0;
+            D_7cb04.x = D_f2d34[D_64d60 - 1].x << 8;
+            D_7cb04.y = D_f2d34[D_64d60 - 1].y << 8;
+            D_7cb04.z = D_64d60 << 20;
+        }
+        return;
+    }
+    p = &D_105124[D_1065f8];
+    if (D_7ce75 && D_64cf0) {
+        D_7cb04.x = p->at.x;
+        D_7cb04.y = p->at.y;
+        D_7cb04.z = p->at.z;
+        D_7ce75 = 0;
+        if (p->kind == 0 || p->kind == 5) {
+            warnMissionGoal();
+            p = &D_105124[D_1065f8];
+        }
+    }
+    goal = &D_105124[D_1065f8].goal;
+    switch (p->kind) {
+    case 0:
+        target = -1;
+        for (i = 0; i < goal->count; i++)
+            if (D_68158[goal->list[i]].health > 0 && D_68158[goal->list[i]].state != 301) {
+                target = goal->list[i];
+                break;
+            }
+        if (target == -1) {
+            warnMissionGoal();
+            if (D_105124[D_1065f8].kind == 3)
+                sub_2cbe0("Mission Complete", 65536);
+            else
+                sub_2cbe0("Target Destroyed", 65536);
+        } else {
+            at.x = D_68158[target].at.x;
+            at.y = D_68158[target].at.y;
+            at.z = D_68158[target].at.z;
+        }
+        break;
+    case 5:
+        n = 0;
+        for (i = 0; i < goal->count2; i++)
+            if (D_68158[goal->list2[i]].health > 0) {
+                n++;
+                target = goal->list2[i];
+            }
+        if (goal->count2 == 0 || n == 0)
+            target = goal->count;
+        else
+            D_68158[goal->count].health = D_68158[goal->count].full;
+        if (target == goal->count && (D_68158[goal->count].health <= 0 || D_68158[goal->count].state == 301)) {
+            warnMissionGoal();
+            sub_2cbe0("Boss Destroyed", 65536);
+            if (D_1065a4[0]) {
+                loadMod(strcpy(D_e36b0, D_1065a4));
+                sub_20100();
+            }
+            o.at.x = D_68158[target].at.x;
+            o.at.y = D_68158[target].at.y;
+            o.at.z = D_68158[target].at.z;
+            sub_1cb00(&o.at, D_68154[D_68158[target].type].size);
+        } else {
+            at.x = D_68158[target].at.x;
+            at.y = D_68158[target].at.y;
+            at.z = D_68158[target].at.z;
+            sprintf(D_1050d4, "Boss : %d%%", mulDiv(D_68158[target].health, 100, D_68158[target].full));
+        }
+        break;
+    case 1:
+    default:
+        at.x = p->at.x;
+        at.y = p->at.y;
+        at.z = p->at.z;
+        break;
+    }
+    fx = dx = DELTA(D_7cb04.x, at.x);
+    fy = d = DELTA(D_7cb04.y, at.y);
+    fz = d = DELTA(D_7cb04.z, at.z);
+    heading = atan2(dx, d) * 32768.0 / PI;
+    z2 = fz * fz;
+    x2 = fx * fx;
+    if (p->kind == 1)
+        away = sqrt(fy * fy + x2 + z2);
+    else
+        away = sqrt(x2 + z2);
+    D_7cfb8 = 16;
+    if (away < 60 * 65536)
+        D_7cfb8 = 31;
+    D_7cee8 = heading - D_7cb18 & 65535;
+    if (p->kind == 3 && away < 15 * 65536)
+        D_64d34 = 1;
+    if (p->kind == 2 && away < 40 * 65536) {
+        warnMissionGoal();
+        sub_2cbe0("Checkpoint", 65536);
+    }
+    if (D_1065f8 >= D_1065b8)
+        D_64d34 = 1;
+    switch (p->kind) {
+    case 0:
+        sprintf(D_1050d4, "Destroy target");
+        break;
+    case 1:
+        sprintf(D_1050d4, "Enter tunnel");
+        break;
+    case 2:
+        sprintf(D_1050d4, "Fly to checkpoint");
+        break;
+    case 3:
+        sprintf(D_1050d4, "Jump out point");
+        break;
+    case 4:
+        sprintf(D_1050d4, "Tunnel exit");
+        break;
+    }
+    D_1065f4 = away * (1 / 65536.0);
 }
 
 void sub_3f9c0(void)
