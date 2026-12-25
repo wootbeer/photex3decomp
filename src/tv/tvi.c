@@ -15,7 +15,7 @@ void sub_22790();
 void sub_29a90();
 int sub_2af10();
 void sub_339a0();
-int sub_4beb0();
+void sub_4beb0();
 int textWidth();
 void waitKey();
 int sub_4c2b0();
@@ -208,6 +208,72 @@ void sub_4be00(void)
         free(D_113500);
         D_113500 = 0;
     }
+}
+
+/* Draws the picture that was read: 40 x 15 squares of 8 x 8, each kept in one of four ways */
+void sub_4beb0(void)
+{
+    unsigned char *p = D_68a1c, *to, *colours;
+    int x, y, i, j, run, total;
+    unsigned c, r, g, b;
+
+    for (y = 40; y < 160; y += 8)
+        for (x = 0; x < 320; x += 8)
+            switch (*p++) {
+            case 0:                             /* as in the last picture */
+                break;
+            case 1:                             /* as it is */
+                for (i = y; i < y + 8; i++) {
+                    to = rows[i] + x;
+                    for (j = 0; j < 8; j++) {
+                        c = *p++;
+                        *to++ = D_93574[c];
+                    }
+                }
+                break;
+            case 2:                             /* 255, a count and a colour for equal ones */
+                run = 0;
+                total = 0;
+                for (i = y; i < y + 8; i++) {
+                    to = rows[i] + x;
+                    for (j = 0; j < 8; j++) {
+                        if (!run) {
+                            c = *p;
+                            if (c == 255) {
+                                p++;
+                                run = *p++;
+                                c = *p++;
+                            } else {
+                                p++;
+                                run = 1;
+                            }
+                            total += run;
+                        }
+                        run--;
+                        *to++ = D_93574[c];
+                    }
+                }
+                if (total != 64)
+                    fatalError("Bad size");
+                break;
+            case 4:                             /* eight colours, three bits for each */
+                colours = p;
+                p += 8;
+                for (i = y; i < y + 8; i++) {
+                    to = rows[i] + x;
+                    r = *p++;
+                    g = *p++;
+                    b = *p++;
+                    for (j = 7; j >= 0; j--) {
+                        c = colours[(r >> j & 1) | (g >> j & 1) << 1 | (b >> j & 1) << 2];
+                        *to++ = D_93574[c];
+                    }
+                }
+                break;
+            default:
+                fatalError("Bad token!");
+            }
+    flipFrame();
 }
 
 void sub_4c0f0(int size)

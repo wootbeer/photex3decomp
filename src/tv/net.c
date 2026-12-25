@@ -22,10 +22,10 @@ void sub_2f920();
 int sub_3c940();
 void sub_40550();
 void sub_4b880();
-int sub_4d280();
+void sub_4d280();
 void sub_4d790();
 int sub_4ef20();
-int sub_4f240();
+void sub_4f240();
 int sub_4f430();
 int sub_4fd70();
 int sub_4fe20();
@@ -38,7 +38,7 @@ void sub_4e780();
 void sub_4e8f0();
 
 typedef struct { VEC at; int unknown[13]; } PLACE;
-typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int ready, team, ship, game; char level[52]; } PLAYER;
+typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int version, team, ship, game; char level[52]; } PLAYER;
 extern PLAYER D_1139d4[];
 extern struct { VEC at; int flags, unknown[2]; } D_106604[];
 extern struct { VEC at; int unknown[21], pitch, bank, heading, unknown2[14]; } D_105124[];
@@ -65,6 +65,28 @@ extern int *D_1143ac;
 
 extern VEC D_113a30[2];
 extern int *D_113ddc[8];
+
+extern int D_1065f4, D_1065f8, D_114384, D_11438c, D_11437c, D_64cd0, D_64e10, D_64e14, D_68a9c, D_7cee8, D_7cf18, D_7cf1c,
+    D_7cf20;
+extern char *D_68a6c[4], D_113714[6][80];
+typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+void *sub_2db10(void);
+int gameKeys();
+void loadLevel();
+void popMatrix();
+void showTitle();
+int sub_137d2();
+void sub_14910();
+void sub_14c90();
+int sub_157c0();
+void sub_17270();
+void sub_18420();
+void sub_1cd00();
+int sub_1d220();
+void sub_22790();
+void sub_401a0();
+int sub_4b4a0();
+void sub_4f800();
 
 /* What the player has set a key to say */
 char *sub_4c880(int n)
@@ -325,6 +347,82 @@ void sub_4d200(int *packet)
     }
 }
 
+/* The way to the player, or in a team game the base, that this player follows; the T key and the button pick the next */
+void sub_4d280(void)
+{
+    char s[50];
+    int dx, dz, angle;
+    float a, b;
+    int x, z;
+
+    if (!D_1139d4[D_68a7c].team) {
+        D_114384 = 0;
+        D_11438c = 1;
+    } else {
+        D_114384 = 1;
+        D_11438c = 0;
+    }
+    if (D_7ce60 && !D_68a24) {
+        D_68a88++;
+        if (D_68a88 >= D_68a80)
+            D_68a88 = -2;
+        if (D_68a88 == D_68a7c) {
+            D_68a88++;
+            if (D_68a88 >= D_68a80)
+                D_68a88 = -2;
+        }
+        if (D_68a88 < 0 && D_7ced4 != 3)
+            D_68a88 = 0;
+        if (D_68a88 == D_68a7c) {
+            D_68a88++;
+            if (D_68a88 >= D_68a80)
+                D_68a88 = -2;
+        }
+        if (D_68a88 < 0 && D_7ced4 == 1)
+            D_68a88 = 0;
+    }
+    if ((D_7ce60 || D_7ce44[14]) && !D_68a24) {
+        D_7ce60 = 0;
+        D_7ce44[14] = 0;
+        switch (D_68a88) {
+        case -2:
+            sprintf(s, "Tracking your base");
+            break;
+        case -1:
+            sprintf(s, "Tracking enemy base");
+            break;
+        default:
+            if (D_7ced4 == 1)
+                sprintf(s, "Tracking %s", D_1139d4[D_68a88].name);
+            else if (D_1139d4[D_68a88].team == D_1139d4[D_68a7c].team)
+                sprintf(s, "%s (Friend)", D_1139d4[D_68a88].name);
+            else
+                sprintf(s, "%s (Foe)", D_1139d4[D_68a88].name);
+        }
+        sub_2cbe0(s, 131072);
+    }
+    D_1065f8 = 0;
+    D_105124[0].unknown[0] = 0;
+    switch (D_68a88) {
+    case -2:
+        x = D_68158[D_114384].at.x;
+        z = D_68158[D_114384].at.z;
+        break;
+    case -1:
+        x = D_68158[D_11438c].at.x;
+        z = D_68158[D_11438c].at.z;
+        break;
+    default:
+        x = D_113ffc[D_68a88].at[0];
+        z = D_113ffc[D_68a88].at[2];
+    }
+    dx = DELTA(D_7cb04.x, x);
+    dz = DELTA(D_7cb04.z, z);
+    angle = atan2(dx, dz) * 32768.0 / PI;
+    D_1065f4 = sqrt((double)dx * dx + (double)dz * dz) / 65536.0;
+    D_7cee8 = angle - D_7cb18 & 65535;
+}
+
 void sub_4d570(int *packet)
 {
     PLACE p;
@@ -395,7 +493,7 @@ void sub_4d790(void)
         p.suicides = D_114388;
         strcpy(p.pilot, D_dc3bc);
         strcpy(p.name, D_dc394);
-        p.ready = 1;
+        p.version = 1;
         p.ship = D_68a48;
         p.team = D_68a48 >= 2;
         if (D_68a7c == 0) {
@@ -1014,6 +1112,217 @@ void sub_4eee0(char *s, int y)
     drawText(s, x, y);
 }
 
+/* Waits until all the players are there: false after Escape */
+int sub_4ef20(void)
+{
+    char s[80], t[8];
+    void *picture;
+    int ready, i, x, y, bad;
+
+    D_7cf64 = 65536;
+    if (!sub_4f9e0())
+        return 0;
+    sub_22790();
+    picture = sub_2db10();
+    do {
+        sub_4e0c0();
+        sub_4eea0();
+        if (picture)
+            memcpy(D_7cfd0, picture, 64000);
+        else
+            clearFrame();
+        ready = 0;
+        sprintf(t, "%d", frameTime);
+        t[3] = 0;
+        sprintf(s, "Talking to other players...%s", t + 1);
+        x = (D_64da0 - textWidth(s)) / 2;
+        drawText(s, x, 32);
+        sub_14c90("Player", 48, 48);
+        sub_14c90("Name", 104, 48);
+        sub_14c90("Call Sign", 192, 48);
+        y = 56;
+        for (i = 0; i < D_68a80; i++) {
+            if (D_1139d4[i].number != -1) {
+                sprintf(s, "%d", i + 1);
+                drawText(s, 64, y);
+                drawText(D_1139d4[i].pilot, 104, y);
+                drawText(D_1139d4[i].name, 192, y);
+                ready++;
+            }
+            y += 8;
+        }
+        if (ready == D_68a80) {
+            sprintf(s, "Game is %s.", D_68a6c[D_113a18]);
+            x = (D_64da0 - textWidth(s)) / 2;
+            drawText(s, x, 120);
+            sprintf(s, "Press SPACE to start", D_68a6c[D_113a18]);
+            x = (D_64da0 - textWidth(s)) / 2;
+            drawText(s, x, 128);
+            if (D_7ce44[57]) {
+                D_7ce44[57] = 0;
+                break;
+            }
+        }
+        flipFrame();
+    } while (!D_7ce44[1]);
+    if (picture)
+        free(picture);
+    if (D_7ce44[1])
+        return 0;
+    bad = -1;
+    for (i = 1; i < D_68a80; i++)
+        if (D_1139d4[0].version != D_1139d4[i].version)
+            bad = i;
+    if (bad != -1) {
+        sprintf(s, "Player %d has wrong game version.", bad + 1);
+        fatalError(s);
+    }
+    if (D_7ce44[1])
+        return 0;
+    return 1;
+}
+
+/* Plays the level again and again, until this player leaves; then the scores */
+void sub_4f240(void)
+{
+    struct { int kind; char text[44]; } message;
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        D_113ffc[i].here = 0;
+        D_113ffc[i].shield = 0;
+    }
+    loadLevel(D_113a1c);
+    strcpy(D_113db4, D_113a1c);
+    D_64e14 = 0;
+    D_64e10 = 0;
+    for (;;) {
+        D_7cf4c = 65536;
+        D_7cf64 = 65536;
+        if (D_64e14)
+            D_64e10 = 1;
+        sub_401a0(1);
+        gameKeys(D_113a1c);
+        if (D_7ce44[1]) {
+            message.kind = 3;
+            sprintf(message.text, "%s leaves the game", D_dc394);
+            sub_4cc70(&message);
+            D_7cf64 = 0;
+            D_68a84 += 65536;
+            sub_4cdc0();
+            if (!D_68a7c) {
+                D_114394 = 99;
+                D_68a8c += 16 << 16;
+                sub_4d790();
+                sub_4c9b0();
+                D_114390 = 0;
+                D_114388 = 0;
+            }
+            showTitle("vel2.raw");
+            sub_4b880(D_7cfd0);
+            switch ((unsigned)D_7ced4) {
+            case 1:
+                sub_4e720();
+                break;
+            case 2:
+                sub_4e720();
+                sub_4e780();
+                break;
+            case 3:
+                sub_4e720();
+                sub_4e8f0();
+                break;
+            }
+            flipFrame();
+            waitKey();
+            do {
+                do
+                    sub_137d2();
+                while (!sub_137c1());
+            } while ((sub_137ab() & 255) != 27);
+            return;
+        }
+        D_64e14 = 1;
+        D_64e10 = 1;
+    }
+}
+
+/* The first player picks the level: -1 after Escape */
+int sub_4f430(void)
+{
+    char s[80], *title = "Select planet";
+    int count;
+    void *picture;
+    int i, x, y, key, chosen = 0;
+    FILE *f;
+
+    picture = sub_2db10();
+    f = fopen("multi.ini", "rt");
+    if (!f) {
+        count = 6;
+        sprintf(D_113714[0], "Pentamonium");
+        sprintf(D_113714[1], "Battledrome");
+        sprintf(D_113714[2], "King of the Mountain");
+        sprintf(D_113714[3], "Devil's Forge");
+        sprintf(D_113714[4], "Power Pill");
+        sprintf(D_113714[5], "Towers of Babel");
+    } else {
+        fscanf(f, "%d\n", &count);
+        if (count > 6)
+            count = 6;
+        for (i = 0; i < count; i++)
+            fgets(D_113714[i], 79, f);
+        fclose(f);
+    }
+    waitKey();
+    for (;;) {
+        if (picture)
+            memcpy(D_7cfd0, picture, 64000);
+        else
+            clearFrame();
+        x = (D_64da0 - textWidth(title)) / 2;
+        drawText(title, x, 40);
+        y = 56;
+        for (i = 0; i < count; i++) {
+            sprintf(s, "%s", D_113714[i]);
+            x = (D_64da0 - textWidth(s)) / 2;
+            if (i == chosen)
+                sub_14c90(s, x, y);
+            else
+                drawText(s, x, y);
+            y += 8;
+        }
+        sprintf(s, "Use Up/Down/Enter to select");
+        x = (D_64da0 - textWidth(s)) / 2;
+        y += 8;
+        drawText(s, x, y);
+        flipFrame();
+        key = toupper(sub_137ab() & 255);
+        if (D_7ce44[80]) {
+            D_7ce44[80] = 0;
+            chosen++;
+            if (chosen >= count)
+                chosen = 0;
+        }
+        if (D_7ce44[72]) {
+            D_7ce44[72] = 0;
+            chosen--;
+            if (chosen < 0)
+                chosen = count - 1;
+        }
+        if (key == 27) {
+            chosen = -1;
+            break;
+        }
+        if (key == 13)
+            break;
+    }
+    waitKey();
+    if (picture)
+        free(picture);
+    return chosen;
+}
+
 void sub_4f6c0(void)
 {
     if (!D_68a7c) {
@@ -1072,6 +1381,101 @@ void sub_4f7d0(void)
     if (!sub_4f6f0())
         return;
     sub_4f240();
+}
+
+/* The chosen ship turns */
+void sub_4f800(void)
+{
+    BOX b;
+    char s[80];
+    int at[4], now;
+
+    sub_14910(80, 22, 239, 99);
+    sub_42fe5(0);
+    viewA = D_7cf20;
+    viewB = D_7cf1c;
+    viewC = D_7cf18;
+    D_64cd0 = 32768;
+    sub_1cd00(0, 0, 0);
+    b = readModelVertices(D_113ddc[D_68a48]);
+    D_7cfe4 = 0;
+    D_7cfe8 = 0;
+    D_7cfec = fixMul(-b.size, 0x18000);
+    at[1] = 0;
+    at[2] = 0;
+    at[3] = 0;
+    sub_157c0(at);
+    sub_1d220(4096, 0, D_68a9c, 0, 0, 0);
+    sub_18420();
+    sub_17270(D_113ddc[D_68a48]);
+    popMatrix();
+    now = sub_1371a();
+    frameTime = (now - D_11437c) / 18;
+    if (frameTime > 0x4000)
+        frameTime = 0x4000;
+    D_11437c = now;
+    D_68a9c += frameTime / 8;
+    if (D_68a48 < 2)
+        sprintf(s, "Arctic Team");
+    else
+        sprintf(s, "Canyon Team");
+    sub_14d40(s, (D_64da0 - textWidth(s)) / 2, 23);
+    sub_14910(0, 0, D_64da0, D_64da4);
+}
+
+/* The player picks a ship and types a name: false after Escape */
+int sub_4f9e0(void)
+{
+    SAVE s;
+    int music = musicFlag, key;
+
+    musicFlag = 0;
+    D_68a48 = 0;
+    waitKey();
+    showTitle("brief.raw");
+    flipFrame();
+    sub_14c90("Choose a ship, press ENTER", 62, 148);
+    sub_14c90("Use Arrow Keys to change", 62, 156);
+    for (;;) {
+        sub_4f800();
+        flipFrame();
+        if (D_7ce44[72] || D_7ce44[75]) {
+            D_7ce44[72] = 0;
+            D_7ce44[75] = 0;
+            D_68a48++;
+            if (D_68a48 >= 4)
+                D_68a48 = 0;
+        }
+        if (D_7ce44[80] || D_7ce44[77]) {
+            D_7ce44[80] = 0;
+            D_7ce44[77] = 0;
+            D_68a48--;
+            if (D_68a48 < 0)
+                D_68a48 = 3;
+        }
+        if (sub_137c1())
+            key = (unsigned char)sub_137ab();
+        if (key == 13)
+            break;
+        if (key == 27)
+            return 0;
+    }
+    showTitle("brief.raw");
+    flipFrame();
+    sub_14c90("Enter your name, pilot", 62, 148);
+    if (!sub_4b4a0(s.pilot, 9, 62, 156, ": ", sub_4f800))
+        return 0;
+    if (strlen(s.pilot) == 0)
+        sprintf(s.pilot, "John Doe %d", D_68a7c + 1);
+    sub_14c90("Enter your call sign", 62, 164);
+    if (!sub_4b4a0(s.name, 9, 62, 172, ": ", sub_4f800))
+        return 0;
+    if (strlen(s.name) == 0)
+        sprintf(s.name, "Ice Man %d", D_68a7c + 1);
+    strcpy(D_dc3bc, s.pilot);
+    strcpy(D_dc394, s.name);
+    musicFlag = music;
+    return 1;
 }
 
 /* The others on the radar */
