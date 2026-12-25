@@ -448,7 +448,8 @@
 2b900 2b9bc   188   1 showLoadingLevel
 2b9c0 2ba08    72   1 sub_2b9c0
 2ba10 2bce1   721   - sub_2ba10
-2bcf0 2bd1b    43   1 sub_2bcf0
+2bcf0 2bd00    16   1 sub_2bcf0
+2bd00 2bd1b    27   0 sub_2bd00
 2bd20 2c261  1345   1 benchmark
 2c270 2c341   209   2 showLogos
 2c350 2c3b2    98   8 screenShot
@@ -489,7 +490,7 @@
 2ee70 2efaf   319   2 loadScores
 2efb0 2f008    88   2 saveScores
 2f010 2f13f   303   1 sub_2f010
-2f140 2f449   777   1 showScores
+2f140 2f449   777   2 showScores
 2f450 2f5c2   370   1 sub_2f450
 2f5d0 2f6ec   284   1 enterHighScore
 2f6f0 2f6fb    11   9 sub_2f6f0
@@ -511,10 +512,19 @@
 30360 3039c    60   1 sub_30360
 303a0 30584   484   0 customizeKeyboard
 30590 306f7   359   1 sub_30590
-30700 30d35  1589   8 mainMenu
-30d40 310fb   955   - sub_30d40
+30700 30947   583   8 mainMenu
+30950 3095a    10   0 sub_30950
+30980 30b05   389   0 sub_30980
+30b20 30d35   533   0 sub_30b20
+30d40 30d6d    45   - sub_30d40
+30d90 310fb   875   0 sub_30d90
 31100 31182   130   1 showNoSvgaMemory
-31190 31cb8  2856   1 sub_31190
+31190 31223   147   1 sub_31190
+31240 31555   789   0 sub_31240
+31590 317b3   547   0 sub_31590
+317c0 3187b   187   0 sub_317c0
+31880 31a62   482   0 sub_31880
+31a80 31cb8   568   0 sub_31a80
 31ce0 31d03    35   1 sub_31ce0
 31d10 31d6a    90  15 sub_31d10
 31d70 322a8  1336   1 sub_31d70
@@ -660,7 +670,8 @@
 3eac0 3ef57  1175   1 loadNav
 3ef80 3f223   675   - writeNav
 3f230 3f32f   255   4 warnMissionGoal
-3f350 3f9e7  1687   1 showObjectiveMessage
+3f350 3f9b1  1633   1 showObjectiveMessage
+3f9c0 3f9e7    39   0 sub_3f9c0
 3f9f0 3fa4c    92   1 sub_3f9f0
 3fa50 3fad0   128   2 sub_3fa50
 3fad0 3fad1     1   6 sub_3fad0
@@ -714,7 +725,8 @@
 42160 4240e   686   2 sub_42160
 42410 424d4   196   1 sub_42410
 424e0 425e6   262   1 sub_424e0
-425f0 427fe   526   1 sub_425f0
+425f0 42698   168   1 sub_425f0
+426a0 427fe   350   0 sub_426a0
 42800 42b1c   796   1 sub_42800
 42b20 42bb7   151   2 sub_42b20
 42bc0 42be4    36   - sub_42bc0
@@ -842,7 +854,8 @@
 4ee60 4ee93    51   1 sub_4ee60
 4eea0 4eede    62   - sub_4eea0
 4eee0 4ef14    52   - sub_4eee0
-4ef20 4f423  1283   3 sub_4ef20
+4ef20 4f23c   796   3 sub_4ef20
+4f240 4f423   483   0 sub_4f240
 4f430 4f6bc   652   2 sub_4f430
 4f6c0 4f6f0    48   0 sub_4f6c0
 4f6f0 4f778   136   2 sub_4f6f0
@@ -1160,7 +1173,6 @@
 # 1fb75 1fb80    11
 # 2a830 2a8f0   192
 # 2fbc0 2fbd0    16
-# 30950 3095c    12
 # 4942d 49663   566
 # 4ccb0 4cd10    96
 # 4fcf0 4fd00    16

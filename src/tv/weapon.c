@@ -61,14 +61,13 @@ extern TARGET *D_68158;
 typedef struct { int time; VEC at; int model; } FLASH;
 extern FLASH D_a5f90[8];
 void sub_1c8e0(FLASH *p);
-extern int weaponKey, fireKey;
 typedef struct { int unknown0, clock, used, owner, target; VEC at; int turn[3], speed, smoke; } TRAIL;
 extern TRAIL D_a68d0[16];
 extern int D_679c4[23];
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 extern char *D_678ec[18], *D_67ae0[4], D_a7ad0[24], D_a7ae8[16];
-extern int D_6797c[18], *D_ad950[4], partsFlag;
+extern int D_6797c[18], *D_ad950[4];
 
 VEC sub_29050(TARGET *);
 

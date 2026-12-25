@@ -16,7 +16,6 @@ int sub_3bcb0();
 int sub_3caf0();
 int sub_3d0a0();
 
-extern int perspectiveFlag;
 extern unsigned char *D_104e2c;
 extern struct { int x, z; } D_102bac[];
 
@@ -151,13 +150,13 @@ void readGround(char *heights, char *squares, char *name)
     fclose(f);
     for (i = 0; i < D_104e18; i++) {
         sub_107a0(&D_1033ac[i]);
-        D_104d14[i] = D_7cfa4[D_7cf0c / 65536 + (D_7ceec / 65536 << 8)];
+        D_104d14[i] = D_7cfa4[(D_7ceec / 65536 << 8) + D_7cf0c / 65536];
     }
     D_67888 = 0x7f8000;
     D_64d8c = 0;
     if (D_64e0c)
-        for (i = 0; i < 65536; i++)
-            D_104e2c[i] = D_104e2c[i] * 7 / 8;
+        for (j = 0; j < 65536; j++)
+            D_104e2c[j] = D_104e2c[j] * 7 / 8;
 }
 
 /* The names of the textures, the heights and the textures of the squares */

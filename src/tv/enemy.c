@@ -16,6 +16,7 @@ int sub_3c940();
 int sub_3cad0();
 int sub_401f0();
 int sub_40550();
+int sub_40ae0();
 int sub_4ee60();
 int sub_29290();
 int sub_29370();
@@ -53,7 +54,6 @@ typedef struct {
 extern struct { char name[16]; int *model; } D_bd3c4[];
 extern ENEMYTYPE *D_68154;
 extern ENEMY *D_68158, *D_bd7ac[];
-extern int partsFlag;
 
 typedef struct { VEC at, turn; int *model, size, kind, unknown24[3]; VEC low, high; } OBJECT;
 extern OBJECT objects[];

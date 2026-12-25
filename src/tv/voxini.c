@@ -1,10 +1,5 @@
 #include "game.h"
 
-extern int airShadowFlag, aspectRatio, autoLevel, briefingFlag, buttonFire, buttonThrottleDown, buttonThrottleUp, buttonWeapon, downKey,
-    fireKey, flipVideo, gameX1, gameX2, gameY1, gameY2, joystickActive, leftKey, localBusVideo,
-    mouseFlip, mouseLeftButton, mouseMotion, mouseRightButton, musicVolume, notebookStickFlag, partsFlag, perspectiveFlag, rightKey,
-    rollLeftKey, rollRightKey, showDemoFlag, soundVolume, textureResolution, throtDown, throtUp, throttleMax, throttleMin,
-    upKey, weaponKey, xStickMax, xStickMin, xcenter, yStickMax, yStickMin, ycenter;
 extern char D_691e4[];
 
 void writeVoxIni(void);

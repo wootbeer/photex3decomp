@@ -42,7 +42,6 @@ typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
 extern SHADOWED D_af3d4[64];
 typedef struct { int unknown00, count, vertex, flag, unknown10, unknown14, v[4]; } FACE;
 extern struct { int u, v, unknown[6]; } D_69290[4];
-extern int airShadowFlag;
 extern char *D_7cfa4;
 
 void sub_1e3f0(void)

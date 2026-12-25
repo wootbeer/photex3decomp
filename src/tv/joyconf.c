@@ -13,7 +13,6 @@ int writeVoxIni();
 
 #pragma function(strlen, memcpy);
 
-extern int joystickActive, buttonFire, buttonThrottleUp, buttonWeapon, buttonThrottleDown;
 extern char D_7ce44[128], *D_684cc[], *D_684ec[];
 extern int *D_684dc[];
 extern void *D_7cfd0;

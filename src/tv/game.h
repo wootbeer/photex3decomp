@@ -6,6 +6,13 @@
 #include <dos.h>
 #include "matrix.h"
 
+/* The settings; their names are from the program itself, which writes them to VOX.INI */
+extern int airShadowFlag, aspectRatio, autoLevel, briefingFlag, buttonFire, buttonThrottleDown, buttonThrottleUp,
+    buttonWeapon, downKey, fireKey, flipVideo, gameX1, gameX2, gameY1, gameY2, joystickActive, leftKey, localBusVideo,
+    mouseFlip, mouseLeftButton, mouseMotion, mouseRightButton, musicVolume, notebookStickFlag, partsFlag,
+    perspectiveFlag, rightKey, rollLeftKey, rollRightKey, showDemoFlag, soundVolume, textureResolution, throtDown,
+    throtUp, throttleMax, throttleMin, upKey, weaponKey, xStickMax, xStickMin, xcenter, yStickMax, yStickMin, ycenter;
+
 /* As the C library's own, but for the casts: the game's compiler compares whole ints here, ours only bytes */
 #undef getc
 #define getc(f) \

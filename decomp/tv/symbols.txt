@@ -428,3 +428,18 @@ adfd0 cosTable
 4d780 sub_4d780
 22a70 sub_22a70
 18cd1 sub_18cd1 # the end of sub_18b20, which goes on into sub_18ce0
+
+# Reached only by a jump: calling them was the last thing some function did (31ce0 picks one of the menu's pages).
+2bd00 sub_2bd00
+30980 sub_30980
+30b20 sub_30b20
+30d90 sub_30d90
+31240 sub_31240
+31590 sub_31590
+317c0 sub_317c0
+31880 sub_31880
+31a80 sub_31a80
+3f9c0 sub_3f9c0
+426a0 sub_426a0
+4f240 sub_4f240
+30950 sub_30950

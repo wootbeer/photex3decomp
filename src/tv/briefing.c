@@ -20,7 +20,6 @@ int sub_4b930();
 int sub_4c2b0();
 int waitKey();
 
-extern int briefingFlag;
 extern unsigned char *D_7cfd0, D_95d24[256];
 extern char D_dc394[], D_e3814[], D_e3864[], D_e388c[];
 

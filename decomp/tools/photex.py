@@ -45,7 +45,9 @@ def load():
     m = Map(exe)
     # A function that is only reached by running on into it: the call to it was the last thing in the one before, and the
     # compiler left the jump out. Only symbols.txt can say so.
-    m.functions |= {a for a in table('symbols.txt') if a in m.ins and a not in m.functions}
+    for a in table('symbols.txt'):
+        m._function(a)
+    m._run()
     return exe, m
 
 

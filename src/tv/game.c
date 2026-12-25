@@ -237,9 +237,9 @@ unsigned char *sub_2db10(void)
 int loadMissionList(void)
 {
     char s[40];
-    int count, dummy, i, y, key, chosen;
+    int dummy, count, i, j, x, y, key, chosen;
     char *picture;
-    FILE *f;
+    FILE *f, *g;
 
     picture = sub_2db10();
     waitKey();
@@ -264,16 +264,16 @@ int loadMissionList(void)
             fatalError("Bad mission file");
         if (count > 16)
             fatalError("Too many missions!");
-        for (i = 0; i < count; i++)
-            fscanf(f, "%s\n", D_dc294[i]);
+        for (j = 0; j < count; j++)
+            fscanf(f, "%s\n", D_dc294[j]);
         fclose(f);
         for (i = 0; i < count; i++) {
-            f = fopen(D_dc294[i], "rt");
-            if (!f)
+            g = fopen(D_dc294[i], "rt");
+            if (!g)
                 fatalError("Unable to find mission");
-            fscanf(f, "%d\n", &dummy);
-            fgets(D_dbd94[i], 79, f);
-            fclose(f);
+            fscanf(g, "%d\n", &dummy);
+            fgets(D_dbd94[i], 79, g);
+            fclose(g);
         }
     }
     for (;;) {
@@ -283,12 +283,16 @@ int loadMissionList(void)
             memcpy(D_7cfd0, picture, 64000);
         y = (200 - (count * 8 + 16)) / 2;
         sprintf(s, "Select Mission");
-        drawText(s, (320 - textWidth(s)) / 2, y - 16);
-        for (i = 0; i < count; i++) {
-            if (i == chosen)
-                sub_14c90(D_dbd94[i], (320 - textWidth(D_dbd94[i])) / 2, y);
+        x = (320 - textWidth(s)) / 2;
+        y -= 16;
+        drawText(s, x, y);
+        y += 16;
+        for (j = 0; j < count; j++) {
+            x = (320 - textWidth(D_dbd94[j])) / 2;
+            if (j == chosen)
+                sub_14c90(D_dbd94[j], x, y);
             else
-                drawText(D_dbd94[i], (320 - textWidth(D_dbd94[i])) / 2, y);
+                drawText(D_dbd94[j], x, y);
             y += 8;
         }
         flipFrame();
@@ -343,7 +347,10 @@ int selectDifficulty(void)
         else
             clearFrame();
         sprintf(s, "Select Difficulty Level");
-        drawText(s, (320 - textWidth(s)) / 2, y - 16);
+        x = (320 - textWidth(s)) / 2;
+        y -= 16;
+        drawText(s, x, y);
+        y += 16;
         for (i = 0; i < 4; i++) {
             x = (320 - textWidth(D_682d4[i])) / 2;
             if (i == chosen)

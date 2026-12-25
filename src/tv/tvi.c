@@ -33,7 +33,6 @@ extern char D_691e4[];
 
 extern unsigned char *D_7cfd0;
 extern char D_7ce44[128];
-extern int fireKey;
 
 /* Changes the screen's colours to those of the game's palette */
 void sub_4b880(unsigned char *to)

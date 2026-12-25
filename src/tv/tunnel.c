@@ -65,7 +65,6 @@ extern int D_64d40;
 typedef struct { VEC at; int unknown[4]; } CAMERA;
 typedef struct { VEC at; int pitch, bank, heading, unknown18, m[9]; } AIMED;
 extern SECTION D_10111c;
-extern int perspectiveFlag;
 extern VEC D_104bac[10];
 extern GROUNDTEXTURE D_104c24[10];
 extern struct { int unknown, unknown2[40]; } D_105130[];

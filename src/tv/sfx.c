@@ -6,7 +6,6 @@ int sub_157c0();
 void sub_29800();
 
 extern struct { char name[20]; int rate, size; void *data; } D_db074[8];
-extern int soundVolume;
 
 typedef struct { int unknown; VEC at; } CAMERA;
 

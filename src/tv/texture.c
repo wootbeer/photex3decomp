@@ -11,7 +11,6 @@ extern void *D_64e80, *D_64e7c;
 typedef struct { int small, unknown[4]; unsigned char *data; int x, y; } PICTURE;
 extern unsigned char D_95d24[256];
 
-extern int textureResolution;
 extern unsigned char *D_64e84, *D_64e88, D_7d034[1024], D_95e24[32][32][32], D_7cb44[256][3];
 
 int sub_2af10(char *, char *);

@@ -76,17 +76,24 @@ def filler(code):
     return len(code) - size < 7     # the zeros of a last lea may be cut off
 
 
+def in_code(module, target):
+    """A place in the code, or a function of this file"""
+    return module.segments[(target if isinstance(target, tuple) else module.publics.get(target, (0,)))[0]][1] == 'CODE'
+
+
 def switch_table(module, segment, start, end):
     """Where the table of addresses begins that ends start..end, but for the filling after it. No table: end"""
     at = {o for s, o, n, relative, target in module.fixups
-          if s == segment and start <= o < end and n == 4 and not relative and isinstance(target, tuple)
-          and module.segments[target[0]][1] == 'CODE'}
+          if s == segment and start <= o < end and n == 4 and not relative and in_code(module, target)}
     if not at or not filler(bytes(module.segments[segment][2][max(at) + 4:end])):
         return end
     first = max(at)
     while first - 4 in at:
         first -= 4
     return first
+
+
+TEXT = (0x68, *range(0xb8, 0xc0))         # push and mov to a register: of a string, so compare up to its end
 
 
 def compare(module, name, segment, start, end, exe, symbols, ends):
@@ -114,14 +121,14 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
             data = module.segments[target[0]][2][target[1] + add:]
             if module.segments[target[0]][1] == 'CODE':
                 if target[1] + add < start:     # its switch table: how far before it depends on the function before
-                    if not same_table(module, segment, target[1] + add, start, exe, there, at):
+                    if not same_table(module, segment, target[1] + add, start, exe, there, at, symbols):
                         wrong.append((o, 'the switch table'))
                 elif there - at + start != target[1] + add:
                     wrong.append((o, 'another place in the code'))
                 continue
             for b, d, initial in exe.objects[1:]:
                 if b <= there < b + initial:
-                    k = bytes(data).find(b'\0') + 1 if n == 4 and code[at - base + o - 1] == 0x68 else 8
+                    k = bytes(data).find(b'\0') + 1 if n == 4 and code[at - base + o - 1] in TEXT else 8
                     if bytes(data[:k]) != bytes(d[there - b:there - b + k]):
                         wrong.append((o, 'another constant, at %x' % there))
                     break
@@ -142,17 +149,17 @@ def compare(module, name, segment, start, end, exe, symbols, ends):
     return min(wrong) if wrong else None
 
 
-def same_table(module, segment, table, start, exe, there, at):
-    """Does every entry lead to the same place in the function?"""
+def same_table(module, segment, table, start, exe, there, at, symbols):
+    """Does every entry lead to the same place in the function, or to the same other function?"""
     code = module.segments[segment][2]
-    ours = {o: target[1] + int.from_bytes(code[o:o + 4], 'little') for s, o, n, relative, target in module.fixups
-            if s == segment and table <= o < start and isinstance(target, tuple)}
+    ours = {o: target[1] - start + at + int.from_bytes(code[o:o + 4], 'little') if isinstance(target, tuple)
+            else symbols.get(target) for s, o, n, relative, target in module.fixups if s == segment and table <= o < start}
     if table not in ours:                   # a constant, with what is between it and the function
         gone = exe.code[0]
         return at - there == start - table and bytes(code[table:start]) == bytes(exe.code[1][there - gone:at - gone])
     n = 0
     while table + 4 * n in ours:
-        if exe.fixups.get(there + 4 * n, 0) - at != ours[table + 4 * n] - start:
+        if exe.fixups.get(there + 4 * n) != ours[table + 4 * n]:
             return False
         n += 1
     return n > 0
