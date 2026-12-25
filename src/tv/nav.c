@@ -210,12 +210,17 @@ void warnMissionGoal(void)
 /* What to do next, how away and in which direction it is */
 void showObjectiveMessage(void)
 {
-    GOAL *goal;
-    struct { VEC at, turn; int unknown[10]; } o;
-    VEC at;
-    int dx, d, heading, i, n, target;
-    float x2, z2, fy, fx, fz, away;
+    float away;
     struct PLACE *p;
+    float x2;
+    VEC at;
+    float fz;
+    struct { VEC at, turn; int unknown[10]; } o;
+    int target, dx, heading, i, n;
+    GOAL *goal;
+    float fx, z2;
+    int d;
+    float fy;
 
     if (D_a7a10[D_ad970].have == -1)
         sprintf(D_1050fc, "%s", D_67890[D_ad970]);

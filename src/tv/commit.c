@@ -10,6 +10,7 @@ extern union REGS D_1143b4;
 extern char **D_68cd0;
 extern void *D_1143ac;
 extern unsigned short D_68aa4[256];
+typedef struct { unsigned short selector, segment; } DOSMEMORY;
 unsigned short sub_501f0(unsigned char *p, unsigned n);
 
 /* The number of the word on the command line */
@@ -90,4 +91,39 @@ unsigned short sub_501f0(unsigned char *p, unsigned n)
         sum ^= D_68aa4[c];
     }
     return sum;
+}
+
+/* Memory below 1 MB, for the network's driver: 0 if there is none */
+DOSMEMORY sub_50230(int size)
+{
+    union REGS r;
+    struct SREGS s;
+    DOSMEMORY m;
+
+    memset(&s, 0, sizeof s);
+    r.w.ax = 0x100;
+    r.w.bx = size / 16 + 1;
+    int386(0x31, &r, &r);
+    if (!r.x.cflag) {
+        m.segment = r.x.eax;
+        m.selector = r.x.edx;
+    } else {
+        m.segment = 0;
+        m.selector = 0;
+    }
+    return m;
+}
+
+/* A line of the screen, as a PCX file has it, but without runs */
+void sub_502b0(int row, FILE *f)
+{
+    int i;
+    unsigned char *p = rows[row];
+
+    for (i = 0; i < D_64da0; i++) {
+        if (*p >= 0xc0)
+            putc(0xc1, f);
+        putc(*p, f);
+        p++;
+    }
 }

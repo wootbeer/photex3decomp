@@ -139,12 +139,15 @@ unsigned modelStructSize(int *p)
 
 BOX readModelVertices(int *model)
 {
-    char s[80];
     BOX box;
-    float x, y, z;
-    int minX, minY, minZ, maxX, maxY, maxZ;
-    int i, scale, *p, *m;
+    int scale;
     VEC *v;
+    float y, z;
+    int maxY, *p, maxX, minX;
+    float x;
+    int minZ, *m, minY, i;
+    char s[80];
+    int maxZ;
 
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
@@ -339,10 +342,18 @@ void sub_40de0(VEC *vertices, POLYGON *f)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *loadKeyframe(KEYFRAMES *k)
 {
-    int size, i, j, t, n, next, after, before, f, scale;
-    int a, b, c, d, *p, *q, *m;
-    VEC *v, *to, *v0, *v1, *v2, *v3;
-    float u, u2, u3;
+    float u2;
+    int *m, j, *p;
+    float u;
+    int *q;
+    VEC *v0;
+    int after;
+    VEC *v, *to;
+    int c, i, scale, b, next, f, t, a;
+    VEC *v1, *v3;
+    int d, n, size, before;
+    float u3;
+    VEC *v2;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);
@@ -363,8 +374,8 @@ int *loadKeyframe(KEYFRAMES *k)
         for (i = 0; i < k->count; i++)
             if (m[1] != k->frames[i][1]) {
                 scale = fixDiv(m[1], k->frames[i][1]);
-                q = k->frames[i] + 2;
                 v = (VEC *)(k->frames[i] + 5);
+                q = k->frames[i] + 2;
                 for (j = 0; j < q[2]; j++) {
                     v->x = fixMul(v->x, scale);
                     v->y = fixMul(v->y, scale);

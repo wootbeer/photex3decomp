@@ -163,7 +163,7 @@ void popMatrix(void)
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
 void sub_1d220(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
-    int cosH, sinB, x, y, z, sinP, cosP, cosB, r00, r01, r02, sinH, r21, r10, r11, r22, r20, r12;
+    int cosH, sinB, y, x, z, sinP, cosP, cosB, r00, r01, r02, sinH, r21, r10, r11, r22, r20, r12;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;

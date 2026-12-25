@@ -3,15 +3,16 @@
 /* declared by address */
 extern int D_101360, D_1070f4, D_64d08, D_64d3c, D_64d48, D_68190, D_68194, D_68198, D_6819c, D_681b8, D_681bc,
     D_7ced4, D_7cee8, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_7cfdc, D_db060;
-int sub_2a4c0();
-void sub_40550();
-void sub_4fc30();
+void sub_2a4c0(int angle);
+int sub_40550();
+int sub_4fc30();
 void sub_2a240();
 void drawNavCode(void);
 void sub_2a7b0();
+void popMatrix(), sub_147e0(), sub_157c0(), sub_17270(), sub_1cd00(), sub_1d220(), sub_2a460();
 
 extern int *D_db184;
-extern int D_64d54, D_64d5c, D_7cf70;
+extern int D_64cd0, D_64d54, D_64d5c, D_7cf70;
 extern unsigned char D_7ce44[128];
 
 typedef struct { VEC at; int pitch, bank, heading, type, health, unknown20[17], state, unknown68[7], unknown84, unknown88[11]; } ENEMY;
@@ -276,6 +277,83 @@ void sub_2a460(int color)
     for (i = 0; i < D_6819c; i++) {
         p = rows[D_68194 + i] + D_68190;
         memset(p, D_93574[color], D_68198);
+    }
+}
+
+/* The ship, seen from behind and turned by the angle, in the corner of the screen; upside down it has a mark */
+void sub_2a4c0(int angle)
+{
+    int oldX, oldY, at[4], oldZ, oldCenterX, oldScaleX, y, oldScaleY, oldCenterY, x, oldZoom;
+
+    oldX = D_7cfe4;
+    oldY = D_7cfe8;
+    oldZ = D_7cfec;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = D_64cd0;
+    D_68190 = 254;
+    D_68194 = 7;
+    D_68198 = 57;
+    D_6819c = 47;
+    if (D_64da0 != 320) {
+        D_68190 = 508;
+        D_68198 = 114;
+    }
+    if (D_64d3c) {
+        D_68190 -= D_64da0 - D_7cfa8;
+        D_68194 += D_7cf9c;
+    }
+    if (!D_64d3c) {
+        if (D_64d08)
+            sub_2a460(36);
+        else
+            sub_2a460(44);
+    }
+    scaleX = (D_68198 << 16) / 2;
+    scaleY = (-D_6819c << 16) / 2;
+    centerX = D_68198 / 2 + D_68190 << 16;
+    centerY = D_6819c / 2 + D_68194 << 16;
+    D_64cd0 = 65536;
+    viewA = 0;
+    viewB = 0;
+    viewC = 65535;
+    sub_1cd00(0, 0, 0);
+    sub_1d220(0, 0x8000 - angle, 0, 0, 0, 0);
+    D_7cfe4 = 0;
+    D_7cfe8 = 0;
+    D_7cfec = -0xc000;
+    at[1] = 0;
+    at[2] = 0;
+    at[3] = 0;
+    sub_157c0(at);
+    sub_17270(D_db184);
+    popMatrix();
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    D_64cd0 = oldZoom;
+    D_7cfe4 = oldX;
+    D_7cfe8 = oldY;
+    D_7cfec = oldZ;
+    angle &= 65535;
+    if (angle > 0x7800 && angle < 0x8800) {
+        x = D_68190 + D_68198 / 2;
+        y = D_68194 + 1;
+        D_7cfb8 = 138;
+        sub_147e0(x, y);
+        sub_147e0(x - 2, y);
+        sub_147e0(x - 1, y);
+        sub_147e0(x + 1, y);
+        sub_147e0(x + 2, y);
+        y++;
+        sub_147e0(x - 1, y);
+        sub_147e0(x, y);
+        sub_147e0(x + 1, y);
+        y++;
+        sub_147e0(x, y);
     }
 }
 
