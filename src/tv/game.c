@@ -151,9 +151,9 @@ void drawMessage(char *s)
     if (x < viewLeft || playerCount > 1) {
         y = viewBottom;
         x = (screenWidth - textWidth(s)) / 2;
+        top = y - 26;
         left = x - 3;
         right = x + textWidth(s) + 1;
-        top = y - 26;
         y -= 24;
         drawBox(left, top, right, y + 9, 8, 16);
         drawBrightText(s, x, y);
@@ -667,13 +667,9 @@ int selectSaveSlot(char *title, int canDelete, int first)
 /* Lets the player choose an episode: 0 if none */
 int selectMission(void)
 {
-    int dummy, j, y;
-    char *picture;
-    int x, i, chosen, key;
-    FILE *g;
-    char s[40];
-    int count;
-    FILE *f;
+    int dummy, j, y, x, i, chosen, key, count;
+    char *picture, s[40];
+    FILE *f, *g;
 
     picture = loadMenuPicture();
     waitNoKey();
@@ -701,12 +697,12 @@ int selectMission(void)
         for (j = 0; j < count; j++)
             fscanf(f, "%s\n", missionFiles[j]);
         fclose(f);
-        for (i = 0; i < count; i++) {
-            g = fopen(missionFiles[i], "rt");
+        for (j = 0; j < count; j++) {
+            g = fopen(missionFiles[j], "rt");
             if (!g)
                 fatalError("Unable to find mission");
             fscanf(g, "%d\n", &dummy);
-            fgets(missionTitles[i], 79, g);
+            fgets(missionTitles[j], 79, g);
             fclose(g);
         }
     }
@@ -721,12 +717,12 @@ int selectMission(void)
         y -= 16;
         drawText(s, x, y);
         y += 16;
-        for (j = 0; j < count; j++) {
-            x = (320 - textWidth(missionTitles[j])) / 2;
-            if (j == chosen)
-                drawBrightText(missionTitles[j], x, y);
+        for (i = 0; i < count; i++) {
+            x = (320 - textWidth(missionTitles[i])) / 2;
+            if (i == chosen)
+                drawBrightText(missionTitles[i], x, y);
             else
-                drawText(missionTitles[j], x, y);
+                drawText(missionTitles[i], x, y);
             y += 8;
         }
         flipFrame();

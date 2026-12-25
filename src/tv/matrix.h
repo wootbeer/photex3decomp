@@ -39,6 +39,7 @@ VEC viewPoint(VEC *p);
 #pragma aux (clobbers) setVideoMode;
 #pragma aux (clobbers) fillWindow;
 #pragma aux (clobbers) textMode;
+#pragma aux (clobbers) readTimer;
 #pragma aux (clobbers) readKey;
 #pragma aux (clobbers) clearFrame;
 #pragma aux (clobbers) keyWaiting;

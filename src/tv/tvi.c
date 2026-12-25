@@ -68,9 +68,9 @@ void typeText(char *name, char *picture, int noFade)
     if (!noFade)
         matchPalette(frameBuffer);
     last = readTimer();
-    x = y = 8;
-    now = 0;
-    gameTime = 0;
+    x = 8;
+    y = 8;
+    now = gameTime = 0;
     for (;;) {
         waitIdle();
         readJoystickButtons();
@@ -209,33 +209,31 @@ void freeFilm(void)
 /* Draws the picture that was read: 40 x 15 squares of 8 x 8, each kept in one of four ways */
 void drawFilmPicture(void)
 {
-    unsigned char *p = filmBlock, *to, *colours;
-    int x;
-    int i;
-    int j;
-    int run;
-    unsigned b;
     int total;
-    unsigned c;
-    unsigned r;
-    int y;
-    unsigned g;
+    unsigned char g, k, r, b, *p, *colours;
+    int x, c, j, i, run, y;
+    unsigned char *to;
 
+    p = filmBlock;
     for (y = 40; y < 160; y += 8)
         for (x = 0; x < 320; x += 8)
-            switch (*p++) {
+            switch (*p) {
             case 0:                             /* as in the last picture */
+                p++;
                 break;
             case 1:                             /* as it is */
+                p++;
                 for (i = y; i < y + 8; i++) {
                     to = rows[i] + x;
                     for (j = 0; j < 8; j++) {
-                        c = *p++;
-                        *to++ = lightTable[c];
+                        *to = lightTable[*p];
+                        to++;
+                        p++;
                     }
                 }
                 break;
             case 2:                             /* 255, a count and a colour for equal ones */
+                p++;
                 run = 0;
                 total = 0;
                 for (i = y; i < y + 8; i++) {
@@ -244,12 +242,12 @@ void drawFilmPicture(void)
                         if (!run) {
                             c = *p;
                             if (c == 255) {
-                                p++;
-                                c = *p++;
-                                run = *p++;
+                                run = p[1];
+                                c = p[2];
+                                p += 3;
                             } else {
-                                p++;
                                 run = 1;
+                                p++;
                             }
                             total += run;
                         }
@@ -261,16 +259,20 @@ void drawFilmPicture(void)
                     fatalError("Bad size");
                 break;
             case 4:                             /* eight colours, three bits for each */
+                p++;
                 colours = p;
                 p += 8;
                 for (i = y; i < y + 8; i++) {
                     to = rows[i] + x;
-                    r = *p++;
-                    g = *p++;
-                    b = *p++;
-                    for (j = 7; j >= 0; j--) {
-                        c = colours[(r >> j & 1) | (g >> j & 1) << 1 | (b >> j & 1) << 2];
-                        *to++ = lightTable[c];
+                    r = p[0];
+                    g = p[1];
+                    b = p[2];
+                    p += 3;
+                    for (j = 7; j != -1; j--) {
+                        c = (r >> j & 1) | (g >> j & 1) << 1;
+                        c |= (b >> j & 1) << 2;
+                        k = colours[c];
+                        *to++ = lightTable[k];
                     }
                 }
                 break;

@@ -198,10 +198,9 @@ int tunePeriod(int key, int row)
 /* One tick of the song: what the row says for each voice */
 int playModRow(void)
 {
-    int i, command, note, n;
+    int i, command, note, effect, n, sample, period;
     VOICE *v;
     char s[4];
-    int effect, sample, period;
 
     if (patternCount) {
         if (songPosition >= songLength) {
@@ -213,9 +212,10 @@ int playModRow(void)
             printf("T%3d P%3d S%2d : ", songPosition, modOrder[songPosition], songRow);
         for (i = 0; i < modVoices; i++) {
             v = &voices[i];
-            note = ((int *)modPatterns[modOrder[songPosition]])[songRow * modVoices + i];
+            note = songRow;
+            note = ((int *)modPatterns[modOrder[songPosition]])[i + note * modVoices];
             sample = (note & 0xf0) + (note >> 20 & 15);
-            period = (note >> 8 & 255) + ((note & 15) << 8);
+            period = ((note & 15) << 8) + (note >> 8 & 255);
             effect = (note >> 24 & 255) + ((note >> 16 & 15) << 8);
             if (sample > 31)
                 sample = 0;
@@ -235,15 +235,15 @@ int playModRow(void)
                     if (v->rate < v->control[TARGET]) {
                         v->rate += v->control[SLIDE];
                         if (v->rate > v->control[TARGET]) {
-                            v->control[SLIDE] = 0;
                             v->rate = v->control[TARGET];
+                            v->control[SLIDE] = 0;
                         }
                     }
                     if (v->rate > v->control[TARGET]) {
                         v->rate -= v->control[SLIDE];
                         if (v->rate < v->control[TARGET]) {
-                            v->control[SLIDE] = 0;
                             v->rate = v->control[TARGET];
+                            v->control[SLIDE] = 0;
                         }
                     }
                 }
@@ -255,13 +255,14 @@ int playModRow(void)
             if (sample)
                 v->instrument = sample;
             if (sample && period && !modTick) {
-                v->used = modSamples[sample - 1];
-                v->volume = fixMul(musicVolume, instruments[sample - 1].volume);
+                n = sample - 1;
+                v->used = modSamples[n];
+                v->volume = fixMul(musicVolume, instruments[n].volume);
                 v->at = 0;
-                v->rate = tunePeriod(period, instruments[sample - 1].finetune);
-                v->size = instruments[sample - 1].length;
-                v->control[LOOP_LENGTH] = instruments[sample - 1].loopLength;
-                v->loop = instruments[sample - 1].loop;
+                v->rate = tunePeriod(period, instruments[n].finetune);
+                v->size = instruments[n].length;
+                v->control[LOOP_LENGTH] = instruments[n].loopLength;
+                v->loop = instruments[n].loop;
                 v->control[SLIDE] = 0;
                 v->instrument = sample;
             }
@@ -425,7 +426,8 @@ int mixMono(unsigned char *to)
         }
 #undef SOUND
         LIMIT(n)
-        to[i] = (n >> 6) + 128;
+        n = (n >> 6) + 128;
+        to[i] = n;
     }
     return count;
 }

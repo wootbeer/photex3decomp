@@ -452,30 +452,29 @@ void showIntro(void)
 /* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
 void benchmark(void)
 {
-    int before, now;
+    int y;
     char s[80];
-    float speed;
-    int x, y, *sphere, quotient;
-    float blit;
-    int *box, at[4], flip, end;
+    int cube, now, x, end, z, quotient, flip, at[4], before;
+    float speed, blit;
+    int ball;
     NODE node;
-    int z;
+    int *sphere, *box;
 
     loadPalette("vga.act");
     loadLightTable("vga.lte");
     setPalette();
-    sphere = loadModel("sphere.bin");
-    box = loadModel("rectangl.bin");
+    sphere = (int *)(ball = (int)loadModel("sphere.bin"));
+    box = (int *)(cube = (int)loadModel("rectangl.bin"));
     waitNoKey();
-    lightX = 0;
-    lightY = -46333;
-    lightZ = 46333;
-    zoom = 65536;
-    loadLightTable("vga.lte");
-    before = readTimer();
     x = 0;
     y = 0;
     z = 0;
+    lightX = 0;
+    zoom = 65536;
+    lightY = -46333;
+    lightZ = 46333;
+    loadLightTable("vga.lte");
+    before = readTimer();
     do {
         clearFrame();
         clearDepthBuffer();
@@ -495,7 +494,7 @@ void benchmark(void)
         at[3] = 0;
         setModelPlace(at);
         faceColor = 0;
-        node.model = (char *)sphere - (char *)&node;
+        node.model = ball - (int)&node;
         node.pitch = x;
         node.bank = y;
         node.heading = z;
@@ -504,16 +503,16 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 1;
-        node.model = (char *)box - (char *)&node;
+        node.model = cube - (int)&node;
         node.pitch = y;
-        node.bank = x;
-        node.heading = z;
+        node.bank = z;
+        node.heading = x;
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 2;
-        node.model = (char *)box - (char *)&node;
+        node.model = cube - (int)&node;
         node.pitch = z;
         node.bank = x;
         node.heading = y;
@@ -522,7 +521,7 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 3;
-        node.model = (char *)box - (char *)&node;
+        node.model = cube - (int)&node;
         node.pitch = 0;
         node.bank = 0;
         node.heading = z;
@@ -531,7 +530,7 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 3;
-        node.model = (char *)box - (char *)&node;
+        node.model = cube - (int)&node;
         node.pitch = x;
         node.bank = 0;
         node.heading = 0;

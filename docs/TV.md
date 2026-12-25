@@ -51,6 +51,11 @@ What the code shows of the options:
 - `q = &to[i]; *q = colorMap[*q];` is other code than `to[i] = colorMap[to[i]]`.
 - A 16-bit compare (`cmp ax, si`) is one of two `unsigned short` variables; a value used right in the comparison makes it 32 bits.
 - A `static` function that is copied everywhere is still in the object file. Where the game has none, it was a block or a macro.
+- An ebx that is saved and never used, or a global not kept in ebx over a call: the function called is in assembler and changes ebx.
+  It needs `#pragma aux (clobbers)`. `readTimer`, `readJoystick`, `setPalette` and the video modes are some.
+- `(float)dx * (float)dx` with an `int dx` takes no place on the stack, a `float` local always does.
+- `y = 32; f(x, y); y = 48;` gives other registers than the constants in the calls, though the constants are still in the code.
+- The terms of a sum are worked out in the order they are written.
 
 Object files
 ------------

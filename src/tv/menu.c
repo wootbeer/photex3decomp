@@ -77,11 +77,8 @@ int waitScanCode(void)
 
 void customizeKeyboard(void)
 {
-    int chosen;
-    char s[80];
-    int x, y, key;
-    char *picture;
-    int x2, i;
+    int chosen, x, y, key, x2, i;
+    char s[80], *picture;
 
     chosen = 0;
     picture = loadMenuPicture();
@@ -110,22 +107,19 @@ void customizeKeyboard(void)
             key = toupper(readKey() & 255);
         if (keys[80]) {
             keys[80] = 0;
-            chosen++;
-            if (chosen >= 10)
+            if (++chosen >= 10)
                 chosen = 0;
         }
         if (keys[72]) {
             keys[72] = 0;
-            chosen--;
-            if (chosen < 0)
+            if (--chosen < 0)
                 chosen = 9;
         }
         if (key == 27)
             break;
         if (key == 13) {
             sprintf(s, "Press %s key, or ESC to cancel", keyActionNames[chosen]);
-            y += 8;
-            drawText(s, x, y);
+            drawText(s, x, y + 8);
             flipFrame();
             waitNoKey();
             key = waitScanCode();

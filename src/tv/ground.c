@@ -507,7 +507,7 @@ void drawGroundAndObjects(int x, int z, int a, int b)
 /* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
 void drawGround(void)
 {
-    int n, z, m, atZ, x, atX;
+    int m, atX, atZ, z, x, n;
 
     if (ceilingFlag)
         drawGroundWithCeiling();
@@ -548,46 +548,46 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned x, unsigned z)
 {
-    int fx = (x & 0xfffff) >> 4, fz = (z & 0xfffff) >> 4;
-    int a, b, c, d;
-    int oddX, oddZ, x1, z1;
+    int fx, x0, fz, a, b, c, oddX, oddZ, z0, z1, d, ha, hb, hc, hd, x1;
 
-    x >>= 20;
+    fz = (z & 0xfffff) >> 4;
+    fx = (x & 0xfffff) >> 4;
     z >>= 20;
+    x >>= 20;
+    z0 = z & 255;
+    x0 = x & 255;
     oddZ = z & 1;
     oddX = x & 1;
-    x &= 255;
-    z &= 255;
-    x1 = (x + 1) & 255;
-    z1 = (z + 1) & 255;
-    a = (x << 8) + z;
-    b = (x << 8) + z1;
-    c = (x1 << 8) + z1;
-    d = (x1 << 8) + z;
+    x1 = x0 + 1;
+    z1 = z0 + 1;
+    a = (x0 << 8) + z0;
+    b = (x0 << 8) + (z1 & 255);
+    c = ((x1 & 255) << 8) + (z1 & 255);
+    d = ((x1 & 255) << 8) + z0;
     if (oddZ == oddX) {
         if (fz > fx) {
-            a = groundHeights[a] << 15;
-            b = groundHeights[b] << 15;
-            c = groundHeights[c] << 15;
-            return a + fixMul(b - a, fz) + fixMul(c - b, fx);
+            ha = groundHeights[a] << 15;
+            hb = groundHeights[b] << 15;
+            hc = groundHeights[c] << 15;
+            return ha + fixMul(hb - ha, fz) + fixMul(hc - hb, fx);
         } else {
-            a = groundHeights[a] << 15;
-            c = groundHeights[c] << 15;
-            d = groundHeights[d] << 15;
-            return a + fixMul(c - d, fz) + fixMul(d - a, fx);
+            ha = groundHeights[a] << 15;
+            hc = groundHeights[c] << 15;
+            hd = groundHeights[d] << 15;
+            return ha + fixMul(hc - hd, fz) + fixMul(hd - ha, fx);
         }
     } else {
         fz = 65536 - fz;
         if (fz > fx) {
-            a = groundHeights[a] << 15;
-            b = groundHeights[b] << 15;
-            d = groundHeights[d] << 15;
-            return b + fixMul(a - b, fz) + fixMul(d - a, fx);
+            ha = groundHeights[a] << 15;
+            hb = groundHeights[b] << 15;
+            hd = groundHeights[d] << 15;
+            return hb + fixMul(ha - hb, fz) + fixMul(hd - ha, fx);
         } else {
-            b = groundHeights[b] << 15;
-            c = groundHeights[c] << 15;
-            d = groundHeights[d] << 15;
-            return b + fixMul(d - c, fz) + fixMul(c - b, fx);
+            hb = groundHeights[b] << 15;
+            hc = groundHeights[c] << 15;
+            hd = groundHeights[d] << 15;
+            return hb + fixMul(hd - hc, fz) + fixMul(hc - hb, fx);
         }
     }
 }
@@ -870,9 +870,10 @@ void drawCeilingAndObjects(int x, int z, int a, int b)
 /* The same for a level with a ceiling: the one of the two that is farther from the camera first */
 void drawGroundWithCeiling(void)
 {
-    int n, m, light, x, z, i, atZ, atX;
+    int z, x, n, m, i, light, atZ, atX;
 
-    light = allShotLight() + bossAmbientLight;
+    light = allShotLight();
+    light += bossAmbientLight;
     if (light > 65535)
         light = 65535;
     setAmbientLight(light);
@@ -886,19 +887,19 @@ void drawGroundWithCeiling(void)
     atZ /= 0x100000;
     z = atZ;
     for (i = -7; i <= 7; i++) {
-        if (groundHeights[((atZ + i & 255) << 8) + (atX - 7 & 255)] != 255) {
+        if (groundHeights[((z + i & 255) << 8) + (x - 7 & 255)] != 255) {
             clearFrame();
             break;
         }
-        if (groundHeights[((atZ + i & 255) << 8) + (atX + 7 & 255)] != 255) {
+        if (groundHeights[((z + i & 255) << 8) + (x + 7 & 255)] != 255) {
             clearFrame();
             break;
         }
-        if (groundHeights[((atZ - 7 & 255) << 8) + (atX + i & 255)] != 255) {
+        if (groundHeights[((z - 7 & 255) << 8) + (x + i & 255)] != 255) {
             clearFrame();
             break;
         }
-        if (groundHeights[((atZ + 7 & 255) << 8) + (atX + i & 255)] != 255) {
+        if (groundHeights[((z + 7 & 255) << 8) + (x + i & 255)] != 255) {
             clearFrame();
             break;
         }

@@ -7,6 +7,8 @@ int waitIdle();
 void drawBrightText();
 int readJoystick();
 int readJoystickBits();
+#pragma aux (clobbers) readJoystick;
+#pragma aux (clobbers) readJoystickBits;
 void playSound();
 int textWidth();
 void waitNoKey();

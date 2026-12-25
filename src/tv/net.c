@@ -351,14 +351,8 @@ void receivePowerUpTaken(int *packet)
 /* The way to the player, or in a team game the base, that this player follows; the Enter key and the button pick the next */
 void trackPlayer(void)
 {
-    int dx;
     char s[50];
-    int dz;
-    float a;
-    int angle;
-    float b;
-    int x;
-    int z;
+    int angle, dz, dx, x, z;
 
     if (!players[playerNumber].team) {
         ownBase = 0;
@@ -424,7 +418,7 @@ void trackPlayer(void)
     dx = DELTA(ship.x, x);
     dz = DELTA(ship.z, z);
     angle = atan2(dx, dz) * 32768.0 / PI;
-    goalDistance = sqrt((double)dx * dx + (double)dz * dz) / 65536.0;
+    goalDistance = sqrt((float)dx * (float)dx + (float)dz * (float)dz) / 65536.0;
     goalBearing = angle - shipHeading & 65535;
 }
 
@@ -1112,7 +1106,7 @@ int waitForPlayers(void)
 {
     char s[80], t[8];
     void *picture;
-    int ready, i, x, y, bad;
+    int ready, i, x, y, bad, kind, j;
 
     shield = 65536;
     if (!chooseShip())
@@ -1131,10 +1125,12 @@ int waitForPlayers(void)
         t[3] = 0;
         sprintf(s, "Talking to other players...%s", t + 1);
         x = (screenWidth - textWidth(s)) / 2;
-        drawText(s, x, 32);
-        drawBrightText("Player", 48, 48);
-        drawBrightText("Name", 104, 48);
-        drawBrightText("Call Sign", 192, 48);
+        y = 32;
+        drawText(s, x, y);
+        y = 48;
+        drawBrightText("Player", 48, y);
+        drawBrightText("Name", 104, y);
+        drawBrightText("Call Sign", 192, y);
         y = 56;
         for (i = 0; i < playerCount; i++) {
             if (players[i].number != -1) {
@@ -1147,10 +1143,11 @@ int waitForPlayers(void)
             y += 8;
         }
         if (ready == playerCount) {
-            sprintf(s, "Game is %s.", netGameNames[netGameKind]);
+            kind = netGameKind;
+            sprintf(s, "Game is %s.", netGameNames[kind]);
             x = (screenWidth - textWidth(s)) / 2;
             drawText(s, x, 120);
-            sprintf(s, "Press SPACE to start", netGameNames[netGameKind]);
+            sprintf(s, "Press SPACE to start", netGameNames[kind]);
             x = (screenWidth - textWidth(s)) / 2;
             drawText(s, x, 128);
             if (keys[57]) {
@@ -1165,9 +1162,9 @@ int waitForPlayers(void)
     if (keys[1])
         return 0;
     bad = -1;
-    for (i = 1; i < playerCount; i++)
-        if (players[0].version != players[i].version)
-            bad = i;
+    for (j = 1; j < playerCount; j++)
+        if (players[j].version != players[0].version)
+            bad = j;
     if (bad != -1) {
         sprintf(s, "Player %d has wrong game version.", bad + 1);
         fatalError(s);
