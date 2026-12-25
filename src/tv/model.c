@@ -13,6 +13,10 @@ BOX readModelVertices(int *);
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
+void sub_40430(void)
+{
+}
+
 int *loadModel(char *name)
 {
     char s[80];

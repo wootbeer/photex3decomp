@@ -1,35 +1,62 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64e1c, D_67ba4, D_67bac, D_bd2d0, D_bd2dc, D_bd364, D_bd368;
+extern int D_64d9c, D_64e1c, D_64e3c, D_64e6c, D_64e70, D_67ba4, D_67bac, D_7cecc, D_bd2d0, D_bd2dc, D_bd364, D_bd368;
+int allocGround();
+int init3D();
+int initMouse();
+int initSinTables();
+int initSound();
+int loadCockpit();
+int loadJumpPoint();
+int loadNavTarget();
+int loadShipModel();
+int loadTunnelModels();
+int loadWeaponModels();
 int nullMatrix();
+int readVoxIni();
+int sub_13530();
 int sub_135d3();
+int sub_138a0();
 int sub_13a80();
 int sub_15790();
+int sub_17b40();
 int sub_17bd0();
 int sub_18ed0();
 int sub_1e3f0();
+int sub_1efd0();
 int sub_20770();
 int sub_20c80();
 int sub_21240();
 int sub_22130();
 int sub_22ae0();
+int sub_22ba7();
 int sub_22bcb();
+int sub_22c60();
 int sub_22c70();
+int sub_296f0();
 int sub_29700();
 int sub_29b50();
 int sub_29ef0();
 int sub_2aa70();
+int sub_2b040();
+int sub_2bcf0();
 int sub_2fb50();
+int sub_31d70();
 int sub_342f0();
 int sub_3b6c0();
 int sub_3ea90();
+int sub_3fae0();
 int sub_3fb20();
 int sub_40430();
+int sub_49940();
 int sub_49a00();
+int sub_4c550();
 int sub_4c7c0();
+int sub_4c9e0();
 int sub_4cba0();
 int writeVoxIni();
+void sub_1fa80();
 void sub_1fbf0();
 
 extern short D_67c44[][36];
@@ -37,6 +64,8 @@ typedef struct { char name[20]; int length, finetune, volume, loop, loopLength; 
 extern void *D_bd2e0[31], *D_bcebc[128];
 extern char D_67bb4[36][4];
 extern short D_b49e4[64][256];
+
+extern char D_6925c[];
 
 int checkMemory(void)
 {
@@ -50,6 +79,85 @@ int checkMemory(void)
     }
     printf("%d bytes free\n", n);
     return n;
+}
+
+int main(int argc, char **argv)
+{
+    if (getenv("windir"))
+        D_64d9c = 1;
+    readVoxIni();
+    D_7cecc = checkMemory();
+    if (D_7cecc < 1600000) {
+        printf("\nNot enough free memory.\n\n");
+        printf("You need %d more bytes to run the game.\n\n", 1600000 - D_7cecc);
+        printf("Please consult the file TVHELP.EXE for additional information on freeing up\n");
+        printf("memory or creating a boot disk.\n");
+        exit(1);
+    }
+    if (D_7cecc < 2150000) {
+        printf("          WARNING, TERMINAL VELOCITY REQUIRES 8 MEGS!\n");
+        printf("You do not have enough memory and Terminal Velocity is \"officially\" an\n");
+        printf("8 meg game.  It will run under 4 megs, but performance will be less than\n");
+        printf("perfect.  You will experience music/sound loss, lost of disk caching and\n");
+        printf("occasional drops to DOS.  These problems are all due to low memory and that\n");
+        printf("is why Terminal Velocity requires 8 megs to run properly.  You will be\n");
+        printf("allowed to preview the game and see if you like it, but we strongly suggest\n");
+        printf("you upgrade your computer's memory to 8 megs or higher.  We kept the\n");
+        printf("ability to run under 4 megs in this version only to provide backward\n");
+        printf("compatability with version 1.0.\n\n");
+        printf("Please run TVHELP.EXE for more information\n\n");
+        printf("Press any key to continue...\n");
+        sub_137ab();
+    }
+    if (D_7cecc > 3000000) {
+        D_64e6c = 1;
+        printf("SVGA enabled!\n");
+    } else {
+        printf("Not enough memory for SVGA\n");
+        gamePIXX = 320;
+        gamePIXY = 200;
+    }
+    if (D_7cecc > 8000000)
+        D_64e70 = 1;
+    sub_40430();
+    sub_49940();
+    initSinTables();
+    sub_1e3f0();
+    sub_138a0();
+    init3D();
+    sub_4c9e0();
+    loadWeaponModels();
+    initSound();
+    sub_22c60();
+    sub_296f0();
+    loadNavTarget();
+    initMouse();
+    allocGround();
+    if (argc > 1 && (!strcmp(argv[1], "-pause") || !strcmp(argv[1], "/pause"))) {
+        printf("Press any key to continue...\n");
+        sub_137ab();
+    }
+    D_64e3c = 1;
+    sub_1efd0();
+    sub_22ba7();
+    setPalette();
+    sub_13530();
+    sub_17b40();
+    sub_29b50();
+    loadTunnelModels();
+    loadJumpPoint();
+    loadShipModel();
+    sub_3fae0();
+    sub_4c550();
+    loadCockpit();
+    sub_2bcf0();
+    sub_2b040("title.raw", 0x480000);
+    if (argc == 2)
+        strcpy(D_6925c, argv[1]);
+    else
+        sprintf(D_6925c, "cyberdem.vox");
+    sub_31d70();
+    sub_1fa80();
 }
 
 /* Ends the program */

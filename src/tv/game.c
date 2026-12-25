@@ -10,7 +10,6 @@ int drawText();
 int gameKeys();
 int loadLevel();
 int loadMod();
-int selectSaveSlot();
 int showOrderInfo();
 int sub_1371a();
 int sub_13cb0();
@@ -22,11 +21,13 @@ int sub_155d0();
 int sub_15650();
 int sub_20100();
 int sub_22790();
+int sub_2b9c0();
 int sub_2e870();
 int sub_2f9d0();
 int sub_401a0();
 int sub_4b750();
 int sub_4c820();
+int sub_51ee4();
 int textWidth();
 int waitKey();
 void sub_2ed50();
@@ -40,9 +41,9 @@ extern unsigned char D_95d24[256];
 extern FILE *D_dde0c;
 
 /* What a saved game starts with */
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, unknown68[2]; } SAVE;
+typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
 extern SAVE D_dc54c;
-typedef struct { char name[20], call[20]; int score, unknown2c, unknown30, total; } SCORE;
+typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
 extern SCORE D_dc434[5];
 extern int D_dc5bc[], D_ddbe4[];
 extern char D_69234[40], D_dc7bc[][40];
@@ -57,6 +58,8 @@ extern char *D_682d4[4];
 extern char D_7ce44[128];
 
 extern char D_dc294[16][16], D_dbd94[16][80];
+
+extern char D_dc448[], D_dde10[];
 
 /* Draws the sound that is playing, between three lines */
 void sub_2c860(void)
@@ -231,6 +234,107 @@ unsigned char *sub_2db10(void)
         }
     }
     return p;
+}
+
+/* Lets the player choose one of eight saved games: -1 if none */
+int selectSaveSlot(char *title, int canDelete, int first)
+{
+    SAVE slot;
+    char s[80];
+    void *picture;
+    int hint, chosen, i, n, x, y, row, key;
+    FILE *f;
+
+    chosen = 0;
+    picture = sub_2db10();
+    waitKey();
+    if (first != -1)
+        chosen = first;
+    do {
+        if (picture)
+            memcpy(D_7cfd0, picture, 64000);
+        else
+            clearFrame();
+        x = (D_64da0 - D_64da0 / 2) / 2;
+        x += D_64da0 / 8;
+        y = (D_64da4 - 64) / 2;
+        row = y - 8;
+        n = textWidth(title);
+        drawText(title, (D_64da0 - n) / 2, y - 40);
+        y -= 24;
+        drawText("Name", x - D_64da0 / 4, y);
+        drawText("Description", x, y);
+        drawText("Stage", D_64da0 - D_64da0 / 4, y);
+        if (canDelete) {
+            n = textWidth("Press DEL to erase");
+            hint = row + 72;
+            drawText("Press DEL to erase", (D_64da0 - n) / 2, hint);
+        }
+        D_dddec = x;
+        D_dddf0 = row;
+        for (i = 0; i < 8; i++) {
+            sprintf(s, "save%d.dat", i);
+            f = fopen(s, "rb");
+            if (!f) {
+                sprintf(slot.pilot, "- Empty -");
+                slot.name[0] = 0;
+                sprintf(slot.mission, "- No mission -");
+                sprintf(slot.text, "- No description -");
+                slot.next = 0;
+                slot.kind = 0;
+                slot.level = 0;
+            } else {
+                fread(&slot, 1, 112, f);
+                fclose(f);
+            }
+            sprintf(s, "(%d-%d)", slot.kind, slot.next);
+            if (i == chosen) {
+                sub_14c90(slot.pilot, x - D_64da0 / 4, row);
+                sub_14c90(slot.text, x, row);
+                sub_14c90(s, D_64da0 - D_64da0 / 4, row);
+            } else {
+                drawText(slot.pilot, x - D_64da0 / 4, row);
+                drawText(slot.text, x, row);
+                drawText(s, D_64da0 - D_64da0 / 4, row);
+            }
+            row += 8;
+        }
+        flipFrame();
+        key = toupper(sub_137ab() & 255);
+        if (D_7ce44[80]) {
+            D_7ce44[80] = 0;
+            chosen++;
+            if (chosen >= 8)
+                chosen = 0;
+        }
+        if (D_7ce44[72]) {
+            D_7ce44[72] = 0;
+            chosen--;
+            if (chosen < 0)
+                chosen = 7;
+        }
+        if (D_7ce44[83] && canDelete) {
+            D_7ce44[83] = 0;
+            sprintf(s, "Delete this slot (Y/N) ?");
+            n = textWidth(s);
+            drawText(s, (D_64da0 - n) / 2, hint);
+            flipFrame();
+            waitKey();
+            key = toupper(sub_137ab() & 255);
+            if (key == 'Y') {
+                sprintf(s, "save%d.dat", chosen);
+                sub_51ee4(s);
+            }
+        }
+        if (key == 27) {
+            chosen = -1;
+            break;
+        }
+    } while (key != 13);
+    waitKey();
+    if (picture)
+        free(picture);
+    return chosen;
 }
 
 /* Lets the player choose an episode: 0 if none */
@@ -615,10 +719,10 @@ void loadScores(void)
 
     if (!f) {
         for (i = 0; i < 5; i++) {
+            D_dc434[i].air = 5 - i;
+            D_dc434[i].ground = 5 - i;
+            D_dc434[i].green = 5 - i;
             D_dc434[i].score = 5 - i;
-            D_dc434[i].unknown2c = 5 - i;
-            D_dc434[i].unknown30 = 5 - i;
-            D_dc434[i].total = 5 - i;
         }
         sprintf(D_dc434[0].name, "Mark");
         sprintf(D_dc434[1].name, "Brett");
@@ -659,7 +763,7 @@ void sub_2f010(void)
     D_dddf8 = 0;
     score = D_7cee4 + D_7cef0 - D_7cee0;
     for (i = 0; i < 5; i++)
-        if (score > D_dc434[i].total) {
+        if (score > D_dc434[i].score) {
             rank = i;
             break;
         }
@@ -670,13 +774,77 @@ void sub_2f010(void)
             D_dc434[i] = D_dc434[i - 1];
         strcpy(D_dc434[rank].name, D_dc3bc);
         strcpy(D_dc434[rank].call, D_dc394);
-        D_dc434[rank].score = D_7cee4;
-        D_dc434[rank].unknown2c = D_7cef0;
-        D_dc434[rank].unknown30 = D_7cee0;
-        D_dc434[rank].total = score;
+        D_dc434[rank].air = D_7cee4;
+        D_dc434[rank].ground = D_7cef0;
+        D_dc434[rank].green = D_7cee0;
+        D_dc434[rank].score = score;
         saveScores();
     }
     D_dddfc = rank;
+}
+
+/* The five best pilots */
+void showScores(void)
+{
+    char s[80];
+    void *p;
+    int i, x, y;
+
+    p = sub_2db10();
+    waitKey();
+    loadScores();
+    if (!p)
+        clearFrame();
+    else
+        memcpy(D_7cfd0, p, 64000);
+    sprintf(s, "Top Aces");
+    x = (320 - textWidth(s)) / 2;
+    drawText(s, x, 32);
+    sprintf(s, "Words of Wisdom from %s", D_dc448);
+    x = (320 - textWidth(s)) / 2;
+    drawText(s, x, 48);
+    sprintf(s, "\"%s\"", D_dde10);
+    x = (320 - textWidth(s)) / 2;
+    drawText(s, x, 64);
+    drawText("Callsign", 32, 80);
+    drawText("Air", 112, 80);
+    drawText("Ground", 152, 80);
+    sub_14c90("Green", 200, 80);
+    drawText("Score", 248, 80);
+    y = 96;
+    for (i = 0; i < 5; i++) {
+        sprintf(s, "%s", D_dc434[i].call);
+        if (i == D_dddfc)
+            sub_14c90(s, 32, y);
+        else
+            drawText(s, 32, y);
+        sprintf(s, "%d", D_dc434[i].air);
+        if (i == D_dddfc)
+            sub_14c90(s, 120, y);
+        else
+            drawText(s, 120, y);
+        sprintf(s, "%d", D_dc434[i].ground);
+        if (i == D_dddfc)
+            sub_14c90(s, 168, y);
+        else
+            drawText(s, 168, y);
+        sprintf(s, "%d", D_dc434[i].green);
+        if (i == D_dddfc)
+            sub_14c90(s, 216, y);
+        else
+            drawText(s, 216, y);
+        sprintf(s, "%d", D_dc434[i].score);
+        if (i == D_dddfc)
+            sub_14c90(s, 264, y);
+        else
+            drawText(s, 264, y);
+        y += 8;
+    }
+    flipFrame();
+    waitKey();
+    sub_2b9c0(0x1e0000);
+    if (p)
+        free(p);
 }
 
 /* Lets the player type a line, for 30 seconds */

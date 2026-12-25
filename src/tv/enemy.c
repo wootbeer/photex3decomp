@@ -12,6 +12,7 @@ int sub_1bd70();
 int sub_1c0b0();
 int sub_1c5a0();
 int sub_1c8a0();
+int sub_22c70();
 int sub_3c940();
 int sub_3cad0();
 int sub_401f0();
@@ -70,6 +71,10 @@ extern struct { int kind, unknown[40]; } D_105130[];
 extern int D_68168[5], D_6817c[5];
 int sub_1edd0();
 void sub_28610(ENEMY *e);
+
+void sub_22c60(void)
+{
+}
 
 void sub_22c70(void)
 {

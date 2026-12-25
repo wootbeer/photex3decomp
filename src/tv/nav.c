@@ -196,6 +196,12 @@ void warnMissionGoal(void)
     }
 }
 
+void sub_3f9c0(void)
+{
+    if (D_105124[D_1065f8].kind == 4)
+        warnMissionGoal();
+}
+
 void sub_3f9f0(char *name)
 {
     int i;

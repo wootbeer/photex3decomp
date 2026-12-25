@@ -24,7 +24,6 @@ int sub_40550();
 int sub_4b880();
 int sub_4d280();
 int sub_4d790();
-int sub_4e720();
 int sub_4ef20();
 int sub_4f240();
 int sub_4f430();
@@ -34,6 +33,7 @@ int sub_4fed0();
 int textWidth();
 int waitKey();
 void sub_4d780();
+void sub_4e720();
 void sub_4e780();
 void sub_4e8f0();
 
@@ -724,6 +724,95 @@ void sub_4e0c0(void)
                 break;
             }
         }
+    }
+}
+
+void sub_4e420(void)
+{
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        D_113ffc[i].here = 0;
+        D_113ffc[i].shield = 0;
+    }
+}
+
+void sub_4e440(int *a, int *b)
+{
+    int t = *a;
+
+    *a = *b;
+    *b = t;
+}
+
+void sub_4e700(void)
+{
+    switch ((unsigned)D_7ced4) {
+    case 1:
+        sub_4e720();
+        break;
+    case 2:
+        sub_4e720();
+        sub_4e780();
+        break;
+    case 3:
+        sub_4e720();
+        sub_4e8f0();
+        break;
+    }
+}
+
+/* The players, the best first */
+void sub_4e720(void)
+{
+    char s[40];
+    int order[8], score[8];
+    int i, j, y, n;
+
+    for (i = 0; i < D_68a80; i++) {
+        order[i] = i;
+        score[i] = D_1139d4[i].kills - D_1139d4[i].suicides;
+    }
+    for (i = 0; i < D_68a80 - 1; i++)
+        for (j = i + 1; j < D_68a80; j++)
+            if (score[i] < score[j]) {
+                sub_4e440(&score[i], &score[j]);
+                sub_4e440(&order[i], &order[j]);
+            }
+    sprintf(s, "Player Rankings");
+    y = 64;
+    sub_14d40(s, (D_64da0 - textWidth(s)) / 2, 48);
+    if (D_7ced4 == 1)
+        sub_14d40("Rank    Name", 3, y);
+    else
+        sub_14d40("Rank    Team", 3, y);
+    sub_14d40("Call Sign", 120, y);
+    sub_14d40("Kill", 232, y);
+    sub_14d40("Sui", 256, y);
+    sub_14d40("Score", 280, y);
+    y += 16;
+    for (i = 0; i < D_68a80; i++) {
+        n = order[i];
+        sprintf(s, "%d", i + 1);
+        sub_14d40(s, 8, y);
+        if (D_7ced4 == 1)
+            sub_14d40(D_1139d4[n].pilot, 24, y);
+        else if (D_1139d4[n].team == 0)
+            sub_14d40("Arctic", 24, y);
+        else
+            sub_14d40("Canyon", 24, y);
+        if (D_113ffc[n].shield == 0 && n != D_68a7c)
+            sprintf(s, "%s (out)", D_1139d4[n].name);
+        else
+            sprintf(s, "%s", D_1139d4[n].name);
+        sub_14d40(s, 120, y);
+        sprintf(s, "%d", D_1139d4[n].kills);
+        sub_14d40(s, 240, y);
+        sprintf(s, "%d", D_1139d4[n].suicides);
+        sub_14d40(s, 264, y);
+        sprintf(s, "%d", score[i]);
+        sub_14d40(s, 288, y);
+        y += 8;
     }
 }
 

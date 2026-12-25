@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_104e20, D_64d8c, D_7ced8, D_7cfd8, D_7cfdc, D_7cfe0;
+extern int D_101360, D_104e20, D_64d8c, D_7ced8, D_7cfd8, D_7cfdc, D_7cfe0;
 int loadEnemies();
 int loadEnemyState();
 int popMatrix();
@@ -21,6 +21,7 @@ int sub_1e400();
 int sub_34f70();
 int sub_3c5b0();
 int sub_3c940();
+int sub_3f9c0();
 int sub_3f9f0();
 
 typedef struct { char name[28]; int unknown[2]; } NAMES;
@@ -34,12 +35,21 @@ VEC sub_42160(VEC *, VEC *);
 typedef struct { int kind; char title[40], names[15][40]; VEC at; int unknown290[56]; } LEVEL;
 extern LEVEL D_e3544, D_1129e4;
 extern int D_e44b4[10];
-typedef struct { char name[5940]; int unknown1734, unknown1738; } TUNNEL;
+typedef struct { int unknown[11], w, h; } MOUTH;
+typedef struct {
+    char name[48];
+    VEC at, out;
+    int unknown48[16];
+    MOUTH mouth;
+    char unknownbc[5752];
+    int unknown1734, unknown1738; } TUNNEL;
 extern TUNNEL D_e44dc[];
+extern struct { VEC at; int kind, unknown10[37]; } D_105124[];
 
 VEC sub_3e3b0(int, int), unitVectorFloat(VEC *);
 extern VEC D_7cf8c;
 extern struct { int unknown[2], x, y, unknown2[141]; } D_f2d34[];
+
 
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
 VEC sub_42160(VEC *from, VEC *to)
@@ -140,6 +150,35 @@ int sub_425f0(int n)
     return fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z) < -46333;
 }
 
+/* Into the tunnel whose mouth the player flies through, unless there is something else to do first */
+void sub_426a0(void)
+{
+    VEC to, d, at;
+    MOUTH *m;
+    int i;
+
+    if (D_105124[D_1065f8].kind == 5)
+        return;
+    at.x = D_7cb04.x;
+    at.y = D_7cb04.y;
+    at.z = D_7cb04.z;
+    for (i = 0; i < D_101360; i++) {
+        m = &D_e44dc[i].mouth;
+        to.x = D_e450c[i].at.x;
+        to.y = D_e450c[i].at.y;
+        to.z = D_e450c[i].at.z;
+        d = sub_42160(&at, &to);
+        d.x /= 256;
+        d.y /= 256;
+        d.z /= 256;
+        if (d.z <= 0 && d.z > -256 && abs(d.x) < fixMul(m->w, 46333) && abs(d.y) < fixMul(m->h, 46333)) {
+            if (sub_425f0(i))
+                sub_424e0(i);
+            break;
+        }
+    }
+}
+
 /* Puts the player outside, at the tunnel's other mouth */
 void sub_42800(void)
 {
@@ -201,6 +240,25 @@ void sub_42b20(void)
     D_7cf1c = D_e37cc;
     D_7cf18 = D_e37d0;
     sub_158e0(D_e37d4);
+}
+
+void sub_42bc0(void)
+{
+    if (D_7cb04.z / 0x100000 >= D_64d60) {
+        sub_42b20();
+        sub_3f9c0();
+    }
+}
+
+void sub_42bf0(void)
+{
+    if (D_64d48 == 1) {
+        if (D_7cb04.z / 0x100000 >= D_64d60) {
+            sub_42b20();
+            sub_3f9c0();
+        }
+    } else
+        sub_426a0();
 }
 
 /* Draws what is seen of the ground through the tunnel's mouth */
