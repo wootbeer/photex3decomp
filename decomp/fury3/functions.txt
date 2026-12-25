@@ -2,7 +2,7 @@
 402ef0 402ef5     5   0 lineNothing
 402ef5 40319b   678   0 lineLit
 40319b 4036cf  1332   0 linePerspective16
-4036cf 403c83  1460   2 sub_4036cf
+4036cf 403c83  1460   2 lineMaskedPerspective
 403c83 404420  1949   0 lineFog16
 404420 404c41  2081   0 lineFogMasked
 404c41 40509e  1117   0 lineFogFlat
@@ -13,10 +13,10 @@
 405ea2 40629f  1021   0 lineDepth
 40629f 4069a0  1793   0 lineDepthPerspective
 4069a0 406bac   524   0 lineShaded
-406bac 406de2   566   - sub_406bac
+406bac 406de2   566   - lineDepthShaded
 406de2 406e40    94   0 lineFlat
 406e40 406fbd   381   0 lineDepthFlat
-406fbd 406fd7    26   1 sub_406fbd
+406fbd 406fd7    26   1 drawSpan
 406fda 407025    75   0 lineShadow
 408080 408110   144   1 readJoystickPort
 408140 408141     1   1 sub_408140

@@ -116,6 +116,7 @@
  16f90 420130      - drawLitFaceAny
  17050 420220      - drawPerspectiveFaceAny
  17130 420310      - drawFogMaskedFace
+ 171b0 4203a0      - drawMaskedPerspectiveFace
  17270 420490 459a10 drawModel
  172a0 4204f0 459a40 drawLine3D
  17500 414eb0      - setCockpitView
@@ -494,7 +495,9 @@
  3c5b0 43e6e0 41ab70 drawGround
  3c940 43e940 41adf0 groundHeight
  3cad0 43ec80 41c4d0 ceilingHeight
+ 3caf0 43ecb0      - drawFloorSquare
  3d0a0 43f3d0      - drawCeilingSquare
+ 3d560 43fa10      - drawFloorAndObjects
  3d5e0 43fa90      - drawGroundWithCeiling
  3e3b0 4403c0      - groundNormal
  3e5f0 440740      - squareAt
@@ -562,6 +565,7 @@
  43073 402ef0      - lineNothing
  43078 402ef5      - lineLit
  4331e 40319b      - linePerspective16
+ 440a6 4036cf      - lineMaskedPerspective
  4465a 403c83      - lineFog16
  45a34 404420      - lineFogMasked
  46255 404c41      - lineFogFlat
@@ -572,9 +576,11 @@
  487f3 405ea2      - lineDepth
  48bf0 40629f      - lineDepthPerspective
  492f1 4069a0      - lineShaded
+ 4942d 406bac      - lineDepthShaded
  49663 406de2      - lineFlat
  496aa 406e40      - lineDepthFlat
  4981c 406fda 4a7892 lineShadow
+ 49867 406fbd      - drawSpan
  49940 42a140      - mountPods
  49a40 42a070      - openPodFile
  49b40 42a400      - podFileSize

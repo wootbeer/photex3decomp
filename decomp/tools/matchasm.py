@@ -1,10 +1,11 @@
-"""Assembles src/tv/*.asm with Microsoft's MASM 6.11 and compares every byte with the program's.
+"""Assembles src/*/*.asm with Microsoft's MASM 6.11 and compares every byte with the programs'.
 
     python decomp/tools/matchasm.py [src/tv/FILE.asm ...]
 
-The first line of a file says which part of the program it is: ; 42fa0-4986d
+The first line of a file says which part of which program it is; see places().
 Needs DOSBox, and MASM 6.11 in masm/ (ML.EXE, ML.ERR, DOSXNT.EXE and DOSXNT.386, unpacked), or MASM_DIR set to it.
 """
+import collections
 import glob
 import os
 import shutil
@@ -63,27 +64,56 @@ def linked(module, start, symbols):
     return bytes(code)
 
 
+def places(path):
+    """The first line: [(game, start, end)]. ; 42fa0-4986d is of tv, else ; fury3 402ef0-406fd7, furyedit 401090-405177"""
+    out = []
+    for part in open(path).readline().strip('; \n').split(', '):
+        game, where = part.split() if ' ' in part else ('tv', part)
+        out.append((game, *(int(x, 16) for x in where.split('-'))))
+    return out
+
+
+def program(game):
+    """(its code, where that begins, {name: address})"""
+    if game == 'tv':
+        exe, m, symbols = match.load()
+        return m.code, m.base, symbols
+    from pe import PE
+    photex.game = game
+    base, code, _ = PE(photex.exe_path()).code
+    return code, base, {'_' + n: a for a, n in photex.table('symbols.txt').items()}
+
+
 def main():
-    paths = sys.argv[1:] or sorted(glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.asm')))
-    exe, m, symbols = match.load()
-    size = bad = 0
+    paths = sys.argv[1:] or sorted(glob.glob(os.path.join(photex.ROOT, 'src', '*', '*.asm')))
+    size, bad, programs = collections.Counter(), 0, {}
     for path, module, text in assemble(paths):
-        start, end = (int(x, 16) for x in open(path).readline().strip('; \n').split('-'))
         if module is None:
             print(os.path.basename(path), text)
             bad += 1
             continue
-        ours, theirs = linked(module, start, symbols), bytes(m.code[start - m.base:end - m.base])
-        k = next((i for i in range(max(len(ours), len(theirs))) if ours[i:i + 1] != theirs[i:i + 1]), None)
-        n = sum(start <= symbols[p] < end for p in module.publics)
-        wrong = [p for p, (s, o) in module.publics.items() if symbols[p] != start + o]
-        if k is None and not wrong:
-            size += end - start
-            print('same     %-14s %2d functions, %5d bytes' % (os.path.basename(path), n, end - start))
-        else:
-            bad += 1
-            print('DIFFERS  %-14s %s' % (os.path.basename(path), 'at %x' % (start + k) if k is not None else wrong))
-    print('%d bytes the same' % size)
+        for game, start, end in places(path):
+            if game not in programs:
+                programs[game] = program(game)
+            image, base, symbols = programs[game]
+            title = '%-9s %-14s' % (game, os.path.basename(path))
+            lost = sorted({t for *_, t in module.fixups if isinstance(t, str) and t != 'DGROUP' and t not in symbols}
+                          | {n for n in module.publics if n not in symbols})
+            if lost:
+                bad += 1
+                print('DIFFERS  %s not in symbols.txt: %s' % (title, ' '.join(lost)))
+                continue
+            ours, theirs = linked(module, start, symbols), bytes(image[start - base:end - base])
+            k = next((i for i in range(max(len(ours), len(theirs))) if ours[i:i + 1] != theirs[i:i + 1]), None)
+            wrong = [p for p, (s, o) in module.publics.items() if symbols[p] != start + o]
+            if k is None and not wrong:
+                size[game] += end - start
+                print('same     %s %2d functions, %5d bytes' % (title, len(module.publics), end - start))
+            else:
+                bad += 1
+                print('DIFFERS  %s %s' % (title, 'at %x' % (start + k) if k is not None else wrong))
+    for game, n in size.items():
+        print('%d bytes of %s the same' % (n, game))
     return bad
 
 

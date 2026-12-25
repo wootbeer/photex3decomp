@@ -29,7 +29,10 @@ What the code shows:
   each of the 792 begins and ends is certain. The match has to give this table and this room too.
 - The functions are separate for the linker (`/Gy`), and optimised.
 - From 450602 on it is the run-time library, not in the table of jumps.
-- 402ef0-406fd7 is one block of assembly, the texture mappers.
+- 402ef0-406fd7 is one block of assembly, the texture mappers: `src/fury3/texmap.asm`, assembled with **MASM 6.11** every byte is
+  the same, and so it is in F!Zone's editor (401090). 12 of its 18 functions are Terminal Velocity's, not changed. Written anew:
+  `lineShaded`, `lineFlat`, `lineDepthFlat`, and `drawSpan`, which C can call. `lineMasked` and `lineMixed` draw with
+  the light 0 through `lineMaskedPerspective`; the lines with 32 pixels between two divisions are gone.
 - Where the object files begin doesn't show in the code. The strings lie file by file in the data segment, which
   does show it.
 

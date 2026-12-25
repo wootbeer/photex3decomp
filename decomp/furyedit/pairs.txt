@@ -3,7 +3,7 @@
 402ef0 401090    5    5 lineNothing
 402ef5 401095  244  244 lineLit
 40319b 40133b  407  407 linePerspective16
-4036cf 40186f  471  471
+4036cf 40186f  471  471 lineMaskedPerspective
 403c83 401e23  519  519 lineFog16
 404420 4025c0  583  583 lineFogMasked
 404c41 402de1  330  330 lineFogFlat
@@ -14,9 +14,10 @@
 405ea2 404042  348  348 lineDepth
 40629f 40443f  563  563 lineDepthPerspective
 4069a0 404b40  155  155 lineShaded
+406bac 404d4c  221  221 lineDepthShaded
 406de2 404f82   38   38 lineFlat
 406e40 404fe0  147  147 lineDepthFlat
-406fbd 40515d   14   14
+406fbd 40515d   14   14 drawSpan
 406fda 40517a   33   33 lineShadow
 408160 405210   93  100 loadModel
 4082b0 405330   38   50 freeModel

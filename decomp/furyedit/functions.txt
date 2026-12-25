@@ -5,7 +5,7 @@
 401090 401095     5   0 lineNothing
 401095 40133b   678   0 lineLit
 40133b 40186f  1332   0 linePerspective16
-40186f 401e23  1460   2 sub_40186f
+40186f 401e23  1460   2 lineMaskedPerspective
 401e23 4025c0  1949   0 lineFog16
 4025c0 402de1  2081   0 lineFogMasked
 402de1 40323e  1117   0 lineFogFlat
@@ -16,10 +16,10 @@
 404042 40443f  1021   0 lineDepth
 40443f 404b40  1793   0 lineDepthPerspective
 404b40 404d4c   524   0 lineShaded
-404d4c 404f82   566   - sub_404d4c
+404d4c 404f82   566   - lineDepthShaded
 404f82 404fe0    94   0 lineFlat
 404fe0 40515d   381   0 lineDepthFlat
-40515d 405177    26   1 sub_40515d
+40515d 405177    26   1 drawSpan
 40517a 4051c5    75   0 lineShadow
 4051d0 4051f9    41   1 openModelResponse
 405200 40520f    15   1 closeModelResponse

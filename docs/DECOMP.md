@@ -29,7 +29,7 @@ python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a fu
 of its MSVC20; Wine outside Windows; for
 Hellbender Visual C++ 4.1 in `vc41`) and looks for the functions in that program. `libnames.py` names the library's functions.
 
-`python decomp/tools/matchasm.py` assembles `src/tv/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
+`python decomp/tools/matchasm.py` assembles `src/*/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.
 
 `python decomp/tools/link.py` links Terminal Velocity with WLINK, with stand-ins from your own GAME.EXE for the files that are not
