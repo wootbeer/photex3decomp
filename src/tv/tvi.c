@@ -214,8 +214,16 @@ void sub_4be00(void)
 void sub_4beb0(void)
 {
     unsigned char *p = D_68a1c, *to, *colours;
-    int x, y, i, j, run, total;
-    unsigned c, r, g, b;
+    int x;
+    int i;
+    int j;
+    int run;
+    unsigned b;
+    int total;
+    unsigned c;
+    unsigned r;
+    int y;
+    unsigned g;
 
     for (y = 40; y < 160; y += 8)
         for (x = 0; x < 320; x += 8)
@@ -241,8 +249,8 @@ void sub_4beb0(void)
                             c = *p;
                             if (c == 255) {
                                 p++;
-                                run = *p++;
                                 c = *p++;
+                                run = *p++;
                             } else {
                                 p++;
                                 run = 1;

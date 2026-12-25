@@ -347,9 +347,9 @@ int *loadKeyframe(KEYFRAMES *k)
     float u;
     int *q;
     VEC *v0;
-    int after;
+    int b;
     VEC *v, *to;
-    int c, i, scale, b, next, f, t, a;
+    int c, i, scale, after, next, f, t, a;
     VEC *v1, *v3;
     int d, n, size, before;
     float u3;

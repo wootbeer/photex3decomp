@@ -350,10 +350,14 @@ void sub_4d200(int *packet)
 /* The way to the player, or in a team game the base, that this player follows; the T key and the button pick the next */
 void sub_4d280(void)
 {
+    int dx;
     char s[50];
-    int dx, dz, angle;
-    float a, b;
-    int x, z;
+    int dz;
+    float a;
+    int angle;
+    float b;
+    int x;
+    int z;
 
     if (!D_1139d4[D_68a7c].team) {
         D_114384 = 0;
@@ -394,7 +398,7 @@ void sub_4d280(void)
         default:
             if (D_7ced4 == 1)
                 sprintf(s, "Tracking %s", D_1139d4[D_68a88].name);
-            else if (D_1139d4[D_68a88].team == D_1139d4[D_68a7c].team)
+            else if (D_1139d4[D_68a7c].team == D_1139d4[D_68a88].team)
                 sprintf(s, "%s (Friend)", D_1139d4[D_68a88].name);
             else
                 sprintf(s, "%s (Foe)", D_1139d4[D_68a88].name);

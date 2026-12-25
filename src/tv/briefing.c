@@ -92,9 +92,9 @@ void sub_49c40(void)
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
 int sub_49cb0(ENEMY *e)
 {
+    int start;
     char s[80], *p, *q;
-    int x, y, before, now, size, angle = 0;
-    int c, d, length;
+    int x, y, before, now, size, angle = 0, c, d, length;
     unsigned n = 0;
     TYPE *t;
     FILE *f;
@@ -129,8 +129,8 @@ int sub_49cb0(ENEMY *e)
             D_7cfe8 = e->at.y;
         D_7cfe8 += size / 2;
         D_7cfdc = -angle + 0xc000;
-        D_7cfe0 = atan2(D_7cfe8 - e->at.y, size) / PI * 32768.0;
         D_7cfd8 = 0;
+        D_7cfe0 = atan2(D_7cfe8 - e->at.y, size) / PI * 32768.0;
         sub_1cd00(D_7cfe0, D_7cfd8, D_7cfdc);
         sub_13792();
         sub_339a0();
@@ -169,7 +169,8 @@ int sub_49cb0(ENEMY *e)
         sub_18d30();
         sub_14910(0, 0, D_64da0, D_64da4);
         sub_1f23e();
-        now = sub_1371a();
+        start = sub_1371a();
+        now = start;
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -223,9 +224,9 @@ void sub_4a130(void)
 /* The mission is over: the ship is seen from outside, then it blasts away */
 void sub_4a1f0(void)
 {
+    int before;
     VEC at;
-    int kept, sounded = 0, started = 0;
-    int before, now;
+    int kept, sounded = 0, started = 0, now;
 
     if (!cinemaFlag || D_64d48 == 1)
         return;
@@ -281,8 +282,8 @@ void sub_4a1f0(void)
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
-        before = now;
         D_64e08 += frameTime;
+        before = now;
         D_7cf40 = 0;
         D_7ce44[fireKey] = 0;
         sub_110e0();
@@ -335,9 +336,9 @@ void sub_4a1f0(void)
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
-        before = now;
         D_64e08 += frameTime;
         D_7cf40 = 0;
+        before = now;
         D_7ce44[fireKey] = 0;
         sub_110e0();
         if (D_7ce44[1])
@@ -345,8 +346,8 @@ void sub_4a1f0(void)
         if (D_7ce44[59])
             break;
         if (D_64ce4 > 0x22000 && !started) {
-            started = 1;
             sub_131d0(1);
+            started = 1;
         }
         if (D_64ce4 > 0x2c000)
             break;
@@ -363,7 +364,7 @@ end:
 /* The player has died: the camera sinks from high above to the place */
 void sub_4a690(void)
 {
-    int keptA, keptB, before, now;
+    int keptB, before, now, keptA;
 
     if (!cinemaFlag || D_64d48 == 1)
         return;
@@ -375,9 +376,9 @@ void sub_4a690(void)
     D_64cfc = 0;
     D_7cf4c = 0;
     D_7cfe8 = D_67888 / 2 + sub_3c940(D_7cb04.z, D_7cb04.x);
+    D_7cfe0 = 0x3fff;
     D_7cfd8 = 0;
     D_7cfdc = 0;
-    D_7cfe0 = 0x3fff;
     waitKey();
     do {
         D_7cf64 = 65535;
@@ -427,9 +428,9 @@ void sub_4a690(void)
             screenShot();
         }
     } while (!D_64d94);
+    D_64db8 = 0;
     D_64cfc = keptA;
     D_7cf4c = keptB;
-    D_64db8 = 0;
     D_64ce8 = 0;
 }
 
@@ -441,9 +442,9 @@ void sub_4a8f0(void)
     NODE node;
     TEXTURE t;
     char picture[20], name[20];
-    int at[4], kept, *model, before, now, time = 0;
-    int i, n, y, angle;
+    int at[4], kept, *model, before, now, time = 0, i;
     FILE *f;
+    int n, y, angle;
 
     sub_22c70();
     if (!strcmp(D_e3548, "null.txt"))
@@ -484,16 +485,16 @@ void sub_4a8f0(void)
         sub_14c90(s, 62, y);
     }
     waitKey();
-    D_7cf20 = 0;
     D_7cf1c = -46333;
+    D_7cf20 = 0;
     D_7cf18 = 46333;
     kept = D_64cd0;
     D_64cd0 = 65536;
     sub_14910(80, 22, 239, 99);
     angle = 0;
     before = sub_1371a();
-    D_7cfdc = 0;
     D_7cfd8 = 0;
+    D_7cfdc = 0;
     D_7cfe0 = 0;
     do {
         sub_339a0();
@@ -511,8 +512,8 @@ void sub_4a8f0(void)
         viewB = D_7cf1c;
         viewC = D_7cf18;
         sub_1cd00(D_7cfe0, D_7cfd8, D_7cfdc);
-        at[1] = 0;
         at[2] = 0;
+        at[1] = 0;
         at[3] = 0;
         sub_157c0(at);
         if (strcmp(picture, "null.raw")) {
@@ -534,8 +535,8 @@ void sub_4a8f0(void)
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
-        before = now;
         D_64e08 += frameTime;
+        before = now;
         time += frameTime;
         if (D_7ce44[1])
             break;
@@ -575,14 +576,27 @@ void sub_4aeb0(char *s)
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
 int sub_4aef0(void)
 {
-    BOX b;
-    char s[80];
-    NODE node;
+    char picture[20];
+    int kept;
+    int x;
     TEXTURE t;
-    char name[20], picture[20];
-    int at[4], *model, *loaded, kept, done, x, y, before, now, size, lines, time, angle;
-    char *p;
+    int *loaded;
+    char s[80];
+    char name[20];
+    int now;
+    int *model;
+    int lines;
+    int angle;
+    int done;
+    int size;
+    NODE node;
     FILE *f;
+    int time;
+    int at[4];
+    BOX b;
+    int y;
+    char *p;
+    int before;
 
     if (!strcmp(D_e3548, "null.txt"))
         return 0;
@@ -607,25 +621,25 @@ int sub_4aef0(void)
     waitKey();
     D_7cf20 = 0;
     D_7cf1c = -46333;
-    D_7cf18 = 46333;
     kept = D_64cd0;
+    D_7cf18 = 46333;
     D_64cd0 = 65536;
     sub_14910(80, 22, 239, 99);
     done = 0;
-    time = 0;
     lines = 8;
+    time = 0;
     before = sub_1371a();
     angle = 0;
     D_7cfdc = 0;
-    D_7cfd8 = 0;
     D_7cfe0 = 0;
+    D_7cfd8 = 0;
     do {
         sub_14910(80, 22, 239, 99);
         time += frameTime;
         if (time > 0x2801) {
             sub_4ae60();
-            time -= 0x2801;
             lines++;
+            time -= 0x2801;
             if (!done) {
                 if (lines >= 8) {
                     lines = 0;
@@ -675,11 +689,11 @@ int sub_4aef0(void)
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
-        node.bank = 0;
         node.heading = 0;
+        node.bank = 0;
         node.at.x = 0;
-        node.at.y = 0;
         node.at.z = 0;
+        node.at.y = 0;
         sub_15c20(&node);
         sub_14910(0, 0, D_64da0, D_64da4);
         flipFrame();

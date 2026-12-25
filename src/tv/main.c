@@ -609,8 +609,9 @@ int sub_20770(unsigned char *to)
 /* The same for two */
 int sub_20c80(unsigned char *to)
 {
-    int count, i, left, right, a, b;
+    int count;
     unsigned c;
+    int i, left, right, a, b;
 
     count = mixSpeed * 60 / D_67ba4 / D_67bac;
     SET_STEPS

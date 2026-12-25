@@ -195,9 +195,9 @@ int *sub_15bd0(int *p)
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
 int *sub_15c20(int *p)
 {
-    int oldX, oldY, oldZ, oldA, oldB, sinB, old01, old02, old10, old11, old12, old20, oldC, old21;
-    int old22, x, y, z, sinP, cosP, r11, cosB, sinH, cosH, r00, old00, r01, r02, r10, r12, r20;
-    int r21, r22;
+    int oldX, oldY, oldZ, oldA, oldB, sinB, old01, old02, old10, old11, old12, x, old20, oldC, old21;
+    int old22, y, z, sinP, cosP, r11, cosB, sinH, cosH, r00, old00, r01, r02, r10, r12, r20, r21;
+    int r22;
 
     oldX = viewX;
     oldY = viewY;

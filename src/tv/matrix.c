@@ -222,8 +222,8 @@ void sub_1d220(int pitch, int bank, int heading, int atX, int atY, int atZ)
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
 void sub_1dd20(int dirX, int dirY, int dirZ)
 {
-    int y, z, pitch, heading, r20, cosP, sinB, cosB, sinH, r22, x, cosH, r00, r02, r10, r11, r12;
-    int r01, r21, sinP;
+    int y, z, pitch, heading, r20, r01, sinB, cosB, sinH, r22, x, cosH, r00, r02, r10, r11, r12;
+    int cosP, r21, sinP;
     double e, d;
 
     d = dirZ;
