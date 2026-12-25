@@ -87,7 +87,7 @@ below are the first that each of those calls; most then call a second one that s
 | 18 | Falling Astroid | 270e0 logicAsteroid | 411f80 logicAsteroid |
 | 19 | C-Nome | 27250 logicCNome | 412190 logicCNome |
 | 20 | C-Nome Legs | 25de0 | 4100d0 |
-| 21 | C-Nome Factory | 27470 initCNomeFactory | 412400 initCNomeFactory |
+| 21 | C-Nome Factory | 27470 logicCNomeFactory | 412400 logicCNomeFactory |
 | 22 | Geiger Boss | 24a90 logicTargeting | 40e670 logicTargeting |
 | 23 | Volcano Boss | 27700 logicVolcanoBoss | 412680 logicVolcanoBoss |
 | 24 | Volcano | 25de0 | 4100d0 |

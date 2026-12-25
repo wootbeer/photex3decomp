@@ -1,20 +1,20 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_102b9c;
-void sub_3e880();
+extern int clippedCount;
+void drawPolygon();
 
 /* A corner of a face, cut off at the edges of the view */
-typedef struct { int x, y, z, u, v, scale, unknown[2]; } CORNER;
-extern CORNER D_102794[];
+typedef struct { int x, y, z, u, v, scale, screen[2]; } CORNER;
+extern CORNER clippedFace[];
 
-void sub_3b390(void)
+void clampCorners(void)
 {
     int i;
     CORNER *p;
 
-    for (i = 0; i < D_102b9c; i++) {
-        p = &D_102794[i];
+    for (i = 0; i < clippedCount; i++) {
+        p = &clippedFace[i];
         if (p->z == 0) {
             p->x = 0;
             p->y = 0;
@@ -30,7 +30,7 @@ void sub_3b390(void)
     }
 }
 
-void sub_3b520(CORNER *p)
+void divideByDepth(CORNER *p)
 {
     int z = p->z >> 8;
 
@@ -42,29 +42,29 @@ void sub_3b520(CORNER *p)
     p->v = fixMul(p->v >> 8, p->scale);
 }
 
-void sub_3b570(void)
+void divideCorners(void)
 {
     int i;
 
-    for (i = 0; i < D_102b9c; i++)
-        sub_3b520(&D_102794[i]);
+    for (i = 0; i < clippedCount; i++)
+        divideByDepth(&clippedFace[i]);
 }
 
-void sub_3b5a0(void)
+void invertDepths(void)
 {
     int i, z;
 
-    for (i = 0; i < D_102b9c; i++) {
-        z = D_102794[i].z >> 8;
+    for (i = 0; i < clippedCount; i++) {
+        z = clippedFace[i].z >> 8;
         if (z)
-            D_102794[i].scale = 0x7fffffff / z;
+            clippedFace[i].scale = 0x7fffffff / z;
         else
-            D_102794[i].scale = 0x7fffffff;
+            clippedFace[i].scale = 0x7fffffff;
     }
 }
 
-void sub_3b5f0(void)
+void drawClippedFace(void)
 {
-    if (D_102b9c > 2)
-        sub_3e880(D_102794, D_102b9c);
+    if (clippedCount > 2)
+        drawPolygon(clippedFace, clippedCount);
 }

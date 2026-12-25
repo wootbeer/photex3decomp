@@ -2,40 +2,40 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1050b4, D_1050b8, D_64dbc, D_64e64, D_67884, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb4, D_7cfb8,
-    D_7cfc4;
+extern int lineCount, polygonCount, drawingShadow, flatModels, ambientLight, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor,
+    faceLight;
 void allocTextureCache();
 void freeTextureCache();
 void projectVertex();
-int sub_107a0();
-void sub_10880();
-void sub_13d40();
-void sub_29730();
-void sub_3ab90();
-void sub_3ac50();
-void sub_3ad10();
-void sub_3add0();
-void sub_3b400();
-void sub_3b570();
-void sub_3b5a0();
-void sub_3b5f0();
-int sub_4303f();
+int setTexture();
+void scaleTextureCorners();
+void drawLine();
+void playSound();
+void clipRight();
+void clipLeft();
+void clipBottom();
+void clipTop();
+void clipFace();
+void divideCorners();
+void invertDepths();
+void drawClippedFace();
+int clearDepthRectangle();
 void worldToView();
-void sub_17270();
-void sub_172a0();
+void drawModel();
+void drawLine3D();
 
-extern int D_67800[], D_67840[];
-extern void (*D_7cfa0)();
-extern int *(*D_67774[])(int *);
+extern int shadesDark[], shadesLight[];
+extern void (*lineFunction)();
+extern int *(*modelCommands[])(int *);
 VEC unitVector(VEC *);
-extern VEC *D_9e274;
-void sub_49663(), sub_43078(), sub_4331e(), sub_43852(), sub_4981c(), sub_496aa(), sub_487f3(), sub_466b2(),
-    sub_4748e(), sub_46ef8(), sub_4465a(), sub_44df7(), sub_45a34(), sub_440a6();
-void sub_492f1(), sub_43073(), sub_48234(), sub_46255(), sub_484d9();
-extern int D_9e234[];
+extern VEC *modelVertices;
+void lineFlat(), lineLit(), linePerspective16(), linePerspective32(), lineShadow(), lineDepthFlat(), lineDepth(), lineSky16(),
+    lineSky32(), lineSky8(), lineFog16(), lineFog32(), lineFogMasked(), lineMaskedPerspective();
+void lineShaded(), lineNothing(), lineMasked(), lineFogFlat(), lineMixed();
+extern int faceVertices[];
 
-extern int D_67880[];
-void sub_48bf0();
+extern int emptyModel[];
+void lineDepthPerspective();
 
 void init3D(void)
 {
@@ -43,55 +43,55 @@ void init3D(void)
     allocTextureCache();
 }
 
-void sub_15790(void)
+void freeTextures(void)
 {
     freeTextureCache();
 }
 
-int *drawModel(int *p)
+int *badModelCommand(int *p)
 {
     fatalError("Bad MRGL struct");
     return p;
 }
 
-int *sub_157c0(int *p)
+int *setModelPlace(int *p)
 {
-    viewX = ((D_7cfe4 << 4) - (p[1] << 4)) >> 4;
-    viewY = ((D_7cfe8 << 4) - (p[2] << 4)) >> 4;
-    viewZ = ((D_7cfec << 4) - (p[3] << 4)) >> 4;
+    viewX = ((eyeX << 4) - (p[1] << 4)) >> 4;
+    viewY = ((eyeY << 4) - (p[2] << 4)) >> 4;
+    viewZ = ((eyeZ << 4) - (p[3] << 4)) >> 4;
     return p + 4;
 }
 
-int *sub_15820(int *p)
+int *transformVertices(int *p)
 {
     int i;
     VEC *v = (VEC *)(p + 3);
 
-    D_1050b4 = 0;
-    D_1050b8 = 0;
-    D_9e274 = v;
+    lineCount = 0;
+    polygonCount = 0;
+    modelVertices = v;
     for (i = 0; i < p[2]; i++)
         worldToView(p[1] + i, v++);
     return p + 3 + p[2] * 3;
 }
 
 /* Does a face with this normal look at the camera? */
-int sub_15880(int *p)
+int facesCamera(int *p)
 {
     return fixMul(viewX, p[0]) + fixMul(viewY, p[1]) + fixMul(viewZ, p[2]) >= p[3] / 65536;
 }
 
-void sub_158e0(int n)
+void setAmbientLight(int n)
 {
-    D_67884 = n;
+    ambientLight = n;
 }
 
-int sub_158f0(void)
+int getAmbientLight(void)
 {
-    return D_67884;
+    return ambientLight;
 }
 
-int sub_15900(int x, int y, int z)
+int lightAt(int x, int y, int z)
 {
     int n = -(fixMul(viewA, x) + fixMul(viewB, y) + fixMul(viewC, z));
 
@@ -99,101 +99,101 @@ int sub_15900(int x, int y, int z)
         n = 0;
     if (n > 65535)
         n = 65535;
-    return (fixMul(65535 - D_67884, n) + D_67884) & 65535;
+    return (fixMul(65535 - ambientLight, n) + ambientLight) & 65535;
 }
 
-int sub_15970(int a, int b)
+int shadeColor(int a, int b)
 {
     int color;
 
     if (a < 0)
         a = -a;
     else
-        a = D_67800[a] + fixMul(D_67840[a] - D_67800[a], b);
+        a = shadesDark[a] + fixMul(shadesLight[a] - shadesDark[a], b);
     color = (a << 8) + a;
     color += a << 16;
     color += a << 24;
     return color;
 }
 
-int *sub_159c0(int *p)
+int *lightVertices(int *p)
 {
     int i;
     VEC *v = (VEC *)(p + 3);
 
     for (i = 0; i < p[2]; i++)
-        vertices[p[1] + i].unknown[0] = sub_15900(v[i].x, v[i].y, v[i].z) * 31;
+        vertices[p[1] + i].texture[0] = lightAt(v[i].x, v[i].y, v[i].z) * 31;
     return p + 3 + p[2] * 3;
 }
 
-int *sub_15a30(int *p)
+int *setTextureCoords(int *p)
 {
     int i;
     struct { int u, v; } *q = (void *)(p + 3);
 
     for (i = 0; i < p[2]; i++) {
-        vertices[p[1] + i].unknown[0] = q[i].u;
-        vertices[p[1] + i].unknown[1] = q[i].v;
+        vertices[p[1] + i].texture[0] = q[i].u;
+        vertices[p[1] + i].texture[1] = q[i].v;
     }
     return p + 3 + p[2] * 2;
 }
 
-int *sub_15a80(int *p)
+int *drawFlatFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_49663;
-        D_7cfc4 = sub_15900(p[2], p[3], p[4]);
-        D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
-        sub_3b400(p[1], q);
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineFlat;
+        faceLight = lightAt(p[2], p[3], p[4]);
+        penColor = shadeColor(faceColor, faceLight);
+        clipFace(p[1], q);
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_15b00(int *p)
+int *drawShadedFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_492f1;
-        sub_3b400(p[1], q);
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineShaded;
+        clipFace(p[1], q);
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_15b50(int *p)
+int *drawLitFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_43078;
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineLit;
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_15bd0(int *p)
+int *drawBlankFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_43073;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineNothing;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
-int *sub_15c20(int *p)
+int *drawSubModel(int *p)
 {
     int oldX, oldY, oldZ, oldA, oldB, sinB, old01, old02, old10, old11, old12, x, old20, oldC, old21;
     int old22, y, z, sinP, cosP, r11, cosB, sinH, cosH, r00, old00, r01, r02, r10, r12, r20, r21;
@@ -248,7 +248,7 @@ int *sub_15c20(int *p)
     m20 = fixMul(r02, old00) + fixMul(r12, old10) + fixMul(r22, old20);
     m21 = fixMul(r02, old01) + fixMul(r12, old11) + fixMul(r22, old21);
     m22 = fixMul(r02, old02) + fixMul(r12, old12) + fixMul(r22, old22);
-    sub_17270((int *)((char *)p + p[1]));
+    drawModel((int *)((char *)p + p[1]));
     m00 = old00;
     m01 = old01;
     m02 = old02;
@@ -267,109 +267,109 @@ int *sub_15c20(int *p)
     return p + 8;
 }
 
-int *sub_16200(int *p)
+int *setModelColor(int *p)
 {
-    D_7cfb4 = p[1];
+    faceColor = p[1];
     return p + 2;
 }
 
-int *sub_16210(int *p)
+int *callModel(int *p)
 {
-    sub_17270((char *)p + p[1]);
+    drawModel((char *)p + p[1]);
     return p + 2;
 }
 
-int *sub_16230(int *p)
+int *drawByPlane(int *p)
 {
-    if (sub_15880(p + 1)) {
-        sub_17270((char *)p + p[6]);
+    if (facesCamera(p + 1)) {
+        drawModel((char *)p + p[6]);
         return (int *)((char *)p + p[5]);
     } else {
-        sub_17270((char *)p + p[5]);
+        drawModel((char *)p + p[5]);
         return (int *)((char *)p + p[6]);
     }
 }
 
-int *sub_16270(int *p)
+int *drawLitFaceUV(int *p)
 {
     int i, n, *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_43078;
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+    if (facesCamera(p + 2)) {
+        lineFunction = lineLit;
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
         n = 0;
         for (i = 0; i < p[1] * 3; i += 3) {
-            D_9e234[n] = q[i];
-            vertices[q[i]].unknown[0] = q[i + 1];
-            vertices[q[i]].unknown[1] = q[i + 2];
+            faceVertices[n] = q[i];
+            vertices[q[i]].texture[0] = q[i + 1];
+            vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        sub_3b400(n, D_9e234);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+        clipFace(n, faceVertices);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1] * 3;
 }
 
-int *sub_16350(int *p)
+int *drawMaskedFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_48234;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineMasked;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
 /* A part of the model, somewhere else */
-int *sub_163b0(int *p)
+int *drawMovedModel(int *p)
 {
     int x = viewX, y = viewY, z = viewZ;
 
     viewX = x - p[2];
     viewY = y - p[3];
     viewZ = z - p[4];
-    sub_17270((char *)p + p[1]);
+    drawModel((char *)p + p[1]);
     viewX = x;
     viewY = y;
     viewZ = z;
     return p + 5;
 }
 
-int *sub_16420(int *p)
+int *drawMaskedFaceUV(int *p)
 {
     int i, n, *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_48234;
-        D_7cfc4 = sub_15900(p[2], p[3], p[4]);
-        D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+    if (facesCamera(p + 2)) {
+        lineFunction = lineMasked;
+        faceLight = lightAt(p[2], p[3], p[4]);
+        penColor = shadeColor(faceColor, faceLight);
         n = 0;
         for (i = 0; i < p[1] * 3; i += 3) {
-            D_9e234[n] = q[i];
-            vertices[q[i]].unknown[0] = q[i + 1];
-            vertices[q[i]].unknown[1] = q[i + 2];
+            faceVertices[n] = q[i];
+            vertices[q[i]].texture[0] = q[i + 1];
+            vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        sub_3b400(n, D_9e234);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+        clipFace(n, faceVertices);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1] * 3;
 }
 
-int *sub_16500(int *p)
+int *skipCommand(int *p)
 {
     return (int *)((char *)p + p[1]);
 }
 
-int *sub_16510(int *p)
+int *scaleView(int *p)
 {
     viewX = fixMul(viewX, p[1]);
     viewY = fixMul(viewY, p[1]);
@@ -377,42 +377,42 @@ int *sub_16510(int *p)
     return p + 2;
 }
 
-int *sub_16560(int *p)
+int *drawPerspectiveFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        if (D_64da0 == 320)
-            D_7cfa0 = sub_4331e;
+    if (facesCamera(p + 2)) {
+        if (screenWidth == 320)
+            lineFunction = linePerspective16;
         else
-            D_7cfa0 = sub_43852;
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+            lineFunction = linePerspective32;
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16600(int *p)
+int *drawLines(int *p)
 {
     int i, *q = p + 2;
     VERTEX a, b;
 
-    D_7cfb8 = D_67840[D_7cfb4];
+    penColor = shadesLight[faceColor];
     for (i = 0; i < p[1] - 1; i++) {
         a = vertices[q[i]];
         b = vertices[q[i + 1]];
-        sub_172a0(b, a);
+        drawLine3D(b, a);
     }
     return p + 2 + p[1];
 }
 
 /* Narrows the window to what these vertices cover; with nothing to see, the model ends here */
-int *sub_166a0(int *p)
+int *clearDepthBox(int *p)
 {
-    int n, i, right = D_7cfa8 << 16, left = D_7cfac << 16, bottom = D_7cf98 << 16, top = D_7cf9c << 16;
+    int n, i, right = viewRight << 16, left = viewLeft << 16, bottom = viewBottom << 16, top = viewTop << 16;
     VERTEX *v;
 
     for (i = 0; i < p[2]; i++) {
@@ -442,184 +442,184 @@ int *sub_166a0(int *p)
     left >>= 16;
     bottom >>= 16;
     top >>= 16;
-    if (left == D_7cfac || top == D_7cf9c || right == D_7cfa8 || bottom == D_7cf98)
-        return D_67880;
-    sub_4303f(right, left, bottom, top);
+    if (left == viewLeft || top == viewTop || right == viewRight || bottom == viewBottom)
+        return emptyModel;
+    clearDepthRectangle(right, left, bottom, top);
     return p + 3;
 }
 
-int *sub_16800(int *p)
+int *drawDepthFaceUV(int *p)
 {
     int i, n, *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
-        if (D_64dbc)
-            D_7cfa0 = sub_4981c;
-        else if (!D_64e64)
-            D_7cfa0 = sub_487f3;
+    if (facesCamera(p + 2)) {
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        if (drawingShadow)
+            lineFunction = lineShadow;
+        else if (!flatModels)
+            lineFunction = lineDepth;
         else {
-            D_7cfa0 = sub_496aa;
-            D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+            lineFunction = lineDepthFlat;
+            penColor = shadeColor(faceColor, faceLight);
         }
         n = 0;
         for (i = 0; i < p[1] * 3; i += 3) {
-            D_9e234[n] = q[i];
-            vertices[q[i]].unknown[0] = q[i + 1];
-            vertices[q[i]].unknown[1] = q[i + 2];
+            faceVertices[n] = q[i];
+            vertices[q[i]].texture[0] = q[i + 1];
+            vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        sub_3b400(n, D_9e234);
-        sub_10880();
-        sub_3b5a0();
-        sub_3b5f0();
+        clipFace(n, faceVertices);
+        scaleTextureCorners();
+        invertDepths();
+        drawClippedFace();
     }
     return p + 6 + p[1] * 3;
 }
 
-int *sub_16920(int *p)
+int *drawDepthPerspectiveFace(int *p)
 {
     int i, n, *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
-        if (D_64dbc)
-            D_7cfa0 = sub_4981c;
-        else if (!D_64e64)
-            D_7cfa0 = sub_48bf0;
+    if (facesCamera(p + 2)) {
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        if (drawingShadow)
+            lineFunction = lineShadow;
+        else if (!flatModels)
+            lineFunction = lineDepthPerspective;
         else {
-            D_7cfa0 = sub_496aa;
-            D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
+            lineFunction = lineDepthFlat;
+            penColor = shadeColor(faceColor, faceLight);
         }
         n = 0;
         for (i = 0; i < p[1] * 3; i += 3) {
-            D_9e234[n] = q[i];
-            vertices[q[i]].unknown[0] = q[i + 1];
-            vertices[q[i]].unknown[1] = q[i + 2];
+            faceVertices[n] = q[i];
+            vertices[q[i]].texture[0] = q[i + 1];
+            vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        sub_3b400(n, D_9e234);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+        clipFace(n, faceVertices);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1] * 3;
 }
 
-int *sub_16a40(int *p)
+int *drawDepthFlatFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        if (D_64dbc)
-            D_7cfa0 = sub_4981c;
+    if (facesCamera(p + 2)) {
+        if (drawingShadow)
+            lineFunction = lineShadow;
         else
-            D_7cfa0 = sub_496aa;
-        D_7cfc4 = sub_15900(p[2], p[3], p[4]);
-        D_7cfb8 = sub_15970(D_7cfb4, D_7cfc4);
-        sub_3b400(p[1], q);
-        sub_3b5a0();
-        sub_3b5f0();
+            lineFunction = lineDepthFlat;
+        faceLight = lightAt(p[2], p[3], p[4]);
+        penColor = shadeColor(faceColor, faceLight);
+        clipFace(p[1], q);
+        invertDepths();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16ae0(int *p)
+int *drawDepthFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_487f3;
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b5a0();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineDepth;
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        invertDepths();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16b60(int *p)
+int *skipFace(int *p)
 {
     return p + 6 + p[1];
 }
 
-int *sub_16b80(int *p)
+int *skipPairs(int *p)
 {
     return (int *)((char *)p + 24 + p[1] * 8);
 }
 
-int *sub_16ba0(int *p)
+int *drawSkyFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        if (D_64da0 == 320)
-            D_7cfa0 = sub_466b2;
+    if (facesCamera(p + 2)) {
+        if (screenWidth == 320)
+            lineFunction = lineSky16;
         else
-            D_7cfa0 = sub_4748e;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+            lineFunction = lineSky32;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16c10(int *p)
+int *drawCloudFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        if (D_64da0 == 320)
-            D_7cfa0 = sub_46ef8;
+    if (facesCamera(p + 2)) {
+        if (screenWidth == 320)
+            lineFunction = lineSky8;
         else
-            D_7cfa0 = sub_466b2;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+            lineFunction = lineSky16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16c80(int *p)
+int *drawFogFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        if (D_64da0 == 320)
-            D_7cfa0 = sub_4465a;
+    if (facesCamera(p + 2)) {
+        if (screenWidth == 320)
+            lineFunction = lineFog16;
         else
-            D_7cfa0 = sub_44df7;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+            lineFunction = lineFog32;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16cf0(int *p)
+int *drawFlatFogFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_46255;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineFogFlat;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
 /* A texture of several pictures */
-int *sub_16d50(int *p)
+int *animateTexture(int *p)
 {
     int n;
     char *name;
-    struct { int kind, unknown; char name[16]; } texture;
+    struct { int kind, loaded; char name[16]; } texture;
 
     p[5] += frameTime;
     n = p[5] / p[4] % p[2];
@@ -627,65 +627,65 @@ int *sub_16d50(int *p)
         p[6] = 1;
         p[3] = n;
     }
-    texture.unknown = 0;
+    texture.loaded = 0;
     name = (char *)(p + 7) + p[3] * 32;
     strcpy(texture.name, name);
-    sub_107a0(&texture);
+    setTexture(&texture);
     if (p[6]) {
         p[6] = 0;
         name += 16;
         if (*name)
-            sub_29730(name);
+            playSound(name);
     }
     return (int *)((char *)p + p[2] * 32 + 28);
 }
 
-int *sub_16e00(int *p)
+int *drawLitFaceUV2(int *p)
 {
     int i, n, *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_43078;
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
+    if (facesCamera(p + 2)) {
+        lineFunction = lineLit;
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
         n = 0;
         for (i = 0; i < p[1] * 3; i += 3) {
-            D_9e234[n] = q[i];
-            vertices[q[i]].unknown[0] = q[i + 1];
-            vertices[q[i]].unknown[1] = q[i + 2];
+            faceVertices[n] = q[i];
+            vertices[q[i]].texture[0] = q[i + 1];
+            vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        sub_3b400(n, D_9e234);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+        clipFace(n, faceVertices);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1] * 3;
 }
 
-int *sub_16ee0(int *p)
+int *setVertexColors(int *p)
 {
     int i, *q = p + 3;
 
     for (i = 0; i < p[2]; i++)
-        vertices[p[1] + i].unknown[0] = *q++ << 16;
+        vertices[p[1] + i].texture[0] = *q++ << 16;
     return p + 3 + p[2];
 }
 
-int *sub_16f30(int *p)
+int *drawMixedFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_484d9;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineMixed;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_16f90(int *p)
+int *drawLitFaceAny(int *p)
 {
     int *q;
     VEC n;
@@ -696,18 +696,18 @@ int *sub_16f90(int *p)
     n = unitVector(&n);
     q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_43078;
-        D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineLit;
+        faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_17050(int *p)
+int *drawPerspectiveFaceAny(int *p)
 {
     int *q;
     VEC n;
@@ -717,36 +717,36 @@ int *sub_17050(int *p)
     n.z = p[4];
     n = unitVector(&n);
     q = p + 6;
-    if (sub_15880(p + 2)) {
-        if (D_64da0 == 320)
-            D_7cfa0 = sub_4331e;
+    if (facesCamera(p + 2)) {
+        if (screenWidth == 320)
+            lineFunction = linePerspective16;
         else
-            D_7cfa0 = sub_43852;
-        D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+            lineFunction = linePerspective32;
+        faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_17130(int *p)
+int *drawFogMaskedFace(int *p)
 {
     int *q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_45a34;
-        D_7cfc4 = (sub_15900(p[2], p[3], p[4]) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineFogMasked;
+        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-int *sub_171b0(int *p)
+int *drawMaskedPerspectiveFace(int *p)
 {
     int *q;
     VEC n;
@@ -757,18 +757,18 @@ int *sub_171b0(int *p)
     n = unitVector(&n);
     q = p + 6;
 
-    if (sub_15880(p + 2)) {
-        D_7cfa0 = sub_440a6;
-        D_7cfc4 = (sub_15900(n.x, n.y, n.z) ^ 65535) / 16;
-        sub_3b400(p[1], q);
-        sub_10880();
-        sub_3b570();
-        sub_3b5f0();
+    if (facesCamera(p + 2)) {
+        lineFunction = lineMaskedPerspective;
+        faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
+        clipFace(p[1], q);
+        scaleTextureCorners();
+        divideCorners();
+        drawClippedFace();
     }
     return p + 6 + p[1];
 }
 
-void sub_17270(int *p)
+void drawModel(int *p)
 {
     int v265, v437, n;
 
@@ -777,49 +777,49 @@ void sub_17270(int *p)
             n = *p;
             if (!n || 0 > n || 34 < n)
                 break;
-            v265 = D_67774[n](p);
+            v265 = modelCommands[n](p);
             v437 = v265;
             p = v437;
         }
 }
 
 /* Draws a line between two points, cut off at the edges of the window */
-void sub_172a0(VERTEX a, VERTEX b)
+void drawLine3D(VERTEX a, VERTEX b)
 {
     VERTEX t;
     int i;
 
     for (i = 0; i < 2; i++) {
         if (b.x > b.z) {
-            sub_3ab90(&a, &b, &t);
+            clipRight(&a, &b, &t);
             b = t;
         }
         if (-b.z > b.x) {
-            sub_3ac50(&a, &b, &t);
+            clipLeft(&a, &b, &t);
             b = t;
         }
         if (b.y > b.z) {
-            sub_3ad10(&a, &b, &t);
+            clipBottom(&a, &b, &t);
             b = t;
         }
         if (-b.z > b.y) {
-            sub_3add0(&a, &b, &t);
+            clipTop(&a, &b, &t);
             b = t;
         }
         if (a.x > a.z) {
-            sub_3ab90(&b, &a, &t);
+            clipRight(&b, &a, &t);
             a = t;
         }
         if (-a.z > a.x) {
-            sub_3ac50(&b, &a, &t);
+            clipLeft(&b, &a, &t);
             a = t;
         }
         if (a.y > a.z) {
-            sub_3ad10(&b, &a, &t);
+            clipBottom(&b, &a, &t);
             a = t;
         }
         if (-a.z > a.y) {
-            sub_3add0(&b, &a, &t);
+            clipTop(&b, &a, &t);
             a = t;
         }
     }
@@ -828,6 +828,6 @@ void sub_172a0(VERTEX a, VERTEX b)
         vertices[2047] = b;
         projectVertex(2046);
         projectVertex(2047);
-        sub_13d40(vertices[2046].sx >> 16, vertices[2046].sy >> 16, vertices[2047].sx >> 16, vertices[2047].sy >> 16);
+        drawLine(vertices[2046].sx >> 16, vertices[2046].sy >> 16, vertices[2047].sx >> 16, vertices[2047].sy >> 16);
     }
 }

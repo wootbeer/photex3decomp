@@ -1,49 +1,49 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1065b8, D_1065e0, D_1065f8, D_7cb10, D_7cb14, D_7cb18;
+extern int goalCount, jumpPointSize, currentGoal, shipPitch, shipBank, shipHeading;
 void addObject();
 void loadMod();
 int playSoundAt();
-void sub_12570();
-void sub_20100();
-void sub_23de0();
-void sub_2cbe0();
-int sub_3c940();
-void sub_40550();
+void setShipMatrix();
+void startMusic();
+void resetSpawner();
+void showMessage();
+int groundHeight();
+void freeModel();
 
-typedef struct { int unknown[13]; } BOX;
-extern BOX D_1065bc;
+typedef struct { int limits[13]; } BOX;
+extern BOX jumpPointBox;
 /* The list of a kind 0 begins where the name of the goal's music is */
 typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
 #define GOAL_MOD(goal) ((char *)(goal)->list)
-extern struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } D_105124[];
-extern char D_1065a4[20], D_e36b0[40];
-extern int *D_1065f0;
-BOX readModelVertices(int *);
+extern struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } goals[];
+extern char previousMusic[20], levelMusic[40];
+extern int *jumpPointModel;
+BOX measureModel(int *);
 
 /* What follows the name of a place depends on its kind */
 typedef struct { VEC at; int kind; char name[80]; int count, list[4], count2, list2[11]; } ORDER;
 
-typedef struct { VEC at; int pitch, bank, heading, type, health, unknown20, full, unknown28[15], state, unknown68[19]; } ENEMY;
-extern ENEMY *D_68158;
-extern struct { int unknown[2], size, unknown0c[142]; } *D_68154;
-extern struct { int have, unknown; } D_a7a10[23];
-extern struct { int unknown[2], x, y, unknown10[141]; } D_f2d34[];
-extern int D_ad970, D_64d48, D_64d60, D_64cf0, D_64d34, D_7cfb8, D_7cee8, D_1065f4;
-extern unsigned char D_7ce75;
-extern char *D_67890[], D_1050d4[], D_1050fc[];
-void sub_1cb00();
+typedef struct { VEC at; int pitch, bank, heading, type, health, showComplex, startHealth, logicPlaces[15], state, restOfEnemy[19]; } ENEMY;
+extern ENEMY *enemies;
+extern struct { int unknown[2], size, unknown0c[142]; } *enemyTypes;
+extern struct { int have, guns; } weapons[23];
+extern struct { int unknown[2], x, y, unknown10[141]; } tunnelSections[];
+extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, penColor, goalBearing, goalDistance;
+extern unsigned char keyN;
+extern char *weaponNames[], goalText[], weaponText[];
+void explodeBig();
 
 void loadJumpPoint(void)
 {
-    D_1065f0 = loadModel("jump-pnt.bin");
-    D_1065bc = readModelVertices(D_1065f0);
+    jumpPointModel = loadModel("jump-pnt.bin");
+    jumpPointBox = measureModel(jumpPointModel);
 }
 
-void sub_3ea90(void)
+void freeJumpPoint(void)
 {
-    sub_40550(D_1065f0);
+    freeModel(jumpPointModel);
 }
 
 void loadNav(char *name)
@@ -55,30 +55,30 @@ void loadNav(char *name)
     f = openFile("data", name, "rt");
     if (!f)
         fatalError("Unable to open nav file");
-    fscanf(f, "%d\n", &D_1065b8);
-    for (i = 0; i < D_1065b8; i++) {
-        fscanf(f, "%d\n", &((ORDER *)D_105124)[i].kind);
-        fscanf(f, "%d,%d,%d\n", &((ORDER *)D_105124)[i].at.x, &((ORDER *)D_105124)[i].at.y, &((ORDER *)D_105124)[i].at.z);
-        h = sub_3c940(((ORDER *)D_105124)[i].at.z, ((ORDER *)D_105124)[i].at.x);
-        if (h > ((ORDER *)D_105124)[i].at.y)
-            ((ORDER *)D_105124)[i].at.y = h;
-        fgets(((ORDER *)D_105124)[i].name, 80, f);
-        n = strlen(((ORDER *)D_105124)[i].name);
+    fscanf(f, "%d\n", &goalCount);
+    for (i = 0; i < goalCount; i++) {
+        fscanf(f, "%d\n", &((ORDER *)goals)[i].kind);
+        fscanf(f, "%d,%d,%d\n", &((ORDER *)goals)[i].at.x, &((ORDER *)goals)[i].at.y, &((ORDER *)goals)[i].at.z);
+        h = groundHeight(((ORDER *)goals)[i].at.z, ((ORDER *)goals)[i].at.x);
+        if (h > ((ORDER *)goals)[i].at.y)
+            ((ORDER *)goals)[i].at.y = h;
+        fgets(((ORDER *)goals)[i].name, 80, f);
+        n = strlen(((ORDER *)goals)[i].name);
         if (n < 1)
             fatalError("Hose nav crlf");
-        ((ORDER *)D_105124)[i].name[n - 1] = 0;
-        switch (((ORDER *)D_105124)[i].kind) {
+        ((ORDER *)goals)[i].name[n - 1] = 0;
+        switch (((ORDER *)goals)[i].kind) {
         case 0:
-            fscanf(f, "%d\n", &((ORDER *)D_105124)[i].count);
-            for (n = 0; n < ((ORDER *)D_105124)[i].count; n++)
-                fscanf(f, "%d\n", &((ORDER *)D_105124)[i].list[n]);
-            n = ((ORDER *)D_105124)[i].list[0];
-            ((ORDER *)D_105124)[i].at.x = D_68158[n].at.x;
-            ((ORDER *)D_105124)[i].at.y = D_68158[n].at.y;
-            ((ORDER *)D_105124)[i].at.z = D_68158[n].at.z;
+            fscanf(f, "%d\n", &((ORDER *)goals)[i].count);
+            for (n = 0; n < ((ORDER *)goals)[i].count; n++)
+                fscanf(f, "%d\n", &((ORDER *)goals)[i].list[n]);
+            n = ((ORDER *)goals)[i].list[0];
+            ((ORDER *)goals)[i].at.x = enemies[n].at.x;
+            ((ORDER *)goals)[i].at.y = enemies[n].at.y;
+            ((ORDER *)goals)[i].at.z = enemies[n].at.z;
             break;
         case 1:
-            fscanf(f, "%s\n", (char *)&((ORDER *)D_105124)[i].count);
+            fscanf(f, "%s\n", (char *)&((ORDER *)goals)[i].count);
             fgets(s, 80, f);
             break;
         case 4:
@@ -87,49 +87,49 @@ void loadNav(char *name)
             break;
         case 5:
             fscanf(f, "%d\n", &n);
-            ((ORDER *)D_105124)[i].count = n;
-            fscanf(f, "%s\n", (char *)((ORDER *)D_105124)[i].list);
+            ((ORDER *)goals)[i].count = n;
+            fscanf(f, "%s\n", (char *)((ORDER *)goals)[i].list);
             fgets(s, 80, f);
             n = getc(f);
             ungetc(n, f);
             if (n == '!') {
                 fgets(s, 80, f);
-                fscanf(f, "%d\n", &((ORDER *)D_105124)[i].count2);
-                for (n = 0; n < ((ORDER *)D_105124)[i].count2; n++)
-                    fscanf(f, "%d\n", &((ORDER *)D_105124)[i].list2[n]);
+                fscanf(f, "%d\n", &((ORDER *)goals)[i].count2);
+                for (n = 0; n < ((ORDER *)goals)[i].count2; n++)
+                    fscanf(f, "%d\n", &((ORDER *)goals)[i].list2[n]);
             } else {
-                ((ORDER *)D_105124)[i].count2 = 0;
-                for (n = 0; n < ((ORDER *)D_105124)[i].count2; n++)
-                    ((ORDER *)D_105124)[i].list2[n] = 0;
+                ((ORDER *)goals)[i].count2 = 0;
+                for (n = 0; n < ((ORDER *)goals)[i].count2; n++)
+                    ((ORDER *)goals)[i].list2[n] = 0;
             }
-            ((ORDER *)D_105124)[i].at.x = D_68158[n].at.x;
-            ((ORDER *)D_105124)[i].at.y = D_68158[n].at.y;
-            ((ORDER *)D_105124)[i].at.z = D_68158[n].at.z;
+            ((ORDER *)goals)[i].at.x = enemies[n].at.x;
+            ((ORDER *)goals)[i].at.y = enemies[n].at.y;
+            ((ORDER *)goals)[i].at.z = enemies[n].at.z;
             break;
         case 6:
-            fscanf(f, "%d,%d,%d\n", &((ORDER *)D_105124)[i].count, &((ORDER *)D_105124)[i].list[0], &((ORDER *)D_105124)[i].list[1]);
+            fscanf(f, "%d,%d,%d\n", &((ORDER *)goals)[i].count, &((ORDER *)goals)[i].list[0], &((ORDER *)goals)[i].list[1]);
             break;
         }
     }
     fclose(f);
-    D_1065f8 = 0;
-    if (D_105124[0].kind == 6) {
-        D_7cb04.x = D_105124[0].at.x;
-        D_7cb04.z = D_105124[0].at.z;
-        D_7cb04.y = sub_3c940(D_7cb04.z, D_7cb04.x) + 0x80000;
-        D_7cb10 = ((ORDER *)D_105124)[0].count;
-        D_7cb14 = ((ORDER *)D_105124)[0].list[0];
-        D_7cb18 = ((ORDER *)D_105124)[0].list[1];
-        D_1065f8 = 1;
+    currentGoal = 0;
+    if (goals[0].kind == 6) {
+        ship.x = goals[0].at.x;
+        ship.z = goals[0].at.z;
+        ship.y = groundHeight(ship.z, ship.x) + 0x80000;
+        shipPitch = ((ORDER *)goals)[0].count;
+        shipBank = ((ORDER *)goals)[0].list[0];
+        shipHeading = ((ORDER *)goals)[0].list[1];
+        currentGoal = 1;
     } else {
-        D_7cb04.x = 0;
-        D_7cb04.z = 0;
-        D_7cb04.y = sub_3c940(0, 0) + 0x80000;
-        D_7cb10 = 0;
-        D_7cb14 = 0;
-        D_7cb18 = 0;
+        ship.x = 0;
+        ship.z = 0;
+        ship.y = groundHeight(0, 0) + 0x80000;
+        shipPitch = 0;
+        shipBank = 0;
+        shipHeading = 0;
     }
-    sub_12570();
+    setShipMatrix();
 }
 
 void writeNav(char *name)
@@ -141,20 +141,20 @@ void writeNav(char *name)
     f = openFile("data", name, "wt");
     if (!f)
         fatalError("Unable to open nav file write");
-    fprintf(f, "%d\n", D_1065b8);
-    for (i = 0; i < D_1065b8; i++) {
-        fprintf(f, "%d\n", D_105124[i].kind);
-        fprintf(f, "%d,%d,%d\n", D_105124[i].at.x, D_105124[i].at.y, D_105124[i].at.z);
-        h = sub_3c940(D_105124[i].at.z, D_105124[i].at.x);
-        if (h > D_105124[i].at.y)
-            D_105124[i].at.y = h;
-        p = (ORDER *)&D_105124[i];
-        fprintf(f, "%s\n", (char *)D_105124[i].unknown10);
-        switch (D_105124[i].kind) {
+    fprintf(f, "%d\n", goalCount);
+    for (i = 0; i < goalCount; i++) {
+        fprintf(f, "%d\n", goals[i].kind);
+        fprintf(f, "%d,%d,%d\n", goals[i].at.x, goals[i].at.y, goals[i].at.z);
+        h = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (h > goals[i].at.y)
+            goals[i].at.y = h;
+        p = (ORDER *)&goals[i];
+        fprintf(f, "%s\n", (char *)goals[i].unknown10);
+        switch (goals[i].kind) {
         case 0:
-            fprintf(f, "%d\n", ((ORDER *)D_105124)[i].count);
-            for (j = 0; j < ((ORDER *)D_105124)[i].count; j++)
-                fprintf(f, "%d\n", ((ORDER *)D_105124)[i].list[j]);
+            fprintf(f, "%d\n", ((ORDER *)goals)[i].count);
+            for (j = 0; j < ((ORDER *)goals)[i].count; j++)
+                fprintf(f, "%d\n", ((ORDER *)goals)[i].list[j]);
             break;
         case 1:
             fprintf(f, "%s\n", (char *)&p->count);
@@ -165,50 +165,50 @@ void writeNav(char *name)
             fprintf(f, ";place3\n");
             break;
         case 5:
-            fprintf(f, "%d\n", ((ORDER *)D_105124)[i].count);
+            fprintf(f, "%d\n", ((ORDER *)goals)[i].count);
             fprintf(f, "%s\n", (char *)p->list);
             fprintf(f, ";place4\n");
             fprintf(f, "!NewH\n");
-            fprintf(f, "%d\n", ((ORDER *)D_105124)[i].count2);
-            for (j = 0; j < ((ORDER *)D_105124)[i].count2; j++)
-                fprintf(f, "%d\n", ((ORDER *)D_105124)[i].list2[j]);
+            fprintf(f, "%d\n", ((ORDER *)goals)[i].count2);
+            for (j = 0; j < ((ORDER *)goals)[i].count2; j++)
+                fprintf(f, "%d\n", ((ORDER *)goals)[i].list2[j]);
             break;
         case 6:
-            fprintf(f, "%d,%d,%d\n", ((ORDER *)D_105124)[i].count, ((ORDER *)D_105124)[i].list[0], ((ORDER *)D_105124)[i].list[1]);
+            fprintf(f, "%d,%d,%d\n", ((ORDER *)goals)[i].count, ((ORDER *)goals)[i].list[0], ((ORDER *)goals)[i].list[1]);
             break;
         }
     }
     fclose(f);
-    D_1065f8 = 0;
+    currentGoal = 0;
 }
 
 /* The next goal is that of the mission */
-void warnMissionGoal(void)
+void nextGoal(void)
 {
     VEC at;
     GOAL *p;
 
-    D_1065f8++;
-    sub_23de0();
-    if (D_105124[D_1065f8].kind == 5) {
-        p = &D_105124[D_1065f8].goal;
-        if (strcmp(D_e36b0, GOAL_MOD(p))) {
-            strcpy(D_1065a4, D_e36b0);
-            strcpy(D_e36b0, GOAL_MOD(p));
+    currentGoal++;
+    resetSpawner();
+    if (goals[currentGoal].kind == 5) {
+        p = &goals[currentGoal].goal;
+        if (strcmp(levelMusic, GOAL_MOD(p))) {
+            strcpy(previousMusic, levelMusic);
+            strcpy(levelMusic, GOAL_MOD(p));
             loadMod(GOAL_MOD(p));
-            sub_20100();
+            startMusic();
         } else
-            D_1065a4[0] = 0;
-        at.x = D_7cb04.x;
-        at.y = D_7cb04.y;
-        at.z = D_7cb04.z;
+            previousMusic[0] = 0;
+        at.x = ship.x;
+        at.y = ship.y;
+        at.z = ship.z;
         playSoundAt("warning.wav", 3, &at);
-        sub_2cbe0("Mission Goal Ahead!", 65536);
+        showMessage("Mission Goal Ahead!", 65536);
     }
 }
 
 /* What to do next, how away and in which direction it is */
-void showObjectiveMessage(void)
+void checkGoal(void)
 {
     float away;
     struct PLACE *p;
@@ -222,81 +222,81 @@ void showObjectiveMessage(void)
     int d;
     float fy;
 
-    if (D_a7a10[D_ad970].have == -1)
-        sprintf(D_1050fc, "%s", D_67890[D_ad970]);
+    if (weapons[currentWeapon].have == -1)
+        sprintf(weaponText, "%s", weaponNames[currentWeapon]);
     else
-        sprintf(D_1050fc, "%s", D_67890[D_ad970], D_a7a10[D_ad970].have);
-    if (D_64d48 == 1) {
-        D_1065f4 = D_64d60 * 16 - D_7cb04.z / 65536;
-        strcpy(D_1050d4, "Exit Tunnel");
-        D_7cee8 = -D_7cb18 + 0x8000;
-        if (D_7ce75 && D_64cf0) {
-            D_7ce75 = 0;
-            D_7cb04.x = D_f2d34[D_64d60 - 1].x << 8;
-            D_7cb04.y = D_f2d34[D_64d60 - 1].y << 8;
-            D_7cb04.z = D_64d60 << 20;
+        sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].have);
+    if (inTunnel == 1) {
+        goalDistance = tunnelLength * 16 - ship.z / 65536;
+        strcpy(goalText, "Exit Tunnel");
+        goalBearing = -shipHeading + 0x8000;
+        if (keyN && developerFlag) {
+            keyN = 0;
+            ship.x = tunnelSections[tunnelLength - 1].x << 8;
+            ship.y = tunnelSections[tunnelLength - 1].y << 8;
+            ship.z = tunnelLength << 20;
         }
         return;
     }
-    p = &D_105124[D_1065f8];
-    if (D_7ce75 && D_64cf0) {
-        D_7cb04.x = p->at.x;
-        D_7cb04.y = p->at.y;
-        D_7cb04.z = p->at.z;
-        D_7ce75 = 0;
+    p = &goals[currentGoal];
+    if (keyN && developerFlag) {
+        ship.x = p->at.x;
+        ship.y = p->at.y;
+        ship.z = p->at.z;
+        keyN = 0;
         if (p->kind == 0 || p->kind == 5) {
-            warnMissionGoal();
-            p = &D_105124[D_1065f8];
+            nextGoal();
+            p = &goals[currentGoal];
         }
     }
-    goal = &D_105124[D_1065f8].goal;
+    goal = &goals[currentGoal].goal;
     switch (p->kind) {
     case 0:
         target = -1;
         for (i = 0; i < goal->count; i++)
-            if (D_68158[goal->list[i]].health > 0 && D_68158[goal->list[i]].state != 301) {
+            if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
                 target = goal->list[i];
                 break;
             }
         if (target == -1) {
-            warnMissionGoal();
-            if (D_105124[D_1065f8].kind == 3)
-                sub_2cbe0("Mission Complete", 65536);
+            nextGoal();
+            if (goals[currentGoal].kind == 3)
+                showMessage("Mission Complete", 65536);
             else
-                sub_2cbe0("Target Destroyed", 65536);
+                showMessage("Target Destroyed", 65536);
         } else {
-            at.x = D_68158[target].at.x;
-            at.y = D_68158[target].at.y;
-            at.z = D_68158[target].at.z;
+            at.x = enemies[target].at.x;
+            at.y = enemies[target].at.y;
+            at.z = enemies[target].at.z;
         }
         break;
     case 5:
         n = 0;
         for (i = 0; i < goal->count2; i++)
-            if (D_68158[goal->list2[i]].health > 0) {
+            if (enemies[goal->list2[i]].health > 0) {
                 n++;
                 target = goal->list2[i];
             }
         if (goal->count2 == 0 || n == 0)
             target = goal->count;
         else
-            D_68158[goal->count].health = D_68158[goal->count].full;
-        if (target == goal->count && (D_68158[goal->count].health <= 0 || D_68158[goal->count].state == 301)) {
-            warnMissionGoal();
-            sub_2cbe0("Boss Destroyed", 65536);
-            if (D_1065a4[0]) {
-                loadMod(strcpy(D_e36b0, D_1065a4));
-                sub_20100();
+            enemies[goal->count].health = enemies[goal->count].startHealth;
+        if (target == goal->count && (enemies[goal->count].health <= 0 || enemies[goal->count].state == 301)) {
+            nextGoal();
+            showMessage("Boss Destroyed", 65536);
+            if (previousMusic[0]) {
+                loadMod(strcpy(levelMusic, previousMusic));
+                startMusic();
             }
-            o.at.x = D_68158[target].at.x;
-            o.at.y = D_68158[target].at.y;
-            o.at.z = D_68158[target].at.z;
-            sub_1cb00(&o.at, D_68154[D_68158[target].type].size);
+            o.at.x = enemies[target].at.x;
+            o.at.y = enemies[target].at.y;
+            o.at.z = enemies[target].at.z;
+            explodeBig(&o.at, enemyTypes[enemies[target].type].size);
         } else {
-            at.x = D_68158[target].at.x;
-            at.y = D_68158[target].at.y;
-            at.z = D_68158[target].at.z;
-            sprintf(D_1050d4, "Boss : %d%%", mulDiv(D_68158[target].health, 100, D_68158[target].full));
+            at.x = enemies[target].at.x;
+            at.y = enemies[target].at.y;
+            at.z = enemies[target].at.z;
+            sprintf(goalText, "Boss : %d%%", mulDiv(enemies[target].health, 100, enemies[target].startHealth));
         }
         break;
     case 1:
@@ -306,9 +306,9 @@ void showObjectiveMessage(void)
         at.z = p->at.z;
         break;
     }
-    fx = dx = DELTA(D_7cb04.x, at.x);
-    fy = d = DELTA(D_7cb04.y, at.y);
-    fz = d = DELTA(D_7cb04.z, at.z);
+    fx = dx = DELTA(ship.x, at.x);
+    fy = d = DELTA(ship.y, at.y);
+    fz = d = DELTA(ship.z, at.z);
     heading = atan2(dx, d) * 32768.0 / PI;
     z2 = fz * fz;
     x2 = fx * fx;
@@ -316,67 +316,67 @@ void showObjectiveMessage(void)
         away = sqrt(fy * fy + x2 + z2);
     else
         away = sqrt(x2 + z2);
-    D_7cfb8 = 16;
+    penColor = 16;
     if (away < 60 * 65536)
-        D_7cfb8 = 31;
-    D_7cee8 = heading - D_7cb18 & 65535;
+        penColor = 31;
+    goalBearing = heading - shipHeading & 65535;
     if (p->kind == 3 && away < 15 * 65536)
-        D_64d34 = 1;
+        levelFinished = 1;
     if (p->kind == 2 && away < 40 * 65536) {
-        warnMissionGoal();
-        sub_2cbe0("Checkpoint", 65536);
+        nextGoal();
+        showMessage("Checkpoint", 65536);
     }
-    if (D_1065f8 >= D_1065b8)
-        D_64d34 = 1;
+    if (currentGoal >= goalCount)
+        levelFinished = 1;
     switch (p->kind) {
     case 0:
-        sprintf(D_1050d4, "Destroy target");
+        sprintf(goalText, "Destroy target");
         break;
     case 1:
-        sprintf(D_1050d4, "Enter tunnel");
+        sprintf(goalText, "Enter tunnel");
         break;
     case 2:
-        sprintf(D_1050d4, "Fly to checkpoint");
+        sprintf(goalText, "Fly to checkpoint");
         break;
     case 3:
-        sprintf(D_1050d4, "Jump out point");
+        sprintf(goalText, "Jump out point");
         break;
     case 4:
-        sprintf(D_1050d4, "Tunnel exit");
+        sprintf(goalText, "Tunnel exit");
         break;
     }
-    D_1065f4 = away * (1 / 65536.0);
+    goalDistance = away * (1 / 65536.0);
 }
 
-void sub_3f9c0(void)
+void leaveTunnelGoal(void)
 {
-    if (D_105124[D_1065f8].kind == 4)
-        warnMissionGoal();
+    if (goals[currentGoal].kind == 4)
+        nextGoal();
 }
 
-void sub_3f9f0(char *name)
+void enterTunnelGoal(char *name)
 {
     int i;
 
-    for (i = 0; i < D_1065b8; i++)
-        if (D_105124[i].kind == 1 && strcmp((char *)&D_105124[i].goal, name) == 0) {
-            D_1065f8 = i + 1;
+    for (i = 0; i < goalCount; i++)
+        if (goals[i].kind == 1 && strcmp((char *)&goals[i].goal, name) == 0) {
+            currentGoal = i + 1;
             return;
         }
 }
 
-/* The way into a tunnel */
-void sub_3fa50(void)
+/* The way to a jump point */
+void addJumpPoint(void)
 {
     struct { VEC at, turn; int unknown[10]; } o;
 
-    if (D_105124[D_1065f8].kind == 3) {
-        o.at.x = D_105124[D_1065f8].at.x;
-        o.at.z = D_105124[D_1065f8].at.z;
-        o.at.y = sub_3c940(o.at.z, o.at.x);
+    if (goals[currentGoal].kind == 3) {
+        o.at.x = goals[currentGoal].at.x;
+        o.at.z = goals[currentGoal].at.z;
+        o.at.y = groundHeight(o.at.z, o.at.x);
         o.turn.x = 0;
         o.turn.y = 0;
         o.turn.z = 0;
-        addObject(&o.at, D_1065f0, D_1065e0);
+        addObject(&o.at, jumpPointModel, jumpPointSize);
     }
 }

@@ -1,26 +1,26 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d00, D_64d7c, D_64f10, D_64f14, D_64f18, D_64f1c, D_64f20, D_64f24, D_81d4c, D_81d50, D_81d54, D_81d58,
-    D_81d60, D_81d64;
-void sub_2ac90();
+extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld, rollLeftHeld, rightHeld,
+    upHeld, downHeld;
+void moveMouse();
 
-void sub_11890(void)
+void resetControls(void)
 {
-    D_64f10 = 0;
-    D_64f14 = 0;
-    D_64f18 = 0;
-    D_64f1c = 0;
-    D_64f20 = 0;
-    D_64f24 = 0;
-    D_64d7c = 0;
-    D_81d60 = 0;
-    D_81d64 = 0;
-    D_81d50 = 0;
-    D_81d58 = 0;
-    D_81d54 = 0;
-    D_81d4c = 0;
-    D_64d00 = 32768;
+    speedRight = 0;
+    speedUp = 0;
+    speedForward = 0;
+    turnPitch = 0;
+    turnBank = 0;
+    turnHeading = 0;
+    deadTime = 0;
+    upHeld = 0;
+    downHeld = 0;
+    leftHeld = 0;
+    rightHeld = 0;
+    rollLeftHeld = 0;
+    rollRightHeld = 0;
+    throttle = 32768;
     if (mouseControl)
-        sub_2ac90(D_64da0 / 2, D_64da4 / 2);
+        moveMouse(screenWidth / 2, screenHeight / 2);
 }

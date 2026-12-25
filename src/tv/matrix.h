@@ -4,7 +4,7 @@ typedef struct { int x, y, z; } VEC;
 
 typedef struct {
     int x, y, z;            /* seen from the camera */
-    int unknown[3];
+    int texture[3];
     int sx, sy;             /* on the screen */
 } VERTEX;
 
@@ -36,12 +36,12 @@ VEC viewPoint(VEC *p);
 
 /* Written with inline assembly, and they change ebx */
 #pragma aux clobbers "*" parm caller [] value [eax] modify [eax ebx ecx edx];
-#pragma aux (clobbers) sub_1f0d9;
-#pragma aux (clobbers) sub_42fe5;
-#pragma aux (clobbers) sub_1f0c1;
-#pragma aux (clobbers) sub_137ab;
+#pragma aux (clobbers) setVideoMode;
+#pragma aux (clobbers) fillWindow;
+#pragma aux (clobbers) textMode;
+#pragma aux (clobbers) readKey;
 #pragma aux (clobbers) clearFrame;
-#pragma aux (clobbers) sub_137c1;
-#pragma aux (clobbers) sub_13792;
+#pragma aux (clobbers) keyWaiting;
+#pragma aux (clobbers) clearKeyBuffer;
 #pragma aux (clobbers) flipFrame;
 #pragma aux (clobbers) setPalette;

@@ -1,21 +1,21 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d0c, D_64d10, D_64d14, D_64d18, D_681c0, D_681c4, D_681c8, D_681cc, D_681d0, D_681d4, D_681d8, D_681dc,
-    D_681e0, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8, D_db414, D_db418, D_db41c, D_db420;
+extern int mouseFound, mouseX, mouseY, mouseButtons, D_681c0, D_681c4, mouseEventX, mouseEventY, mouseEventButtons, mouseEventMoveX, mouseEventMoveY, mouseCrossColor,
+    mouseCrossStep, viewBottom, viewTop, viewRight, viewLeft, penColor, mouseMoveY, mouseMoveX, mouseWidth, mouseHeight;
 void initMouse();
-void sub_147e0();
+void drawPixel();
 
-extern unsigned char D_7ce44[128];
+extern unsigned char keys[128];
 
 void setMouse(int x, int y);
 #pragma aux setMouse = "mov eax,4" "int 33h" parm [ecx] [edx] modify [eax ebx ecx edx esi edi];
 
-void sub_2a830(void);
-void sub_2aaa0(void);
+void mouseEvent(void);
+void setMouseSense(void);
 
 /* Keeps memory from being swapped out */
-int sub_2a7c0(void *p, unsigned size)
+int lockMemory(void *p, unsigned size)
 {
     union REGS r;
     unsigned at = (unsigned)p;
@@ -29,7 +29,7 @@ int sub_2a7c0(void *p, unsigned size)
     return r.x.cflag == 0;
 }
 
-void sub_2a820(void)
+void mouseEventEnd(void)
 {
 }
 
@@ -45,23 +45,23 @@ void initMouse(void)
     in.w.ax = 0;
     int386(0x33, &in, &out);
     if ((out.x.eax & 0xffff) == 0xffff) {
-        D_64d0c = 1;
-        if (!sub_2a7c0(sub_2a830, (char *)sub_2a820 - (char *)sub_2a830))
+        mouseFound = 1;
+        if (!lockMemory(mouseEvent, (char *)mouseEventEnd - (char *)mouseEvent))
             printf("Unable to lock mouse\n");
         in.w.ax = 7;
         in.w.cx = 0;
-        in.w.dx = D_64da0 - 1;
+        in.w.dx = screenWidth - 1;
         int386(0x33, &in, &out);
         in.w.ax = 8;
         in.w.cx = 0;
-        in.w.dx = D_64da4 - 1;
+        in.w.dx = screenHeight - 1;
         int386(0x33, &in, &out);
-        D_db41c = D_64da0;
-        D_db420 = D_64da4;
+        mouseWidth = screenWidth;
+        mouseHeight = screenHeight;
         in.w.ax = 12;
         in.w.cx = 0xffff;
-        in.x.edx = FP_OFF(sub_2a830);
-        s.es = FP_SEG(sub_2a830);
+        in.x.edx = FP_OFF(mouseEvent);
+        s.es = FP_SEG(mouseEvent);
         int386x(0x33, &in, &out, &s);
         in2.w.ax = 15;
         in2.w.cx = mouseSenseX;
@@ -71,17 +71,17 @@ void initMouse(void)
         mouseControl = 0;
 }
 
-void sub_2aa70(void)
+void freeMouse(void)
 {
     union REGS in, out;
 
-    if (D_64d0c) {
+    if (mouseFound) {
         in.w.ax = 0;
         int386(0x33, &in, &out);
     }
 }
 
-void sub_2aaa0(void)
+void setMouseSense(void)
 {
     union REGS in, out;
 
@@ -91,76 +91,76 @@ void sub_2aaa0(void)
     int386(0x33, &in, &out);
 }
 
-void sub_2aae0(void)
+void readMouse(void)
 {
     int x, y;
 
-    D_64d18 = D_681d0;
-    D_db418 = D_681d4;
-    D_db414 = D_681d8;
-    x = D_681c8;
-    y = D_681cc;
-    if (x > D_64da0 - 1)
-        x = D_64da0 - 1;
-    if (y > D_64da4 - 1)
-        y = D_64da4 - 1;
-    D_64d10 = x;
-    D_64d14 = y;
+    mouseButtons = mouseEventButtons;
+    mouseMoveX = mouseEventMoveX;
+    mouseMoveY = mouseEventMoveY;
+    x = mouseEventX;
+    y = mouseEventY;
+    if (x > screenWidth - 1)
+        x = screenWidth - 1;
+    if (y > screenHeight - 1)
+        y = screenHeight - 1;
+    mouseX = x;
+    mouseY = y;
 }
 
-void sub_2ab40(int x, int y)
+void drawPixelInWindow(int x, int y)
 {
-    if (x > D_7cfac && y > D_7cf9c && x < D_7cfa8 && y < D_7cf98)
-        sub_147e0(x, y);
+    if (x > viewLeft && y > viewTop && x < viewRight && y < viewBottom)
+        drawPixel(x, y);
 }
 
 /* Draws the cross, brighter and darker in turn */
-void sub_2ab80(void)
+void drawMouseCross(void)
 {
     int i, x, y;
 
-    x = D_64d10;
-    if (D_64da0 == 640)
+    x = mouseX;
+    if (screenWidth == 640)
         x *= 2;
-    D_681dc += D_681e0;
-    if (D_681dc > 63) {
-        D_681e0 = -1;
-        D_681dc--;
+    mouseCrossColor += mouseCrossStep;
+    if (mouseCrossColor > 63) {
+        mouseCrossStep = -1;
+        mouseCrossColor--;
     }
-    if (D_681dc < 32) {
-        D_681e0 = 1;
-        D_681dc++;
+    if (mouseCrossColor < 32) {
+        mouseCrossStep = 1;
+        mouseCrossColor++;
     }
-    D_7cfb8 = D_681dc;
+    penColor = mouseCrossColor;
     for (i = -5; i <= 5; i++) {
-        y = D_64d14 + i;
-        if (x > D_7cfac && y > D_7cf9c && x < D_7cfa8 && y < D_7cf98)
-            sub_147e0(x, y);
+        y = mouseY + i;
+        if (x > viewLeft && y > viewTop && x < viewRight && y < viewBottom)
+            drawPixel(x, y);
     }
     for (i = -5; i <= 5; i++) {
-        y = D_64d14;
-        if (x + i > D_7cfac && y > D_7cf9c && x + i < D_7cfa8 && y < D_7cf98)
-            sub_147e0(x + i, y);
+        y = mouseY;
+        if (x + i > viewLeft && y > viewTop && x + i < viewRight && y < viewBottom)
+            drawPixel(x + i, y);
     }
 }
 
-void sub_2ac80(void)
+void clearMouseButtons(void)
 {
     D_681c4 = 0;
     D_681c0 = 0;
 }
 
 /* Puts the mouse somewhere */
-void sub_2ac90(int x, int y)
+void moveMouse(int x, int y)
 {
     setMouse(x, y);
-    D_681cc = y;
-    D_681c8 = x;
-    D_64d14 = y;
-    D_64d10 = x;
+    mouseEventY = y;
+    mouseEventX = x;
+    mouseY = y;
+    mouseX = x;
 }
 
-VEC sub_2acd0(void)
+VEC mouseMickeys(void)
 {
     union REGS r;
     VEC v;

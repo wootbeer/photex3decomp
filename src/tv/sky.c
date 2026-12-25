@@ -1,53 +1,53 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d48, D_64d8c, D_67888, D_6788c, D_7cf30, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb4, D_7cfb8, D_7cfdc;
+extern int inTunnel, ceilingFlag, skyHeight, cloudThickness, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
 void popMatrix();
-int sub_107a0();
-void sub_13d40();
-int sub_157c0();
-int sub_15a80();
-int sub_15b00();
-int sub_16ba0();
-int sub_16c10();
-void sub_1e410();
-void sub_1e7d0();
-void sub_17bd0();
-void sub_18b60();
-void sub_18ce0();
+int setTexture();
+void drawLine();
+int setModelPlace();
+int drawFlatFace();
+int drawShadedFace();
+int drawSkyFace();
+int drawCloudFace();
+void drawObject();
+void sortObjects();
+void freeStars();
+void drawCloudsAbove();
+void drawObjectsAbove();
 
-extern struct { int unknown, id; char name[16]; } D_9e278;
-typedef struct { VEC at; int unknown[15]; } OBJECT;
+extern struct { int kind, id; char name[16]; } skyTexture;
+typedef struct { VEC at; int restOfObject[15]; } OBJECT;
 extern OBJECT objects[];
-extern int D_a4050[2000];
-extern VEC D_9e290[2000];
+extern int starColors[2000];
+extern VEC stars[2000];
 
-extern unsigned char D_7cb44[256][3];
+extern unsigned char currentPalette[256][3];
 
 /* What the functions that draw a face take: its corners are at vertex + v[] */
-typedef struct { int unknown00, count, vertex, flag, unknown10, unknown14, v[4]; } FACE;
-typedef struct { int unknown; VEC at; } CAMERA;
-extern struct { int u, v, unknown[6]; } D_69290[4];
+typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
+typedef struct { int command; VEC at; } CAMERA;
+extern struct { int u, v, unknown[6]; } faceTexture[4];
 int worldToView(int, VEC *);
-int sub_1d220(int, int, int, int, int, int);
-extern char D_7ce14[3];
+int pushTurnedMatrix(int, int, int, int, int, int);
+extern char skySwitches[3];
 
-void sub_17b40(void)
+void initStars(void)
 {
     int i;
 
     for (i = 0; i < 2000; i++) {
-        D_9e290[i].x = (rand() << 8) - 0x400000;
-        D_9e290[i].y = rand() << 8;
-        D_9e290[i].z = (rand() << 8) - 0x400000;
-        D_a4050[i] = rand() / 1024;
+        stars[i].x = (rand() << 8) - 0x400000;
+        stars[i].y = rand() << 8;
+        stars[i].z = (rand() << 8) - 0x400000;
+        starColors[i] = rand() / 1024;
         if (i > 1000)
-            D_9e290[i].y = -D_9e290[i].y;
+            stars[i].y = -stars[i].y;
     }
-    sub_17bd0();
+    freeStars();
 }
 
-void sub_17bd0(void)
+void freeStars(void)
 {
 }
 
@@ -57,43 +57,43 @@ void loadSky(char *name, char *palette)
     int i;
     FILE *f;
 
-    D_7cf30 = 0;
+    hasSky = 0;
     if (strcmp(name, "stars.vox")) {
-        strcpy(D_9e278.name, name);
-        D_9e278.id = -1;
-        sub_107a0(&D_9e278);
-        D_7cf30 = 1;
+        strcpy(skyTexture.name, name);
+        skyTexture.id = -1;
+        setTexture(&skyTexture);
+        hasSky = 1;
         f = openFile("art", palette, "rb");
         if (!f)
             fatalError("Unable to open sky.act");
         fseek(f, 576, 1);
-        fread(&D_7cb44[240], 48, 1, f);
+        fread(&currentPalette[240], 48, 1, f);
         fclose(f);
         return;
     }
     for (i = 240; i < 256; i++) {
-        D_7cb44[i][0] = 0;
-        D_7cb44[i][1] = 0;
-        D_7cb44[i][2] = 0;
+        currentPalette[i][0] = 0;
+        currentPalette[i][1] = 0;
+        currentPalette[i][2] = 0;
     }
 }
 
-void sub_17cd0(void)
+void fillSky(void)
 {
-    sub_42fe5(-1);
+    fillWindow(-1);
 }
 
 /* A sky of one colour, and the ground under it */
-void sub_17ce0(void)
+void drawPlainSky(void)
 {
     FACE face;
     CAMERA camera;
     VEC p;
 
-    camera.at.x = D_7cfe4;
+    camera.at.x = eyeX;
     camera.at.y = 0;
-    camera.at.z = D_7cfec;
-    sub_157c0(&camera);
+    camera.at.z = eyeZ;
+    setModelPlace(&camera);
     viewX >>= 16;
     viewY >>= 16;
     viewZ >>= 16;
@@ -113,21 +113,21 @@ void sub_17ce0(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    D_7cfb4 = 13;
+    faceColor = 13;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = 0;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    sub_15a80(&face);
-    camera.at.x = D_7cfe4;
-    camera.at.y = D_67888;
-    camera.at.z = D_7cfec;
-    sub_157c0(&camera);
+    drawFlatFace(&face);
+    camera.at.x = eyeX;
+    camera.at.y = skyHeight;
+    camera.at.z = eyeZ;
+    setModelPlace(&camera);
     viewX >>= 16;
     viewY >>= 16;
     viewZ >>= 16;
@@ -147,25 +147,25 @@ void sub_17ce0(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    D_7cfb4 = 12;
+    faceColor = 12;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = 0;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    sub_15a80(&face);
-    camera.at.x = D_7cfe4;
+    drawFlatFace(&face);
+    camera.at.x = eyeX;
     camera.at.y = 0;
-    camera.at.z = D_7cfec;
-    sub_157c0(&camera);
+    camera.at.z = eyeZ;
+    setModelPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
-    sub_1d220(0, 0, D_7cfdc, 0, 0, 0);
+    pushTurnedMatrix(0, 0, cameraHeading, 0, 0, 0);
     p.x = 0x1fffff;
     p.y = 0;
     p.z = 0xfffff;
@@ -181,25 +181,25 @@ void sub_17ce0(void)
     p.x = p.z;
     p.x = -p.x;
     worldToView(4, &p);
-    D_69290[0].u = 0xff0000;
-    D_69290[1].u = 0xff0000;
-    D_69290[2].u = 0xf00000;
-    D_69290[3].u = 0xf00000;
+    faceTexture[0].u = 0xff0000;
+    faceTexture[1].u = 0xff0000;
+    faceTexture[2].u = 0xf00000;
+    faceTexture[3].u = 0xf00000;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = 0;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 3;
     face.v[3] = 2;
-    sub_15b00(&face);
+    drawShadedFace(&face);
     popMatrix();
 }
 
 /* The stars */
-void sub_180b0(void)
+void drawStars(void)
 {
     int i;
     unsigned char *to;
@@ -211,12 +211,12 @@ void sub_180b0(void)
     int vz;
     VEC *p;
 
-    sub_42fe5(0);
+    fillWindow(0);
     viewX = 0;
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 1000; i++) {
-        p = &D_9e290[i];
+        p = &stars[i];
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -229,7 +229,7 @@ void sub_180b0(void)
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
                     to = rows[vy / 65536] + vx / 65536;
-                    *to = D_93574[D_a4050[i]];
+                    *to = lightTable[starColors[i]];
                 }
             }
         }
@@ -237,7 +237,7 @@ void sub_180b0(void)
 }
 
 /* The stars, some of them */
-void sub_18270(void)
+void drawSomeStars(void)
 {
     unsigned char *to;
     int i;
@@ -253,7 +253,7 @@ void sub_18270(void)
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 1000; i++) {
-        p = &D_9e290[i];
+        p = &stars[i];
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -266,14 +266,14 @@ void sub_18270(void)
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
                     to = rows[vy / 65536] + vx / 65536;
-                    *to = D_93574[D_a4050[i]];
+                    *to = lightTable[starColors[i]];
                 }
             }
         }
     }
 }
 
-void sub_18420(void)
+void drawAllStars(void)
 {
     int i;
     unsigned char *to;
@@ -295,7 +295,7 @@ void sub_18420(void)
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 2000; i++) {
-        p = &D_9e290[i];
+        p = &stars[i];
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -308,7 +308,7 @@ void sub_18420(void)
                     vx = centerX + mulDiv(vx, scaleX, vz);
                     vy = centerY + mulDiv(vy, scaleY, vz);
                     to = rows[vy / 65536] + vx / 65536;
-                    *to = D_93574[D_a4050[i]];
+                    *to = lightTable[starColors[i]];
                 }
             }
         }
@@ -319,16 +319,16 @@ void sub_18420(void)
 }
 
 /* The sky seen from above the clouds */
-void sub_18610(void)
+void drawCloudsBelow(void)
 {
     FACE face;
     CAMERA camera;
     VEC p;
 
     camera.at.x = 0;
-    camera.at.y = D_67888;
+    camera.at.y = skyHeight;
     camera.at.z = 0;
-    sub_157c0(&camera);
+    setModelPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -348,29 +348,29 @@ void sub_18610(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    D_69290[0].u = 0x3fffffff;
-    D_69290[0].v = 0x3fffffff;
-    D_69290[1].u = 0;
-    D_69290[1].v = 0x3fffffff;
-    D_69290[2].u = 0;
-    D_69290[2].v = 0;
-    D_69290[3].u = 0x3fffffff;
-    D_69290[3].v = 0;
+    faceTexture[0].u = 0x3fffffff;
+    faceTexture[0].v = 0x3fffffff;
+    faceTexture[1].u = 0;
+    faceTexture[1].v = 0x3fffffff;
+    faceTexture[2].u = 0;
+    faceTexture[2].v = 0;
+    faceTexture[3].u = 0x3fffffff;
+    faceTexture[3].v = 0;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = 1;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = 1;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    sub_107a0(&D_9e278);
-    sub_16c10(&face);
-    camera.at.x = D_7cfe4;
-    camera.at.y = D_67888 * 4;
-    camera.at.z = D_7cfec;
-    sub_157c0(&camera);
+    setTexture(&skyTexture);
+    drawCloudFace(&face);
+    camera.at.x = eyeX;
+    camera.at.y = skyHeight * 4;
+    camera.at.z = eyeZ;
+    setModelPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -390,25 +390,25 @@ void sub_18610(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    D_7cfb4 = 12;
+    faceColor = 12;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = 0;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    sub_15a80(&face);
-    camera.at.x = D_7cfe4;
-    camera.at.y = D_67888;
-    camera.at.z = D_7cfec;
-    sub_157c0(&camera);
+    drawFlatFace(&face);
+    camera.at.x = eyeX;
+    camera.at.y = skyHeight;
+    camera.at.z = eyeZ;
+    setModelPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
-    sub_1d220(0, 0, D_7cfdc, 0, 0, 0);
+    pushTurnedMatrix(0, 0, cameraHeading, 0, 0, 0);
     p.x = 0x1fffff;
     p.y = 0;
     p.z = 0xfffff;
@@ -424,44 +424,44 @@ void sub_18610(void)
     p.x = p.z;
     p.x = -p.x;
     worldToView(4, &p);
-    D_69290[0].u = 0xff0000;
-    D_69290[1].u = 0xff0000;
-    D_69290[2].u = 0xf00000;
-    D_69290[3].u = 0xf00000;
+    faceTexture[0].u = 0xff0000;
+    faceTexture[1].u = 0xff0000;
+    faceTexture[2].u = 0xf00000;
+    faceTexture[3].u = 0xf00000;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = 0;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 3;
     face.v[3] = 2;
-    sub_15b00(&face);
+    drawShadedFace(&face);
     popMatrix();
-    if (!D_7ce14[0] && !D_7ce14[1] && !D_7ce14[2])
-        sub_18270();
+    if (!skySwitches[0] && !skySwitches[1] && !skySwitches[2])
+        drawSomeStars();
 }
 
-void sub_18a40(char *name)
+void loadCeilingTexture(char *name)
 {
-    D_64d8c = 1;
-    strcpy(D_9e278.name, name);
-    D_9e278.id = -1;
-    sub_107a0(&D_9e278);
+    ceilingFlag = 1;
+    strcpy(skyTexture.name, name);
+    skyTexture.id = -1;
+    setTexture(&skyTexture);
 }
 
-void sub_18b60(void)
+void drawCloudsAbove(void)
 {
     FACE face;
     CAMERA camera;
     VEC p;
 
-    sub_42fe5(-1);
+    fillWindow(-1);
     camera.at.x = 0;
-    camera.at.y = D_67888;
+    camera.at.y = skyHeight;
     camera.at.z = 0;
-    sub_157c0(&camera);
+    setModelPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -481,83 +481,83 @@ void sub_18b60(void)
     p.y = 0;
     p.z = -0x1fffff;
     worldToView(3, &p);
-    D_69290[0].u = 0x3fffffff;
-    D_69290[0].v = 0x3fffffff;
-    D_69290[1].u = 0;
-    D_69290[1].v = 0x3fffffff;
-    D_69290[2].u = 0;
-    D_69290[2].v = 0;
-    D_69290[3].u = 0x3fffffff;
-    D_69290[3].v = 0;
+    faceTexture[0].u = 0x3fffffff;
+    faceTexture[0].v = 0x3fffffff;
+    faceTexture[1].u = 0;
+    faceTexture[1].v = 0x3fffffff;
+    faceTexture[2].u = 0;
+    faceTexture[2].v = 0;
+    faceTexture[3].u = 0x3fffffff;
+    faceTexture[3].v = 0;
     face.count = 4;
-    face.vertex = 0;
-    face.flag = -1;
-    face.unknown10 = 0;
-    face.unknown14 = 0;
+    face.normalX = 0;
+    face.normalY = -1;
+    face.normalZ = 0;
+    face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    sub_107a0(&D_9e278);
-    sub_16ba0(&face);
+    setTexture(&skyTexture);
+    drawSkyFace(&face);
 }
 
-void sub_18a90(void)
+void drawSky(void)
 {
-    if (D_64d48 != 1 && !D_64d8c) {
-        if (D_7cf30) {
-            if (D_67888 - D_6788c > D_7cfe8) {
+    if (inTunnel != 1 && !ceilingFlag) {
+        if (hasSky) {
+            if (skyHeight - cloudThickness > eyeY) {
                 if (skyTextureFlag)
-                    sub_18b60();
+                    drawCloudsAbove();
                 else
-                    sub_17ce0();
-            } else if (D_67888 + D_6788c < D_7cfe8) {
-                sub_18610();
-                sub_18ce0();
+                    drawPlainSky();
+            } else if (skyHeight + cloudThickness < eyeY) {
+                drawCloudsBelow();
+                drawObjectsAbove();
             } else
-                sub_42fe5(-1);
+                fillWindow(-1);
         } else
-            sub_180b0();
+            drawStars();
     }
 }
 
-void sub_18b20(void)
+void drawSkyAt(void)
 {
-    if (D_64d8c)
+    if (ceilingFlag)
         return;
-    if (!D_7cf30) {
-        sub_180b0();
+    if (!hasSky) {
+        drawStars();
         return;
     }
-    if (D_7cfe8 < D_67888) {
+    if (eyeY < skyHeight) {
         if (skyTextureFlag)
-            sub_18b60();
+            drawCloudsAbove();
         else
-            sub_17ce0();
+            drawPlainSky();
     } else {
-        sub_18610();
-        sub_18ce0();
+        drawCloudsBelow();
+        drawObjectsAbove();
     }
 }
 
-void sub_18ce0(void)
+void drawObjectsAbove(void)
 {
     int i;
 
-    sub_1e7d0();
+    sortObjects();
     for (i = 0; i < objectCount; i++)
-        if (objects[i].at.y > D_67888)
-            sub_1e410(objects + i);
+        if (objects[i].at.y > skyHeight)
+            drawObject(objects + i);
 }
 
 /* The same, when the camera is not above the clouds yet */
 /* The clouds, seen from below */
 /* A frame round the picture */
-void sub_18d30(void)
+void drawFrame(void)
 {
-    D_7cfb8 = 4;
-    sub_13d40(D_7cfac, D_7cf9c, D_7cfa8, D_7cf9c);
-    sub_13d40(D_7cfac, D_7cf98, D_7cfa8, D_7cf98);
-    sub_13d40(D_7cfac, D_7cf9c, D_7cfac, D_7cf98);
-    sub_13d40(D_7cfa8, D_7cf9c, D_7cfa8, D_7cf98);
+    penColor = 4;
+    drawLine(viewLeft, viewTop, viewRight, viewTop);
+    drawLine(viewLeft, viewBottom, viewRight, viewBottom);
+    drawLine(viewLeft, viewTop, viewLeft, viewBottom);
+    drawLine(viewRight, viewTop, viewRight, viewBottom);
 }

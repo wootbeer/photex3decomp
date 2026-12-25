@@ -1,20 +1,20 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_db174;
-int sub_157c0();
-void sub_29800();
+extern int nextSound;
+int setModelPlace();
+void freeSound();
 
-extern struct { char name[20]; int rate, size; void *data; } D_db074[8];
+extern struct { char name[20]; int rate, size; void *data; } sounds[8];
 
-typedef struct { int unknown; VEC at; } CAMERA;
+typedef struct { int command; VEC at; } CAMERA;
 
-int sub_294d0(char *name)
+int findSound(char *name)
 {
     int i;
 
     for (i = 0; i < 8; i++)
-        if (strcmp(D_db074[i].name, name) == 0 && D_db074[i].data)
+        if (strcmp(sounds[i].name, name) == 0 && sounds[i].data)
             return i;
     return -1;
 }
@@ -29,7 +29,7 @@ int loadSound(char *name)
     struct { short tag, channels; int rate, bytes; short align, bits, extra; char more[10]; } format;
     FILE *f;
 
-    n = sub_294d0(name);
+    n = findSound(name);
     if (n != -1)
         return n;
     f = openFile("sound", name, "rb");
@@ -43,78 +43,78 @@ int loadSound(char *name)
     fread(&format, 1, head.size, f);
     format.extra = 0;
     fread(&data, 1, 8, f);
-    n = D_db174;
-    if (D_db074[n].data) {
-        sub_29800(D_db074[n].data);
-        D_db074[n].data = 0;
+    n = nextSound;
+    if (sounds[n].data) {
+        freeSound(sounds[n].data);
+        sounds[n].data = 0;
     }
-    strcpy(D_db074[n].name, name);
-    D_db074[n].data = malloc(data.size);
-    if (!D_db074[n].data) {
+    strcpy(sounds[n].name, name);
+    sounds[n].data = malloc(data.size);
+    if (!sounds[n].data) {
         for (i = 0; i < 8; i++)
-            if (D_db074[i].data) {
-                sub_29800(D_db074[i].data);
-                D_db074[i].data = 0;
+            if (sounds[i].data) {
+                freeSound(sounds[i].data);
+                sounds[i].data = 0;
             }
-        D_db074[n].data = malloc(data.size);
-        if (!D_db074[n].data) {
+        sounds[n].data = malloc(data.size);
+        if (!sounds[n].data) {
             fclose(f);
             return -1;
         }
     }
-    fread(D_db074[n].data, data.size, 1, f);
+    fread(sounds[n].data, data.size, 1, f);
     fclose(f);
-    D_db074[n].size = data.size;
-    D_db074[n].rate = format.rate;
-    D_db174 = D_db174 + 1 & 7;
+    sounds[n].size = data.size;
+    sounds[n].rate = format.rate;
+    nextSound = nextSound + 1 & 7;
     return n;
 }
 
-void sub_296f0(void)
+void resetSounds(void)
 {
-    D_db174 = 0;
+    nextSound = 0;
 }
 
-void sub_29700(void)
+void freeSounds(void)
 {
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (D_db074[i].data)
-            sub_29800(D_db074[i].data);
-        D_db074[i].data = 0;
+        if (sounds[i].data)
+            freeSound(sounds[i].data);
+        sounds[i].data = 0;
     }
 }
 
 /* A sound that comes from nowhere */
-void sub_29730(char *name)
+void playSound(char *name)
 {
     int n;
 
     if (soundFlag) {
         n = loadSound(name);
         if (n != -1) {
-            D_b46e4[11].used = D_db074[n].data;
-            D_b46e4[11].at = 0;
-            D_b46e4[11].rate = D_db074[n].rate;
-            D_b46e4[11].size = D_db074[n].size;
-            D_b46e4[11].volume = fixMul(63, soundVolume);
-            D_b46e4[11].volumes[0] = fixMul(63, soundVolume);
-            D_b46e4[11].volumes[1] = fixMul(63, soundVolume);
-            D_b46e4[11].volumes[2] = fixMul(63, soundVolume);
-            D_b46e4[11].volumes[3] = fixMul(63, soundVolume);
-            D_b46e4[11].loop = 0;
+            voices[11].used = sounds[n].data;
+            voices[11].at = 0;
+            voices[11].rate = sounds[n].rate;
+            voices[11].size = sounds[n].size;
+            voices[11].volume = fixMul(63, soundVolume);
+            voices[11].volumes[0] = fixMul(63, soundVolume);
+            voices[11].volumes[1] = fixMul(63, soundVolume);
+            voices[11].volumes[2] = fixMul(63, soundVolume);
+            voices[11].volumes[3] = fixMul(63, soundVolume);
+            voices[11].loop = 0;
         }
     }
 }
 
-void sub_29800(void *data)
+void freeSound(void *data)
 {
     int i;
 
     for (i = 8; i < 12; i++)
-        if (D_b46e4[i].used == data)
-            D_b46e4[i].used = 0;
+        if (voices[i].used == data)
+            voices[i].used = 0;
     free(data);
 }
 
@@ -128,7 +128,7 @@ int playSoundAt(char *name, int channel, VEC *at)
     c.at.x = at->x;
     c.at.y = at->y;
     c.at.z = at->z;
-    sub_157c0(&c);
+    setModelPlace(&c);
     v.x = 0;
     v.y = 0;
     v.z = 0;
@@ -144,12 +144,12 @@ int playSoundAt(char *name, int channel, VEC *at)
     if (n == -1)
         return -1;
     channel += 8;
-    D_b46e4[channel].used = D_db074[n].data;
-    D_b46e4[channel].at = 0;
-    D_b46e4[channel].volume = 63;
-    D_b46e4[channel].loop = 0;
-    D_b46e4[channel].rate = D_db074[n].rate;
-    D_b46e4[channel].size = D_db074[n].size;
+    voices[channel].used = sounds[n].data;
+    voices[channel].at = 0;
+    voices[channel].volume = 63;
+    voices[channel].loop = 0;
+    voices[channel].rate = sounds[n].rate;
+    voices[channel].size = sounds[n].size;
     a = v.x / 16384;
     if (a < -63)
         a = -63;
@@ -166,8 +166,8 @@ int playSoundAt(char *name, int channel, VEC *at)
         left = 63;
     if (left < 0)
         left = 0;
-    D_b46e4[channel].volumes[0] = fixMul(right, soundVolume);
-    D_b46e4[channel].volumes[1] = fixMul(left, soundVolume);
+    voices[channel].volumes[0] = fixMul(right, soundVolume);
+    voices[channel].volumes[1] = fixMul(left, soundVolume);
     if (stereoFlag == 2) {
         a = v.z / 16384;
         if (a < -63)
@@ -185,29 +185,29 @@ int playSoundAt(char *name, int channel, VEC *at)
             back = 63;
         if (back < 0)
             back = 0;
-        D_b46e4[channel].volumes[2] = fixMul(front, soundVolume);
-        D_b46e4[channel].volumes[3] = fixMul(back, soundVolume);
-        D_b46e4[channel].volumes[0] = D_b46e4[channel].volumes[0] * front / 64;
-        D_b46e4[channel].volumes[1] = D_b46e4[channel].volumes[1] * front / 64;
+        voices[channel].volumes[2] = fixMul(front, soundVolume);
+        voices[channel].volumes[3] = fixMul(back, soundVolume);
+        voices[channel].volumes[0] = voices[channel].volumes[0] * front / 64;
+        voices[channel].volumes[1] = voices[channel].volumes[1] * front / 64;
     }
     return channel;
 }
 
-void sub_29a90(void *data, int size, int rate)
+void loopSound(void *data, int size, int rate)
 {
     int volume, i;
 
     for (i = 8; i < 12; i++) {
-        D_b46e4[i].used = data;
-        D_b46e4[i].rate = rate;
-        D_b46e4[i].size = size;
-        D_b46e4[i].at = 0;
-        D_b46e4[i].volume = fixMul(63, soundVolume);
+        voices[i].used = data;
+        voices[i].rate = rate;
+        voices[i].size = size;
+        voices[i].at = 0;
+        voices[i].volume = fixMul(63, soundVolume);
         volume = fixMul(31, soundVolume);
-        D_b46e4[i].volumes[0] = volume;
-        D_b46e4[i].volumes[1] = fixMul(31, soundVolume);
-        D_b46e4[i].volumes[2] = fixMul(0, soundVolume);
-        D_b46e4[i].volumes[3] = fixMul(0, soundVolume);
-        D_b46e4[i].loop = 1;
+        voices[i].volumes[0] = volume;
+        voices[i].volumes[1] = fixMul(31, soundVolume);
+        voices[i].volumes[2] = fixMul(0, soundVolume);
+        voices[i].volumes[3] = fixMul(0, soundVolume);
+        voices[i].loop = 1;
     }
 }

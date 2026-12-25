@@ -3,53 +3,53 @@
 #pragma function(labs)
 
 /* declared by address */
-extern int D_1070f4, D_64d40, D_64d48, D_64d80, D_64d84, D_7ced4, D_7cf64, D_7cfdc, D_7cfe0, D_ad970;
+extern int powerUpCount, briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
 void popMatrix();
-int sub_157c0();
-void sub_17270();
-void sub_1c5a0();
-void sub_1d220();
-void sub_1e720();
-void sub_29730();
-void sub_2cbe0();
-int sub_3c940();
-void sub_3fae0();
-void sub_40550();
-void sub_4ed50();
-void sub_401a0();
+int setModelPlace();
+void drawModel();
+void addPuff();
+void pushTurnedMatrix();
+void addDrawing();
+void playSound();
+void showMessage();
+int groundHeight();
+void loadPowerUpModels();
+void freeModel();
+void sendPowerUpTaken();
+void resetWeapons();
 
-extern int *D_106f64[12];
-extern char *D_68514[12];
-extern struct { int have, unknown; } D_a7a10[23];
+extern int *powerUpModels[12];
+extern char *powerUpModelNames[12];
+extern struct { int have, guns; } weapons[23];
 
 typedef struct { VEC at; int kind, size, time; } POWERUP;
-extern POWERUP D_106604[];
+extern POWERUP powerUps[];
 
-typedef struct { int unknown[9], size, unknown2[3]; } MODELBOX;
-MODELBOX readModelVertices(int *);
+typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
+MODELBOX measureModel(int *);
 
-typedef struct { VEC at; int unknown[13]; } PLACE;
+typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
 
-void sub_3fad0(void)
+void initPowerUps(void)
 {
 }
 
-void sub_3fae0(void)
+void loadPowerUpModels(void)
 {
     int i;
 
     for (i = 0; i < 12; i++)
-        D_106f64[i] = loadModel(D_68514[i]);
-    sub_401a0(1);
+        powerUpModels[i] = loadModel(powerUpModelNames[i]);
+    resetWeapons(1);
 }
 
-void sub_3fb20(void)
+void freePowerUpModels(void)
 {
     int i;
 
     for (i = 0; i < 12; i++) {
-        sub_40550(D_106f64[i]);
-        D_106f64[i] = 0;
+        freeModel(powerUpModels[i]);
+        powerUpModels[i] = 0;
     }
 }
 
@@ -61,13 +61,13 @@ void readPowerUps(char *name)
 
     if (!f)
         fatalError("Unable to load powerUp");
-    fscanf(f, "%d\n", &D_1070f4);
-    for (i = 0; i < D_1070f4; i++) {
-        fscanf(f, "%d,%d,%d,%d\n", &D_106604[i].at.x, &D_106604[i].at.y, &D_106604[i].at.z, &D_106604[i].kind);
-        b = readModelVertices(D_106f64[D_106604[i].kind]);
-        D_106604[i].size = b.size;
-        if (D_64d48 != 1)
-            D_106604[i].at.y = D_106604[i].size * 2 + sub_3c940(D_106604[i].at.z, D_106604[i].at.x);
+    fscanf(f, "%d\n", &powerUpCount);
+    for (i = 0; i < powerUpCount; i++) {
+        fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
+        b = measureModel(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = b.size;
+        if (inTunnel != 1)
+            powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
     }
     fclose(f);
 }
@@ -79,35 +79,35 @@ void writePowerUps(char *name)
 
     if (!f)
         fatalError("Unable to save powerUp");
-    fprintf(f, "%d\n", D_1070f4);
-    for (i = 0; i < D_1070f4; i++)
-        fprintf(f, "%d,%d,%d,%d\n", D_106604[i].at.x, D_106604[i].at.y, D_106604[i].at.z, D_106604[i].kind);
+    fprintf(f, "%d\n", powerUpCount);
+    for (i = 0; i < powerUpCount; i++)
+        fprintf(f, "%d,%d,%d,%d\n", powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, powerUps[i].kind);
     fclose(f);
 }
 
-void sub_3fd60(int *p)
+void drawPowerUp(int *p)
 {
     int at[4];
 
     at[1] = p[0];
     at[2] = p[1];
     at[3] = p[2];
-    sub_157c0(at);
-    sub_1d220(D_7cfe0, 0, D_7cfdc, 0, 0, 0);
-    sub_17270(D_106f64[p[3]]);
+    setModelPlace(at);
+    pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
+    drawModel(powerUpModels[p[3]]);
     popMatrix();
 }
 
-void sub_3fdd0(int n)
+void upgradeWeapon(int n)
 {
-    if (D_a7a10[n].have) {
-        D_a7a10[n].unknown *= 2;
-        D_a7a10[n].have += 100;
-        if (D_a7a10[n].unknown > 4)
-            D_a7a10[n].unknown = 4;
+    if (weapons[n].have) {
+        weapons[n].guns *= 2;
+        weapons[n].have += 100;
+        if (weapons[n].guns > 4)
+            weapons[n].guns = 4;
     } else {
-        D_a7a10[n].unknown = 1;
-        D_a7a10[n].have = -1;
+        weapons[n].guns = 1;
+        weapons[n].have = -1;
     }
 }
 
@@ -116,72 +116,72 @@ int takePowerUp(POWERUP *p)
 {
     switch ((unsigned)p->kind) {
     case 0:
-        sub_3fdd0(3);
-        sub_2cbe0("R.T.L. (3)", 65536);
-        sub_29730("power-1.wav");
+        upgradeWeapon(3);
+        showMessage("R.T.L. (3)", 65536);
+        playSound("power-1.wav");
         break;
     case 1:
-        sub_3fdd0(1);
-        sub_2cbe0("P.A.C. (1)", 65536);
-        sub_29730("power-1.wav");
+        upgradeWeapon(1);
+        showMessage("P.A.C. (1)", 65536);
+        playSound("power-1.wav");
         break;
     case 2:
-        D_a7a10[2].have += 100;
-        sub_2cbe0("I.O.N. (2)", 65536);
-        sub_29730("power-1.wav");
+        weapons[2].have += 100;
+        showMessage("I.O.N. (2)", 65536);
+        playSound("power-1.wav");
         break;
     case 3:
-        D_a7a10[18].have += 40;
-        sub_2cbe0("M.A.M. (4)", 65536);
-        sub_29730("power-1.wav");
+        weapons[18].have += 40;
+        showMessage("M.A.M. (4)", 65536);
+        playSound("power-1.wav");
         break;
     case 4:
-        D_a7a10[19].have += 20;
-        sub_2cbe0("S.A.D. (5)", 65536);
-        sub_29730("power-1.wav");
+        weapons[19].have += 20;
+        showMessage("S.A.D. (5)", 65536);
+        playSound("power-1.wav");
         break;
     case 5:
-        D_a7a10[20].have += 20;
-        sub_2cbe0("S.W.T. (6)", 65536);
-        sub_29730("power-1.wav");
+        weapons[20].have += 20;
+        showMessage("S.W.T. (6)", 65536);
+        playSound("power-1.wav");
         break;
     case 6:
-        if (D_7cf64 > 60000)
+        if (shield > 60000)
             return 0;
-        D_7cf64 = 65535;
-        sub_2cbe0("Shield Restore", 65536);
-        sub_29730("power-1.wav");
+        shield = 65535;
+        showMessage("Shield Restore", 65536);
+        playSound("power-1.wav");
         break;
     case 7:
-        D_64d80 = 30 << 16;
-        sub_2cbe0("Invisibility!", 65536);
-        sub_29730("power-1.wav");
+        invisibleTime = 30 << 16;
+        showMessage("Invisibility!", 65536);
+        playSound("power-1.wav");
         break;
     case 8:
-        D_64d84 = 30 << 16;
-        sub_2cbe0("Invincibility!", 65536);
-        sub_29730("power-1.wav");
+        invincibleTime = 30 << 16;
+        showMessage("Invincibility!", 65536);
+        playSound("power-1.wav");
         break;
     case 9:
-        if (D_a7a10[21].have)
+        if (weapons[21].have)
             return 0;
-        D_a7a10[21].have = 1;
-        sub_2cbe0("D.A.M. (7)", 65536);
-        sub_29730("power-1.wav");
+        weapons[21].have = 1;
+        showMessage("D.A.M. (7)", 65536);
+        playSound("power-1.wav");
         break;
     case 10:
-        D_a7a10[22].have += 120;
-        sub_2cbe0("Afterburner!", 65536);
-        sub_29730("power-1.wav");
+        weapons[22].have += 120;
+        showMessage("Afterburner!", 65536);
+        playSound("power-1.wav");
         break;
     case 11:
-        if (D_7cf64 >= 65535)
+        if (shield >= 65535)
             return 0;
-        D_7cf64 += 0x4000;
-        if (D_7cf64 > 65535)
-            D_7cf64 = 65535;
-        sub_2cbe0("Power Core!", 65536);
-        sub_29730("power-1.wav");
+        shield += 0x4000;
+        if (shield > 65535)
+            shield = 65535;
+        showMessage("Power Core!", 65536);
+        playSound("power-1.wav");
         break;
     }
     p->kind |= 0x80000000;
@@ -197,10 +197,10 @@ void processPowerup(void)
     POWERUP *p;
     int i, took;
 
-    for (i = 0; i < D_1070f4; i++) {
-        p = &D_106604[i];
+    for (i = 0; i < powerUpCount; i++) {
+        p = &powerUps[i];
         if (p->kind & 0x80000000) {
-            if (!D_7ced4)
+            if (!netGame)
                 continue;
             p->time += frameTime;
             if (p->time <= 30 << 16)
@@ -209,62 +209,62 @@ void processPowerup(void)
             place.at.x = p->at.x;
             place.at.y = p->at.y;
             place.at.z = p->at.z;
-            sub_1c5a0(&place, p->size);
+            addPuff(&place, p->size);
         }
-        if (!D_64d40 && labs((p->at.x << 4) - (D_7cb04.x << 4) >> 4) < p->size
-            && labs((p->at.y << 4) - (D_7cb04.y << 4) >> 4) < p->size
-            && labs((p->at.z << 4) - (D_7cb04.z << 4) >> 4) < p->size) {
+        if (!briefing && labs((p->at.x << 4) - (ship.x << 4) >> 4) < p->size
+            && labs((p->at.y << 4) - (ship.y << 4) >> 4) < p->size
+            && labs((p->at.z << 4) - (ship.z << 4) >> 4) < p->size) {
             took = takePowerUp(p);
-            if (D_7ced4 && took)
-                sub_4ed50(i);
+            if (netGame && took)
+                sendPowerUpTaken(i);
         } else {
             at.x = p->at.x;
             at.y = p->at.y;
             at.z = p->at.z;
-            sub_1e720(sub_3fd60, p, &at, p->size);
+            addDrawing(drawPowerUp, p, &at, p->size);
         }
     }
 }
 
-void sub_401a0(int all)
+void resetWeapons(int all)
 {
     int i;
 
-    D_64d80 = 0;
-    D_64d84 = 0;
+    invisibleTime = 0;
+    invincibleTime = 0;
     if (all) {
         for (i = 0; i < 23; i++) {
-            D_a7a10[i].have = 0;
-            D_a7a10[i].unknown = 1;
+            weapons[i].have = 0;
+            weapons[i].guns = 1;
         }
-        D_ad970 = 1;
-        D_a7a10[1].have = -1;
+        currentWeapon = 1;
+        weapons[1].have = -1;
     }
 }
 
 /* Leaves something to pick up */
-void sub_401f0(VEC *at, int kind)
+void dropPowerUp(VEC *at, int kind)
 {
     MODELBOX b;
     int y;
 
-    if (D_1070f4 < 99) {
-        D_106604[D_1070f4].at.x = at->x;
-        D_106604[D_1070f4].at.y = at->y;
-        D_106604[D_1070f4].at.z = at->z;
-        D_106604[D_1070f4].kind = kind;
-        b = readModelVertices(D_106f64[kind]);
-        D_106604[D_1070f4].size = b.size;
-        if (D_64d48 != 1) {
-            y = b.size * 2 + sub_3c940(at->z, at->x);
+    if (powerUpCount < 99) {
+        powerUps[powerUpCount].at.x = at->x;
+        powerUps[powerUpCount].at.y = at->y;
+        powerUps[powerUpCount].at.z = at->z;
+        powerUps[powerUpCount].kind = kind;
+        b = measureModel(powerUpModels[kind]);
+        powerUps[powerUpCount].size = b.size;
+        if (inTunnel != 1) {
+            y = b.size * 2 + groundHeight(at->z, at->x);
             if (y > at->y)
-                D_106604[D_1070f4].at.y = y;
+                powerUps[powerUpCount].at.y = y;
         }
-        D_1070f4++;
+        powerUpCount++;
     }
 }
 
-void sub_40300(int kind)
+void giveWeapon(int kind)
 {
     POWERUP p;
 

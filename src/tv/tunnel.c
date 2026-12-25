@@ -2,79 +2,79 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_101360, D_101364, D_101374, D_101380, D_104e20, D_1065f8, D_64d60, D_64e08, D_7cf10;
+extern int tunnelCount, mouthTextureCount, exactTexture, tunnelTextureCount, tunnelSquareCount, currentGoal, tunnelLength, gameTime, squareDistance;
 void loadTunnelTextures();
 void popMatrix();
-int sub_107a0();
-int sub_157c0();
-void sub_158e0();
-int sub_158f0();
-int sub_15a80();
-int sub_15b50();
-int sub_16200();
-int sub_16350();
-int sub_16510();
-int sub_16560();
-int sub_16f30();
-void sub_17270();
-int sub_19860();
-int sub_1a7a0();
-void sub_1d220();
-void sub_1e410();
-void sub_1e7d0();
-void sub_29730();
-int sub_3c940();
-void sub_42c30();
-int sub_42fc4();
+int setTexture();
+int setModelPlace();
+void setAmbientLight();
+int getAmbientLight();
+int drawFlatFace();
+int drawLitFace();
+int setModelColor();
+int drawMaskedFace();
+int scaleView();
+int drawPerspectiveFace();
+int drawMixedFace();
+void drawModel();
+int startExplosion();
+int tunnelShotLight();
+void pushTurnedMatrix();
+void drawObject();
+void sortObjects();
+void playSound();
+int groundHeight();
+void drawTunnelExit();
+int clearDepthBuffer();
 
 typedef struct { int kind, scale; } SCALE;
 typedef struct { int kind, count; VEC normal; int distance, v[4]; } FACE;
-extern struct { int u, v, unknown[6]; } D_69290[];
+extern struct { int u, v, unknown[6]; } faceTexture[];
 typedef struct {
-    int x, y, unknown[2], count, unknown14, turn, unknown1c, unknown20, unknown24, spin, size, height, unknown34[2], end, unknown40, texture;
-    int wall, textures[8];
+    int x, y, x2y2[2], sideCount, wedge, startAngle1, endAngle1, startAngle2, endAngle2, rotationSpeed, radiusX1, radiusY1, radius2[2], obstacle, obstacleHealth, obstacleTexture;
+    int lightSide, textures[8];
     VEC corners[8], outer[8];
     VEC normal[8];
     int distance[8];
     VEC normal2[8];
-    int distance2[8], phase, open, blink, clock, level, light;
+    int distance2[8], phase, open, flicker, clock, intensity, ambient;
 } SECTION;
-extern SECTION D_f2d34[];
+extern SECTION tunnelSections[];
 extern struct { VEC at; int unknown[9]; int box[6]; } objects[];
-extern int *D_101368, *D_10136c, *D_101370, *D_101378, *D_10137c, *D_101384;
+extern int *jaw1Model, *beamModel, *jaw2Model, *irisModel, *bladeModel, *fanBodyModel;
 
-VEC sub_38820(VEC *, int);
+VEC hitObstacle(VEC *, int);
 
 typedef struct {
     char name[48];
     VEC from, to;
-    char unknown48[16], unknown58[16], unknown68[16], unknown78[16];
+    char startLevelFile[16], startTexture[16], finishLevelFile[16], finishTexture[16];
     SECTION start[5], finish[5];
-    int hasStart, hasFinish, unknown1738;
+    int hasStart, hasFinish, ceiling;
 } TUNNEL;
-extern TUNNEL D_e44dc[10];
+extern TUNNEL tunnelFiles[10];
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-extern GROUNDTEXTURE D_e38b4[128], D_ff91c[];
+extern GROUNDTEXTURE mouthTextures[128], tunnelTextureList[];
 
 void drawElectric(SECTION *);
 void worldToView(int, VEC *);
 
-extern int D_64d40;
+extern int briefing;
 
-typedef struct { int unknown; VEC at; } CAMERA;
-typedef struct { VEC at; int pitch, bank, heading, unknown18, m[9]; } AIMED;
-extern SECTION D_10111c;
-extern VEC D_104bac[10];
-extern GROUNDTEXTURE D_104c24[10];
-extern struct { int unknown, unknown2[40]; } D_105130[];
-VEC sub_3e5f0(int x, int z);
-VEC sub_3e3b0(int z, int x);
+typedef struct { int unusedWords; VEC at; } CAMERA;
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } AIMED;
+extern SECTION barrierSection;
+extern VEC tunnelSquares[10];
+extern GROUNDTEXTURE tunnelTextures[10];
+extern struct { int kind, unknown[40]; } missionGoals[];
+VEC squareAt(int x, int z);
+VEC groundNormal(int z, int x);
 void drawElectric(SECTION *);
 #define PI 3.1415926535
 
 /* The direction a wall faces */
-VEC sub_33dc0(VEC *a, VEC *b, VEC *c)
+VEC wallNormal(VEC *a, VEC *b, VEC *c)
 {
     VEC out;
     float ax, ay, az, bx, by, bz, length, x, y, z;
@@ -101,38 +101,38 @@ VEC sub_33dc0(VEC *a, VEC *b, VEC *c)
 }
 
 /* Works out the shape of a section */
-void sub_33f00(SECTION *s)
+void shapeSection(SECTION *s)
 {
     int i, j, angle, step, first, c, d, x, y;
 
     angle = 0;
-    step = (s->unknown1c - s->turn) / (s->count - s->unknown14);
-    first = s->turn;
-    for (i = 0; i < s->count - s->unknown14; i++) {
+    step = (s->endAngle1 - s->startAngle1) / (s->sideCount - s->wedge);
+    first = s->startAngle1;
+    for (i = 0; i < s->sideCount - s->wedge; i++) {
         d = fixSin(angle + first);
         c = fixCos(angle + first);
-        x = fixMul(s->size, c);
-        y = fixMul(s->height, d);
+        x = fixMul(s->radiusX1, c);
+        y = fixMul(s->radiusY1, d);
         s->corners[i].x = x;
         s->corners[i].y = y;
         s->corners[i].z = 0;
         angle += step;
     }
     angle = 0;
-    step = (s->unknown24 - s->unknown20) / (s->count - s->unknown14);
-    first = s->unknown20;
-    for (i = 0; i < s->count - s->unknown14; i++) {
+    step = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
+    first = s->startAngle2;
+    for (i = 0; i < s->sideCount - s->wedge; i++) {
         d = fixSin(angle + first);
         c = fixCos(angle + first);
-        x = fixMul(s->unknown34[0], c);
-        y = fixMul(s->unknown34[1], d);
-        s->outer[i].x = s->unknown[0] + x - s->x;
-        s->outer[i].y = s->unknown[1] + y - s->y;
+        x = fixMul(s->radius2[0], c);
+        y = fixMul(s->radius2[1], d);
+        s->outer[i].x = s->x2y2[0] + x - s->x;
+        s->outer[i].y = s->x2y2[1] + y - s->y;
         s->outer[i].z = 0x1000;
         angle += step;
     }
-    if (s->unknown14) {
-        i = s->count - s->unknown14;
+    if (s->wedge) {
+        i = s->sideCount - s->wedge;
         s->corners[i].x = 0;
         s->corners[i].y = 0;
         s->corners[i].z = 0;
@@ -140,18 +140,18 @@ void sub_33f00(SECTION *s)
         s->outer[i].y = 0;
         s->outer[i].z = 0x1000;
     }
-    for (i = 0; i < s->count; i++) {
+    for (i = 0; i < s->sideCount; i++) {
         j = i + 1;
-        if (j >= s->count)
+        if (j >= s->sideCount)
             j = 0;
-        s->normal[i] = sub_33dc0(&s->corners[i], &s->corners[j], &s->outer[j]);
+        s->normal[i] = wallNormal(&s->corners[i], &s->corners[j], &s->outer[j]);
         s->distance[i] = s->normal[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
     }
-    for (i = 0; i < s->count; i++) {
+    for (i = 0; i < s->sideCount; i++) {
         j = i + 1;
-        if (j >= s->count)
+        if (j >= s->sideCount)
             j = 0;
-        s->normal2[i] = sub_33dc0(&s->outer[j], &s->outer[i], &s->corners[i]);
+        s->normal2[i] = wallNormal(&s->outer[j], &s->outer[i], &s->corners[i]);
         s->distance2[i] = s->normal2[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
     }
 }
@@ -160,22 +160,22 @@ void loadTunnelModels(void)
 {
     SCALE scale;
 
-    D_101368 = loadModel("jaw1.bin");
-    D_101370 = loadModel("jaw2.bin");
-    D_10136c = loadModel("beam.bin");
-    D_101378 = loadModel("iris.bin");
-    D_10137c = loadModel("blade.bin");
-    D_101384 = loadModel("fanbody.bin");
+    jaw1Model = loadModel("jaw1.bin");
+    jaw2Model = loadModel("jaw2.bin");
+    beamModel = loadModel("beam.bin");
+    irisModel = loadModel("iris.bin");
+    bladeModel = loadModel("blade.bin");
+    fanBodyModel = loadModel("fanbody.bin");
     scale.kind = 20;
     scale.scale = 65536;
-    *(SCALE *)D_101368 = scale;
-    *(SCALE *)D_101370 = scale;
-    *(SCALE *)D_10136c = scale;
-    *(SCALE *)D_10137c = scale;
-    *(SCALE *)D_101384 = scale;
+    *(SCALE *)jaw1Model = scale;
+    *(SCALE *)jaw2Model = scale;
+    *(SCALE *)beamModel = scale;
+    *(SCALE *)bladeModel = scale;
+    *(SCALE *)fanBodyModel = scale;
 }
 
-void sub_342f0(void)
+void freeTunnelModels(void)
 {
 }
 
@@ -184,107 +184,107 @@ void loadTunnelTextures(void)
 {
     int i, j, x, y, kind, n, turn, texture;
 
-    D_101380 = 8;
+    tunnelTextureCount = 8;
     kind = 0;
-    sprintf(D_ff91c[0].name, "DOOR1X.RAW");
+    sprintf(tunnelTextureList[0].name, "DOOR1X.RAW");
     for (i = 1; i < 8; i++)
-        sprintf(D_ff91c[i].name, "TUNNEL%d.RAW", i);
-    D_64d60 = 127;
-    D_f2d34[0].x = 0x2000;
-    D_f2d34[0].y = 0x1000;
-    D_f2d34[0].unknown[0] = 0x2000;
-    D_f2d34[0].unknown[1] = 0x1000;
-    D_f2d34[0].size = 0x1000;
-    D_f2d34[0].height = 0x1000;
-    D_f2d34[0].turn = 0x2000;
-    D_f2d34[0].unknown1c = 0x12000;
-    D_f2d34[0].count = 4;
-    D_f2d34[0].unknown14 = 0;
-    D_f2d34[0].spin = 0;
+        sprintf(tunnelTextureList[i].name, "TUNNEL%d.RAW", i);
+    tunnelLength = 127;
+    tunnelSections[0].x = 0x2000;
+    tunnelSections[0].y = 0x1000;
+    tunnelSections[0].x2y2[0] = 0x2000;
+    tunnelSections[0].x2y2[1] = 0x1000;
+    tunnelSections[0].radiusX1 = 0x1000;
+    tunnelSections[0].radiusY1 = 0x1000;
+    tunnelSections[0].startAngle1 = 0x2000;
+    tunnelSections[0].endAngle1 = 0x12000;
+    tunnelSections[0].sideCount = 4;
+    tunnelSections[0].wedge = 0;
+    tunnelSections[0].rotationSpeed = 0;
     for (i = 0; i < 4; i++)
-        D_f2d34[0].textures[i] = 0;
-    for (i = 1; i < D_64d60; i++) {
-        D_f2d34[i].end = 0;
-        D_f2d34[i].unknown40 = 65535;
-        D_f2d34[i].spin = 0;
-        D_f2d34[i].unknown14 = 0;
-        D_f2d34[i].blink = 0;
-        D_f2d34[i].wall = 0;
-        D_f2d34[i].level = 65535;
-        D_f2d34[i].light = 0x8000;
+        tunnelSections[0].textures[i] = 0;
+    for (i = 1; i < tunnelLength; i++) {
+        tunnelSections[i].obstacle = 0;
+        tunnelSections[i].obstacleHealth = 65535;
+        tunnelSections[i].rotationSpeed = 0;
+        tunnelSections[i].wedge = 0;
+        tunnelSections[i].flicker = 0;
+        tunnelSections[i].lightSide = 0;
+        tunnelSections[i].intensity = 65535;
+        tunnelSections[i].ambient = 0x8000;
     }
-    for (i = 1; i < D_64d60; i++) {
+    for (i = 1; i < tunnelLength; i++) {
         x = fixMul(0x400, rand() - 0x4000);
         y = fixMul(0x400, rand() - 0x4000);
         if (!kind) {
             x = 0;
             y = 0;
         }
-        D_f2d34[i].x = D_f2d34[i - 1].unknown[0];
-        D_f2d34[i].y = D_f2d34[i - 1].unknown[1];
-        D_f2d34[i].unknown[0] = D_f2d34[i].x + x * 2;
-        D_f2d34[i].unknown[1] = D_f2d34[i].y + y * 2;
+        tunnelSections[i].x = tunnelSections[i - 1].x2y2[0];
+        tunnelSections[i].y = tunnelSections[i - 1].x2y2[1];
+        tunnelSections[i].x2y2[0] = tunnelSections[i].x + x * 2;
+        tunnelSections[i].x2y2[1] = tunnelSections[i].y + y * 2;
         if (!(i & 15)) {
             kind = rand() / 0x2000;
-            D_f2d34[i].end = 2;
+            tunnelSections[i].obstacle = 2;
             turn = 0x2000;
         }
-        if (!D_f2d34[i].end) {
+        if (!tunnelSections[i].obstacle) {
             n = rand() / 0x800;
-            if (n == 1 && i < D_64d60 - 4) {
-                D_f2d34[i].end = 4;
-                D_f2d34[i + 1].end = 5;
-                D_f2d34[i + 2].end = 4;
-                D_f2d34[i + 3].end = 5;
+            if (n == 1 && i < tunnelLength - 4) {
+                tunnelSections[i].obstacle = 4;
+                tunnelSections[i + 1].obstacle = 5;
+                tunnelSections[i + 2].obstacle = 4;
+                tunnelSections[i + 3].obstacle = 5;
             }
-            if (n == 2 && i < D_64d60 - 4) {
-                D_f2d34[i].end = 6;
-                D_f2d34[i + 1].end = 7;
-                D_f2d34[i + 2].end = 6;
-                D_f2d34[i + 3].end = 7;
+            if (n == 2 && i < tunnelLength - 4) {
+                tunnelSections[i].obstacle = 6;
+                tunnelSections[i + 1].obstacle = 7;
+                tunnelSections[i + 2].obstacle = 6;
+                tunnelSections[i + 3].obstacle = 7;
             }
             if (n == 3)
-                D_f2d34[i].end = 9;
+                tunnelSections[i].obstacle = 9;
             if (n == 4)
-                D_f2d34[i].end = 8;
+                tunnelSections[i].obstacle = 8;
             if (n == 5)
-                D_f2d34[i].end = 10;
+                tunnelSections[i].obstacle = 10;
             if (n == 6)
-                D_f2d34[i].end = 11;
+                tunnelSections[i].obstacle = 11;
         }
         switch ((unsigned)kind) {
         case 0:
-            D_f2d34[i].count = 4;
+            tunnelSections[i].sideCount = 4;
             turn += 0x1000;
             break;
         case 1:
-            D_f2d34[i].count = 4;
+            tunnelSections[i].sideCount = 4;
             turn = 0x2000;
             break;
         case 2:
-            D_f2d34[i].count = 6;
+            tunnelSections[i].sideCount = 6;
             turn = 0;
             break;
         case 3:
-            D_f2d34[i].count = 8;
+            tunnelSections[i].sideCount = 8;
             turn = 0x1000;
             break;
         }
-        D_f2d34[i].turn = turn;
-        D_f2d34[i].unknown1c = turn + 0x10000;
+        tunnelSections[i].startAngle1 = turn;
+        tunnelSections[i].endAngle1 = turn + 0x10000;
     }
-    for (i = 0; i < D_64d60; i++) {
-        D_f2d34[i].size = 0x400;
-        D_f2d34[i].height = 0x400;
-        D_f2d34[i].unknown34[0] = 0x400;
-        D_f2d34[i].unknown34[1] = 0x400;
-        D_f2d34[i].unknown20 = D_f2d34[i].turn;
-        D_f2d34[i].unknown24 = D_f2d34[i].unknown1c;
+    for (i = 0; i < tunnelLength; i++) {
+        tunnelSections[i].radiusX1 = 0x400;
+        tunnelSections[i].radiusY1 = 0x400;
+        tunnelSections[i].radius2[0] = 0x400;
+        tunnelSections[i].radius2[1] = 0x400;
+        tunnelSections[i].startAngle2 = tunnelSections[i].startAngle1;
+        tunnelSections[i].endAngle2 = tunnelSections[i].endAngle1;
         if (!(i & 15))
             texture = rand() * 7 / 32768 + 1;
-        for (j = 0; j < D_f2d34[i].count; j++)
-            D_f2d34[i].textures[j] = texture;
-        sub_33f00(&D_f2d34[i]);
+        for (j = 0; j < tunnelSections[i].sideCount; j++)
+            tunnelSections[i].textures[j] = texture;
+        shapeSection(&tunnelSections[i]);
     }
 }
 
@@ -297,42 +297,42 @@ void readTunnel(char *name, char *textures)
     f = openFile("data", name, "rt");
     if (!f)
         fatalError("Unable to open save tunnel file");
-    fscanf(f, "%d\n", &D_64d60);
-    if (D_64d60 > 90)
+    fscanf(f, "%d\n", &tunnelLength);
+    if (tunnelLength > 90)
         fatalError("Tunnel is too big!");
-    for (i = 0; i < D_64d60; i++) {
-        s = &D_f2d34[i];
-        fscanf(f, "%d,%d,%d,%d,%d\n", &s->x, &s->y, &s->unknown[0], &s->unknown[1], &s->count);
-        fscanf(f, "%d,%d,%d\n", &s->turn, &s->unknown1c, &s->spin);
-        fscanf(f, "%d,%d\n", &s->size, &s->height);
-        fscanf(f, "%d,%d\n", &s->unknown20, &s->unknown24);
-        fscanf(f, "%d,%d\n", &s->unknown34[0], &s->unknown34[1]);
-        fscanf(f, "%d\n", &s->unknown40);
-        fscanf(f, "%d\n", &s->wall);
-        fscanf(f, "%d\n", &s->unknown14);
-        fscanf(f, "%d\n", &s->end);
-        fscanf(f, "%d\n", &s->texture);
-        for (j = 0; j < s->count; j++)
+    for (i = 0; i < tunnelLength; i++) {
+        s = &tunnelSections[i];
+        fscanf(f, "%d,%d,%d,%d,%d\n", &s->x, &s->y, &s->x2y2[0], &s->x2y2[1], &s->sideCount);
+        fscanf(f, "%d,%d,%d\n", &s->startAngle1, &s->endAngle1, &s->rotationSpeed);
+        fscanf(f, "%d,%d\n", &s->radiusX1, &s->radiusY1);
+        fscanf(f, "%d,%d\n", &s->startAngle2, &s->endAngle2);
+        fscanf(f, "%d,%d\n", &s->radius2[0], &s->radius2[1]);
+        fscanf(f, "%d\n", &s->obstacleHealth);
+        fscanf(f, "%d\n", &s->lightSide);
+        fscanf(f, "%d\n", &s->wedge);
+        fscanf(f, "%d\n", &s->obstacle);
+        fscanf(f, "%d\n", &s->obstacleTexture);
+        for (j = 0; j < s->sideCount; j++)
             fscanf(f, "%d\n", &s->textures[j]);
-        fscanf(f, "%d\n", &s->blink);
-        fscanf(f, "%d\n", &s->level);
-        fscanf(f, "%d\n", &s->light);
-        sub_33f00(s);
+        fscanf(f, "%d\n", &s->flicker);
+        fscanf(f, "%d\n", &s->intensity);
+        fscanf(f, "%d\n", &s->ambient);
+        shapeSection(s);
         s->phase = rand() & 0xffff;
         s->open = rand() & 0xffff;
     }
     fclose(f);
-    if (D_64d60 < 89)
-        D_f2d34[D_64d60] = D_f2d34[D_64d60 - 1];
+    if (tunnelLength < 89)
+        tunnelSections[tunnelLength] = tunnelSections[tunnelLength - 1];
     f = openFile("data", textures, "rt");
     if (!f)
         fatalError("Unable to open tunnel texture");
-    fscanf(f, "%d\n", &D_101380);
-    for (i = 0; i < D_101380; i++) {
-        D_ff91c[i].changed = 0;
-        fscanf(f, "%s\n", D_ff91c[i].name);
-        for (j = 0; j < strlen(D_ff91c[i].name); j++)
-            D_ff91c[i].name[j] = toupper(D_ff91c[i].name[j]);
+    fscanf(f, "%d\n", &tunnelTextureCount);
+    for (i = 0; i < tunnelTextureCount; i++) {
+        tunnelTextureList[i].changed = 0;
+        fscanf(f, "%s\n", tunnelTextureList[i].name);
+        for (j = 0; j < strlen(tunnelTextureList[i].name); j++)
+            tunnelTextureList[i].name[j] = toupper(tunnelTextureList[i].name[j]);
     }
     fclose(f);
 }
@@ -346,39 +346,39 @@ void writeTunnel(char *name, char *textures)
     f = openFile("data", name, "wt");
     if (!f)
         fatalError("Unable to open save tunnel file");
-    fprintf(f, "%d\n", D_64d60);
-    for (i = 0; i < D_64d60; i++) {
-        s = &D_f2d34[i];
-        fprintf(f, "%d,%d,%d,%d,%d\n", s->x, s->y, s->unknown[0], s->unknown[1], s->count);
-        fprintf(f, "%d,%d,%d\n", s->turn, s->unknown1c, s->spin);
-        fprintf(f, "%d,%d\n", s->size, s->height);
-        fprintf(f, "%d,%d\n", s->unknown20, s->unknown24);
-        fprintf(f, "%d,%d\n", s->unknown34[0], s->unknown34[1]);
-        fprintf(f, "%d\n", s->unknown40);
-        fprintf(f, "%d\n", s->wall);
-        fprintf(f, "%d\n", s->unknown14);
-        fprintf(f, "%d\n", s->end);
-        fprintf(f, "%d\n", s->texture);
-        for (j = 0; j < s->count; j++)
+    fprintf(f, "%d\n", tunnelLength);
+    for (i = 0; i < tunnelLength; i++) {
+        s = &tunnelSections[i];
+        fprintf(f, "%d,%d,%d,%d,%d\n", s->x, s->y, s->x2y2[0], s->x2y2[1], s->sideCount);
+        fprintf(f, "%d,%d,%d\n", s->startAngle1, s->endAngle1, s->rotationSpeed);
+        fprintf(f, "%d,%d\n", s->radiusX1, s->radiusY1);
+        fprintf(f, "%d,%d\n", s->startAngle2, s->endAngle2);
+        fprintf(f, "%d,%d\n", s->radius2[0], s->radius2[1]);
+        fprintf(f, "%d\n", s->obstacleHealth);
+        fprintf(f, "%d\n", s->lightSide);
+        fprintf(f, "%d\n", s->wedge);
+        fprintf(f, "%d\n", s->obstacle);
+        fprintf(f, "%d\n", s->obstacleTexture);
+        for (j = 0; j < s->sideCount; j++)
             fprintf(f, "%d\n", s->textures[j]);
-        fprintf(f, "%d\n", s->blink);
-        fprintf(f, "%d\n", s->level);
-        fprintf(f, "%d\n", s->light);
+        fprintf(f, "%d\n", s->flicker);
+        fprintf(f, "%d\n", s->intensity);
+        fprintf(f, "%d\n", s->ambient);
     }
     fclose(f);
     f = openFile("data", textures, "wt");
     if (!f)
         fatalError("Unable to open tunnel texture write");
-    fprintf(f, "%d\n", D_101380);
-    for (i = 0; i < D_101380; i++) {
-        D_ff91c[i].changed = 0;
-        fprintf(f, "%s\n", D_ff91c[i].name);
+    fprintf(f, "%d\n", tunnelTextureCount);
+    for (i = 0; i < tunnelTextureCount; i++) {
+        tunnelTextureList[i].changed = 0;
+        fprintf(f, "%s\n", tunnelTextureList[i].name);
     }
     fclose(f);
 }
 
 /* The middle of a tunnel's section */
-VEC sub_34ee0(SECTION *p)
+VEC sectionMiddle(SECTION *p)
 {
     VEC v;
     int i;
@@ -386,34 +386,34 @@ VEC sub_34ee0(SECTION *p)
     v.x = 0;
     v.y = 0;
     v.z = 0;
-    for (i = 0; i < p->count; i++) {
+    for (i = 0; i < p->sideCount; i++) {
         v.x += p->corners[i].x << 8;
         v.y += p->corners[i].y << 8;
     }
-    v.x = v.x / p->count + (p->x << 8);
-    v.y = v.y / p->count + (p->y << 8);
+    v.x = v.x / p->sideCount + (p->x << 8);
+    v.y = v.y / p->sideCount + (p->y << 8);
     return v;
 }
 
-void sub_34f70(void)
+void moveShipToTunnelStart(void)
 {
     VEC v;
 
-    v = sub_34ee0(D_f2d34);
-    D_7cb04.x = v.x;
-    D_7cb04.y = v.y;
-    D_7cb04.z = v.z;
+    v = sectionMiddle(tunnelSections);
+    ship.x = v.x;
+    ship.y = v.y;
+    ship.z = v.z;
 }
 
 /* An end that sticks out */
-void sub_34fc0(SECTION *s)
+void drawDoorway(SECTION *s)
 {
     FACE face;
     VEC p;
     SCALE scale;
 
-    p.x = s->size / 2;
-    p.y = s->height / 2;
+    p.x = s->radiusX1 / 2;
+    p.y = s->radiusY1 / 2;
     p.z = 0;
     worldToView(0, &p);
     p.x = -p.x;
@@ -432,7 +432,7 @@ void sub_34fc0(SECTION *s)
     p.x = -p.x;
     worldToView(7, &p);
     scale.scale = 1;
-    sub_16200(&scale);
+    setModelColor(&scale);
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -442,26 +442,26 @@ void sub_34fc0(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 5;
     face.v[3] = 4;
-    sub_15a80(&face);
+    drawFlatFace(&face);
     face.v[0] = 1;
     face.v[1] = 2;
     face.v[2] = 6;
     face.v[3] = 5;
-    sub_15a80(&face);
+    drawFlatFace(&face);
     face.v[0] = 2;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 6;
-    sub_15a80(&face);
+    drawFlatFace(&face);
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 4;
-    sub_15a80(&face);
+    drawFlatFace(&face);
 }
 
 /* The rim between two sections of different sizes */
-void sub_351a0(SECTION *s, int n)
+void drawRim(SECTION *s, int n)
 {
     int i;
     FACE face;
@@ -481,7 +481,7 @@ void sub_351a0(SECTION *s, int n)
         worldToView(4 + i, &p);
     }
     scale.scale = 1;
-    sub_16200(&scale);
+    setModelColor(&scale);
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -491,32 +491,32 @@ void sub_351a0(SECTION *s, int n)
     face.v[1] = 1;
     face.v[2] = 5;
     face.v[3] = 4;
-    sub_15a80(&face);
+    drawFlatFace(&face);
     face.v[0] = 1;
     face.v[1] = 2;
     face.v[2] = 6;
     face.v[3] = 5;
-    sub_15a80(&face);
+    drawFlatFace(&face);
     face.v[0] = 2;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 6;
-    sub_15a80(&face);
+    drawFlatFace(&face);
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 4;
-    sub_15a80(&face);
+    drawFlatFace(&face);
 }
 
 /* A wall across the tunnel */
-void sub_35330(SECTION *s, int clear)
+void drawClosedDoor(SECTION *s, int clear)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size;
-    p.y = s->height;
+    p.x = s->radiusX1;
+    p.y = s->radiusY1;
     p.z = 0;
     worldToView(0, &p);
     p.x = -p.x;
@@ -525,19 +525,19 @@ void sub_35330(SECTION *s, int clear)
     worldToView(2, &p);
     p.x = -p.x;
     worldToView(3, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x7f0000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0x7f0000;
-    D_69290[2].v = 0x7f0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0x7f0000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x7f0000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0x7f0000;
+    faceTexture[2].v = 0x7f0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0x7f0000;
     if (clear) {
-        D_69290[0].u = 0x810000;
-        D_69290[1].u = 0xff0000;
-        D_69290[2].u = 0xff0000;
-        D_69290[3].u = 0x810000;
+        faceTexture[0].u = 0x810000;
+        faceTexture[1].u = 0xff0000;
+        faceTexture[2].u = 0xff0000;
+        faceTexture[3].u = 0x810000;
     }
     face.count = 4;
     face.normal.x = 0;
@@ -549,46 +549,46 @@ void sub_35330(SECTION *s, int clear)
     face.v[2] = 2;
     face.v[3] = 3;
     if (!clear) {
-        if (D_101374)
-            sub_16560(&face);
+        if (exactTexture)
+            drawPerspectiveFace(&face);
         else
-            sub_15b50(&face);
+            drawLitFace(&face);
     } else
-        sub_16350(&face);
+        drawMaskedFace(&face);
 }
 
 /* A wall over the upper part */
-void sub_35480(SECTION *s)
+void drawTopBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size;
-    p.y = s->height / 8;
+    p.x = s->radiusX1;
+    p.y = s->radiusY1 / 8;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
-    p.y = s->height / 8;
+    p.y = s->radiusY1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
     p.x = -p.x;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x10000;
-    D_69290[1].v = 0x800000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0x800000;
-    D_69290[3].u = 0xff0000;
-    D_69290[3].v = 0x10000;
-    D_69290[4].u = 0xff0000;
-    D_69290[4].v = 0x100000;
-    D_69290[5].u = 0x10000;
-    D_69290[5].v = 0x100000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x10000;
+    faceTexture[1].v = 0x800000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0x800000;
+    faceTexture[3].u = 0xff0000;
+    faceTexture[3].v = 0x10000;
+    faceTexture[4].u = 0xff0000;
+    faceTexture[4].v = 0x100000;
+    faceTexture[5].u = 0x10000;
+    faceTexture[5].v = 0x100000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -598,58 +598,58 @@ void sub_35480(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = -32767;
     face.normal.z = 0;
-    face.distance = -(s->height * 32767) / 8;
+    face.distance = -(s->radiusY1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The lower part */
-void sub_35680(SECTION *s)
+void drawBottomBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size;
-    p.y = -s->height / 8;
+    p.x = s->radiusX1;
+    p.y = -s->radiusY1 / 8;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     p.y = -p.y;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
-    p.y = -s->height / 8;
+    p.y = -s->radiusY1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
     p.x = -p.x;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x10000;
-    D_69290[1].v = 0x800000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0x800000;
-    D_69290[3].u = 0xff0000;
-    D_69290[3].v = 0x10000;
-    D_69290[4].u = 0xff0000;
-    D_69290[4].v = 0x100000;
-    D_69290[5].u = 0x10000;
-    D_69290[5].v = 0x100000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x10000;
+    faceTexture[1].v = 0x800000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0x800000;
+    faceTexture[3].u = 0xff0000;
+    faceTexture[3].v = 0x10000;
+    faceTexture[4].u = 0xff0000;
+    faceTexture[4].v = 0x100000;
+    faceTexture[5].u = 0x10000;
+    faceTexture[5].v = 0x100000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -659,58 +659,58 @@ void sub_35680(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 32767;
     face.normal.z = 0;
-    face.distance = -(s->height * 32767) / 8;
+    face.distance = -(s->radiusY1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The right part */
-void sub_35880(SECTION *s)
+void drawRightBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size / 8;
-    p.y = s->height;
+    p.x = s->radiusX1 / 8;
+    p.y = s->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->size;
+    p.x = s->radiusX1;
     worldToView(1, &p);
     p.y = -p.y;
     worldToView(2, &p);
-    p.x = s->size / 8;
+    p.x = s->radiusX1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
     p.y = -p.y;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x800000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0x800000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
-    D_69290[4].u = 0x100000;
-    D_69290[4].v = 0xff0000;
-    D_69290[5].u = 0x100000;
-    D_69290[5].v = 0x10000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x800000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0x800000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
+    faceTexture[4].u = 0x100000;
+    faceTexture[4].v = 0xff0000;
+    faceTexture[5].u = 0x100000;
+    faceTexture[5].v = 0x10000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -720,59 +720,59 @@ void sub_35880(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = -32767;
     face.normal.y = 0;
     face.normal.z = 0;
-    face.distance = -(s->size * 32767) / 8;
+    face.distance = -(s->radiusX1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The left part */
-void sub_35a80(SECTION *s)
+void drawLeftBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = -s->size / 8;
-    p.y = s->height;
+    p.x = -s->radiusX1 / 8;
+    p.y = s->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->size;
+    p.x = s->radiusX1;
     p.x = -p.x;
     worldToView(1, &p);
     p.y = -p.y;
     worldToView(2, &p);
-    p.x = -s->size / 8;
+    p.x = -s->radiusX1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
     p.y = -p.y;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x800000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0x800000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
-    D_69290[4].u = 0x100000;
-    D_69290[4].v = 0xff0000;
-    D_69290[5].u = 0x100000;
-    D_69290[5].v = 0x10000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x800000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0x800000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
+    faceTexture[4].u = 0x100000;
+    faceTexture[4].v = 0xff0000;
+    faceTexture[5].u = 0x100000;
+    faceTexture[5].v = 0x10000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -782,36 +782,36 @@ void sub_35a80(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = 32767;
     face.normal.y = 0;
     face.normal.z = 0;
-    face.distance = -(s->size * 32767) / 8;
+    face.distance = -(s->radiusX1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The upper half */
-void sub_35c80(SECTION *s)
+void drawTopHalfBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size;
+    p.x = s->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
@@ -821,18 +821,18 @@ void sub_35c80(SECTION *s)
     worldToView(4, &p);
     p.x = -p.x;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x10000;
-    D_69290[1].v = 0x800000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0x800000;
-    D_69290[3].u = 0xff0000;
-    D_69290[3].v = 0x10000;
-    D_69290[4].u = 0xff0000;
-    D_69290[4].v = 0x100000;
-    D_69290[5].u = 0x10000;
-    D_69290[5].v = 0x100000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x10000;
+    faceTexture[1].v = 0x800000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0x800000;
+    faceTexture[3].u = 0xff0000;
+    faceTexture[3].v = 0x10000;
+    faceTexture[4].u = 0xff0000;
+    faceTexture[4].v = 0x100000;
+    faceTexture[5].u = 0x10000;
+    faceTexture[5].v = 0x100000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -842,10 +842,10 @@ void sub_35c80(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = -32767;
@@ -855,23 +855,23 @@ void sub_35c80(SECTION *s)
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The lower half */
-void sub_35e40(SECTION *s)
+void drawBottomHalfBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size;
+    p.x = s->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     p.y = -p.y;
     worldToView(1, &p);
     p.x = -p.x;
@@ -882,18 +882,18 @@ void sub_35e40(SECTION *s)
     worldToView(4, &p);
     p.x = -p.x;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x10000;
-    D_69290[1].v = 0x800000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0x800000;
-    D_69290[3].u = 0xff0000;
-    D_69290[3].v = 0x10000;
-    D_69290[4].u = 0xff0000;
-    D_69290[4].v = 0x100000;
-    D_69290[5].u = 0x10000;
-    D_69290[5].v = 0x100000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x10000;
+    faceTexture[1].v = 0x800000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0x800000;
+    faceTexture[3].u = 0xff0000;
+    faceTexture[3].v = 0x10000;
+    faceTexture[4].u = 0xff0000;
+    faceTexture[4].v = 0x100000;
+    faceTexture[5].u = 0x10000;
+    faceTexture[5].v = 0x100000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -903,37 +903,37 @@ void sub_35e40(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 32767;
     face.normal.z = 0;
-    face.distance = -(s->height * 32767) / 8;
+    face.distance = -(s->radiusY1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The right half */
-void sub_36020(SECTION *s)
+void drawRightHalfBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
     p.x = 0;
-    p.y = s->height;
+    p.y = s->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->size;
+    p.x = s->radiusX1;
     worldToView(1, &p);
     p.y = -p.y;
     worldToView(2, &p);
@@ -943,18 +943,18 @@ void sub_36020(SECTION *s)
     worldToView(4, &p);
     p.y = -p.y;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x800000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0x800000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
-    D_69290[4].u = 0x100000;
-    D_69290[4].v = 0xff0000;
-    D_69290[5].u = 0x100000;
-    D_69290[5].v = 0x10000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x800000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0x800000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
+    faceTexture[4].u = 0x100000;
+    faceTexture[4].v = 0xff0000;
+    faceTexture[5].u = 0x100000;
+    faceTexture[5].v = 0x10000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -964,10 +964,10 @@ void sub_36020(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = -32767;
     face.normal.y = 0;
@@ -977,24 +977,24 @@ void sub_36020(SECTION *s)
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* The left half */
-void sub_361f0(SECTION *s)
+void drawLeftHalfBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
     p.x = 0;
-    p.y = s->height;
+    p.y = s->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->size;
+    p.x = s->radiusX1;
     p.x = -p.x;
     worldToView(1, &p);
     p.y = -p.y;
@@ -1005,18 +1005,18 @@ void sub_361f0(SECTION *s)
     worldToView(4, &p);
     p.y = -p.y;
     worldToView(5, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x800000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0x800000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
-    D_69290[4].u = 0x100000;
-    D_69290[4].v = 0xff0000;
-    D_69290[5].u = 0x100000;
-    D_69290[5].v = 0x10000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x800000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0x800000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
+    faceTexture[4].u = 0x100000;
+    faceTexture[4].v = 0xff0000;
+    faceTexture[5].u = 0x100000;
+    faceTexture[5].v = 0x10000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -1026,10 +1026,10 @@ void sub_361f0(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.count = 4;
     face.normal.x = 32767;
     face.normal.y = 0;
@@ -1039,38 +1039,38 @@ void sub_361f0(SECTION *s)
     face.v[1] = 3;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
 /* A half that turns */
-void sub_363c0(SECTION *s)
+void drawRotatingHalfBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    sub_1d220(0, s->turn, 0, 0, 0, 0);
-    p.x = s->size;
+    pushTurnedMatrix(0, s->startAngle1, 0, 0, 0, 0);
+    p.x = s->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     p.y = -p.y;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
     p.y = 0;
     worldToView(3, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0x10000;
-    D_69290[1].v = 0x800000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0x800000;
-    D_69290[3].u = 0xff0000;
-    D_69290[3].v = 0x10000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0x10000;
+    faceTexture[1].v = 0x800000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0x800000;
+    faceTexture[3].u = 0xff0000;
+    faceTexture[3].v = 0x10000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -1080,29 +1080,29 @@ void sub_363c0(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     popMatrix();
 }
 
 /* Three quarters that turn */
-void sub_36500(SECTION *s)
+void drawRotatingQuarterBeam(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    sub_1d220(0, s->turn, 0, 0, 0, 0);
-    p.x = s->size;
+    pushTurnedMatrix(0, s->startAngle1, 0, 0, 0, 0);
+    p.x = s->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
     p.x = 0;
     worldToView(1, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     worldToView(2, &p);
-    p.x = s->size;
+    p.x = s->radiusX1;
     p.x = -p.x;
     worldToView(3, &p);
     p.y = -p.y;
@@ -1112,34 +1112,34 @@ void sub_36500(SECTION *s)
     p.x = -p.x;
     p.y = 0;
     worldToView(6, &p);
-    p.x = s->size;
+    p.x = s->radiusX1;
     p.y = 0;
     p.z = 0x200;
     worldToView(7, &p);
     p.x = 0;
     worldToView(8, &p);
-    p.y = s->height;
+    p.y = s->radiusY1;
     worldToView(9, &p);
-    D_69290[0].u = 0xff0000;
-    D_69290[0].v = 0x7f0000;
-    D_69290[1].u = 0x7f0000;
-    D_69290[1].v = 0x7f0000;
-    D_69290[2].u = 0x7f0000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
-    D_69290[4].u = 0x10000;
-    D_69290[4].v = 0x10000;
-    D_69290[5].u = 0xff0000;
-    D_69290[5].v = 0x10000;
-    D_69290[6].u = 0x10000;
-    D_69290[6].v = 0x7f0000;
-    D_69290[7].u = 0xff0000;
-    D_69290[7].v = 0x7f0000;
-    D_69290[8].u = 0x7f0000;
-    D_69290[8].v = 0x7f0000;
-    D_69290[9].u = 0x7f0000;
-    D_69290[9].v = 0xff0000;
+    faceTexture[0].u = 0xff0000;
+    faceTexture[0].v = 0x7f0000;
+    faceTexture[1].u = 0x7f0000;
+    faceTexture[1].v = 0x7f0000;
+    faceTexture[2].u = 0x7f0000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
+    faceTexture[4].u = 0x10000;
+    faceTexture[4].v = 0x10000;
+    faceTexture[5].u = 0xff0000;
+    faceTexture[5].v = 0x10000;
+    faceTexture[6].u = 0x10000;
+    faceTexture[6].v = 0x7f0000;
+    faceTexture[7].u = 0xff0000;
+    faceTexture[7].v = 0x7f0000;
+    faceTexture[8].u = 0x7f0000;
+    faceTexture[8].v = 0x7f0000;
+    faceTexture[9].u = 0x7f0000;
+    faceTexture[9].v = 0xff0000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 32767;
@@ -1149,10 +1149,10 @@ void sub_36500(SECTION *s)
     face.v[1] = 7;
     face.v[2] = 8;
     face.v[3] = 1;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.normal.x = 32767;
     face.normal.y = 0;
     face.normal.z = 0;
@@ -1161,10 +1161,10 @@ void sub_36500(SECTION *s)
     face.v[1] = 8;
     face.v[2] = 9;
     face.v[3] = 2;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.normal.x = 0;
     face.normal.y = 0;
     face.normal.z = -32767;
@@ -1173,29 +1173,29 @@ void sub_36500(SECTION *s)
     face.v[1] = 6;
     face.v[2] = 4;
     face.v[3] = 5;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.v[0] = 1;
     face.v[1] = 2;
     face.v[2] = 3;
     face.v[3] = 6;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     popMatrix();
 }
 
 /* A box across the whole tunnel */
-void sub_36800(SECTION *s)
+void drawSlidingDoor(SECTION *s)
 {
     FACE face;
     VEC p;
 
-    p.x = s->size;
-    p.y = s->height;
+    p.x = s->radiusX1;
+    p.y = s->radiusY1;
     p.z = 0;
     worldToView(0, &p);
     p.x = -p.x;
@@ -1204,8 +1204,8 @@ void sub_36800(SECTION *s)
     worldToView(2, &p);
     p.x = -p.x;
     worldToView(3, &p);
-    p.x = s->size;
-    p.y = s->height;
+    p.x = s->radiusX1;
+    p.y = s->radiusY1;
     p.z = 0x200;
     worldToView(4, &p);
     p.x = -p.x;
@@ -1214,14 +1214,14 @@ void sub_36800(SECTION *s)
     worldToView(6, &p);
     p.x = -p.x;
     worldToView(7, &p);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0xff0000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0xff0000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -1231,93 +1231,93 @@ void sub_36800(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    if (D_101374)
-        sub_16560(&face);
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.normal.x = 32767;
     face.normal.y = 0;
     face.normal.z = 0;
-    face.distance = s->size * 32767;
+    face.distance = s->radiusX1 * 32767;
     face.v[0] = 0;
     face.v[1] = 4;
     face.v[2] = 7;
     face.v[3] = 3;
-    D_69290[0].u = -0x100000;
-    D_69290[0].v = 0x10000;
-    D_69290[4].u = 0x100000;
-    D_69290[4].v = 0x10000;
-    D_69290[7].u = 0x100000;
-    D_69290[7].v = 0xff0000;
-    D_69290[3].u = -0x100000;
-    D_69290[3].v = 0xff0000;
-    if (D_101374)
-        sub_16560(&face);
+    faceTexture[0].u = -0x100000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[4].u = 0x100000;
+    faceTexture[4].v = 0x10000;
+    faceTexture[7].u = 0x100000;
+    faceTexture[7].v = 0xff0000;
+    faceTexture[3].u = -0x100000;
+    faceTexture[3].v = 0xff0000;
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.normal.x = -32767;
     face.normal.y = 0;
     face.normal.z = 0;
-    face.distance = s->size * 32767;
+    face.distance = s->radiusX1 * 32767;
     face.v[0] = 1;
     face.v[1] = 5;
     face.v[2] = 6;
     face.v[3] = 2;
-    D_69290[1].u = -0x100000;
-    D_69290[1].v = 0x10000;
-    D_69290[5].u = 0x100000;
-    D_69290[5].v = 0x10000;
-    D_69290[6].u = 0x100000;
-    D_69290[6].v = 0xff0000;
-    D_69290[2].u = -0x100000;
-    D_69290[2].v = 0xff0000;
-    if (D_101374)
-        sub_16560(&face);
+    faceTexture[1].u = -0x100000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[5].u = 0x100000;
+    faceTexture[5].v = 0x10000;
+    faceTexture[6].u = 0x100000;
+    faceTexture[6].v = 0xff0000;
+    faceTexture[2].u = -0x100000;
+    faceTexture[2].v = 0xff0000;
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.normal.x = 0;
     face.normal.y = 32767;
     face.normal.z = 0;
-    face.distance = s->height * 32767;
+    face.distance = s->radiusY1 * 32767;
     face.v[0] = 1;
     face.v[1] = 5;
     face.v[2] = 4;
     face.v[3] = 0;
-    D_69290[1].u = -0x100000;
-    D_69290[1].v = 0x10000;
-    D_69290[5].u = 0x100000;
-    D_69290[5].v = 0x10000;
-    D_69290[4].u = 0x100000;
-    D_69290[4].v = 0xff0000;
-    D_69290[0].u = -0x100000;
-    D_69290[0].v = 0xff0000;
-    if (D_101374)
-        sub_16560(&face);
+    faceTexture[1].u = -0x100000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[5].u = 0x100000;
+    faceTexture[5].v = 0x10000;
+    faceTexture[4].u = 0x100000;
+    faceTexture[4].v = 0xff0000;
+    faceTexture[0].u = -0x100000;
+    faceTexture[0].v = 0xff0000;
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
     face.normal.x = 0;
     face.normal.y = -32767;
     face.normal.z = 0;
-    face.distance = s->height * 32767;
+    face.distance = s->radiusY1 * 32767;
     face.v[0] = 2;
     face.v[1] = 6;
     face.v[2] = 7;
     face.v[3] = 3;
-    D_69290[2].u = -0x100000;
-    D_69290[2].v = 0x10000;
-    D_69290[6].u = 0x100000;
-    D_69290[6].v = 0x10000;
-    D_69290[7].u = 0x100000;
-    D_69290[7].v = 0xff0000;
-    D_69290[3].u = -0x100000;
-    D_69290[3].v = 0xff0000;
-    if (D_101374)
-        sub_16560(&face);
+    faceTexture[2].u = -0x100000;
+    faceTexture[2].v = 0x10000;
+    faceTexture[6].u = 0x100000;
+    faceTexture[6].v = 0x10000;
+    faceTexture[7].u = 0x100000;
+    faceTexture[7].v = 0xff0000;
+    faceTexture[3].u = -0x100000;
+    faceTexture[3].v = 0xff0000;
+    if (exactTexture)
+        drawPerspectiveFace(&face);
     else
-        sub_15b50(&face);
+        drawLitFace(&face);
 }
 
-void sub_36c20(SECTION *p)
+void slideDoorRight(SECTION *p)
 {
     int n;
 
@@ -1325,12 +1325,12 @@ void sub_36c20(SECTION *p)
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->size);
+    p->open = fixMul(n * 4, p->radiusX1);
     viewX += p->open;
-    sub_36800(p);
+    drawSlidingDoor(p);
 }
 
-void sub_36c90(SECTION *p)
+void slideDoorLeft(SECTION *p)
 {
     int n;
 
@@ -1338,12 +1338,12 @@ void sub_36c90(SECTION *p)
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->size);
+    p->open = fixMul(n * 4, p->radiusX1);
     viewX -= p->open;
-    sub_36800(p);
+    drawSlidingDoor(p);
 }
 
-void sub_36d00(SECTION *p)
+void slideDoorTop(SECTION *p)
 {
     int n;
 
@@ -1351,12 +1351,12 @@ void sub_36d00(SECTION *p)
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->height);
+    p->open = fixMul(n * 4, p->radiusY1);
     viewY += p->open;
-    sub_36800(p);
+    drawSlidingDoor(p);
 }
 
-void sub_36d70(SECTION *p)
+void slideDoorBottom(SECTION *p)
 {
     int n;
 
@@ -1364,55 +1364,55 @@ void sub_36d70(SECTION *p)
     n = p->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->height);
+    p->open = fixMul(n * 4, p->radiusY1);
     viewY -= p->open;
-    sub_36800(p);
+    drawSlidingDoor(p);
 }
 
 /* A fan */
-void sub_36de0(SECTION *p)
+void drawFan(SECTION *p)
 {
     SCALE scale;
 
     p->phase += frameTime / 4;
-    scale.scale = 0x7fffffff / (p->height << 8) * 2;
+    scale.scale = 0x7fffffff / (p->radiusY1 << 8) * 2;
     scale.scale = fixMul(scale.scale, 0x12000);
-    sub_16510(&scale);
-    sub_17270(D_101384);
+    scaleView(&scale);
+    drawModel(fanBodyModel);
     scale.scale = 0x14000;
-    sub_16510(&scale);
-    sub_1d220(0, p->phase, 0, 0, 0, 0);
-    sub_17270(D_10137c);
+    scaleView(&scale);
+    pushTurnedMatrix(0, p->phase, 0, 0, 0, 0);
+    drawModel(bladeModel);
     popMatrix();
 }
 
 /* Jaws that close from above and below */
-void sub_36ea0(SECTION *s)
+void drawTopBottomJaws(SECTION *s)
 {
     int a, x, y, z;
     SCALE scale;
 
-    sub_42fc4();
+    clearDepthBuffer();
     s->phase += frameTime / 4;
     a = s->phase & 65535;
     if (a > 32768)
         a = 65536 - a;
-    s->open = fixMul(a * 2, s->height);
-    scale.scale = 0x7fffffff / (s->height << 8) * 2;
+    s->open = fixMul(a * 2, s->radiusY1);
+    scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
     x = viewX;
     y = viewY;
     z = viewZ;
     viewY = y + s->open;
-    sub_16510(&scale);
-    sub_1d220(0, 0x4000, 0, 0, 0, 0);
-    sub_17270(D_101370);
+    scaleView(&scale);
+    pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
+    drawModel(jaw2Model);
     popMatrix();
     viewX = x;
     viewY = y - s->open;
     viewZ = z;
-    sub_16510(&scale);
-    sub_1d220(0, 0x4000, 0, 0, 0, 0);
-    sub_17270(D_101368);
+    scaleView(&scale);
+    pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
+    drawModel(jaw1Model);
     popMatrix();
     viewX = x;
     viewY = y;
@@ -1420,73 +1420,73 @@ void sub_36ea0(SECTION *s)
 }
 
 /* The two jaws of a door */
-void sub_36fe0(SECTION *p)
+void drawLeftRightJaws(SECTION *p)
 {
     int a, x, y, z;
     SCALE scale;
 
-    sub_42fc4();
+    clearDepthBuffer();
     p->phase += frameTime / 4;
     a = p->phase & 65535;
     if (a > 32768)
         a = 65536 - a;
-    p->open = fixMul(a * 2, p->size);
-    scale.scale = 0x7fffffff / (p->size << 8) * 2;
+    p->open = fixMul(a * 2, p->radiusX1);
+    scale.scale = 0x7fffffff / (p->radiusX1 << 8) * 2;
     x = viewX;
     y = viewY;
     z = viewZ;
     viewX = x + p->open;
-    sub_16510(&scale);
-    sub_17270(D_101370);
+    scaleView(&scale);
+    drawModel(jaw2Model);
     viewX = x - p->open;
     viewY = y;
     viewZ = z;
-    sub_16510(&scale);
-    sub_17270(D_101368);
+    scaleView(&scale);
+    drawModel(jaw1Model);
     viewX = x;
     viewY = y;
     viewZ = z;
 }
 
-void sub_370f0(SECTION *p)
+void drawTopTwistedBeam(SECTION *p)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->size << 8) * 2;
-    sub_16510(scale);
-    sub_17270(D_10136c);
+    scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    scaleView(scale);
+    drawModel(beamModel);
 }
 
-void sub_37130(SECTION *s)
+void drawBottomTwistedBeam(SECTION *s)
 {
     SCALE scale;
 
-    scale.scale = 0x7fffffff / (s->size << 8) * 2;
-    sub_16510(&scale);
-    sub_1d220(0, 0x8000, 0, 0, 0, 0);
-    sub_17270(D_10136c);
+    scale.scale = 0x7fffffff / (s->radiusX1 << 8) * 2;
+    scaleView(&scale);
+    pushTurnedMatrix(0, 0x8000, 0, 0, 0, 0);
+    drawModel(beamModel);
     popMatrix();
 }
 
-void sub_37190(SECTION *s)
+void drawLeftTwistedBeam(SECTION *s)
 {
     SCALE scale;
 
-    scale.scale = 0x7fffffff / (s->height << 8) * 2;
-    sub_16510(&scale);
-    sub_1d220(0, 0x4000, 0, 0, 0, 0);
-    sub_17270(D_10136c);
+    scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
+    scaleView(&scale);
+    pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
+    drawModel(beamModel);
     popMatrix();
 }
 
-void sub_371f0(SECTION *s)
+void drawRightTwistedBeam(SECTION *s)
 {
     SCALE scale;
 
-    scale.scale = 0x7fffffff / (s->height << 8) * 2;
-    sub_16510(&scale);
-    sub_1d220(0, 0xc000, 0, 0, 0, 0);
-    sub_17270(D_10136c);
+    scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
+    scaleView(&scale);
+    pushTurnedMatrix(0, 0xc000, 0, 0, 0, 0);
+    drawModel(beamModel);
     popMatrix();
 }
 
@@ -1501,7 +1501,7 @@ void drawElectric(SECTION *s)
     s->phase += frameTime;
     if (s->phase > 0x10000) {
         s->phase &= 0xffff;
-        sub_29730("electric.wav");
+        playSound("electric.wav");
     }
     n = s->phase / 0x2000 & 7;
     texture.changed = 0;
@@ -1521,9 +1521,9 @@ void drawElectric(SECTION *s)
     default:
         return;
     }
-    sub_107a0(&texture);
-    v.x = s->size;
-    v.y = s->height;
+    setTexture(&texture);
+    v.x = s->radiusX1;
+    v.y = s->radiusY1;
     v.z = 0;
     worldToView(0, &v);
     v.x = -v.x;
@@ -1532,14 +1532,14 @@ void drawElectric(SECTION *s)
     worldToView(2, &v);
     v.x = -v.x;
     worldToView(3, &v);
-    D_69290[0].u = 0x10000;
-    D_69290[0].v = 0x10000;
-    D_69290[1].u = 0xff0000;
-    D_69290[1].v = 0x10000;
-    D_69290[2].u = 0xff0000;
-    D_69290[2].v = 0xff0000;
-    D_69290[3].u = 0x10000;
-    D_69290[3].v = 0xff0000;
+    faceTexture[0].u = 0x10000;
+    faceTexture[0].v = 0x10000;
+    faceTexture[1].u = 0xff0000;
+    faceTexture[1].v = 0x10000;
+    faceTexture[2].u = 0xff0000;
+    faceTexture[2].v = 0xff0000;
+    faceTexture[3].u = 0x10000;
+    faceTexture[3].v = 0xff0000;
     face.count = 4;
     face.normal.x = 0;
     face.normal.y = 0;
@@ -1549,157 +1549,157 @@ void drawElectric(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    sub_16f30(&face);
+    drawMixedFace(&face);
 }
 
-void sub_37410(SECTION *p)
+void drawTopCrystal(SECTION *p)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->size << 8) * 2;
-    sub_16510(scale);
+    scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    scaleView(scale);
 }
 
-void sub_37440(SECTION *p)
+void drawBottomCrystal(SECTION *p)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->size << 8) * 2;
-    sub_16510(scale);
-    sub_1d220(0, 0x8000, 0, 0, 0, 0);
+    scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    scaleView(scale);
+    pushTurnedMatrix(0, 0x8000, 0, 0, 0, 0);
     popMatrix();
 }
 
-void sub_37490(SECTION *p)
+void drawLeftCrystal(SECTION *p)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->height << 8) * 2;
-    sub_16510(scale);
-    sub_1d220(0, 0x4000, 0, 0, 0, 0);
+    scale[1] = 0x7fffffff / (p->radiusY1 << 8) * 2;
+    scaleView(scale);
+    pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     popMatrix();
 }
 
-void sub_374e0(SECTION *p)
+void drawRightCrystal(SECTION *p)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->height << 8) * 2;
-    sub_16510(scale);
-    sub_1d220(0, 0xc000, 0, 0, 0, 0);
+    scale[1] = 0x7fffffff / (p->radiusY1 << 8) * 2;
+    scaleView(scale);
+    pushTurnedMatrix(0, 0xc000, 0, 0, 0, 0);
     popMatrix();
 }
 
 /* The iris */
-void sub_37530(SECTION *s)
+void drawIris(SECTION *s)
 {
     SCALE scale;
 
-    s->phase = fixDiv(D_101378[4], D_101378[2] * D_101378[3]);
-    scale.scale = mulDiv(0x10000, 0x400, s->size);
-    sub_16510(&scale);
-    sub_17270(D_101378);
+    s->phase = fixDiv(irisModel[4], irisModel[2] * irisModel[3]);
+    scale.scale = mulDiv(0x10000, 0x400, s->radiusX1);
+    scaleView(&scale);
+    drawModel(irisModel);
 }
 
 /* What is at the end of a section */
-void sub_37620(SECTION *s)
+void drawObstacle(SECTION *s)
 {
-    switch (s->end) {
+    switch (s->obstacle) {
     case 1:
-        sub_34fc0(s);
+        drawDoorway(s);
         break;
     case 2:
-        sub_35330(s, 0);
+        drawClosedDoor(s, 0);
         break;
     case 3:
-        sub_35330(s, 1);
+        drawClosedDoor(s, 1);
         break;
     case 4:
-        sub_35480(s);
+        drawTopBeam(s);
         break;
     case 5:
-        sub_35680(s);
+        drawBottomBeam(s);
         break;
     case 6:
-        sub_35a80(s);
+        drawLeftBeam(s);
         break;
     case 7:
-        sub_35880(s);
+        drawRightBeam(s);
         break;
     case 8:
-        sub_36c20(s);
+        slideDoorRight(s);
         break;
     case 9:
-        sub_36c90(s);
+        slideDoorLeft(s);
         break;
     case 10:
-        sub_36d00(s);
+        slideDoorTop(s);
         break;
     case 11:
-        sub_36d70(s);
+        slideDoorBottom(s);
         break;
     case 12:
-        sub_35c80(s);
+        drawTopHalfBeam(s);
         break;
     case 13:
-        sub_35e40(s);
+        drawBottomHalfBeam(s);
         break;
     case 14:
-        sub_361f0(s);
+        drawLeftHalfBeam(s);
         break;
     case 15:
-        sub_36020(s);
+        drawRightHalfBeam(s);
         break;
     case 16:
-        sub_363c0(s);
+        drawRotatingHalfBeam(s);
         break;
     case 17:
-        sub_36500(s);
+        drawRotatingQuarterBeam(s);
         break;
     case 18:
-        sub_36de0(s);
+        drawFan(s);
         break;
     case 19:
-        sub_36ea0(s);
+        drawTopBottomJaws(s);
         break;
     case 20:
-        sub_36fe0(s);
+        drawLeftRightJaws(s);
         break;
     case 21:
-        sub_370f0(s);
+        drawTopTwistedBeam(s);
         break;
     case 22:
-        sub_37130(s);
+        drawBottomTwistedBeam(s);
         break;
     case 23:
-        sub_37190(s);
+        drawLeftTwistedBeam(s);
         break;
     case 24:
-        sub_371f0(s);
+        drawRightTwistedBeam(s);
         break;
     case 25:
         drawElectric(s);
         break;
     case 26:
-        sub_37410(s);
+        drawTopCrystal(s);
         break;
     case 27:
-        sub_37440(s);
+        drawBottomCrystal(s);
         break;
     case 28:
-        sub_37490(s);
+        drawLeftCrystal(s);
         break;
     case 29:
-        sub_374e0(s);
+        drawRightCrystal(s);
         break;
     case 30:
-        sub_37530(s);
+        drawIris(s);
         break;
     }
 }
 
 /* The walls of a section */
-void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
+void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
 {
     int j, i, flash;
     SECTION *next;
@@ -1707,30 +1707,30 @@ void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
     FACE face;
 
     flash = 0;
-    light = s->light + sub_1a7a0(n);
-    if (s->end == 25 && s->phase < 0x8000)
+    light = s->ambient + tunnelShotLight(n);
+    if (s->obstacle == 25 && s->phase < 0x8000)
         light += rand() & 0x1fff;
     if (n < 127) {
         next = s + 1;
-        if (next->end == 25 && next->phase < 0x8000)
+        if (next->obstacle == 25 && next->phase < 0x8000)
             light += rand() & 0x1fff;
     }
     if (light > 65535)
         light = 65535;
-    sub_158e0(light);
-    if (s->wall != -1) {
-        viewA = fixMul((s->normal + s->wall)->x, s->level);
-        viewB = fixMul((s->normal + s->wall)->y, s->level);
-        viewC = fixMul((s->normal + s->wall)->z, s->level);
+    setAmbientLight(light);
+    if (s->lightSide != -1) {
+        viewA = fixMul((s->normal + s->lightSide)->x, s->intensity);
+        viewB = fixMul((s->normal + s->lightSide)->y, s->intensity);
+        viewC = fixMul((s->normal + s->lightSide)->z, s->intensity);
     } else {
         viewA = 0;
         viewB = 0;
         viewC = 0;
     }
-    if (s->blink) {
+    if (s->flicker) {
         s->clock += frameTime;
         flash = 1;
-        switch (s->blink) {
+        switch (s->flicker) {
         case 1:
             if (s->clock & 0x10000) {
                 viewA = viewB = viewC = 0;
@@ -1758,49 +1758,49 @@ void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
             break;
         }
     }
-    if (s->spin && !D_64d40) {
-        s->turn += fixMul(s->spin, frameTime);
-        s->unknown1c += fixMul(s->spin, frameTime);
-        s->unknown20 += fixMul(s->spin, frameTime);
-        s->unknown24 += fixMul(s->spin, frameTime);
-        sub_33f00(s);
+    if (s->rotationSpeed && !briefing) {
+        s->startAngle1 += fixMul(s->rotationSpeed, frameTime);
+        s->endAngle1 += fixMul(s->rotationSpeed, frameTime);
+        s->startAngle2 += fixMul(s->rotationSpeed, frameTime);
+        s->endAngle2 += fixMul(s->rotationSpeed, frameTime);
+        shapeSection(s);
     }
-    for (i = 0; i < s->count; i++) {
+    for (i = 0; i < s->sideCount; i++) {
         worldToView(i, &s->corners[i]);
         worldToView(100 + i, &s->outer[i]);
     }
-    for (i = 0; i < s->count; i++) {
-        sub_107a0(&textures[s->textures[i]]);
+    for (i = 0; i < s->sideCount; i++) {
+        setTexture(&textures[s->textures[i]]);
         j = i + 1;
-        if (j >= s->count)
+        if (j >= s->sideCount)
             j = 0;
-        if (!flash || i != s->wall) {
-            D_69290[i].u = 0x10000;
-            D_69290[i].v = 0x10000;
-            D_69290[j].u = 0xff0000;
-            D_69290[j].v = 0x10000;
-            D_69290[100 + j].u = 0xff0000;
-            D_69290[100 + j].v = 0xff0000;
-            D_69290[100 + i].u = 0x10000;
-            D_69290[100 + i].v = 0xff0000;
+        if (!flash || i != s->lightSide) {
+            faceTexture[i].u = 0x10000;
+            faceTexture[i].v = 0x10000;
+            faceTexture[j].u = 0xff0000;
+            faceTexture[j].v = 0x10000;
+            faceTexture[100 + j].u = 0xff0000;
+            faceTexture[100 + j].v = 0xff0000;
+            faceTexture[100 + i].u = 0x10000;
+            faceTexture[100 + i].v = 0xff0000;
         } else if (flash == 1) {
-            D_69290[i].u = 0x10000;
-            D_69290[i].v = 0x10000;
-            D_69290[j].u = 0x7f0000;
-            D_69290[j].v = 0x10000;
-            D_69290[100 + j].u = 0x7f0000;
-            D_69290[100 + j].v = 0x7f0000;
-            D_69290[100 + i].u = 0x10000;
-            D_69290[100 + i].v = 0x7f0000;
+            faceTexture[i].u = 0x10000;
+            faceTexture[i].v = 0x10000;
+            faceTexture[j].u = 0x7f0000;
+            faceTexture[j].v = 0x10000;
+            faceTexture[100 + j].u = 0x7f0000;
+            faceTexture[100 + j].v = 0x7f0000;
+            faceTexture[100 + i].u = 0x10000;
+            faceTexture[100 + i].v = 0x7f0000;
         } else {
-            D_69290[i].u = 0x810000;
-            D_69290[i].v = 0x10000;
-            D_69290[j].u = 0xff0000;
-            D_69290[j].v = 0x10000;
-            D_69290[100 + j].u = 0xff0000;
-            D_69290[100 + j].v = 0x7f0000;
-            D_69290[100 + i].u = 0x810000;
-            D_69290[100 + i].v = 0x7f0000;
+            faceTexture[i].u = 0x810000;
+            faceTexture[i].v = 0x10000;
+            faceTexture[j].u = 0xff0000;
+            faceTexture[j].v = 0x10000;
+            faceTexture[100 + j].u = 0xff0000;
+            faceTexture[100 + j].v = 0x7f0000;
+            faceTexture[100 + i].u = 0x810000;
+            faceTexture[100 + i].v = 0x7f0000;
         }
         if (s->normal[i].x == s->normal2[i].x && s->normal[i].y == s->normal2[i].y) {
             face.count = 4;
@@ -1812,10 +1812,10 @@ void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.v[1] = j;
             face.v[2] = 100 + j;
             face.v[3] = 100 + i;
-            if (D_101374)
-                sub_16560(&face);
+            if (exactTexture)
+                drawPerspectiveFace(&face);
             else
-                sub_15b50(&face);
+                drawLitFace(&face);
         } else {
             face.count = 3;
             face.normal.x = s->normal[i].x;
@@ -1825,10 +1825,10 @@ void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.v[0] = i;
             face.v[1] = j;
             face.v[2] = 100 + j;
-            if (D_101374)
-                sub_16560(&face);
+            if (exactTexture)
+                drawPerspectiveFace(&face);
             else
-                sub_15b50(&face);
+                drawLitFace(&face);
             face.normal.x = s->normal2[i].x;
             face.normal.y = s->normal2[i].y;
             face.normal.z = s->normal2[i].z;
@@ -1836,53 +1836,53 @@ void sub_37bd0(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.v[0] = 100 + j;
             face.v[1] = 100 + i;
             face.v[2] = i;
-            if (D_101374)
-                sub_16560(&face);
+            if (exactTexture)
+                drawPerspectiveFace(&face);
             else
-                sub_15b50(&face);
+                drawLitFace(&face);
         }
     }
 }
 
-void sub_38160(int n)
+void drawSectionObjects(int n)
 {
     int i, from = n << 20, to = (n + 1) << 20;
 
     for (i = 0; i < objectCount; i++)
         if (objects[i].at.z + objects[i].box[2] > from && objects[i].at.z + objects[i].box[2] <= to)
-            sub_1e410(&objects[i]);
+            drawObject(&objects[i]);
 }
 
 /* Draws a section of a tunnel */
-void sub_381c0(int n)
+void drawSection(int n)
 {
     int at[4];
     SCALE scale;
 
     if (n < 0 || n > 127)
         fatalError("Bad tunnel draw");
-    at[1] = D_f2d34[n].x << 8;
-    at[2] = D_f2d34[n].y << 8;
+    at[1] = tunnelSections[n].x << 8;
+    at[2] = tunnelSections[n].y << 8;
     at[3] = n << 20;
-    sub_157c0(at);
+    setModelPlace(at);
     scale.scale = 256;
-    sub_16510(&scale);
-    if (D_f2d34[n].end != 2)
-        sub_37bd0(&D_f2d34[n], n, D_ff91c);
-    if (n > 0 && D_f2d34[n].count == D_f2d34[n - 1].count && D_f2d34[n].turn != D_f2d34[n - 1].unknown1c
-        && D_f2d34[n].count == 4 && D_f2d34[n - 1].count == 4)
-        sub_351a0(D_f2d34, n);
-    sub_38160(n);
-    if (D_f2d34[n].end) {
-        sub_157c0(at);
-        sub_16510(&scale);
-        sub_107a0(&D_ff91c[D_f2d34[n].texture]);
-        sub_37620(&D_f2d34[n]);
+    scaleView(&scale);
+    if (tunnelSections[n].obstacle != 2)
+        drawSectionWalls(&tunnelSections[n], n, tunnelTextureList);
+    if (n > 0 && tunnelSections[n].sideCount == tunnelSections[n - 1].sideCount && tunnelSections[n].startAngle1 != tunnelSections[n - 1].endAngle1
+        && tunnelSections[n].sideCount == 4 && tunnelSections[n - 1].sideCount == 4)
+        drawRim(tunnelSections, n);
+    drawSectionObjects(n);
+    if (tunnelSections[n].obstacle) {
+        setModelPlace(at);
+        scaleView(&scale);
+        setTexture(&tunnelTextureList[tunnelSections[n].obstacleTexture]);
+        drawObstacle(&tunnelSections[n]);
     }
 }
 
 /* How far a point is outside the tunnel's walls */
-VEC sub_38340(VEC *p)
+VEC outsideWalls(VEC *p)
 {
     int x, edge, i, ny, nx;
     SECTION *s;
@@ -1894,14 +1894,14 @@ VEC sub_38340(VEC *p)
     out.y = 0;
     out.z = 0;
     n = p->z / 0x100000;
-    if (n >= D_64d60 || n < 0)
+    if (n >= tunnelLength || n < 0)
         return out;
     {
-        s = &D_f2d34[n];
+        s = &tunnelSections[n];
         x = p->x / 256 - s->x;
         y = p->y / 256 - s->y;
         z = p->z / 256 - (n << 12);
-        for (i = 0; i < s->count; i++) {
+        for (i = 0; i < s->sideCount; i++) {
             nx = s->normal[i].x;
             ny = s->normal[i].y;
             nz = s->normal[i].z;
@@ -1919,7 +1919,7 @@ VEC sub_38340(VEC *p)
     return out;
 }
 
-void sub_38500(int n)
+void drawFarEnd(int n)
 {
     int i;
     SCALE scale;
@@ -1928,92 +1928,92 @@ void sub_38500(int n)
     int face[22];
     SECTION *p;
 
-    at[1] = D_f2d34[n].x << 8;
-    at[2] = D_f2d34[n].y << 8;
+    at[1] = tunnelSections[n].x << 8;
+    at[2] = tunnelSections[n].y << 8;
     at[3] = n << 20;
-    sub_157c0(at);
+    setModelPlace(at);
     a.scale = 256;
-    sub_16510(&a);
-    p = &D_f2d34[n];
-    for (i = 0; i < p->count; i++)
+    scaleView(&a);
+    p = &tunnelSections[n];
+    for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    sub_16200(&scale);
+    setModelColor(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
     face[5] = 0;
-    face[1] = p->count;
-    for (i = 0; i < p->count; i++)
+    face[1] = p->sideCount;
+    for (i = 0; i < p->sideCount; i++)
         face[6 + i] = 100 + i;
-    sub_15a80(face);
+    drawFlatFace(face);
 }
 
 /* Draws the tunnel, the farthest sections first */
-void sub_38600(void)
+void drawTunnel(void)
 {
     int i, found, n, to, from;
 
-    n = D_7cfec / 0x100000;
+    n = eyeZ / 0x100000;
     from = n;
     if (from < 0)
         from = 0;
     to = n + 5;
-    if (to > D_64d60 - 1) {
-        to = D_64d60 - 1;
-        sub_42c30();
+    if (to > tunnelLength - 1) {
+        to = tunnelLength - 1;
+        drawTunnelExit();
     } else {
         found = 0;
         for (i = to; i > from; i--)
-            if (D_f2d34[i].end == 2) {
+            if (tunnelSections[i].obstacle == 2) {
                 found = 1;
                 to = i;
             }
         if (!found)
-            sub_38500(to);
+            drawFarEnd(to);
     }
-    if (n < 0 || n > 127 || from >= D_64d60)
+    if (n < 0 || n > 127 || from >= tunnelLength)
         return;
-    sub_1e7d0();
+    sortObjects();
     for (i = to; i > from; i--) {
         if (perspectiveFlag)
-            D_101374 = 1;
+            exactTexture = 1;
         else if (i <= from + 2)
-            D_101374 = 1;
+            exactTexture = 1;
         else
-            D_101374 = 0;
-        D_7cf10 = 0;
-        sub_381c0(i);
+            exactTexture = 0;
+        squareDistance = 0;
+        drawSection(i);
     }
     i = from - 1;
     if (i >= 0) {
         if (perspectiveFlag)
-            D_101374 = 1;
+            exactTexture = 1;
         else if (i <= from + 2)
-            D_101374 = 1;
+            exactTexture = 1;
         else
-            D_101374 = 0;
-        D_7cf10 = 0;
-        sub_381c0(i);
+            exactTexture = 0;
+        squareDistance = 0;
+        drawSection(i);
     }
     i = from;
     if (perspectiveFlag)
-        D_101374 = 1;
+        exactTexture = 1;
     else if (i <= from + 2)
-        D_101374 = 1;
+        exactTexture = 1;
     else
-        D_101374 = 0;
-    D_7cf10 = 0;
-    sub_381c0(i);
+        exactTexture = 0;
+    squareDistance = 0;
+    drawSection(i);
 }
 
-int sub_38780(float x, float y)
+int length2d(float x, float y)
 {
     return sqrt(x * x + y * y);
 }
 
 /* How far what blocks the tunnel pushes something back */
-VEC sub_38820(VEC *p, int damage)
+VEC hitObstacle(VEC *p, int damage)
 {
     VEC at;
     AIMED v;
@@ -2021,64 +2021,64 @@ VEC sub_38820(VEC *p, int damage)
     SECTION *s;
 
     n = p->z / 0x100000;
-    if (n >= D_64d60) {
+    if (n >= tunnelLength) {
         at.x = at.y = at.z = 0;
         return at;
     }
     at = *p;
     z = at.z / 256 - (n << 12);
     if (z > 0 && z < 0x200) {
-        s = &D_f2d34[n];
+        s = &tunnelSections[n];
         x = s->x << 8;
         dx = x - at.x;
         y = s->y << 8;
         dy = y - at.y;
-        switch (s->end) {
+        switch (s->obstacle) {
         case 2:
             at.x = p->x + 1;
             at.y = p->y + 1;
-            s->unknown40 -= damage * 4;
-            if (s->unknown40 <= 0) {
-                s->end = 3;
+            s->obstacleHealth -= damage * 4;
+            if (s->obstacleHealth <= 0) {
+                s->obstacle = 3;
                 v.at.x = at.x;
                 v.at.y = at.y;
                 v.at.z = at.z;
-                sub_19860(&v, s->size << 8, 1, 1);
+                startExplosion(&v, s->radiusX1 << 8, 1, 1);
             }
             break;
         case 4:
-            if (-s->height / 8 * 256 > dy)
+            if (-s->radiusY1 / 8 * 256 > dy)
                 at.y = s->y << 8;
             break;
         case 5:
-            if (s->height / 8 * 256 < dy)
+            if (s->radiusY1 / 8 * 256 < dy)
                 at.y = s->y << 8;
             break;
         case 6:
-            if (s->size / 8 * 256 < dx)
+            if (s->radiusX1 / 8 * 256 < dx)
                 at.x = s->x << 8;
             break;
         case 7:
-            if (-s->size / 8 * 256 > dx)
+            if (-s->radiusX1 / 8 * 256 > dx)
                 at.x = s->x << 8;
             break;
         case 8:
-            t = (s->x - s->open + s->size) << 8;
+            t = (s->x - s->open + s->radiusX1) << 8;
             if (t > at.x)
                 at.x = t;
             break;
         case 9:
-            t = (s->x + s->open - s->size) << 8;
+            t = (s->x + s->open - s->radiusX1) << 8;
             if (t < at.x)
                 at.x = t;
             break;
         case 10:
-            t = (s->y - s->open + s->height) << 8;
+            t = (s->y - s->open + s->radiusY1) << 8;
             if (t > at.y)
                 at.y = t;
             break;
         case 11:
-            t = (s->y + s->open - s->height) << 8;
+            t = (s->y + s->open - s->radiusY1) << 8;
             if (t < at.y)
                 at.y = t;
             break;
@@ -2109,10 +2109,10 @@ VEC sub_38820(VEC *p, int damage)
             side = -dx;
             a = fixMul(cosA, side) - fixMul(sinA, -dy);
             along = fixMul(sinA, side) + fixMul(cosA, -dy);
-            if (a >= 0 && a < s->size / 8 * 256)
-                a = s->size / 8 * 256;
-            if (a < 0 && a > -s->size / 8 * 256)
-                a = -s->size / 8 * 256;
+            if (a >= 0 && a < s->radiusX1 / 8 * 256)
+                a = s->radiusX1 / 8 * 256;
+            if (a < 0 && a > -s->radiusX1 / 8 * 256)
+                a = -s->radiusX1 / 8 * 256;
             sinA = fixSin(s->phase);
             cosA = fixCos(s->phase);
             t = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
@@ -2138,19 +2138,19 @@ VEC sub_38820(VEC *p, int damage)
                 at.x = t;
             break;
         case 21:
-            if (-s->height / 8 * 256 > dy)
+            if (-s->radiusY1 / 8 * 256 > dy)
                 at.y = y;
             break;
         case 22:
-            if (s->height / 8 * 256 < dy)
+            if (s->radiusY1 / 8 * 256 < dy)
                 at.y = y;
             break;
         case 23:
-            if (s->size / 8 * 256 < dx)
+            if (s->radiusX1 / 8 * 256 < dx)
                 at.x = x;
             break;
         case 24:
-            if (-s->size / 8 * 256 > dx)
+            if (-s->radiusX1 / 8 * 256 > dx)
                 at.x = x;
             break;
         case 25:
@@ -2160,27 +2160,27 @@ VEC sub_38820(VEC *p, int damage)
             }
             break;
         case 26:
-            if (-s->height / 8 * 256 > dy)
+            if (-s->radiusY1 / 8 * 256 > dy)
                 at.y = y;
             break;
         case 27:
-            if (s->height / 8 * 256 < dy)
+            if (s->radiusY1 / 8 * 256 < dy)
                 at.y = y;
             break;
         case 28:
-            if (s->size / 8 * 256 < dx)
+            if (s->radiusX1 / 8 * 256 < dx)
                 at.x = x;
             break;
         case 29:
-            if (-s->size / 8 * 256 > dx)
+            if (-s->radiusX1 / 8 * 256 > dx)
                 at.x = x;
             break;
         case 30:
-            d = sub_38780(dx, dy);
+            d = length2d(dx, dy);
             a = s->phase & 0xffff;
             if (a > 0x8000)
                 a = 0x10000 - a;
-            r = fixMul(s->size << 8, a);
+            r = fixMul(s->radiusX1 << 8, a);
             if (d > r) {
                 at.x = (s->x << 8) - mulDiv(dx, r, d);
                 at.y = (s->y << 8) - mulDiv(dy, r, d);
@@ -2194,12 +2194,12 @@ VEC sub_38820(VEC *p, int damage)
     return at;
 }
 
-VEC sub_38f00(VEC *p, int section)
+VEC tunnelPush(VEC *p, int section)
 {
     VEC a, b;
 
-    a = sub_38820(p, section);
-    b = sub_38340(p);
+    a = hitObstacle(p, section);
+    b = outsideWalls(p);
     b.x += a.x;
     b.y += a.y;
     b.z += a.z;
@@ -2207,7 +2207,7 @@ VEC sub_38f00(VEC *p, int section)
 }
 
 /* Keeps the player's ship inside the tunnel */
-int sub_38f90(void)
+int keepShipInTunnel(void)
 {
     VEC at;
     int hit = 0;
@@ -2215,144 +2215,144 @@ int sub_38f90(void)
     {
         VEC a, b;
 
-        at.x = D_7cb04.x + 0x8000;
-        at.y = D_7cb04.y + 0x8000;
-        at.z = D_7cb04.z - 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x + 0x8000;
+        at.y = ship.y + 0x8000;
+        at.z = ship.z - 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x - 0x8000;
-        at.y = D_7cb04.y + 0x8000;
-        at.z = D_7cb04.z - 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x - 0x8000;
+        at.y = ship.y + 0x8000;
+        at.z = ship.z - 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x - 0x8000;
-        at.y = D_7cb04.y - 0x8000;
-        at.z = D_7cb04.z - 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x - 0x8000;
+        at.y = ship.y - 0x8000;
+        at.z = ship.z - 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x + 0x8000;
-        at.y = D_7cb04.y - 0x8000;
-        at.z = D_7cb04.z - 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x + 0x8000;
+        at.y = ship.y - 0x8000;
+        at.z = ship.z - 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x + 0x8000;
-        at.y = D_7cb04.y + 0x8000;
-        at.z = D_7cb04.z + 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x + 0x8000;
+        at.y = ship.y + 0x8000;
+        at.z = ship.z + 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x - 0x8000;
-        at.y = D_7cb04.y + 0x8000;
-        at.z = D_7cb04.z + 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x - 0x8000;
+        at.y = ship.y + 0x8000;
+        at.z = ship.z + 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x - 0x8000;
-        at.y = D_7cb04.y - 0x8000;
-        at.z = D_7cb04.z + 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x - 0x8000;
+        at.y = ship.y - 0x8000;
+        at.z = ship.z + 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
     {
         VEC a, b;
 
-        at.x = D_7cb04.x + 0x8000;
-        at.y = D_7cb04.y - 0x8000;
-        at.z = D_7cb04.z + 0x8000;
-        a = sub_38820(&at, 0x10000);
-        b = sub_38340(&at);
+        at.x = ship.x + 0x8000;
+        at.y = ship.y - 0x8000;
+        at.z = ship.z + 0x8000;
+        a = hitObstacle(&at, 0x10000);
+        b = outsideWalls(&at);
         b.x += a.x;
         b.y += a.y;
         b.z += a.z;
         at = b;
-        D_7cb04.x += at.x;
-        D_7cb04.y += at.y;
-        D_7cb04.z += at.z;
+        ship.x += at.x;
+        ship.y += at.y;
+        ship.z += at.z;
         if (at.x || at.y || at.z)
             hit = 1;
     }
@@ -2360,12 +2360,12 @@ int sub_38f90(void)
 }
 
 /* Whether it touches the wall of the tunnel */
-int sub_39820(VEC *p, int section)
+int touchesTunnel(VEC *p, int section)
 {
     VEC b, a, sum;
 
-    a = sub_38820(p, section);
-    b = sub_38340(p);
+    a = hitObstacle(p, section);
+    b = outsideWalls(p);
     b.x += a.x;
     b.y += a.y;
     b.z += a.z;
@@ -2376,47 +2376,47 @@ int sub_39820(VEC *p, int section)
 }
 
 /* Draws the end of a tunnel */
-void sub_398c0(SECTION *sections, int n, GROUNDTEXTURE *textures)
+void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
 {
     int i, face[22];
     SCALE scale;
     SECTION *p = &sections[n];
 
-    for (i = 0; i < p->count; i++)
+    for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    sub_16200(&scale);
+    setModelColor(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
     face[5] = 0;
-    face[1] = p->count;
-    for (i = 0; i < p->count; i++)
+    face[1] = p->sideCount;
+    for (i = 0; i < p->sideCount; i++)
         face[6 + i] = 100 + i;
-    sub_15a80(face);
+    drawFlatFace(face);
 }
 
-void sub_39970(SECTION *p, int n, GROUNDTEXTURE *textures)
+void drawMouthSection(SECTION *p, int n, GROUNDTEXTURE *textures)
 {
     SECTION *a, *b;
 
     if (n < 0 || n > 127)
         fatalError("Bad tunnel draw");
-    if (p[n].end != 2)
-        sub_37bd0(&p[n], n, textures);
+    if (p[n].obstacle != 2)
+        drawSectionWalls(&p[n], n, textures);
     if (n > 0) {
-        if (p[n].count == p[n - 1].count && p[n].turn != p[n - 1].unknown1c && p[n].count == 4 && p[n - 1].count == 4)
-            sub_351a0(p, n);
+        if (p[n].sideCount == p[n - 1].sideCount && p[n].startAngle1 != p[n - 1].endAngle1 && p[n].sideCount == 4 && p[n - 1].sideCount == 4)
+            drawRim(p, n);
     }
     b = &p[n];
-    if (b->end) {
-        sub_107a0(&textures[b->texture]);
-        sub_37620(b);
+    if (b->obstacle) {
+        setTexture(&textures[b->obstacleTexture]);
+        drawObstacle(b);
     }
 }
 
 /* The mouth of a tunnel in the ground */
-void sub_39a70(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
+void drawTunnelMouth(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
 {
     CAMERA camera;
     SCALE scale;
@@ -2424,7 +2424,7 @@ void sub_39a70(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
     int i, d, heading, pitch;
     float length;
 
-    v = sub_3e3b0(p->z, p->x);
+    v = groundNormal(p->z, p->x);
     v.x = -v.x;
     v.y = -v.y;
     v.z = -v.z;
@@ -2433,49 +2433,49 @@ void sub_39a70(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
     pitch = -atan2(v.y, length) / PI * 32768.0;
     d = 0x400000;
     for (i = 4; i >= 0; i--, d -= 0x100000) {
-        D_101374 = i == 0;
+        exactTexture = i == 0;
         camera.at.x = p->x + fixMul(v.x, d);
         camera.at.y = p->y + fixMul(v.y, d);
         camera.at.z = p->z + fixMul(v.z, d);
-        sub_157c0(&camera);
+        setModelPlace(&camera);
         scale.scale = 256;
-        sub_16510(&scale);
-        sub_1d220(pitch, 0, heading, 0, 0, 0);
+        scaleView(&scale);
+        pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
         viewX += sections->x - sections[i].x;
         viewY += sections->y - sections[i].y;
         if (i == 4)
-            sub_398c0(sections, i, textures);
-        sub_39970(sections, i, textures);
+            drawMouthEnd(sections, i, textures);
+        drawMouthSection(sections, i, textures);
         popMatrix();
     }
 }
 
 /* The number of a texture of the tunnel among those that are loaded */
-int sub_39c20(int n)
+int findTunnelTexture(int n)
 {
     int i, found;
 
-    if (n < 0 || n >= D_101380)
+    if (n < 0 || n >= tunnelTextureCount)
         fatalError("Bad texture index");
     found = -1;
-    for (i = 0; i < D_101364; i++)
-        if (!strcmp(D_e38b4[i].name, D_ff91c[n].name)) {
+    for (i = 0; i < mouthTextureCount; i++)
+        if (!strcmp(mouthTextures[i].name, tunnelTextureList[n].name)) {
             found = i;
             break;
         }
     if (found == -1) {
-        found = D_101364;
-        strcpy(D_e38b4[found].name, D_ff91c[n].name);
-        D_e38b4[found].changed = 0;
-        sub_107a0(&D_e38b4[found]);
-        D_101364++;
-        if (D_101364 > 128)
+        found = mouthTextureCount;
+        strcpy(mouthTextures[found].name, tunnelTextureList[n].name);
+        mouthTextures[found].changed = 0;
+        setTexture(&mouthTextures[found]);
+        mouthTextureCount++;
+        if (mouthTextureCount > 128)
             fatalError("tltc too big!");
     }
     return found;
 }
 
-void sub_39d30(int *a, int *b)
+void swapNumbers(int *a, int *b)
 {
     int t = *a;
 
@@ -2490,23 +2490,23 @@ void writeTunnelList(char *name)
 
     if (!f)
         fatalError("Unable to open tunnel list");
-    fprintf(f, "%d\n", D_101360);
-    for (i = 0; i < D_101360; i++) {
-        fprintf(f, "%s\n", D_e44dc[i].name);
-        fprintf(f, "%d,%d,%d\n", D_e44dc[i].from.x, D_e44dc[i].from.y, D_e44dc[i].from.z);
-        fprintf(f, "%d,%d,%d\n", D_e44dc[i].to.x, D_e44dc[i].to.y, D_e44dc[i].to.z);
-        fprintf(f, "%d\n", D_e44dc[i].hasStart);
-        fprintf(f, "%s\n", D_e44dc[i].unknown48);
-        fprintf(f, "%s\n", D_e44dc[i].unknown58);
-        fprintf(f, "%d\n", D_e44dc[i].hasFinish);
-        fprintf(f, "%s\n", D_e44dc[i].unknown68);
-        fprintf(f, "%s\n", D_e44dc[i].unknown78);
-        fprintf(f, "%d\n", D_e44dc[i].unknown1738);
+    fprintf(f, "%d\n", tunnelCount);
+    for (i = 0; i < tunnelCount; i++) {
+        fprintf(f, "%s\n", tunnelFiles[i].name);
+        fprintf(f, "%d,%d,%d\n", tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z);
+        fprintf(f, "%d,%d,%d\n", tunnelFiles[i].to.x, tunnelFiles[i].to.y, tunnelFiles[i].to.z);
+        fprintf(f, "%d\n", tunnelFiles[i].hasStart);
+        fprintf(f, "%s\n", tunnelFiles[i].startLevelFile);
+        fprintf(f, "%s\n", tunnelFiles[i].startTexture);
+        fprintf(f, "%d\n", tunnelFiles[i].hasFinish);
+        fprintf(f, "%s\n", tunnelFiles[i].finishLevelFile);
+        fprintf(f, "%s\n", tunnelFiles[i].finishTexture);
+        fprintf(f, "%d\n", tunnelFiles[i].ceiling);
     }
     fclose(f);
 }
 
-void sub_3a710(VEC *p, SECTION *s)
+void drawMouthBarrier(VEC *p, SECTION *s)
 {
     int heading, pitch;
     VEC v;
@@ -2514,7 +2514,7 @@ void sub_3a710(VEC *p, SECTION *s)
     float length;
     SCALE scale;
 
-    v = sub_3e3b0(p->z, p->x);
+    v = groundNormal(p->z, p->x);
     v.x = -v.x;
     v.y = -v.y;
     v.z = -v.z;
@@ -2524,13 +2524,13 @@ void sub_3a710(VEC *p, SECTION *s)
     camera.at.x = p->x;
     camera.at.y = p->y;
     camera.at.z = p->z;
-    sub_157c0(&camera);
+    setModelPlace(&camera);
     scale.scale = 256;
-    sub_16510(&scale);
-    sub_1d220(pitch, 0, heading, 0, 0, 0);
-    D_10111c = *s;
-    D_10111c.phase = (D_64e08 & 0x7fff) - frameTime;
-    drawElectric(&D_10111c);
+    scaleView(&scale);
+    pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
+    barrierSection = *s;
+    barrierSection.phase = (gameTime & 0x7fff) - frameTime;
+    drawElectric(&barrierSection);
     popMatrix();
 }
 
@@ -2547,56 +2547,56 @@ void addTunnel(int x, int z)
     a = viewA;
     b = viewB;
     c = viewC;
-    state = sub_158f0();
-    D_104e20 = 0;
-    if (D_105130[D_1065f8].unknown == 5)
+    state = getAmbientLight();
+    tunnelSquareCount = 0;
+    if (missionGoals[currentGoal].kind == 5)
         return;
-    for (i = 0; i < D_101360; i++) {
-        if (D_e44dc[i].hasStart) {
-            at.x = D_e44dc[i].from.x;
-            at.z = D_e44dc[i].from.z;
-            v = sub_3e5f0(at.x, at.z);
+    for (i = 0; i < tunnelCount; i++) {
+        if (tunnelFiles[i].hasStart) {
+            at.x = tunnelFiles[i].from.x;
+            at.z = tunnelFiles[i].from.z;
+            v = squareAt(at.x, at.z);
             dx = v.x - x;
             dx = abs(dx);
             dz = v.z - z;
             dz = abs(dz);
             if (dx < 5 && dz < 5) {
-                D_104bac[D_104e20] = v;
-                D_104c24[D_104e20].changed = 0;
-                strcpy(D_104c24[D_104e20].name, D_e44dc[i].unknown58);
-                D_104e20++;
-                if (D_104e20 >= 10)
+                tunnelSquares[tunnelSquareCount] = v;
+                tunnelTextures[tunnelSquareCount].changed = 0;
+                strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].startTexture);
+                tunnelSquareCount++;
+                if (tunnelSquareCount >= 10)
                     fatalError("Too many tunnels!");
-                at.y = sub_3c940(at.z, at.x);
-                sub_39a70(&at, D_e44dc[i].start, D_e38b4);
+                at.y = groundHeight(at.z, at.x);
+                drawTunnelMouth(&at, tunnelFiles[i].start, mouthTextures);
             }
         }
-        if (D_e44dc[i].hasFinish) {
-            at.x = D_e44dc[i].to.x;
-            at.z = D_e44dc[i].to.z;
-            v = sub_3e5f0(at.x, at.z);
+        if (tunnelFiles[i].hasFinish) {
+            at.x = tunnelFiles[i].to.x;
+            at.z = tunnelFiles[i].to.z;
+            v = squareAt(at.x, at.z);
             dx = v.x - x;
             dx = abs(dx);
             dz = v.z - z;
             dz = abs(dz);
             if (dx < 5 && dz < 5) {
-                D_104bac[D_104e20] = v;
-                D_104c24[D_104e20].changed = 0;
-                strcpy(D_104c24[D_104e20].name, D_e44dc[i].unknown78);
-                D_104e20++;
-                if (D_104e20 >= 10)
+                tunnelSquares[tunnelSquareCount] = v;
+                tunnelTextures[tunnelSquareCount].changed = 0;
+                strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].finishTexture);
+                tunnelSquareCount++;
+                if (tunnelSquareCount >= 10)
                     fatalError("Too many tunnels!");
-                at.y = sub_3c940(at.z, at.x);
-                sub_39a70(&at, D_e44dc[i].finish, D_e38b4);
-                at.x = D_e44dc[i].to.x;
-                at.z = D_e44dc[i].to.z;
-                at.y = sub_3c940(at.z, at.x);
-                sub_3a710(&at, D_e44dc[i].finish);
+                at.y = groundHeight(at.z, at.x);
+                drawTunnelMouth(&at, tunnelFiles[i].finish, mouthTextures);
+                at.x = tunnelFiles[i].to.x;
+                at.z = tunnelFiles[i].to.z;
+                at.y = groundHeight(at.z, at.x);
+                drawMouthBarrier(&at, tunnelFiles[i].finish);
             }
         }
     }
     viewA = a;
     viewB = b;
     viewC = c;
-    sub_158e0(state);
+    setAmbientLight(state);
 }

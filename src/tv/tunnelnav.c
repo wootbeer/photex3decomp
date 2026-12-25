@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_101360, D_104e20, D_64d8c, D_7ced8, D_7cfd8, D_7cfdc, D_7cfe0;
+extern int tunnelCount, tunnelSquareCount, ceilingFlag, tunnelVisits, cameraBank, cameraHeading, cameraPitch;
 void loadEnemies();
 void loadEnemyState();
 void popMatrix();
@@ -11,49 +11,49 @@ void readTextureAnim();
 void readTunnel();
 void saveEnemies();
 void saveEnemyState();
-void sub_11890();
-void sub_12570();
-void sub_158e0();
-void sub_18b20();
-void sub_1cd00();
-void sub_1d220();
-void sub_1e400();
-void sub_34f70();
-void sub_3c5b0();
-int sub_3c940();
-void sub_3f9c0();
-void sub_3f9f0();
+void resetControls();
+void setShipMatrix();
+void setAmbientLight();
+void drawSkyAt();
+void setCameraMatrix();
+void pushTurnedMatrix();
+void resetObjects();
+void moveShipToTunnelStart();
+void drawGround();
+int groundHeight();
+void leaveTunnelGoal();
+void enterTunnelGoal();
 
-typedef struct { char name[28]; int unknown[2]; } NAMES;
-extern int D_112d54, D_7cb10, D_7cb14, D_7cb18, D_64d48, D_1065f8, D_7cf18, D_7cf1c, D_7cf20, D_64d60;
-extern struct { int unknown[1481]; VEC at; } D_e2de8[];
-extern struct { VEC at, out; int unknown[1481]; } D_e450c[];
-extern int D_e37c8, D_e37cc, D_e37d0, D_e37d4;
-extern char D_e3750[], D_e3778[];
-VEC sub_42160(VEC *, VEC *);
+typedef struct { char name[28]; int counts[2]; } NAMES;
+extern int tunnelNumber, shipPitch, shipBank, shipHeading, inTunnel, currentGoal, lightZ, lightY, lightX, tunnelLength;
+extern struct { int unknown[1481]; VEC at; } tunnelMouthsBase[];
+extern struct { VEC at, out; int unknown[1481]; } tunnels[];
+extern int levelLightX, levelLightY, levelLightZ, levelAmbientLight;
+extern char levelPowerUps[], levelTextureAnims[];
+VEC turnToTunnelAxes(VEC *, VEC *);
 
-typedef struct { int kind; char title[40], names[15][40]; VEC at; int unknown290[56]; } LEVEL;
-extern LEVEL D_e3544, D_1129e4;
-extern int D_e44b4[10];
-typedef struct { int unknown[11], w, h; } MOUTH;
+typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int restOfLevel[56]; } LEVEL;
+extern LEVEL currentLevel, outsideLevel;
+extern int tunnelsFound[10];
+typedef struct { int startOfSection[11], radiusX1, radiusY1; } MOUTH;
 typedef struct {
     char name[48];
-    VEC at, out;
-    int unknown48[16];
+    VEC at, exit;
+    int nameFiles[16];
     MOUTH mouth;
-    char unknownbc[5752];
-    int unknown1734, unknown1738; } TUNNEL;
-extern TUNNEL D_e44dc[];
-extern struct { VEC at; int kind, unknown10[37]; } D_105124[];
+    char sections[5752];
+    int hasExit, ceiling; } TUNNEL;
+extern TUNNEL tunnelFiles[];
+extern struct { VEC at; int kind, unknown10[37]; } goals[];
 
-VEC sub_3e3b0(int, int), unitVectorFloat(VEC *);
-extern VEC D_7cf8c;
+VEC groundNormal(int, int), unitVectorFloat(VEC *);
+extern VEC velocityX;
 typedef struct { int unknown[2], x, y, unknown2[141]; } SECTION;
-extern SECTION D_f2d34[];
+extern SECTION tunnelSections[];
 
 
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
-VEC sub_42160(VEC *from, VEC *to)
+VEC turnToTunnelAxes(VEC *from, VEC *to)
 {
     int m7, cosP, m3;
     VEC d, a;
@@ -62,7 +62,7 @@ VEC sub_42160(VEC *from, VEC *to)
     int m5;
     float len;
 
-    d = sub_3e3b0(to->z, to->x);
+    d = groundNormal(to->z, to->x);
     d.z = -d.z;
     d.x = -d.x;
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
@@ -93,99 +93,99 @@ VEC sub_42160(VEC *from, VEC *to)
     return out;
 }
 
-void sub_42410(void)
+void moveShipIntoTunnel(void)
 {
     VEC from;
     VEC to;
     VEC move;
 
-    from.x = D_7cb04.x;
-    from.y = D_7cb04.y;
-    from.z = D_7cb04.z;
-    to.x = D_e450c[D_112d54].at.x;
-    to.y = D_e450c[D_112d54].at.y;
-    to.z = D_e450c[D_112d54].at.z;
-    move = sub_42160(&from, &to);
-    sub_34f70();
-    D_7cb04.x += move.x;
-    D_7cb04.y += move.y;
-    D_7cb04.z += move.z;
-    D_7cb18 = 0;
-    D_7cb14 = 0;
-    D_7cb10 = 0;
-    sub_12570();
+    from.x = ship.x;
+    from.y = ship.y;
+    from.z = ship.z;
+    to.x = tunnels[tunnelNumber].at.x;
+    to.y = tunnels[tunnelNumber].at.y;
+    to.z = tunnels[tunnelNumber].at.z;
+    move = turnToTunnelAxes(&from, &to);
+    moveShipToTunnelStart();
+    ship.x += move.x;
+    ship.y += move.y;
+    ship.z += move.z;
+    shipHeading = 0;
+    shipBank = 0;
+    shipPitch = 0;
+    setShipMatrix();
 }
 
 /* Flies into a tunnel: what is outside is kept in a file */
-void sub_424e0(int n)
+void enterTunnel(int n)
 {
     LEVEL level;
 
-    D_112d54 = n;
-    D_64d48 = 1;
-    D_7ced8++;
-    D_e44b4[n] = 1;
-    sub_42410();
-    D_1129e4 = D_e3544;
-    strcpy(D_1129e4.names[6], "enemy.sav");
+    tunnelNumber = n;
+    inTunnel = 1;
+    tunnelVisits++;
+    tunnelsFound[n] = 1;
+    moveShipIntoTunnel();
+    outsideLevel = currentLevel;
+    strcpy(outsideLevel.files[6], "enemy.sav");
     saveEnemies("enemy.sav");
     saveEnemyState();
-    readLevel(D_e44dc[n].name, &level);
-    readTunnel(level.names[0], level.names[3], 0);
-    loadEnemies(level.names[6]);
-    readPowerUps(level.names[12]);
-    readTextureAnim(level.names[13]);
-    sub_11890();
-    sub_1e400();
-    sub_3f9f0(D_e44dc[D_112d54].name);
-    D_64d8c = D_e44dc[n].unknown1738;
+    readLevel(tunnelFiles[n].name, &level);
+    readTunnel(level.files[0], level.files[3], 0);
+    loadEnemies(level.files[6]);
+    readPowerUps(level.files[12]);
+    readTextureAnim(level.files[13]);
+    resetControls();
+    resetObjects();
+    enterTunnelGoal(tunnelFiles[tunnelNumber].name);
+    ceilingFlag = tunnelFiles[n].ceiling;
 }
 
 /* Whether the player flies against the slope a tunnel's mouth is in, and not along it */
-int sub_425f0(int n)
+int facesTunnel(int n)
 {
     VEC at, slope, move;
 
-    at.x = D_e450c[n].at.x;
-    at.y = D_e450c[n].at.y;
-    at.z = D_e450c[n].at.z;
-    slope = sub_3e3b0(at.z, at.x);
-    move = unitVectorFloat(&D_7cf8c);
+    at.x = tunnels[n].at.x;
+    at.y = tunnels[n].at.y;
+    at.z = tunnels[n].at.z;
+    slope = groundNormal(at.z, at.x);
+    move = unitVectorFloat(&velocityX);
     return fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z) < -46333;
 }
 
 /* Into the tunnel whose mouth the player flies through, unless there is something else to do first */
-void sub_426a0(void)
+void checkTunnelMouths(void)
 {
     VEC to, at;
     MOUTH *m;
     int i;
     VEC d;
 
-    if (D_105124[D_1065f8].kind == 5)
+    if (goals[currentGoal].kind == 5)
         return;
-    at.x = D_7cb04.x;
-    at.y = D_7cb04.y;
-    at.z = D_7cb04.z;
-    for (i = 0; i < D_101360; i++) {
-        m = &D_e44dc[i].mouth;
-        to.x = D_e450c[i].at.x;
-        to.y = D_e450c[i].at.y;
-        to.z = D_e450c[i].at.z;
-        d = sub_42160(&at, &to);
+    at.x = ship.x;
+    at.y = ship.y;
+    at.z = ship.z;
+    for (i = 0; i < tunnelCount; i++) {
+        m = &tunnelFiles[i].mouth;
+        to.x = tunnels[i].at.x;
+        to.y = tunnels[i].at.y;
+        to.z = tunnels[i].at.z;
+        d = turnToTunnelAxes(&at, &to);
         d.x /= 256;
         d.y /= 256;
         d.z /= 256;
-        if (0 >= d.z && d.z > -256 && abs(d.x) < fixMul(m->w, 46333) && abs(d.y) < fixMul(m->h, 46333)) {
-            if (sub_425f0(i))
-                sub_424e0(i);
+        if (0 >= d.z && d.z > -256 && abs(d.x) < fixMul(m->radiusX1, 46333) && abs(d.y) < fixMul(m->radiusY1, 46333)) {
+            if (facesTunnel(i))
+                enterTunnel(i);
             break;
         }
     }
 }
 
 /* Puts the player outside, at the tunnel's other mouth */
-void sub_42800(void)
+void moveShipOutOfTunnel(void)
 {
     int sinH, heading;
     VEC a;
@@ -199,10 +199,10 @@ void sub_42800(void)
     VEC d;
     int m0, sinB;
 
-    v.x = D_e450c[D_112d54].out.x;
-    v.z = D_e450c[D_112d54].out.z;
-    v.y = sub_3c940(v.z, v.x);
-    d = sub_3e3b0(v.z, v.x);
+    v.x = tunnels[tunnelNumber].out.x;
+    v.z = tunnels[tunnelNumber].out.z;
+    v.y = groundHeight(v.z, v.x);
+    d = groundNormal(v.z, v.x);
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
     heading = atan2(d.x, d.z) / PI * 32768.0;
     pitch = -atan2(d.y, len) / PI * 32768.0;
@@ -221,70 +221,70 @@ void sub_42800(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &D_f2d34[D_64d60 - 1];
-    a.x = (s->x << 8) - D_7cb04.x;
-    a.y = (s->y << 8) - D_7cb04.y;
-    a.z = (D_64d60 << 20) - D_7cb04.z;
-    D_7cb04.x = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
-    D_7cb04.y = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
-    D_7cb04.z = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
-    D_7cb10 += pitch;
-    D_7cb18 += heading;
-    sub_12570();
+    s = &tunnelSections[tunnelLength - 1];
+    a.x = (s->x << 8) - ship.x;
+    a.y = (s->y << 8) - ship.y;
+    a.z = (tunnelLength << 20) - ship.z;
+    ship.x = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
+    ship.y = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
+    ship.z = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
+    shipPitch += pitch;
+    shipHeading += heading;
+    setShipMatrix();
 }
 
 /* Out of the tunnel: the ground's enemies and power-ups come back */
-void sub_42b20(void)
+void leaveTunnel(void)
 {
-    int target = D_1065f8;
+    int target = currentGoal;
 
-    D_64d48 = 4;
-    D_e3544 = D_1129e4;
+    inTunnel = 4;
+    currentLevel = outsideLevel;
     loadEnemies("enemy.sav");
     loadEnemyState();
-    readPowerUps(D_e3750);
-    readTextureAnim(D_e3778);
-    sub_11890();
-    sub_1e400();
-    D_1065f8 = target;
-    sub_42800();
-    D_7cf20 = D_e37c8;
-    D_7cf1c = D_e37cc;
-    D_7cf18 = D_e37d0;
-    sub_158e0(D_e37d4);
+    readPowerUps(levelPowerUps);
+    readTextureAnim(levelTextureAnims);
+    resetControls();
+    resetObjects();
+    currentGoal = target;
+    moveShipOutOfTunnel();
+    lightX = levelLightX;
+    lightY = levelLightY;
+    lightZ = levelLightZ;
+    setAmbientLight(levelAmbientLight);
 }
 
-void sub_42bc0(void)
+void checkTunnelEnd(void)
 {
-    if (D_7cb04.z / 0x100000 >= D_64d60) {
-        sub_42b20();
-        sub_3f9c0();
+    if (ship.z / 0x100000 >= tunnelLength) {
+        leaveTunnel();
+        leaveTunnelGoal();
     }
 }
 
-void sub_42bf0(void)
+void checkTunnels(void)
 {
-    if (D_64d48 == 1) {
-        if (D_7cb04.z / 0x100000 >= D_64d60) {
-            sub_42b20();
-            sub_3f9c0();
+    if (inTunnel == 1) {
+        if (ship.z / 0x100000 >= tunnelLength) {
+            leaveTunnel();
+            leaveTunnelGoal();
         }
     } else
-        sub_426a0();
+        checkTunnelMouths();
 }
 
 /* Draws what is seen of the ground through the tunnel's mouth */
-void sub_42c30(void)
+void drawTunnelExit(void)
 {
     VEC v, d, a;
     float len;
     SECTION *s;
     int pitch, m6, oldX, oldY, oldZ, heading, m2, m3, m4, sinB, m8, m7, m5, sinP, cosP, m1, cosB, m0, sinH, cosH;
 
-    v.x = D_e450c[D_112d54].out.x;
-    v.z = D_e450c[D_112d54].out.z;
-    v.y = sub_3c940(v.z, v.x);
-    d = sub_3e3b0(v.z, v.x);
+    v.x = tunnels[tunnelNumber].out.x;
+    v.z = tunnels[tunnelNumber].out.z;
+    v.y = groundHeight(v.z, v.x);
+    d = groundNormal(v.z, v.x);
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
     heading = atan2(d.x, d.z) / PI * 32768.0;
     pitch = -atan2(d.y, len) / PI * 32768.0;
@@ -303,23 +303,23 @@ void sub_42c30(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &D_f2d34[D_64d60 - 1];
-    a.x = (s->x << 8) - D_7cb04.x;
-    a.y = (s->y << 8) - D_7cb04.y;
-    a.z = (D_64d60 << 20) - D_7cb04.z;
-    oldX = D_7cfe4;
-    oldY = D_7cfe8;
-    oldZ = D_7cfec;
-    D_7cfe4 = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
-    D_7cfe8 = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
-    D_7cfec = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
-    sub_1d220(0, 0, 0, 0, 0, 0);
-    sub_1cd00(pitch + D_7cfe0, D_7cfd8, heading + D_7cfdc);
-    D_104e20 = 0;
-    sub_18b20();
-    sub_3c5b0();
+    s = &tunnelSections[tunnelLength - 1];
+    a.x = (s->x << 8) - ship.x;
+    a.y = (s->y << 8) - ship.y;
+    a.z = (tunnelLength << 20) - ship.z;
+    oldX = eyeX;
+    oldY = eyeY;
+    oldZ = eyeZ;
+    eyeX = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
+    eyeY = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
+    eyeZ = v.z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
+    pushTurnedMatrix(0, 0, 0, 0, 0, 0);
+    setCameraMatrix(pitch + cameraPitch, cameraBank, heading + cameraHeading);
+    tunnelSquareCount = 0;
+    drawSkyAt();
+    drawGround();
     popMatrix();
-    D_7cfe4 = oldX;
-    D_7cfe8 = oldY;
-    D_7cfec = oldZ;
+    eyeX = oldX;
+    eyeY = oldY;
+    eyeZ = oldZ;
 }

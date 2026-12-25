@@ -1,24 +1,24 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cd0, D_64dbc, D_7ceec, D_7cf0c;
+extern int zoom, drawingShadow, textureV, textureU;
 void popMatrix();
 void pushMatrix();
-int sub_107a0();
-int sub_16350();
-int sub_16f30();
-void sub_17270();
-void sub_1cd00();
-void sub_1d220();
-void sub_1e400();
-int sub_3c940();
+int setTexture();
+int drawMaskedFace();
+int drawMixedFace();
+void drawModel();
+void setCameraMatrix();
+void pushTurnedMatrix();
+void resetObjects();
+int groundHeight();
 void worldToView();
 
 /* Something to draw, sorted with the others from far to near. */
 typedef struct {
     VEC at, turn;
     int model;
-    int unknown1c;
+    int size;
     unsigned kind;                  /* 0 a model, 1 a function */
     void (*draw)();
     int argument;
@@ -26,45 +26,45 @@ typedef struct {
     int box[6];
 } OBJECT;
 
-extern int D_64d8c, D_64d48, D_7cfe8, D_67888, D_7cf30, D_7cfe4, D_7cfec;
-extern int D_b46d4, D_b46dc, D_b46e0;
+extern int ceilingFlag, inTunnel, eyeY, skyHeight, hasSky, eyeX, eyeZ;
+extern int shadowCount, cameraColumn, cameraRow;
 extern OBJECT objects[];
-void sub_157c0(void *);
-void sub_15c20(void *);
-int sub_3e650(int);
-int sub_1e500(int x, int y, int z, int size);
+void setModelPlace(void *);
+void drawSubModel(void *);
+int squareNumber(int);
+int inSight(int x, int y, int z, int size);
 
-typedef struct { int unknown[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
-typedef struct { int unknown; VEC at; } CAMERA;
-extern char D_ae3d4[4096];
+typedef struct { int start[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
+typedef struct { int command; VEC at; } CAMERA;
+extern char shadowPicture[4096];
 
 typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
-extern SHADOWED D_af3d4[64];
-typedef struct { int unknown00, count, vertex, flag, unknown10, unknown14, v[4]; } FACE;
-extern struct { int u, v, unknown[6]; } D_69290[4];
-extern char *D_7cfa4;
+extern SHADOWED shadows[64];
+typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
+extern struct { int u, v, unknown[6]; } faceTexture[4];
+extern char *texturePage;
 
-void sub_1e3f0(void)
+void initObjects(void)
 {
 }
 
-void sub_1e400(void)
+void resetObjects(void)
 {
     objectCount = 0;
-    D_b46d4 = 0;
+    shadowCount = 0;
 }
 
-void sub_1e410(OBJECT *o)
+void drawObject(OBJECT *o)
 {
     int at[4], part[8];
 
-    if (D_64d8c || D_64d48 == 1 || D_7cfe8 >= D_67888 || D_67888 >= o->at.y || !D_7cf30) {
+    if (ceilingFlag || inTunnel == 1 || eyeY >= skyHeight || skyHeight >= o->at.y || !hasSky) {
         switch (o->kind) {
         case 0:
             at[1] = o->at.x;
             at[2] = o->at.y;
             at[3] = o->at.z;
-            sub_157c0(at);
+            setModelPlace(at);
             part[2] = o->turn.x;
             part[3] = o->turn.y;
             part[4] = o->turn.z;
@@ -72,7 +72,7 @@ void sub_1e410(OBJECT *o)
             part[6] = 0;
             part[7] = 0;
             part[1] = o->model - (int)part;
-            sub_15c20(part);
+            drawSubModel(part);
             break;
         case 1:
             o->draw(o->argument);
@@ -83,20 +83,20 @@ void sub_1e410(OBJECT *o)
 
 void clearObjects(void)
 {
-    D_b46d4 = 0;
+    shadowCount = 0;
     objectCount = 0;
-    D_b46dc = sub_3e650(D_7cfe4);
-    D_b46e0 = sub_3e650(D_7cfec);
+    cameraColumn = squareNumber(eyeX);
+    cameraRow = squareNumber(eyeZ);
 }
 
-int sub_1e500(int x, int y, int z, int size)
+int inSight(int x, int y, int z, int size)
 {
     int at[4];
     VEC p, v;               /* p is not used, but there is room for it */
 
-    if (D_64d48 != 1) {
-        int x1 = sub_3e650(x), z1 = sub_3e650(z);
-        signed char dx = x1 - D_b46dc, dz = z1 - D_b46e0;
+    if (inTunnel != 1) {
+        int x1 = squareNumber(x), z1 = squareNumber(z);
+        signed char dx = x1 - cameraColumn, dz = z1 - cameraRow;
 
         if (abs(dx) > 5)
             return 2;
@@ -106,7 +106,7 @@ int sub_1e500(int x, int y, int z, int size)
     at[1] = x;
     at[2] = y;
     at[3] = z;
-    sub_157c0(at);
+    setModelPlace(at);
     v.x = v.y = v.z = 0;
     v = viewPoint(&v);
     v.x >>= viewShift;
@@ -129,7 +129,7 @@ void addObject(VEC *at, int model, int size)
 {
     OBJECT *o;
 
-    if (sub_1e500(at[0].x, at[0].y, at[0].z, size) == 1) {
+    if (inSight(at[0].x, at[0].y, at[0].z, size) == 1) {
         o = &objects[objectCount];
         o->at.x = at[0].x;
         o->at.y = at[0].y;
@@ -152,11 +152,11 @@ void addObject(VEC *at, int model, int size)
 }
 
 /* Something with a function to draw it */
-void sub_1e720(void (*draw)(), int argument, VEC *at, int size)
+void addDrawing(void (*draw)(), int argument, VEC *at, int size)
 {
     OBJECT *o;
 
-    if (sub_1e500(at->x, at->y, at->z, size) == 1) {
+    if (inSight(at->x, at->y, at->z, size) == 1) {
         o = &objects[objectCount];
         o->at.x = at->x;
         o->at.y = at->y;
@@ -177,7 +177,7 @@ void sub_1e720(void (*draw)(), int argument, VEC *at, int size)
 }
 
 /* The far ones first */
-void sub_1e7d0(void)
+void sortObjects(void)
 {
     OBJECT t;
     int i, j;
@@ -186,9 +186,9 @@ void sub_1e7d0(void)
 
     p = objects;
     for (i = 0; i < objectCount; i++, p++) {
-        x = (D_7cfe4 << 4) - (p->at.x << 4) >> 4;
-        y = (D_7cfe8 << 4) - (p->at.y << 4) >> 4;
-        z = (D_7cfec << 4) - (p->at.z << 4) >> 4;
+        x = (eyeX << 4) - (p->at.x << 4) >> 4;
+        y = (eyeY << 4) - (p->at.y << 4) >> 4;
+        z = (eyeZ << 4) - (p->at.z << 4) >> 4;
         p->distance = sqrt(x * x + y * y + z * z);
     }
     for (i = 0; i < objectCount - 1; i++)
@@ -201,140 +201,140 @@ void sub_1e7d0(void)
 }
 
 /* Draws the shadow of a model, seen from above */
-void sub_1e920(SHADOW *p)
+void renderShadow(SHADOW *p)
 {
     CAMERA camera;
     int x, y, z, sx, sy, cx, cy, d;
 
-    x = D_7cfe4;
-    y = D_7cfe8;
-    z = D_7cfec;
+    x = eyeX;
+    y = eyeY;
+    z = eyeZ;
     sx = scaleX;
     sy = scaleY;
     cx = centerX;
     cy = centerY;
-    d = D_64cd0;
+    d = zoom;
     pushMatrix();
     scaleX = 0x1f0000;
     scaleY = -0x1f0000;
     centerX = 0x200000;
     centerY = 0x200000;
-    D_64cd0 = 65536;
-    sub_1cd00(0x3fff, 0, 0);
-    D_7cfe4 = 0;
-    D_7cfe8 = p->height;
-    D_7cfec = 0;
+    zoom = 65536;
+    setCameraMatrix(0x3fff, 0, 0);
+    eyeX = 0;
+    eyeY = p->height;
+    eyeZ = 0;
     camera.at.x = 0;
     camera.at.y = 0;
     camera.at.z = 0;
-    sub_157c0(&camera);
-    sub_1d220(p->turn.x, p->turn.y, p->turn.z, 0, 0, 0);
-    D_64dbc = 1;
-    memset(D_ae3d4, 0, 4096);
-    sub_17270(p->model);
-    D_64dbc = 0;
+    setModelPlace(&camera);
+    pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, 0, 0, 0);
+    drawingShadow = 1;
+    memset(shadowPicture, 0, 4096);
+    drawModel(p->model);
+    drawingShadow = 0;
     popMatrix();
     scaleX = sx;
     scaleY = sy;
     centerX = cx;
     centerY = cy;
-    D_64cd0 = d;
-    D_7cfe4 = x;
-    D_7cfe8 = y;
-    D_7cfec = z;
+    zoom = d;
+    eyeX = x;
+    eyeY = y;
+    eyeZ = z;
     popMatrix();
 }
 
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
-void loadShadow(SHADOWED *o)
+void drawShadow(SHADOWED *o)
 {
-    struct { int unknown, loaded; char name[16]; } t;
+    struct { int kind, loaded; char name[16]; } t;
     CAMERA c;
     VEC v;
     FACE f;
     int i, p;
 
     if (airShadowFlag == 2)
-        sub_1e920(o);
+        renderShadow(o);
     c.at.x = o->at.x;
     c.at.y = o->at.y;
     c.at.z = o->at.z;
-    sub_157c0(&c);
+    setModelPlace(&c);
     v.x = o->at.x + o->size / 2;
     v.z = o->at.z + o->size / 2;
-    v.y = sub_3c940(v.z, v.x);
+    v.y = groundHeight(v.z, v.x);
     v.x -= o->at.x;
     v.y -= o->at.y;
     v.z -= o->at.z;
     worldToView(0, &v);
     v.x = o->at.x - o->size / 2;
     v.z = o->at.z + o->size / 2;
-    v.y = sub_3c940(v.z, v.x);
+    v.y = groundHeight(v.z, v.x);
     v.x -= o->at.x;
     v.y -= o->at.y;
     v.z -= o->at.z;
     worldToView(1, &v);
     v.x = o->at.x - o->size / 2;
     v.z = o->at.z - o->size / 2;
-    v.y = sub_3c940(v.z, v.x);
+    v.y = groundHeight(v.z, v.x);
     v.x -= o->at.x;
     v.y -= o->at.y;
     v.z -= o->at.z;
     worldToView(2, &v);
     v.x = o->at.x + o->size / 2;
     v.z = o->at.z - o->size / 2;
-    v.y = sub_3c940(v.z, v.x);
+    v.y = groundHeight(v.z, v.x);
     v.x -= o->at.x;
     v.y -= o->at.y;
     v.z -= o->at.z;
     worldToView(3, &v);
-    D_69290[0].u = 0xfb0000;
-    D_69290[0].v = 0x40000;
-    D_69290[1].u = 0x40000;
-    D_69290[1].v = 0x40000;
-    D_69290[2].u = 0x40000;
-    D_69290[2].v = 0xfb0000;
-    D_69290[3].u = 0xfb0000;
-    D_69290[3].v = 0xfb0000;
+    faceTexture[0].u = 0xfb0000;
+    faceTexture[0].v = 0x40000;
+    faceTexture[1].u = 0x40000;
+    faceTexture[1].v = 0x40000;
+    faceTexture[2].u = 0x40000;
+    faceTexture[2].v = 0xfb0000;
+    faceTexture[3].u = 0xfb0000;
+    faceTexture[3].v = 0xfb0000;
     t.loaded = 0;
     strcpy(t.name, "shadow.raw");
-    sub_107a0(&t);
+    setTexture(&t);
     if (airShadowFlag == 2) {
-        p = D_7cf0c / 65536 + (D_7ceec / 65536 << 8);
+        p = textureU / 65536 + (textureV / 65536 << 8);
         for (i = 0; i < 64; i++) {
-            memcpy(D_7cfa4 + p, D_ae3d4 + i * 64, 64);
+            memcpy(texturePage + p, shadowPicture + i * 64, 64);
             p += 256;
         }
     }
     f.count = 3;
-    f.vertex = 0;
-    f.flag = 65536;
-    f.unknown10 = 0;
-    f.unknown14 = 0;
+    f.normalX = 0;
+    f.normalY = 65536;
+    f.normalZ = 0;
+    f.distance = 0;
     f.v[0] = 0;
     f.v[1] = 1;
     f.v[2] = 2;
     if (airShadowFlag == 2)
-        sub_16f30(&f);
+        drawMixedFace(&f);
     else
-        sub_16350(&f);
+        drawMaskedFace(&f);
     f.v[0] = 0;
     f.v[1] = 3;
     f.v[2] = 2;
     if (airShadowFlag == 2)
-        sub_16f30(&f);
+        drawMixedFace(&f);
     else
-        sub_16350(&f);
+        drawMaskedFace(&f);
 }
 
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
-void sub_1edd0(VEC *at, int size, int model)
+void addShadow(VEC *at, int size, int model)
 {
     VEC p;
     OBJECT *o;
     int i, h, d;
 
-    if (airShadowFlag && D_64d48 != 1 && D_b46d4 < 64) {
+    if (airShadowFlag && inTunnel != 1 && shadowCount < 64) {
         p.x = at->x;
         p.y = at->y;
         p.z = at->z;
@@ -342,7 +342,7 @@ void sub_1edd0(VEC *at, int size, int model)
             p.x += viewA;
             p.y += viewB;
             p.z += viewC;
-            h = sub_3c940(p.z, p.x);
+            h = groundHeight(p.z, p.x);
             if (h > p.y)
                 break;
         }
@@ -351,33 +351,33 @@ void sub_1edd0(VEC *at, int size, int model)
             p.x -= fixMul(viewA, d);
             p.y -= fixMul(viewB, d);
             p.z -= fixMul(viewC, d);
-            if (sub_1e500(p.x, p.y, p.z, size) == 1) {
+            if (inSight(p.x, p.y, p.z, size) == 1) {
                 o = &objects[objectCount];
                 o->at.x = p.x;
                 o->at.y = p.y;
                 o->at.z = p.z;
                 o->kind = 1;
-                o->draw = loadShadow;
-                o->unknown1c = size;
+                o->draw = drawShadow;
+                o->size = size;
                 o->box[0] = -size;
                 o->box[1] = -size;
                 o->box[2] = -size;
                 o->box[3] = size;
                 o->box[4] = size;
                 o->box[5] = size;
-                o->argument = (int)&D_af3d4[D_b46d4];
-                D_af3d4[D_b46d4].at.x = p.x;
-                D_af3d4[D_b46d4].at.y = p.y;
-                D_af3d4[D_b46d4].at.z = p.z;
-                D_af3d4[D_b46d4].size = size;
-                D_af3d4[D_b46d4].from.x = at[0].x;
-                D_af3d4[D_b46d4].from.y = at[0].y;
-                D_af3d4[D_b46d4].from.z = at[0].z;
-                D_af3d4[D_b46d4].turn.x = at[1].x;
-                D_af3d4[D_b46d4].turn.y = at[1].y;
-                D_af3d4[D_b46d4].turn.z = at[1].z;
-                D_af3d4[D_b46d4].model = model;
-                D_b46d4++;
+                o->argument = (int)&shadows[shadowCount];
+                shadows[shadowCount].at.x = p.x;
+                shadows[shadowCount].at.y = p.y;
+                shadows[shadowCount].at.z = p.z;
+                shadows[shadowCount].size = size;
+                shadows[shadowCount].from.x = at[0].x;
+                shadows[shadowCount].from.y = at[0].y;
+                shadows[shadowCount].from.z = at[0].z;
+                shadows[shadowCount].turn.x = at[1].x;
+                shadows[shadowCount].turn.y = at[1].y;
+                shadows[shadowCount].turn.z = at[1].z;
+                shadows[shadowCount].model = model;
+                shadowCount++;
                 objectCount++;
                 if (objectCount > 256)
                     fatalError("FATAL! Too many objects!");

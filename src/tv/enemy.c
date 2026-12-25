@@ -1,132 +1,132 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1065f8, D_64d40, D_64d48, D_64d60, D_64d8c, D_67888, D_6815c, D_68160, D_68164, D_7cb18, D_7cb28,
-    D_7cb34, D_7cb40, D_7ced4, D_7cedc, D_7cef4, D_7cef8, D_7cf8c, D_7cf90, D_7cf94, D_7cfdc, D_db054, D_db058,
-    D_db05c, D_db060, D_db064;
+extern int currentGoal, briefing, inTunnel, tunnelLength, ceilingFlag, skyHeight, enemyModelCount, spawnClock, spawnType, shipHeading, shipForwardX,
+    shipForwardY, shipForwardZ, netGame, airKills, greenKills, groundKills, velocityX, velocityY, velocityZ, cameraHeading, targetsLeft, levelEnemyCount,
+    liveEnemyCount, enemyCount, enemyTypeCount;
 int playSoundAt();
-int sub_19070();
-int sub_19860();
-int sub_1bd70();
-void sub_1c0b0();
-void sub_1c5a0();
-void sub_1c8a0();
-void sub_22c70();
-int sub_3c940();
-int sub_3cad0();
-void sub_401f0();
-void sub_40550();
-void sub_40ae0();
-void sub_4ee60();
-int sub_29290();
-int sub_29370();
+int addShot();
+int startExplosion();
+int throwBomb();
+void addPart();
+void addPuff();
+void explodeSmall();
+void freeEnemyModels();
+int groundHeight();
+int ceilingHeight();
+void dropPowerUp();
+void freeModel();
+void drawModelAlone();
+void sendEnemyHealth();
+int hitEnemies();
+int addEnemy();
 
 typedef struct {
-    int *dead, *model;
-    int size, behaviour;
-    int unknown10, height, unknown18[3];
-    char deadName[32], name[32];
-    int frame;                          /* or speed */
-    int turnSpeed, period, shot;
+    int *simpleModel, *complexModel;
+    int hitRadius, logic;
+    int groundX, groundY, groundZ, unused1c, unused20;
+    char simpleName[32], complexName[32];
+    int thrustSpeed;                          /* or speed */
+    int rotationSpeed, fireSpeed, fireStrength;
     VEC low, high;
-    VEC tip;
-    int unknown98;
-    VEC reachAll;
-    int unknowna8[10];
-    VEC reach301;
-    int shape, unknowne0, spawns, chance, item, unknownf0[40], hasGun, gun, unknown198[7], hasVertex, vertex[8], reach[8], reachFar, reachNear, twoShots, unknown204[2], spread, shotModel, shotReach, shotSpeed;
-    char sound[20], call[20];
+    VEC middle;
+    int modelRadius;
+    VEC hitBox;
+    int simpleBox[10];
+    VEC ruinHitBox;
+    int weaponType, showOnBriefing, randomGenerate, powerUpChance, powerUpType, description[40], gunCount, gunCorners, moreGunCorners[7], hitCount, hitCorners[8], hitRadii[8], attackDistance, retreatDistance, isBoss, unused204[2], fireSpread, secondWeapon, secondWeaponDistance, fireVelocity;
+    char fireSound[20], yellSound[20];
 } ENEMYTYPE;
 
 typedef struct {
     VEC at;
     int pitch, bank, heading;
     int type, health;
-    int isNear, unknown24;
+    int showComplex, startHealth;
     VEC spin, target, aim;
-    VEC home;
-    VEC homeTurn;
-    int state, clock, turn, time, moreSpeed, moreTurn, distance, unknown80, alive;
+    VEC gunAt;
+    VEC gunTurn;
+    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, alive;
     int m[9];
     int spread, shotClock;
 } ENEMY;
 
-extern struct { char name[16]; int *model; } D_bd3c4[];
-extern ENEMYTYPE *D_68154;
-extern ENEMY *D_68158, *D_bd7ac[];
+extern struct { char name[16]; int *model; } enemyModels[];
+extern ENEMYTYPE *enemyTypes;
+extern ENEMY *enemies, *liveEnemies[];
 
-typedef struct { VEC at, turn; int *model, size, kind, unknown24[3]; VEC low, high; } OBJECT;
+typedef struct { VEC at, turn; int *model, size, kind, drawData[3]; VEC low, high; } OBJECT;
 extern OBJECT objects[];
 
-typedef struct { int x, y, x2, y2, unknown[141]; } SECTION;
-extern SECTION D_f2d34[];
-VEC sub_34ee0(SECTION *);
+typedef struct { int x, y, x2, y2, restOfSection[141]; } SECTION;
+extern SECTION tunnelSections[];
+VEC sectionMiddle(SECTION *);
 
-typedef struct { VEC at; int unknown[13]; } PLACE;
-typedef struct { VEC at; int pitch, bank, heading, unknown18; int m[9]; } AIMED;
-typedef struct { int unknown[13]; } BOX;
-BOX readModelVertices(int *);
-extern struct { int kind, unknown[40]; } D_105130[];
-extern int D_68168[5], D_6817c[5];
-void sub_1edd0();
-void sub_28610(ENEMY *e);
+typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
+typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } AIMED;
+typedef struct { int limits[13]; } BOX;
+BOX measureModel(int *);
+extern struct { int kind, unknown[40]; } missionGoals[];
+extern int enemySpreadPitch[5], enemySpreadHeading[5];
+void addShadow();
+void runEnemyLogic(ENEMY *e);
 
-void sub_22c60(void)
+void initEnemies(void)
 {
 }
 
-void sub_22c70(void)
+void freeEnemyModels(void)
 {
     int i;
 
-    for (i = 0; i < D_6815c; i++) {
-        sub_40550(D_bd3c4[i].model);
-        D_bd3c4[i].model = 0;
-        D_bd3c4[i].name[0] = 0;
+    for (i = 0; i < enemyModelCount; i++) {
+        freeModel(enemyModels[i].model);
+        enemyModels[i].model = 0;
+        enemyModels[i].name[0] = 0;
     }
-    D_6815c = 0;
+    enemyModelCount = 0;
 }
 
 int *modelIndex(char *name)
 {
     int i, found = -1;
 
-    for (i = 0; i < D_6815c; i++)
-        if (strcmp(name, D_bd3c4[i].name) == 0) {
+    for (i = 0; i < enemyModelCount; i++)
+        if (strcmp(name, enemyModels[i].name) == 0) {
             found = i;
             break;
         }
     if (found == -1) {
-        found = D_6815c;
-        D_6815c++;
-        D_bd3c4[found].model = loadModel(name);
-        if (D_6815c >= 50)
+        found = enemyModelCount;
+        enemyModelCount++;
+        enemyModels[found].model = loadModel(name);
+        if (enemyModelCount >= 50)
             fatalError("Too many models!");
-        strcpy(D_bd3c4[found].name, name);
+        strcpy(enemyModels[found].name, name);
     }
-    return D_bd3c4[found].model;
+    return enemyModels[found].model;
 }
 
-void sub_22d90(void)
+void loadEnemyModels(void)
 {
     int i;
 
-    for (i = 0; i < D_db064; i++) {
-        D_68154[i].model = modelIndex(D_68154[i].name);
-        D_68154[i].dead = modelIndex(D_68154[i].deadName);
+    for (i = 0; i < enemyTypeCount; i++) {
+        enemyTypes[i].complexModel = modelIndex(enemyTypes[i].complexName);
+        enemyTypes[i].simpleModel = modelIndex(enemyTypes[i].simpleName);
     }
 }
 
 /* The enemies' sizes, from their models */
-void sub_22df0(void)
+void measureEnemies(void)
 {
     int i;
 
-    for (i = 0; i < D_db064; i++) {
-        *(BOX *)&D_68154[i].low = readModelVertices(D_68154[i].model);
-        *(BOX *)&D_68154[i].unknowna8 = readModelVertices(D_68154[i].dead);
-        D_68154[i].size = D_68154[i].unknown98;
-        switch (D_68154[i].behaviour) {
+    for (i = 0; i < enemyTypeCount; i++) {
+        *(BOX *)&enemyTypes[i].low = measureModel(enemyTypes[i].complexModel);
+        *(BOX *)&enemyTypes[i].simpleBox = measureModel(enemyTypes[i].simpleModel);
+        enemyTypes[i].hitRadius = enemyTypes[i].modelRadius;
+        switch (enemyTypes[i].logic) {
         case 0:
         case 9:
         case 12:
@@ -146,47 +146,47 @@ void sub_22df0(void)
         case 42:
             break;
         case 6:
-            D_68154[i].reachAll.x = D_68154[i].high.x;
-            D_68154[i].reachAll.y = D_68154[i].high.y;
-            D_68154[i].reachAll.z = D_68154[i].high.z;
+            enemyTypes[i].hitBox.x = enemyTypes[i].high.x;
+            enemyTypes[i].hitBox.y = enemyTypes[i].high.y;
+            enemyTypes[i].hitBox.z = enemyTypes[i].high.z;
             break;
         default:
-            D_68154[i].reachAll.z = D_68154[i].reachAll.y = D_68154[i].reachAll.x = D_68154[i].unknown98;
+            enemyTypes[i].hitBox.z = enemyTypes[i].hitBox.y = enemyTypes[i].hitBox.x = enemyTypes[i].modelRadius;
         }
     }
 }
 
 /* An enemy at its start */
-void sub_22f20(ENEMY *e, int n)
+void resetEnemy(ENEMY *e, int n)
 {
     e->state = 0;
     e->clock = rand() & 65535;
     e->turn = rand() & 65535;
     e->time = rand() & 65535;
-    e->isNear = 1;
-    e->at.x += D_68154[e->type].unknown10;
-    e->at.y += D_68154[e->type].height;
-    e->at.z += D_68154[e->type].unknown18[0];
+    e->showComplex = 1;
+    e->at.x += enemyTypes[e->type].groundX;
+    e->at.y += enemyTypes[e->type].groundY;
+    e->at.z += enemyTypes[e->type].groundZ;
     e->spin.x = 0;
     e->spin.y = 0;
     e->spin.z = 0;
-    e->home.x = 0;
-    e->home.y = 0;
-    e->home.z = 0;
-    e->homeTurn.x = 0;
-    e->homeTurn.y = 0;
-    e->homeTurn.z = 0;
-    e->unknown24 = e->health;
-    e->moreTurn = e->moreSpeed = n << 30 >> 16;
-    e->unknown80 = n & 3;
+    e->gunAt.x = 0;
+    e->gunAt.y = 0;
+    e->gunAt.z = 0;
+    e->gunTurn.x = 0;
+    e->gunTurn.y = 0;
+    e->gunTurn.z = 0;
+    e->startHealth = e->health;
+    e->extraTurn = e->extraSpeed = n << 30 >> 16;
+    e->hash = n & 3;
     e->spread = 0;
     e->shotClock = 0;
-    switch (D_68154[e->type].behaviour) {
+    switch (enemyTypes[e->type].logic) {
     case 2:
     case 4:
     case 7:
     case 8:
-        e->at.y += D_68154[e->type].unknown98 / 2;
+        e->at.y += enemyTypes[e->type].modelRadius / 2;
         break;
     }
 }
@@ -198,117 +198,117 @@ void loadEnemies(char *name)
     int dummy, i, j, c;
     FILE *f;
 
-    sub_22c70();
+    freeEnemyModels();
     if (strcmp(name, "enemy.sav") == 0)
         f = fopen(name, "rt");
     else
         f = openFile("data", name, "rt");
     if (!f)
         fatalError("Unable to open enemy description file");
-    fscanf(f, "%d\n", &D_db064);
-    if (D_db064 > 50)
+    fscanf(f, "%d\n", &enemyTypeCount);
+    if (enemyTypeCount > 50)
         fatalError("Too many enemy defs");
-    for (i = 0; i < D_db064; i++) {
-        if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &D_68154[i].behaviour, &D_68154[i].unknown18[1], &D_68154[i].size, &D_68154[i].unknown10, &D_68154[i].height, &D_68154[i].unknown18[0], names) != 7)
+    for (i = 0; i < enemyTypeCount; i++) {
+        if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &enemyTypes[i].logic, &enemyTypes[i].unused1c, &enemyTypes[i].hitRadius, &enemyTypes[i].groundX, &enemyTypes[i].groundY, &enemyTypes[i].groundZ, names) != 7)
             fatalError("Out of sync enemy 1!");
-        D_68154[i].shape = 0;
-        fscanf(f, "%d,%d,%d,%d,%d\n", &D_68154[i].frame, &D_68154[i].turnSpeed, &D_68154[i].period, &D_68154[i].shot, &D_68154[i].shape);
-        fscanf(f, "%d,%d,%d,%d\n", &D_68154[i].unknowne0, &D_68154[i].spawns, &D_68154[i].chance, &D_68154[i].item);
+        enemyTypes[i].weaponType = 0;
+        fscanf(f, "%d,%d,%d,%d,%d\n", &enemyTypes[i].thrustSpeed, &enemyTypes[i].rotationSpeed, &enemyTypes[i].fireSpeed, &enemyTypes[i].fireStrength, &enemyTypes[i].weaponType);
+        fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].showOnBriefing, &enemyTypes[i].randomGenerate, &enemyTypes[i].powerUpChance, &enemyTypes[i].powerUpType);
         fgets(s, 159, f);
-        sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d", &D_68154[i].hasGun, &D_68154[i].gun, &D_68154[i].unknown198[0], &D_68154[i].unknown198[1], &D_68154[i].unknown198[2], &D_68154[i].unknown198[3], &D_68154[i].unknown198[4], &D_68154[i].unknown198[5], &D_68154[i].unknown198[6]);
+        sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d", &enemyTypes[i].gunCount, &enemyTypes[i].gunCorners, &enemyTypes[i].moreGunCorners[0], &enemyTypes[i].moreGunCorners[1], &enemyTypes[i].moreGunCorners[2], &enemyTypes[i].moreGunCorners[3], &enemyTypes[i].moreGunCorners[4], &enemyTypes[i].moreGunCorners[5], &enemyTypes[i].moreGunCorners[6]);
         c = getc(f);
         ungetc(c, f);
         if (c == ';') {
             fgets(s, 159, f);
             fgets(s, 159, f);
-            sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &D_68154[i].hasVertex, &D_68154[i].vertex[0], &D_68154[i].reach[0], &D_68154[i].vertex[1], &D_68154[i].reach[1], &D_68154[i].vertex[2], &D_68154[i].reach[2], &D_68154[i].vertex[3], &D_68154[i].reach[3], &D_68154[i].vertex[3], &D_68154[i].reach[4], &D_68154[i].vertex[3], &D_68154[i].reach[5], &D_68154[i].vertex[3], &D_68154[i].reach[6], &D_68154[i].vertex[3], &D_68154[i].reach[7]);
+            sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &enemyTypes[i].hitCount, &enemyTypes[i].hitCorners[0], &enemyTypes[i].hitRadii[0], &enemyTypes[i].hitCorners[1], &enemyTypes[i].hitRadii[1], &enemyTypes[i].hitCorners[2], &enemyTypes[i].hitRadii[2], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[3], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[4], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[5], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[6], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[7]);
         } else {
-            D_68154[i].hasVertex = 0;
+            enemyTypes[i].hitCount = 0;
             for (j = 0; j < 4; j++) {
-                D_68154[i].vertex[j] = 0;
-                D_68154[i].reach[j] = 0;
+                enemyTypes[i].hitCorners[j] = 0;
+                enemyTypes[i].hitRadii[j] = 0;
             }
         }
         c = getc(f);
         ungetc(c, f);
         if (c == '!') {
             fgets(s, 79, f);
-            fscanf(f, "%d,%d,%d,%d\n", &D_68154[i].reachFar, &D_68154[i].reachNear, &D_68154[i].twoShots, &dummy);
+            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].attackDistance, &enemyTypes[i].retreatDistance, &enemyTypes[i].isBoss, &dummy);
         } else {
-            D_68154[i].reachFar = 32;
-            D_68154[i].reachNear = 16;
+            enemyTypes[i].attackDistance = 32;
+            enemyTypes[i].retreatDistance = 16;
         }
-        fgets((char *)D_68154[i].unknownf0, 160, f);
+        fgets((char *)enemyTypes[i].description, 160, f);
         c = getc(f);
         ungetc(c, f);
         if (c == '#') {
             fgets(s, 79, f);
-            fscanf(f, "%d,%d,%d,%d\n", &D_68154[i].spread, &D_68154[i].shotModel, &D_68154[i].shotReach, &D_68154[i].shotSpeed);
+            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].fireSpread, &enemyTypes[i].secondWeapon, &enemyTypes[i].secondWeaponDistance, &enemyTypes[i].fireVelocity);
         } else {
-            D_68154[i].spread = 0;
-            D_68154[i].shotModel = 0;
-            D_68154[i].shotReach = 0;
-            D_68154[i].shotSpeed = D_68154[i].frame * 2;
+            enemyTypes[i].fireSpread = 0;
+            enemyTypes[i].secondWeapon = 0;
+            enemyTypes[i].secondWeaponDistance = 0;
+            enemyTypes[i].fireVelocity = enemyTypes[i].thrustSpeed * 2;
         }
         c = getc(f);
         ungetc(c, f);
         if (c == '%') {
             fgets(s, 79, f);
-            fscanf(f, "%s\n", D_68154[i].sound);
-            fscanf(f, "%s\n", D_68154[i].call);
-            if (strcmp(D_68154[i].sound, "null") == 0)
-                D_68154[i].sound[0] = 0;
-            if (strcmp(D_68154[i].call, "null") == 0)
-                D_68154[i].call[0] = 0;
+            fscanf(f, "%s\n", enemyTypes[i].fireSound);
+            fscanf(f, "%s\n", enemyTypes[i].yellSound);
+            if (strcmp(enemyTypes[i].fireSound, "null") == 0)
+                enemyTypes[i].fireSound[0] = 0;
+            if (strcmp(enemyTypes[i].yellSound, "null") == 0)
+                enemyTypes[i].yellSound[0] = 0;
         } else {
-            D_68154[i].sound[0] = 0;
-            D_68154[i].call[0] = 0;
+            enemyTypes[i].fireSound[0] = 0;
+            enemyTypes[i].yellSound[0] = 0;
         }
-        j = strlen((char *)D_68154[i].unknownf0);
+        j = strlen((char *)enemyTypes[i].description);
         if (j < 1)
             fatalError("Hose enemy crlf");
-        ((char *)D_68154[i].unknownf0)[j - 1] = 0;
+        ((char *)enemyTypes[i].description)[j - 1] = 0;
         for (j = 0; j < strlen(names); j++)
             if ((int)names[j] == ',')
                 break;
         names[j] = 0;
         j++;
-        strcpy(D_68154[i].deadName, names + j);
-        strcpy(D_68154[i].name, names);
-        D_68154[i].unknown18[2] = 0;
+        strcpy(enemyTypes[i].simpleName, names + j);
+        strcpy(enemyTypes[i].complexName, names);
+        enemyTypes[i].unused20 = 0;
     }
-    sub_22d90();
-    fscanf(f, "%d\n", &D_db060);
-    if (D_db060 > 500)
+    loadEnemyModels();
+    fscanf(f, "%d\n", &enemyCount);
+    if (enemyCount > 500)
         fatalError("Too many enemies!");
-    for (i = 0; i < D_db060; i++) {
-        D_68158[i].pitch = 0;
-        D_68158[i].bank = 0;
-        D_68158[i].heading = 0;
-        fscanf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", &D_68158[i].type, &D_68158[i].health, &D_68158[i].at.x, &D_68158[i].at.y,
-            &D_68158[i].at.z, &D_68158[i].pitch, &D_68158[i].bank, &D_68158[i].heading);
-        D_68158[i].at.x = D_68158[i].at.x << 4 >> 4;
-        D_68158[i].at.z = D_68158[i].at.z << 4 >> 4;
-        if (D_64d48 != 1)
-            D_68158[i].at.y = sub_3c940(D_68158[i].at.z, D_68158[i].at.x);
+    for (i = 0; i < enemyCount; i++) {
+        enemies[i].pitch = 0;
+        enemies[i].bank = 0;
+        enemies[i].heading = 0;
+        fscanf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", &enemies[i].type, &enemies[i].health, &enemies[i].at.x, &enemies[i].at.y,
+            &enemies[i].at.z, &enemies[i].pitch, &enemies[i].bank, &enemies[i].heading);
+        enemies[i].at.x = enemies[i].at.x << 4 >> 4;
+        enemies[i].at.z = enemies[i].at.z << 4 >> 4;
+        if (inTunnel != 1)
+            enemies[i].at.y = groundHeight(enemies[i].at.z, enemies[i].at.x);
         if (difficulty == 2)
-            D_68158[i].health = D_68158[i].health * 3 / 2;
+            enemies[i].health = enemies[i].health * 3 / 2;
         if (difficulty == 3)
-            D_68158[i].health *= 2;
+            enemies[i].health *= 2;
     }
     fclose(f);
-    sub_22df0();
-    for (i = 0; i < D_db060; i++)
-        sub_22f20(&D_68158[i], i);
-    for (i = 0; i < D_db064; i++) {
-        sub_40ae0(D_68154[i].model);
-        sub_40ae0(D_68154[i].dead);
+    measureEnemies();
+    for (i = 0; i < enemyCount; i++)
+        resetEnemy(&enemies[i], i);
+    for (i = 0; i < enemyTypeCount; i++) {
+        drawModelAlone(enemyTypes[i].complexModel);
+        drawModelAlone(enemyTypes[i].simpleModel);
     }
     if (difficulty < 2)
-        D_68160 = -0x40000;
+        spawnClock = -0x40000;
     else
-        D_68160 = -0x20000;
-    D_db058 = D_db060;
+        spawnClock = -0x20000;
+    levelEnemyCount = enemyCount;
 }
 
 void saveEnemies(char *name)
@@ -322,35 +322,35 @@ void saveEnemies(char *name)
         f = openFile("data", name, "wt");
     if (!f)
         fatalError("Cannot save enemy!");
-    fprintf(f, "%d\n", D_db064);
-    for (i = 0; i < D_db064; i++) {
-        fprintf(f, "%d,%d,%d,%d,%d,%d,%s,%s\n", D_68154[i].behaviour, D_68154[i].unknown18[1], D_68154[i].size, D_68154[i].unknown10, D_68154[i].height, D_68154[i].unknown18[0], D_68154[i].name, D_68154[i].deadName);
-        fprintf(f, "%d,%d,%d,%d,%d\n", D_68154[i].frame, D_68154[i].turnSpeed, D_68154[i].period, D_68154[i].shot, D_68154[i].shape);
-        fprintf(f, "%d,%d,%d,%d\n", D_68154[i].unknowne0, D_68154[i].spawns, D_68154[i].chance, D_68154[i].item);
-        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d\n", D_68154[i].hasGun, D_68154[i].gun, D_68154[i].unknown198[0], D_68154[i].unknown198[1], D_68154[i].unknown198[2], D_68154[i].unknown198[3], D_68154[i].unknown198[4], D_68154[i].unknown198[5], D_68154[i].unknown198[6]);
+    fprintf(f, "%d\n", enemyTypeCount);
+    for (i = 0; i < enemyTypeCount; i++) {
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%s,%s\n", enemyTypes[i].logic, enemyTypes[i].unused1c, enemyTypes[i].hitRadius, enemyTypes[i].groundX, enemyTypes[i].groundY, enemyTypes[i].groundZ, enemyTypes[i].complexName, enemyTypes[i].simpleName);
+        fprintf(f, "%d,%d,%d,%d,%d\n", enemyTypes[i].thrustSpeed, enemyTypes[i].rotationSpeed, enemyTypes[i].fireSpeed, enemyTypes[i].fireStrength, enemyTypes[i].weaponType);
+        fprintf(f, "%d,%d,%d,%d\n", enemyTypes[i].showOnBriefing, enemyTypes[i].randomGenerate, enemyTypes[i].powerUpChance, enemyTypes[i].powerUpType);
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d\n", enemyTypes[i].gunCount, enemyTypes[i].gunCorners, enemyTypes[i].moreGunCorners[0], enemyTypes[i].moreGunCorners[1], enemyTypes[i].moreGunCorners[2], enemyTypes[i].moreGunCorners[3], enemyTypes[i].moreGunCorners[4], enemyTypes[i].moreGunCorners[5], enemyTypes[i].moreGunCorners[6]);
         fprintf(f, ";NewHit\n");
-        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", D_68154[i].hasVertex, D_68154[i].vertex[0], D_68154[i].reach[0], D_68154[i].vertex[1], D_68154[i].reach[1], D_68154[i].vertex[2], D_68154[i].reach[2], D_68154[i].vertex[3], D_68154[i].reach[3], D_68154[i].vertex[3], D_68154[i].reach[3], D_68154[i].vertex[3], D_68154[i].reach[4], D_68154[i].vertex[3], D_68154[i].reach[5], D_68154[i].vertex[3], D_68154[i].reach[6], D_68154[i].vertex[3], D_68154[i].reach[7]);
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", enemyTypes[i].hitCount, enemyTypes[i].hitCorners[0], enemyTypes[i].hitRadii[0], enemyTypes[i].hitCorners[1], enemyTypes[i].hitRadii[1], enemyTypes[i].hitCorners[2], enemyTypes[i].hitRadii[2], enemyTypes[i].hitCorners[3], enemyTypes[i].hitRadii[3], enemyTypes[i].hitCorners[3], enemyTypes[i].hitRadii[3], enemyTypes[i].hitCorners[3], enemyTypes[i].hitRadii[4], enemyTypes[i].hitCorners[3], enemyTypes[i].hitRadii[5], enemyTypes[i].hitCorners[3], enemyTypes[i].hitRadii[6], enemyTypes[i].hitCorners[3], enemyTypes[i].hitRadii[7]);
         fprintf(f, "!NewAtakRet\n");
-        fprintf(f, "%d,%d,%d,0\n", D_68154[i].reachFar, D_68154[i].reachNear, D_68154[i].twoShots);
-        fprintf(f, "%s\n", (char *)D_68154[i].unknownf0);
+        fprintf(f, "%d,%d,%d,0\n", enemyTypes[i].attackDistance, enemyTypes[i].retreatDistance, enemyTypes[i].isBoss);
+        fprintf(f, "%s\n", (char *)enemyTypes[i].description);
         fprintf(f, "#New2ndweapon\n");
-        fprintf(f, "%d,%d,%d,%d\n", D_68154[i].spread, D_68154[i].shotModel, D_68154[i].shotReach, D_68154[i].shotSpeed);
+        fprintf(f, "%d,%d,%d,%d\n", enemyTypes[i].fireSpread, enemyTypes[i].secondWeapon, enemyTypes[i].secondWeaponDistance, enemyTypes[i].fireVelocity);
         fprintf(f, "%%SFX\n");
-        if (D_68154[i].sound[0])
-            fprintf(f, "%s\n", D_68154[i].sound);
+        if (enemyTypes[i].fireSound[0])
+            fprintf(f, "%s\n", enemyTypes[i].fireSound);
         else
             fprintf(f, "null\n");
-        if (D_68154[i].call[0])
-            fprintf(f, "%s\n", D_68154[i].call);
+        if (enemyTypes[i].yellSound[0])
+            fprintf(f, "%s\n", enemyTypes[i].yellSound);
         else
             fprintf(f, "null\n");
     }
-    fprintf(f, "%d\n", D_db060);
-    for (i = 0; i < D_db060; i++) {
-        x = D_68158[i].at.x - D_68154[D_68158[i].type].unknown10;
-        y = D_68158[i].at.y - D_68154[D_68158[i].type].height;
-        z = D_68158[i].at.z - D_68154[D_68158[i].type].unknown18[0];
-        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", D_68158[i].type, D_68158[i].health, x, y, z, D_68158[i].pitch, D_68158[i].bank, D_68158[i].heading);
+    fprintf(f, "%d\n", enemyCount);
+    for (i = 0; i < enemyCount; i++) {
+        x = enemies[i].at.x - enemyTypes[enemies[i].type].groundX;
+        y = enemies[i].at.y - enemyTypes[enemies[i].type].groundY;
+        z = enemies[i].at.z - enemyTypes[enemies[i].type].groundZ;
+        fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", enemies[i].type, enemies[i].health, x, y, z, enemies[i].pitch, enemies[i].bank, enemies[i].heading);
     }
     fclose(f);
 }
@@ -362,8 +362,8 @@ void saveEnemyState(void)
 
     if (!f)
         fatalError("Unable to save enemy state");
-    for (i = 0; i < D_db060; i++)
-        fprintf(f, "%d\n", D_68158[i].state);
+    for (i = 0; i < enemyCount; i++)
+        fprintf(f, "%d\n", enemies[i].state);
     fclose(f);
 }
 
@@ -374,131 +374,131 @@ void loadEnemyState(void)
 
     if (!f)
         fatalError("Unable to load enemy state");
-    for (i = 0; i < D_db060; i++)
-        fscanf(f, "%d\n", &D_68158[i].state);
+    for (i = 0; i < enemyCount; i++)
+        fscanf(f, "%d\n", &enemies[i].state);
     fclose(f);
 }
 
 /* Counts the enemies that have to be destroyed */
-void sub_23d70(ENEMY *e)
+void countTarget(ENEMY *e)
 {
-    switch (D_68154[e->type].behaviour) {
+    switch (enemyTypes[e->type].logic) {
     case 1: case 2: case 4: case 7: case 8: case 10: case 11: case 14: case 32: case 35: case 38: case 39:
-        D_db054++;
+        targetsLeft++;
     }
 }
 
-void sub_23de0(void)
+void resetSpawner(void)
 {
     if (difficulty < 2)
-        D_68160 = -262144;
+        spawnClock = -262144;
     else
-        D_68160 = -131072;
-    D_db058 = D_db060;
+        spawnClock = -131072;
+    levelEnemyCount = enemyCount;
 }
 
 /* Brings new enemies near the player */
-void sub_23e20(void)
+void spawnEnemies(void)
 {
     ENEMY *from = 0;
     int i, n, kind, y, angle;
 
-    if (D_64d48 == 1 || D_64d8c)
+    if (inTunnel == 1 || ceilingFlag)
         return;
     switch (difficulty) {
     case 0:
         return;
     case 1:
-        if (D_db054 > 1)
+        if (targetsLeft > 1)
             return;
         break;
     case 2:
-        if (D_db054 > 2)
+        if (targetsLeft > 2)
             return;
         break;
     case 3:
-        if (D_db054 > 4)
+        if (targetsLeft > 4)
             return;
         break;
     }
-    D_68160 += frameTime / 4;
-    if (D_68160 >= 65536) {
-        D_68160 -= 65536;
+    spawnClock += frameTime / 4;
+    if (spawnClock >= 65536) {
+        spawnClock -= 65536;
         kind = -1;
-        for (i = 0; i < D_db064; i++)
-            if (D_68154[i].spawns) {
+        for (i = 0; i < enemyTypeCount; i++)
+            if (enemyTypes[i].randomGenerate) {
                 kind = i;
                 break;
             }
         if (kind == -1)
             return;
-        for (i = 0; i < D_db064; i++) {
-            D_68164++;
-            if (D_68164 >= D_db064)
-                D_68164 = 0;
-            if (D_68154[D_68164].spawns) {
-                kind = D_68164;
+        for (i = 0; i < enemyTypeCount; i++) {
+            spawnType++;
+            if (spawnType >= enemyTypeCount)
+                spawnType = 0;
+            if (enemyTypes[spawnType].randomGenerate) {
+                kind = spawnType;
                 break;
             }
         }
         if (kind == -1)
             fatalError("Hosed spawner");
-        for (i = 0; i < D_db060; i++)
-            if (D_68158[i].type == kind) {
-                from = &D_68158[i];
+        for (i = 0; i < enemyCount; i++)
+            if (enemies[i].type == kind) {
+                from = &enemies[i];
                 break;
             }
         if (!from)
             fatalError("Unable to find a spawn copycat!");
         n = -1;
-        for (i = D_db058; i < D_db060; i++)
-            if (!D_68158[i].health) {
+        for (i = levelEnemyCount; i < enemyCount; i++)
+            if (!enemies[i].health) {
                 n = i;
                 break;
             }
         if (n == -1) {
-            if (D_db060 >= 499)
+            if (enemyCount >= 499)
                 return;
-            n = D_db060;
-            D_db060++;
+            n = enemyCount;
+            enemyCount++;
         }
-        D_68158[n] = *from;
-        sub_22f20(&D_68158[n], n);
-        y = sub_3c940(D_7cb04.z, D_7cb04.x);
-        D_68158[n].at.y = y + fixMul(D_67888, rand() * 2);
+        enemies[n] = *from;
+        resetEnemy(&enemies[n], n);
+        y = groundHeight(ship.z, ship.x);
+        enemies[n].at.y = y + fixMul(skyHeight, rand() * 2);
         if (rand() > 0x2000)
-            angle = D_7cb18 + (rand() - 0x4000) / 2;
+            angle = shipHeading + (rand() - 0x4000) / 2;
         else
             angle = rand() * 2;
-        D_68158[n].at.x = D_7cb04.x + fixMul(0x300000, fixSin(angle));
-        D_68158[n].at.z = D_7cb04.z + fixMul(0x300000, fixCos(angle));
-        D_68158[n].health = D_68158[n].unknown24;
+        enemies[n].at.x = ship.x + fixMul(0x300000, fixSin(angle));
+        enemies[n].at.z = ship.z + fixMul(0x300000, fixCos(angle));
+        enemies[n].health = enemies[n].startHealth;
     }
 }
 
 /* All enemies in a frame */
-void sub_241c0(void)
+void moveEnemies(void)
 {
     int i, hit;
     ENEMY *e;
     ENEMYTYPE *t;
     PLACE o;
 
-    D_db054 = 0;
-    D_db05c = 0;
-    for (i = 0; i < D_db060; i++) {
-        e = &D_68158[i];
-        t = &D_68154[e->type];
+    targetsLeft = 0;
+    liveEnemyCount = 0;
+    for (i = 0; i < enemyCount; i++) {
+        e = &enemies[i];
+        t = &enemyTypes[e->type];
         e->alive = 0;
         if (e->health > 0) {
-            if (t->twoShots && D_105130[D_1065f8].kind != 5 && !D_64d40)
+            if (t->isBoss && missionGoals[currentGoal].kind != 5 && !briefing)
                 continue;
-            hit = sub_29370(e);
-            if (D_64d40)
+            hit = addEnemy(e);
+            if (briefing)
                 continue;
             if (!hit) {
-                sub_28610(e);
-                switch (D_68154[e->type].behaviour) {
+                runEnemyLogic(e);
+                switch (enemyTypes[e->type].logic) {
                 case 1:
                 case 2:
                 case 4:
@@ -511,20 +511,20 @@ void sub_241c0(void)
                 case 35:
                 case 38:
                 case 39:
-                    D_db054++;
+                    targetsLeft++;
                 }
                 e->alive = 1;
-                D_bd7ac[D_db05c++] = e;
+                liveEnemies[liveEnemyCount++] = e;
             } else if (hit != 1 && e->state == 600)
                 e->health = 0;
         }
     }
-    if (!D_64d40)
-        sub_23e20();
-    for (i = 0; i < D_db060; i++)
-        if (D_68158[i].alive) {
-            t = &D_68154[D_68158[i].type];
-            switch (t->behaviour) {
+    if (!briefing)
+        spawnEnemies();
+    for (i = 0; i < enemyCount; i++)
+        if (enemies[i].alive) {
+            t = &enemyTypes[enemies[i].type];
+            switch (t->logic) {
             case 2:
             case 4:
             case 7:
@@ -533,19 +533,19 @@ void sub_241c0(void)
             case 18:
             case 38:
             case 39:
-                o.at.x = D_68158[i].at.x;
-                o.at.y = D_68158[i].at.y;
-                o.at.z = D_68158[i].at.z;
-                o.unknown[0] = D_68158[i].pitch;
-                o.unknown[1] = D_68158[i].bank;
-                o.unknown[2] = D_68158[i].heading;
-                sub_1edd0(&o, t->size, t->model);
+                o.at.x = enemies[i].at.x;
+                o.at.y = enemies[i].at.y;
+                o.at.z = enemies[i].at.z;
+                o.turnAndMatrix[0] = enemies[i].pitch;
+                o.turnAndMatrix[1] = enemies[i].bank;
+                o.turnAndMatrix[2] = enemies[i].heading;
+                addShadow(&o, t->hitRadius, t->complexModel);
             }
         }
 }
 
 /* Moves an enemy to where it wants to be, and turns it */
-void sub_243f0(ENEMY *e, int speed, int turn)
+void moveEnemyTo(ENEMY *e, int speed, int turn)
 {
     int dx, dy, dz, dp, db, dh, t, s;
 
@@ -574,9 +574,9 @@ void sub_243f0(ENEMY *e, int speed, int turn)
 }
 
 /* A corner of the model */
-VEC sub_24540(ENEMY *e, ENEMYTYPE *t, int n)
+VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
 {
-    int *model = t->model;
+    int *model = t->complexModel;
     VEC v, *p;
 
     if (*model != 20) {
@@ -594,11 +594,11 @@ VEC sub_24540(ENEMY *e, ENEMYTYPE *t, int n)
 }
 
 /* Where a point of an enemy's model is */
-VEC sub_245e0(ENEMY *e, ENEMYTYPE *t, int n)
+VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
 {
     VEC v, r;
 
-    v = sub_24540(e, t, n);
+    v = modelCorner(e, t, n);
     r.x = e->at.x;
     r.y = e->at.y;
     r.z = e->at.z;
@@ -609,15 +609,15 @@ VEC sub_245e0(ENEMY *e, ENEMYTYPE *t, int n)
 }
 
 /* An enemy shoots */
-void sub_24700(ENEMY *e, ENEMYTYPE *t)
+void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
     AIMED shot;
     VEC v, at;
     int up, side, sinA, cosA, sinB, cosB, sinC, cosC;
 
-    up = D_68168[e->spread];
-    side = D_6817c[e->spread];
-    switch (t->spread) {
+    up = enemySpreadPitch[e->spread];
+    side = enemySpreadHeading[e->spread];
+    switch (t->fireSpread) {
     case 0:
         e->spread = 0;
         break;
@@ -655,22 +655,22 @@ void sub_24700(ENEMY *e, ENEMYTYPE *t)
     shot.pitch = e->pitch;
     shot.bank = e->bank;
     shot.heading = e->heading;
-    if (t->hasGun) {
-        v = sub_24540(e, t, (&t->gun)[rand() * t->hasGun >> 15]);
+    if (t->gunCount) {
+        v = modelCorner(e, t, (&t->gunCorners)[rand() * t->gunCount >> 15]);
         shot.at.x += fixMul(v.x, shot.m[0]) + fixMul(v.y, shot.m[1]) + fixMul(v.z, shot.m[2]);
         shot.at.y += fixMul(v.x, shot.m[3]) + fixMul(v.y, shot.m[4]) + fixMul(v.z, shot.m[5]);
         shot.at.z += fixMul(v.x, shot.m[6]) + fixMul(v.y, shot.m[7]) + fixMul(v.z, shot.m[8]);
     }
-    if (t->sound[0]) {
+    if (t->fireSound[0]) {
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->sound, 3, &at);
+        playSoundAt(t->fireSound, 3, &at);
     }
-    if (t->twoShots)
-        sub_19070(&shot, t->shot, t->shotSpeed, 2, t->shape);
+    if (t->isBoss)
+        addShot(&shot, t->fireStrength, t->fireVelocity, 2, t->weaponType);
     else
-        sub_19070(&shot, t->shot, t->shotSpeed, 1, t->shape);
+        addShot(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
 /* Turns to where the player will be, and shoots */
@@ -679,21 +679,21 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
     int speed, turn, period;
     float x, y, z, d, time;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
     e->target.x = e->at.x;
     e->target.y = e->at.y;
     e->target.z = e->at.z;
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z);
     e->aim.y = 0;
-    time /= t->shotSpeed;
-    x += D_7cf8c * time;
-    y += D_7cf90 * time;
-    z += D_7cf94 * time;
+    time /= t->fireVelocity;
+    x += velocityX * time;
+    y += velocityY * time;
+    z += velocityZ * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -705,16 +705,16 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_243f0(e, speed, turn);
+    moveEnemyTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_24700(e, t);
+        enemyShoots(e, t);
     }
 }
 
 /* Flies on, turning a little to where it wants to go; not into the ground */
-void sub_24c30(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
+void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
 {
     int sinA;
     VEC o;
@@ -758,7 +758,7 @@ void sub_24c30(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     e->at.x += fixMul(speed, x);
     e->at.y += fixMul(speed, y);
     e->at.z += fixMul(speed, z);
-    y = sub_3c940(e->at.z, e->at.x) + t->unknown98;
+    y = groundHeight(e->at.z, e->at.x) + t->modelRadius;
     if (y > e->at.y)
         e->at.y = y;
     y = DELTA(e->at.y, o.y);
@@ -768,19 +768,19 @@ void sub_24c30(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
 }
 
 /* It blows up, and is counted */
-void sub_24e50(ENEMY *e, ENEMYTYPE *t)
+void explodeEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     struct { VEC at; int unknown[13]; } o;
 
-    o.at.x = e->at.x + t->tip.x;
-    o.at.y = e->at.y + t->tip.y;
-    o.at.z = e->at.z + t->tip.z;
-    if (D_64d48 == 1) {
-        sub_19860(&o, t->size, 1, 1);
-        D_7cedc++;
+    o.at.x = e->at.x + t->middle.x;
+    o.at.y = e->at.y + t->middle.y;
+    o.at.z = e->at.z + t->middle.z;
+    if (inTunnel == 1) {
+        startExplosion(&o, t->hitRadius, 1, 1);
+        airKills++;
         return;
     }
-    switch (t->behaviour) {
+    switch (t->logic) {
     case 0:
     case 1:
     case 3:
@@ -792,26 +792,26 @@ void sub_24e50(ENEMY *e, ENEMYTYPE *t)
     case 19:
     case 20:
     case 21:
-        sub_19860(&o, t->size, 0, 1);
-        D_7cef8++;
+        startExplosion(&o, t->hitRadius, 0, 1);
+        groundKills++;
         return;
     case 33:
-        sub_19860(&o, t->size / 2, 3, 0);
-        D_7cef4++;
+        startExplosion(&o, t->hitRadius / 2, 3, 0);
+        greenKills++;
         return;
     default:
-        sub_19860(&o, t->size, 1, 1);
-        D_7cedc++;
+        startExplosion(&o, t->hitRadius, 1, 1);
+        airKills++;
     }
 }
 
 /* It was hit and falls */
-void sub_24f80(ENEMY *e, ENEMYTYPE *t)
+void fallEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     struct { VEC at; int unknown[13]; } o;
     int speed, sinA, cosA, sinB, cosB, sinC, cosC, x, y, z, d;
 
-    speed = t->frame + e->moreSpeed;
+    speed = t->thrustSpeed + e->extraSpeed;
     e->pitch += frameTime / 4;
     if (e->pitch >= 0x1fff)
         e->pitch = 0x1fff;
@@ -829,9 +829,9 @@ void sub_24f80(ENEMY *e, ENEMYTYPE *t)
     e->at.x += fixMul(d, x);
     e->at.y += fixMul(d, y);
     e->at.z += fixMul(d, z);
-    if (sub_3c940(e->at.z, e->at.x) > e->at.y) {
+    if (groundHeight(e->at.z, e->at.x) > e->at.y) {
         e->health = 0;
-        sub_24e50(e, t);
+        explodeEnemy(e, t);
     }
     e->clock += frameTime * 2;
     if (e->clock > 65536) {
@@ -839,7 +839,7 @@ void sub_24f80(ENEMY *e, ENEMYTYPE *t)
         o.at.x = e->at.x;
         o.at.y = e->at.y;
         o.at.z = e->at.z;
-        sub_1c5a0(&o, t->size / 2);
+        addPuff(&o, t->hitRadius / 2);
     }
 }
 
@@ -851,18 +851,18 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
     float x;
 
     if (600 == e->state)
-        sub_24f80(e, t);
+        fallEnemy(e, t);
     else {
-        speed = t->frame + e->moreSpeed;
-        turn = t->turnSpeed + e->moreTurn;
-        period = t->period;
+        speed = t->thrustSpeed + e->extraSpeed;
+        turn = t->rotationSpeed + e->extraTurn;
+        period = t->fireSpeed;
         if (e->turn & 1)
             side = 1;
         else
             side = -1;
-        x = DELTA(D_7cb04.x, e->at.x);
-        y = DELTA(D_7cb04.y, e->at.y);
-        z = DELTA(D_7cb04.z, e->at.z);
+        x = DELTA(ship.x, e->at.x);
+        y = DELTA(ship.y, e->at.y);
+        z = DELTA(ship.z, e->at.z);
         d = sqrt(x * x + z * z);
         if (d < 5242880.0f) {
             e->aim.z = atan2(x, z) / PI * 32768.0;
@@ -875,15 +875,15 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
                 e->aim.x = e->aim.x + 0x8000;
                 e->aim.z += 0x8000;
             }
-            e->target.x = D_7cb04.x;
-            e->target.y = D_7cb04.y;
-            e->target.z = D_7cb04.z;
-            sub_24c30(e, t, turn, speed, side);
+            e->target.x = ship.x;
+            e->target.y = ship.y;
+            e->target.z = ship.z;
+            flyEnemy(e, t, turn, speed, side);
             e->clock += frameTime;
             if (e->clock > period) {
                 e->clock -= period;
                 if (d < 1310720.0f)
-                    sub_24700(e, t);
+                    enemyShoots(e, t);
             }
         }
     }
@@ -895,18 +895,18 @@ void logicFlying(ENEMY *e, ENEMYTYPE *t)
     float x, y, z, d;
 
     if (e->state == 600)
-        sub_24f80(e, t);
+        fallEnemy(e, t);
     else {
-        speed = t->frame + e->moreSpeed;
-        turn = t->turnSpeed + e->moreTurn;
-        period = t->period;
+        speed = t->thrustSpeed + e->extraSpeed;
+        turn = t->rotationSpeed + e->extraTurn;
+        period = t->fireSpeed;
         if (e->turn & 1)
             side = 1;
         else
             side = -1;
-        x = DELTA(D_7cb04.x, e->at.x);
-        y = DELTA(D_7cb04.y, e->at.y);
-        z = DELTA(D_7cb04.z, e->at.z);
+        x = DELTA(ship.x, e->at.x);
+        y = DELTA(ship.y, e->at.y);
+        z = DELTA(ship.z, e->at.z);
         d = sqrt(x * x + z * z);
         if (d < 5242880.0f) {
             e->aim.z = atan2(x, z) / PI * 32768.0;
@@ -919,30 +919,30 @@ void logicFlying(ENEMY *e, ENEMYTYPE *t)
                 e->aim.x += 0x8000;
                 e->aim.z += 0x8000;
             }
-            sub_24c30(e, t, turn, speed, side);
+            flyEnemy(e, t, turn, speed, side);
             e->clock += frameTime;
             if (e->clock > period) {
                 e->clock -= period;
                 if (d < 1310720.0f)
-                    sub_24700(e, t);
+                    enemyShoots(e, t);
             }
         }
     }
 }
 
 /* Turns its gun to where the player will be */
-void sub_25470(ENEMY *e, ENEMYTYPE *t)
+void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
 {
     float x, y, z, d, time;
     int heading, pitch, turn, dh, dp;
 
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
-    time = sqrt(x * x + y * y + z * z) / t->shotSpeed;
-    x += D_7cf8c * time;
-    y += D_7cf90 * time;
-    z += D_7cf94 * time;
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
+    time = sqrt(x * x + y * y + z * z) / t->fireVelocity;
+    x += velocityX * time;
+    y += velocityY * time;
+    z += velocityZ * time;
     d = sqrt(x * x + z * z);
     heading = atan2(x, z) / PI * 32768.0;
     pitch = -atan2(y, d) / PI * 32768.0;
@@ -954,32 +954,32 @@ void sub_25470(ENEMY *e, ENEMYTYPE *t)
         pitch += 0x8000;
         heading += 0x8000;
     }
-    turn = fixMul(t->turnSpeed, frameTime);
-    dh = heading - e->homeTurn.z;
-    dp = pitch - e->homeTurn.x;
+    turn = fixMul(t->rotationSpeed, frameTime);
+    dh = heading - e->gunTurn.z;
+    dp = pitch - e->gunTurn.x;
     if (dh > 0x8000)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->homeTurn.z = fixMul(dh, turn) + e->homeTurn.z & 65535;
-    e->homeTurn.x += fixMul(dp, turn);
+    e->gunTurn.z = fixMul(dh, turn) + e->gunTurn.z & 65535;
+    e->gunTurn.x += fixMul(dp, turn);
 }
 
 /* Its gun shoots */
-void sub_25620(ENEMY *e, ENEMYTYPE *t)
+void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
 {
     struct { VEC at, turn; int unknown18, m[9]; } p;
     int sinA, cosA, sinB, cosB, sinC, cosC;
 
     e->shotClock += frameTime;
-    if (e->shotClock >= t->period) {
-        e->shotClock = e->shotClock - t->period;
-        sinA = fixSin(e->homeTurn.x);
-        cosA = fixCos(e->homeTurn.x);
+    if (e->shotClock >= t->fireSpeed) {
+        e->shotClock = e->shotClock - t->fireSpeed;
+        sinA = fixSin(e->gunTurn.x);
+        cosA = fixCos(e->gunTurn.x);
         sinB = fixSin(0);
         cosB = fixCos(0);
-        sinC = fixSin(e->homeTurn.z);
-        cosC = fixCos(e->homeTurn.z);
+        sinC = fixSin(e->gunTurn.z);
+        cosC = fixCos(e->gunTurn.z);
         p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
         p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
         p.m[2] = fixMul(sinC, cosA);
@@ -992,10 +992,10 @@ void sub_25620(ENEMY *e, ENEMYTYPE *t)
         p.at.x = e->at.x;
         p.at.y = e->at.y;
         p.at.z = e->at.z;
-        p.turn.x = e->homeTurn.x;
+        p.turn.x = e->gunTurn.x;
         p.turn.y = 0;
-        p.turn.z = e->homeTurn.z;
-        sub_19070(&p, t->shot, t->shotSpeed, 1, t->shotModel);
+        p.turn.z = e->gunTurn.z;
+        addShot(&p, t->fireStrength, t->fireVelocity, 1, t->secondWeapon);
     }
 }
 
@@ -1008,28 +1008,28 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
     if (!e->state)
         e->state = 200;
     if (e->state == 600) {
-        sub_24f80(e, t);
+        fallEnemy(e, t);
         return;
     }
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
     if (e->turn & 1)
         side = 1;
     else
         side = -1;
-    x = D_7cb04.x + D_7cb28 * 8;
-    y = D_7cb04.y + D_7cb34 * 8;
-    z = D_7cb04.z + D_7cb40 * 8;
+    x = ship.x + shipForwardX * 8;
+    y = ship.y + shipForwardY * 8;
+    z = ship.z + shipForwardZ * 8;
     dx = DELTA(x, e->at.x);
     dy = DELTA(y, e->at.y);
     dz = DELTA(z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     if (d < 5242880.0f) {
-        away = distance(e->at.x, e->at.y, e->at.z, D_7cb04.x, D_7cb04.y, D_7cb04.z);
-        if (e->state == 201 && away > t->reachFar << 16)
+        away = distance(e->at.x, e->at.y, e->at.z, ship.x, ship.y, ship.z);
+        if (e->state == 201 && away > t->attackDistance << 16)
             e->state = 200;
-        if (e->state == 200 && away < t->reachNear << 16) {
+        if (e->state == 200 && away < t->retreatDistance << 16) {
             e->state = 201;
             away = rand();
             if (away > 0x6000)
@@ -1072,7 +1072,7 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
             e->aim.z += 0x8000;
         }
         if (e->state != 200) {
-            switch (e->unknown80) {
+            switch (e->hash) {
             case 0:
                 angle = 0x4000;
                 up = 0x1000;
@@ -1093,23 +1093,23 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
                 fatalError("Bad hash");
             }
             e->aim.z = e->aim.x + angle & 65535;
-            y = t->size * 4;
-            if (sub_3c940(e->at.z, e->at.x) + y > D_7cb04.y && up > 0)
+            y = t->hitRadius * 4;
+            if (groundHeight(e->at.z, e->at.x) + y > ship.y && up > 0)
                 up -= 0x3000;
             e->aim.x += up;
         }
-        sub_24c30(e, t, turn, speed, side);
+        flyEnemy(e, t, turn, speed, side);
         if (e->state == 200) {
             e->clock += frameTime;
             if (e->clock > period) {
                 e->clock -= period;
                 if (d < 2621440.0f)
-                    sub_24700(e, t);
+                    enemyShoots(e, t);
             }
         }
-        if (t->shotModel && d * 1.52587890625e-05f < t->shotReach) {
-            sub_25470(e, t);
-            sub_25620(e, t);
+        if (t->secondWeapon && d * 1.52587890625e-05f < t->secondWeaponDistance) {
+            aimSecondGun(e, t);
+            shootSecondGun(e, t);
         }
     }
 }
@@ -1124,15 +1124,15 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
     float dy;
     float dz;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
     e->target.x = e->at.x;
     e->target.y = e->at.y;
     e->target.z = e->at.z;
-    dx = DELTA(D_7cb04.x, e->at.x);
-    dy = DELTA(D_7cb04.y, e->at.y);
-    dz = DELTA(D_7cb04.z, e->at.z);
+    dx = DELTA(ship.x, e->at.x);
+    dy = DELTA(ship.y, e->at.y);
+    dz = DELTA(ship.z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     e->aim.z = atan2(dx, dz) / PI * 32768.0;
     e->aim.x = -atan2(dy, d) / PI * 32768.0;
@@ -1145,12 +1145,12 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_243f0(e, speed, turn);
+    moveEnemyTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
         if (d < 1310720.0f)
-            sub_24700(e, t);
+            enemyShoots(e, t);
     }
 }
 
@@ -1159,26 +1159,26 @@ void logicSpinForDrill(ENEMY *e)
     e->bank = fixMul(frameTime, e->turn) + e->bank & 65535;
 }
 
-void sub_25de0(ENEMY *e, ENEMYTYPE *t)
+void checkEnemyNear(ENEMY *e, ENEMYTYPE *t)
 {
     int n;
 
-    e->distance = n = distance(D_7cfe4, D_7cfe8, D_7cfec, e->at.x, e->at.y, e->at.z);
+    e->distance = n = distance(eyeX, eyeY, eyeZ, e->at.x, e->at.y, e->at.z);
     if (n)
-        n = (t->size << 8) / n;
-    e->isNear = n >= 16;
+        n = (t->hitRadius << 8) / n;
+    e->showComplex = n >= 16;
 }
 
 /* The noise of one that comes past */
-void sub_25e40(ENEMY *e, ENEMYTYPE *t)
+void checkEnemyFlyBy(ENEMY *e, ENEMYTYPE *t)
 {
     int v412;
     int n, before = e->distance;
     VEC at;
 
-    sub_25de0(e, t);
+    checkEnemyNear(e, t);
     if (before > 0x200000 && e->distance < 0x200000) {
-        n = e->heading - D_7cfdc & 65535;
+        n = e->heading - cameraHeading & 65535;
         if (0x6000 < n && n < 0xa000) {
             n = rand() / 8192;
             at.x = e->at.x;
@@ -1203,9 +1203,9 @@ void sub_25e40(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void sub_25f10(ENEMY *e, ENEMYTYPE *t)
+void pulseSphereBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC *p = (VEC *)t->model;
+    VEC *p = (VEC *)t->complexModel;
     int s, r;
 
     if (e->state == 0) {
@@ -1213,13 +1213,13 @@ void sub_25f10(ENEMY *e, ENEMYTYPE *t)
         e->time = p->y;
     }
     if (e->state == 100) {
-        e->isNear = 1;
+        e->showComplex = 1;
         s = abs(fixSin(e->turn));
         e->turn += frameTime / 4;
         r = fixMul(s / 4, e->time);
         p->y = e->time + r;
     } else {
-        e->isNear = 0;
+        e->showComplex = 0;
         e->spin.x += frameTime / 2;
         e->spin.y += frameTime / 4;
         e->spin.z += frameTime / 8;
@@ -1230,9 +1230,9 @@ void logicRuin(ENEMY *e)
 {
     if (e->state != 301) {
         e->state = 300;
-        e->isNear = 1;
+        e->showComplex = 1;
     } else
-        e->isNear = 0;
+        e->showComplex = 0;
 }
 
 /* Only turns left and right */
@@ -1241,27 +1241,27 @@ void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
     float time, x, y, z;
     int speed, turn, period;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
     e->target.x = e->at.x;
     e->target.y = e->at.y;
     e->target.z = e->at.z;
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z);
     e->aim.y = 0;
-    time /= t->shotSpeed;
-    x += D_7cf8c * time;
-    z += D_7cf94 * time;
+    time /= t->fireVelocity;
+    x += velocityX * time;
+    z += velocityZ * time;
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = 0;
-    sub_243f0(e, speed, turn);
+    moveEnemyTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_24700(e, t);
+        enemyShoots(e, t);
     }
 }
 
@@ -1271,21 +1271,21 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
     int turn, speed, period;
     float x, y, z, d, time;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
     e->target.x = e->at.x;
     e->target.y = e->at.y;
     e->target.z = e->at.z;
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z);
     e->aim.y = 0;
-    time /= t->shotSpeed;
-    x += D_7cf8c * time;
-    y += D_7cf90 * time;
-    z += D_7cf94 * time;
+    time /= t->fireVelocity;
+    x += velocityX * time;
+    y += velocityY * time;
+    z += velocityZ * time;
     d = sqrt(x * x + z * z);
     e->aim.x = -atan2(y, d) / PI * 32768.0;
     e->aim.z = 0;
@@ -1297,16 +1297,16 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_243f0(e, speed, turn);
+    moveEnemyTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_24700(e, t);
+        enemyShoots(e, t);
     }
 }
 
 /* Goes from home to the target, and turns to where it aims */
-void sub_262d0(ENEMY *e, int speed, int turn)
+void turnGunTo(ENEMY *e, int speed, int turn)
 {
     int dx, dy, dz, dp, db, dh;
 
@@ -1314,41 +1314,41 @@ void sub_262d0(ENEMY *e, int speed, int turn)
     turn = fixMul(frameTime, turn);
     e->target.x = e->target.x << 4 >> 4;
     e->target.z = e->target.z << 4 >> 4;
-    dx = DELTA(e->target.x, e->home.x);
-    dy = DELTA(e->target.y, e->home.y);
-    dz = DELTA(e->target.z, e->home.z);
-    dp = e->aim.x - e->homeTurn.x;
+    dx = DELTA(e->target.x, e->gunAt.x);
+    dy = DELTA(e->target.y, e->gunAt.y);
+    dz = DELTA(e->target.z, e->gunAt.z);
+    dp = e->aim.x - e->gunTurn.x;
     e->aim.y &= 65535;
-    db = e->aim.y - e->homeTurn.y;
+    db = e->aim.y - e->gunTurn.y;
     e->aim.z &= 65535;
-    dh = e->aim.z - e->homeTurn.z;
+    dh = e->aim.z - e->gunTurn.z;
     if (dh > 0x8000)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->home.x = fixMul(dx, speed) + e->home.x << 4 >> 4;
-    e->home.y = fixMul(dy, speed) + e->home.y << 4 >> 4;
-    e->home.z = fixMul(dz, speed) + e->home.z << 4 >> 4;
-    e->homeTurn.x += fixMul(dp, turn);
-    e->homeTurn.y = fixMul(db, turn) + e->homeTurn.y & 65535;
-    e->homeTurn.z = fixMul(dh, turn) + e->homeTurn.z & 65535;
+    e->gunAt.x = fixMul(dx, speed) + e->gunAt.x << 4 >> 4;
+    e->gunAt.y = fixMul(dy, speed) + e->gunAt.y << 4 >> 4;
+    e->gunAt.z = fixMul(dz, speed) + e->gunAt.z << 4 >> 4;
+    e->gunTurn.x += fixMul(dp, turn);
+    e->gunTurn.y = fixMul(db, turn) + e->gunTurn.y & 65535;
+    e->gunTurn.z = fixMul(dh, turn) + e->gunTurn.z & 65535;
 }
 
 /* An enemy whose gun turns by itself shoots */
-void sub_26420(ENEMY *e, ENEMYTYPE *t)
+void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 {
     AIMED shot;
     VEC v, at;
     int sinA, cosA, sinB, cosB, sinC, cosC;
     int m[9];
 
-    t = &D_68154[e->type];
-    sinA = fixSin(e->homeTurn.x);
-    cosA = fixCos(e->homeTurn.x);
-    sinB = fixSin(e->homeTurn.y);
-    cosB = fixCos(e->homeTurn.y);
-    sinC = fixSin(e->homeTurn.z);
-    cosC = fixCos(e->homeTurn.z);
+    t = &enemyTypes[e->type];
+    sinA = fixSin(e->gunTurn.x);
+    cosA = fixCos(e->gunTurn.x);
+    sinB = fixSin(e->gunTurn.y);
+    cosB = fixCos(e->gunTurn.y);
+    sinC = fixSin(e->gunTurn.z);
+    cosC = fixCos(e->gunTurn.z);
     shot.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
     shot.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
     shot.m[2] = fixMul(sinC, cosA);
@@ -1359,13 +1359,13 @@ void sub_26420(ENEMY *e, ENEMYTYPE *t)
     shot.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
     shot.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
     shot.m[8] = fixMul(cosC, cosA);
-    shot.at.x = e->home.x;
-    shot.at.y = e->home.y;
-    shot.at.z = e->home.z;
-    shot.pitch = e->homeTurn.x;
-    shot.bank = e->homeTurn.y;
-    shot.heading = e->homeTurn.z;
-    if (t->hasGun) {
+    shot.at.x = e->gunAt.x;
+    shot.at.y = e->gunAt.y;
+    shot.at.z = e->gunAt.z;
+    shot.pitch = e->gunTurn.x;
+    shot.bank = e->gunTurn.y;
+    shot.heading = e->gunTurn.z;
+    if (t->gunCount) {
         sinA = fixSin(e->pitch);
         cosA = fixCos(e->pitch);
         sinB = fixSin(e->bank);
@@ -1382,21 +1382,21 @@ void sub_26420(ENEMY *e, ENEMYTYPE *t)
         m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
         m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
         m[8] = fixMul(cosC, cosA);
-        v = sub_24540(e, t, (&t->gun)[rand() * t->hasGun >> 15]);
+        v = modelCorner(e, t, (&t->gunCorners)[rand() * t->gunCount >> 15]);
         shot.at.x += fixMul(v.x, m[0]) + fixMul(v.y, m[1]) + fixMul(v.z, m[2]);
         shot.at.y += fixMul(v.x, m[3]) + fixMul(v.y, m[4]) + fixMul(v.z, m[5]);
         shot.at.z += fixMul(v.x, m[6]) + fixMul(v.y, m[7]) + fixMul(v.z, m[8]);
     }
-    if (t->sound[0]) {
+    if (t->fireSound[0]) {
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->sound, 3, &at);
+        playSoundAt(t->fireSound, 3, &at);
     }
-    if (t->twoShots)
-        sub_19070(&shot, t->shot, t->shotSpeed, 2, t->shape);
+    if (t->isBoss)
+        addShot(&shot, t->fireStrength, t->fireVelocity, 2, t->weaponType);
     else
-        sub_19070(&shot, t->shot, t->shotSpeed, 1, t->shape);
+        addShot(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
 void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
@@ -1410,19 +1410,19 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
     int turn;
     float z;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
-    e->home.x = e->target.x = e->at.x;
-    e->home.y = e->target.y = e->at.y;
-    e->home.z = e->target.z = e->at.z;
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
+    e->gunAt.x = e->target.x = e->at.x;
+    e->gunAt.y = e->target.y = e->at.y;
+    e->gunAt.z = e->target.z = e->at.z;
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z) / (speed * 2);
-    x += D_7cf8c * time;
-    y += D_7cf90 * time;
-    z += D_7cf94 * time;
+    x += velocityX * time;
+    y += velocityY * time;
+    z += velocityZ * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1435,14 +1435,14 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_262d0(e, speed, turn);
+    turnGunTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_26420(e, t);
+        enemyGunShoots(e, t);
     }
     e->time = e->time + frameTime & 0x7ffff;
-    e->isNear = e->time / 0x40000 != 0;
+    e->showComplex = e->time / 0x40000 != 0;
 }
 
 void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
@@ -1450,19 +1450,19 @@ void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
     int speed, turn, period;
     float x, y, z, d, time;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
-    e->home.x = e->target.x = e->at.x;
-    e->home.y = e->target.y = e->at.y;
-    e->home.z = e->target.z = e->at.z;
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
+    e->gunAt.x = e->target.x = e->at.x;
+    e->gunAt.y = e->target.y = e->at.y;
+    e->gunAt.z = e->target.z = e->at.z;
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
     time = sqrt(x * x + y * y + z * z) / (speed * 2);
-    x += D_7cf8c * time;
-    y += D_7cf90 * time;
-    z += D_7cf94 * time;
+    x += velocityX * time;
+    y += velocityY * time;
+    z += velocityZ * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1475,11 +1475,11 @@ void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_262d0(e, speed, turn);
+    turnGunTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_26420(e, t);
+        enemyGunShoots(e, t);
     }
 }
 
@@ -1490,27 +1490,27 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
     int speed, turn, period;
     float x, y, z, d, time;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
     e->aim.y = 0;
-    e->home.x = e->target.x = e->at.x;
-    e->home.y = e->target.y = e->at.y;
-    e->home.z = e->target.z = e->at.z;
-    if (t->hasGun)
-        from = sub_245e0(e, t, t->gun);
+    e->gunAt.x = e->target.x = e->at.x;
+    e->gunAt.y = e->target.y = e->at.y;
+    e->gunAt.z = e->target.z = e->at.z;
+    if (t->gunCount)
+        from = enemyCorner(e, t, t->gunCorners);
     else {
         from.x = e->at.x;
         from.y = e->at.y;
         from.z = e->at.z;
     }
-    x = DELTA(D_7cb04.x, from.x);
-    y = DELTA(D_7cb04.y, from.y);
-    z = DELTA(D_7cb04.z, from.z);
-    time = sqrt(x * x + y * y + z * z) / t->shotSpeed;
-    x += D_7cf8c * time;
-    y += D_7cf90 * time;
-    z += D_7cf94 * time;
+    x = DELTA(ship.x, from.x);
+    y = DELTA(ship.y, from.y);
+    z = DELTA(ship.z, from.z);
+    time = sqrt(x * x + y * y + z * z) / t->fireVelocity;
+    x += velocityX * time;
+    y += velocityY * time;
+    z += velocityZ * time;
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1522,11 +1522,11 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_262d0(e, speed, turn);
+    turnGunTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_26420(e, t);
+        enemyGunShoots(e, t);
     }
 }
 
@@ -1538,22 +1538,22 @@ void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
     VEC a, b;
     SECTION *p;
 
-    speed = t->frame + e->moreSpeed;
-    period = t->period;
-    dx = DELTA(D_7cb04.x, e->at.x);
-    dz = DELTA(D_7cb04.z, e->at.z);
+    speed = t->thrustSpeed + e->extraSpeed;
+    period = t->fireSpeed;
+    dx = DELTA(ship.x, e->at.x);
+    dz = DELTA(ship.z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     if (d < 5242880.0f) {
         n = e->at.z / 0x100000;
-        p = &D_f2d34[n];
+        p = &tunnelSections[n];
         e->heading = atan2(p->x - p->x2, -4096.0) / PI * 32768.0;
         e->pitch = -atan2(p->y - p->y2, d) / PI * 32768.0;
         e->bank = 0;
-        a = sub_34ee0(p);
-        if (n >= D_64d60 - 1)
+        a = sectionMiddle(p);
+        if (n >= tunnelLength - 1)
             b = a;
         else
-            b = sub_34ee0(p + 1);
+            b = sectionMiddle(p + 1);
         z = e->at.z - (n << 20);
         e->at.x = a.x + mulDiv(b.x - a.x, z, 0x100000);
         e->at.y = a.y + mulDiv(b.y - a.y, z, 0x100000);
@@ -1564,7 +1564,7 @@ void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
         if (e->clock > period) {
             e->clock -= period;
             if (d < 2621440.0f)
-                sub_24700(e, t);
+                enemyShoots(e, t);
         }
     }
 }
@@ -1576,7 +1576,7 @@ void logicTakeoff(ENEMY *e)
     if (e->state == 400) {
         e->at.y += fixMul(0x40000, frameTime);
         e->heading += fixMul(0x1000, frameTime);
-        if (e->at.y > D_67888 * 2)
+        if (e->at.y > skyHeight * 2)
             e->health = 0;
     }
 }
@@ -1588,10 +1588,10 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
     struct { VEC at; int unknown[13]; } o;
     VEC at;
 
-    y = sub_3c940(e->at.z, e->at.x) + t->unknown98;
+    y = groundHeight(e->at.z, e->at.x) + t->modelRadius;
     if (e->state == 0) {
         e->state = 500;
-        e->at.y = D_67888 / 2 + y;
+        e->at.y = skyHeight / 2 + y;
         e->at.x += fixMul(rand() - 0x4000, 0x800000);
         e->at.z += fixMul(rand() - 0x4000, 0x800000);
     }
@@ -1601,17 +1601,17 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
     e->bank += fixMul(0x4000, frameTime);
     if (y >= e->at.y) {
         e->state = 0;
-        o.at.x = e->at.x + t->tip.x;
-        o.at.y = t->tip.y + y;
-        o.at.z = e->at.z + t->tip.z;
-        sub_19860(&o, t->size, 0, 0);
+        o.at.x = e->at.x + t->middle.x;
+        o.at.y = t->middle.y + y;
+        o.at.z = e->at.z + t->middle.z;
+        startExplosion(&o, t->hitRadius, 0, 0);
     }
     at.x = e->at.x;
     at.y = e->at.y;
     at.z = e->at.z;
     health = e->health;
     e->health = 0;
-    sub_29290(&at, 0x7ffff);
+    hitEnemies(&at, 0x7ffff);
     e->health = health;
 }
 
@@ -1620,19 +1620,19 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
     int speed, turn, side, x, z, away, angle;
     float dx, dz, d;
 
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
     if (e->turn & 1)
         side = 1;
     else
         side = -1;
-    x = D_7cb04.x + D_7cb28 * 8;
-    z = D_7cb04.z + D_7cb40 * 8;
+    x = ship.x + shipForwardX * 8;
+    z = ship.z + shipForwardZ * 8;
     dx = DELTA(x, e->at.x);
     dz = DELTA(z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     if (d < 5242880.0f) {
-        away = distance(e->at.x, e->at.y, e->at.z, D_7cb04.x, D_7cb04.y, D_7cb04.z);
+        away = distance(e->at.x, e->at.y, e->at.z, ship.x, ship.y, ship.z);
         if (away > 0x200000)
             e->state = 200;
         if (away < 0x40000)
@@ -1650,7 +1650,7 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
         e->aim.z = atan2(dx, dz) / PI * 32768.0;
         e->aim.x = 0;
         if (e->state == 201) {
-            switch (e->unknown80) {
+            switch (e->hash) {
             case 0:
                 angle = 0x4000;
                 break;
@@ -1670,8 +1670,8 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
         }
         if (e->state == 201)
             speed *= 2;
-        sub_24c30(e, t, turn, speed, side);
-        e->at.y = sub_3c940(e->at.z, e->at.x);
+        flyEnemy(e, t, turn, speed, side);
+        e->at.y = groundHeight(e->at.z, e->at.x);
         e->bank = 0;
         e->pitch = 0;
         e->spin.x = 0;
@@ -1681,7 +1681,7 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Makes a new C-Nome when the last one has gone */
-void initCNomeFactory(ENEMY *e, ENEMYTYPE *t)
+void logicCNomeFactory(ENEMY *e, ENEMYTYPE *t)
 {
     PLACE o;
     int i, j, n;
@@ -1689,79 +1689,79 @@ void initCNomeFactory(ENEMY *e, ENEMYTYPE *t)
     e->time += frameTime / 4;
     if (e->time > 65536) {
         e->time &= 65535;
-        if (D_68158[e->homeTurn.x].at.x != e->home.x || D_68158[e->homeTurn.x].at.z != e->home.z) {
+        if (enemies[e->gunTurn.x].at.x != e->gunAt.x || enemies[e->gunTurn.x].at.z != e->gunAt.z) {
             n = -1;
-            for (i = 0; i < D_db060; i++)
-                if (!D_68158[i].health) {
+            for (i = 0; i < enemyCount; i++)
+                if (!enemies[i].health) {
                     n = i;
                     break;
                 }
             if (n == -1) {
-                if (D_db060 >= 500)
+                if (enemyCount >= 500)
                     return;
-                n = D_db060;
-            D_db060++;
+                n = enemyCount;
+            enemyCount++;
             }
-            e->homeTurn.x = n;
-            e->home.x = e->at.x;
-            e->home.z = e->at.z;
-            for (i = 0; i < D_db064; i++)
-                if (D_68154[i].behaviour == 19)
+            e->gunTurn.x = n;
+            e->gunAt.x = e->at.x;
+            e->gunAt.z = e->at.z;
+            for (i = 0; i < enemyTypeCount; i++)
+                if (enemyTypes[i].logic == 19)
                     break;
-            if (i == D_db064)
+            if (i == enemyTypeCount)
                 fatalError("Factory with no C-Nomes!");
-            D_68158[n].at.x = e->at.x;
-            D_68158[n].at.y = e->at.y;
-            D_68158[n].at.z = e->at.z;
-            D_68158[n].pitch = 0;
-            D_68158[n].bank = 0;
-            D_68158[n].heading = 0;
-            for (j = 0; j < D_db060; j++)
-                if (D_68158[j].type == i)
+            enemies[n].at.x = e->at.x;
+            enemies[n].at.y = e->at.y;
+            enemies[n].at.z = e->at.z;
+            enemies[n].pitch = 0;
+            enemies[n].bank = 0;
+            enemies[n].heading = 0;
+            for (j = 0; j < enemyCount; j++)
+                if (enemies[j].type == i)
                     break;
-            if (j == D_db060)
+            if (j == enemyCount)
                 fatalError("No C-Nomes placed in DB!");
-            D_68158[n].type = i;
-            D_68158[n].health = D_68158[j].health;
-            sub_22f20(&D_68158[n], n);
+            enemies[n].type = i;
+            enemies[n].health = enemies[j].health;
+            resetEnemy(&enemies[n], n);
             o.at.x = e->at.x;
             o.at.y = e->at.y;
             o.at.z = e->at.z;
-            sub_1c5a0(&o, D_68154[i].size);
+            addPuff(&o, enemyTypes[i].hitRadius);
         }
     }
 }
 
 void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed = t->frame + e->moreSpeed;
-    int shot = t->shot;
+    int speed = t->thrustSpeed + e->extraSpeed;
+    int shot = t->fireStrength;
     VEC from;
     VEC to;
-    int period = t->period;
+    int period = t->fireSpeed;
 
     from.x = e->at.x;
     from.y = e->at.y;
     from.z = e->at.z;
     from.y += t->high.y;
-    to.x = D_7cb04.x;
-    to.y = D_7cb04.y;
-    to.z = D_7cb04.z;
+    to.x = ship.x;
+    to.y = ship.y;
+    to.z = ship.z;
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_1bd70(&from, &to, shot, 1, speed * 2);
+        throwBomb(&from, &to, shot, 1, speed * 2);
     }
 }
 
-void sub_277a0(ENEMY *e, ENEMYTYPE *t)
+void logicVolcano(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to, at;
     int item, size, period, angle, s, c, r;
 
-    size = t->frame + e->moreSpeed;
-    period = t->period;
-    item = t->shot;
+    size = t->thrustSpeed + e->extraSpeed;
+    period = t->fireSpeed;
+    item = t->fireStrength;
     e->clock += frameTime;
     if (e->clock > period) {
         at.x = e->at.x;
@@ -1774,9 +1774,9 @@ void sub_277a0(ENEMY *e, ENEMYTYPE *t)
         r = fixMul(rand() * 2, 48 << 16);
         to.x = fixMul(r, c);
         to.z = fixMul(r, s);
-        to.y = sub_3c940(to.z, to.x);
+        to.y = groundHeight(to.z, to.x);
         e->clock -= period;
-        sub_1bd70(&at, &to, item, 1, size * 2);
+        throwBomb(&at, &to, item, 1, size * 2);
     }
 }
 
@@ -1794,13 +1794,13 @@ void logicMissile(ENEMY *e, ENEMYTYPE *t)
     }
     if (e->state == 700) {
         e->at.y += fixMul(0x400000, frameTime);
-        if (e->at.y > D_67888 * 2) {
+        if (e->at.y > skyHeight * 2) {
             e->state = 0;
-            e->at.y = sub_3c940(e->at.z, e->at.x);
-            p.at.x = e->at.x + t->tip.x;
-            p.at.y = e->at.y + t->tip.y;
-            p.at.z = e->at.z + t->tip.z;
-            sub_1c5a0(&p, t->size);
+            e->at.y = groundHeight(e->at.z, e->at.x);
+            p.at.x = e->at.x + t->middle.x;
+            p.at.y = e->at.y + t->middle.y;
+            p.at.z = e->at.z + t->middle.z;
+            addPuff(&p, t->hitRadius);
         }
     }
 }
@@ -1808,13 +1808,13 @@ void logicMissile(ENEMY *e, ENEMYTYPE *t)
 void logicBob(ENEMY *e, ENEMYTYPE *t)
 {
     if (!e->state) {
-        e->home.x = e->at.x;
-        e->home.y = e->at.y;
-        e->home.z = e->at.z;
+        e->gunAt.x = e->at.x;
+        e->gunAt.y = e->at.y;
+        e->gunAt.z = e->at.z;
         e->state = 800;
     }
     e->clock += frameTime / 8;
-    e->at.y = fixMul(fixSin(e->clock), t->size / 4) + e->home.y;
+    e->at.y = fixMul(fixSin(e->clock), t->hitRadius / 4) + e->gunAt.y;
     e->heading += frameTime / 8;
 }
 
@@ -1826,19 +1826,19 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
     if (!e->state)
         e->state = 100;
     if (e->state == 100) {
-        e->isNear = 0;
+        e->showComplex = 0;
         return;
     }
-    e->isNear = 1;
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed + e->moreTurn;
-    period = t->period;
-    e->home.x = e->target.x = e->at.x;
-    e->home.y = e->target.y = e->at.y;
-    e->home.z = e->target.z = e->at.z;
-    dx = DELTA(D_7cb04.x, e->at.x);
-    dy = DELTA(D_7cb04.y, e->at.y);
-    dz = DELTA(D_7cb04.z, e->at.z);
+    e->showComplex = 1;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
+    period = t->fireSpeed;
+    e->gunAt.x = e->target.x = e->at.x;
+    e->gunAt.y = e->target.y = e->at.y;
+    e->gunAt.z = e->target.z = e->at.z;
+    dx = DELTA(ship.x, e->at.x);
+    dy = DELTA(ship.y, e->at.y);
+    dz = DELTA(ship.z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     e->aim.z = atan2(dx, dz) / PI * 32768.0;
     e->aim.x = -atan2(dy, d) / PI * 32768.0;
@@ -1851,14 +1851,14 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
         e->aim.x += 0x8000;
         e->aim.z += 0x8000;
     }
-    sub_262d0(e, speed, turn);
+    turnGunTo(e, speed, turn);
     e->aim.x = e->pitch;
     e->aim.y = e->bank;
-    sub_243f0(e, speed, turn);
+    moveEnemyTo(e, speed, turn);
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        sub_26420(e, t);
+        enemyGunShoots(e, t);
     }
 }
 
@@ -1867,15 +1867,15 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     int speed, turn;
     float x, y, z, d;
 
-    e->isNear = 1;
-    speed = t->frame + e->moreSpeed;
-    turn = t->turnSpeed;
-    e->home.x = e->target.x = e->at.x;
-    e->home.y = e->target.y = e->at.y;
-    e->home.z = e->target.z = e->at.z;
-    x = DELTA(D_7cb04.x, e->at.x);
-    y = DELTA(D_7cb04.y, e->at.y);
-    z = DELTA(D_7cb04.z, e->at.z);
+    e->showComplex = 1;
+    speed = t->thrustSpeed + e->extraSpeed;
+    turn = t->rotationSpeed;
+    e->gunAt.x = e->target.x = e->at.x;
+    e->gunAt.y = e->target.y = e->at.y;
+    e->gunAt.z = e->target.z = e->at.z;
+    x = DELTA(ship.x, e->at.x);
+    y = DELTA(ship.y, e->at.y);
+    z = DELTA(ship.z, e->at.z);
     d = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
     e->aim.x = -atan2(y, d) / PI * 32768.0;
@@ -1890,7 +1890,7 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     }
     e->aim.x = e->pitch;
     e->aim.y = e->bank;
-    sub_243f0(e, speed, turn);
+    moveEnemyTo(e, speed, turn);
     logicStaticFiring(e, t);
 }
 
@@ -1901,8 +1901,8 @@ void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
     if (e->state == 400) {
         e->at.y += fixMul(0x40000, frameTime);
         e->heading += fixMul(0x1000, frameTime);
-        if (e->at.y > sub_3c940(e->at.z, e->at.x) + D_67888 / 2) {
-            t->behaviour = 29;
+        if (e->at.y > groundHeight(e->at.z, e->at.x) + skyHeight / 2) {
+            t->logic = 29;
             e->state = 0;
         }
     }
@@ -1912,7 +1912,7 @@ void logicArcticBoss(ENEMY *e, ENEMYTYPE *t)
 {
     logicStaticFiring(e, t);
     e->heading += frameTime / 8;
-    e->at.y = sub_3cad0(e->at.z, e->at.x);
+    e->at.y = ceilingHeight(e->at.z, e->at.x);
 }
 
 /* Goes up, attacks, and stands still in the air to shoot */
@@ -1928,8 +1928,8 @@ void logicHelicopter(ENEMY *e, ENEMYTYPE *t)
     if (e->state == 400) {
         e->at.y += fixMul(0x40000, frameTime);
         e->heading += fixMul(0x1000, frameTime);
-        y = sub_3c940(e->at.z, e->at.x);
-        if (D_67888 / 8 + y >= e->at.y)
+        y = groundHeight(e->at.z, e->at.x);
+        if (skyHeight / 8 + y >= e->at.y)
             return;
         e->state = 200;
         e->time = fixMul(rand() * 2, 0x100000);
@@ -1954,7 +1954,7 @@ void logicHelicopter(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* An enemy's matrix */
-void sub_27f30(ENEMY *e)
+void setEnemyMatrix(ENEMY *e)
 {
     int sinA, cosA, sinB, cosB, sinC, cosC;
 
@@ -1991,7 +1991,7 @@ void logicTree(ENEMY *e)
 
 void logicCeilingStatic(ENEMY *e)
 {
-    e->at.y = sub_3cad0(e->at.z, e->at.x);
+    e->at.y = ceilingHeight(e->at.z, e->at.x);
     e->pitch = -32768;
 }
 
@@ -2007,11 +2007,11 @@ void logicForwardDrive(ENEMY *e, ENEMYTYPE *t)
 
     e->pitch = 0;
     e->bank = 0;
-    sub_27f30(e);
-    d = fixMul(frameTime, t->frame);
+    setEnemyMatrix(e);
+    d = fixMul(frameTime, t->thrustSpeed);
     e->at.x += fixMul(d, e->m[2]);
     e->at.z += fixMul(d, e->m[8]);
-    e->at.y = t->height + sub_3c940(e->at.z, e->at.x);
+    e->at.y = t->groundY + groundHeight(e->at.z, e->at.x);
 }
 
 void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
@@ -2020,9 +2020,9 @@ void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
     struct { VEC at; int unknown[13]; } o;
     VEC at;
 
-    y = sub_3c940(e->at.z, e->at.x) + t->unknown98;
+    y = groundHeight(e->at.z, e->at.x) + t->modelRadius;
     if (e->state == 0) {
-        e->at.y = sub_3cad0(e->at.z, e->at.x);
+        e->at.y = ceilingHeight(e->at.z, e->at.x);
         if (rand() <= 30000)
             return;
         e->state = 500;
@@ -2030,39 +2030,39 @@ void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
     e->at.y -= fixMul(32 << 16, frameTime);
     if (y >= e->at.y) {
         e->state = 0;
-        o.at.x = e->at.x + t->tip.x;
-        o.at.y = t->tip.y + y;
-        o.at.z = e->at.z + t->tip.z;
-        sub_19860(&o, t->size, 0, 0);
+        o.at.x = e->at.x + t->middle.x;
+        o.at.y = t->middle.y + y;
+        o.at.z = e->at.z + t->middle.z;
+        startExplosion(&o, t->hitRadius, 0, 0);
     }
     at.x = e->at.x;
     at.y = e->at.y;
     at.z = e->at.z;
     isNear = e->health;
     e->health = 0;
-    sub_29290(&at, 0x7ffff);
+    hitEnemies(&at, 0x7ffff);
     e->health = isNear;
 }
 
-void sub_282a0(ENEMY *e, ENEMYTYPE *t)
+void keepBelowSky(ENEMY *e, ENEMYTYPE *t)
 {
-    int y = D_67888 - t->size;
+    int y = skyHeight - t->hitRadius;
 
     if (y < e->at.y)
         e->at.y = y;
 }
 
-void sub_282d0(ENEMY *e, ENEMYTYPE *t)
+void keepAboveSky(ENEMY *e, ENEMYTYPE *t)
 {
-    int y = D_67888 + t->size;
+    int y = skyHeight + t->hitRadius;
 
     if (y > e->at.y)
         e->at.y = y;
 }
 
-void sub_28300(ENEMY *e, ENEMYTYPE *t)
+void bobAboveSky(ENEMY *e, ENEMYTYPE *t)
 {
-    e->home.y = D_67888 + t->height + t->size;
+    e->gunAt.y = skyHeight + t->groundY + t->hitRadius;
 }
 
 /* Makes another enemy of a kind from time to time */
@@ -2073,129 +2073,129 @@ void logicFactory(ENEMY *e, ENEMYTYPE *t)
     int i, n, kind;
 
     e->clock += frameTime;
-    if (e->clock >= t->period) {
-        e->clock -= t->period;
-        kind = t->frame;
+    if (e->clock >= t->fireSpeed) {
+        e->clock -= t->fireSpeed;
+        kind = t->thrustSpeed;
         from = 0;
-        for (i = 0; i < D_db060; i++)
-            if (D_68158[i].type == kind) {
-                from = &D_68158[i];
+        for (i = 0; i < enemyCount; i++)
+            if (enemies[i].type == kind) {
+                from = &enemies[i];
                 break;
             }
         if (!from)
             fatalError("Unable to find a spawn copycat!");
         n = -1;
-        for (i = D_db058; i < D_db060; i++)
-            if (!D_68158[i].health) {
+        for (i = levelEnemyCount; i < enemyCount; i++)
+            if (!enemies[i].health) {
                 n = i;
                 break;
             }
         if (n == -1) {
-            if (D_db060 >= 499)
+            if (enemyCount >= 499)
                 return;
-            n = D_db060;
-            D_db060++;
+            n = enemyCount;
+            enemyCount++;
         }
-        D_68158[n] = *from;
-        sub_22f20(&D_68158[n], n);
-        D_68158[n].at.y = e->at.y + t->size;
-        D_68158[n].at.x = e->at.x;
-        D_68158[n].at.z = e->at.z;
-        D_68158[n].health = D_68158[n].unknown24;
-        o.at.x = D_68158[n].at.x;
-        o.at.y = D_68158[n].at.y;
-        o.at.z = D_68158[n].at.z;
-        sub_1c5a0(&o, D_68154[t->frame].size);
+        enemies[n] = *from;
+        resetEnemy(&enemies[n], n);
+        enemies[n].at.y = e->at.y + t->hitRadius;
+        enemies[n].at.x = e->at.x;
+        enemies[n].at.z = e->at.z;
+        enemies[n].health = enemies[n].startHealth;
+        o.at.x = enemies[n].at.x;
+        o.at.y = enemies[n].at.y;
+        o.at.z = enemies[n].at.z;
+        addPuff(&o, enemyTypes[t->thrustSpeed].hitRadius);
     }
 }
 
 void logicAnubis(ENEMY *e, ENEMYTYPE *t)
 {
-    if (t->model[4] / t->model[3] != t->frame)
+    if (t->complexModel[4] / t->complexModel[3] != t->thrustSpeed)
         e->clock = 0;
     logicStaticFiring(e, t);
-    e->heading = e->homeTurn.z;
+    e->heading = e->gunTurn.z;
 }
 
 /* What an enemy does in a frame */
-void sub_28610(ENEMY *e)
+void runEnemyLogic(ENEMY *e)
 {
-    ENEMYTYPE *t = &D_68154[e->type];
+    ENEMYTYPE *t = &enemyTypes[e->type];
     VEC at;
 
-    if (t->hasVertex)
-        sub_27f30(e);
-    if (t->twoShots && rand() > 30000 && t->call[0]) {
+    if (t->hitCount)
+        setEnemyMatrix(e);
+    if (t->isBoss && rand() > 30000 && t->yellSound[0]) {
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->call, 3, &at);
+        playSoundAt(t->yellSound, 3, &at);
     }
-    switch (D_68154[e->type].behaviour) {
+    switch (enemyTypes[e->type].logic) {
     case 0:
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 1:
         logicTargeting(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 2:
         logicFlyingDumb(e, t);
-        sub_25e40(e, t);
+        checkEnemyFlyBy(e, t);
         break;
     case 3:
         logicGroundDumb(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 4:
         logicFlying(e, t);
-        sub_25e40(e, t);
+        checkEnemyFlyBy(e, t);
         break;
     case 5:
         e->bank = fixMul(e->turn, frameTime) + e->bank & 65535;
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 6:
         logicTargeting(e, t);
-        sub_25f10(e, t);
+        pulseSphereBoss(e, t);
         break;
     case 7:
     case 8:
         logicAttackRetreat(e, t);
-        sub_25e40(e, t);
+        checkEnemyFlyBy(e, t);
         break;
     case 9:
         if (e->state != 301) {
             e->state = 300;
-            e->isNear = 1;
+            e->showComplex = 1;
         } else
-            e->isNear = 0;
+            e->showComplex = 0;
         break;
     case 10:
         logicTargetHeading(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 11:
         logicTargetPitch(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 12:
         logicCoreBoss(e, t);
         break;
     case 13:
         logicCityBoss(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 14:
         logicStaticFiring(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 15:
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 16:
         logicTunnelAttack(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 17:
         logicTakeoff(e, t);
@@ -2205,29 +2205,29 @@ void sub_28610(ENEMY *e)
         break;
     case 19:
         logicCNome(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 20:
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 21:
-        initCNomeFactory(e, t);
-        sub_25de0(e, t);
+        logicCNomeFactory(e, t);
+        checkEnemyNear(e, t);
         break;
     case 22:
         logicTargeting(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 23:
         logicVolcanoBoss(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 24:
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 25:
         logicMissile(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 26:
         logicBob(e, t);
@@ -2247,18 +2247,18 @@ void sub_28610(ENEMY *e)
     case 31:
         logicStaticFiring(e, t);
         e->heading += frameTime / 8;
-        e->at.y = sub_3cad0(e->at.z, e->at.x);
+        e->at.y = ceilingHeight(e->at.z, e->at.x);
         break;
     case 32:
         logicHelicopter(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 33:
         logicTree(e);
         break;
     case 34:
         logicCeilingStatic(e);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 35:
         logicBobAndAttack(e, t);
@@ -2271,21 +2271,21 @@ void sub_28610(ENEMY *e)
         break;
     case 38:
         logicAttackRetreat(e, t);
-        sub_25e40(e, t);
-        sub_282a0(e, t);
+        checkEnemyFlyBy(e, t);
+        keepBelowSky(e, t);
         break;
     case 39:
         logicAttackRetreat(e, t);
-        sub_25e40(e, t);
-        sub_282d0(e, t);
+        checkEnemyFlyBy(e, t);
+        keepAboveSky(e, t);
         break;
     case 40:
         logicBob(e, t);
-        sub_28300(e, t);
+        bobAboveSky(e, t);
         break;
     case 41:
         logicFactory(e, t);
-        sub_25de0(e, t);
+        checkEnemyNear(e, t);
         break;
     case 42:
         logicAnubis(e, t);
@@ -2294,33 +2294,33 @@ void sub_28610(ENEMY *e)
 }
 
 /* An enemy that breaks into two halves */
-void sub_28b60(ENEMY *e)
+void splitEnemy(ENEMY *e)
 {
     int i, half;
     ENEMY *a, *b;
     VEC at;
 
-    if (D_db060 >= 498)
+    if (enemyCount >= 498)
         return;
     half = -1;
-    for (i = 0; i < D_db064; i++)
-        if (!strcmp(D_68154[i].name, "half.bin")) {
+    for (i = 0; i < enemyTypeCount; i++)
+        if (!strcmp(enemyTypes[i].complexName, "half.bin")) {
             half = i;
             break;
         }
     if (half == -1)
         fatalError("Unable to find half in list");
-    D_68158[D_db060] = *e;
-    D_68158[D_db060 + 1] = *e;
-    a = &D_68158[D_db060];
-    b = &D_68158[D_db060 + 1];
-    b->health = a->health = e->unknown24;
+    enemies[enemyCount] = *e;
+    enemies[enemyCount + 1] = *e;
+    a = &enemies[enemyCount];
+    b = &enemies[enemyCount + 1];
+    b->health = a->health = e->startHealth;
     b->type = a->type = half;
     a->state = 201;
     b->state = 200;
     a->heading += 0x4000;
     b->heading -= 0x4000;
-    D_db060 += 2;
+    enemyCount += 2;
     i = rand() / 8192;
     at.x = e->at.x;
     at.y = e->at.y;
@@ -2342,21 +2342,21 @@ void sub_28b60(ENEMY *e)
 }
 
 /* Turns into the first type with behaviour 20 */
-void sub_28d20(ENEMY *e)
+void dropToLegs(ENEMY *e)
 {
     int i;
 
-    for (i = 0; i < D_db064; i++)
-        if (D_68154[i].behaviour == 20) {
+    for (i = 0; i < enemyTypeCount; i++)
+        if (enemyTypes[i].logic == 20) {
             e->state = 301;
             e->type = i;
-            e->health = e->unknown24 * 2;
+            e->health = e->startHealth * 2;
             break;
         }
 }
 
 /* What it leaves behind */
-void sub_28d90(ENEMY *e)
+void leavePowerUp(ENEMY *e)
 {
     ENEMYTYPE *t;
     int n, item;
@@ -2364,41 +2364,41 @@ void sub_28d90(ENEMY *e)
 
     if (e->state == 301 && e->health <= 0)
         return;
-    t = &D_68154[e->type];
-    if (t->chance) {
+    t = &enemyTypes[e->type];
+    if (t->powerUpChance) {
         n = rand() * 100U / 32767;
-        if (n <= t->chance) {
-            item = t->item;
+        if (n <= t->powerUpChance) {
+            item = t->powerUpType;
             if (item == -1)
                 item = rand() * 12U / 32767;
             at.x = e->at.x;
             at.y = e->at.y;
             at.z = e->at.z;
-            sub_401f0(&at, item);
+            dropPowerUp(&at, item);
         }
     }
 }
 
 /* An enemy's end */
-void sub_28e50(ENEMY *e, ENEMYTYPE *t)
+void killEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     VEC at;
     int state, kind;
 
-    sub_24e50(e, t);
-    kind = t->behaviour;
+    explodeEnemy(e, t);
+    kind = t->logic;
     state = e->state;
     if (state == 100) {
         e->state = 101;
-        e->health = e->unknown24 * 2;
-        e->unknown24 = e->health;
+        e->health = e->startHealth * 2;
+        e->startHealth = e->health;
     }
     if (kind == 8)
-        sub_28b60(e);
+        splitEnemy(e);
     if (state == 300) {
         e->state = 301;
-        e->health = e->unknown24 * 2;
-        e->unknown24 = e->health;
+        e->health = e->startHealth * 2;
+        e->startHealth = e->health;
     }
     if (kind == 12) {
         at.x = e->at.x;
@@ -2407,7 +2407,7 @@ void sub_28e50(ENEMY *e, ENEMYTYPE *t)
         playSoundAt("scream1.wav", 3, &at);
     }
     if (kind == 19)
-        sub_28d20(e);
+        dropToLegs(e);
     switch (kind) {
     case 2:
     case 4:
@@ -2418,49 +2418,49 @@ void sub_28e50(ENEMY *e, ENEMYTYPE *t)
         } else if (rand() >= 32767U / 4)
             break;
         e->state = 600;
-        e->health = e->unknown24 * 2;
+        e->health = e->startHealth * 2;
         break;
     }
-    sub_28d90(e);
+    leavePowerUp(e);
 }
 
-void sub_28fe0(VEC *at, ENEMY *e, ENEMYTYPE *t)
+void throwEnemyPart(VEC *at, ENEMY *e, ENEMYTYPE *t)
 {
     struct { VEC at; int unknown[13]; } p;
 
-    if (t->behaviour != 33 && (partsFlag == 2 || rand() <= 8192)) {
+    if (t->logic != 33 && (partsFlag == 2 || rand() <= 8192)) {
         p.at.x = at->x;
         p.at.y = at->y;
         p.at.z = at->z;
-        switch (t->behaviour) {
+        switch (t->logic) {
         case 2:
         case 4:
         case 7:
-            sub_1c0b0(&p, 1);
+            addPart(&p, 1);
             break;
         default:
-            sub_1c0b0(&p, 0);
+            addPart(&p, 0);
             break;
         }
     }
 }
 
-VEC sub_29050(ENEMY *e)
+VEC enemyTarget(ENEMY *e)
 {
-    ENEMYTYPE *t = &D_68154[e->type];
+    ENEMYTYPE *t = &enemyTypes[e->type];
     VEC v;
 
-    if (!t->hasVertex) {
+    if (!t->hitCount) {
         v.x = e->at.x;
         v.y = e->at.y;
         v.z = e->at.z;
     } else
-        v = sub_245e0(e, t, t->vertex[0]);
+        v = enemyCorner(e, t, t->hitCorners[0]);
     return v;
 }
 
 /* Does a place touch an enemy? */
-int sub_290d0(ENEMY *e, ENEMYTYPE *t, VEC *at)
+int touchesEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at)
 {
     int i;
     int reach;
@@ -2469,22 +2469,22 @@ int sub_290d0(ENEMY *e, ENEMYTYPE *t, VEC *at)
     VEC v;
     int z;
 
-    if (!t->hasVertex || e->state == 100) {
+    if (!t->hitCount || e->state == 100) {
         if (e->state == 301) {
-            x = t->reach301.x;
-            y = t->reach301.y;
-            z = t->reach301.z;
+            x = t->ruinHitBox.x;
+            y = t->ruinHitBox.y;
+            z = t->ruinHitBox.z;
         } else {
-            x = t->reachAll.x;
-            y = t->reachAll.y;
-            z = t->reachAll.z;
+            x = t->hitBox.x;
+            y = t->hitBox.y;
+            z = t->hitBox.z;
         }
         if (DISTANCE(e->at.x, at->x) < x && DISTANCE(e->at.y, at->y) < y && DISTANCE(e->at.z, at->z) < z)
             return 1;
     } else
-        for (i = 0; i < t->hasVertex; i++) {
-            v = sub_245e0(e, t, t->vertex[i]);
-            reach = t->reach[i];
+        for (i = 0; i < t->hitCount; i++) {
+            v = enemyCorner(e, t, t->hitCorners[i]);
+            reach = t->hitRadii[i];
             if (DISTANCE(v.x, at->x) < reach && DISTANCE(v.y, at->y) < reach && DISTANCE(v.z, at->z) < reach)
                 return 1;
         }
@@ -2492,26 +2492,26 @@ int sub_290d0(ENEMY *e, ENEMYTYPE *t, VEC *at)
 }
 
 /* Something hits here with this power. Returns how many enemies it hit */
-int sub_29290(VEC *at, int power)
+int hitEnemies(VEC *at, int power)
 {
     int i, hits = 0;
     ENEMY *e;
     ENEMYTYPE *t;
 
-    for (i = 0; i < D_db05c; i++) {
-        e = D_bd7ac[i];
+    for (i = 0; i < liveEnemyCount; i++) {
+        e = liveEnemies[i];
         if (e->health > 0 && e->alive) {
-            t = &D_68154[e->type];
-            if (sub_290d0(e, t, at)) {
-                if (D_7ced4)
-                    sub_4ee60(i, e->health, power);
+            t = &enemyTypes[e->type];
+            if (touchesEnemy(e, t, at)) {
+                if (netGame)
+                    sendEnemyHealth(i, e->health, power);
                 e->health -= power;
                 hits++;
                 if (e->health <= 0)
-                    sub_28e50(e, t);
+                    killEnemy(e, t);
                 else {
-                    sub_1c8a0(at, 65536);
-                    sub_28fe0(at, e, t);
+                    explodeSmall(at, 65536);
+                    throwEnemyPart(at, e, t);
                 }
                 break;
             }
@@ -2521,12 +2521,12 @@ int sub_29290(VEC *at, int power)
 }
 
 /* Adds an enemy to what is drawn. True if it is too away away */
-int sub_29370(ENEMY *e)
+int addEnemy(ENEMY *e)
 {
     OBJECT *o;
     int seen;
 
-    seen = sub_1e500(e->at.x, e->at.y, e->at.z, D_68154[e->type].size);
+    seen = inSight(e->at.x, e->at.y, e->at.z, enemyTypes[e->type].hitRadius);
     if (seen) {
         if (seen == 2)
             return 1;
@@ -2537,14 +2537,14 @@ int sub_29370(ENEMY *e)
         o->turn.x = e->pitch + e->spin.x;
         o->turn.y = e->bank + e->spin.y;
         o->turn.z = e->heading + e->spin.z;
-        o->size = D_68154[e->type].size;
-        o->low = D_68154[e->type].low;
-        o->high = D_68154[e->type].high;
+        o->size = enemyTypes[e->type].hitRadius;
+        o->low = enemyTypes[e->type].low;
+        o->high = enemyTypes[e->type].high;
         o->kind = 0;
-        if (e->isNear)
-            o->model = D_68154[e->type].model;
+        if (e->showComplex)
+            o->model = enemyTypes[e->type].complexModel;
         else
-            o->model = D_68154[e->type].dead;
+            o->model = enemyTypes[e->type].simpleModel;
         objectCount++;
         if (objectCount > 256)
             fatalError("FATAL! Too many objects!");

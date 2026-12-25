@@ -1,20 +1,20 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cd0, D_64e08;
+extern int zoom, gameTime;
 void lowMemoryNoMusic();
-int sub_157c0();
-void sub_17270();
-void sub_1cd00();
-int sub_2af10();
+int setModelPlace();
+void drawModel();
+void setCameraMatrix();
+int fileSize();
 
 /* What a model fills, from its middle; size: the distance of its farthest corner */
 typedef struct { VEC low, high, middle; int size; VEC half; } BOX;
-BOX readModelVertices(int *);
+BOX measureModel(int *);
 unsigned modelStructSize(int *);
 int *loadPartialModel(char *name, int size);
-void sub_40550(int *);
-void sub_40c60(), sub_40de0();
+void freeModel(int *);
+void setFaceNormal(), setFaceNormalUV();
 
 /* A model that moves: the places of its corners at up to 16 moments */
 typedef struct {
@@ -25,7 +25,7 @@ typedef struct {
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
-void sub_40430(void)
+void initModels(void)
 {
 }
 
@@ -36,7 +36,7 @@ int *loadModel(char *name)
     char *p;
     FILE *f;
 
-    size = sub_2af10("models", name);
+    size = fileSize("models", name);
     if (!size) {
         sprintf(s, "Unable to get lnth of: %s", name);
         fatalError(s);
@@ -64,16 +64,16 @@ int *loadModel(char *name)
     return (int *)p;
 }
 
-void sub_40550(int *p)
+void freeModel(int *p)
 {
     int i, *q;
 
     if (p) {
         q = p;
         if (p[0] == 32) {
-            sub_40550((int *)p[5]);
+            freeModel((int *)p[5]);
             for (i = 0; i < q[2]; i++)
-                sub_40550((int *)q[70 + i]);
+                freeModel((int *)q[70 + i]);
         }
         free(p);
     }
@@ -137,7 +137,7 @@ unsigned modelStructSize(int *p)
     }
 }
 
-BOX readModelVertices(int *model)
+BOX measureModel(int *model)
 {
     BOX box;
     int scale;
@@ -151,8 +151,8 @@ BOX readModelVertices(int *model)
 
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
-        box = readModelVertices(m);
-        sub_40550(m);
+        box = measureModel(m);
+        freeModel(m);
         return box;
     }
     p = model + 2;
@@ -220,23 +220,23 @@ BOX readModelVertices(int *model)
 }
 
 /* Draws a model alone, from a distance that suits its size */
-void sub_40ae0(int *model)
+void drawModelAlone(int *model)
 {
     int at[4];
     BOX box, b;
 
-    b = readModelVertices(model);
+    b = measureModel(model);
     box = b;
-    sub_1cd00(0, 0, 0);
-    D_64cd0 = 65536;
-    D_7cfe4 = 0;
-    D_7cfe8 = 0;
-    D_7cfec = -box.size * 16;
+    setCameraMatrix(0, 0, 0);
+    zoom = 65536;
+    eyeX = 0;
+    eyeY = 0;
+    eyeZ = -box.size * 16;
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    sub_157c0(at);
-    sub_17270(model);
+    setModelPlace(at);
+    drawModel(model);
 }
 
 /* The first bytes of a model: enough to show it */
@@ -271,7 +271,7 @@ int *loadPartialModel(char *name, int size)
 }
 
 /* The direction a polygon faces */
-void sub_40c60(VEC *vertices, POLYGON *f)
+void setFaceNormal(VEC *vertices, POLYGON *f)
 {
     int ax, ay, az, bx, by, bz, x, y, z, length;
     VEC *a, *b, *c;
@@ -304,7 +304,7 @@ void sub_40c60(VEC *vertices, POLYGON *f)
 }
 
 /* The same for one with a texture */
-void sub_40de0(VEC *vertices, POLYGON *f)
+void setFaceNormalUV(VEC *vertices, POLYGON *f)
 {
     int ax, ay, az, bx, by, bz, x, y, z, length;
     VEC *a, *b, *c;
@@ -340,7 +340,7 @@ void sub_40de0(VEC *vertices, POLYGON *f)
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
-int *loadKeyframe(KEYFRAMES *k)
+int *drawKeyframes(KEYFRAMES *k)
 {
     float u2;
     int *m, j, *p;
@@ -384,7 +384,7 @@ int *loadKeyframe(KEYFRAMES *k)
                 }
             }
     }
-    k->time = D_64e08 % (k->count * k->length);
+    k->time = gameTime % (k->count * k->length);
     t = fixDiv(k->time, k->length);
     n = t >> 16;
     f = t & 65535;
@@ -430,14 +430,14 @@ int *loadKeyframe(KEYFRAMES *k)
     do {
         switch (q[0]) {
         case 24:
-            sub_40de0(v, q);
+            setFaceNormalUV(v, q);
             break;
         case 25:
-            sub_40c60(v, q);
+            setFaceNormal(v, q);
             break;
         }
         q += modelStructSize(q) / 4;
     } while (q[0]);
-    sub_17270(k->model);
+    drawModel(k->model);
     return (int *)(k + 1);
 }

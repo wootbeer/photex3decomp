@@ -2,52 +2,52 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d40, D_64d90, D_682bc, D_68a80, D_7ced4, D_dbd84, D_dde00;
+extern int briefing, attractMode, screenShotNumber, playerCount, netGame, textLineCount, levelNumber;
 void drawText();
 void loadPalette();
-void showTitle();
-int sub_1371a();
-int sub_137d2();
-void sub_13cb0();
-int sub_13d00();
-void sub_14c90();
-void sub_14d40();
-void sub_15220();
-void sub_153f0();
-void sub_1fbf0();
-void sub_20100();
-void sub_22790();
-void sub_4b880();
-int sub_4c2b0();
+void showPicture();
+int readTimer();
+int waitIdle();
+void drawBigText();
+int bigTextWidth();
+void drawBrightText();
+void drawClearText();
+void loadLightTable();
+void loadColorMap();
+void freeMod();
+void startMusic();
+void stopMusic();
+void matchPalette();
+int playFilm();
 int textWidth();
-void waitKey();
+void waitNoKey();
 int writePcx();
 int showLogos();
-void sub_2c340();
+void endOfLogoFilms();
 void showPublisher();
-void sub_2af00();
-void sub_2bd00();
-int sub_2c560();
+void emptyTool();
+void playLogoFilms();
+int fadePicture();
 
-/* what sub_15c20 draws; the model's address counts from here */
-typedef struct { int unknown, model, pitch, bank, heading; VEC at; } NODE;
-extern int D_64cd0, D_7cf18, D_7cf1c, D_7cf20, D_7cf98, D_7cfb4, D_7cfd8, D_7cfdc, D_7cfe0, D_7cfe4, D_7cfe8, D_7cfec;
+/* what drawSubModel draws; the model's address counts from here */
+typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
+extern int zoom, lightZ, lightY, lightX, viewBottom, faceColor, cameraBank, cameraHeading, cameraPitch, eyeX, eyeY, eyeZ;
 extern int localBusVideo;
-extern float D_64dfc, D_64e00, D_64e04;     /* 4195835, 256 and 3145727 as integers */
+extern float fdivA, fdivScale, fdivB;     /* 4195835, 256 and 3145727 as integers */
 int *loadModel(char *);
-void sub_15c20();
-int *sub_157c0();
-void sub_1cd00();
-void sub_40550();
-void sub_42fc4();
+void drawSubModel();
+int *setModelPlace();
+void setCameraMatrix();
+void freeModel();
+void clearDepthBuffer();
 
-extern unsigned char *D_7cfd0;
-extern char D_7ce44[128];
-extern int D_dc5bc[], D_ddbe4[];
+extern unsigned char *frameBuffer;
+extern char keys[128];
+extern int levelPlanets[], levelStages[];
 
-extern unsigned char D_7cb44[768];
+extern unsigned char currentPalette[768];
 
-extern char D_691e4[], D_db424[][60], *D_681e4[54];
+extern char cdRomPath[], textLines[][60], *creditLines[54];
 
 /* Lets the player type a line of at most max characters after the question */
 void editLine(char *s, int max, int x, int y, char *question)
@@ -56,13 +56,13 @@ void editLine(char *s, int max, int x, int y, char *question)
     int n, c;
 
     *s = 0;
-    waitKey();
+    waitNoKey();
     n = 0;
     for (;;) {
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
-        c = sub_137ab() & 255;
+        c = readKey() & 255;
         if (c == 13)
             break;
         if (c == 27) {
@@ -80,15 +80,15 @@ void editLine(char *s, int max, int x, int y, char *question)
         }
     }
     flipFrame();
-    waitKey();
-    sub_2af00();
+    waitNoKey();
+    emptyTool();
 }
 
-void sub_2af00(void)
+void emptyTool(void)
 {
 }
 
-void showTitle(char *name)
+void showPicture(char *name)
 {
     char s[80];
     int i;
@@ -99,34 +99,34 @@ void showTitle(char *name)
         sprintf(s, "Unable to open title: %s", name);
         fatalError(s);
     }
-    fread(D_7cfd0, 320, 200, f);
+    fread(frameBuffer, 320, 200, f);
     fclose(f);
     for (i = 0; i < 64000; i++) {
-        c = D_7cfd0[i];
-        D_7cfd0[i] = D_93574[c];
+        c = frameBuffer[i];
+        frameBuffer[i] = lightTable[c];
     }
 }
 
-void sub_2b040(char *name, int time)
+void showTitlePicture(char *name, int time)
 {
     int end;
 
-    sub_22790();
+    stopMusic();
     loadPalette("vga.act");
-    sub_15220("vga.lte");
+    loadLightTable("vga.lte");
     setPalette();
-    showTitle(name);
+    showPicture(name);
     flipFrame();
-    end = time + sub_1371a();
-    sub_13792();
-    while (sub_1371a() < end) {
+    end = time + readTimer();
+    clearKeyBuffer();
+    while (readTimer() < end) {
         flipFrame();
-        if (sub_137c1())
+        if (keyWaiting())
             break;
-        sub_137d2();
+        waitIdle();
     }
-    sub_13792();
-    waitKey();
+    clearKeyBuffer();
+    waitNoKey();
 }
 
 void showEpilogue(void)
@@ -136,16 +136,16 @@ void showEpilogue(void)
 
     if (!f)
         fatalError("Unable to open epil.raw");
-    fread(D_7cfd0, D_64da0, D_64da4, f);
+    fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     loadPalette("vga.act");
     setPalette();
     flipFrame();
-    end = sub_1371a() + 0x21c0000;
-    sub_13792();
-    while (sub_1371a() < end && !sub_137c1())
+    end = readTimer() + 0x21c0000;
+    clearKeyBuffer();
+    while (readTimer() < end && !keyWaiting())
         ;
-    sub_13792();
+    clearKeyBuffer();
 }
 
 void showGameOver(void)
@@ -155,13 +155,13 @@ void showGameOver(void)
 
     clearFrame();
     sprintf(s, "GAME OVER");
-    sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = sub_1371a() + 0x240000;
-    sub_13792();
-    while (sub_1371a() < end && !sub_137c1())
+    end = readTimer() + 0x240000;
+    clearKeyBuffer();
+    while (readTimer() < end && !keyWaiting())
         ;
-    sub_13792();
+    clearKeyBuffer();
 }
 
 void showWinner(void)
@@ -171,13 +171,13 @@ void showWinner(void)
 
     clearFrame();
     sprintf(s, "Winner!");
-    sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = sub_1371a() + 0x240000;
-    sub_13792();
-    while (sub_1371a() < end && !sub_137c1())
+    end = readTimer() + 0x240000;
+    clearKeyBuffer();
+    while (readTimer() < end && !keyWaiting())
         ;
-    sub_13792();
+    clearKeyBuffer();
 }
 
 /* Is the mission to be flown again? No, after a minute */
@@ -186,19 +186,19 @@ int askRetryMission(void)
     char s[40];
     int time, last, now, c;
 
-    waitKey();
-    last = sub_1371a();
+    waitNoKey();
+    last = readTimer();
     time = 60 << 16;
     do {
         clearFrame();
         sprintf(s, "Retry Mission (Y/N)");
-        sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+        drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
         flipFrame();
-        now = sub_1371a();
+        now = readTimer();
         frameTime = (now - last) / 18;
         last = now;
-        if (sub_137c1()) {
-            c = toupper(sub_137ab() & 255);
+        if (keyWaiting()) {
+            c = toupper(readKey() & 255);
             if (c == 'Y')
                 return 1;
             if (c == 'N' || c == 27)
@@ -216,13 +216,13 @@ void showLevelComplete(void)
 
     clearFrame();
     sprintf(s, "Level Complete");
-    sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = sub_1371a() + 0x240000;
-    sub_13792();
-    while (sub_1371a() < end && !sub_137c1())
-        sub_137d2();
-    sub_13792();
+    end = readTimer() + 0x240000;
+    clearKeyBuffer();
+    while (readTimer() < end && !keyWaiting())
+        waitIdle();
+    clearKeyBuffer();
 }
 
 void showMissionComplete(void)
@@ -231,22 +231,22 @@ void showMissionComplete(void)
     int end, music = musicFlag;
 
     musicFlag = 0;
-    sub_20100();
+    startMusic();
     clearFrame();
     sprintf(s, "Mission Complete");
-    sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = sub_1371a() + 0x240000;
-    while (sub_1371a() < end)
-        sub_13792();
-    sub_20100();
-    sub_4c2b0("", "endg.tvi");
-    sub_22790();
+    end = readTimer() + 0x240000;
+    while (readTimer() < end)
+        clearKeyBuffer();
+    startMusic();
+    playFilm("", "endg.tvi");
+    stopMusic();
     musicFlag = music;
 }
 
 /* The credits roll. A line can begin with i for a bright one, or give a name and what it is between quotes */
-void sub_2b4c0(void)
+void showCredits(void)
 {
     char s[80], name[40], nick[40];
     int top, time, passed, speed, now, i, x, y;
@@ -257,7 +257,7 @@ void sub_2b4c0(void)
     passed = 0;
     speed = 0x2000;
     clearFrame();
-    waitKey();
+    waitNoKey();
     picture = malloc(64000);
     if (!picture)
         return;
@@ -266,75 +266,75 @@ void sub_2b4c0(void)
         fatalError("Unable to load credits");
     fread(picture, 320, 200, f);
     fclose(f);
-    sub_153f0("vga.map");
-    sub_4b880(picture);
+    loadColorMap("vga.map");
+    matchPalette(picture);
     clearFrame();
-    time = sub_1371a();
-    top = D_64da4;
+    time = readTimer();
+    top = screenHeight;
     for (;;) {
-        memcpy(D_7cfd0, picture, 64000);
+        memcpy(frameBuffer, picture, 64000);
         y = top;
         for (i = 0; i < 54; i++) {
-            x = (D_64da0 - textWidth(D_681e4[i])) / 2;
-            strcpy(s, D_681e4[i]);
+            x = (screenWidth - textWidth(creditLines[i])) / 2;
+            strcpy(s, creditLines[i]);
             p = strchr(s, '^');
             if (p) {
                 *p = 0;
                 p++;
                 strcpy(name, s);
                 sprintf(nick, "\"%s\"", p);
-                sub_14d40(name, D_64da0 / 4 - D_64da0 / 8, y);
-                sub_14d40(nick, D_64da0 - D_64da0 / 4 - D_64da0 / 8, y);
-            } else if ((int)*D_681e4[i] == 'i')
-                sub_14c90(D_681e4[i] + 1, x, y);
+                drawClearText(name, screenWidth / 4 - screenWidth / 8, y);
+                drawClearText(nick, screenWidth - screenWidth / 4 - screenWidth / 8, y);
+            } else if ((int)*creditLines[i] == 'i')
+                drawBrightText(creditLines[i] + 1, x, y);
             else
-                sub_14d40(D_681e4[i], x, y);
+                drawClearText(creditLines[i], x, y);
             y += 16;
         }
-        memcpy(D_7cfd0, picture, 2560);
-        memcpy(D_7cfd0 + 61440, picture + 61440, 2560);
+        memcpy(frameBuffer, picture, 2560);
+        memcpy(frameBuffer + 61440, picture + 61440, 2560);
         passed += frameTime;
         if (passed > speed) {
             passed -= speed;
             top--;
         }
         flipFrame();
-        now = sub_1371a();
+        now = readTimer();
         frameTime = (now - time) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         time = now;
-        if (sub_137c1())
-            sub_137ab();
-        if (D_7ce44[1] || top < -864)
+        if (keyWaiting())
+            readKey();
+        if (keys[1] || top < -864)
             break;
-        if (D_7ce44[75]) {
-            D_7ce44[75] = 0;
+        if (keys[75]) {
+            keys[75] = 0;
             speed -= 2048;
             if (speed < 2048)
                 speed = 2048;
         }
-        if (D_7ce44[77]) {
-            D_7ce44[77] = 0;
+        if (keys[77]) {
+            keys[77] = 0;
             speed += 2048;
             if (speed > 0x10000)
                 speed = 0x10000;
         }
     }
     flipFrame();
-    waitKey();
+    waitNoKey();
     free(picture);
 }
 
-void sub_2b8b0(int seconds)
+void waitSeconds(int seconds)
 {
-    int now, end = sub_1371a() / 18 + seconds;
+    int now, end = readTimer() / 18 + seconds;
 
     do {
         flipFrame();
-        now = sub_1371a() / 18;
-        sub_137d2();
-        if (sub_137c1())
+        now = readTimer() / 18;
+        waitIdle();
+        if (keyWaiting())
             break;
     } while (now < end);
 }
@@ -344,33 +344,33 @@ void showLoadingLevel(void)
     char s[80];
 
     clearFrame();
-    if (D_64d40)
+    if (briefing)
         sprintf(s, "Loading level");
-    else if (D_64d90)
+    else if (attractMode)
         sprintf(s, "Demo");
-    else if (!D_7ced4)
-        sprintf(s, "Stage %d-%d", D_dc5bc[D_dde00], D_ddbe4[D_dde00]);
+    else if (!netGame)
+        sprintf(s, "Stage %d-%d", levelPlanets[levelNumber], levelStages[levelNumber]);
     else
         sprintf(s, "GET READY!");
-    sub_13cb0(s, (D_64da0 - sub_13d00(s)) / 2, (D_64da4 - 23) / 2, 3);
+    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
 }
 
-void sub_2b9c0(int seconds)
+void waitSecondsOrKey(int seconds)
 {
-    int now, end = sub_1371a() / 18 + seconds;
+    int now, end = readTimer() / 18 + seconds;
 
     do {
         flipFrame();
-        sub_137d2();
-        now = sub_1371a() / 18;
-        if (sub_137c1())
+        waitIdle();
+        now = readTimer() / 18;
+        if (keyWaiting())
             break;
     } while (now < end);
 }
 
 /* Rolls the lines of a text file over the picture */
-void sub_2ba10(char *name)
+void rollTextFile(char *name)
 {
     unsigned char *picture;
     int time, top, passed, speed, now, i, y;
@@ -380,16 +380,16 @@ void sub_2ba10(char *name)
     speed = 0x2000;
     f = openFile("data", name, "rt");
     if (!f) {
-        f = openFile(D_691e4, name, "rt");
+        f = openFile(cdRomPath, name, "rt");
         if (!f)
             return;
     }
-    D_dbd84 = 0;
-    while (fgets(D_db424[D_dbd84], 59, f))
-        D_dbd84++;
+    textLineCount = 0;
+    while (fgets(textLines[textLineCount], 59, f))
+        textLineCount++;
     fclose(f);
     clearFrame();
-    waitKey();
+    waitNoKey();
     picture = malloc(64000);
     if (!picture)
         return;
@@ -399,56 +399,56 @@ void sub_2ba10(char *name)
     fread(picture, 320, 200, f);
     fclose(f);
     for (i = 0; i < 64000; i++)
-        picture[i] = D_93574[picture[i]];
+        picture[i] = lightTable[picture[i]];
     clearFrame();
-    time = sub_1371a();
-    top = D_64da4;
+    time = readTimer();
+    top = screenHeight;
     for (;;) {
-        memcpy(D_7cfd0, picture, 64000);
+        memcpy(frameBuffer, picture, 64000);
         y = top;
-        for (i = 0; i < D_dbd84; i++) {
-            sub_14d40(D_db424[i], 8, y);
+        for (i = 0; i < textLineCount; i++) {
+            drawClearText(textLines[i], 8, y);
             y += 8;
         }
-        memcpy(D_7cfd0, picture, 2560);
-        memcpy(D_7cfd0 + 61440, picture + 61440, 2560);
+        memcpy(frameBuffer, picture, 2560);
+        memcpy(frameBuffer + 61440, picture + 61440, 2560);
         passed += frameTime;
         if (passed > speed) {
             passed -= speed;
             top--;
         }
         flipFrame();
-        now = sub_1371a();
+        now = readTimer();
         frameTime = (now - time) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         time = now;
-        if (sub_137c1())
-            sub_137ab();
-        if (D_7ce44[1] || D_7ce44[28] || -(D_dbd84 * 8) > top)
+        if (keyWaiting())
+            readKey();
+        if (keys[1] || keys[28] || -(textLineCount * 8) > top)
             break;
-        if (D_7ce44[75]) {
-            D_7ce44[75] = 0;
+        if (keys[75]) {
+            keys[75] = 0;
             speed -= 2048;
             if (speed < 2048)
                 speed = 2048;
         }
-        if (D_7ce44[77]) {
-            D_7ce44[77] = 0;
+        if (keys[77]) {
+            keys[77] = 0;
             speed += 2048;
             if (speed > 0x10000)
                 speed = 0x10000;
         }
     }
     flipFrame();
-    waitKey();
+    waitNoKey();
     free(picture);
 }
 
-void sub_2bcf0(void)
+void showIntro(void)
 {
     showPublisher();
-    sub_2bd00();
+    playLogoFilms();
 }
 
 /* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
@@ -462,39 +462,39 @@ void benchmark(void)
     float blit, speed;
 
     loadPalette("vga.act");
-    sub_15220("vga.lte");
+    loadLightTable("vga.lte");
     setPalette();
     sphere = loadModel("sphere.bin");
     box = loadModel("rectangl.bin");
-    waitKey();
-    D_7cf20 = 0;
-    D_7cf1c = -46333;
-    D_7cf18 = 46333;
-    D_64cd0 = 65536;
-    sub_15220("vga.lte");
-    before = sub_1371a();
+    waitNoKey();
+    lightX = 0;
+    lightY = -46333;
+    lightZ = 46333;
+    zoom = 65536;
+    loadLightTable("vga.lte");
+    before = readTimer();
     x = 0;
     y = 0;
     z = 0;
     do {
         clearFrame();
-        sub_42fc4();
-        now = sub_1371a();
-        D_7cfe4 = 0;
-        D_7cfe8 = 0;
-        D_7cfec = -0x2000;
-        D_7cfe0 = 0;
-        D_7cfd8 = 0;
-        D_7cfdc = 0;
-        viewA = D_7cf20;
-        viewB = D_7cf1c;
-        viewC = D_7cf18;
-        sub_1cd00(D_7cfe0, D_7cfd8, D_7cfdc);
+        clearDepthBuffer();
+        now = readTimer();
+        eyeX = 0;
+        eyeY = 0;
+        eyeZ = -0x2000;
+        cameraPitch = 0;
+        cameraBank = 0;
+        cameraHeading = 0;
+        viewA = lightX;
+        viewB = lightY;
+        viewC = lightZ;
+        setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        sub_157c0(at);
-        D_7cfb4 = 0;
+        setModelPlace(at);
+        faceColor = 0;
         node.model = (char *)sphere - (char *)&node;
         node.pitch = x;
         node.bank = y;
@@ -502,8 +502,8 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        sub_15c20(&node);
-        D_7cfb4 = 1;
+        drawSubModel(&node);
+        faceColor = 1;
         node.model = (char *)box - (char *)&node;
         node.pitch = y;
         node.bank = x;
@@ -511,8 +511,8 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        sub_15c20(&node);
-        D_7cfb4 = 2;
+        drawSubModel(&node);
+        faceColor = 2;
         node.model = (char *)box - (char *)&node;
         node.pitch = z;
         node.bank = x;
@@ -520,8 +520,8 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        sub_15c20(&node);
-        D_7cfb4 = 3;
+        drawSubModel(&node);
+        faceColor = 3;
         node.model = (char *)box - (char *)&node;
         node.pitch = 0;
         node.bank = 0;
@@ -529,8 +529,8 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        sub_15c20(&node);
-        D_7cfb4 = 3;
+        drawSubModel(&node);
+        faceColor = 3;
         node.model = (char *)box - (char *)&node;
         node.pitch = x;
         node.bank = 0;
@@ -538,79 +538,79 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        sub_15c20(&node);
+        drawSubModel(&node);
         if (localBusVideo) {
             sprintf(s, "Copy BW: %f MB/sec %f blit time", speed, blit);
-            drawText(s, 0, D_7cf98 - 8);
+            drawText(s, 0, viewBottom - 8);
         }
         speed = (now - before) / 18.0 / 65536.0;
-        speed = D_64da0 * D_7cf98 * 5 / speed / 1000000.0;
+        speed = screenWidth * viewBottom * 5 / speed / 1000000.0;
         sprintf(s, "Memory Write BW : %f MB/Sec", speed);
-        drawText(s, 0, D_7cf98 - 16);
+        drawText(s, 0, viewBottom - 16);
         sprintf(s, "%f", 65536.0 / frameTime);
-        drawText(s, D_64da0 - 80, D_7cf98 - 8);
-        flip = sub_1371a();
+        drawText(s, screenWidth - 80, viewBottom - 8);
+        flip = readTimer();
         flipFrame();
-        end = sub_1371a();
+        end = readTimer();
         blit = ((float)end - (float)flip) / ((float)end - (float)before) * 100.0;
         frameTime = (end - before) / 18;
         before = end;
         speed = (end - flip) / 18.0 / 65536.0;
-        speed = D_64da0 * D_7cf98 / speed / 1000000.0;
+        speed = screenWidth * viewBottom / speed / 1000000.0;
         x += frameTime / 16;
         y += frameTime / 8;
         z += frameTime / 4;
-        quotient = D_64dfc * D_64e00 / (D_64e04 / D_64e00);
+        quotient = fdivA * fdivScale / (fdivB / fdivScale);
         if (quotient == 0x1556f) {
             sprintf(s, "Pentium divide bug");
             drawText(s, 0, 0);
         }
-        if (D_7ce44[61])
-            D_7ce44[61] = 0;
-    } while (!D_7ce44[1]);
-    waitKey();
-    sub_40550(sphere);
-    sub_40550(box);
+        if (keys[61])
+            keys[61] = 0;
+    } while (!keys[1]);
+    waitNoKey();
+    freeModel(sphere);
+    freeModel(box);
 }
 
 int showLogos(void)
 {
-    return sub_2c560("trilogo.raw", "trilogo.act", 0x20000);
+    return fadePicture("trilogo.raw", "trilogo.act", 0x20000);
 }
 
-void sub_2bd00(void)
+void playLogoFilms(void)
 {
     int music, end, now;
 
-    if (D_68a80 > 1) {
+    if (playerCount > 1) {
         showLogos();
         return;
     }
-    sub_22790();
+    stopMusic();
     music = musicFlag;
     musicFlag = 0;
-    sub_20100();
+    startMusic();
     loadPalette("vga.act");
-    sub_15220("vga.lte");
+    loadLightTable("vga.lte");
     clearFrame();
-    if (!sub_4c2b0("", "logo.tvi"))
+    if (!playFilm("", "logo.tvi"))
         showLogos();
-    end = sub_1371a() / 18 + 0x8000;
+    end = readTimer() / 18 + 0x8000;
     do {
         flipFrame();
-        now = sub_1371a() / 18;
-        sub_137d2();
-        if (sub_137c1())
+        now = readTimer() / 18;
+        waitIdle();
+        if (keyWaiting())
             break;
     } while (now < end);
-    sub_4c2b0("", "depa.tvi");
-    sub_22790();
+    playFilm("", "depa.tvi");
+    stopMusic();
     musicFlag = music;
-    sub_2c340();
+    endOfLogoFilms();
 }
 
 /* The makers' films, or in a game over a network only their pictures */
-void sub_2c340(void)
+void endOfLogoFilms(void)
 {
 }
 
@@ -618,8 +618,8 @@ void screenShot(void)
 {
     char name[80], number[80];
 
-    D_682bc++;
-    sprintf(number, "0000%d", D_682bc);
+    screenShotNumber++;
+    sprintf(number, "0000%d", screenShotNumber);
     sprintf(name, "vel%s.pcx", number + strlen(number) - 4);
     writePcx(name);
 }
@@ -645,45 +645,45 @@ void showHelpPage(char *name)
     fclose(f);
 }
 
-void sub_2c480(char *name, int pages, int page)
+void showPages(char *name, int pages, int page)
 {
     char s[80];
     int key, n;
 
-    waitKey();
+    waitNoKey();
     n = page;
     do {
         sprintf(s, "%s%d.raw", name, n);
-        showTitle("savesc.raw");
+        showPicture("savesc.raw");
         showHelpPage(s);
         flipFrame();
-        key = sub_137ab() & 255;
-        if (D_7ce44[0x49] || D_7ce44[0x4b]) {
+        key = readKey() & 255;
+        if (keys[0x49] || keys[0x4b]) {
             n--;
             if (n < 1)
                 n = 1;
         }
-        if (D_7ce44[0x51] || D_7ce44[0x4d]) {
+        if (keys[0x51] || keys[0x4d]) {
             n++;
             if (n > pages)
                 n = pages;
         }
     } while (key != 27);
-    waitKey();
+    waitNoKey();
 }
 
 void showOrderInfo(void)
 {
-    sub_2c480("order", 7, 1);
+    showPages("order", 7, 1);
 }
 
 void showInstructions(void)
 {
-    sub_2c480("help", 7, 1);
+    showPages("help", 7, 1);
 }
 
 /* A picture that appears out of the dark, stays for a while and goes again */
-int sub_2c560(char *raw, char *act, int time)
+int fadePicture(char *raw, char *act, int time)
 {
     unsigned char *palette;
     FILE *f;
@@ -695,38 +695,38 @@ int sub_2c560(char *raw, char *act, int time)
     f = openFile("art", raw, "rb");
     if (!f)
         fatalError("fade in raw missing");
-    fread(D_7cfd0, 320, 200, f);
+    fread(frameBuffer, 320, 200, f);
     fclose(f);
     f = openFile("art", act, "rb");
     if (!f)
         fatalError("Publish.act missing");
     fread(palette, 256, 3, f);
     fclose(f);
-    waitKey();
+    waitNoKey();
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 768; j++)
-            D_7cb44[j] = palette[j] * i / 15;
+            currentPalette[j] = palette[j] * i / 15;
         setPalette();
-        sub_2b8b0(4369);
-        if (sub_137c1())
+        waitSeconds(4369);
+        if (keyWaiting())
             break;
     }
-    sub_2b8b0(time);
+    waitSeconds(time);
     for (i = 15; i >= 0; i--) {
         for (j = 0; j < 768; j++)
-            D_7cb44[j] = palette[j] * i / 15;
+            currentPalette[j] = palette[j] * i / 15;
         setPalette();
-        sub_2b8b0(4369);
-        if (sub_137c1())
+        waitSeconds(4369);
+        if (keyWaiting())
             break;
     }
     free(palette);
-    waitKey();
+    waitNoKey();
 }
 
 void showPublisher(void)
 {
-    sub_2c560("publish.raw", "publish.act", 131072);
+    fadePicture("publish.raw", "publish.act", 131072);
 }
 
 void showModifiedWarning(void)
@@ -737,19 +737,19 @@ void showModifiedWarning(void)
     printf("      You will not receive technical support for this modified version.\n");
     printf("                        Press any key to continue\n");
     printf("==============================================================================\n");
-    waitKey();
-    sub_137ab();
+    waitNoKey();
+    readKey();
 }
 
 void lowMemoryNoMusic(void)
 {
-    sub_1fbf0();
+    freeMod();
     if (musicFlag) {
         musicFlag = 0;
         clearFrame();
         drawText("Low on memory.  Turning off music.", 0, 0);
         drawText("Press any key to continue...", 0, 8);
         flipFrame();
-        sub_137ab();
+        readKey();
     }
 }

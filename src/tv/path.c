@@ -3,10 +3,10 @@
 #include <sys/stat.h>
 
 /* declared by address */
-int sub_49b40();
+int podFileSize();
 
 /* A file's size, in the .POD or on the disk */
-int sub_2af10(char *directory, char *name)
+int fileSize(char *directory, char *name)
 {
     char path[80];
     struct stat st;
@@ -16,7 +16,7 @@ int sub_2af10(char *directory, char *name)
         sprintf(path, "%s\\%s", directory, name);
     else
         strcpy(path, name);
-    size = sub_49b40(path);
+    size = podFileSize(path);
     if (size != -1)
         return size;
     stat(path, &st);

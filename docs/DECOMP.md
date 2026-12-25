@@ -29,13 +29,14 @@ python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a fu
 of its MSVC20; Wine outside Windows; for
 Hellbender Visual C++ 4.1 in `vc41`) and looks for the functions in that program. `libnames.py` names the library's functions.
 
-"same" means the same bytes, and every address in them that of the right function, variable or constant. `sub_1e500` and
-`D_7cfe8` in the source are things without a name yet, by their address.
+"same" means the same bytes, and every address in them that of the right function, variable or constant. A name like
+`sub_1e500` or `D_7cfe8` is a thing without a name yet, by its address.
 
 
 | File | What |
 |---|---|
 | `decomp/GAME/symbols.txt` | Names by address, written by hand |
+| `decomp/names.txt` | Why things have the names they have, and how sure that is |
 | `decomp/GAME/functions.txt` | The function map, made by `funcs` |
 | `decomp/tv/objects.txt` | The object files, written by hand |
 | `decomp/pairs.txt` | The same function in the three games, made by `python decomp/tools/pair.py` |

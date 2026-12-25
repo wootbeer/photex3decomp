@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d9c, D_64e1c, D_64e3c, D_64e6c, D_64e70, D_67ba4, D_67bac, D_7cecc, D_bd2d0, D_bd2dc, D_bd364, D_bd368;
+extern int windowsFlag, musicStarted, graphicsStarted, svgaFlag, bigMemory, musicTempo, ticksPerRow, freeMemory, songLength, modTick, songPosition, songRow;
 void allocGround();
 void init3D();
 void initMouse();
@@ -15,62 +15,62 @@ void loadTunnelModels();
 void loadWeaponModels();
 void nullMatrix();
 void readVoxIni();
-int sub_13530();
-int sub_135d3();
-void sub_138a0();
-void sub_13a80();
-void sub_15790();
-void sub_17b40();
-void sub_17bd0();
-void sub_18ed0();
-void sub_1e3f0();
-int sub_1efd0();
-void sub_22130();
-void sub_22ae0();
-int sub_22ba7();
-int sub_22bcb();
-void sub_22c60();
-void sub_22c70();
-void sub_296f0();
-void sub_29700();
-void sub_29b50();
-void sub_29ef0();
-void sub_2aa70();
-void sub_2b040();
-void sub_2bcf0();
-void sub_2fb50();
-void sub_31d70();
-void sub_342f0();
-void sub_3b6c0();
-void sub_3ea90();
-void sub_3fae0();
-void sub_3fb20();
-void sub_40430();
-void sub_49940();
-void sub_49a00();
-void sub_4c550();
-void sub_4c7c0();
-void sub_4c9e0();
-void sub_4cba0();
+int startTimer();
+int stopTimer();
+void initGraphics();
+void freeFont();
+void freeTextures();
+void initStars();
+void freeStars();
+void freeWeaponModels();
+void initObjects();
+int findVideoMode();
+void freeSoundDriver();
+void endOfStartMusic();
+int findNotebookStick();
+int freeNotebookStick();
+void initEnemies();
+void freeEnemyModels();
+void resetSounds();
+void freeSounds();
+void freeSfx();
+void freeNavTarget();
+void freeMouse();
+void showTitlePicture();
+void showIntro();
+void freeCockpit();
+void runMenus();
+void freeTunnelModels();
+void freeGround();
+void freeJumpPoint();
+void loadPowerUpModels();
+void freePowerUpModels();
+void initModels();
+void mountPods();
+void unmountPods();
+void initStates();
+void freeStates();
+void initNet();
+void freeNet();
 void writeVoxIni();
-void sub_1fa80();
-void sub_1fbf0();
+void endProgram();
+void freeMod();
 
-extern short D_67c44[][36];
+extern short periods[][36];
 typedef struct { char name[20]; int length, finetune, volume, loop, loopLength; } SAMPLE;
-extern void *D_bd2e0[31], *D_bcebc[128];
-extern char D_67bb4[36][4];
-extern short D_b49e4[64][256];
+extern void *modSamples[31], *modPatterns[128];
+extern char noteNames[36][4];
+extern short volumeTable[64][256];
 
-extern char D_6925c[];
+extern char missionFile[];
 
 /* The song: its patterns' order and how many there are, the rows' period in ticks and what a row takes */
-extern int D_64d44, D_67bb0, D_bd0bc[128], D_bd2d4, D_bd2d8, D_bd35c, D_bd360;
-extern char D_bd2bc[], D_bd36c[20];
-extern SAMPLE D_bc9e4[31];
+extern int showModFlag, modVoices, modOrder[128], patternCount, instrumentCount, patternsStart, orderStart;
+extern char modName[], songTitle[20];
+extern SAMPLE instruments[31];
 void lowMemoryNoMusic();
-void sub_22790();
-enum { LOOP_LENGTH, TARGET, SLIDE, END };       /* in VOICE.unknown20 */
+void stopMusic();
+enum { LOOP_LENGTH, TARGET, SLIDE, END };       /* in VOICE.control */
 
 int checkMemory(void)
 {
@@ -89,17 +89,17 @@ int checkMemory(void)
 int main(int argc, char **argv)
 {
     if (getenv("windir"))
-        D_64d9c = 1;
+        windowsFlag = 1;
     readVoxIni();
-    D_7cecc = checkMemory();
-    if (D_7cecc < 1600000) {
+    freeMemory = checkMemory();
+    if (freeMemory < 1600000) {
         printf("\nNot enough free memory.\n\n");
-        printf("You need %d more bytes to run the game.\n\n", 1600000 - D_7cecc);
+        printf("You need %d more bytes to run the game.\n\n", 1600000 - freeMemory);
         printf("Please consult the file TVHELP.EXE for additional information on freeing up\n");
         printf("memory or creating a boot disk.\n");
         exit(1);
     }
-    if (D_7cecc < 2150000) {
+    if (freeMemory < 2150000) {
         printf("          WARNING, TERMINAL VELOCITY REQUIRES 8 MEGS!\n");
         printf("You do not have enough memory and Terminal Velocity is \"officially\" an\n");
         printf("8 meg game.  It will run under 4 megs, but performance will be less than\n");
@@ -112,89 +112,89 @@ int main(int argc, char **argv)
         printf("compatability with version 1.0.\n\n");
         printf("Please run TVHELP.EXE for more information\n\n");
         printf("Press any key to continue...\n");
-        sub_137ab();
+        readKey();
     }
-    if (D_7cecc > 3000000) {
-        D_64e6c = 1;
+    if (freeMemory > 3000000) {
+        svgaFlag = 1;
         printf("SVGA enabled!\n");
     } else {
         printf("Not enough memory for SVGA\n");
         gamePIXX = 320;
         gamePIXY = 200;
     }
-    if (D_7cecc > 8000000)
-        D_64e70 = 1;
-    sub_40430();
-    sub_49940();
+    if (freeMemory > 8000000)
+        bigMemory = 1;
+    initModels();
+    mountPods();
     initSinTables();
-    sub_1e3f0();
-    sub_138a0();
+    initObjects();
+    initGraphics();
     init3D();
-    sub_4c9e0();
+    initNet();
     loadWeaponModels();
     initSound();
-    sub_22c60();
-    sub_296f0();
+    initEnemies();
+    resetSounds();
     loadNavTarget();
     initMouse();
     allocGround();
     if (argc > 1 && (!strcmp(argv[1], "-pause") || !strcmp(argv[1], "/pause"))) {
         printf("Press any key to continue...\n");
-        sub_137ab();
+        readKey();
     }
-    D_64e3c = 1;
-    sub_1efd0();
-    sub_22ba7();
+    graphicsStarted = 1;
+    findVideoMode();
+    findNotebookStick();
     setPalette();
-    sub_13530();
-    sub_17b40();
-    sub_29b50();
+    startTimer();
+    initStars();
+    freeSfx();
     loadTunnelModels();
     loadJumpPoint();
     loadShipModel();
-    sub_3fae0();
-    sub_4c550();
+    loadPowerUpModels();
+    initStates();
     loadCockpit();
-    sub_2bcf0();
-    sub_2b040("title.raw", 0x480000);
+    showIntro();
+    showTitlePicture("title.raw", 0x480000);
     if (argc == 2)
-        strcpy(D_6925c, argv[1]);
+        strcpy(missionFile, argv[1]);
     else
-        sprintf(D_6925c, "cyberdem.vox");
-    sub_31d70();
-    sub_1fa80();
+        sprintf(missionFile, "cyberdem.vox");
+    runMenus();
+    endProgram();
 }
 
 /* Ends the program */
-void sub_1fa80(void)
+void endProgram(void)
 {
     int i;
     FILE *f;
 
     nullMatrix();
-    sub_135d3();
-    sub_1f0c1();
-    sub_22bcb();
-    sub_13a80();
-    sub_1e3f0();
-    sub_17bd0();
-    sub_18ed0();
-    sub_15790();
-    sub_1fbf0();
-    sub_22130();
-    sub_29700();
-    sub_22c70();
-    sub_29b50();
-    sub_29ef0();
-    sub_2aa70();
-    sub_4cba0();
-    sub_342f0();
-    sub_3b6c0();
-    sub_3ea90();
-    sub_3fb20();
-    sub_40430();
-    sub_4c7c0();
-    sub_2fb50();
+    stopTimer();
+    textMode();
+    freeNotebookStick();
+    freeFont();
+    initObjects();
+    freeStars();
+    freeWeaponModels();
+    freeTextures();
+    freeMod();
+    freeSoundDriver();
+    freeSounds();
+    freeEnemyModels();
+    freeSfx();
+    freeNavTarget();
+    freeMouse();
+    freeNet();
+    freeTunnelModels();
+    freeGround();
+    freeJumpPoint();
+    freePowerUpModels();
+    initModels();
+    freeStates();
+    freeCockpit();
     writeVoxIni();
     f = openFile("startup", "tvreg.bin", "rb");
     if (!f)
@@ -205,7 +205,7 @@ void sub_1fa80(void)
         for (i = 0; i < 22; i++)
             printf("\n");
     }
-    sub_49a00();
+    unmountPods();
 }
 
 /* The note a period stands for */
@@ -214,7 +214,7 @@ void noteName(char *s, int period)
     int i, found = -1;
 
     for (i = 0; i < 36; i++)
-        if (D_67c44[0][i] == period) {
+        if (periods[0][i] == period) {
             found = i;
             break;
         }
@@ -222,24 +222,24 @@ void noteName(char *s, int period)
         sprintf(s, "...");
         return;
     }
-    sprintf(s, "%s", D_67bb4[found]);
+    sprintf(s, "%s", noteNames[found]);
 }
 
-void sub_1fbf0(void)
+void freeMod(void)
 {
     int i;
 
     for (i = 0; i < 31; i++)
-        while (D_bd2e0[i]) {
-            free(D_bd2e0[i]);
-            D_bd2e0[i] = 0;
+        while (modSamples[i]) {
+            free(modSamples[i]);
+            modSamples[i] = 0;
         }
     for (i = 0; i < 128; i++)
-        while (D_bcebc[i]) {
-            free(D_bcebc[i]);
-            D_bcebc[i] = 0;
+        while (modPatterns[i]) {
+            free(modPatterns[i]);
+            modPatterns[i] = 0;
         }
-    D_bd2d0 = 0;
+    songLength = 0;
 }
 
 /* An instrument of a .MOD: its numbers have the high byte first and count words */
@@ -263,12 +263,12 @@ void loadMod(char *name)
     int start, i, size;
     FILE *f;
 
-    strcpy(D_bd2bc, name);
-    sub_22790();
-    sub_1fbf0();
-    D_bd35c = 1084;
-    D_bd360 = 950;
-    D_bd2d8 = 31;
+    strcpy(modName, name);
+    stopMusic();
+    freeMod();
+    patternsStart = 1084;
+    orderStart = 950;
+    instrumentCount = 31;
     f = openFile("music", name, "rb");
     if (!f) {
         f = fopen(name, "rb");
@@ -276,150 +276,150 @@ void loadMod(char *name)
             fatalError("Unable to open MOD file");
     }
     start = ftell(f);
-    fread(D_bd36c, 20, 1, f);
+    fread(songTitle, 20, 1, f);
     fseek(f, start + 1080, 0);
     fread(mark, 4, 1, f);
-    D_67bb0 = 4;
+    modVoices = 4;
     if (!strcmp(mark, "6CHN"))
-        D_67bb0 = 6;
+        modVoices = 6;
     else if (!strcmp(mark, "8CHN"))
-        D_67bb0 = 8;
+        modVoices = 8;
     else if (!strcmp(mark, "FLT8"))
-        D_67bb0 = 8;
+        modVoices = 8;
     else if (!strcmp(mark, "FLT4"))
-        D_67bb0 = 4;
+        modVoices = 4;
     else if (strcmp(mark, "M.K.")) {
-        D_bd360 = 470;
-        D_bd35c = 600;
-        D_bd2d8 = 15;
+        orderStart = 470;
+        patternsStart = 600;
+        instrumentCount = 15;
     }
     fseek(f, start + 20, 0);
-    for (i = 0; i < D_bd2d8; i++)
-        readModSample(f, &D_bc9e4[i]);
-    fseek(f, D_bd360 + start, 0);
-    D_bd2d0 = getc(f);
-    fseek(f, D_bd360 + 2 + start, 0);
+    for (i = 0; i < instrumentCount; i++)
+        readModSample(f, &instruments[i]);
+    fseek(f, orderStart + start, 0);
+    songLength = getc(f);
+    fseek(f, orderStart + 2 + start, 0);
     for (i = 0; i < 128; i++)
-        D_bd0bc[i] = getc(f);
-    D_bd2d4 = 0;
+        modOrder[i] = getc(f);
+    patternCount = 0;
     for (i = 0; i < 128; i++)
-        if (D_bd0bc[i] > D_bd2d4)
-            D_bd2d4 = D_bd0bc[i];
-    D_bd2d4++;
-    size = D_67bb0 * 256;
-    fseek(f, D_bd35c + start, 0);
-    for (i = 0; i < D_bd2d4; i++) {
-        D_bcebc[i] = malloc(size);
-        if (!D_bcebc[i]) {
-            sub_1fbf0();
+        if (modOrder[i] > patternCount)
+            patternCount = modOrder[i];
+    patternCount++;
+    size = modVoices * 256;
+    fseek(f, patternsStart + start, 0);
+    for (i = 0; i < patternCount; i++) {
+        modPatterns[i] = malloc(size);
+        if (!modPatterns[i]) {
+            freeMod();
             lowMemoryNoMusic();
             fclose(f);
             return;
         }
-        fread(D_bcebc[i], size, 1, f);
+        fread(modPatterns[i], size, 1, f);
     }
-    for (i = 0; i < D_bd2d8; i++)
-        if (D_bc9e4[i].length > 0) {
-            D_bd2e0[i] = malloc(D_bc9e4[i].length);
-            if (!D_bd2e0[i]) {
-                sub_1fbf0();
+    for (i = 0; i < instrumentCount; i++)
+        if (instruments[i].length > 0) {
+            modSamples[i] = malloc(instruments[i].length);
+            if (!modSamples[i]) {
+                freeMod();
                 lowMemoryNoMusic();
                 fclose(f);
                 return;
             }
-            fread(D_bd2e0[i], D_bc9e4[i].length, 1, f);
+            fread(modSamples[i], instruments[i].length, 1, f);
         }
     fclose(f);
 }
 
 /* Starts the music */
-void sub_20100(void)
+void startMusic(void)
 {
     int i, j, n;
 
-    D_bd364 = 0;
-    D_bd368 = 0;
-    D_bd2dc = 0;
+    songPosition = 0;
+    songRow = 0;
+    modTick = 0;
     for (i = 0; i < 8; i++) {
-        D_b46e4[i].used = 0;
-        D_b46e4[i].loop = 0;
-        D_b46e4[i].unknown20[0] = 0;
+        voices[i].used = 0;
+        voices[i].loop = 0;
+        voices[i].control[0] = 0;
     }
-    D_67ba4 = 500;
-    D_67bac = 6;
+    musicTempo = 500;
+    ticksPerRow = 6;
     for (i = 0; i < 64; i++)
         for (j = 0; j < 256; j++) {
             n = j;
             if (n > 127)
                 n |= 0xffffff00;
-            D_b49e4[i][j] = n * i / 2;
+            volumeTable[i][j] = n * i / 2;
         }
-    D_64e1c = 1;
-    sub_22ae0();
+    musicStarted = 1;
+    endOfStartMusic();
 }
 
-int sub_201c0(int key, int row)
+int tunePeriod(int key, int row)
 {
     int i, found = -1;
 
     for (i = 0; i < 36; i++)
-        if (key == D_67c44[0][i]) {
+        if (key == periods[0][i]) {
             found = i;
             break;
         }
     if (found == -1)
         return key;
-    return D_67c44[row][found];
+    return periods[row][found];
 }
 
 /* One tick of the song: what the row says for each voice */
-int showModRow(void)
+int playModRow(void)
 {
     char s[4];
     int i, note, sample, period, effect, command, n;
     VOICE *v;
 
-    if (D_bd2d4) {
-        if (D_bd364 >= D_bd2d0) {
-            D_bd364 = 0;
-            D_bd368 = 0;
-            D_bd2dc = 0;
+    if (patternCount) {
+        if (songPosition >= songLength) {
+            songPosition = 0;
+            songRow = 0;
+            modTick = 0;
         }
-        if (D_64d44 && !D_bd2dc)
-            printf("T%3d P%3d S%2d : ", D_bd364, D_bd0bc[D_bd364], D_bd368);
-        for (i = 0; i < D_67bb0; i++) {
-            v = &D_b46e4[i];
-            note = ((int *)D_bcebc[D_bd0bc[D_bd364]])[D_bd368 * D_67bb0 + i];
+        if (showModFlag && !modTick)
+            printf("T%3d P%3d S%2d : ", songPosition, modOrder[songPosition], songRow);
+        for (i = 0; i < modVoices; i++) {
+            v = &voices[i];
+            note = ((int *)modPatterns[modOrder[songPosition]])[songRow * modVoices + i];
             sample = (note & 0xf0) + (note >> 20 & 15);
             period = (note >> 8 & 255) + ((note & 15) << 8);
             effect = (note >> 24 & 255) + ((note >> 16 & 15) << 8);
             if (sample > 31)
                 sample = 0;
-            if (D_64d44 && !D_bd2dc) {
+            if (showModFlag && !modTick) {
                 noteName(s, period);
                 printf("%s %2d %3x   ", s, sample, effect);
             }
             command = effect >> 8 & 255;
             if (command == 3 || command == 5) {
                 if (period && command == 3) {
-                    v->unknown20[TARGET] = sub_201c0(period, D_bc9e4[v->instrument - 1].finetune);
+                    v->control[TARGET] = tunePeriod(period, instruments[v->instrument - 1].finetune);
                     period = 0;
                 }
                 if (effect & 255 && command == 3)
-                    v->unknown20[SLIDE] = effect & 255;
-                if (v->unknown20[SLIDE]) {
-                    if (v->rate < v->unknown20[TARGET]) {
-                        v->rate += v->unknown20[SLIDE];
-                        if (v->rate > v->unknown20[TARGET]) {
-                            v->unknown20[SLIDE] = 0;
-                            v->rate = v->unknown20[TARGET];
+                    v->control[SLIDE] = effect & 255;
+                if (v->control[SLIDE]) {
+                    if (v->rate < v->control[TARGET]) {
+                        v->rate += v->control[SLIDE];
+                        if (v->rate > v->control[TARGET]) {
+                            v->control[SLIDE] = 0;
+                            v->rate = v->control[TARGET];
                         }
                     }
-                    if (v->rate > v->unknown20[TARGET]) {
-                        v->rate -= v->unknown20[SLIDE];
-                        if (v->rate < v->unknown20[TARGET]) {
-                            v->unknown20[SLIDE] = 0;
-                            v->rate = v->unknown20[TARGET];
+                    if (v->rate > v->control[TARGET]) {
+                        v->rate -= v->control[SLIDE];
+                        if (v->rate < v->control[TARGET]) {
+                            v->control[SLIDE] = 0;
+                            v->rate = v->control[TARGET];
                         }
                     }
                 }
@@ -430,15 +430,15 @@ int showModRow(void)
                 sample = v->instrument;
             if (sample)
                 v->instrument = sample;
-            if (sample && period && !D_bd2dc) {
-                v->used = D_bd2e0[sample - 1];
-                v->volume = fixMul(musicVolume, D_bc9e4[sample - 1].volume);
+            if (sample && period && !modTick) {
+                v->used = modSamples[sample - 1];
+                v->volume = fixMul(musicVolume, instruments[sample - 1].volume);
                 v->at = 0;
-                v->rate = sub_201c0(period, D_bc9e4[sample - 1].finetune);
-                v->size = D_bc9e4[sample - 1].length;
-                v->unknown20[LOOP_LENGTH] = D_bc9e4[sample - 1].loopLength;
-                v->loop = D_bc9e4[sample - 1].loop;
-                v->unknown20[SLIDE] = 0;
+                v->rate = tunePeriod(period, instruments[sample - 1].finetune);
+                v->size = instruments[sample - 1].length;
+                v->control[LOOP_LENGTH] = instruments[sample - 1].loopLength;
+                v->loop = instruments[sample - 1].loop;
+                v->control[SLIDE] = 0;
                 v->instrument = sample;
             }
             switch (effect >> 8 & 15) {
@@ -452,56 +452,56 @@ int showModRow(void)
                 v->volume += (effect >> 4 & 15) - (effect & 15);
                 break;
             case 9:
-                if (!D_bd2dc)
+                if (!modTick)
                     v->at = (effect & 255) << 16;
                 break;
             case 10:
                 v->volume += (effect >> 4 & 15) - (effect & 15);
                 break;
             case 11:
-                if (D_bd2dc >= D_67bac - 1) {
-                    D_bd364 = (effect & 255) - 1;
-                    D_bd368 = 63;
-                    D_bd2dc = D_67bac;
+                if (modTick >= ticksPerRow - 1) {
+                    songPosition = (effect & 255) - 1;
+                    songRow = 63;
+                    modTick = ticksPerRow;
                 }
                 break;
             case 12:
                 v->volume = fixMul(musicVolume, effect & 255);
                 break;
             case 13:
-                D_bd368 = 63;
+                songRow = 63;
                 break;
             case 15:
                 n = effect & 255;
                 if (n == 0)
                     n = 1;
                 if (n < 32 && n > 0) {
-                    D_67ba4 = 3000 / n;
-                    D_67bac = n;
+                    musicTempo = 3000 / n;
+                    ticksPerRow = n;
                 } else {
-                    D_67ba4 = n * 24 / 6;
-                    D_67bac = 6;
+                    musicTempo = n * 24 / 6;
+                    ticksPerRow = 6;
                 }
                 break;
             }
             switch (effect >> 4 & 255) {
             case 0xe1:
-                if (!D_bd2dc)
+                if (!modTick)
                     v->rate -= effect & 15;
                 break;
             case 0xe2:
-                if (!D_bd2dc)
+                if (!modTick)
                     v->rate += effect & 15;
                 break;
             case 0xe5:
-                v->rate = sub_201c0(v->rate, effect & 15);
+                v->rate = tunePeriod(v->rate, effect & 15);
                 break;
             case 0xea:
-                if (!D_bd2dc)
+                if (!modTick)
                     v->volume += effect & 15;
                 break;
             case 0xeb:
-                if (!D_bd2dc)
+                if (!modTick)
                     v->volume -= effect & 15;
                 break;
             }
@@ -514,18 +514,18 @@ int showModRow(void)
             if (v->volume > 63)
                 v->volume = fixMul(musicVolume, 63);
         }
-        D_bd2dc++;
-        if (D_bd2dc >= D_67bac) {
-            D_bd2dc = 0;
-            D_bd368++;
-            if (D_bd368 > 63) {
-                D_bd368 = 0;
-                D_bd364++;
-                if (D_bd364 >= D_bd2d0)
-                    D_bd364 = 0;
+        modTick++;
+        if (modTick >= ticksPerRow) {
+            modTick = 0;
+            songRow++;
+            if (songRow > 63) {
+                songRow = 0;
+                songPosition++;
+                if (songPosition >= songLength)
+                    songPosition = 0;
             }
         }
-        if (D_64d44 && !D_bd2dc)
+        if (showModFlag && !modTick)
             printf("\n");
     }
     return 1;
@@ -533,34 +533,34 @@ int showModRow(void)
 
 /* How far each voice goes for a byte of the output: the song's by their period, the game's by their rate */
 #define SET_STEPS \
-    for (i = 0; i < D_67bb0; i++) { \
-        if (D_b46e4[i].rate) \
-            D_b46e4[i].step = 3536900 * 256 / D_b46e4[i].rate / mixSpeed; \
+    for (i = 0; i < modVoices; i++) { \
+        if (voices[i].rate) \
+            voices[i].step = 3536900 * 256 / voices[i].rate / mixSpeed; \
         else \
-            D_b46e4[i].step = 0; \
-        D_b46e4[i].unknown20[END] = D_b46e4[i].size << 8; \
+            voices[i].step = 0; \
+        voices[i].control[END] = voices[i].size << 8; \
     } \
     for (i = 8; i < 12; i++) { \
-        D_b46e4[i].step = (D_b46e4[i].rate << 8) / mixSpeed; \
-        D_b46e4[i].unknown20[END] = D_b46e4[i].size << 8; \
+        voices[i].step = (voices[i].rate << 8) / mixSpeed; \
+        voices[i].control[END] = voices[i].size << 8; \
     }
-#define NOW(v) ((unsigned char *)D_b46e4[v].used)[D_b46e4[v].at >> 8]
+#define NOW(v) ((unsigned char *)voices[v].used)[voices[v].at >> 8]
 /* Adds a voice of the song */
 #define MUSIC(to, v) \
-    if (D_b46e4[v].used) { \
-        to += D_b49e4[D_b46e4[v].volume][NOW(v)]; \
-        D_b46e4[v].at += D_b46e4[v].step; \
-        if (D_b46e4[v].at >= D_b46e4[v].unknown20[END]) \
-            D_b46e4[v].used = 0; \
+    if (voices[v].used) { \
+        to += volumeTable[voices[v].volume][NOW(v)]; \
+        voices[v].at += voices[v].step; \
+        if (voices[v].at >= voices[v].control[END]) \
+            voices[v].used = 0; \
     }
 /* and goes on with one of the game's */
 #define NEXT(v) \
-    D_b46e4[v].at += D_b46e4[v].step; \
-    if (D_b46e4[v].at >= D_b46e4[v].unknown20[END]) { \
-        if (D_b46e4[v].loop) \
-            D_b46e4[v].at -= D_b46e4[v].unknown20[END]; \
+    voices[v].at += voices[v].step; \
+    if (voices[v].at >= voices[v].control[END]) { \
+        if (voices[v].loop) \
+            voices[v].at -= voices[v].control[END]; \
         else \
-            D_b46e4[v].used = 0; \
+            voices[v].used = 0; \
     }
 #define LIMIT(n) \
     if (n > 8191) \
@@ -569,13 +569,13 @@ int showModRow(void)
         n = -8191;
 
 /* The sound until the next tick, for one loudspeaker */
-int sub_20770(unsigned char *to)
+int mixMono(unsigned char *to)
 {
     int count, n;
     unsigned c;
     int i;
 
-    count = mixSpeed * 60 / D_67ba4 / D_67bac;
+    count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
     for (i = 0; i < count; i++) {
         n = 0;
@@ -588,9 +588,9 @@ int sub_20770(unsigned char *to)
             MUSIC(n, 5)
         }
 #define SOUND(v) \
-        if (D_b46e4[v].used) { \
+        if (voices[v].used) { \
             c = NOW(v) + 128 & 255; \
-            n += D_b49e4[D_b46e4[v].volume][c]; \
+            n += volumeTable[voices[v].volume][c]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -607,13 +607,13 @@ int sub_20770(unsigned char *to)
 }
 
 /* The same for two */
-int sub_20c80(unsigned char *to)
+int mixStereo(unsigned char *to)
 {
     int count;
     unsigned c;
     int i, left, right, a, b;
 
-    count = mixSpeed * 60 / D_67ba4 / D_67bac;
+    count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
     for (i = 0; i < count; i++) {
         left = 0;
@@ -631,10 +631,10 @@ int sub_20c80(unsigned char *to)
             right += a / 2 + b;
         }
 #define SOUND(v) \
-        if (D_b46e4[v].used) { \
+        if (voices[v].used) { \
             c = NOW(v) + 128 & 255; \
-            left += D_b49e4[D_b46e4[v].volumes[0]][c]; \
-            right += D_b49e4[D_b46e4[v].volumes[1]][c]; \
+            left += volumeTable[voices[v].volumes[0]][c]; \
+            right += volumeTable[voices[v].volumes[1]][c]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -655,12 +655,12 @@ int sub_20c80(unsigned char *to)
 }
 
 /* The same with surround: what comes from behind is added on the left and taken away on the right */
-int sub_21240(unsigned char *to)
+int mixSurround(unsigned char *to)
 {
     int count, i, left, right, behind, a, b;
     unsigned c;
 
-    count = mixSpeed * 60 / D_67ba4 / D_67bac;
+    count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
     for (i = 0; i < count; i++) {
         left = 0;
@@ -679,11 +679,11 @@ int sub_21240(unsigned char *to)
             right += a / 2 + b;
         }
 #define SOUND(v) \
-        if (D_b46e4[v].used) { \
+        if (voices[v].used) { \
             c = NOW(v) + 128 & 255; \
-            left += D_b49e4[D_b46e4[v].volumes[0]][c]; \
-            right += D_b49e4[D_b46e4[v].volumes[1]][c]; \
-            behind += D_b49e4[D_b46e4[v].volumes[3]][c]; \
+            left += volumeTable[voices[v].volumes[0]][c]; \
+            right += volumeTable[voices[v].volumes[1]][c]; \
+            behind += volumeTable[voices[v].volumes[3]][c]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -705,20 +705,20 @@ int sub_21240(unsigned char *to)
     return count * 2;
 }
 
-void sub_21870(unsigned char *to)
+void mixSound(unsigned char *to)
 {
     if (stereoFlag == 1)
-        sub_20c80(to);
+        mixStereo(to);
     if (stereoFlag == 2)
-        sub_21240(to);
+        mixSurround(to);
     if (stereoFlag == 0)
-        sub_20770(to);
+        mixMono(to);
 }
 
-void sub_218b0(void)
+void stopVoices(void)
 {
     int i;
 
     for (i = 0; i < 12; i++)
-        D_b46e4[i].used = 0;
+        voices[i].used = 0;
 }

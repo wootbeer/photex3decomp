@@ -2,19 +2,19 @@
 #include <malloc.h>
 
 /* declared by address */
-int sub_135d3();
-void waitKey();
+int stopTimer();
+void waitNoKey();
 
-FILE *sub_49a40(char *path, char *mode);
+FILE *openPodFile(char *path, char *mode);
 
 void breakpoint(void);
 #pragma aux breakpoint = "int 3";
 
 void fatalError(char *format, ...)
 {
-    waitKey();
-    sub_1f0c1();
-    sub_135d3();
+    waitNoKey();
+    textMode();
+    stopTimer();
     printf("Performing heap check...");
     switch (_heapchk()) {
     case _HEAPOK:
@@ -33,7 +33,7 @@ void fatalError(char *format, ...)
     breakpoint();
     printf("ERROR : %s\n", format);
     printf("Press any key to return to caller...\n");
-    sub_137ab();
+    readKey();
     exit(1);
 }
 
@@ -50,7 +50,7 @@ FILE *openFile(char *directory, char *name, char *mode)
         sprintf(path, "%s\\%s", directory, name);
     c = *mode;
     if (c != 'w') {
-        f = sub_49a40(path, mode);
+        f = openPodFile(path, mode);
         if (f)
             return f;
     }

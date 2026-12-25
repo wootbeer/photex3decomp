@@ -2,16 +2,16 @@
 #include <direct.h>
 
 /* declared by address */
-extern int D_68a08;
+extern int podCount;
 
-extern struct { void *data; int unknown[25]; } D_112dc8[];
+extern struct { void *data; int unknown[25]; } podFiles[];
 
 typedef struct { char name[32]; int size, offset; } PODFILE;
 typedef struct { char name[16]; int count; char title[80]; PODFILE *files; } VOLUME;
-extern VOLUME D_112d64[];
+extern VOLUME pods[];
 
 /* A volume: files packed together */
-void sub_49880(char *name)
+void mountPod(char *name)
 {
     VOLUME *v;
     FILE *f;
@@ -21,8 +21,8 @@ void sub_49880(char *name)
     f = fopen(name, "rb");
     if (!f)
         fatalError("Unable to mount .POD");
-    v = &D_112d64[D_68a08];
-    D_68a08++;
+    v = &pods[podCount];
+    podCount++;
     strcpy(v->name, name);
     fread(&v->count, 1, 84, f);
     n = v->count;
@@ -31,7 +31,7 @@ void sub_49880(char *name)
     fclose(f);
 }
 
-void sub_49940(void)
+void mountPods(void)
 {
     char s[80];
     int i, n;
@@ -40,37 +40,37 @@ void sub_49940(void)
     struct dirent *e;
 
     printf("Mounting .POD volumes...\n");
-    D_68a08 = 0;
+    podCount = 0;
     f = fopen("pod.ini", "rt");
     if (f) {
         fscanf(f, "%d\n", &n);
         for (i = 0; i < n; i++) {
             fscanf(f, "%s\n", s);
-            sub_49880(s);
+            mountPod(s);
         }
         fclose(f);
     } else {
         d = opendir("*.pod");
         if (d) {
             while ((e = readdir(d)) != 0)
-                sub_49880(e->d_name);
+                mountPod(e->d_name);
             closedir(d);
         }
     }
 }
 
-void sub_49a00(void)
+void unmountPods(void)
 {
     int i;
 
-    for (i = 0; i < D_68a08; i++) {
-        free(D_112dc8[i].data);
-        D_112dc8[i].data = 0;
+    for (i = 0; i < podCount; i++) {
+        free(podFiles[i].data);
+        podFiles[i].data = 0;
     }
 }
 
 /* Opens a file inside a volume */
-FILE *sub_49a40(char *name, char *mode)
+FILE *openPodFile(char *name, char *mode)
 {
     int j;
     FILE *f;
@@ -80,10 +80,10 @@ FILE *sub_49a40(char *name, char *mode)
     for (i = 0; i < strlen(name); i++)
         name[i] = toupper(name[i]);
     found = -1;
-    for (j = 0; j < D_68a08; j++) {
-        for (i = 0; i < D_112d64[j].count; i++)
-            if (!strcmp(D_112d64[j].files[i].name, name)) {
-                found = D_112d64[j].files[i].offset;
+    for (j = 0; j < podCount; j++) {
+        for (i = 0; i < pods[j].count; i++)
+            if (!strcmp(pods[j].files[i].name, name)) {
+                found = pods[j].files[i].offset;
                 break;
             }
         if (found != -1)
@@ -92,24 +92,24 @@ FILE *sub_49a40(char *name, char *mode)
     if (found == -1)
         f = 0;
     else {
-        f = fopen(D_112d64[j].name, mode);
+        f = fopen(pods[j].name, mode);
         fseek(f, found, 0);
     }
     return f;
 }
 
 /* The size of a file inside a volume */
-int sub_49b40(char *name)
+int podFileSize(char *name)
 {
     int i, j, found;
 
     for (i = 0; i < strlen(name); i++)
         name[i] = toupper(name[i]);
     found = -1;
-    for (j = 0; j < D_68a08; j++) {
-        for (i = 0; i < D_112d64[j].count; i++)
-            if (!strcmp(D_112d64[j].files[i].name, name)) {
-                found = D_112d64[j].files[i].offset;
+    for (j = 0; j < podCount; j++) {
+        for (i = 0; i < pods[j].count; i++)
+            if (!strcmp(pods[j].files[i].name, name)) {
+                found = pods[j].files[i].offset;
                 break;
             }
         if (found != -1)
@@ -117,5 +117,5 @@ int sub_49b40(char *name)
     }
     if (found == -1)
         return -1;
-    return D_112d64[j].files[i].size;
+    return pods[j].files[i].size;
 }

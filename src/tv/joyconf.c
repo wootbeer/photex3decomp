@@ -1,27 +1,27 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_684c8, D_7cf38, D_7cf3c, D_7cf40, D_7cf44, D_7cf60, D_7cf68, D_7cf70, D_7cf74;
+extern int joystickActionCount, weaponButton, throttleUpButton, fireButton, throttleDownButton, joystickY, joystickX, joystickButtons, joystickThrottle;
 void drawText();
-int sub_137d2();
-void sub_14c90();
-int sub_22af0();
-int sub_22b7d();
-void sub_29730();
+int waitIdle();
+void drawBrightText();
+int readJoystick();
+int readJoystickBits();
+void playSound();
 int textWidth();
-void waitKey();
+void waitNoKey();
 void writeVoxIni();
 
 #pragma function(strlen, memcpy);
 
-extern char D_7ce44[128], *D_684cc[], *D_684ec[];
-extern int *D_684dc[];
-extern void *D_7cfd0;
-void *sub_2db10(void);
+extern char keys[128], *joystickActionNames[], *joystickButtonNames[];
+extern int *joystickActionButtons[];
+extern void *frameBuffer;
+void *loadMenuPicture(void);
 
 void drawCentered(char *s, int y)
 {
-    int x = (D_64da0 - textWidth(s)) / 2;
+    int x = (screenWidth - textWidth(s)) / 2;
 
     drawText(s, x, y);
 }
@@ -31,13 +31,13 @@ void showJoystickValues(void)
     char s[80];
     int i, c, x;
 
-    sprintf(s, "%4d,%4d,%4d,%4x", D_7cf68, D_7cf60, D_7cf74, D_7cf70);
+    sprintf(s, "%4d,%4d,%4d,%4x", joystickX, joystickY, joystickThrottle, joystickButtons);
     for (i = 0; i < (int)strlen(s); i++) {
         c = s[i];
         if (c == ' ')
             s[i] = '0';
     }
-    x = (D_64da0 - textWidth(s)) / 2;
+    x = (screenWidth - textWidth(s)) / 2;
     drawText(s, x, 128);
     flipFrame();
 }
@@ -47,35 +47,35 @@ void calibrateJoystick(void)
     void *p;
     int y;
 
-    p = sub_2db10();
+    p = loadMenuPicture();
     if (p)
-        memcpy(D_7cfd0, p, 64000);
+        memcpy(frameBuffer, p, 64000);
     else
         clearFrame();
-    waitKey();
+    waitNoKey();
     drawCentered("Joystick/Gamepad Calibration", 40);
     y = 56;
     drawCentered("Center joystick, press a button", y);
     flipFrame();
     for (;;) {
-        sub_13792();
-        sub_22af0();
+        clearKeyBuffer();
+        readJoystick();
         showJoystickValues();
-        if (D_7ce44[1]) {
+        if (keys[1]) {
             joystickActive = 0;
             return;
         }
-        if (D_7cf70)
+        if (joystickButtons)
             break;
     }
-    xcenter = D_7cf68;
-    ycenter = D_7cf60;
-    sub_29730("laser.wav");
-    while (D_7cf70) {
-        sub_13792();
+    xcenter = joystickX;
+    ycenter = joystickY;
+    playSound("laser.wav");
+    while (joystickButtons) {
+        clearKeyBuffer();
         showJoystickValues();
-        sub_22af0();
-        if (D_7ce44[1]) {
+        readJoystick();
+        if (keys[1]) {
             joystickActive = 0;
             return;
         }
@@ -91,30 +91,30 @@ void calibrateJoystick(void)
     yStickMin = 0x7fffffff;
     yStickMax = 0x80000000;
     for (;;) {
-        sub_13792();
-        sub_22af0();
+        clearKeyBuffer();
+        readJoystick();
         showJoystickValues();
-        if (xStickMin > D_7cf68)
-            xStickMin = D_7cf68;
-        if (xStickMax < D_7cf68)
-            xStickMax = D_7cf68;
-        if (yStickMin > D_7cf60)
-            yStickMin = D_7cf60;
-        if (yStickMax < D_7cf60)
-            yStickMax = D_7cf60;
-        if (D_7ce44[1]) {
+        if (xStickMin > joystickX)
+            xStickMin = joystickX;
+        if (xStickMax < joystickX)
+            xStickMax = joystickX;
+        if (yStickMin > joystickY)
+            yStickMin = joystickY;
+        if (yStickMax < joystickY)
+            yStickMax = joystickY;
+        if (keys[1]) {
             joystickActive = 0;
             return;
         }
-        if (D_7cf70)
+        if (joystickButtons)
             break;
     }
-    sub_29730("laser.wav");
-    while (D_7cf70) {
-        sub_13792();
+    playSound("laser.wav");
+    while (joystickButtons) {
+        clearKeyBuffer();
         showJoystickValues();
-        sub_22af0();
-        if (D_7ce44[1]) {
+        readJoystick();
+        if (keys[1]) {
             joystickActive = 0;
             return;
         }
@@ -124,23 +124,23 @@ void calibrateJoystick(void)
         y += 16;
         flipFrame();
         for (;;) {
-            sub_13792();
-            sub_22af0();
+            clearKeyBuffer();
+            readJoystick();
             showJoystickValues();
-            if (D_7ce44[1]) {
+            if (keys[1]) {
                 joystickActive = 0;
                 return;
             }
-            if (D_7cf70)
+            if (joystickButtons)
                 break;
         }
-        throttleMin = D_7cf74;
-        sub_29730("laser.wav");
-        while (D_7cf70) {
-            sub_13792();
-            sub_22af0();
+        throttleMin = joystickThrottle;
+        playSound("laser.wav");
+        while (joystickButtons) {
+            clearKeyBuffer();
+            readJoystick();
             showJoystickValues();
-            if (D_7ce44[1]) {
+            if (keys[1]) {
                 joystickActive = 0;
                 return;
             }
@@ -148,90 +148,90 @@ void calibrateJoystick(void)
         drawCentered("Set throttle to max, press button", y);
         flipFrame();
         for (;;) {
-            sub_13792();
-            sub_22af0();
+            clearKeyBuffer();
+            readJoystick();
             showJoystickValues();
-            if (D_7ce44[1]) {
+            if (keys[1]) {
                 joystickActive = 0;
                 return;
             }
-            if (D_7cf70)
+            if (joystickButtons)
                 break;
         }
-        throttleMax = D_7cf74;
-        sub_29730("laser.wav");
-        while (D_7cf70) {
-            sub_13792();
-            sub_22af0();
+        throttleMax = joystickThrottle;
+        playSound("laser.wav");
+        while (joystickButtons) {
+            clearKeyBuffer();
+            readJoystick();
             showJoystickValues();
-            if (D_7ce44[1]) {
+            if (keys[1]) {
                 joystickActive = 0;
                 return;
             }
         }
     }
-    sub_13792();
+    clearKeyBuffer();
     writeVoxIni();
     if (p)
         free(p);
 }
 
 /* What the joystick's buttons do */
-void sub_339a0(void)
+void readJoystickButtons(void)
 {
     if (joystickActive)
-        sub_22b7d();
+        readJoystickBits();
     if (joystickActive < 4) {
-        if (!(D_7cf70 & buttonFire))
-            D_7cf40 = 0;
-        if (!(D_7cf70 & buttonThrottleUp))
-            D_7cf3c = 0;
-        if (!(D_7cf70 & buttonWeapon))
-            D_7cf38 = 0;
-        if (!(D_7cf70 & buttonThrottleDown))
-            D_7cf44 = 0;
-        if (D_7cf70 & buttonFire && !D_7cf40)
-            D_7cf40 = 1;
-        if (D_7cf70 & buttonThrottleUp && !D_7cf3c)
-            D_7cf3c = 1;
-        if (D_7cf70 & buttonWeapon && !D_7cf38)
-            D_7cf38 = 1;
-        if (D_7cf70 & buttonThrottleDown && !D_7cf44)
-            D_7cf44 = 1;
+        if (!(joystickButtons & buttonFire))
+            fireButton = 0;
+        if (!(joystickButtons & buttonThrottleUp))
+            throttleUpButton = 0;
+        if (!(joystickButtons & buttonWeapon))
+            weaponButton = 0;
+        if (!(joystickButtons & buttonThrottleDown))
+            throttleDownButton = 0;
+        if (joystickButtons & buttonFire && !fireButton)
+            fireButton = 1;
+        if (joystickButtons & buttonThrottleUp && !throttleUpButton)
+            throttleUpButton = 1;
+        if (joystickButtons & buttonWeapon && !weaponButton)
+            weaponButton = 1;
+        if (joystickButtons & buttonThrottleDown && !throttleDownButton)
+            throttleDownButton = 1;
     } else {
-        if (!D_7cf70) {
-            D_7cf3c = 0;
-            D_7cf44 = 0;
-            D_7cf40 = 0;
-            D_7cf38 = 0;
+        if (!joystickButtons) {
+            throttleUpButton = 0;
+            throttleDownButton = 0;
+            fireButton = 0;
+            weaponButton = 0;
         }
-        if (D_7cf70 == buttonFire && !D_7cf40)
-            D_7cf40 = 1;
-        if (D_7cf70 == buttonThrottleUp && !D_7cf3c)
-            D_7cf3c = 1;
-        if (D_7cf70 == buttonWeapon && !D_7cf38)
-            D_7cf38 = 1;
-        if (D_7cf70 == buttonThrottleDown && !D_7cf44)
-            D_7cf44 = 1;
+        if (joystickButtons == buttonFire && !fireButton)
+            fireButton = 1;
+        if (joystickButtons == buttonThrottleUp && !throttleUpButton)
+            throttleUpButton = 1;
+        if (joystickButtons == buttonWeapon && !weaponButton)
+            weaponButton = 1;
+        if (joystickButtons == buttonThrottleDown && !throttleDownButton)
+            throttleDownButton = 1;
     }
 }
 
 /* Waits for a button of the joystick, or -1 for ESC */
-int sub_33b20(void)
+int waitJoystickButton(void)
 {
-    sub_22af0();
-    while (D_7cf70) {
-        sub_22af0();
-        sub_137d2();
+    readJoystick();
+    while (joystickButtons) {
+        readJoystick();
+        waitIdle();
     }
-    D_7cf70 = 0;
-    waitKey();
-    while (!D_7cf70) {
-        sub_22af0();
-        sub_137d2();
-        if (D_7ce44[1])
+    joystickButtons = 0;
+    waitNoKey();
+    while (!joystickButtons) {
+        readJoystick();
+        waitIdle();
+        if (keys[1])
             return -1;
-        switch ((unsigned)D_7cf70) {
+        switch ((unsigned)joystickButtons) {
         case 0:
         case 1:
         case 2:
@@ -239,10 +239,10 @@ int sub_33b20(void)
         case 8:
             break;
         default:
-            D_7cf70 = 0;
+            joystickButtons = 0;
         }
     }
-    return D_7cf70;
+    return joystickButtons;
 }
 
 void customizeButtons(void)
@@ -253,61 +253,61 @@ void customizeButtons(void)
 
     chosen = 0;
     if (joystickActive < 3)
-        D_684c8 = 4;
+        joystickActionCount = 4;
     else
-        D_684c8 = 2;
-    picture = sub_2db10();
-    waitKey();
+        joystickActionCount = 2;
+    picture = loadMenuPicture();
+    waitNoKey();
     for (;;) {
         if (picture)
-            memcpy(D_7cfd0, picture, 64000);
+            memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        i = D_64da0 / 8;
+        i = screenWidth / 8;
         x = i - 8;
         x2 = i + 40;
         sprintf(s, "Use UP and DOWN to select.  ENTER to change");
         drawText(s, x, 56);
         y = 72;
-        for (i = 0; i < D_684c8; i++) {
-            sprintf(s, "%s : %s", D_684cc[i], D_684ec[*D_684dc[i]]);
+        for (i = 0; i < joystickActionCount; i++) {
+            sprintf(s, "%s : %s", joystickActionNames[i], joystickButtonNames[*joystickActionButtons[i]]);
             if (i == chosen)
-                sub_14c90(s, x2, y);
+                drawBrightText(s, x2, y);
             else
                 drawText(s, x2, y);
             y += 8;
         }
         flipFrame();
-        key = sub_137c1();
+        key = keyWaiting();
         if (key)
-            key = toupper(sub_137ab() & 255);
-        if (D_7ce44[80]) {
-            D_7ce44[80] = 0;
+            key = toupper(readKey() & 255);
+        if (keys[80]) {
+            keys[80] = 0;
             chosen++;
-            if (chosen >= D_684c8)
+            if (chosen >= joystickActionCount)
                 chosen = 0;
         }
-        if (D_7ce44[72]) {
-            D_7ce44[72] = 0;
+        if (keys[72]) {
+            keys[72] = 0;
             chosen--;
             if (chosen < 0)
-                chosen = D_684c8 - 1;
+                chosen = joystickActionCount - 1;
         }
         if (key == 27)
             break;
         if (key == 13) {
-            sprintf(s, "Press %s button, or ESC to cancel", D_684cc[chosen]);
+            sprintf(s, "Press %s button, or ESC to cancel", joystickActionNames[chosen]);
             y += 8;
             drawText(s, x, y);
             flipFrame();
-            waitKey();
-            button = sub_33b20();
+            waitNoKey();
+            button = waitJoystickButton();
             if (button != -1)
-                *D_684dc[chosen] = button;
-            waitKey();
+                *joystickActionButtons[chosen] = button;
+            waitNoKey();
         }
     }
-    waitKey();
+    waitNoKey();
     if (picture)
         free(picture);
     writeVoxIni();

@@ -57,7 +57,7 @@
 
 # Functions that are also in Terminal Velocity, found by the strings they use. The names are the same as there.
 408160 loadModel # tv 40440
-408320 readModelVertices # tv 405b0
+408320 measureModel # tv 405b0
 408860 modelStructSize # tv 40a10
 408ac0 loadPartialModel # tv 40b70
 408f30 loadCockpit # tv 2fa40
@@ -65,17 +65,17 @@
 40be00 modelIndex # tv 22cc0
 40c2b0 loadEnemies # tv 230a0
 40cc50 saveEnemies # tv 238c0
-412400 initCNomeFactory # tv 27470
-415480 drawTargetView # tv 17980
+412400 logicCNomeFactory # tv 27470
+415480 setCamera # tv 17980
 416080 loadWeaponModels # tv 18dc0
 416210 loadExplosionTextures # tv 18f30
 416b40 playExplosionSound # tv 197f0
 419270 fireWeapon # tv 1b6d0
 41c100 loadSky # tv 17be0
-41dca0 drawModel # tv 157a0
+41dca0 badModelCommand # tv 157a0
 420850 showJoystickValues # tv 334f0
 420900 calibrateJoystick # tv 33580
-420f60 showTitle # tv 2af90
+420f60 showPicture # tv 2af90
 421110 showEpilogue # tv 2b0c0
 4211d0 showGameOver # tv 2b160
 4212b0 showWinner # tv 2b1f0
@@ -90,19 +90,19 @@
 422540 showPublisher # tv 2c790
 4225a0 lowMemoryNoMusic # tv 2c810
 4248b0 showFloat # tv 2c9f0
-424930 drawLongRangeRadar # tv 2ca40
-424e60 gameKeys # tv 2cdd0
+424930 drawDebugInfo # tv 2ca40
+424e60 playLevel # tv 2cdd0
 425c30 loadMission # tv 2d9d0
 425e70 selectSaveSlot # tv 2dbe0
-4263b0 loadMissionList # tv 2e060
-426ab0 deleteSave # tv 2e800
-426ce0 editSaveName # tv 2e950
+4263b0 selectMission # tv 2e060
+426ab0 askRestoreGame # tv 2e800
+426ce0 editDescription # tv 2e950
 4270e0 loadScores # tv 2ee70
 428c00 loadNavTarget # tv 29ed0
-42a960 loadKeyframe # tv 40f70
+42a960 drawKeyframes # tv 40f70
 42b0a0 noteName # tv 1fb80
 42b240 loadMod # tv 1fd00
-42b7a0 showModRow # tv 20280
+42b7a0 playModRow # tv 20280
 42d210 allocTextureCache # tv 10020
 42d590 loadTexture # tv 103b0
 42e400 loadShipModel # tv 11810
@@ -121,17 +121,17 @@
 43d600 loadCityTextures # tv 3b6d0
 440aa0 loadDemo # tv 418f0
 440c60 saveDemo # tv 41a70
-441090 endDemoPlay # tv 41eb0
+441090 playDemo # tv 41eb0
 441400 loadJumpPoint # tv 3ea50
-441c40 warnMissionGoal # tv 3f230
-441dd0 showObjectiveMessage # tv 3f350
+441c40 nextGoal # tv 3f230
+441dd0 checkGoal # tv 3f350
 4425c0 readLevel # tv 32d20
 442cf0 writeLevel # tv 331f0
 444270 loadPalette # tv 146d0
 4454b0 readPowerUps # tv 3fb60
 4455d0 writePowerUps # tv 3fcc0
 445760 takePowerUp # tv 3fe70
-446590 loadShadow # tv 1ea80
+446590 drawShadow # tv 1ea80
 44ab10 writePcx # tv 503a0
 44df00 showScores # tv 2f140
 
@@ -160,7 +160,7 @@
 41afc0 gameMain # main in tv 1f7b0
 40d0b0 saveEnemyState # tv 23c90, hellbender 406160
 40d140 loadEnemyState # tv 23d00, hellbender 4061e0
-446b60 waitKey # tv 2ad10
+446b60 waitNoKey # tv 2ad10
 446cc0 editLine # tv 2ae10
 442ac0 loadLevel # tv 33070
 43b350 addTunnel # tv 3a830
@@ -438,14 +438,14 @@
 
 # From the other games, by pair.py --names
 40ab30 windowProc
-41ace0 sub_1c040
+41ace0 addFlashes
 420810 drawCentered
-423060 sub_426a0
-426890 newLevel
+423060 checkTunnelMouths
+426890 newGame
 42a200 freePods
 42b190 readModSample
 42d3b0 freeTextureCache
-42dcf0 pickPlace
+42dcf0 lookAround
 4312a0 viewPoint
 4326e0 pushMatrix
 4328f0 distance
@@ -456,11 +456,600 @@
 44b4f0 quickHelpDialog
 44b5d0 warningDialog
 44b720 aboutDialog
-44bff0 sub_31240
+44bff0 graphicsOptionsMenu
 44daa0 askOpenLevel
 44ec00 windowCommand
 44f840 highScoreDialog
-44fd80 sub_31880
+44fd80 playMenu
 
 # From the other games, by pair.py --names
 432a10 unitVector
+
+# Named by the menus, dialogs, texts and callers; see names.txt for the evidence.
+40319b linePerspective16
+403c83 lineFog16
+404420 lineFogMasked
+404c41 lineFogFlat
+405e7a lineMasked
+405e8e lineMixed
+405ea2 lineDepth
+40629f lineDepthPerspective
+408080 readJoystickPort
+409090 copyCockpit
+4090f0 copyCockpitDouble
+409160 copyCockpitScaled
+409960 showStatus
+409b80 deleteBitmap
+409b90 soundThread
+409be0 handleMessages
+409d40 setFullScreen
+409fc0 paintWindow
+40a200 createPalette
+40a460 createFrameBitmap
+40a690 openSoundOrFilm
+40a720 windowSizeChanged
+40a840 toggleFullScreen
+40a8c0 hasFocus
+40a900 drawBitmap
+40a9f0 showSplash
+40b370 freeDisplay
+40b460 openDisplayDib
+40b530 initApplication
+40b85b initInstance
+40ba90 runProgram
+40bc10 quitWindow
+40bc40 closeSplash
+40bd70 showOutOfDate
+40bda0 callFreeEnemyModels
+414280 dropToLegs
+4142d0 leavePowerUp
+414aa0 findJoystickCalls
+414e80 readJoystickBits
+414eb0 setCockpitView
+414f00 setOutsideView
+417d50 tunnelShotLight
+417dd0 allShotLight
+417e20 fireStraight
+418fa0 isMissileTarget
+419780 nextWeapon
+41ad60 explodeBig
+41ae80 stopAfterburner
+41aeb0 freeMemorySize
+41c060 initStars
+41c3d0 fillSky
+41c840 drawStars
+41cb30 drawSomeStars
+41d800 findAnimatedTextures
+41d9f0 writeTextureAnim
+41daf0 restoreTextures
+41dc80 init3D
+41dd20 transformVertices
+41dfb0 lightVertices
+41e020 setTextureCoords
+41f2a0 drawLitFaceUV
+41f400 drawMovedModel
+41f480 drawMaskedFaceUV
+41f580 skipCommand
+41f790 clearDepthBox
+41f8f0 drawDepthFaceUV
+41fa40 drawDepthPerspectiveFace
+41fc60 drawDepthFace
+41fcf0 skipFace
+41fd00 skipPairs
+41fdf0 drawFogFace
+41fe50 drawFlatFogFace
+41ff80 drawLitFaceUV2
+420080 setVertexColors
+420130 drawLitFaceAny
+420220 drawPerspectiveFaceAny
+420310 drawFogMaskedFace
+420cd0 readJoystickButtons
+421010 showTitlePicture
+421570 drawBigTextInMiddle
+4215d0 showVictory
+4216b0 waitSeconds
+421850 waitSecondsOrKey
+4218a0 changePalette
+4219b0 showIntro
+4221a0 playLogoFilms
+4224b0 showInstructions
+4224d0 fadePicture
+422580 hiJohn
+423a60 checkTunnels
+424280 addEdge
+4244f0 findEdge
+424530 drawPolygon
+424d20 drawTimedMessage
+424d70 finishScore
+425860 setMissionLevels
+426b30 writeSave
+426e20 saveGame
+426ee0 restoreGame
+427020 resumeGame
+427070 drawTint
+427460 saveScores
+4274f0 checkHighScore
+427650 editLineTimed
+4277e0 redrawText # a guess
+4278d0 drawBlip3D
+4279d0 loadShellModel
+427a20 freeShellModel
+427a40 drawPlanetMap
+427b70 drawPlanet
+427f40 drawMapGround
+428180 drawMapModels
+428870 drawSatelliteMap
+428c20 freeNavTarget
+428db0 drawRadar
+429380 clearRadar
+429770 drawNavTarget
+42a070 openPodFile
+42a140 mountPods
+42a250 openInPod
+42a400 podFileSize
+42b740 tunePeriod
+42be90 mixMono
+42c430 mixStereo
+42caa0 mixSurround
+42d1f0 stopVoices
+42dba0 loadCockpitModels
+42dbd0 freeCockpitModels
+42dbf0 showCockpitText
+42e460 freeShipModel
+42fb20 explodeShip
+430b50 setShipTurn
+430bb0 initSinTables
+431700 projectVertex
+432c10 pushMatrixToward
+433ee0 resetSounds
+434440 loopSound
+437910 slideDoorRight
+4379a0 slideDoorLeft
+437a30 slideDoorTop
+437ac0 slideDoorBottom
+438410 drawIris
+43a5d0 drawMouthSection
+43aaa0 swapNumbers
+43b010 writeTunnelList
+43c780 clipRight
+43c8f0 clipLeft
+43ca60 clipBottom
+43cbd0 clipTop
+43d490 divideByDepth
+43d5d0 allocGround
+43d6e0 readGround
+43d950 writeGround
+43dc40 drawGroundSquare
+43e630 drawSquareObjects
+43e6a0 drawGroundAndObjects
+43fa50 drawCeilingSquareAndObjects
+4407a0 sectorX
+4407b0 sectorZ
+4407c0 drawMapSquares
+442480 leaveTunnelGoal
+4429c0 startLevelFile
+442a10 showLoadingBar
+443260 translateMixTable
+4432f0 translateLightTable
+443330 translateFogTable
+443370 allocDepthBuffer
+4435a0 freeFrameBuffer
+4442d0 drawLetter
+4443c0 drawPoint3D
+444460 drawClippedPoint3D
+444680 drawBrightLetter
+444730 drawColoredLetter
+4447e0 drawClearLetter
+444910 drawColoredText
+445320 setMenuScreen
+445b60 dropPowerUp
+446df0 startTimer
+446e00 stopTimer
+446ed0 readJoystickNow
+447f90 debriefing
+4486c0 rollBriefingText
+448e30 editLineAnimated
+448f80 drawLoginShip
+4493a0 playMissionFilms
+4494f0 allocSoundBuffers
+4495d0 freeSoundBuffers
+449650 cleanDeviceName
+4496d0 showSoundMessage
+449700 readSoundSettings
+4498a0 writeSoundSettings
+4499a0 getSoundBoardName
+449af0 openWaveOut
+449d00 closeWaveOut
+449d50 initSound
+449e30 freeSoundDriver
+449f10 startWaveOut
+44a000 feedWaveOut
+44a0d0 setMixSpeed
+44a1d0 restartSound
+44a270 setSoundBuffers
+44a470 clearDepthRect
+44a9c0 writeStates
+44aa20 readStates
+44aa80 writePcxLine
+44acf0 decodeProductId
+44afd0 readProductId
+44b070 clearControlKeys
+44b1f0 leaveFullScreen
+44b210 selectComboItem
+44b230 fillCombo
+44b2b0 getComboItem
+44b2d0 fillList
+44b350 replaceListItem
+44b3a0 getListItem
+44b3c0 drawDialogBitmap
+44b4a0 paintDialogBitmap
+44b6b0 aboutTerminalRealityDialog
+44b910 advancedSoundDialog
+44bbf0 soundOptionsDialog
+44bec0 gameOptionsDialog
+44c280 changeKeyDialog
+44c430 describeKey
+44c480 customizeKeyboardDialog
+44c8b0 askRestoreDefaults
+44c8e0 changeButtonDialog
+44ca90 describeButton
+44cae0 customizeJoystickDialog
+44ce10 centerJoystickDialog
+44cf30 joystickExtremesDialog
+44d0a0 minThrottleDialog
+44d1b0 maxThrottleDialog
+44d2c0 calibrateWindowsJoystick
+44d420 controlOptionsDialog
+44d8b0 fileDialogHook
+44d930 explorerDialogHook
+44d970 getSavedFileName
+44dc80 askSaveFile
+44deb0 saveGameAs
+44e540 updateMenu
+44eb80 showQuickHelp
+44ebc0 showColorWarning
+44f3a0 selectMissionDialog
+44f490 askMission
+44f4e0 registrationDialog
+44f6a0 askPilot
+44f760 endGameDialog
+44f810 askEndGame
+44f950 askWordsOfWisdom
+44f9d0 retryDialog
+44fa80 askRetry
+44fad0 showHighScores
+44fb00 pauseDialog
+44fb70 pauseGame
+44fbb0 checkColorWarning
+44fbf0 drawTitle
+44fc90 freeTitle
+44fcc0 playMenuMusic
+44fce0 playNextDemo
+450010 openVideo
+450030 closeVideo
+450050 placeMovie
+4501f0 closeMovie
+450240 openMovie
+450360 playMovie
+
+# From the other games, by pair.py --names
+402ef0 lineNothing
+402ef5 lineLit
+40509e lineSky16
+4058e4 lineSky8
+4069a0 lineShaded
+406de2 lineFlat
+406e40 lineDepthFlat
+406fda lineShadow
+408150 initModels
+4082b0 freeModel
+408a10 drawModelAlone
+408c20 clearMouseButtons
+408c50 drawBar
+408df0 fillRectangle
+408eb0 drawBox
+409080 freeCockpit
+409180 drawTextCentered
+409d30 waitIdle
+40b420 textMode
+40bd50 showFrame
+40bd90 initEnemies
+40bdb0 freeEnemyModels
+40bf10 loadEnemyModels
+40bf80 measureEnemies
+40c140 resetEnemy
+40d1d0 countTarget
+40d280 resetSpawner
+40d2c0 spawnEnemies
+40d690 moveEnemies
+40d8e0 moveEnemyTo
+40db10 modelCorner
+40dc40 enemyCorner
+40de60 enemyShoots
+40e880 flyEnemy
+40ebb0 explodeEnemy
+40ed10 fallEnemy
+40f370 aimSecondGun
+40f5a0 shootSecondGun
+4100d0 checkEnemyNear
+410150 checkEnemyFlyBy
+410280 pulseSphereBoss
+410700 turnGunTo
+410930 enemyGunShoots
+412730 logicVolcano
+4130a0 setEnemyMatrix
+4136d0 keepBelowSky
+4136f0 keepAboveSky
+413710 bobAboveSky
+413970 runEnemyLogic
+413fb0 splitEnemy
+4143a0 killEnemy
+4144d0 throwEnemyPart
+414570 enemyTarget
+414620 touchesEnemy
+4147e0 hitEnemies
+4148f0 addEnemy
+414c70 readJoystick
+415070 setChaseView
+4161a0 freeWeaponModels
+416370 addShot
+4166d0 moveShots
+416c10 startExplosion
+416df0 drawAirExplosion
+417050 drawBillow
+417280 drawGroundExplosion
+4174e0 drawExplosion
+417520 moveExplosions
+4175c0 fireMissile
+4176b0 moveMissiles
+418350 fireBelow
+4188c0 fireSpread
+418fe0 nextMissileTarget
+419090 fireWingMissile
+4191d0 fireAnnihilation
+4197d0 checkWeaponKeys
+419b30 throwBomb
+419d70 moveBombs
+419f30 moveWeapons
+419f60 addPart
+41a180 bouncePart
+41a550 moveParts
+41a720 addPuff
+41a790 drawPuff
+41a9e0 addPuffs
+41aa60 explodeSmall
+41aaa0 drawFlash
+41b1b0 endProgram
+41c0f0 freeStars
+41c220 drawCloudsAbove
+41c3e0 drawPlainSky
+41ce10 drawAllStars
+41d150 drawCloudsBelow
+41d610 drawObjectsAbove
+41d670 drawSky
+41d700 drawSkyAt
+41d760 drawFrame
+41db90 animateTextures
+41dc90 freeTextures
+41dcc0 setModelPlace
+41dd80 facesCamera
+41de30 setAmbientLight
+41de40 getAmbientLight
+41de50 lightAt
+41df40 shadeColor
+41e080 drawFlatFace
+41e110 drawShadedFace
+41e160 drawLitFace
+41e1f0 drawBlankFace
+41e250 drawSubModel
+41f200 setModelColor
+41f230 callModel
+41f250 drawByPlane
+41f3a0 drawMaskedFace
+41f590 scaleView
+41f630 drawPerspectiveFace
+41f6c0 drawLines
+41fbb0 drawDepthFlatFace
+41fd10 drawSkyFace
+41fd70 drawCloudFace
+41feb0 animateTexture
+4200d0 drawMixedFace
+420490 drawModel
+4204f0 drawLine3D
+420ea0 waitJoystickButton
+4223d0 showPages
+422600 turnToTunnelAxes
+422cb0 moveShipIntoTunnel
+422da0 enterTunnel
+422f10 facesTunnel
+423220 moveShipOutOfTunnel
+423970 leaveTunnel
+423a30 checkTunnelEnd
+423a80 drawTunnelExit
+424730 drawSoundWave
+424b70 showMessage
+424c00 drawMessage
+424df0 resetView
+425d90 loadMenuPicture
+426690 playMission
+4269b0 playSavedGame
+427050 startTint
+427800 drawBlip
+428c40 placeRadar
+428e90 drawRadarBlip
+4290d0 drawRadarBlips
+429400 drawCompassArrow
+429740 drawCompassOnly
+42a060 initPowerUps
+42a550 setFaceNormal
+42a750 setFaceNormalUV
+42b120 freeMod
+42b680 startMusic
+42d180 mixSound
+42d410 recolorTexture
+42d9b0 setTexture
+42db30 scaleTextureCorners
+42e140 anglesToMatrix
+42e250 multiplyMatrices
+42e490 resetControls
+42e530 matrixToAngles
+42e850 setObjectMatrix
+42eba0 steerShip
+42fac0 setShipMatrix
+42fb50 crashShip
+42fce0 flyShip
+430570 drawShip
+4307b0 hitShip
+4309f0 shipHitBy
+430aa0 turnShip
+430b80 addShipShadow
+430c20 nullMatrix
+430cb0 setCameraMatrix
+4317b0 pushTurnedMatrix
+433b80 fileSize
+433c20 findSound
+433f10 freeSounds
+433f60 playSound
+4340c0 freeSound
+434570 wallNormal
+434750 shapeSection
+434bc0 freeTunnelModels
+4356b0 sectionMiddle
+435740 moveShipToTunnelStart
+4357a0 drawDoorway
+4359e0 drawRim
+435bc0 drawClosedDoor
+435d50 drawTopBeam
+435fa0 drawBottomBeam
+436200 drawRightBeam
+436450 drawLeftBeam
+4366b0 drawTopHalfBeam
+4368c0 drawBottomHalfBeam
+436af0 drawRightHalfBeam
+436d00 drawLeftHalfBeam
+436f20 drawRotatingHalfBeam
+437090 drawRotatingQuarterBeam
+437430 drawSlidingDoor
+437b50 drawFan
+437c30 drawTopBottomJaws
+437dc0 drawLeftRightJaws
+437f00 drawTopTwistedBeam
+437f50 drawBottomTwistedBeam
+437fc0 drawLeftTwistedBeam
+438030 drawRightTwistedBeam
+4382b0 drawTopCrystal
+4382f0 drawBottomCrystal
+438350 drawLeftCrystal
+4383b0 drawRightCrystal
+4384d0 drawObstacle
+438700 drawSectionWalls
+438d90 drawSectionObjects
+438df0 drawSection
+438f60 outsideWalls
+4391c0 drawFarEnd
+4392f0 drawTunnel
+4394c0 length2d
+4394e0 hitObstacle
+439eb0 tunnelPush
+439f60 keepShipInTunnel
+43a4a0 touchesTunnel
+43a510 drawMouthEnd
+43a6a0 drawTunnelMouth
+43a940 findTunnelTexture
+43b1a0 drawMouthBarrier
+43b720 moveFreely
+43c0a0 moveShip
+43cd40 clipFaceRight
+43cea0 clipFaceLeft
+43d000 clipFaceBottom
+43d160 clipFaceTop
+43d340 clipFace
+43d520 divideCorners
+43d560 invertDepths
+43d5b0 drawClippedFace
+43d5f0 freeGround
+43d6a0 lowerGround
+43dab0 setSquareDetail
+43dba0 setSquareTexture
+43e2e0 placeObjects
+43e480 placeObjectsAbove
+43e6e0 drawGround
+43e940 groundHeight
+43ec80 ceilingHeight
+43f3d0 drawCeilingSquare
+43fa90 drawGroundWithCeiling
+4403c0 groundNormal
+440740 squareAt
+440e00 startDemo
+440e40 stopDemo
+440e80 recordDemo
+440fd0 recordKey
+441040 playDemoKeys
+4413c0 runDemo
+441450 freeJumpPoint
+4424b0 enterTunnelGoal
+442530 addJumpPoint
+443020 saveLevel
+4433a0 initGraphics
+443830 drawBigText
+4438a0 bigTextWidth
+4438f0 drawLine
+4439d0 nearestColor
+443a90 loadMixTable
+443d00 loadLevelMixTable
+444390 drawPixel
+4444a0 clearRow
+4444e0 setWindow
+444890 drawBrightText
+444990 drawClearText
+444a10 buildFogTable
+444c10 loadFogTable
+444cb0 saveFogTable
+444f20 loadLightTable
+444fa0 saveLightTable
+445000 setScreenSize
+445070 buildColorMap
+4450e0 loadColorMap
+445330 resizeWindow
+445440 loadPowerUpModels
+445480 freePowerUpModels
+445680 drawPowerUp
+445700 upgradeWeapon
+445b00 resetWeapons
+445c70 giveWeapon
+445de0 initObjects
+445e00 resetObjects
+445e10 drawObject
+445f60 inSight
+4461b0 addDrawing
+446270 sortObjects
+4463b0 renderShadow
+446910 addShadow
+446be0 showTextFile
+446e10 readTimer
+446e50 clearKeyBuffer
+446e60 readKey
+446e90 keyWaiting
+446ea0 readScanCode
+446ee0 recolorPicture
+446f50 briefEnemy
+447610 briefMission
+4476f0 finishMission
+447ca0 sinkToPlayer
+448700 insertCallSign
+448730 missionBriefing
+449160 typeText
+449410 playEndFilm
+449450 typeStory
+4494a0 typeEndStory
+449e50 fillMixBuffer
+44a110 stopMusic
+44a260 endOfStartMusic
+44a2c0 fillWindow
+44a410 clearDepthBuffer
+44a610 countSuicide
+44a620 registerState
+44a670 initStates
+44a9b0 freeStates
+4503e0 playFilm
+450540 filmMenu

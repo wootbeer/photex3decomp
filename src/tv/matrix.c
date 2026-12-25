@@ -1,7 +1,7 @@
 #include <math.h>
 #include "matrix.h"
 
-extern int aspectRatio, D_64da0, D_64cd0;
+extern int aspectRatio, screenWidth, zoom;
 
 void initSinTables(void)
 {
@@ -34,7 +34,7 @@ int fixCos(int angle)
 }
 
 /* The matrix of the camera's angles, with the screen's proportions */
-void sub_1cd00(int pitch, int bank, int heading)
+void setCameraMatrix(int pitch, int bank, int heading)
 {
     int sinP = fixSin(pitch), cosP = fixCos(pitch);
     int sinB = fixSin(bank), cosB = fixCos(bank);
@@ -53,7 +53,7 @@ void sub_1cd00(int pitch, int bank, int heading)
     m22 = fixMul(cosH, cosP);
     if (aspectRatio)
         r = -mulDiv(65536, scaleY / 200 * 3, scaleX / 320 * 4);
-    else if (D_64da0 == 320)
+    else if (screenWidth == 320)
     {
         r = -mulDiv(65536, scaleY, scaleX);
         r = r * 4 / 3;
@@ -61,7 +61,7 @@ void sub_1cd00(int pitch, int bank, int heading)
     else {
         a = scaleX >> 16;
         b = scaleY >> 16;
-        if (D_64da0 == 640)
+        if (screenWidth == 640)
             r = -(b << 17) / a;
         else
             r = -(b << 16) / a;
@@ -69,9 +69,9 @@ void sub_1cd00(int pitch, int bank, int heading)
     m00 = fixMul(m00, r);
     m10 = fixMul(m10, r);
     m20 = fixMul(m20, r);
-    m02 = fixMul(m02, D_64cd0);
-    m12 = fixMul(m12, D_64cd0);
-    m22 = fixMul(m22, D_64cd0);
+    m02 = fixMul(m02, zoom);
+    m12 = fixMul(m12, zoom);
+    m22 = fixMul(m22, zoom);
 }
 
 VEC viewPoint(VEC *p)
@@ -161,7 +161,7 @@ void popMatrix(void)
 }
 
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
-void sub_1d220(int pitch, int bank, int heading, int atX, int atY, int atZ)
+void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
     int cosH, sinB, y, x, z, sinP, cosP, cosB, r00, r01, r02, sinH, r21, r10, r11, r22, r20, r12;
 
@@ -220,7 +220,7 @@ void sub_1d220(int pitch, int bank, int heading, int atX, int atY, int atZ)
 }
 
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
-void sub_1dd20(int dirX, int dirY, int dirZ)
+void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
     int y, z, pitch, heading, r20, r01, sinB, cosB, sinH, r22, x, cosH, r00, r02, r10, r11, r12;
     int cosP, r21, sinP;

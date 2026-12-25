@@ -1,53 +1,53 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64cdc, D_64ce4, D_64ce8, D_64cf0, D_64cfc, D_64d48, D_64d54, D_64d5c, D_64d7c, D_64d80, D_64d84, D_64f10,
-    D_64f14, D_64f18, D_64f1c, D_64f20, D_64f24, D_64f28, D_64f30, D_64f34, D_64f38, D_67888, D_68a80, D_7cb10,
-    D_7cb14, D_7cb18, D_7cb28, D_7cb34, D_7cb40, D_7ced4, D_7cf4c, D_7cf64, D_7cf8c, D_7cf90, D_7cf94, D_7cfb4,
-    D_7cfdc, D_7cfe0, D_81d5c;
+extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime, invisibleTime, invincibleTime, speedRight,
+    speedUp, speedForward, turnPitch, turnBank, turnHeading, shieldHitTime, shipBlink, crossWave, crossWaveStep, skyHeight, playerCount, shipPitch,
+    shipBank, shipHeading, shipForwardX, shipForwardY, shipForwardZ, netGame, shieldTime, shield, velocityX, velocityY, velocityZ, faceColor,
+    cameraHeading, cameraPitch, shipFalling;
 void playExplosionSound();
 void popMatrix();
-int sub_107a0();
-int sub_157c0();
-int sub_15c20();
-int sub_16510();
-int sub_16f30();
-void sub_17270();
-void sub_1cb00();
-void sub_1cd00();
-void sub_1d220();
-void sub_1edd0();
-void sub_2edf0();
-int sub_3c940();
-void sub_401a0();
-void sub_40550();
-void sub_4ee30();
+int setTexture();
+int setModelPlace();
+int drawSubModel();
+int scaleView();
+int drawMixedFace();
+void drawModel();
+void explodeBig();
+void setCameraMatrix();
+void pushTurnedMatrix();
+void addShadow();
+void startTint();
+int groundHeight();
+void resetWeapons();
+void freeModel();
+void sendExplosion();
 void worldToView();
 
 typedef struct { int kind; float m[9]; } TEN;
-extern TEN D_81d1c;
-extern int *D_7cf50, *D_7cf54;
-TEN sub_115e0(int, int, int);
+extern TEN shipMatrix;
+extern int *shipModel, *targetModel;
+TEN anglesToMatrix(int, int, int);
 
-TEN sub_116d0(TEN, TEN);
+TEN multiplyMatrices(TEN, TEN);
 
 #ifndef PI
 #define PI 3.1415926535
 #endif
 
-typedef struct { VEC at; int pitch, bank, heading, unknown18; int m[9]; } TURNED;
+typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } TURNED;
 
-typedef struct { int unknown; VEC at; } CAMERA;
+typedef struct { int command; VEC at; } CAMERA;
 /* A command that draws another model, turned: its address is relative to the command */
-typedef struct { int unknown, offset, pitch, bank, heading, x, y, z; } PIECE;
-typedef struct { int unknown, scale; } SCALE;
+typedef struct { int command, offset, pitch, bank, heading, x, y, z; } PIECE;
+typedef struct { int command, scale; } SCALE;
 /* What the functions that draw a face take: its corners are at vertex + v[] */
-typedef struct { int unknown00, count, vertex, flag, unknown10, unknown14, v[4]; } FACE;
-extern struct { int u, v, unknown[6]; } D_69290[4];
+typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
+extern struct { int u, v, unknown[6]; } faceTexture[4];
 void drawShieldHit(void);
 
 /* A matrix out of three angles */
-TEN sub_115e0(int pitch, int bank, int heading)
+TEN anglesToMatrix(int pitch, int bank, int heading)
 {
     TEN out;
     float a, sinA, cosA, sinB, cosB, sinC, cosC, t;
@@ -76,7 +76,7 @@ TEN sub_115e0(int pitch, int bank, int heading)
     return out;
 }
 
-TEN sub_116d0(TEN a, TEN b)
+TEN multiplyMatrices(TEN a, TEN b)
 {
     TEN out;
 
@@ -94,24 +94,24 @@ TEN sub_116d0(TEN a, TEN b)
 
 void loadShipModel(void)
 {
-    D_64f10 = 0;
-    D_64f14 = 0;
-    D_64f18 = 0;
-    D_64f1c = 0;
-    D_64f20 = 0;
-    D_64f24 = 0;
-    D_7cf50 = loadModel("ship.bin");
-    D_7cf54 = loadModel("target.bin");
+    speedRight = 0;
+    speedUp = 0;
+    speedForward = 0;
+    turnPitch = 0;
+    turnBank = 0;
+    turnHeading = 0;
+    shipModel = loadModel("ship.bin");
+    targetModel = loadModel("target.bin");
 }
 
-void sub_11860(void)
+void freeShipModel(void)
 {
-    sub_40550(D_7cf50);
-    sub_40550(D_7cf54);
+    freeModel(shipModel);
+    freeModel(targetModel);
 }
 
 /* The three angles of a matrix */
-VEC sub_11920(TEN *t)
+VEC matrixToAngles(TEN *t)
 {
     float cosH;
     int c, b, a;
@@ -168,7 +168,7 @@ VEC sub_11920(TEN *t)
 }
 
 /* The matrix of an object's angles */
-void sub_11b60(TURNED *o)
+void setObjectMatrix(TURNED *o)
 {
     int sinP = fixSin(o->pitch), cosP = fixCos(o->pitch);
     int sinB = fixSin(o->bank), cosB = fixCos(o->bank);
@@ -185,63 +185,63 @@ void sub_11b60(TURNED *o)
     o->m[8] = fixMul(cosH, cosP);
 }
 
-void sub_12570(void)
+void setShipMatrix(void)
 {
-    D_81d1c = sub_115e0(D_7cb10, D_7cb14, D_7cb18);
-    sub_11b60(&D_7cb04);
+    shipMatrix = anglesToMatrix(shipPitch, shipBank, shipHeading);
+    setObjectMatrix(&ship);
 }
 
-void sub_125c0(void)
+void explodeShip(void)
 {
-    sub_1cb00(&D_7cb04, 65536);
-    sub_401a0(1);
+    explodeBig(&ship, 65536);
+    resetWeapons(1);
 }
 
 /* The ship that was hit falls, until it is on the ground */
-void sub_125e0(void)
+void crashShip(void)
 {
     int d, y;
 
-    D_7cf8c = 0;
-    D_7cf90 = 0;
-    D_7cf94 = 0;
-    D_7cb10 += frameTime / 4;
-    if (D_7cb10 > 0x1fff)
-        D_7cb10 = 0x1fff;
-    D_7cb14 += frameTime / 4;
-    D_64cdc = D_7cb10;
-    sub_11b60(&D_7cb04);
+    velocityX = 0;
+    velocityY = 0;
+    velocityZ = 0;
+    shipPitch += frameTime / 4;
+    if (shipPitch > 0x1fff)
+        shipPitch = 0x1fff;
+    shipBank += frameTime / 4;
+    viewPitch = shipPitch;
+    setObjectMatrix(&ship);
     d = fixMul(500000, frameTime);
-    D_7cb04.x += fixMul(d, D_7cb28);
-    D_7cb04.y += fixMul(d, D_7cb34);
-    D_7cb04.z += fixMul(d, D_7cb40);
-    y = sub_3c940(D_7cb04.z, D_7cb04.x) + 65536;
-    if (y > D_7cb04.y) {
-        D_7cb04.y = y;
-        D_81d5c = 0;
-        sub_1cb00(&D_7cb04, 65536);
-        sub_401a0(1);
-        D_64d7c = 65536;
+    ship.x += fixMul(d, shipForwardX);
+    ship.y += fixMul(d, shipForwardY);
+    ship.z += fixMul(d, shipForwardZ);
+    y = groundHeight(ship.z, ship.x) + 65536;
+    if (y > ship.y) {
+        ship.y = y;
+        shipFalling = 0;
+        explodeBig(&ship, 65536);
+        resetWeapons(1);
+        deadTime = 65536;
     } else
-        sub_1edd0(&D_7cb04, 65536, D_7cf50);
+        addShadow(&ship, 65536, shipModel);
 }
 
 /* The shield, seen for a moment after a hit */
 void drawShieldHit(void)
 {
-    struct { int unknown, loaded; char name[16]; } t;
+    struct { int kind, loaded; char name[16]; } t;
     CAMERA c;
     SCALE scale;
     VEC v;
     FACE f;
     int n;
 
-    if (D_64f28 != -1 && D_7cf64 > 0) {
-        n = D_64f28 / 4096;
+    if (shieldHitTime != -1 && shield > 0) {
+        n = shieldHitTime / 4096;
         if (n > 3)
-            D_64f28 = -1;
-        else if (D_64ce8) {
-            D_64f28 += frameTime;
+            shieldHitTime = -1;
+        else if (chaseView) {
+            shieldHitTime += frameTime;
             t.loaded = 0;
             switch ((unsigned)n) {
             case 0:
@@ -257,22 +257,22 @@ void drawShieldHit(void)
                 strcpy(t.name, "sheild3.raw");
                 break;
             }
-            sub_107a0(&t);
-            c.at.x = D_7cb04.x;
-            c.at.y = D_7cb04.y;
-            c.at.z = D_7cb04.z;
-            sub_157c0(&c);
-            D_69290[0].u = 0x40000;
-            D_69290[0].v = 0x40000;
-            D_69290[1].u = 0xfb0000;
-            D_69290[1].v = 0x40000;
-            D_69290[2].u = 0xfb0000;
-            D_69290[2].v = 0xfb0000;
-            D_69290[3].u = 0x40000;
-            D_69290[3].v = 0xfb0000;
+            setTexture(&t);
+            c.at.x = ship.x;
+            c.at.y = ship.y;
+            c.at.z = ship.z;
+            setModelPlace(&c);
+            faceTexture[0].u = 0x40000;
+            faceTexture[0].v = 0x40000;
+            faceTexture[1].u = 0xfb0000;
+            faceTexture[1].v = 0x40000;
+            faceTexture[2].u = 0xfb0000;
+            faceTexture[2].v = 0xfb0000;
+            faceTexture[3].u = 0x40000;
+            faceTexture[3].v = 0xfb0000;
             scale.scale = 256;
-            sub_16510(&scale);
-            sub_1d220(D_7cfe0, 0, D_7cfdc, 0, 0, 0);
+            scaleView(&scale);
+            pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
             v.x = -256;
             v.y = -256;
             v.z = 0;
@@ -287,155 +287,155 @@ void drawShieldHit(void)
             v.y = 256;
             worldToView(3, &v);
             f.count = 4;
-            f.vertex = 0;
-            f.flag = 0;
-            f.unknown10 = 0xffff0001;
-            f.unknown14 = 0;
+            f.normalX = 0;
+            f.normalY = 0;
+            f.normalZ = 0xffff0001;
+            f.distance = 0;
             f.v[0] = 0;
             f.v[1] = 1;
             f.v[2] = 2;
             f.v[3] = 3;
-            sub_16f30(&f);
+            drawMixedFace(&f);
             popMatrix();
         }
     }
 }
 
 /* Draws the player's ship and its shadow */
-void sub_12fe0(void)
+void drawShip(void)
 {
     CAMERA c;
     PIECE m;
 
-    if (D_64d7c > 65536)
+    if (deadTime > 65536)
         return;
-    if (D_7cf64 <= 0 && !D_81d5c)
+    if (shield <= 0 && !shipFalling)
         return;
-    c.at.x = D_7cb04.x;
-    c.at.y = D_7cb04.y;
-    c.at.z = D_7cb04.z;
-    sub_157c0(&c);
-    if (D_64cfc) {
-        D_64f34 += D_64f38;
-        if (D_64f34 > 63) {
-            D_64f38 = -1;
-            D_64f34 += D_64f38;
+    c.at.x = ship.x;
+    c.at.y = ship.y;
+    c.at.z = ship.z;
+    setModelPlace(&c);
+    if (crossHairFlag) {
+        crossWave += crossWaveStep;
+        if (crossWave > 63) {
+            crossWaveStep = -1;
+            crossWave += crossWaveStep;
         }
-        if (D_64f34 < 32) {
-            D_64f38 = 1;
-            D_64f34 += D_64f38;
+        if (crossWave < 32) {
+            crossWaveStep = 1;
+            crossWave += crossWaveStep;
         }
-        D_7cfb4 = D_64f34;
-        D_7cfb4 = -D_7cfb4;
-        if (!D_64ce8 && !D_64d5c && !D_64d54) {
-            sub_1d220(0, 0, 0, 0, 0, 0);
-            sub_1cd00(0, 0, 0);
-            sub_157c0(&c);
-            sub_17270(D_7cf54);
+        faceColor = crossWave;
+        faceColor = -faceColor;
+        if (!chaseView && !lookHeading && !lookPitch) {
+            pushTurnedMatrix(0, 0, 0, 0, 0, 0);
+            setCameraMatrix(0, 0, 0);
+            setModelPlace(&c);
+            drawModel(targetModel);
             popMatrix();
         } else {
-            m.offset = (char *)D_7cf54 - (char *)&m;
-            m.pitch = D_7cb10;
-            m.bank = D_7cb14;
-            m.heading = D_7cb18;
+            m.offset = (char *)targetModel - (char *)&m;
+            m.pitch = shipPitch;
+            m.bank = shipBank;
+            m.heading = shipHeading;
             m.x = 0;
             m.y = 0;
             m.z = 0;
-            sub_15c20(&m);
+            drawSubModel(&m);
         }
     }
-    if (D_7cf4c)
-        D_64f30 = 1 - D_64f30;
-    if (D_68a80 <= 1) {
-        if (D_64ce8 && (!D_7cf4c || !D_64f30)) {
-            m.offset = (char *)D_7cf50 - (char *)&m;
-            m.pitch = D_7cb10;
-            m.bank = D_7cb14;
-            m.heading = D_7cb18;
+    if (shieldTime)
+        shipBlink = 1 - shipBlink;
+    if (playerCount <= 1) {
+        if (chaseView && (!shieldTime || !shipBlink)) {
+            m.offset = (char *)shipModel - (char *)&m;
+            m.pitch = shipPitch;
+            m.bank = shipBank;
+            m.heading = shipHeading;
             m.x = 0;
             m.y = 0;
             m.z = 0;
-            sub_15c20(&m);
+            drawSubModel(&m);
         }
         drawShieldHit();
     }
 }
 
 /* The player was hit */
-void sub_131d0(int damage)
+void hitShip(int damage)
 {
     VEC at;
     int height, a, b, c;
 
-    if (!D_64d84 && !D_64d80) {
-        sub_2edf0(0);
+    if (!invincibleTime && !invisibleTime) {
+        startTint(0);
         if (!difficulty)
             damage = damage / 2 + 1;
-        D_64f28 = 0;
-        if (!D_64cf0) {
-            at.x = D_7cb04.x;
-            at.y = D_7cb04.y;
-            at.z = D_7cb04.z;
+        shieldHitTime = 0;
+        if (!developerFlag) {
+            at.x = ship.x;
+            at.y = ship.y;
+            at.z = ship.z;
             playExplosionSound(&at);
-            D_7cf64 -= damage;
-            if (D_7cf64 <= 0) {
-                D_7cf64 = 0;
-                D_64d7c = 0;
-                height = D_7cb04.y - sub_3c940(D_7cb04.z, D_7cb04.x);
-                if (D_64d48 != 1 && rand() > 16384 && height < D_67888 / 2 && !D_7ced4) {
-                    D_81d5c = 1;
+            shield -= damage;
+            if (shield <= 0) {
+                shield = 0;
+                deadTime = 0;
+                height = ship.y - groundHeight(ship.z, ship.x);
+                if (inTunnel != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
+                    shipFalling = 1;
                     return;
                 }
-                D_81d5c = 0;
-                D_64cdc = 0;
-                D_64ce4 = 0;
-                sub_1cb00(&D_7cb04, 65536);
-                sub_401a0(1);
-                if (D_7ced4)
-                    sub_4ee30();
+                shipFalling = 0;
+                viewPitch = 0;
+                viewHeading = 0;
+                explodeBig(&ship, 65536);
+                resetWeapons(1);
+                if (netGame)
+                    sendExplosion();
             }
-            D_7cf4c = 65536;
+            shieldTime = 65536;
             a = rand() * 2 - 32768;
             b = rand() * 2 - 32768;
             c = rand() * 2 - 32768;
-            D_64f1c += mulDiv(b, 8192, frameTime + 1);
-            D_64f20 += mulDiv(c, 8192, frameTime + 1);
-            D_64f24 += mulDiv(a, 8192, frameTime + 1);
+            turnPitch += mulDiv(b, 8192, frameTime + 1);
+            turnBank += mulDiv(c, 8192, frameTime + 1);
+            turnHeading += mulDiv(a, 8192, frameTime + 1);
         }
     }
 }
 
 /* Is something so near the ship that it hits? */
-int sub_133b0(VEC *at, int hit)
+int shipHitBy(VEC *at, int hit)
 {
-    if (!D_7cf4c && !D_64d7c && !D_64cf0 && DISTANCE(D_7cb04.x, at->x) < 65536 && DISTANCE(D_7cb04.y, at->y) < 65536
-        && DISTANCE(D_7cb04.z, at->z) < 65536) {
-        sub_131d0(hit);
+    if (!shieldTime && !deadTime && !developerFlag && DISTANCE(ship.x, at->x) < 65536 && DISTANCE(ship.y, at->y) < 65536
+        && DISTANCE(ship.z, at->z) < 65536) {
+        hitShip(hit);
         return 1;
     }
     return 0;
 }
 
 /* Turns the ship */
-void sub_13460(int a, int b, int c)
+void turnShip(int a, int b, int c)
 {
-    TEN turn = sub_115e0(a, b, c);
-    int first = D_81d1c.kind;
+    TEN turn = anglesToMatrix(a, b, c);
+    int first = shipMatrix.kind;
 
-    D_81d1c = sub_116d0(D_81d1c, turn);
-    D_81d1c.kind = first;
+    shipMatrix = multiplyMatrices(shipMatrix, turn);
+    shipMatrix.kind = first;
 }
 
-void sub_134e0(TEN *p)
+void setShipTurn(TEN *p)
 {
-    int a = D_81d1c.kind;
+    int a = shipMatrix.kind;
 
-    D_81d1c = *p;
-    D_81d1c.kind = a;
+    shipMatrix = *p;
+    shipMatrix.kind = a;
 }
 
-void sub_13500(void)
+void addShipShadow(void)
 {
-    if (D_7cf64 > 0)
-        sub_1edd0(&D_7cb04, 65536, D_7cf50);
+    if (shield > 0)
+        addShadow(&ship, 65536, shipModel);
 }

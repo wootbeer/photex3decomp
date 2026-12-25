@@ -23,6 +23,9 @@ The options: `/4s /oatx /oe=16 /fpi87 /fp3`, but `/oe=20` for `game.c` and `titl
 
 - Not `/on`: it turns every division by a constant into a multiplication; the game does so for powers of two only.
 - `/oe`, the size of the functions copied into their callers: 14 is too little for `sound.c`, 18 too much for `net.c`; `game.c` and `title.c` need 18 and 20 at least, `tunnel.c` 21, and nothing in them tells 20 from 22.
+- The names count: where the compiler puts variables on the stack can change with the name of a function or a variable, even
+  with one from another function. The same source always gives the same code. So a function that differs only in the places
+  on the stack may need nothing but other names of its variables, and a change of names has to be compared like any other.
 - The order of the functions in a file: what a function calls last can lie right behind it, without a jump, wherever it was
   defined. A lone `ret` there is an empty function.
 - Other processors (`/3s`, `/5s`) and `/fp5` clearly don't fit.
@@ -34,7 +37,7 @@ What the code shows of the options:
 - Functions and some loops start at 16 bytes, filled with `lea eax, [eax+0]`, `mov edx, edx`.
 - No stack checks.
 - A call that is the last thing in a function becomes a jump, and no jump at all if the function called is the next one. So
-  `sub_1c020` runs on into `sub_1c040`, and `sub_137e0`, `sub_17b40` and `sub_2a7a0` into empty functions. Such functions can
+  `moveWeapons` runs on into `addFlashes`, and `initLightTables`, `initStars` and `drawCompassOnly` into empty functions. Such functions can
   only match with their neighbours in the same file, in the same order.
 - A loop over a table by `p[i]`, where `p` is a local that holds its address, compares with the table's end; `p++` keeps `i`.
 

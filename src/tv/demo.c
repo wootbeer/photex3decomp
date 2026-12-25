@@ -1,17 +1,17 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_68574, D_68578, D_6857c, D_68580, D_68584, D_68588, D_7cb10, D_7cb14, D_7cb18, D_ad970;
+extern int demoRecording, demoPlaying, demoTime, demoLength, demoKeysFrom, demoKeysTo, shipPitch, shipBank, shipHeading, currentWeapon;
 void editLine();
-void sub_12570();
-int sub_137b5();
-void sub_2cbe0();
-void waitKey();
+void setShipMatrix();
+int readScanCode();
+void showMessage();
+void waitNoKey();
 
-extern char D_7ce44[128];
+extern char keys[128];
 /* What the player did: where the ship was, or a key */
-extern struct { int kind, time; VEC at; int turn[4]; } D_1099bc[];
-extern char D_109994[40];
+extern struct { int kind, time; VEC at; int turn[4]; } demoRecords[];
+extern char demoLevel[40];
 
 typedef struct { VEC at; int turn[4]; } PLACE;
 
@@ -24,27 +24,27 @@ void loadDemo(char *name)
 
     if (!name) {
         clearFrame();
-        waitKey();
+        waitNoKey();
         editLine(s, 20, 0, 0, "Load which demo : ");
     } else
         strcpy(s, name);
     f = openFile("demo", s, "rt");
     if (!f)
         fatalError("Unable to load demo");
-    fscanf(f, "%d\n", &D_68580);
-    fscanf(f, "%s\n", D_109994);
-    if (D_68580 > 1024)
-        D_68580 = 1024;
-    for (i = 0; i < D_68580; i++) {
-        fscanf(f, "%d,%d\n", &D_1099bc[i].kind, &D_1099bc[i].time);
-        switch (D_1099bc[i].kind) {
+    fscanf(f, "%d\n", &demoLength);
+    fscanf(f, "%s\n", demoLevel);
+    if (demoLength > 1024)
+        demoLength = 1024;
+    for (i = 0; i < demoLength; i++) {
+        fscanf(f, "%d,%d\n", &demoRecords[i].kind, &demoRecords[i].time);
+        switch (demoRecords[i].kind) {
         case 0:
-            fscanf(f, "%d,%d,%d\n", &D_1099bc[i].at.x, &D_1099bc[i].at.y, &D_1099bc[i].at.z);
-            fscanf(f, "%d,%d,%d,%d\n", &D_1099bc[i].turn[0], &D_1099bc[i].turn[1], &D_1099bc[i].turn[2],
-                &D_1099bc[i].turn[3]);
+            fscanf(f, "%d,%d,%d\n", &demoRecords[i].at.x, &demoRecords[i].at.y, &demoRecords[i].at.z);
+            fscanf(f, "%d,%d,%d,%d\n", &demoRecords[i].turn[0], &demoRecords[i].turn[1], &demoRecords[i].turn[2],
+                &demoRecords[i].turn[3]);
             break;
         case 1:
-            fscanf(f, "%d\n", &D_1099bc[i].at.x);
+            fscanf(f, "%d\n", &demoRecords[i].at.x);
             break;
         default:
             fatalError("Unknown demo record");
@@ -61,24 +61,24 @@ void saveDemo(char *name)
 
     if (!name) {
         clearFrame();
-        waitKey();
+        waitNoKey();
         editLine(s, 20, 0, 0, "Save demo (CR to abort) : ");
     } else
         strcpy(s, name);
     f = openFile("demo", s, "wt");
     if (f) {
-        fprintf(f, "%d\n", D_68580);
-        fprintf(f, "%s\n", D_109994);
-        for (i = 0; i < D_68580; i++) {
-            fprintf(f, "%d,%d\n", D_1099bc[i].kind, D_1099bc[i].time);
-            switch (D_1099bc[i].kind) {
+        fprintf(f, "%d\n", demoLength);
+        fprintf(f, "%s\n", demoLevel);
+        for (i = 0; i < demoLength; i++) {
+            fprintf(f, "%d,%d\n", demoRecords[i].kind, demoRecords[i].time);
+            switch (demoRecords[i].kind) {
             case 0:
-                fprintf(f, "%d,%d,%d\n", D_1099bc[i].at.x, D_1099bc[i].at.y, D_1099bc[i].at.z);
-                fprintf(f, "%d,%d,%d,%d\n", D_1099bc[i].turn[0], D_1099bc[i].turn[1], D_1099bc[i].turn[2],
-                    D_1099bc[i].turn[3]);
+                fprintf(f, "%d,%d,%d\n", demoRecords[i].at.x, demoRecords[i].at.y, demoRecords[i].at.z);
+                fprintf(f, "%d,%d,%d,%d\n", demoRecords[i].turn[0], demoRecords[i].turn[1], demoRecords[i].turn[2],
+                    demoRecords[i].turn[3]);
                 break;
             case 1:
-                fprintf(f, "%d\n", D_1099bc[i].at.x);
+                fprintf(f, "%d\n", demoRecords[i].at.x);
                 break;
             default:
                 fatalError("Unknown demo record");
@@ -88,162 +88,162 @@ void saveDemo(char *name)
     }
 }
 
-void sub_41be0(void)
+void startDemo(void)
 {
-    D_6857c = 0;
-    if (D_68578) {
-        D_68584 = 0;
-        D_68588 = 0;
+    demoTime = 0;
+    if (demoPlaying) {
+        demoKeysFrom = 0;
+        demoKeysTo = 0;
     }
-    if (D_68574)
-        D_68580 = 0;
+    if (demoRecording)
+        demoLength = 0;
 }
 
-void sub_41c20(void)
+void stopDemo(void)
 {
-    if (D_68574) {
-        D_68574 = 0;
+    if (demoRecording) {
+        demoRecording = 0;
         saveDemo(0);
         return;
     }
-    if (D_68578)
-        D_68578 = 0;
+    if (demoPlaying)
+        demoPlaying = 0;
 }
 
 /* Keeps where the ship is, and the keys pressed */
-void sub_41c50(void)
+void recordDemo(void)
 {
     PLACE *p;
     int key;
 
-    D_1099bc[D_68580].time = D_6857c;
-    D_1099bc[D_68580].kind = 0;
-    p = (PLACE *)&D_1099bc[D_68580].at;
-    p->at.x = D_7cb04.x;
-    p->at.y = D_7cb04.y;
-    p->at.z = D_7cb04.z;
-    p->turn[0] = D_7cb10;
-    p->turn[1] = D_7cb14;
-    p->turn[2] = D_7cb18;
-    p->turn[3] = D_ad970 == 22;
-    D_68580++;
-    if (D_68580 > 1024) {
-        sub_2cbe0("Demo Record Done", 65536);
-        if (D_68574) {
-            D_68574 = 0;
+    demoRecords[demoLength].time = demoTime;
+    demoRecords[demoLength].kind = 0;
+    p = (PLACE *)&demoRecords[demoLength].at;
+    p->at.x = ship.x;
+    p->at.y = ship.y;
+    p->at.z = ship.z;
+    p->turn[0] = shipPitch;
+    p->turn[1] = shipBank;
+    p->turn[2] = shipHeading;
+    p->turn[3] = currentWeapon == 22;
+    demoLength++;
+    if (demoLength > 1024) {
+        showMessage("Demo Record Done", 65536);
+        if (demoRecording) {
+            demoRecording = 0;
             saveDemo(0);
-        } else if (D_68578)
-            D_68578 = 0;
+        } else if (demoPlaying)
+            demoPlaying = 0;
     } else
-        while (sub_137c1()) {
-            D_1099bc[D_68580].time = D_6857c;
-            D_1099bc[D_68580].kind = 1;
-            key = sub_137b5() & 255;
-            D_1099bc[D_68580].at.x = key;
-            D_68580++;
-            if (D_68580 > 1024) {
-                sub_2cbe0("Demo Record Done", 65536);
-                if (D_68574) {
-                    D_68574 = 0;
+        while (keyWaiting()) {
+            demoRecords[demoLength].time = demoTime;
+            demoRecords[demoLength].kind = 1;
+            key = readScanCode() & 255;
+            demoRecords[demoLength].at.x = key;
+            demoLength++;
+            if (demoLength > 1024) {
+                showMessage("Demo Record Done", 65536);
+                if (demoRecording) {
+                    demoRecording = 0;
                     saveDemo(0);
-                } else if (D_68578)
-                    D_68578 = 0;
+                } else if (demoPlaying)
+                    demoPlaying = 0;
                 break;
             }
         }
 }
 
-void sub_41dd0(int key)
+void recordKey(int key)
 {
-    D_1099bc[D_68580].time = D_6857c;
-    D_1099bc[D_68580].kind = 1;
-    D_1099bc[D_68580].at.x = key;
-    D_68580++;
-    if (D_68580 > 1024) {
-        sub_2cbe0("Demo Record Done", 65536);
-        if (D_68574) {
-            D_68574 = 0;
+    demoRecords[demoLength].time = demoTime;
+    demoRecords[demoLength].kind = 1;
+    demoRecords[demoLength].at.x = key;
+    demoLength++;
+    if (demoLength > 1024) {
+        showMessage("Demo Record Done", 65536);
+        if (demoRecording) {
+            demoRecording = 0;
             saveDemo(0);
             return;
         }
-        if (D_68578)
-            D_68578 = 0;
+        if (demoPlaying)
+            demoPlaying = 0;
     }
 }
 
-void sub_41e60(int from, int to)
+void playDemoKeys(int from, int to)
 {
     int i;
 
     for (i = from; i < to; i++)
-        if (D_1099bc[i].kind == 1)
-            D_7ce44[D_1099bc[i].at.x] = 1;
+        if (demoRecords[i].kind == 1)
+            keys[demoRecords[i].at.x] = 1;
 }
 
 /* One moment of a demo: the ship between the place before and the one after it */
-void endDemoPlay(void)
+void playDemo(void)
 {
     PLACE *from, *to;
     int i, next, last, start, end;
 
     next = -1;
-    for (i = 0; i < D_68580; i++)
-        if (D_6857c < D_1099bc[i].time && D_1099bc[i].kind == 0) {
+    for (i = 0; i < demoLength; i++)
+        if (demoTime < demoRecords[i].time && demoRecords[i].kind == 0) {
             next = i;
             break;
         }
     if (next == -1) {
-        if (D_68574) {
-            D_68574 = 0;
+        if (demoRecording) {
+            demoRecording = 0;
             saveDemo(0);
-        } else if (D_68578)
-            D_68578 = 0;
-        sub_2cbe0("Demo Play Done", 0x10000);
+        } else if (demoPlaying)
+            demoPlaying = 0;
+        showMessage("Demo Play Done", 0x10000);
         return;
     }
-    to = (PLACE *)&D_1099bc[next].at;
-    end = D_1099bc[next].time;
+    to = (PLACE *)&demoRecords[next].at;
+    end = demoRecords[next].time;
     last = -1;
     for (i = next - 1; i >= 0; i--)
-        if (D_1099bc[i].kind == 0) {
+        if (demoRecords[i].kind == 0) {
             last = i;
             break;
         }
     if (last == -1) {
-        from = (PLACE *)&D_1099bc[0].at;
+        from = (PLACE *)&demoRecords[0].at;
         start = 0;
     } else {
-        from = (PLACE *)&D_1099bc[last].at;
-        start = D_1099bc[last].time;
+        from = (PLACE *)&demoRecords[last].at;
+        start = demoRecords[last].time;
     }
-    D_7cb04.x = mulDiv(to->at.x - from->at.x, D_6857c - start, end - start) + from->at.x;
-    D_7cb04.y = mulDiv(to->at.y - from->at.y, D_6857c - start, end - start) + from->at.y;
-    D_7cb04.z = mulDiv(to->at.z - from->at.z, D_6857c - start, end - start) + from->at.z;
-    D_7cb10 = mulDiv(((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16, D_6857c - start, end - start) + from->turn[0];
-    D_7cb10 &= 65535;
-    D_7cb14 = mulDiv(((to->turn[1] << 16) - (from->turn[1] << 16)) >> 16, D_6857c - start, end - start) + from->turn[1];
-    D_7cb14 &= 65535;
-    D_7cb18 = mulDiv(((to->turn[2] << 16) - (from->turn[2] << 16)) >> 16, D_6857c - start, end - start) + from->turn[2];
-    D_7cb18 &= 65535;
-    sub_12570();
+    ship.x = mulDiv(to->at.x - from->at.x, demoTime - start, end - start) + from->at.x;
+    ship.y = mulDiv(to->at.y - from->at.y, demoTime - start, end - start) + from->at.y;
+    ship.z = mulDiv(to->at.z - from->at.z, demoTime - start, end - start) + from->at.z;
+    shipPitch = mulDiv(((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16, demoTime - start, end - start) + from->turn[0];
+    shipPitch &= 65535;
+    shipBank = mulDiv(((to->turn[1] << 16) - (from->turn[1] << 16)) >> 16, demoTime - start, end - start) + from->turn[1];
+    shipBank &= 65535;
+    shipHeading = mulDiv(((to->turn[2] << 16) - (from->turn[2] << 16)) >> 16, demoTime - start, end - start) + from->turn[2];
+    shipHeading &= 65535;
+    setShipMatrix();
     for (i = 0; i < 128; i++)
-        D_7ce44[i] = 0;
+        keys[i] = 0;
     if (to->turn[3])
-        D_7ce44[weaponKey] = 1;
+        keys[weaponKey] = 1;
     else
-        D_7ce44[weaponKey] = 0;
-    if (D_68588 != next) {
-        sub_41e60(D_68584, D_68588);
-        D_68584 = D_68588;
-        D_68588 = next;
+        keys[weaponKey] = 0;
+    if (demoKeysTo != next) {
+        playDemoKeys(demoKeysFrom, demoKeysTo);
+        demoKeysFrom = demoKeysTo;
+        demoKeysTo = next;
     }
 }
 
-void sub_42130(void)
+void runDemo(void)
 {
-    if (D_68574)
-        sub_41c50();
-    if (D_68578)
-        endDemoPlay();
-    D_6857c += frameTime;
+    if (demoRecording)
+        recordDemo();
+    if (demoPlaying)
+        playDemo();
+    demoTime += frameTime;
 }

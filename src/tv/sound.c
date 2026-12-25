@@ -1,164 +1,164 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_64d44, D_64d9c, D_64e1c, D_680c4, D_680c8, D_680cc, D_7cec4, D_7ced0, D_bd364, D_bd368, D_bd388, D_bd394,
-    D_bd39c, D_bd3a8, D_bd3ac;
+extern int showModFlag, windowsFlag, musicStarted, soundPhase, backfillMode, soundBusy, maxMonoSpeed, maxStereoSpeed, songPosition, songRow, digpakPending, mixBufferAt,
+    soundBufferHalf, soundCard, mixBufferFilled;
 void drawText();
 void editLine();
 void loadMod();
-int showModRow();
+int playModRow();
 void soundDebugMenu();
-void sub_20100();
-int sub_21870();
-void sub_218b0();
-void sub_22140();
-void sub_22a80();
+void startMusic();
+int mixSound();
+void stopVoices();
+void fillMixBuffer();
+void soundTick();
 void testSamples();
-void waitKey();
-void sub_22840();
-void sub_22a70();
+void waitNoKey();
+void restartSound();
+void endOfSongMenu();
 
-extern struct { short at, segment, size, unknown6, unknown8, speed; } *D_bd38c;
-extern char *D_bd3b0;
-extern char *D_680d0[10], *D_bd398;
-extern int D_680f8[10], D_68120[10];
-extern short *D_bd3a0;
+extern struct { short at, segment, size, pending, pendingSegment, speed; } *digpakSound;
+extern char *soundBuffer;
+extern char *soundCardNames[10], *mixBuffer;
+extern int stereoSpeeds[10], monoSpeeds[10];
+extern short *digpakSemaphore;
 
-extern char D_7ce44[128];
+extern char keys[128];
 
 #pragma function(memset);
 
 typedef struct { unsigned short selector, segment; } DOSBLOCK;
-extern DOSBLOCK D_bd390, D_bd3a4, D_bd3b4;
-DOSBLOCK sub_50230(int size);
+extern DOSBLOCK digpakSoundMemory, soundBufferMemory, mixBufferMemory;
+DOSBLOCK allocDosMemory(int size);
 
-void sub_218e0(union REGS *r)
+void callDigpak(union REGS *r)
 {
-    D_680cc++;
+    soundBusy++;
     int386(0x66, r, r);
-    D_680cc--;
+    soundBusy--;
 }
 
-void sub_21910(void)
+void setDpmiMode(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x6a0;
     r.x.edx = 1;
-    sub_218e0(&r);
+    callDigpak(&r);
 }
 
-void sub_21970(int n)
+void digPlay(int n)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x688;
     r.x.esi = n;
-    sub_218e0(&r);
+    callDigpak(&r);
 }
 
-int sub_219d0(int n)
+int postAudioPending(int n)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x695;
     r.x.esi = n;
-    sub_218e0(&r);
+    callDigpak(&r);
     return r.x.eax & 0xffff;
 }
 
-int sub_21a30(void)
+int audioCapabilities(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x68c;
-    sub_218e0(&r);
+    callDigpak(&r);
     return r.x.eax & 0xffff;
 }
 
-int sub_21a90(int n)
+int massageAudio(int n)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x68a;
     r.x.esi = n;
-    sub_218e0(&r);
+    callDigpak(&r);
     return r.x.eax & 0xffff;
 }
 
-int sub_21af0(void)
+int reportDmac(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x69d;
-    sub_218e0(&r);
+    callDigpak(&r);
     return r.x.eax & 0xffff;
 }
 
-int sub_21b50(void)
+int pendingAddress(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x699;
-    sub_218e0(&r);
+    callDigpak(&r);
     return (r.x.eax & 0xffff) + ((r.x.edx & 0xffff) << 4);
 }
 
-int sub_21bc0(void)
+int semaphoreAddress(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x699;
-    sub_218e0(&r);
+    callDigpak(&r);
     return (r.x.ebx & 0xffff) + ((r.x.edx & 0xffff) << 4);
 }
 
-int sub_21c30(int n)
+int setBackFillMode(int n)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x69c;
     r.x.edx = n;
-    sub_218e0(&r);
+    callDigpak(&r);
     return r.x.eax & 0xffff;
 }
 
-void sub_21c90(void)
+void stopDigpak(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x68f;
-    sub_218e0(&r);
+    callDigpak(&r);
 }
 
-int sub_21ce0(void)
+int audioPendingStatus(void)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x696;
-    sub_218e0(&r);
+    callDigpak(&r);
     return r.x.eax & 0xffff;
 }
 
-void sub_21d40(int n)
+void setPlayMode(int n)
 {
     union REGS r;
 
     memset(&r, 0, sizeof r);
     r.x.eax = 0x698;
     r.x.edx = n;
-    sub_218e0(&r);
+    callDigpak(&r);
 }
 
 void loadSoundDriver(void)
@@ -171,19 +171,19 @@ void loadSoundDriver(void)
     fread(s, 1, 79, f);
     fclose(f);
     for (i = 0; 10 > i; i++)
-        if (strcmp(s, D_680d0[i]) == 0) {
+        if (strcmp(s, soundCardNames[i]) == 0) {
             found = i;
             break;
         }
     printf("DIGPAK : %s\n", s);
-    printf("TVOS has determined card to be : %s\n", D_680d0[found]);
+    printf("TVOS has determined card to be : %s\n", soundCardNames[found]);
     if (found == 2) {
         soundFlag = 0;
         musicFlag = 0;
     }
-    D_7ced0 = D_680f8[found];
-    D_bd3a8 = found;
-    D_7cec4 = D_68120[found];
+    maxStereoSpeed = stereoSpeeds[found];
+    soundCard = found;
+    maxMonoSpeed = monoSpeeds[found];
 }
 
 /* Starts the sound */
@@ -193,31 +193,31 @@ void initSound(void)
 
     if (!*(int *)0x198 || *(int *)0x198 == -1)
         fatalError("Sound driver not loaded!");
-    sub_21910();
+    setDpmiMode();
     loadSoundDriver();
-    if (D_bd3a8 == 1)
-        D_64d9c = 1;
-    D_bd390 = sub_50230(12);
-    D_bd38c = (void *)(D_bd390.segment << 4);
-    D_bd3a4 = sub_50230(0x20000);
-    D_bd3a4.segment = (D_bd3a4.segment + 0x1000) & 0xf000;
-    D_bd3b0 = (char *)(D_bd3a4.segment << 4);
-    D_bd3b4 = sub_50230(44100);
-    D_bd398 = (char *)(D_bd3b4.segment << 4);
-    if (!D_bd398) {
-        D_bd398 = malloc(44100);
-        if (!D_bd398)
+    if (soundCard == 1)
+        windowsFlag = 1;
+    digpakSoundMemory = allocDosMemory(12);
+    digpakSound = (void *)(digpakSoundMemory.segment << 4);
+    soundBufferMemory = allocDosMemory(0x20000);
+    soundBufferMemory.segment = (soundBufferMemory.segment + 0x1000) & 0xf000;
+    soundBuffer = (char *)(soundBufferMemory.segment << 4);
+    mixBufferMemory = allocDosMemory(44100);
+    mixBuffer = (char *)(mixBufferMemory.segment << 4);
+    if (!mixBuffer) {
+        mixBuffer = malloc(44100);
+        if (!mixBuffer)
             fatalError("Out of mixBuffer memory!");
     }
-    D_680c4 = 0;
-    D_bd38c->speed = mixSpeed;
-    D_bd38c->segment = D_bd3a4.segment;
-    D_bd38c->at = 0;
-    *(int *)&D_bd38c->unknown6 = 0;
-    D_bd388 = sub_21b50();
-    D_bd3a0 = (short *)sub_21bc0();
-    D_bd39c = mixSpeed / 8;
-    n = sub_21a30();
+    soundPhase = 0;
+    digpakSound->speed = mixSpeed;
+    digpakSound->segment = soundBufferMemory.segment;
+    digpakSound->at = 0;
+    *(int *)&digpakSound->pending = 0;
+    digpakPending = pendingAddress();
+    digpakSemaphore = (short *)semaphoreAddress();
+    soundBufferHalf = mixSpeed / 8;
+    n = audioCapabilities();
     switch ((unsigned)stereoFlag) {
     case 0:
         printf("Setting mono playback mode!\n");
@@ -229,211 +229,211 @@ void initSound(void)
         printf("Setting <<< Surround >>> playback mode\n");
         break;
     }
-    sub_22840();
+    restartSound();
     if (n & 0x200) {
-        if (sub_21c30(1) != 1) {
+        if (setBackFillMode(1) != 1) {
             printf("Unable to set backfill mode!\n");
             printf("Using polled audio mode!\n");
-            D_680c8 = 0;
+            backfillMode = 0;
         }
     } else {
         printf("Using polled audio mode!\n");
-        D_680c8 = 0;
+        backfillMode = 0;
     }
 }
 
-void sub_22130(void)
+void freeSoundDriver(void)
 {
 }
 
 /* Fills a buffer with the music, row after row */
-void sub_22140(char *to)
+void fillMixBuffer(char *to)
 {
     int n, room, done = 0;
 
     do {
-        if (D_bd394 >= D_bd3ac) {
-            showModRow();
-            D_bd394 = 0;
-            D_bd3ac = sub_21870(D_bd398);
+        if (mixBufferAt >= mixBufferFilled) {
+            playModRow();
+            mixBufferAt = 0;
+            mixBufferFilled = mixSound(mixBuffer);
         }
-        room = D_bd39c - done;
-        n = D_bd3ac - D_bd394;
+        room = soundBufferHalf - done;
+        n = mixBufferFilled - mixBufferAt;
         if (room < n)
             n = room;
-        memcpy(to + done, D_bd398 + D_bd394, n);
+        memcpy(to + done, mixBuffer + mixBufferAt, n);
         done += n;
-        D_bd394 += n;
-    } while (done < D_bd39c);
+        mixBufferAt += n;
+    } while (done < soundBufferHalf);
 }
 
 /* Keeps the sound card's buffer filled, half after half */
-void sub_221e0(void)
+void feedBackfill(void)
 {
-    switch ((unsigned)D_680c4) {
+    switch ((unsigned)soundPhase) {
     case 0:
-        showModRow();
-        D_bd3ac = 0;
-        D_bd394 = 0;
-        sub_22140(D_bd3b0);
-        sub_22140(D_bd3b0 + D_bd39c);
-        D_bd38c->at = 0;
-        D_bd38c->size = D_bd39c * 2;
-        D_680c4 = 1;
-        sub_21c30(1);
-        sub_21a90((int)D_bd38c);
-        sub_21970((int)D_bd38c);
+        playModRow();
+        mixBufferFilled = 0;
+        mixBufferAt = 0;
+        fillMixBuffer(soundBuffer);
+        fillMixBuffer(soundBuffer + soundBufferHalf);
+        digpakSound->at = 0;
+        digpakSound->size = soundBufferHalf * 2;
+        soundPhase = 1;
+        setBackFillMode(1);
+        massageAudio((int)digpakSound);
+        digPlay((int)digpakSound);
         break;
     case 1:
-        if (sub_21af0() < D_bd39c) {
-            sub_22140(D_bd3b0);
-            D_bd38c->at = 0;
-            sub_21a90((int)D_bd38c);
-            sub_219d0((int)D_bd38c);
-            D_680c4 = 2;
+        if (reportDmac() < soundBufferHalf) {
+            fillMixBuffer(soundBuffer);
+            digpakSound->at = 0;
+            massageAudio((int)digpakSound);
+            postAudioPending((int)digpakSound);
+            soundPhase = 2;
         }
         break;
     case 2:
-        if (sub_21af0() > D_bd39c) {
-            sub_22140(D_bd3b0 + D_bd39c);
-            D_bd38c->at = D_bd39c;
-            sub_21a90((int)D_bd38c);
-            sub_219d0((int)D_bd38c);
-            D_680c4 = 1;
+        if (reportDmac() > soundBufferHalf) {
+            fillMixBuffer(soundBuffer + soundBufferHalf);
+            digpakSound->at = soundBufferHalf;
+            massageAudio((int)digpakSound);
+            postAudioPending((int)digpakSound);
+            soundPhase = 1;
         }
         break;
     }
 }
 
 /* The same for a card without a buffer that goes round */
-void sub_22750(void)
+void feedPolled(void)
 {
-    switch ((unsigned)D_680c4) {
+    switch ((unsigned)soundPhase) {
     case 0:
-        showModRow();
-        D_bd3ac = 0;
-        D_bd394 = 0;
-        sub_22140(D_bd3b0);
-        D_bd38c->at = 0;
-        D_bd38c->size = D_bd39c;
-        D_680c4 = 2;
-        sub_21a90((int)D_bd38c);
-        sub_219d0((int)D_bd38c);
+        playModRow();
+        mixBufferFilled = 0;
+        mixBufferAt = 0;
+        fillMixBuffer(soundBuffer);
+        digpakSound->at = 0;
+        digpakSound->size = soundBufferHalf;
+        soundPhase = 2;
+        massageAudio((int)digpakSound);
+        postAudioPending((int)digpakSound);
         break;
     case 1:
-        if (sub_21ce0() != 2) {
-            sub_22140(D_bd3b0);
-            D_bd38c->at = 0;
-            sub_21a90((int)D_bd38c);
-            sub_219d0((int)D_bd38c);
-            D_680c4 = 2;
+        if (audioPendingStatus() != 2) {
+            fillMixBuffer(soundBuffer);
+            digpakSound->at = 0;
+            massageAudio((int)digpakSound);
+            postAudioPending((int)digpakSound);
+            soundPhase = 2;
         }
         break;
     case 2:
-        if (sub_21ce0() != 2) {
-            sub_22140(D_bd3b0 + D_bd39c);
-            D_bd38c->at = D_bd39c;
-            sub_21a90((int)D_bd38c);
-            sub_219d0((int)D_bd38c);
-            D_680c4 = 1;
+        if (audioPendingStatus() != 2) {
+            fillMixBuffer(soundBuffer + soundBufferHalf);
+            digpakSound->at = soundBufferHalf;
+            massageAudio((int)digpakSound);
+            postAudioPending((int)digpakSound);
+            soundPhase = 1;
         }
         break;
     }
 }
 
-void sub_22740(void)
+void feedSound(void)
 {
-    if (D_680c8)
-        sub_221e0();
+    if (backfillMode)
+        feedBackfill();
     else
-        sub_22750();
+        feedPolled();
 }
 
-void sub_22790(void)
+void stopMusic(void)
 {
-    D_680cc++;
-    sub_218b0();
-    D_680c4 = 0;
-    sub_21c90();
-    D_bd368 = 0;
-    D_bd364 = 0;
-    D_64e1c = 0;
-    D_680cc--;
+    soundBusy++;
+    stopVoices();
+    soundPhase = 0;
+    stopDigpak();
+    songRow = 0;
+    songPosition = 0;
+    musicStarted = 0;
+    soundBusy--;
 }
 
-void sub_227f0(int speed)
+void setMixSpeed(int speed)
 {
     mixSpeed = speed;
-    D_bd39c = speed / 8;
-    D_bd38c->speed = mixSpeed;
+    soundBufferHalf = speed / 8;
+    digpakSound->speed = mixSpeed;
     if (stereoFlag)
-        D_bd39c *= 2;
-    if (D_bd3a8 == 1)
-        D_bd39c = 320;
+        soundBufferHalf *= 2;
+    if (soundCard == 1)
+        soundBufferHalf = 320;
 }
 
 /* Sets the speed of the sound again */
-void sub_22840(void)
+void restartSound(void)
 {
-    if (!(sub_21a30() & 0x80))
+    if (!(audioCapabilities() & 0x80))
         stereoFlag = 0;
-    sub_22790();
+    stopMusic();
     if (stereoFlag)
-        sub_21d40(1);
+        setPlayMode(1);
     else
-        sub_21d40(0);
-    sub_227f0(mixSpeed);
+        setPlayMode(0);
+    setMixSpeed(mixSpeed);
 }
 
 /* Plays the songs one after another, and + and - go through them */
-void sub_22980(void)
+void songMenu(void)
 {
     musicFlag = 1;
-    D_64d44 = 1;
-    sub_20100();
+    showModFlag = 1;
+    startMusic();
     do {
-        sub_13792();
-        if (D_7ce44[13]) {
-            D_bd364++;
-            D_bd368 = 0;
-            D_7ce44[13] = 0;
+        clearKeyBuffer();
+        if (keys[13]) {
+            songPosition++;
+            songRow = 0;
+            keys[13] = 0;
         }
-        if (D_7ce44[12]) {
-            D_bd364--;
-            D_bd368 = 0;
-            if (D_bd364 < 0)
-                D_bd364 = 0;
-            D_7ce44[12] = 0;
+        if (keys[12]) {
+            songPosition--;
+            songRow = 0;
+            if (songPosition < 0)
+                songPosition = 0;
+            keys[12] = 0;
         }
-    } while (!D_7ce44[1]);
-    D_7ce44[1] = 0;
-    sub_22790();
+    } while (!keys[1]);
+    keys[1] = 0;
+    stopMusic();
     fflush(stdout);
-    sub_22a70();
+    endOfSongMenu();
 }
 
-void sub_22a70(void)
+void endOfSongMenu(void)
 {
 }
 
-void sub_22a80(void)
+void soundTick(void)
 {
-    if (D_64e1c && !*D_bd3a0) {
-        D_680cc++;
-        if (D_680cc == 1) {
+    if (musicStarted && !*digpakSemaphore) {
+        soundBusy++;
+        if (soundBusy == 1) {
             if (musicFlag || soundFlag) {
-                if (D_680c8)
-                    sub_221e0();
+                if (backfillMode)
+                    feedBackfill();
                 else
-                    sub_22750();
+                    feedPolled();
             } else
-                sub_21c90();
+                stopDigpak();
         }
-        D_680cc--;
+        soundBusy--;
     }
 }
 
-void sub_22ae0(void)
+void endOfStartMusic(void)
 {
 }
 
@@ -442,7 +442,7 @@ void soundDebugMenu(void)
     char s[80];
     int music = musicFlag, sound = soundFlag;
 
-    waitKey();
+    waitNoKey();
     clearFrame();
     do {
         clearFrame();
@@ -450,19 +450,19 @@ void soundDebugMenu(void)
         drawText("1. Load Module", 0, 16);
         drawText("2. Sample testing", 0, 24);
         flipFrame();
-        switch (sub_137ab() & 255) {
+        switch (readKey() & 255) {
         case '1':
             clearFrame();
             editLine(s, 40, 0, 0, "Mod file : ");
             loadMod(s);
-            sub_20100();
+            startMusic();
             break;
         case '2':
             testSamples();
             break;
         }
-    } while (!D_7ce44[1]);
-    waitKey();
+    } while (!keys[1]);
+    waitNoKey();
     musicFlag = music;
     soundFlag = sound;
 }

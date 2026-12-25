@@ -1,6 +1,6 @@
 #include "game.h"
 
-extern char D_691e4[];
+extern char cdRomPath[];
 
 void writeVoxIni(void);
 
@@ -12,7 +12,7 @@ void readVoxIni(void)
 
     f = fopen("cdrom.ini", "rt");
     if (f) {
-        fscanf(f, "%s\n", D_691e4);
+        fscanf(f, "%s\n", cdRomPath);
         fclose(f);
     }
     f = fopen("vox.ini", "rt");

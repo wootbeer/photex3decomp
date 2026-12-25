@@ -2,102 +2,102 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d04, D_64d30, D_64d34, D_64db8,
-    D_64e10, D_67770, D_680c4, D_682c4, D_682c8, D_682d0, D_682f0, D_682f4, D_68a80, D_7ced4, D_7cedc, D_7cee0,
-    D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
-    D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
-    D_dde04, D_dde08;
+extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag, throttle, D_64d04, D_64d30, levelFinished, finishing,
+    resumeFlag, plainPalette, soundPhase, saveSlot, clearAsked, messageTime, tintNumber, tintTime, playerCount, netGame, airKills, totalGreen,
+    totalAir, totalGround, greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor,
+    frameBuffer, songPosition, songRow, soundBufferHalf, soundBuffer, missionCount, missionNumber, saveListX, saveListY, newHighScore, highScoreRank, levelNumber,
+    levelCount, D_dde08;
 void drawText();
 void loadLevel();
 void loadMod();
 void showOrderInfo();
-int gameKeys();
-int sub_1371a();
-void sub_13cb0();
-int sub_13d00();
-void sub_13d40();
-void sub_14c90();
-void sub_153f0();
-void sub_155d0();
-void sub_15650();
-void sub_20100();
-void sub_22790();
-void sub_2b9c0();
-void sub_2e870();
-void sub_2f9d0();
-void sub_401a0();
-int sub_4b750();
-void sub_4c820();
-int sub_51ee4();
+int playLevel();
+int readTimer();
+void drawBigText();
+int bigTextWidth();
+void drawLine();
+void drawBrightText();
+void loadColorMap();
+void setGameScreen();
+void setMenuScreen();
+void startMusic();
+void stopMusic();
+void waitSecondsOrKey();
+void writeSave();
+void drawBox();
+void resetWeapons();
+int loginScreen();
+void readStates();
+int remove();
 int textWidth();
-void waitKey();
-void sub_2ed50();
-void sub_2f700();
+void waitNoKey();
+void playMission();
+void tintPicture();
 
-extern char D_dc3e4[];
-extern int D_64cd8, D_64cdc, D_64ce0, D_64ce4, D_64d48, D_64d7c, D_64d8c, D_64d90, D_64d94, D_64e08, D_64e14,
-    D_64e2c, D_64e30, D_64e38, D_67888, D_682c0, D_68578, D_68a7c, D_7ced8, D_7cf30;
-extern char D_e3548[], **D_68cd0;
-void sub_2f6f0(void);
-int gameKeys(char *name);
+extern char messageText[];
+extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag, gameTime, gameRunning,
+    levelRunning, showSoundFlag, showFrameRate, skyHeight, gameSpeed, demoPlaying, playerNumber, tunnelVisits, hasSky;
+extern char briefingFile[], **gameArgv;
+void askClear(void);
+int playLevel(char *name);
 int askRetryMission();
 void restoreGame(int quick), saveGame(int quick);
-void clearObjects(), drawTargetView(), loadExplosionTextures(), pickPlace(), processPowerup(), readCheatKeys();
-void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), showObjectiveMessage(), showStatus();
-void sub_110e0(), sub_11890(), sub_12fe0(), sub_13500(), sub_18a90(), sub_18d30(), sub_1bab0(), sub_1c020();
-void sub_1cbc0(), sub_1f23e(), sub_241c0(), sub_2a040(), sub_2aae0(), sub_2ab80(), sub_339a0(), sub_38600();
-void sub_3c5b0(), sub_3fa50(), sub_3fad0(), sub_41820(), sub_41be0(), sub_41c20(), sub_42130(), sub_42bf0();
-void sub_4a130(), sub_4a1f0(), sub_4a690(), sub_4a8f0(), sub_4bb20(), sub_4bbb0(), sub_4bbf0(), sub_4bc30();
-void sub_4e0c0(), sub_4e9e0(), sub_4edb0();
-extern char D_dde10[30];
-extern int D_682e4[];
-extern char D_dc3bc[], D_dc394[], D_6925c[];
-extern unsigned char D_95d24[256];
-extern FILE *D_dde0c;
+void clearObjects(), setCamera(), loadExplosionTextures(), lookAround(), processPowerup(), readCheatKeys();
+void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), checkGoal(), showStatus();
+void moveShip(), resetControls(), drawShip(), addShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), moveWeapons();
+void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), drawMouseCross(), readJoystickButtons(), drawTunnel();
+void drawGround(), addJumpPoint(), initPowerUps(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
+void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(), typeEndStory();
+void processNet(), addPlayers(), placeNetPlayer();
+extern char wordsOfWisdom[30];
+extern int tintColors[];
+extern char pilotName[], callSign[], missionFile[];
+extern unsigned char colorMap[256];
+extern FILE *saveFile;
 
 /* What a saved game starts with */
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
-extern SAVE D_dc54c;
+extern SAVE lastSave;
 typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
-extern SCORE D_dc434[5];
-extern int D_dc5bc[], D_ddbe4[];
-extern char D_69234[40], D_dc7bc[][40];
-unsigned char *sub_2db10(void);
+extern SCORE highScores[5];
+extern int levelPlanets[], levelStages[];
+extern char missionTitle[40], levelNames[][40];
+unsigned char *loadMenuPicture(void);
 
-extern unsigned char D_7cb44[256][3], D_95e24[];
-extern char D_dc7bc[][40], D_81ccc[];
+extern unsigned char currentPalette[256][3], colorTable[];
+extern char levelNames[][40], debugText[];
 
-extern char D_e36b0[], D_ddbbc[];
+extern char levelMusic[], lastBriefing[];
 
-extern char *D_682d4[4];
-extern char D_7ce44[128];
+extern char *difficultyNames[4];
+extern char keys[128];
 
-extern char D_dc294[16][16], D_dbd94[16][80];
+extern char missionFiles[16][16], missionTitles[16][80];
 
-extern char D_dc448[], D_dde10[];
+extern char bestCallSign[], wordsOfWisdom[];
 
 /* Draws the sound that is playing, between three lines */
-void sub_2c860(void)
+void drawSoundWave(void)
 {
     int i, y, last, step, at;
     unsigned char *p;
 
-    if (D_680c4 == 2)
-        at = D_bd39c;
+    if (soundPhase == 2)
+        at = soundBufferHalf;
     else
         at = 0;
-    step = (D_bd39c << 8) / D_7cf88;
-    D_7cfb8 = 56;
-    sub_13d40(0, D_64da4 / 2 - 64, D_64da0 - 1, D_64da4 / 2 - 64);
-    sub_13d40(0, D_64da4 / 2, D_64da0 - 1, D_64da4 / 2);
-    sub_13d40(0, D_64da4 / 2 + 64, D_64da0 - 1, D_64da4 / 2 + 64);
+    step = (soundBufferHalf << 8) / viewWidth;
+    penColor = 56;
+    drawLine(0, screenHeight / 2 - 64, screenWidth - 1, screenHeight / 2 - 64);
+    drawLine(0, screenHeight / 2, screenWidth - 1, screenHeight / 2);
+    drawLine(0, screenHeight / 2 + 64, screenWidth - 1, screenHeight / 2 + 64);
     at <<= 8;
-    D_7cfb8 = 63;
-    for (i = 0; i < D_7cf88; i++) {
-        p = D_bd3b0 + (at / 256 & 0xfffe);
-        y = ((p[0] - 128) + (p[1] - 128)) / 4 + D_64da4 / 2;
+    penColor = 63;
+    for (i = 0; i < viewWidth; i++) {
+        p = soundBuffer + (at / 256 & 0xfffe);
+        y = ((p[0] - 128) + (p[1] - 128)) / 4 + screenHeight / 2;
         if (i)
-            sub_13d40(D_7cfac + i - 1, last, D_7cfac + i, y);
+            drawLine(viewLeft + i - 1, last, viewLeft + i, y);
         last = y;
         at += step;
     }
@@ -108,392 +108,392 @@ void showFloat(int n)
     char s[80];
 
     sprintf(s, " %f", 65536. / n);
-    drawText(s, D_7cfa8 - 80, D_7cf98 - 16);
+    drawText(s, viewRight - 80, viewBottom - 16);
 }
 
 /* What the map shows for the makers of the game */
-void drawLongRangeRadar(int n)
+void drawDebugInfo(int n)
 {
     char s[80];
 
-    if (D_64cf0) {
+    if (developerFlag) {
         showFloat(n);
-        sprintf(s, "Zoom : %f", 65536.0 / D_64cd0);
-        drawText(s, D_7cfa8 - 120, D_7cf9c);
-        sprintf(s, "Sector : %d,%d", D_7cb04.x / 0x100000, D_7cb04.z / 0x100000);
-        drawText(s, D_7cfac, D_7cf9c + 8);
-        sprintf(s, "Level : %s", D_dc7bc[D_dde00]);
-        drawText(s, D_7cfac, D_7cf9c);
-        sprintf(s, "Stage %d-%d", D_dde00 + 1, D_1065f8 + 1);
-        drawText(s, D_7cfac, D_7cf98 - 16);
-        sprintf(s, "Music: %d %d", D_bd364, D_bd368);
-        drawText(s, D_7cfac, D_7cf98 - 24);
-        drawText(D_81ccc, D_7cfac, D_7cf9c + 16);
+        sprintf(s, "Zoom : %f", 65536.0 / zoom);
+        drawText(s, viewRight - 120, viewTop);
+        sprintf(s, "Sector : %d,%d", ship.x / 0x100000, ship.z / 0x100000);
+        drawText(s, viewLeft, viewTop + 8);
+        sprintf(s, "Level : %s", levelNames[levelNumber]);
+        drawText(s, viewLeft, viewTop);
+        sprintf(s, "Stage %d-%d", levelNumber + 1, currentGoal + 1);
+        drawText(s, viewLeft, viewBottom - 16);
+        sprintf(s, "Music: %d %d", songPosition, songRow);
+        drawText(s, viewLeft, viewBottom - 24);
+        drawText(debugText, viewLeft, viewTop + 16);
     }
 }
 
-void sub_2cbe0(char *s, int time)
+void showMessage(char *s, int time)
 {
-    if (strlen(s) != strlen(D_dc3e4) && D_682d0)
-        sub_2f6f0();
-    D_682d0 = time;
-    strcpy(D_dc3e4, s);
+    if (strlen(s) != strlen(messageText) && messageTime)
+        askClear();
+    messageTime = time;
+    strcpy(messageText, s);
 }
 
 /* A message on the screen, big if there is room */
-void sub_2cc50(char *s)
+void drawMessage(char *s)
 {
     int x, y, left, right, top;
 
-    y = D_7cf9c + D_7cf84 / 4;
-    x = (D_64da0 - sub_13d00(s)) / 2;
-    if (x < D_7cfac || D_68a80 > 1) {
-        y = D_7cf98;
-        x = (D_64da0 - textWidth(s)) / 2;
+    y = viewTop + viewHeight / 4;
+    x = (screenWidth - bigTextWidth(s)) / 2;
+    if (x < viewLeft || playerCount > 1) {
+        y = viewBottom;
+        x = (screenWidth - textWidth(s)) / 2;
         left = x - 3;
         right = x + textWidth(s) + 1;
         top = y - 26;
         y -= 24;
-        sub_2f9d0(left, top, right, y + 9, 8, 16);
-        sub_14c90(s, x, y);
+        drawBox(left, top, right, y + 9, 8, 16);
+        drawBrightText(s, x, y);
     } else
-        sub_13cb0(s, x, y, 3);
+        drawBigText(s, x, y, 3);
 }
 
-void sub_2cd20(void)
+void drawTimedMessage(void)
 {
-    if (D_682d0 > 0) {
-        sub_2cc50(D_dc3e4);
-        D_682d0 -= frameTime;
-        if (D_682d0 < 0) {
-            D_682d0 = 0;
-            sub_2f6f0();
+    if (messageTime > 0) {
+        drawMessage(messageText);
+        messageTime -= frameTime;
+        if (messageTime < 0) {
+            messageTime = 0;
+            askClear();
         }
     }
 }
 
-void sub_2cd70(void)
+void resetView(void)
 {
-    D_64cd0 = 65536;
-    D_64cd4 = 1;
+    zoom = 65536;
+    shipFlies = 1;
     D_64d04 = 1;
-    D_64d00 = 0;
-    D_64cfc = 1;
-    D_64ce8 = 0;
-    D_7cf64 = 65535;
+    throttle = 0;
+    crossHairFlag = 1;
+    chaseView = 0;
+    shield = 65535;
     D_dde08 = 0;
     D_64d30 = 0;
-    D_64d34 = 0;
-    D_64db8 = 0;
+    levelFinished = 0;
+    finishing = 0;
 }
 
 /* Plays a level; 1 if the next is to follow */
-int gameKeys(char *name)
+int playLevel(char *name)
 {
     int now, last;
     char s[80], t[80];
     int paused = 0, ended, frame = 0;
 
-    if (D_64e10)
-        sub_155d0();
+    if (resumeFlag)
+        setGameScreen();
     else {
-        D_1065f8 = 0;
+        currentGoal = 0;
         showLoadingLevel();
-        sub_2cd70();
-        sub_22790();
-        D_682d0 = 0;
-        sub_401a0(0);
-        D_1065f8 = 0;
+        resetView();
+        stopMusic();
+        messageTime = 0;
+        resetWeapons(0);
+        currentGoal = 0;
         loadLevel(name);
-        D_7cef8 = 0;
-        D_7cedc = 0;
-        D_7cef4 = 0;
-        D_7ced8 = 0;
-        if (D_dde0c) {
-            sub_4c820(D_dde0c);
-            fclose(D_dde0c);
-            D_dde0c = 0;
-            sub_155d0();
-            sub_20100();
+        groundKills = 0;
+        airKills = 0;
+        greenKills = 0;
+        tunnelVisits = 0;
+        if (saveFile) {
+            readStates(saveFile);
+            fclose(saveFile);
+            saveFile = 0;
+            setGameScreen();
+            startMusic();
         } else {
-            sub_20100();
-            if (!D_7ced4 && !D_64d90 && strcmp(D_ddbbc, D_e3548)) {
-                sub_4bbf0();
-                sub_4a130();
-                sub_4bb20();
+            startMusic();
+            if (!netGame && !attractMode && strcmp(lastBriefing, briefingFile)) {
+                typeStory();
+                briefMission();
+                playMissionFilms();
             }
-            sub_155d0();
-            sub_41be0();
+            setGameScreen();
+            startDemo();
             loadExplosionTextures();
-            if (!D_7ced4)
-                sub_4a690();
+            if (!netGame)
+                sinkToPlayer();
             clearFrame();
         }
     }
-    if (D_7ced4) {
-        sub_4edb0();
-        sub_2cd70();
-        if (D_64e10) {
-            sub_20100();
-            sub_11890();
+    if (netGame) {
+        placeNetPlayer();
+        resetView();
+        if (resumeFlag) {
+            startMusic();
+            resetControls();
         }
     }
-    D_64e10 = 0;
-    D_64e14 = 0;
-    last = sub_1371a();
-    D_64cd8 = 0x20000;
-    D_64cdc = 0;
-    D_64ce0 = 0;
-    D_64ce4 = 0;
-    strcpy(D_ddbbc, D_e3548);
-    if (!strcmp(D_68cd0[1], "-hyper"))
-        D_682c0 = 0x20000;
-    if (!strcmp(D_68cd0[1], "-turbo"))
-        D_682c0 = 0x18000;
-    D_682f0 = -1;
-    D_682f4 = 0x2000;
+    resumeFlag = 0;
+    gameRunning = 0;
+    last = readTimer();
+    viewDistance = 0x20000;
+    viewPitch = 0;
+    viewBank = 0;
+    viewHeading = 0;
+    strcpy(lastBriefing, briefingFile);
+    if (!strcmp(gameArgv[1], "-hyper"))
+        gameSpeed = 0x20000;
+    if (!strcmp(gameArgv[1], "-turbo"))
+        gameSpeed = 0x18000;
+    tintNumber = -1;
+    tintTime = 0x2000;
     for (;;) {
-        D_64e2c = 1;
-        if (D_682c8) {
-            D_682c8 = 0;
+        levelRunning = 1;
+        if (clearAsked) {
+            clearAsked = 0;
             clearFrame();
         }
         clearObjects();
-        sub_42130();
-        if (D_64d90 && !D_68578)
+        runDemo();
+        if (attractMode && !demoPlaying)
             break;
-        if (D_64d90 && D_68578 && sub_137c1()) {
-            D_7ce44[1] = 1;
+        if (attractMode && demoPlaying && keyWaiting()) {
+            keys[1] = 1;
             break;
         }
         readCheatKeys();
-        sub_339a0();
-        drawTargetView();
-        sub_1bab0();
-        sub_1c020();
-        sub_241c0();
-        sub_3fad0();
+        readJoystickButtons();
+        setCamera();
+        checkWeaponKeys();
+        moveWeapons();
+        moveEnemies();
+        initPowerUps();
         processPowerup();
-        if (D_7ced4)
-            sub_4e9e0();
-        sub_41820();
-        if (!D_7ced4)
-            sub_3fa50();
-        sub_18a90();
-        if (!D_7ced4)
-            sub_13500();
-        if (D_64d48 != 1) {
-            if (D_64d8c || !D_7cf30 || D_7cfe8 < D_67888)
-                sub_3c5b0();
+        if (netGame)
+            addPlayers();
+        animateTextures();
+        if (!netGame)
+            addJumpPoint();
+        drawSky();
+        if (!netGame)
+            addShipShadow();
+        if (inTunnel != 1) {
+            if (ceilingFlag || !hasSky || eyeY < skyHeight)
+                drawGround();
         } else
-            sub_38600();
-        if (D_682f0 != -1) {
-            sub_2f700(D_7cfd0, D_682e4[D_682f0]);
-            D_682f4 -= frameTime;
-            if (D_682f4 < 0) {
-                D_682f4 = 0;
-                D_682f0 = -1;
+            drawTunnel();
+        if (tintNumber != -1) {
+            tintPicture(frameBuffer, tintColors[tintNumber]);
+            tintTime -= frameTime;
+            if (tintTime < 0) {
+                tintTime = 0;
+                tintNumber = -1;
             }
         }
-        sub_12fe0();
-        sub_18d30();
-        if (D_7ced4)
-            sub_4e0c0();
-        if (!D_7ced4)
-            showObjectiveMessage();
-        sub_2a040();
-        pickPlace();
+        drawShip();
+        drawFrame();
+        if (netGame)
+            processNet();
+        if (!netGame)
+            checkGoal();
+        drawRadar();
+        lookAround();
         showStatus();
-        if (D_7ce44[1]) {
-            if (D_64d90 || !D_7cf64)
+        if (keys[1]) {
+            if (attractMode || !shield)
                 break;
-            if (D_68a80 > 1 && !D_68a7c)
+            if (playerCount > 1 && !playerNumber)
                 sprintf(s, "End the network game? (Y/N)");
             else
                 sprintf(s, "Return to Menu (Y/N)");
-            sub_2cc50(s);
+            drawMessage(s);
             flipFrame();
-            waitKey();
-            if (toupper(sub_137ab() & 255) == 'Y') {
-                D_7ce44[1] = 1;
-                if (D_7cf64 > 0)
-                    D_64e14 = 1;
+            waitNoKey();
+            if (toupper(readKey() & 255) == 'Y') {
+                keys[1] = 1;
+                if (shield > 0)
+                    gameRunning = 1;
                 break;
             }
-            waitKey();
+            waitNoKey();
         }
-        if (D_68a80 == 1) {
-            if (D_7ce44[0x44]) {
-                if (D_64d90)
+        if (playerCount == 1) {
+            if (keys[0x44]) {
+                if (attractMode)
                     break;
-                D_7ce44[0x44] = 0;
+                keys[0x44] = 0;
                 sprintf(s, "Quit Game (Y/N)");
-                sub_2cc50(s);
+                drawMessage(s);
                 flipFrame();
-                waitKey();
-                if (toupper(sub_137ab() & 255) == 'Y') {
-                    D_64d94 = 1;
-                    D_7ce44[1] = 1;
-                    sub_22790();
+                waitNoKey();
+                if (toupper(readKey() & 255) == 'Y') {
+                    quitFlag = 1;
+                    keys[1] = 1;
+                    stopMusic();
                     break;
                 }
-                waitKey();
+                waitNoKey();
             }
-            if (D_7ce44[0x42] && !D_64cf0) {
-                if (D_64d90)
+            if (keys[0x42] && !developerFlag) {
+                if (attractMode)
                     break;
-                D_7ce44[0x42] = 0;
+                keys[0x42] = 0;
                 sprintf(s, "End Game (Y/N)");
-                sub_2cc50(s);
+                drawMessage(s);
                 flipFrame();
-                waitKey();
-                if (toupper(sub_137ab() & 255) == 'Y') {
-                    D_7ce44[1] = 1;
+                waitNoKey();
+                if (toupper(readKey() & 255) == 'Y') {
+                    keys[1] = 1;
                     break;
                 }
-                waitKey();
+                waitNoKey();
             }
-            if (D_7ce44[0x43]) {
-                D_7ce44[0x43] = 0;
+            if (keys[0x43]) {
+                keys[0x43] = 0;
                 sprintf(s, "Quick Restore (Y/N)");
-                sub_2cc50(s);
+                drawMessage(s);
                 flipFrame();
-                waitKey();
-                if (toupper(sub_137ab() & 255) == 'Y')
+                waitNoKey();
+                if (toupper(readKey() & 255) == 'Y')
                     restoreGame(1);
-                waitKey();
+                waitNoKey();
             }
-            if (D_7ce44[0x3f] && !D_64cf0) {
-                D_7ce44[0x3f] = 0;
+            if (keys[0x3f] && !developerFlag) {
+                keys[0x3f] = 0;
                 musicFlag = 1 - musicFlag;
                 soundFlag = musicFlag;
                 if (musicFlag)
-                    sub_20100();
+                    startMusic();
                 else {
-                    sub_2cbe0("Sound Muted", 65536);
-                    sub_22790();
+                    showMessage("Sound Muted", 65536);
+                    stopMusic();
                 }
             }
-            if (D_7ce44[0x40]) {
-                D_7ce44[0x40] = 0;
-                if (D_64d48 == 1)
-                    sub_2cbe0("Cannot save in tunnel!", 0x20000);
+            if (keys[0x40]) {
+                keys[0x40] = 0;
+                if (inTunnel == 1)
+                    showMessage("Cannot save in tunnel!", 0x20000);
                 else {
                     sprintf(s, "Quick Save (Y/N)");
-                    sub_2cc50(s);
+                    drawMessage(s);
                     flipFrame();
-                    waitKey();
-                    if (toupper(sub_137ab() & 255) == 'Y')
+                    waitNoKey();
+                    if (toupper(readKey() & 255) == 'Y')
                         saveGame(1);
-                    waitKey();
+                    waitNoKey();
                 }
             }
-            if (D_7ce44[0x3e]) {
-                D_7ce44[0x3e] = 0;
+            if (keys[0x3e]) {
+                keys[0x3e] = 0;
                 screenShot();
-                sub_2cbe0("Screen Shot", 65536);
+                showMessage("Screen Shot", 65536);
             }
-            if (D_7ce44[0x3b] && !D_64cf0) {
-                D_7ce44[0x3b] = 0;
-                sub_15650();
+            if (keys[0x3b] && !developerFlag) {
+                keys[0x3b] = 0;
+                setMenuScreen();
                 showInstructions();
-                sub_155d0();
+                setGameScreen();
             }
-            if (D_7ce44[0x3c]) {
-                D_7ce44[0x3c] = 0;
-                if (D_64d48 != 1)
+            if (keys[0x3c]) {
+                keys[0x3c] = 0;
+                if (inTunnel != 1)
                     saveGame(0);
                 else
-                    sub_2cbe0("Cannot save in tunnel!", 0x20000);
+                    showMessage("Cannot save in tunnel!", 0x20000);
             }
-            if (D_7ce44[0x3d]) {
-                D_7ce44[0x3d] = 0;
+            if (keys[0x3d]) {
+                keys[0x3d] = 0;
                 restoreGame(0);
             }
         }
-        sub_2cd20();
-        drawLongRangeRadar(frame);
-        if (D_64e30)
-            sub_2c860();
-        if (D_64e38)
+        drawTimedMessage();
+        drawDebugInfo(frame);
+        if (showSoundFlag)
+            drawSoundWave();
+        if (showFrameRate)
             showFloat(frame);
         if (mouseControl) {
-            sub_2aae0();
+            readMouse();
             if (!mouseMotion)
-                sub_2ab80();
+                drawMouseCross();
         }
-        sub_1f23e();
-        now = sub_1371a();
+        showFrame();
+        now = readTimer();
         frameTime = (now - last) / 18;
         frame = frameTime;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         last = now;
-        if (D_682c0 != 65536)
-            frameTime = fixMul(frameTime, D_682c0);
-        D_64e08 += frameTime;
+        if (gameSpeed != 65536)
+            frameTime = fixMul(frameTime, gameSpeed);
+        gameTime += frameTime;
         if (paused) {
             frameTime = 0;
-            sub_22790();
+            stopMusic();
         }
-        sub_110e0();
-        sub_42bf0();
-        if (D_7ce44[0x3b] && D_64cf0)
-            D_64d34 = 1;
-        if (D_7ce44[0x19] && !D_7ced4) {
-            D_7ce44[0x19] = 0;
+        moveShip();
+        checkTunnels();
+        if (keys[0x3b] && developerFlag)
+            levelFinished = 1;
+        if (keys[0x19] && !netGame) {
+            keys[0x19] = 0;
             paused = 1 - paused;
             if (!paused)
-                sub_20100();
-            if (paused && !D_7ce44[0x1d]) {
-                sprintf(t, "Paused %d-%d", D_dc5bc[D_dde00], D_ddbe4[D_dde00]);
-                sub_2cbe0(t, 65536);
+                startMusic();
+            if (paused && !keys[0x1d]) {
+                sprintf(t, "Paused %d-%d", levelPlanets[levelNumber], levelStages[levelNumber]);
+                showMessage(t, 65536);
             } else
-                D_682d0 = 0;
+                messageTime = 0;
         }
-        if (D_64d34) {
-            sub_1cbc0();
-            if (!D_64d90) {
-                sub_4a1f0();
-                sub_4a8f0();
-                sub_4bbb0();
-                sub_4bc30();
+        if (levelFinished) {
+            stopAfterburner();
+            if (!attractMode) {
+                finishMission();
+                debriefing();
+                playEndFilm();
+                typeEndStory();
             }
             break;
         }
-        if (D_7cf64 <= 0 && D_64d7c > 0x50000 && !D_64cf0)
+        if (shield <= 0 && deadTime > 0x50000 && !developerFlag)
             break;
-        if (D_64d94)
+        if (quitFlag)
             return 0;
     }
-    sub_1cbc0();
-    D_64e2c = 0;
-    ended = D_7ce44[1];
-    sub_15650();
-    if (D_7ce44[0x3b]) {
-        D_7ce44[0x3b] = 0;
-        sub_22790();
+    stopAfterburner();
+    levelRunning = 0;
+    ended = keys[1];
+    setMenuScreen();
+    if (keys[0x3b]) {
+        keys[0x3b] = 0;
+        stopMusic();
         return 1;
     }
-    if (D_64d90) {
-        sub_22790();
-        sub_41c20();
+    if (attractMode) {
+        stopMusic();
+        stopDemo();
         return 0;
     }
-    sub_22790();
-    sub_41c20();
-    if (!ended && !D_7ced4) {
-        if (D_7cf64 > 0)
+    stopMusic();
+    stopDemo();
+    if (!ended && !netGame) {
+        if (shield > 0)
             return 1;
         loadMod("sex.mod");
-        sub_20100();
+        startMusic();
         showGameOver();
         if (askRetryMission()) {
-            D_dde00--;
-            sub_22790();
+            levelNumber--;
+            stopMusic();
             return 1;
         }
-        sub_22790();
+        stopMusic();
     }
     return 0;
 }
@@ -508,32 +508,32 @@ void loadMission(char *name)
     if (!f)
         fatalError("Unable to open mission");
     else {
-        fscanf(f, "%d\n", &D_dde04);
-        fgets(D_69234, 40, f);
-        for (i = 0; i < D_dde04; i++)
-            fscanf(f, "%d,%d,%s\n", &D_dc5bc[i], &D_ddbe4[i], D_dc7bc[i]);
+        fscanf(f, "%d\n", &levelCount);
+        fgets(missionTitle, 40, f);
+        for (i = 0; i < levelCount; i++)
+            fscanf(f, "%d,%d,%s\n", &levelPlanets[i], &levelStages[i], levelNames[i]);
         fclose(f);
     }
-    if (D_dde04 == 0) {
-        p = sub_2db10();
+    if (levelCount == 0) {
+        p = loadMenuPicture();
         if (p)
-            memcpy(D_7cfd0, p, 64000);
+            memcpy(frameBuffer, p, 64000);
         else
             clearFrame();
         if (p)
             free(p);
-        waitKey();
+        waitNoKey();
         drawText("This level is not included in the shareware", 32, 56);
         drawText("version.  Press any key for information on", 32, 64);
         drawText("how to order the rest of the game.", 32, 72);
         flipFrame();
-        sub_137ab();
+        readKey();
         showOrderInfo();
     }
 }
 
 /* The picture behind the menus */
-unsigned char *sub_2db10(void)
+unsigned char *loadMenuPicture(void)
 {
     unsigned char *p = malloc(64000);
     int i;
@@ -546,16 +546,16 @@ unsigned char *sub_2db10(void)
             fatalError("Missing savesc");
         fread(p, 320, 200, f);
         fclose(f);
-        if (!D_67770) {
+        if (!plainPalette) {
             for (i = 0; i < 64000; i++) {
                 c = p[i];
-                c = D_95d24[c];
-                p[i] = D_93574[c];
+                c = colorMap[c];
+                p[i] = lightTable[c];
             }
         } else {
             for (i = 0; i < 64000; i++) {
                 c = p[i];
-                p[i] = D_93574[c];
+                p[i] = lightTable[c];
             }
         }
     }
@@ -572,32 +572,32 @@ int selectSaveSlot(char *title, int canDelete, int first)
     FILE *f;
 
     chosen = 0;
-    picture = sub_2db10();
-    waitKey();
+    picture = loadMenuPicture();
+    waitNoKey();
     if (first != -1)
         chosen = first;
     do {
         if (picture)
-            memcpy(D_7cfd0, picture, 64000);
+            memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        x = (D_64da0 - D_64da0 / 2) / 2;
-        x += D_64da0 / 8;
-        y = (D_64da4 - 64) / 2;
+        x = (screenWidth - screenWidth / 2) / 2;
+        x += screenWidth / 8;
+        y = (screenHeight - 64) / 2;
         row = y - 8;
         n = textWidth(title);
-        drawText(title, (D_64da0 - n) / 2, y - 40);
+        drawText(title, (screenWidth - n) / 2, y - 40);
         y -= 24;
-        drawText("Name", x - D_64da0 / 4, y);
+        drawText("Name", x - screenWidth / 4, y);
         drawText("Description", x, y);
-        drawText("Stage", D_64da0 - D_64da0 / 4, y);
+        drawText("Stage", screenWidth - screenWidth / 4, y);
         if (canDelete) {
             n = textWidth("Press DEL to erase");
             hint = row + 72;
-            drawText("Press DEL to erase", (D_64da0 - n) / 2, hint);
+            drawText("Press DEL to erase", (screenWidth - n) / 2, hint);
         }
-        D_dddec = x;
-        D_dddf0 = row;
+        saveListX = x;
+        saveListY = row;
         for (i = 0; i < 8; i++) {
             sprintf(s, "save%d.dat", i);
             f = fopen(s, "rb");
@@ -615,41 +615,41 @@ int selectSaveSlot(char *title, int canDelete, int first)
             }
             sprintf(s, "(%d-%d)", slot.kind, slot.next);
             if (i == chosen) {
-                sub_14c90(slot.pilot, x - D_64da0 / 4, row);
-                sub_14c90(slot.text, x, row);
-                sub_14c90(s, D_64da0 - D_64da0 / 4, row);
+                drawBrightText(slot.pilot, x - screenWidth / 4, row);
+                drawBrightText(slot.text, x, row);
+                drawBrightText(s, screenWidth - screenWidth / 4, row);
             } else {
-                drawText(slot.pilot, x - D_64da0 / 4, row);
+                drawText(slot.pilot, x - screenWidth / 4, row);
                 drawText(slot.text, x, row);
-                drawText(s, D_64da0 - D_64da0 / 4, row);
+                drawText(s, screenWidth - screenWidth / 4, row);
             }
             row += 8;
         }
         flipFrame();
-        key = toupper(sub_137ab() & 255);
-        if (D_7ce44[80]) {
-            D_7ce44[80] = 0;
+        key = toupper(readKey() & 255);
+        if (keys[80]) {
+            keys[80] = 0;
             chosen++;
             if (chosen >= 8)
                 chosen = 0;
         }
-        if (D_7ce44[72]) {
-            D_7ce44[72] = 0;
+        if (keys[72]) {
+            keys[72] = 0;
             chosen--;
             if (chosen < 0)
                 chosen = 7;
         }
-        if (D_7ce44[83] && canDelete) {
-            D_7ce44[83] = 0;
+        if (keys[83] && canDelete) {
+            keys[83] = 0;
             sprintf(s, "Delete this slot (Y/N) ?");
             n = textWidth(s);
-            drawText(s, (D_64da0 - n) / 2, hint);
+            drawText(s, (screenWidth - n) / 2, hint);
             flipFrame();
-            waitKey();
-            key = toupper(sub_137ab() & 255);
+            waitNoKey();
+            key = toupper(readKey() & 255);
             if (key == 'Y') {
                 sprintf(s, "save%d.dat", chosen);
-                sub_51ee4(s);
+                remove(s);
             }
         }
         if (key == 27) {
@@ -657,52 +657,52 @@ int selectSaveSlot(char *title, int canDelete, int first)
             break;
         }
     } while (key != 13);
-    waitKey();
+    waitNoKey();
     if (picture)
         free(picture);
     return chosen;
 }
 
 /* Lets the player choose an episode: 0 if none */
-int loadMissionList(void)
+int selectMission(void)
 {
     char s[40];
     int dummy, count, i, j, x, y, key, chosen;
     char *picture;
     FILE *f, *g;
 
-    picture = sub_2db10();
-    waitKey();
+    picture = loadMenuPicture();
+    waitNoKey();
     chosen = 0;
     f = fopen("mission.ini", "rt");
     if (!f) {
         count = 3;
-        D_ddde4 = 3;
-        sprintf(D_dc294[0], "share.vox");
-        sprintf(D_dc294[1], "retail1.vox");
-        sprintf(D_dc294[2], "retail2.vox");
-        sprintf(D_dbd94[0], "Episode One: Tactical Strike");
-        sprintf(D_dbd94[1], "Episode Two: Heavy Fire");
-        sprintf(D_dbd94[2], "Episode Three: The Mad God");
+        missionCount = 3;
+        sprintf(missionFiles[0], "share.vox");
+        sprintf(missionFiles[1], "retail1.vox");
+        sprintf(missionFiles[2], "retail2.vox");
+        sprintf(missionTitles[0], "Episode One: Tactical Strike");
+        sprintf(missionTitles[1], "Episode Two: Heavy Fire");
+        sprintf(missionTitles[2], "Episode Three: The Mad God");
     }
     if (f) {
         dummy = 0;
         fscanf(f, "%d\n", &count);
-        D_ddde8 = 0;
-        D_ddde4 = count;
+        missionNumber = 0;
+        missionCount = count;
         if (count < 1)
             fatalError("Bad mission file");
         if (count > 16)
             fatalError("Too many missions!");
         for (j = 0; j < count; j++)
-            fscanf(f, "%s\n", D_dc294[j]);
+            fscanf(f, "%s\n", missionFiles[j]);
         fclose(f);
         for (i = 0; i < count; i++) {
-            g = fopen(D_dc294[i], "rt");
+            g = fopen(missionFiles[i], "rt");
             if (!g)
                 fatalError("Unable to find mission");
             fscanf(g, "%d\n", &dummy);
-            fgets(D_dbd94[i], 79, g);
+            fgets(missionTitles[i], 79, g);
             fclose(g);
         }
     }
@@ -710,7 +710,7 @@ int loadMissionList(void)
         if (!picture)
             clearFrame();
         else
-            memcpy(D_7cfd0, picture, 64000);
+            memcpy(frameBuffer, picture, 64000);
         y = (200 - (count * 8 + 16)) / 2;
         sprintf(s, "Select Mission");
         x = (320 - textWidth(s)) / 2;
@@ -718,26 +718,26 @@ int loadMissionList(void)
         drawText(s, x, y);
         y += 16;
         for (j = 0; j < count; j++) {
-            x = (320 - textWidth(D_dbd94[j])) / 2;
+            x = (320 - textWidth(missionTitles[j])) / 2;
             if (j == chosen)
-                sub_14c90(D_dbd94[j], x, y);
+                drawBrightText(missionTitles[j], x, y);
             else
-                drawText(D_dbd94[j], x, y);
+                drawText(missionTitles[j], x, y);
             y += 8;
         }
         flipFrame();
-        if (sub_137c1())
-            key = toupper(sub_137ab() & 255);
+        if (keyWaiting())
+            key = toupper(readKey() & 255);
         else
             key = 0;
-        if (D_7ce44[72]) {
-            D_7ce44[72] = 0;
+        if (keys[72]) {
+            keys[72] = 0;
             chosen--;
             if (chosen < 0)
                 chosen = count - 1;
         }
-        if (D_7ce44[80]) {
-            D_7ce44[80] = 0;
+        if (keys[80]) {
+            keys[80] = 0;
             chosen++;
             if (chosen >= count)
                 chosen = 0;
@@ -750,10 +750,10 @@ int loadMissionList(void)
             break;
     }
     if (chosen == -1)
-        D_6925c[0] = 0;
+        missionFile[0] = 0;
     else {
-        strcpy(D_6925c, D_dc294[chosen]);
-        D_ddde8 = chosen;
+        strcpy(missionFile, missionFiles[chosen]);
+        missionNumber = chosen;
     }
     if (picture)
         free(picture);
@@ -766,14 +766,14 @@ int selectDifficulty(void)
     int last, y, i, x, key, chosen;
     char *picture;
 
-    picture = sub_2db10();
+    picture = loadMenuPicture();
     chosen = 1;
     y = 76;
-    waitKey();
+    waitNoKey();
     last = 3;
     for (;;) {
         if (picture)
-            memcpy(D_7cfd0, picture, 64000);
+            memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
         sprintf(s, "Select Difficulty Level");
@@ -782,24 +782,24 @@ int selectDifficulty(void)
         drawText(s, x, y);
         y += 16;
         for (i = 0; i < 4; i++) {
-            x = (320 - textWidth(D_682d4[i])) / 2;
+            x = (320 - textWidth(difficultyNames[i])) / 2;
             if (i == chosen)
-                sub_14c90(D_682d4[i], x, y + i * 8);
+                drawBrightText(difficultyNames[i], x, y + i * 8);
             else
-                drawText(D_682d4[i], x, y + i * 8);
+                drawText(difficultyNames[i], x, y + i * 8);
         }
         flipFrame();
-        key = sub_137c1();
+        key = keyWaiting();
         if (key)
-            key = toupper(sub_137ab() & 255);
-        if (D_7ce44[72]) {
-            D_7ce44[72] = 0;
+            key = toupper(readKey() & 255);
+        if (keys[72]) {
+            keys[72] = 0;
             chosen--;
             if (chosen < 0)
                 chosen = last;
         }
-        if (D_7ce44[80]) {
-            D_7ce44[80] = 0;
+        if (keys[80]) {
+            keys[80] = 0;
             chosen++;
             if (chosen >= 4)
                 chosen = 0;
@@ -820,86 +820,86 @@ int selectDifficulty(void)
 }
 
 /* A new game. The pilot "Terminal", "Reality" gets the missions of geiger.vox */
-void newLevel(void)
+void newGame(void)
 {
     FILE *f;
 
-    D_7cee4 = 0;
-    D_7cef0 = 0;
-    D_7cee0 = 0;
-    D_7ced4 = 0;
-    if (!loadMissionList())
+    totalAir = 0;
+    totalGround = 0;
+    totalGreen = 0;
+    netGame = 0;
+    if (!selectMission())
         return;
-    loadMission(D_6925c);
-    if (!D_dde04)
+    loadMission(missionFile);
+    if (!levelCount)
         return;
     if (!selectDifficulty())
         return;
-    if (!sub_4b750())
+    if (!loginScreen())
         return;
-    if (!strcmp(D_dc3bc, "Terminal") && !strcmp(D_dc394, "Reality")) {
-        sprintf(D_6925c, "geiger.vox");
-        D_ddde8 = D_ddde4;
+    if (!strcmp(pilotName, "Terminal") && !strcmp(callSign, "Reality")) {
+        sprintf(missionFile, "geiger.vox");
+        missionNumber = missionCount;
         f = fopen("geiger.vox", "rb");
         if (!f)
             return;
         fclose(f);
     }
-    sub_22790();
-    D_dde00 = 0;
-    D_dde0c = 0;
-    if (D_6925c[0]) {
-        sub_401a0(1);
-        sub_2ed50();
+    stopMusic();
+    levelNumber = 0;
+    saveFile = 0;
+    if (missionFile[0]) {
+        resetWeapons(1);
+        playMission();
     }
 }
 
-void sub_2e740(char *name)
+void playSavedGame(char *name)
 {
     struct { char player[20], name[40], mission[40]; int level, unknown[2]; } head;
     FILE *f = fopen(name, "rb");
 
     if (f) {
         fread(&head, 1, sizeof head, f);
-        strcpy(D_6925c, head.mission);
-        D_dde00 = head.level;
-        strcpy(D_dc3bc, head.player);
-        strcpy(D_dc394, head.name);
-        D_dde0c = f;
-        sub_2ed50();
+        strcpy(missionFile, head.mission);
+        levelNumber = head.level;
+        strcpy(pilotName, head.player);
+        strcpy(callSign, head.name);
+        saveFile = f;
+        playMission();
     }
 }
 
-void deleteSave(void)
+void askRestoreGame(void)
 {
     char s[80];
     int n;
 
-    D_7ced4 = 0;
-    sub_22790();
-    sub_153f0("vga.act");
-    n = selectSaveSlot("Select Restore Game", 0, D_682c4);
+    netGame = 0;
+    stopMusic();
+    loadColorMap("vga.act");
+    n = selectSaveSlot("Select Restore Game", 0, saveSlot);
     if (n != -1) {
         sprintf(s, "save%d.dat", n);
-        sub_2e740(s);
-        D_682c4 = -1;
+        playSavedGame(s);
+        saveSlot = -1;
     }
 }
 
 /* Lets the player type a line no wider than width, with prefix before it */
-void editSaveName(char *s, int width, int x, int y, char *prefix)
+void editDescription(char *s, int width, int x, int y, char *prefix)
 {
     char t[256];
     int n, c, w, most;
 
     n = strlen(s);
-    waitKey();
+    waitNoKey();
     most = width - 8;
     for (;;) {
         sprintf(t, "%s%s_   ", prefix, s);
         drawText(t, x, y);
         flipFrame();
-        c = (unsigned char)sub_137ab();
+        c = (unsigned char)readKey();
         if (c == 13)
             break;
         if (c == 27) {
@@ -918,7 +918,7 @@ void editSaveName(char *s, int width, int x, int y, char *prefix)
         }
     }
     flipFrame();
-    waitKey();
+    waitNoKey();
 }
 
 /* Saves the game, in the same place as before without a question if quick is 1 */
@@ -929,13 +929,13 @@ void saveGame(int quick)
     int slot;
     FILE *f;
 
-    sub_22790();
-    sub_15650();
-    if (quick == 1 && D_682c4 != -1)
-        slot = D_682c4;
+    stopMusic();
+    setMenuScreen();
+    if (quick == 1 && saveSlot != -1)
+        slot = saveSlot;
     else {
         quick = 0;
-        slot = selectSaveSlot("SAVE GAME", 1, D_682c4);
+        slot = selectSaveSlot("SAVE GAME", 1, saveSlot);
     }
     if (slot != -1) {
         sprintf(name, "save%d.dat", slot);
@@ -947,16 +947,16 @@ void saveGame(int quick)
             fclose(f);
         }
         if (!quick) {
-            drawText("                                     ", D_dddec, D_dddf0 + slot * 8);
-            editSaveName(s.text, textWidth("- No description -"), D_dddec, D_dddf0 + slot * 8, "");
+            drawText("                                     ", saveListX, saveListY + slot * 8);
+            editDescription(s.text, textWidth("- No description -"), saveListX, saveListY + slot * 8, "");
         } else
-            s = D_dc54c;
-        sub_2e870(name, s);
-        D_682c4 = slot;
-        D_dc54c = s;
+            s = lastSave;
+        writeSave(name, s);
+        saveSlot = slot;
+        lastSave = s;
     }
-    sub_155d0();
-    sub_20100();
+    setGameScreen();
+    startMusic();
 }
 
 void restoreGame(int quick)
@@ -966,76 +966,76 @@ void restoreGame(int quick)
     int slot;
     FILE *f;
 
-    sub_22790();
-    sub_15650();
-    if (quick == 1 && D_682c4 != -1)
-        slot = D_682c4;
+    stopMusic();
+    setMenuScreen();
+    if (quick == 1 && saveSlot != -1)
+        slot = saveSlot;
     else
-        slot = selectSaveSlot("RESTORE GAME", 0, D_682c4);
+        slot = selectSaveSlot("RESTORE GAME", 0, saveSlot);
     if (slot != -1) {
         sprintf(name, "save%d.dat", slot);
         f = fopen(name, "rb");
         if (f) {
             fread(&s, 1, sizeof s, f);
-            strcpy(D_6925c, s.mission);
-            D_dde00 = s.level;
-            strcpy(D_dc3bc, s.pilot);
-            strcpy(D_dc394, s.name);
-            loadMission(D_6925c);
-            loadLevel(D_dc7bc[D_dde00]);
-            sub_4c820(f);
+            strcpy(missionFile, s.mission);
+            levelNumber = s.level;
+            strcpy(pilotName, s.pilot);
+            strcpy(callSign, s.name);
+            loadMission(missionFile);
+            loadLevel(levelNames[levelNumber]);
+            readStates(f);
             fclose(f);
-            D_682c4 = slot;
-            D_dc54c = s;
+            saveSlot = slot;
+            lastSave = s;
         }
     }
-    sub_155d0();
-    sub_20100();
+    setGameScreen();
+    startMusic();
 }
 
 /* Plays the levels one after the other */
-void sub_2ed30(void)
+void resumeGame(void)
 {
-    D_64e10 = 1;
-    loadMod(D_e36b0);
-    sub_20100();
-    sub_2ed50();
+    resumeFlag = 1;
+    loadMod(levelMusic);
+    startMusic();
+    playMission();
 }
 
-void sub_2ed50(void)
+void playMission(void)
 {
     int i;
 
-    if (!D_64e10) {
-        D_ddbbc[0] = 0;
-        loadMission(D_6925c);
+    if (!resumeFlag) {
+        lastBriefing[0] = 0;
+        loadMission(missionFile);
     }
-    for (i = 0; D_dde00 < D_dde04; i++) {
-        if (!gameKeys(D_dc7bc[D_dde00]))
+    for (i = 0; levelNumber < levelCount; i++) {
+        if (!playLevel(levelNames[levelNumber]))
             break;
-        D_7cee4 += D_7cedc;
-        D_7cef0 += D_7cef8;
-        D_7cee0 += D_7cef4;
-        D_dde00++;
+        totalAir += airKills;
+        totalGround += groundKills;
+        totalGreen += greenKills;
+        levelNumber++;
     }
 }
 
-void sub_2edf0(int n)
+void startTint(int n)
 {
-    D_682f0 = n;
-    D_682f4 = 8192;
+    tintNumber = n;
+    tintTime = 8192;
 }
 
-void sub_2ee10(void)
+void drawTint(void)
 {
-    if (D_682f0 != -1) {
-        int p = D_682e4[D_682f0];
+    if (tintNumber != -1) {
+        int p = tintColors[tintNumber];
 
-        sub_2f700(D_7cfd0, p);
-        D_682f4 -= frameTime;
-        if (D_682f4 < 0) {
-            D_682f4 = 0;
-            D_682f0 = -1;
+        tintPicture(frameBuffer, p);
+        tintTime -= frameTime;
+        if (tintTime < 0) {
+            tintTime = 0;
+            tintNumber = -1;
         }
     }
 }
@@ -1047,26 +1047,26 @@ void loadScores(void)
 
     if (!f) {
         for (i = 0; i < 5; i++) {
-            D_dc434[i].air = 5 - i;
-            D_dc434[i].ground = 5 - i;
-            D_dc434[i].green = 5 - i;
-            D_dc434[i].score = 5 - i;
+            highScores[i].air = 5 - i;
+            highScores[i].ground = 5 - i;
+            highScores[i].green = 5 - i;
+            highScores[i].score = 5 - i;
         }
-        sprintf(D_dc434[0].name, "Mark");
-        sprintf(D_dc434[1].name, "Brett");
-        sprintf(D_dc434[2].name, "Karl");
-        sprintf(D_dc434[3].name, "Drew");
-        sprintf(D_dc434[4].name, "Joe");
-        sprintf(D_dc434[0].call, "Ice Man");
-        sprintf(D_dc434[1].call, "Bandit");
-        sprintf(D_dc434[2].call, "Maniac");
-        sprintf(D_dc434[3].call, "Drewbie");
-        sprintf(D_dc434[4].call, "Wolverine");
-        sprintf(D_dde10, "Order your copy today!");
+        sprintf(highScores[0].name, "Mark");
+        sprintf(highScores[1].name, "Brett");
+        sprintf(highScores[2].name, "Karl");
+        sprintf(highScores[3].name, "Drew");
+        sprintf(highScores[4].name, "Joe");
+        sprintf(highScores[0].call, "Ice Man");
+        sprintf(highScores[1].call, "Bandit");
+        sprintf(highScores[2].call, "Maniac");
+        sprintf(highScores[3].call, "Drewbie");
+        sprintf(highScores[4].call, "Wolverine");
+        sprintf(wordsOfWisdom, "Order your copy today!");
         return;
     }
-    fread(D_dde10, 1, 30, f);
-    fread(D_dc434, 1, 280, f);
+    fread(wordsOfWisdom, 1, 30, f);
+    fread(highScores, 1, 280, f);
     fclose(f);
 }
 
@@ -1076,39 +1076,39 @@ void saveScores(void)
 
     if (!f)
         fatalError("Unable to write score.dat");
-    fwrite(D_dde10, 1, 30, f);
-    fwrite(D_dc434, 1, 280, f);
+    fwrite(wordsOfWisdom, 1, 30, f);
+    fwrite(highScores, 1, 280, f);
     fclose(f);
 }
 
 /* Is this one of the best five? */
-void sub_2f010(void)
+void checkHighScore(void)
 {
     int i, rank, score;
 
     loadScores();
     rank = -1;
-    D_dddf8 = 0;
-    score = D_7cee4 + D_7cef0 - D_7cee0;
+    newHighScore = 0;
+    score = totalAir + totalGround - totalGreen;
     for (i = 0; i < 5; i++)
-        if (score > D_dc434[i].score) {
+        if (score > highScores[i].score) {
             rank = i;
             break;
         }
     if (rank != -1) {
         if (rank == 0)
-            D_dddf8 = 1;
+            newHighScore = 1;
         for (i = 4; i > rank; i--)
-            D_dc434[i] = D_dc434[i - 1];
-        strcpy(D_dc434[rank].name, D_dc3bc);
-        strcpy(D_dc434[rank].call, D_dc394);
-        D_dc434[rank].air = D_7cee4;
-        D_dc434[rank].ground = D_7cef0;
-        D_dc434[rank].green = D_7cee0;
-        D_dc434[rank].score = score;
+            highScores[i] = highScores[i - 1];
+        strcpy(highScores[rank].name, pilotName);
+        strcpy(highScores[rank].call, callSign);
+        highScores[rank].air = totalAir;
+        highScores[rank].ground = totalGround;
+        highScores[rank].green = totalGreen;
+        highScores[rank].score = score;
         saveScores();
     }
-    D_dddfc = rank;
+    highScoreRank = rank;
 }
 
 /* The five best pilots */
@@ -1118,79 +1118,79 @@ void showScores(void)
     void *p;
     int i, x, y;
 
-    p = sub_2db10();
-    waitKey();
+    p = loadMenuPicture();
+    waitNoKey();
     loadScores();
     if (!p)
         clearFrame();
     else
-        memcpy(D_7cfd0, p, 64000);
+        memcpy(frameBuffer, p, 64000);
     sprintf(s, "Top Aces");
     x = (320 - textWidth(s)) / 2;
     drawText(s, x, 32);
-    sprintf(s, "Words of Wisdom from %s", D_dc448);
+    sprintf(s, "Words of Wisdom from %s", bestCallSign);
     x = (320 - textWidth(s)) / 2;
     drawText(s, x, 48);
-    sprintf(s, "\"%s\"", D_dde10);
+    sprintf(s, "\"%s\"", wordsOfWisdom);
     x = (320 - textWidth(s)) / 2;
     drawText(s, x, 64);
     drawText("Callsign", 32, 80);
     drawText("Air", 112, 80);
     drawText("Ground", 152, 80);
-    sub_14c90("Green", 200, 80);
+    drawBrightText("Green", 200, 80);
     drawText("Score", 248, 80);
     y = 96;
     for (i = 0; i < 5; i++) {
-        sprintf(s, "%s", D_dc434[i].call);
-        if (i == D_dddfc)
-            sub_14c90(s, 32, y);
+        sprintf(s, "%s", highScores[i].call);
+        if (i == highScoreRank)
+            drawBrightText(s, 32, y);
         else
             drawText(s, 32, y);
-        sprintf(s, "%d", D_dc434[i].air);
-        if (i == D_dddfc)
-            sub_14c90(s, 120, y);
+        sprintf(s, "%d", highScores[i].air);
+        if (i == highScoreRank)
+            drawBrightText(s, 120, y);
         else
             drawText(s, 120, y);
-        sprintf(s, "%d", D_dc434[i].ground);
-        if (i == D_dddfc)
-            sub_14c90(s, 168, y);
+        sprintf(s, "%d", highScores[i].ground);
+        if (i == highScoreRank)
+            drawBrightText(s, 168, y);
         else
             drawText(s, 168, y);
-        sprintf(s, "%d", D_dc434[i].green);
-        if (i == D_dddfc)
-            sub_14c90(s, 216, y);
+        sprintf(s, "%d", highScores[i].green);
+        if (i == highScoreRank)
+            drawBrightText(s, 216, y);
         else
             drawText(s, 216, y);
-        sprintf(s, "%d", D_dc434[i].score);
-        if (i == D_dddfc)
-            sub_14c90(s, 264, y);
+        sprintf(s, "%d", highScores[i].score);
+        if (i == highScoreRank)
+            drawBrightText(s, 264, y);
         else
             drawText(s, 264, y);
         y += 8;
     }
     flipFrame();
-    waitKey();
-    sub_2b9c0(0x1e0000);
+    waitNoKey();
+    waitSecondsOrKey(0x1e0000);
     if (p)
         free(p);
 }
 
 /* Lets the player type a line, for 30 seconds */
-void sub_2f450(char *s, int max, int x, int y, char *question)
+void editLineTimed(char *s, int max, int x, int y, char *question)
 {
     char t[256];
     int n, c, last, now, time;
 
     *s = 0;
-    waitKey();
-    last = sub_1371a();
+    waitNoKey();
+    last = readTimer();
     time = 0;
     n = 0;
     for (;;) {
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
-        now = sub_1371a();
+        now = readTimer();
         frameTime = (now - last) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -1200,8 +1200,8 @@ void sub_2f450(char *s, int max, int x, int y, char *question)
             *s = 0;
             break;
         }
-        if (sub_137c1())
-            c = sub_137ab() & 255;
+        if (keyWaiting())
+            c = readKey() & 255;
         else
             c = 0;
         if (c == 13)
@@ -1221,7 +1221,7 @@ void sub_2f450(char *s, int max, int x, int y, char *question)
         }
     }
     flipFrame();
-    waitKey();
+    waitNoKey();
 }
 
 /* The best player leaves a message */
@@ -1231,56 +1231,56 @@ void enterHighScore(void)
     void *p;
     int x;
 
-    if (D_dddf8) {
-        D_dddf8 = 0;
-        p = sub_2db10();
+    if (newHighScore) {
+        newHighScore = 0;
+        p = loadMenuPicture();
         if (!p)
             clearFrame();
         else
-            memcpy(D_7cfd0, p, 64000);
+            memcpy(frameBuffer, p, 64000);
         sprintf(s, "You have the high score.");
         x = (320 - textWidth(s)) / 2;
         drawText(s, x, 48);
         sprintf(s, "Please type some words of wisdom");
         x = (320 - textWidth(s)) / 2;
         drawText(s, x, 64);
-        sub_2f450(D_dde10, 29, 64, 80, "");
-        if (strlen(D_dde10) == 0)
-            sprintf(D_dde10, "Order the game today!");
+        editLineTimed(wordsOfWisdom, 29, 64, 80, "");
+        if (strlen(wordsOfWisdom) == 0)
+            sprintf(wordsOfWisdom, "Order the game today!");
         saveScores();
         if (p)
             free(p);
     }
 }
 
-void sub_2f6f0(void)
+void askClear(void)
 {
-    D_682c8 = 1;
+    clearAsked = 1;
 }
 
 /* A picture in shades of one colour */
-void sub_2f700(void *picture, int color)
+void tintPicture(void *picture, int color)
 {
     unsigned char *p = picture, t[256];
     int i, v, r, g, b;
 
     for (i = 0; i < 256; i++) {
-        v = D_7cb44[i][0] * D_7cb44[i][0] + D_7cb44[i][1] * D_7cb44[i][1] + D_7cb44[i][2] * D_7cb44[i][2];
+        v = currentPalette[i][0] * currentPalette[i][0] + currentPalette[i][1] * currentPalette[i][1] + currentPalette[i][2] * currentPalette[i][2];
         if (v > 0) {
             v = fixSqrt(v);
             if (v > 255)
                 v = 255;
         } else
             v = 0;
-        r = D_7cb44[color][0] * v / 256;
-        g = D_7cb44[color][1] * v / 256;
-        b = D_7cb44[color][2] * v / 256;
+        r = currentPalette[color][0] * v / 256;
+        g = currentPalette[color][1] * v / 256;
+        b = currentPalette[color][2] * v / 256;
         r /= 16;
         g /= 16;
         b /= 16;
-        t[i] = D_93574[D_95e24[(r << 10) + (g << 5) + b]];
+        t[i] = lightTable[colorTable[(r << 10) + (g << 5) + b]];
     }
-    for (i = 0; i < D_64da0 * D_64da4; i++) {
+    for (i = 0; i < screenWidth * screenHeight; i++) {
         *p = t[*p];
         p++;
     }

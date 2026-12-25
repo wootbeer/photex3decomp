@@ -1,26 +1,26 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_114398, D_11439c, D_1143a0, D_1143a4, D_1143a8, D_68aa0, D_68ccc;
+extern int consolePlayer, commitPlayers, packetFrom, packetSize, packetBad, commitReady, argCount;
 
 /* What COMMIT, which starts the game on every computer of the network, shares with it */
-typedef struct { short vector, command, other, size, player, players, unknown[2]; char data[2048]; } COMMIT;
-extern COMMIT *D_1143b0;
-extern union REGS D_1143b4;
-extern char **D_68cd0;
-extern void *D_1143ac;
-extern unsigned short D_68aa4[256];
+typedef struct { short vector, command, other, size, player, players, unusedWords[2]; char data[2048]; } COMMIT;
+extern COMMIT *commit;
+extern union REGS commitRegs;
+extern char **gameArgv;
+extern void *receivedPacket;
+extern unsigned short crcTable[256];
 typedef struct { unsigned short selector, segment; } DOSMEMORY;
-unsigned short sub_501f0(unsigned char *p, unsigned n);
+unsigned short checksum(unsigned char *p, unsigned n);
 
 /* The number of the word on the command line */
-signed char sub_4fd00(char *name)
+signed char findArgument(char *name)
 {
     char *p, separators[3] = { '\\', '-', '/' };
     signed char i;
 
-    for (i = 1; i < D_68ccc; i++) {
-        p = strtok(D_68cd0[i], separators);
+    for (i = 1; i < argCount; i++) {
+        p = strtok(gameArgv[i], separators);
         if (p && !stricmp(name, p))
             return i;
     }
@@ -28,59 +28,59 @@ signed char sub_4fd00(char *name)
 }
 
 /* COMMIT, which starts the game on every computer, passes the address of what it shares */
-int sub_4fd70(void)
+int initCommit(void)
 {
     int n;
 
-    if (D_68aa0 == 1)
+    if (commitReady == 1)
         return 1;
-    n = sub_4fd00("net");
+    n = findArgument("net");
     if (n) {
-        D_68aa0 = 1;
+        commitReady = 1;
         n++;
-        D_1143b0 = (COMMIT *)atol(D_68cd0[n]);
-        printf("COMMIT: Communicating on vector %ld\n", D_1143b0->vector);
-        printf("COMMIT: consoleplayer=%ld\n", D_1143b0->player);
-        D_1143ac = malloc(2048);
-        D_11439c = D_1143b0->players;
-        D_114398 = D_1143b0->player - 1;
+        commit = (COMMIT *)atol(gameArgv[n]);
+        printf("COMMIT: Communicating on vector %ld\n", commit->vector);
+        printf("COMMIT: consoleplayer=%ld\n", commit->player);
+        receivedPacket = malloc(2048);
+        commitPlayers = commit->players;
+        consolePlayer = commit->player - 1;
         return 1;
     }
     return 0;
 }
 
 /* Is there a packet? */
-int sub_4fe20(void)
+int receivePacket(void)
 {
     int n;
 
-    D_1143b0->command = 2;
-    int386(D_1143b0->vector, &D_1143b4, &D_1143b4);
-    if (D_1143b0->other != -1) {
-        n = D_1143b0->size - 2;
-        D_1143a8 = sub_501f0(D_1143b0->data, n) != *(unsigned short *)(D_1143b0->data + n);
-        D_1143a4 = n;
-        D_1143a0 = D_1143b0->other - 1;
-        memcpy(D_1143ac, D_1143b0->data, n);
+    commit->command = 2;
+    int386(commit->vector, &commitRegs, &commitRegs);
+    if (commit->other != -1) {
+        n = commit->size - 2;
+        packetBad = checksum(commit->data, n) != *(unsigned short *)(commit->data + n);
+        packetSize = n;
+        packetFrom = commit->other - 1;
+        memcpy(receivedPacket, commit->data, n);
         return 1;
     }
     return 0;
 }
 
-int sub_4fed0(void *packet, unsigned size, int to)
+int sendPacket(void *packet, unsigned size, int to)
 {
-    D_1143b0->command = 1;
-    D_1143b0->other = to + 1;
+    commit->command = 1;
+    commit->other = to + 1;
     if (size > 2046)
         return 0;
-    memcpy(D_1143b0->data, packet, size);
-    *(unsigned short *)&D_1143b0->data[size] = sub_501f0(packet, size);
-    D_1143b0->size = size + 2;
-    int386(D_1143b0->vector, &D_1143b4, &D_1143b4);
+    memcpy(commit->data, packet, size);
+    *(unsigned short *)&commit->data[size] = checksum(packet, size);
+    commit->size = size + 2;
+    int386(commit->vector, &commitRegs, &commitRegs);
     return 1;
 }
 
-unsigned short sub_501f0(unsigned char *p, unsigned n)
+unsigned short checksum(unsigned char *p, unsigned n)
 {
     int sum = 0, c;
     unsigned i;
@@ -88,13 +88,13 @@ unsigned short sub_501f0(unsigned char *p, unsigned n)
     for (i = 0; i < n; i++) {
         c = (*p++ ^ sum) & 255;
         sum >>= 8;
-        sum ^= D_68aa4[c];
+        sum ^= crcTable[c];
     }
     return sum;
 }
 
 /* Memory below 1 MB, for the network's driver: 0 if there is none */
-DOSMEMORY sub_50230(int size)
+DOSMEMORY allocDosMemory(int size)
 {
     union REGS r;
     struct SREGS s;
@@ -115,12 +115,12 @@ DOSMEMORY sub_50230(int size)
 }
 
 /* A line of the screen, as a PCX file has it, but without runs */
-void sub_502b0(int row, FILE *f)
+void writePcxLine(int row, FILE *f)
 {
     int i;
     unsigned char *p = rows[row];
 
-    for (i = 0; i < D_64da0; i++) {
+    for (i = 0; i < screenWidth; i++) {
         if (*p >= 0xc0)
             putc(0xc1, f);
         putc(*p, f);

@@ -1,22 +1,22 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_102b9c, D_7ceec, D_7cf0c, D_81c38;
+extern int clippedCount, textureV, textureU, smallTexture;
 
-typedef struct { int x, y, z, u, v, scale, unknown[2]; } CORNER;
-extern CORNER D_102794[];
+typedef struct { int x, y, z, u, v, scale, screen[2]; } CORNER;
+extern CORNER clippedFace[];
 
-/* Pictures of 64 x 64 in one of 256 x 256: D_7cf0c and D_7ceec say which */
-void sub_10880(void)
+/* Pictures of 64 x 64 in one of 256 x 256: textureU and textureV say which */
+void scaleTextureCorners(void)
 {
     int i;
     CORNER *p;
 
-    if (D_81c38) {
-        p = D_102794;
-        for (i = 0; i < D_102b9c; i++, p++) {
-            p->u = p->u / 4 + D_7cf0c;
-            p->v = p->v / 4 + D_7ceec;
+    if (smallTexture) {
+        p = clippedFace;
+        for (i = 0; i < clippedCount; i++, p++) {
+            p->u = p->u / 4 + textureU;
+            p->v = p->v / 4 + textureV;
         }
     }
 }

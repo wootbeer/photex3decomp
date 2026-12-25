@@ -1,4 +1,4 @@
-/* What several files use. D_7cfe8 and sub_1e500 have no name yet: they are called by their address. */
+/* What several files use. eyeY and inSight have no name yet: they are called by their address. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,17 +27,17 @@ extern int gamePIXX, gamePIXY, boomZoom;
 
 extern int frameTime, objectCount;
 extern unsigned char *rows[];           /* the lines of the screen */
-extern int D_64da0, D_64da4;            /* its size */
-extern unsigned char D_93574[4096];     /* light table: [light][colour] */
-extern int D_7cfe4, D_7cfe8, D_7cfec;   /* where the camera is */
-extern VEC D_7cb04;                     /* where the player is */
+extern int screenWidth, screenHeight;            /* its size */
+extern unsigned char lightTable[4096];     /* light table: [light][colour] */
+extern int eyeX, eyeY, eyeZ;   /* where the camera is */
+extern VEC ship;                     /* where the player is */
 
 /* the sounds being played */
 typedef struct {
     void *used;                         /* the samples */
-    int at, step, instrument, rate, volume, size, loop, unknown20[4], volumes[4];     /* at, step: 24.8 */
+    int at, step, instrument, rate, volume, size, loop, control[4], volumes[4];     /* at, step: 24.8 */
 } VOICE;
-extern VOICE D_b46e4[12];
+extern VOICE voices[12];
 
 FILE *openFile(char *directory, char *name, char *mode);
 int *loadModel(char *name);

@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int D_102b94, D_102b9c, D_102ba0, D_102ba4, D_102ba8;
+extern int faceCorners, clippedCount, rightCorners, bottomCorners, leftCorners;
 
 /* A triangle that goes out of view is cut where its edge meets the border */
 int clipDiv(int a, int b);
@@ -9,69 +9,69 @@ int clipDiv(int a, int b);
 int clipMul(int a, int b);
 #pragma aux clipMul = "imul edx" "add eax,eax" "adc edx,edx" "mov eax,edx" parm [eax] [edx] value [eax] modify [edx];
 
-extern VERTEX D_101394[], D_102394[], D_101b94[], D_101794[], D_102794[];
+extern VERTEX faceToClip[], faceClippedRight[], faceClippedLeft[], faceClippedBottom[], clippedFace[];
 
-void sub_3ab90(VERTEX *a, VERTEX *b, VERTEX *to)
+void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->z - a->x, b->x + a->z - (a->x + b->z));
 
     to->x = to->z = clipMul(b->z - a->z, t) + a->z;
     to->y = clipMul(b->y - a->y, t) + a->y;
-    to->unknown[0] = clipMul(b->unknown[0] - a->unknown[0], t) + a->unknown[0];
-    to->unknown[1] = clipMul(b->unknown[1] - a->unknown[1], t) + a->unknown[1];
-    to->unknown[2] = clipMul(b->unknown[2] - a->unknown[2], t) + a->unknown[2];
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
     to->sx = -1;
 }
 
-void sub_3ac50(VERTEX *a, VERTEX *b, VERTEX *to)
+void clipLeft(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->x + a->z, a->x + a->z - b->x - b->z);
 
     to->z = clipMul(b->z - a->z, t) + a->z;
     to->x = -to->z;
     to->y = clipMul(b->y - a->y, t) + a->y;
-    to->unknown[2] = clipMul(b->unknown[2] - a->unknown[2], t) + a->unknown[2];
-    to->unknown[0] = clipMul(b->unknown[0] - a->unknown[0], t) + a->unknown[0];
-    to->unknown[1] = clipMul(b->unknown[1] - a->unknown[1], t) + a->unknown[1];
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
     to->sx = -1;
 }
 
-void sub_3ad10(VERTEX *a, VERTEX *b, VERTEX *to)
+void clipBottom(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->z - a->y, b->y + a->z - (a->y + b->z));
 
     to->y = to->z = clipMul(b->z - a->z, t) + a->z;
     to->x = clipMul(b->x - a->x, t) + a->x;
-    to->unknown[2] = clipMul(b->unknown[2] - a->unknown[2], t) + a->unknown[2];
-    to->unknown[0] = clipMul(b->unknown[0] - a->unknown[0], t) + a->unknown[0];
-    to->unknown[1] = clipMul(b->unknown[1] - a->unknown[1], t) + a->unknown[1];
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
     to->sx = -1;
 }
 
-void sub_3add0(VERTEX *a, VERTEX *b, VERTEX *to)
+void clipTop(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->y + a->z, a->y + a->z - (b->y + b->z));
 
     to->z = clipMul(b->z - a->z, t) + a->z;
     to->y = -to->z;
     to->x = clipMul(b->x - a->x, t) + a->x;
-    to->unknown[2] = clipMul(b->unknown[2] - a->unknown[2], t) + a->unknown[2];
-    to->unknown[0] = clipMul(b->unknown[0] - a->unknown[0], t) + a->unknown[0];
-    to->unknown[1] = clipMul(b->unknown[1] - a->unknown[1], t) + a->unknown[1];
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
     to->sx = -1;
 }
 
-void sub_3aea0(void)
+void clipFaceRight(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < D_102b94; i++) {
+    for (i = 0; i < faceCorners; i++) {
         j = i + 1;
-        if (j == D_102b94)
+        if (j == faceCorners)
             j = 0;
-        a = &D_101394[i];
-        b = &D_101394[j];
+        a = &faceToClip[i];
+        b = &faceToClip[j];
         sides = 0;
         if (a->x >= a->z)
             sides = 1;
@@ -79,20 +79,20 @@ void sub_3aea0(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            D_102394[D_102ba0] = *a;
-            D_102ba0++;
+            faceClippedRight[rightCorners] = *a;
+            rightCorners++;
             break;
         case 1:
-            sub_3ab90(b, a, &D_102394[D_102ba0]);
-            D_102ba0++;
-            D_102394[D_102ba0] = *b;
-            D_102ba0++;
+            clipRight(b, a, &faceClippedRight[rightCorners]);
+            rightCorners++;
+            faceClippedRight[rightCorners] = *b;
+            rightCorners++;
             break;
         case 2:
-            D_102394[D_102ba0] = *a;
-            D_102ba0++;
-            sub_3ab90(a, b, &D_102394[D_102ba0]);
-            D_102ba0++;
+            faceClippedRight[rightCorners] = *a;
+            rightCorners++;
+            clipRight(a, b, &faceClippedRight[rightCorners]);
+            rightCorners++;
             break;
         case 3:
             break;
@@ -100,17 +100,17 @@ void sub_3aea0(void)
     }
 }
 
-void sub_3afe0(void)
+void clipFaceLeft(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < D_102ba0; i++) {
+    for (i = 0; i < rightCorners; i++) {
         j = i + 1;
-        if (j == D_102ba0)
+        if (j == rightCorners)
             j = 0;
-        a = &D_102394[i];
-        b = &D_102394[j];
+        a = &faceClippedRight[i];
+        b = &faceClippedRight[j];
         sides = 0;
         if (-a->z >= a->x)
             sides = 1;
@@ -118,20 +118,20 @@ void sub_3afe0(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            D_101b94[D_102ba8] = *a;
-            D_102ba8++;
+            faceClippedLeft[leftCorners] = *a;
+            leftCorners++;
             break;
         case 1:
-            sub_3ac50(b, a, &D_101b94[D_102ba8]);
-            D_102ba8++;
-            D_101b94[D_102ba8] = *b;
-            D_102ba8++;
+            clipLeft(b, a, &faceClippedLeft[leftCorners]);
+            leftCorners++;
+            faceClippedLeft[leftCorners] = *b;
+            leftCorners++;
             break;
         case 2:
-            D_101b94[D_102ba8] = *a;
-            D_102ba8++;
-            sub_3ac50(a, b, &D_101b94[D_102ba8]);
-            D_102ba8++;
+            faceClippedLeft[leftCorners] = *a;
+            leftCorners++;
+            clipLeft(a, b, &faceClippedLeft[leftCorners]);
+            leftCorners++;
             break;
         case 3:
             break;
@@ -139,17 +139,17 @@ void sub_3afe0(void)
     }
 }
 
-void sub_3b120(void)
+void clipFaceBottom(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < D_102ba8; i++) {
+    for (i = 0; i < leftCorners; i++) {
         j = i + 1;
-        if (j == D_102ba8)
+        if (j == leftCorners)
             j = 0;
-        a = &D_101b94[i];
-        b = &D_101b94[j];
+        a = &faceClippedLeft[i];
+        b = &faceClippedLeft[j];
         sides = 0;
         if (a->y >= a->z)
             sides = 1;
@@ -157,20 +157,20 @@ void sub_3b120(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            D_101794[D_102ba4] = *a;
-            D_102ba4++;
+            faceClippedBottom[bottomCorners] = *a;
+            bottomCorners++;
             break;
         case 1:
-            sub_3ad10(b, a, &D_101794[D_102ba4]);
-            D_102ba4++;
-            D_101794[D_102ba4] = *b;
-            D_102ba4++;
+            clipBottom(b, a, &faceClippedBottom[bottomCorners]);
+            bottomCorners++;
+            faceClippedBottom[bottomCorners] = *b;
+            bottomCorners++;
             break;
         case 2:
-            D_101794[D_102ba4] = *a;
-            D_102ba4++;
-            sub_3ad10(a, b, &D_101794[D_102ba4]);
-            D_102ba4++;
+            faceClippedBottom[bottomCorners] = *a;
+            bottomCorners++;
+            clipBottom(a, b, &faceClippedBottom[bottomCorners]);
+            bottomCorners++;
             break;
         case 3:
             break;
@@ -178,17 +178,17 @@ void sub_3b120(void)
     }
 }
 
-void sub_3b260(void)
+void clipFaceTop(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < D_102ba4; i++) {
+    for (i = 0; i < bottomCorners; i++) {
         j = i + 1;
-        if (j == D_102ba4)
+        if (j == bottomCorners)
             j = 0;
-        a = &D_101794[i];
-        b = &D_101794[j];
+        a = &faceClippedBottom[i];
+        b = &faceClippedBottom[j];
         sides = 0;
         if (-a->z >= a->y)
             sides = 1;
@@ -196,20 +196,20 @@ void sub_3b260(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            D_102794[D_102b9c] = *a;
-            D_102b9c++;
+            clippedFace[clippedCount] = *a;
+            clippedCount++;
             break;
         case 1:
-            sub_3add0(b, a, &D_102794[D_102b9c]);
-            D_102b9c++;
-            D_102794[D_102b9c] = *b;
-            D_102b9c++;
+            clipTop(b, a, &clippedFace[clippedCount]);
+            clippedCount++;
+            clippedFace[clippedCount] = *b;
+            clippedCount++;
             break;
         case 2:
-            D_102794[D_102b9c] = *a;
-            D_102b9c++;
-            sub_3add0(a, b, &D_102794[D_102b9c]);
-            D_102b9c++;
+            clippedFace[clippedCount] = *a;
+            clippedCount++;
+            clipTop(a, b, &clippedFace[clippedCount]);
+            clippedCount++;
             break;
         case 3:
             break;
