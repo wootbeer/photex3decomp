@@ -186,8 +186,9 @@ void freeTunnelModels(void)
 /* Makes up a tunnel */
 void loadTunnelTextures(void)
 {
-    int j, texture, kind, i, y, turn, n, k, x;
+    int j, i, n, texture, y, turn, kind, k, x;
 
+    turn = 0;
     kind = 0;
     tunnelTextureCount = 8;
     sprintf(tunnelTextureList[0].name, "DOOR1X.RAW");
@@ -1402,8 +1403,10 @@ void drawTopBottomJaws(SECTION *s)
     a = s->phase & 65535;
     if (a > 32768)
         a = 65536 - a;
-    s->open = fixMul(a * 2, s->radiusY1);
-    scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
+    y = s->radiusY1;
+    s->open = fixMul(a * 2, y);
+    y = s->radiusY1 << 8;
+    scale.scale = 0x7fffffff / y * 2;
     x = viewX;
     y = viewY;
     z = viewZ;
@@ -1435,8 +1438,10 @@ void drawLeftRightJaws(SECTION *p)
     a = p->phase & 65535;
     if (a > 32768)
         a = 65536 - a;
-    p->open = fixMul(a * 2, p->radiusX1);
-    scale.scale = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    x = p->radiusX1;
+    p->open = fixMul(a * 2, x);
+    x = p->radiusX1 << 8;
+    scale.scale = 0x7fffffff / x * 2;
     x = viewX;
     y = viewY;
     z = viewZ;
@@ -1889,17 +1894,19 @@ void drawSection(int n)
 /* How far a point is outside the tunnel's walls */
 VEC outsideWalls(VEC *p)
 {
-    int x, edge, i, ny, nx;
-    SECTION *s;
-    int d, y, z, nz;
+    int ny, edge, nz;
     VEC out;
-    int n;
+    int i, nx, y, n;
+    SECTION *s;
+    int d, x, z;
 
     out.x = 0;
     out.y = 0;
     out.z = 0;
     n = p->z / 0x100000;
-    if (n >= tunnelLength || n < 0)
+    if (n >= tunnelLength)
+        return out;
+    if (n < 0)
         return out;
     {
         s = &tunnelSections[n];
@@ -1910,9 +1917,8 @@ VEC outsideWalls(VEC *p)
             nx = s->normal[i].x;
             ny = s->normal[i].y;
             nz = s->normal[i].z;
-            d = x * nx + y * ny;
-            d += z * nz;
             edge = s->distance[i];
+            d = x * nx + y * ny + z * nz;
             if (edge > d) {
                 edge -= d;
                 out.x += fixMul(edge, nx) / 256;

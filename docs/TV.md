@@ -65,6 +65,9 @@ What the code shows of the options:
   `emptyBenchmark` are such, and nothing calls them. Their names are ours.
 - A variable that is there already can serve for a passing value: in `typeText` `c` is the character and the time step.
 - `*(table + (z << 8) + x)` and `table[(z << 8) + x]` give other registers, and so does the order in `fixMul(a, b)`.
+- A call of `memcpy` where Watcom would copy in place: the file has `#pragma function(memcpy);`.
+- `y = s->radiusY1;` through a variable that is there already and has another use later can put registers right.
+- Of the variables on the stack the last one declared mostly lies lowest.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
 Object files

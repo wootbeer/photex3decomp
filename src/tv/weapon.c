@@ -706,15 +706,17 @@ TRAIL *fireMissile(PLACE *from, int target, int a, int speed, int owner, int tim
 void moveMissiles(void)
 {
     VEC at;
-    PLACE shape;
-    int fy;
-    PLACE smoke;
+    PLACE o, shape;
+    float dx;
+    int sinH;
+    float dy;
     VEC v;
     TRAIL *p;
-    int i, j, pitch, x, y, z, heading, speed, fx;
-    PLACE o;
-    int fz, sinH, cosH, sinP, cosP;
-    float d, dx, dy, dz;
+    int i, j, pitch, x, y, z, heading, speed, fx, fz, cosH, sinP;
+    float dz, d;
+    int fy;
+    PLACE smoke;
+    int cosP;
     TARGET *t;
 
     for (i = 0; i < 16; i++) {
@@ -1517,9 +1519,9 @@ void bouncePart(PART *p)
 {
     VEC r;
     int d;
-    VEC n, v;
+    VEC n;
     int y;
-    VEC at;
+    VEC v, at;
 
     if (inTunnel != 1) {
         if (eyeY > skyHeight && skyHeight > p->at.y) {
@@ -1531,10 +1533,10 @@ void bouncePart(PART *p)
             p->at.y = y;
             n = groundNormal(p->at.z, p->at.x);
             v.x = p->speed.x;
-            v.y = p->speed.y;
-            v.z = p->speed.z;
             v.x = -v.x;
+            v.y = p->speed.y;
             v.y = -v.y;
+            v.z = p->speed.z;
             v.z = -v.z;
             d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
             d *= 2;
@@ -1556,10 +1558,10 @@ void bouncePart(PART *p)
             p->at.y += n.y;
             p->at.z += n.z;
             v.x = p->speed.x;
-            v.y = p->speed.y;
-            v.z = p->speed.z;
             v.x = -v.x;
+            v.y = p->speed.y;
             v.y = -v.y;
+            v.z = p->speed.z;
             v.z = -v.z;
             d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
             d *= 2;

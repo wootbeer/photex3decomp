@@ -1,5 +1,8 @@
 #include "game.h"
 
+/* the original calls it here */
+#pragma function(memcpy);
+
 /* declared by address */
 extern int zoom, drawingShadow, textureV, textureU;
 void popMatrix();
@@ -303,7 +306,8 @@ void drawShadow(SHADOWED *o)
     strcpy(t.name, "shadow.raw");
     setTexture(&t);
     if (airShadowFlag == 2) {
-        p = textureU / 65536 + (textureV / 65536 << 8);
+        p = textureU / 65536;
+        p += textureV / 65536 << 8;
         for (i = 0; i < 64; i++) {
             memcpy(texturePage + p, shadowPicture + i * 64, 64);
             p += 256;

@@ -279,20 +279,22 @@ int *loadPartialModel(char *name, int size)
 /* The direction a polygon faces */
 void setFaceNormal(VEC *vertices, POLYGON *f)
 {
-    VEC *c, *b;
-    int y, z, by, ax, length, ay, bx, az, x;
+    int z, x, bz;
+    VEC *b;
+    int ax, by, ay, az, y;
+    VEC *c;
+    int length, bx;
     VEC *a;
-    int bz;
 
     b = &vertices[f->v[1]];
     c = &vertices[f->v[0]];
     ax = b->x - c->x;
     ay = b->y - c->y;
     az = b->z - c->z;
-    c = &vertices[f->v[2]];
-    bx = c->x - b->x;
-    by = c->y - b->y;
-    bz = c->z - b->z;
+    a = &vertices[f->v[2]];
+    bx = a->x - b->x;
+    by = a->y - b->y;
+    bz = a->z - b->z;
     x = fixMul(ay, bz) - fixMul(by, az);
     y = fixMul(bx, az) - fixMul(ax, bz);
     z = fixMul(ax, by) - fixMul(bx, ay);
@@ -308,7 +310,8 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     y *= 2;
     z *= 2;
     a = &vertices[f->v[0]];
-    f->distance = a->z * z + (a->x * x + a->y * y);
+    f->distance = a->y * y + a->x * x;
+    f->distance = a->z * z + f->distance;
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;
@@ -317,23 +320,21 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
 /* The same for one with a texture */
 void setFaceNormalUV(VEC *vertices, POLYGON *f)
 {
-    int x;
-    VEC *b;
-    int by, ax, y;
+    int z, bz;
     VEC *a;
-    int ay, az, length;
-    VEC *c;
-    int bz, z, bx;
+    int length, ax, by, ay, bx, az, x;
+    VEC *c, *b;
+    int y;
 
     b = &vertices[f->v[3]];
     c = &vertices[f->v[0]];
     ax = b->x - c->x;
     ay = b->y - c->y;
     az = b->z - c->z;
-    c = &vertices[f->v[6]];
-    bx = c->x - b->x;
-    by = c->y - b->y;
-    bz = c->z - b->z;
+    a = &vertices[f->v[6]];
+    bx = a->x - b->x;
+    by = a->y - b->y;
+    bz = a->z - b->z;
     x = fixMul(ay, bz) - fixMul(by, az);
     y = fixMul(bx, az) - fixMul(ax, bz);
     z = fixMul(ax, by) - fixMul(bx, ay);
@@ -352,7 +353,8 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     y *= 2;
     z *= 2;
     a = &vertices[f->v[0]];
-    f->distance = a->z * z + (a->x * x + a->y * y);
+    f->distance = a->y * y + a->x * x;
+    f->distance = a->z * z + f->distance;
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;

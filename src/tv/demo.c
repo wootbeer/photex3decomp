@@ -114,7 +114,6 @@ void stopDemo(void)
 void recordDemo(void)
 {
     PLACE *p;
-    int key;
 
     demoRecords[demoLength].time = demoTime;
     demoRecords[demoLength].kind = 0;
@@ -125,7 +124,10 @@ void recordDemo(void)
     p->turn[0] = shipPitch;
     p->turn[1] = shipBank;
     p->turn[2] = shipHeading;
-    p->turn[3] = currentWeapon == 22;
+    if (currentWeapon == 22)
+        p->turn[3] = 1;
+    else
+        p->turn[3] = 0;
     demoLength++;
     if (demoLength > 1024) {
         showMessage("Demo Record Done", 65536);
@@ -138,8 +140,7 @@ void recordDemo(void)
         while (keyWaiting()) {
             demoRecords[demoLength].time = demoTime;
             demoRecords[demoLength].kind = 1;
-            key = readScanCode() & 255;
-            demoRecords[demoLength].at.x = key;
+            demoRecords[demoLength].at.x = (unsigned char)readScanCode();
             demoLength++;
             if (demoLength > 1024) {
                 showMessage("Demo Record Done", 65536);
@@ -185,9 +186,9 @@ void playDemo(void)
 {
     int start;
     PLACE *to;
-    int i;
+    int last, k;
     PLACE *from;
-    int next, last, keysTo, end, turn, k;
+    int keysTo, i, end, turn, next;
 
     next = -1;
     for (k = 0; k < demoLength; k++)
@@ -219,9 +220,9 @@ void playDemo(void)
         from = (PLACE *)&demoRecords[last].at;
         start = demoRecords[last].time;
     }
-    ship.x = mulDiv(to->at.x - from->at.x, demoTime - start, end - start) + from->at.x;
-    ship.y = mulDiv(to->at.y - from->at.y, demoTime - start, end - start) + from->at.y;
-    ship.z = mulDiv(to->at.z - from->at.z, demoTime - start, end - start) + from->at.z;
+    ship.x = from->at.x + mulDiv(to->at.x - from->at.x, demoTime - start, end - start);
+    ship.y = from->at.y + mulDiv(to->at.y - from->at.y, demoTime - start, end - start);
+    ship.z = from->at.z + mulDiv(to->at.z - from->at.z, demoTime - start, end - start);
     turn = ((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16;
     shipPitch = from->turn[0] + mulDiv(turn, demoTime - start, end - start);
     shipPitch &= 65535;

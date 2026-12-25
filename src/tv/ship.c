@@ -118,8 +118,7 @@ void freeShipModel(void)
 VEC matrixToAngles(TEN *t)
 {
     int b;
-    float pitch, cosP, cosB, sinP, sinB, bank;
-    float cosH, sinH;
+    float pitch, cosP, cosB, sinP, sinB, bank, cosH, sinH;
     VEC out;
     int a;
     float heading;
@@ -735,8 +734,13 @@ void hitShip(int damage)
 /* Is something so near the ship that it hits? */
 int shipHitBy(VEC *at, int hit)
 {
-    if (!shieldTime && !deadTime && !developerFlag && DISTANCE(at->x, ship.x) < 65536 && DISTANCE(ship.y, at->y) < 65536
-        && DISTANCE(at->z, ship.z) < 65536) {
+    if (shieldTime)
+        return 0;
+    if (deadTime)
+        return 0;
+    if (developerFlag)
+        return 0;
+    if (DISTANCE(ship.x, at->x) < 65536 && DISTANCE(ship.y, at->y) < 65536 && DISTANCE(ship.z, at->z) < 65536) {
         hitShip(hit);
         return 1;
     }

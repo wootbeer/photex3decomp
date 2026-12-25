@@ -138,15 +138,19 @@ void copyCockpit(void)
 
 void copyCockpitDouble(void)
 {
-    int i, n;
+    int i;
     unsigned char *from;
-    unsigned short *to, c;
+    unsigned short c;
+    int start;
+    unsigned short *to;
+    int n;
 
     for (i = 0; i < spanCount; i++) {
-        n = cockpitSpans[i].end - cockpitSpans[i].start;
+        start = cockpitSpans[i].start;
+        n = cockpitSpans[i].end - start;
         if (n) {
-            from = cockpitPicture + cockpitSpans[i].start;
-            to = (unsigned short *)(frameBuffer + cockpitSpans[i].start * 2);
+            from = cockpitPicture + start;
+            to = (unsigned short *)(frameBuffer + start * 2);
             while (n > 0) {
                 c = *from++;
                 *to++ = c + (c << 8);
@@ -171,9 +175,8 @@ void drawTextCentered(char *s, int x, int y, int width)
    the seconds that something found lasts */
 void drawNavCode(void)
 {
-    int y;
+    int z, n, x, i1, y;
     char s[80];
-    int n, x, z;
 
     if (!cockpitMode) {
         if (screenWidth == 320)
@@ -208,7 +211,7 @@ void drawNavCode(void)
         drawTextCentered(s, 41, 16, 30);
         x = squareNumber(ship.x);
         z = squareNumber(ship.z);
-        if (inTunnel != 1 && !ceilingFlag)
+        if (1 != inTunnel && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else
             sprintf(s, "??,??");
@@ -220,15 +223,15 @@ void drawNavCode(void)
             sprintf(s, "inf");
         drawTextCentered(s, 115, 16, 32);
         {
-            int x, to, middle, length, from, y, i;
+            int y, to, middle, length, from, i, x;
 
             length = fixMul(73, shield);
+            x = 175;
             from = 0xb40000;
             to = shield * 11 + from;
-            x = 175;
             if (screenWidth != 320) {
-                length *= 2;
                 x = 350;
+                length *= 2;
             }
             middle = from + (to - from) * 3 / 4;
             for (i = 0, y = 3; i < 3; i++, y++)
@@ -243,11 +246,11 @@ void drawNavCode(void)
         if (n > 65000)
             n = 65535;
         {
-            int middle, length, i, x, y, to, from;
+            int from, to, x, length, middle, i, y;
 
             length = fixMul(73, n);
             from = 0x680000;
-            to = n * 23 + from;
+            to = 23 * n + from;
             x = 175;
             if (screenWidth != 320) {
                 length *= 2;
@@ -262,7 +265,7 @@ void drawNavCode(void)
         }
     }
     if (missionGoals[currentGoal].kind == 5) {
-        int x, i, y, width, n, length, to, from;
+        int x, to, y, n, width, length, i, from;
 
         i = missionGoals[currentGoal].target;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
@@ -270,17 +273,17 @@ void drawNavCode(void)
         y = viewBottom - 12;
         width = textWidth("Boss");
         x += 4;
-        fillRectangle(x - 1, y, x + width, y + 8, 8);
+        fillRectangle(x - 1, y, x + width, 8 + y, 8);
         width += 2;
         drawBrightText("Boss", x, y);
         x += width;
         from = 0x680000;
-        to = n * 23 + from;
+        to = 23 * n + from;
         length = fixMul(viewRight - x - 4, n);
         if (length + x > viewRight - 4)
             length = viewRight - 4 - x;
-        for (i = 0; i < 7; i++)
-            drawBar(x, y + i, length, from, to);
+        for (i1 = 0; i1 < 7; i1++)
+            drawBar(x, y + i1, length, from, to);
     }
     n = 0;
     if (invincibleTime > 0)
@@ -288,11 +291,15 @@ void drawNavCode(void)
     if (invisibleTime > 0)
         n = invisibleTime / 65536;
     if (n) {
+        int x, y, right;
+
         sprintf(s, "%d", n);
         n = textWidth(s);
         x = viewRight - n - 2;
-        drawBox(x, viewBottom - 10, x + n, viewBottom - 2, 8, 16);
-        drawBrightText(s, x, viewBottom - 10);
+        right = x + n;
+        y = viewBottom - 10;
+        drawBox(x, y, right, viewBottom - 2, 8, 16);
+        drawBrightText(s, x, y);
     }
 }
 

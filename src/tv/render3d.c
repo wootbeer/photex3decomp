@@ -195,9 +195,9 @@ int *drawBlankFace(int *p)
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
 int *drawSubModel(int *p)
 {
-    int oldX, oldY, oldZ, oldA, oldB, old10, sinB, old21, r01, old11, old22, old12, old01, oldC;
-    int cosB, y, x, sinH, old20, r11, z, cosP, cosH, sinP, r00, old00, old02, r02, r10, r12, r20;
-    int r21, r22;
+    int oldZ, y, cosH, cosP, old12, x, sinB, oldB, r10, old20, oldX, old00, old11, old21, oldC;
+    int r20, z, oldY, old22, old01, r00, sinP, r22, r01, old02, r02, r11, old10, sinH, cosB, r12;
+    int oldA, r21;
 
     oldX = viewX;
     oldY = viewY;
