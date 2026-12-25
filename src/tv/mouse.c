@@ -115,8 +115,8 @@ void sub_2ac90(int x, int y)
 {
     setMouse(x, y);
     D_681cc = y;
-    D_64d14 = y;
     D_681c8 = x;
+    D_64d14 = y;
     D_64d10 = x;
 }
 

@@ -1,4 +1,4 @@
-/* wcc386 /4s /oe=20 /oatx /fpi87 /fp3 */
+/* wcc386 /4s /oe=20 /onatx /fpi87 /fp3 */
 #include "game.h"
 
 /* declared by address */
@@ -992,7 +992,7 @@ void sub_25e40(ENEMY *e, ENEMYTYPE *t)
     sub_25de0(e, t);
     if (before > 0x200000 && e->distance < 0x200000) {
         n = e->heading - D_7cfdc & 65535;
-        if (n > 0x6000 && n < 0xa000) {
+        if (0x6000 < n && n < 0xa000) {
             n = rand() / 8192;
             at.x = e->at.x;
             at.y = e->at.y;
