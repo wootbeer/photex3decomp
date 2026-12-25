@@ -1,3 +1,4 @@
+/* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
 /* declared by address */
@@ -6,11 +7,11 @@ extern int D_1065f8, D_64cd0, D_64cd4, D_64ce8, D_64cf0, D_64cfc, D_64d00, D_64d
     D_7cee4, D_7cef0, D_7cef4, D_7cef8, D_7cf64, D_7cf84, D_7cf88, D_7cf98, D_7cf9c, D_7cfa8, D_7cfac, D_7cfb8,
     D_7cfd0, D_bd364, D_bd368, D_bd39c, D_bd3b0, D_ddde4, D_ddde8, D_dddec, D_dddf0, D_dddf8, D_dddfc, D_dde00,
     D_dde04, D_dde08;
-void drawText();
+int drawText();
+int loadLevel();
+int loadMod();
+int showOrderInfo();
 int gameKeys();
-void loadLevel();
-void loadMod();
-void showOrderInfo();
 int sub_1371a();
 void sub_13cb0();
 int sub_13d00();
@@ -34,6 +35,20 @@ void sub_2ed50();
 void sub_2f700();
 
 extern char D_dc3e4[];
+extern int D_64cd8, D_64cdc, D_64ce0, D_64ce4, D_64d48, D_64d7c, D_64d8c, D_64d90, D_64d94, D_64e08, D_64e14,
+    D_64e2c, D_64e30, D_64e38, D_67888, D_682c0, D_68578, D_68a7c, D_7ced8, D_7cf30;
+extern char D_e3548[], **D_68cd0;
+void sub_2f6f0(void);
+int gameKeys(char *name);
+int askRetryMission();
+void restoreGame(int quick), saveGame(int quick);
+void clearObjects(), drawTargetView(), loadExplosionTextures(), pickPlace(), processPowerup(), readCheatKeys();
+void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), showObjectiveMessage(), showStatus();
+void sub_110e0(), sub_11890(), sub_12fe0(), sub_13500(), sub_18a90(), sub_18d30(), sub_1bab0(), sub_1c020();
+void sub_1cbc0(), sub_1f23e(), sub_241c0(), sub_2a040(), sub_2aae0(), sub_2ab80(), sub_339a0(), sub_38600();
+void sub_3c5b0(), sub_3fa50(), sub_3fad0(), sub_41820(), sub_41be0(), sub_41c20(), sub_42130(), sub_42bf0();
+void sub_4a130(), sub_4a1f0(), sub_4a690(), sub_4a8f0(), sub_4bb20(), sub_4bbb0(), sub_4bbf0(), sub_4bc30();
+void sub_4e0c0(), sub_4e9e0(), sub_4edb0();
 extern char D_dde10[30];
 extern int D_682e4[];
 extern char D_dc3bc[], D_dc394[], D_6925c[];
@@ -120,7 +135,7 @@ void drawLongRangeRadar(int n)
 void sub_2cbe0(char *s, int time)
 {
     if (strlen(s) != strlen(D_dc3e4) && D_682d0)
-        D_682c8 = 1;
+        sub_2f6f0();
     D_682d0 = time;
     strcpy(D_dc3e4, s);
 }
@@ -152,7 +167,7 @@ void sub_2cd20(void)
         D_682d0 -= frameTime;
         if (D_682d0 < 0) {
             D_682d0 = 0;
-            D_682c8 = 1;
+            sub_2f6f0();
         }
     }
 }
@@ -170,6 +185,317 @@ void sub_2cd70(void)
     D_64d30 = 0;
     D_64d34 = 0;
     D_64db8 = 0;
+}
+
+/* Plays a level; 1 if the next is to follow */
+int gameKeys(char *name)
+{
+    int now, last;
+    char s[80], t[80];
+    int paused = 0, ended, frame = 0;
+
+    if (D_64e10)
+        sub_155d0();
+    else {
+        D_1065f8 = 0;
+        showLoadingLevel();
+        sub_2cd70();
+        sub_22790();
+        D_682d0 = 0;
+        sub_401a0(0);
+        D_1065f8 = 0;
+        loadLevel(name);
+        D_7cef8 = 0;
+        D_7cedc = 0;
+        D_7cef4 = 0;
+        D_7ced8 = 0;
+        if (D_dde0c) {
+            sub_4c820(D_dde0c);
+            fclose(D_dde0c);
+            D_dde0c = 0;
+            sub_155d0();
+            sub_20100();
+        } else {
+            sub_20100();
+            if (!D_7ced4 && !D_64d90 && strcmp(D_ddbbc, D_e3548)) {
+                sub_4bbf0();
+                sub_4a130();
+                sub_4bb20();
+            }
+            sub_155d0();
+            sub_41be0();
+            loadExplosionTextures();
+            if (!D_7ced4)
+                sub_4a690();
+            clearFrame();
+        }
+    }
+    if (D_7ced4) {
+        sub_4edb0();
+        sub_2cd70();
+        if (D_64e10) {
+            sub_20100();
+            sub_11890();
+        }
+    }
+    D_64e10 = 0;
+    D_64e14 = 0;
+    last = sub_1371a();
+    D_64cd8 = 0x20000;
+    D_64cdc = 0;
+    D_64ce0 = 0;
+    D_64ce4 = 0;
+    strcpy(D_ddbbc, D_e3548);
+    if (!strcmp(D_68cd0[1], "-hyper"))
+        D_682c0 = 0x20000;
+    if (!strcmp(D_68cd0[1], "-turbo"))
+        D_682c0 = 0x18000;
+    D_682f0 = -1;
+    D_682f4 = 0x2000;
+    for (;;) {
+        D_64e2c = 1;
+        if (D_682c8) {
+            D_682c8 = 0;
+            clearFrame();
+        }
+        clearObjects();
+        sub_42130();
+        if (D_64d90 && !D_68578)
+            break;
+        if (D_64d90 && D_68578 && sub_137c1()) {
+            D_7ce44[1] = 1;
+            break;
+        }
+        readCheatKeys();
+        sub_339a0();
+        drawTargetView();
+        sub_1bab0();
+        sub_1c020();
+        sub_241c0();
+        sub_3fad0();
+        processPowerup();
+        if (D_7ced4)
+            sub_4e9e0();
+        sub_41820();
+        if (!D_7ced4)
+            sub_3fa50();
+        sub_18a90();
+        if (!D_7ced4)
+            sub_13500();
+        if (D_64d48 != 1) {
+            if (D_64d8c || !D_7cf30 || D_7cfe8 < D_67888)
+                sub_3c5b0();
+        } else
+            sub_38600();
+        if (D_682f0 != -1) {
+            sub_2f700(D_7cfd0, D_682e4[D_682f0]);
+            D_682f4 -= frameTime;
+            if (D_682f4 < 0) {
+                D_682f4 = 0;
+                D_682f0 = -1;
+            }
+        }
+        sub_12fe0();
+        sub_18d30();
+        if (D_7ced4)
+            sub_4e0c0();
+        if (!D_7ced4)
+            showObjectiveMessage();
+        sub_2a040();
+        pickPlace();
+        showStatus();
+        if (D_7ce44[1]) {
+            if (D_64d90 || !D_7cf64)
+                break;
+            if (D_68a80 > 1 && !D_68a7c)
+                sprintf(s, "End the network game? (Y/N)");
+            else
+                sprintf(s, "Return to Menu (Y/N)");
+            sub_2cc50(s);
+            flipFrame();
+            waitKey();
+            if (toupper(sub_137ab() & 255) == 'Y') {
+                D_7ce44[1] = 1;
+                if (D_7cf64 > 0)
+                    D_64e14 = 1;
+                break;
+            }
+            waitKey();
+        }
+        if (D_68a80 == 1) {
+            if (D_7ce44[0x44]) {
+                if (D_64d90)
+                    break;
+                D_7ce44[0x44] = 0;
+                sprintf(s, "Quit Game (Y/N)");
+                sub_2cc50(s);
+                flipFrame();
+                waitKey();
+                if (toupper(sub_137ab() & 255) == 'Y') {
+                    D_64d94 = 1;
+                    D_7ce44[1] = 1;
+                    sub_22790();
+                    break;
+                }
+                waitKey();
+            }
+            if (D_7ce44[0x42] && !D_64cf0) {
+                if (D_64d90)
+                    break;
+                D_7ce44[0x42] = 0;
+                sprintf(s, "End Game (Y/N)");
+                sub_2cc50(s);
+                flipFrame();
+                waitKey();
+                if (toupper(sub_137ab() & 255) == 'Y') {
+                    D_7ce44[1] = 1;
+                    break;
+                }
+                waitKey();
+            }
+            if (D_7ce44[0x43]) {
+                D_7ce44[0x43] = 0;
+                sprintf(s, "Quick Restore (Y/N)");
+                sub_2cc50(s);
+                flipFrame();
+                waitKey();
+                if (toupper(sub_137ab() & 255) == 'Y')
+                    restoreGame(1);
+                waitKey();
+            }
+            if (D_7ce44[0x3f] && !D_64cf0) {
+                D_7ce44[0x3f] = 0;
+                musicFlag = 1 - musicFlag;
+                soundFlag = musicFlag;
+                if (musicFlag)
+                    sub_20100();
+                else {
+                    sub_2cbe0("Sound Muted", 65536);
+                    sub_22790();
+                }
+            }
+            if (D_7ce44[0x40]) {
+                D_7ce44[0x40] = 0;
+                if (D_64d48 == 1)
+                    sub_2cbe0("Cannot save in tunnel!", 0x20000);
+                else {
+                    sprintf(s, "Quick Save (Y/N)");
+                    sub_2cc50(s);
+                    flipFrame();
+                    waitKey();
+                    if (toupper(sub_137ab() & 255) == 'Y')
+                        saveGame(1);
+                    waitKey();
+                }
+            }
+            if (D_7ce44[0x3e]) {
+                D_7ce44[0x3e] = 0;
+                screenShot();
+                sub_2cbe0("Screen Shot", 65536);
+            }
+            if (D_7ce44[0x3b] && !D_64cf0) {
+                D_7ce44[0x3b] = 0;
+                sub_15650();
+                showInstructions();
+                sub_155d0();
+            }
+            if (D_7ce44[0x3c]) {
+                D_7ce44[0x3c] = 0;
+                if (D_64d48 != 1)
+                    saveGame(0);
+                else
+                    sub_2cbe0("Cannot save in tunnel!", 0x20000);
+            }
+            if (D_7ce44[0x3d]) {
+                D_7ce44[0x3d] = 0;
+                restoreGame(0);
+            }
+        }
+        sub_2cd20();
+        drawLongRangeRadar(frame);
+        if (D_64e30)
+            sub_2c860();
+        if (D_64e38)
+            showFloat(frame);
+        if (mouseControl) {
+            sub_2aae0();
+            if (!mouseMotion)
+                sub_2ab80();
+        }
+        sub_1f23e();
+        now = sub_1371a();
+        frameTime = (now - last) / 18;
+        frame = frameTime;
+        if (frameTime > 0x4000)
+            frameTime = 0x4000;
+        last = now;
+        if (D_682c0 != 65536)
+            frameTime = fixMul(frameTime, D_682c0);
+        D_64e08 += frameTime;
+        if (paused) {
+            frameTime = 0;
+            sub_22790();
+        }
+        sub_110e0();
+        sub_42bf0();
+        if (D_7ce44[0x3b] && D_64cf0)
+            D_64d34 = 1;
+        if (D_7ce44[0x19] && !D_7ced4) {
+            D_7ce44[0x19] = 0;
+            paused = 1 - paused;
+            if (!paused)
+                sub_20100();
+            if (paused && !D_7ce44[0x1d]) {
+                sprintf(t, "Paused %d-%d", D_dc5bc[D_dde00], D_ddbe4[D_dde00]);
+                sub_2cbe0(t, 65536);
+            } else
+                D_682d0 = 0;
+        }
+        if (D_64d34) {
+            sub_1cbc0();
+            if (!D_64d90) {
+                sub_4a1f0();
+                sub_4a8f0();
+                sub_4bbb0();
+                sub_4bc30();
+            }
+            break;
+        }
+        if (D_7cf64 <= 0 && D_64d7c > 0x50000 && !D_64cf0)
+            break;
+        if (D_64d94)
+            return 0;
+    }
+    sub_1cbc0();
+    D_64e2c = 0;
+    ended = D_7ce44[1];
+    sub_15650();
+    if (D_7ce44[0x3b]) {
+        D_7ce44[0x3b] = 0;
+        sub_22790();
+        return 1;
+    }
+    if (D_64d90) {
+        sub_22790();
+        sub_41c20();
+        return 0;
+    }
+    sub_22790();
+    sub_41c20();
+    if (!ended && !D_7ced4) {
+        if (D_7cf64 > 0)
+            return 1;
+        loadMod("sex.mod");
+        sub_20100();
+        showGameOver();
+        if (askRetryMission()) {
+            D_dde00--;
+            sub_22790();
+            return 1;
+        }
+        sub_22790();
+    }
+    return 0;
 }
 
 /* Reads the list of the levels; a mission without any is one of the full game */
