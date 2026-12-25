@@ -9,15 +9,20 @@ September 1996. Code at 401000 (958,057 bytes), entry 4add30. It has its relocat
 
 The compiler
 ------------
-**Microsoft Visual C++ 4.x**: the linker's version in the header is 3.10. We think that is Visual C++ 4.1 (4.0 had 3.00,
-4.2 had 4.20); to be settled with the compiler itself. MFC and the C library are linked in.
+**Microsoft Visual C++ 4.1**, February 1996: its linker is 3.10, as in the header, and its libraries are in the program byte
+for byte: 386 pieces of LIBCMT.LIB (the multithreaded C library) and 1,568 of NAFXCW.LIB (MFC 4.1, linked in). The
+functions found that way have their names in `symbols.txt` (`decomp/tools/libnames.py`).
+
+The options: `/O2 /Ob2 /Gy /G5` fits best so far. Without `/G5` (for the Pentium) only 8 functions of Terminal
+Velocity's source come out as they are here, with it 23 (2,875 bytes). `python decomp/tools/matchwin.py hellbender -v`
+shows them; the addresses in them are not compared yet.
 
 What the code shows:
 
 - Not linked incrementally, unlike Fury3. Functions start at 16 bytes, filled up with lea and mov.
 - 401000 to about 4a9640 is the game, near 2,400 functions. After it come DirectPlay's start-up code, the C library
   and MFC, which match by themselves once the compiler is right.
-- Of the 7,342 functions in `functions.txt` many are not anyone's code: the small ones that clean up after C++
+- Of the 7,375 functions in `functions.txt` many are not anyone's code: the small ones that clean up after C++
   exceptions, and the jumps to Windows' functions.
 - Where the object files begin doesn't show in the code. CC as filling marks C++ and library functions.
 

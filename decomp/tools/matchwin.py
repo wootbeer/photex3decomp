@@ -1,8 +1,9 @@
-"""Compiles src/tv with Visual C++ 2.2 and looks for each function in FURY3.EXE (or the editor).
+"""Compiles src/tv with Visual C++ and looks for each function in FURY3.EXE, the editor or HELLBEND.EXE.
 
-    python decomp/tools/matchwin.py [fury3|furyedit] [-v]     -v lists the functions
+    python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]     -v lists the functions
 
-Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), or set VC_DIR. Outside Windows it needs Wine.
+Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/ (VC41/MSDEV from its
+CD), or set VC_DIR. Outside Windows it needs Wine.
 "found" means the same code; the addresses in it are not compared yet. Files that need DOS do not compile here.
 """
 import glob
@@ -17,22 +18,24 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photex  # noqa: E402
 
-FLAGS = os.environ.get('F3_FLAGS', '/Ox /Gy /W0').split()
-VC = os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22')))
+OPTIONS = {'fury3': '/Ox /Gy', 'furyedit': '/Ox /Gy', 'hellbender': '/O2 /Ob2 /Gy /G5'}
 
 
 def compile_all(work):
+    flags = os.environ.get('VC_FLAGS', OPTIONS[photex.game]).split() + ['/W0']
+    vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(
+        photex.ROOT, 'vc41' if photex.game == 'hellbender' else 'vc22')))
     files = [os.path.basename(f) for f in sorted(glob.glob(work + '/*.c'))]
     if os.name == 'nt':
-        env, run, vc = dict(os.environ), [], VC
-        env['PATH'] = VC + '\\BIN;' + env['PATH']
+        env, run, vc = dict(os.environ), [], vc_dir
+        env['PATH'] = vc_dir + '\\BIN;' + env['PATH']
     else:                       # a short environment: Wine can fail on a long one
-        vc = 'Z:' + VC.replace('/', '\\')
+        vc = 'Z:' + vc_dir.replace('/', '\\')
         env = {k: os.environ[k] for k in ('HOME', 'PATH', 'WINEPREFIX') if k in os.environ}
         env.update(WINEDEBUG='-all', WINEPATH=vc + '\\BIN')
         run = ['wine']
     env.update(INCLUDE=vc + '\\INCLUDE')
-    subprocess.run(run + [os.path.join(VC, 'BIN', 'CL.EXE'), '/nologo', '/c'] + FLAGS + files, cwd=work, env=env,
+    subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + files, cwd=work, env=env,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
     return len(files)
 
