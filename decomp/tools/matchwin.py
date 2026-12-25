@@ -1,12 +1,22 @@
-"""Compiles src/tv with Visual C++ and looks for each function in FURY3.EXE, the editor or HELLBEND.EXE.
+"""Compiles the source with Visual C++ and compares each function with FURY3.EXE, the editor or HELLBEND.EXE.
 
-    python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]     -v lists the functions
+    python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v] [--names] [FILE.c...]
 
-Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/ (VC41/MSDEV from its
-CD), or set VC_DIR. Outside Windows it needs Wine.
-The list goes to decomp/GAME/compiled.txt, for pair.py: Terminal Velocity's address, the program's, the name.
-"found" means the same code; the addresses in it are not compared yet. Files that need DOS do not compile here.
+-v lists the functions; --names puts the new names into symbols.txt.
+
+A file is taken from src/fury3 (for Hellbender src/hellbender) if there is one of that name, otherwise from src/tv; so are
+the headers. Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/
+(VC41/MSDEV from its CD), or set VC_DIR. Outside Windows it needs Wine.
+
+A function is compared where symbols.txt has its name; without an address there it is looked for in the whole program.
+"The same" means its code and also every address in it: calls and variables must be what symbols.txt has under that name,
+texts and numbers must have the same bytes, and jumps in tables must go to the same places. A name without an address in
+symbols.txt gets it from the functions that are the same; all of them must agree.
+The list goes to decomp/GAME/compiled.txt, for pair.py: Terminal Velocity's address, the program's, the name. Files that
+need DOS do not compile here.
 """
+import bisect
+import collections
 import glob
 import os
 import re
@@ -19,7 +29,10 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photex  # noqa: E402
 
-OPTIONS = {'fury3': '/Ox /Gy', 'furyedit': '/Ox /Gy', 'hellbender': '/O2 /Ob2 /Gy /G5'}
+OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/O2 /Ob2 /Gy /G5'}
+# What the linker of Visual C++ 4.1 puts between two functions: nop, mov, lea and add that change nothing
+FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
+OWN = {'fury3': 'fury3', 'furyedit': 'fury3', 'hellbender': 'hellbender'}
 
 
 def compile_all(work):
@@ -36,28 +49,38 @@ def compile_all(work):
         env.update(WINEDEBUG='-all', WINEPATH=vc + '\\BIN')
         run = ['wine']
     env.update(INCLUDE=vc + '\\INCLUDE')
-    subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + files, cwd=work, env=env,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
-    return len(files)
+    r = subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + files, cwd=work, env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
+    return files, r.stdout.decode('latin1')
 
 
-def functions(d):
-    """(name, code, places the linker fills in) of each function in a COFF object file"""
-    sections, = struct.unpack_from('<H', d, 2)
-    table, count = struct.unpack_from('<II', d, 8)
-    text, names, i = table + 18 * count, {}, 0
-    while i < count:
-        r = d[table + 18 * i:table + 18 * i + 18]
-        name = r[:8].rstrip(b'\0') if r[:4] != b'\0' * 4 else \
-            d[text + struct.unpack_from('<I', r, 4)[0]:].split(b'\0', 1)[0]
-        _, section, kind, _, more = struct.unpack('<IhHBB', r[8:])
-        if section > 0 and kind == 0x20:
-            names[section] = name.decode()[1:]
-        i += 1 + more
-    for s, name in names.items():
-        size, at, relocs = struct.unpack_from('<III', d, 20 + 40 * (s - 1) + 16)
-        n, = struct.unpack_from('<H', d, 20 + 40 * (s - 1) + 32)
-        yield name, d[at:at + size], {struct.unpack_from('<I', d, relocs + 10 * k)[0] for k in range(n)}
+class Object:
+    """A COFF object file"""
+    def __init__(self, d):
+        self.d, count = d, struct.unpack_from('<H', d, 2)[0]
+        table, n = struct.unpack_from('<II', d, 8)
+        text, i, self.symbols, self.sections = table + 18 * n, 0, {}, {}
+        for s in range(count):
+            size, at, relocs = struct.unpack_from('<III', d, 20 + 40 * s + 16)
+            k, = struct.unpack_from('<H', d, 20 + 40 * s + 32)
+            self.sections[s + 1] = d[at:at + size] if at else bytes(size), \
+                [struct.unpack_from('<IIH', d, relocs + 10 * j) for j in range(k)]
+        while i < n:
+            r = d[table + 18 * i:table + 18 * i + 18]
+            name = r[:8].rstrip(b'\0') if r[:4] != b'\0' * 4 else \
+                d[text + struct.unpack_from('<I', r, 4)[0]:].split(b'\0', 1)[0]
+            value, section, kind, storage, more = struct.unpack('<IhHBB', r[8:])
+            self.symbols[i] = name.decode('latin1'), value, section, kind, storage
+            i += 1 + more
+
+    def functions(self):
+        """(name, code, [(place, symbol name, section, value, what the code adds, relative?)])"""
+        for name, value, section, kind, storage in self.symbols.values():
+            if section > 0 and kind == 0x20:
+                code, relocs = self.sections[section]
+                yield name[1:], code, [
+                    (at, *self.symbols[k][:3:2], self.symbols[k][1], struct.unpack_from('<i', code, at)[0], t == 0x14)
+                    for at, k, t in relocs], section
 
 
 def pattern(code, fixed):
@@ -67,47 +90,156 @@ def pattern(code, fixed):
     return re.compile(out, re.S)
 
 
+class Program:
+    def __init__(self):
+        self.exe, self.map = photex.load()
+        self.base, self.code = self.exe.code[0], bytes(self.exe.code[1])
+        self.starts = sorted(self.map.functions) + [self.base + len(self.code)]
+        self.at = {}
+        for a, n in photex.table('symbols.txt').items():
+            self.at[n] = a
+        self.c = min(a for n, a in self.at.items() if n.startswith('_'))
+
+    def bytes(self, a, n):
+        try:
+            return self.exe.read(a, n)
+        except ValueError:
+            return None
+
+    def library(self, a):
+        """The C library stands last."""
+        return self.c <= a < self.base + len(self.code)
+
+    def ends(self, a, n):
+        """Is there only what fills the room from n bytes after a on to the next function?"""
+        b = self.starts[bisect.bisect(self.starts, a)]
+        if self.map.thunks:
+            return not self.code[a + n - self.base:b - self.base].strip(b'\x90\xcc')
+        end = self.base + FILLER.match(self.code, a + n - self.base).end()
+        return end >= b or end % 16 == 0
+
+    def compare(self, a, code, relocs, o, section):
+        """None if the code differs, else [(symbol, its address here, wrong?)]"""
+        if not pattern(code, {r[0] for r in relocs}).match(self.code, a - self.base):
+            return None
+        out = []
+        for at, name, sec, value, add, relative in relocs:
+            v, = struct.unpack_from('<i', self.code, a - self.base + at)
+            t = (v + a + at + 4 if relative else v - add) & 0xffffffff
+            t = self.map.thunks.get(t, t)
+            if sec == section:                              # a place in the function itself
+                out += [] if v == a + value + add else [(name, v, True)]
+            elif sec > 0 and not (name.startswith('_') and not name.startswith('__real')):  # a text or a number of the file
+                have, inner = o.sections[sec]
+                want = have[value + add:]
+                if name.startswith('__real') or sec and name.startswith(('$SG', '??_C@')):
+                    n = len(want) if name.startswith('__real') else want.find(b'\0') + 1
+                    out += [] if self.bytes(v, n) == want[:n] else [(repr(want[:n]), v, True)]
+                else:
+                    out.append((name + '?', t, False))
+            else:
+                if name not in self.at and (name[1:] in self.at or not (name.startswith('__') or self.library(t))):
+                    name = name[1:]                         # the C library's names are there as the linker sees them
+                known = self.at.get(name)
+                out.append((name, t, known is not None and known != t and self.at.get('_' + name) != t))
+        return out
+
+
 def main():
-    args = [a for a in sys.argv[1:] if a != '-v']
-    photex.game = args[0] if args else 'fury3'
-    exe, _ = photex.load()
-    base, code = exe.code[0], bytes(exe.code[1])
-    work = tempfile.mkdtemp()
+    args = [a for a in sys.argv[1:] if a not in ('-v', '--names')]
+    photex.game = args.pop(0) if args and args[0] in OPTIONS else 'fury3'
+    p, work, only = Program(), tempfile.mkdtemp(), args
+    good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
+    twins = set()
     try:
-        for f in glob.glob(os.path.join(photex.ROOT, 'src', 'tv', '*.[ch]')):
-            shutil.copy(f, work)
-        files, objects, total, size, seen, twins = (
-            compile_all(work), glob.glob(work + '/*.obj'), 0, 0, {}, set())
-        for f in sorted(objects):
-            for name, c, fixed in functions(open(f, 'rb').read()):
+        for folder in ('tv', OWN[photex.game]):
+            for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.[ch]')):
+                if f.endswith('.h') or not only or os.path.basename(f) in only:
+                    shutil.copy(f, work)
+        files, said = compile_all(work)
+        objects = sorted(glob.glob(work + '/*.obj'))
+        for f in objects:
+            o, file = Object(open(f, 'rb').read()), os.path.basename(f)[:-4]
+            for name, c, relocs, section in o.functions():
                 c = c.rstrip(b'\x90\xcc')
                 total += 1
-                if len(c) - 4 * len(fixed) < 20:        # too short to tell one from another
+                a, there = p.at.get(name), None
+                if a is not None and p.base <= a < p.base + len(p.code):
+                    if p.ends(a, len(c)):
+                        there = p.compare(a, c, relocs, o, section)
+                if there is None and len(c) - 4 * len(relocs) >= 20:    # shorter: not to be told from another
+                    at = [m.start() + p.base for m in pattern(c, {r[0] for r in relocs}).finditer(p.code)]
+                    if len(at) == 1:
+                        there = p.compare(at[0], c, relocs, o, section)
+                        if a is not None:
+                            bad[name] = file, at[0], ['has the name at %x, the code at %x' % (a, at[0])]
+                            continue
+                        if at[0] in found:          # two of ours give the same code: which one is it?
+                            twins.add(at[0])
+                            continue
+                        a = at[0]
+                        other = [n for n, v in p.at.items() if v == a]
+                        if other:
+                            bad[name] = file, a, ['has the name ' + other[0]]
+                            continue
+                if there is None:
                     continue
-                at = [m.start() + base for m in pattern(c, fixed).finditer(code)]
-                if len(at) == 1 and at[0] in seen:  # two of ours give the same code: which one is it?
-                    twins.add(at[0])
-                elif len(at) == 1:
-                    seen[at[0]] = name
-                    size += len(c)
-                    if '-v' in sys.argv:
-                        print('  %x %s %s, %d bytes' % (at[0], os.path.basename(f)[:-4], name, len(c)))
+                found[a] = name
+                size += len(c)
+                wrong = ['%s is %x here%s' % (n, t, ', not %x' % p.at[n] if n in p.at else ' (%r)' % photex.string_at(p.exe, t))
+                         for n, t, w in there if w]
+                if wrong:
+                    bad[name] = file, a, wrong
+                else:
+                    good[name] = file, a, len(c)
+                for n, t, w in there:
+                    if not w and n not in p.at and not n.endswith('?'):
+                        where[n][t].append(name)
     finally:
         shutil.rmtree(work)
-    tv, names = {}, {}
-    photex.game, game = 'tv', photex.game
-    for a, n in photex.table('symbols.txt').items():
-        names[n.rstrip('_')] = a
-    for a, n in seen.items():
-        t = int(n[4:], 16) if re.fullmatch('sub_[0-9a-f]+', n) else names.get(n.rstrip('_'))
-        if t and a not in twins:
-            tv[t] = a, n
-    photex.game = game
-    with open(photex.here('compiled.txt'), 'w', newline='\n') as out:
-        out.write('# Made by matchwin.py. The same code from the same source: in tv, here, its name\n')
-        out.writelines('%x %x %s\n' % (t, a, n) for t, (a, n) in sorted(tv.items()))
-    print('%d of %d files compile; %d of their %d functions found in %s, %d bytes' % (
-        len(objects), files, len(seen), total, exe.name, size))
+    for n, t in where.items():
+        for f in {f for k in t.values() if len(t) > 1 for f in k} & set(good):
+            file, a, _ = good.pop(f)
+            bad[f] = file, a, ['see %s below' % n]
+    if '-v' in sys.argv:
+        for name, (file, a, n) in sorted(good.items(), key=lambda x: x[1][1]):
+            print('  %x %s %s, %d bytes' % (a, file, name, n))
+    for name, (file, a, wrong) in sorted(bad.items(), key=lambda x: x[1][1]):
+        print('! %x %s %s: %s' % (a, file, name, '; '.join(sorted(set(wrong)))))
+    new = {}
+    for n, t in sorted(where.items()):
+        if len(t) > 1:
+            print('! %s: %s' % (n, '; '.join('%x in %s' % (a, ', '.join(sorted(set(f)))) for a, f in sorted(t.items()))))
+        else:
+            a, f = next(iter(t.items()))
+            taken = [k for k, v in p.at.items() if v == a and k != '_' + n]
+            if not taken and not re.match('(D|sub)_[0-9a-f]+$', n):
+                new[a] = n
+            print('%s %x %s # %s%s' % ('!' if taken else '+', a, n, 'has the name %s; ' % taken[0] if taken else '',
+                                       ', '.join(sorted(set(f))[:4])))
+    if '--names' in sys.argv and new:
+        with open(photex.here('symbols.txt'), 'a', newline='\n') as out:
+            out.write('\n# The same place in functions that come out of the same source, by matchwin.py --names\n')
+            out.writelines('%x %s\n' % x for x in sorted(new.items()))
+    if not only:
+        tv, names, game = {}, {}, photex.game
+        photex.game = 'tv'
+        for a, n in photex.table('symbols.txt').items():
+            names[n.rstrip('_')] = a
+        for a, n in found.items():
+            t = int(n[4:], 16) if re.fullmatch('sub_[0-9a-f]+', n) else names.get(n.rstrip('_'))
+            if t and a not in twins:
+                tv[t] = a, n
+        photex.game = game
+        with open(photex.here('compiled.txt'), 'w', newline='\n') as out:
+            out.write('# Made by matchwin.py. The same code from the same source: in tv, here, its name\n')
+            out.writelines('%x %x %s\n' % (t, a, n) for t, (a, n) in sorted(tv.items()))
+    if only or '-v' in sys.argv:
+        for line in said.splitlines():
+            if 'rror' in line:
+                print(line)
+    print('%d of %d files compile; of their %d functions %d have the same code as in %s (%d bytes), %d with all addresses' % (
+        len(objects), len(files), total, len(found), p.exe.name, size, len(good)))
 
 
 if __name__ == '__main__':

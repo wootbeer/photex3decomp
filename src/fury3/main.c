@@ -1,0 +1,95 @@
+#include "game.h"
+
+/* declared by address */
+extern int windowsFlag, graphicsStarted, svgaFlag, bigMemory, freeMemory;
+void allocGround();
+void init3D();
+void initMouse();
+void initSinTables();
+void initSound();
+void loadCockpit();
+void loadJumpPoint();
+void loadNavTarget();
+void loadShipModel();
+void loadTunnelModels();
+void loadWeaponModels();
+void nullMatrix();
+void readVoxIni();
+int startTimer();
+int stopTimer();
+void initGraphics();
+void freeFont();
+void freeTextures();
+void initStars();
+void freeStars();
+void freeWeaponModels();
+void initObjects();
+int findVideoMode();
+void freeSoundDriver();
+int findNotebookStick();
+int freeNotebookStick();
+void initEnemies();
+void freeEnemyModels();
+void resetSounds();
+void freeSounds();
+void freeSfx();
+void freeNavTarget();
+void freeMouse();
+void showTitlePicture();
+void showIntro();
+void freeCockpit();
+void runMenus();
+void freeTunnelModels();
+void freeGround();
+void freeJumpPoint();
+void loadPowerUpModels();
+void freePowerUpModels();
+void initModels();
+void mountPods();
+void quitWindow();
+void freeObjects();
+void callFreeEnemyModels();
+void freeCockpitModels();
+void writeIni();
+void freePods();
+void initStates();
+void freeStates();
+void initNet();
+void freeNet();
+void writeVoxIni();
+void endProgram();
+void freeMod();
+
+extern char missionFile[];
+
+void endProgram(void)
+{
+    nullMatrix();
+    stopTimer();
+    quitWindow();
+    freeNotebookStick();
+    freeFont();
+    freeObjects();
+    freeStars();
+    freeWeaponModels();
+    freeTextures();
+    freeMod();
+    freeSoundDriver();
+    freeSounds();
+    callFreeEnemyModels();
+    freeCockpitModels();
+    freeNavTarget();
+    freeMouse();
+    freeNet();
+    freeTunnelModels();
+    freeGround();
+    freeJumpPoint();
+    freePowerUpModels();
+    initModels();
+    freeStates();
+    freeCockpit();
+    writeIni();
+    freePods();
+    remove("data\\enemy.sav");
+    remove("data\\enemy2.sav");
+}

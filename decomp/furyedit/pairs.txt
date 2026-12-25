@@ -57,7 +57,7 @@
 44a2c0 4078e0   50   50 fillWindow
 44a390 407980   29   29 clearFrame
 44a410 4079e0   18   18 clearDepthBuffer
-44a470 407a30   44   44 clearDepthRect
+44a470 407a30   44   44 clearDepthRectangle
 40bd90 407ab0    1    1 initEnemies
 40bda0 407ac0    1    1 callFreeEnemyModels
 40bdb0 407ad0   23   23 freeEnemyModels
@@ -124,7 +124,7 @@
 413970 40dca0  494  494 runEnemyLogic
 413fb0 40e1a0  160  160 splitEnemy
 414280 40e3e0   19   19 dropToLegs
-445b60 40e420   57   50 dropPowerUp
+4142d0 40e420   50   50 leavePowerUp
 4143a0 40e4c0   77   77 killEnemy
 4144d0 40e5b0   40   40 throwEnemyPart
 414620 40e630  127  127 touchesEnemy
@@ -134,7 +134,7 @@
 4501f0 40eb20   20   20 closeMovie
 450360 40eb60   28   28 playMovie
 414aa0 40ebe0   94   94 findJoystickCalls
-414c60 40ed50    1    1
+414c60 40ed50    1    1 freeNotebookStick
 414c70 40ed60  133  133 readJoystick
 414eb0 40ef10   13   16 setCockpitView
 414f00 40ef70   79   79 setOutsideView
@@ -235,7 +235,7 @@
 421710 422d40   75   77 showLoadingLevel
 4219b0 422e50   13   11 showIntro
 421a00 422e80  406  406 benchmark
-4221a0 423490    6    6 playLogoFilms
+4221a0 423490    6    6 showLogos
 422280 4234b0    1    1
 422290 4234c0   30   30 screenShot
 4224d0 423520   22   17 fadePicture
@@ -276,11 +276,14 @@
 4270e0 4275c0  186  186 loadScores
 427460 427890   34   34 saveScores
 4274f0 427900   83   83 checkHighScore
-4277e0 427a20    2    2 redrawText
+4277e0 427a20    2    2 askClear
+4279d0 427ad0   20   20 loadShellModel
+427a20 427b10    5    5 freeShellModel
 427a40 427b20   73   76 drawPlanetMap
 427b70 427c20  195  195 drawPlanet
 427f40 427f30  103  103 drawMapGround
-428870 428100  222  564 drawSatelliteMap
+428180 428100  342  342 drawMapModels
+428870 428690  222  222 drawSatelliteMap
 428c00 428970    5    5 loadNavTarget
 428c20 428990    5    5 freeNavTarget
 428c40 4289b0   62   62 placeRadar
@@ -289,7 +292,7 @@
 4290d0 428d50  132  132 drawRadarBlips
 429400 428f80  164  164 drawCompassArrow
 429740 429220    5    5 drawCompassOnly
-42a020 429230    1    1
+42a020 429230    1    1 readQuakes
 42a070 429330   61   61 openPodFile
 42a140 4293e0   48   57 mountPods
 42a200 4294a0   18   18 freePods
@@ -314,7 +317,7 @@
 42d3b0 42bef0   20   20 freeTextureCache
 42d410 42bf40  107  107 recolorTexture
 42d590 42c070  224  224 loadTexture
-42d9a0 42c3b0    2    2
+42d9a0 42c3b0    2    2 resetLargeTextures
 42d9b0 42c3c0  104  104 setTexture
 42db30 42c4f0   31   31 scaleTextureCorners
 44a620 42c550   14   14 registerState
@@ -445,7 +448,7 @@
 43cea0 437f30   86   86 clipFaceLeft
 43d000 438050   84   84 clipFaceBottom
 43d160 438160   86   86 clipFaceTop
-43d2c0 438280   39   39
+43d2c0 438280   39   39 clampCorners
 43d340 4382f0   81   81 clipFace
 43d490 438400   38   38 divideByDepth
 43d520 438470   16   16 divideCorners
@@ -469,7 +472,7 @@
 43ecb0 4398e0  424  424 drawFloorSquare
 43f3d0 439e90  366  368 drawCeilingSquare
 43fa10 43a3a0   25   25 drawFloorAndObjects
-43fa50 43a3e0   25   25 drawCeilingSquareAndObjects
+43fa50 43a3e0   25   25 drawCeilingAndObjects
 43fa90 43a420  726  725 drawGroundWithCeiling
 4403c0 43ab70  235  235 groundNormal
 440740 43ae40   22   22 squareAt
@@ -481,21 +484,23 @@
 441470 43b150  277  277 loadNav
 441980 43b560  168  168 writeNav
 4425c0 43b790  246  246 readLevel
-4429c0 43bac0   10   10 startLevelFile
-442a00 43baf0    2    2
-442a10 43bb00   40   41 showLoadingBar
-442ac0 43bb90   97   97 loadLevel
-442cf0 43bfe0  195    6 writeLevel
+4429c0 43bac0   10   10 loadLevel
+442a00 43baf0    2    2 startLoadingBar
+442a10 43bb00   40   40 showLoadingBar
+442ab0 43bb80    1    1 finishLoadingBar
+442ac0 43bb90   97   97 loadLevelFiles
+442cf0 43bd50  195  195 writeLevel
+443020 43bfe0    6    6 saveLevel
 443040 43c000   98   98 initShadeRamps
 443260 43c1c0   37   37 translateMixTable
 4432f0 43c230   16   16 translateLightTable
 443330 43c260   16   16 translateFogTable
 443370 43c2a0   11   11 allocDepthBuffer
 4433a0 43c2d0  114  114 initGraphics
-4435a0 43c460    6    6 freeFrameBuffer
+4435a0 43c460    6    6 freeFont
 4435c0 43c480   44   44 drawText
-443650 43c4f0   67   68
-443770 43c5e0   57   57
+443650 43c4f0   67   68 drawLetterEdge
+443770 43c5e0   57   57 drawBigLetter
 443830 43c680   36   36 drawBigText
 4438a0 43c6e0   29   29 bigTextWidth
 4438f0 43c720   68   69 drawLine
@@ -532,8 +537,9 @@
 445760 43de00   86   86 takePowerUp
 445990 43dfc0   95   95 processPowerup
 445b00 43e0f0   15   15 resetWeapons
+445b60 43e140   57   57 dropPowerUp
 445de0 43e220    1    1 initObjects
-445df0 43e230    1    1
+445df0 43e230    1    1 freeObjects
 445e00 43e240    4    4 resetObjects
 445e10 43e250   62   62 drawObject
 445f10 43e320   14   14 clearObjects
@@ -544,16 +550,16 @@
 446590 43e7b0  213  213 drawShadow
 446910 43ea80  126  126 addShadow
 44a510 43ec60    1    1
-44a520 43ec70    1    1
+44a520 43ec70    1    1 freeNet
 44a560 43ec80    1    1
-44a580 43ec90    1    1
+44a580 43ec90    1    1 sendPowerUpTaken
 44a5b0 43eca0    1    1
-44a5c0 43ecb0    1    1
+44a5c0 43ecb0    1    1 sendEnemyHealth
 44a600 43ecc0    1    1
 44a610 43ecd0    1    1 countSuicide
 446b60 43ece0   29   29 waitNoKey
 408be0 43ef00    1    1
-408bf0 43ef10    1    1
+408bf0 43ef10    1    1 freeMouse
 408c20 43ef40    1    4 clearMouseButtons
-408c30 43ef50    1    1
+408c30 43ef50    1    1 moveMouse
 408c40 43ef60    1    1

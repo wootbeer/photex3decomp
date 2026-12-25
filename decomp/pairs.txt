@@ -37,7 +37,10 @@
  137c1 446e90 46f260 keyWaiting
  137d2 409d30 46f360 waitIdle
  138a0 4433a0 484600 initGraphics
+ 13a80 4435a0      - freeFont
  13aa0 4435c0 484b80 drawText
+ 13b10 443650      - drawLetterEdge
+ 13c10 443770      - drawBigLetter
  13cb0 443830 484d40 drawBigText
  13d00 4438a0 484e20 bigTextWidth
  13d40 4438f0      - drawLine
@@ -234,6 +237,7 @@
  22ae0 44a260      - endOfStartMusic
  22af0 414c70 45bf90 readJoystick
  22b7d 414e80      - readJoystickBits
+ 22bcb 414c60 45bf80 freeNotebookStick
  22c60 40bd90      - initEnemies
  22c70 40bdb0 4049f0 freeEnemyModels
  22cc0 40be00      - modelIndex
@@ -329,7 +333,9 @@
  2a460 429380      - clearRadar
  2a4c0 429400 475290 drawCompassArrow
  2a7a0 429740 475430 drawCompassOnly
+ 2aa70 408bf0 454920 freeMouse
  2ac80 408c20 454950 clearMouseButtons
+ 2ac90 408c30 454960 moveMouse
  2ad10 446b60 41f510 waitNoKey
  2ad70 446be0      - showTextFile
  2ae10 446cc0 41f720 editLine
@@ -345,9 +351,9 @@
  2b900 421710      - showLoadingLevel
  2b9c0 421850 49a5e0 waitSecondsOrKey
  2bcf0 4219b0      - showIntro
- 2bd00 4221a0      - playLogoFilms
+ 2bd00 4221c0 49a730 playLogoFilms
  2bd20 421a00      - benchmark
- 2c270 4221c0 49a730 showLogos
+ 2c270 4221a0      - showLogos
  2c350 422290 49a800 screenShot
  2c3c0 422310      - showHelpPage
  2c480 4223d0      - showPages
@@ -384,6 +390,7 @@
  2f010 4274f0 4840b0 checkHighScore
  2f140 44df00      - showScores
  2f450 427650      - editLineTimed
+ 2f6f0 4277e0      - askClear
  2f870 408c50 44de90 drawBar
  2f920 408df0      - fillRectangle
  2f9d0 408eb0 44e1a0 drawBox
@@ -397,7 +404,8 @@
  31240 44bff0      - graphicsOptionsMenu
  31880 44fd80 454ce0 playMenu
  32d20 4425c0 44ba00 readLevel
- 33070 442ac0 44c0e0 loadLevel
+ 33070 4429c0 44bf80 loadLevel
+ 33090 442ac0 44c0e0 loadLevelFiles
  331f0 442cf0 44c830 writeLevel
  33490 443020 44cbe0 saveLevel
  334b0 420810      - drawCentered
@@ -474,6 +482,7 @@
  3afe0 43cea0      - clipFaceLeft
  3b120 43d000      - clipFaceBottom
  3b260 43d160      - clipFaceTop
+ 3b390 43d2c0      - clampCorners
  3b400 43d340 40f7b0 clipFace
  3b520 43d490      - divideByDepth
  3b570 43d520      - divideCorners
@@ -498,6 +507,7 @@
  3caf0 43ecb0      - drawFloorSquare
  3d0a0 43f3d0      - drawCeilingSquare
  3d560 43fa10      - drawFloorAndObjects
+ 3d5a0 43fa50      - drawCeilingAndObjects
  3d5e0 43fa90      - drawGroundWithCeiling
  3e3b0 4403c0      - groundNormal
  3e5f0 440740      - squareAt
@@ -562,6 +572,7 @@
  42fa0 44a390 49ffb0 clearFrame
  42fc4 44a410 4a0032 clearDepthBuffer
  42fe5 44a2c0 4a00da fillWindow
+ 4303f 44a470 4a0163 clearDepthRectangle
  43073 402ef0      - lineNothing
  43078 402ef5 4a01e9 lineLit
  4331e 40319b 4a044c linePerspective16
@@ -607,11 +618,14 @@
  4c7c0 44a9b0 41e880 freeStates
  4c7d0 44a9c0      - writeStates
  4c820 44aa20      - readStates
+ 4cba0 44a520 4311e0 freeNet
+ 4ec40 44a5f0      - shotHitsPlayer
+ 4ed50 44a580      - sendPowerUpTaken
+ 4ee60 44a5c0      - sendEnemyHealth
  4fce0 44a610      - countSuicide
  502b0 44aa80      - writePcxLine
  503a0 44ab10 426320 writePcx
      - 408be0 454910
-     - 408c30 454960
      - 408c40 454970
      - 409bc0 46f920
      - 409bd0 44e3b0
@@ -624,14 +638,13 @@
      - 40bc00 46fad0
      - 40bc10 46fae0 quitWindow
      - 414aa0 45bde0 findJoystickCalls
-     - 414c60 45bf80
      - 41b290 42cbe0 readIniInt
      - 41b2c0 42cc10 readIni
      - 41b960 42de40 writeIniInt
      - 41b9c0 42de90 writeIni
      - 4218a0 49a620 changePalette
      - 422580 49af70 hiJohn
-     - 4429c0 44bf80 startLevelFile
+     - 42a020 40f970 readQuakes
      - 442a10 44bfe0 showLoadingBar
      - 443040 484310 initShadeRamps
      - 4494f0 487d40 allocSoundBuffers
@@ -652,12 +665,10 @@
      - 450030 49f4d0 closeVideo
      - 450050 49f4f0 placeMovie
      - 425860 482720 setMissionLevels
- 4303f      - 4a0163 clearDepthRectangle
  43852      - 4a099e linePerspective32
  44df7      - 4a246b lineFog32
  4748e      - 4a4d58 lineSky32
  4c880      - 430fc0 readMacro
- 4cba0      - 4311e0 freeNet
  4ccd0      - 431330 receiveMessage
  4d280      - 432f20 trackPlayer
  4d570      - 433020 receiveExplosion

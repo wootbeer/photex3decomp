@@ -60,8 +60,8 @@
 51276c downKey
 512770 rollLeftKey
 512774 rollRightKey
-512778 throttleUpKey
-51277c throttleDownKey
+512778 throtUp
+51277c throtDown
 512780 keyCloak
 512784 keyMissileLock
 512788 keyBeacon
@@ -197,7 +197,7 @@
 49a250 showWinner # fury3 4212b0, tv 2b1f0
 49a2e0 askRetryMission # fury3 421360, tv 2b280
 49a3f0 showLevelComplete # fury3 4214b0, tv 2b360
-49a730 showLogos # fury3 4221c0, tv 2c270
+49a730 playLogoFilms # fury3 4221c0, tv 2bd00
 49aa90 showOrderInfo # fury3 422490, tv 2c520
 49af80 lowMemoryNoMusic # fury3 4225a0, tv 2c810
 
@@ -227,7 +227,7 @@
 41f510 waitNoKey # tv 2ad10
 41f720 editLine # tv 2ae10
 49a800 screenShot # tv 2c350, fury3 422290
-44c0e0 loadLevel # tv 33070
+44c0e0 loadLevelFiles # tv 33090
 4624c0 readTunnelList # tv 39d50, fury3 43aac0
 49ffb0 clearFrame # tv 42fa0
 484310 initShadeRamps # fury3 443040
@@ -1938,7 +1938,7 @@
 439380 readProductId
 439820 initApplication
 43a2a0 handleMessages
-44bf80 startLevelFile
+44bf80 loadLevel # tv 33070
 44bfe0 showLoadingBar
 44cbe0 saveLevel
 44cec0 startDemo

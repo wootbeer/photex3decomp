@@ -25,9 +25,10 @@ python decomp/tools/match.py                    # compile src/tv, compare every 
 python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a function begins to differ
 ```
 
-`python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]` compiles the same source with Visual C++ 2.2 (in `vc22`: BIN and INCLUDE
+`python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]` compiles `src/fury3` (for Hellbender `src/hellbender`), and
+`src/tv` for the files that are not there, with Visual C++ 2.2 (in `vc22`: BIN and INCLUDE
 of its MSVC20; Wine outside Windows; for
-Hellbender Visual C++ 4.1 in `vc41`) and looks for the functions in that program. `libnames.py` names the library's functions.
+Hellbender Visual C++ 4.1 in `vc41`) and compares the functions and the addresses in them with that program; `--names` adds the names that follow to its `symbols.txt`. `libnames.py` names the library's functions.
 
 `python decomp/tools/matchasm.py` assembles `src/*/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.

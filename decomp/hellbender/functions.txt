@@ -1738,11 +1738,11 @@
 44b930 44b9df   175   - sub_44b930
 44b9e0 44b9f3    19   1 sub_44b9e0
 44ba00 44bf77  1399   1 readLevel
-44bf80 44bfca    74   3 startLevelFile
+44bf80 44bfca    74   3 loadLevel
 44bfd0 44bfdb    11   - sub_44bfd0
 44bfe0 44c0cc   236  10 showLoadingBar
 44c0d0 44c0d1     1   - sub_44c0d0
-44c0e0 44c823  1859   1 loadLevel
+44c0e0 44c823  1859   1 loadLevelFiles
 44c830 44cbd7   935   - writeLevel
 44cbe0 44cbf3    19   - saveLevel
 44cc00 44cd62   354   1 loadDemo
