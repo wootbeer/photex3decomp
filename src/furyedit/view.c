@@ -6,12 +6,12 @@ extern struct { int kind, id; char name[16]; } skyTexture;
 
 void setCockpitView(void)
 {
-    eyeX = ship.at.x - editX;
-    eyeY = ship.at.y - editY;
-    eyeZ = ship.at.z - editZ;
     cameraPitch = ship.pitch;
     cameraBank = ship.bank;
     cameraHeading = ship.heading;
+    eyeX = ship.at.x - editX;
+    eyeY = ship.at.y - editY;
+    eyeZ = ship.at.z - editZ;
 }
 
 /* The camera, viewDistance away from the player */

@@ -29,18 +29,22 @@ import matchwin  # noqa: E402
 import pe  # noqa: E402
 import photex  # noqa: E402
 import res  # noqa: E402
+import winsort  # noqa: E402
 
 # In the order of the program's import table. The first and the third are not in Visual C++: made from the names
 MADE = {'ddraw': 'DDRAW.dll', 'smackw32': 'smackw32.dll'}
 OF_LIBRARY = ['dplaydll', 'dllmain', 'dplayobj']      # these come from a library of their own, between ddraw's and Smacker's
 LIBRARIES = 'ddraw dplay winmm smackw32 uuid'.split()
+# made by an older LIB than 4.1's: it leaves an empty entry of its own in the import table
+DDRAW_TOO = 'DDHAL32_VidMemAlloc DDHAL32_VidMemFree DDInternalLock DDInternalUnlock DSoundHelp DirectDrawCreateClipper'.split()
+OLDER = os.environ.get('OLD','ddraw').split()
 # afx.h and afxcmn.h ask for these themselves, in this order, after LIBCMT and MFC
 ASKED = 'kernel32 user32 gdi32 comdlg32 winspool advapi32 shell32 comctl32'.split()
 WHOLE = 0.95        # so much of a file's code must have a source
 
 
-def tool(work, name, *args):
-    vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc41')))
+def tool(work, name, *args, vc_dir=None):
+    vc_dir = vc_dir or os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc41')))
     if os.name == 'nt':
         env, run, vc = dict(os.environ), [], vc_dir
         env['PATH'] = vc_dir + '\\BIN;' + env['PATH']
@@ -50,7 +54,10 @@ def tool(work, name, *args):
         env.update(WINEDEBUG='-all', WINEPATH=vc + '\\BIN')
         run = ['wine']
     env.update(LIB=vc + '\\LIB;' + vc + '\\MFC\\LIB')
-    r = subprocess.run(run + [os.path.join(vc_dir, 'BIN', name + '.EXE'), *args], cwd=work, env=env,
+    path = os.path.join(vc_dir, 'BIN', name + '.EXE')
+    if os.path.exists(os.path.join(work, name + '.EXE')):
+        path = './%s.EXE' % name                    # the one that winsort.py has made
+    r = subprocess.run(run + [path, *args], cwd=work, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
     return r.stdout.decode('latin1')
 
@@ -393,6 +400,8 @@ def link(verbose, keep, everything):
         with open(work + '/LINK.RSP', 'w') as f:
             f.write('\n'.join([n + '.obj' for n in order if n not in OF_LIBRARY] + ['HELL.RES', '/nologo', '/subsystem:windows', '/incremental:no', '/force', '/opt:noref', '/debug', '/debugtype:cv', *os.environ.get('LINK_FLAGS', '').split(),
                                                              '/map:OURS.MAP', '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
+        if os.name != 'nt':
+            winsort.prepare(work, os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc41'))), tool, b'MSVCRT40', ('MSPDB41.DLL',))
         said = tool(work, 'LINK', '@LINK.RSP')
         if not os.path.exists(work + '/OURS.EXE'):
             sys.exit(said)
@@ -425,9 +434,16 @@ def made_library(work, name, dll, wanted, program):
         if m and (name == 'smackw32') == m[1].startswith('Smack') and (name == 'smackw32' or m[1].startswith('DirectDraw')):
             some.append(m[1] + (m[2] or ''))
     some = sorted(set(some))
+    # the numbers beside the names in the import table are places in DDRAW.DLL's own list: 5 and 7 in the program
+    more = DDRAW_TOO if name == 'ddraw' else []
     with open(work + '/%s.def' % name, 'w') as f:
-        f.write('LIBRARY %s\nEXPORTS\n' % dll + ''.join('  %s%s\n' % (s, ' @%d NONAME' % n if n else '') for s in some for n in [ordinal(program, s) or ordinal(program, '_' + s)]))
-    tool(work, 'LIB', '/nologo', '/machine:ix86', '/def:%s.def' % name, '/out:%s.lib' % name)
+        f.write('LIBRARY %s\nEXPORTS\n' % dll + ''.join('  %s%s\n' % (s, ' @%d NONAME' % n if n else '') for s in some for n in [ordinal(program, s) or ordinal(program, '_' + s)]) +
+                ''.join('  %s\n' % s for s in more))
+    older = os.path.realpath(os.environ.get('VC20_DIR', os.path.join(photex.ROOT, 'vc20')))
+    if name in OLDER and not os.path.isdir(older):
+        print('without Visual C++ 2.0 (vc20/ or VC20_DIR) .idata cannot be the same')
+    tool(work, 'LIB', '/nologo', '/machine:ix86', '/def:%s.def' % name, '/out:%s.lib' % name,
+         vc_dir=older if name in OLDER and os.path.isdir(older) else None)
     plain_imports(os.path.join(work, name + '.lib'))
 
 

@@ -445,7 +445,7 @@ BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPA
 {
     HWND list = GetDlgItem(dialog, LIST);
     struct _finddata_t file;
-    int items[32], kind, i, count, planet;
+    int items[32], kind, i, item, count, planet;
     char name[32];
     long find;
     FILE *f;
@@ -479,7 +479,8 @@ BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPA
             }
             fprintf(f, "%d\n", count);
             for (i = 0; i < count; i++) {
-                SendMessage(list, LB_GETTEXT, items[i], (LPARAM)name);
+                item = items[i];
+                SendMessage(list, LB_GETTEXT, item, (LPARAM)name);
                 fprintf(f, "%s\n", name);
             }
             fclose(f);
@@ -498,7 +499,7 @@ void buildCustomPod(void)
 {
     char base[256], path[256], name[256], title[32], *p;
     FILE *f, *out;
-    int i, j, count;
+    int count, i, j;
 
     if (DialogBox(instance, MAKEINTRESOURCE(175), window, buildCustomPodDialog) != 1)
         return;
@@ -583,8 +584,9 @@ void createLevelFiles(char *name, int kind)
 
     p = strrchr(name, '\\');
     if (p)
-        name = p + 1;
-    strcpy(base, name);
+        strcpy(base, p + 1);
+    else
+        strcpy(base, name);
     p = strchr(base, '.');
     if (p)
         *p = 0;
@@ -854,10 +856,10 @@ void drawCurrentTexture(void)
     vertices[2].texture[1] = 65536;
     vertices[3].texture[0] = 0xff0000;
     vertices[3].texture[1] = 65536;
+    face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
     face.normalZ = -65535;
-    face.count = 4;
     face.distance = 0;
     face.v[0] = 0;
     face.v[1] = 1;
@@ -1200,17 +1202,18 @@ void enemyEditor(void)
     menu = newMenu;
     currentEnemyType = 0;
     time = getTime();
-    if (!enemyTypeCount)
+    if (!enemyTypeCount) {
         if (askAddEnemy())
             currentEnemyType = addEnemyDefinition(currentEnemyType);
-    if (!enemyTypeCount) {
-        briefing = 0;
-        toolMenu = 0;
-        newMenu = LoadMenu(instance, MAKEINTRESOURCE(MAIN_MENU));
-        SetMenu(window, newMenu);
-        DestroyMenu(menu);
-        menu = newMenu;
-        return;
+        if (!enemyTypeCount) {
+            briefing = 0;
+            toolMenu = 0;
+            newMenu = LoadMenu(instance, MAKEINTRESOURCE(MAIN_MENU));
+            SetMenu(window, newMenu);
+            DestroyMenu(menu);
+            menu = newMenu;
+            return;
+        }
     }
     do {
         waitIdle();
@@ -2748,9 +2751,9 @@ void createTunnelShape(int from)
             tunnelSections[i].sideCount = 8;
             break;
         case 15:
+            tunnelSections[i].sideCount = 6;
             start = 0;
             finish = 0x9555;
-            tunnelSections[i].sideCount = 6;
             break;
         }
         tunnelSections[i].startAngle1 = start;
@@ -2787,7 +2790,7 @@ void createTunnelShape(int from)
 void tunnelSegmentEditor(void)
 {
     char s[80];
-    int n, side, info, time, now, key, i, answer, count, from;
+    int n, side, info, time, now, key, i, count, from;
 
     info = 1;
     side = 0;
@@ -2853,8 +2856,8 @@ void tunnelSegmentEditor(void)
         now = getTime();
         frameTime = (now - time) / 18;
         time = now;
-        key = 0;
         gameTime += frameTime;
+        key = 0;
         if (keyWaiting()) {
             key = toupper((char)getKey());
             switch (key) {
@@ -3051,12 +3054,12 @@ void tunnelSegmentEditor(void)
             for (i = 0; i < tunnelLength; i++)
                 computeTunnelSectionPoints(&tunnelSections[i]);
             if (key == 27) {
-                answer = askSaveChanges();
-                if (answer == 1) {
+                i = askSaveChanges();
+                if (i == 1) {
                     removeUnusedTunnelTextures();
                     saveTunnel(currentLevel.files[0], currentLevel.files[3]);
                 }
-                if (answer == 2)
+                if (i == 2)
                     key = 0;
             }
         }
@@ -3109,7 +3112,7 @@ int editEnemies(int canDelete)
     HMENU newMenu;
     int time, strength;
     ENEMYTYPE *t;
-    int answer, i, now;
+    int i, now;
     char s[80];
 
     n = 0;
@@ -3244,12 +3247,12 @@ int editEnemies(int canDelete)
             break;
         }
         if (keys[1]) {
-            answer = askSaveChanges();
-            if (answer == 1) {
+            i = askSaveChanges();
+            if (i == 1) {
                 saveEnemy(currentLevel.files[6]);
                 saveNav(currentLevel.files[7]);
             }
-            keys[1] = answer != 2;
+            keys[1] = i != 2;
         }
     } while (!keys[1]);
     if (keys[1])
@@ -3792,7 +3795,7 @@ void placePowerUps(void)
 void editPowerUps(void)
 {
     char s[80];
-    int n, i, time, now, answer;
+    int n, i, time, now;
 
     briefing = 1;
     time = getTime();
@@ -3876,10 +3879,10 @@ void editPowerUps(void)
                 powerUps[n].kind = 0;
         }
         if (keys[1]) {
-            answer = askSaveChanges();
-            if (answer == 1)
+            i = askSaveChanges();
+            if (i == 1)
                 savePowerUp(currentLevel.files[12]);
-            keys[1] = answer != 2;
+            keys[1] = i != 2;
         }
     } while (!keys[1]);
     waitNoKey();
@@ -4424,11 +4427,11 @@ void makeCityBlock(int x, int z)
     blockTextures[1][4] = 3;
     blockTextures[2][4] = 3;
     blockTextures[3][4] = 3;
-    blockTextures[4][4] = 5;
     blockTextures[4][0] = 4;
     blockTextures[4][1] = 4;
     blockTextures[4][2] = 4;
     blockTextures[4][3] = 4;
+    blockTextures[4][4] = 5;
     if ((x ^ z) & 1) {
         blockTextures[0][0] = 6;
         blockTextures[0][3] = 9;

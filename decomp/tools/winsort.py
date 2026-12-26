@@ -1,6 +1,6 @@
 """A linker that sorts as on Windows, for the use with Wine.
 
-LINK.EXE 2.5 puts the imports in order with qsort() of MSVCRT20.DLL, by the name of the DLL alone. In which order equal elements come out
+LINK.EXE 2.5 (and 3.10 with MSVCRT40.DLL) puts the imports in order with qsort() of MSVCRT20.DLL, by the name of the DLL alone. In which order equal elements come out
 depends on the way the function works, and Wine's works another way than Microsoft's. So here a copy of LINK.EXE takes this one function
 from a DLL made of qsort.c, and everything else from MSVCRT20.DLL as before.
 """
@@ -10,14 +10,14 @@ import struct
 
 import pe
 
-NAME = b'QSORTC20.dll'    # as long as MSVCRT20.dll
+NAME = b'QSORTC20.dll'    # as long as MSVCRT20.dll and MSVCRT40.dll
 
 
-def prepare(work, vc, tool):
+def prepare(work, vc, tool, runtime=b'MSVCRT20', others=('DBI.DLL', 'LINK.ERR')):
     """Puts LINK.EXE and the DLL into the directory work. tool(work, name, arguments...) runs a program of Visual C++"""
     here = os.path.dirname(os.path.abspath(__file__))
     link = pe.PE(shutil.copy(os.path.join(vc, 'BIN', 'LINK.EXE'), work + '/LINK.EXE'))
-    for name in ('DBI.DLL', 'LINK.ERR'):
+    for name in others:
         shutil.copy(os.path.join(vc, 'BIN', name), work)
     shutil.copy(os.path.join(here, 'qsort.c'), work + '/QSORTC20.C')
     said = tool(work, 'CL', '/nologo', '/c', '/O2', 'QSORTC20.C')
@@ -27,13 +27,13 @@ def prepare(work, vc, tool):
         raise SystemExit(said)
     data = open(path, 'rb').read()
     # all names that LINK.EXE takes from any DLL: more do no harm
-    open(path, 'wb').write(forward(data, sorted(link.imports.values())))
-    assert link.data.count(b'MSVCRT20.dll') == 1
-    open(work + '/LINK.EXE', 'wb').write(link.data.replace(b'MSVCRT20.dll', NAME))
+    open(path, 'wb').write(forward(data, sorted(link.imports.values()), runtime))
+    assert link.data.count(runtime + b'.dll') == 1
+    open(work + '/LINK.EXE', 'wb').write(link.data.replace(runtime + b'.dll', NAME))
 
 
-def forward(data, names):
-    """The DLL with the function qsort, with the other names passed on to MSVCRT20.DLL. The new table takes the place of .reloc"""
+def forward(data, names, runtime):
+    """The DLL with the function qsort, with the other names passed on to the runtime. The new table takes the place of .reloc"""
     d = bytearray(data)
     head, = struct.unpack_from('<I', d, 60)
     count, = struct.unpack_from('<H', d, head + 6)
@@ -52,7 +52,7 @@ def forward(data, names):
         places.append(at + len(text))
         text += name + b'\0'
         called.append(code if name == b'qsort' else at + len(text))
-        text += b'' if name == b'qsort' else b'MSVCRT20.' + name + b'\0'
+        text += b'' if name == b'qsort' else runtime + b'.' + name + b'\0'
     new = struct.pack('<2I2H7I', 0, 0, 0, 0, at + len(text), 1, n, n, start + 40, start + 40 + 4 * n, start + 40 + 8 * n)
     new += struct.pack('<%dI%dI%dH' % (n, n, n), *called, *places, *range(n)) + text + NAME + b'\0'
     size = len(new)

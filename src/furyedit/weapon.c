@@ -1350,7 +1350,6 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
     x = n * (1 / 256.0);
     n = to->z - from->z;
     z = n * (1 / 256.0);
-    p->gravity = -0x100000;
     d = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
     t = d / v;
@@ -1358,6 +1357,7 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
+    p->gravity = -0x100000;
     p->vx = v * 256.0;
     p->vz = p->vx;
     s = sine(p->heading);

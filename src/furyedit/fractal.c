@@ -78,7 +78,6 @@ void smoothGround(int width, int depth, int x0, int z0, int times)
 {
     char s[40];
     int i, x, z, height;
-    float *p;
 
     for (i = 0; i < times; i++) {
         drawBox(58, 58, 262, 122, 0, shadesLight[6]);
@@ -88,10 +87,10 @@ void smoothGround(int width, int depth, int x0, int z0, int times)
         flipFrame();
         for (z = 0; z < depth; z++)
             for (x = 0; x < width; x++)
-                p = &fractal[z][x], *p = (fractal[z][x + 1 & 255] + *p) * 0.5f;
+                fractal[z][x] = (fractal[z][x] + fractal[z][x + 1 & 255]) * 0.5f;
         for (z = 0; z < depth; z++)
             for (x = 0; x < width; x++)
-                p = &fractal[z][x], *p = (fractal[z + 1 & 255][x] + *p) * 0.5f;
+                fractal[z][x] = (fractal[z][x] + fractal[z + 1 & 255][x]) * 0.5f;
     }
     for (z = 0; z < depth; z++)
         for (x = 0; x < width; x++) {
@@ -108,8 +107,7 @@ void makeFractalGround(int width, int depth, int x0, int z0)
 {
     float corner, center;
     char s[40];
-    int x, z, times;
-    float *p;
+    int x, z, times, i;     /* one that nothing uses, or the registers are others */
 
     editLine(s, 5, 65, 85, "Seed (0-32767): ");
     if (!strlen(s))
@@ -127,13 +125,9 @@ void makeFractalGround(int width, int depth, int x0, int z0)
     if (!strlen(s))
         return;
     times = atoi(s);
-    for (x = 0; x < width; x++) {
-        p = &fractal[0][x];
-        for (z = 0; z < depth; z++) {
-            *p = 0;
-            p += 256;
-        }
-    }
+    for (x = 0; x < width; x++)
+        for (z = 0; z < depth; z++)
+            fractal[z][x] = 0;
     drawBox(58, 58, 262, 122, 0, shadesLight[6]);
     drawBox(60, 60, 260, 120, 0, shadesLight[6]);
     drawText("Please wait... Fractalizing.", 100, 80);

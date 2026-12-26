@@ -99,10 +99,7 @@ void recolorTexture(char *name, PICTURE *t)
                 y = t->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
-                        unsigned char *q;
-
-                        q = &to[(i + y) * 256 + j + x];
-                        *q = colorMap[*q];
+                        to[(i + y) * 256 + x + j] = colorMap[to[(i + y) * 256 + x + j]];
                     }
             } else
                 for (i = 0; i < 65536; i++)

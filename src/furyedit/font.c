@@ -107,8 +107,8 @@ int allocDepthBuffer(int width, int height)
 /* The frame buffer, the palette and the large letters */
 void initGraphics(void)
 {
-    int i, n, at;
     FILE *f;
+    int i, n, at;
 
     screenWidth = 0;
     screenHeight = 0;
@@ -220,8 +220,8 @@ int drawBigLetter(int c, int x, int y, int shift)
 
     drawLetterEdge(c, x, y);
     if (c >= 32 && c < 128) {
-        width = bigWidths[c];
         p = frameBuffer + (y * screenWidth + x);
+        width = bigWidths[c];
         from = bigFontPictures[c];
         for (y = 0; y < 23; y++) {
             for (i = 0; i < width; i++) {

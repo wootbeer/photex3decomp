@@ -2357,10 +2357,11 @@ void swapNumbers(int *a, int *b)
 /* The list of tunnels of a mission, and how the first and last five sections of each look from outside */
 void loadTunnelList(char *name)
 {
-    int i;
+    FILE *f;
+    int i, j, k;
     LEVEL level;
-    FILE *f = openFile("data", name, "rt");
 
+    f = openFile("data", name, "rt");
     if (!f)
         fatalError("Unable to open tunnel list");
     fscanf(f, "%d\n", &tunnelCount);
@@ -2399,12 +2400,8 @@ void loadTunnelList(char *name)
     }
     mouthTextureCount = 0;
     for (i = 0; i < tunnelCount; i++) {
-        int j;
-
         readTunnel(tunnelFiles[i].sectionFile, tunnelFiles[i].textureFile, 0);
         for (j = 0; j < 5; j++) {
-            int k;
-
             tunnelFiles[i].start[j] = tunnelSections[j];
             tunnelFiles[i].finish[j] = tunnelSections[tunnelLength - j - 1];
             /* the end is seen from the other side */
