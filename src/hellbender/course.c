@@ -157,7 +157,7 @@ void drawCourse(COURSE *c)
 void drawCurve(COURSE *c, ENEMY *e)
 {
     VEC p0, p1, p2, p3, last, p, zero;
-    float x0, x1, x2, x3, y0, y1, y2, y3, z0, z1, z2, z3, a, b, g, d, t;
+    float a, b, g, d, t, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0;
     CAMERA at;
     LINES line;
     COLOR color;
@@ -175,18 +175,18 @@ void drawCurve(COURSE *c, ENEMY *e)
     p1 = pointAhead(e, c, 0);
     p2 = pointAhead(e, c, 1);
     p3 = pointAhead(e, c, 2);
+    t = 0;
     x3 = p3.x;
-    y3 = p3.y;
     x2 = p2.x;
     x1 = p1.x;
     x0 = p0.x;
+    y3 = p3.y;
     y2 = p2.y;
     y1 = p1.y;
     y0 = p0.y;
     z3 = p3.z;
     z2 = p2.z;
     z1 = p1.z;
-    t = 0;
     z0 = p0.z;
     do {
         double t2 = t;
