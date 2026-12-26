@@ -1835,7 +1835,7 @@ void drawCavernRings(int x, int z)
    is none, and a cavern whose ceiling is 0 high is open. Close to them everything is drawn at once */
 void findHoles(void)
 {
-    int x, z, x1, z1, y, found;
+    int x, z, x1, z1, x2, z2, y, found;
     CAMERA camera;
     VEC p;
 
@@ -1863,22 +1863,24 @@ void findHoles(void)
         }
         return;
     }
-    for (z1 = z - 10; z1 <= z + 10; z1++)
-        for (x1 = x - 10; x1 <= x + 10; x1++) {
-            if (!groundSquares[z1 & 127][x1 & 127].height && !groundHolesSeen) {
-                camera.at.x = x1 << 19;
+    for (z2 = z - 10; z2 <= z + 10; z2++)
+        for (x2 = x - 10; x2 <= x + 10; x2++) {
+            int column = x2 & 127, row = z2 & 127;
+
+            if (!groundSquares[row][column].height && !groundHolesSeen) {
+                camera.at.x = x2 << 19;
+                camera.at.z = z2 << 19;
                 camera.at.y = 0;
-                camera.at.z = z1 << 19;
                 setPlace((int *)&camera);
                 worldToView(0, &p);
                 if (!(vertices[0].sx & 0x80000000))
                     groundHolesSeen++;
                 groundHoles++;
             }
-            if (!cavernSquares[z1 & 127][x1 & 127].ceiling && !cavernHolesSeen) {
-                camera.at.x = x1 << 19;
+            if (!cavernSquares[row][column].ceiling && !cavernHolesSeen) {
+                camera.at.x = x2 << 19;
+                camera.at.z = z2 << 19;
                 camera.at.y = 0;
-                camera.at.z = z1 << 19;
                 setPlace((int *)&camera);
                 worldToView(0, &p);
                 if (!(vertices[0].sx & 0x80000000))
