@@ -259,12 +259,12 @@ void loadEnemy(char *name)
         if (j < 1)
             fatalError("Hose enemy crlf");
         enemyTypes[i].description[j - 1] = 0;
-        for (j = 0; j < strlen(names); j++)
-            if ((int)names[j] == ',')
+        for (j = 0; j < strlen(names); j++) {
+            if (names[j] == ',')
                 break;
+        }
         names[j] = 0;
-        j++;
-        strcpy(enemyTypes[i].simpleName, names + j);
+        strcpy(enemyTypes[i].simpleName, &names[j + 1]);
         strcpy(enemyTypes[i].complexName, names);
         enemyTypes[i].unused20 = 0;
     }
@@ -314,9 +314,12 @@ void loadEnemy(char *name)
     }
     fclose(f);
     computeEnemySizes();
-    for (i = 0; i < enemyCount; i++)
-        if (enemyTypes[enemies[i].type].complexModel[0] == 38)
-            enemies[i].health = fillPartHealth(enemies[i].partHealth, enemyTypes[enemies[i].type].complexModel);
+    for (i = 0; i < enemyCount; i++) {
+        ENEMY *e = &enemies[i];
+
+        if (enemyTypes[e->type].complexModel[0] == 38)
+            e->health = fillPartHealth(e->partHealth, enemyTypes[e->type].complexModel);
+    }
     for (i = 0; i < enemyCount; i++)
         resetEnemy(&enemies[i], i);
     for (i = 0; i < enemyTypeCount; i++) {
