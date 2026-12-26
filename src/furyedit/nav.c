@@ -1,8 +1,8 @@
-/* Fury3's nav.c. In the editor there are 40 bytes more, which nothing uses */
+/* Fury3's nav.c. In the editor there are 16 bytes more, which nothing uses */
 #include "game.h"
 #define GOAL_MOD(goal) ((char *)(goal)->list)
 
-int unusedNav[10] = { 0 };
+int unusedNav[4] = { 0 };
 BOX jumpPointBox;
 int *jumpPointModel;
 

@@ -360,7 +360,8 @@ def link_editor(verbose, keep):
     """Without a table of jumps and without free room, and functions that nothing calls are left out"""
     photex.game = 'furyedit'
     program, work = matchwin.Program(), tempfile.mkdtemp()
-    order = [l.split()[1] for l in open(photex.here('objects.txt')) if l[0] != '#' or l.startswith('# globals ')]
+    # a file that no function is left of stands there with a # instead of an address
+    order = [l.split()[1] for l in open(photex.here('objects.txt')) if re.match(r'([0-9a-f]{6}|#) \w+ +(-|[0-9a-f]{6}) ', l)]
     order = [n for n in order if n != 'library']
     try:
         later, said = set(), ''

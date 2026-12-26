@@ -2,6 +2,7 @@
    open, save and begin a level, and the ones that start Fury3 with other levels */
 #include "win.h"
 #include <windowsx.h>
+#include <mmsystem.h>
 #include <commdlg.h>
 #include <io.h>
 #include <string.h>
@@ -10,6 +11,8 @@
 #define EXPLORER_NOTIFY 0x4e
 #define EXPLORER_READY (-601)
 #define EXPLORER_STYLE 0x80000
+/* The page of the help file on the registration, and on the strategy */
+#define HELP_REGISTRATION 900
 #define HELP_STRATEGY 16000
 
 extern HWND window;
@@ -19,10 +22,22 @@ extern int answer;
 extern int pressedKey;
 
 /* What the help file calls its pages by */
-enum { HELP_MORE = 18000, HELP_COLORS = 19000 };
+enum { HELP_PILOT = 900, HELP_GAME = 2000, HELP_GRAPHICS = 3000, HELP_SOUND = 4000, HELP_ADVANCED_SOUND = 5000, HELP_CONTROL = 7000,
+    HELP_JOYSTICK = 8000, HELP_KEYBOARD = 9000, HELP_CHANGE_BUTTON = 12000, HELP_CHANGE_KEY = 13000, HELP_MORE = 18000,
+    HELP_COLORS = 19000 };
 /* The numbers of the dialogs and of what is in them */
-enum { HELP_BUTTON = 1007, SKIP_CHECK = 1021, ITEM_LIST = 1013 };
+enum { DEFAULT_BUTTON = 1015, HELP_BUTTON = 1007, CHANGE_BUTTON = 3, SKIP_CHECK = 1021, FUNCTION_TEXT = 1016, SETTING_LIST = 1013,
+    ITEM_LIST = 1013 };
 enum { ABOUT_MAKERS_DIALOG = 153, MAKERS_BUTTON = 1019, OWNER_TEXT = 1064 };
+enum { ADVANCED_SOUND_DIALOG = 136, SIZE_COMBO = 1017, COUNT_COMBO = 1018, BOARD_TEXT = 1020, TEST_BUTTON = 1019, STANDARD_BUTTON = 1062,
+    JOHN_COTE_BUTTON = 1063 };
+enum { SOUND_CHECK = 1000, SOUND_COMBO, MUSIC_CHECK, MUSIC_COMBO, FORMAT_COMBO = 1005, ADVANCED_BUTTON = 1019 };
+enum { VIDEO_CHECK = 1001, BRIEFING_CHECK, DEMO_CHECK };
+enum { QUALITY_COMBO = 1006, SHADOW_COMBO = 1008, TEXTURE_COMBO, SKY_CHECK, DEBRIS_COMBO = 1017 };
+enum { KEY_DIALOG = 134, BUTTON_DIALOG = 135, KEY_COMBO = 1017 };
+enum { CENTER_DIALOG = 147, EXTREMES_DIALOG, MIN_THROTTLE_DIALOG, MAX_THROTTLE_DIALOG };
+enum { KEYBOARD_DIALOG = 105, JOYSTICK_DIALOG, KEYBOARD_BUTTON = 1008, JOYSTICK_BUTTON, CALIBRATE_BUTTON, CONTROL_COMBO = 1012,
+    LEVEL_CHECK = 1059 };
 enum { SAVE_DIALOG = 173, NO_BUTTON = 1068 };
 enum { NEW_LEVEL_DIALOG = 174, FRACTAL_RADIO = 1069, COPY_RADIO, FLAT_RADIO };
 enum { PLAY_DIALOG = 185, PODS_DIALOG, SPECIAL_BUTTON = 1071, CUSTOM_BUTTON, ORIGINAL_BUTTON };
@@ -30,11 +45,11 @@ enum { PLAY_DIALOG = 185, PODS_DIALOG, SPECIAL_BUTTON = 1071, CUSTOM_BUTTON, ORI
 static char unusedMenu0[256], saveDirectory[256], productOwner[256], productCompany[256], productId[256];
 static char unusedMenu1[256], unusedMenu2[256], chosenFileName[256], oldFileName[256];
 /* The room of something that the program no longer uses; it is of this file or of one of the next, up to level.c */
-static char unusedMenu4[17016];
+static char unusedMenu4[17008];
 char dataDirectory[256];
 unsigned char *groundHeights, *groundTextures;
 char keyLines[10][40], buttonLines[4][40];
-int oldBufferSize, oldWaveBlocks, oldTextureResolution, oldAirShadow;
+int oldBufferSize, oldWaveBlocks;
 int changedKey, newKey, changedButton, newButton, answer;
 int newUpKey, newDownKey, newLeftKey, newRightKey, newFireKey, newWeaponKey, newThrotUp, newThrotDown, newRollLeftKey, newRollRightKey;
 int newButtonFire, newButtonWeapon, newButtonThrottleUp, newButtonThrottleDown;
@@ -47,8 +62,9 @@ enum { MENU_HELP = 32775, MENU_USE_HELP, MENU_QUICK_HELP, MENU_STRATEGY = 32779,
     MENU_DELETE_TUNNEL, MENU_MOVE_TUNNEL, MENU_EDIT_TUNNEL, MENU_ADD_NAV, MENU_DELETE_NAV, MENU_INSERT_NAV, MENU_MOVE_NAV, MENU_SWITCH_NAV,
     MENU_NAV_MAP, MENU_PLAY, MENU_FULL_SCREEN = 40005, MENU_PAUSE = 40018, MENU_COPY = 57634, MENU_CUT, MENU_PASTE = 57637,
     MENU_UNDO = 57643, MENU_ABOUT = 57664, MENU_EXIT };
-enum { ABOUT_DIALOG = 100, QUICK_HELP_DIALOG = 139, WORDS_DIALOG = 144, SCORES_DIALOG = 151, COLORS_DIALOG = 154 };
-enum { WORDS_EDIT = 1022 };
+enum { ABOUT_DIALOG = 100, SOUND_DIALOG, GAME_DIALOG, GRAPHICS_DIALOG, CONTROL_DIALOG, QUICK_HELP_DIALOG = 139, PILOT_DIALOG = 141,
+    END_DIALOG = 143, WORDS_DIALOG, MISSION_DIALOG, RETRY_DIALOG, SCORES_DIALOG = 151, PAUSE_DIALOG, COLORS_DIALOG = 154 };
+enum { MISSION_COMBO = 1017, DIFFICULTY_COMBO = 1017, WORDS_EDIT = 1022, CALL_SIGN_EDIT };
 /* What the title screen is asked to do, and what is done instead of it */
 enum { ENDING = -1, NOTHING, NEW_LEVEL, OPEN_LEVEL, EDITING, USING_TOOL };
 
@@ -85,6 +101,8 @@ char *controls[4] = { "Keyboard", "Gamepad", "Joystick", "Joystick with Throttle
 char *difficulties[4] = { "Easy", "Normal", "Hard", "Furious" };
 unsigned char *titlePicture = 0;
 char openFileName[256], saveFileName[256];
+char **choiceList;
+int choiceCount, chosenMission;
 
 /* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
 int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
@@ -210,6 +228,80 @@ void stopDisplayDib(void)
         toggleFullScreenMode();
 }
 
+void setComboBox(HWND combo, int item)
+{
+    SendMessage(combo, CB_SETCURSEL, item, 0);
+}
+
+void fillCombo(HWND combo, int chosen, int count, char *items[], int number)
+{
+    int i, place;
+
+    for (i = 0; i < count; i++) {
+        place = SendMessage(combo, CB_ADDSTRING, 0, (LPARAM)items[i]);
+        SendMessage(combo, CB_SETITEMDATA, place, number + i);
+    }
+    SendMessage(combo, CB_SETCURSEL, chosen, 0);
+}
+
+int getComboItem(HWND combo)
+{
+    return SendMessage(combo, CB_GETCURSEL, 0, 0);
+}
+
+void fillList(HWND list, int chosen, int count, char *items[], int number)
+{
+    int i, place;
+
+    for (i = 0; i < count; i++) {
+        place = SendMessage(list, LB_ADDSTRING, 0, (LPARAM)items[i]);
+        SendMessage(list, LB_SETITEMDATA, place, number + i);
+    }
+    SendMessage(list, LB_SETCURSEL, chosen, 0);
+}
+
+void replaceListItem(HWND list, int item, char *s)
+{
+    SendMessage(list, LB_DELETESTRING, item, 0);
+    SendMessage(list, LB_INSERTSTRING, item, (LPARAM)s);
+    SendMessage(list, LB_SETCURSEL, item, 0);
+}
+
+int getListItem(HWND list)
+{
+    return SendMessage(list, LB_GETCURSEL, 0, 0);
+}
+
+static void drawDialogBitmap(HDC dc, HBITMAP bitmap, int x, int y)
+{
+    BITMAP b;
+    HDC memory;
+    POINT size, from;
+
+    memory = CreateCompatibleDC(dc);
+    SelectObject(memory, bitmap);
+    SetMapMode(memory, GetMapMode(dc));
+    GetObject(bitmap, sizeof(BITMAP), &b);
+    size.x = b.bmWidth;
+    size.y = b.bmHeight;
+    DPtoLP(dc, &size, 1);
+    from.x = 0;
+    from.y = 0;
+    DPtoLP(memory, &from, 1);
+    BitBlt(dc, x, y, size.x, size.y, memory, from.x, from.y, SRCCOPY);
+    DeleteDC(memory);
+}
+
+void paintDialogBitmap(HWND dialog, HBITMAP bitmap, int x, int y)
+{
+    PAINTSTRUCT paint;
+    HDC dc;
+
+    dc = BeginPaint(dialog, &paint);
+    drawDialogBitmap(dc, bitmap, x, y);
+    EndPaint(dialog, &paint);
+}
+
 UINT CALLBACK fileDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_INITDIALOG) {
@@ -285,6 +377,68 @@ void askOpenLevel(void)
     getSavedFileName(&o);
     if (!GetOpenFileName(&o))
         openFileName[0] = 0;
+}
+
+int askSaveFile(void)
+{
+    OPENFILENAME o;
+    FILE *f;
+
+    memset(&o, 0, sizeof(o));
+    o.lStructSize = sizeof(o);
+    o.hwndOwner = window;
+    o.hInstance = instance;
+    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
+    o.nFilterIndex = 1;
+    strcpy(oldFileName, saveFileName);
+    o.lpstrFile = saveFileName;
+    o.nMaxFile = 256;
+    sprintf(dataDirectory, "%s\\data", programDirectory);
+    o.lpstrInitialDir = dataDirectory;
+    o.lpstrTitle = "Save Game";
+    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+    o.lpstrDefExt = "fff";
+    if (windowsVersion < 0x400)
+        o.lpfnHook = fileDialogHook;
+    else {
+        o.lpfnHook = explorerDialogHook;
+        o.Flags |= EXPLORER_STYLE;
+    }
+    getSavedFileName(&o);
+    if (!GetSaveFileName(&o)) {
+        if (CommDlgExtendedError())
+            MessageBox(window, "Invalid filename!", programName, MB_ICONEXCLAMATION);
+        strcpy(saveFileName, oldFileName);
+        return 0;
+    }
+    f = fopen(saveFileName, "wb");
+    if (!f) {
+        MessageBox(window, "Invalid filename!", programName, MB_ICONEXCLAMATION);
+        saveFileName[0] = 0;
+        strcpy(saveFileName, oldFileName);
+        return 0;
+    }
+    fclose(f);
+    return 1;
+}
+
+/* Asks for the file's name only if there is none yet */
+int saveGameAs(void)
+{
+    int saved;
+
+    if (!saveFileName[0]) {
+        int full;
+
+        full = fullScreen;
+        if (full)
+            toggleFullScreenMode();
+        saved = askSaveFile();
+        if (full)
+            toggleFullScreenMode();
+        return saved;
+    }
+    return 1;
 }
 
 BOOL CALLBACK saveChangesDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
@@ -734,6 +888,721 @@ BOOL CALLBACK dialogAbout(HWND dialog, UINT message, WPARAM wParam, LPARAM lPara
     return FALSE;
 }
 
+BOOL CALLBACK dialogSoundAdvanced(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    char s[256];
+    HWND sizes, counts;
+    int command, size;
+
+    sizes = GetDlgItem(dialog, SIZE_COMBO);
+    counts = GetDlgItem(dialog, COUNT_COMBO);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        fillCombo(sizes, (stereoBufferSize - 1024) / 256, 16, bufferSizes, 100);
+        fillCombo(counts, waveBlocks - 1, 8, bufferCounts, 200);
+        sprintf(s, "%s", soundBoardName);
+        SetDlgItemText(dialog, BOARD_TEXT, s);
+        oldBufferSize = stereoBufferSize;
+        oldWaveBlocks = waveBlocks;
+        return TRUE;
+    case WM_COMMAND:
+        command = LOWORD(wParam);
+        switch (command) {
+        case IDCANCEL:
+            setSoundBuffers(oldBufferSize / 2, oldBufferSize, oldWaveBlocks);
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_ADVANCED_SOUND);
+            return TRUE;
+        case TEST_BUTTON:
+            soundFlag = 1;
+            musicFlag = 1;
+        case IDOK:
+        case JOHN_COTE_BUTTON:
+            size = atoi(bufferSizes[getComboItem(sizes)]);
+            setSoundBuffers(size / 2, size, getComboItem(counts) + 1);
+            if (command == JOHN_COTE_BUTTON)
+                writeSoundSettings(1);
+            startMusic();
+            if (command == IDOK)
+                EndDialog(dialog, 0);
+            break;
+        case STANDARD_BUTTON:
+            readSoundSettings(1);
+            setComboBox(sizes, (stereoBufferSize - 1024) / 256);
+            setComboBox(counts, waveBlocks - 1);
+            setSoundBuffers(stereoBufferSize / 2, stereoBufferSize, waveBlocks);
+            break;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogSoundOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND sound, music, format;
+
+    sound = GetDlgItem(dialog, SOUND_COMBO);
+    music = GetDlgItem(dialog, MUSIC_COMBO);
+    format = GetDlgItem(dialog, FORMAT_COMBO);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        CheckDlgButton(dialog, SOUND_CHECK, soundFlag);
+        CheckDlgButton(dialog, MUSIC_CHECK, musicFlag);
+        fillCombo(sound, soundVolume / 16384 - 1, 4, volumes, 100);
+        fillCombo(music, musicVolume / 16384 - 1, 4, volumes, 200);
+        fillCombo(format, stereoFlag, 3, formats, 300);
+        if (!stereoBoard)
+            EnableWindow(format, FALSE);
+        else
+            EnableWindow(format, TRUE);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            soundFlag = IsDlgButtonChecked(dialog, SOUND_CHECK);
+            musicFlag = IsDlgButtonChecked(dialog, MUSIC_CHECK);
+            soundVolume = (getComboItem(sound) + 1) * 16384;
+            musicVolume = (getComboItem(music) + 1) * 16384;
+            stereoFlag = getComboItem(format);
+            restartSound();
+            if (soundFlag || musicFlag)
+                if (!levelRunning || frameTime)
+                    startMusic();
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_SOUND);
+            return TRUE;
+        case ADVANCED_BUTTON:
+            DialogBox(instance, MAKEINTRESOURCE(ADVANCED_SOUND_DIALOG), dialog, dialogSoundAdvanced);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogGameOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        CheckDlgButton(dialog, BRIEFING_CHECK, briefingFlag);
+        CheckDlgButton(dialog, VIDEO_CHECK, cinemaFlag);
+        CheckDlgButton(dialog, DEMO_CHECK, showDemoFlag);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            briefingFlag = IsDlgButtonChecked(dialog, BRIEFING_CHECK);
+            cinemaFlag = IsDlgButtonChecked(dialog, VIDEO_CHECK);
+            showDemoFlag = IsDlgButtonChecked(dialog, DEMO_CHECK);
+            break;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_GAME);
+            return TRUE;
+        case IDCANCEL:
+            break;
+        default:
+            return FALSE;
+        }
+        EndDialog(dialog, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogGraphicsOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    static int oldTextureResolution, oldAirShadow;
+    HWND shadows, quality, textures, debris;
+
+    shadows = GetDlgItem(dialog, SHADOW_COMBO);
+    quality = GetDlgItem(dialog, QUALITY_COMBO);
+    textures = GetDlgItem(dialog, TEXTURE_COMBO);
+    debris = GetDlgItem(dialog, DEBRIS_COMBO);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        CheckDlgButton(dialog, SKY_CHECK, skyTextureFlag);
+        fillCombo(shadows, airShadowFlag, 3, shadowDetails, 100);
+        fillCombo(quality, perspectiveFlag, 2, imageQualities, 200);
+        fillCombo(textures, textureResolution, 2, textureDetails, 300);
+        fillCombo(debris, partsFlag, 3, debrisAmounts, 400);
+        oldTextureResolution = textureResolution;
+        oldAirShadow = airShadowFlag;
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            skyTextureFlag = IsDlgButtonChecked(dialog, SKY_CHECK);
+            airShadowFlag = getComboItem(shadows);
+            perspectiveFlag = getComboItem(quality);
+            textureResolution = getComboItem(textures);
+            partsFlag = getComboItem(debris);
+            if (oldTextureResolution != textureResolution || oldAirShadow != airShadowFlag) {
+                killTexture();
+                initTexture();
+                if (levelRunning)
+                    loadSky(currentLevel.files[4], currentLevel.files[5]);
+            }
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_GRAPHICS);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogChangeKeySetting(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND combo;
+    int i, chosen, place;
+
+    combo = GetDlgItem(dialog, KEY_COMBO);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        SetDlgItemText(dialog, FUNCTION_TEXT, keyFunctions[changedKey]);
+        for (i = 0; i < 59; i++) {
+            place = SendMessage(combo, CB_ADDSTRING, 0, (LPARAM)keyNames[keyOrder[i] - 1]);
+            SendMessage(combo, CB_SETITEMDATA, place, i + 300);
+        }
+        chosen = -1;
+        for (i = 0; i < 59; i++)
+            if (keyOrder[i] == newKey) {
+                chosen = i;
+                break;
+            }
+        if (chosen == -1)
+            fatalError("Bad key index");
+        SendMessage(combo, CB_SETCURSEL, chosen, 0);
+        newKey = 0;
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            newKey = keyOrder[getComboItem(combo)];
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_CHANGE_KEY);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+void describeKey(void)
+{
+    int i;
+
+    for (i = 0; i < 10; i++)
+        sprintf(keyLines[i], "%s : %s", keyFunctions[i], keyNames[*newKeys[i] - 1]);
+}
+
+BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND list;
+    int i, j, same;
+
+    list = GetDlgItem(dialog, SETTING_LIST);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        newUpKey = upKey;
+        newDownKey = downKey;
+        newLeftKey = leftKey;
+        newRightKey = rightKey;
+        newFireKey = fireKey;
+        newWeaponKey = weaponKey;
+        newThrotUp = throttleUpKey;
+        newThrotDown = throttleDownKey;
+        newRollLeftKey = rollLeftKey;
+        newRollRightKey = rollRightKey;
+        describeKey();
+        fillList(list, 0, 10, keyList, 30000);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            upKey = newUpKey;
+            downKey = newDownKey;
+            leftKey = newLeftKey;
+            rightKey = newRightKey;
+            fireKey = newFireKey;
+            weaponKey = newWeaponKey;
+            throttleUpKey = newThrotUp;
+            throttleDownKey = newThrotDown;
+            rollLeftKey = newRollLeftKey;
+            rollRightKey = newRollRightKey;
+            same = 0;
+            settingsChanged = 1;
+            for (i = 0; i < 9; i++)
+                for (j = i + 1; j < 10; j++)
+                    if (*newKeys[j] == *newKeys[i])
+                        same++;
+            if (same)
+                MessageBox(dialog, "Warning!  There are duplicate key settings in this list. This may cause unpredictable key behavior.",
+                    programName, MB_ICONEXCLAMATION);
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        case CHANGE_BUTTON:
+            i = getListItem(list);
+            if (i >= 0 && i < 10) {
+                changedKey = i;
+                newKey = *newKeys[i];
+                DialogBox(instance, MAKEINTRESOURCE(KEY_DIALOG), dialog, dialogChangeKeySetting);
+                if (newKey) {
+                    *newKeys[i] = newKey;
+                    describeKey();
+                    replaceListItem(list, i, keyLines[i]);
+                }
+                return TRUE;
+            }
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_KEYBOARD);
+            return TRUE;
+        case DEFAULT_BUTTON:
+            if (askRestoreDefaults(dialog)) {
+                newWeaponKey = 33;
+                newFireKey = 57;
+                newLeftKey = 75;
+                newRightKey = 77;
+                newUpKey = 72;
+                newDownKey = 80;
+                newRollLeftKey = 71;
+                newRollRightKey = 73;
+                newThrotUp = 30;
+                newThrotDown = 44;
+                describeKey();
+                for (i = 0; i < 10; i++)
+                    replaceListItem(list, i, keyLines[i]);
+            }
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+int askRestoreDefaults(HWND dialog)
+{
+    return MessageBox(dialog, "Restore these settings to their default values?", programName, MB_OKCANCEL | MB_ICONQUESTION) == IDOK;
+}
+
+BOOL CALLBACK changeButtonDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    readJoystick();
+    switch (joystickButtons) {
+    case 1:
+    case 2:
+    case 4:
+    case 8:
+        newButton = joystickButtons;
+        KillTimer(dialog, 1);
+        answer = 1;
+        EndDialog(dialog, 0);
+        break;
+    }
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        SetTimer(dialog, 1, 100, 0);
+        newButton = -1;
+        while (joystickButtons)
+            readJoystick();
+        SetDlgItemText(dialog, FUNCTION_TEXT, buttonFunctions[changedButton]);
+        answer = 0;
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+        case IDCANCEL:
+            KillTimer(dialog, 1);
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_CHANGE_BUTTON);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+void describeButton(void)
+{
+    int i;
+
+    for (i = 0; i < 4; i++)
+        sprintf(buttonLines[i], "%s : %s", buttonFunctions[i], buttonNames[*newButtons[i]]);
+}
+
+BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND list;
+    int i, j, count, same;
+
+    list = GetDlgItem(dialog, SETTING_LIST);
+    count = joystickActive == 3 ? 2 : 4;
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        newButtonFire = buttonFire;
+        newButtonWeapon = buttonWeapon;
+        newButtonThrottleUp = buttonThrottleUp;
+        newButtonThrottleDown = buttonThrottleDown;
+        describeButton();
+        fillList(list, 0, count, buttonList, 30001);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            buttonFire = newButtonFire;
+            buttonWeapon = newButtonWeapon;
+            buttonThrottleUp = newButtonThrottleUp;
+            buttonThrottleDown = newButtonThrottleDown;
+            same = 0;
+            settingsChanged = 1;
+            for (i = 0; i < 3; i++)
+                for (j = i + 1; j < 4; j++)
+                    if (*newButtons[j] == *newButtons[i])
+                        same++;
+            if (same)
+                MessageBox(dialog, "Warning!  There are duplicate button settings in this list. This may cause unpredictable button behavior.",
+                    programName, MB_ICONEXCLAMATION);
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        case CHANGE_BUTTON:
+            i = getListItem(list);
+            if (i >= 0 && i < count) {
+                changedButton = i;
+                DialogBox(instance, MAKEINTRESOURCE(BUTTON_DIALOG), dialog, changeButtonDialog);
+                if (answer) {
+                    *newButtons[i] = newButton;
+                    describeButton();
+                    replaceListItem(list, i, buttonLines[i]);
+                }
+                return TRUE;
+            }
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_JOYSTICK);
+            return TRUE;
+        case DEFAULT_BUTTON:
+            if (askRestoreDefaults(dialog)) {
+                newButtonFire = 1;
+                newButtonWeapon = 2;
+                newButtonThrottleUp = 8;
+                newButtonThrottleDown = 4;
+                describeButton();
+                for (i = 0; i < count; i++)
+                    replaceListItem(list, i, buttonLines[i]);
+            }
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogCalibrateCenter(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    readJoystick();
+    if (joystickButtons) {
+        xcenter = joystickX;
+        ycenter = joystickY;
+        answer = 1;
+        KillTimer(dialog, 1);
+        EndDialog(dialog, 0);
+        return TRUE;
+    }
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        while (joystickButtons)
+            readJoystick();
+        answer = 0;
+        SetTimer(dialog, 1, 100, 0);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+        case IDCANCEL:
+            KillTimer(dialog, 1);
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogCalibrateMove(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    readJoystick();
+    if (joystickX < xStickMin)
+        xStickMin = joystickX;
+    if (joystickX > xStickMax)
+        xStickMax = joystickX;
+    if (joystickY < yStickMin)
+        yStickMin = joystickY;
+    if (joystickY > yStickMax)
+        yStickMax = joystickY;
+    if (joystickButtons) {
+        answer = 1;
+        KillTimer(dialog, 1);
+        EndDialog(dialog, 0);
+        return TRUE;
+    }
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        while (joystickButtons) {
+            readJoystick();
+            waitIdle();
+        }
+        xStickMax = 0;
+        yStickMax = 0;
+        xStickMin = 65535;
+        yStickMin = 65535;
+        answer = 0;
+        SetTimer(dialog, 1, 100, 0);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+        case IDCANCEL:
+            KillTimer(dialog, 1);
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogCalibrateThrotMin(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    readJoystick();
+    if (joystickButtons) {
+        throttleMin = joystickThrottle;
+        answer = 1;
+        KillTimer(dialog, 1);
+        EndDialog(dialog, 0);
+        return TRUE;
+    }
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        while (joystickButtons) {
+            readJoystick();
+            waitIdle();
+        }
+        answer = 0;
+        SetTimer(dialog, 1, 100, 0);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+        case IDCANCEL:
+            KillTimer(dialog, 1);
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+BOOL CALLBACK dialogCalibrateThrotMax(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    readJoystick();
+    if (joystickButtons) {
+        throttleMax = joystickThrottle;
+        answer = 1;
+        KillTimer(dialog, 1);
+        EndDialog(dialog, 0);
+        return TRUE;
+    }
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        while (joystickButtons) {
+            readJoystick();
+            waitIdle();
+        }
+        answer = 0;
+        SetTimer(dialog, 1, 100, 0);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+        case IDCANCEL:
+            KillTimer(dialog, 1);
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+/* Windows 95 does it itself; in Windows 3.1 four dialogs ask for it */
+int calibrateWindowsJoystick(HWND dialog)
+{
+    HINSTANCE library;
+    FARPROC show;
+
+    if (windowsVersion >= 0x400) {
+        library = LoadLibrary("joy.cpl");
+        if (library) {
+            show = GetProcAddress(library, "ShowJoyCPL");
+            if (show) {
+                ((void (WINAPI *)(HWND))show)(0);
+                freeNotebookStick();
+                findJoystickCalls();
+                return 1;
+            }
+        }
+    }
+    DialogBox(instance, MAKEINTRESOURCE(CENTER_DIALOG), dialog, dialogCalibrateCenter);
+    if (!answer) {
+        joystickActive = 0;
+        return 0;
+    }
+    DialogBox(instance, MAKEINTRESOURCE(EXTREMES_DIALOG), dialog, dialogCalibrateMove);
+    if (!answer) {
+        joystickActive = 0;
+        return 0;
+    }
+    if (joystickActive == 3) {
+        DialogBox(instance, MAKEINTRESOURCE(MIN_THROTTLE_DIALOG), dialog, dialogCalibrateThrotMin);
+        if (!answer) {
+            joystickActive = 0;
+            return 0;
+        }
+        DialogBox(instance, MAKEINTRESOURCE(MAX_THROTTLE_DIALOG), dialog, dialogCalibrateThrotMax);
+        if (!answer) {
+            joystickActive = 0;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND combo, customize, calibrate;
+    int count;
+
+    combo = GetDlgItem(dialog, CONTROL_COMBO);
+    calibrate = GetDlgItem(dialog, CALIBRATE_BUTTON);
+    customize = GetDlgItem(dialog, JOYSTICK_BUTTON);
+    EnableWindow(combo, TRUE);
+    if (getComboItem(combo))
+        EnableWindow(calibrate, TRUE);
+    else
+        EnableWindow(calibrate, FALSE);
+    if (joystickActive && getComboItem(combo))
+        EnableWindow(customize, TRUE);
+    else
+        EnableWindow(customize, FALSE);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        count = 4;
+        if (windowsVersion != 0x300 && !joyGetNumDevs()) {
+            count = 1;
+            joystickActive = 0;
+            EnableWindow(combo, FALSE);
+        }
+        fillCombo(combo, joystickActive, count, controls, 30000);
+        CheckDlgButton(dialog, LEVEL_CHECK, autoLevel);
+        settingsChanged = 0;
+        freeNotebookStick();
+        findJoystickCalls();
+        SetFocus(GetDlgItem(dialog, IDOK));
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            joystickActive = getComboItem(combo);
+            autoLevel = IsDlgButtonChecked(dialog, LEVEL_CHECK);
+            if (windowsVersion >= 0x400) {
+                freeNotebookStick();
+                findJoystickCalls();
+            }
+            if (joystickActive >= 3) {
+                if (throttleMax == throttleMin) {
+                    joystickActive = 2;
+                    MessageBox(dialog, "Cannot detect throttle.  Turning throttle off. Try again and click Calibrate after selecting "
+                        "Joystick with Throttle.", programName, MB_ICONEXCLAMATION);
+                }
+                if (joystickActive && (xStickMax == xStickMin || yStickMax == yStickMin))
+                    joystickActive = 0;
+            } else if (joystickActive && (xStickMax == xStickMin || yStickMax == yStickMin)) {
+                joystickActive = 0;
+                MessageBox(dialog, "Cannot detect joystick, setting keyboard control. Try again and click Calibrate after selecting "
+                    "Joystick.", programName, MB_ICONEXCLAMATION);
+            }
+            if (!joystickActive) {
+                throttleMin = 0;
+                throttleMax = 0;
+                xStickMin = 0;
+                xStickMax = 0;
+                yStickMin = 0;
+                yStickMax = 0;
+            }
+            writeIni();
+            EndDialog(dialog, 0);
+            return TRUE;
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_CONTROL);
+            return TRUE;
+        case KEYBOARD_BUTTON:
+            DialogBox(instance, MAKEINTRESOURCE(KEYBOARD_DIALOG), dialog, dialogCustomizeKeyboard);
+            if (settingsChanged)
+                SetDlgItemText(dialog, IDCANCEL, "Close");
+            return TRUE;
+        case JOYSTICK_BUTTON:
+            DialogBox(instance, MAKEINTRESOURCE(JOYSTICK_DIALOG), dialog, dialogCustomizeJoystick);
+            if (settingsChanged)
+                SetDlgItemText(dialog, IDCANCEL, "Close");
+            return TRUE;
+        case CALIBRATE_BUTTON:
+            joystickActive = getComboItem(combo);
+            if (!calibrateWindowsJoystick(dialog)) {
+                joystickActive = 0;
+                setComboBox(combo, 0);
+            }
+            SetFocus(dialog);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
 BOOL CALLBACK highScoresDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     char s[256];
@@ -1163,6 +2032,126 @@ long AppCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
+BOOL CALLBACK dialogSelectMission(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND combo;
+
+    combo = GetDlgItem(dialog, MISSION_COMBO);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        chosenMission = 0;
+        fillCombo(combo, 0, choiceCount, choiceList, 100);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            chosenMission = getComboItem(combo);
+            EndDialog(dialog, 0);
+            return TRUE;
+        case IDCANCEL:
+            chosenMission = -1;
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+int askMission(int count, char *missions[])
+{
+    choiceCount = count;
+    choiceList = missions;
+    DialogBox(instance, MAKEINTRESOURCE(MISSION_DIALOG), window, dialogSelectMission);
+    return chosenMission;
+}
+
+BOOL CALLBACK registrationDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    HWND combo, edit;
+
+    combo = GetDlgItem(dialog, DIFFICULTY_COMBO);
+    edit = GetDlgItem(dialog, CALL_SIGN_EDIT);
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        answer = 0;
+        pilotName[0] = 0;
+        callSign[0] = 0;
+        difficulty = 1;
+        fillCombo(combo, 1, 4, difficulties, 100);
+        SetDlgItemText(dialog, CALL_SIGN_EDIT, "Councilor");
+        SendMessage(edit, EM_LIMITTEXT, 9, 0);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            answer = 1;
+            sprintf(pilotName, "Councilor");
+            GetDlgItemText(dialog, CALL_SIGN_EDIT, callSign, 19);
+            difficulty = getComboItem(combo);
+            EndDialog(dialog, 0);
+            return TRUE;
+        case IDCANCEL:
+            answer = 0;
+            EndDialog(dialog, 0);
+            return TRUE;
+        case HELP_BUTTON:
+            WinHelp(window, helpFile, HELP_CONTEXT, HELP_REGISTRATION);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+int askPilot(void)
+{
+    int full;
+
+    full = fullScreen;
+    if (full)
+        toggleFullScreenMode();
+    DialogBox(instance, MAKEINTRESOURCE(PILOT_DIALOG), window, registrationDialog);
+    if (!strlen(pilotName))
+        strcpy(pilotName, "");
+    if (!strlen(callSign))
+        strcpy(callSign, "Councilor");
+    if (full)
+        toggleFullScreenMode();
+    return answer;
+}
+
+BOOL CALLBACK dialogEndGame(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        answer = 0;
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            answer = 1;
+            EndDialog(dialog, 0);
+            return TRUE;
+        case IDCANCEL:
+            answer = 0;
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+int askEndGame(void)
+{
+    DialogBox(instance, MAKEINTRESOURCE(END_DIALOG), window, dialogEndGame);
+    return answer;
+}
+
 BOOL CALLBACK dialogWordsOfWisdom(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND edit;
@@ -1202,10 +2191,70 @@ void getWordsOfWisdom(void)
     saveHighScoreList();
 }
 
+BOOL CALLBACK dialogGameOver(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        answer = 0;
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+            answer = 1;
+            EndDialog(dialog, 0);
+            return TRUE;
+        case IDCANCEL:
+            answer = 0;
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+int askRetry(void)
+{
+    DialogBox(instance, MAKEINTRESOURCE(RETRY_DIALOG), window, dialogGameOver);
+    if (answer) {
+        totalAir = 0;
+        totalGround = 0;
+        totalGreen = 0;
+    }
+    return answer;
+}
+
 void showHighScores(void)
 {
     stopDisplayDib();
     DialogBox(instance, MAKEINTRESOURCE(SCORES_DIALOG), window, highScoresDialog);
+}
+
+BOOL CALLBACK pauseDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_INITDIALOG:
+        centerDialog(dialog);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wParam)) {
+        case IDOK:
+        case IDCANCEL:
+            EndDialog(dialog, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+void pauseGame(void)
+{
+    stopMusic();
+    DialogBox(instance, MAKEINTRESOURCE(PAUSE_DIALOG), window, pauseDialog);
+    waitNoKey();
+    startMusic();
 }
 
 void checkColorWarning(void)

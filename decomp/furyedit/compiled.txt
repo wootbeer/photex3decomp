@@ -1,7 +1,6 @@
 # Made by matchwin.py. The same code from the same source: in tv, here, its name
 10020 42bda0 initTexture
 101f0 42bef0 killTexture
-107a0 42c3c0 setTex
 10880 42c4f0 scaleTextureCorners
 115e0 42c880 anglesToMatrix
 116d0 42c960 matrixMult
@@ -24,6 +23,7 @@
 137c1 43db30 keyWaiting
 137d2 405f00 waitIdle
 13a80 43c460 freeFont
+13c10 43c5e0 drawBigLetter
 13d00 43c6e0 bigTextWidth
 13d40 43c720 drawLine
 146d0 43cee0 loadPalette
@@ -80,6 +80,7 @@
 17130 422760 drawFogMaskedFace
 171b0 4227e0 drawMaskedPerspectiveFace
 17270 4228a0 drawModel
+17500 40ef10 setCockpitView
 17560 40ef70 setOutsideView
 17980 40f3e0 setCamera
 17b40 41f5c0 initStars
@@ -344,7 +345,6 @@
 49b40 429640 podFileLength
 4c2b0 40ebc0 playVideo
 4c450 40ebd0 filmMenu
-4c510 42c550 registerState
 4c550 42c590 initSaveGame
 4c7c0 42c820 killSaveGame
 4c9e0 43ec60 initNetGame

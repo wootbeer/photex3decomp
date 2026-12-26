@@ -1628,8 +1628,14 @@
 5c8d10 mouseEventMoveX # by its place in the linked program (linkwin.py)
 5c8d14 mouseEventMoveY # by its place in the linked program (linkwin.py)
 5930c0 explosionPictures # names at +8 and +40
-5c6fc0 unusedStateFlag # by its place
+5c6fc0 loginAngle # by its place in the linked program (linkwin.py)
 5c7520 unusedGround1 # by its place
 5c7524 unusedGround2 # by its place
 5c7528 unusedMasks # by its place and its values
-5c75b8 unusedNav # by its place
+5c75d0 unusedNav # by its place
+5c75b8 demoRecording # by its place in the linked program (linkwin.py)
+5c75bc demoPlaying # by its place in the linked program (linkwin.py)
+5c75c0 demoTime # by its place in the linked program (linkwin.py)
+5c75c4 demoLength # by its place in the linked program (linkwin.py)
+5c75c8 demoKeysFrom # by its place in the linked program (linkwin.py)
+5c75cc demoKeysTo # by its place in the linked program (linkwin.py)

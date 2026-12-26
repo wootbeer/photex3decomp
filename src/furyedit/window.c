@@ -791,3 +791,17 @@ void flipFrame(void)
         handleMessages();
     }
 }
+
+void showFrame(void)
+{
+    flipFrame();
+}
+
+void endOfShowFrame(void)
+{
+}
+
+void showOutOfDate(void)
+{
+    MessageBox(window, "WARNING: This version is out of date", programName, MB_ICONEXCLAMATION);
+}
