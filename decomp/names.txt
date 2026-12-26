@@ -260,7 +260,7 @@ tv 25f10 pulseSphereBoss (sure): with logicTargeting makes logic 6, F!Zone's lis
 tv 262d0 turnGunTo (sure): its code
 tv 26420 enemyGunShoots (sure): the gun that turns by itself
 tv 27470 logicFactoryNome (sure): logic 21, F!Zone's list: "C-Nome Factory"; REPLACES initCNomeFactory: it runs in every frame and makes the C-Nomes
-tv 277a0 logicVolcano (sure): logic 24, F!Zone's list: "Volcano"
+tv 277a0 volcanoLogic (sure): logic 24, F!Zone's list: "Volcano"
 tv 27f30 setEnemyMatrix (sure): its code
 tv 282a0 keepBelowSky (sure): logic 38, F!Zone's list: "Attack/Retreat below sky"
 tv 282d0 keepAboveSky (sure): logic 39, F!Zone's list: "Attack/Retreat above sky"
@@ -427,8 +427,8 @@ tv 39a70 drawTunnelMouth (sure): its code
 tv 39c20 findTunnelTexture (sure): "Bad texture index", "tltc too big!"
 tv 39d30 swapNumbers (sure): its code
 tv 3a710 drawMouthBarrier (sure): the electric barrier over a tunnel's far mouth
-tv 3ab90 clipRight (sure): cuts an edge at x = z
-tv 3ac50 clipLeft (sure): at x = -z
+tv 3ab90 rightClip (sure): cuts an edge at x = z
+tv 3ac50 leftClip (sure): at x = -z
 tv 3ad10 clipBottom (likely): at y = z
 tv 3add0 clipTop (likely): at y = -z
 tv 3aea0 clipFaceRight (sure): the whole polygon
@@ -1508,8 +1508,8 @@ fury3 438410 drawIris (sure): as tv 37530; matched by order in the file and call
 fury3 43a5d0 drawMouthSection (sure): as tv 39970: "Bad tunnel draw"; matched by order in the file and callers, size 208 (tv 256)
 fury3 43aaa0 swapNumbers (sure): as tv 39d30; matched by order in the file and callers, size 32 (tv 32)
 fury3 43b010 writeTunnelList (sure): as tv 3a550: "Unable to open tunnel list"; matched by order in the file and callers, size 400 (tv 448)
-fury3 43c780 clipRight (likely): as tv 3ab90: called by clipFaceRight; matched by order in the file and callers, size 368 (tv 192)
-fury3 43c8f0 clipLeft (likely): as tv 3ac50: called by clipFaceLeft; matched by order in the file and callers, size 368 (tv 192)
+fury3 43c780 rightClip (likely): as tv 3ab90: called by clipFaceRight; matched by order in the file and callers, size 368 (tv 192)
+fury3 43c8f0 leftClip (likely): as tv 3ac50: called by clipFaceLeft; matched by order in the file and callers, size 368 (tv 192)
 fury3 43ca60 clipBottom (likely): as tv 3ad10: called by clipFaceBottom; matched by order in the file and callers, size 368 (tv 192)
 fury3 43cbd0 clipTop (sure): as tv 3add0: called by clipFaceTop; matched by order in the file and callers, size 368 (tv 208)
 fury3 43d490 divideByDepth (sure): as tv 3b520; matched by order in the file and callers, size 144 (tv 80)

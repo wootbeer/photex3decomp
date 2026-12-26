@@ -279,6 +279,8 @@
  26150 410520 408d50 logicTargetPitch
  262d0 410700 408ee0 turnGunTo
  26420 410930 4090b0 enemyGunShoots
+ 268f0 4114f0      - coreBoss
+ 26ac0 411760      - cityBoss
  26c60 411990 409de0 logicStaticFiring
  26e60 411c00 409fd0 logicTunnelAttack
  27070 411ee0 40a230 logicTakeoff
@@ -291,6 +293,7 @@
  27980 4129a0 40ab80 logicBob
  27a20 412a50 40ac30 logicAlienBoss
  27bc0 412c50 40adc0 logicLavaMan
+ 27d10 412df0 40aef0 canyonBoss/logicCanyonBoss
  27da0 412ec0 40afa0 logicArcticBoss
  27df0 412f10 40aff0 logicHelicopter
  27f30 4130a0 40b1c0 setEnemyMatrix
@@ -486,6 +489,8 @@
  3a550 43b010 4624c0 writeTunnelList
  3a710 43b1a0 462600 drawMouthBarrier
  3a830 43b350      - addTunnel
+ 3ab90 43c780 40ee30 clipRight/rightClip
+ 3ac50 43c8f0 40ef80 clipLeft/leftClip
  3ad10 43ca60 40f0d0 clipBottom
  3add0 43cbd0 40f220 clipTop
  3aea0 43cd40 40f370 clipFaceRight
@@ -717,11 +722,6 @@
      - 4496d0 487ec0 showSoundMessage
      - 449e20 488a00 endOfInitSound
      - 44a5e0 433300 emptyNet
- 268f0      - 409a50 logicCoreBoss
- 26ac0      - 409c30 logicCityBoss
- 27d10      - 40aef0 logicCanyonBoss
- 3ab90      - 40ee30 clipRight
- 3ac50      - 40ef80 clipLeft
  43852      - 4a099e linePerspective32
  44df7      - 4a246b lineFog32
  4748e      - 4a4d58 lineSky32
