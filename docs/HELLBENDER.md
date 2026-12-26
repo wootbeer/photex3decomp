@@ -38,9 +38,9 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,914 of the 2,376 functions
-have the same code (315,554 bytes), 1,913 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,738 (262,491 bytes), 1,736 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,926 of the 2,376 functions
+have the same code (321,365 bytes), 1,923 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,746 (266,136 bytes), 1,744 with all addresses. The rest is
 written too, but only nearly the same.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
@@ -169,9 +169,9 @@ are the game's contents: the spoken phrases, the small font and the cockpit's we
 
 | Section | Ours | The program's | |
 |---|---|---|---|
-| `.text` | 957,929 | 958,057 | |
+| `.text` | 957,993 | 958,057 | |
 | `.rdata` | 84,136 | 84,136 | the same but for 7 words of the debug directory (times, sizes, places) |
-| `.data` | 3,634,384 | 3,638,112 | 92,860 of the 92,884 bytes with values the same, in the same order |
+| `.data` | 3,634,592 | 3,638,112 | 92,860 of the 92,884 bytes with values the same, in the same order |
 | `.idata` | 12,924 | 12,924 | the same in every byte; needs Visual C++ 2.0's LIB in `vc20` |
 | `.rsrc` | 368,920 | 368,920 | taken from the program |
 
@@ -180,7 +180,11 @@ are the game's contents: the spoken phrases, the small font and the cockpit's we
 `.idata` has one
 empty entry more behind the list of DLLs than libraries of 4.1 give: one of the libraries for DDRAW.DLL and SMACKW32.DLL was made by
 an older LIB (with 2.0's for either, or for both, the result is the same, so which one is open). The order of the imports is right once the linker
-gets Microsoft's `qsort` (docs/FURY3.md), with the start number 15 or 16 for `app.cpp`, where its functions fit 14 to 16 equally well.
+gets Microsoft's `qsort` (docs/FURY3.md).
+
+`stdafx.h` begins with `#define VC_EXTRALEAN`, as Visual C++'s wizard writes it: only with it are `InitInstance`, `PumpMessage`, the destructors
+and the functions with `KillTimer` right at once. The header isn't quite the original's yet: `PreTranslateMessage` is right only with one more of
+MFC's headers, which others then lose by.
 
 What the layout proved:
 
