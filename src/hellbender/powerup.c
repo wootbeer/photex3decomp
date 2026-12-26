@@ -427,7 +427,7 @@ void giveWeapon(int kind)
         p.kind = 9;
         takePowerUp(&p);
         break;
-    case 14:
+    case 10:
         p.kind = 15;
         takePowerUp(&p);
         break;
@@ -440,6 +440,8 @@ void giveWeapon(int kind)
         weapons[30].ammo = -1;
         currentWeapon = 30;
         playSFX("power-1.wav");
+    case 14:                /* a guess: only that something without effect stands here, not what */
+        p.kind = 0;
         break;
     }
 }
