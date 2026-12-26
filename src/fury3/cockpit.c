@@ -105,7 +105,7 @@ void drawBox(int x1, int y1, int x2, int y2, int color, int border)
 /* The cockpit is drawn as spans, which leave out what is seen through it */
 void loadCockpit(void)
 {
-    int i, from, to, n;
+    int i, n;
     FILE *f = openFile("art", "statbar.raw", "rb");
 
     if (!f)
@@ -115,6 +115,8 @@ void loadCockpit(void)
     fclose(f);
     i = 0;
     do {
+        int from, to;
+
         from = i;
         while (cockpitPicture[i] != 0 && i < 20480)
             i++;
@@ -158,7 +160,7 @@ void copyCockpitDouble(void)
     short *to;
     int n;
 
-    for (i = 0; i < spanCount; i++) {
+    for (i = 0; spanCount > i; i++) {
         start = cockpitSpans[i].start;
         n = cockpitSpans[i].end - start;
         if (n) {

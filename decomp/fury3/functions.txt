@@ -269,33 +269,33 @@
 # 41dc80 render3d
 41dc80 41dc85     5   1 init3D
 41dc90 41dc95     5   1 freeTextures
-41dca0 41dcb2    18   0 badModelCommand
-41dcc0 41dd07    71  41 setModelPlace
-41dd20 41dd69    73   0 transformVertices
+41dca0 41dcb2    18   0 badOp
+41dcc0 41dd07    71  41 setPlace
+41dd20 41dd69    73   0 turnAll
 41dd80 41de0d   141  23 facesCamera
 41de30 41de3a    10   7 setAmbientLight
 41de40 41de46     6   2 getAmbientLight
 41de50 41df07   183  15 lightAt
 41df40 41df96    86   5 shadeColor
-41dfb0 41e003    83   0 lightVertices
-41e020 41e064    68   0 setTextureCoords
-41e080 41e0ee   110  13 drawFlatFace
-41e110 41e14f    63   2 drawShadedFace
-41e160 41e1d1   113  30 drawLitFace
-41e1f0 41e234    68   0 drawBlankFace
-41e250 41eedb  3211  10 drawSubModel
-41f200 41f21e    30   4 setModelColor
-41f230 41f248    24   0 callModel
-41f250 41f28f    63   0 drawByPlane
-41f2a0 41f364   196   0 drawLitFaceUV
-41f3a0 41f3e9    73   7 drawMaskedFace
-41f400 41f45d    93   0 drawMovedModel
-41f480 41f54b   203   0 drawMaskedFaceUV
-41f580 41f58a    10   0 skipCommand
-41f590 41f60a   122  29 scaleView
-41f630 41f6a1   113  34 drawPerspectiveFace
-41f6c0 41f766   166   0 drawLines
-41f790 41f8a9   281   0 clearDepthBox
+41dfb0 41e003    83   0 lightUp
+41e020 41e064    68   0 setUV
+41e080 41e0ee   110  13 flatFace
+41e110 41e14f    63   2 shadeFace
+41e160 41e1d1   113  30 litFace
+41e1f0 41e234    68   0 noFace
+41e250 41eedb  3211  10 subModel
+41f200 41f21e    30   4 setColor
+41f230 41f248    24   0 doModel
+41f250 41f28f    63   0 byPlane
+41f2a0 41f364   196   0 litUV
+41f3a0 41f3e9    73   7 maskFace
+41f400 41f45d    93   0 move
+41f480 41f54b   203   0 maskUV
+41f580 41f58a    10   0 skip
+41f590 41f60a   122  29 resize
+41f630 41f6a1   113  34 persp
+41f6c0 41f766   166   0 lines
+41f790 41f8a9   281   0 wipe
 41f8f0 41f9f8   264   0 drawDepthFaceUV
 41fa40 41fb5b   283   0 drawDepthPerspectiveFace
 41fbb0 41fc36   134   0 drawDepthFlatFace
@@ -471,7 +471,7 @@
 42d410 42d53e   302   1 recolorTexture
 42d590 42d8cd   829   2 loadTexture
 42d9a0 42d9ab    11   1 resetLargeTextures
-42d9b0 42dadf   303  32 setTexture
+42d9b0 42dadf   303  32 setTex
 42db30 42db87    87  19 scaleTextureCorners
 
 # 42dba0 cockmdl
@@ -655,7 +655,7 @@
 440fd0 441026    86   1 recordKey
 441040 441077    55   1 playDemoKeys
 441090 441314   644   1 playDemo
-4413c0 4413e9    41   1 runDemo
+4413c0 4413e9    41   1 recordOrPlayDemo
 
 # 441400 nav
 441400 441439    57   1 initNav
@@ -770,7 +770,7 @@
 # 446ee0 briefing
 446ee0 446f32    82   3 recolorPicture
 446f50 4474ae  1374   1 briefEnemy
-447610 4476be   174   1 briefMission
+447610 4476be   174   1 showMissionBriefing
 4476f0 447b72  1154   1 finishMission
 447ca0 447efa   602   1 sinkToPlayer
 447f90 44854f  1471   1 debriefing
@@ -783,7 +783,7 @@
 449160 449321   449   2 typeText
 4493a0 4493f8    88   1 playMissionFilms
 449410 449443    51   1 playEndFilm
-449450 449485    53   1 typeStory
+449450 449485    53   1 typeMissionStory
 4494a0 4494d5    53   1 typeEndStory
 
 # 4494f0 sound

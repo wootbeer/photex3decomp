@@ -5,8 +5,8 @@ int *compassModel;
 BOX shellBox;
 int *shellModel;
 int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
-int triangleX[4] = { 0, 20, -20 };
-int triangleY[4] = { 20, -20, -20 };
+int triangleX[3] = { 0, 20, -20 };
+int triangleY[3] = { 20, -20, -20 };
 int shipMarkColor = 96, shipMarkStep = 1, powerUpBlipColor = 96, powerUpBlipStep = 1;
 
 /* A small diamond, for a target */
@@ -391,7 +391,12 @@ void drawSatelliteMap(void)
     else
         clearFrame();
     for (;;) {
-        if (inTunnel != 1 && !ceilingFlag) {
+        if (inTunnel == 1 || ceilingFlag) {
+            sprintf(s, "Satellite Communication Unavailable.");
+            x = (screenWidth - textWidth(s)) / 2;
+            y = screenHeight / 2 - 8;
+            drawText(s, x, y);
+        } else {
             color += step;
             if (color > 31) {
                 step = -1;
@@ -410,11 +415,6 @@ void drawSatelliteMap(void)
             y = screenHeight / 2 + 56;
             fillRectangle(x, y, width + x, y + 7, 8);
             drawBrightText(s, x, y);
-        } else {
-            sprintf(s, "Satellite Communication Unavailable.");
-            x = (screenWidth - textWidth(s)) / 2;
-            y = screenHeight / 2 - 8;
-            drawText(s, x, y);
         }
         if (back)
             for (i = 0; i < 64000; i++) {

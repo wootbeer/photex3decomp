@@ -1,7 +1,6 @@
 # Made by matchwin.py. The same code from the same source: in tv, here, its name
 10020 42bda0 allocTextureCache
 101f0 42bef0 freeTextureCache
-10880 42c4f0 scaleTextureCorners
 11810 42cab0 initShip
 11890 42cb00 resetControls
 11920 42cb80 matrixToAngles
@@ -10,7 +9,6 @@
 125c0 42dd20 explodeShip
 12dd0 42e350 drawShieldHit
 12fe0 42e560 drawShip
-131d0 42e730 hitShip
 13530 43daa0 startTimer
 135d3 43dab0 stopTimer
 1371a 43dac0 readTimer
@@ -20,9 +18,9 @@
 13a80 43c460 freeFont
 13cb0 43c680 drawBigText
 13d00 43c6e0 bigTextWidth
+13ea0 43c880 loadMixTable
 146d0 43cee0 loadPalette
 147e0 43cfd0 drawPixel
-15040 43d4f0 buildFadeTable
 15280 43d710 saveLightTable
 153f0 43d800 loadColorMap
 156a0 43d9c0 resizeWindow
@@ -82,6 +80,7 @@
 197f0 40ffe0 playExplosionSound
 19860 410080 startExplosion
 1a820 410270 allShotLight
+1c0b0 410480 addPart
 1c8a0 4106a0 explodeSmall
 1cb00 4106e0 explodeBig
 1cc70 42f3d0 freeMatrix
@@ -117,8 +116,6 @@
 22bcb 40ed50 freeNotebookStick
 22c60 407ab0 initEnemies
 22cc0 407b10 modelIndex
-22df0 407c40 measureEnemies
-238c0 408690 saveEnemies
 23d70 408a10 countTarget
 23de0 408aa0 resetSpawner
 24c30 409c80 flyEnemy
@@ -132,7 +129,6 @@
 25e40 40b070 checkEnemyFlyBy
 25f10 40b160 pulseSphereBoss
 26000 40b230 logicRuin
-26150 40b390 logicTargetPitch
 27070 40c850 logicTakeoff
 27250 40ca80 logicCNome
 27700 40ce70 logicVolcanoBoss
@@ -150,6 +146,7 @@
 28520 40dc60 logicAnubis
 28610 40dca0 runEnemyLogic
 28d90 40e420 leavePowerUp
+28e50 40e4c0 killEnemy
 28fe0 40e5b0 throwEnemyPart
 290d0 40e630 touchesEnemy
 294d0 430e00 findSound
@@ -184,6 +181,7 @@
 2fb50 405d80 freeCockpit
 33070 43bac0 loadLevel
 33090 43bb90 loadLevelFiles
+331f0 43bd50 writeLevel
 33490 43bfe0 saveLevel
 34230 4318d0 initTunnels
 342f0 4319a0 freeTunnels
@@ -227,13 +225,15 @@
 3a710 436ad0 drawMouthBarrier
 3a830 436c20 addTunnel
 3ab90 437960 clipRight
-3add0 437cf0 clipTop
+3ac50 437a90 clipLeft
 3aea0 437e20 clipFaceRight
 3afe0 437f30 clipFaceLeft
 3b120 438050 clipFaceBottom
 3b260 438160 clipFaceTop
+3b390 438280 clampCorners
 3b400 4382f0 clipFace
 3b520 438400 divideByDepth
+3b570 438470 divideCorners
 3b5a0 4384a0 invertDepths
 3b5f0 4384e0 drawClippedFace
 3b610 438500 allocGround

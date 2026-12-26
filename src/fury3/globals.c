@@ -27,13 +27,13 @@ int gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, yStickMin, 
     xStickMax, viewA, viewB, viewC, throttleMax, xStickMin, cameraBank, cameraHeading, throttleMin, cameraPitch, eyeX,
     eyeY, eyeZ, hasSky, *targetModel, totalAir, viewLeft, viewRight, viewTop, viewBottom, textureV, viewWidth,
     viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons, faceColor, greenKills, faceLight,
-    lightX, lightY, lightZ, squareDistance;
+    lightX, lightY, lightZ, squareDistance, unusedGlobal1, unusedGlobal2, unusedGlobal3;
 unsigned char currentPalette[256][3], *frameBuffer, *texturePage;
 char keys[128], cdRomPath[256], missionTitle[40], missionFile[40], gamePodName[80], startupPodName[80];
 int viewX, viewY, viewZ;
 BODY ship;
 VEC velocity;
-VERTEX vertices[2048];
+VERTEX vertices[2500];
 void (*lineFunction)();
 
 int unusedZero(void)

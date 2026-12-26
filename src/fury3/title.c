@@ -10,7 +10,7 @@
 
 extern float fdivA, fdivScale, fdivB;     /* 4195835, 256 and 3145727 as integers */
 
-char *planetNames[9] = { 0, "Terran", "L24-D", "Ares", "New Kroy", "Sebek", "Vestra", "Tiamat", "Fury" };
+char *planetNames[8] = { "Terran", "L24-D", "Ares", "New Kroy", "Sebek", "Vestra", "Tiamat", "Fury" };
 int screenShotNumber = 0;
 
 void showPicture(char *name)
@@ -222,7 +222,7 @@ void showLoadingLevel(void)
         sprintf(s, "Demo");
     else if (!netGame) {
         if (!strcmp(missionFile, "cyber.vox"))
-            sprintf(s, "%s, Mission %d", planetNames[levelPlanets[levelNumber]], levelStages[levelNumber]);
+            sprintf(s, "%s, Mission %d", planetNames[levelPlanets[levelNumber] - 1], levelStages[levelNumber]);
         else
             sprintf(s, "Planet %d, Mission %d", levelPlanets[levelNumber], levelStages[levelNumber]);
     }

@@ -1,12 +1,5 @@
 #include "game.h"
 
-extern int cornersToClip, rightCorners, bottomCorners, leftCorners;
-extern VERTEX faceToClip[];
-VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[64];
-
-int clippedCornerCount, cornersToClip, leftCorners, bottomCorners, rightCorners;
-VERTEX clippedFace[32], faceToClip[32];
-
 /* A triangle that goes out of view is cut where its edge meets the border */
 __inline int clipDiv(int a, int b)
 {
@@ -95,6 +88,10 @@ void clipTop(VERTEX *a, VERTEX *b, VERTEX *to)
     to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
     to->sx = -1;
 }
+
+VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[64];
+int clippedCornerCount, cornersToClip, unusedClip, leftCorners, bottomCorners, rightCorners;
+VERTEX clippedFace[32], faceToClip[32];
 
 void clipFaceRight(void)
 {
@@ -336,9 +333,11 @@ void divideCorners(void)
 
 void invertDepths(void)
 {
-    int i, z;
+    int i;
 
     for (i = 0; i < clippedCornerCount; i++) {
+        int z;
+
         z = clippedFace[i].z >> 8;
         if (z)
             clippedFace[i].texture[2] = 0x7fffffff / z;

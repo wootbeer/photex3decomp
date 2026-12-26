@@ -32,6 +32,8 @@ Hellbender Visual C++ 4.1 in `vc41`) and compares the functions and the addresse
 same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why). `libnames.py` names the library's functions.
 
 `python decomp/tools/linkwin.py` links Fury3 with Visual C++ 2.2's linker and compares the whole program with FURY3.EXE.
+`startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
+`names.py` says how likely each of Fury3's function names is the original's, and tests others.
 
 `python decomp/tools/matchasm.py` assembles `src/*/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.

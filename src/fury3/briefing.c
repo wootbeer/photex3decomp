@@ -7,15 +7,15 @@ int loginAngle = 0;
 
 void recolorPicture(void)
 {
-    int v791;
+    int mapped;
     int i;
     unsigned c;
 
     if (!plainPalette) {
         for (i = 0; i < 64000; i++) {
             c = frameBuffer[i];
-            v791 = colorMap[c];
-            c = v791;
+            mapped = colorMap[c];
+            c = mapped;
             frameBuffer[i] = lightTable[c];
         }
     } else {
@@ -450,14 +450,18 @@ void sinkToPlayer(void)
 /* The mission is won: what was destroyed, and a model that turns */
 void debriefing(void)
 {
-    BOX b;
-    FILE *f;
+    char texture[20], s[80];
     unsigned char *picture;
+    TEXTURENAME t;
+    int kept;
+    char name[20];
+    int before;
+    BOX b;
+    int y, angle, n;
+    FILE *f;
     int *model;
     unsigned char clear;
-    TEXTURENAME t;
-    char s[80], name[20], texture[20];
-    int n, y, kept, before, angle;
+
     int now, time = 0, i;
 
     freeEnemyModels();
@@ -612,7 +616,9 @@ void insertCallSign(char *s)
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
 int missionBriefing(void)
 {
-    int before, size, *loaded, now;
+    int before, size;
+    unsigned char clear;
+    int *loaded, now;
     char *p, s[80];
     int angle;
     NODE node;
@@ -620,7 +626,7 @@ int missionBriefing(void)
     BOX b;
     int i, y, at[4];
     FILE *f;
-    unsigned char *picture, clear;
+    unsigned char *picture;
     int x;
     char name[20];
     int time, lines;

@@ -2,15 +2,16 @@
 
 typedef struct { int time; VEC at; int model; } FLASH;
 
-int afterburnerOn, afterburnerVoice;
+int afterburnerOn, afterburnerVoice, unusedWeapon1, unusedWeapon2[10];
 void addDrawing(void (*draw)(), void *p, VEC *at, int size);
 int *shotModels[18], *fireballModel, *missileModel;
 
-int *partModels[4];
+int *partModels[5];
 
 int weaponBefore, fireClock;
 
-char explosionPicture1[24], explosionPicture2[16];
+/* One character too short for the names put there: the 0 goes into the unused bytes behind them */
+char explosionPicture1[8], explosionPicture2[8], unusedPicture1[16], unusedPicture2[8], unusedPicture3[16];
 
 FLASH flashes[8];
 
@@ -1117,9 +1118,9 @@ void fireWingMissile(int a, int b, int c)
 /* Everybody is hit */
 void fireAnnihilation(void)
 {
-    int i;
     ENEMY *p;
     VEC at;
+    int i;
 
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];
@@ -1376,11 +1377,11 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 /* What was thrown */
 void moveBombs(void)
 {
+    BOMB *p;
     VEC at;
     int time;
     BODY place;
     int i;
-    BOMB *p;
 
     time = frameTime;
     for (i = 0; i < 64; i++) {
@@ -1428,7 +1429,7 @@ void moveWeapons(void)
 /* A part flies away */
 void addPart(VEC *at, unsigned kind)
 {
-    int v982, i, a, b, c;
+    int y, i, b, c, a;
     PART *p;
 
     if (partsFlag) {
@@ -1439,8 +1440,8 @@ void addPart(VEC *at, unsigned kind)
         p = &parts[i];
         p->gravity = -0x100000;
         p->at.x = at->x;
-        v982 = at->y;
-        p->at.y = v982;
+        y = at->y;
+        p->at.y = y;
         p->at.z = at->z;
         switch (kind) {
         case 0:

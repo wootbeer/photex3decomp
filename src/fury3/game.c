@@ -676,9 +676,11 @@ int selectSaveSlot(char *title, int canDelete, int first)
 
 int selectMission(void)
 {
-    int count, n, i, chosen;
+    int chosen;
+    FILE *g;
+    int j, count, n, i;
     char *picture;
-    FILE *f, *g;
+    FILE *f;
 
     picture = loadMenuPicture();
     waitNoKey();
@@ -693,8 +695,6 @@ int selectMission(void)
         return 1;
     }
     if (f) {
-        int j;
-
         count = 0;
         fscanf(f, "%d\n", &count);
         missionCount = count;

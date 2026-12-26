@@ -1,6 +1,6 @@
 #include "game.h"
 
-int *powerUpModels[12];
+int *powerUpModels[100];
 
 POWERUP powerUps[100];
 int powerUpCount;

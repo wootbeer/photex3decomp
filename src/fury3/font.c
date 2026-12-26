@@ -323,9 +323,9 @@ int nearestColor(int r, int g, int b, int from, int to)
 /* The table of what two colours make together, or the file it was once kept in */
 void loadMixTable(char *name)
 {
-    int r, g, b, r1, g1, b1, r2, g2, b2;
+    int r, g, j, b, r1, g1, b1, r2, g2, b2;
     char *p;
-    int i, j;
+    int i;
     FILE *f;
     char s[80];
 
@@ -760,13 +760,16 @@ void saveFogTable(char *name)
 /* The same for the light table; the first 96 colours change, the others are always bright */
 void buildFadeTable(int color)
 {
-    float toB, toR, toG, b, g, r, dr, db, dg;
-    int i, j;
+    float toB, toR, toG;
+    int i;
 
     toR = currentPalette[color][0];
     toG = currentPalette[color][1];
     toB = currentPalette[color][2];
     for (i = 0; i < 256; i++) {
+        float b, g, r, dr, db, dg;
+        int j;
+
         r = currentPalette[i][0];
         g = currentPalette[i][1];
         b = currentPalette[i][2];
@@ -842,11 +845,11 @@ void buildColorMap(void)
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
 void loadColorMap(char *name)
 {
-    char s[80], *p;
+    char *p;
     unsigned char *palette;
-    int i, n;
-    int r, g, b;
+    int i, n, r, g, b;
     FILE *f;
+    char s[80];
 
     palette = malloc(768);
     if (!palette)

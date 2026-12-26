@@ -27,8 +27,9 @@ HICON icon;
 struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
 void *frameBits;
 FARPROC winGRecommendDIBFormat;
-static int windowHeight, windowWidth;
+static int windowHeight, windowWidth, unusedWindow1, unusedWindow6;
 static HANDLE process;
+int unusedWindow2, unusedWindow3, unusedWindow4, unusedWindow5;
 int splashClosed = 0, directScreen = 0, manyColors = 0, stretched = 0, minimized = 0, active = 1, windowChanged = 0;
 HWND splash = 0;
 HBITMAP splashBitmap = 0;
@@ -37,7 +38,7 @@ char className[] = "IDR_MAINFRAME", programName[] = "Microsoft Fury3";
 HWND displayDib = 0;
 struct { WORD version, count; PALETTEENTRY entries[256]; } logicalPalette = { 0x300, 256 };
 int systemPaletteSaved = 0;
-PALETTEENTRY systemPalette[256] = { 0 };
+struct { WORD version, count; PALETTEENTRY entries[256]; } systemPalette = { 0x300, 256 };
 HDC frameDC = 0;
 HBITMAP frameBitmap = 0, oldBitmap = 0;
 DWORD soundThreadId = 0;
@@ -147,8 +148,9 @@ void setFullScreen(HWND hwnd, int full)
         rect.top = (desktop.bottom - rect.bottom) / 2;
         MoveWindow(hwnd, rect.left, rect.top, rect.right, rect.bottom, TRUE);
     }
-    aspectRatio = 0;
-    if (!fullScreen)
+    if (fullScreen)
+        aspectRatio = 0;
+    else
         aspectRatio = 1;
     if (!fullScreen && windowsVersion != 0x350)
         ShowWindow(window, SW_MAXIMIZE);
@@ -203,7 +205,7 @@ void createPalette(void)
     GetSystemPaletteEntries(dc, 0, 10, logicalPalette.entries);
     GetSystemPaletteEntries(dc, 246, 10, logicalPalette.entries + 246);
     if (!systemPaletteSaved) {
-        GetSystemPaletteEntries(dc, 0, 256, systemPalette);
+        GetSystemPaletteEntries(dc, 0, 256, systemPalette.entries);
         systemPaletteSaved = 1;
     }
     ReleaseDC(0, dc);

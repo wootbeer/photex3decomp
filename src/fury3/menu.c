@@ -32,10 +32,12 @@ enum { KEY_DIALOG = 134, BUTTON_DIALOG = 135, KEY_COMBO = 1017 };
 enum { CENTER_DIALOG = 147, EXTREMES_DIALOG, MIN_THROTTLE_DIALOG, MAX_THROTTLE_DIALOG };
 enum { KEYBOARD_DIALOG = 105, JOYSTICK_DIALOG, KEYBOARD_BUTTON = 1008, JOYSTICK_BUTTON, CALIBRATE_BUTTON, CONTROL_COMBO = 1012,
     LEVEL_CHECK = 1059 };
-char productOwner[256], productCompany[256], productId[256];
-char saveDirectory[256], chosenFileName[256], oldFileName[256], dataDirectory[240];
+static char productOwner[256], productCompany[256], productId[256], oldFileName[256];
+static char unusedMenu1[256], unusedMenu2[240], unusedMenu3[256];
+static int unusedMenu4, unusedMenu5;
+char dataDirectory[256];
 char keyLines[10][40], buttonLines[4][40];
-int oldBufferSize, oldWaveBlocks, oldTextureResolution, oldAirShadow;
+int oldBufferSize, oldWaveBlocks;
 int changedKey, newKey, changedButton, newButton, answer;
 int newUpKey, newDownKey, newLeftKey, newRightKey, newFireKey, newWeaponKey, newThrotUp, newThrotDown, newRollLeftKey, newRollRightKey;
 int newButtonFire, newButtonWeapon, newButtonThrottleUp, newButtonThrottleDown;
@@ -75,7 +77,7 @@ char *keyNames[86] = { "ESC", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", 
     "INS", "DEL", "F11", "F12", 0 };
 char *keyList[10] = { keyLines[0], keyLines[1], keyLines[2], keyLines[3], keyLines[4], keyLines[5], keyLines[6], keyLines[7], keyLines[8],
     keyLines[9] };
-int settingsChanged = 0;
+int settingsChanged = 0, buttonCount = 4;
 char *buttonFunctions[4] = { "Fire", "Turbo Thrust", "Throttle Up", "Throttle Down" };
 int *newButtons[4] = { &newButtonFire, &newButtonWeapon, &newButtonThrottleUp, &newButtonThrottleDown };
 char *buttonNames[9] = { "x", "Button 1", "Button 2", "x", "Button 3", "x", "x", "x", "Button 4" };
@@ -516,6 +518,7 @@ BOOL CALLBACK gameOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM
 
 BOOL CALLBACK graphicsOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    static int oldTextureResolution, oldAirShadow;
     HWND shadows, quality, textures, debris;
 
     shadows = GetDlgItem(dialog, SHADOW_COMBO);
@@ -1124,6 +1127,7 @@ UINT CALLBACK explorerDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARA
 /* The directory of the last file becomes the one that the dialog starts in */
 void getSavedFileName(OPENFILENAME *o)
 {
+    static char saveDirectory[256], chosenFileName[256];
     int i;
     char name[256], *file;
 
@@ -1156,7 +1160,7 @@ void askOpenLevel(void)
     o.lStructSize = sizeof(o);
     o.hwndOwner = window;
     o.hInstance = instance;
-    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0";
+    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
     o.nFilterIndex = 1;
     o.lpstrFile = openFileName;
     o.nMaxFile = 256;
@@ -1196,7 +1200,7 @@ int askSaveFile(void)
     o.lStructSize = sizeof(o);
     o.hwndOwner = window;
     o.hInstance = instance;
-    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0";
+    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
     o.nFilterIndex = 1;
     strcpy(oldFileName, saveFileName);
     o.lpstrFile = saveFileName;
@@ -1233,9 +1237,11 @@ int askSaveFile(void)
 /* Asks for the file's name only if there is none yet */
 int saveGameAs(void)
 {
-    int full, saved;
+    int saved;
 
     if (!saveFileName[0]) {
+        int full;
+
         full = fullScreen;
         if (full)
             toggleFullScreen();

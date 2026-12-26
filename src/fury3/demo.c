@@ -6,6 +6,7 @@ typedef struct { VEC at; int turn[4]; } PLACE;
 struct { int kind, time; VEC at; int turn[4]; } demoRecords[1025];
 
 char demoLevel[40];
+int unusedDemo[36];
 
 int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0;
 

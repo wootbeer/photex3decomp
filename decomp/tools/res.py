@@ -55,6 +55,34 @@ def resources(exe):
     yield from walk(0, [])
 
 
+def as_file(exe):
+    """The resources as RC writes them into a .res file, for the linker; in the order of their data"""
+    base, d, _ = exe.sections['.rsrc']
+    out = {0: struct.pack('<2I4HI2H2I', 0, 32, 0xffff, 0, 0xffff, 0, 0, 0, 0, 0, 0)}
+
+    def word(n):
+        return struct.pack('<2H', 0xffff, n) if isinstance(n, int) else (n + '\0').encode('utf-16le')
+
+    def walk(at, path):
+        characteristics, _, major, minor, named, numbered = struct.unpack_from('<2I4H', d, at)
+        for i in range(named + numbered):
+            n, to = struct.unpack_from('<2I', d, at + 16 + 8 * i)
+            if n >> 31:
+                n &= 0x7fffffff
+                n = d[n + 2:n + 2 + 2 * struct.unpack_from('<H', d, n)[0]].decode('utf-16le')
+            if to >> 31:
+                walk(to & 0x7fffffff, path + [n])
+                continue
+            rva, size = struct.unpack_from('<2I', d, to)
+            names = word(path[0]) + word(path[1])
+            names += bytes(-len(names) % 4)
+            head = struct.pack('<2I', size, 24 + len(names)) + names
+            head += struct.pack('<I2H2I', 0, 0x1030, n, minor << 16 | major, characteristics)
+            out[rva] = head + bytes(exe.read(exe.image + rva, size)) + bytes(-size % 4)
+    walk(0, [])
+    return b''.join(out[k] for k in sorted(out))
+
+
 def menu(r, out, depth=1):
     while True:
         flags = r.get('H')

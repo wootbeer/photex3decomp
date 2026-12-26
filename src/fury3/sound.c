@@ -11,7 +11,7 @@ int isalnum(int), isspace(int);
 HGLOBAL waveHeaderHandles[BLOCKS], waveBufferHandles[BLOCKS];
 WAVEHDR *waveHeaders[BLOCKS];
 PCMWAVEFORMAT waveFormat;
-char soundBoardName[256], mixBuffer[44100];
+char soundBoardName[256], mixBuffer[44100], unusedSound[256];
 int soundBufferSize = 1024, monoBufferSize = 1024, stereoBufferSize = 3072, waveBlocks = 3, noSoundBoard = 0;
 char *soundInf = ".\\system\\fury3.inf", *waveBlocksKey = "WaveBlocks", *waveBlockLenKey = "WaveBlockLen",
      *userSection = "User Section";

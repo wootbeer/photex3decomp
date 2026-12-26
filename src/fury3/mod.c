@@ -44,7 +44,7 @@ extern int showModFlag;
 int modOrder[128], patternCount, instrumentsUsed, patternsOffset, orderStart;
 
 short volumeLookup[64][256];
-char modName[20], songTitle[20];
+char modName[20], songTitle[21];
 SAMPLE instruments[31];
 extern int musicStarted;
 int songLength, modTick;

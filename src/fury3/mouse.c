@@ -5,6 +5,10 @@ int mouseQueueEnd = 0, mouseQueueStart = 0, mouseEventX = 0, mouseEventY = 0, mo
     mouseEventMoveY = 0;
 int mouseLimitX, mouseLimitY;
 
+/* The last 32 presses; nothing uses them */
+typedef struct { int x, y, buttons, moveX, moveY; } MOUSEEVENT;
+MOUSEEVENT mouseQueue[32];
+
 void initMouse(void)
 {
 }

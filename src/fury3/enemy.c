@@ -72,7 +72,7 @@ void measureEnemies(void)
 {
     int i;
 
-    for (i = 0; i < enemyTypeCount; i++) {
+    for (i = 0; enemyTypeCount > i; i++) {
         *(BOX *)&enemyTypes[i].low = measureModel(enemyTypes[i].complexModel);
         *(BOX *)&enemyTypes[i].simpleBox = measureModel(enemyTypes[i].simpleModel);
         enemyTypes[i].hitRadius = enemyTypes[i].modelRadius;
@@ -271,7 +271,7 @@ void saveEnemies(char *name)
     if (!f)
         fatalError("Cannot save enemy!");
     fprintf(f, "%d\n", enemyTypeCount);
-    for (i = 0; i < enemyTypeCount; i++) {
+    for (i = 0; enemyTypeCount > i; i++) {
         fprintf(f, "%d,%d,%d,%d,%d,%d,%s,%s\n", enemyTypes[i].logic, enemyTypes[i].unused1c, enemyTypes[i].hitRadius, enemyTypes[i].groundX, enemyTypes[i].groundY, enemyTypes[i].groundZ, enemyTypes[i].complexName, enemyTypes[i].simpleName);
         fprintf(f, "%d,%d,%d,%d,%d\n", enemyTypes[i].thrustSpeed, enemyTypes[i].rotationSpeed, enemyTypes[i].fireSpeed, enemyTypes[i].fireStrength, enemyTypes[i].weaponType);
         fprintf(f, "%d,%d,%d,%d\n", enemyTypes[i].showOnBriefing, enemyTypes[i].randomGenerate, enemyTypes[i].powerUpChance, enemyTypes[i].powerUpType);
@@ -481,7 +481,7 @@ void moveEnemies(void)
 /* Moves an enemy to where it wants to be, and turns it */
 void moveEnemyTo(ENEMY *e, int speed, int turn)
 {
-    int dx, dy, dz, dp, db, dh, t, s;
+    int dy, dz, dp, db, dh, dx, t, s;
 
     t = fixMul(frameTime, turn);
     s = fixMul(frameTime, speed);
@@ -546,10 +546,8 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
 void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
     BODY shot;
-    int up, cosB;
-    VEC v;
-    int cosA, cosC, side, kind, sinA, sinC;
-    VEC at;
+    int up, cosB, cosA, cosC, side, kind, sinA, sinC;
+    VEC v, at;
     int sinB;
 
     if (invisibleTime > 0)
@@ -617,7 +615,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
-    float x, y, z, d, time;
+    float x, z, y, d, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -775,14 +773,15 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
 
 void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 {
-    int period, side, speed;
-    float d, y, z;
-    int turn;
     float x;
+    int turn, speed, period;
+    float y, z, d;
 
     if (600 == e->state)
         fallEnemy(e, t);
     else {
+        int side;
+
         speed = t->thrustSpeed + e->extraSpeed;
         turn = t->rotationSpeed + e->extraTurn;
         period = t->fireSpeed;
@@ -822,13 +821,14 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 void logicFlying(ENEMY *e, ENEMYTYPE *t)
 {
     int period;
-    float x, z, d;
+    float x, d;
     int speed, side;
     float y;
 
     if (e->state == 600)
         fallEnemy(e, t);
     else {
+        float z;
         int turn;
 
         speed = t->thrustSpeed + e->extraSpeed;
@@ -1108,7 +1108,7 @@ void checkEnemyNear(ENEMY *e, ENEMYTYPE *t)
 /* The noise of one that comes past */
 void checkEnemyFlyBy(ENEMY *e, ENEMYTYPE *t)
 {
-    int v412;
+    int z;
     int n, before = e->distance;
     VEC at;
 
@@ -1119,8 +1119,8 @@ void checkEnemyFlyBy(ENEMY *e, ENEMYTYPE *t)
             n = rand() / 8192;
             at.x = e->at.x;
             at.y = e->at.y;
-            v412 = e->at.z;
-            at.z = v412;
+            z = e->at.z;
+            at.z = z;
             switch (n) {
             case 0:
                 playSoundAt("flyby56.wav", 3, &at);
@@ -1174,8 +1174,10 @@ void logicRuin(ENEMY *e, ENEMYTYPE *t)
 /* Only turns left and right */
 void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
 {
-    float d, time, x, y, z, q;
-    int period, speed, turn;
+    float q, d, time, x, z;
+    int period;
+    float y;
+    int speed, turn;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1205,8 +1207,9 @@ void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
 /* Only turns up and down */
 void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
 {
+    float z;
     int speed, turn, period;
-    float x, y, z, d, time;
+    float x, y, d, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1245,7 +1248,7 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
 /* Goes from home to the target, and turns to where it aims */
 void turnGunTo(ENEMY *e, int speed, int turn)
 {
-    int move, spin, dh, dz, db, dx, dy, dp;
+    int dp, dy, dx, spin, dz, dh, db, move;
 
     move = fixMul(frameTime, speed);
     spin = fixMul(frameTime, turn);
@@ -1341,13 +1344,12 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 
 void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    float z;
+    float time, y, z;
     int turn;
-    float y, x;
+    float x;
     int period;
     float d;
     int speed;
-    float time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1389,8 +1391,10 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
 
 void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period;
-    float x, y, z, d, time;
+    int speed, period;
+    float x, y, z, d;
+    int turn;
+    float time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1475,8 +1479,8 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 /* Comes along the middle of a tunnel */
 void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, period, z;
-    float dx, dz, x, y, d;
+    int speed, period;
+    float dz, x, y, dx, d;
     VEC a, b;
     SECTION *p;
 
@@ -1486,6 +1490,7 @@ void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
     dz = DELTA(ship.at.z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     if (d < 5242880.0f) {
+        int z;
         int n;
 
         n = e->at.z / 0x100000;
@@ -1710,8 +1715,9 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
 
 void logicVolcano(ENEMY *e, ENEMYTYPE *t)
 {
-    int size, r, c, period, s, item, away;
+    int away, r, s;
     VEC at, to;
+    int size, item, period, c;
 
     size = t->thrustSpeed + e->extraSpeed;
     period = t->fireSpeed;
@@ -1777,8 +1783,9 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
 
 void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
 {
+    float dy;
     int speed, turn, period;
-    float dx, dy, dz, d;
+    float dx, dz, d;
 
     if (!e->state)
         e->state = 100;
@@ -2340,8 +2347,9 @@ void leavePowerUp(ENEMY *e)
 /* An enemy's end */
 void killEnemy(ENEMY *e, ENEMYTYPE *t)
 {
+    int kind;
     VEC at;
-    int state, kind;
+    int state;
 
     explodeEnemy(e, t);
     kind = t->logic;

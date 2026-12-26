@@ -73,15 +73,16 @@ void startLoadingBar(void)
 
 void showLoadingBar(void)
 {
-    int length, music, y;
+    int length, music, y, color;
 
     loadingSteps++;
     music = musicFlag;
     musicFlag = 0;
     showLoadingLevel();
     length = (loadingSteps << 8) / 14;
+    color = length * 24 / 256 + 103;
     for (y = 170; y < 180; y++)
-        drawBar(32, y, length, 0x670000, length * 24 / 256 + 103 << 16);
+        drawBar(32, y, length, 0x670000, color << 16);
     flipFrame();
     musicFlag = music;
 }

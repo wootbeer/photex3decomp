@@ -280,9 +280,10 @@ void readTunnel(char *name, char *textures, int unused)
 
 void writeTunnel(char *name, char *textures)
 {
-    FILE *f;
+    int j;
     SECTION *s;
-    int i, j;
+    int i;
+    FILE *f;
 
     f = openFile("data", name, "wt");
     if (!f)
@@ -2067,10 +2068,9 @@ VEC hitObstacle(VEC *p, int damage)
             sinA = fixSin(s->phase);
             cosA = fixCos(s->phase);
             t = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
-            a = fixMul(sinA, a) + fixMul(cosA, along);
-            r = s->y << 8;
+            r = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
             at.x = t;
-            at.y = r + a;
+            at.y = r;
             break;
         case 19:
             t = (s->y - s->open) << 8;
@@ -2132,7 +2132,7 @@ VEC hitObstacle(VEC *p, int damage)
             if (a > 0x8000)
                 a = 0x10000 - a;
             r = fixMul(s->radiusX1 << 8, a);
-            if (d > r) {
+            if (r < d) {
                 at.x = (s->x << 8) - mulDiv(dx, r, d);
                 at.y = (s->y << 8) - mulDiv(dy, r, d);
             }

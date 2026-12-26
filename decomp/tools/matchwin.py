@@ -41,6 +41,18 @@ FOLDERS = {'fury3': ('fury3',), 'furyedit': ('fury3',), 'hellbender': ('tv', 'fu
 NOT_TAKEN = {'hellbender': ('fury3/net.c',)}
 
 
+def start_numbers():
+    """{file: declarations to put before it} from decomp/GAME/numbers.txt, made by startnumbers.py"""
+    path = photex.here('numbers.txt')
+    lines = open(path).read().splitlines() if os.path.exists(path) else []
+    return {n + '.c': int(k) for n, k in (line.split()[:2] for line in lines if line and line[0] != '#')}
+
+
+def declarations(n):
+    """n names that nothing uses. Each counts one symbol (docs/FURY3.md)"""
+    return 'extern int %s;\n' % ', '.join('more%d' % i for i in range(n)) if n else ''
+
+
 def compile_all(work):
     flags = os.environ.get('VC_FLAGS', OPTIONS[photex.game]).split() + ['/W0']
     vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(
@@ -136,7 +148,9 @@ class Program:
             v, = struct.unpack_from('<i', self.code, a - self.base + at)
             t = (v + a + at + 4 if relative else v - add) & 0xffffffff
             t = self.map.thunks.get(t, t)
-            if sec == section:                              # a place in the function itself
+            if sec == section and relative:                 # a function that calls itself
+                out += [] if t == a + value + add else [(name, t, True)]
+            elif sec == section:                            # a place in the function itself
                 out += [] if v == a + value + add else [(name, v, True)]
             elif sec > 0 and not (name.startswith('_') and not name.startswith('__real')):  # a text or a number of the file
                 have, inner = o.sections[sec]
@@ -177,6 +191,7 @@ def main():
     more = int(os.environ.get('MORE_SYMBOLS', 0))
     photex.game = args.pop(0) if args and args[0] in OPTIONS else 'fury3'
     p, work, only = Program(), tempfile.mkdtemp(), args
+    before = start_numbers()
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
     twins = set()
     try:
@@ -192,9 +207,9 @@ def main():
                     continue
                 if b.endswith('.h') or not only or b in only:
                     shutil.copy(f, here)
-                    if more and b.endswith('.c'):
+                    if b.endswith('.c') and more + before.get(b, 0):
                         with open(f) as text, open(os.path.join(here, b), 'w') as out:
-                            out.write('extern int %s;\n' % ', '.join('more%d' % i for i in range(more)) + text.read())
+                            out.write(declarations(more + before.get(b, 0)) + text.read())
                 if b.endswith('.c'):
                     taken.add(b)
             later |= taken

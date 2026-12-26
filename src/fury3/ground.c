@@ -118,7 +118,7 @@ void writeGround(char *heights, char *squares, char *name)
 
 void setSquareDetail(int x, int z, int a, int b, int c, int d, int e, int f)
 {
-    int m, n, k;
+    int k, m, n;
 
     c += a;
     e += a;
@@ -908,8 +908,9 @@ void drawGroundWithCeiling(void)
 /* Which way the ground looks */
 VEC groundNormal(unsigned z, unsigned x)
 {
+    int x0, z0;
     VEC v;
-    int fx, fz, x0, z0, ha, hb, hc, hd;
+    int hb, hc, fx, hd, fz, ha;
 
     fx = (x & 0xfffff) >> 4;
     fz = (z & 0xfffff) >> 4;
@@ -947,8 +948,8 @@ VEC groundNormal(unsigned z, unsigned x)
             return v;
         } else {
             hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
             hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
             v.x = hd - hc;
             v.y = 0x1000;
             v.z = hb - hc;

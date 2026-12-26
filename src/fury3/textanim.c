@@ -85,18 +85,22 @@ void restoreTextures(void)
 
 void animateTextures(void)
 {
-    int i, n, all;
+    int i;
     GROUNDTEXTURE *p;
-    TEXTUREANIM *t;
 
     if (inTunnel == 1)
         p = tunnelTextureList;
     else
         p = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
+        int n;
+        TEXTUREANIM *t;
+
         t = &textureAnims[i];
         n = t->texture;
         if (n != -1) {
+            int all;
+
             all = t->count * t->time;
             t->clock += frameTime;
             if (all < t->clock)

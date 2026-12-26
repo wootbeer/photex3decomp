@@ -14,11 +14,11 @@ extern int *targetModel;
 TEN anglesToMatrix(int, int, int);
 TEN multiplyMatrices(TEN, TEN);
 
-int downHeld, rollRightHeld, rollLeftHeld, leftHeld, upHeld, rightHeld, shipFalling;
+int downHeld, rollRightHeld, rollLeftHeld, leftHeld, upHeld, rightHeld, shipFalling, unusedShip2, unusedShip3;
 char debugText[80];
 
 int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, turnHeading = 0, shieldHitTime = -1,
-    shipBlink = 0, crossWave = 32, crossWaveStep = 1;
+    unusedShip = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1;
 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)

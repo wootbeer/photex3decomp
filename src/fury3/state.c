@@ -3,6 +3,7 @@
 int stateCount;
 /* What a saved game holds: every variable that has to be in it is registered here */
 struct { void *data; int size; } states[64];
+char unusedState[2496];
 extern char enemyList[90000];
 
 void registerState(void *data, int size)

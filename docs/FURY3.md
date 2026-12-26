@@ -19,9 +19,9 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-549 functions are the same (99,707 bytes), 547 of them with all addresses, and in F!Zone's editor 331 (59,238 bytes),
-328 with all. With the symbols' numbers of each file moved (below) 696 of the 794 come out the same with all addresses,
-158,767 bytes, and 443 in the editor.
+649 of 794 functions are the same with all addresses, 134,906 bytes. That is with a start number for each file (below), a filler;
+without them it is 553, 552 with all addresses. 720 are the same at one start number or more, 74 at none. In F!Zone's
+editor, without start numbers, 331 are the same, 328 with all addresses.
 
 What is new for Windows is written too: `window.c` (the window, DISPDIB, WinG, start-up), `sound.c` (waveOut in its thread),
 `dialogs.c`, `menu.c`, `joyapi.c`, `pod.c`, `palette.c`, `map.c`, `cockmdl.c`. `joystick.asm` is the same in both programs.
@@ -32,13 +32,28 @@ registers and order only.
 instructions as in Terminal Velocity. They are in some 900 places. A function that is not found can still have the right
 source: the compiler's choice between equal ways changes with what else is in the file.
 
-What decides between equal ways (`cmp a,b` or `cmp b,a`, the order of a sum, which register) is a running number of the
-symbols, modulo 32. Each variable, function and named parameter declared before counts one, `typedef struct { } T` two,
-each new string one. So a function with the right source can come out the same or not by the number of declarations
-above it. `matchwin.py --numbers` compiles everything 32 times, with 0 to 31 declarations more before each file, and
-counts the functions that are right at one number or more: this says how much of the source is right, while the count at
-the present number is partly chance until the original's headers are known. Some functions depend on two symbols of
-different headers and need more than a shift. The order of some locals in `src/fury3` was found by trying.
+What decides between equal ways (`cmp a,b` or `cmp b,a`, the order of a sum, which register) is where the compiler's records
+of the symbols lie in its memory, so how many symbols came before. Tested with small files, and the model fits without an error:
+
+- A symbol takes 60 bytes. Between equal ways the order is that of `(address >> 6) & 15`, equals: the later symbol first.
+  So it nearly repeats after 17 symbols, and really only after **256**. (Before, 32 was taken for the period, and a function that
+  is right at none of 32 numbers for wrong: 18 more are right at one of 256.) The records come in blocks of 256; at each
+  new block it moves back by one record. About 151 symbols are the compiler's own.
+- What counts: a variable, `extern`, array or `static` 1; a prototype 1, and 1 for each parameter that has a name; a `struct` tag 1,
+  its members 0; a `typedef` 1, so `typedef struct { } T` 2; an `enum` 1, and 1 for each constant; a string 1 the first time, a macro 0.
+  A function 3, and 1 for each parameter and local, in whatever block; a `static` in a function 2; an `if` 1, a `for` 3, a `goto` or label 1, a
+  `switch` with one `case` about 5; a call of a function not declared 1. Lengths of names and types don't matter.
+
+So a function with the right source can come out the same or not by the number of declarations above it.
+`matchwin.py --numbers` compiles everything 32 times, with 0 to 31 declarations more before each file, and counts the functions
+that are right at one number or more. `startnumbers.py` tries all 256 for each file and writes the best to `decomp/fury3/numbers.txt`;
+`matchwin.py` and `linkwin.py` put that many declarations before the file. **These numbers are fillers, not evidence.** They stand for
+what the original's headers had and ours don't, and no single number for all files, nor one for those with the same headers,
+explains them better than chance does.
+
+Inside a file the numbers do say something: where two neighbours are right at different numbers, something between them is missing.
+In `clip.c` that was where its ten variables are defined: before the first function that uses them, not at the top, and all of its 14
+functions are right at one number. A variable that holds what we had written into a call does the same for `showLoadingBar`.
 
 Loops that fill or copy become `rep stos` and `rep movs` by themselves, so such code doesn't show a `memset`. The order of
 the locals, and in which block they stand, changes the code; so do `a[i]` or a pointer that runs along, one variable used
@@ -69,19 +84,51 @@ proves a border:
   the functions that use them.
 - The variables without a value lie in `.bss` file by file in the reverse order of the link; inside a file in the order of
   a hash of the name (`h = h * 4 + (h >> 7) + c`, the last 10 bits). So a name can be tested by its place, a little.
-  Those that are `static` come first.
+  Those that are `static` come first, by the same hash (for those inside a function a serial number is part of the name); an unused
+  one keeps its room. A variable of 5 to 8 bytes begins at a multiple of 8, a longer one at 16.
 - After each piece there is room for the next incremental link, about a fifth in the data and a quarter in the code. This
-  gives the size of the arrays: 1,025 demo records, 2,048 vertices, 90 sections of a tunnel.
+  gives the size of the arrays: 1,025 demo records, 2,500 vertices, 90 sections of a tunnel.
 
 A file without data of its own has no such proof; there the division is Terminal Velocity's. The names are ours.
 
 `python decomp/tools/linkwin.py` links `src/fury3` with LINK 2.55 (`/subsystem:windows /incremental:yes`, no debug
-information; with `/map` or an object file in OMF it silently links without the room) and compares the sections and
-the place of each function and variable: 235 of the 794 functions are at theirs. The table has 792 jumps too, and the same
-functions of Windows are imported, from the same DLLs in the same order, but inside a DLL in another order. `.rdata` has
-the same size, the code is 16 bytes shorter. Other sizes that are not the same yet: `.bss` is 27,744 bytes too short (arrays nothing shows the size of, and variables nothing
-uses), and with it its order; `.data` 16 bytes, the import table 20; the resources aren't linked. Functions of another size move those
-that follow by 16 to 112 bytes, until the room of a later file takes it up.
+information; with `/map` or an object file in OMF it silently links without the room) and compares the program with FURY3.EXE:
+
+| | Ours | |
+|---|---|---|
+| The file | 644,608 bytes | 512 shorter, by `.text` |
+| `.text` | 192 bytes shorter | the first 36 functions are at their place; 23 of those that are not the same yet have another size and move what follows, by 16 bytes mostly, `hitObstacle` by 80. The table of jumps has the same 792, in the same order |
+| `.data` | the same | every one of the 40,736 bytes, addresses included |
+| `.bss` | the same | all 383 variables that the code names are at their place |
+| `.rdata` | the same size | 10 of 865 bytes differ |
+| `.rsrc` | the same, but for the times in it | 179,950 bytes, **taken from your own FURY3.EXE** for the time of the link, not made from the source |
+| `.idata` | 20 bytes shorter | the original has room for a sixth DLL. The same 160 functions of the same DLLs; inside a DLL the order is another |
+| `.reloc` | 24 bytes shorter | follows the code |
+
+What the tool does itself, because our names are not the original's, and says so when it runs:
+
+- It puts the variables of 24 files in the program's order after compiling.
+- The table of jumps is in the order of the linker's hash of the functions' names. The tool gives each function's symbol an ending that
+  brings it to its place, and adds 520 symbols that mean nothing: the original's table had grown to 1,041 places, probably by being linked
+  again and again, ours would have 886.
+
+The small font is taken from FURY3.EXE too. The order of the imports is that of their first mention, the last first; in the original it
+seems to be left over from several links, and is open.
+
+What the exact places showed:
+
+- 27 variables that nothing uses, `unused...`, and two in `.data`. Their number is certain only where nothing else fits; their sizes to the next multiple of 4 or 16.
+- `vertices` has 2,500 elements, `powerUpModels` 100, `partModels` 5, as in Terminal Velocity; its `mouseQueue` is still there, unused.
+- Eight variables of `menu.c` are `static`. `planetNames` begins with the first planet: `planetNames[planet - 1]`.
+- `explosionPicture1` and `2` have 8 bytes, one too few for "exp1.raw" and its 0. It falls into unused bytes.
+
+The original's names
+--------------------
+The table of jumps is sorted by a hash of the functions' original names, over 1,041 places. So where a function's jump stands says to
+about 1 in 100 where its name must have its hash. `python decomp/tools/names.py` computes for each of our names how likely it is the
+original's: **of 792 about 72 are**, 54 of them with over 90%, among them `loadMission`, `openMovie`, `selectMission`, `writeIni`, `drawBitmap`,
+`loadPalette`, `stopVoices`. With the names shuffled nothing remains of this. `names.py FUNCTION NAME...` tests other names. One in 100 fits by
+chance, so a hit in a long list of tries proves nothing.
 
 The same engine as Terminal Velocity
 ------------------------------------
