@@ -223,16 +223,15 @@ and compares it with FURYEDIT.EXE:
 | | Ours | |
 |---|---|---|
 | `.bss` | the same | all 355 variables that both name are at their place |
-| `.data` | the same size | all 332 variables at their place; three runs of strings (1,705 bytes) are in another order |
-| `.text` | 304 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
-| `.rdata` | 32 bytes shorter | constants, in the order of the functions that use them first |
-| `.idata` | the same size | the same 152 functions, all five libraries from Visual C++ 2.0 by their hints; 57 are at the same place, inside a DLL the order of the others is another |
+| `.data` | the same size | all 338 variables at their place; five strings stand elsewhere, which moves 1,705 bytes |
+| `.text` | 288 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
+| `.rdata` | 24 bytes shorter | three constants that nothing in the program uses are lacking, see below |
+| `.idata` | the same | the same in every byte: all five libraries are from Visual C++ 2.0 |
 | `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |
 | `.reloc` | shorter | follows the code |
 
 As for Fury3 the tool puts variables in the program's order (26 files), since our names don't give it, and takes the small font from
-the program. For the 18 functions that Fury3's unused functions call and the editor's source lacks it makes empty ones; none
-of them gets into the program.
+the program.
 
 What the places showed, all corrected in the source:
 
@@ -241,16 +240,40 @@ What the places showed, all corrected in the source:
 - `explosionPicture1` and `2` are one array of two: a pointer, an int and the name, 32 bytes each. Each name then has 24 bytes, so
   nothing overflows. Fury3 has the same bytes; its file still says otherwise. Terminal Velocity's two names are 24 bytes apart, as in
   its GROUNDTEXTURE (likely).
-- The menu still has the variables and lists of Fury3's dialogs for the keys; nothing uses them.
+- The menu still has the variables and lists of Fury3's dialogs for the keys; only functions that nothing calls use them (see below).
 - At first the editor makes room for 128 small textures, and `svgaFlag` and the finer textures are on.
 - `spawnEnemies` does without the message if there is nothing to copy.
-- Unused, `unused...`: 17,016 bytes of static variables in menu.c or a file behind it, 13 masks in ground.c, 40 bytes in nav.c, and single ints.
-  Which file has the 17,016 bytes is not known.
+- Unused, `unused...`: 17,008 bytes of static variables in menu.c or a file behind it, 13 masks in ground.c, 16 bytes in nav.c, and single ints.
+  Which file has the 17,008 bytes is not known.
 
 The strings of a function stand in `.data` from its last to its first. So `buildTextureList` has its good case first, and the last case of
-`enemyEditor` is '0'. The three runs that differ: "Click on :" and two more stand where a function before `editEnemies` would have used them first,
-and "Smoothing (0-255): " likewise before `makeFractalGround`, so there was probably a function that nothing calls; "Level not found!" in
-`editLevel` is unexplained.
+`enemyEditor` is '0'. "Level not found!" in
+`editLevel` stands as if it were written before the main loop; three wordings with it there give other code, so that is open.
+
+Functions that nothing calls
+----------------------------
+The linker leaves them out, but they leave traces:
+
+- **The order of the imports.** The linker sorts them by DLL with `qsort`, which is not stable: the order inside a DLL depends on how
+  many functions each file asked for, those included that only a left-out function calls. With Fury3's dialogs for options, keys, joystick, saving
+  and pilots in `menu.c`, as in Fury3's own, all 152 are at their place; without them 57 were. Nothing was chosen for that: it is every
+  function that Fury3's `menu.c` has and the editor's lacked. One more function of `menu.c` now comes out right without a filler.
+- **Variables with a value**, which stay: `loginAngle` of `briefing.c` between `texture` and `state`, and the six of `demo.c` between `ground` and
+  `nav`, where Fury3 has it too. We had taken them for unused variables of `state.c` and `nav.c`. `objects.txt` has both files with a # .
+- **Constants**, which stay too: 10430.378 of `briefing.c`.
+
+`joyconf.c` and `showFrame` in `window.c` have to be there because others call them (guessed: where `joyconf` stands).
+
+Some traces are of functions that we don't have, and have not made up:
+
+- In `editor.c`, between `tunnelSegmentEditor` and `editEnemies`, one with the texts "Not enough memory to continue.", "Sect %d,%d" and "Click
+  on :". `viewTunnelMap` has the same three, so it was probably its like, for placing something else on the map.
+- In `editor.c`, between `placeEnemies` and `tunnelSegmentEditor`, one with the constant 360, and 0 and 720 as floats (likely; the same eight
+  bytes could be one double, 20 * 2^64).
+- In `fractal.c`, between `smoothGround` and `makeFractalGround`, one that asks "Smoothing (0-255): ".
+- Between `control` and `nav`, one with the constant 65536.
+
+These are all that keeps `.data` and `.rdata` from having the same strings and constants, but for the order of `editLevel`'s string.
 
 What is open
 ------------

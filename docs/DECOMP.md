@@ -36,8 +36,9 @@ same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why
 `classtables.py` compares the message maps and tables of virtual functions of Hellbender's classes.
 `startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
 `names.py` says how likely each of Fury3's function names is the original's, and tests others.
-For Hellbender alone: `varnames.py` does that for variables, `frames.py` compares the frames of the functions with the list in the program,
-and `meaning.py` looks for real errors in functions that are not the same yet (docs/HELLBENDER.md).
+`varnames.py` does that for Hellbender's variables. `frames.py [hellbender|fury3|furyedit]` compares the frames of the functions, with the list in
+HELLBEND.EXE or from the code of the other two, and `meaning.py [hellbender|fury3|furyedit]` looks for real errors in functions that are not
+the same yet (docs/HELLBENDER.md).
 
 `python decomp/tools/matchasm.py` assembles `src/*/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.

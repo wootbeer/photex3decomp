@@ -35,8 +35,10 @@ import winsort  # noqa: E402
 MADE = {'ddraw': 'DDRAW.dll', 'smackw32': 'smackw32.dll'}
 OF_LIBRARY = ['dplaydll', 'dllmain', 'dplayobj']      # these come from a library of their own, between ddraw's and Smacker's
 LIBRARIES = 'ddraw dplay winmm smackw32 uuid'.split()
-# made by an older LIB than 4.1's: it leaves an empty entry of its own in the import table
+# DDRAW.DLL's own list has these too: the numbers beside our two names in the import table are places in it
 DDRAW_TOO = 'DDHAL32_VidMemAlloc DDHAL32_VidMemFree DDInternalLock DDInternalUnlock DSoundHelp DirectDrawCreateClipper'.split()
+# made by the LIB of Visual C++ 2.0: that leaves an empty entry of its own in the import table, and the program has one.
+# With smackw32 instead of ddraw, or with both, the result is the same: the program can't tell which it was
 OLDER = ['ddraw']
 # afx.h and afxcmn.h ask for these themselves, in this order, after LIBCMT and MFC
 ASKED = 'kernel32 user32 gdi32 comdlg32 winspool advapi32 shell32 comctl32'.split()

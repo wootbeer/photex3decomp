@@ -94,7 +94,7 @@ What made functions the same, beside the usual:
 does not show. All 134 of our classes are the same.
 
 `python decomp/tools/meaning.py [FILE]` looks for real errors in the others: it leaves out registers and order, and compares calls, constants,
-borders of comparisons, tests of floating point numbers and so on. It found that `drawFace3D` takes the farthest corner of a face
+borders of comparisons, tests of floating point numbers, texts, and where jumps and the cases of a `switch` go. It found that `drawFace3D` takes the farthest corner of a face
 and not the nearest, and that the button with the ship forgot `eyeY = 0`; both had passed for a choice of registers. What it prints
 is a place to look at, not a proof.
 
@@ -155,13 +155,16 @@ are the game's contents: the spoken phrases and the small font.
 | `.text` | 958,009 | 958,057 | |
 | `.rdata` | 84,152 | 84,136 | 84,104 bytes the same, in the same order |
 | `.data` | 3,628,560 | 3,638,112 | 91,904 of the 92,884 bytes with values the same, in the same order |
-| `.idata` | 12,904 | 12,924 | the same 507 functions |
+| `.idata` | 12,924 | 12,924 | the same in every byte; needs Visual C++ 2.0's LIB in `vc20` |
 | `.rsrc` | 368,920 | 368,920 | taken from the program |
 
 (An address counts as the same wherever it points.) What is left in `.rdata` are numbers in `drawKeyframes`, `fitCurve`, `setPartNormals`,
 `angleOfVector` and `steerEnemy`; in `.data`, two texts of contents (the
 welcome and the credits), an empty text in `readTextureAnim`, an unused variable in `triview` and the order of the C library's; behind them, rooms between the common variables that
-nothing refers to (the largest 4,096 bytes after `lostText`). `.idata` has 20 bytes more, one more empty entry behind the list of DLLs. Where it comes from is open.
+nothing refers to (the largest 4,096 bytes after `lostText`). `.idata` has one
+empty entry more behind the list of DLLs than libraries of 4.1 give: one of the libraries for DDRAW.DLL and SMACKW32.DLL was made by
+an older LIB (with 2.0's for either, or for both, the result is the same, so which one is open). The order of the imports is right once the linker
+gets Microsoft's `qsort` (docs/FURY3.md), with the start number 15 or 16 for `app.cpp`, where its functions fit 14 to 16 equally well.
 
 What the layout proved:
 
