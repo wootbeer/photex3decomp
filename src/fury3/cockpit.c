@@ -200,10 +200,12 @@ void drawTextCentered(char *s, int x, int y, int width)
    the seconds that something found lasts */
 void drawNavCode(void)
 {
-    int z, n, x, y, i;
+    int y, n, x, i;
     char s[80];
 
     if (cockpitMode != 2) {
+        int x, z;
+
         copyCockpitScaled();
         switch (goals[currentGoal].kind) {
         case 0:
@@ -243,8 +245,8 @@ void drawNavCode(void)
             sprintf(s, "%d", weapons[currentWeapon].ammo);
         else
             sprintf(s, "INF");
-        x = 17;
         drawTextCentered(s, 158, 12, 30);
+        x = 17;
         {
             int length, from, to;
 
@@ -265,8 +267,8 @@ void drawNavCode(void)
 
             x = 27;
             length = fixMul(31, n);
-            y = 36 - length;
             from = 0x680000;
+            y = 36 - length;
             to = 23 * n + from;
             for (i = 0; i < 7; i++, x++)
                 drawBarUpright(x, y, length, from, to);
@@ -298,9 +300,10 @@ void drawNavCode(void)
         sprintf(s, "%d", n);
         n = textWidth(s);
         x = viewRight - n - 2;
-        n += x;
         y = viewBottom - 10;
-        drawBox(x, y, n, y + 8, 8, 16);
+        n = x + n;
+        i = y + 8;
+        drawBox(x, y, n, i, 8, 16);
         drawBrightText(s, x, y);
     }
     n = 0;
@@ -310,9 +313,10 @@ void drawNavCode(void)
         sprintf(s, "%d", n);
         n = textWidth(s);
         x = viewRight - n - 2;
-        n += x;
         y = viewBottom - 26;
-        drawBox(x, y, n, y + 8, 8, 16);
+        n = x + n;
+        i = y + 8;
+        drawBox(x, y, n, i, 8, 16);
         drawBrightText(s, x, y);
     }
 }

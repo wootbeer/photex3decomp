@@ -115,11 +115,11 @@ int *drawKeyframes(KEYFRAMES *k)
     p = k->model + 2;
     if (p[0] != 2)
         error("Bad keyframe 1");
-    v0 = (VEC *)(k->frames[before] + 5);
     v1 = (VEC *)(k->frames[n] + 5);
     v2 = (VEC *)(k->frames[next] + 5);
-    v3 = (VEC *)(k->frames[after] + 5);
+    v0 = (VEC *)(k->frames[before] + 5);
     to = (VEC *)(k->model + 5);
+    v3 = (VEC *)(k->frames[after] + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;
