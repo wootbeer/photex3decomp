@@ -893,8 +893,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
     BIGFACE face;
     CAMERA camera;
     VEC p;
+    int bottom[2], top[2];
     BOXSQUARE *square, *next;
-    int low, high, low2, high2, a, b, c, d, flags, height, light;
+    int texture;
+    int low, high, low2, high2, flags, height, light;
     int light0, light1, light2, light3, light4, light5, light6, light7;
 
     x &= 127;
@@ -905,8 +907,8 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
     if (low == high)
         return;
     camera.at.x = x << 19;
-    camera.at.y = low << 8;
     camera.at.z = z << 19;
+    camera.at.y = low << 8;
     setPlace((int *)&camera);
     p.x = 0;
     p.y = 0;
@@ -992,37 +994,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 0;
             face.v[1] = 1;
+            texture = square->textures[0];
             face.v[2] = 5;
             face.v[3] = 4;
-            setBoxTexture(&face, square->textures[0]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height0 && low < height1) {
                 cutBoxEdge(low, high, height0, 0, 4, 8);
                 shadeBoxCorner(x, height0, z, 8);
-                a = height0;
+                bottom[0] = height0;
                 cutBoxEdge(low, high, height1, 1, 5, 9);
                 shadeBoxCorner(x + 1, height1, z, 9);
-                b = height1;
+                bottom[1] = height1;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 4, 0, 12);
                 shadeBoxCorner(x, low2, z, 12);
                 cutBoxEdge(high, low, low2, 5, 1, 13);
                 shadeBoxCorner(x + 1, low2, z, 13);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 0, 4, 8);
                 shadeBoxCorner(x, high2, z, 8);
                 cutBoxEdge(low, high, high2, 1, 5, 9);
                 shadeBoxCorner(x + 1, high2, z, 9);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 8;
             face.v[1] = 9;
@@ -1044,10 +1047,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1067,37 +1070,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 2;
             face.v[1] = 3;
+            texture = square->textures[1];
             face.v[2] = 7;
             face.v[3] = 6;
-            setBoxTexture(&face, square->textures[1]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height2 && low < height3) {
                 cutBoxEdge(low, high, height2, 2, 6, 10);
                 shadeBoxCorner(x + 1, height2, z + 1, 10);
-                a = height2;
+                bottom[0] = height2;
                 cutBoxEdge(low, high, height3, 3, 7, 11);
                 shadeBoxCorner(x, height3, z + 1, 11);
-                b = height3;
+                bottom[1] = height3;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 6, 2, 14);
                 shadeBoxCorner(x + 1, low2, z + 1, 14);
                 cutBoxEdge(high, low, low2, 7, 3, 15);
                 shadeBoxCorner(x, low2, z + 1, 15);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 2, 6, 10);
                 shadeBoxCorner(x + 1, high2, z + 1, 10);
                 cutBoxEdge(low, high, high2, 3, 7, 11);
                 shadeBoxCorner(x, high2, z + 1, 11);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 10;
             face.v[1] = 11;
@@ -1119,10 +1123,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1142,37 +1146,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 1;
             face.v[1] = 2;
+            texture = square->textures[2];
             face.v[2] = 6;
             face.v[3] = 5;
-            setBoxTexture(&face, square->textures[2]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height1 && low < height2) {
                 cutBoxEdge(low, high, height1, 1, 5, 9);
                 shadeBoxCorner(x + 1, height1, z, 9);
-                a = height1;
+                bottom[0] = height1;
                 cutBoxEdge(low, high, height2, 2, 6, 10);
                 shadeBoxCorner(x + 1, height2, z + 1, 10);
-                b = height2;
+                bottom[1] = height2;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 5, 1, 13);
                 shadeBoxCorner(x + 1, low2, z, 13);
                 cutBoxEdge(high, low, low2, 6, 2, 14);
                 shadeBoxCorner(x + 1, low2, z + 1, 14);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 1, 5, 9);
                 shadeBoxCorner(x + 1, high2, z, 9);
                 cutBoxEdge(low, high, high2, 2, 6, 10);
                 shadeBoxCorner(x + 1, high2, z + 1, 10);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 9;
             face.v[1] = 10;
@@ -1194,10 +1199,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1217,37 +1222,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 3;
             face.v[1] = 0;
+            texture = square->textures[3];
             face.v[2] = 4;
             face.v[3] = 7;
-            setBoxTexture(&face, square->textures[3]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height0 && low < height3) {
                 cutBoxEdge(low, high, height0, 0, 4, 8);
                 shadeBoxCorner(x, height0, z, 8);
-                a = height0;
+                bottom[0] = height0;
                 cutBoxEdge(low, high, height3, 3, 7, 11);
                 shadeBoxCorner(x, height3, z + 1, 11);
-                b = height3;
+                bottom[1] = height3;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 4, 0, 12);
                 shadeBoxCorner(x, low2, z, 12);
                 cutBoxEdge(high, low, low2, 7, 3, 15);
                 shadeBoxCorner(x, low2, z + 1, 15);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 0, 4, 8);
                 shadeBoxCorner(x, high2, z, 8);
                 cutBoxEdge(low, high, high2, 3, 7, 11);
                 shadeBoxCorner(x, high2, z + 1, 11);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 11;
             face.v[1] = 8;
@@ -1269,10 +1275,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1285,13 +1291,14 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
     face.normalZ = 0;
     face.distance = height;
     if (faceSeen(&face.normalX)) {
+        texture = square->textures[4];
         memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
         face.count = 4;
         face.v[0] = 12;
         face.v[1] = 13;
         face.v[2] = 14;
         face.v[3] = 15;
-        setBoxTexture(&face, square->textures[4]);
+        setBoxTexture(&face, texture);
         light = lightAt(0, 65535, 0);
         if (vertices[12].texture[2] == -1)
             vertices[12].texture[2] = light;
@@ -1326,10 +1333,11 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
         memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
         face.count = 4;
         face.v[0] = 8;
+        texture = square->textures[5];
         face.v[1] = 9;
         face.v[2] = 10;
         face.v[3] = 11;
-        setBoxTexture(&face, square->textures[5]);
+        setBoxTexture(&face, texture);
         light = lightAt(0, -65535, 0);
         if (vertices[8].texture[2] == -1)
             vertices[8].texture[2] = light;
