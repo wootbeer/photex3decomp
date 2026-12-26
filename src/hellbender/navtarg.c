@@ -1,0 +1,696 @@
+#include "game.h"
+
+/* The compass, the radar around it and the map in the corner */
+int *compassModel, *mapShipModel;
+
+int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
+int mapRange = 64; /* squares */
+int powerUpBlipColor = 96, powerUpBlipStep = 1;
+int mapX, mapY, mapWidth, mapHeight;
+
+/* What of the caverns is near: 1 is rock, 2 is open, 3 has an opening to the surface. The ship is in the middle */
+unsigned char cavernSeen[21][21];
+int cavernX, cavernZ, cavernOpen;
+unsigned char cavernMap[128][128], cavernMarks[128][128];
+
+void drawBlip(int x, int y, int hollow)
+{
+    if (colorBits == 8) {
+        unsigned char *p, black = lightTable[0], color = lightTable[penColor & 255];
+
+        if (!hollow)
+            rows[y - 2][x] = black;
+        p = rows[y - 1] + x - 1;
+        p[0] = black;
+        p[1] = color;
+        if (hollow)
+            p[1] = black;
+        p[2] = black;
+        p = rows[y] + x - 2;
+        p[0] = black;
+        p[1] = color;
+        p[2] = color;
+        p[3] = color;
+        p[4] = black;
+        p = rows[y + 1] + x - 1;
+        p[0] = black;
+        p[1] = color;
+        if (hollow)
+            p[1] = black;
+        p[2] = black;
+        if (!hollow)
+            rows[y + 2][x] = black;
+    } else {
+        unsigned short *p, color = wideColors[penColor & 255];
+
+        if (!hollow)
+            ((unsigned short *)rows[y - 2])[x] = wideColors[0];
+        p = (unsigned short *)rows[y - 1] + x - 1;
+        p[0] = wideColors[0];
+        if (!hollow)
+            p[1] = color;
+        else
+            p[1] = wideColors[0];
+        p[2] = wideColors[0];
+        p = (unsigned short *)rows[y] + x - 2;
+        p[0] = wideColors[0];
+        p[1] = color;
+        p[2] = color;
+        p[3] = color;
+        p[4] = wideColors[0];
+        p = (unsigned short *)rows[y + 1] + x - 1;
+        p[0] = wideColors[0];
+        if (!hollow)
+            p[1] = color;
+        else
+            p[1] = wideColors[0];
+        p[2] = wideColors[0];
+        if (!hollow)
+            ((unsigned short *)rows[y + 2])[x] = wideColors[0];
+    }
+}
+
+void drawBlip3D(int x, int y, int z, int hollow)
+{
+    int sx, sy;
+
+    if (x <= z && x >= -z && y <= z && y >= -z) {
+        sx = centerX + mulDiv(x, scaleX, z);
+        sy = centerY + mulDiv(y, scaleY, z);
+        sx >>= 16;
+        sy >>= 16;
+        if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
+            drawBlip(sx, sy, hollow);
+    }
+}
+
+void initCompass(void)
+{
+    compassModel = loadModel("navtarg.bin");
+    mapShipModel = loadModel("oldtarg.bin");
+}
+
+void freeCompass(void)
+{
+    freeModel(compassModel);
+    freeModel(mapShipModel);
+}
+
+void setRadarPlace(void)
+{
+    radarX = screenWidth * 507 / 640;
+    radarY = screenHeight * 6 / 480;
+    radarWidth = screenWidth * 101 / 640;
+    radarHeight = screenHeight * 101 / 480;
+    if (chaseView && boomZoom != 65536)
+        radarY = viewTop;
+}
+
+void setBigRadarPlace(void)
+{
+    radarWidth = viewRight - viewLeft;
+    radarHeight = viewBottom - viewTop;
+    radarX = viewLeft;
+    radarY = viewTop;
+}
+
+void drawInstruments(void)
+{
+    int visible = mapOn && !lookHeading && !lookPitch && !shipFalling && !deadTime;
+
+    if (visible) {
+        if (ship.at.y > 0)
+            drawGroundMap();
+        else if (skyKind == 2)
+            drawGroundMap();
+        else
+            drawCavernMap();
+    }
+    if (cockpitMode && !lookPitch && !lookHeading) {
+        setRadarPlace();
+        drawRadar();
+        if (netGame) {
+            if (bigRadar) {
+                setBigRadarPlace();
+                drawNetRadar();
+                setRadarPlace();
+            } else
+                drawNetRadar();
+        }
+        drawCompassArrow(goalHeading);
+    }
+}
+
+/* The pilot's name beside the blip, on the big radar */
+void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
+{
+    int right, up;
+
+    if (bigRadar) {
+        x -= ship.at.x;
+        x = x << 6 >> 6;
+        z -= ship.at.z;
+        z = z << 6 >> 6;
+        right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
+        up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
+        right = right / 2048;
+        up = up / 2048;
+        right = right / 4 * radarWidth / 2048;
+        up = -(up / 4 * radarHeight / 2048);
+        right += radarX + radarWidth / 2;
+        up += radarY + radarHeight / 2;
+        if (right >= radarX && right <= radarX + radarWidth && up >= radarY && up <= radarY + radarHeight
+            && up >= viewTop + 3 && up <= viewBottom - 10 && right >= viewLeft + 3 && right <= viewRight - 3)
+            drawText(players[n].pilot, right + 6, up);
+    }
+}
+
+/* A place in the world on the radar, which can be over the whole window */
+void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
+{
+    int right, up;
+
+    if (!bigRadar) {
+        drawRadarBlip(x, y, z, sinTurn, cosTurn);
+        return;
+    }
+    x -= ship.at.x;
+    x = x << 6 >> 6;
+    z -= ship.at.z;
+    z = z << 6 >> 6;
+    right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
+    up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
+    right = right / 2048 / 4 * radarWidth / 2048 + radarWidth / 2 + radarX;
+    up = radarHeight / 2 - up / 2048 / 4 * radarHeight / 2048 + radarY;
+    if (radarX <= right && radarX + radarWidth >= right && up >= radarY && radarY + radarHeight >= up && viewTop + 3 <= up &&
+        viewBottom - 3 >= up && viewLeft + 3 <= right && viewRight - 3 >= right) {
+        if (y < ship.at.y)
+            drawBlip(right, up, 1);
+        else
+            drawBlip(right, up, 0);
+    }
+}
+
+/* The same on the round one */
+void drawRadarBlip(int x, int y, int z, int sinTurn, int cosTurn)
+{
+    int right, up;
+
+    x -= ship.at.x;
+    x = x << 6 >> 6;
+    z -= ship.at.z;
+    z = z << 6 >> 6;
+    right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
+    up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
+    right = right / 2048;
+    up = -(up / 2048);
+    if (right > 1023 || right < -1023 || up > 1023 || up < -1023)
+        return;
+    if (right * right + up * up > 980000)
+        return;
+    right = right * radarWidth / 2048;
+    up = up * radarHeight / 2048;
+    right += radarX + radarWidth / 2;
+    up += radarY + radarHeight / 2;
+    if (right < radarX)
+        fatalError("Doh!");
+    if (right > radarX + radarWidth)
+        fatalError("Doh2!");
+    if (up < radarY)
+        fatalError("Doh3!");
+    if (up > radarY + radarHeight)
+        fatalError("Doh4!");
+    if (ship.at.y > y)
+        drawBlip(right, up, 1);
+    else
+        drawBlip(right, up, 0);
+}
+
+/* The enemies and the power-ups on the radar */
+void drawRadar(void)
+{
+    int sinTurn, cosTurn, i;
+    ENEMY *e;
+    ENEMYTYPE *t;
+
+    sinTurn = fixSin(cameraHeading);
+    cosTurn = fixCos(cameraHeading);
+    penColor = 151;
+    for (i = 0; i < enemyCount; i++) {
+        e = &enemies[i];
+        if (!mapOn && !e->alive)
+            continue;
+        if (e->health <= 0)
+            continue;
+        if (e->state == 301)
+            continue;
+        t = &enemyTypes[e->type];
+        if (t->logic == 18 || t->logic == 33)
+            continue;
+        if (isGroundLogic(t->logic))
+            penColor = 63;
+        else
+            penColor = 148;
+        drawRadarBlip(e->at.x, e->at.y, e->at.z, sinTurn, cosTurn);
+    }
+    powerUpBlipColor += powerUpBlipStep;
+    if (powerUpBlipColor > 127) {
+        powerUpBlipColor = 126;
+        powerUpBlipStep = -1;
+    }
+    if (powerUpBlipColor < 96) {
+        powerUpBlipColor = 97;
+        powerUpBlipStep = 1;
+    }
+    for (i = 0; i < powerUpCount; i++) {
+        penColor = powerUpBlipColor;
+        if (!(powerUps[i].kind & 0x80000000))
+            drawRadarBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, sinTurn, cosTurn);
+    }
+}
+
+/* The arrow to the next goal. It has another color, and a mark at the top, when the ship flies there */
+void drawCompassArrow(int heading)
+{
+    CAMERA at;
+    int x, y;
+
+    pushWindow3D(radarX, radarY, radarWidth, radarHeight);
+    setLightVector(0, 0, 0);
+    setAmbientLight(32768);
+    setCameraTurn(0, 0, 0);
+    setEye(0, 0, -49152);
+    pushTurnedMatrix(0, 32768 - heading, 0, 0, 0, 0);
+    heading &= 65535;
+    if (heading > 30720 && heading < 34816)
+        flatColor = -152;
+    else
+        flatColor = -101;
+    at.at.x = 0;
+    at.at.y = 0;
+    at.at.z = 0;
+    setPlace(&at);
+    heading &= 65535;
+    drawModel(compassModel);
+    popMatrix();
+    popWindow3D();
+    if (heading > 30720 && heading < 34816) {
+        x = radarX + radarWidth / 2;
+        y = radarY + 1;
+        penColor = 138;
+        drawPixel(x, y);
+        drawPixel(x - 2, y);
+        drawPixel(x - 1, y);
+        drawPixel(x + 1, y);
+        drawPixel(x + 2, y);
+        y++;
+        drawPixel(x - 1, y);
+        drawPixel(x, y);
+        drawPixel(x + 1, y);
+        y++;
+        drawPixel(x, y);
+    }
+}
+
+void drawCompassOnly(int heading)
+{
+    drawCompassArrow(heading);
+}
+
+void setMapPlace(void)
+{
+    mapX = screenWidth * 479 / 640;
+    mapY = screenHeight * 238 / 480;
+    mapWidth = screenWidth * 160 / 640;
+    mapHeight = screenHeight * 120 / 480;
+}
+
+/* The colors of the ground around the ship */
+void drawGroundMap(void)
+{
+    CAMERA at;
+    char s[80];
+    unsigned char *p;
+    unsigned short *w;
+    int range, stepX, stepZ, x, z, i, j, u, row, width, left, top, bottom;
+
+    setMapPlace();
+    range = mapRange << 16;
+    stepX = range / mapWidth;
+    stepZ = -(range / mapHeight);
+    x = mulDiv(ship.at.x, 65536, 0x80000);
+    z = mulDiv(ship.at.z, 65536, 0x80000);
+    x -= range / 2;
+    z += range / 2;
+    if (colorBits == 8) {
+        for (i = 0; i < mapHeight; i++) {
+            j = mapWidth;
+            u = x;
+            row = z >> 16;
+            p = rows[mapY + i];
+            p += mapX;
+            do {
+                *p++ = lightTable[groundColors[groundSquares[row][u >> 16].texture]];
+                u = u + stepX & 0x7fffff;
+                j--;
+            } while (j > 0);
+            z = z + stepZ & 0x7fffff;
+        }
+    } else {
+        for (i = 0; i < mapHeight; i++) {
+            j = mapWidth;
+            u = x;
+            row = z >> 16;
+            w = (unsigned short *)rows[mapY + i];
+            w += mapX;
+            do {
+                *w++ = wideColors[groundColors[groundSquares[row][u >> 16].texture]];
+                u = u + stepX & 0x7fffff;
+                j--;
+            } while (j > 0);
+            z = z + stepZ & 0x7fffff;
+        }
+    }
+    drawMapGoals();
+    pushWindow3D(mapX, mapY, mapWidth, mapHeight);
+    setLightVector(0, 0, 0);
+    setCameraTurn(0, 0, 0);
+    setAmbientLight(32768);
+    setEye(0, 0, -98304);
+    pushTurnedMatrix(0, -ship.heading, 0, 0, 0, 0);
+    at.at.x = 0;
+    at.at.y = 0;
+    at.at.z = 0;
+    setPlace(&at);
+    drawModel(mapShipModel);
+    popMatrix();
+    popWindow3D();
+    x = sectorX(ship.at.x);
+    z = sectorX(ship.at.z);
+    penColor = 159;
+    drawLine(mapX + mapWidth / 2, mapY, mapX + mapWidth / 2, mapY + mapHeight);
+    drawLine(mapX, mapY + mapHeight / 2, mapX + mapWidth, mapY + mapHeight / 2);
+    sprintf(s, "%3d", z);
+    width = textWidth(s);
+    left = mapWidth / 2 + mapX + 2;
+    top = mapY + 1;
+    drawBox(left, top, left + width, top + 7, 0, 0);
+    drawTextInside(s, left, top + 1, left + width, top + 7, 47);
+    sprintf(s, "%3d", x);
+    width = textWidth(s);
+    left = mapX;
+    top = mapHeight / 2 + mapY + 2;
+    bottom = mapHeight / 2 + mapY + 9;
+    drawBox(left, top, left + width, bottom, 0, 0);
+    drawTextInside(s, left, top + 1, left + width, bottom, 47);
+    drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
+}
+
+void drawMapGoals(void)
+{
+    int i;
+
+    for (i = 1; i < goalCount; i++)
+        if (goals[i].kind == 1)
+            drawMapBlip(goals[i].at.x, goals[i].at.y, goals[i].at.z, 143, 1);
+}
+
+void drawMapBlip(int x, int y, int z, int color, int hollow)
+{
+    int range, right, up;
+
+    x -= ship.at.x;
+    x = x << 6 >> 6;
+    right = mulDiv(x, 65536, 0x80000);
+    range = mapRange << 16;
+    if (abs(right) < range / 2) {
+        up = mulDiv((z - ship.at.z) << 6 >> 6, 65536, 0x80000);
+        if (abs(up) < range / 2) {
+            right += range / 2;
+            up = range / 2 - up;
+            right = mapX + mulDiv(right, mapWidth, range);
+            up = mapY + mulDiv(up, mapHeight, range);
+            penColor = color;
+            drawBlip(right, up, hollow);
+        }
+    }
+}
+
+/* 0 where a cavern is closed, 2 where it goes up to the surface, 1 elsewhere */
+int cavernSquareKind(int x, int z)
+{
+    int x2, z2, n, square, square2, square3, square4, floor1, floor2, floor3, floor4, ceiling1, ceiling2, ceiling3, ceiling4, bottom, top;
+
+    x &= 127;
+    z &= 127;
+    square = (z << 7) + x;
+    x2 = x + 1 & 127;
+    z2 = z + 1 & 127;
+    square2 = (z << 7) + x2;
+    square3 = (z2 << 7) + x2;
+    square4 = (z2 << 7) + x;
+    floor1 = cavernSquares[0][square].floor;
+    floor2 = cavernSquares[0][square2].floor;
+    floor3 = cavernSquares[0][square3].floor;
+    floor4 = cavernSquares[0][square4].floor;
+    ceiling1 = cavernSquares[0][square].ceiling;
+    ceiling2 = cavernSquares[0][square2].ceiling;
+    ceiling3 = cavernSquares[0][square3].ceiling;
+    ceiling4 = cavernSquares[0][square4].ceiling;
+    n = 0;
+    if (ceiling1 > floor1)
+        n++;
+    if (ceiling2 > floor2)
+        n++;
+    if (ceiling3 > floor3)
+        n++;
+    if (ceiling4 > floor4)
+        n++;
+    if (n > 0) {
+        bottom = cavernBoxes[0][square].bottom;
+        top = cavernBoxes[0][square].top;
+        if (top >= ceiling1 && top >= ceiling2 && top >= ceiling3 && top >= ceiling4 && bottom <= floor1 && bottom <= floor2 &&
+            bottom <= floor3 && bottom <= floor4)
+            return 0;
+        n = 0;
+        if (ceiling1 == 0)
+            n++;
+        if (ceiling2 == 0)
+            n++;
+        if (ceiling3 == 0)
+            n++;
+        if (ceiling4 == 0)
+            n++;
+        return n >= 3 ? 2 : 1;
+    }
+    return 0;
+}
+
+/* Marks all that can be reached from a square, up to ten squares from the ship */
+void exploreCavern(int column, int row, int x, int z)
+{
+    int kind;
+
+    x &= 127;
+    z &= 127;
+    if (column < 0 || row < 0 || column > 20 || row > 20)
+        return;
+    if (cavernSeen[row][column])
+        return;
+    cavernSeen[row][column] = 1;
+    kind = cavernSquareKind(x, z);
+    if (kind <= 0)
+        return;
+    if (kind == 2) {
+        if (ship.at.y < 0)
+            cavernMap[z][x] = 152;
+        cavernOpen = 1;
+        cavernSeen[row][column] = 3;
+    } else {
+        if (ship.at.y < 0)
+            cavernMap[z][x] = 31;
+        cavernSeen[row][column] = 2;
+    }
+    exploreCavern(column + 1, row, x + 1, z);
+    exploreCavern(column - 1, row, x - 1, z);
+    exploreCavern(column, row + 1, x, z + 1);
+    exploreCavern(column, row - 1, x, z - 1);
+}
+
+void lookIntoCaverns(void)
+{
+    int x, z;
+
+    cavernOpen = 0;
+    x = sectorX(ship.at.x);
+    z = sectorZ(ship.at.z);
+    memset(cavernSeen, 0, sizeof cavernSeen);
+    if (ship.at.y < 0 || eyeY < 0 || groundHolesSeen)
+        exploreCavern(10, 10, x, z);
+    if (!cavernOpen && eyeY >= 0) {
+        cavernHolesSeen = 0;
+        groundHolesSeen = 0;
+    }
+    cavernX = x - 10 & 127;
+    cavernZ = z - 10 & 127;
+}
+
+int cavernSquareSeen(int x, int z)
+{
+    x = x - cavernX & 127;
+    z = z - cavernZ & 127;
+    if (x > 20)
+        return 0;
+    if (z > 20)
+        return 0;
+    return cavernSeen[z][x];
+}
+
+/* Not used */
+void drawCavernsSeen(void)
+{
+    int x, z;
+
+    for (z = 0; z <= 20; z++)
+        for (x = 0; x < 20; x++) {
+            switch (cavernSeen[z][x]) {
+            case 0:
+                penColor = 63;
+                break;
+            case 1:
+                penColor = 0;
+                break;
+            case 2:
+                penColor = 31;
+                break;
+            case 3:
+                penColor = 152;
+                break;
+            }
+            drawPixel(x, z);
+        }
+}
+
+/* The parts of the caverns the ship has been near */
+void drawCavernMap(void)
+{
+    CAMERA at;
+    char s[80];
+    unsigned char *p, c;
+    unsigned short *w;
+    int range, stepX, stepZ, x, z, i, j, u, row, width, left, top, bottom;
+
+    setMapPlace();
+    range = mapRange << 16;
+    stepX = range / mapWidth;
+    stepZ = -(range / mapHeight);
+    x = mulDiv(ship.at.x, 65536, 0x80000);
+    z = mulDiv(ship.at.z, 65536, 0x80000);
+    x -= range / 2;
+    z += range / 2;
+    if (colorBits == 8) {
+        for (i = 0; i < mapHeight; i++) {
+            j = mapWidth;
+            u = x;
+            row = z >> 16;
+            p = rows[mapY + i];
+            p += mapX;
+            do {
+                c = cavernMap[row][u >> 16];
+                if (c)
+                    *p = lightTable[c];
+                p++;
+                u = u + stepX & 0x7fffff;
+                j--;
+            } while (j > 0);
+            z = z + stepZ & 0x7fffff;
+        }
+    } else {
+        for (i = 0; i < mapHeight; i++) {
+            j = mapWidth;
+            u = x;
+            row = z >> 16;
+            w = (unsigned short *)rows[mapY + i];
+            w += mapX;
+            do {
+                c = cavernMap[row][u >> 16];
+                if (c)
+                    *w = wideColors[c];
+                w++;
+                u = u + stepX & 0x7fffff;
+                j--;
+            } while (j > 0);
+            z = z + stepZ & 0x7fffff;
+        }
+    }
+    pushWindow3D(mapX, mapY, mapWidth, mapHeight);
+    setLightVector(0, 0, 65535);
+    setCameraTurn(0, 0, 0);
+    setEye(0, 0, -196608);
+    pushTurnedMatrix(0, -ship.heading, 0, 0, 0, 0);
+    at.at.x = 0;
+    at.at.y = 0;
+    at.at.z = 0;
+    setPlace(&at);
+    drawModel(mapShipModel);
+    popMatrix();
+    popWindow3D();
+    x = sectorX(ship.at.x);
+    z = sectorX(ship.at.z);
+    sprintf(s, "%3d", z);
+    width = textWidth(s);
+    left = mapWidth / 2 + mapX + 2;
+    top = mapY + 1;
+    drawBox(left, top, left + width, top + 7, 0, 0);
+    drawTextInside(s, left, top + 1, left + width, top + 7, 47);
+    sprintf(s, "%3d", x);
+    width = textWidth(s);
+    left = mapX;
+    top = mapHeight / 2 + mapY + 2;
+    bottom = mapHeight / 2 + mapY + 9;
+    drawBox(left, top, left + width, bottom, 0, 0);
+    drawTextInside(s, left, top + 1, left + width, bottom, 47);
+    drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
+}
+
+void markCavern(int x, int z, int depth)
+{
+    int kind;
+
+    if (depth > 256 || x < 0 || z < 0 || x >= 128 || z >= 128)
+        return;
+    if (cavernMarks[z][x])
+        return;
+    cavernMarks[z][x] = 1;
+    kind = cavernSquareKind(x, z);
+    if (kind <= 0)
+        return;
+    if (kind == 2)
+        cavernMarks[z][x] = 3;
+    else
+        cavernMarks[z][x] = 2;
+    depth++;
+    markCavern(x + 1, z, depth);
+    markCavern(x - 1, z, depth);
+    markCavern(x, z + 1, depth);
+    markCavern(x, z - 1, depth);
+}
+
+/* Empties the map of the caverns, when a level begins */
+void markCaverns(void)
+{
+    int x, z;
+
+    memset(cavernMap, 0, sizeof cavernMap);
+    memset(cavernMap, 0, sizeof cavernMap);
+    for (z = 0; z < 127; z++)
+        for (x = 0; x < 127; x++)
+            if (cavernSquareKind(x, z))
+                markCavern(x, z, 0);
+}
+
+void loadCompassTextures(void)
+{
+    loadModelTextures(compassModel);
+    loadModelTextures(mapShipModel);
+}

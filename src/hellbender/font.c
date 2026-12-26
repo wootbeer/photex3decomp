@@ -1,0 +1,1152 @@
+#include "game.h"
+#include <ctype.h>
+
+
+extern struct { struct { int size, width, height; } head; } frameInfo;
+
+/* Two rows more than the file has: the first and the last once again */
+unsigned char mixedColors[65536], fogTableNear[18][256], fogLightTable[18][256];
+int bigWidths[256];
+unsigned char *bigFontPictures[256];
+void *bigFont;
+void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, int bottom);
+extern unsigned char smallFont[256][48];
+
+/* The game's colors come in ramps. Windows keeps ten colors at each end of the palette for itself, so the ramps
+   have to do with 20 colors less */
+struct { int first, last; float room, size; } ramps[11];
+unsigned char paletteMap[256], paletteUnmap[256], mixedCopy[65536];
+
+int *depthLines[768], *depthBuffer;
+void *depthMemory;
+unsigned char colorTable[32][32][32], *rows[768], lightTable[18 * 256], colorMap[256];
+
+int plainPalette = 1;
+
+void initShadeRamps(void)
+{
+    int j, i;
+    float place;
+
+    ramps[0].first = 0;
+    ramps[0].last = 31;
+    ramps[1].first = 32;
+    ramps[1].last = 63;
+    ramps[2].first = 64;
+    ramps[2].last = 95;
+    ramps[3].first = 96;
+    ramps[3].last = 127;
+    ramps[4].first = 128;
+    ramps[4].last = 143;
+    ramps[5].first = 144;
+    ramps[5].last = 159;
+    ramps[6].first = 160;
+    ramps[6].last = 175;
+    ramps[7].first = 176;
+    ramps[7].last = 191;
+    ramps[8].first = 192;
+    ramps[8].last = 223;
+    ramps[9].first = 224;
+    ramps[9].last = 239;
+    ramps[10].first = 240;
+    ramps[10].last = 255;
+    for (i = 0; i < 11; i++) {
+        ramps[i].room = ramps[i].last - ramps[i].first + 1;
+        ramps[i].size = ramps[i].last - ramps[i].first + 1;
+    }
+    j = 0;
+    for (i = 0; i < 20; i++) {
+        ramps[j].room -= 1.0f;
+        j++;
+        if (j >= 11)
+            j = 0;
+    }
+    place = 10.0f;
+    for (i = 0; i < 11; i++)
+        for (j = ramps[i].first; j <= ramps[i].last; j++) {
+            paletteMap[j] = place;
+            place += ramps[i].room / ramps[i].size;
+        }
+    for (i = 10; i < 246; i++)
+        for (j = 0; j < 256; j++)
+            if (paletteMap[j] == i) {
+                paletteUnmap[i] = j;
+                break;
+            }
+}
+
+void translateMixTable(void)
+{
+    int i, j;
+
+    for (i = 0; i < 256; i++)
+        for (j = 0; j < 256; j++)
+            mixedCopy[i * 256 + j] = paletteMap[mixedColors[paletteUnmap[i] * 256 + j]];
+    memcpy(mixedColors, mixedCopy, 65536);
+    for (i = 0; i < 256; i++)
+        mixedColors[i * 256] = i;
+}
+
+void translateLightTable(void)
+{
+    int i, j;
+
+    memcpy(fogLightTable, lightTable, 18 * 256);
+    for (i = 0; i < 18; i++)
+        for (j = 0; j < 256; j++)
+            lightTable[i * 256 + j] = paletteMap[lightTable[i * 256 + j]];
+}
+
+void translateFogTable(void)
+{
+    int i, j;
+
+    for (i = 0; i < 18; i++)
+        for (j = 0; j < 256; j++)
+            fogTableNear[i][j] = paletteMap[fogTableNear[i][j]];
+}
+
+int allocDepthBuffer(void)
+{
+    if (!svgaFlag)
+        depthMemory = malloc(320 * 400 * 4 + 32);
+    else
+        depthMemory = malloc(640 * 480 * 4 + 32);
+    if (!depthMemory)
+        return 0;
+    depthBuffer = (int *)((int)depthMemory + 16 & ~15);
+    return 1;
+}
+
+/* The frame buffer, the palette and the large letters */
+void initGraphics(void)
+{
+    int n, at;
+    int i;
+    FILE *f;
+
+    screenWidth = 0;
+    screenHeight = 0;
+    if (!allocDepthBuffer())
+        fatalError("No room for frame buffer.  Please run SETUP");
+    setScreenSize(320, 200);
+    initShadeRamps();
+    setWindow(0, 0, screenWidth, screenHeight);
+    loadPalette("vga.act");
+    loadMixTable("vga.act");
+    f = openFile("startup", "font.ndx", "rb");
+    if (!f)
+        fatalError("Unable to open font.ndx");
+    for (i = 32; i < 128; i++)
+        fscanf(f, "%d\n", &bigWidths[i]);
+    fclose(f);
+    n = fileSize("startup", "font.bin");
+    bigFont = malloc(n);
+    if (!bigFont)
+        fatalError("Unable to malloc font memory");
+    f = openFile("startup", "font.bin", "rb");
+    if (!f)
+        fatalError("Unable to open font.bin");
+    fread(bigFont, n, 1, f);
+    fclose(f);
+    at = 0;
+    for (i = 32; i < 128; i++) {
+        bigFontPictures[i] = (unsigned char *)bigFont + at;
+        at += bigWidths[i] * 23;
+    }
+    reciprocals[0] = 0xffffffff;
+    for (i = 1; (unsigned)i < 1024; i++)
+        reciprocals[i] = 0xffffffff / (unsigned)i;
+}
+
+void freeFont(void)
+{
+    free(bigFont);
+    bigFont = 0;
+    if (depthMemory) {
+        free(depthMemory);
+        depthBuffer = 0;
+    }
+}
+
+/* Text with a new line at the right side, and where it says so */
+void drawTextWrapped(char *s, int left, int y, int right, int bottom)
+{
+    int i, x = left, n = strlen(s);
+
+    for (i = 0; i < n; i++) {
+        if (s[i] == '\n') {
+            x = left;
+            y += 7;
+            if (y > bottom)
+                break;
+        }
+        if (s[i] == '\\' && s[i + 1] == 'n') {
+            i++;
+            x = left;
+            y += 7;
+            if (y > bottom)
+                break;
+        }
+        if (s[i] >= 32 && s[i] < 256) {
+            x += drawLetter(s[i], x, y);
+            if (x > right) {
+                x = left;
+                y += 7;
+                if (y > bottom)
+                    break;
+            }
+        }
+    }
+}
+
+/* Puts ends of lines where the text gets too wide */
+void breakText(char *s, int width, char *to)
+{
+    char word[256], *p;
+    int i, n, more = 1;
+
+    if (!*s) {
+        *to = 0;
+        return;
+    }
+    strcpy(to, s);
+    n = textWidth(to);
+    if (n > width) {
+        p = to;
+        while (more) {
+            if (!*p || isspace(*p) || *p == '\n') {
+                i = p - to;
+                memcpy(word, to, i);
+                word[i] = 0;
+                n = textWidth(word);
+                if (n > width) {
+                    p--;
+                    while (*p != '\n' && *p != ' ')
+                        p--;
+                    *p = '\n';
+                }
+                if (*p == '\n')
+                    to = p + 1;
+                if (!*p)
+                    more = 0;
+            }
+            p++;
+        }
+    }
+}
+
+void drawTextInside(char *s, int left, int y, int right, int bottom, int color)
+{
+    int i, x = left, n = strlen(s);
+
+    for (i = 0; i < n; i++) {
+        if (s[i] == '\n') {
+            x = left;
+            y += 7;
+            if (y > bottom)
+                break;
+        }
+        if (s[i] == '\\' && s[i + 1] == 'n') {
+            i++;
+            x = left;
+            y += 7;
+            if (y > bottom)
+                break;
+        } else if (s[i] >= 32 && s[i] < 256) {
+            x += drawColoredLetter(s[i], x, y, color);
+            if (x > right) {
+                x = left;
+                y += 7;
+                if (y > bottom)
+                    break;
+            }
+        }
+    }
+}
+
+void drawText(char *s, int x, int y)
+{
+    drawTextWrapped(s, x, y, screenWidth, screenHeight);
+}
+
+/* The black edge of a big letter */
+void drawLetterEdge(int c, int x, int y)
+{
+    unsigned char *b;
+    int width;
+    unsigned char *p;
+    int i, j;
+    unsigned char *d, pixel, color;
+
+    if (y >= 1 && y + 24 < screenHeight && x >= 1 && x + 23 < screenWidth) {
+        color = lightTable[0];
+        if (c >= 32 && c < 128) {
+            unsigned char *a;
+
+            width = bigWidths[c];
+            p = bigFontPictures[c];
+            for (i = 0; i < 23; i++) {
+                a = rows[y + i] + x - 1;
+                b = rows[y + i + 1] + x - 1;
+                d = rows[y + i - 1] + x - 1;
+                for (j = 0; j < width; j++) {
+                    pixel = *p;
+                    if (pixel) {
+                        a[0] = color;
+                        a[1] = color;
+                        a[2] = color;
+                        b[0] = color;
+                        b[1] = color;
+                        b[2] = color;
+                        d[0] = color;
+                        d[1] = color;
+                        d[2] = color;
+                    }
+                    p++;
+                    a++;
+                    b++;
+                    d++;
+                }
+            }
+        }
+    }
+}
+
+/* A character with its shadow, darker by a shift */
+int drawBigLetter(int c, int x, int y, int shift)
+{
+    int i, j, width;
+    unsigned char *p, *from, pixel;
+
+    drawLetterEdge(c, x, y);
+    if (c >= 32 && c < 128) {
+        width = bigWidths[c];
+        from = bigFontPictures[c];
+        for (j = 0; j < 23; j++) {
+            p = rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                pixel = *from;
+                if (pixel)
+                    *p = lightTable[pixel >> shift];
+                from++;
+                p++;
+            }
+        }
+        return width;
+    }
+    return 0;
+}
+
+void drawBigText(char *s, int x, int y, int c)
+{
+    int i, n = strlen(s);
+
+    for (i = 0; i < n; i++)
+        x += drawBigLetter(s[i], x, y, c);
+}
+
+int bigTextWidth(char *s)
+{
+    int n = 0;
+    unsigned i;
+
+    for (i = 0; i < strlen(s); i++)
+        n += bigWidths[s[i]];
+    return n;
+}
+
+void drawPixel(int x, int y)
+{
+    if (colorBits == 8)
+        rows[y][x] = lightTable[penColor & 255];
+    else
+        ((unsigned short *)rows[y])[x] = wideColors[penColor & 255];
+}
+
+/* Unless something is in front of it */
+void drawPixelBehind(int x, int y, int depth)
+{
+    if (depthLines[y][x] < depth)
+        rows[y][x] = lightTable[penColor & 255];
+}
+
+void drawLine(int x1, int y1, int x2, int y2)
+{
+    int i, t, d, dx, dy, step = 1;
+
+    if (y1 > y2) {
+        t = x1;
+        x1 = x2;
+        x2 = t;
+        t = y1;
+        y1 = y2;
+        y2 = t;
+    }
+    dy = y2 - y1;
+    dx = x2 - x1;
+    if (dx < 0) {
+        step = -1;
+        dx = -dx;
+    }
+    if (dx > dy) {
+        d = dy * 2 - dx;
+        for (i = 0; i <= dx; i++) {
+            drawPixel(x1, y1);
+            if (d > 0) {
+                y1++;
+                d -= dx;
+            }
+            x1 += step;
+            d += dy;
+        }
+    } else {
+        d = dx * 2 - dy;
+        for (i = 0; i <= dy; i++) {
+            drawPixel(x1, y1);
+            if (d > 0) {
+                x1 += step;
+                d -= dy;
+            }
+            y1++;
+            d += dx;
+        }
+    }
+}
+
+/* The colour of the palette nearest to this one */
+int nearestColor(int r, int g, int b, int from, int to)
+{
+    int i, dr, dg, db, d, best, min = 9999999;
+
+    for (i = from; i <= to; i++) {
+        dr = abs(r - currentPalette[i][0]);
+        dg = abs(g - currentPalette[i][1]);
+        db = abs(b - currentPalette[i][2]);
+        d = dr * 29 + dg * 58 + db * 15;
+        if (d < min) {
+            min = d;
+            best = i;
+        }
+    }
+    return best;
+}
+
+/* The table of what two colours make together, or the file it was once kept in */
+void loadMixTable(char *name)
+{
+    int r, g, b, r1, g1, b1, r2, g2, b2;
+    char *p;
+    int i, j;
+    FILE *f;
+    char s[80];
+
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("hose!");
+    sprintf(p, ".mix");
+    f = openFile("fog", s, "rb");
+    if (f) {
+        fread(mixedColors, 256, 256, f);
+        fclose(f);
+        translateMixTable();
+    } else {
+        for (i = 0; i < 256; i++)
+            for (j = 0; j < 256; j++) {
+                r1 = currentPalette[i][0];
+                g1 = currentPalette[i][1];
+                b1 = currentPalette[i][2];
+                r2 = currentPalette[j][0];
+                g2 = currentPalette[j][1];
+                b2 = currentPalette[j][2];
+                r = (r1 + r2) / 2;
+                g = (g1 + g2) / 2;
+                b = (b1 + b2) / 2;
+                if (!(r1 | g1 | b1)) {
+                    r = r2;
+                    g = g2;
+                    b = b2;
+                }
+                if (!(r2 | g2 | b2)) {
+                    r = r1;
+                    g = g1;
+                    b = b1;
+                }
+                mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
+            }
+        f = openFile("fog", s, "wb");
+        if (!f)
+            fatalError("Unable to create mix file");
+        fwrite(mixedColors, 256, 256, f);
+        fclose(f);
+        translateMixTable();
+    }
+}
+
+/* The same with the quick table, for a level with its own palette */
+void makeMixTable(void)
+{
+    int r, g, b, r1, g1, b1, r2, g2, b2, i, j;
+
+    for (i = 0; i < 256; i++)
+        for (j = 0; j < 256; j++) {
+            r1 = currentPalette[i][0];
+            g1 = currentPalette[i][1];
+            b1 = currentPalette[i][2];
+            r2 = currentPalette[j][0];
+            g2 = currentPalette[j][1];
+            b2 = currentPalette[j][2];
+            r = (r1 + r2) / 2;
+            g = (g1 + g2) / 2;
+            b = (b1 + b2) / 2;
+            if (!(r1 | g1 | b1)) {
+                r = r2;
+                g = g2;
+                b = b2;
+            }
+            if (!(r2 | g2 | b2)) {
+                r = r1;
+                g = g1;
+                b = b1;
+            }
+            mixedColors[i * 256 + j] = colorTable[r / 8][g / 8][b / 8];
+        }
+    translateMixTable();
+}void loadPalette(char *name)
+{
+    FILE *f = openFile("art", name, "rb");
+
+    if (!f)
+        fatalError("Unable to open VGA palette");
+    fread(currentPalette, 768, 1, f);
+    fclose(f);
+}
+
+int drawLetter(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p;
+    unsigned short *q;
+    char *from;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > screenWidth - 6)
+        return 0;
+    if (y > screenHeight - 7)
+        return 0;
+    from = smallFont[c];
+    width = *from++;
+    if (colorBits == 8) {
+        for (j = 0; j < 7; j++) {
+            p = rows[y + j] + x;
+            for (i = 0; i < width; i++)
+                *p++ = lightTable[*from++ * 16];
+            *p = lightTable[0];
+        }
+    } else {
+        for (j = 0; j < 7; j++) {
+            q = (unsigned short *)rows[y + j] + x;
+            for (i = 0; i < width; i++)
+                *q++ = wideColors[*from++ * 16];
+            *q = 0;
+        }
+    }
+    return width + 1;
+}
+
+void drawPoint3D(int x, int y, int z)
+{
+    int sx = mulDiv(x, scaleX, z) + centerX;
+    int sy = mulDiv(y, scaleY, z) + centerY;
+
+    drawPixel(sx >> 16, sy >> 16);
+}
+
+void drawClippedPoint3D(int x, int y, int z)
+{
+    if (z > 0 && x <= z && x >= -z && y <= z && y >= -z)
+        drawPoint3D(x, y, z);
+}
+
+/* The part of the screen the world is seen in */
+void setWindow(int left, int top, int right, int bottom)
+{
+    int width, height, x, y;
+
+    if (left < 0)
+        left = 0;
+    if (top < 0)
+        top = 0;
+    if (right > screenWidth - 1)
+        right = screenWidth - 1;
+    if (bottom > screenHeight - 1)
+        bottom = screenHeight - 1;
+    viewWidth = width = right - left + 1;
+    viewHeight = height = bottom - top + 1;
+    x = (width / 2 & 0xfffe) - 1;
+    y = (height / 2 & 0xfffe) - 1;
+    scaleX = x << 16;
+    scaleY = -(y << 16);
+    centerX = left + x + 1 << 16;
+    centerY = top + y + 1 << 16;
+    viewLeft = (centerX - scaleX) / 65536;
+    viewTop = (centerY + scaleY) / 65536;
+    viewRight = (centerX + scaleX) / 65536;
+    viewBottom = (centerY - scaleY) / 65536;
+}
+
+int textWidth(char *s)
+{
+    int n = 0, c;
+    unsigned i;
+
+    for (i = 0; i < strlen(s); i++) {
+        c = s[i];
+        if (c >= 32 && c < 256)
+            n += smallFont[c][0] + 1;
+    }
+    return n;
+}
+
+int drawBrightLetter(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p;
+    unsigned short *q;
+    char *from;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > screenWidth - 6)
+        return 0;
+    if (y > screenHeight - 7)
+        return 0;
+    from = smallFont[c];
+    width = *from++;
+    if (colorBits == 8) {
+        for (j = 0; j < 7; j++) {
+            p = rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                if (*from)
+                    *p = lightTable[56];
+                else
+                    *p = lightTable[0];
+                from++;
+                p++;
+            }
+            *p = lightTable[0];
+        }
+    } else {
+        for (j = 0; j < 7; j++) {
+            q = (unsigned short *)rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                if (*from)
+                    *q = wideColors[56];
+                else
+                    *q = wideColors[0];
+                from++;
+                q++;
+            }
+            *q = wideColors[0];
+        }
+    }
+    return width + 1;
+}
+
+int drawColoredLetter(int c, int x, int y, int color)
+{
+    int i, j, width;
+    unsigned char *p;
+    unsigned short *q;
+    char *from;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > screenWidth - 6)
+        return 0;
+    if (y > screenHeight - 7)
+        return 0;
+    from = smallFont[c];
+    width = *from++;
+    if (colorBits == 8) {
+        for (j = 0; j < 7; j++) {
+            p = rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                if (*from)
+                    *p = lightTable[color];
+                from++;
+                p++;
+            }
+        }
+    } else {
+        for (j = 0; j < 7; j++) {
+            q = (unsigned short *)rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                if (*from)
+                    *q = wideColors[color];
+                from++;
+                q++;
+            }
+        }
+    }
+    return width + 1;
+}
+
+int drawClearLetter(int c, int x, int y)
+{
+    int i, j, width;
+    unsigned char *p;
+    unsigned short *q;
+    char *from;
+
+    if (x < 0)
+        return 0;
+    if (y < 0)
+        return 0;
+    if (x > screenWidth - 6)
+        return 0;
+    if (y > screenHeight - 7)
+        return 0;
+    from = smallFont[c];
+    width = *from++;
+    if (colorBits == 8) {
+        for (j = 0; j < 7; j++) {
+            p = rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                if (*from)
+                    *p = lightTable[16];
+                from++;
+                p++;
+            }
+        }
+    } else {
+        for (j = 0; j < 7; j++) {
+            q = (unsigned short *)rows[y + j] + x;
+            for (i = 0; i < width; i++) {
+                if (*from)
+                    *q = wideColors[16];
+                from++;
+                q++;
+            }
+        }
+    }
+    return width + 1;
+}
+
+void drawBrightText(char *s, int x, int y)
+{
+    int i, n = strlen(s);
+
+    for (i = 0; i < n; i++) {
+        if (s[i] >= 32 && s[i] < 256)
+            x += drawBrightLetter(s[i], x, y);
+    }
+}
+
+void drawColoredText(char *s, int x, int y, int color)
+{
+    int i, n = strlen(s);
+
+    for (i = 0; i < n; i++) {
+        if (s[i] >= 32 && s[i] < 256)
+            x += drawColoredLetter(s[i], x, y, color);
+    }
+}
+
+void drawClearText(char *s, int x, int y)
+{
+    int i, n = strlen(s);
+
+    for (i = 0; i < n; i++) {
+        if (s[i] >= 32 && s[i] < 256)
+            x += drawClearLetter(s[i], x, y);
+    }
+}
+
+/* Sixteen steps of every colour towards one of them */
+void buildFogTable(int color)
+{
+    float toR, dr, r, toG, g;
+    int j;
+    float b, toB, dg;
+    int i;
+    float db;
+
+    toR = currentPalette[color][0];
+    toG = currentPalette[color][1];
+    toB = currentPalette[color][2];
+    for (i = 0; i < 256; i++) {
+        r = currentPalette[i][0];
+        g = currentPalette[i][1];
+        b = currentPalette[i][2];
+        dr = (toR - r) / 15.0f;
+        dg = (toG - g) / 15.0f;
+        db = (toB - b) / 15.0f;
+        fogTableNear[1][i] = i;
+        for (j = 1; j < 16; j++) {
+            r += dr;
+            g += dg;
+            b += db;
+            fogTableNear[j + 1][i] = nearestColor((int)r, (int)g, (int)b, 0, 255);
+        }
+        penColor = i;
+        drawPixel(i, screenHeight / 2);
+        if (i & 31)
+            flipFrame();
+    }
+}
+
+void loadFogTable(char *name)
+{
+    int i;
+    FILE *f = openFile("fog", name, "rb");
+
+    if (!f) {
+        buildFogTable(currentLevel.fogColor);
+        saveFogTable(name);
+        f = openFile("fog", name, "rb");
+    }
+    if (f) {
+        fread(fogTableNear[1], 256, 16, f);
+        fclose(f);
+    } else
+        fatalError("Unable to read fog table.");
+    for (i = 0; i < 256; i++) {
+        fogTableNear[0][i] = fogTableNear[1][i];
+        fogTableNear[16][i] = currentLevel.fogColor;
+        fogTableNear[17][i] = currentLevel.fogColor;
+    }
+    translateFogTable();
+    setFogColor(currentLevel.fogColor);
+}
+
+void saveFogTable(char *name)
+{
+    FILE *f = openFile("fog", name, "wb");
+
+    if (!f)
+        fatalError("Unable to write fog tab");
+    fwrite(fogTableNear[1], 256, 16, f);
+    fclose(f);
+}
+
+/* The same for the light table; the first 96 colours change, the others are always bright */
+void buildFadeTable(int color)
+{
+    float toB, toR, toG, b, g, r, dr, db, dg;
+    int i, j;
+
+    toR = currentPalette[color][0];
+    toG = currentPalette[color][1];
+    toB = currentPalette[color][2];
+    for (i = 0; i < 256; i++) {
+        r = currentPalette[i][0];
+        g = currentPalette[i][1];
+        b = currentPalette[i][2];
+        dr = (toR - r) / 15.0f;
+        dg = (toG - g) / 15.0f;
+        db = (toB - b) / 15.0f;
+        lightTable[256 + i] = i;
+        for (j = 1; j < 16; j++) {
+            r += dr;
+            g += dg;
+            b += db;
+            if (i < 240)
+                lightTable[j * 256 + 256 + i] = nearestColor((int)r, (int)g, (int)b, 0, 239);
+            else
+                lightTable[j * 256 + 256 + i] = i;
+        }
+        penColor = i;
+        drawPixel(i, screenHeight / 2);
+        if (i & 31)
+            flipFrame();
+    }
+}
+
+void loadLightTable(char *name)
+{
+    int i;
+    FILE *f = openFile("fog", name, "rb");
+
+    if (!f) {
+        buildFadeTable(0);
+        saveLightTable(name);
+    } else {
+        fread(&lightTable[256], 256, 16, f);
+        fclose(f);
+    }
+    for (i = 0; i < 256; i++) {
+        lightTable[i] = lightTable[256 + i];
+        lightTable[17 * 256 + i] = lightTable[16 * 256 + i];
+    }
+    for (i = 0; i < 18; i++) {              /* these stay as bright as they are */
+        lightTable[i * 256 + 103] = 103;
+        lightTable[i * 256 + 119] = 119;
+        lightTable[i * 256 + 143] = 143;
+        lightTable[i * 256 + 152] = 152;
+        lightTable[i * 256 + 135] = 135;
+        lightTable[i * 256 + 207] = 207;
+    }
+    translateLightTable();
+}
+
+void saveLightTable(char *name)
+{
+    FILE *f = openFile("fog", name, "wb");
+
+    if (!f)
+        fatalError("Unable to write light tab");
+    fwrite(&lightTable[256], 256, 16, f);
+    fclose(f);
+}
+
+/* The size of the screen, and where its rows begin */
+int setScreenSize(int w, int h)
+{
+    int y;
+
+    screenWidth = w;
+    screenHeight = h;
+    for (y = 0; y < screenHeight; y++) {
+        rows[y] = frameBuffer + y * frameInfo.head.width;
+        depthLines[y] = depthBuffer + y * screenWidth;
+    }
+    return 1;
+}
+
+void buildColorMap(void)
+{
+    int r, g, b;
+
+    for (r = 0; r < 32; r++)
+        for (g = 0; g < 32; g++)
+            for (b = 0; b < 32; b++)
+                colorTable[r][g][b] = nearestColor(r * 8, g * 8, b * 8, 0, 240);
+}
+
+/* Which colour of the palette is nearest to every other, and how its first one becomes this one */
+void loadColorMap(char *name)
+{
+    char s[80], *p;
+    unsigned char *palette;
+    int i, n;
+    int r, g, b;
+    FILE *f;
+
+    palette = malloc(768);
+    if (!palette)
+        fatalError("Cannot malloc 768");
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("hose!");
+    sprintf(p, ".map");
+    f = openFile("fog", s, "rb");
+    if (!f) {
+        buildColorMap();
+        f = openFile("fog", s, "wb");
+        if (!f)
+            fatalError("Unable to write quick map!");
+        fwrite(colorTable, 1, 32768, f);
+        fclose(f);
+    } else {
+        fread(colorTable, 1, 32768, f);
+        fclose(f);
+    }
+    f = openFile("art", "vga.act", "rb");
+    if (!f)
+        fatalError("vga.act hose");
+    fread(palette, 1, 768, f);
+    fclose(f);
+    n = 0;
+    for (i = 0; i < 768; i++)
+        if (((unsigned char *)currentPalette)[i] == palette[i])
+            n++;
+    if (n == 768)
+        plainPalette = 1;
+    else {
+        plainPalette = 0;
+        for (i = 0; i < 256; i++) {
+            r = palette[i * 3];
+            g = palette[i * 3 + 1];
+            b = palette[i * 3 + 2];
+            colorMap[i] = nearestColor(r, g, b, 0, 239);
+        }
+    }
+    free(palette);
+}
+
+/* The screen of the game and the window in it; there is room for the radar below when it is lower */
+void setGameScreen(void)
+{
+    int width, height, left, top, right, bottom;
+
+    setScreenSize(gamePIXX, gamePIXY);
+    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    stopDrawing();
+    if (boomZoom == 0xf000) {
+        width = gamePIXX;
+        height = gamePIXY * 3 / 5;
+    } else {
+        width = fixMul(gamePIXX - 1, boomZoom);
+        height = fixMul(gamePIXY - 1, boomZoom);
+    }
+    left = (gamePIXX - width) / 2;
+    right = gamePIXX - left;
+    top = (gamePIXY - height) / 2;
+    bottom = gamePIXY - top;
+    if (boomZoom == 0xf000) {
+        top -= radarSpace;
+        bottom -= radarSpace;
+    }
+    setWindow(left, top, right, bottom);
+    colorBits = 8;
+    startGameColors();
+    startGameDrawing();
+}
+
+void setMenuScreen(void)
+{
+    startMenuColors();
+    colorBits = 8;
+    setScreenSize(320, 200);
+    setWindow(0, 0, 319, 199);
+    stopDrawing();
+    startMenuDrawing();
+}
+
+void resizeWindow(void)
+{
+    int width, height, left, top, right, bottom;
+
+    if (boomZoom == 0xf000) {
+        width = gamePIXX;
+        height = gamePIXY * 3 / 5;
+    } else {
+        width = fixMul(gamePIXX - 1, boomZoom);
+        height = fixMul(gamePIXY - 1, boomZoom);
+    }
+    left = (gamePIXX - width) / 2;
+    right = gamePIXX - left;
+    top = (gamePIXY - height) / 2;
+    bottom = gamePIXY - top;
+    if (boomZoom == 0xf000) {
+        top -= radarSpace;
+        bottom -= radarSpace;
+    }
+    setWindow(left, top, right, bottom);
+}
+
+/* A point as large as one of a screen of 320x200 */
+void drawSizedDot(int x, int y, int z)
+{
+    if (z > 0 && x <= z && x >= -z && y <= z && y >= -z) {
+        switch (screenHeight) {
+        case 200:
+            drawPoint3D(x, y, z);
+            break;
+        case 400: {
+            int sx = mulDiv(x, scaleX, z) + centerX >> 16;
+            int sy = mulDiv(y, scaleY, z) + centerY >> 16;
+
+            if (sx >= 0 && sx <= 319 && sy >= 0 && sy <= 398) {
+                drawPixel(sx, sy);
+                drawPixel(sx, sy + 1);
+            }
+            break;
+        }
+        case 480: {
+            int sx = mulDiv(x, scaleX, z) + centerX >> 16;
+            int sy = mulDiv(y, scaleY, z) + centerY >> 16;
+
+            if (sx >= 0 && sx <= 639 && sy >= 0 && sy <= 478) {
+                drawPixel(sx, sy);
+                drawPixel(sx + 1, sy);
+                drawPixel(sx + 1, sy + 1);
+                drawPixel(sx, sy + 1);
+            }
+            break;
+        }
+        default:
+            fatalError("draw320x200SizeDot: unknown graphics option");
+            break;
+        }
+    }
+}
+
+void drawClippedLine(int x1, int y1, int x2, int y2)
+{
+    clipLine2D(x1, y1, x2, y2, viewLeft, viewTop, viewRight, viewBottom);
+}
+
+/* Which edges of the rectangle the point is outside of */
+int edgesPassed(int x, int y, int left, int top, int right, int bottom)
+{
+    int code = 0;
+
+    if (y > bottom)
+        code = 1;
+    if (y < top)
+        code |= 2;
+    if (x > right)
+        code |= 4;
+    if (x < left)
+        code |= 8;
+    return code;
+}
+
+void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, int bottom)
+{
+    int dx = x2 - x1, dy = y2 - y1;
+    int code1 = edgesPassed(x1, y1, left, top, right, bottom);
+    int code2 = edgesPassed(x2, y2, left, top, right, bottom);
+    int n, code, x, y, seen;
+
+    for (n = 0; n < 8; n++) {
+        if (!code1 && !code2) {
+            seen = 1;
+            break;
+        }
+        if (code1 & code2) {
+            seen = 0;
+            break;
+        }
+        code = code1;
+        if (!code)
+            code = code2;
+        if (code & 1) {
+            x = x1 + fixMul(dx, mulDiv(bottom - y1, 65536, dy));
+            y = bottom;
+        } else if (code & 2) {
+            x = x1 + fixMul(dx, mulDiv(top - y1, 65536, dy));
+            y = top;
+        } else if (code & 4) {
+            y = y1 + fixMul(dy, mulDiv(right - x1, 65536, dx));
+            x = right;
+        } else if (code & 8) {
+            y = y1 + fixMul(dy, mulDiv(left - x1, 65536, dx));
+            x = left;
+        }
+        if (code1) {
+            x1 = x;
+            y1 = y;
+            code1 = edgesPassed(x1, y1, left, top, right, bottom);
+        } else {
+            x2 = x;
+            y2 = y;
+            code2 = edgesPassed(x2, y2, left, top, right, bottom);
+        }
+    }
+    if (n == 8)
+        fatalError("2d line clipping exceeded max iterations");
+    if (seen)
+        drawLine(x1, y1, x2, y2);
+}

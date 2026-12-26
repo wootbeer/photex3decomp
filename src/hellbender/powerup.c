@@ -1,0 +1,454 @@
+#include "game.h"
+
+int *powerUpModels[31];
+
+POWERUP powerUps[300];
+int powerUpCount;
+
+char *powerUpModelNames[32] = {
+    "f6rfl.bin", "powerpla.bin", "f6dc.bin", "f6dom.bin", "f6vip.bin", "powersup.bin", "powershe.bin", "powervis.bin",
+    "powerinv.bin", "f6gmv.bin", "powerzap.bin", "powercan.bin", "f6cru.bin", "f6cls.bin", "f6mirv.bin", "f6mine.bin",
+    "f6dam1.bin", "f6dam2.bin", "f6dam3.bin", "f6eng1.bin", "f6eng2.bin", "f6eng3.bin", "powercan.bin", "f6swep.bin",
+    "f6swep.bin", "f6swep.bin", "f6swep.bin", "f6swep.bin", "f6swep.bin", "f6swep.bin", "f6swep.bin"
+};
+char *powerUpNames[31] = {
+    "Rapid-Fire Lasers", "ServoKinetic Lasers (Not used)", "Dispersion Cannon 14", "Dead-On Missiles", "Vipers",
+    "Bion Fury Missiles (Not used)", "Shield Restore (not used)", "Cloak (Multi only)", "Invincibility", "Guided MIRV",
+    "Turbo Thrust (Not used)", "Energy Can (Not used)", "Cruise", "Cluster", "MIRV", "MINE", "Damage 25%",
+    "Damage 50%", "Damage 100%", "Energy 25%", "Energy 50%", "Energy 100%", "Message Pod", "Super Weapon Piece 1",
+    "Super Weapon Piece 2", "Super Weapon Piece 3", "Super Weapon Piece 4", "Super Weapon Piece 5",
+    "Super Weapon Piece 6", "Super Weapon Piece 7", "Super Weapon Piece 8"
+};
+
+void initPowerUps(void)
+{
+    int i;
+
+    for (i = 0; i < 31; i++)
+        powerUpModels[i] = loadModel(powerUpModelNames[i]);
+    resetWeapons(1);
+}
+
+void freePowerUps(void)
+{
+    int i;
+
+    for (i = 0; i < 31; i++) {
+        freeModel(powerUpModels[i]);
+        powerUpModels[i] = 0;
+    }
+}
+
+void readPowerUps(char *name)
+{
+    int i;
+    BOX b;
+    FILE *f = openFile("data", name, "rt");
+
+    if (!f)
+        fatalError("Unable to load powerUp");
+    fscanf(f, "%d\n", &powerUpCount);
+    for (i = 0; i < powerUpCount; i++) {
+        fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
+        b = measureModel(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = b.size;
+        if (inTunnel != 1)
+            powerUps[i].at.y = powerUps[i].size * 2 + heightBelow(powerUps[i].at.z, powerUps[i].at.x, powerUps[i].at.y);
+    }
+    fclose(f);
+}
+
+void writePowerUps(char *name)
+{
+    int i;
+    FILE *f = openFile("data", name, "wt");
+
+    if (!f)
+        fatalError("Unable to save powerUp");
+    fprintf(f, "%d\n", powerUpCount);
+    for (i = 0; i < powerUpCount; i++)
+        fprintf(f, "%d,%d,%d,%d\n", powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, powerUps[i].kind);
+    fclose(f);
+}
+
+void drawPowerUp(int *p)
+{
+    int at[4];
+
+    at[1] = p[0];
+    at[2] = p[1];
+    at[3] = p[2];
+    setPlace(at);
+    pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
+    drawModel(powerUpModels[p[3]]);
+    popMatrix();
+}
+
+/* All eight pieces are there: the player has the super weapon */
+void checkSuperWeapon(int pieces)
+{
+    if (pieces == 0xff) {
+        weapons[30].ammo = -1;
+        currentWeapon = 30;
+        sayPhrase(68, 0);
+    }
+}
+
+/* What the player gets. False if it is of no use now */
+int takePowerUp(POWERUP *p)
+{
+    switch (p->kind) {
+    case 0:
+        weapons[3].ammo += 100;
+        sayPhrase(16, 0);
+        break;
+    case 2:
+        weapons[2].ammo += 100;
+        sayPhrase(14, 0);
+        break;
+    case 3:
+        if (netGame)
+            weapons[18].ammo += 6;
+        else
+            weapons[18].ammo += 20;
+        sayPhrase(17, 0);
+        break;
+    case 4:
+    case 5:
+        if (netGame)
+            weapons[19].ammo += 4;
+        else
+            weapons[19].ammo += 20;
+        sayPhrase(19, 0);
+        break;
+    case 7:
+        showMessage("Cloaking Device", 65536);
+        break;
+    case 9:
+        weapons[27].ammo++;
+        sayPhrase(22, 0);
+        break;
+    case 10:
+        weapons[22].ammo = 65535;
+        showMessage("Afterburner Fuel", 65536);
+        playSound("power-1.wav");
+        break;
+    case 11:
+        if (shield >= 65530) {
+            sayPhrase(78, 0);
+            return 0;
+        }
+        shield += 0x4000;
+        if (shield > 65535) {
+            shield = 65535;
+            sayPhrase(66, 0);
+        } else
+            sayPhrase(41, 0);
+        break;
+    case 12:
+        if (netGame)
+            weapons[24].ammo += 2;
+        else
+            weapons[24].ammo += 5;
+        sayPhrase(18, 0);
+        break;
+    case 13:
+        if (netGame)
+            weapons[25].ammo += 2;
+        else
+            weapons[25].ammo += 10;
+        sayPhrase(20, 0);
+        break;
+    case 14:
+        weapons[26].ammo++;
+        sayPhrase(21, 0);
+        break;
+    case 15:
+        weapons[28].ammo += 5;
+        sayPhrase(23, 0);
+        break;
+    case 16:
+        if (shield > 60000) {
+            sayPhrase(78, 0);
+            return 0;
+        }
+        shield += 0x4000;
+        if (shield > 65535) {
+            shield = 65535;
+            sayPhrase(75, 0);
+        } else
+            sayPhrase(74, 0);
+        break;
+    case 17:
+        if (shield > 60000) {
+            sayPhrase(78, 0);
+            return 0;
+        }
+        shield += 0x8000;
+        if (shield > 65535) {
+            shield = 65535;
+            sayPhrase(75, 0);
+        } else
+            sayPhrase(74, 0);
+        showMessage("50% Damage Repair", 65536);
+        playSound("power-1.wav");
+        break;
+    case 18:
+        if (shield > 60000) {
+            sayPhrase(78, 0);
+            return 0;
+        }
+        shield = 65535;
+        sayPhrase(75, 0);
+        break;
+    case 19:
+        if (energy >= 65535) {
+            sayPhrase(77, 0);
+            return 0;
+        }
+        if (energy < 65536) {
+            showMessage("25% Energy Boost", 65536);
+            sayPhrase(72, 0);
+        }
+        addEnergy(0x4000);
+        break;
+    case 20:
+        if (energy >= 65535) {
+            sayPhrase(77, 0);
+            return 0;
+        }
+        if (energy < 0x8000) {
+            showMessage("50% Energy Boost", 65536);
+            sayPhrase(72, 0);
+        }
+        addEnergy(0x8000);
+        break;
+    case 21:
+        if (energy >= 65535) {
+            sayPhrase(77, 0);
+            return 0;
+        }
+        energy = 65535;
+        sayPhrase(39, 0);
+        break;
+    case 22:
+        sayPhrase(85, 0);
+        break;
+    case 23:
+        superWeaponPieces |= 1;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 24:
+        superWeaponPieces |= 2;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 25:
+        superWeaponPieces |= 4;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 26:
+        superWeaponPieces |= 8;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 27:
+        superWeaponPieces |= 16;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 28:
+        superWeaponPieces |= 32;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 29:
+        superWeaponPieces |= 64;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    case 30:
+        superWeaponPieces |= 128;
+        sayPhrase(67, 0);
+        checkSuperWeapon(superWeaponPieces);
+        break;
+    }
+    p->time = 0;
+    p->kind |= 0x80000000;
+    return 1;
+}
+
+/* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
+void processPowerup(void)
+{
+    BODY place;
+    VEC at;
+    POWERUP *p;
+    int i, j, took;
+
+    for (i = 0; i < powerUpCount; i++) {
+        p = &powerUps[i];
+        if (p->kind & 0x80000000) {
+            if (!netGame)
+                continue;
+            p->time += frameTime;
+            if (p->time <= 120 << 16)
+                continue;
+            p->kind &= 0x7fffffff;
+            place.at.x = p->at.x;
+            place.at.y = p->at.y;
+            place.at.z = p->at.z;
+            addPuff(&place, p->size);
+        }
+        if (!briefing && abs((p->at.x << 6) - (ship.at.x << 6) >> 6) < p->size
+            && abs((p->at.y << 6) - (ship.at.y << 6) >> 6) < p->size
+            && abs((p->at.z << 6) - (ship.at.z << 6) >> 6) < p->size) {
+            took = takePowerUp(p);
+            if (took && (p->kind & 0x7fffffff) == 22) {
+                for (j = 0; j < 50; j++)
+                    if (goals[j].kind == 13 && goals[j].goal.count == i) {
+                        goals[j].done = 1;
+                        break;
+                    }
+                if (j == 50)
+                    fatalError("processPowerup: no nav point for message pod");
+            }
+            if (netGame && took)
+                sendPowerUpTaken(i);
+        } else {
+            at.x = p->at.x;
+            at.y = p->at.y;
+            at.z = p->at.z;
+            addDrawing(drawPowerUp, p, &at, p->size);
+        }
+    }
+}
+
+/* What the player starts with */
+void resetWeapons(int all)
+{
+    int i;
+
+    invisibleTime = 0;
+    invincibleTime = 0;
+    if (all) {
+        for (i = 0; i < 32; i++)
+            weapons[i].ammo = 0;
+        currentWeapon = 23;
+        weapons[23].ammo = -1;
+        weapons[1].ammo = -1;
+        if (netGame) {
+            weapons[22].ammo = 0x7fff;
+            weapons[28].ammo = 10;
+            weapons[19].ammo = playerCount;
+            weapons[18].ammo = playerCount * 5;
+            D_62d6e4 = 0x8000;
+            energy = 0x8000;
+            fuel = 0x4000;
+            shieldPower = 0x4000;
+        } else {
+            weapons[18].ammo = 20;
+            weapons[24].ammo = 2;
+            weapons[19].ammo = 5;
+            weapons[22].ammo = 65536;
+            D_62d6e4 = 0x8000;
+            energy = 0x8000;
+            fuel = 0x8000;
+            shieldPower = 0x8000;
+        }
+        if (!isSuperWeaponLevel())
+            superWeaponPieces = 0;
+    }
+}
+
+void dropPowerUp(VEC *at, int kind)
+{
+    BOX b;
+    int low, high;
+
+    if (powerUpCount < 299) {
+        powerUps[powerUpCount].at.x = at->x;
+        powerUps[powerUpCount].at.y = at->y;
+        powerUps[powerUpCount].at.z = at->z;
+        powerUps[powerUpCount].kind = kind;
+        if (powerUps[powerUpCount].at.y > skyHeight * 2)
+            powerUps[powerUpCount].at.y = skyHeight * 2;
+        b = measureModel(powerUpModels[kind]);
+        powerUps[powerUpCount].size = b.size;
+        low = b.size * 2 + heightBelow(at->z, at->x, at->y);
+        if (at->y < low)
+            powerUps[powerUpCount].at.y = low;
+        high = ceilingHeight(at->z, at->x, at->y) - b.size * 2;
+        if (at->y > high) {
+            if (at->y < low)
+                high = (high + low) / 2;
+            powerUps[powerUpCount].at.y = high;
+        }
+        powerUpCount++;
+    }
+}
+
+void giveWeapon(int kind)
+{
+    POWERUP p;
+
+    switch (kind) {
+    case 1:
+        p.kind = 2;
+        takePowerUp(&p);
+        break;
+    case 3:
+        p.kind = 0;
+        takePowerUp(&p);
+        break;
+    case 4:
+        p.kind = 3;
+        takePowerUp(&p);
+        break;
+    case 5:
+        p.kind = 12;
+        takePowerUp(&p);
+        break;
+    case 6:
+        p.kind = 4;
+        takePowerUp(&p);
+        break;
+    case 7:
+        p.kind = 13;
+        takePowerUp(&p);
+        break;
+    case 8:
+        p.kind = 14;
+        takePowerUp(&p);
+        break;
+    case 9:
+        p.kind = 9;
+        takePowerUp(&p);
+        break;
+    case 14:
+        p.kind = 15;
+        takePowerUp(&p);
+        break;
+    case 15:
+        p.kind = 21;
+        takePowerUp(&p);
+        break;
+    case 99:
+        superWeaponPieces = 255;
+        weapons[30].ammo = -1;
+        currentWeapon = 30;
+        playSound("power-1.wav");
+        break;
+    }
+}
+
+/* Their textures into the cache */
+void loadPowerUpTextures(void)
+{
+    int i;
+
+    for (i = 0; i < 31; i++)
+        loadModelTextures(powerUpModels[i]);
+}

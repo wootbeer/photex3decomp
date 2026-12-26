@@ -1,0 +1,821 @@
+#include "game.h"
+#define GOAL_MOD(goal) ((char *)(goal)->list)
+
+BOX jumpPointBox;
+int *jumpPointModel;
+
+char goalText[48], previousMusic[20], weaponText[40];
+int goalCount, currentGoal, goalDistance;
+PLACETOGO goals[50];
+
+void initNav(void)
+{
+    jumpPointModel = loadModel("jump-pnt.bin");
+    jumpPointBox = measureModel(jumpPointModel);
+}
+
+void freeNav(void)
+{
+    freeModel(jumpPointModel);
+}
+
+void loadNav(char *name)
+{
+    char s[256];
+    int i, j, n, hasEnd;
+    float roll;
+    FILE *f;
+
+    f = openFile("data", name, "rt");
+    if (!f)
+        fatalError("Unable to open nav file");
+    fscanf(f, "%d\n", &goalCount);
+    for (i = 0; i < goalCount; i++) {
+        fscanf(f, "%d\n", &goals[i].kind);
+        fscanf(f, "%d,%d,%d\n", &goals[i].at.x, &goals[i].at.y, &goals[i].at.z);
+        n = fgetc(f);
+        ungetc(n, f);
+        if (n == '!') {
+            fgets(s, 256, f);
+            fscanf(f, "%d,%d\n", &goals[i].priority, &goals[i].time);
+        } else {
+            goals[i].priority = 1;
+            goals[i].time = 0;
+        }
+        n = fgetc(f);
+        ungetc(n, f);
+        if (n == '@') {
+            fgets(s, 256, f);
+            fscanf(f, "%s\n", goals[i].doneSound);
+            fgets(s, 256, f);
+        } else {
+            strcpy(goals[i].doneSound, "null");
+            strcpy(goals[i].doneText, "null");
+        }
+        n = fgetc(f);
+        ungetc(n, f);
+        if (n == ';') {
+            fgets(s, 256, f);
+            fscanf(f, "%s\n", goals[i].nearSound);
+        } else
+            strcpy(goals[i].nearSound, "null");
+        goals[i].done = 0;
+        n = heightBelow(goals[i].at.z, goals[i].at.x, goals[i].at.y);
+        if (goals[i].at.y < n)
+            goals[i].at.y = n;
+        fgets(s, 256, f);
+        strncpy(goals[i].name, s, 79);
+        n = strlen(goals[i].name);
+        if (n > 0)
+            goals[i].name[n - 1] = 0;
+        switch (goals[i].kind) {
+        case 0:
+            fscanf(f, "%d\n", &goals[i].goal.count);
+            for (n = 0; n < goals[i].goal.count; n++)
+                fscanf(f, "%d\n", &goals[i].goal.list[n]);
+            n = goals[i].goal.list[0];
+            goals[i].at.x = enemies[n].at.x;
+            goals[i].at.y = enemies[n].at.y;
+            goals[i].at.z = enemies[n].at.z;
+            break;
+        case 5:
+            fscanf(f, "%d\n", &n);
+            goals[i].goal.count = n;
+            fscanf(f, "%s\n", (char *)goals[i].goal.list);
+            fgets(s, 256, f);
+            n = getc(f);
+            ungetc(n, f);
+            if (n == '!') {
+                fgets(s, 256, f);
+                fscanf(f, "%d\n", &goals[i].goal.count2);
+                for (n = 0; n < goals[i].goal.count2; n++)
+                    fscanf(f, "%d\n", &goals[i].goal.list2[n]);
+            } else {
+                goals[i].goal.count2 = 0;
+                for (n = 0; n < goals[i].goal.count2; n++)
+                    goals[i].goal.list2[n] = 0;
+            }
+            goals[i].at.x = enemies[n].at.x;
+            goals[i].at.y = enemies[n].at.y;
+            goals[i].at.z = enemies[n].at.z;
+            break;
+        case 6:
+            fscanf(f, "%d,%d,%d\n", &goals[i].goal.count, &goals[i].goal.list[0], &goals[i].goal.list[1]);
+            break;
+        case 10:
+            fscanf(f, "%d,%d,%d\n", &goals[i].goal.count, &goals[i].goal.list[0], &goals[i].goal.list[1]);
+            fscanf(f, "%s\n", (char *)&goals[i].goal.list[2]);
+            break;
+        case 11:
+            goals[i].goal.count = readTimer();
+            break;
+        case 12:
+            fscanf(f, "%d\n", &goals[i].goal.count);
+            break;
+        case 13:
+            fscanf(f, "%d\n", &goals[i].goal.count);
+            break;
+        case 14:
+            fscanf(f, "%d\n", &goals[i].goal.count);
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 7:
+        case 8:
+        case 9:
+            break;
+        default:
+            fatalError("Bad nav type!");
+            break;
+        }
+        n = fgetc(f);
+        ungetc(n, f);
+        if (n == '-')
+            fgets(s, 256, f);
+    }
+    fclose(f);
+    hasEnd = 0;
+    for (i = 0; i < goalCount; i++)
+        if (goals[i].kind == 9) {
+            hasEnd = 1;
+            break;
+        }
+    if (!hasEnd) {
+        goals[goalCount].kind = 9;
+        goals[goalCount].priority = 1;
+        goals[goalCount].done = 0;
+        goalCount++;
+    }
+    for (i = 0; i < goalCount - 1; i++)
+        if (goals[i].kind == 4 && goals[i + 1].kind != 7) {
+            goalCount++;
+            if (goalCount >= 50)
+                fatalError("loadNav: not enough navs allocated");
+            for (j = goalCount - 1; j > i + 1; j--)
+                goals[j] = goals[j - 1];
+            memset(&goals[i + 1], 0, sizeof(PLACETOGO));
+            goals[i + 1].kind = 7;
+            strcpy(goals[i + 1].name, "Sync point: auto added");
+        }
+    for (i = 1; i < goalCount; i++)
+        switch (goals[i].kind) {
+        case 1:
+        case 3:
+        case 4:
+            if (goals[i - 1].kind != 7) {
+                goalCount++;
+                if (goalCount >= 50)
+                    fatalError("loadNav: not enough navs allocated");
+                for (j = goalCount - 1; j > i; j--)
+                    goals[j] = goals[j - 1];
+                memset(&goals[i], 0, sizeof(PLACETOGO));
+                goals[i].kind = 7;
+                strcpy(goals[i].name, "Sync point: auto added");
+            }
+            break;
+        }
+    currentGoal = 0;
+    srand(readTimer());
+    for (i = 0; i < goalCount; i++)
+        if (goals[i].priority == 1 && goals[i].kind <= 9) {
+            roll = rand() * (1.0f / RAND_MAX) * 100.0;
+            if (roll > 33.0f)
+                goals[i].done = 1;
+        }
+    if (goals[0].kind == 6) {
+        ship.at.x = goals[0].at.x;
+        ship.at.y = goals[0].at.y;
+        ship.at.z = goals[0].at.z;
+        ship.at.y = heightBelow(ship.at.z, ship.at.x, ship.at.y) + 0x100000;
+        ship.pitch = goals[0].goal.count;
+        ship.bank = goals[0].goal.list[0];
+        ship.heading = goals[0].goal.list[1];
+        currentGoal = 1;
+        goals[0].done = 1;
+    } else {
+        ship.at.x = 0;
+        ship.at.z = 0;
+        ship.at.y = groundHeight(0, 0) + 0x100000;
+        ship.pitch = 0;
+        ship.bank = 0;
+        ship.heading = 0;
+    }
+    setShipMatrix();
+}
+
+void writeNav(char *name)
+{
+    FILE *f;
+    int i, j, h;
+
+    f = openFile("data", name, "wt");
+    if (!f)
+        fatalError("Unable to open nav file write");
+    fprintf(f, "%d\n", goalCount);
+    for (i = 0; i < goalCount; i++) {
+        fprintf(f, "%d\n", goals[i].kind);
+        fprintf(f, "%d,%d,%d\n", goals[i].at.x, goals[i].at.y, goals[i].at.z);
+        fprintf(f, "!priority,time\n");
+        fprintf(f, "%d,%d\n", goals[i].priority, goals[i].time);
+        fprintf(f, "@Completion sound & completion text (%d chars max)\n", 39);
+        if (!goals[i].doneSound[0])
+            fprintf(f, "%s\n", "null");
+        else
+            fprintf(f, "%s\n", goals[i].doneSound);
+        fprintf(f, "%s\n", "null: line ignored");
+        fprintf(f, "; Proximity Sound file\n");
+        if (!goals[i].nearSound[0])
+            fprintf(f, "%s\n", "null");
+        else
+            fprintf(f, "%s\n", goals[i].nearSound);
+        h = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (h > goals[i].at.y)
+            goals[i].at.y = h;
+        fprintf(f, "%s\n", goals[i].name);
+        switch (goals[i].kind) {
+        case 0:
+            fprintf(f, "%d\n", goals[i].goal.count);
+            for (j = 0; j < goals[i].goal.count; j++)
+                fprintf(f, "%d\n", goals[i].goal.list[j]);
+            break;
+        case 5:
+            fprintf(f, "%d\n", goals[i].goal.count);
+            fprintf(f, "%s\n", (char *)goals[i].goal.list);
+            fprintf(f, ";place4\n");
+            fprintf(f, "!NewH\n");
+            fprintf(f, "%d\n", goals[i].goal.count2);
+            for (j = 0; j < goals[i].goal.count2; j++)
+                fprintf(f, "%d\n", goals[i].goal.list2[j]);
+            break;
+        case 6:
+            fprintf(f, "%d,%d,%d\n", goals[i].goal.count, goals[i].goal.list[0], goals[i].goal.list[1]);
+            break;
+        case 10:
+            fprintf(f, "%d,%d,%d\n", goals[i].goal.count, goals[i].goal.list[0], goals[i].goal.list[1]);
+            fprintf(f, "%s\n", (char *)&goals[i].goal.list[2]);
+            break;
+        case 12:
+            fprintf(f, "%d\n", goals[i].goal.count);
+            break;
+        case 13:
+            fprintf(f, "%d\n", goals[i].goal.count);
+            break;
+        case 14:
+            fprintf(f, "%d\n", goals[i].goal.count);
+            break;
+        }
+        fprintf(f, "-------------------------------------------------\n");
+    }
+    fclose(f);
+    currentGoal = 0;
+}
+
+
+
+/* In a net game a goal may be another player: is he there? A beacon always is */
+int playerIsAlive(void)
+{
+    if (currentGoal != playerNumber && remotes[currentGoal].shield > 0)
+        return 1;
+    return goals[currentGoal].kind == 11;
+}
+
+void nextGoal(void)
+{
+    VEC at;
+    GOAL *p;
+    int i;
+
+    if (goals[currentGoal].kind != 11)
+        goals[currentGoal].done = 1;
+    goals[currentGoal].time = 0;
+    resetSpawner();
+    for (i = 0; i < goalCount; i++) {
+        if (!goals[i].priority && !goals[i].done && goals[i].kind != 7)
+            break;
+        if (!goals[i].done && goals[i].kind == 7) {
+            goals[i].done = 1;
+            startGoalQuakes(i);
+            break;
+        }
+    }
+    stepToNextGoal();
+    if (goals[currentGoal].kind == 5) {
+        p = &goals[currentGoal].goal;
+        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
+            strcpy(previousMusic, currentLevel.files[8]);
+            strcpy(currentLevel.files[8], GOAL_MOD(p));
+            loadMod(GOAL_MOD(p));
+            startMusic();
+        } else
+            previousMusic[0] = 0;
+        at.x = ship.at.x;
+        at.y = ship.at.y;
+        at.z = ship.at.z;
+        playSoundAt("warning.wav", 4, &at);
+        showMessage("Mission Goal Ahead!", 65536);
+    }
+    if (goals[currentGoal].kind == 3) {
+        if (currentGoal % 2)
+            sayPhrase(87, 0);
+        else
+            sayPhrase(88, 0);
+    }
+}
+
+/* The next goal to do; a sync point holds everything back that is before it */
+void stepToNextGoal(void)
+{
+    int i, n = 0;
+
+    if (goals[currentGoal].time > 0)
+        return;
+    currentGoal++;
+    if (currentGoal >= goalCount)
+        currentGoal = 0;
+    do {
+        if (goals[currentGoal].done) {
+            currentGoal++;
+            if (currentGoal >= goalCount)
+                currentGoal = 0;
+        }
+        switch (goals[currentGoal].kind) {
+        case 7:
+            if (!goals[currentGoal].done) {
+                for (i = 0; i < goalCount; i++)
+                    if (goals[i].kind == 9) {
+                        currentGoal = i + 1;
+                        break;
+                    }
+                if (currentGoal >= goalCount)
+                    currentGoal = 0;
+                if (goals[currentGoal].kind != 11 && goals[currentGoal].kind != 10)
+                    for (i = 0; i < currentGoal; i++)
+                        if (!goals[i].priority && !goals[i].done) {
+                            currentGoal = i;
+                            break;
+                        }
+            }
+            break;
+        case 9:
+            currentGoal++;
+            if (currentGoal >= goalCount)
+                currentGoal = 0;
+            break;
+        case 15:
+            if (!playerIsAlive()) {
+                currentGoal++;
+                if (currentGoal >= goalCount)
+                    currentGoal = 0;
+            }
+            break;
+        }
+        n++;
+    } while ((netGame ? !playerIsAlive() : goals[currentGoal].done) && goalCount > n);
+    if (goalCount == n)
+        currentGoal = 0;
+}
+
+void stepToLastGoal(void)
+{
+    int n = 0, found = 0, kind;
+
+    if (goals[currentGoal].time > 0)
+        return;
+    currentGoal--;
+    if (currentGoal < 0)
+        currentGoal = goalCount - 1;
+    do {
+        kind = goals[currentGoal].kind;
+        switch (kind) {
+        case 6:
+            currentGoal--;
+            if (currentGoal < 0)
+                currentGoal = goalCount - 1;
+            break;
+        case 7:
+            if (goals[currentGoal].done) {
+                for (; currentGoal > 0; currentGoal--)
+                    if (goals[currentGoal].priority == 1 && !goals[currentGoal].done)
+                        break;
+            } else {
+                currentGoal--;
+                if (currentGoal < 0)
+                    currentGoal = goalCount - 1;
+            }
+            break;
+        case 9:
+            for (currentGoal = 0; currentGoal < goalCount; currentGoal++)
+                if ((goals[currentGoal].kind == 7 || goals[currentGoal].kind == 3 || goals[currentGoal].kind == 9)
+                    && !goals[currentGoal].done)
+                    break;
+            if (goals[currentGoal].kind == 9)
+                currentGoal--;
+            break;
+        case 11:
+            found = 1;
+            break;
+        case 15:
+            if (!playerIsAlive()) {
+                currentGoal--;
+                if (currentGoal < 0)
+                    currentGoal = goalCount - 1;
+            }
+            break;
+        default:
+            if (goals[currentGoal].done) {
+                currentGoal--;
+                if (currentGoal < 0)
+                    currentGoal = goalCount - 1;
+            } else
+                found = 1;
+            break;
+        }
+        n++;
+        if (netGame)
+            found = playerIsAlive();
+    } while (!found && goalCount > n);
+    if (goalCount == n)
+        currentGoal = 0;
+}
+
+void checkGoal(void)
+{
+    PLACETOGO *p;
+    ENEMY *e;
+    GOAL *goal;
+    VEC at;
+    BODY o;
+    float x, y, z, away;
+    int i, n, boss, target, heading, under, was, all, now, hereX, hereY, hereZ;
+    unsigned j, oldest;
+
+    if (weapons[currentWeapon].ammo == -1)
+        sprintf(weaponText, "%s", weaponNames[currentWeapon]);
+    else
+        sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].ammo);
+    p = &goals[currentGoal];
+    if (keys[49] && developerFlag) {
+        keys[49] = 0;
+        ship.at.x = p->at.x;
+        ship.at.y = p->at.y;
+        ship.at.z = p->at.z;
+        if (p->kind == 0 || p->kind == 5) {
+            startGoalQuakes(currentGoal);
+            nextGoal();
+            p = &goals[currentGoal];
+        }
+    }
+    if (keys[keyBeacon] && !typingMessage) {
+        keys[keyBeacon] = 0;
+        oldest = 0xffffffff;
+        n = goalCount;
+        if (countBeacons() >= 10)
+            for (j = 0; j < goalCount; j++)
+                if (goals[j].kind == 11 && goals[j].goal.count < oldest) {
+                    oldest = goals[j].goal.count;
+                    n = j;
+                }
+        now = readTimer();
+        goals[n].kind = 11;
+        goals[n].at.x = ship.at.x;
+        goals[n].at.y = ship.at.y;
+        goals[n].at.z = ship.at.z;
+        goals[n].goal.count = now;
+        sprintf(goals[n].name, "Beacon");
+        goals[n].priority = 1;
+        goals[n].time = 0;
+        goals[n].done = 0;
+        if (goals[currentGoal].kind != 8)
+            sayPhrase(94, 0);
+        else
+            showMessage("Beacon launched", 65536);
+        if (goalCount == n)
+            goalCount++;
+    }
+    switch (p->kind) {
+    case 0:
+        target = -1;
+        goal = &goals[currentGoal].goal;
+        for (i = 0; i < goal->count; i++)
+            if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
+                target = goal->list[i];
+                break;
+            }
+        if (target == -1) {
+            sayFile(p->doneSound);
+            startGoalQuakes(currentGoal);
+            nextGoal();
+        } else {
+            at.x = enemies[target].at.x;
+            at.y = enemies[target].at.y;
+            at.z = enemies[target].at.z;
+        }
+        break;
+    case 1:
+    case 4:
+        at.x = p->at.x;
+        at.y = p->at.y;
+        at.z = p->at.z;
+        break;
+    case 5:
+        n = 0;
+        goal = &goals[currentGoal].goal;
+        for (i = 0; i < goal->count2; i++)
+            if (enemies[goal->list2[i]].health > 0) {
+                n++;
+                boss = goal->list2[i];
+            }
+        if (goal->count2 == 0 || n == 0)
+            boss = goal->count;
+        else
+            enemies[goal->count].health = enemies[goal->count].startHealth;
+        if (goal->count == boss && (enemies[boss].health <= 0 || enemies[boss].state == 301)) {
+            showMessage("Guardian Destroyed", 65536);
+            if (previousMusic[0]) {
+                strcpy(currentLevel.files[8], previousMusic);
+                if (!redbookFlag || !playCdTrack(currentLevel.cdTrack))
+                    loadMod(currentLevel.files[8]);
+                startMusic();
+            }
+            o.at.x = enemies[boss].at.x;
+            o.at.y = enemies[boss].at.y;
+            o.at.z = enemies[boss].at.z;
+            explodeBig(&o.at, enemyTypes[enemies[boss].type].hitRadius);
+            sayFile(p->doneSound);
+            startGoalQuakes(currentGoal);
+            nextGoal();
+        } else {
+            at.x = enemies[boss].at.x;
+            at.y = enemies[boss].at.y;
+            at.z = enemies[boss].at.z;
+            sprintf(goalText, "Guardian: %d%%", mulDiv(enemies[boss].health, 100, enemies[boss].startHealth));
+        }
+        break;
+    case 7:
+        nextGoal();
+        break;
+    case 8:                 /* a beacon must be dropped here, above or below the ground */
+        at.x = p->at.x;
+        at.y = p->at.y;
+        at.z = p->at.z;
+        hereX = goals[currentGoal].at.x;
+        hereZ = goals[currentGoal].at.z;
+        hereY = goals[currentGoal].at.y;
+        under = hereY >= 0 ? 0 : 2;
+        for (j = 0; j < goalCount; j++)
+            if (goals[j].kind == 11 && (goals[j].at.y >= 0 ? 0 : 2) == under
+                && abs(DELTA(goals[j].at.x, hereX)) < 0x80000 && abs(DELTA(goals[j].at.z, hereZ)) < 0x80000) {
+                sayFile(p->doneSound);
+                nextGoal();
+                break;
+            }
+        break;
+    case 10:
+        at.x = p->at.x;
+        at.y = p->at.y;
+        at.z = p->at.z;
+        break;
+    case 12:
+        e = &enemies[goals[currentGoal].goal.count];
+        at.x = e->at.x;
+        at.y = e->at.y;
+        at.z = e->at.z;
+        break;
+    case 13:
+        at.x = powerUps[goals[currentGoal].goal.count].at.x;
+        at.y = powerUps[goals[currentGoal].goal.count].at.y;
+        at.z = powerUps[goals[currentGoal].goal.count].at.z;
+        break;
+    case 14:
+        e = &enemies[goals[currentGoal].goal.count];
+        at.x = e->at.x;
+        at.y = e->at.y;
+        at.z = e->at.z;
+        break;
+    case 15:
+        at.x = remotes[currentGoal].at[0];
+        at.y = remotes[currentGoal].at[1];
+        at.z = remotes[currentGoal].at[2];
+        break;
+    default:
+        at.x = p->at.x;
+        at.y = p->at.y;
+        at.z = p->at.z;
+        break;
+    }
+    x = DELTA(ship.at.x, at.x);
+    y = DELTA(ship.at.y, at.y);
+    z = DELTA(ship.at.z, at.z);
+    heading = atan2(x, z) * 32768.0 / PI;
+    away = sqrt(x * x + z * z);
+    penColor = 16;
+    if (away < 60 * 65536)
+        penColor = 31;
+    if (!netGame || currentGoal >= playerCount
+        || !(p->kind == 15 && players[currentGoal].flags & 2) && playerCount > 1) {
+        goalHeading = heading - ship.heading & 65535;
+        goalDistance = away * (1 / 65536.0);
+    }
+    if (p->kind == 3 && away < 15 * 65536 && ship.at.y > p->at.y && p->at.y + 0x140000 > ship.at.y)
+        levelFinished = 1;
+    if (away < 80 * 65536) {
+        if (p->nearSound[0])
+            sayFile(p->nearSound);
+        p->nearSound[0] = 0;
+    }
+    switch (p->kind) {
+    case 1:
+        if (away < 40 * 65536 && ship.at.y < 0) {
+            showMessage("Enter Tunnel", 65536);
+            startGoalQuakes(currentGoal);
+            sayFile(p->doneSound);
+            nextGoal();
+        }
+        break;
+    case 2:
+        if (away < 40 * 65536) {
+            showMessage("Checkpoint", 65536);
+            startGoalQuakes(currentGoal);
+            sayFile(p->doneSound);
+            nextGoal();
+        }
+        break;
+    case 4:
+        if (away < 40 * 65536 && ship.at.y > 0) {
+            showMessage("Exit Tunnel", 65536);
+            startGoalQuakes(currentGoal);
+            sayFile(p->doneSound);
+            nextGoal();
+        }
+        break;
+    case 10:                /* to another place at once */
+        if (away < 30 * 65536) {
+            sayFile(p->doneSound);
+            startGoalQuakes(currentGoal);
+            ship.at.x = goals[currentGoal].goal.count;
+            ship.at.y = goals[currentGoal].goal.list[0];
+            ship.at.z = goals[currentGoal].goal.list[1];
+            ship.at.y = heightBelow(ship.at.z, ship.at.x, ship.at.y) + 0x100000;
+        }
+        break;
+    case 11:
+        if (away < 40 * 65536 && abs((int)y) < 0x140000) {
+            sayPhrase(60, 0);
+            nextGoal();
+        }
+        break;
+    case 12:
+        if (e->health <= 0) {
+            startGoalQuakes(currentGoal);
+            sayFile(p->doneSound);
+            nextGoal();
+        }
+        break;
+    case 13:
+        if (p->done) {
+            startGoalQuakes(currentGoal);
+            nextGoal();
+        }
+        break;
+    case 14:
+        if (e->health <= 0) {
+            startGoalQuakes(currentGoal);
+            sayFile(p->doneSound);
+            if (shield > 0)
+                levelFinished = 1;
+        }
+        break;
+    }
+    all = 1;
+    for (i = 0; i < 50; i++) {
+        if (goals[i].kind == 9)
+            break;
+        if (!goals[i].done && !goals[i].priority)
+            all = 0;
+    }
+    if (all)
+        allGoalsDone = 1;
+    switch (p->kind) {
+    case 0:
+    case 14:
+        sprintf(goalText, "Destroy Target");
+        break;
+    case 1:
+        sprintf(goalText, "Enter Tunnel");
+        break;
+    case 2:
+        sprintf(goalText, "Fly to Checkpoint");
+        break;
+    case 3:
+        sprintf(goalText, "Fly to Jump Zone");
+        break;
+    case 4:
+        sprintf(goalText, "Exit Tunnel");
+        break;
+    case 5:
+        break;
+    case 12:
+        sprintf(goalText, "Escort Ship");
+        break;
+    case 13:
+        sprintf(goalText, "Pick up Message Pod");
+        break;
+    }
+    if (goals[currentGoal].time) {
+        was = goals[currentGoal].time;
+        goals[currentGoal].time -= frameTime;
+        if (was > 20 << 16 && goals[currentGoal].time <= 20 << 16)
+            sayFile("20-sec.wav");
+        else if (was > 10 << 16 && goals[currentGoal].time <= 10 << 16)
+            sayPhrase(161, 0);
+        else if (was > 9 << 16 && goals[currentGoal].time <= 9 << 16)
+            sayPhrase(162, 0);
+        else if (was > 8 << 16 && goals[currentGoal].time <= 8 << 16)
+            sayPhrase(163, 0);
+        else if (was > 7 << 16 && goals[currentGoal].time <= 7 << 16)
+            sayPhrase(164, 0);
+        else if (was > 6 << 16 && goals[currentGoal].time <= 6 << 16)
+            sayPhrase(165, 0);
+        else if (was > 5 << 16 && goals[currentGoal].time <= 5 << 16)
+            sayPhrase(166, 0);
+        else if (was > 4 << 16 && goals[currentGoal].time <= 4 << 16)
+            sayPhrase(167, 0);
+        else if (was > 3 << 16 && goals[currentGoal].time <= 3 << 16)
+            sayPhrase(168, 0);
+        else if (was > 2 << 16 && goals[currentGoal].time <= 2 << 16)
+            sayPhrase(169, 0);
+        else if (was > 1 << 16 && goals[currentGoal].time <= 1 << 16)
+            sayPhrase(170, 0);
+        if (goals[currentGoal].time <= 0) {
+            missionLost = 1;
+            goals[currentGoal].time = 0;
+        }
+    }
+}int countBeacons(void)
+{
+    int i, n = 0;
+
+    for (i = 0; i < goalCount; i++)
+        if (goals[i].kind == 11)
+            n++;
+    return n;
+}
+/* The square around what the goal is about */
+void markGoal(void)
+{
+    ENEMY *e;
+    ENEMYTYPE *t;
+    GOAL *goal;
+    int i, target;
+
+    switch (goals[currentGoal].kind) {
+    case 0:
+        target = -1;
+        goal = &goals[currentGoal].goal;
+        for (i = 0; i < goal->count; i++)
+            if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
+                target = goal->list[i];
+                break;
+            }
+        if (target != -1) {
+            e = &enemies[target];
+            t = &enemyTypes[e->type];
+            markEnemy(e, t, 143, 1, 20);
+        }
+        break;
+    case 12:
+        e = &enemies[goals[currentGoal].goal.count];
+        t = &enemyTypes[e->type];
+        markEnemy(e, t, shadeColor(2, 0x6000) & 255, 1, 20);
+        break;
+    case 14:
+        e = &enemies[goals[currentGoal].goal.count];
+        t = &enemyTypes[e->type];
+        markEnemy(e, t, 143, 1, 20);
+        break;
+    case 15:
+        if (currentGoal < playerCount && !(players[currentGoal].flags & 2) && goalDistance <= 100
+            && remotes[currentGoal].shield > 0)
+            markPlayer(currentGoal, 143, 0, 20, 0, 1);
+        break;
+    }
+}
+
+/* The way to a jump point */
+void addJumpPoint(void)
+{
+    struct { VEC at, turn; int unknown[10]; } o;
+
+    if (goals[currentGoal].kind == 3) {
+        o.at.x = goals[currentGoal].at.x;
+        o.at.z = goals[currentGoal].at.z;
+        o.at.y = groundHeight(o.at.z, o.at.x);
+        o.turn.x = 0;
+        o.turn.y = 0;
+        o.turn.z = 0;
+        addObject(&o.at, jumpPointModel, jumpPointBox.size);
+    }
+}

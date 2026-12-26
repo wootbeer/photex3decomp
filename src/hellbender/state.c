@@ -1,0 +1,178 @@
+#include <windows.h>
+#include "game.h"
+
+extern char groundQuakes[], boxQuakes[];
+
+int stateCount;
+/* What a saved game holds: every variable that has to be in it is registered here */
+struct { void *data; int size; } states[96];
+
+extern HWND window;
+
+void registerState(void *data, int size)
+{
+    states[stateCount].data = data;
+    states[stateCount].size = size;
+    stateCount++;
+    if (96 <= stateCount)
+        fatalError("Need more states!");
+}
+
+/* Everything that a saved game keeps */
+void initStates(void)
+{
+    stateCount = 0;
+    registerState(enemyList, 202000);
+    registerState(shots, 26624);
+    registerState(explosions, 512);
+    registerState(missiles, 1408);
+    registerState(bombs, 3584);
+    registerState(weapons, 256);
+    registerState(puffs, 160);
+    registerState(parts, 2048);
+    registerState(powerUps, 7200);
+    registerState(&ship, 64);
+    registerState(&chaseView, 4);
+    registerState(&currentWeapon, 4);
+    registerState(&shield, 4);
+    registerState(&currentGoal, 4);
+    registerState(&viewPitch, 4);
+    registerState(&viewBank, 4);
+    registerState(&viewHeading, 4);
+    registerState(&viewDistance, 4);
+    registerState(&throttle, 4);
+    registerState(&difficulty, 4);
+    registerState(&enemyCount, 4);
+    registerState(&powerUpCount, 4);
+    registerState(&shipBlink, 4);
+    registerState(&shipFalling, 4);
+    registerState(&deadTime, 4);
+    registerState(&ceilingFlag, 4);
+    registerState(&currentLevel, 1072);
+    registerState(previousMusic, 20);
+    registerState(&inTunnel, 4);
+    registerState(&totalAir, 4);
+    registerState(&totalGround, 4);
+    registerState(&totalGreen, 4);
+    registerState(&airKills, 4);
+    registerState(&groundKills, 4);
+    registerState(&greenKills, 4);
+    registerState(tunnelsFound, 40);
+    registerState(&invincibleCheat, 4);
+    registerState(&cockpitMode, 4);
+    registerState(&levelNumber, 4);
+    registerState(&invisibleTime, 4);
+    registerState(&invincibleTime, 4);
+    registerState(dynamicLights, 40000);
+    registerState(D_5b3a20, 36240);
+    registerState(beacons, 4800);
+    registerState(mines, 4800);
+    registerState(D_7b3550, 802000);
+    registerState(&fuel, 4);
+    registerState(&energy, 4);
+    registerState(&shieldPower, 4);
+    registerState(&D_62d6e4, 4);
+    registerState(&D_50e6fc, 4);
+    registerState(&superWeaponPieces, 4);
+    registerState(&D_512724, 4);
+    registerState(D_61d0c0, 16384);
+    registerState(&D_654664, 4);
+    registerState(&D_654668, 4);
+    registerState(&D_654660, 4);
+    registerState(&lightsOn, 4);
+    registerState(&D_674d68, 4);
+    registerState(&D_674d74, 4);
+    registerState(&D_5c00d0, 4);
+    registerState(&D_674d70, 4);
+    registerState(&D_674d6c, 4);
+    registerState(groundQuakes, 36000);
+    registerState(boxQuakes, 46000);
+    registerState(&goalCount, 4);
+    registerState(goals, 12800);
+    registerState(&D_505390, 4);
+    registerState(&D_505394, 4);
+}
+
+void freeStates(void)
+{
+}
+
+/* What the quakes change: the heights of the ground and of the caverns */
+void saveGroundHeights(HANDLE f)
+{
+    int i, j, n;
+
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            WriteFile(f, &groundSquares[j][i].height, 2, &n, 0);
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            WriteFile(f, &cavernSquares[j][i].floor, 2, &n, 0);
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            WriteFile(f, &cavernSquares[j][i].ceiling, 2, &n, 0);
+}
+
+int writeStates(HANDLE f)
+{
+    int i, n;
+
+    for (i = 0; i < stateCount; i++) {
+        WriteFile(f, states[i].data, states[i].size, &n, 0);
+        if (n != states[i].size)
+            return 0;
+    }
+    saveGroundHeights(f);
+    waitNoKey();
+    return 1;
+}
+
+void readStates(FILE *f)
+{
+    int i, failed;
+
+    failed = 0;
+    for (i = 0; i < stateCount; i++)
+        if (fread(states[i].data, 1, states[i].size, f) != states[i].size)
+            failed = 2;
+    readGroundHeights(f);
+    if (failed)
+        fatalError("Fatal error: corrupt save game file");
+    setShipMatrix();
+    if (!redbookFlag || !cdAudioPlaying)
+        loadMod(currentLevel.files[8]);
+    placeBoxQuakes();
+    waitNoKey();
+}
+
+int writeSave(char *name, SAVE s)
+{
+    HANDLE f;
+    int n;
+
+    f = CreateFile(name, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if (f == INVALID_HANDLE_VALUE) {
+        if (fullScreen)
+            toggleFullScreen();
+        MessageBox(window, "Unable to save game.  Filename may not be specified, or disk may be write protected!",
+            programName, MB_ICONEXCLAMATION);
+        return 0;
+    }
+    strcpy(s.mission, missionFile);
+    s.level = levelNumber;
+    strcpy(s.pilot, pilotName);
+    strcpy(s.name, callSign);
+    s.kind = levelPlanets[levelNumber];
+    s.next = levelStages[levelNumber];
+    WriteFile(f, &s, sizeof s, &n, 0);
+    if (!writeStates(f)) {
+        CloseHandle(f);
+        remove(name);
+        if (fullScreen)
+            toggleFullScreen();
+        MessageBox(window, "Unable to write file.  Disk may be full.", programName, MB_ICONEXCLAMATION);
+        return 0;
+    }
+    CloseHandle(f);
+    return 1;
+}

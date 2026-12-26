@@ -31,7 +31,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photex  # noqa: E402
 
-OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/O2 /Ob2 /Gy /G5'}
+OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/Ox /Ow /Ob2 /Gy /G5 /MT'}
 # What the linker of Visual C++ 4.1 puts between two functions: nop, mov, lea and add that change nothing
 FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
 # Where the source is; a file in a later folder is taken before one in an earlier folder

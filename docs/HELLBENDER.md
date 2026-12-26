@@ -13,9 +13,47 @@ The compiler
 for byte: 386 pieces of LIBCMT.LIB (the multithreaded C library) and 1,568 of NAFXCW.LIB (MFC 4.1, linked in). The
 functions found that way have their names in `symbols.txt` (`decomp/tools/libnames.py`).
 
-The options: `/O2 /Ob2 /Gy /G5` fits best so far. Without `/G5` (for the Pentium) only 29 functions of Terminal
-Velocity's source come out as they are here, with it 69 (11,146 bytes); with the short ones and the addresses compared,
-and from Fury3's source where there is one, 121 (15,760 bytes), 115 with all addresses: `python decomp/tools/matchwin.py hellbender -v`. Of an earlier state, `/Ox` (71) and `/MT` (70) are too near to tell apart; `/Ob1` (65) and `/Gr` (10) give fewer.
+The options are `/Ox /Ow /Ob2 /Gy /G5 /MT`, for all C files alike. What each rests on:
+
+- `/Ox`, not `/O2`: the same text stands in the program many times over ('%d\n' 130 times), and `/O2` would keep one.
+- `/Ow`: variables whose address is passed on are read again after calls, but not after other writes through pointers.
+  quake.c has 26 of 30 functions right with it and 20 without, render3d.c 53 and 21, tunnel.c 44 and 24, clip.c 11 and 2.
+  `/Oa` gives fewer.
+- `/MT`: `getc` and `putc` are calls.
+- `/G5` and `/Ob2` as before: without them far fewer are right. `/Oy-` and `/Op` give fewer.
+- The C++ files use `/GX` (frames on `fs:[0]`); of them nothing has been written yet.
+- Whether `/Zi` or `/Z7` was given is open: it changes no code.
+
+The source
+----------
+`src/hellbender` has 39 C files of Hellbender's own; what it lacks still comes from `src/fury3` and `src/tv`.
+`python decomp/tools/matchwin.py hellbender -v` lists what is the same: 453 of 1,017 compiled functions
+(92,620 bytes), 447 with all addresses.
+Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less in `game.h`
+moves some functions in or out: counted over 32 such numbers, 589 functions
+(133,301 bytes) are the same with all addresses at one or more, 313 at all (`--numbers`).
+
+Without source are above all the C++ files (window, dialogs, menus, DirectPlay: 4383b0-44b4b0, 454980, 46278f, 48ced0,
+49e070), and of the C files: Direct3D (401000), drawing and reading the ground (412c30-41ab70, and 41c5d0, which lights
+the world), the cockpit's models, the enemies' logic (4210d0, 492750), the net game, briefing, text models (466200),
+weapons (476440), the game itself (480b40), lights (48a620), weather and courses (49c7f0).
+
+The files
+---------
+The variables and texts in `.data` have the same order as the code, from 500210 to 512550. In each file's part the
+variables come first and the texts after them, so a variable after a text shows where a file begins. `objects.txt` has the
+files in their order, and for each border whether it is proven that way or taken from the other games.
+
+What the source showed
+----------------------
+- The ship has three stores: energy, one that fills the afterburner, one that makes hits weaker. Two keys move energy.
+- The cheat codes are stored enciphered; each letter is moved on by its place plus the number of the code. STEROID,
+  MAXMEUP, IMSTUCK, FRAMEIT, IMPUMPD, AUNTEM1 to 8, URDEAD1 to 0, URAGONR and TOTLPWR do something; STPNSHP, SSMOKIN,
+  SCOPEIT, URDUSTD, WORMIT9 and FREDJL5 are taken and ignored. Typing PICANTE turns on the developers' keys.
+- Level files have parts Fury3's lack; the program writes their titles itself: "!New ground additions" (height of the
+  sky, courses, lamps), "@Redbook Audio Track", "=New Cinematic Info", "{ Weather" (1 snow, 2 rain, 4 lightning).
+- Mistakes of the original are kept: `moveSquareAlone` tests only x, `isInTriangle` compares with 0x1000 where 0x10000
+  seems meant, `flyShip` passes `hitEnemiesWithShip` an argument too many.
 
 What the code shows:
 
@@ -24,7 +62,7 @@ What the code shows:
   and MFC, which match by themselves once the compiler is right.
 - Of the 7,375 functions in `functions.txt` many are not anyone's code: the small ones that clean up after C++
   exceptions, and the jumps to Windows' functions.
-- Where the object files begin doesn't show in the code. CC as filling marks C++ and library functions.
+- Where the object files begin shows in the data, not in the code. CC as filling marks C++ and library functions.
 
 The assembler
 -------------

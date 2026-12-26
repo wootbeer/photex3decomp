@@ -1,0 +1,87 @@
+#include "game.h"
+char readKey(void);
+
+/* Until no key comes any more */
+void waitNoKey(void)
+{
+    int i, time;
+
+    clearKeyBuffer();
+    clearMouseButtons();
+    for (i = 0; i < 128; i++)
+        keys[i] = 0;
+    time = readTimer() >> 16;
+    while (time == readTimer() >> 16)
+        clearKeyBuffer();
+    clearKeyBuffer();
+    clearMouseButtons();
+    for (i = 0; i < 128; i++)
+        keys[i] = 0;
+}
+
+/* Shows a text */
+void showTextFile(char *name)
+{
+    char line[80];
+    int y = 0;
+    FILE *f;
+
+    waitNoKey();
+    f = openFile("help", name, "rt");
+    if (f) {
+        clearFrame();
+        while (fgets(line, 79, f)) {
+            drawText(line, 0, y);
+            y += 7;
+            if (y > screenHeight - 7) {
+                flipFrame();
+                readKey();
+                waitNoKey();
+                clearFrame();
+                y = 0;
+            }
+        }
+        fclose(f);
+        flipFrame();
+        readKey();
+    }
+    waitNoKey();
+}
+
+/* Lets the player type a line of at most max characters after the question */
+void editLine(char *s, int max, int x, int y, char *question)
+{
+    char t[256];
+    int n, c;
+
+    n = 0;
+    *s = 0;
+    waitNoKey();
+    for (;;) {
+        sprintf(t, "%s%s_    ", question, s);
+        drawText(t, x, y);
+        flipFrame();
+        c = readKey();
+        if (c == 13)
+            break;
+        if (c == 27) {
+            *s = 0;
+            break;
+        }
+        if ((c == 8) & (n > 0)) {
+            n--;
+            s[n] = 0;
+        }
+        if (n < max & c > 31 & c < 128) {
+            s[n] = c;
+            n++;
+            s[n] = 0;
+        }
+    }
+    flipFrame();
+    waitNoKey();
+}
+
+void emptyTool(void)
+{
+}
