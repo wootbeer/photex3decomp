@@ -518,8 +518,8 @@ BOOL CALLBACK chooseDevice(GUID *id, char *text, char *name, D3DDEVICEDESC *hard
 
     if (!softwareDevice) {
         if (hard->dcmColorModel) {
-            noFog = 0;
             lacking |= hard->dpcTriCaps.dwMiscCaps & 16 ? 0 : NO_CULLING;
+            noFog = 0;
             if (!(hard->dpcTriCaps.dwRasterCaps & 128))
                 noFog = 1;
             if (!(hard->dpcTriCaps.dwShadeCaps & 0x40000))
@@ -563,7 +563,7 @@ int makeDevice(void)
     if ((deviceDescription.dwFlags & 0x200) && deviceDescription.dwMaxBufferSize
             && (DWORD)commandBytes > deviceDescription.dwMaxBufferSize) {
         commandBytes = deviceDescription.dwMaxBufferSize;
-        commandStart = commandBytes - COMMAND_BYTES;
+        commandStart = deviceDescription.dwMaxBufferSize - COMMAND_BYTES;
         maxCorners = (DWORD)commandStart / VERTEX_BYTES;
     }
     found = 0;
@@ -887,15 +887,15 @@ int reloadTexture3D(TEXTURECOMMAND *p)
         return 1;
     found = 0;
     if (textureCount3D > p->place && !strcmp(textureNames3D[p->place], p->name)) {
-        found = 1;
         texture3D = p->place;
+        found = 1;
     }
     if (!found)
         for (i = 0; i < textureCount3D; i++)
             if (!strcmp(textureNames3D[i], p->name)) {
+                texture3D = i;
                 p->place = i;
                 found = 1;
-                texture3D = i;
             }
     if (!found) {
         p->place = nextTexture3D;
@@ -1144,10 +1144,9 @@ int setScreenPalette(void)
 void copyToBackBuffer(void)
 {
     DDSURFACEDESC description;
-    unsigned short color;
     int i;
     DWORD mask;
-    unsigned short red, blue, green;
+    int red, blue, green;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -1168,9 +1167,8 @@ void copyToBackBuffer(void)
         red = (unsigned)currentPalette[i][0] / redStepWide;
         green = (unsigned)currentPalette[i][1] / greenStepWide;
         blue = (unsigned)currentPalette[i][2] / blueStepWide;
-        color = (green << greenShiftWide) | (red << redShiftWide) | (blue << blueShiftWide);
-        wideColors[i] = color;
-        wideColorsMapped[paletteMap[i]] = color;
+        wideColors[i] = (green << greenShiftWide) | (red << redShiftWide) | (blue << blueShiftWide);
+        wideColorsMapped[paletteMap[i]] = (green << greenShiftWide) | (red << redShiftWide) | (blue << blueShiftWide);
     }
 }
 

@@ -182,9 +182,9 @@ void createWindowsPalette(void)
                     logicalPalette.entries[n].peGreen = green;
                     frameInfo.colors[n].rgbGreen = green;
                     blue = brightened(currentPalette[i][2], brightBlue);
-                    frameInfo.colors[n].rgbReserved = 0;
-                    frameInfo.colors[n].rgbBlue = blue;
                     logicalPalette.entries[n].peBlue = blue;
+                    frameInfo.colors[n].rgbBlue = blue;
+                    frameInfo.colors[n].rgbReserved = 0;
                 }
             }
         }
@@ -735,8 +735,8 @@ void updateFilm(void)
 void showFilmLow(void)
 {
     int pitch = filmInfo.head.biWidth;
-    unsigned char *from = (unsigned char *)filmBits;
     int y;
+    unsigned char *from = (unsigned char *)filmBits;
     unsigned char *to = SCREEN;
     int x, rest;
 

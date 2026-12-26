@@ -473,8 +473,8 @@ int CTRIApp::setUp()
         position = document->GetFirstViewPosition();
         view = document->GetNextView(position);
         if (view) {
-            viewWindow = view;
             window = view->m_hWnd;
+            viewWindow = view;
         } else {
             window = m_pMainWnd->GetSafeHwnd();
             viewWindow = 0;

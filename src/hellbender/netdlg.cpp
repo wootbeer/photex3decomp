@@ -302,7 +302,7 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     CDC unused, *dc = CDC::FromHandle(item->hDC);
     int place[4], shownWidth, shownHeight, height;
     BOX box;
-    CPalette *before;
+    CPalette *before, *colors;
     int now, width;
     HDC to;
 
@@ -339,7 +339,8 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     chosenShipAngle += frameTime / 8;
     to = dc->GetSafeHdc();
     rect = item->rcItem;
-    before = dc->SelectPalette(CPalette::FromHandle(palette), FALSE);
+    colors = CPalette::FromHandle(palette);
+    before = dc->SelectPalette(colors, FALSE);
     dc->RealizePalette();
     shownWidth = rect.right - rect.left;
     shownHeight = rect.bottom - rect.top;
@@ -1155,9 +1156,9 @@ void CNetGameDialog::OnCancel()
 void CNetGameDialog::OnTimer(UINT id)
 {
     DPSESSIONDESC wanted;
+    int i, chosen, result;
     CListBox *list;
     CWnd *button;
-    int i, chosen;
 
     if (id == TIMER_SESSIONS) {
         if (!joiningGame) {
@@ -1169,7 +1170,8 @@ void CNetGameDialog::OnTimer(UINT id)
         memset(&wanted, 0, sizeof wanted);
         wanted.dwSize = sizeof wanted;
         wanted.guidSession = gameGuid;
-        if (!joinedGame->EnumSessions(&wanted, 1000, addSession, 0, DPENUMSESSIONS_AVAILABLE)) {
+        result = joinedGame->EnumSessions(&wanted, 1000, addSession, 0, DPENUMSESSIONS_AVAILABLE);
+        if (!result) {
             list = (CListBox *)GetDlgItem(6311);
             button = GetDlgItem(6313);
             chosen = list->GetCurSel();
@@ -1246,9 +1248,9 @@ BOOL CGatherDialog::OnInitDialog()
 /* Shows who is there and what each one writes, and waits for the host's start */
 void CGatherDialog::OnTimer(UINT id)
 {
-    struct { int kind; char text[44]; } message;
-    char *text;
     int i, j, over;
+    char *text;
+    struct { int kind; char text[44]; } message;
 
     if (id == TIMER_GATHER) {
         list.ResetContent();

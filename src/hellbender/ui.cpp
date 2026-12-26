@@ -188,9 +188,9 @@ int CPicturePalette::makeIdentity()
     PALETTEENTRY entries[256];
     int done = 0;
     HWND hwnd = GetActiveWindow();
+    int i, half, size;
     HPALETTE old;
     HDC dc = GetDC(hwnd);
-    int i, half, size;
 
     /* The ! belongs to the first part alone, so this never leaves */
     if (!GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE)
@@ -265,11 +265,14 @@ end:
 int CPicturePalette::nearest(COLORREF color)
 {
     PALETTEENTRY entries[256];
+    int red, green, blue, entryRed, entryGreen, entryBlue, distance, bestDistance, best, i;
 
     if (!GetEntryCount()) {
-        int i, best = 0, distance, bestDistance = 0x8000001;
-        int red = GetRValue(color), green = GetGValue(color), blue = GetBValue(color), entryRed, entryGreen, entryBlue;
-
+        best = 0;
+        bestDistance = 0x8000001;
+        red = GetRValue(color);
+        green = GetGValue(color);
+        blue = GetBValue(color);
         for (i = 10; i < 246; i++) {
             entryRed = colors->palPalEntry[i].peRed;
             entryGreen = colors->palPalEntry[i].peGreen;
@@ -279,15 +282,18 @@ int CPicturePalette::nearest(COLORREF color)
                 best = i;
                 bestDistance = distance;
             }
-            if (entryRed == red && entryGreen == green && entryBlue == blue)
-                return i;
+            if (entryRed == red && entryGreen == green && entryBlue == blue) {
+                best = i;
+                break;
+            }
         }
-        return best;
     } else {
-        int i, best = 0, distance, bestDistance = 0x8000001;
-        int red = GetRValue(color), green = GetGValue(color), blue = GetBValue(color), entryRed, entryGreen, entryBlue;
-
         GetPaletteEntries(0, 256, entries);
+        best = 0;
+        bestDistance = 0x8000001;
+        red = GetRValue(color);
+        green = GetGValue(color);
+        blue = GetBValue(color);
         for (i = 10; i < 246; i++) {
             entryRed = entries[i].peRed;
             entryGreen = entries[i].peGreen;
@@ -297,11 +303,13 @@ int CPicturePalette::nearest(COLORREF color)
                 best = i;
                 bestDistance = distance;
             }
-            if (entryRed == red && entryGreen == green && entryBlue == blue)
-                return i;
+            if (entryRed == red && entryGreen == green && entryBlue == blue) {
+                best = i;
+                break;
+            }
         }
-        return best;
     }
+    return best;
 }
 
 /* Whether a bitmap has a header of Windows and not one of OS/2 */
@@ -497,7 +505,9 @@ void CPicture::fill(unsigned char color)
     int pitch = topDown ? lineBytes() : -lineBytes();
     unsigned char *to = bits;
 
-    while (height--) {
+    int y = height;
+
+    while (y--) {
         memset(to, color, width);
         to += pitch;
     }
@@ -715,10 +725,10 @@ CUIDialog::CUIDialog(UINT number) : CDialog(number)
 
 CUIDialog::~CUIDialog()
 {
-    int i;
+    int i, j;
 
-    for (i = 0; i < fonts.GetSize(); i++)
-        delete fonts[i];
+    for (j = 0; j < fonts.GetSize(); j++)
+        delete fonts[j];
     for (i = 0; i < 5; i++)
         if (timers[i]) {
             KillTimer(timers[i]);
@@ -889,10 +899,10 @@ CUIFormView::CUIFormView(UINT number) : CFormView(number)
 
 CUIFormView::~CUIFormView()
 {
-    int i;
+    int i, j;
 
-    for (i = 0; i < fonts.GetSize(); i++)
-        delete fonts[i];
+    for (j = 0; j < fonts.GetSize(); j++)
+        delete fonts[j];
     formShown = 0;
     formColors = 0;
     for (i = 0; i < 5; i++)
@@ -1241,7 +1251,7 @@ void CUIComboBox::DrawItem(DRAWITEMSTRUCT *item)
     dc.SelectObject(oldPen);
     dc.SelectObject(oldBrush);
     oldFont = dc.SelectObject(font);
-    dc.SetTextColor(item->itemState & ODS_SELECTED ? selected : color);
+    dc.SetTextColor((item->itemState & ODS_SELECTED) == ODS_SELECTED ? selected : color);
     dc.SetBkColor(background);
     dc.DrawText(text, &rect, DT_VCENTER | DT_WORDBREAK | DT_SINGLELINE);
     dc.SelectObject(oldFont);
@@ -1334,8 +1344,10 @@ void CUIListBox::set(CFont *font, COLORREF color, COLORREF background, COLORREF 
 
 void CUIListBox::DrawItem(DRAWITEMSTRUCT *item)
 {
-    CFont *oldFont;
+    CPen *oldPen;
+    CBrush *oldBrush;
     CDC dc;
+    CFont *oldFont;
     CRect rect;
     CString text;
     COLORREF color;
@@ -1344,12 +1356,13 @@ void CUIListBox::DrawItem(DRAWITEMSTRUCT *item)
     rect = item->rcItem;
     if (item->itemID != -1)
         GetText(item->itemID, text);
-    if (item->itemState & ODS_SELECTED)
+    if ((item->itemState & ODS_SELECTED) == ODS_SELECTED)
         color = selected;
     else
         color = background;
-    CBrush brush(color), *oldBrush = dc.SelectObject(&brush);
-    CPen *pen = new CPen, *oldPen;
+    CBrush brush(color);
+    oldBrush = dc.SelectObject(&brush);
+    CPen *pen = new CPen;
 
     if (!(item->itemState & ODS_FOCUS)) {
         pen->CreatePen(PS_SOLID, 1, color);
@@ -1361,7 +1374,7 @@ void CUIListBox::DrawItem(DRAWITEMSTRUCT *item)
     dc.SelectObject(oldBrush);
     delete pen;
     oldFont = dc.SelectObject(font);
-    if (item->itemState & ODS_SELECTED) {
+    if ((item->itemState & ODS_SELECTED) == ODS_SELECTED) {
         dc.SetTextColor(background);
         dc.SetBkColor(selected);
     } else {
@@ -1446,10 +1459,10 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
     CString text;
     int line;
     CPoint place;
-    CPicture *shape;
-    int topDown, toPitch, mask, y;
-    CString label;
     unsigned char *to;
+    CPicture *shape;
+    CString label;
+    int topDown, toPitch, mask, y;
     int fromPitch, i, x;
     unsigned char *from;
     int width;
@@ -1506,8 +1519,8 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
 CUIEdit::CUIEdit()
 {
     font = 0;
-    background = 0;
     color = RGB(255, 255, 255);
+    background = 0;
     selected = RGB(255, 255, 0);
 }
 
@@ -1691,10 +1704,10 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
     else
         rect.right = rect.left + stateWidth;
     if (state & ODS_SELECTED) {
-        if (down)
-            from = stateHeight * 2;
-        else
+        if (!down)
             from = stateHeight;
+        else
+            from = stateHeight * 2;
     } else if (state & ODS_FOCUS) {
         if (!down)
             from = stateHeight * 2;
@@ -1702,11 +1715,10 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
             from = stateHeight * 3;
     } else if (state & ODS_DISABLED)
         from = stateHeight * 4;
-    else {
+    else if (!down)
         from = 0;
-        if (down)
-            from = stateHeight;
-    }
+    else
+        from = stateHeight;
     picture.show(&dc, rect.left, 0, stateWidth, stateHeight, 0, from, SRCCOPY);
     GetClientRect(&textRect);
     GetWindowText(text);
@@ -1889,9 +1901,9 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     unsigned char *from;
     BITMAPINFO *info;
     int fromPitch, mask, y, i;
-    PALETTEENTRY entries[256];
     int x;
     CPoint place;
+    PALETTEENTRY entries[256];
 
     if (picture) {
         delete picture;

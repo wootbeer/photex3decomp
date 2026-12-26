@@ -46,23 +46,23 @@ CSize CTRIStatusBar::CalcFixedLayout(BOOL stretch, BOOL horizontal)
 /* Four pictures of 16 x 16 beside each other */
 void CTRIStatusBar::drawPictures(CDC *dc, RECT *rect, int right)
 {
+    int top, left, from;
     CBitmap pictures, masks;
     CDC memory;
-    int top, left, from;
     CBitmap *old;
 
     if (pictures.LoadBitmap(157) && masks.LoadBitmap(158) && memory.CreateCompatibleDC(dc)) {
         old = memory.SelectObject(&masks);
         left = rect->left;
         rect->right = left + 16;
+        rect->bottom = rect->top + 16;
         top = rect->top;
-        rect->bottom = top + 16;
         for (from = 0; from < 64; from += 16) {
             MaskBlt(dc->m_hDC, left, top, 16, 16, memory.m_hDC, from, 0, (HBITMAP)masks.m_hObject, from, 0, 0x441100a6);
             memory.SelectObject(&pictures);
             BitBlt(dc->m_hDC, left, top, 16, 16, memory.m_hDC, from, 0, SRCCOPY);
-            left += 20;
             memory.SelectObject(&masks);
+            left += 20;
             OffsetRect(rect, 20, 0);
             if (rect->right > right || !dc->RectVisible(rect))
                 break;

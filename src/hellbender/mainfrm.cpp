@@ -286,10 +286,10 @@ void CMainFrame::fitView()
         view = document->GetNextView(place);
         if (view) {
             GetClientRect(&rect);
-            width = rect.Width() + 3;
-            height = rect.Height() + 3;
+            width = rect.Width();
+            height = rect.Height();
             frame = view->GetParentFrame();
-            frame->SetWindowPos(0, -1, -1, width, height, SWP_NOZORDER);
+            frame->SetWindowPos(0, -1, -1, width + 3, height + 3, SWP_NOZORDER);
             if (isFullScreen())
                 hideEdge();
         }
@@ -496,6 +496,7 @@ BOOL CMainFrame::OnEraseBkgnd(CDC *dc)
 
             dc->Rectangle(&rect);
             dc->SelectObject(before);
+            return TRUE;
         }
     }
     return TRUE;
@@ -520,8 +521,8 @@ void CMainFrame::v76(int)
 /* Divides a menu's text at the letter with the line under it, and measures it. Nothing calls it */
 void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *before, int *height, int *width)
 {
-    char *mark = strchr(text, '&');
     int i, count;
+    char *mark = strchr(text, '&');
     SIZE size;
     TEXTMETRIC metric;
 
@@ -545,8 +546,8 @@ void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *
         *key = plain[count];
     } else {
         strcpy(plain, text);
-        *before = 0;
         *key = 0;
+        *before = 0;
         *height = 0;
         *width = 0;
     }
