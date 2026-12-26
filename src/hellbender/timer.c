@@ -4,8 +4,8 @@
 
 extern HWND window;
 
-int keysOut = 0, keysIn = 0, lastKey = 0;       /* where the next key is taken from and put into the queue */
 int plainTimer = 0;
+int keysOut = 0, keysIn = 0, lastKey = 0;       /* where the next key is taken from and put into the queue */
 
 int scanCode;
 int keyQueue[20];

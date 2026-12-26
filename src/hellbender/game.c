@@ -244,7 +244,7 @@ void drawFrameOfLevel(void)
     drawDebugInfo(frameTime);
     if (showSoundFlag) {
         drawSoundWave();
-        emptySoundWave(0);      /* a guess: with it playLevel calls drawSoundWave, as in the program */
+        emptySoundWave(0);      /* a guess: any statement more here, and playLevel calls this function, as in the program */
     }
     if (showFrameRate)
         showFloat(frameTime);

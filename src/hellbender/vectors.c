@@ -36,7 +36,7 @@ FVEC scaleVector(FVEC *v, float a)
 {
     FVEC to;
 
-    if (a == 0) {
+    if (a == 0.0) {
         to.x = 0;
         to.y = 0;
         to.z = 0;
@@ -91,7 +91,7 @@ float dotVectors(FVEC *a, FVEC *b)
 }
 
 /* By a right angle around one of the axes, one way or the other */
-FVEC turnQuarters(FVEC *v, int axis)
+FVEC turnQuarters(int axis, FVEC *v)
 {
     FVEC from, to;
 

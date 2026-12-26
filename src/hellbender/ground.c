@@ -30,6 +30,8 @@ static VERTEX groundCorners[22][22];
 static int squareHeights[4], floorLights[22][22];
 static VERTEX ceilingCorners[22][22];
 static int groundCornerLights[22][22];
+/* the program keeps this much room, but nothing uses it */
+static char unusedGround1[22][22], unusedGround2[22][22], unusedGround3[22][22];
 
 void resetFog(void)
 {

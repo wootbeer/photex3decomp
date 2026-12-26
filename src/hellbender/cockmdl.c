@@ -239,9 +239,9 @@ void drawDisplay(void)
         lineTime -= wait;
         if (messageLineCount > 0) {
             addDisplayLine(messageLines[0]);
-            messageLineCount--;
-            for (i = 0; i < messageLineCount; i++)
+            for (i = 0; i < messageLineCount - 1; i++)
                 messageLines[i] = messageLines[i + 1];
+            messageLineCount--;
         }
     }
     if (displayRedraws > 0) {

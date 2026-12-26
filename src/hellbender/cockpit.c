@@ -361,7 +361,8 @@ void drawNavCode(void)
         x = viewRight - n - 2;
         y = viewBottom - 9;
         n = x + n;
-        drawBox(x, y, n, y + 7, 8, 16);
+        i = y + 7;
+        drawBox(x, y, n, i, 8, 16);
         drawBrightText(s, x, y);
     }
     drawShipStatus();

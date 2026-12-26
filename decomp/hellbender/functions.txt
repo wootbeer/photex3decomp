@@ -2424,9 +2424,10 @@
 465cd0 465dff   303   5 loadShadowTextures
 465e00 465e01     1   - initShadows
 465e10 465e11     1   - freeShadows
+
+# 465e20 textmodel
 465e20 46606e   590   - matrixAngles
 
-# 466070 textmodel
 466070 4661ff   399   - setPartNormals
 466200 466286   134   - scanFor
 466290 466356   198   - scanForPartial

@@ -73,7 +73,7 @@ int
     flatColor, ycenter, tunnelVisits, totalGround, rudderActive, shield, totalGreen, textureV, joystickButtons,
     lowestThrottle, faceLight, airKills;
 char
-    cdRomPath[256], startupPodName[80], webPageLocation[256], gamePodName[80], keys[128], missionTitle[40],
+    cdRomPath[256], startupPodName[80], webPageLocation[256], gamePodName[80], keys[256], missionTitle[40],
     missionFile[40];
 void (*lineFunction)();
 BODY prey, ship;
