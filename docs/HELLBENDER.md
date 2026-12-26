@@ -32,34 +32,45 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 - Whether `/Zi` or `/Z7` was given is open: it changes no code.
 - The program was linked with `/debug /debugtype:cv`: it still has a debug directory with the path of its `.pdb` file, and with it a list
   of the frames of 3,799 functions (FPO): the bytes of locals and parameters, and the registers saved. `python decomp/tools/frames.py`
-  compares ours with it. Of 2,125 functions 2,098 have the same frame. A wrong one means a real error: a parameter or a local too
+  compares ours with it. Of 2,125 functions 2,100 have the same frame. A wrong one means a real error: a parameter or a local too
   many or missing. The count of parameters agrees everywhere now, with those that nothing reads. FURY3.EXE has no such list.
 
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,886 of the 2,376 functions
-have the same code (309,557 bytes), 1,885 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,736 (259,356 bytes), 1,733 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,914 of the 2,376 functions
+have the same code (315,495 bytes), 1,913 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,738 (262,491 bytes), 1,736 with all addresses. The rest is
 written too, but only nearly the same.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
-does the order of declarations. Counted over the 256 numbers that differ, 1,151 of the 1,337
-functions in the C files of `src/hellbender` (without direct3d.c and sparks.c) are the same at one number at least.
+does the order of declarations.
 `numbers.txt` has a start number for each file (made by `startnumbers.py`): **fillers, not evidence.** One number for all files does
 not exist.
+
+There are three such numbers, and they work apart: the symbols before the file (repeating after 256), the symbols between
+`game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold the first and the third.
+So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
+random triples, but at none without the second number. Trying random triples tells the two cases apart. With all 256 first numbers, 320 random
+pairs and 64 to 400 random triples for each C file, 145 of 1,352 functions were never the same; those are the ones to work on.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
 
 Written is not proven. What is a guess:
 
-- Four dead variables or calls are there only because the compiler then does what the program shows: `unknown` handed to `drawSquare`
-  (three times, ground.c) and the call of `emptySoundWave` (game.c). Each has a comment.
+- Three dead variables, all called `unknown` and handed to `drawSquare` (ground.c), are there only because the compiler then does what
+  the program shows. The same holds for the call of `emptySoundWave` in game.c: with any one statement more in `drawFrameOfLevel`
+  the program's `playLevel` calls that function rather than having it in place; which statement it was is not known. Each has a comment.
+- `unusedGround1` to `3` (ground.c) and `unusedNet` (net.c) stand for rooms among the variables without a value that nothing refers to.
+  Their sizes and the files they are in are proven, their names and how they are divided are not.
 - Parameters in the old style of C (`void logicTakeoff(e, t)`, the types below) in three functions: `logicTakeoff`, `ceilingHeight` and
   `loadTexturesOfModel`. The compiler never puts such a function in place, and these three the program calls everywhere, though they are
-  small enough. That the original had them so is likely, not proven.
+  small enough. That the original had them so is likely, not proven. **Whole files in the old style are ruled out:** with the types
+  in `game.h` every call of a small function of the game's own is where the program has it, but for the three functions of the next
+  point. With all of a file's functions in the old style 27 files lose functions (enemy.c 23, net.c 23, render3d.c 34) and none gains one;
+  steering.c and textmodel.c were not tried, the compiler stops with an internal error there.
 - `processPacket` calls `movePlayers` although only a `ret` is left of it. Ours has it in place; why is open. So is it with `wrapPoint` in
   `logicPathDogfight` and `logicTransportDisappear`; the other functions have it in place in the program too.
 - Functions of which only a `ret` is left (`emptyGround1`, `emptyRadar1`, `emptyTitle1` and so on): their places and the bytes of their
@@ -68,16 +79,22 @@ Written is not proven. What is a guess:
 - Five tests that can't fail stand for messages that are in the program although no code uses them: 'Not enough memory for SVGA' in
   `gameMain`, 'Unable to read ground box layer 0' in `loadGround`, 'VRAM hose!' in `initGraphics`, 'FB frag 1' in `setGameMode` and
   'FB frag 2' in `setMenuMode`. Terminal Velocity has the same tests in main.c and font.c; the one in `loadGround` is a guess.
-- `receivedLength`, `packetBad`, `receivedData` are `volatile` in net.c: with the first `nextPacket` and `nextDialogPacket` become the
-  same, with the other two `processPacket` comes nearer. The C++ file that sets them (`netplay`) has them without it.
-- The loop of `loadTexturesOfModel` (model.c) multiplies in the program where ours adds. `/Ob1` for the file makes `computeModelSize` worse. No other file of
-  its kind gets better with `/Ob1`: texture.c, textanim.c, control.c, mod.c, light.c, sky.c, quake.c and level.c get worse,
-  keyframe.c and spans.c don't change.
+- `packetFrom`, `receivedLength` and `receivedData` are `volatile` in net.c: with the first `receivePosition`, with the second `nextPacket`
+  and `nextDialogPacket` become the same, with the third `processPacket` comes nearer. The C++ files that set them speak against it
+  (`readNetPacket`, `stopNet` and `OnTimer` of CGatherDialog are only the same without), so the reason may be another one.
 - The angles (491ae0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
 - Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
 
 What made functions the same, beside the usual:
 
+- `i * sizeof(NAME)` in an address multiplies in the loop, where an index makes the compiler add (`loadTexturesOfModel`). Sums of
+  addresses taken as `int` stay in the order they are written (`fillPictureHoles`).
+- Two pointers made in the loop's body (`CORNER *p = &a[i], *q = &b[j]`) are not the same as the indices (`haveSameSide`), and
+  `s = &b->sparks[i]` in the body not the same as `s++` in the loop's head (`addSparks`).
+- The place of a vector on the stack shows which variable was used again: `a = vectorToFloats(arm); a = scaleVector(&a, ...)`
+  (`pushEnemy`, `pushEnemyBy`), or that a difference had a variable of its own (`facesPlace`).
+- Parameters that are swapped first and copied to variables afterwards (`lineIsOpen`). A result put in a variable before `return` (`lowestHeight`).
+- The tables of bytes of a `switch` show empty `case`s: of several in a row every second has an entry of its own (`saveNav`).
 - Colors as signed `char`; products written out rather than kept in helper variables, or the other way round; an index like
   `[z + 1 & 127]` in its place instead of worked out before; `vertices[f->v[1]].x` instead of a pointer to the vertex.
 - The small functions of the same file. `steerEnemy` has `moveVectorBy` and `fixToFloat` in place, not formulas of its own; that they are in
@@ -147,24 +164,27 @@ The link
 `MASM_DIR=... python decomp/tools/linkwin.py hellbender --all FILE [-v]` links with LINK 3.10 of Visual C++ 4.1, in the order of
 `objects.txt`. All 85 files take part themselves, none has a stand-in, and no name is missing. The result was not run.
 
-The C files say themselves which variables they have, with sizes and values. `variables.txt` has only two lines left, for things that
-are the game's contents: the spoken phrases and the small font.
+The C files say themselves which variables they have, with sizes and values. `variables.txt` has only three lines left, for things that
+are the game's contents: the spoken phrases, the small font and the cockpit's welcome.
 
 | Section | Ours | The program's | |
 |---|---|---|---|
-| `.text` | 958,009 | 958,057 | |
-| `.rdata` | 84,152 | 84,136 | 84,104 bytes the same, in the same order |
-| `.data` | 3,628,560 | 3,638,112 | 91,904 of the 92,884 bytes with values the same, in the same order |
+| `.text` | 957,929 | 958,057 | |
+| `.rdata` | 84,136 | 84,136 | the same but for 7 words of the debug directory (times, sizes, places) |
+| `.data` | 3,634,384 | 3,638,112 | 92,860 of the 92,884 bytes with values the same, in the same order |
 | `.idata` | 12,904 | 12,924 | the same 507 functions |
 | `.rsrc` | 368,920 | 368,920 | taken from the program |
 
-(An address counts as the same wherever it points.) What is left in `.rdata` are numbers in `drawKeyframes`, `fitCurve`, `setPartNormals`,
-`angleOfVector` and `steerEnemy`; in `.data`, two texts of contents (the
-welcome and the credits), an empty text in `readTextureAnim`, an unused variable in `triview` and the order of the C library's; behind them, rooms between the common variables that
-nothing refers to (the largest 4,096 bytes after `lostText`). `.idata` has 20 bytes more, one more empty entry behind the list of DLLs. Where it comes from is open.
+(An address counts as the same wherever it points.) What is left in `.data` are an empty text in
+`readTextureAnim`, two in powerup.c and the order of the C library's; behind them, rooms between the common variables that nothing refers to.
+`.idata` has 20 bytes more, one more empty entry behind the list of DLLs. Where it comes from is open.
 
 What the layout proved:
 
+- Each object file has its floating point numbers in `.rdata`, each number once, in the order in which the source first has them. So
+  numbers that two functions share prove that they are in one file: `matrixAngles` belongs to `textmodel`, not to `shadowtex`, and the angles
+  at the front of `steering` to the enemies' logic. A `0` that is compared with a `float` is a number of 4 bytes there and `0.0` one of 8, though the
+  code is often the same: that is how `angleOfVector` and `scaleVector` got their `0.0`, and `playerSees` and `enemySees` came out right.
 - `childwnd` was two files: CTRIStatusBar has its own, before CTRIWnd.
 - The keys that the options page changes (578f48 on) are common variables, so a C file defines them. `keysChanged` (50d75c),
   `listedPlayers`, `shipTaken` and `shipNames` (503bc8-504234) have values in C files, window's and the net game's.

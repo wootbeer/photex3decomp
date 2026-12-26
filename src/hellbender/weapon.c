@@ -1072,9 +1072,9 @@ int missileHitsGround(TRAIL *p)
     if (heightBelow(p->at.z, p->at.x, p->at.y) <= p->at.y && ceilingHeight(p->at.z, p->at.x, p->at.y) >= p->at.y)
         return 0;
     burstMissile(p);
+    o.at.x = p->at.x;
     o.at.y = p->at.y;
     o.at.z = p->at.z;
-    o.at.x = p->at.x;
     p->speed = 0;
     if (shotHitsLamp(p->at.z, p->at.x, p->at.y, p->last.z, p->last.x, p->last.y))
         newExplosion(&o.at, 65536, 1, 1);
