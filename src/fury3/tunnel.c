@@ -15,10 +15,13 @@ SECTION tunnelSections[90];
 /* The direction a wall faces */
 VEC wallNormal(VEC *a, VEC *b, VEC *c)
 {
+    int tmp;
+    float x, ax, ay, az, by, bz, bx;
     VEC out;
-    float ax, ay, az, bx, by, bz, length, x, y, z;
+    float z, length, y;
 
-    ax = b->x - a->x;
+    tmp = b->x - a->x;
+    ax = tmp;
     ay = b->y - a->y;
     az = b->z - a->z;
     bx = c->x - b->x;
@@ -42,8 +45,9 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 /* Works out the shape of a section */
 void computeTunnelSectionPoints(SECTION *s)
 {
-    int i, j, angle, step, first, c, d, x, y;
+    int tmp, i, angle, first, c, x, y, step, j, d;
 
+    first = s->startAngle1;
     angle = 0;
     step = (s->endAngle1 - s->startAngle1) / (s->sideCount - s->wedge);
     first = s->startAngle1;
@@ -58,7 +62,8 @@ void computeTunnelSectionPoints(SECTION *s)
         angle += step;
     }
     angle = 0;
-    step = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
+    tmp = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
+    step = tmp;
     first = s->startAngle2;
     for (i = 0; i < s->sideCount - s->wedge; i++) {
         d = sine(angle + first);
@@ -1794,11 +1799,13 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
 
 void drawTunnelObjects(int n)
 {
-    int i, from = n << 20, to = (n + 1) << 20;
+    int i, from = n << 20, z, to = (n + 1) << 20;
 
-    for (i = 0; i < objectCount; i++)
-        if (objects[i].at.z + objects[i].low.z > from && objects[i].at.z + objects[i].low.z <= to)
+    for (i = 0; i < objectCount; i++) {
+        z = objects[i].at.z + objects[i].low.z;
+        if (z > from && z <= to)
             drawObject(&objects[i]);
+    }
 }
 
 /* Draws a section of a tunnel */

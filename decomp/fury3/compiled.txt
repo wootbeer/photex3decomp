@@ -132,12 +132,13 @@
 19e00 417280 drawGroundExplosion
 1a000 4174e0 drawExplosion
 1a030 417520 processExplosion
-1a190 4176b0 processMissile
+1a0c0 4175c0 newMissile
 1a820 417dd0 allShotLight
 1a870 417e20 fireStraight
 1ac30 418350 newPlayerLaser
 1b050 4188c0 fireSpread
 1b3d0 418fa0 isMissileTarget
+1b400 418fe0 nextMissileTarget
 1b490 419090 fireMissile
 1b600 4191d0 fireAnnihilation
 1b6d0 419270 fireWeapon
@@ -193,6 +194,7 @@
 201c0 42b740 tunePeriod
 20280 42b7a0 playModRow
 20770 42be90 mixMono
+20c80 42c430 mixStereo
 21240 42caa0 mixSurround
 21870 42d180 mixSound
 218b0 42d1f0 stopVoices
@@ -351,6 +353,7 @@
 334f0 420850 showJoystickValues
 339a0 420cd0 readJoystickButtons
 33b20 420ea0 waitJoystickButton
+33dc0 434570 wallNormal
 34230 434ac0 initTunnel
 342f0 434bc0 killTunnel
 34770 435020 readTunnel
@@ -388,6 +391,7 @@
 37490 438350 drawCrystalLeft
 374e0 4383b0 drawCrystalRight
 37530 438410 drawIris
+38160 438d90 drawTunnelObjects
 381c0 438df0 drawTunnelSection
 38500 4391c0 drawFarEnd
 38600 4392f0 drawTunnel
@@ -459,6 +463,7 @@
 40a10 408860 modelStructSize
 40ae0 408a10 drawModelSimple
 40b70 408ac0 loadPartialModel
+40c60 42a550 setFaceNormal
 41490 41d800 findAnimatedTextures
 41560 41d8f0 readTextureAnim
 41690 41d9f0 writeTextureAnim
@@ -480,6 +485,7 @@
 42b20 423970 leaveTunnel
 42bc0 423a30 checkTunnelEnd
 42bf0 423a60 checkTunnelStuff
+42c30 423a80 drawTunnelExit
 42fa0 44a390 clearFrame
 42fc4 44a410 clearZbuffer
 42fe5 44a2c0 clearWindow
@@ -487,6 +493,7 @@
 49880 42a070 mountPod
 49940 42a140 initPod
 49a00 42a200 killPod
+49a40 42a250 openPodFile
 49b40 42a400 podFileLength
 49c40 446ee0 recolorPicture
 4a130 447610 showMissionBriefing

@@ -224,8 +224,9 @@ void drawPlainSky(void)
 /* The stars */
 void drawStars(void)
 {
-    int i, y, x, z, vx, vy, vz;
+    int i, vy, vx, z, x, vz;
     unsigned char *to;
+    int y;
     VEC *p;
 
     clearWindow(0);

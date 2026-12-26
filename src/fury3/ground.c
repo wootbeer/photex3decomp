@@ -512,10 +512,11 @@ int ceilingHeight(int z, int x)
 /* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
 void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 {
+    int a, scale[2], tile;
     FACE face;
+    int i, b;
     VEC p;
-    int at[4], scale[2];
-    int a, b, c, d, dx, dz, i, tile;
+    int d, c, dx, dz, at[4];
 
     at[1] = x << 20;
     at[2] = 0;

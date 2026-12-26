@@ -89,13 +89,15 @@ void killPod(void)
 /* Opens a file inside a volume */
 FILE *openPodFile(char *name, char *mode)
 {
-    int j;
-    FILE *f;
+    char *p;
     int found;
+    FILE *f;
+    int j;
     int i;
 
-    for (i = 0; i < strlen(name); i++)
-        name[i] = toupper(name[i]);
+    p = name;
+    for (i = 0; i < strlen(p); i++)
+        p[i] = toupper(p[i]);
     found = -1;
     for (j = 0; j < podCount; j++) {
         for (i = 0; i < pods[j].count; i++)
