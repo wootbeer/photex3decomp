@@ -1,7 +1,7 @@
 # Made by startnumbers.py: fillers, not evidence. File, how many declarations that nothing uses go before it: the number at
 # which most of its functions are the same. The original had other headers, so other symbols came before; which
 # ones isn't known. Any of the numbers at the end of the line does as well.
-app.cpp     14  162 of 175, 156 at 0; the same at 14-16
+app.cpp     15  162 of 175, 156 at 0; the same at 14-16 (14 has other places for three imports)
 briefing     6   18 of  22,  16 at 0; the same at 6-9 40-41 131 163-165 195-199 229-233
 caption.cpp   0   11 of  11,  11 at 0; the same at 0-20 22-52 54-63
 cd          16   11 of  11,   9 at 0; the same at 16 33 43-44 59-61 75-77 119 136 153 170

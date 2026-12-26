@@ -37,7 +37,7 @@ OF_LIBRARY = ['dplaydll', 'dllmain', 'dplayobj']      # these come from a librar
 LIBRARIES = 'ddraw dplay winmm smackw32 uuid'.split()
 # made by an older LIB than 4.1's: it leaves an empty entry of its own in the import table
 DDRAW_TOO = 'DDHAL32_VidMemAlloc DDHAL32_VidMemFree DDInternalLock DDInternalUnlock DSoundHelp DirectDrawCreateClipper'.split()
-OLDER = os.environ.get('OLD','ddraw').split()
+OLDER = ['ddraw']
 # afx.h and afxcmn.h ask for these themselves, in this order, after LIBCMT and MFC
 ASKED = 'kernel32 user32 gdi32 comdlg32 winspool advapi32 shell32 comctl32'.split()
 WHOLE = 0.95        # so much of a file's code must have a source
