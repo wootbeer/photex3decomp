@@ -14,15 +14,19 @@ void __cdecl SmackBufferBlit(void *buffer, HDC dc, int x, int y, int left, int t
 /* Finds a sign in the text, or nothing */
 char *findChar(char *text, char sign)
 {
-    while (*text != sign && *text)
-        text = CharNext(text);
-    return *text == sign ? text : NULL;
+    char *p;
+
+    for (p = text; *p != sign && *p; p = CharNext(p))
+        ;
+    if (*p == sign)
+        return p;
+    return NULL;
 }
 
 /* Copies up to the sign, and gives the place after it */
 char *copyField(char *from, char *to, char sign)
 {
-    char *p, *next, *end, *at;
+    char *end, *next, *p, *at;
 
     if (from == NULL)
         return from;
@@ -1023,7 +1027,7 @@ END_MESSAGE_MAP()
 
 void CUIPictureButton::load(char *name, CPicturePalette *palette)
 {
-    CPoint place;
+    POINT place;
     CString text, label;
 
     if (picture) {
@@ -1457,8 +1461,7 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
 {
     int height;
     CString text;
-    int line;
-    CPoint place;
+    POINT place;
     unsigned char *to;
     CPicture *shape;
     CString label;
@@ -1500,10 +1503,9 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
         if (i >= 4)
             break;
         if (!topDown)
-            line = (behind->section.dsBm.bmHeight - place.y - height) * fromPitch;
+            from = behind->bits + (behind->section.dsBm.bmHeight - place.y - height) * fromPitch + place.x;
         else
-            line = fromPitch * place.y;
-        from = behind->bits + line + place.x;
+            from = behind->bits + place.y * fromPitch + place.x;
         to = shape->bits + height * i * toPitch;
         for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++)
@@ -1602,7 +1604,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     int toPitch;
     unsigned char *from;
     PALETTEENTRY entries[256];
-    CPoint place;
+    POINT place;
     int y, height, wide;
     CPicture made;
     int i, width;
@@ -1833,7 +1835,7 @@ END_MESSAGE_MAP()
 void CUIPicture::load(char *name, CPicturePalette *palette)
 {
     CString text, label;
-    CPoint place;
+    POINT place;
 
     if (picture) {
         delete picture;
@@ -1902,7 +1904,7 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     BITMAPINFO *info;
     int fromPitch, mask, y, i;
     int x;
-    CPoint place;
+    POINT place;
     PALETTEENTRY entries[256];
 
     if (picture) {

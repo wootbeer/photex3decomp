@@ -456,8 +456,6 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT &how)
 
 LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
-    CMenu *menu, *item;
-
     switch (message) {
     case WM_DISPLAYCHANGE:
         if (!changing) {
@@ -472,10 +470,7 @@ LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
             return 0;
         break;
     case WM_MDISETMENU:
-        item = CMenu::FromHandle((HMENU)lParam);
-        menu = CMenu::FromHandle((HMENU)wParam);
-        CMenu::FromHandle((HMENU)::SendMessage(m_hWndMDIClient, WM_MDISETMENU, (WPARAM)menu->GetSafeHmenu(),
-            (LPARAM)item->GetSafeHmenu()));
+        MDISetMenu(CMenu::FromHandle((HMENU)wParam), CMenu::FromHandle((HMENU)lParam));
         break;
     case MM_MCINOTIFY:
         if (wParam == MCI_NOTIFY_SUCCESSFUL)

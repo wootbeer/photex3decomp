@@ -735,7 +735,8 @@ BOOL CResultsDialog::OnInitDialog()
         field = GetDlgItem(5010 + i);
         wsprintf(line, "%d", points[i - 1]);
         field->SetWindowText(line);
-        GetDlgItem(5020 + i)->SetWindowText(players[i - 1].callsign);
+        field = GetDlgItem(5020 + i);
+        field->SetWindowText(players[i - 1].callsign);
         field = GetDlgItem(5030 + i);
         wsprintf(line, "%d", players[i - 1].counts[NET_KILLS]);
         field->SetWindowText(line);

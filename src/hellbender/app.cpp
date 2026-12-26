@@ -726,16 +726,16 @@ void CTRIApp::setResolution(int wanted)
     case 1:
         if (resolution != wanted && fullScreen && (winGFlag || directDrawFlag))
             OnFullScreen();
-        wideScreen = 0;
         gamePIXX = 320;
         gamePIXY = 400;
+        wideScreen = 0;
         break;
     case 2:
         if (resolution != wanted && fullScreen && winGFlag)
             OnFullScreen();
-        wideScreen = 1;
         gamePIXX = 640;
         gamePIXY = 480;
+        wideScreen = 1;
         break;
     }
     resetWindow();
@@ -841,8 +841,9 @@ void CTRIApp::setDisplay(int display)
         }
         break;
     }
-    aspectRatio = 0;
-    if (!fullScreen)
+    if (fullScreen)
+        aspectRatio = 0;
+    else
         aspectRatio = 1;
     if (old == 2) {
         while (ShowCursor(TRUE) < 0)
@@ -1604,8 +1605,8 @@ void CTRIApp::sizeWindow()
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         gamePIXX = 320;
-        wideScreen = 0;
         gamePIXY = 200;
+        wideScreen = 0;
         break;
     case 1:
         width = outside.Width() - inside.Width() + 640;
@@ -1637,8 +1638,8 @@ void CTRIApp::sizeWindow()
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         gamePIXX = 320;
-        wideScreen = 0;
         gamePIXY = 400;
+        wideScreen = 0;
         break;
     }
     setScreenSize(gamePIXX, gamePIXY);
