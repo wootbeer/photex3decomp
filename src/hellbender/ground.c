@@ -424,32 +424,32 @@ void setSquareTexture(int texture)
 {
     setTex((int *)&groundTextures[texture & 0xfff]);
     if (textureSize == 256) {
-        vertices[0].texture[0] = 0x4000;
-        vertices[0].texture[1] = 0xffc000;
         vertices[1].texture[0] = 0xffc000;
         vertices[1].texture[1] = 0xffc000;
-        vertices[2].texture[0] = 0xffc000;
-        vertices[2].texture[1] = 0x4000;
+        vertices[0].texture[0] = 0x4000;
+        vertices[0].texture[1] = 0xffc000;
         vertices[3].texture[0] = 0x4000;
         vertices[3].texture[1] = 0x4000;
+        vertices[2].texture[0] = 0xffc000;
+        vertices[2].texture[1] = 0x4000;
     } else if (!direct3DActive) {
-        vertices[0].texture[0] = 0x20000;
-        vertices[0].texture[1] = 0xfe0000;
         vertices[1].texture[0] = 0xfe0000;
         vertices[1].texture[1] = 0xfe0000;
+        vertices[0].texture[0] = 0x20000;
+        vertices[0].texture[1] = 0xfe0000;
+        vertices[3].texture[0] = 0x20000;
+        vertices[3].texture[1] = 0x20000;
         vertices[2].texture[0] = 0xfe0000;
         vertices[2].texture[1] = 0x20000;
-        vertices[3].texture[0] = 0x20000;
-        vertices[3].texture[1] = 0x20000;
     } else {
-        vertices[0].texture[0] = 0x20000;
-        vertices[0].texture[1] = 0xf70000;
         vertices[1].texture[0] = 0xf70000;
         vertices[1].texture[1] = 0xf70000;
-        vertices[2].texture[0] = 0xf70000;
-        vertices[2].texture[1] = 0x20000;
+        vertices[0].texture[0] = 0x20000;
+        vertices[0].texture[1] = 0xf70000;
         vertices[3].texture[0] = 0x20000;
         vertices[3].texture[1] = 0x20000;
+        vertices[2].texture[0] = 0xf70000;
+        vertices[2].texture[1] = 0x20000;
     }
     turnTexture(0, 1, 2, 3, texture);
     setFaceDetail(0, 1, 2, 3);
