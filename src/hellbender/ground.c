@@ -1428,18 +1428,15 @@ int floorCornerLight(int x, int z)
 
 void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, dx, dz, z1, bottom, top;
+    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
 
     if (skyKind == 2)
         return;
     x &= 127;
     z &= 127;
-    dz = z - cameraZ;
-    dx = x - cameraX;
-    gridZ = dz + 10 & 127;
-    gridX = dx + 10 & 127;
-    z1 = gridZ + 1 & 127;
-    flags = floorCorners[z1][gridX + 1 & 127].sx & floorCorners[z1][gridX].sx & floorCorners[gridZ][gridX + 1 & 127].sx
+    gridZ = z - cameraZ + 10 & 127;
+    gridX = x - cameraX + 10 & 127;
+    flags = floorCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & floorCorners[gridZ + 1 & 127][gridX].sx & floorCorners[gridZ][gridX + 1 & 127].sx
         & floorCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
@@ -1475,10 +1472,10 @@ void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = cavernSquares[z + 1 & 127][x].shades[0] << 8;
-    lights[0] = floorCornerLight(dx, dz);
-    lights[1] = floorCornerLight(dx + 1, dz);
-    lights[2] = floorCornerLight(dx + 1, dz + 1);
-    lights[3] = floorCornerLight(dx, dz + 1);
+    lights[0] = floorCornerLight(x - cameraX, z - cameraZ);
+    lights[1] = floorCornerLight(x - cameraX + 1, z - cameraZ);
+    lights[2] = floorCornerLight(x - cameraX + 1, z - cameraZ + 1);
+    lights[3] = floorCornerLight(x - cameraX, z - cameraZ + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -1505,14 +1502,13 @@ int ceilingCornerLight(int x, int z)
 
 void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, z1;
+    int lights[4], a, b, c, d, flags, gridX, gridZ;
 
     x &= 127;
     z &= 127;
     gridZ = z - cameraZ + 10 & 127;
     gridX = x - cameraX + 10 & 127;
-    z1 = gridZ + 1 & 127;
-    flags = ceilingCorners[z1][gridX + 1 & 127].sx & ceilingCorners[z1][gridX].sx & ceilingCorners[gridZ][gridX + 1 & 127].sx
+    flags = ceilingCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & ceilingCorners[gridZ + 1 & 127][gridX].sx & ceilingCorners[gridZ][gridX + 1 & 127].sx
         & ceilingCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
