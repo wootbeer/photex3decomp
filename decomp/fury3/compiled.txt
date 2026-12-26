@@ -230,14 +230,12 @@
 26000 410380 logicRuin
 26150 410520 logicTargetPitch
 262d0 410700 turnGunTo
-268f0 4114f0 logicCoreBoss
 26e60 411c00 logicTunnelAttack
 27070 411ee0 logicTakeoff
 27250 412190 logicCNome
 278a0 412880 logicMissile
 27980 4129a0 logicBob
 27a20 412a50 logicAlienBoss
-27d10 412df0 logicCanyonBoss
 27da0 412ec0 logicArcticBoss
 27df0 412f10 logicHelicopter
 27f30 4130a0 setEnemyMatrix
@@ -402,8 +400,6 @@
 39d30 43aaa0 swapNumbers
 3a710 43b1a0 drawMouthBarrier
 3a830 43b350 addTunnel
-3ab90 43c780 clipRight
-3ac50 43c8f0 clipLeft
 3ad10 43ca60 clipBottom
 3add0 43cbd0 clipTop
 3aea0 43cd40 clipFaceRight

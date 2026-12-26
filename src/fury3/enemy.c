@@ -1345,7 +1345,7 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
         newLaser(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
-void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
+void coreBoss(ENEMY *e, ENEMYTYPE *t)
 {
     float time, y, z;
     int turn;
@@ -1392,7 +1392,7 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
         e->showComplex = 0;
 }
 
-void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
+void cityBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, period;
     float x, y, z, d;
@@ -1716,7 +1716,7 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void logicVolcano(ENEMY *e, ENEMYTYPE *t)
+void volcanoLogic(ENEMY *e, ENEMYTYPE *t)
 {
     int away, r, s;
     VEC at, to;
@@ -1861,7 +1861,7 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     logicStaticFiring(e, t);
 }
 
-void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
+void canyonBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int y;
 
@@ -2149,10 +2149,10 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 12:
-        logicCoreBoss(e, t);
+        coreBoss(e, t);
         break;
     case 13:
-        logicCityBoss(e, t);
+        cityBoss(e, t);
         checkEnemyNear(e, t);
         break;
     case 14:
@@ -2205,7 +2205,7 @@ void updateEnemy(ENEMY *e)
         logicAlienBoss(e, t);
         break;
     case 28:
-        logicCanyonBoss(e, t);
+        canyonBoss(e, t);
         break;
     case 29:
         logicAttackRetreat(e, t);

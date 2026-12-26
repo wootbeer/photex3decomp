@@ -132,8 +132,8 @@
 410520 41069a   378   1 logicTargetPitch
 410700 4108c0   448   4 turnGunTo
 410930 41128c  2396   4 enemyGunShoots
-4114f0 4116dc   492   1 logicCoreBoss
-411760 411915   437   1 logicCityBoss
+4114f0 4116dc   492   1 coreBoss
+411760 411915   437   1 cityBoss
 411990 411b81   497   5 logicStaticFiring
 411c00 411e44   580   1 logicTunnelAttack
 411ee0 411f5e   126   1 logicTakeoff
@@ -141,12 +141,12 @@
 412190 41236c   476   1 logicCNome
 412400 4125fd   509   1 logicFactoryNome
 412680 412705   133   1 logicVolcanoBoss
-412730 41283d   269   0 logicVolcano
+412730 41283d   269   0 volcanoLogic
 412880 412960   224   1 logicMissile
 4129a0 412a29   137   2 logicBob
 412a50 412be0   400   1 logicAlienBoss
 412c50 412d96   326   1 logicLavaMan
-412df0 412e8c   156   1 logicCanyonBoss
+412df0 412e8c   156   1 canyonBoss
 412ec0 412ef8    56   1 logicArcticBoss
 412f10 41304f   319   1 logicHelicopter
 4130a0 41335c   700   2 setEnemyMatrix
@@ -603,8 +603,8 @@
 43c0a0 43c619  1401   3 processPlayerShip
 
 # 43c780 clip
-43c780 43c8a3   291   4 clipRight
-43c8f0 43ca13   291   4 clipLeft
+43c780 43c8a3   291   4 rightClip
+43c8f0 43ca13   291   4 leftClip
 43ca60 43cb83   291   4 clipBottom
 43cbd0 43ccf4   292   4 clipTop
 43cd40 43ce4f   271   1 clipFaceRight
