@@ -242,6 +242,14 @@ void saveNav(char *name)
             for (j = 0; j < goals[i].goal.count; j++)
                 fprintf(f, "%d\n", goals[i].goal.list[j]);
             break;
+        case 1:
+            break;
+        case 2:
+            break;
+        case 3:
+            break;
+        case 4:
+            break;
         case 5:
             fprintf(f, "%d\n", goals[i].goal.count);
             fprintf(f, "%s\n", (char *)goals[i].goal.list);
@@ -388,7 +396,7 @@ void nextGoal(void)
 
 void stepToLastGoal(void)
 {
-    int n = 0, found = 0, kind;
+    int n = 0, found = 0, kind, i;
 
     if (goals[currentGoal].time > 0)
         return;
@@ -405,9 +413,10 @@ void stepToLastGoal(void)
             break;
         case 7:
             if (goals[currentGoal].done) {
-                for (; currentGoal > 0; currentGoal--)
-                    if (goals[currentGoal].priority == 1 && !goals[currentGoal].done)
+                for (i = currentGoal; i > 0; i--)
+                    if (goals[i].priority == 1 && !goals[i].done)
                         break;
+                currentGoal = i;
             } else {
                 currentGoal--;
                 if (currentGoal < 0)

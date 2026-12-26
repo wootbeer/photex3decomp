@@ -812,12 +812,14 @@ void processMissile(void)
 /* How much light a piece of the tunnel gets from shots and explosions */
 int tunnelShotLight(int n)
 {
+    SHOT *shot;
     SHOT *p;
     BLAST *q;
-    int from = n << 20, to = (n + 1) << 20, i, light = 0;
+    int from = n << 20, i, light = 0, to = (n + 1) << 20;
 
     for (i = 0; i < 256; i++) {
-        p = &shots[i];
+        shot = &shots[i];
+        p = shot;
         if (p->speed && p->at.z > from && p->at.z < to)
             light += 4096;
     }
@@ -1069,9 +1071,11 @@ int isMissileTarget(int model)
 /* The next enemy to aim at, or -1 */
 int nextMissileTarget(void)
 {
-    int found = -1, n = lastMissileTarget, i;
     ENEMY *p;
+    int n, i, found;
 
+    found = -1;
+    n = lastMissileTarget;
     for (i = 0; i < enemyCount; i++) {
         p = enemies + n;
         if (p->alive && p->state != 301 && inSight(p->at.x, p->at.y, p->at.z, 0)) {

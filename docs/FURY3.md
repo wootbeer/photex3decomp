@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-669 of 794 functions are the same with all addresses, 146,203 bytes. That is with start numbers for each file (below), fillers;
-without them it is 559. 750 are the same at one pair of start numbers or more, 44 at none that was tried. The editor's counts are in
+677 of 794 functions are the same with all addresses, 151,346 bytes. That is with start numbers for each file (below), fillers;
+without them it is 564. 770 are the same at one pair of start numbers or more, 24 at none that was tried. The editor's counts are in
 FURYEDIT.md.
 
 The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
@@ -65,7 +65,26 @@ the variables' order in the program is that of a hash, not of a header. Tested b
 repeats after 32 places. With other orders `drawFrame`, `processPlayerShip`, `finishMission` and `closeSoundBuffers` come out the same,
 so their source is right though they count as different here. `dialogControlOptions` shows one piece of the order: the
 least value of the joystick's axes is declared before the greatest. Whether this is also behind each `cmp [enemyCount],reg` against its
-mirror is open: `nextMissileTarget` was right at none of 400 places of `enemyCount`. A header's order that suits all functions isn't found; swapping names until more fit would only be another filler.
+mirror is open in general, but it needs no other type, `volatile` or macro: `nextMissileTarget` is the same with a plain `int enemyCount`,
+once its variables are declared and set as in Hellbender, and `drawFloorSquare`, with the same difference at `tunnelSquareCount`, once its
+variables stand in another order. A header's order that suits all functions isn't found. Whole orders, each at 12 numbers alike for all
+files: ours has 556 functions the same on average, with the order of Terminal Velocity's names 555, Hellbender's 558, by file and first use
+555 to 557, by the alphabet 550 to 552. One order differs from number to number by more than that, so none is better. Swapping names until more
+fit would only be another filler.
+
+**The share of the numbers at which a function is right** says more than whether there is one. With a variable that is missing it is 0 or
+1 in 100; with it, often 1 in 3. But variables that nothing uses can raise it too, even in `drawObstruction`, which has none, so what counts
+is a variable with a use. Found this way:
+
+- Loops have counters of their own, and blocks variables of their own: `createWindowsPalette`, `loadEnemy`, `dialogCustomizeKeyboard`,
+  `dialogCustomizeJoystick`, `drawSectionWalls`.
+- A value has a name: `tmp` in `wallNormal` and `computeTunnelSectionPoints`, as in Hellbender (27 of 120 numbers with it, 0 without),
+  `z` in `drawTunnelObjects`, `p = name` in `openPodFile`.
+- Or it has none: `computeModelSize` had a second name for its parameter too many. In `logicFactory` the kind and the number are one variable.
+- The variables' order alone: `drawStars`, `drawFloorSquare`, `drawTunnelExit`. It decides much where they go to the stack, and little elsewhere.
+  These orders were found by search; others may do as well.
+
+Six functions have variables that nothing uses, marked `a guess` in the source: there the code only shows that there were more.
 
 Inside a file the numbers do say something: where two neighbours are right at different numbers, something between them is missing.
 In `clip.c` that was where its ten variables are defined: before the first function that uses them, not at the top, and all of its 14
@@ -117,13 +136,13 @@ information; with `/map` or an object file in OMF it silently links without the 
 | | Ours | |
 |---|---|---|
 | The file | 644,608 bytes | 512 shorter, by `.text` |
-| `.text` | 192 bytes shorter | the first 36 functions are at their place; some of those that are not the same yet have another size and move what follows, by 16 bytes mostly, those of tunnel.c by 96 together. The table of jumps has the same 792, in the same order |
+| `.text` | 160 bytes shorter | 23 functions have another room than in the program, 16 bytes more or less each, `drawStars` 32 and `hitObstacle` 80 less, and move what follows. Of the 23, six are right at none of the numbers tried, the others have the right source but not here. The table of jumps has the same 792, in the same order |
 | `.data` | the same | every one of the 40,736 bytes, addresses included |
 | `.bss` | the same | all 382 variables that the code names are at their place |
-| `.rdata` | the same size | 5 of 865 bytes differ, addresses in code that has moved |
+| `.rdata` | the same size | 4 of 865 bytes differ, addresses in code that has moved |
 | `.rsrc` | the same, but for the times in it | 179,950 bytes, **taken from your own FURY3.EXE** for the time of the link, not made from the source |
 | `.idata` | the same | every one of the 4,228 bytes |
-| `.reloc` | 20 bytes shorter | follows the code |
+| `.reloc` | the same size | follows the code |
 
 What the tool does itself, because our names are not the original's, and says so when it runs:
 
@@ -163,6 +182,8 @@ with over 70%; with the table shuffled, three times, 0 and 0 to 1. `decomp/names
 but say less than ours. What the authors did:
 
 - a small first letter, and the direction last, `Bot` for bottom: `drawBeamTop`, `drawCrystalLeft`, `drawTwistedBeamBot`
+- no `logic` before the bosses, `coreBoss`, `cityBoss`, `canyonBoss`, and `leftClip`, `rightClip`: from a second pass with the settled names as
+  fixed points. Of 5,730 tries for 528 names 26 fit with over 50%; with the places exchanged, three times, none with over 30%
 - `dialogX` for the procedure of a dialog: `dialogAbout`, `dialogGraphicsOptions`, `dialogCalibrateThrotMin`
 - the names of Microsoft's samples for the window: `AppInit`, `AppWndProc`, `AppPaint`, `AppCommand`, `AppExit`
 - `init` and `kill`, `load` and `save`, `new` and `process`: `initTunnel`, `killTunnel`, `saveGround`, `newLaser`, `processLaser`

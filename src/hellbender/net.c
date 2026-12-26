@@ -20,9 +20,6 @@ typedef struct { int used; VEC at; int pitch, heading, distance, owner, power, l
 typedef struct { int kind; double m[9]; } TEN;
 
 /* What the net's part of the program sets while a packet comes in */
-extern volatile int receivedLength;
-extern volatile int packetBad;
-extern int *volatile receivedData;
 extern int netState, gamePaused, goalHeading, shieldTime, turnSpeedPitch, turnSpeedBank,
     turnSpeedHeading, gameRunning, resumeFlag, ownId, netFlag;
 extern char levelFileName[];
@@ -67,9 +64,11 @@ char waitingSigns[4] = { '\\', '-', '/', '|' };
 int blipColor = 96, blipStep = 1;
 
 char levelFileName[80], netGameName[32], callsign[28];
-int volatile packetFrom, receivedLength, packetBad;
-int playersWanted, ownId, * volatile receivedData;
+int volatile packetFrom, receivedLength;
+int packetBad;
+int playersWanted, ownId, *volatile receivedData;
 static char lostText[40];
+static char unusedNet[4096];        /* the program keeps this much room, but nothing uses it */
 static int netStarted, lastHeard[8], frameClock;
 
 int openNet(void)
@@ -1114,8 +1113,8 @@ void drawPlayerRankings(void)
     if (directDrawFlag)
         lockFrame();
     for (i = 0; playerCount > i; i++) {
-        score[i] = players[i].kills * 2 - players[i].deaths;
         order[i] = i;
+        score[i] = players[i].kills * 2 - players[i].deaths;
     }
     for (i = 0; i < playerCount - 1; i++)
         for (j = i + 1; j < playerCount; j++)
@@ -1469,9 +1468,9 @@ void playNetGame(void)
     gameRunning = 0;
     resumeFlag = 0;
     for (i = 0; i < playerCount; i++) {
-        savedHits[i] = 0;
-        hitPauses[i] = 0;
         lastHeard[i] = 0;
+        hitPauses[i] = 0;
+        savedHits[i] = 0;
         players[i].deaths = 0;
         players[i].kills = 0;
     }

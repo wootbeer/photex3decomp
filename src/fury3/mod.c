@@ -471,7 +471,7 @@ int mixMono(unsigned char *to)
 /* The same for two */
 int mixStereo(unsigned char *to)
 {
-    int count;
+    int count, n;           /* n is mixMono's, a guess: something more was declared here */
     unsigned c;
     int i, left, right, a, b;
 

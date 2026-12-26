@@ -261,11 +261,9 @@ int addDrawingWithBox(void (*draw)(), int argument, VEC *at, int size, VEC *box)
 /* The far ones first */
 void sortObjects(void)
 {
-    int j, i;
-    int high;
-    float z, y, x;
-    OBJECT t;
-    OBJECT *p;
+    int i, j, high;
+    float x, y, z;
+    OBJECT t, *p;
 
     p = objects;
     for (i = 0; i < objectCount; i++) {

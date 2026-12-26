@@ -228,15 +228,21 @@ void checkTunnelStuff(void)
 /* Draws what is seen of the ground through the tunnel's mouth */
 void drawTunnelExit(void)
 {
-    int pitch, heading;
-    float len;
-    VEC v, d, a;
-    int oldX, oldY, oldZ;
-    int sinP, cosP, sinB, cosB, sinH, cosH;
-    int m0, m1, m2, m3, m4, m5, m6, m7, m8;
+    int m3;
     SECTION *s;
-    VEC *to = &v;
+    int m4;
+    VEC a;
+    int m8, sinP;
+    float len;
+    int cosP, sinB, m6, oldY, m2, m7, oldZ, m1, sinH;
+    VEC v;
+    int pitch, m0;
+    VEC *to;
+    int oldX;
+    VEC d;
+    int cosH, m5, heading, cosB;
 
+    to = &v;
     v.x = tunnelFiles[tunnelNumber].to.x;
     v.z = tunnelFiles[tunnelNumber].to.z;
     v.y = groundHeight(v.z, v.x);

@@ -11,18 +11,14 @@ typedef struct {
 /* The direction a polygon faces */
 void setFaceNormal(VEC *vertices, POLYGON *f)
 {
-    VEC *a, *b, *c;
     float ax, ay, az, bx, by, bz, x, y, z, length, d;
 
-    b = &vertices[f->v[1]];
-    c = &vertices[f->v[0]];
-    ax = b->x - c->x;
-    ay = b->y - c->y;
-    az = b->z - c->z;
-    a = &vertices[f->v[2]];
-    bx = a->x - b->x;
-    by = a->y - b->y;
-    bz = a->z - b->z;
+    ax = vertices[f->v[1]].x - vertices[f->v[0]].x;
+    ay = vertices[f->v[1]].y - vertices[f->v[0]].y;
+    az = vertices[f->v[1]].z - vertices[f->v[0]].z;
+    bx = vertices[f->v[2]].x - vertices[f->v[1]].x;
+    by = vertices[f->v[2]].y - vertices[f->v[1]].y;
+    bz = vertices[f->v[2]].z - vertices[f->v[1]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -32,7 +28,7 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = c->x * x + c->y * y + c->z * z;
+    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;
@@ -42,18 +38,14 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
 /* The same for one with a texture */
 void setFaceNormalUV(VEC *vertices, POLYGON *f)
 {
-    VEC *a, *b, *c;
     float ax, ay, az, bx, by, bz, x, y, z, length, d;
 
-    b = &vertices[f->v[3]];
-    c = &vertices[f->v[0]];
-    ax = b->x - c->x;
-    ay = b->y - c->y;
-    az = b->z - c->z;
-    a = &vertices[f->v[6]];
-    bx = a->x - b->x;
-    by = a->y - b->y;
-    bz = a->z - b->z;
+    ax = vertices[f->v[3]].x - vertices[f->v[0]].x;
+    ay = vertices[f->v[3]].y - vertices[f->v[0]].y;
+    az = vertices[f->v[3]].z - vertices[f->v[0]].z;
+    bx = vertices[f->v[6]].x - vertices[f->v[3]].x;
+    by = vertices[f->v[6]].y - vertices[f->v[3]].y;
+    bz = vertices[f->v[6]].z - vertices[f->v[3]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -63,7 +55,7 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = c->x * x + c->y * y + c->z * z;
+    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
     f->normal.x = x;
     f->normal.y = y;
     f->normal.z = z;

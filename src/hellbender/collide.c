@@ -5,7 +5,7 @@
 
 #define WRAP(n) ((n) << 6 >> 6)
 
-static HIT shipHit;
+HIT shipHit;
 extern ENEMY *liveEnemies[];
 extern int liveEnemyCount;
 

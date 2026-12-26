@@ -213,6 +213,15 @@ winGStretchBlt lpfnWinGStretchBlt order of .bss: the six together fit 100,000 ti
 winGCreateDC lpfnWinGCreateDC order of .bss: the six together fit 100,000 times better than chance
 winGCreateBitmap lpfnWinGCreateBitmap order of .bss: the six together fit 100,000 times better than chance
 
+# Second pass, with the 264 settled names as fixed points: 5,730 tries for the 528 others, 26 fit with over 50%; with the places of these
+# others exchanged, three times, none with over 30%. Applied only in src/fury3 and decomp/fury3
+logicVolcano volcanoLogic second pass, jumps 91%
+logicCanyonBoss canyonBoss second pass, jumps 79%, and coreBoss, cityBoss like it
+logicCoreBoss coreBoss second pass, jumps 69%, and canyonBoss, cityBoss like it
+logicCityBoss cityBoss second pass, jumps 63%, and canyonBoss, coreBoss like it
+clipRight rightClip second pass, jumps 79%, and leftClip like it
+clipLeft leftClip second pass, jumps 65%, and rightClip like it
+
 # Not applied: they fit too, but say less than ours, or less than 70%, or the name is taken
 # askRestoreGame doLoadGame jumps 67%
 # badOp badType jumps 50%
@@ -272,3 +281,16 @@ winGCreateBitmap lpfnWinGCreateBitmap order of .bss: the six together fit 100,00
 # waitJoystickButton waitButtonPress jumps 59%
 # writeIniInt setInt jumps 87%
 # writeSoundSettings saveSettingsSfx jumps 58%
+# From the second pass:
+# fatalError error jumps 84%
+# askMission mission jumps 80%
+# cosine cosines jumps 73%
+# logicVolcanoBoss volcanoBossLogic jumps 69%
+# pulseSphereBoss sphereBoss jumps 68%
+# askRestoreGame restoreGame jumps 65%
+# initNav navInit jumps 64%
+# openDisplayDib openDrawDib jumps 64%
+# describeKey describeKeyboard jumps 61%
+# mouseMickeys mouseMickey jumps 58%
+# logicTunnelAttack tunnelAttack jumps 56%
+# drawDebugInfo debugInfo jumps 55%

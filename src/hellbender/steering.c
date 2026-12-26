@@ -62,13 +62,13 @@ float angleOfVector(float y, float x)
 {
     double side = y;
 
-    if (y == 0) {
-        if (x < 0)
+    if (y == 0.0) {
+        if (x < 0.0)
             return 3.1415927f;
         return 0;
     }
-    if (x == 0) {
-        if (side < 0)
+    if (x == 0.0) {
+        if (side < 0.0)
             return -1.5707964f;
         return 1.5707964f;
     }
@@ -289,7 +289,6 @@ int playerSees(ENEMY *e)
 {
     FVEC between, v;
     float turn, pitch, distance;
-    double ahead;
     int sees;
 
     between.x = DELTA(e->at.x, prey.at.x);
@@ -297,10 +296,9 @@ int playerSees(ENEMY *e)
     between.z = DELTA(e->at.z, prey.at.z);
     v = vectorToBody(&prey, &between);
     distance = sqrt(v.x * v.x + v.z * v.z);
-    ahead = v.z;
     turn = angleOfVector(v.x, v.z);
     pitch = -angleOfVector(v.y, distance);
-    if (ahead > 0) {
+    if (v.z > 0.0) {
         sees = 2;
         if (fabs(turn) < PI / 6 && fabs(pitch) < PI / 6)
             sees = 1;
@@ -314,7 +312,6 @@ int enemySees(ENEMY *e)
 {
     FVEC between, v;
     float turn, pitch, distance;
-    double ahead;
     int sees;
 
     between.x = DELTA(prey.at.x, e->at.x);
@@ -322,10 +319,9 @@ int enemySees(ENEMY *e)
     between.z = DELTA(prey.at.z, e->at.z);
     v = vectorToEnemy(e, &between);
     distance = sqrt(v.x * v.x + v.z * v.z);
-    ahead = v.z;
     turn = angleOfVector(v.x, v.z);
     pitch = -angleOfVector(v.y, distance);
-    if (ahead > 0) {
+    if (v.z > 0.0) {
         sees = 2;
         if ((float)fabs(turn) < 0.2617994f && (float)fabs(pitch) < 0.2617994f)
             sees = 1;
@@ -694,11 +690,11 @@ void pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power)
     FVEC f, v, a, most, twist;
     float size;
 
-    v = vectorToFloats(arm);
-    a = scaleVector(&v, 1.0f / 67108864);
+    a = vectorToFloats(arm);
+    a = scaleVector(&a, 1.0f / 67108864);
     size = power;
-    v = vectorToFloats(way);
-    f = directionOf(&v);
+    f = vectorToFloats(way);
+    f = directionOf(&f);
     f = scaleVector(&f, size);
     v = scaleVector(&f, PI / 65536);
     twist = crossVectors(&v, &a);
@@ -725,15 +721,15 @@ float clamp(float a, float most)
 void pushEnemyBy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
 {
     FVEC v, a, f, twist, most;
-    float size;
+    float size, power;
 
-    v = vectorToFloats(arm);
-    a = scaleVector(&v, 1.0f / 65536);
+    a = vectorToFloats(arm);
+    a = scaleVector(&a, 1.0f / 65536);
     f = vectorToFloats(way);
     size = vectorLength(&f);
-    size = clamp(size, 65536) * 32;
+    power = clamp(size, 65536) * 32;
     f = directionOf(&f);
-    f = scaleVector(&f, size);
+    f = scaleVector(&f, power);
     v = scaleVector(&f, PI / 65536 / 32);
     twist = crossVectors(&v, &a);
     e->push = vectorToInt(&f);
@@ -772,7 +768,8 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
     case 59:
     case 60:
     case 61:
-        return heightBelow(at->z, at->x, y) + t->modelRadius;
+        low = heightBelow(at->z, at->x, y) + t->modelRadius;
+        return low;
     }
     return at->y;
 }
@@ -784,7 +781,7 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
 {
     FVEC change, acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
-    float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, low, high, y;
+    float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, high, low, y;
     int near2, how, height;
     VEC ahead;
 
@@ -1140,12 +1137,12 @@ MINE *dropEnemyMine(VEC *at, int range, int power, int lifeTime)
     p->at.z = at->z;
     p->pitch = 0;
     p->heading = 0;
+    p->owner = 0x10000;
     p->distance = range;
     p->power = power;
     p->lifeTime = lifeTime;
     p->time = 0;
     p->awake = 0;
-    p->owner = 0x10000;
     return p;
 }
 
@@ -1910,8 +1907,8 @@ int wayPastBox(int x, int z)
     z &= 127;
     floors[0] = cavernSquares[z][x].floor;
     x2 = x + 1 & 127;
-    z2 = z + 1 & 127;
     floors[1] = cavernSquares[z][x2].floor;
+    z2 = z + 1 & 127;
     floors[2] = cavernSquares[z2][x2].floor;
     floors[3] = cavernSquares[z2][x].floor;
     ceilings[0] = cavernSquares[z][x].ceiling;
@@ -1928,11 +1925,11 @@ int wayPastBox(int x, int z)
     if (ceilings[3] - floors[3] > 0x500)
         n++;
     if (n > 1) {
-        top = cavernBoxes[z][x].top;
         bottom = cavernBoxes[z][x].bottom;
+        top = cavernBoxes[z][x].top;
+        n = 0;
         if (top == bottom)
             return -1;
-        n = 0;
         if (bottom - floors[0] > 0x500)
             n++;
         if (bottom - floors[1] > 0x500)
@@ -2128,7 +2125,7 @@ void shootWhenSeen(ENEMY *e, ENEMYTYPE *t)
 int facesPlace(ENEMY *e, VEC *to)
 {
     FVEC d;
-    float heading, pitch, range;
+    float heading, pitch, range, dp;
 
     d.x = DELTA(to->x, e->at.x);
     d.y = DELTA(to->y, e->at.y);
@@ -2137,27 +2134,29 @@ int facesPlace(ENEMY *e, VEC *to)
     heading = angleOfVector(d.x, d.z);
     pitch = -angleOfVector(d.y, range);
     heading = angleDifference(heading, e->heading * RADIANS);
-    pitch -= e->pitch * RADIANS;
-    if (fabs(heading) < PI / 36 && fabs(pitch) < PI / 36)
+    dp = pitch - e->pitch * RADIANS;
+    if (fabs(heading) < PI / 36 && fabs(dp) < PI / 36)
         return 1;
     return 0;
 }
 
 /* Are all the squares between two in the caverns? */
-int lineIsOpen(int z, int x, int z2, int x2)
+int lineIsOpen(int z1, int x1, int z2, int x2)
 {
-    int dx, dz, d, i, step = 1, n;
+    int dx, dz, d, i, step = 1, n, z, x;
 
-    if (x2 < x) {
-        n = x;
-        x = x2;
-        x2 = n;
-        n = z;
-        z = z2;
+    if (x2 < x1) {
+        n = z1;
+        z1 = z2;
         z2 = n;
+        n = x1;
+        x1 = x2;
+        x2 = n;
     }
-    dx = x2 - x;
-    dz = z2 - z;
+    dx = x2 - x1;
+    dz = z2 - z1;
+    x = x1;
+    z = z1;
     if (dz < 0) {
         dz = -dz;
         step = -1;

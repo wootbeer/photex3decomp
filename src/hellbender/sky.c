@@ -791,8 +791,7 @@ void brighten(int *r, int *g, int *b, int amount)
         if (n < most)
             most = n;
     }
-    most += 65536;
-    *r = fixMul(most, *r);
-    *g = fixMul(most, *g);
-    *b = fixMul(most, *b);
+    *r = fixMul(most + 65536, *r);
+    *g = fixMul(most + 65536, *g);
+    *b = fixMul(most + 65536, *b);
 }

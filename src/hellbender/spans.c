@@ -18,7 +18,7 @@ void buildSpans(char *picture, SPANS *spans, int width, int height)
         for (x = 0; x < width; x++) {
             char c;
 
-            c = picture[x];
+            c = picture[y * width + x];
             if (!inside) {
                 if (c) {
                     inside = 1;
@@ -39,7 +39,6 @@ void buildSpans(char *picture, SPANS *spans, int width, int height)
             n++;
         }
         spans[y].count = n;
-        picture += width;
     }
 }
 
@@ -79,8 +78,8 @@ void drawSpanPicture(unsigned char *picture, SPANS *spans, int left, int top, in
                         }
                     }
                 } else {
-                    for (i = 0; i < width; i++)
-                        *p++ = wideColorsMapped[*from++];
+                    for (i = 0; i < width; i++, p++, from++)
+                        *p = wideColorsMapped[*from];
                 }
             }
         }
@@ -180,7 +179,7 @@ void fillPictureHoles(char *picture, int width, int height, char *behind, int le
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
         {
-            char *p = &picture[y * width + x], *q = &behind[(top + y) * gamePIXX + left + x];
+            char *p = &picture[y * width + x], *q = (char *)((int)behind + (top + y) * gamePIXX + left + x);
 
             if (!*p)
                 *p = *q;

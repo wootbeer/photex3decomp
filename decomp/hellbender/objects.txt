@@ -58,8 +58,8 @@
 462d70 childwnd                             50cc20  proven: CTRIWnd
 463170 path                                 50cc40  guessed: as in the other games
 4631f0 ship                                 50cc60  proven
-465cd0 shadowtex                            50cccc  guessed: pictures of shadows, a matrix to angles; may be the end of ship
-466070 textmodel                            50cd08  proven: models as text; its first functions may be a file of their own (50cd2c is a text)
+465cd0 shadowtex                            50cccc  guessed: pictures of shadows; may be the end of ship
+465e20 textmodel                            50cd08  proven: models as text; matrixAngles uses the same numbers 1.0 and 256.0 in .rdata as loadAscModel
 46f0c0 timer                                50d700  proven
 46f300 window                               50d728  proven
 470b80 nav                                  50e088  guessed: as in the other games
@@ -75,7 +75,7 @@
 489600 texture                              5112c8  proven
 48a620 light                                511388  proven
 48cb90 options                              5114f8  proven: the pages of the options and the dialogs for a key and the joystick
-491ae0 steering                             511b80  likely: angles as floats, then enemy logic, the later kinds: the logics have the angles' small functions in line, and
+491ae0 steering                             511b80  proven by the numbers in .rdata (4ef4c8-4ef510) both use: angles as floats, then enemy logic, the later kinds: the logics have the angles' small functions in line, and
                                                     492b30 already has the texts at 511c50
 499ec0 headlight                            -       guessed: one function; may be the end of steering
 499f60 crc                                  -       guessed: as in Terminal Velocity

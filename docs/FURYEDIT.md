@@ -18,10 +18,11 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
-- Without fillers, of the 892 functions of the source **434** have the same code (93,866 bytes), 431 with all addresses. From Fury3's
+- Without fillers, of the 892 functions of the source **437** have the same code (95,958 bytes), 434 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **527**
-  (135,064 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **516**
+  (130,894 bytes), all with all addresses. It was 527 before Fury3's functions in it got better variables; the numbers of enemy, tunnel,
+  weapon, pod, font, window and model have to be sought again. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
   differ in registers and order only, or their wording isn't found: see the end.
@@ -224,7 +225,7 @@ and compares it with FURYEDIT.EXE:
 |---|---|---|
 | `.bss` | the same | all 355 variables that both name are at their place |
 | `.data` | the same size | all 338 variables at their place; five strings stand elsewhere, which moves 1,705 bytes |
-| `.text` | 80 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
+| `.text` | 48 bytes longer | the functions that are not the same yet have other sizes and move what follows |
 | `.rdata` | 24 bytes shorter | three constants that nothing in the program uses are lacking, see below |
 | `.idata` | the same | the same in every byte: all five libraries are from Visual C++ 2.0 |
 | `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |

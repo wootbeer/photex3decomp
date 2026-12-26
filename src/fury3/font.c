@@ -834,7 +834,7 @@ int setScreenSize(int w, int h)
 
 void buildColorMap(void)
 {
-    int r, g, b;
+    int r, g, b, n;             /* n: a guess, something more was declared here */
 
     for (r = 0; r < 32; r++)
         for (g = 0; g < 32; g++)

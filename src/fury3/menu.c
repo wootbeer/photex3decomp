@@ -614,7 +614,7 @@ void describeKey(void)
 BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND list;
-    int i, j, same;
+    int j, same;
 
     list = GetDlgItem(dialog, SETTING_LIST);
     switch (message) {
@@ -635,7 +635,9 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
-        case IDOK:
+        case IDOK: {
+            int i;
+
             upKey = newUpKey;
             downKey = newDownKey;
             leftKey = newLeftKey;
@@ -655,10 +657,13 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
             if (same)
                 MessageBox(dialog, "Warning!  There are duplicate key settings in this list. This may cause unpredictable key behavior.",
                     programName, MB_ICONEXCLAMATION);
+        }
         case IDCANCEL:
             EndDialog(dialog, 0);
             return TRUE;
-        case CHANGE_BUTTON:
+        case CHANGE_BUTTON: {
+            int i;
+
             i = getListItem(list);
             if (i >= 0 && i < 10) {
                 changedKey = i;
@@ -672,11 +677,14 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
                 return TRUE;
             }
             return TRUE;
+        }
         case HELP_BUTTON:
             WinHelp(window, helpFile, HELP_CONTEXT, HELP_KEYBOARD);
             return TRUE;
         case DEFAULT_BUTTON:
             if (askRestoreDefaults(dialog)) {
+                int i;
+
                 newWeaponKey = 33;
                 newFireKey = 57;
                 newLeftKey = 75;
@@ -754,7 +762,7 @@ void describeButton(void)
 BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND list;
-    int i, j, count, same;
+    int i, j, count;        /* i: a guess, something more was declared here */
 
     list = GetDlgItem(dialog, SETTING_LIST);
     count = joystickActive == 3 ? 2 : 4;
@@ -770,7 +778,9 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
-        case IDOK:
+        case IDOK: {
+            int i, same;
+
             buttonFire = newButtonFire;
             buttonWeapon = newButtonWeapon;
             buttonThrottleUp = newButtonThrottleUp;
@@ -784,10 +794,13 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
             if (same)
                 MessageBox(dialog, "Warning!  There are duplicate button settings in this list. This may cause unpredictable button behavior.",
                     programName, MB_ICONEXCLAMATION);
+        }
         case IDCANCEL:
             EndDialog(dialog, 0);
             return TRUE;
-        case CHANGE_BUTTON:
+        case CHANGE_BUTTON: {
+            int i;
+
             i = getListItem(list);
             if (i >= 0 && i < count) {
                 changedButton = i;
@@ -800,11 +813,14 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
                 return TRUE;
             }
             return TRUE;
+        }
         case HELP_BUTTON:
             WinHelp(window, helpFile, HELP_CONTEXT, HELP_JOYSTICK);
             return TRUE;
         case DEFAULT_BUTTON:
             if (askRestoreDefaults(dialog)) {
+                int i;
+
                 newButtonFire = 1;
                 newButtonWeapon = 2;
                 newButtonThrottleUp = 8;

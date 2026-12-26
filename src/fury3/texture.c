@@ -76,12 +76,10 @@ void killTexture(void)
 /* A texture without a palette of its own is made from the first one */
 void recolorTexture(char *name, PICTURE *t)
 {
-    int i, j, x, y;
-    unsigned char *to, *q;
-    char s[80], *p;
-    FILE *f;
-
     if (!plainPalette && strcmp(name, "sky.raw")) {
+        char s[80], *p;
+        FILE *f;
+
         strcpy(s, name);
         p = strchr(s, '.');
         if (!p)
@@ -89,14 +87,16 @@ void recolorTexture(char *name, PICTURE *t)
         sprintf(p, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
+            int i, j, x, y;
+            unsigned char *to;
+
             to = t->data;
             if (t->part) {
                 x = t->u / 65536;
                 y = t->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
-                        q = &to[(i + y) * 256 + j + x];
-                        *q = colorMap[*q];
+                        to[(i + y) * 256 + x + j] = colorMap[to[(i + y) * 256 + x + j]];
                     }
             } else
                 for (i = 0; i < 65536; i++)
