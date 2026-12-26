@@ -71,8 +71,14 @@ Written is not proven. What is a guess:
   in `game.h` every call of a small function of the game's own is where the program has it, but for the three functions of the next
   point. With all of a file's functions in the old style 27 files lose functions (enemy.c 23, net.c 23, render3d.c 34) and none gains one;
   steering.c and textmodel.c were not tried, the compiler stops with an internal error there.
-- `processPacket` calls `movePlayers` although only a `ret` is left of it. Ours has it in place; why is open. So is it with `wrapPoint` in
-  `logicPathDogfight` and `logicTransportDisappear`; the other functions have it in place in the program too.
+- `processPacket` calls `movePlayers` although only a `ret` is left of it. The compiler does so if the function has a parameter in the old
+  style that the call leaves out, so ours has one: a guess.
+- `logicPathDogfight` and `logicTransportDisappear` call `wrapPoint`, the other functions have it in place. How much the compiler puts in
+  place has two limits: one for the size of the small function (`wrapPoint` is only about five short statements below it), and one for how
+  much goes into one caller, in which very small functions do not count. With two or three more calls of `nearPoint` whose answer
+  nobody wants the first has the program's size and calls, with exactly five the second. So something more stood there that left no code.
+  What it was is not known, and such calls are not in the source; it costs 160 bytes of `.text`.
+- A statement without effect (`p.kind = 0`) as the last case, 14, of `giveWeapon`: the table of the `switch` has an entry of its own for it.
 - Functions of which only a `ret` is left (`emptyGround1`, `emptyRadar1`, `emptyTitle1` and so on): their places and the bytes of their
   parameters are proven, names and types are not. The values handed to `emptySoundWave` and `allocDepthBuffer` are guesses too.
 - Variables called `unused...` have their place and value in `.data`, but nothing refers to them.
@@ -85,7 +91,18 @@ Written is not proven. What is a guess:
 - The angles (491ae0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
 - Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
 
+Three small functions that nothing calls (`clearQuakes`, `squaresApartX`, `squaresApartZ`) were missing until the gaps between the
+listed functions were looked at for bytes that are no filler. All gaps in the game's part are checked now. Their names are ours.
+
 What made functions the same, beside the usual:
+
+- Arrays, structs and other variables in memory lie on the stack in the order of how often they are used, divided by their size, the least used
+  first. Neither their names nor the order of declaration count.
+- Variables of floating point: the order in which they are declared goes with the order in which they get their values (`drawCurve`).
+- `square & 127` and the like as variables of the inner block for each row and column, and a small function for each corner's light
+  (`drawCavernFloor`, `drawCavernCeiling`, `drawGroundTile`).
+- A condition of factors as `meets = a; meets *= b; meets *= c;` (`logicGuard`). A table's entry read each time and not kept (`findWay`).
+- One variable used for two things (`drawPlayerRankings`), and a variable in the small function for its answer (`fliesAsPlayer` in `logicMiner`).
 
 - `i * sizeof(NAME)` in an address multiplies in the loop, where an index makes the compiler add (`loadTexturesOfModel`). Sums of
   addresses taken as `int` stay in the order they are written (`fillPictureHoles`).
