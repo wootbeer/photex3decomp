@@ -158,15 +158,15 @@
  1a190 4176b0 4779b0 processMissile
  1a7a0 417d50 479bf0 tunnelShotLight
  1a820 417dd0 479c60 allShotLight
- 1a870 417e20      - fireStraight
- 1ac30 418350      - newPlayerLaser
+ 1a870 417e20 479ce0 fireStraight
+ 1ac30 418350 47a5d0 newPlayerLaser
  1b050 4188c0 47b1d0 fireSpread
  1b3d0 418fa0 47b620 isMissileTarget
  1b400 418fe0 47b660 nextMissileTarget
  1b490 419090 47cd70 fireMissile
  1b600 4191d0 47d490 fireAnnihilation
  1b6d0 419270 47d520 fireWeapon
- 1ba60 419780      - nextWeapon
+ 1ba60 419780 479ca0 nextWeapon
  1bab0 4197d0 47dae0 checkWeaponKeys
  1bd70 419b30 47e480 throwBomb
  1bee0 419d70 47e620 moveBombs
@@ -181,7 +181,7 @@
  1c8a0 41aa60 47f170 explodeSmall
  1c8e0 41aaa0 47f1b0 drawSpark
  1cb00 41ad60 47f3f0 explodeBig
- 1cbc0 41ae80      - stopAfterburner
+ 1cbc0 41ae80 47f5e0 stopAfterburner
  1cbf0 430bb0 429e30 initMatrix
  1cc70 430c20 429e90 killMatrix
  1cc80 430c30 429ea0 sine
@@ -311,7 +311,7 @@
  28b60 413fb0 40c7d0 splitEnemy
  28d20 414280 40ca10 dropToLegs
  28d90 4142d0 40ca50 leavePowerUp
- 28e50 4143a0 4049a0 blowUpEnemy/killEnemy
+ 28e50 4143a0 40cb00 blowUpEnemy
  28fe0 4144d0 40ccf0 throwEnemyPart
  29050 414570 40cd70 enemyPlayer
  290d0 414620 40ce70 touchesEnemy
@@ -341,8 +341,8 @@
  2a7b0 429760      - endOfRadar
  2a8f0 408be0 454910 initMouse
  2aa70 408bf0 454920 killMouse
- 2aae0 408c00      - readMouse
- 2ab80 408c10      - displayMouse
+ 2aae0 408c00 454930 readMouse
+ 2ab80 408c10 454940 displayMouse
  2ac80 408c20 454950 clearMouseButtons
  2ac90 408c30 454960 setMousePosition
  2acd0 408c40 454970 mouseMickeys
@@ -354,7 +354,7 @@
  2af90 420f60 499fb0 showPicture
  2b040 421010 49a050 showTitle
  2b0c0 421110 49a1a0 showEpilogue
- 2b160 4211d0      - showGameOverPicture
+ 2b160 4211d0 49a240 showGameOverPicture
  2b1f0 4212b0 49a250 showWinner
  2b280 421360 49a2e0 askRetryMission
  2b360 4214b0 49a3f0 showLevelComplete
@@ -376,15 +376,15 @@
  2c790 422540      - showPublisherLogo
  2c810 4225a0 49af80 lowMemoryNoMusic
  2c860 424730 480b60 drawSoundWave
- 2c9e0 4248a0      - emptySoundWave
+ 2c9e0 4248a0 480ca0 emptySoundWave
  2c9f0 4248b0 480cb0 showFloat
  2ca40 424930 480d00 drawDebugInfo
  2cbe0 424b70 480ee0 displayMessage
  2cc50 424c00 480f90 drawMessage
- 2cd20 424d20      - drawTimedMessage
+ 2cd20 424d20 481130 drawTimedMessage
  2cd70 424df0 481170 initViewMode
  2cdd0 424e60 4813e0 playLevel
- 2d9d0 425c30      - loadMission
+ 2d9d0 425c30 482a30 loadMission
  2db10 425d90 482ad0 loadMenuPicture
  2dbe0 425e70 482b80 selectSaveGameSlot
  2e060 4263b0 482fc0 selectMission
@@ -395,23 +395,23 @@
  2e950 426ce0 483870 editDescription
  2ea60 426e20 483960 saveGame
  2ebc0 426ee0 483b60 restoreGame
- 2ed30 427020      - resumeGame
+ 2ed30 427020 483d30 resumeGame
  2ed50 426690 483210 playMission
  2edf0 427050 483d60 addColorFlash
  2ee10 427070 483d80 processScreenFlash
  2ee70 4270e0 483dd0 loadHighScoreList
- 2efb0 427460      - saveHighScoreList
+ 2efb0 427460 4840a0 saveHighScoreList
  2f010 4274f0 4840b0 checkHighScore
  2f450 427650 4841d0 editLineTimed
  2f6f0 4277e0      - askClear
- 2f700 4277f0      - tintPicture
+ 2f700 4277f0 484300 tintPicture
  2f870 408c50 44de90 drawBar
- 2f920 408df0      - fillRectangle
- 2f9d0 408eb0 44e1a0 drawBox
+ 2f920 408df0 44e1a0 fillRectangle
+ 2f9d0 408eb0 44e2a0 drawBox
  2fa40 408f30 44e3b0 loadCockpit
  2fb50 409080 44e3c0 freeCockpit
- 2fb60 409090      - copyCockpit
- 2fbd0 4090f0      - copyCockpitDouble
+ 2fb60 409090 44e3d0 copyCockpit
+ 2fbd0 4090f0 44e3e0 copyCockpitDouble
  2fc40 409180      - drawTextCentered
  2fcb0 4091e0 44e5e0 drawNavCode
  301b0 409960      - showStatus
@@ -510,12 +510,12 @@
  3b7c0 43d6e0 412c30 loadGround
  3ba20 43d950      - saveGround
  3bb50 43dab0      - setSquareDetail
- 3bc20 43dba0      - setSquareTexture
- 3bcb0 43dc40      - drawGroundTile
- 3c200 43e2e0      - placeObjects
+ 3bc20 43dba0 413c20 setSquareTexture
+ 3bcb0 43dc40 414bf0 drawGroundTile
+ 3c200 43e2e0 419610 placeObjects
  3c380 43e480      - placeObjectsAbove
- 3c500 43e630      - drawSquareObjects
- 3c570 43e6a0      - drawGroundAndObjects
+ 3c500 43e630 419780 drawSquareObjects
+ 3c570 43e6a0 419ba0 drawGroundAndObjects
  3c5b0 43e6e0 41ab70 drawGround
  3c940 43e940 41adf0 groundHeight
  3cad0 43ec80 41c4d0 ceilingHeight
@@ -582,7 +582,7 @@
  42800 423220      - moveShipOutOfTunnel
  42b20 423970      - leaveTunnel
  42bc0 423a30      - checkTunnelEnd
- 42bf0 423a60      - checkTunnelStuff
+ 42bf0 423a60 47fa80 checkTunnelStuff
  42c30 423a80 47fa50 drawTunnelExit
  42fa0 44a390 49ffb0 clearFrame
  42fc4 44a410 4a0032 clearZbuffer
@@ -641,25 +641,28 @@
  4e0c0 44a530 434180 processPacket
  4e9e0 44a550 435090 addPlayers
  4eae0 44a560      - sendLaserFire
- 4ec40 44a5f0      - checkPlayerHit
+ 4ec40 44a5f0 435770 checkPlayerHit
  4ed50 44a580 435cb0 sendPowerUpTaken
- 4edb0 44a5a0      - placeNetPlayer
+ 4edb0 44a5a0 435e50 placeNetPlayer
  4ee30 44a5b0 435f00 sendExplosion
  4ee60 44a5c0 436070 sendEnemyHealth
  4fc30 44a600      - drawPlayerBlips
- 4fce0 44a610      - countSuicide
+ 4fce0 44a610 4371d0 countSuicide
  502b0 44aa80 4262d0 writePcxLine
  503a0 44ab10 426320 writePcx
      - 408150 473d20 killModel
+     - 409b80 46fda0 deleteBitmap
      - 409b90 46f750 musicThread
      - 409bc0 46f920 waitCursor
      - 409bd0 46f910 endBusy
+     - 409be0 46f330 handleMessages
      - 40a200 46f400 createWindowsPalette
      - 40a460 46faf0 createBitmap
      - 40a840 46f9c0 toggleFullScreenMode
      - 40b85b 43a153
      - 40bc00 46fad0 setVideoMode
      - 40bc10 46fae0 quitWindow
+     - 40bda0 4049a0 killEnemy
      - 414aa0 45bde0 findJoystickCalls
      - 41aeb0 473a10 freeMemorySize
      - 41b290 42cbe0 readIniInt
@@ -698,36 +701,51 @@
      - 44c280 48d0f0 dialogChangeKeySetting
      - 44c480 4911fc dialogCustomizeKeyboard
      - 44c8e0 48cfd0 changeButtonDialog
+     - 44f490 4466d0 askMission
+     - 44f950 46f930 getWordsOfWisdom
+     - 44fad0 46fac0 showHighScores
      - 450010 49f4b0 openVideo
      - 450030 49f4d0 closeVideo
      - 450050 49f4f0 moveMovie
      - 4501f0 49f660 closeMovie
      - 450240 49f6f0 openMovie
      - 450360 49f880 playMovie
+     - 408d10 44dfd0 drawBarUpright
+     - 409160 44e3f0 copyCockpitScaled
+     - 40b370 46fa10 AppExit
      - 40bc40 46ff00 closeSplash
      - 42a020 40f970 readQuakes
      - 442ab0 44c0d0 finishLoadingBar
      - 446eb0 46f2a0 setPressedKey
      - 4496d0 487ec0 showSoundMessage
      - 449e20 488a00 endOfInitSound
+     - 44a5e0 433300 emptyNet
  43852      - 4a099e linePerspective32
  44df7      - 4a246b lineFog32
  4748e      - 4a4d58 lineSky32
  4c880      - 430fc0 readMacro
- 4cc70      - 430e60 sendToAll
+ 4cc00      - 431220 packetLength
+ 4ccb0      - 430d50 nextPacket
  4ccd0      - 431330 receiveMessage
- 4cea0      - 431af0 receiveShot
+ 4cd10      - 431370 receivePosition
+ 4cdc0      - 431430 sendPosition
+ 4d050      - 432700 movePlayers
+ 4d1c0      - 4328f0 receiveHit
  4d200      - 432b50 receivePowerUpTaken
  4d280      - 432f20 trackPlayer
  4d570      - 433020 receiveExplosion
  4d5c0      - 433070 receiveKill
+ 4d790      - 433380 sendPlayerInfo
+ 4d8f0      - 433620 receivePlayerInfo
  4d930      - 4336a0 placeBase
+ 4d9f0      - 4336e0 updateBases
  4daf0      - 4336f0 receiveRidicule
  4db80      - 433780 sendRidicule
  4dd40      - 433bb0 typeMessage
  4deb0      - 433e80 playFlyBy
  4e440      - 434bf0 swapInts
  4eb50      - 435560 explodeAt
+ 4eb90      - 4355a0 hitPlayer
  4eea0      - 4361f0 measureFrameTime
  4eee0      - 436230 drawTextInMiddle
  4ef20      - 436260 waitForPlayers
@@ -738,5 +756,13 @@
  4f780      - 436ce0 playTeamDogfight
  4f7d0      - 436db0 joinNetGame
  4f800      - 436e50 drawChosenShip
- 4e420      - 434bd0 clearPlayers
+ 501d0      - 499f60 addToChecksum
  501f0      - 499f80 checksum
+ 4c9b0      - 4310d0 forgetPlayers
+ 4cc70      - 430e60 sendToAll
+ 4d680      - 4330e0 receiveEnemyHealth
+ 4d740      - 433180 sendAnswer
+ 4d780      - 4332f0 endOfSendAnswer
+ 4e420      - 434bd0 clearPlayers
+ 4f7c0      - 436da0 emptyDogfight
+ 4fed0      - 430e10 sendPacket

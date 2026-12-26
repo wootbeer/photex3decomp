@@ -93,7 +93,12 @@ float dotVectors(FVEC *a, FVEC *b)
 /* By a right angle around one of the axes, one way or the other */
 FVEC turnQuarters(FVEC *v, int axis)
 {
-    FVEC from = *v, to = from;
+    FVEC from, to;
+
+    from.x = v->x;
+    from.y = v->y;
+    from.z = v->z;
+    to = from;
 
     switch (axis) {
     case 0:

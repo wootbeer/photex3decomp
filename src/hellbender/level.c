@@ -117,7 +117,7 @@ void loadLevel(char *name)
     loadLevelFiles();
     endBusy();
     markCaverns();
-    resetEnemyGroups();
+    markCavernBoxes();
 }
 
 /* The bar on the picture shown while a level is loaded */

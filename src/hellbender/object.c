@@ -262,9 +262,9 @@ int addDrawingWithBox(void (*draw)(), int argument, VEC *at, int size, VEC *box)
 void sortObjects(void)
 {
     OBJECT t;
-    int i, j;
-    float x, y, z;
+    int j, i;
     OBJECT *p;
+    float z, y, x;
 
     p = objects;
     for (i = 0; i < objectCount; i++) {
@@ -390,16 +390,16 @@ void drawShadowSquare(int unused, VERTEX a, VERTEX b, VERTEX c, VERTEX d)
     v.z = 0;
     worldToView(0, &v);
     v.x = b.x - x;
-    v.z = b.z - z;
     v.y = heightBelow(b.z, b.x, y) - camera.at.y;
+    v.z = b.z - z;
     worldToView(1, &v);
     v.x = c.x - x;
-    v.z = c.z - z;
     v.y = heightBelow(c.z, c.x, y) - camera.at.y;
+    v.z = c.z - z;
     worldToView(2, &v);
     v.x = d.x - x;
-    v.z = d.z - z;
     v.y = heightBelow(d.z, d.x, y) - camera.at.y;
+    v.z = d.z - z;
     worldToView(3, &v);
     vertices[0].texture[0] = a.texture[0];
     vertices[0].texture[1] = a.texture[1];
@@ -447,7 +447,7 @@ void drawObjectShadow(SHADOW *p)
 {
     VERTEX v[4];
     TEXTURENAME t;
-    int size, c, s, i, x, y;
+    int size, x, s, y, i, c;
 
     if (!viewA && !viewB && !viewC)
         return;
@@ -472,7 +472,7 @@ void drawObjectShadow(SHADOW *p)
         size = p->size;
         if (screenHeight == 200)
             size = fixMul(size, 46333);
-        v[0].x = p->at.x + size;
+        v[0].x = size + p->at.x;
         v[0].y = p->at.y + size;
         v[0].z = p->at.z + size;
         v[1].x = p->at.x - size;

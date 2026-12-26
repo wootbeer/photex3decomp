@@ -42,7 +42,7 @@ FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d
 # Fury3 and its editor have a file of their own for everything; Hellbender's source still leans on both games
 FOLDERS = {'fury3': ('fury3',), 'furyedit': ('fury3', 'furyedit'), 'hellbender': ('tv', 'fury3', 'hellbender')}
 # Fury3 has no network game, Hellbender has the one of Terminal Velocity
-NOT_TAKEN = {'hellbender': ('fury3/net.c',)}
+NOT_TAKEN = {'hellbender': ('fury3/net.c', 'fury3/window.c')}
 
 
 def start_numbers():

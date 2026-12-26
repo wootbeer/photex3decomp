@@ -152,7 +152,7 @@ void projectVertex(int i)
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
 void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
-    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
+    int x, sinB, cosB, sinP, r11, r10, r00, r02, r20, r12, y, r21, r22, cosH, r01, cosP, z, sinH;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
@@ -305,8 +305,8 @@ VEC unitVectorFloat(VEC *p)
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
 void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
-    int heading, pitch;
-    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
+    int pitch, heading;
+    int x, y, sinB, z, r11, r01, r02, r21, r00, r10, r12, r20, cosH, sinP, cosB, sinH, cosP, r22;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
@@ -323,6 +323,7 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     s20[matrixDepth] = m20;
     s21[matrixDepth] = m21;
     s22[matrixDepth] = m22;
+    z = viewZ;
     x = viewX;
     y = viewY;
     z = viewZ;
@@ -330,6 +331,7 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     pitch = -atan2(dirY, dirZ) / 3.1415926535 * 32768.0;
     sinP = sine(pitch);
     cosP = cosine(pitch);
+    sinH = sine(heading);
     sinB = sine(0);
     cosB = cosine(0);
     sinH = sine(heading);
@@ -362,4 +364,109 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     matrixDepth++;
     if (matrixDepth > 9)
         fatalError("Matrix unbalance");
+}
+
+/* Puts a corner of the model on the screen, or marks it when it is out of view */
+void projectCorner(int n)
+{
+    int x, z, y, out;
+    VERTEX *v;
+
+    v = &vertices[n];
+
+    z = v->z;
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    if (z > 0) {
+        out = 0;
+        if (x > z)
+            out = 1;
+        if (x < -z)
+            out |= 2;
+        if (y > z)
+            out |= 4;
+        if (y < -z)
+            out |= 8;
+        if (!out) {
+            v->sx = mulDiv(x, scaleX, z) + centerX;
+            v->sy = mulDiv(y, scaleY, z) + centerY;
+        } else
+            v->sx = out | 0x80000000;
+    } else
+        v->sx = 0x80000010;
+}
+
+int lengthOfVector(VEC *v)
+{
+    float x = v->x, y = v->y, z = v->z;
+
+    return sqrt(x * x + y * y + z * z);
+}
+
+void setEye(int x, int y, int z)
+{
+    eyeX = x;
+    eyeY = y;
+    eyeZ = z;
+}
+
+void setCameraTurn(int pitch, int bank, int heading)
+{
+    cameraPitch = pitch;
+    cameraBank = bank;
+    cameraHeading = heading;
+    setCameraMatrix(pitch, bank, heading);
+}
+
+int savedScaleY[10], savedCenterY[10], savedCenterX[10], savedScaleX[10], savedViewC[10], savedViewB[10], savedViewA[10],
+    savedBank[10], savedHeading[10], savedPitch[10], savedEyeZ[10], savedEyeY[10], savedEyeX[10], savedZoom[10];
+int windowDepth = 0;
+
+/* A small picture in the picture, with a view of its own, until popWindow3D */
+void pushWindow3D(int x, int y, int width, int height)
+{
+    savedEyeX[windowDepth] = eyeX;
+    savedEyeY[windowDepth] = eyeY;
+    savedEyeZ[windowDepth] = eyeZ;
+    savedPitch[windowDepth] = cameraPitch;
+    savedBank[windowDepth] = cameraBank;
+    savedHeading[windowDepth] = cameraHeading;
+    savedViewA[windowDepth] = viewA;
+    savedViewB[windowDepth] = viewB;
+    savedViewC[windowDepth] = viewC;
+    savedScaleX[windowDepth] = scaleX;
+    savedScaleY[windowDepth] = scaleY;
+    savedCenterX[windowDepth] = centerX;
+    savedCenterY[windowDepth] = centerY;
+    savedZoom[windowDepth] = zoom;
+    windowDepth++;
+    if (windowDepth >= 10)
+        fatalError("Too many 3D windows");
+    centerX = (x + width / 2) << 16;
+    centerY = (y + height / 2) << 16;
+    scaleX = width / 2 << 16;
+    scaleY = -(height / 2 << 16);
+    zoom = 0x10000;
+}
+
+void popWindow3D(void)
+{
+    windowDepth--;
+    if (windowDepth < 0)
+        fatalError("3D Window unbalance");
+    eyeX = savedEyeX[windowDepth];
+    eyeY = savedEyeY[windowDepth];
+    eyeZ = savedEyeZ[windowDepth];
+    cameraPitch = savedPitch[windowDepth];
+    cameraBank = savedBank[windowDepth];
+    cameraHeading = savedHeading[windowDepth];
+    viewA = savedViewA[windowDepth];
+    viewB = savedViewB[windowDepth];
+    viewC = savedViewC[windowDepth];
+    scaleX = savedScaleX[windowDepth];
+    scaleY = savedScaleY[windowDepth];
+    centerX = savedCenterX[windowDepth];
+    centerY = savedCenterY[windowDepth];
+    zoom = savedZoom[windowDepth];
 }

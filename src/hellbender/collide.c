@@ -153,9 +153,9 @@ void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
 /* The line is turned into the enemy's own directions, and what it hits back */
 void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
 {
+    int x1, z1, dz, dx, dy, z2, x2;
+    VEC b, a;
     BOX box;
-    VEC a, b;
-    int x1, z1, x2, z2, dx, dy, dz;
 
     if (e->state == 301)
         box = *(BOX *)t->simpleBox;
@@ -188,6 +188,7 @@ void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
         hit->at.x = WRAP(e->at.x + fixMul(e->m[0], dx) + fixMul(e->m[1], dy) + fixMul(e->m[2], dz));
         hit->at.y = WRAP(e->at.y + fixMul(e->m[3], dx) + fixMul(e->m[4], dy) + fixMul(e->m[5], dz));
         hit->at.z = WRAP(e->at.z + fixMul(e->m[6], dx) + fixMul(e->m[7], dy) + fixMul(e->m[8], dz));
+        dy = hit->normal.y;
         dx = hit->normal.x;
         dy = hit->normal.y;
         dz = hit->normal.z;

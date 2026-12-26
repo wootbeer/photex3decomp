@@ -1,17 +1,6 @@
 /* Bursts of sparks: from the ship's engines, from hits and from things that blow up */
 #include "game.h"
 
-enum { BURSTS = 50, SPARKS = 400 };
-
-typedef struct { int used; VEC at, speed; int time, life, color; } SPARK;
-/* hitsGround: the sparks go out where they touch the ground or a ceiling. bright: it lights its surroundings */
-typedef struct {
-    int unused;
-    VEC at;
-    int size, time, life, count, hitsGround, bright;
-    SPARK sparks[SPARKS];
-} BURST;
-
 /* An enemy or a thing that flies: only what is used here */
 typedef struct { int unknown[2], speed, unknown2[3]; VEC at; int pitch, bank, heading; } FLYER;
 
@@ -21,7 +10,7 @@ int nextBurst = 0;
 int findGroundQuake(int x, int y, int z, int *found);
 int findBoxQuake(int x, int y, int z, int *found);
 void clearHit(HIT *hit);
-void addFlash(VEC *at, int size, int light);
+void addLight(VEC *at, int size, int light);
 void addSparks(VEC *at, VEC *way, int count, int speed, int life, int bright);
 void addTwoColorBall(VEC *at, VEC *way, VEC *speed);
 void addHitBall(VEC *at, VEC *way, int unused);
@@ -365,7 +354,7 @@ void moveBursts(void)
                 light = mulDiv(countSparks(b), 65536, b->count + 1);
                 addDrawing(drawBurst, (int)b, &at, b->size);
                 if (b->bright)
-                    addFlash(&at, 92662, light);
+                    addLight(&at, 92662, light);
             }
         }
 }

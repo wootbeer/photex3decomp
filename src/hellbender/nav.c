@@ -21,9 +21,9 @@ void freeNav(void)
 
 void loadNav(char *name)
 {
-    char s[256];
-    int i, j, n, hasEnd;
     float roll;
+    char s[256];
+    int i, hasEnd, j, n;
     FILE *f;
 
     f = openFile("data", name, "rt");
@@ -207,8 +207,8 @@ void loadNav(char *name)
 
 void saveNav(char *name)
 {
+    int j, h, i;
     FILE *f;
-    int i, j, h;
 
     f = openFile("data", name, "wt");
     if (!f)
@@ -277,9 +277,13 @@ void saveNav(char *name)
 /* In a net game a goal may be another player: is he there? A beacon always is */
 int playerIsAlive(void)
 {
+    int alive;
+
     if (currentGoal != playerNumber && remotes[currentGoal].shield > 0)
-        return 1;
-    return goals[currentGoal].kind == 11;
+        alive = 1;
+    else
+        alive = goals[currentGoal].kind == 11;
+    return alive;
 }
 
 void nextGoal(void)
@@ -328,7 +332,7 @@ void nextGoal(void)
 /* The next goal to do; a sync point holds everything back that is before it */
 void stepToNextGoal(void)
 {
-    int i, n = 0;
+    int i, n = 0, again;
 
     if (goals[currentGoal].time > 0)
         return;
@@ -373,7 +377,11 @@ void stepToNextGoal(void)
             break;
         }
         n++;
-    } while ((netGame ? !playerIsAlive() : goals[currentGoal].done) && goalCount > n);
+        if (!netGame)
+            again = goals[currentGoal].done && goalCount > n;
+        else
+            again = !playerIsAlive() && goalCount > n;
+    } while (again);
     if (goalCount == n)
         currentGoal = 0;
 }
@@ -449,8 +457,8 @@ void processNav(void)
     VEC at;
     BODY o;
     float x, y, z, away;
-    int i, n, boss, target, heading, under, was, all, now, hereX, hereY, hereZ;
     unsigned j, oldest;
+    int i, n, boss, target, heading, under, was, all, now, hereX, hereY, hereZ;
 
     if (weapons[currentWeapon].ammo == -1)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
@@ -766,15 +774,15 @@ void processNav(void)
 /* The square around what the goal is about */
 void markGoal(void)
 {
+    GOAL *goal;
+    int target, i;
     ENEMY *e;
     ENEMYTYPE *t;
-    GOAL *goal;
-    int i, target;
 
     switch (goals[currentGoal].kind) {
     case 0:
-        target = -1;
         goal = &goals[currentGoal].goal;
+        target = -1;
         for (i = 0; i < goal->count; i++)
             if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
                 target = goal->list[i];
@@ -818,4 +826,263 @@ void createJumpPointModel(void)
         o.turn.z = 0;
         addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
     }
+}
+
+int naviCompOn, naviCompStep, lettersShown, naviCompClock, beepPhase, runningLight;
+extern int naviCompX, naviCompY, naviCompWidth, naviCompHeight, developerFlag, deadTime, shipFalling;
+void breakText(char *s, int width, char *to);
+int textWidth(char *s);
+
+/* The window of the NaviComp opens in six steps from its lower edge up. Its places are those of a screen of 640 x 480 */
+void placeNaviComp(int step)
+{
+    naviCompX = viewLeft + 3;
+    if (step < 0)
+        naviCompHeight = (step + 6) * 14;
+    else if (step > 0)
+        naviCompHeight = (6 - step) * 14;
+    else
+        naviCompHeight = 84;
+    naviCompX = naviCompX * screenWidth / 640;
+    naviCompY = screenHeight * 355 / 480;
+    naviCompWidth = screenWidth * 212 / 640;
+    naviCompHeight = screenHeight * naviCompHeight / 480;
+}
+
+/* What the level wants next: its name, the sector, and whether it is done. The letters come one after another */
+void drawNaviComp(void)
+{
+    int time = frameTime;
+    VEC at = { -1, -1, -1 };
+    int right, top, left, bottom, i, x, n, visible;
+    int color3, color4, color1, color2;
+    char place[16], text[256], broken[256];
+
+    if (keys[keyNaviComp] && !typingMessage && !developerFlag) {
+        keys[keyNaviComp] = 0;
+        naviCompOn = 1 - naviCompOn;
+        if (naviCompOn) {
+            lettersShown = 0;
+            naviCompClock = 0;
+            naviCompStep = -6;
+            beepPhase = 0;
+            runningLight = 0;
+            naviCompStep = -6;
+            playSFXPan("scrn2u.wav", 4, &at);
+        } else {
+            naviCompStep = 1;
+            playSFXPan("scrn2d.wav", 4, &at);
+        }
+    }
+    if (keys[keyNavChoose] && !keys[42] && !keys[54] && frameTime) {
+        keys[keyNavChoose] = 0;
+        stepToNextGoal();
+        naviCompClock = 0;
+        lettersShown = 0;
+        beepPhase = 0;
+        time = 0;
+    }
+    if (keys[keyNavChoose] && (keys[42] || keys[54]) && frameTime) {
+        keys[keyNavChoose] = 0;
+        stepToLastGoal();
+        naviCompClock = 0;
+        lettersShown = 0;
+        beepPhase = 0;
+        time = 0;
+    }
+    visible = (naviCompOn || naviCompStep) && !lookHeading && !lookPitch && !shipFalling && !deadTime;
+    if (!visible)
+        return;
+    if (naviCompStep < 0) {
+        placeNaviComp(naviCompStep);
+        left = naviCompX;
+        bottom = naviCompY;
+        right = left + naviCompWidth;
+        top = bottom + (-6 - naviCompStep) * 14;
+        drawBox(left, top, right, bottom, 0, nearestColor(80, 80, 80, 0, 255));
+        drawBox(left + 1, top + 1, right - 1, bottom, 0, nearestColor(180, 180, 180, 0, 255));
+        drawBox(left + 1, top + 2, right - 2, bottom, 0, nearestColor(120, 120, 120, 0, 255));
+        naviCompStep++;
+        return;
+    }
+    if (naviCompStep > 0) {
+        placeNaviComp(naviCompStep);
+        left = naviCompX;
+        bottom = naviCompY;
+        right = left + naviCompWidth;
+        top = bottom + (naviCompStep - 6) * 14;
+        drawBox(left, top, right, bottom, 0, nearestColor(80, 80, 80, 0, 255));
+        drawBox(left + 1, top + 1, right - 1, bottom, 0, nearestColor(180, 180, 180, 0, 255));
+        drawBox(left + 1, top + 2, right - 2, bottom, 0, nearestColor(120, 120, 120, 0, 255));
+        naviCompStep++;
+        if (naviCompStep >= 6)
+            naviCompStep = 0;
+        return;
+    }
+    placeNaviComp(naviCompStep);
+    left = naviCompX;
+    bottom = naviCompY;
+    right = left + naviCompWidth;
+    top = bottom - 84;
+    drawBox(left, top, right, bottom, 0, nearestColor(80, 80, 80, 0, 255));
+    drawBox(left + 1, top + 1, right - 1, bottom, 0, nearestColor(180, 180, 180, 0, 255));
+    drawBox(left + 1, top + 2, right - 2, bottom, 0, nearestColor(120, 120, 120, 0, 255));
+    n = (right - left - 12) / 5 + 1;
+    runningLight += 2;
+    if (runningLight > n)
+        runningLight = 0;
+    color1 = shadeColor(2, 0x8000) & 255;
+    color2 = shadeColor(2, 0x6000) & 255;
+    color3 = shadeColor(2, 0x4000) & 255;
+    color4 = shadeColor(2, 0x2000) & 255;
+    for (i = 0; i < n; i++) {
+        switch (abs(runningLight - i)) {
+        default:
+            drawBox(left + 4 + i * 5, top + 3, left + 6 + i * 5, top + 4, color4, color4);
+            break;
+        case 0:
+            drawBox(left + 4 + i * 5, top + 3, left + 6 + i * 5, top + 4, color1, color1);
+            break;
+        case 1:
+        case 2:
+            drawBox(left + 4 + i * 5, top + 3, left + 6 + i * 5, top + 4, color2, color2);
+            break;
+        case 3:
+        case 4:
+            drawBox(left + 4 + i * 5, top + 3, left + 6 + i * 5, top + 4, color3, color3);
+            break;
+        }
+    }
+    x = computeGridX(goals[currentGoal].at.x);
+    sprintf(place, "(%03d,%03d)", x, computeGridX(goals[currentGoal].at.z));
+    textWidth(place);
+    textWidth(" ");
+    strcpy(text, "Objective:\n");
+    broken[0] = 0;
+    if (goals[currentGoal].name[0]) {
+        x = right - 18;
+        breakText(goals[currentGoal].name, x, broken);
+        strcat(text, broken);
+        strcat(text, "\n\n");
+    }
+    if (goals[currentGoal].kind != 15) {
+        sprintf(text, "%sSector : %s\n", text, place);
+        if (goals[currentGoal].kind != 11) {
+            if (goals[currentGoal].done)
+                sprintf(text, "%sStatus : %s\n", text, "Complete");
+            else
+                sprintf(text, "%sStatus : %s\n", text, "Incomplete");
+        }
+    }
+    if (strlen(text) > lettersShown) {
+        if (!lettersShown && time)
+            playSFXPan("text-2.wav", 4, &at);
+        lettersShown = strlen(text);
+        naviCompClock += time;
+        if (naviCompClock <= 0x20000) {
+            if (!naviCompClock)
+                time = 1;
+            else
+                time = naviCompClock;
+            lettersShown <<= 8;
+            lettersShown = lettersShown / (0x200000 / time) >> 4;
+            text[lettersShown] = 0;
+        } else {
+            lettersShown = strlen(text);
+            naviCompClock = 0;
+        }
+        drawTextInside("Wait...", left + 6, bottom - 7, right - 6, bottom, 154);
+    } else {
+        naviCompClock += time;
+        if (naviCompClock > 0x8000) {
+            naviCompClock = 0;
+            beepPhase = 1 - beepPhase;
+            if (!goals[currentGoal].priority && !beepPhase && goals[currentGoal].time > 0)
+                playSFXPan("beep.wav", 4, &at);
+        }
+    }
+    drawTextInside(text, left + 6, top + 7, right - 6, bottom, 47);
+}
+
+void checkNavTargets(void)
+{
+    drawNaviComp();
+}
+
+/* Nothing calls it */
+void sayDoneSound(PLACETOGO *goal)
+{
+    sayFile(goal->doneSound);
+}
+
+/* Whether destroying the enemy is what the goal wants. With a list of enemies, any of them that lives will do */
+int isGoalEnemy(ENEMY *e)
+{
+    GOAL *goal;
+    int found, i;
+
+    enemyPtrToIndex(e);
+    switch (goals[currentGoal].kind) {
+    case 0:
+        found = 0;
+        goal = &goals[currentGoal].goal;
+        for (i = 0; i < goal->count; i++)
+            if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
+                found = 1;
+                break;
+            }
+        if (!found)
+            return 0;
+        break;
+    case 5:
+        return 1;
+    }
+    return 1;
+}
+
+/* In a game over the network the goals are the players */
+void setNetGoals(void)
+{
+    int i;
+
+    currentGoal = (playerNumber + 1) % playerCount;
+    for (i = 0; i < 8; i++) {
+        goals[i].time = 0;
+        goals[i].priority = 0;
+        goals[i].kind = 15;
+        strcpy(goals[i].name, players[i].name);
+        goals[i].done = 0;
+        if (i >= playerCount)
+            goals[i].done = 1;
+    }
+    goalCount = 8;
+}
+
+/* Nothing calls it */
+int neededGoalsDone(void)
+{
+    int i, all = 1;
+
+    for (i = 0; i < 50; i++) {
+        if (goals[i].kind == 9)
+            break;
+        if (!goals[i].done && !goals[i].priority)
+            all = 0;
+    }
+    return all;
+}
+
+/* In a game over the network */
+void placeAtRandomGoal(BODY *b)
+{
+    int n;
+
+    srand(getTime());
+    n = rand() % 8;
+    b->at.x = goals[n].at.x;
+    b->at.y = goals[n].at.y;
+    b->at.z = goals[n].at.z;
+    b->pitch = goals[n].goal.count;     /* a place to start from has its angles there */
+    b->bank = goals[n].goal.list[0];
+    b->heading = goals[n].goal.list[1];
 }

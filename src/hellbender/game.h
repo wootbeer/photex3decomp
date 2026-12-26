@@ -43,6 +43,8 @@ typedef struct { int command, count, normalX, normalY, normalZ, distance, v[3]; 
 /* What a model fills, from its middle; size: the distance of its farthest corner */
 typedef struct { VEC low, high, middle; int size; VEC half; } BOX;
 
+typedef struct TEXTMODEL TEXTMODEL;     /* a model as text: textmodel.c */
+
 typedef struct {
     int *simpleModel, *complexModel;
     int hitRadius, logic;
@@ -76,9 +78,9 @@ typedef struct {
     int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, alive;
     int m[9];
     int spread, shotClock;
-    int unusedB4[3];
+    VEC flyTo;
     int partHealth[32];                       /* of a model with parts that can be shot off */
-    int unknown140, unknown144, unknown148, unknown14c, unknown150, unknown154[16];
+    int pathPoint, pathStep; float curveTime; int cloaked, cloakTime, last, speed; VEC velocity, spinRate; int preyDistance; VEC push, twist; int preySeen;
 } ENEMY;
 
 typedef struct { float x, y, z; } FVEC;
@@ -139,7 +141,7 @@ typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
    can be boxes: none where the top is as high as the bottom */
 typedef struct { short height; unsigned short texture; unsigned char shades[2]; } GROUNDSQUARE;
 typedef struct { short floor, ceiling; unsigned short floorTexture, ceilingTexture; unsigned char shades[4]; } CAVERNSQUARE;
-typedef struct { short bottom, top; unsigned short textures[6]; short kind; } BOXSQUARE;
+typedef struct { short bottom, top; unsigned short textures[6]; unsigned char shade, unused; } BOXSQUARE;
 
 /* What a saved game starts with */
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
@@ -147,10 +149,10 @@ typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE
 
 typedef struct { int ammo, guns; } GUNS;
 typedef struct { VEC at; int kind, size, time; } POWERUP;
-typedef struct { int power, lifeTime, speed, owner, model; VEC at; int turn[3], m[9], lastDistance, heard, mustDraw; } SHOT;
+typedef struct { int power, lifeTime, speed, owner, model; VEC at; int turn[3], m[9], lastDistance, heard, mustDraw; VEC last; } SHOT;
 /* An explosion */
 typedef struct { int kind; VEC at; int size, time, end, speed; } BLAST;
-typedef struct { int power, clock, used, owner, target; VEC at; int turn[3], speed, smokeClock; } TRAIL;
+typedef struct { int power, lifeTime, speed, owner, target, weapon; VEC at; int turn[3], turnRate, topSpeed, clock, smokeClock; VEC smokeAt, last; } TRAIL;
 typedef struct { VEC at; int pitch, bank, heading, speed, owner, power, gravity, vx, vy, vz, time; } BOMB;
 typedef struct { int time; VEC at; int model; } PUFF;
 /* A part of something that exploded */
@@ -246,7 +248,7 @@ void placeSounds(void);
 void stopGameSounds(void);
 void stopSong(void);
 void stopCd(void);
-void startCdTrack(int n);
+int startCdTrack(int);
 int findFreeVoice(void);
 extern int songAt, songRow, mixSpeed;
 
@@ -287,10 +289,20 @@ extern struct { short unused; unsigned short kind; char name[16]; } groundTypes[
 extern int groundTypeCount, textureTypes[], worldTop;
 
 /* state */
-extern char D_5b3a20[];
-extern char D_7b3550[];
-extern char enemyList[], beacons[], mines[], dynamicLights[], D_61d0c0[];
-extern int fuel, shieldPower, D_62d6e4, D_50e6fc, D_512724, D_654664, D_654668, D_654660, lightsOn, D_674d68, D_674d74, D_5c00d0, D_674d70, D_674d6c, D_505390, D_505394, cdAudioPlaying;
+extern int courseCount;
+enum { BURSTS = 50, SPARKS = 400 };
+
+typedef struct { int used; VEC at, speed; int time, life, color; } SPARK;
+/* hitsGround: the sparks go out where they touch the ground or a ceiling. bright: it lights its surroundings */
+typedef struct {
+    int unused;
+    VEC at;
+    int size, time, life, count, hitsGround, bright;
+    SPARK sparks[SPARKS];
+} BURST;
+extern BURST bursts[];
+extern char enemyList[], D_61d0c0[];
+extern int lampCount, fuel, shieldPower, D_62d6e4, trackedEnemy, D_512724, D_654664, D_654668, D_654660, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, lockSoundOn, lockSoundChannel, cdAudioPlaying;
 
 /* demo */
 extern char demoLevel[40];
@@ -300,10 +312,10 @@ extern int demoRecording, demoPlaying;
 extern char goalText[], previousMusic[20], weaponText[];
 extern int goalCount, currentGoal, goalDistance;
 extern PLACETOGO goals[];
-extern int allGoalsDone, D_667078;
+extern int allGoalsDone;
 typedef struct { int at[6], speed[6], known; BOX box; int shield, shieldTime; } REMOTE;
-typedef struct { int unknown0, unknown4, unknown8, unknownC, unknown10, unknown14; char pilot[20], name[20]; int unknown40[9], flags, unknown68[2]; } PLAYER;
-extern REMOTE remotes[8];
+typedef struct { int kind; char pilot[20], name[20]; int number, unknown30, unknown34, kills, deaths, version, team, ship, game; char level[20]; int flags, unused68, dead; } PLAYER;
+extern REMOTE remotes[9];
 extern PLAYER players[8];
 void startGoalQuakes(int goal);
 void sayFile(char *name);
@@ -351,7 +363,7 @@ extern unsigned char *soundBuffer;
 extern int freeMemory, svgaFlag, typingMessage, playerNumber, playerCount;
 
 /* dialogs */
-extern char openFileName[], saveFileName[];
+extern char resumeFileName[], saveFileName[];
 
 /* movie */
 extern int pictureShown, winGFlag, directDrawFlag;
@@ -414,15 +426,11 @@ void showGameOverPicture(void);
 void showWinner(void);
 int askRetryMission(void);
 void showLevelComplete(void);
-void showVictory(void);
 void waitSeconds(int seconds);
-void showLoadingLevel(void);
 void waitSecondsOrKey(int seconds);
 void fadeMusic(int from, int to, int time);
 void showIntro(void);
 void benchmark(void);
-void emptyBenchmark(void);
-void showTRILogo(void);
 void playIntroMovie(void);
 void endOfLogoFilms(void);
 void screenShot(void);
@@ -431,9 +439,6 @@ void showHelp(char *name, int pages, int page);
 void showOrderInfo(void);
 void showInstructions(void);
 void fadeInScreen(char *raw, char *act, int time);
-void showPublisherLogo(void);
-void hiJohn(void);
-void lowMemoryNoMusic(void);
 
 /* speech */
 void sayPhrase(int n, int wait);
@@ -483,10 +488,8 @@ void createBitmap(void);
 void openSoundOrFilm(void);
 void toggleFullScreenMode(void);
 int hasFocus(void);
-void showSplash(void);
 void AppExit(void);
 void textMode(char *s);
-void openDisplayDib(void);
 void setVideoMode(void);
 void quitWindow(void);
 void closeSplash(void);
@@ -504,8 +507,8 @@ void loadEnemyModels(void);
 void computeEnemySizes(void);
 void resetEnemy(ENEMY *e, int n);
 int cavernHeight(unsigned z, unsigned x);
-int fillPartHealth(int *health, int *model);
-void setPartHealth(int *health, int *model);
+int fillPartHealth(int *health, TEXTMODEL *model);
+void setPartHealth(int *health, TEXTMODEL *model);
 void drawEnemyParts(ENEMY *e);
 void loadEnemy(char *name);
 void saveEnemy(char *name);
@@ -520,9 +523,8 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n);
 VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n);
 void enemyShoots(ENEMY *e, ENEMYTYPE *t);
 void enemyShootsMissile(ENEMY *e, ENEMYTYPE *t);
-VEC partCorner(int *model, int n);
-void sub_424a80(void);
-void sub_498f50(void);
+VEC partCorner(TEXTMODEL *model, int n);
+void resetCavernHunt(void);
 void enemyShootsInTime(ENEMY *e, ENEMYTYPE *t, int distance);
 void attackRetreat(ENEMY *e, ENEMYTYPE *t);
 void logicTargeting(ENEMY *e, ENEMYTYPE *t);
@@ -583,7 +585,7 @@ extern ENEMY *lastHitEnemy;
 extern ENEMYTYPE *lastHitType;
 extern int missionLost, friendlyKills;
 int touchesParts(ENEMY *e, ENEMYTYPE *t, VEC *at, int power);
-int hitParts(VEC *at, ENEMY *e, int *m, int *model, int power);
+int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power);
 int touchesEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, int power);
 void damageEnemy(ENEMY *e, ENEMYTYPE *t, int power, int weapon, VEC at);
 int hitEnemiesWithShip();      /* ship.c calls it with an argument too many */
@@ -591,10 +593,10 @@ int hitCarriedEnemy(VEC *at, int power, int weapon);
 int isGroundKill(int logic);
 int isFlyingLogic(int logic);
 void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to);
-void sub_424e90(), sub_497be0(), explodeMissile(), sub_424eb0(), sub_4922a0(), sub_40bac0(), sub_40bae0();
-void sub_4944c0(ENEMY *e, ENEMYTYPE *t, int a, float b, float c, VEC *at, int d);
-int isGoalEnemy(), sub_424fc0();
-void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), sub_4210d0(), sub_496060(), sub_497050(), sub_4976d0(), sub_498190(), sub_4988e0(), sub_4999a0(), sub_499de0(), sub_499eb0();
+void sub_424e90(), logicCavernGuard(), explodeMissile(), sub_424eb0(), aimAhead(), sub_40bac0(), sub_40bae0();
+void steerEnemy(ENEMY *e, ENEMYTYPE *t, float a, float b, float c, VEC *at, int d);
+int isGoalEnemy(), findDecoy();
+void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicGuard(), logicBackAndRam(), logicKamikaze(), logicCavernHunt(), logicFloorHunt(), sub_499eb0();
 int hitEnemies(VEC *at, int power, int weapon);
 int addEnemy(ENEMY *e);
 
@@ -614,7 +616,7 @@ void setCamera(void);
 /* weapon */
 void initWeapons(void);
 void freeWeapons(void);
-void loadExplosionTextures(void);
+void loadWeaponPictures(void);
 SHOT *newLaser();
 void drawLaser(SHOT *s);
 void processLaser(void);
@@ -631,10 +633,10 @@ int tunnelShotLight(int n);
 int allShotLight(void);
 void fireStraight(int kind, int speed, int model);
 void newPlayerLaser(int kind, int speed, int model);
-void fireSpread(int kind, int speed, int model);
+void fireSpreads(int kind, int speed, int model);
 int isMissileTarget(int model);
 int nextMissileTarget(void);
-void fireMissile(int a, int b, int c);
+void fireMissile(int target, int power, int speed, int weapon, int turnRate);
 void fireAnnihilation(void);
 void fireWeapon(void);
 void nextWeapon(void);
@@ -665,9 +667,9 @@ void resetFog(void);
 void makeMixTable(char *name);
 void initLight(void);
 void freeLight(void);
-void sub_49cd30(void);
-void sub_49c7f0(void);
-void sub_49d1e0(void);
+void placeRain(void);
+void startSnow(void);
+void initLightning(void);
 void shutdownGame(void);
 
 /* ini */
@@ -726,7 +728,7 @@ int *drawFogTextureShadedFace(int *p);
 int *drawFogShadedFace(int *p);
 int *drawPerspectiveShadedFace(int *p);
 int *drawDepthOnlyFace(int *p);
-int *drawSmoothModel(int *p);
+int *drawSmoothModel(TEXTMODEL *p);
 int *subModel(int *p);
 int *setColor(int *p);
 int *doModel(int *p);
@@ -799,8 +801,8 @@ void showFloat(int n);
 void drawDebugInfo(int n);
 void displayMessage(char *s, int time);
 void drawMessage(char *s);
+void drawFrameOfLevel(void);
 void drawTimedMessage(void);
-void finishScore(void);
 void initViewMode(void);
 int playLevel(char *name);
 void setMissionLevels(void);
@@ -811,7 +813,6 @@ int selectMission(void);
 void playMission(void);
 void newGame(void);
 int writeSave(char *name, SAVE s);
-void writeGroundHeights(FILE *f);
 void readGroundHeights(FILE *f);
 void placeBoxQuakes(void);
 void playSavedGame(char *name);
@@ -826,11 +827,11 @@ void loadHighScoreList(void);
 void saveHighScoreList(void);
 void checkHighScore(void);
 void editLineTimed(char *s, int max, int x, int y, char *question);
-void askClear(void);
+void redrawCockpit(void);
 
 /* navtarg */
 extern int *compassModel, *mapShipModel, mapOn, bigRadar, colorBits, goalHeading, skyKind;
-extern int D_753cc0, D_6bdfa4;
+
 extern int radarX, radarY, radarWidth, radarHeight, mapRange, cavernX, cavernZ, cavernOpen;
 extern unsigned short wideColors[256];
 void drawNetRadar(void);
@@ -931,9 +932,9 @@ int setTexture3D();
 int textureChanged3D();
 int *setTex(int *p);
 int *loadTextModel(char *name);
-void freeTextModel(int *model);
-BOX measureTextModel(int *model);
-void loadTextModelTextures(int *model);
+void freeTextModel(TEXTMODEL *model);
+BOX measureTextModel(TEXTMODEL *model);
+void loadTextModelTextures(TEXTMODEL *model);
 void loadTexturesOfModel(int *model);
 void scaleTextureCorners(void);
 void setTextureDetail(int n);
@@ -996,7 +997,7 @@ void freeSample(void *data);
 int playSFXPan(char *name, int channel, VEC *at);
 int playSFXRepeat(char *name, int x, int y, int z, int volume, int from, int to);
 void emptySfx(void);
-void playSoundThen(char *name, int channel, VEC *at, void (*atEnd)());
+int playSoundThen(char *name, int channel, VEC *at, void (*atEnd)());
 int findVoice(int from, int channel);
 int findFreeVoice(void);
 void startAmbientSounds(void);
@@ -1078,7 +1079,7 @@ void lowerGround(void);
 void loadGround(char *heights, char *squares, char *name);
 void saveGround(char *heights, char *squares, char *name);
 void setSquareDetail(int x, int z, int a, int b, int c, int d, int e, int f);
-void setSquareTexture(int x, int z);
+void setSquareTexture(int texture);
 void placeObjects(int x, int z);
 void placeObjectsAbove(int x, int z);
 void drawSquareObjects(int x, int z);
@@ -1106,7 +1107,6 @@ VEC lastFreePoint(VEC *from, VEC *to);
 VEC getGridSquare(int x, int z);
 int computeGridX(unsigned x);
 int computeGridZ(unsigned z);
-void drawMapSquares(void);
 
 /* demo */
 void loadDemo(char *name);
@@ -1302,7 +1302,7 @@ void updateMenu(void);
 void showQuickHelp(void);
 void showColorWarning(void);
 int askMission(int count, char *missions[]);
-int askPilot(void);
+int askDifficulty(void);
 int askEndGame(void);
 void getWordsOfWisdom(void);
 int askRetry(void);

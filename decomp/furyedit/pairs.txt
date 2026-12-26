@@ -62,7 +62,7 @@
 44a410 4079e0   18   18 clearZbuffer
 44a470 407a30   44   44 clearDepthRectangle
 40bd90 407ab0    1    1 initEnemy
-4143a0 407ac0   77    1 blowUpEnemy
+40bda0 407ac0    1    1 killEnemy
 40bdb0 407ad0   23   23 freeEnemyModels
 40be00 407b10   73   73 loadEnemyModel
 40bf10 407bf0   29   29 loadEnemyModels
@@ -128,6 +128,7 @@
 413fb0 40e1a0  160  160 splitEnemy
 414280 40e3e0   19   19 dropToLegs
 4142d0 40e420   50   50 leavePowerUp
+4143a0 40e4c0   77   77 blowUpEnemy
 4144d0 40e5b0   40   40 throwEnemyPart
 414620 40e630  127  127 touchesEnemy
 4147e0 40e790   73   73 hitEnemies

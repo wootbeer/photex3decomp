@@ -25,7 +25,7 @@ int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
 {
-    double sinA, cosA, sinB, cosB, sinC, cosC, sinSin, cosCos, sinCos, cosSin;
+    double sinA, cosA, sinB, cosB, sinC, cosC;
     TEN out;
 
     sinA = sin(pitch * (PI / 32768.0));
@@ -34,18 +34,14 @@ TEN anglesToMatrix(int pitch, int bank, int heading)
     cosB = cos(bank * (PI / 32768.0));
     sinC = sin(heading * (PI / 32768.0));
     cosC = cos(heading * (PI / 32768.0));
-    sinSin = sinC * sinB;
-    cosCos = cosC * cosB;
-    out.m[0] = sinSin * sinA + cosCos;
-    sinCos = sinC * cosB;
-    cosSin = cosC * sinB;
-    out.m[1] = sinCos * sinA - cosSin;
+    out.m[0] = sinA * sinB * sinC + cosB * cosC;
+    out.m[1] = sinA * cosB * sinC - sinB * cosC;
     out.m[2] = sinC * cosA;
     out.m[3] = sinB * cosA;
     out.m[4] = cosB * cosA;
     out.m[5] = -sinA;
-    out.m[6] = cosSin * sinA - sinCos;
-    out.m[7] = cosCos * sinA + sinSin;
+    out.m[6] = sinA * sinB * cosC - cosB * sinC;
+    out.m[7] = sinA * cosB * cosC + sinB * sinC;
     out.m[8] = cosC * cosA;
     out.kind = 0;
     return out;
@@ -199,8 +195,8 @@ void steerShip(void)
         turnHeading = 0;
     } else {
         heading = fixMul(0x2492, rightHeld) - fixMul(0x2492, leftHeld);
-        pitch = fixMul(0x2492, upHeld) - fixMul(0x2492, downHeld);
         bank = fixMul(0x2492, rollRightHeld) - fixMul(0x2492, rollLeftHeld);
+        pitch = fixMul(0x2492, upHeld) - fixMul(0x2492, downHeld);
         if (mouseControl) {
             m = mouseMickeys();
             if (!mouseMotion) {

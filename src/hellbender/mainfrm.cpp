@@ -11,7 +11,7 @@ void displayMessage(char *text, int time);
 void toggleFullScreenMode(void);
 int playMovie(HWND window, int resume);
 void showCursorAgain(void);
-void replayMusic(void);
+void restartCdTrack(void);
 }
 
 /* Styles of the main window and of the area in it, with and without a border */
@@ -470,7 +470,7 @@ LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
         break;
     case MM_MCINOTIFY:
         if (wParam == MCI_NOTIFY_SUCCESSFUL)
-            replayMusic();
+            restartCdTrack();
         break;
     }
     return CMDIFrameWnd::WindowProc(message, wParam, lParam);

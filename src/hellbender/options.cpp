@@ -185,13 +185,12 @@ extern "C" void setDefaultButtons(int joystick, int *buttons)
     buttons[7] = 19;
     switch (joystick) {
     case 1:
+        buttons[0] = 1;
         if (joystickButtonCount <= 4) {
-            buttons[0] = 1;
             buttons[1] = 0;
             buttons[2] = 8;
             buttons[3] = 9;
         } else {
-            buttons[0] = 1;
             buttons[1] = 11;
             buttons[2] = 33;
             buttons[3] = 0;
@@ -202,29 +201,28 @@ extern "C" void setDefaultButtons(int joystick, int *buttons)
         }
         break;
     case 2:
+        buttons[0] = 1;
         buttons[1] = 0;
         buttons[2] = 8;
         buttons[3] = 9;
-        buttons[0] = 1;
         break;
     case 3:
     case 4:
         if (joystickButtonCount <= 4) {
+            buttons[0] = 1;
             buttons[1] = 0;
             buttons[2] = 33;
             buttons[3] = 34;
-            buttons[0] = 1;
-        } else {
-            buttons[1] = 0;
-            buttons[2] = 10;
-            buttons[3] = 11;
-            buttons[4] = 33;
-            buttons[5] = 34;
-            buttons[6] = 20;
-            buttons[7] = 19;
-            buttons[0] = 1;
+            return;
         }
-        break;
+        buttons[1] = 0;
+        buttons[2] = 10;
+        buttons[3] = 11;
+        buttons[4] = 33;
+        buttons[5] = 34;
+        buttons[6] = 20;
+        buttons[7] = 19;
+        buttons[0] = 1;
     }
 }
 

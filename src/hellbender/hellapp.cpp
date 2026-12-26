@@ -15,7 +15,7 @@ void playNetGame(void);
 void playLevel(char *name);
 void loadDemo(char *name);
 void playLevelMovie(void);
-void playStartFilm(void);
+void playStartScene(void);
 void sendToAll(void *message);
 int joinLobby(void);
 }
@@ -438,7 +438,7 @@ void CHellbenderApp::OnUpdateChaseFar(CCmdUI *item)
 void CHellbenderApp::showMissionFilm()
 {
     playLevelMovie();
-    playStartFilm();
+    playStartScene();
     redrawCockpit();
     startMusic();
 }

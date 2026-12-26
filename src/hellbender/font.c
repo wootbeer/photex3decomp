@@ -417,7 +417,9 @@ void drawLine(int x1, int y1, int x2, int y2)
 /* The colour of the palette nearest to this one */
 int nearestColor(int r, int g, int b, int from, int to)
 {
-    int i, dr, dg, db, d, best, min = 9999999;
+    int i, min, best, dr, dg, db, d;
+
+    min = 9999999;
 
     for (i = from; i <= to; i++) {
         dr = abs(r - currentPalette[i][0]);
@@ -513,7 +515,9 @@ void makeMixTable(void)
             mixedColors[i * 256 + j] = colorTable[r / 8][g / 8][b / 8];
         }
     translateMixTable();
-}void loadPalette(char *name)
+}
+
+void loadPalette(char *name)
 {
     FILE *f = openFile("art", name, "rb");
 
@@ -1108,7 +1112,7 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
     int dx = x2 - x1, dy = y2 - y1;
     int code1 = edgesPassed(x1, y1, left, top, right, bottom);
     int code2 = edgesPassed(x2, y2, left, top, right, bottom);
-    int n, code, x, y, seen;
+    int n, code, y, x, seen;
 
     for (n = 0; n < 8; n++) {
         if (!code1 && !code2) {

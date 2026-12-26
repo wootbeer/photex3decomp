@@ -175,7 +175,7 @@ void loadDataPicture(void)
     f = openFile("art", s, "rb");
     if (!f)
         fatalError("Cannot find data.raw!");
-    for (i = 0; i < screenHeight; i++) {
+    for (i = 0; screenHeight > i; i++) {
         p = rows[i];
         fread(p, screenWidth, 1, f);
         for (j = 0; j < screenWidth; j++)
@@ -279,9 +279,11 @@ void showHelpPage(char *name)
 
 void showHelp(char *name, int pages, int page)
 {
-    char s[80];
     int key, n;
+    int count;
+    char s[80];
 
+    count = pages;
     waitNoKey();
     n = page;
     do {
@@ -345,4 +347,9 @@ void lowMemoryNoMusic(void)
         flipFrame();
         getKey();
     }
+}
+
+void showGameOverPicture(void)
+{
+    clearKeyBuffer();
 }

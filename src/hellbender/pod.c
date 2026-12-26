@@ -34,7 +34,7 @@ void mountPod(char *name)
 
 void unmountPod(char *name)
 {
-    int i;
+    int i, n;
 
     for (i = 0; i < podCount; i++)
         if (strcmp(pods[i].name, name) == 0)
@@ -42,8 +42,8 @@ void unmountPod(char *name)
     if (i != podCount) {
         free(pods[i].files);
         pods[i].files = 0;
-        for (; i < podCount - 1; i++)
-            pods[i] = pods[i + 1];
+        for (n = i; n < podCount - 1; n++)
+            pods[n] = pods[n + 1];
         podCount--;
         forgetTextures();
     }
@@ -68,13 +68,15 @@ void killPod(void)
 /* Opens a file inside a volume */
 FILE *openPodFile(char *name, char *mode)
 {
-    int j;
-    FILE *f;
+    char *p;
     int found;
+    FILE *f;
+    int j;
     int i;
 
-    for (i = 0; i < strlen(name); i++)
-        name[i] = toupper(name[i]);
+    p = name;
+    for (i = 0; i < strlen(p); i++)
+        p[i] = toupper(p[i]);
     found = -1;
     for (j = 0; j < podCount; j++) {
         for (i = 0; i < pods[j].count; i++)
@@ -125,8 +127,8 @@ int podFileLength(char *name)
 /* Puts the names of all files with this ending into a list, each in size characters. Returns how many */
 int listPodFiles(char *ending, char *list, int most, int size)
 {
-    int i, j, k, n, count;
-    char s[32];
+    int i, j, k, n, count, m;
+    char s[12];
 
     count = 0;
     n = strlen(ending);
@@ -134,7 +136,8 @@ int listPodFiles(char *ending, char *list, int most, int size)
         ending[i] = toupper(ending[i]);
     for (j = 0; j < podCount; j++)
         for (k = 0; k < pods[j].count; k++) {
-            strcpy(s, pods[j].files[k].name + strlen(pods[j].files[k].name) - n);
+            m = strlen(pods[j].files[k].name);
+            strcpy(s, pods[j].files[k].name + m - n);
             if (strcmp(s, ending) == 0) {
                 count++;
                 if (count <= most)

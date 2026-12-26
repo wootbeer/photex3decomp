@@ -354,7 +354,7 @@ void CTRIApp::prepare()
     ::GetWindowRect(::GetDesktopWindow(), &rect);
     desktopWidth = rect.right - rect.left;
     makeSquares();
-    startTiming();
+    createFilmBitmap();
 }
 
 HWND CTRIApp::getViewWindow()
@@ -483,7 +483,7 @@ int CTRIApp::setUp()
         }
     }
     if (windowsVersion >= 0x350) {
-        soundThreadHandle = ::CreateThread(0, 0, musicThread, 0, 0, &id);
+        soundThreadHandle = ::CreateThread(0, 0, (LPTHREAD_START_ROUTINE)musicThread, 0, 0, &id);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
         ::SetThreadPriority(m_hThread, THREAD_PRIORITY_ABOVE_NORMAL);
     }
@@ -516,7 +516,7 @@ BOOL CTRIApp::PumpMessage()
             ::DispatchMessage(&m_msgCur);
         }
     }
-    updateTime();
+    updateFilm();
     if (quitFlag && !levelRunning) {
         if (m_pMainWnd)
             m_pMainWnd->SendMessage(WM_CLOSE);
@@ -899,7 +899,7 @@ BOOL CTRIApp::OnIdle(LONG count)
         keys[32] = 0;
         m_pMainWnd->PostMessage(2027);
     }
-    updateTime();
+    updateFilm();
     if (ready && appActive && showDemoFlag) {
         time = getTime();
         if (!idleTime)

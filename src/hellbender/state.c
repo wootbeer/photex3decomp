@@ -1,7 +1,9 @@
 #include <windows.h>
 #include "game.h"
 
-extern char groundQuakes[], boxQuakes[];
+extern char lamps[], courses[];
+
+extern char groundQuakes[], boxQuakes[], beacons[], mines[];
 
 int stateCount;
 /* What a saved game holds: every variable that has to be in it is registered here */
@@ -63,16 +65,16 @@ void initSaveGame(void)
     registerState(&levelNumber, 4);
     registerState(&invisibleTime, 4);
     registerState(&invincibleTime, 4);
-    registerState(dynamicLights, 40000);
-    registerState(D_5b3a20, 36240);
+    registerState(lamps, 40000);
+    registerState(courses, 36240);
     registerState(beacons, 4800);
     registerState(mines, 4800);
-    registerState(D_7b3550, 802000);
+    registerState(bursts, 802000);
     registerState(&fuel, 4);
     registerState(&energy, 4);
     registerState(&shieldPower, 4);
     registerState(&D_62d6e4, 4);
-    registerState(&D_50e6fc, 4);
+    registerState(&trackedEnemy, 4);
     registerState(&superWeaponPieces, 4);
     registerState(&D_512724, 4);
     registerState(D_61d0c0, 16384);
@@ -80,17 +82,17 @@ void initSaveGame(void)
     registerState(&D_654668, 4);
     registerState(&D_654660, 4);
     registerState(&lightsOn, 4);
-    registerState(&D_674d68, 4);
-    registerState(&D_674d74, 4);
-    registerState(&D_5c00d0, 4);
-    registerState(&D_674d70, 4);
-    registerState(&D_674d6c, 4);
+    registerState(&messagesShown, 4);
+    registerState(&displayTime, 4);
+    registerState(&keptAmbient, 4);
+    registerState(&lineTime, 4);
+    registerState(&newGameStarted, 4);
     registerState(groundQuakes, 36000);
     registerState(boxQuakes, 46000);
     registerState(&goalCount, 4);
     registerState(goals, 12800);
-    registerState(&D_505390, 4);
-    registerState(&D_505394, 4);
+    registerState(&lockSoundOn, 4);
+    registerState(&lockSoundChannel, 4);
 }
 
 void killSaveGame(void)
@@ -100,8 +102,10 @@ void killSaveGame(void)
 /* What the quakes change: the heights of the ground and of the caverns */
 void saveGroundHeights(HANDLE f)
 {
-    int i, j, n;
+    int n, i, j;
+    HANDLE file;
 
+    file = f;
     for (i = 0; i < 128; i++)
         for (j = 0; j < 128; j++)
             WriteFile(f, &groundSquares[j][i].height, 2, &n, 0);
@@ -175,4 +179,48 @@ int writeSave(char *name, SAVE s)
     }
     CloseHandle(f);
     return 1;
+}
+
+/* The same as saveGroundHeights, for a FILE. Nothing calls it */
+void writeGroundHeights(FILE *f)
+{
+    FILE *file;
+    int i, j;
+
+    file = f;
+    for (i = 0; i < 128; i++) {
+        for (j = 0; j < 128; j++)
+            if (fwrite(&groundSquares[j][i].height, 1, 2, f) != 2)
+                return;
+        fflush(f);
+    }
+    for (i = 0; i < 128; i++) {
+        for (j = 0; j < 128; j++)
+            if (fwrite(&cavernSquares[j][i].floor, 1, 2, f) != 2)
+                return;
+        fflush(f);
+    }
+    for (i = 0; i < 128; i++) {
+        for (j = 0; j < 128; j++)
+            if (fwrite(&cavernSquares[j][i].ceiling, 1, 2, f) != 2)
+                return;
+        fflush(f);
+    }
+}
+
+void readGroundHeights(FILE *f)
+{
+    FILE *file;
+    int j, i;
+
+    file = f;
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            fread(&groundSquares[j][i].height, 1, 2, f);
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            fread(&cavernSquares[j][i].floor, 1, 2, f);
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            fread(&cavernSquares[j][i].ceiling, 1, 2, f);
 }

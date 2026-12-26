@@ -84,17 +84,25 @@ int skyFog(int x, int y, int z)
 
 void setSkyFog(int x, int z)
 {
-    int x1, z1, x2, z2, y;
+    int px, py, pz, fog;
 
-    x1 = x << 23;
-    y = skyHeight;
-    z1 = z << 23;
-    vertices[0].fog = skyFog(x1, y, z1);
-    x2 = x + 1 << 23;
-    vertices[1].fog = skyFog(x2, y, z1);
-    z2 = z + 1 << 23;
-    vertices[2].fog = skyFog(x2, y, z2);
-    vertices[3].fog = skyFog(x1, y, z2);
+    px = x << 23;
+    py = skyHeight;
+    pz = z << 23;
+    fog = skyFog(px, py, pz);
+    vertices[0].fog = fog;
+    px = x + 1 << 23;
+    pz = z << 23;
+    fog = skyFog(px, py, pz);
+    vertices[1].fog = fog;
+    px = x + 1 << 23;
+    pz = z + 1 << 23;
+    fog = skyFog(px, py, pz);
+    vertices[2].fog = fog;
+    px = x << 23;
+    pz = z + 1 << 23;
+    fog = skyFog(px, py, pz);
+    vertices[3].fog = fog;
 }
 
 /* The clouds as 9 x 9 squares, each as large as 16 x 16 of the ground */
@@ -369,9 +377,9 @@ void drawPlainSky(void)
     camera.at.y = 0;
     camera.at.z = eyeZ;
     setPlace(&camera);
-    viewX = 0;
-    viewY = 0;
     viewZ = 0;
+    viewY = 0;
+    viewX = 0;
     pushTurnedMatrix(0, 0, cameraHeading, 0, 0, 0);
     p.x = 0x1fffff;
     p.y = 0;
@@ -504,17 +512,17 @@ void drawSomeStars(void)
 
 void drawAllStars(void)
 {
-    int i, x, y, z, vx, vy, vz, oldX, oldY, oldZ;
     VEC *p;
+    int vy, i, x, y, z, vx, vz, oldX, oldY, oldZ;
 
     relockFrame();
     oldX = viewX;
     oldY = viewY;
     oldZ = viewZ;
-    p = stars;
     viewX = 0;
-    viewY = 0;
     viewZ = 0;
+    p = stars;
+    viewY = 0;
     for (i = 0; i < 2000; i++) {
         x = p->x - viewX;
         y = p->y - viewY;

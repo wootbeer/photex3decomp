@@ -280,7 +280,7 @@ void hitBoxQuake(int z, int x, int y, int weapon)
 /* The same for the ground */
 void hitGroundQuake(int z, int x, int y, int weapon)
 {
-    int i, squareX, squareZ, height, level, inside, inX, inZ;
+    int inside, level, inX, squareX, squareZ, i, inZ, height;
 
     squareX = computeGridX(x);
     squareZ = computeGridZ(z);
@@ -296,14 +296,14 @@ void hitGroundQuake(int z, int x, int y, int weapon)
         } else
             level = 1;
         inside = 0;
-        if (q->x2 >= q->x1 && q->z2 >= q->z1) {
+        if (q->x2 >= q->x1 && q->z1 <= q->z2) {
             if (squareX >= q->x1 && squareX <= q->x2 && squareZ >= q->z1 && squareZ <= q->z2 && q->level == level)
                 inside = 1;
         } else {
             inX = 0;
             inZ = 0;
             if (q->x2 < q->x1) {
-                if (squareX >= q->x1 || squareX <= q->x2)
+                if (squareX >= q->x1 || q->x2 >= squareX)
                     inX = 1;
             } else if (squareX >= q->x1 && squareX <= q->x2)
                 inX = 1;
@@ -407,10 +407,12 @@ void startGoalQuakes(int goal)
 /* The boxes that wait for another one, or for the quake with this number; the last of them */
 BOXQUAKE *startNextBoxes(int z, int x, int level, int id)
 {
-    BOXQUAKE *last = 0;
+    BOXQUAKE *last;
     int i;
 
-    for (i = 0; i < boxQuakeCount; i++) {
+    last = 0;
+
+    for (i = 0; boxQuakeCount > i; i++) {
         BOXQUAKE *q = &boxQuakes[i];
 
         if (!q->state && q->trigger == BY_BOX) {
@@ -432,10 +434,12 @@ BOXQUAKE *startNextBoxes(int z, int x, int level, int id)
 
 void startNextGround(int z, int x, int level, int id)
 {
-    GROUNDQUAKE *last = 0;
+    GROUNDQUAKE *last;
     int i;
 
-    for (i = 0; i < groundQuakeCount; i++) {
+    last = 0;
+
+    for (i = 0; groundQuakeCount > i; i++) {
         GROUNDQUAKE *q = &groundQuakes[i];
 
         if (!q->state && q->trigger == BY_BOX) {
@@ -497,10 +501,10 @@ int boxStep(BOXQUAKE *q, BOXSQUARE *box)
 
 void processBoxQuake(BOXQUAKE *q)
 {
-    VEC at;
-    int bottom, top, n, i;
     BOXSQUARE *box;
+    VEC at;
     BOXQUAKE *next;
+    int bottom, top, n, i;
 
     box = BOX_OF(q);
     at.x = q->x << 19;
@@ -538,8 +542,8 @@ void processBoxQuake(BOXQUAKE *q)
             }
         }
         top += n;
-        box->top = top;
         bottom += n;
+        box->top = top;
         box->bottom = bottom;
         q->bottom = bottom;
         q->top = top;
@@ -577,8 +581,9 @@ void processBoxQuake(BOXQUAKE *q)
             }
         }
         bottom -= n;
+        top = top - n;
         box->bottom = bottom;
-        top -= n;
+        q->bottom = bottom;
         box->top = top;
         q->bottom = bottom;
         q->top = top;
@@ -696,10 +701,11 @@ int groundTilt(GROUNDQUAKE *q)
 /* A square of a quake of the third kind: it starts where the ship is, and each square moves alone */
 void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
 {
+    int shipZ, n, height, shipX, level, shipLevel;
     VEC at;
-    int shipX, shipZ, shipLevel, height, level, n;
 
     at.x = x << 19;
+    at.y = 0;
     at.z = z << 19;
     at.y = 0;
     shipX = computeGridX(ship.at.x);

@@ -158,3 +158,17 @@ void setCamera(void)
 void drawTunnelExit(void)
 {
 }
+
+/* The view that is made of only the cockpit's windscreen is wider */
+void setViewZoom(void)
+{
+    if (!chaseView && cockpitMode == 2) {
+        boomZoom = 0xf000;
+        zoom = 0xc000;
+    } else {
+        boomZoom = 0x10000;
+        zoom = 0x10000;
+    }
+    resizeWindow();
+    redrawCockpit();
+}

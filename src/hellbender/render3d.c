@@ -230,8 +230,8 @@ int *drawTextureShadedFace(int *p)
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
 int *subModel(int *p)
 {
-    int sinP, cosP, sinB, cosB, sinH, cosH, old00, old01, old02, old10, old11, old12, old20, old21, old22;
-    int r00, r10, r20, r01, r11, r21, r02, r12, r22, oldX, oldY, oldZ, oldA, oldB, oldC, x, y, z;
+    int sinH, cosP, old00, sinB, cosB, sinP, cosH, old02, old01, old20, old10, old11, old12, old22, old21;
+    int r00, r10, r20, r01, r21, r02, r12, r22, oldX, oldY, r11, oldZ, oldA, oldB, oldC, x, y, z;
 
     oldX = viewX;
     oldY = viewY;
@@ -500,9 +500,11 @@ void setFaceDepth(int *p)
 
 int compareDepths(WAITING **a, WAITING **b)
 {
-    if ((*a)->depth < (*b)->depth)
+    int d = (*b)->depth;
+
+    if ((*a)->depth < d)
         return 1;
-    if ((*a)->depth == (*b)->depth)
+    if ((*a)->depth == d)
         return 0;
     return -1;
 }

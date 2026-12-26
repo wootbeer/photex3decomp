@@ -31,7 +31,7 @@ int startNet()
     theGame->clearPlayers();
     netEvent = CreateEvent(0, 0, 0, 0);
     netGameName[0] = 0;
-    packet = (char *)malloc(PACKET_SIZE);
+    receivedData = (char *)malloc(PACKET_SIZE);
     for (i = 0; i < 8; i++) {
         playerIds[i].id = 0;
         playerIds[i].number = -1;
@@ -43,9 +43,9 @@ int startNet()
 
 void stopNet()
 {
-    if (packet) {
-        free(packet);
-        packet = 0;
+    if (receivedData) {
+        free(receivedData);
+        receivedData = 0;
     }
     stopDirectPlayLibrary();
 }
@@ -118,31 +118,31 @@ int readNetPacket()
     if (WaitForSingleObject(netEvent, 0) != WAIT_TIMEOUT) {
         good = 1;
         size = PACKET_SIZE;
-        error = joinedGame->Receive(&from, &ownId, DPRECEIVE_TOPLAYER, packet, &size);
+        error = joinedGame->Receive(&from, &ownId, DPRECEIVE_TOPLAYER, receivedData, &size);
         if (error == DPERR_NOMESSAGES)
             return 0;
         wsprintf(line, "ReadPacket:Receive:%d:[%d]", size, error);
         reportDirectPlayError(error, line);
         if (from == ownId)
             return 0;
-        packetSize = size;
+        receivedLength = size;
         if (from) {
-            packetSender = findPlayer(from);
-            length = packetSize - 4;
-            sum = *(int *)(packet + length);
-            if (sum != checksum(packet, length)) {
+            packetFrom = findPlayer(from);
+            length = receivedLength - 4;
+            sum = *(int *)(receivedData + length);
+            if (sum != checksum(receivedData, length)) {
                 packetBad = 1;
                 good = 1;
             }
-            packetSize = length;
+            receivedLength = length;
         } else {
-            switch (*(int *)packet) {
+            switch (*(int *)receivedData) {
             case DPSYS_ADDPLAYER:
-                if (((int *)packet)[1])
-                    addNetPlayer(((DPID *)packet)[2], packet + 64, packet + 12);
+                if (((int *)receivedData)[1])
+                    addNetPlayer(((DPID *)receivedData)[2], receivedData + 64, receivedData + 12);
                 return 0;
             case DPSYS_DELETEPLAYER:
-                gone = (DPID *)packet + 1;
+                gone = (DPID *)receivedData + 1;
                 joinedGame->DestroyPlayer(*gone);
                 theGame->v87(*gone);
                 return 0;

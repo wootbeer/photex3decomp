@@ -13,7 +13,7 @@ typedef struct { int at[6], speed[6], known; BOX box; int shield, shieldTime; } 
 extern "C" {
 extern NETPLAYER players[8];
 extern REMOTE remotes[8];
-extern int fromTitle, lobbyKind, playerCount, playerNumber, difficulty, missionCount, positionClock, shield;
+extern int fromTitle, lobbyKind, playerCount, playerNumber, difficulty, missionCount, infoClock, shield;
 extern int joystickActive, throttleMin, throttleMax, xStickMin, xStickMax, yStickMin, yStickMax, buttonFunction0[8];
 extern int formShown;
 extern CPicturePalette *formColors;
@@ -21,15 +21,15 @@ extern char *missionChoices[], callsign[], netGameName[], netLevelName[], netAdd
 extern char planetNames[8][80];
 extern int zoom, lightX, lightY, lightZ, viewA, viewB, viewC, eyeX, eyeY, eyeZ;
 extern int *playerModels[], chosenShip, chosenShipAngle, chosenShipTime;
-extern int viewStretched, viewWidth, viewHeight;
+extern int viewStretched, windowWidth, windowHeight;
 void freeNotebookStick(void);
 void findJoystickCalls(void);
 void setDefaultButtons(int joystick, int *buttons);
 void processPacket(void);
 void measureFrameTime(void);
 void sendToAll(void *message);
-void sendOwnPlayer(void);
-char *readOwnPacket(void);
+void sendPlayerInfo(void);
+char *nextDialogPacket(void);
 void clearWindow(int color);
 void setCameraMatrix(int pitch, int bank, int heading);
 BOX computeModelSize(int *model);
@@ -43,7 +43,7 @@ void drawModel(int *model);
 int shipX, shipY, shipZ, shipPitch, shipBank, shipHeading;
 int turnsUp, turnsDown, turnsLeft, turnsRight, banksLeft, banksRight, zoomsOut, zoomsIn, shipTurns;
 int drawingShip = 0, chosenLevel = 0;
-int listedPlayers, shipTaken, shipSteps;
+int listedPlayers, sendInfoFlag, shipSteps;
 char playerTexts[8][41], chatText[256], levelFiles[8][80];
 char endPacket1[5], endPacket2[5];
 char *shipNames[] = {
@@ -51,14 +51,14 @@ char *shipNames[] = {
 };
 }
 
-int askMission()
+extern "C" int askMission()
 {
     CMissionDialog dialog(0);
 
     return dialog.DoModal();
 }
 
-int askDifficulty()
+extern "C" int askDifficulty()
 {
     int answer;
 
@@ -101,12 +101,12 @@ void checkJoystick()
         freeNotebookStick();
         findJoystickCalls();
     }
-    if (joystickActive >= 3 && throttleMax == throttleMin) {
+    if (joystickActive >= 3 && throttleMin == throttleMax) {
         joystickActive = 2;
         MessageBox(window, "Cannot detect throttle.  Turning throttle off. Try again and click Calibrate after selecting "
             "Joystick with Throttle.", programName, MB_ICONEXCLAMATION);
     }
-    if (joystickActive && (xStickMax == xStickMin || yStickMin == yStickMax)) {
+    if (joystickActive && (xStickMax == xStickMin || yStickMax == yStickMin)) {
         joystickActive = 0;
         MessageBox(window, "Cannot detect joystick, setting keyboard control. Try again and click Calibrate after "
             "selecting Joystick.", programName, MB_ICONEXCLAMATION);
@@ -336,21 +336,21 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     shownHeight = rect.bottom - rect.top;
     viewStretched = shownWidth == 320 && shownHeight == 200 ? 0 : 1;
     if (windowsVersion != 0x300) {
-        viewWidth = shownWidth;
-        viewHeight = shownHeight;
+        windowWidth = shownWidth;
+        windowHeight = shownHeight;
         if (!viewStretched)
-            BitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, SRCCOPY);
+            BitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, SRCCOPY);
         else {
             SetStretchBltMode(to, COLORONCOLOR);
-            StretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, 320, 200, SRCCOPY);
+            StretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, 320, 200, SRCCOPY);
         }
     } else {
-        viewWidth = shownWidth;
-        viewHeight = shownHeight;
+        windowWidth = shownWidth;
+        windowHeight = shownHeight;
         if (!viewStretched)
-            lpfnWinGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
+            lpfnWinGBitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0);
         else
-            lpfnWinGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, 320, 200);
+            lpfnWinGStretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, 320, 200);
     }
     dc->SelectPalette(before, FALSE);
     setScreenSize(width, height);
@@ -529,7 +529,7 @@ void CShipDialog::OnTimer(UINT id)
         for (i = 0; i < playerCount; i++) {
             wsprintf(line, "%s:", players[i].callsign);
             list.AddString(line);
-            if (playerNumber == i && shipTaken && players[i].number < 0) {
+            if (playerNumber == i && sendInfoFlag && players[i].number < 0) {
                 wsprintf(line, "  %s", shipNames[players[i].counts[NET_SHIP]]);
                 list.AddString(line);
             } else if (players[i].number >= 0) {
@@ -577,8 +577,8 @@ BOOL CShipDialog::OnInitDialog()
     CUIDialog::OnInitDialog();
     shipSteps = 0;
     playerCount = listedPlayers;
-    shipTaken = 0;
-    positionClock = 0;
+    sendInfoFlag = 0;
+    infoClock = 0;
     for (i = 0; i < playerCount; i++)
         players[i].number = -1;
     chosenShip = 0;
@@ -592,11 +592,11 @@ BOOL CShipDialog::OnInitDialog()
 
 void CShipDialog::OnTake()
 {
-    shipTaken = 1;
+    sendInfoFlag = 1;
     take.EnableWindow(0);
     remotes[playerNumber].shield = 65536;
     players[playerNumber].counts[NET_SHIP] = chosenShip;
-    sendOwnPlayer();
+    sendPlayerInfo();
 }
 
 /* Who presses the eighth, the eighth, the fourth and the fifth button gets the ninth ship */
@@ -666,9 +666,9 @@ void CShipDialog::OnCancel()
         message = MESSAGE_CANCELLED;
         sendToAll(&message);
     } else {
-        shipTaken = 1;
+        sendInfoFlag = 1;
         remotes[playerNumber].shield = 0;
-        sendOwnPlayer();
+        sendPlayerInfo();
     }
     if (joinedGame) {
         joinedGame->DestroyPlayer(ownId);
@@ -1241,20 +1241,20 @@ void CGatherDialog::OnTimer(UINT id)
         else
             start.EnableWindow(1);
         for (i = 0; i < listedPlayers * 2; i++) {
-            if (!readOwnPacket())
+            if (!nextDialogPacket())
                 break;
             if (packetBad)
                 continue;
             if (joiningGame) {
-                if (*(int *)packet == MESSAGE_START) {
+                if (*(int *)receivedData == MESSAGE_START) {
                     listedPlayers = 0;
                     playerNumber = -1;
                     for (j = 0; j < 8; j++) {
-                        if (((int *)packet)[1 + j] < 0)
+                        if (((int *)receivedData)[1 + j] < 0)
                             break;
                         playerIds[j].number = j;
-                        playerIds[j].id = ((DPID *)packet)[1 + j];
-                        if (((DPID *)packet)[1 + j] == ownId)
+                        playerIds[j].id = ((DPID *)receivedData)[1 + j];
+                        if (((DPID *)receivedData)[1 + j] == ownId)
                             playerNumber = j;
                         listedPlayers++;
                     }
@@ -1265,15 +1265,15 @@ void CGatherDialog::OnTimer(UINT id)
                     OnStart();
                     return;
                 }
-                if (packet[0] == 0 && packet[1] == 'B' && packet[2] == 'A' && packet[3] == 'K' && packet[4] == 0) {
+                if (receivedData[0] == 0 && receivedData[1] == 'B' && receivedData[2] == 'A' && receivedData[3] == 'K' && receivedData[4] == 0) {
                     ::MessageBox(::window, "The game was terminated by the host", programName, MB_ICONEXCLAMATION);
                     OnBack();
                     return;
                 }
-                if (*(int *)packet == MESSAGE_PLAYERS_WANTED)
-                    playersWanted = ((int *)packet)[1];
+                if (*(int *)receivedData == MESSAGE_PLAYERS_WANTED)
+                    playersWanted = ((int *)receivedData)[1];
             }
-            strncpy(playerTexts[packetSender], packet + 4, 41);
+            strncpy(playerTexts[packetFrom], receivedData + 4, 41);
         }
         text = chatText;
         typed.GetWindowText(chatText, 255);

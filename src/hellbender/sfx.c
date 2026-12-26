@@ -28,9 +28,7 @@ int loadSample(char *name)
 
     struct { char wave[8]; int size; } head;
     struct { int id, size; } riff, data;
-#pragma pack(1)
-    struct { short tag, channels; int rate, bytes; short align; int bits; char more[10]; } format;
-#pragma pack()
+    struct { short tag, channels; int rate, bytes; short align; int bits; char more[8]; } format;    /* bits lies two bytes further on than in the file: the original's slip */
 
     n = findSample(name);
     if (n != -1)
@@ -209,13 +207,14 @@ void emptySfx(void)
 {
 }
 
-void playSoundThen(char *name, int channel, VEC *at, void (*atEnd)())
+int playSoundThen(char *name, int channel, VEC *at, void (*atEnd)())
 {
     int i;
 
     i = playSFXPan(name, channel, at);
     if (i >= 0)
         sfxVoices[i].atEnd = atEnd;
+    return i;
 }
 
 /* The next voice that plays on a channel, or -1 */
@@ -295,4 +294,9 @@ void startAmbientSounds(void)
             }
         }
     }
+}
+
+void stopAmbientSounds(void)
+{
+    ambientSoundCount = 0;
 }

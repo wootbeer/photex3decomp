@@ -148,57 +148,57 @@
 4768a0 drawLaser
 
 # Functions that are also in the other games, found by the strings they use. The names are the same as there.
-404f60 loadEnemy # fury3 40c2b0, tv 230a0
-405c80 saveEnemy # fury3 40cc50, tv 238c0
-406160 saveEnemyState # tv 23c90
-4061e0 loadEnemyState # tv 23d00
-40a700 logicFactoryNome # fury3 412400, tv 27470
-40e3e0 processCheatCodes # fury3 43bc10, tv 10d30
-425110 joystickCalibrate # fury3 420900, tv 33580
-426320 writePcx # fury3 44ab10, tv 503a0
-426540 loadPowerUp # fury3 4454b0, tv 3fb60
-426630 savePowerUp # fury3 4455d0, tv 3fcc0
-42b880 popMatrix # fury3 4327e0, tv 1da00
-44ba00 readLevel # fury3 4425c0, tv 32d20
-44c830 writeLevel # fury3 442cf0, tv 331f0
-44cc00 loadDemo # fury3 440aa0, tv 418f0
-44cd70 saveDemo # fury3 440c60, tv 41a70
-44d180 playDemo # fury3 441090, tv 41eb0
-44e5e0 drawNavCode # tv 2fcb0
-44f770 loadSky # fury3 41c100, tv 17be0
-451840 loadMod # fury3 42b240, tv 1fd00
-451e30 playModRow # fury3 42b7a0, tv 20280
-456490 badOp # fury3 41dca0, tv 157a0
-45cce0 randomTunnel # fury3 434bd0, tv 342f0
-45d050 readTunnel # fury3 435020, tv 34770
-45d360 saveTunnel # fury3 4353e0, tv 34c70
-45f860 drawElectricField # fury3 4380a0, tv 37260
-463490 initShip # fury3 42e400, tv 11810
-470b80 initNav # fury3 441400, tv 3ea50
-4719d0 nextGoal # fury3 441c40, tv 3f230
-471df0 processNav # fury3 441dd0, tv 3f350
-473d30 loadModel # fury3 408160, tv 40440
-473ee0 computeModelSize # fury3 408320, tv 405b0
-474360 modelStructSize # fury3 408860, tv 40a10
-4745b0 loadPartialModel # fury3 408ac0, tv 40b70
-474a20 initMap # fury3 428c00, tv 29ed0
-476440 initWeapons # fury3 416080, tv 18dc0
-47d520 fireWeapon # fury3 419270, tv 1b6d0
-47ff40 setCamera # fury3 415480, tv 17980
-480d00 drawDebugInfo # fury3 424930, tv 2ca40
-4813e0 playLevel # tv 2cdd0
-482b80 selectSaveGameSlot # fury3 425e70, tv 2dbe0
-482fc0 selectMission # fury3 4263b0, tv 2e060
-483740 askRestoreGame # fury3 426ab0, tv 2e800
-483870 editDescription # fury3 426ce0, tv 2e950
-483dd0 loadHighScoreList # fury3 4270e0, tv 2ee70
-49a1a0 showEpilogue # fury3 421110, tv 2b0c0
-49a250 showWinner # fury3 4212b0, tv 2b1f0
-49a2e0 askRetryMission # fury3 421360, tv 2b280
-49a3f0 showLevelComplete # fury3 4214b0, tv 2b360
-49a730 playIntroMovie # fury3 4221c0, tv 2bd00
-49aa90 showOrderInfo # fury3 422490, tv 2c520
-49af80 lowMemoryNoMusic # fury3 4225a0, tv 2c810
+404f60 loadEnemy # fury3 40c2b0, tv 230a0  # fury3 40c2b0, tv 230a0
+405c80 saveEnemy # fury3 40cc50, tv 238c0  # fury3 40cc50, tv 238c0
+406160 saveEnemyState # tv 23c90  # tv 23c90
+4061e0 loadEnemyState # tv 23d00  # tv 23d00
+40a700 logicFactoryNome # fury3 412400, tv 27470  # fury3 412400, tv 27470
+40e3e0 processCheatCodes # fury3 43bc10, tv 10d30  # fury3 43bc10, tv 10d30
+425110 joystickCalibrate # fury3 420900, tv 33580  # fury3 420900, tv 33580
+426320 writePcx # fury3 44ab10, tv 503a0  # fury3 44ab10, tv 503a0
+426540 loadPowerUp # fury3 4454b0, tv 3fb60  # fury3 4454b0, tv 3fb60
+426630 savePowerUp # fury3 4455d0, tv 3fcc0  # fury3 4455d0, tv 3fcc0
+42b880 popMatrix # fury3 4327e0, tv 1da00  # fury3 4327e0, tv 1da00
+44ba00 readLevel # fury3 4425c0, tv 32d20  # fury3 4425c0, tv 32d20
+44c830 writeLevel # fury3 442cf0, tv 331f0  # fury3 442cf0, tv 331f0
+44cc00 loadDemo # fury3 440aa0, tv 418f0  # fury3 440aa0, tv 418f0
+44cd70 saveDemo # fury3 440c60, tv 41a70  # fury3 440c60, tv 41a70
+44d180 playDemo # fury3 441090, tv 41eb0  # fury3 441090, tv 41eb0
+44e5e0 drawNavCode # tv 2fcb0  # tv 2fcb0
+44f770 loadSky # fury3 41c100, tv 17be0  # fury3 41c100, tv 17be0
+451840 loadMod # fury3 42b240, tv 1fd00  # fury3 42b240, tv 1fd00
+451e30 playModRow # fury3 42b7a0, tv 20280  # fury3 42b7a0, tv 20280
+456490 badOp # fury3 41dca0, tv 157a0  # fury3 41dca0, tv 157a0
+45cce0 randomTunnel # fury3 434bd0, tv 342f0  # fury3 434bd0, tv 342f0
+45d050 readTunnel # fury3 435020, tv 34770  # fury3 435020, tv 34770
+45d360 saveTunnel # fury3 4353e0, tv 34c70  # fury3 4353e0, tv 34c70
+45f860 drawElectricField # fury3 4380a0, tv 37260  # fury3 4380a0, tv 37260
+463490 initShip # fury3 42e400, tv 11810  # fury3 42e400, tv 11810
+470b80 initNav # fury3 441400, tv 3ea50  # fury3 441400, tv 3ea50
+4719d0 nextGoal # fury3 441c40, tv 3f230  # fury3 441c40, tv 3f230
+471df0 processNav # fury3 441dd0, tv 3f350  # fury3 441dd0, tv 3f350
+473d30 loadModel # fury3 408160, tv 40440  # fury3 408160, tv 40440
+473ee0 computeModelSize # fury3 408320, tv 405b0  # fury3 408320, tv 405b0
+474360 modelStructSize # fury3 408860, tv 40a10  # fury3 408860, tv 40a10
+4745b0 loadPartialModel # fury3 408ac0, tv 40b70  # fury3 408ac0, tv 40b70
+474a20 initMap # fury3 428c00, tv 29ed0  # fury3 428c00, tv 29ed0
+476440 initWeapons # fury3 416080, tv 18dc0  # fury3 416080, tv 18dc0
+47d520 fireWeapon # fury3 419270, tv 1b6d0  # fury3 419270, tv 1b6d0
+47ff40 setCamera # fury3 415480, tv 17980  # fury3 415480, tv 17980
+480d00 drawDebugInfo # fury3 424930, tv 2ca40  # fury3 424930, tv 2ca40
+4813e0 playLevel # tv 2cdd0  # tv 2cdd0
+482b80 selectSaveGameSlot # fury3 425e70, tv 2dbe0  # fury3 425e70, tv 2dbe0
+482fc0 selectMission # fury3 4263b0, tv 2e060  # fury3 4263b0, tv 2e060
+483740 askRestoreGame # fury3 426ab0, tv 2e800  # fury3 426ab0, tv 2e800
+483870 editDescription # fury3 426ce0, tv 2e950  # fury3 426ce0, tv 2e950
+483dd0 loadHighScoreList # fury3 4270e0, tv 2ee70  # fury3 4270e0, tv 2ee70
+49a1a0 showEpilogue # fury3 421110, tv 2b0c0  # fury3 421110, tv 2b0c0
+49a250 showWinner # fury3 4212b0, tv 2b1f0  # fury3 4212b0, tv 2b1f0
+49a2e0 askRetryMission # fury3 421360, tv 2b280  # fury3 421360, tv 2b280
+49a3f0 showLevelComplete # fury3 4214b0, tv 2b360  # fury3 4214b0, tv 2b360
+49a730 playIntroMovie # fury3 4221c0, tv 2bd00  # fury3 4221c0, tv 2bd00
+49aa90 showOrderInfo # fury3 422490, tv 2c520  # fury3 422490, tv 2c520
+49af80 lowMemoryNoMusic # fury3 4225a0, tv 2c810  # fury3 4225a0, tv 2c810
 
 # Hellbender's own
 42cbe0 readIniInt
@@ -207,29 +207,29 @@
 471430 saveNav
 
 # Named in another game, and the same function there (pairs.txt)
-40e600 readCheatKeys # fury3 43bfb0
-484b80 drawText # tv 13aa0
-485620 loadPalette # tv 146d0, fury3 444270
-485a00 textWidth # tv 14a30
-476ef0 playExplosionSound # tv 197f0, fury3 416b40
-429ea0 sine # tv 1cc80
-429ed0 cosine # tv 1ccc0
-42a690 worldToView # tv 1d080
-430240 drawObjectShadow # tv 1ea80, fury3 446590
-46fd30 setPalette # tv 1f176
-46f300 flipFrame # tv 1f1bc
-473a30 fatalError # tv 1f690
-473a80 openFile # tv 1f720
-473b20 gameMain # main in tv 1f7b0
-4516f0 noteName # tv 1fb80, fury3 42b0a0
-41f0b0 playSFXPan # tv 29830, fury3 434100
-41f510 waitNoKey # tv 2ad10
-41f720 editLine # tv 2ae10
-49a800 screenShot # tv 2c350, fury3 422290
-44c0e0 loadLevelFiles # tv 33090
-4624c0 writeTunnelList # tv 39d50, fury3 43aac0
-49ffb0 clearFrame # tv 42fa0
-484310 initShadeRamps # fury3 443040
+40e600 readCheatKeys # fury3 43bfb0  # fury3 43bfb0
+484b80 drawText # tv 13aa0  # tv 13aa0
+485620 loadPalette # tv 146d0, fury3 444270  # tv 146d0, fury3 444270
+485a00 textWidth # tv 14a30  # tv 14a30
+476ef0 playExplosionSound # tv 197f0, fury3 416b40  # tv 197f0, fury3 416b40
+429ea0 sine # tv 1cc80  # tv 1cc80
+429ed0 cosine # tv 1ccc0  # tv 1ccc0
+42a690 worldToView # tv 1d080  # tv 1d080
+430240 drawObjectShadow # tv 1ea80, fury3 446590  # tv 1ea80, fury3 446590
+46fd30 setPalette # tv 1f176  # tv 1f176
+46f300 flipFrame # tv 1f1bc  # tv 1f1bc
+473a30 fatalError # tv 1f690  # tv 1f690
+473a80 openFile # tv 1f720  # tv 1f720
+473b20 gameMain # main in tv 1f7b0  # main in tv 1f7b0
+4516f0 noteName # tv 1fb80, fury3 42b0a0  # tv 1fb80, fury3 42b0a0
+41f0b0 playSFXPan # tv 29830, fury3 434100  # tv 29830, fury3 434100
+41f510 waitNoKey # tv 2ad10  # tv 2ad10
+41f720 editLine # tv 2ae10  # tv 2ae10
+49a800 screenShot # tv 2c350, fury3 422290  # tv 2c350, fury3 422290
+44c0e0 loadLevelFiles # tv 33090  # tv 33090
+4624c0 writeTunnelList # tv 39d50, fury3 43aac0  # tv 39d50, fury3 43aac0
+49ffb0 clearFrame # tv 42fa0  # tv 42fa0
+484310 initShadeRamps # fury3 443040  # fury3 443040
 
 # The C library and MFC of Visual C++ 4.1: found in its LIBCMT.LIB and NAFXCW.LIB by libnames.py
 4aba20 _rand
@@ -1701,7 +1701,7 @@
 41eca0 loadSample
 41f8b0 loadCockpitPictures
 41fbf0 initCockpit
-4205b0 loadCockpitView
+4205b0 drawCockpit
 422f20 cloakEnemy
 423e60 fitCurve
 425d50 readTextureAnim
@@ -1714,13 +1714,13 @@
 430750 mountPod
 430920 openPodFile
 431110 loadShipModels
-431ff0 receiveMineExploded
-432190 receiveMissileExploded
+431ff0 receiveMineGone
+432190 receiveMissileGone
 432360 receiveCloak
 432710 sendKilledBy
-4328f0 sendKilledByMine
+4328f0 receiveHit
 433070 receiveKill
-433620 receivePlayer
+433620 receivePlayerInfo
 4336f0 receiveRidicule
 433f30 checkPlayerFlyBys
 4340e0 loseContact
@@ -1758,7 +1758,7 @@
 4558e0 ?playFirstDemo@CHellbenderApp@@UAEXH@Z
 455a40 ?prepare@CHellbenderApp@@UAEXXZ
 45bad0 playDeathFilm
-45bbc0 playLogoFilms1 # a guess
+45bbc0 playLogoFilms1 # a guess  # a guess
 45bbf0 playMicrosoftLogo
 45bc10 playIntroFilm
 45bde0 findJoystickCalls
@@ -1784,7 +1784,7 @@
 46d180 bossEditor
 46edd0 partCorner
 46faf0 createBitmap
-472d40 drawObjectives
+472d40 placeNaviComp
 476640 loadWeaponPictures
 479500 layMine
 47b700 trackTarget
@@ -1793,7 +1793,7 @@
 47f660 describeLasers
 47f720 toggleCloak
 47f820 runCloak
-47f920 reloadWeaponPictures # a guess
+47f920 reloadWeaponPictures # a guess  # a guess
 482720 setMissionLevels
 483960 saveGame
 484920 breakText
@@ -1913,7 +1913,7 @@
 42ba50 normalizeVector
 42f4c0 initObjects
 42f4e0 resetObject
-42f4f0 drawObject # was drawTunnelObjects, by a wrong pair
+42f4f0 drawObject # was drawTunnelObjects, by a wrong pair  # was drawTunnelObjects, by a wrong pair
 42f710 inSight
 42fa90 addDrawing
 42fc10 sortObjects
@@ -1923,7 +1923,7 @@
 4311e0 killNetGame
 432f20 trackPlayer
 433020 receiveExplosion
-4330e0 takeEnemyHealth
+4330e0 receiveEnemyHealth
 4336a0 placeBase
 433780 sendRidicule
 433bb0 typeMessage
@@ -1937,7 +1937,7 @@
 439380 readProductId
 439820 ?InitInstance@CTRIApp@@UAEHXZ
 43a2a0 ?PumpMessage@CTRIApp@@UAEHXZ
-44bf80 loadLevel # tv 33070
+44bf80 loadLevel # tv 33070  # tv 33070
 44bfe0 showLoadingBar
 44cbe0 saveLevel
 44cec0 startDemo
@@ -1947,7 +1947,7 @@
 44d140 playDemoKeys
 44d470 processDemo
 44de90 drawBar
-44e1a0 drawBox
+44e1a0 fillRectangle
 44e3c0 freeCockpit
 44f6f0 initStars
 450b00 drawAllStars
@@ -2031,7 +2031,7 @@
 464870 crashShip
 4649f0 flyShip
 4653a0 hitShip
-465e20 groupAngles
+465e20 matrixAngles
 46f0c0 startTimer
 46f150 stopTimer
 46f160 getTime
@@ -2365,7 +2365,7 @@
 66f730 cosTable
 66fd60 powerUps
 671980 powerUpCount
-6edfb4 fogStart # the names of Fury3 there are of another thing
+6edfb4 fogStart # the names of Fury3 there are of another thing  # the names of Fury3 there are of another thing
 75acd8 fogEnd
 781060 levelEnemyCount
 781848 enemyCount
@@ -2381,7 +2381,7 @@
 502a74 helpSection
 503bc8 typingMessage
 503bcc chosenShipAngle
-503bd4 positionClock
+503bd4 infoClock
 503c00 chosenShip
 503c58 netGameNames
 503c68 playerNumber
@@ -2598,7 +2598,7 @@
 426f80 createPowerUp
 4308e0 killPod
 431330 receiveMessage
-431af0 receiveShot
+431af0 receiveMissile
 432b50 receivePowerUpTaken
 434bd0 clearPlayers
 436230 drawTextInMiddle
@@ -2836,7 +2836,7 @@
 75b0e0 groundQuakes
 61bde0 mines
 612430 beacons
-5c13a0 dynamicLights
+5c13a0 lamps
 425cc0 findAnimatedTextures
 426000 restoreTextures
 426110 loadAnimatedTextures
@@ -3268,7 +3268,7 @@
 62d6e0 shieldPower
 454970 mouseMickeys
 49d220 startLightning
-498f60 resetEnemyGroups
+498f60 markCavernBoxes
 48bd60 placeGroundLights
 44bfd0 startLoadingBar
 44c0d0 finishLoadingBar
@@ -3290,7 +3290,7 @@
 424ec0 chaseDecoy
 420ba0 redrawCockpitTexts
 434bf0 swapInts
-5cafe0 dynamicLightCount
+5cafe0 lampCount
 
 # The libraries' functions and variables, by what their code uses: libmap.py --names
 438ea0 ??1CObject@@UAE@XZ
@@ -4254,8 +4254,8 @@
 57a400 filmBits
 5121e4 hosting
 5121d4 joinedGame
-470310 startTiming
-470750 updateTime
+470310 createFilmBitmap
+470750 updateFilm
 470980 displayDibProc
 46f750 musicThread
 402160 findDirect3D
@@ -4482,8 +4482,8 @@
 578714 unusedSetting1
 578718 unusedSetting2
 579764 mainWindow
-578704 viewWidth
-579780 viewHeight
+578704 windowWidth
+579780 windowHeight
 50d748 viewStretched
 50d770 sizesView
 5785fc sizedWidth
@@ -4655,7 +4655,7 @@
 667920 netGameName
 53c6d8 netLevelName
 49ba70 joinLobby
-45ba90 playStartFilm
+45ba90 playStartScene
 430e60 sendToAll
 56f7c8 ?theHellbender@@3VCHellbenderApp@@A
 440350 ??1CUIDialog@@UAE@XZ
@@ -4961,7 +4961,7 @@
 57a42c musicWasStarted
 57a404 hadSound
 57a64c hadMusic
-44b9e0 replayMusic
+44b9e0 restartCdTrack
 4efb58 ??_7CMainFrame@@6B@
 49df70 ?GetRuntimeClass@CMDIFrameWnd@@UBEPAUCRuntimeClass@@XZ
 49df80 ?GetMessageMap@CMainFrame@@MBEPBUAFX_MSGMAP@@XZ
@@ -5243,7 +5243,7 @@
 667ef0 playerIds
 53c590 playerTexts
 503c70 listedPlayers
-503c04 shipTaken
+503c04 sendInfoFlag
 503c08 shipNames
 53c478 shipSteps
 667998 ownId
@@ -5255,10 +5255,10 @@
 5121d8 stopSearch
 5121e0 netState
 50c408 gameGuid
-667b30 packetSender
-667b34 packetSize
+667b30 packetFrom
+667b34 receivedLength
 667b38 packetBad
-667b3c packet
+667b3c receivedData
 594680 netEvent
 593e80 sentPacket
 53c490 chatText
@@ -5283,12 +5283,12 @@
 5045d4 zoomsOut
 5045d8 zoomsIn
 5045dc shipTurns
-430d90 readOwnPacket
-430d50 readOwnPacket1
-433380 sendOwnPlayer
+430d90 nextDialogPacket
+430d50 nextPacket
+433380 sendPlayerInfo
 4a9640 DirectPlayCreate
-4466d0 ?askMission@@YAHXZ
-4467c0 ?askDifficulty@@YAHXZ
+4466d0 askMission
+4467c0 askDifficulty
 4469b0 ?checkJoystick@@YAXXZ
 446b70 ?setTurning@CShipButton@@QAEXH@Z
 446b80 ?isTurning@CShipButton@@QAEHXZ
@@ -5515,7 +5515,7 @@
 4020f0 countSparks
 7b3550 bursts
 500210 nextBurst
-48a7f0 addFlash
+48a7f0 addLight
 46f3d0 brightened
 5129e8 brightRed
 5129ec brightGreen
@@ -5548,7 +5548,7 @@
 404520 nothing3D
 404530 setScreenPalette
 4047e0 setScreenColors
-516c20 messageText
+516c20 adapterMessage
 4a95c8 DirectDrawCreate
 4eb0d8 IID_Direct3D
 50021c screenHeight3D
@@ -5639,7 +5639,7 @@
 491eb0 moveBy
 491ec0 lag
 491f10 moveVectorBy
-491f70 angleBetween
+491f70 turnBetween
 491f90 angleDifference
 4920d0 uprightEnemy
 492120 vectorBetween
@@ -5654,3 +5654,570 @@
 43db60 ?readNumbers@@YAHPADAAVCString@@PAUtagPOINT@@PAH@Z
 426290 flipFrame3D
 4262b0 callNothing3D
+
+# The C files of the second round: game, weapons, ground, net, steering, lights and the rest
+480ca0 emptySoundWave
+481030 drawWrappedMessage
+481130 drawTimedMessage
+4811e0 drawFrameOfLevel
+4813a0 loadLevelTextures
+482a30 loadMission
+483200 askNewPilot
+483b60 restoreGame
+483d30 resumeGame
+4840a0 saveHighScoreList
+484300 tintPicture
+50f580 gameSpeed
+50f588 framesToClear
+50f58c gamePaused
+512690 resumeFlag
+512694 gameRunning
+60fe58 endTime
+51273c escapeAsked
+5b3990 missionTitle
+5b39b8 tunnelVisits
+611ca0 lastBriefing
+6106c0 levelNames
+610160 missionTitles
+610688 highScoreRank
+61068c debugTextY
+611c90 unreadShield
+5125c4 unreadEnd
+51258c unreadShip
+57a840 wrappedText
+420c40 showCockpitMessage
+41fd20 clearCockpitMessages
+44e2a0 drawBox
+47f5e0 stopAfterburner
+44edb0 stopLockSound
+505390 lockSoundOn
+505394 lockSoundChannel
+47fa80 checkTunnelStuff
+49d200 clearLightning
+49c8d0 placeSnow
+49cd30 placeRain
+49ce70 startRain
+49c9b0 drawSnow
+49ce80 drawRain
+4738d0 setNetGoals
+435e50 placeNetPlayer
+454930 readMouse
+454940 displayMouse
+49a240 showGameOverPicture
+40de20 loadEnemyTextures
+421080 loadCockpitTextures
+48cb80 emptyLightTextures
+49d790 clearRecordedCourse
+674650 trail
+5bc7b4 recordingCourse
+48a770 clearDynamicLights
+499ec0 runHeadlight
+479480 moveBeacons
+479670 moveMines
+495de0 moveEnemyMines
+435090 addPlayers
+46f930 getWordsOfWisdom
+46fac0 showHighScores
+4737f0 checkNavTargets
+44ee00 emptyStatus
+48b3c0 sortLights
+49da40 drawCourses
+49da70 drawCourse
+674d6c newGameStarted
+50e6f8 nextBeacon
+50e6fc trackedEnemy
+50e780 weaponTypes
+50f020 cloakEnergy
+50f024 cannonModel
+50f028 shotLightCount
+50f030 nextMirvTarget
+50f040 spreadHeading
+50f058 spreadPitch
+50f084 lastMissileTarget
+61ad70 muzzleModels
+61ad7c afterburnerOn
+6136f0 afterburnerVoice
+61ad80 mineBox
+61adb4 mineModel
+613c84 fireClock
+613c88 weaponBefore
+613cb8 explosionPicture1
+613c98 explosionPicture2
+4779b0 processMissile
+477b90 burstMirv
+477ca0 superWeaponHits
+477d10 burstGuidedMirv
+477f20 aimMissile
+4780b0 moveCruiseMissile
+478670 steerMissile
+478910 missileHitsGround
+478b70 burstMissile
+478c10 missileHits
+478d90 drawMissiles
+478f00 addBeacon
+479040 drawBeacon
+4795f0 addMine
+479b60 isNear
+479ca0 nextWeapon
+479ce0 fireStraight
+47a2d0 netFireStraight
+47a5d0 newPlayerLaser
+47ab60 fireSpreads
+47af10 netFireSpreads
+47ba50 nextTarget
+47bb20 nearestPlayer
+47bbd0 canTarget
+47c820 drawHealthBar
+47cc90 drawTargetBox
+47ccf0 drawTargetDiamond
+47cec0 fireCluster
+47d360 wrapTurn
+47d3b0 hitAround
+47e280 selectNextWeapon
+47e380 selectPrevWeapon
+47f630 gunCount
+47f6d0 findMissileAt
+40d7f0 shotHitsEnemy
+435770 checkPlayerHit
+435390 sendMissile
+4351a0 sendShots
+4321f0 sendMissileGone
+432020 sendMineGone
+431e50 sendMine
+4323a0 sendCloak
+4371e0 playerPlace
+420490 showWeaponDisplay
+48c800 shotHitsLamp
+435a20 damagePlayers
+413580 groundBetween
+413680 isInShadow
+413740 drawSquareFace
+413830 drawBoxFace
+413940 turnTexture
+413b80 setFaceDetail
+413d30 areNextSquares
+413d80 viewGroundCorners
+413f20 groundCornerNormal
+414020 cutEdge
+4141a0 clipBelowSky
+4142e0 clipAboveSky
+414400 clipAtSky
+4144b0 drawSquare
+414bf0 drawGroundTile
+414f60 setBoxTexture
+415120 cutBoxEdge
+415280 shadeBoxCorner
+415390 clipBoxAtSky
+4189e0 drawGroundBox
+418a60 viewCavernCorners
+418c70 cavernFloorCornerNormal
+418d70 drawCavernFloor
+419130 cavernCeilingCornerNormal
+419230 drawCavernCeiling
+419590 drawCavernBox
+419610 placeObjects
+419780 drawSquareObjects
+4197e0 drawAllLayers
+419ac0 groundObjectsAbove
+419b30 groundObjectsBelow
+419ba0 drawGroundAndObjects
+419fa0 drawGroundRings
+41a170 drawGroundAlone
+41a190 drawObjectsAlone
+41a1c0 cavernObjectsBelow
+41a230 cavernObjectsAbove
+41a2a0 drawCavernAndObjects
+41a6f0 drawCavernRings
+41c5d0 shadeGround
+48c1a0 addLightTextures
+42a8c0 projectCorner
+735fc0 objectSquares
+525c5c shadowLight
+525e48 fileTextureCount
+520ed8 floorCorners
+5252e8 ceilingLights
+526038 groundCorners
+52a448 squareHeights
+52a458 floorLights
+52abe8 ceilingCorners
+52eff8 groundCornerLights
+470100 showLoadingText
+415420 drawBox3d
+42bc10 lengthOfVector
+413920 swapTwo
+512704 noGround
+413c20 setSquareTexture
+430cf0 openNet
+430d10 closeNet
+430dd0 writePacket
+430e10 sendPacket
+4310d0 forgetPlayers
+431220 packetLength
+431370 receivePosition
+431430 sendPosition
+431720 receiveShots
+431e20 receiveMine
+432530 receiveQuake
+432700 movePlayers
+432bd0 sendPlayerNumbers
+432d70 receivePlayerNumber
+432e70 measureWayToPlayer
+433180 sendAnswer
+4332f0 endOfSendAnswer
+433300 emptyNet
+433310 sendInfoInTime
+4336e0 updateBases
+434ee0 drawTeamRanking
+4355a0 hitPlayer
+436da0 emptyDogfight
+436e50 drawChosenShip
+4371d0 countSuicide
+45b840 emptyMatchPalette
+4739b0 placeAtRandomGoal
+503bd0 trackedPlayer
+503c7c positionClock
+503c30 playerModelNames
+503be0 playerColors
+503c8c waitingSigns
+503c90 blipColor
+503c94 blipStep
+53a570 lostText
+53b598 netStarted
+53b5a0 lastHeard
+667510 hitPauses
+667dc0 savedHits
+667e80 bytesReceived
+667e90 netLevelPlaying
+667edc ownDeaths
+667f4c ownKills
+667f60 macroLine
+667994 bytesSent
+66799c netStartTime
+4210d0 logicAttackAndLeave
+423080 followCourse
+4231b0 followOnGround
+423480 followOnSlopes
+423950 coursePoint
+423980 nextPoint
+423a50 pointAhead
+423af0 wrapPoint
+423b60 aimAt
+423c40 nearPoint
+423ca0 passedPoint
+424680 curveSpeeds
+424730 curvePlaces
+4247e0 nearestPoint
+424850 courseDistance
+4248c0 clearTrail
+4248f0 leaveTrail
+424a00 nearTrail
+424a80 resetWayTry
+424a90 findWay
+424fc0 findDecoy
+49da10 findCourse
+674d64 trailNext
+674644 trailFirst
+53a150 lastTrailPoint
+53a160 wayField
+501b70 trailStarted
+501b78 wayStepX
+501ba0 wayStepZ
+501bc8 wayStartX
+501bd8 wayStartZ
+501be8 wayAcross
+501bf8 wayDown
+501c08 wayTry
+501c10 wayOffsetX
+501c20 wayOffsetZ
+492f70 compareWays
+4932b0 hitPreyNear
+493320 keepApart
+493480 flySimply
+493740 keepPlace
+493920 logicLead
+4939f0 logicTail
+493ac0 clearPush
+493af0 pushEnemy
+493f50 pushEnemyBy
+4943f0 lowestHeight
+4944c0 steerEnemy
+4957e0 turnDistance
+495830 isTooClose
+495890 logicPursue
+495da0 tryPursue
+495f50 addEnemyMine
+495fe0 dropEnemyMine
+496060 logicMiner
+496770 tryMiner
+497050 logicBoomAndZoom
+497690 tryBoomAndZoom
+4976d0 logicGuard
+497ba0 tryGuard
+497be0 logicCavernGuard
+498150 tryCavernGuard
+498190 logicBackAndRam
+4988a0 tryBackAndRam
+4988e0 logicKamikaze
+498bf0 tryKamikaze
+498c30 wayPastBox
+498df0 highestCorner
+498f50 resetCavernHunt
+498fd0 findCavernWay
+499460 shootWhenSeen
+4994c0 facesPlace
+499790 lineIsOpen
+4998e0 seesThroughCavern
+4999a0 logicCavernHunt
+499da0 tryCavernHunt
+499de0 logicFloorHunt
+499e80 turnAndShoot
+5c00e0 enemyMines
+592c70 cavernWayField
+511b80 pushSide
+511b88 huntStepX
+511bb0 huntStepZ
+511bd8 huntStartX
+511be8 huntStartZ
+511bf8 huntAcross
+511c08 huntDown
+511c18 huntTry
+511c20 huntOffsetX
+511c30 huntOffsetZ
+5caff0 lights
+511388 lightCount
+51138c ambient
+58bc40 lampOfTexture
+58c040 isLampTexture
+58c440 lightGridX
+58c444 lightGridZ
+58c448 lightGrid
+48a780 countLight
+48a7a0 setRoundLight
+48a880 setEvenLight
+48a8d0 addEvenLight
+48a960 setSpotLight
+48ab10 addBoxLights
+48b100 lightIsHidden
+48b1e0 lightFrom
+48b300 putLight
+48b690 countLamp
+48bb50 boxSide
+48bd10 lampTexture
+44dfd0 drawBarUpright
+44e3d0 copyCockpit
+44e3e0 copyCockpitDouble
+44e3f0 copyCockpitScaled
+44e400 drawStatusText
+44e4c0 drawStatusBar
+44ee10 drawLabel
+44eec0 drawLabelLeft
+44ef90 drawLabelLine
+5052d0 statusPlaces
+5053a0 labelPlaces
+505470 labelShown
+505474 labelTime
+65db70 goalCode
+674d68 messagesShown
+674d74 displayTime
+674d70 lineTime
+45c1f0 drawSpanPicture
+45c450 drawPicturePart
+45c540 drawFullPicture
+45c570 drawPictureOverView
+45c700 fillPictureHoles
+4206a0 turnHead
+420900 lookToSide
+41fe70 drawHorizon
+41fff0 emptyHorizon
+420000 placeDisplay
+420080 drawDisplay
+4204b0 drawMessages
+420bc0 addDisplayLine
+420d00 breakMessage
+5017c0 cockpitRedraws
+5017c4 displayRedraws
+5017c8 handNames
+501838 iconNames
+501868 weaponIcons
+5018e8 handShown
+5018f0 headingShown
+52f788 knobPicture
+52f78c displayScreenHeight
+52f790 knobWidth
+52f794 knobHeight
+52f798 horizonSpans
+53126c displayLineCount
+531270 horizonPicture
+531274 horizonLeft
+531278 horizonTop
+53127c cockpitPicture
+531280 messageLineCount
+531284 iconWidth
+531288 iconHeight
+531290 messageCopy
+531a90 horizonHeight
+531a94 horizonWidth
+531a98 displayLeft
+531a9c displayTop
+531aa0 knobTop
+531aa4 knobLeft
+531aa8 knobRight
+531aac handHeight
+531ab0 handWidth
+531ab8 messageLines
+531b08 displayLines
+532148 handPictures
+5321b4 displayWidth
+5321b8 displayHeight
+5321bc handTop
+5321c0 handLeft
+5321c4 iconLeft
+5321c8 iconTop
+5321d0 cockpitSpans
+50c58c loginAngle
+64fc10 loginTime
+49c7f0 startSnow
+49d070 drawRainDrop
+49d1e0 initLightning
+49d490 drawLightning
+49d4c0 drawBranch
+49d640 drawBolt
+49d7a0 clearCourses
+49da00 sameCourse
+49dbc0 drawCurve
+5b3a20 courses
+51246c courseCount
+5bc890 drops
+5be4b0 flakes
+5c00d0 keptAmbient
+466070 setPartNormals
+466360 setTextureCorners
+4663c0 sortPartFaces
+4664a0 sortFaces
+4664e0 scaleTextModel
+466710 widenBounds
+466730 findBounds
+466820 emptyTextModel
+4668b0 findChildren
+467870 makeMatrix
+467980 viewPart
+467a10 drawPart
+467bb0 drawPartName
+467c50 drawBoxSide
+467ca0 drawPartBox
+467f20 setPartMatrix
+4681d0 setModelMatrix
+4684a0 angleBetween
+4684c0 moveTextModel
+4686e0 drawTextModel
+468a10 avoidUpright
+469310 centerModel
+469750 groundModel
+469b90 findWord
+469ca0 partMiddle
+46b980 haveSameSide
+46b9c0 haveSameNormal
+46baa0 joinTriangles
+46bc50 removeDoubleFaces
+46bd60 removeDoubleCorners
+46bec0 joinPartTriangles
+46c060 joinModelTriangles
+46cf50 removeKeyFrames
+46e130 isInPart
+46e2c0 destroyPart
+46e360 damagePart
+46e9e0 turnPartAround
+46ebc0 resetPart
+46ec40 turnPart
+46ed20 pitchPart
+50cd08 partLetters
+50cd0c shownFaceCount
+56f940 shownFaces
+628430 readMatrix
+628480 editedModel
+62c1e0 textureCorners
+6670f8 spansShown
+468880 joinMatrices
+46b650 areNear
+46ba80 exchange
+44b580 countCdTracks
+44b5d0 isCdTrack
+44b7e0 pauseCd
+44b820 resumeCd
+44b870 playNextCdTrack
+44b930 playPreviousCdTrack
+504e98 cdPaused
+6670e0 cdParameters
+499f60 addToChecksum
+511d98 crcTable
+472e00 drawNaviComp
+40d850 pushHitEnemy
+406260 countTarget
+480a90 startsAlike
+473800 sayDoneSound
+473970 neededGoalsDone
+497010 attackRetreatClose
+41f500 stopAmbientSounds
+6283a4 naviCompStep
+6283a8 naviCompOn
+6283b8 lettersShown
+628340 naviCompClock
+6283b0 beepPhase
+625108 runningLight
+57a660 naviCompX
+57a65c naviCompY
+57a658 naviCompWidth
+57a654 naviCompHeight
+53a520 savedEyeX
+53a4f8 savedEyeY
+53a4d0 savedEyeZ
+53a4a8 savedPitch
+53a458 savedBank
+53a480 savedHeading
+53a430 savedViewA
+53a408 savedViewB
+53a3e0 savedViewC
+53a3b8 savedScaleX
+53a340 savedScaleY
+53a390 savedCenterX
+53a368 savedCenterY
+53a548 savedZoom
+5029d4 windowDepth
+465e00 initShadows
+465e10 freeShadows
+
+# The window (window.cpp)
+46f330 handleMessages
+46f350 drawAllCaptions
+46f730 clearUnusedFlag
+46f740 setUnusedFlag
+46f780 loadText
+46f850 fileExists
+46f940 setMode
+46f980 setResolution
+46fa10 AppExit
+46fda0 deleteBitmap
+46fee0 callV66
+46ff60 showLoadingWindow
+470160 closeLoadingWindow
+470220 askQuit
+4702a0 callV72
+4702c0 callV73
+4702d0 callV74
+4702f0 callV76
+470300 isNetGame
+4703d0 showFilmFrame
+50d738 filmDC
+50d78c unusedFlag
+50d7b0 framePalette
+50d7c8 frameBitmap
+50dfdc loadingWindow
+50dfe8 oddFilmFrame
+579058 filmColors
+579fd8 filmInfo
+4ab9d8 SmackNextFrame
+4ab9de SmackDoFrame
+4ab9e4 SmackColorRemap
+4ab9ea SmackBufferNewPalette
+4ab9f0 SmackBufferSetPalette
+4ab9fc SmackWait

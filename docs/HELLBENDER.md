@@ -28,27 +28,44 @@ The options are `/Ox /Ow /Ob2 /Gy /G5 /MT`, for all C files but one. What each r
 
 The source
 ----------
-`src/hellbender` has the files of Hellbender's own, C and C++; what it lacks still comes from `src/fury3` and `src/tv`.
-`python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,253 of 1,972 compiled functions
-(169,973 bytes), 1,246 with all addresses. Of these 798 functions (77,065 bytes) are of the C++ files, Direct3D, the sparks and
-the angles.
-Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less in `game.h`
-moves some functions in or out: counted over 32 such numbers (before the C++ files), 589 functions
-(133,301 bytes) are the same with all addresses at one or more, 313 at all (`--numbers`).
+`src/hellbender` has the files of Hellbender's own, 60 in C and 14 in C++; what it lacks still comes from `src/fury3` and `src/tv`.
+`python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,572 of 2,405 compiled functions
+(222,448 bytes), 1,568 with all addresses. In C these are 786 (147 KB), in C++, small ones that the compiler makes itself included,
+781 (69 KB). About 348 KB more in C and 40 KB in C++ are written, but only nearly the same.
 
-Without source are parts of these C files: drawing and reading the ground (412c30-41ab70, and 41c5d0, which lights the world), the
-cockpit's models, the enemies' logic (4210d0, 492f20), the net game, briefing, text models (466200), weapons (476440), the game
-itself (480b40), lights (48a620), weather and courses (49c7f0).
+Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less in `game.h`
+moves some functions in or out. Counted over 32 such numbers (before `window.cpp`), 1,859 functions (330,417 bytes) are the same
+at one or more, 1,239 at all of them. A single number gives between 1,514 and 1,553, and none is clearly the right one, so
+Hellbender has no `numbers.txt`.
+
+Everything before the assembler (49ffb0) has a source now, except `copyTall` (49fc70) and `showFilmTall` (49fd88), which were
+inline assembler for a screen of 320x400, and some empty functions. The other `sub_` pieces in `functions.txt` are parts of the C++
+functions before them, cut off by the compiler's cleaning up after exceptions.
+
+Written is not proven. What is a guess:
+
+- Seven dead variables or calls are there only because the compiler then puts the same things in place: `hasBox` in
+  `ceilingHeight`, `unknown` handed to `drawSquare` (three times, ground.c), the call of `emptySoundWave` (game.c), `d` in `netFireStraight` and
+  `half` in `drawHealthBar` (weapon.c). Each has a comment.
+- `model.c` may have been built with `/Ob1`: `loadModelTextures` is the same only that way, and nothing there gets lost. One function is
+  not enough to say so; for all C files together `/Ob1` gives fewer (1,348 instead of 1,529).
+- The angles (491af0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
+- Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
+
+What made functions the same: colors as signed `char`; products written out rather than kept in helper variables; second
+variables instead of using the first ones again; an index like `[z + 1 & 127]` in its place instead of worked out before; the class's
+own member (`formColors->GetPaletteEntries`) instead of the Windows function.
 
 The C++ part
 ------------
-All of the game's C++ is written. Seen through the program's own names (run-time classes, message maps) and its dialogs:
+All of the game's C++ is written, though not all of it is the same. Seen through the program's own names (run-time classes, message maps) and its dialogs:
 
 - `triview` CTRIView, the window the game draws in. `childwnd` CTRIWnd around it and CTRIStatusBar. `mainfrm` CMainFrame.
   `doc` CTRIDoc, a saved game. `doctempl` makes these. `app` the program, with the menu's commands. `hellapp` is the program again:
   what is Hellbender's alone, on top of what looks like a part made for more than one game (the CTRI classes).
 - `ui` dialogs with a picture behind them and controls that draw themselves. `options` the pages of the options. `netdlg` the
   dialogs before a game, most for the net. `dplay` those for DirectPlay's kinds of connection. `netplay` DirectPlay itself.
+- `window` is what the C files ask of the window: frame, colors, display, films, loading window. Much of it is called by nothing.
 - `direct3d.c` is DirectDraw and Direct3D with execute buffers. The first interfaces, so the headers of 4.1 do not have them:
   `direct3d.h` has the parts the game uses.
 
@@ -77,7 +94,9 @@ What the source showed
 - Level files have parts Fury3's lack; the program writes their titles itself: "!New ground additions" (height of the
   sky, courses, lamps), "@Redbook Audio Track", "=New Cinematic Info", "{ Weather" (1 snow, 2 rain, 4 lightning).
 - Mistakes of the original are kept: `moveSquareAlone` tests only x, `isInTriangle` compares with 0x1000 where 0x10000
-  seems meant, `flyShip` passes `hitEnemiesWithShip` an argument too many.
+  seems meant, `flyShip` passes `hitEnemiesWithShip` an argument too many, `isInPart` compares y and z with x,
+  `matrixAngles` takes 16383 for radians when something stands upright, `loadSample` reads a sample's bits two bytes too far on, `flySimply` calls
+  `distance` with its arguments in the wrong order, `displayDibProc` answers with whatever stands on the stack.
 
 What the code shows:
 

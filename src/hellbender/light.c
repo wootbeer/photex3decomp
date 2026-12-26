@@ -1,0 +1,812 @@
+#include "game.h"
+#include <ctype.h>
+#include <string.h>
+
+/* The lights: of the level, of shots and explosions, and the lamps on the ground and in the caverns, that are textures */
+
+/* kind: 1 less with the distance, 2 a cone, 4 the same everywhere */
+typedef struct { int kind; VEC at; int size, brightness; VEC way; int angle, cosAngle; } LIGHT;
+/* state: 0 off, 1 on, 2 blinks, 3 broken; layer: 0 ground, 1 box, 2 floor and 3 ceiling of the caverns, 4 box in them */
+typedef struct { LIGHT light; int state, isOn, time, type, z, x, layer, side, strength; } LAMP;
+/* A kind of lamp: its textures when it is on, off and broken. flags: 1, 2 and 4 for the kinds of LIGHT; it blinks when no
+   more than blinkStrength of its strength is left */
+typedef struct {
+    char onName[16], offName[16], brokenName[16];
+    int size, brightness, onTexture, offTexture, brokenTexture, onTime, offTime, flags, startsOn, strength, blinkStrength;
+} GROUNDLIGHT;
+
+LIGHT lights[500];
+LAMP lamps[500];
+int lampCount;
+GROUNDLIGHT groundLights[128];
+int groundLightCount;
+static char lampOfTexture[1024], isLampTexture[1024];
+static int lightGridX, lightGridZ;
+static LIGHT *lightGrid[21][21][10];
+
+int lightCount = 0;
+int ambient = 0;
+
+void initLight(void)
+{
+}
+
+void freeLight(void)
+{
+}
+
+void setAmbientLight(int n)
+{
+    if (n < 0)
+        n = 0;
+    if (n > 65535)
+        n = 65535;
+    ambient = n;
+}
+
+int getAmbientLight(void)
+{
+    return ambient;
+}
+
+void setLightVector(int x, int y, int z)
+{
+    lightX = x;
+    viewA = x;
+    lightY = y;
+    viewB = y;
+    lightZ = z;
+    viewC = z;
+}
+
+int lightAt(int x, int y, int z)
+{
+    int n;
+
+    n = -(fixMul(viewA, x) + fixMul(viewB, y) + fixMul(viewC, z));
+    if (n < 0)
+        n = 0;
+    if (n > 65535)
+        n = 65535;
+    n = fixMul(65535 - ambient, n) + ambient;
+    if (n < 0)
+        n = 0;
+    if (n > 65535)
+        n = 65535;
+    return n & 0xffff;
+}
+
+void clearDynamicLights(void)
+{
+    lightCount = 0;
+}
+
+void countLight(void)
+{
+    lightCount++;
+    if (lightCount >= 500)
+        fatalError("Too many lights1!");
+}
+
+void setRoundLight(LIGHT *l, VEC *at, int size, int brightness)
+{
+    l->at.x = at->x;
+    l->at.y = at->y;
+    l->at.z = at->z;
+    l->size = fixMul(size, 0x80000);
+    l->kind = 1;
+    l->brightness = brightness;
+}
+
+/* Until the picture is drawn */
+void addLight(VEC *at, int size, int brightness)
+{
+    setRoundLight(&lights[lightCount], at, size, brightness);
+    countLight();
+}
+
+void setEvenLight(LIGHT *l, VEC *at, int size, int brightness)
+{
+    l->at.x = at->x;
+    l->at.y = at->y;
+    l->at.z = at->z;
+    l->size = fixMul(size, 0x80000);
+    l->kind = 4;
+    l->brightness = brightness;
+}
+
+void addEvenLight(VEC *at, int size, int brightness)
+{
+    setEvenLight(&lights[lightCount], at, size, brightness);
+    countLight();
+}
+
+void setSpotLight(LIGHT *l, VEC *at, int size, int brightness, VEC *way)
+{
+    l->at.x = at->x;
+    l->at.y = at->y;
+    l->at.z = at->z;
+    l->size = fixMul(size, 0x80000);
+    l->kind = 2;
+    l->angle = 0x2000;
+    l->brightness = brightness;
+    l->cosAngle = cosine(0x2000);
+    l->way = *way;
+}
+
+void addSpotLight(VEC *at, int size, int brightness, VEC *way)
+{
+    setSpotLight(&lights[lightCount], at, size, brightness, way);
+    countLight();
+    addEvenLight(at, 0x10000, brightness);
+}
+
+/* Lights from all sides of a box. Nothing calls it */
+void addBoxLights(BOXSQUARE *b, int x, int z)
+{
+    int type, i;
+    VEC at, way;
+
+    for (i = 0; i < 6; i++)
+        if (isLampTexture[b->textures[i]]) {
+            way.z = 0;
+            way.y = 0;
+            way.x = 0;
+            switch (i) {
+            case 0:
+                at.x = (x << 19) + 0x40000;
+                at.z = z << 19;
+                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                way.z = -65535;
+                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                break;
+            case 1:
+                at.x = (x << 19) + 0x40000;
+                at.z = (z + 1 & 127) << 19;
+                way.z = 65535;
+                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                break;
+            case 2:
+                at.x = (x + 1 & 127) << 19;
+                at.z = (z << 19) + 0x40000;
+                way.x = 65535;
+                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                break;
+            case 3:
+                at.x = x << 19;
+                at.z = (z << 19) + 0x40000;
+                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                way.x = -65535;
+                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                break;
+            case 4:
+                at.x = (x << 19) + 0x40000;
+                at.z = (z << 19) + 0x40000;
+                way.y = 65535;
+                at.y = b->top << 8;
+                break;
+            case 5:
+                at.x = (x << 19) + 0x40000;
+                at.z = (z << 19) + 0x40000;
+                at.y = b->bottom << 8;
+                way.y = -65535;
+                break;
+            }
+            type = lampOfTexture[b->textures[i]];
+            addSpotLight(&at, groundLights[type].size, groundLights[type].brightness, &way);
+        }
+}
+
+/* The lamps near the camera; those that blink change their texture */
+void addDynamicLights(void)
+{
+    int i, eyeSquareX, eyeSquareZ, dx, dz, n, x, z;
+    unsigned short *p;
+    LAMP *l;
+
+    eyeSquareX = computeGridX(eyeX);
+    eyeSquareZ = computeGridZ(eyeZ);
+    for (i = 0; i < lampCount; i++) {
+        l = &lamps[i];
+        x = l->x;
+        z = l->z;
+        dx = eyeSquareX - x & 127;
+        dz = eyeSquareZ - z & 127;
+        if ((dx <= 10 || dx >= 118) && (dz <= 10 || dz >= 118))
+            switch (l->state) {
+            case 1:
+                lights[lightCount] = l->light;
+                countLight();
+                break;
+            case 2:
+                l->time += frameTime;
+                switch (l->isOn) {
+                case 0:
+                    if (groundLights[l->type].offTime < l->time) {
+                        l->time = 0;
+                        l->isOn = 1;
+                        n = groundLights[l->type].onTexture & 0xfff;
+                        switch (l->layer) {
+                        case 0:
+                            p = &groundSquares[z][x].texture;
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 1:
+                            p = &groundBoxes[z][x].textures[l->side];
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 2:
+                            p = &cavernSquares[z][x].floorTexture;
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 3:
+                            p = &cavernSquares[z][x].ceilingTexture;
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 4:
+                            p = &cavernBoxes[z][x].textures[l->side];
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        }
+                    }
+                    break;
+                case 1:
+                    if (groundLights[l->type].onTime < l->time) {
+                        l->time = 0;
+                        l->isOn = 0;
+                        n = groundLights[l->type].offTexture;
+                        if (n < 0)
+                            n = groundLights[l->type].onTexture;
+                        n &= 0xfff;
+                        switch (l->layer) {
+                        case 0:
+                            p = &groundSquares[z][x].texture;
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 1:
+                            p = &groundBoxes[z][x].textures[l->side];
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 2:
+                            p = &cavernSquares[z][x].floorTexture;
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 3:
+                            p = &cavernSquares[z][x].ceilingTexture;
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        case 4:
+                            p = &cavernBoxes[z][x].textures[l->side];
+                            *p = (*p & 0xf000) + n;
+                            break;
+                        }
+                    }
+                    break;
+                }
+                if (l->isOn == 1) {
+                    lights[lightCount] = l->light;
+                    countLight();
+                }
+                break;
+            }
+    }
+}
+
+/* Is something between a light and a place? A sixteenth at both ends does not count. Nothing calls it */
+int lightIsHidden(VEC *from, VEC *to)
+{
+    int dx, dy, dz;
+    VEC a, b;
+
+    dx = DELTA(to->x, from->x);
+    dy = DELTA(to->y, from->y);
+    dz = DELTA(to->z, from->z);
+    a = *from;
+    b = *to;
+    a.x += dx / 16;
+    a.y += dy / 16;
+    a.z += dz / 16;
+    b.x -= dx / 16;
+    b.y -= dy / 16;
+    b.z -= dz / 16;
+    return groundBetween(&a, &b);
+}
+
+/* How much a light gives at a place, d away from it */
+int lightFrom(VEC *at, VEC *d, LIGHT *l)
+{
+    int x, z, r, n, dot;
+
+    x = computeGridX(at->x);
+    z = computeGridZ(at->z);
+    r = lengthOfVector(d);
+    switch (l->kind) {
+    case 1:
+        n = mulDiv(l->brightness, l->size - r, l->size);
+        break;
+    case 2:
+        dot = fixMul(l->way.x, d->x) + fixMul(l->way.y, d->y) + fixMul(l->way.z, d->z);
+        if (fixMul(r, l->cosAngle) < dot)
+            n = l->brightness;
+        else
+            n = 0;
+        break;
+    case 4:
+        n = l->brightness;
+        break;
+    }
+    return n;
+}
+
+/* Puts a light into the squares that it reaches, ten in each */
+void putLight(LIGHT *l, int x, int z, int r)
+{
+    int i, j, k;
+
+    for (i = x - r; i <= x + r; i++)
+        for (j = z - r; j <= z + r; j++)
+            if (i >= 0 && j >= 0 && i <= 20 && j <= 20)
+                for (k = 0; k < 10; k++)
+                    if (!lightGrid[j][i][k]) {
+                        lightGrid[j][i][k] = l;
+                        break;
+                    }
+}
+
+void sortLights(void)
+{
+    int z, x, i;
+    LIGHT *l;
+
+    x = computeGridX(eyeX);
+    z = computeGridZ(eyeZ);
+    lightGridX = x - 10 & 127;
+    lightGridZ = z - 10 & 127;
+    memset(lightGrid, 0, sizeof(lightGrid));
+    for (i = 0; i < lightCount; i++) {
+        l = &lights[i];
+        x = computeGridX(l->at.x) - lightGridX & 127;
+        z = computeGridZ(l->at.z) - lightGridZ & 127;
+        putLight(l, x, z, l->size / 0x80000);
+    }
+}
+
+/* What all the lights near a place give together */
+int groundLightAt(VEC *at)
+{
+    int x, z, i, light;
+    VEC d;
+    LIGHT **p;
+
+    x = computeGridX(at->x) - lightGridX & 127;
+    z = computeGridZ(at->z) - lightGridZ & 127;
+    if (x < 0)
+        return 0;
+    if (z < 0)
+        return 0;
+    if (x > 20)
+        return 0;
+    if (z > 20)
+        return 0;
+    p = lightGrid[z][x];
+    if (!*p)
+        return 0;
+    light = 0;
+    for (i = 0; i < 10; i++) {
+        LIGHT *l = p[i];
+
+        if (!l)
+            break;
+        d.x = DELTA(at->x, l->at.x);
+        if (abs(d.x) < l->size) {
+            d.y = DELTA(at->y, l->at.y);
+            if (abs(d.y) < l->size) {
+                d.z = DELTA(at->z, l->at.z);
+                if (abs(d.z) < l->size)
+                    light += lightFrom(at, &d, l);
+            }
+        }
+    }
+    if (light > 65535)
+        light = 65535;
+    if (light < 0)
+        light = 0;
+    return light;
+}
+
+void countLamp(void)
+{
+    lampCount++;
+    if (lampCount > 500)
+        fatalError("Too many light sources!!");
+}
+
+/* Is a texture that of a lamp? 1 if it is on, 2 if it is off */
+__inline int lampTexture(int texture)
+{
+    int i;
+
+    texture &= 0xfff;
+    for (i = 0; i < groundLightCount; i++) {
+        if (groundLights[i].onTexture == texture)
+            return 1;
+        if (groundLights[i].offTexture == texture)
+            return 2;
+    }
+    return 0;
+}
+
+__inline void setLamp(LAMP *l, LIGHT *light, int z, int x, int layer, int side, int type, int texture)
+{
+    l->light = *light;
+    if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
+        l->state = 2;
+        l->isOn = groundLights[type].startsOn;
+    } else {
+        if (lampTexture(texture) != 2)
+            l->state = 1;
+        else
+            l->state = 0;
+        l->isOn = 0;
+    }
+    l->z = z;
+    l->x = x;
+    l->layer = layer;
+    l->side = side;
+    l->type = type;
+    l->time = 0;
+    l->strength = groundLights[type].strength;
+}
+
+/* A lamp of the level, with up to three lights */
+void addGroundLight(int z, int x, int layer, int side, VEC *at, VEC *way, int texture)
+{
+    int type;
+    LIGHT light;
+    LAMP *l;
+
+    texture &= 0xfff;
+    type = lampOfTexture[texture];
+    if ((char)groundLights[type].flags & 2) {
+        l = &lamps[lampCount];
+        setSpotLight(&light, at, groundLights[type].size, groundLights[type].brightness, way);
+        setLamp(l, &light, z, x, layer, side, type, texture);
+        countLamp();
+    }
+    if ((char)groundLights[type].flags & 4) {
+        l = &lamps[lampCount];
+        setEvenLight(&light, at, 0x10000, groundLights[type].brightness);
+        setLamp(l, &light, z, x, layer, side, type, texture);
+        countLamp();
+    }
+    if ((char)groundLights[type].flags & 1) {
+        l = &lamps[lampCount];
+        setRoundLight(&light, at, groundLights[type].size, groundLights[type].brightness);
+        setLamp(l, &light, z, x, layer, side, type, texture);
+        countLamp();
+    }
+}
+
+/* The middle of a side of a box, and where it looks */
+void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
+{
+    way->x = 0;
+    way->z = 0;
+    way->y = 0;
+    switch (side) {
+    case 0:
+        at->x = (x << 19) + 0x40000;
+        at->z = z << 19;
+        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        way->z = -65535;
+        break;
+    case 1:
+        at->x = (x << 19) + 0x40000;
+        at->z = (z + 1 & 127) << 19;
+        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        way->z = 65535;
+        break;
+    case 2:
+        at->x = (x + 1 & 127) << 19;
+        at->z = (z << 19) + 0x40000;
+        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        way->x = 65535;
+        break;
+    case 3:
+        at->x = x << 19;
+        at->z = (z << 19) + 0x40000;
+        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        way->x = -65535;
+        break;
+    case 4:
+        at->x = (x << 19) + 0x40000;
+        at->z = (z << 19) + 0x40000;
+        at->y = b->top << 8;
+        way->y = 65535;
+        break;
+    case 5:
+        at->x = (x << 19) + 0x40000;
+        at->z = (z << 19) + 0x40000;
+        at->y = b->bottom << 8;
+        way->y = -65535;
+        break;
+    }
+}
+
+/* Finds all lamps of the level by their textures */
+void placeGroundLights(void)
+{
+    VEC way, at;
+
+    int z, side, x;
+
+    lampCount = 0;
+    for (z = 0; z < 128; z++)
+        for (x = 0; x < 128; x++) {
+            if (lampTexture(groundSquares[z][x].texture)) {
+                at.x = (x << 19) + 0x40000;
+                at.z = (z << 19) + 0x40000;
+                at.y = groundHeight(at.z, at.x);
+                way = groundNormal(at.z, at.x);
+                addGroundLight(z, x, 0, 0, &at, &way, groundSquares[z][x].texture);
+            }
+            if (lampTexture(cavernSquares[z][x].floorTexture)) {
+                at.x = (x << 19) + 0x40000;
+                at.z = (z << 19) + 0x40000;
+                at.y = cavernHeight(at.z, at.x);
+                way = cavernFloorNormal(at.z, at.x);
+                addGroundLight(z, x, 2, 0, &at, &way, cavernSquares[z][x].floorTexture);
+            }
+            if (lampTexture(cavernSquares[z][x].ceilingTexture)) {
+                at.x = (x << 19) + 0x40000;
+                at.z = (z << 19) + 0x40000;
+                at.y = cavernTop(at.z, at.x);
+                way = cavernCeilingNormal(at.z, at.x);
+                addGroundLight(z, x, 3, 0, &at, &way, cavernSquares[z][x].ceilingTexture);
+            }
+
+            for (side = 0; side < 6; side++) {
+                if (lampTexture(groundBoxes[z][x].textures[side])) {
+                    boxSide(&groundBoxes[z][x], z, x, side, &at, &way);
+                    addGroundLight(z, x, 1, side, &at, &way, groundBoxes[z][x].textures[side]);
+                }
+                if (lampTexture(cavernBoxes[z][x].textures[side])) {
+                    boxSide(&cavernBoxes[z][x], z, x, side, &at, &way);
+                    addGroundLight(z, x, 4, side, &at, &way, cavernBoxes[z][x].textures[side]);
+                }
+            }
+        }
+}
+
+/* The numbers of the lamps' textures; those that the level does not have are added */
+void addLightTextures(void)
+{
+    int j, hasOn, hasOff, hasBroken, i;
+
+    for (i = 0; i < groundLightCount; i++) {
+        for (j = 0; j < strlen(groundLights[i].onName); j++)
+            groundLights[i].onName[j] = toupper(groundLights[i].onName[j]);
+        hasBroken = 0;
+        hasOff = 0;
+        hasOn = 0;
+        for (j = 0; j < groundTextureCount; j++) {
+            if (!strcmp(groundLights[i].onName, groundTextures[j].name)) {
+                hasOn = 1;
+                groundLights[i].onTexture = j;
+            }
+            if (!strcmp(groundLights[i].offName, groundTextures[j].name)) {
+                hasOff = 1;
+                groundLights[i].offTexture = j;
+            }
+            if (!strcmp(groundLights[i].brokenName, groundTextures[j].name)) {
+                groundLights[i].brokenTexture = j;
+                hasBroken = 1;
+                groundLights[i].brokenTexture = j;
+            }
+        }
+        if (!hasOn) {
+            groundLights[i].onTexture = groundTextureCount;
+            strcpy(groundTextures[groundTextureCount].name, groundLights[i].onName);
+            groundTextures[groundTextureCount].changed = 0;
+            groundTextureCount++;
+            if (groundTextureCount >= 1024)
+                fatalError("Too many flippin textures 1");
+        }
+        if (!hasOff) {
+            groundLights[i].offTexture = groundTextureCount;
+            strcpy(groundTextures[groundTextureCount].name, groundLights[i].offName);
+            groundTextures[groundTextureCount].changed = 0;
+            groundTextureCount++;
+            if (groundTextureCount >= 1024)
+                fatalError("Too many flippin textures 2");
+        }
+        if (!hasBroken) {
+            groundLights[i].brokenTexture = groundTextureCount;
+            strcpy(groundTextures[groundTextureCount].name, groundLights[i].brokenName);
+            groundTextures[groundTextureCount].changed = 0;
+            groundTextureCount++;
+            if (groundTextureCount >= 1024)
+                fatalError("Too many flippin textures 3");
+        }
+    }
+    for (i = 0; i < groundTextureCount; i++)
+        isLampTexture[i] = 0;
+    for (i = 0; i < groundLightCount; i++) {
+        isLampTexture[groundLights[i].onTexture] = 1;
+        lampOfTexture[groundLights[i].onTexture] = i;
+    }
+}
+
+/* The kinds of lamps of a level: its name with .glt. Old files have only the size and the brightness */
+void readGroundLight(char *name)
+{
+    char s[256], *p;
+    int i, n;
+    FILE *f;
+
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("Bad ext ground light");
+    sprintf(p, ".glt");
+    if (!fileSize("data", s)) {
+        groundLightCount = 0;
+        return;
+    }
+    f = openFile("data", s, "rt");
+    if (!f) {
+        groundLightCount = 0;
+        return;
+    }
+    fscanf(f, "%d\n", &groundLightCount);
+    for (i = 0; i < groundLightCount; i++) {
+        fscanf(f, "%s\n", groundLights[i].onName);
+        fscanf(f, "%s\n", groundLights[i].offName);
+        fscanf(f, "%s\n", groundLights[i].brokenName);
+        fscanf(f, "%s\n", s);
+        n = 0;
+        for (p = strchr(s, ','); p; p = strchr(p + 1, ','))
+            n++;
+        if (n < 2) {
+            sscanf(s, "%d,%d\n", &groundLights[i].size, &groundLights[i].brightness);
+            groundLights[i].onTime = 0;
+            groundLights[i].offTime = 0;
+            groundLights[i].strength = 1;
+            groundLights[i].blinkStrength = 0;
+            groundLights[i].flags = 6;
+            groundLights[i].startsOn = 1;
+        } else {
+            sscanf(s, "%d,%d,%d,%d,%d\n", &groundLights[i].size, &groundLights[i].brightness, &groundLights[i].onTime, &groundLights[i].flags, &groundLights[i].startsOn);
+            fscanf(f, "%d,%d,%d\n", &groundLights[i].offTime, &groundLights[i].strength, &groundLights[i].blinkStrength);
+        }
+    }
+    fclose(f);
+}
+
+/* Of the level editor. Nothing calls it */
+void writeGroundLight(char *name)
+{
+    char s[80], *p;
+    int i;
+    FILE *f;
+
+    strcpy(s, name);
+    p = strchr(s, '.');
+    if (!p)
+        fatalError("Bad ext ground light");
+    sprintf(p, ".glt");
+    f = openFile("data", s, "wt");
+    if (!f)
+        fatalError("Unable to write ground light");
+    fprintf(f, "%d\n", groundLightCount);
+    for (i = 0; i < groundLightCount; i++) {
+        fprintf(f, "%s\n", groundLights[i].onName);
+        fprintf(f, "%s\n", groundLights[i].offName);
+        fprintf(f, "%s\n", groundLights[i].brokenName);
+        fprintf(f, "%d,%d,%d,%d,%d\n", groundLights[i].size, groundLights[i].brightness, groundLights[i].onTime, groundLights[i].flags, groundLights[i].startsOn);
+        fprintf(f, "%d,%d,%d\n", groundLights[i].offTime, groundLights[i].strength, groundLights[i].blinkStrength);
+    }
+    fclose(f);
+}
+
+/* A shot can break a lamp: 1 if it did. The lamp gets the texture of a broken one */
+int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
+{
+    VEC last, at;
+    HIT hit;
+    int layer, squareX, squareZ, broke, high, texture, j, to, i;
+
+    broke = 0;
+
+    if (lastY < y)
+        layer = layerAt(z, x, y);
+    else
+        layer = layerAbove(z, x, y);
+    squareZ = computeGridZ(z);
+    squareX = computeGridX(x);
+    last.x = lastX;
+    last.z = lastZ;
+    last.y = lastY;
+    at.x = x;
+    at.y = y;
+    at.z = z;
+    texture = -1;
+    hit.distance = 65536;
+    hit.hit = 0;
+    texture = -1;
+    switch (layer) {
+    case 0:
+        texture = groundSquares[squareZ][squareX].texture;
+        break;
+    case 1:
+        intersectingBoxSurface(&last, &at, squareX, squareZ, layer, &hit);
+        if (hit.hit)
+            texture = groundBoxes[squareZ][squareX].textures[hit.side];
+        break;
+    case 2:
+        texture = cavernSquares[squareZ][squareX].floorTexture;
+        break;
+    case 3:
+        texture = cavernSquares[squareZ][squareX].ceilingTexture;
+        break;
+    case 4:
+        intersectingBoxSurface(&last, &at, squareX, squareZ, layer, &hit);
+        if (hit.hit)
+            texture = cavernBoxes[squareZ][squareX].textures[hit.side];
+        break;
+    }
+    if (texture < 0)
+        return 0;
+    to = -1;
+    high = texture & 0xf000;
+    texture &= 0xfff;
+    to = -1;
+    for (i = 0; groundLightCount > i; i++)
+        if (groundLights[i].onTexture == texture || texture == groundLights[i].offTexture) {
+            if (strlen(groundLights[i].brokenName))
+                for (j = 0; j < lampCount; j++) {
+                    LAMP *l = &lamps[j];
+
+                    if (l->z == squareZ && l->x == squareX && l->layer == layer && l->state != 3) {
+                        l->strength--;
+                        if (l->strength <= 0) {
+                            l->state = 3;
+                            to = groundLights[i].brokenTexture;
+                            broke = 1;
+                            to = groundLights[i].brokenTexture;
+                            if (to < 0)
+                                to = groundLights[i].onTexture;
+                        } else if (groundLights[l->type].blinkStrength >= l->strength) {
+                            l->state = 2;
+                            l->time = 0;
+                        }
+                    }
+                }
+            break;
+        }
+    if (to >= 0) {
+        to = (to & 0xfff) + high;
+        switch (layer) {
+        case 0:
+            groundSquares[squareZ][squareX].texture = to;
+            break;
+        case 1:
+            groundBoxes[squareZ][squareX].textures[hit.side] = to;
+            break;
+        case 2:
+            cavernSquares[squareZ][squareX].floorTexture = to;
+            break;
+        case 3:
+            cavernSquares[squareZ][squareX].ceilingTexture = to;
+            break;
+        case 4:
+            cavernBoxes[squareZ][squareX].textures[hit.side] = to;
+            break;
+        }
+    }
+    return broke;
+}
+
+void emptyLightTextures(void)
+{
+}

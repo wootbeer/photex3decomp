@@ -62,9 +62,9 @@ void gameMain(void)
     initMap();
     initMouse();
     resetFog();
-    sub_49cd30();
-    sub_49c7f0();
-    sub_49d1e0();
+    placeRain();
+    startSnow();
+    initLightning();
     initQuakes();
     videoStarted = 1;
     setVideoMode();

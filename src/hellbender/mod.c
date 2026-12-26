@@ -492,8 +492,8 @@ int compareDistances(SFXVOICE *a, SFXVOICE *b)
 /* How loud each sound is at each side, and the nearest first: only those are mixed */
 void placeSounds(void)
 {
-    int sinP, cosP, sinB, cosB, sinH, cosH, a0, a1, a2, b0, b1, b2, c0, c1, c2, i, n, x, y, z, dx, dy, dz, left, right, front, back, sum, speech;
     SFXVOICE *v;
+    int sinP, cosP, sinB, cosB, sinH, cosH, a0, a1, a2, b0, b1, b2, c0, c1, c2, i, n, x, y, z, dx, dy, dz, left, right, front, back, sum, speech;
 
     sinP = sine(lastCameraPitch);
     cosP = cosine(lastCameraPitch);
@@ -622,12 +622,12 @@ void placeSounds(void)
 
 int mixMono(unsigned char *to)
 {
-    int count, n, i, j, song, sum;
+    int i, j, song, sum, count, n;
     SFXVOICE *v;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
-    for (i = 0; i < count; i++) {
+    for (i = 0; count > i; i++) {
         sum = 0;
         if (musicFlag && song) {
             MUSIC(sum, 0)
@@ -657,7 +657,7 @@ int mixMono(unsigned char *to)
 
 int mixStereo(unsigned char *to)
 {
-    int count, n, i, j, song, left, right, a, b;
+    int j, right, n, count, i, song, left, a, b;
     unsigned c;
     SFXVOICE *v;
 
@@ -679,7 +679,7 @@ int mixStereo(unsigned char *to)
             right += a / 2 + b;
         }
         if (soundFlag) {
-            for (j = 0; j < mixedSounds; j++) {
+            for (j = 0; mixedSounds > j; j++) {
                 v = &sfxVoices[j];
                 if (v->used) {
                     c = ((char *)v->used)[v->at >> 8] + 128 & 255;

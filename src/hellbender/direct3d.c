@@ -44,7 +44,7 @@ int textureOn = 0, alphaTextures = 0, texture3D = -1, nextTexture3D = 0, texture
 int redShiftWide, redStepWide, greenShiftWide, greenStepWide, blueShiftWide, blueStepWide;
 D3DPROCESSVERTICES *cornerCommand;
 int redShift, redStep, greenShift, greenStep, blueShift, blueStep, alphaBits, textureBits;
-char adapterName[256], adapterText[256], messageText[512];
+char adapterName[256], adapterText[256], adapterMessage[512];
 D3DEXECUTEDATA executeData;
 DWORD textureHandles[TEXTURES];
 GUID adapterId, deviceId;
@@ -455,26 +455,26 @@ int checkDirect3DFeatures(void)
         return 0;
     if (!found) {
         if (lacking) {
-            lstrcpy(messageText, adapterText);
-            lstrcat(messageText, "\n\nYour 3D adapter does not support these\n");
-            lstrcat(messageText, "required Direct3D features:\n\n");
+            lstrcpy(adapterMessage, adapterText);
+            lstrcat(adapterMessage, "\n\nYour 3D adapter does not support these\n");
+            lstrcat(adapterMessage, "required Direct3D features:\n\n");
             if (lacking & NO_CULLING)
-                lstrcat(messageText, "    -  Disable triangle culling\n");
+                lstrcat(adapterMessage, "    -  Disable triangle culling\n");
             if (lacking & NO_VERTEX_FOG)
-                lstrcat(messageText, "    -  Vertex fog\n");
+                lstrcat(adapterMessage, "    -  Vertex fog\n");
             if (lacking & NO_FLAT)
-                lstrcat(messageText, "    -  Flat shading model\n");
+                lstrcat(adapterMessage, "    -  Flat shading model\n");
             if (lacking & NO_GOURAUD)
-                lstrcat(messageText, "    -  Gouraud shading model\n");
+                lstrcat(adapterMessage, "    -  Gouraud shading model\n");
             if (lacking & NO_FLAT_FOG)
-                lstrcat(messageText, "    -  Flat shaded fog\n");
+                lstrcat(adapterMessage, "    -  Flat shaded fog\n");
             if (lacking & NO_GOURAUD_FOG)
-                lstrcat(messageText, "    -  Gouraud shaded fog\n");
+                lstrcat(adapterMessage, "    -  Gouraud shaded fog\n");
             if (lacking & NO_PERSPECTIVE)
-                lstrcat(messageText, "    -  Perspective correction\n");
-            lstrcat(messageText, "\nPlease contact the manufacturer for an updated\n");
-            lstrcat(messageText, "driver or for more information.");
-            MessageBox(mainWindow, messageText, "3D Adapter Error", MB_ICONHAND);
+                lstrcat(adapterMessage, "    -  Perspective correction\n");
+            lstrcat(adapterMessage, "\nPlease contact the manufacturer for an updated\n");
+            lstrcat(adapterMessage, "driver or for more information.");
+            MessageBox(mainWindow, adapterMessage, "3D Adapter Error", MB_ICONHAND);
         }
         return 0;
     }

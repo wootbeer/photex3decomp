@@ -1817,7 +1817,7 @@ hellbender 412c30 loadGround (likely): as tv 3b7c0: "Bad ground filename!"; matc
 hellbender 41e0c0 writeGroundTypes (sure): "Unable to save ground type list" (string and callers only, code not read)
 hellbender 41f8b0 loadCockpitPictures (likely): "ckpt%d.raw", "knob%d.raw" (string and callers only, code not read)
 hellbender 41fbf0 initCockpit (sure): "No room for cockpit" (string and callers only, code not read)
-hellbender 4205b0 loadCockpitView (likely): "Bad vview!", "ckpt%dr.raw", "ckpt%db.raw" (string and callers only, code not read)
+hellbender 4205b0 drawCockpit (likely): the picture, the hand, the horizon, the display and the bars
 hellbender 422f20 cloakEnemy (likely): cloak-b.wav, uncloak2.wav; called by updateEnemy (string and callers only, code not read)
 hellbender 423e60 fitCurve (likely): "Curve parameter calculation failed" (string and callers only, code not read)
 hellbender 429980 checkCrushed (sure): "You have been crushed" (string and callers only, code not read)
@@ -1825,13 +1825,13 @@ hellbender 42bc40 pushMatrixToward (likely): as tv 1dd20: "Matrix unbalance"; ma
 hellbender 42c9d0 pushWindow3D (sure): "Too many 3D windows" (string and callers only, code not read)
 hellbender 42cb00 popWindow3D (sure): "3D Window unbalance" (string and callers only, code not read)
 hellbender 431110 loadShipModels (likely): "Bad ship model!" (string and callers only, code not read)
-hellbender 431ff0 receiveMineExploded (sure): "Bad mine exploded packet" (string and callers only, code not read)
-hellbender 432190 receiveMissileExploded (likely): "Bad missile exploded packet" (string and callers only, code not read)
+hellbender 431ff0 receiveMineGone (likely): packet 18, "Bad mine exploded packet"
+hellbender 432190 receiveMissileGone (likely): packet 19, "Bad missile exploded packet"
 hellbender 432360 receiveCloak (likely): cloak-b.wav, uncloak2.wav, among the packets (string and callers only, code not read)
 hellbender 432710 sendKilledBy (likely): "Killed by %s" (string and callers only, code not read)
-hellbender 4328f0 sendKilledByMine (likely): "You killed yourself", "Killed by %s"; also called by the mine (string and callers only, code not read)
+hellbender 4328f0 receiveHit (sure): packet 6: hits the ship; "You killed yourself" or tells who shot
 hellbender 433070 receiveKill (likely): as tv 4d5c0: "Killed %s"; matched by string only, size 112 (tv 192)
-hellbender 433620 receivePlayer (sure): "processPacketPlayer:won't let network tell me my own info" (string and callers only, code not read)
+hellbender 433620 receivePlayerInfo (sure): packet 13, "won't let network tell me my own info"
 hellbender 4336f0 receiveRidicule (likely): as tv 4daf0: "Remote Ridicule from %s"; matched by string only, size 144 (tv 144)
 hellbender 433f30 checkPlayerFlyBys (likely): flyby56.wav ...; called by processPacket (string and callers only, code not read)
 hellbender 4340e0 loseContact (sure): "Lost contact with %s" (string and callers only, code not read)
@@ -1864,7 +1864,7 @@ hellbender 454730 sayPhrase (sure): "Bad phrase!" (string and callers only, code
 hellbender 4558e0 playFirstDemo (likely): "demo1.dmo" (string and callers only, code not read)
 hellbender 455a40 findHelpFile (likely): "%s\\HELLBEND.HLP" (string and callers only, code not read)
 hellbender 45bad0 playDeathFilm (sure): eyrdie.smk, iowahdie.smk, kreshdie.smk (string and callers only, code not read)
-hellbender 45bbc0 playLogoFilms1 (guess): tri.smk and hell.smk (string and callers only, code not read)
+hellbender 45bbc0 playLogoFilms1 # a guess (guess): tri.smk and hell.smk (string and callers only, code not read)
 hellbender 45bbf0 playMicrosoftLogo (sure): mslogo.smk (string and callers only, code not read)
 hellbender 45bc10 playIntroFilm (sure): intro.smk (string and callers only, code not read)
 hellbender 45bde0 findJoystickCalls (likely): "joyGetPosEx" (string and callers only, code not read)
@@ -1889,7 +1889,7 @@ hellbender 46ce60 changeMagnification (sure): "Enter in new magnification : " (s
 hellbender 46d180 bossEditor (likely): "Demented Boss Editor" (string and callers only, code not read)
 hellbender 46edd0 partCorner (likely): "Part number out of range" (string and callers only, code not read)
 hellbender 46faf0 createBitmap (likely): "Failed to create bitmap!  Out of memory!" (string and callers only, code not read)
-hellbender 472d40 drawObjectives (likely): scrn2u.wav, "Objective:" (string and callers only, code not read)
+hellbender 472d40 placeNaviComp (likely): how high the window of the NaviComp is while it opens and closes; the space of 84 lines ends at line 355 of 480
 hellbender 476640 loadWeaponPictures (likely): blast, bigex, billow, puff %d.raw; called by playLevel (string and callers only, code not read)
 hellbender 479500 layMine (sure): "Go Faster to Deploy Mine" (string and callers only, code not read)
 hellbender 47b700 trackTarget (likely): "Tracking %s" (string and callers only, code not read)
@@ -1898,7 +1898,7 @@ hellbender 47c910 drawTargetingDiamond3d (sure): the developers' name in its mes
 hellbender 47f660 describeLasers (sure): "Laser %d : X=%x,  Y=%x,  Z=%x" (string and callers only, code not read)
 hellbender 47f720 toggleCloak (sure): "Uncloaking", "Cloaking" (string and callers only, code not read)
 hellbender 47f820 runCloak (sure): "Uncloaking"; called by flyShip in each frame (string and callers only, code not read)
-hellbender 47f920 reloadWeaponPictures (guess): the same pictures, after a change of the display (string and callers only, code not read)
+hellbender 47f920 reloadWeaponPictures # a guess (guess): the same pictures, after a change of the display (string and callers only, code not read)
 hellbender 482720 setMissionLevels (likely): "morbos.lvl", "morbos2.lvl" (string and callers only, code not read)
 hellbender 483960 saveGame (likely): as tv 2ea60: "Game is saved"; matched by string only, size 512 (tv 352)
 hellbender 487200 clipLine2D (likely): "2d line clipping exceeded max iterations" (string and callers only, code not read)
@@ -1916,7 +1916,7 @@ hellbender 48c4c0 readGroundLight (likely): ".glt" for reading (string and calle
 hellbender 48c6c0 writeGroundLight (sure): ".glt" for writing (string and callers only, code not read)
 hellbender 48ed90 readMissionText (likely): "null.txt", "No mission text" (string and callers only, code not read)
 hellbender 4905b0 calibrateWindowsJoystick (sure): "ShowJoyCPL" (string and callers only, code not read)
-hellbender 492b30 drawEnemyLogicName (likely): "_ATTACK_", "RETREAT_", "_AVOID__" (string and callers only, code not read)
+hellbender 492b30 describeState (proven): "_ATTACK_", "RETREAT_", "_PURSUE_" ... for the states
 hellbender 492d60 describeLogic (likely): "Logic %d", "AR", "ARB" (string and callers only, code not read)
 hellbender 49a490 playEndingFilms (sure): ending.smk, credits.smk (string and callers only, code not read)
 hellbender 49a530 loadDataPicture (sure): "DATA%d.RAW" (string and callers only, code not read)
@@ -1931,7 +1931,7 @@ hellbender 49e070 findDisplayModeCall (sure): "ChangeDisplaySettingsA" (string a
 hellbender 49f4b0 openVideo (sure): "open avivideo" (string and callers only, code not read)
 hellbender 49f4d0 closeVideo (sure): "close avivideo" (string and callers only, code not read)
 hellbender 49f4f0 moveMovie (likely): "where mov source" (string and callers only, code not read)
-hellbender 4a9850 findTcpService (likely): dpwsock.dll, "WinSock TCP Connection" (string and callers only, code not read)
+hellbender 4a9850 DirectPlayEnumerate (likely): dpwsock.dll, "WinSock TCP Connection" (string and callers only, code not read)
 hellbender 4a9988 findModemService (likely): dpserial.dll (string and callers only, code not read)
 hellbender 4a9a9d findIpxService (likely): "WinSock IPX Connection" (string and callers only, code not read)
 hellbender 4a9bb2 findInternetService (likely): dpsocket.dll (string and callers only, code not read)
@@ -2115,7 +2115,7 @@ hellbender 42bb80 unitVectorFloat (likely): as fury3 432b10, with changes
 hellbender 42c980 setEye (sure): sets eyeX, eyeY, eyeZ
 hellbender 42c9a0 setCameraTurn (sure): sets the camera's three angles
 hellbender 42f4d0 freeObjects (sure): our source after fury3 445df0 compiles to this code
-hellbender 42f4f0 drawObject (likely): as fury3 445e10, with changes
+hellbender 42f4f0 drawObject # was drawTunnelObjects, by a wrong pair (likely): as fury3 445e10, with changes
 hellbender 42f9c0 addObjectWithBox (sure): addObjectToWorld with the box around the model
 hellbender 42fb50 addDrawingWithBox (sure): addDrawing with the box around it
 hellbender 42fd10 clearDepthCube (likely): clears the depth buffer where a box is seen
@@ -2129,10 +2129,10 @@ hellbender 4308d0 initPod (sure): our source after fury3 42a140 compiles to this
 hellbender 4308e0 killPod (sure): our source after fury3 42a200 compiles to this code
 hellbender 430b80 listPodFiles (sure): writes a list of the files in the pods
 hellbender 431330 receiveMessage (sure): shows another player's message
-hellbender 431af0 receiveShot (sure): another player's shot
+hellbender 431af0 receiveMissile (likely): packet 15, sent by sendMissile
 hellbender 432570 sendQuake (sure): tells the other players of a quake
 hellbender 432b50 receivePowerUpTaken (sure): another player took a power-up
-hellbender 4330e0 takeEnemyHealth (sure): sets an enemy's health as another player sent it
+hellbender 4330e0 receiveEnemyHealth (sure): packet 10, as in Terminal Velocity
 hellbender 434bd0 clearPlayers (likely): sets the marks of all players to 0
 hellbender 434bf0 swapInts (sure): its code
 hellbender 434c10 drawPlayerRankings (sure): shows "Player Rankings" with kills, deaths and score
@@ -2261,7 +2261,7 @@ hellbender 45fb30 drawIris (sure): our source after fury3 438410 compiles to thi
 hellbender 460800 drawTunnelObjects (likely): as fury3 438d90, with changes
 hellbender 462490 swapNumbers (likely): as fury3 43aaa0, with changes
 hellbender 4624b0 forgetTunnels (likely): the count of tunnels to 0; where Fury3 reads the list of tunnels
-hellbender 4624c0 writeTunnelList (likely): as fury3 43b010, with changes
+hellbender 4624c0 writeTunnelList # tv 39d50, fury3 43aac0 (likely): as fury3 43b010, with changes
 hellbender 462600 drawMouthBarrier (sure): our source after fury3 43b1a0 compiles to this code
 hellbender 4632f0 matrixMult (likely): as fury3 42e250, with changes
 hellbender 4634e0 freeShipModel (sure): our source after fury3 42e460 compiles to this code
@@ -2280,7 +2280,7 @@ hellbender 465980 addShieldPower (likely): the third store; it makes damage smal
 hellbender 4659f0 addEnergy (sure): the first store, energy; phrase 76 when it is full
 hellbender 465a70 moveEnergyToShields (sure): key "Transfer Shields" of the INI file: 0x2000 of energy
 hellbender 465ba0 moveEnergyToFuel (sure): key "Transfer Weapon" calls it, but it fills the afterburner's store
-hellbender 465e20 groupAngles (likely): matrixToAngle for a group of a text model, place included
+hellbender 465e20 matrixAngles (sure): the three angles and the place of a 3 by 4 matrix of floats
 hellbender 46d740 drawSmoothModel (likely): draws a text model with normals of its corners
 hellbender 46d760 measureTextModel (sure): size of a text model
 hellbender 46e460 setPartHealth (sure): health of a part of a text model
@@ -2445,7 +2445,7 @@ hellbender 48a9e0 addSpotLight (sure): a light with a direction and an angle; th
 hellbender 48b550 groundLightAt (sure): light on a point of the ground by the lights
 hellbender 48b6b0 addGroundLight (likely): adds a lamp of the ground: called by placeGroundLights for each side with a lamp's texture
 hellbender 48bd60 placeGroundLights (sure): looks for lamps' textures on all squares and boxes
-hellbender 498f60 resetEnemyGroups (guess): called after a level is loaded; only its first bytes could be read
+hellbender 498f60 markCavernBoxes (likely): changes the marks 2 of the caverns to 0, 4 or 5 with wayPastBox
 hellbender 49a4e0 waitSeconds (sure): our source after fury3 4216b0 compiles to this code
 hellbender 49a6f0 showIntro (sure): our source after fury3 4219b0 compiles to this code
 hellbender 49a7f0 endOfLogoFilms (sure): our source after fury3 422280 compiles to this code
@@ -2492,7 +2492,7 @@ hellbender 502a7c messageSection (sure): text used by readIni and writeIni: the 
 hellbender 502a80 cdRomSection (likely): used in the same places as fury3 53d4b4
 hellbender 503bc8 typingMessage (likely): used in the same places as fury3 542310
 hellbender 503bcc chosenShipAngle (likely): angle of the ship in the login picture
-hellbender 503bd4 positionClock (likely): time until the own place is sent again
+hellbender 503bd4 infoClock (sure): time since sendPlayerInfo, as in Terminal Velocity
 hellbender 503c00 chosenShip (likely): used in the same places as fury3 542338
 hellbender 503c58 netGameNames (likely): used in the same places as fury3 542360
 hellbender 503c68 playerNumber (likely): used in the same places as fury3 542370
@@ -2720,8 +2720,8 @@ hellbender 5b3a0c textureV (likely): used in the same places as fury3 4ebc00
 hellbender 5b3a14 lowestThrottle (likely): used in the same places as fury3 4ebcac
 hellbender 5b3a1c airKills (likely): used in the same places as fury3 4ebae8
 hellbender 5bc7c0 lightnings (sure): five of 40 bytes: startLightning, runLightning
-hellbender 5c13a0 dynamicLights (sure): lights of 80 bytes
-hellbender 5cafe0 dynamicLightCount (sure): count of dynamicLights
+hellbender 5c13a0 lamps (sure): 500 of 80 bytes: a light, state, clock, type, square, layer, side, strength; made by placeGroundLights
+hellbender 5cafe0 lampCount (sure): count of lamps
 hellbender 5d05e0 groundLightCount (sure): first number of the .glt file
 hellbender 5d05f0 groundLights (sure): entries of 92 bytes of the .glt file
 hellbender 5d29e0 textureSize (sure): its code
@@ -2864,7 +2864,7 @@ hellbender 6bdfa0 groundHoles (sure): findHoles
 hellbender 6bdfa4 groundHolesSeen (sure): findHoles
 hellbender 6bdfb0 cavernSquares (sure): loadGround: 12 bytes
 hellbender 6edfb0 groundTypeCount (sure): its code
-hellbender 6edfb4 fogStart (sure): fogOfVertex; was wrongly groundHeights
+hellbender 6edfb4 fogStart # the names of Fury3 there are of another thing (sure): fogOfVertex; was wrongly groundHeights
 hellbender 6edfc0 cavernBoxes (sure): loadGround: boxes in the cavern
 hellbender 7367c0 groundTypes (sure): 20 bytes, "Unable to save ground type list"
 hellbender 73bcc0 groundSquares (sure): loadGround: height, texture and shades of the squares
@@ -3078,13 +3078,13 @@ hellbender 426290 flipFrame3D (sure): its code: flipFrame, with an answer
 hellbender 4262b0 callNothing3D (sure): empty but for its answer
 hellbender 430d00 netStart (likely): its code: around a use of the net
 hellbender 430d20 netEnd (likely): its code: around a use of the net
-hellbender 430d50 readOwnPacket1 (sure): its code: reads what this machine itself has sent
-hellbender 430d90 readOwnPacket (sure): its code: reads what this machine itself has sent
+hellbender 430d50 nextPacket (sure): the next good packet or 0, as in Terminal Velocity
+hellbender 430d90 nextDialogPacket (guess): the same function again; the dialog where the players gather calls it
 hellbender 430e60 sendToAll (sure): its code: sends
-hellbender 433380 sendOwnPlayer (sure): its code: sends
+hellbender 433380 sendPlayerInfo (sure): packet 13, as in Terminal Velocity
 hellbender 4390e0 resetWindow (sure): its code
-hellbender 44b9e0 replayMusic (sure): its code: calls startMusic when the CD track is over (MM_MCINOTIFY)
-hellbender 45ba90 playStartFilm (sure): its code
+hellbender 44b9e0 restartCdTrack (likely): starts the track that is playing again
+hellbender 45ba90 playStartScene (sure): plays the film startScene of the level
 hellbender 46f3d0 brightened (sure): its code: the color with the three brightnesses
 hellbender 46f750 musicThread (sure): as fury3 409b90: feeds the sound every 50 ms until the program ends
 hellbender 46f9a0 setDisplay (sure): its code
@@ -3092,13 +3092,11 @@ hellbender 46fdb0 deleteFrame (sure): its code
 hellbender 46ff10 showCursorAgain (sure): its code
 hellbender 46ff50 makeFrame (sure): its code
 hellbender 470180 typedKey (sure): its code: a key code to the letter typed
-hellbender 470310 startTiming (sure): its code
-hellbender 470750 updateTime (sure): its code
 hellbender 470780 showFilmLow (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
 hellbender 470830 showFilmDirect (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
 hellbender 470980 displayDibProc (sure): its code
 hellbender 470ae0 readRegistryText (sure): its code
-hellbender 48a7f0 addFlash (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 48a7f0 addLight (sure): "Too many lights1!", at most 500
 hellbender 48cb90 setDefaultKeys (sure): its code: the Controls dialogs call it
 hellbender 48cd90 setDefaultButtons (sure): its code: the Controls dialogs call it
 hellbender 48ced0 readNames (sure): its code: reads the names from the string table
@@ -3121,7 +3119,7 @@ hellbender 491e90 fixToFloat (sure): its code
 hellbender 491eb0 moveBy (sure): its code
 hellbender 491ec0 lag (sure): its own error text: "invalid K in lag"
 hellbender 491f10 moveVectorBy (sure): its code
-hellbender 491f70 angleBetween (likely): its code; angles are floats from -PI to PI
+hellbender 491f70 turnBetween (likely): its code; angles are floats from -PI to PI
 hellbender 491f90 angleDifference (likely): its code; angles are floats from -PI to PI
 hellbender 4920d0 uprightEnemy (sure): its code
 hellbender 492120 vectorBetween (sure): its code
@@ -3185,7 +3183,7 @@ hellbender 5002b4 textureCount3D (sure): its code: counts or remembers what the 
 hellbender 5002b8 noFog (likely): its code: set when the card lacks it
 hellbender 5002bc noFogTold (likely): its code: set when the card lacks it
 hellbender 503bd8 inNetGame (sure): its code: is in a net game
-hellbender 503c04 shipTaken (sure): the dialogs show it
+hellbender 503c04 sendInfoFlag (guess): only then sendInfoInTime does something
 hellbender 503c08 shipNames (sure): the dialogs show it
 hellbender 503c70 listedPlayers (sure): the dialogs show it
 hellbender 503c74 playerAdded (likely): its code
@@ -3254,7 +3252,7 @@ hellbender 516b14 cornerCommand (sure): its code: counts or remembers what the c
 hellbender 516b18 blueStepWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
 hellbender 516b1c redShift (sure): its code: from the masks of the surface: how far to shift, how much is one step
 hellbender 516b20 adapterName (sure): what DirectDraw or Direct3D gives or gets there, by its interface
-hellbender 516c20 messageText (likely): its code: a text for a message is put together there
+hellbender 516c20 adapterMessage (likely): its code: a text for a message is put together there
 hellbender 517420 executeData (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 517450 greenShiftWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
 hellbender 517454 blueShiftWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
@@ -3302,7 +3300,7 @@ hellbender 53c700 levelFiles (sure): the dialogs show it
 hellbender 5785f8 sizedHeight (sure): its code
 hellbender 5785fc sizedWidth (sure): its code
 hellbender 578600 netAddress (sure): the dialogs show it
-hellbender 578704 viewWidth (sure): its code
+hellbender 578704 windowWidth (sure): its code
 hellbender 578714 unusedSetting1 (likely): set to 0 with the resolution, never read otherwise but as a width and height for Smacker
 hellbender 578718 unusedSetting2 (likely): set to 0 with the resolution, never read otherwise but as a width and height for Smacker
 hellbender 578b3c lpfnWinGCreateDC (sure): GetProcAddress gets this name
@@ -3312,7 +3310,7 @@ hellbender 579050 lpfnWinGRecommendDIBFormat (sure): GetProcAddress gets this na
 hellbender 579660 previousDirectory (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
 hellbender 579764 mainWindow (sure): its code
 hellbender 579778 lpfnWinGCreateBitmap (sure): GetProcAddress gets this name
-hellbender 579780 viewHeight (sure): its code
+hellbender 579780 windowHeight (sure): its code
 hellbender 579888 resumeFileName (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
 hellbender 579988 newRollRightKey (sure): the Controls page's copy of the key
 hellbender 579990 windowTitle (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
@@ -3399,11 +3397,581 @@ hellbender 64fa10 wideColorsMapped (sure): its code: from the masks of the surfa
 hellbender 6674c0 levelFileName (sure): the dialogs show it
 hellbender 667920 netGameName (sure): the dialogs show it
 hellbender 667998 ownId (sure): the dialogs show it
-hellbender 667b30 packetSender (sure): its code: the packet read last
-hellbender 667b34 packetSize (sure): its code: the packet read last
+hellbender 667b30 packetFrom (sure): number of the player who sent the packet
+hellbender 667b34 receivedLength (sure): length of the packet
 hellbender 667b38 packetBad (sure): its code: the packet read last
-hellbender 667b3c packet (sure): its code: the packet read last
+hellbender 667b3c receivedData (sure): the packet
 hellbender 667ee0 playersWanted (sure): its code: the number of players the host waits for
 hellbender 667ef0 playerIds (sure): the dialogs show it
 hellbender 7b3550 bursts (sure): its code: goes through all bursts
 hellbender 439380 readProductId (sure): Fury3's readProductId, but the resource is in the program itself; the start has it in place too
+
+hellbender 480ca0 emptySoundWave (likely): empty, at the place of fury3's emptySoundWave
+hellbender 481030 drawWrappedMessage (likely): drawMessage for a text of several lines, broken at 240 dots
+hellbender 481130 drawTimedMessage (sure): the function of fury3, with the wrapped message
+hellbender 4811e0 drawFrameOfLevel (likely): draws all of one frame of a level: ground, weather, instruments, messages
+hellbender 4813a0 loadLevelTextures (likely): calls the functions that load the textures, one after the other
+hellbender 482a30 loadMission (sure): the function of fury3 without the page for orders
+hellbender 483200 askNewPilot (guess): only calls askPilot; nothing calls it
+hellbender 4467c0 askDifficulty (sure): the dialog that newGame shows in the place of fury3's askPilot
+hellbender 4466d0 askMission (sure): the dialog with the list of the missions, as in fury3
+hellbender 483b60 restoreGame (sure): the function of fury3
+hellbender 483d30 resumeGame (sure): the function of fury3
+hellbender 4840a0 saveHighScoreList (likely): empty, at the place of fury3's saveHighScoreList
+hellbender 484300 tintPicture (likely): empty, at the place of fury3's tintPicture
+hellbender 50f580 gameSpeed (sure): the frame's time is multiplied by it, as in fury3
+hellbender 50f588 framesToClear (likely): the screen is cleared while it is above 0; set to 8 when a text goes away
+hellbender 50f58c gamePaused (sure): P changes it, with the message Paused
+hellbender 512690 resumeFlag (sure): used as in fury3's playLevel
+hellbender 512694 gameRunning (sure): used as in fury3's playLevel
+hellbender 60fe58 endTime (likely): 3 seconds, runs down after the mission failed or the network was lost
+hellbender 51273c escapeAsked (guess): a level ends as if Escape were pressed; nothing sets it
+hellbender 5b3990 missionTitle (sure): the title in the mission's file, as in fury3
+hellbender 5b39b8 tunnelVisits (likely): cleared with the kills, as in fury3
+hellbender 611ca0 lastBriefing (sure): the briefing file of the last level, as in fury3
+hellbender 6106c0 levelNames (sure): the names of the levels, as in fury3
+hellbender 610160 missionTitles (sure): the title of every mission
+hellbender 610688 highScoreRank (sure): the place among the best, as in fury3
+hellbender 61068c debugTextY (sure): the next line for the texts of the makers; every text adds 7
+hellbender 611c90 unreadShield (likely): cleared in initViewMode as in fury3
+hellbender 5125c4 unreadEnd (likely): cleared in initViewMode as in fury3
+hellbender 51258c unreadShip (likely): set in initViewMode as in fury3
+hellbender 57a840 wrappedText (sure): a message broken into lines
+hellbender 420c40 showCockpitMessage (likely): puts a message on the cockpit's display
+hellbender 41fd20 clearCockpitMessages (likely): empties the texts of the cockpit's display
+hellbender 44edb0 stopLockSound (guess): ends the sound whose channel is in 505394
+hellbender 505390 lockSoundOn (guess): that sound is heard
+hellbender 505394 lockSoundChannel (guess): its channel
+hellbender 47fa80 checkTunnelStuff (likely): empty, called in the place of fury3's checkTunnelStuff
+hellbender 49d200 clearLightning (sure): ends the five flashes
+hellbender 49c8d0 placeSnow (likely): gives the flakes places round the ship by chance
+hellbender 49cd30 placeRain (likely): gives the drops places round the ship by chance
+hellbender 49ce70 startRain (likely): only calls placeRain
+hellbender 49c9b0 drawSnow (sure): moves and draws the flakes if the level's weather has 1
+hellbender 49ce80 drawRain (sure): moves and draws the drops if the level's weather has 2
+hellbender 4738d0 setNetGoals (likely): in a network game every player is a goal
+hellbender 435e50 placeNetPlayer (sure): called in the place of fury3's placeNetPlayer
+hellbender 454930 readMouse (likely): empty, called in the place of fury3's readMouse
+hellbender 454940 displayMouse (likely): empty, called in the place of fury3's displayMouse
+hellbender 49a240 showGameOverPicture (likely): called in the place of fury3's showGameOverPicture, only clears the keys
+hellbender 40de20 loadEnemyTextures (sure): loads the textures of all models of the enemies
+hellbender 421080 loadCockpitTextures (likely): loads the pictures named in the table 501838
+hellbender 48cb80 emptyLightTextures (guess): empty, called among the functions that load textures
+hellbender 5bc7b4 recordingCourse (guess): recordedCourse is drawn if set
+hellbender 48a770 clearDynamicLights (sure): sets the count to 0
+hellbender 499ec0 runHeadlight (likely): the key for the lights, and the energy that they take
+hellbender 479480 moveBeacons (sure): the beacons' time, and draws them
+hellbender 479670 moveMines (sure): moves the mines, bursts them near ships and enemies
+hellbender 495de0 moveEnemyMines (likely): the same for the mines of enemies
+hellbender 435090 addPlayers (sure): called in the place of fury3's addPlayers, adds the models of the others
+hellbender 46f930 getWordsOfWisdom (likely): empty, called in the place of fury3's
+hellbender 46fac0 showHighScores (likely): empty, called in the place of fury3's
+hellbender 4737f0 checkNavTargets (guess): only calls 472e00
+hellbender 44ee00 emptyStatus (guess): empty, called after the instruments
+hellbender 48b3c0 sortLights (likely): puts each dynamic light into the squares that it reaches
+hellbender 49da40 drawCourses (sure): draws all courses for the makers
+hellbender 49da70 drawCourse (sure): draws the lines between the points of a course
+hellbender 674d6c newGameStarted (likely): newGame sets it, the cockpit then says a phrase
+hellbender 50e6f8 nextBeacon (sure): the place of the next smoke trail in beacons, 0 to 99
+hellbender 50e6fc trackedEnemy (sure): the enemy the player's missile lock is on, or -1
+hellbender 50e780 weaponTypes (sure): 32 weapons of 68 bytes: kind, model, short name, speed, power, usable, rate, sound
+hellbender 50f020 cloakEnergy (likely): compared with the ship's energy while the cloak runs
+hellbender 50f024 cannonModel (likely): which of the three muzzle models a cannon shot is drawn with
+hellbender 50f028 shotLightCount (likely): every fourth shot drawn throws light
+hellbender 50f030 nextMirvTarget (sure): the enemy the next missile of a guided MIRV goes to
+hellbender 50f040 spreadHeading (sure): how far the shots of a spread turn aside
+hellbender 50f058 spreadPitch (sure): how far they turn up and down
+hellbender 50f084 lastMissileTarget (sure): where the search for the next target begins
+hellbender 61ad70 muzzleModels (sure): muzzle.bin, muzzle2.bin, muzzle3.bin
+hellbender 61ad7c afterburnerOn (sure): the afterburner's sound is playing
+hellbender 6136f0 afterburnerVoice (sure): the voice engine4.wav plays on
+hellbender 61ad80 mineBox (sure): the measures of mine.bin
+hellbender 61adb4 mineModel (sure): mine.bin
+hellbender 613c84 fireClock (sure): how long until the next shot
+hellbender 613c88 weaponBefore (sure): the weapon chosen before the afterburner
+hellbender 613cb8 explosionPicture1 (likely): "exp1.raw" is written here and not read
+hellbender 613c98 explosionPicture2 (likely): "exp2.raw" is written here and not read
+hellbender 4779b0 processMissile (sure): moves the 16 missiles, as in Fury3
+hellbender 477b90 burstMirv (sure): weapon 26 (MIRV Missile) bursts into ten Dead On missiles
+hellbender 477ca0 superWeaponHits (likely): weapon 30 damages everything round it while it flies
+hellbender 477d10 burstGuidedMirv (sure): weapon 27 bursts into one Viper for each live enemy or player
+hellbender 477f20 aimMissile (sure): the angles from a missile to its target
+hellbender 4780b0 moveCruiseMissile (sure): weapon 24, stays above the ground
+hellbender 478670 steerMissile (sure): turns a missile to its target and moves it
+hellbender 478910 missileHitsGround (sure): ends a missile that is in the ground or the ceiling
+hellbender 478b70 burstMissile (sure): a MIRV that hits something bursts there
+hellbender 478c10 missileHits (sure): asks whether a missile hits a player, an enemy or the ship
+hellbender 478d90 drawMissiles (sure): draws the missiles and lets them smoke
+hellbender 478f00 addBeacon (likely): a trail between two places in the list the state file calls beacons
+hellbender 479040 drawBeacon (likely): draws one, three faces with puff4.raw
+hellbender 4795f0 addMine (sure): puts a mine at a place
+hellbender 479b60 isNear (sure): whether a place is within a mine's distance
+hellbender 479ca0 nextWeapon (sure): the next weapon with ammunition
+hellbender 479ce0 fireStraight (sure): the guns shoot straight ahead, as in Fury3
+hellbender 47a2d0 netFireStraight (sure): the same for another player
+hellbender 47a5d0 newPlayerLaser (sure): as in Fury3
+hellbender 47ab60 fireSpreads (sure): the Dispersion Cannon, once for each gun
+hellbender 47af10 netFireSpreads (sure): the same for another player
+hellbender 47ba50 nextTarget (sure): the next enemy that a weapon can be locked on
+hellbender 47bb20 nearestPlayer (sure): the nearest player that is alive and seen
+hellbender 47bbd0 canTarget (sure): whether a weapon follows a target
+hellbender 47c820 drawHealthBar (sure): a bar as long as the health, red, yellow or green
+hellbender 47cc90 drawTargetBox (sure): four lines round the target
+hellbender 47ccf0 drawTargetDiamond (sure): four slanted lines
+hellbender 47cec0 fireCluster (sure): weapon 25 (Cluster Missile), four missiles
+hellbender 47d3b0 hitAround (sure): damages all enemies within a distance
+hellbender 47e280 selectNextWeapon (sure): the key keySelectNextWeapon
+hellbender 47e380 selectPrevWeapon (sure): the key keySelectPrevWeapon
+hellbender 47f5e0 stopAfterburner (sure): as in Fury3
+hellbender 47f630 gunCount (likely): how many guns shoot with the fuel that is left
+hellbender 47f6d0 findMissileAt (sure): the missile that has a player as its target
+hellbender 40d7f0 shotHitsEnemy (likely): gives sprites where a shot hit an enemy
+hellbender 435770 checkPlayerHit (sure): as in Terminal Velocity
+hellbender 435390 sendMissile (sure): packet 15 tells the others of a missile
+hellbender 4351a0 sendShots (sure): packet 2 tells the others of shots
+hellbender 4321f0 sendMissileGone (likely): packet 19 with the number of a missile
+hellbender 432020 sendMineGone (likely): packet 18 with the number of a mine
+hellbender 431e50 sendMine (sure): packet 17 with a new mine
+hellbender 4323a0 sendCloak (sure): packet 20, a player cloaks or uncloaks
+hellbender 4371e0 playerPlace (sure): where a player is
+hellbender 420490 showWeaponDisplay (likely): puts the weapons on the cockpit's display for a time
+hellbender 48c800 shotHitsLamp (likely): a shot between two places puts out a lamp of the ground
+hellbender 47d360 wrapTurn (sure): a pitch beyond straight up or down becomes the pitch on the other side, with the heading turned round
+hellbender 435a20 damagePlayers (likely): damages the players near an explosion, packet 6
+hellbender 413580 groundBetween (likely): goes from one point to another in steps of 1 and says if the ground or a ceiling is in the way
+hellbender 413680 isInShadow (sure): asks if the ground is between a point and one 0x300000 towards the light
+hellbender 413740 drawSquareFace (likely): draws a triangle of the ground, with perspective if one end is twice as far
+hellbender 413830 drawBoxFace (likely): the same function again, for the sides of boxes
+hellbender 413940 turnTexture (sure): turns and mirrors a texture by the high bits of the square's number
+hellbender 413b80 setFaceDetail (sure): the detail of the texture by the distance of four corners
+hellbender 413d30 areNextSquares (likely): two squares given as bytes x, z; nobody calls it
+hellbender 413d80 viewGroundCorners (sure): the 22 x 22 corners around the camera as it sees them, with the lamps' light
+hellbender 413f20 groundCornerNormal (sure): which way the ground looks at a corner of the squares
+hellbender 414020 cutEdge (sure): the point of an edge that is as high as the clouds
+hellbender 4141a0 clipBelowSky (sure): "Sky clip overflow!"; keeps what is below the clouds
+hellbender 4142e0 clipAboveSky (sure): the same for what is above the clouds
+hellbender 414400 clipAtSky (sure): one of the two, by the camera's height
+hellbender 4144b0 drawSquare (sure): a square of the ground, a cavern's floor or ceiling as two triangles
+hellbender 414bf0 drawGroundTile (sure): fury3's name; the ground's square
+hellbender 414f60 setBoxTexture (sure): the texture of a side of a box
+hellbender 415120 cutBoxEdge (likely): cutEdge without the light: where the ground meets a box
+hellbender 415280 shadeBoxCorner (likely): the light of a new corner, or -1 where it isn't in the shadow
+hellbender 415390 clipBoxAtSky (likely): clipAtSky for a side of a box; nobody calls it by itself
+hellbender 4189e0 drawGroundBox (sure): drawBox for groundBoxes
+hellbender 418a60 viewCavernCorners (sure): viewGroundCorners for a cavern's floor and ceiling
+hellbender 418c70 cavernFloorCornerNormal (sure): groundCornerNormal for a cavern's floor
+hellbender 418d70 drawCavernFloor (sure): drawGroundTile for the floor
+hellbender 419130 cavernCeilingCornerNormal (sure): groundCornerNormal for a cavern's ceiling
+hellbender 419230 drawCavernCeiling (sure): drawGroundTile for the ceiling
+hellbender 419590 drawCavernBox (sure): drawBox for cavernBoxes
+hellbender 419610 placeObjects (sure): fury3's name: the square to draw each object with
+hellbender 419780 drawSquareObjects (sure): fury3's name
+hellbender 4197e0 drawAllLayers (sure): a square of the ground, the cavern below it and their objects, for the briefing
+hellbender 419ac0 groundObjectsAbove (sure): the objects of a square over the ground that are higher than a box's middle
+hellbender 419b30 groundObjectsBelow (sure): those that are lower
+hellbender 419ba0 drawGroundAndObjects (sure): fury3's name
+hellbender 419fa0 drawGroundRings (sure): the squares around the camera from far to near
+hellbender 41a170 drawGroundAlone (likely): drawGround without the objects
+hellbender 41a190 drawObjectsAlone (likely): the objects without the ground
+hellbender 41a1c0 cavernObjectsBelow (sure): the objects below the ground that are lower than a box's middle
+hellbender 41a230 cavernObjectsAbove (sure): those that are higher
+hellbender 41a2a0 drawCavernAndObjects (sure): drawGroundAndObjects for a cavern
+hellbender 41a6f0 drawCavernRings (sure): drawGroundRings for a cavern
+hellbender 41c5d0 shadeGround (sure): "Light source shading the world...", light and shadow of all corners
+hellbender 48c1a0 addLightTextures (sure): "Too many flippin textures 1"; the lamps' textures join the ground's
+hellbender 42a8c0 projectCorner (sure): a corner's place on the screen, or on which side it is outside
+hellbender 735fc0 objectSquares (sure): fury3's name
+hellbender 525c5c shadowLight (sure): the light of what is in the shadow, the level's ambient light
+hellbender 525e48 fileTextureCount (sure): how many textures the ground's file has; nobody reads it
+hellbender 520ed8 floorCorners (sure): a cavern's floor as the camera sees it, 22 x 22
+hellbender 5252e8 ceilingLights (sure): the lamps' light at the ceiling's corners
+hellbender 526038 groundCorners (sure): the ground as the camera sees it
+hellbender 52a448 squareHeights (sure): the heights of the square being drawn
+hellbender 52a458 floorLights (sure): the lamps' light at the floor's corners
+hellbender 52abe8 ceilingCorners (sure): a cavern's ceiling as the camera sees it
+hellbender 52eff8 groundCornerLights (sure): the lamps' light at the ground's corners
+hellbender 415420 drawBox3d (sure): the sides of a box on the ground or in a cavern, without what the next squares hide
+hellbender 42bc10 lengthOfVector (sure): how long a vector is, as vectorLength
+hellbender 470100 showLoadingText (sure): writes a line into the loading window and steps its progress bar
+hellbender 413920 swapTwo (sure): changes two numbers for each other, as swapInts in the net's file
+hellbender 512704 noGround (guess): loadGround does nothing if it is set; nobody sets it
+hellbender 413c20 setSquareTexture (sure): fury3's name: sets the texture of a square and its corners in it
+hellbender 430cf0 openNet (guess): only calls startDirectPlay; nothing calls it
+hellbender 430d10 closeNet (guess): only calls stopDirectPlay; nothing calls it
+hellbender 430dd0 writePacket (guess): to one player, or with a negative number to all
+hellbender 430e10 sendPacket (likely): counts the bytes and writes the packet
+hellbender 4310d0 forgetPlayers (likely): clears what is known of the players, as in Terminal Velocity
+hellbender 431220 packetLength (sure): "Bad packet size!", the size by kind
+hellbender 431370 receivePosition (sure): packet 1, where another player is
+hellbender 431430 sendPosition (sure): packet 1, eight times a second
+hellbender 431720 receiveShots (likely): packet 2, sent by sendShots
+hellbender 431e20 receiveMine (likely): packet 17, sent by sendMine
+hellbender 432530 receiveQuake (likely): packet 23, sent by sendQuake
+hellbender 432700 movePlayers (guess): empty; stands where Terminal Velocity moves the players
+hellbender 432bd0 sendPlayerNumbers (likely): gives each player a number; nothing calls it
+hellbender 432d70 receivePlayerNumber (likely): two players change places in the list; nothing calls it
+hellbender 432e70 measureWayToPlayer (likely): heading and distance to the tracked player; nothing calls it
+hellbender 433180 sendAnswer (sure): packet 12, as in Terminal Velocity
+hellbender 4332f0 endOfSendAnswer (guess): empty, after sendAnswer as in Terminal Velocity
+hellbender 433300 emptyNet (guess): empty, nothing calls it
+hellbender 433310 sendInfoInTime (guess): every five seconds calls sendPlayerInfo
+hellbender 4336e0 updateBases (guess): empty, after placeBase as in Terminal Velocity
+hellbender 434ee0 drawTeamRanking (guess): empty, before drawBaseRanking as in Terminal Velocity
+hellbender 4355a0 hitPlayer (sure): packet 6, as in Terminal Velocity
+hellbender 436da0 emptyDogfight (guess): empty, as in Terminal Velocity
+hellbender 436e50 drawChosenShip (sure): as in Terminal Velocity
+hellbender 4371d0 countSuicide (sure): as in Terminal Velocity
+hellbender 45b840 emptyMatchPalette (guess): empty; Terminal Velocity calls matchPalette here
+hellbender 4739b0 placeAtRandomGoal (likely): puts something at one of the first eight goals by chance
+hellbender 503bd0 trackedPlayer (sure): "Tracking %s"
+hellbender 503c7c positionClock (sure): time since sendPosition, as in Terminal Velocity
+hellbender 503c30 playerModelNames (sure): the ships' models
+hellbender 503be0 playerColors (likely): the same numbers as in Terminal Velocity
+hellbender 503c8c waitingSigns (sure): "Talking to other players...%c"
+hellbender 503c90 blipColor (sure): color of the things to take on the radar, goes up and down
+hellbender 503c94 blipStep (sure): how blipColor changes
+hellbender 53a570 lostText (sure): "Lost contact with %s"
+hellbender 53b598 netStarted (likely): what startNet got
+hellbender 53b5a0 lastHeard (sure): when each player was last heard of
+hellbender 667510 hitPauses (sure): as in Terminal Velocity
+hellbender 667dc0 savedHits (likely): hits on each player that were not sent yet
+hellbender 667e80 bytesReceived (likely): adds the length of each packet
+hellbender 667e90 netLevelPlaying (sure): as in Terminal Velocity
+hellbender 667edc ownDeaths (likely): Terminal Velocity's ownSuicides, but counts all deaths
+hellbender 667f4c ownKills (sure): as in Terminal Velocity
+hellbender 667f60 macroLine (sure): as in Terminal Velocity
+hellbender 667994 bytesSent (likely): adds the length of each packet
+hellbender 66799c netStartTime (guess): when playDogfight began; never read
+hellbender 4210d0 logicAttackAndLeave (guess): attacks for thirty seconds, then flies up and disappears in a shock wave
+hellbender 423080 followCourse (guess): steers to the next point of its course
+hellbender 4231b0 followOnGround (guess): the same on the ground, called by logicFollowGroundPath
+hellbender 423480 followOnSlopes (guess): also leans as the ground does, called by logicFollowPathAttitude
+hellbender 423950 coursePoint (guess): the point of its course an enemy goes to
+hellbender 423980 nextPoint (guess): goes on to the next point of the course
+hellbender 423a50 pointAhead (guess): a point of the course some points ahead
+hellbender 423af0 wrapPoint (guess): at the end begins again or turns back
+hellbender 423b60 aimAt (guess): heading and pitch from an enemy to a place
+hellbender 423c40 nearPoint (guess): are two places near each other
+hellbender 423ca0 passedPoint (guess): went as far as from the last point to the next
+hellbender 424680 curveSpeeds (likely): the derivatives of the cubic Lagrange polynomials in curvePlaces
+hellbender 424730 curvePlaces (likely): cubic Lagrange polynomials for four points
+hellbender 4247e0 nearestPoint (guess): number of the point of a course nearest to an enemy
+hellbender 424850 courseDistance (guess): distance to the nearest point of a course
+hellbender 4248c0 clearTrail (guess): forgets the trail
+hellbender 4248f0 leaveTrail (guess): remembers up to fifty places at least 8 units apart
+hellbender 424a00 nearTrail (guess): an enemy near the trail gets state 4
+hellbender 424a80 resetWayTry (guess): sets the try of findWay to 0
+hellbender 424a90 findWay (likely): fills a field of 21 x 21 squares of the caverns to find the way to the player
+hellbender 424fc0 findDecoy (guess): the first friendly enemy with logic 50
+hellbender 49da10 findCourse (likely): the course with a number, "Bad course ID for enemy" if it returns 0
+hellbender 674650 trail (guess): a course made of the last places
+hellbender 674d64 trailNext (guess): where the next place goes
+hellbender 674644 trailFirst (guess): the oldest place
+hellbender 53a150 lastTrailPoint (guess): the place remembered last
+hellbender 53a160 wayField (likely): findWay's field of 21 x 21
+hellbender 501b70 trailStarted (guess): something is in the trail
+hellbender 501b78 wayStepX (likely): steps for the ways 0 to 9
+hellbender 501ba0 wayStepZ (likely): steps for the ways 0 to 9
+hellbender 501bc8 wayStartX (likely): at which corner findWay begins
+hellbender 501bd8 wayStartZ (likely): at which corner findWay begins
+hellbender 501be8 wayAcross (likely): in which direction findWay goes
+hellbender 501bf8 wayDown (likely): in which direction findWay goes
+hellbender 501c08 wayTry (guess): which offset from the player's square findWay tries
+hellbender 501c10 wayOffsetX (guess): offsets from the player's square
+hellbender 501c20 wayOffsetZ (guess): offsets from the player's square
+hellbender 492f70 compareWays (guess): from who sees whom one of seven cases
+hellbender 4932b0 hitPreyNear (likely): hits the player's ship if it is within a range
+hellbender 493320 keepApart (guess): pushes an enemy to a side when another is near
+hellbender 493480 flySimply (guess): turns and moves an enemy without weight
+hellbender 493740 keepPlace (guess): flies to a place fixed to the player's ship
+hellbender 493920 logicLead (likely): flies 32 units before the player, the state "__LEAD__" was made for it
+hellbender 4939f0 logicTail (likely): flies 16 units behind the player, the state "__TAIL__" was made for it
+hellbender 493ac0 clearPush (guess): sets the push and the twist to 0
+hellbender 493af0 pushEnemy (guess): a hit at an arm from the middle becomes push and twist
+hellbender 493f50 pushEnemyBy (guess): the same with the force's own length
+hellbender 4943f0 lowestHeight (likely): the ground plus the height of the enemy, by logic
+hellbender 4944c0 steerEnemy (likely): physics of the later enemies, turns and pushes them to a place
+hellbender 4957e0 turnDistance (likely): the distance from the middle of the turning circle
+hellbender 495830 isTooClose (likely): turnDistance against the distance to the player
+hellbender 495890 logicPursue (guess): goes to the player and backs away
+hellbender 495da0 tryPursue (guess): sets speeds and distances, then logicPursue; nothing calls it
+hellbender 495f50 addEnemyMine (likely): a new mine in the enemies' list
+hellbender 495fe0 dropEnemyMine (likely): the same at a VEC, inlined in logicMiner
+hellbender 496060 logicMiner (proven): describeLogic calls logic 55 "Miner"
+hellbender 496770 tryMiner (guess): sets speeds and distances, then logicMiner; nothing calls it
+hellbender 497050 logicBoomAndZoom (likely): describeLogic calls logic 56 "B&Z", it dives and climbs
+hellbender 497690 tryBoomAndZoom (guess): sets speeds and distances first; nothing calls it
+hellbender 4976d0 logicGuard (likely): describeLogic calls logic 58 "SG", its state is "__GUARD_"
+hellbender 497ba0 tryGuard (guess): sets speeds and distances first; nothing calls it
+hellbender 497be0 logicCavernGuard (likely): describeLogic calls logics 45 and 59 "CG" and "CG2", it stands between floor and ceiling
+hellbender 498150 tryCavernGuard (guess): sets speeds and distances first; nothing calls it
+hellbender 498190 logicBackAndRam (guess): describeLogic calls logic 54 "B&R", it flies backwards at the player
+hellbender 4988a0 tryBackAndRam (guess): sets speeds and distances first; nothing calls it
+hellbender 4988e0 logicKamikaze (likely): describeLogic calls logic 57 "Bonzi", its state is "KAMIKAZE"
+hellbender 498bf0 tryKamikaze (guess): sets speeds and distances first; nothing calls it
+hellbender 498c30 wayPastBox (guess): is there room above or below the box in a square of the caverns
+hellbender 498df0 highestCorner (guess): the corner of a square with the most room
+hellbender 498f50 resetCavernHunt (likely): sets the try of findCavernWay to 0
+hellbender 498fd0 findCavernWay (likely): as findWay in logic.c, to the prey
+hellbender 499460 shootWhenSeen (guess): shoots with both guns
+hellbender 4994c0 facesPlace (likely): is the angle to a place less than 5 degrees
+hellbender 499790 lineIsOpen (likely): walks a line of squares through the caverns' marks
+hellbender 4998e0 seesThroughCavern (likely): lineIsOpen from an enemy to the player
+hellbender 4999a0 logicCavernHunt (likely): describeLogic calls logic 60 "S&D", it uses findCavernWay
+hellbender 499da0 tryCavernHunt (guess): sets speeds and distances first; nothing calls it
+hellbender 499de0 logicFloorHunt (likely): describeLogic calls logic 61 "SSD", it does the same on the floor
+hellbender 499e80 turnAndShoot (likely): turns an enemy as its gun and shoots
+hellbender 5c00e0 enemyMines (likely): 100 mines as in weapon.c
+hellbender 592c70 cavernWayField (likely): findCavernWay's field of 21 x 21
+hellbender 511b80 pushSide (guess): to which side keepApart pushes next
+hellbender 511b88 huntStepX (likely): as wayStepX in logic.c, for findCavernWay
+hellbender 511bb0 huntStepZ (likely): as wayStepZ in logic.c, for findCavernWay
+hellbender 511bd8 huntStartX (likely): as wayStartX in logic.c
+hellbender 511be8 huntStartZ (likely): as wayStartZ in logic.c
+hellbender 511bf8 huntAcross (likely): as wayAcross in logic.c
+hellbender 511c08 huntDown (likely): as wayDown in logic.c
+hellbender 511c18 huntTry (guess): which offset from the player's square findCavernWay tries
+hellbender 511c20 huntOffsetX (guess): offsets from the player's square
+hellbender 511c30 huntOffsetZ (guess): offsets from the player's square
+hellbender 5caff0 lights (sure): 500 of 44 bytes, for one picture
+hellbender 511388 lightCount (sure): count of lights
+hellbender 51138c ambient (sure): set by setAmbientLight
+hellbender 58bc40 lampOfTexture (sure): which kind of lamp a texture is
+hellbender 58c040 isLampTexture (sure): is a texture that of a lamp
+hellbender 58c440 lightGridX (sure): first square of lightGrid
+hellbender 58c444 lightGridZ (sure): first square of lightGrid
+hellbender 58c448 lightGrid (sure): 21 x 21 squares around the camera, up to 10 lights in each
+hellbender 48a780 countLight (sure): "Too many lights1!"
+hellbender 48a7a0 setRoundLight (likely): a light of kind 1, less with the distance
+hellbender 48a880 setEvenLight (likely): a light of kind 4, the same everywhere in its reach
+hellbender 48a8d0 addEvenLight (likely): setEvenLight and countLight
+hellbender 48a960 setSpotLight (sure): a light of kind 2 with a way and an angle
+hellbender 48ab10 addBoxLights (likely): a light for each side of a box with a lamp's texture; uncalled
+hellbender 48b100 lightIsHidden (guess): groundBetween for a line less a sixteenth at both ends; uncalled
+hellbender 48b1e0 lightFrom (sure): how much a light gives at a place
+hellbender 48b300 putLight (sure): puts a light into the squares of lightGrid
+hellbender 48b690 countLamp (sure): "Too many light sources!!"
+hellbender 48bb50 boxSide (sure): the middle of a side of a box and its normal
+hellbender 48bd10 lampTexture (sure): 1 if a texture is that of a lamp that is on, 2 if off
+hellbender 44e1a0 fillRectangle (sure): as in fury3
+hellbender 44e2a0 drawBox (sure): as in fury3: fillRectangle and a border
+hellbender 44dfd0 drawBarUpright (sure): as in fury3
+hellbender 44e3d0 copyCockpit (guess): empty; the place of fury3's function
+hellbender 44e3e0 copyCockpitDouble (guess): empty; the place of fury3's function
+hellbender 44e3f0 copyCockpitScaled (guess): empty; the place of fury3's function
+hellbender 44e400 drawStatusText (likely): a text in the middle of one of statusPlaces
+hellbender 44e4c0 drawStatusBar (likely): a bar in one of statusPlaces
+hellbender 44ee10 drawLabel (likely): a label with a border, to the right of its place
+hellbender 44eec0 drawLabelLeft (likely): a label with a border, to the left of its place
+hellbender 44ef90 drawLabelLine (likely): a line from a label to what it explains
+hellbender 5052d0 statusPlaces (likely): places of the cockpit's texts and bars, for 640 by 480
+hellbender 5053a0 labelPlaces (likely): places of the labels, for 640 by 480
+hellbender 505470 labelShown (sure): which label of the texts is shown, 0 to 5
+hellbender 505474 labelTime (sure): how long labelShown is shown
+hellbender 65db70 goalCode (likely): "TGT", "TUN" and so on; as in fury3
+hellbender 674d68 messagesShown (sure): 1 the display shows messages, 0 the weapon
+hellbender 674d74 displayTime (sure): how long the display has not changed; after 10 seconds it shows the other one
+hellbender 674d70 lineTime (sure): time since the last line of a message came up on the display
+hellbender 45c1f0 drawSpanPicture (likely): draws a picture, or only its spans
+hellbender 45c450 drawPicturePart (likely): a part of a picture as large as the screen; uncalled
+hellbender 45c540 drawFullPicture (likely): drawSpanPicture for the whole screen
+hellbender 45c570 drawPictureOverView (likely): the same for the lines of the view only
+hellbender 45c700 fillPictureHoles (likely): where a picture is empty, copies what is behind it
+hellbender 4206a0 turnHead (likely): without a cockpit: the first half of fury3's lookAround
+hellbender 420900 lookToSide (likely): with a cockpit: loads "ckpt%dl.raw" and so on
+hellbender 41fe70 drawHorizon (likely): a flat face turned by the ship's pitch and bank
+hellbender 41fff0 emptyHorizon (guess): empty
+hellbender 420000 placeDisplay (likely): sets displayLeft and so on
+hellbender 420080 drawDisplay (likely): the display that shows the weapon or messages
+hellbender 4204b0 drawMessages (likely): displayLines from the top down
+hellbender 420bc0 addDisplayLine (likely): moves displayLines up and adds one
+hellbender 420d00 breakMessage (likely): breaks a message into messageLines
+hellbender 5017c0 cockpitRedraws (likely): how often the cockpit is still drawn as a whole
+hellbender 5017c4 displayRedraws (likely): how often the display is still cleared
+hellbender 5017c8 handNames (sure): "hnbl" and so on, the pictures of the hand
+hellbender 501838 iconNames (sure): textures of the weapons for the display
+hellbender 501868 weaponIcons (sure): which of iconNames a weapon has
+hellbender 5018e8 handShown (likely): which picture of the hand
+hellbender 5018f0 headingShown (likely): for which side the cockpit's picture is loaded
+hellbender 52f788 knobPicture (likely): "knob%d.raw"; loaded, but not drawn
+hellbender 52f78c displayScreenHeight (likely): screenHeight when the display was last drawn
+hellbender 52f790 knobWidth (likely): size of knobPicture
+hellbender 52f794 knobHeight (likely): size of knobPicture
+hellbender 52f798 horizonSpans (likely): spans of horizonPicture
+hellbender 53126c displayLineCount (likely): how many lines fit the display
+hellbender 531270 horizonPicture (likely): the part of the cockpit over the horizon
+hellbender 531274 horizonLeft (likely): place of the horizon
+hellbender 531278 horizonTop (likely): place of the horizon
+hellbender 53127c cockpitPicture (sure): "ckpt%d.raw"
+hellbender 531280 messageLineCount (likely): count of messageLines
+hellbender 531284 iconWidth (likely): place of the weapon's picture
+hellbender 531288 iconHeight (likely): place of the weapon's picture
+hellbender 531290 messageCopy (likely): the message that is broken into lines
+hellbender 531a90 horizonHeight (likely): place of the horizon
+hellbender 531a94 horizonWidth (likely): place of the horizon
+hellbender 531a98 displayLeft (likely): place of the display
+hellbender 531a9c displayTop (likely): place of the display
+hellbender 531aa0 knobTop (guess): place of the knobs, never read
+hellbender 531aa4 knobLeft (guess): place of the left knob, never read
+hellbender 531aa8 knobRight (guess): place of the right knob, never read
+hellbender 531aac handHeight (likely): size of handPictures
+hellbender 531ab0 handWidth (likely): size of handPictures
+hellbender 531ab8 messageLines (likely): lines of the message that are still to come, up to 20
+hellbender 531b08 displayLines (likely): 8 lines of 80 characters on the display
+hellbender 532148 handPictures (likely): 27 pictures of the hand
+hellbender 5321b4 displayWidth (likely): place of the display
+hellbender 5321b8 displayHeight (likely): place of the display
+hellbender 5321bc handTop (likely): place of the hand
+hellbender 5321c0 handLeft (likely): place of the hand
+hellbender 5321c4 iconLeft (likely): place of the weapon's picture
+hellbender 5321c8 iconTop (likely): place of the weapon's picture
+hellbender 5321d0 cockpitSpans (sure): spans of cockpitPicture
+hellbender 50c58c loginAngle (sure): as in fury3
+hellbender 64fc10 loginTime (sure): as in fury3
+hellbender 49d790 clearRecordedCourse (likely): sets the count of trail, the course made of the last places, to 0
+hellbender 49d7a0 clearCourses (sure): sets the counts of all courses and courseCount to 0
+hellbender 49da00 sameCourse (guess): gives back its argument; uncalled
+hellbender 49dbc0 drawCurve (likely): the curve of fitCurve as lines; uncalled
+hellbender 5b3a20 courses (sure): 20 of 1812 bytes, read by readCourse
+hellbender 51246c courseCount (sure): count of courses
+hellbender 5bc890 drops (sure): 200 drops of rain
+hellbender 5be4b0 flakes (sure): 300 flakes of snow
+hellbender 5c00d0 keptAmbient (sure): the ambient light before the lightning
+hellbender 49c7f0 startSnow (likely): placeSnow, inlined; called by gameMain
+hellbender 49d070 drawRainDrop (likely): a line from a drop to where it comes from
+hellbender 49d1e0 initLightning (likely): clearLightning, inlined; called by gameMain
+hellbender 49d490 drawLightning (sure): given to addDrawing by runLightning
+hellbender 49d4c0 drawBranch (likely): a line and random ones from its end; calls itself, nothing else does
+hellbender 49d640 drawBolt (likely): random lines from the sky down to the ground
+hellbender 466070 setPartNormals (sure): normal and distance of every face of a part
+hellbender 466360 setTextureCorners (sure): copies the texture places read from the .ASC file into the faces
+hellbender 4663c0 sortPartFaces (sure): sorts the faces of a part by material
+hellbender 4664a0 sortFaces (sure): sortPartFaces for all parts
+hellbender 4664e0 scaleTextModel (sure): divides by the biggest coordinate; magnification 1
+hellbender 466710 widenBounds (sure): least and most of a number
+hellbender 466730 findBounds (sure): the menu's "Recompute bounding box"
+hellbender 466820 emptyTextModel (sure): frees the five lists of all parts, "Null model!"
+hellbender 4668b0 findChildren (sure): the parts whose parent this is
+hellbender 467870 makeMatrix (sure): 3 by 4 floats from three angles and a place
+hellbender 467980 viewPart (likely): turns the corners of a part into vertices
+hellbender 467a10 drawPart (sure): the faces of a part that are seen
+hellbender 467bb0 drawPartName (sure): the part's name at its middle
+hellbender 467c50 drawBoxSide (likely): a face from four vertices, used by drawPartBox
+hellbender 467ca0 drawPartBox (sure): the six sides of the box of a part
+hellbender 467f20 setPartMatrix (sure): the matrix of a part from its angles
+hellbender 4681d0 setModelMatrix (sure): the same for the whole model
+hellbender 4684a0 angleBetween (likely): difference of two angles as a signed 16 bit number
+hellbender 4684c0 moveTextModel (sure): angles and places between two frames
+hellbender 4686e0 drawTextModel (sure): draws all parts
+hellbender 468a10 avoidUpright (likely): a pitch of 90 degrees becomes 87
+hellbender 469310 centerModel (sure): the menu's "Center model"
+hellbender 469750 groundModel (sure): the menu's "Ground bias keyscripted model"
+hellbender 469b90 findWord (likely): scanFor that gives 0 at the end of the file
+hellbender 469ca0 partMiddle (sure): the mean of the corners of a part
+hellbender 46b980 haveSameSide (sure): two triangles have two vertices in common
+hellbender 46b9c0 haveSameNormal (sure): normals differ by less than 8 of 256
+hellbender 46baa0 joinTriangles (sure): two triangles to one face with four corners
+hellbender 46bc50 removeDoubleFaces (sure): faces with the same vertices
+hellbender 46bd60 removeDoubleCorners (sure): a vertex that a face has twice
+hellbender 46bec0 joinPartTriangles (sure): joinTriangles for neighbours, then the two that remove
+hellbender 46c060 joinModelTriangles (sure): the menu's "Polygon reduce keyscripted model"
+hellbender 46cf50 removeKeyFrames (sure): the menu's "Remove key frames"
+hellbender 46e130 isInPart (sure): a place in the box of a part
+hellbender 46e2c0 destroyPart (sure): explosion, and health 0 for all children
+hellbender 46e360 damagePart (sure): less health for a part; uncalled, inlined in hitParts
+hellbender 46e9e0 turnPartAround (likely): turns a part and its children by an angle around a place
+hellbender 46ebc0 resetPart (likely): a part and its children as in the first frame
+hellbender 46ec40 turnPart (likely): around its middle by a heading, from the first frame
+hellbender 46ed20 pitchPart (likely): around its middle by a pitch
+hellbender 50cd08 partLetters (sure): the letters of partEditor
+hellbender 50cd0c shownFaceCount (sure): count of faces in shownFaces
+hellbender 56f940 shownFaces (likely): 500 of 72 bytes, filled by drawPart
+hellbender 628430 readMatrix (sure): a matrix of KEYFRAME.TXT
+hellbender 628480 editedModel (sure): the model of bossEditor
+hellbender 62c1e0 textureCorners (likely): u and v at +12 and +16; what is before them is not known
+hellbender 6670f8 spansShown (guess): "SC : %d", set to 0 every frame
+hellbender 468880 joinMatrices (sure): product of two 3 by 4 matrices of floats
+hellbender 46b650 areNear (sure): used with the tolerance of mergeVertices
+hellbender 46ba80 exchange (sure): swaps two integers
+hellbender 44b580 countCdTracks (likely): the CD's number of tracks, asked from MCI; no caller
+hellbender 44b5d0 isCdTrack (likely): whether the CD has this track of music; it is inlined in playCdTrack and startCdTrack
+hellbender 44b7e0 pauseCd (sure): sends MCI_PAUSE; no caller
+hellbender 44b820 resumeCd (sure): sends MCI_RESUME; no caller
+hellbender 44b870 playNextCdTrack (likely): stops the CD and starts the track after this one, or the second; no caller
+hellbender 44b930 playPreviousCdTrack (likely): the same with the track before; no caller
+hellbender 504e98 cdPaused (sure): set by pauseCd, cleared by resumeCd
+hellbender 6670e0 cdParameters (likely): MCI_OPEN_PARMS, given with "cdaudio"
+hellbender 499f60 addToChecksum (sure): as in src/tv/crc.c
+hellbender 511d98 crcTable (sure): the table of CRC-16
+hellbender 472e00 drawNaviComp (sure): keyNaviComp opens and closes it; it writes the objective, its sector and its status
+hellbender 40d850 pushHitEnemy (likely): a shot pushes and turns the enemies that fly freely
+hellbender 406260 countTarget (likely): adds to targetsLeft for some kinds of logic; its body has no caller
+hellbender 480a90 startsAlike (likely): compares the first n letters of two texts without their case; no caller
+hellbender 473800 sayDoneSound (likely): says the sound of a goal that is done; no caller
+hellbender 473970 neededGoalsDone (likely): whether all goals of priority 0 before the end are done; no caller
+hellbender 497010 attackRetreatClose (guess): attackRetreat with short distances set; no caller
+hellbender 41f500 stopAmbientSounds (likely): sets ambientSoundCount to 0; no caller
+hellbender 6283a4 naviCompStep (sure): -6 to -1 while the NaviComp opens, 1 to 5 while it closes
+hellbender 6283a8 naviCompOn (sure): its key changes it
+hellbender 6283b8 lettersShown (sure): how much of the text is written so far
+hellbender 628340 naviCompClock (sure): the time for the letters, then for the beeps
+hellbender 6283b0 beepPhase (likely): every other half second may beep while a goal of priority 0 has a time limit
+hellbender 625108 runningLight (sure): the light that runs along the upper edge
+hellbender 57a660 naviCompX (sure): its left edge
+hellbender 57a65c naviCompY (sure): its lower edge
+hellbender 57a658 naviCompWidth (sure): its width
+hellbender 57a654 naviCompHeight (sure): its height
+hellbender 53a520 savedEyeX (sure): pushWindow3D keeps it
+hellbender 53a4f8 savedEyeY (sure): pushWindow3D keeps it
+hellbender 53a4d0 savedEyeZ (sure): pushWindow3D keeps it
+hellbender 53a4a8 savedPitch (sure): pushWindow3D keeps it
+hellbender 53a458 savedBank (sure): pushWindow3D keeps it
+hellbender 53a480 savedHeading (sure): pushWindow3D keeps it
+hellbender 53a430 savedViewA (sure): pushWindow3D keeps it
+hellbender 53a408 savedViewB (sure): pushWindow3D keeps it
+hellbender 53a3e0 savedViewC (sure): pushWindow3D keeps it
+hellbender 53a3b8 savedScaleX (sure): pushWindow3D keeps it
+hellbender 53a340 savedScaleY (sure): pushWindow3D keeps it
+hellbender 53a390 savedCenterX (sure): pushWindow3D keeps it
+hellbender 53a368 savedCenterY (sure): pushWindow3D keeps it
+hellbender 53a548 savedZoom (sure): pushWindow3D keeps it
+hellbender 5029d4 windowDepth (sure): how many windows pushWindow3D has kept, up to 10
+hellbender 465e00 initShadows (guess): empty, between loadShadowTextures and matrixAngles
+hellbender 465e10 freeShadows (guess): empty, between loadShadowTextures and matrixAngles
+hellbender 46f330 handleMessages (sure): serves Windows unless the program is closing; Fury3 has this one here
+hellbender 46f350 drawAllCaptions (sure): hands on to the program's drawCaptions; uncalled
+hellbender 46f730 clearUnusedFlag (guess): sets a flag that nothing reads; uncalled
+hellbender 46f740 setUnusedFlag (guess): sets a flag that nothing reads; uncalled
+hellbender 46f780 loadText (sure): a text of the resources into a buffer; only its copy in noPodFile is used
+hellbender 46f850 fileExists (sure): tries openFile here and under the CD's path; uncalled
+hellbender 46f940 setMode (sure): display and resolution, less than 0 leaves them; uncalled
+hellbender 46f980 setResolution (sure): hands on to the program's setResolution
+hellbender 46fa10 AppExit (probable): empty; stands where Fury3 has AppExit
+hellbender 46fda0 deleteBitmap (sure): DeleteObject; as in Fury3
+hellbender 46fee0 callV66 (guess): only calls the program's virtual function 66, which is empty
+hellbender 46ff60 showLoadingWindow (sure): dialog 159 with a progress bar of so many steps; uncalled
+hellbender 470160 closeLoadingWindow (sure): deletes the loading window; uncalled
+hellbender 470220 askQuit (sure): leaves the full screen, calls the program's askQuit and goes back; uncalled
+hellbender 4702a0 callV72 (guess): only calls the program's virtual function 72
+hellbender 4702c0 callV73 (guess): only calls the program's virtual function 73
+hellbender 4702d0 callV74 (guess): only calls the program's virtual function 74
+hellbender 4702f0 callV76 (guess): only calls the program's virtual function 76
+hellbender 470300 isNetGame (sure): is there a DirectPlay game; uncalled
+hellbender 470310 createFilmBitmap (sure): a bitmap of 320x240 for the Smacker films
+hellbender 4703d0 showFilmFrame (sure): SmackToBuffer, SmackDoFrame, SmackNextFrame; the end closes the film
+hellbender 470750 updateFilm (sure): SmackWait, then the next picture
+hellbender 50d738 filmDC (sure): device context of the film's bitmap
+hellbender 50d78c unusedFlag (guess): nothing reads it
+hellbender 50d7b0 framePalette (probable): second palette of the frame, only made and deleted
+hellbender 50d7c8 frameBitmap (sure): as in Fury3
+hellbender 50dfdc loadingWindow (sure): dialog 159
+hellbender 50dfe8 oddFilmFrame (probable): changes between 0 and 1 with each picture, without use
+hellbender 579058 filmColors (sure): the film's 256 colors as points of the screen
+hellbender 579fd8 filmInfo (sure): head and colors of the film's bitmap
+hellbender 4ab9c6 SmackBufferFocused (guess): number 10 of the Smacker library; the program's texts do not name it
+hellbender 4ab9d8 SmackNextFrame (sure): number 21; what is called after a picture that is not the last
+hellbender 4ab9de SmackDoFrame (sure): number 17; its place in the loop
+hellbender 4ab9e4 SmackColorRemap (probable): number 15; its arguments
+hellbender 4ab9ea SmackBufferNewPalette (probable): number 7; its arguments
+hellbender 4ab9f0 SmackBufferSetPalette (guess): number 9; called before the film's colors, only its answer counts
+hellbender 4ab9fc SmackWait (sure): number 32; film goes on when it gives 0

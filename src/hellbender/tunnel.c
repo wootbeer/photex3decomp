@@ -15,11 +15,11 @@ SECTION tunnelSections[90];
 /* The direction a wall faces */
 VEC wallNormal(VEC *a, VEC *b, VEC *c)
 {
+    float ax, az, bx, by, ay, z, length, x, bz, y;
     VEC out;
-    float ax, ay, az, bx, by, bz, length, x, y, z;
 
-    ax = b->x - a->x;
     ay = b->y - a->y;
+    ax = b->x - a->x;
     az = b->z - a->z;
     bx = c->x - b->x;
     by = c->y - b->y;
@@ -42,8 +42,9 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 /* Works out the shape of a section */
 void computeTunnelSectionPoints(SECTION *s)
 {
-    int i, j, angle, step, first, c, d, x, y;
+    int i, j, first, angle, step, c, d, x, y;
 
+    first = s->startAngle1;
     angle = 0;
     step = (s->endAngle1 - s->startAngle1) / (s->sideCount - s->wedge);
     first = s->startAngle1;
@@ -102,11 +103,11 @@ void killTunnel(void)
 /* Makes up a tunnel */
 void randomTunnel(void)
 {
-    int j, i, n, texture, y, turn, kind, k, x;
+    int turn, texture, j, i, n, y, kind, k, x;
 
-    turn = 0;
     kind = 0;
     tunnelTextureCount = 8;
+    turn = 0;
     sprintf(tunnelTextureList[0].name, "DOOR1X.RAW");
     for (i = 1; i < 8; i++)
         sprintf(tunnelTextureList[i].name, "TUNNEL%d.RAW", i);
@@ -127,9 +128,9 @@ void randomTunnel(void)
     for (i = 1; i < tunnelLength; i++) {
         tunnelSections[i].obstacle = 0;
         tunnelSections[i].obstacleHealth = 65535;
+        tunnelSections[i].ambient = 0x8000;
         tunnelSections[i].rotationSpeed = 0;
         tunnelSections[i].wedge = 0;
-        tunnelSections[i].ambient = 0x8000;
         tunnelSections[i].intensity = 65535;
         tunnelSections[i].flicker = 0;
         tunnelSections[i].lightSide = 0;
@@ -211,9 +212,9 @@ void randomTunnel(void)
 
 void readTunnel(char *name, char *textures, int unused)
 {
-    FILE *g;
+    int j, i;
     SECTION *s;
-    int i, j;
+    FILE *g;
     FILE *f;
 
     f = openFile("data", name, "rt");
@@ -1629,7 +1630,7 @@ void drawObstruction(SECTION *s)
 /* The walls of a section */
 void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
 {
-    int j, i, flash;
+    int j, flash, i;
     SECTION *next;
     int light;
     FACE face;
@@ -1656,7 +1657,7 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
         viewC = 0;
     }
     if (s->flicker) {
-        s->clock += frameTime;
+        s->clock = frameTime + s->clock;
         flash = 1;
         switch (s->flicker) {
         case 1:
@@ -1760,7 +1761,6 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.normalX = s->normal2[i].x;
             face.normalY = s->normal2[i].y;
             face.normalZ = s->normal2[i].z;
-            face.distance = s->distance2[i];
             face.v[0] = 100 + j;
             face.v[1] = 100 + i;
             face.v[2] = i;
@@ -1812,9 +1812,9 @@ void drawTunnelSection(int n)
 /* How far a point is outside the tunnel's walls */
 VEC outsideWalls(VEC *p)
 {
-    int nz, e, y;
     SECTION *s;
-    int n, d, i, x;
+    int e, nz, y;
+    int n, d, x, i;
     VEC out;
     int nx, z;
 
@@ -1884,7 +1884,7 @@ void drawFarEnd(int n)
 /* Draws the tunnel, the farthest sections first */
 void drawTunnel(void)
 {
-    int i, found, n, to, from;
+    int n, from, i, to, found;
 
     n = eyeZ / 0x100000;
     from = n;
@@ -1898,8 +1898,8 @@ void drawTunnel(void)
         found = 0;
         for (i = to; i > from; i--)
             if (tunnelSections[i].obstacle == 2) {
-                found = 1;
                 to = i;
+                found = 1;
             }
         if (!found)
             drawFarEnd(to);
@@ -1949,7 +1949,7 @@ VEC hitObstacle(VEC *p, int damage)
 {
     VEC at;
     BODY v;
-    int n, x, y, z, along, side, dx, dy, t, a, r, d, sinA, cosA;
+    int n, x, y, z, along, r, dx, dy, t, a, side, d, sinA, cosA;
     SECTION *s;
 
     n = p->z / 0x100000;
@@ -1968,7 +1968,7 @@ VEC hitObstacle(VEC *p, int damage)
         switch (s->obstacle) {
         case 2:
             at.x = p->x + 1;
-            at.y = p->y + 1;
+            at.y = 1 + p->y;
             s->obstacleHealth -= damage * 4;
             if (s->obstacleHealth <= 0) {
                 s->obstacle = 3;

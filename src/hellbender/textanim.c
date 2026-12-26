@@ -9,12 +9,14 @@ int textureAnimCount;
 /* Finds the texture each of them changes */
 void findAnimatedTextures(void)
 {
-    int i, j, found;
+    int i;
+    GROUNDTEXTURE *p = groundTextures;
+    int j, found, *count = &groundTextureCount;
 
     for (i = 0; i < textureAnimCount; i++) {
         found = -1;
-        for (j = 0; j < groundTextureCount; j++)
-            if (strcmp(groundTextures[j].name, textureAnims[i].name) == 0) {
+        for (j = 0; j < *count; j++)
+            if (strcmp(p[j].name, textureAnims[i].name) == 0) {
                 found = j;
                 break;
             }
@@ -24,7 +26,7 @@ void findAnimatedTextures(void)
 
 void readTextureAnim(char *name)
 {
-    int i, j;
+    int j, i;
     FILE *f = openFile("data", name, "rt");
 
     if (!f)

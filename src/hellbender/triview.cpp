@@ -4,7 +4,7 @@
 #include <dispdib.h>
 
 extern "C" {
-extern int viewWidth, viewHeight, viewStretched, sizesView, sizedWidth, sizedHeight;
+extern int windowWidth, windowHeight, viewStretched, sizesView, sizedWidth, sizedHeight;
 void __cdecl SmackBufferBlit(void *buffer, HDC dc, int x, int y, int left, int top, int width, int height);
 unsigned short __cdecl SmackBufferFocused(void *buffer);
 void showCursorAgain(void);
@@ -79,8 +79,8 @@ void CTRIView::OnDraw(CDC *dc)
         width = screenWidth;
         height = screenHeight;
     }
-    viewWidth = shownWidth = rect.right - rect.left;
-    viewHeight = shownHeight = rect.bottom - rect.top;
+    windowWidth = shownWidth = rect.right - rect.left;
+    windowHeight = shownHeight = rect.bottom - rect.top;
     viewStretched = width == shownWidth && height == shownHeight ? 0 : 1;
     if (titleShown) {
         theGame->getTitle(&picture, &pictureColors);
@@ -90,15 +90,15 @@ void CTRIView::OnDraw(CDC *dc)
     }
     if (windowsVersion != 0x300) {
         if (!viewStretched)
-            BitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, SRCCOPY);
+            BitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, SRCCOPY);
         else {
             SetStretchBltMode(to, COLORONCOLOR);
-            StretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height, SRCCOPY);
+            StretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, width, height, SRCCOPY);
         }
     } else if (!viewStretched)
-        lpfnWinGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
+        lpfnWinGBitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0);
     else
-        lpfnWinGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, screenWidth, screenHeight);
+        lpfnWinGStretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, screenWidth, screenHeight);
 }
 
 BOOL CTRIView::OnPreparePrinting(CPrintInfo *info)
@@ -215,20 +215,20 @@ void CDisplayWnd::OnPaint()
     }
     width = screenWidth;
     height = screenHeight;
-    viewWidth = shownWidth = rect.right - rect.left;
-    viewHeight = shownHeight = rect.bottom - rect.top;
+    windowWidth = shownWidth = rect.right - rect.left;
+    windowHeight = shownHeight = rect.bottom - rect.top;
     viewStretched = width == shownWidth && height == shownHeight ? 0 : 1;
     if (windowsVersion != 0x300) {
         if (!viewStretched)
-            BitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, SRCCOPY);
+            BitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, SRCCOPY);
         else {
             SetStretchBltMode(to, COLORONCOLOR);
-            StretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height, SRCCOPY);
+            StretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, width, height, SRCCOPY);
         }
     } else if (!viewStretched)
-        lpfnWinGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
+        lpfnWinGBitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0);
     else
-        lpfnWinGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height);
+        lpfnWinGStretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, width, height);
 }
 
 /* Makes the picture as large as the window again */
