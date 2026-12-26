@@ -748,19 +748,20 @@ void drawSquare(int x, int z, int a, int b, int c, int d, int texture, int upsid
 }
 
 /* A square of the ground, unless a box covers it or it is a hole */
+int groundCornerLight(int x, int z)
+{
+    return groundCornerLights[z + 10 & 127][x + 10 & 127];
+}
+
 void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top, dx, dz, x1, z1;
+    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
 
     x &= 127;
     z &= 127;
-    dz = z - cameraZ;
-    dx = x - cameraX;
-    gridZ = dz + 10 & 127;
-    gridX = dx + 10 & 127;
-    z1 = gridZ + 1 & 127;
-    x1 = gridX + 1 & 127;
-    flags = groundCorners[z1][x1].sx & groundCorners[z1][gridX].sx & groundCorners[gridZ][x1].sx
+    gridZ = z - cameraZ + 10 & 127;
+    gridX = x - cameraX + 10 & 127;
+    flags = groundCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & groundCorners[gridZ + 1 & 127][gridX].sx & groundCorners[gridZ][gridX + 1 & 127].sx
         & groundCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
@@ -776,9 +777,9 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     if (!(d | c | b | a))
         return;
     vertices[0] = groundCorners[gridZ][gridX];
-    vertices[1] = groundCorners[gridZ][x1];
-    vertices[2] = groundCorners[z1][x1];
-    vertices[3] = groundCorners[z1][gridX];
+    vertices[1] = groundCorners[gridZ][gridX + 1 & 127];
+    vertices[2] = groundCorners[gridZ + 1 & 127][gridX + 1 & 127];
+    vertices[3] = groundCorners[gridZ + 1 & 127][gridX];
     if (groundSquares[z][x].shades[1] & 1)
         vertices[0].texture[2] = shadowLight;
     else
@@ -795,10 +796,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = groundSquares[z + 1 & 127][x].shades[0] << 8;
-    lights[0] = groundCornerLights[gridZ][gridX];
-    lights[1] = groundCornerLights[gridZ][dx + 11 & 127];
-    lights[2] = groundCornerLights[dz + 11 & 127][dx + 11 & 127];
-    lights[3] = groundCornerLights[dz + 11 & 127][gridX];
+    lights[0] = groundCornerLight(x - cameraX, z - cameraZ);
+    lights[1] = groundCornerLight(x - cameraX + 1, z - cameraZ);
+    lights[2] = groundCornerLight(x - cameraX + 1, z - cameraZ + 1);
+    lights[3] = groundCornerLight(x - cameraX, z - cameraZ + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -1420,17 +1421,25 @@ VEC cavernFloorCornerNormal(int x, int z)
 }
 
 /* The floor of a cavern, unless it has none or a box covers it */
+int floorCornerLight(int x, int z)
+{
+    return floorLights[z + 10 & 127][x + 10 & 127];
+}
+
 void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
+    int lights[4], a, b, c, d, flags, gridX, gridZ, dx, dz, z1, bottom, top;
 
     if (skyKind == 2)
         return;
     x &= 127;
     z &= 127;
-    gridZ = z - cameraZ + 10 & 127;
-    gridX = x - cameraX + 10 & 127;
-    flags = floorCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & floorCorners[gridZ + 1 & 127][gridX].sx & floorCorners[gridZ][gridX + 1 & 127].sx
+    dz = z - cameraZ;
+    dx = x - cameraX;
+    gridZ = dz + 10 & 127;
+    gridX = dx + 10 & 127;
+    z1 = gridZ + 1 & 127;
+    flags = floorCorners[z1][gridX + 1 & 127].sx & floorCorners[z1][gridX].sx & floorCorners[gridZ][gridX + 1 & 127].sx
         & floorCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
@@ -1466,10 +1475,10 @@ void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = cavernSquares[z + 1 & 127][x].shades[0] << 8;
-    lights[0] = floorLights[gridZ][gridX];
-    lights[1] = floorLights[gridZ][x - cameraX + 11 & 127];
-    lights[2] = floorLights[z - cameraZ + 11 & 127][x - cameraX + 11 & 127];
-    lights[3] = floorLights[z - cameraZ + 11 & 127][gridX];
+    lights[0] = floorCornerLight(dx, dz);
+    lights[1] = floorCornerLight(dx + 1, dz);
+    lights[2] = floorCornerLight(dx + 1, dz + 1);
+    lights[3] = floorCornerLight(dx, dz + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -1489,15 +1498,21 @@ VEC cavernCeilingCornerNormal(int x, int z)
 }
 
 /* And its ceiling */
+int ceilingCornerLight(int x, int z)
+{
+    return ceilingLights[z + 10 & 127][x + 10 & 127];
+}
+
 void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ;
+    int lights[4], a, b, c, d, flags, gridX, gridZ, z1;
 
     x &= 127;
     z &= 127;
     gridZ = z - cameraZ + 10 & 127;
     gridX = x - cameraX + 10 & 127;
-    flags = ceilingCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & ceilingCorners[gridZ + 1 & 127][gridX].sx & ceilingCorners[gridZ][gridX + 1 & 127].sx
+    z1 = gridZ + 1 & 127;
+    flags = ceilingCorners[z1][gridX + 1 & 127].sx & ceilingCorners[z1][gridX].sx & ceilingCorners[gridZ][gridX + 1 & 127].sx
         & ceilingCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
@@ -1530,10 +1545,10 @@ void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = cavernSquares[z + 1 & 127][x].shades[1] << 8;
-    lights[0] = ceilingLights[gridZ][gridX];
-    lights[1] = ceilingLights[gridZ][x - cameraX + 11 & 127];
-    lights[2] = ceilingLights[z - cameraZ + 11 & 127][x - cameraX + 11 & 127];
-    lights[3] = ceilingLights[z - cameraZ + 11 & 127][gridX];
+    lights[0] = ceilingCornerLight(x - cameraX, z - cameraZ);
+    lights[1] = ceilingCornerLight(x - cameraX + 1, z - cameraZ);
+    lights[2] = ceilingCornerLight(x - cameraX + 1, z - cameraZ + 1);
+    lights[3] = ceilingCornerLight(x - cameraX, z - cameraZ + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
