@@ -779,11 +779,11 @@ void drawLine3D(VERTEX a, VERTEX b)
 
     for (i = 0; i < 2; i++) {
         if (b.x > b.z) {
-            clipRight(&a, &b, &t);
+            rightClip(&a, &b, &t);
             b = t;
         }
         if (-b.z > b.x) {
-            clipLeft(&a, &b, &t);
+            leftClip(&a, &b, &t);
             b = t;
         }
         if (b.y > b.z) {
@@ -795,11 +795,11 @@ void drawLine3D(VERTEX a, VERTEX b)
             b = t;
         }
         if (a.x > a.z) {
-            clipRight(&b, &a, &t);
+            rightClip(&b, &a, &t);
             a = t;
         }
         if (-a.z > a.x) {
-            clipLeft(&b, &a, &t);
+            leftClip(&b, &a, &t);
             a = t;
         }
         if (a.y > a.z) {

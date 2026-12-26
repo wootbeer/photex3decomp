@@ -726,16 +726,16 @@ void CTRIApp::setResolution(int wanted)
     case 1:
         if (resolution != wanted && fullScreen && (winGFlag || directDrawFlag))
             OnFullScreen();
+        wideScreen = 0;
         gamePIXX = 320;
         gamePIXY = 400;
-        wideScreen = 0;
         break;
     case 2:
         if (resolution != wanted && fullScreen && winGFlag)
             OnFullScreen();
+        wideScreen = 1;
         gamePIXX = 640;
         gamePIXY = 480;
-        wideScreen = 1;
         break;
     }
     resetWindow();

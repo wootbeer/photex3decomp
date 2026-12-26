@@ -66,6 +66,8 @@ char *keyFunctionNames[FUNCTIONS], *buttonNames[BUTTONS], *keyNames[128];
 char keyFunctionText[2048], buttonNameText[228], keyNameText[2048];
 char buttonLineText[BUTTONS][40], keyLineText[FUNCTIONS][40];
 char missionText[1024], missionLine[80];
+/* Nothing uses it. That it was here shows in 200 bytes between two of these variables that no code points to */
+char unusedText6[200];
 }
 
 extern "C" unsigned char keyOrder[KEYS] = {

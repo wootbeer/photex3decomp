@@ -20,10 +20,10 @@ name, and compares with FURYEDIT.EXE:
 
 - Without fillers, of the 892 functions of the source **437** have the same code (95,958 bytes), 434 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **516**
-  (130,894 bytes), all with all addresses. It was 527 before Fury3's functions in it got better variables; the numbers of enemy, tunnel,
-  weapon, pod, font, window and model have to be sought again. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **531**
+  (137,576 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
+- With more fillers between the functions of a few files, `decomp/furyedit/between.txt`: **553** (148,923 bytes), all with all addresses. See `python decomp/tools/betweennumbers.py`.
 - Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
   differ in registers and order only, or their wording isn't found: see the end.
 
@@ -225,7 +225,7 @@ and compares it with FURYEDIT.EXE:
 |---|---|---|
 | `.bss` | the same | all 355 variables that both name are at their place |
 | `.data` | the same size | all 338 variables at their place; five strings stand elsewhere, which moves 1,705 bytes |
-| `.text` | 48 bytes longer | the functions that are not the same yet have other sizes and move what follows |
+| `.text` | 64 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
 | `.rdata` | 24 bytes shorter | three constants that nothing in the program uses are lacking, see below |
 | `.idata` | the same | the same in every byte: all five libraries are from Visual C++ 2.0 |
 | `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |
@@ -276,10 +276,22 @@ Some traces are of functions that we don't have, and have not made up:
 
 The first and the third, and `editLevel`'s string, are all that `.data` differs by.
 
+Beside the imports, only the constants say something of this kind. The strings of a left-out function are seen above; the order of the code
+says nothing, since the linker leaves no trace of what it takes out. The 64 bytes that `.text` is too short are the
+functions that are not the same yet, by files, each rounded up to 16.
+
+Constants
+---------
+The compiler puts each floating point number once into an object file, and the linker does not join those of two files. So two functions
+that use the same address are of one file, and two addresses with the same number are of two files. `python decomp/tools/constants.py GAME`
+lists both for our borders. In the editor nothing speaks against them, and three of twelve neighbours are proven to be two files: enemy and
+weapon, editor and title, matrix and tunnel. In Fury3 four are: enemy and weapon, game and keyframe, ship and matrix, matrix and tunnel.
+
 What is open
 ------------
-Of the editor's own functions three come out right at no start number: `pickOnMap` (the program keeps another variable in the registers),
-`textureGround` (two registers changed for each other in one loop) and `removeUnusedTunnelTextures` (the program doesn't keep `tunnelTextureCount` in a
-register). 25 more, and most of the changed ones, are right at some start number or in a test with
-other functions before them, not at the one that is best for their file. Of the changed ones `AppInit`, `spawnEnemies`, `processPlayerShip`,
+Of the editor's own functions two come out right at no start number: `pickOnMap` (the program keeps another variable in the registers) and
+`textureGround` (two registers changed for each other in one loop). `removeUnusedTunnelTextures` is right at one of 256 numbers, 220.
+In `filemgr.c`, `fractal.c`, `clip.c` and `pod.c` every function is right: with fillers between some of them all are
+the same at once (`decomp/furyedit/between.txt`). So there the wording is settled, and only symbols are lacking between them. The search did not get
+through `editor.c`. Of the changed functions `AppInit`, `spawnEnemies`, `processPlayerShip`,
 `setWindowSize` and `hitObstacle` are open.

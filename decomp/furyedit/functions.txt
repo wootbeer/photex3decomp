@@ -114,8 +114,8 @@
 40b390 40b50c   380   1 logicTargetPitch
 40b510 40b6d0   448   4 turnGunTo
 40b6d0 40c044  2420   4 enemyGunShoots
-40c050 40c23e   494   1 logicCoreBoss
-40c240 40c3f5   437   1 logicCityBoss
+40c050 40c23e   494   1 coreBoss
+40c240 40c3f5   437   1 cityBoss
 40c400 40c5f3   499   5 logicStaticFiring
 40c600 40c84a   586   1 logicTunnelAttack
 40c850 40c8ce   126   1 logicTakeoff
@@ -127,7 +127,7 @@
 40cfe0 40d069   137   2 logicBob
 40d070 40d200   400   1 logicAlienBoss
 40d200 40d344   324   1 logicLavaMan
-40d350 40d3ec   156   1 logicCanyonBoss
+40d350 40d3ec   156   1 canyonBoss
 40d3f0 40d428    56   1 logicArcticBoss
 40d430 40d56f   319   1 logicHelicopter
 40d570 40d82c   700   2 setEnemyMatrix
@@ -624,8 +624,8 @@
 437320 437952  1586   8 moveShip
 
 # 437960 clip
-437960 437a83   291   4 clipRight
-437a90 437bb3   291   4 clipLeft
+437960 437a83   291   4 rightClip
+437a90 437bb3   291   4 leftClip
 437bc0 437ce3   291   4 clipBottom
 437cf0 437e14   292   4 clipTop
 437e20 437f2f   271   1 clipFaceRight

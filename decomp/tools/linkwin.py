@@ -110,7 +110,8 @@ def in_order(path, at):
     slots, static, i = [], {}, 0
     while i < count:
         s = d[start + 18 * i:][:18]
-        n = re.split(r'[@$]', name(i).lstrip('?'))[0]
+        n = name(i) if s[:4] == bytes(4) else ''             # a C++ name in full, else without what the compiler adds
+        n = '?' + n if '?' + n in at else re.split(r'[@$]', name(i).lstrip('?'))[0]
         if n in at and s[12:14] == bytes(2) and s[8:12] != bytes(4) and s[16] == 2:
             slots.append(i)
         if n in at and int.from_bytes(s[12:14], 'little') in bss:

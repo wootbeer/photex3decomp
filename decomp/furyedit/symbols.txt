@@ -19,8 +19,8 @@
 40b230 logicRuin # fury3 410380
 40b260 logicTargetHeading # fury3 4103b0
 40b390 logicTargetPitch # fury3 410520
-40c050 logicCoreBoss # fury3 4114f0
-40c240 logicCityBoss # fury3 411760
+40c050 coreBoss # fury3 4114f0
+40c240 cityBoss # fury3 411760
 40c400 logicStaticFiring # fury3 411990
 40c600 logicTunnelAttack # fury3 411c00
 40c850 logicTakeoff # fury3 411ee0
@@ -32,7 +32,7 @@
 40cfe0 logicBob # fury3 4129a0
 40d070 logicAlienBoss # fury3 412a50
 40d200 logicLavaMan # fury3 412c50
-40d350 logicCanyonBoss # fury3 412df0
+40d350 canyonBoss # fury3 412df0
 40d3f0 logicArcticBoss # fury3 412ec0
 40d430 logicHelicopter # fury3 412f10
 40d830 logicTree # fury3 413410
@@ -576,8 +576,8 @@
 436160 drawMouthSection
 436530 swapNumbers
 436990 writeTunnelList
-437960 clipRight
-437a90 clipLeft
+437960 rightClip
+437a90 leftClip
 437bc0 clipBottom
 437cf0 clipTop
 438400 divideByDepth

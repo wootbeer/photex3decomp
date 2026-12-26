@@ -35,6 +35,8 @@ same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why
 `linkwin.py furyedit` and `linkwin.py hellbender` do the same with the other two (docs/FURYEDIT.md, docs/HELLBENDER.md).
 `classtables.py` compares the message maps and tables of virtual functions of Hellbender's classes.
 `startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
+`betweennumbers.py` finds fillers between the functions of a file too, `decomp/GAME/between.txt`, and runs the other tools with them (`--with`);
+`constants.py` tests the borders of the files by their floating point numbers;
 `names.py` says how likely each of Fury3's function names is the original's, and tests others.
 `varnames.py` does that for Hellbender's variables. `frames.py [hellbender|fury3|furyedit]` compares the frames of the functions, with the list in
 HELLBEND.EXE or from the code of the other two, and `meaning.py [hellbender|fury3|furyedit]` looks for real errors in functions that are not
