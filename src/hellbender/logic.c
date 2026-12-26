@@ -978,7 +978,7 @@ void resetWayTry(void)
    player is filled from the square on. Nothing calls it */
 int findWay(int x, int z, int n)
 {
-    int toZ, left, top, j, down, k, toX, changed, startX, way, across, startZ, i;
+    int toZ, left, top, j, down, toX, changed, startX, way, across, startZ, i;
 
     n &= 3;
     startX = wayStartX[n];
@@ -999,16 +999,14 @@ int findWay(int x, int z, int n)
     toZ = toZ - top & 127;
     memset(wayField, 0, sizeof(wayField));
     wayField[z][x] = 1;
-    k = wayOffsetX[wayTry];
-    if (cavernMarks[toZ + top & 127][toX + left + k & 127] > 1)
-        toX += k;
-    else if (cavernMarks[toZ + top & 127][left - k * 2 + toX & 127] > 1)
-        toX -= k * 2;
-    k = wayOffsetZ[wayTry];
-    if (cavernMarks[toZ + top + k & 127][toX + left & 127] > 1)
-        toZ += k;
-    else if (cavernMarks[top - k * 2 + toZ & 127][toX + left & 127] > 1)
-        toZ -= k * 2;
+    if (cavernMarks[toZ + top & 127][toX + left + wayOffsetX[wayTry] & 127] > 1)
+        toX += wayOffsetX[wayTry];
+    else if (cavernMarks[toZ + top & 127][left - wayOffsetX[wayTry] * 2 + toX & 127] > 1)
+        toX -= wayOffsetX[wayTry] * 2;
+    if (cavernMarks[toZ + top + wayOffsetZ[wayTry] & 127][toX + left & 127] > 1)
+        toZ += wayOffsetZ[wayTry];
+    else if (cavernMarks[top - wayOffsetZ[wayTry] * 2 + toZ & 127][toX + left & 127] > 1)
+        toZ -= wayOffsetZ[wayTry] * 2;
     while (!wayField[toZ][toX]) {
         changed = 0;
         for (j = startZ; j < 21 && j >= 0; j += down)
