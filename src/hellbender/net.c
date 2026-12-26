@@ -1113,8 +1113,8 @@ void drawPlayerRankings(void)
     if (directDrawFlag)
         lockFrame();
     for (i = 0; playerCount > i; i++) {
-        score[i] = players[i].kills * 2 - players[i].deaths;
         order[i] = i;
+        score[i] = players[i].kills * 2 - players[i].deaths;
     }
     for (i = 0; i < playerCount - 1; i++)
         for (j = i + 1; j < playerCount; j++)
@@ -1468,9 +1468,9 @@ void playNetGame(void)
     gameRunning = 0;
     resumeFlag = 0;
     for (i = 0; i < playerCount; i++) {
-        savedHits[i] = 0;
-        hitPauses[i] = 0;
         lastHeard[i] = 0;
+        hitPauses[i] = 0;
+        savedHits[i] = 0;
         players[i].deaths = 0;
         players[i].kills = 0;
     }

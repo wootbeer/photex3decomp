@@ -63,11 +63,11 @@ float angleOfVector(float y, float x)
     double side = y;
 
     if (y == 0) {
-        if (x < 0)
+        if (x < 0.0)
             return 3.1415927f;
         return 0;
     }
-    if (x == 0) {
+    if (x == 0.0) {
         if (side < 0)
             return -1.5707964f;
         return 1.5707964f;
@@ -772,7 +772,8 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
     case 59:
     case 60:
     case 61:
-        return heightBelow(at->z, at->x, y) + t->modelRadius;
+        low = heightBelow(at->z, at->x, y) + t->modelRadius;
+        return low;
     }
     return at->y;
 }
@@ -1910,8 +1911,8 @@ int wayPastBox(int x, int z)
     z &= 127;
     floors[0] = cavernSquares[z][x].floor;
     x2 = x + 1 & 127;
-    z2 = z + 1 & 127;
     floors[1] = cavernSquares[z][x2].floor;
+    z2 = z + 1 & 127;
     floors[2] = cavernSquares[z2][x2].floor;
     floors[3] = cavernSquares[z2][x].floor;
     ceilings[0] = cavernSquares[z][x].ceiling;
@@ -1928,8 +1929,8 @@ int wayPastBox(int x, int z)
     if (ceilings[3] - floors[3] > 0x500)
         n++;
     if (n > 1) {
-        top = cavernBoxes[z][x].top;
         bottom = cavernBoxes[z][x].bottom;
+        top = cavernBoxes[z][x].top;
         if (top == bottom)
             return -1;
         n = 0;
@@ -2144,20 +2145,22 @@ int facesPlace(ENEMY *e, VEC *to)
 }
 
 /* Are all the squares between two in the caverns? */
-int lineIsOpen(int z, int x, int z2, int x2)
+int lineIsOpen(int z1, int x1, int z2, int x2)
 {
-    int dx, dz, d, i, step = 1, n;
+    int dx, dz, d, i, step = 1, n, z, x;
 
-    if (x2 < x) {
-        n = x;
-        x = x2;
-        x2 = n;
-        n = z;
-        z = z2;
+    if (x2 < x1) {
+        n = z1;
+        z1 = z2;
         z2 = n;
+        n = x1;
+        x1 = x2;
+        x2 = n;
     }
-    dx = x2 - x;
-    dz = z2 - z;
+    dx = x2 - x1;
+    dz = z2 - z1;
+    x = x1;
+    z = z1;
     if (dz < 0) {
         dz = -dz;
         step = -1;

@@ -374,8 +374,9 @@ void drawGroundMap(void)
             p = rows[mapY + i];
             p += mapX;
             do {
-                *p++ = lightTable[groundColors[groundSquares[row][u >> 16].texture]];
+                *p = lightTable[groundColors[groundSquares[row][u >> 16].texture]];
                 u = u + stepX & 0x7fffff;
+                p++;
                 j--;
             } while (j > 0);
             z = z + stepZ & 0x7fffff;
@@ -388,8 +389,9 @@ void drawGroundMap(void)
             w = (unsigned short *)rows[mapY + i];
             w += mapX;
             do {
-                *w++ = wideColors[groundColors[groundSquares[row][u >> 16].texture]];
+                *w = wideColors[groundColors[groundSquares[row][u >> 16].texture]];
                 u = u + stepX & 0x7fffff;
+                w++;
                 j--;
             } while (j > 0);
             z = z + stepZ & 0x7fffff;
@@ -617,8 +619,8 @@ void drawCavernMap(void)
                 c = cavernMap[row][u >> 16];
                 if (c)
                     *p = lightTable[c];
-                p++;
                 u = u + stepX & 0x7fffff;
+                p++;
                 j--;
             } while (j > 0);
             z = z + stepZ & 0x7fffff;
@@ -634,8 +636,8 @@ void drawCavernMap(void)
                 c = cavernMap[row][u >> 16];
                 if (c)
                     *w = wideColors[c];
-                w++;
                 u = u + stepX & 0x7fffff;
+                w++;
                 j--;
             } while (j > 0);
             z = z + stepZ & 0x7fffff;

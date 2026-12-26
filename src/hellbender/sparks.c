@@ -101,8 +101,8 @@ void addSparks(VEC *at, VEC *way, int count, int speed, int life, int bright)
     else
         b->hitsGround = 0;
     b->bright = bright;
-    s = b->sparks;
-    for (i = 0; i < count; i++, s++) {
+    for (i = 0; i < count; i++) {
+        s = &b->sparks[i];
         s->used = 1;
         s->at.x = b->at.x;
         s->at.y = b->at.y;

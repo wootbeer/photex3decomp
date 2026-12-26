@@ -1991,7 +1991,7 @@ int nextTarget(int weapon)
             if (canTarget(weapon))
                 break;
         }
-        return trackedEnemy = i == enemyCount ? -1 : trackedEnemy;
+        trackedEnemy = i == enemyCount ? -1 : trackedEnemy;
     } else {
         for (i = 0; i < playerCount; i++) {
             trackedEnemy++;
@@ -2000,8 +2000,9 @@ int nextTarget(int weapon)
             if (canTarget(weapon))
                 break;
         }
-        return trackedEnemy = i == playerCount ? -1 : trackedEnemy;
+        trackedEnemy = i == playerCount ? -1 : trackedEnemy;
     }
+    return trackedEnemy;
 }
 
 void nearestPlayer(void)
