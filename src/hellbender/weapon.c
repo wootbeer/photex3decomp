@@ -2072,13 +2072,12 @@ int canTarget(int weapon)
 /* A mark round the middle of another player's ship: a box or a diamond */
 void markPlayer(int n, int color, int bar, int size, int box, int withName)
 {
-    int sinA, cosA, sinB, cosB, sinC, cosC, m0, m1, m2, m3, m4, m5, m6, m7, m8, x, y, z;
-    VEC middle;
+    int sinA, cosA, sinB, cosB, sinC, cosC, m0, m1, m2, m3, m4, m5, m6, m7, m8, middleX, middleY, middleZ, x, y, z;
 
     if (n != playerNumber && n >= 0) {
-        middle.x = remotes[n].box.middle.x;
-        middle.y = remotes[n].box.middle.y;
-        middle.z = remotes[n].box.middle.z;
+        middleX = remotes[n].box.middle.x;
+        middleY = remotes[n].box.middle.y;
+        middleZ = remotes[n].box.middle.z;
         sinA = sine(remotes[n].at[3]);
         cosA = cosine(remotes[n].at[3]);
         sinB = sine(remotes[n].at[4]);
@@ -2094,9 +2093,9 @@ void markPlayer(int n, int color, int bar, int size, int box, int withName)
         m6 = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
         m7 = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
         m8 = fixMul(cosC, cosA);
-        x = remotes[n].at[0] + fixMul(m0, middle.x) + fixMul(m1, middle.y) + fixMul(m2, middle.z);
-        y = remotes[n].at[1] + fixMul(m3, middle.x) + fixMul(m4, middle.y) + fixMul(m5, middle.z);
-        z = remotes[n].at[2] + fixMul(m6, middle.x) + fixMul(m7, middle.y) + fixMul(m8, middle.z);
+        x = remotes[n].at[0] + fixMul(m0, middleX) + fixMul(m1, middleY) + fixMul(m2, middleZ);
+        y = remotes[n].at[1] + fixMul(m3, middleX) + fixMul(m4, middleY) + fixMul(m5, middleZ);
+        z = remotes[n].at[2] + fixMul(m6, middleX) + fixMul(m7, middleY) + fixMul(m8, middleZ);
         if (box)
             drawTargetingBox3d(x, y, z, color, bar, remotes[n].shield, 65536, size, withName);
         else
