@@ -147,8 +147,7 @@ def without(text, names):
 def content(program, name, text):
     """What the game shows or says is not in the sources: it is taken from your HELLBEND.EXE, only for the time of the link"""
     exe, a = program.exe, program.at[name]
-    if name == 'smallFont':         # from the space on; the program's address is that of a sign 0
-        a += 32 * 48
+    if name == 'smallFont':         # from the space on
         rows = [','.join(map(str, exe.read(a + 48 * i, 48))) for i in range((program.at['bigFont'] - a) // 48)]
         return 'unsigned char smallFont[%d][48] = {\n%s\n};\n' % (len(rows), ',\n'.join(rows))
     rows = []

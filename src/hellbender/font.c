@@ -560,7 +560,7 @@ int drawLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    from = smallFont[c];
+    from = smallFont[c - 32];
     width = *from++;
     if (colorBits == 8) {
         for (j = 0; j < 7; j++) {
@@ -629,7 +629,7 @@ int textWidth(char *s)
     for (i = 0; i < strlen(s); i++) {
         c = s[i];
         if (c >= 32 && c < 256)
-            n += smallFont[c][0] + 1;
+            n += smallFont[c - 32][0] + 1;
     }
     return n;
 }
@@ -650,7 +650,7 @@ int drawBrightLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    tmp = smallFont[c];
+    tmp = smallFont[c - 32];
     from = tmp;
     width = *from++;
     if (colorBits == 8) {
@@ -698,7 +698,7 @@ int drawColoredLetter(int c, int x, int y, int color)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    from = smallFont[c];
+    from = smallFont[c - 32];
     width = *from++;
     if (colorBits == 8) {
         for (j = 0; j < 7; j++) {
@@ -740,7 +740,7 @@ int drawClearLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    picture = smallFont[c];
+    picture = smallFont[c - 32];
     from = picture;
     width = *from++;
     if (colorBits == 8) {

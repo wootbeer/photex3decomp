@@ -3074,7 +3074,7 @@
 46fe20 startGameDrawing
 46fe80 startMenuDrawing
 4262a0 setFogColor
-50f530 smallFont
+50fb30 smallFont
 513a60 ___mb_cur_max
 513a70 __pctype
 487690 scaleVector

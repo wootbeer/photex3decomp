@@ -6,5 +6,4 @@
 # FILE change TEXT => TEXT. FILE content NAME: what the game shows or says; it comes from your HELLBEND.EXE.
 # FILE before NAME => TEXT: a function that the file lacks, and the one that follows it.
 speech content phrases
-font change smallFont[c] => smallFont[c - 32]
 font content smallFont
