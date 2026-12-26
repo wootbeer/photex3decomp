@@ -4,6 +4,8 @@
 #include <mmsystem.h>
 
 CTRIApp *theGame = 0;
+/* Lies after it in the program and nothing uses it: only its size and its 0 are known */
+int unusedAfterGame = 0;
 extern "C" {
 int squares[512];
 }

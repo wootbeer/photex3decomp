@@ -43,8 +43,27 @@ void drawModel(int *model);
 int joiningGame = 1;
 /* Turns and moves of the ship that the buttons of an earlier dialog made. Only the button's constructor sets them now */
 int shipX = 0, shipY = 0, shipZ = 0, shipPitch = 0, shipBank = 0, shipHeading = 0;
-int turnsUp = 0, turnsDown = 0, turnsLeft = 0, turnsRight = 0, banksLeft = 0, banksRight = 0, zoomsOut = 0, zoomsIn = 0, shipTurns = 0;
+int turnsUp = 0, turnsDown = 0, turnsLeft = 0, turnsRight = 0, banksLeft = 0, banksRight = 0, zoomsOut = 0, zoomsIn = 0, shipTurns = 1;
 int drawingShip = 0, chosenLevel = 0;
+char creditsText[] =
+    "Developed by Terminal Reality Inc.\r\n\r\nProgramming:\r\n\r\nMark Randel\r\nRichard Harvey\r\n"
+    "Scott Johnson\r\nPaul Russell\r\n\r\nArt:\r\n\r\nDrew Haworth\r\nMark Humphrey\r\nRay Rodriguez\r\n\r\n"
+    "Cinematics:\r\n\r\nKarl Hagood\r\nChea O'Neil\r\n\r\nMusic and Sound Effects:\r\n\r\nKyle Richards\r\n"
+    "\r\nLevel Design:\r\n\r\nJoe Selinske\r\nMichael Porter\r\nDavid Glasscock\r\n\r\nAdditional Art:\r\n"
+    "\r\nTerry Simmons\r\nMichael Porter\r\nChuck Carson\r\n\r\nBiz:\r\n\r\nBrett Combs\r\n\r\n"
+    "Story Concept:\r\n\r\nGeof Miller\r\nJoe Selinske\r\nKarl Hagood\r\n\r\n"
+    "Featuring the Voice Talents of:\r\n\r\nGillian Anderson\r\nRussell Johnson\r\n\r\n\r\n"
+    "Microsoft Publishing Team\r\n\r\nDanan Davis - Producer\r\nEdward Ventura - Planner\r\n"
+    "Chris DiCesare - Product Manager\r\nAlexandra Shapiro - Cinematic Producer\r\n"
+    "Nancy Mutzel - Casting Director\r\nSteve Kastner - Product Support\r\n"
+    "Heather Burgess - Associate Planner\r\n\r\nDevelopment:\r\n\r\n"
+    "John Stephens - 3D Graphics Acceleration\r\nCraig Henry - Development Lead\r\n\r\nDocumentation:\r\n\r\n"
+    "Jennifer Epps - Art Director\r\nAmy Robison - Editor\r\nDaj Oberg - Writer\r\n"
+    "Connie Braat - Designer\r\nChris Lassen - Senior Designer\r\nJoAnne Williams - Designer\r\n"
+    "Laurence K. Smith - Localization Manager\r\n\r\nTesting:\r\n\r\nMatt Kowalczyk - Test Lead\r\n"
+    "Dustin Rector - Tester\r\nEric Spunaugle - Tester\r\nRick Lockyear - Tester\r\nHarold Ryan - Tester\r\n"
+    "Ryan Steffen - Beta Coordinator\r\nAndy Wood - Beta Sysop\r\n\r\nManagement:\r\n\r\nStuart Moulder\r\n"
+    "Robert Gallup\r\nBrian Bennink\r\nJo Tyo\r\nKathleen Billington\r\n";
 int shipSteps;
 /* 33 to 40 bytes: what lies after it says so */
 char netLevelName[40];
@@ -1491,25 +1510,7 @@ BOOL CCreditsDialog::OnInitDialog()
     CString text;
 
     CDialog::OnInitDialog();
-    lines.SetWindowText(
-        "Developed by Terminal Reality Inc.\r\n\r\nProgramming:\r\n\r\nMark Randel\r\nRichard Harvey\r\n"
-        "Scott Johnson\r\nPaul Russell\r\n\r\nArt:\r\n\r\nDrew Haworth\r\nMark Humphrey\r\nRay Rodriguez\r\n\r\n"
-        "Cinematics:\r\n\r\nKarl Hagood\r\nChea O'Neil\r\n\r\nMusic and Sound Effects:\r\n\r\nKyle Richards\r\n"
-        "\r\nLevel Design:\r\n\r\nJoe Selinske\r\nMichael Porter\r\nDavid Glasscock\r\n\r\nAdditional Art:\r\n"
-        "\r\nTerry Simmons\r\nMichael Porter\r\nChuck Carson\r\n\r\nBiz:\r\n\r\nBrett Combs\r\n\r\n"
-        "Story Concept:\r\n\r\nGeof Miller\r\nJoe Selinske\r\nKarl Hagood\r\n\r\n"
-        "Featuring the Voice Talents of:\r\n\r\nGillian Anderson\r\nRussell Johnson\r\n\r\n\r\n"
-        "Microsoft Publishing Team\r\n\r\nDanan Davis - Producer\r\nEdward Ventura - Planner\r\n"
-        "Chris DiCesare - Product Manager\r\nAlexandra Shapiro - Cinematic Producer\r\n"
-        "Nancy Mutzel - Casting Director\r\nSteve Kastner - Product Support\r\n"
-        "Heather Burgess - Associate Planner\r\n\r\nDevelopment:\r\n\r\n"
-        "John Stephens - 3D Graphics Acceleration\r\nCraig Henry - Development Lead\r\n\r\nDocumentation:\r\n\r\n"
-        "Jennifer Epps - Art Director\r\nAmy Robison - Editor\r\nDaj Oberg - Writer\r\n"
-        "Connie Braat - Designer\r\nChris Lassen - Senior Designer\r\nJoAnne Williams - Designer\r\n"
-        "Laurence K. Smith - Localization Manager\r\n\r\nTesting:\r\n\r\nMatt Kowalczyk - Test Lead\r\n"
-        "Dustin Rector - Tester\r\nEric Spunaugle - Tester\r\nRick Lockyear - Tester\r\nHarold Ryan - Tester\r\n"
-        "Ryan Steffen - Beta Coordinator\r\nAndy Wood - Beta Sysop\r\n\r\nManagement:\r\n\r\nStuart Moulder\r\n"
-        "Robert Gallup\r\nBrian Bennink\r\nJo Tyo\r\nKathleen Billington\r\n");
+    lines.SetWindowText(creditsText);
     text.LoadString(2002);
     lines.AddString(text);
     return 1;
