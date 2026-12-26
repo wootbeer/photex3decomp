@@ -794,9 +794,9 @@ void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(f
 void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
 {
     VEC p1, p2, p3, p0;
-    float t, a, b, c2, d, x0, x1, x2, x3, y0, y1, y2, y3, z0, z1, z2, z3, ratio, step, vx, vy, vz;
+    float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, step, vx, vy, vz;
     double dx, dy, dz;
-    float sx, sy, sz;
+    float sz, sy, sx;
     int dh;
     int sinA, cosA, sinB, cosB, sinC, cosC, m[9];
 
@@ -807,28 +807,28 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     p3 = pointAhead(e, c, 2);
     curveSpeeds(&a, &b, &c2, &d, t);
     x0 = p0.x;
-    x1 = p3.x;
+    x3 = p3.x;
     x2 = p2.x;
-    x3 = p1.x;
-    sx = a * x0 + b * x1 + c2 * x2 + d * x3;
+    x1 = p1.x;
+    sx = d * x3 + c2 * x2 + b * x1 + a * x0;
     y0 = p0.y;
-    y1 = p3.y;
+    y3 = p3.y;
     y2 = p2.y;
-    y3 = p1.y;
-    sy = a * y0 + b * y1 + c2 * y2 + d * y3;
+    y1 = p1.y;
+    sy = d * y3 + c2 * y2 + b * y1 + a * y0;
     z0 = p0.z;
-    z1 = p3.z;
+    z3 = p3.z;
     z2 = p2.z;
-    z3 = p1.z;
-    sz = a * z0 + b * z1 + c2 * z2 + d * z3;
+    z1 = p1.z;
+    sz = d * z3 + c2 * z2 + b * z1 + a * z0;
     curvePlaces(&a, &b, &c2, &d, t);
-    e->at.x = a * x0 + b * x1 + c2 * x2 + d * x3;
-    e->at.y = a * y0 + b * y1 + c2 * y2 + d * y3;
-    e->at.z = a * z0 + b * z1 + c2 * z2 + d * z3;
+    e->at.x = d * x3 + c2 * x2 + b * x1 + a * x0;
+    e->at.y = d * y3 + c2 * y2 + b * y1 + a * y0;
+    e->at.z = d * z3 + c2 * z2 + b * z1 + a * z0;
     dx = sx;
     dz = sz;
-    dy = sy;
     e->aim.z = atan2(dx, dz) * 32768.0 / PI;
+    dy = sy;
     e->aim.x = -atan2(dy, sqrt(sx * sx + sz * sz)) * 32768.0 / PI;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
