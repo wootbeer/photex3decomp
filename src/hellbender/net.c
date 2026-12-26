@@ -1108,7 +1108,7 @@ void drawPlayerRankings(void)
 {
     int score[8], order[8];
     char s[40];
-    int i, y, j, n;
+    int i, j, n;
 
     if (directDrawFlag)
         lockFrame();
@@ -1122,37 +1122,37 @@ void drawPlayerRankings(void)
                 swapInts(&score[i], &score[j]);
                 swapInts(&order[i], &order[j]);
             }
-    y = screenHeight * 98 / 480;
+    j = screenHeight * 98 / 480;
     sprintf(s, "Player Rankings");
-    drawClearText(s, (screenWidth - textWidth(s)) / 2, y);
-    y += 21;
+    drawClearText(s, (screenWidth - textWidth(s)) / 2, j);
+    j += 21;
     if (netGame == 1)
-        drawClearText("Rank    Name", 3, y);
+        drawClearText("Rank    Name", 3, j);
     else
-        drawClearText("Rank    Team", 3, y);
-    drawClearText("Call Sign", 90, y);
-    drawClearText("Kill", 156, y);
-    drawClearText("Death", 174, y);
-    drawClearText("Score", 210, y);
-    y += 16;
+        drawClearText("Rank    Team", 3, j);
+    drawClearText("Call Sign", 90, j);
+    drawClearText("Kill", 156, j);
+    drawClearText("Death", 174, j);
+    drawClearText("Score", 210, j);
+    j += 16;
     for (i = 0; i < playerCount; i++) {
         n = order[i];
         sprintf(s, "%d", i + 1);
-        drawClearText(s, 6, y);
+        drawClearText(s, 6, j);
         if (netGame == 1)
-            drawClearText(players[n].name, 18, y);
+            drawClearText(players[n].name, 18, j);
         if (!remotes[n].shield && playerNumber != n)
             sprintf(s, "%s (out)", players[n].name);
         else
             sprintf(s, "%s", players[n].name);
-        drawClearText(s, 90, y);
+        drawClearText(s, 90, j);
         sprintf(s, "%d", players[n].kills);
-        drawClearText(s, 156, y);
+        drawClearText(s, 156, j);
         sprintf(s, "%d", players[n].deaths);
-        drawClearText(s, 174, y);
+        drawClearText(s, 174, j);
         sprintf(s, "%d", score[i]);
-        drawClearText(s, 210, y);
-        y += 8;
+        drawClearText(s, 210, j);
+        j += 8;
     }
     unlockFrame();
 }
