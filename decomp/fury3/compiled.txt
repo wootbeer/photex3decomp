@@ -188,7 +188,7 @@
 1f176 40bcb0 setPalette
 1f1bc 40bcc0 flipFrame
 1f23e 40bd50 showFrame
-1f690 41aec0 fatalError
+1f690 41aec0 error
 1f720 41af00 openFile
 1fa80 41b1b0 shutdownGame
 1fb80 42b0a0 noteName
@@ -333,11 +333,11 @@
 2db10 425d90 loadMenuPicture
 2e640 426890 newGame
 2e740 4269b0 playSavedGame
-2e800 426ab0 askRestoreGame
+2e800 426ab0 restoreGame
 2e870 426b30 writeSave
 2e950 426ce0 editDescription
 2ea60 426e20 saveGame
-2ebc0 426ee0 restoreGame
+2ebc0 426ee0 restoreSave
 2ed30 427020 resumeGame
 2ed50 426690 playMission
 2edf0 427050 addColorFlash

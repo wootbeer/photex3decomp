@@ -108,7 +108,7 @@ char *readMacro(int n)
     sprintf(s, "CommbatMacro#%d", n);
     f = fopen("setup.cfg", "rt");
     if (!f)
-        fatalError("Cannot open setup.cfg");
+        error("Cannot open setup.cfg");
     while ((c = getc(f)) != EOF) {
         ungetc(c, f);
         fgets(macroLine, 79, f);
@@ -152,7 +152,7 @@ void initNetGame(void)
         printf("There are %d players total.\n", playerCount);
         if (playerCount > 8) {
             sprintf(s, "Too many players (%d max)", 8);
-            fatalError(s);
+            error(s);
         }
         for (i = 0; i < 8; i++) {
             playerModels[i] = loadModel(playerModelNames[i]);
@@ -217,7 +217,7 @@ int packetLength(int *packet)
     case 13:
         return 124;
     }
-    fatalError("Bad packet size!");
+    error("Bad packet size!");
     return 4;
 }
 
@@ -549,7 +549,7 @@ void sendPlayerInfo(void)
 void receivePlayerInfo(PLAYER *p)
 {
     if (!playerNumber && !p->number)
-        fatalError("Cannot send to self!");
+        error("Cannot send to self!");
     players[p->number] = *p;
 }
 
@@ -559,9 +559,9 @@ void placeBase(int team)
     int x, z;
 
     if (team != 0 && team != 1)
-        fatalError("Bad base set");
+        error("Bad base set");
     if (playerNumber)
-        fatalError("Non player 1 set position");
+        error("Non player 1 set position");
     x = rand() * 56 / 32767u + 4;
     z = rand() * 24 / 32767u + 4;
     z += team * 32;
@@ -842,7 +842,7 @@ void processPacket(void)
                 receiveRidicule(packet);
                 break;
             default:
-                fatalError("Unknown packet!");
+                error("Unknown packet!");
                 break;
             }
         }
@@ -1211,7 +1211,7 @@ int waitForPlayers(void)
             bad = j;
     if (bad != -1) {
         sprintf(s, "Player %d has wrong game version.", bad + 1);
-        fatalError(s);
+        error(s);
     }
     if (keys[1])
         return 0;

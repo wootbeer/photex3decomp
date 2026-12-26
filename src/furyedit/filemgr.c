@@ -78,7 +78,7 @@ void listTexture(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Invalid texture name (texture not found.)");
+        error("Invalid texture name (texture not found.)");
     sprintf(p, ".ACT");
     f = openFile("art", s, "rb");
     if (f) {
@@ -142,13 +142,13 @@ void listLevel(void)
     strcpy(s, currentLevel.files[2]);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Invalid .ACT file specified in .LVL file.");
+        error("Invalid .ACT file specified in .LVL file.");
     sprintf(p, ".mix");
     fprintf(podList, "FOG\\%s\n", s);
     strcpy(s, currentLevel.files[2]);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Invalid .MAP file specified in .LVL file.");
+        error("Invalid .MAP file specified in .LVL file.");
     sprintf(p, ".map");
     fprintf(podList, "FOG\\%s\n", s);
     fprintf(podList, "DATA\\%s\n", currentLevel.files[11]);
@@ -200,7 +200,7 @@ void addToPodList(char *name)
     strcpy(podNames[podNameCount], name);
     podNameCount++;
     if (podNameCount > POD_NAMES)
-        fatalError("Too many files in a single .POD.");
+        error("Too many files in a single .POD.");
 }
 
 /* Copies a file into the .POD and gives its size. With small textures one of 256 * 256 is made into 64 * 64 */
@@ -221,7 +221,7 @@ int writeIntoPod(char *name, FILE *to)
         return 0;
     if (textureResolution == 0 && size == 65536 && name[0] == 'A' && name[1] == 'R' && name[2] == 'T') {
         if (!palette)
-            fatalError("Invalid palette name for texture.");
+            error("Invalid palette name for texture.");
         loadPalette(palette);
         loadColorMap(palette);
         t.id = 0;
@@ -269,7 +269,7 @@ void buildPod(char *name, char *title, int smallTextures)
     podNameCount = 0;
     list = fopen("level.lst", "rt");
     if (!list)
-        fatalError("Error while attempting to create .POD file.");
+        error("Error while attempting to create .POD file.");
     do {
         n = fscanf(list, "%s\n", s);
         if (n != -1) {
@@ -288,7 +288,7 @@ void buildPod(char *name, char *title, int smallTextures)
             }
     list = fopen("mark.bat", "wt");
     if (!list)
-        fatalError("Error while attempting to create .POD file.");
+        error("Error while attempting to create .POD file.");
     for (i = 0; i < podNameCount; i++)
         fprintf(list, "copy /y \\vox\\vox\\test\\%s %s\n", podNames[i], podNames[i]);
     fclose(list);
@@ -321,7 +321,7 @@ void buildPod(char *name, char *title, int smallTextures)
         fclose(f);
         f = fopen(name, "rb+");
         if (!f)
-            fatalError("Error while attempting to create .POD file.");
+            error("Error while attempting to create .POD file.");
         fwrite(&h, 1, sizeof(h), f);
         fwrite(podEntries, podNameCount, sizeof(PODENTRY), f);
         fclose(f);
@@ -352,7 +352,7 @@ void moveLevelIntoPod(void)
         sprintf(s + strlen(s), ".lvl");
     podList = fopen("level.lst", "wt");
     if (!podList)
-        fatalError("Error while attempting to create .POD file.");
+        error("Error while attempting to create .POD file.");
     strcpy(listedLevel, s);
     loadLevel(s);
     listLevel();
@@ -378,10 +378,10 @@ void moveMissionIntoPod(void)
     editLine(name, 20, 0, 0, "Enter mission filename : ");
     podList = fopen("level.lst", "wt");
     if (!podList)
-        fatalError("Error while attempting to create .POD file.");
+        error("Error while attempting to create .POD file.");
     f = fopen(name, "rt");
     if (!f)
-        fatalError("Unable to open specified mission file.");
+        error("Unable to open specified mission file.");
     fscanf(f, "%d\n", &count);
     fgets(s, 80, f);
     for (i = 0; i < count; i++) {
@@ -470,7 +470,7 @@ void extractPod(void)
             to = fopen(e.name, "wb");
             if (!to) {
                 sprintf(s, "Unable to extract file: %s.", e.name);
-                fatalError(s);
+                error(s);
             }
             for (j = 0; j < e.size; j++)
                 putc(getc(f), to);
@@ -493,7 +493,7 @@ void moveStartupIntoPod(void)
     sprintf(currentLevel.files[2], "vga.act");
     podList = fopen("level.lst", "wt");
     if (!podList)
-        fatalError("Error while attempting to create .POD file.");
+        error("Error while attempting to create .POD file.");
     for (i = 0; i < sizeof(startupModels) / sizeof(startupModels[0]); i++) {
         fprintf(podList, "models\\%s\n", startupModels[i]);
         model = loadModel(startupModels[i]);

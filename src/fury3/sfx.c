@@ -140,7 +140,7 @@ int playSFXPan(char *name, int channel, VEC *at)
     v.y >>= viewShift;
     v.z >>= viewShift;
     if (channel < 0 || channel > 3)
-        fatalError("Bad SFX channel");
+        error("Bad SFX channel");
     if (!soundFlag)
         return -1;
     n = loadSample(name);

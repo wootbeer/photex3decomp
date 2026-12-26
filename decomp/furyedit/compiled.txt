@@ -135,7 +135,7 @@
 1f0d9 4077d0 setVideoMode
 1f176 407860 setPalette
 1f1bc 407870 flipFrame
-1f690 4107e0 fatalError
+1f690 4107e0 error
 1f720 4108b0 openFile
 1fa80 410ae0 shutdownGame
 1fb80 42a2d0 noteName

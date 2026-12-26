@@ -68,7 +68,7 @@ void loadSky(char *name, char *palette)
         hasSky = 1;
         f = openFile("art", palette, "rb");
         if (!f)
-            fatalError("Unable to open sky.act");
+            error("Unable to open sky.act");
         fseek(f, 576, 1);
         fread(&currentPalette[240], 48, 1, f);
         fclose(f);

@@ -262,7 +262,7 @@
 
 # 1f640 main
 1f640 1f680    64   1 checkMemory
-1f690 1f712   130 147 fatalError
+1f690 1f712   130 147 error
 1f720 1f7a4   132  66 openFile
 1f7b0 1fa78   712   1 main
 1fa80 1fb6a   234   1 endProgram
@@ -359,7 +359,7 @@
 268f0 26ab7   455   1 coreBoss
 26ac0 26c5a   410   1 cityBoss
 26c60 26e53   499   8 logicStaticFiring
-26e60 27067   519   1 logicTunnelAttack
+26e60 27067   519   1 tunnelAttack
 27070 270d8   104   1 logicTakeoff
 270e0 2723c   348   1 logicAsteroid
 27250 27462   530   1 logicCNome
@@ -493,11 +493,11 @@
 2e3d0 2e63d   621   1 selectDifficulty
 2e640 2e734   244   0 newGame
 2e740 2e7fa   186   1 playSavedGame
-2e800 2e867   103   0 askRestoreGame
+2e800 2e867   103   0 restoreGame
 2e870 2e943   211   1 writeSave
 2e950 2ea5a   266   1 editDescription
 2ea60 2ebb2   338   2 saveGame
-2ebc0 2ed2d   365   2 restoreGame
+2ebc0 2ed2d   365   2 restoreSave
 2ed30 2ed50    32   0 resumeGame
 2ed50 2ede4   148   2 playMission
 2edf0 2ee05    21   2 startTint

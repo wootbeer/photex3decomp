@@ -88,7 +88,7 @@ void logicTargeting(), flyEnemy(), enemyExplosion(), fallEnemy(), logicFlyingDum
     cityBoss(), logicStaticFiring();
 struct { char name[16]; int *model; } enemyModels[50];
 int targetsLeft;
-void logicTunnelAttack(), logicTakeoff(), logicAsteroid(), logicCNome(), logicFactoryNome(), logicVolcanoBoss(),
+void tunnelAttack(), logicTakeoff(), logicAsteroid(), logicCNome(), logicFactoryNome(), logicVolcanoBoss(),
     volcanoLogic(), logicMissile(), logicBob(), logicAlienBoss(), logicLavaMan(), canyonBoss(), logicArcticBoss(),
     logicHelicopter(), setEnemyMatrix(), logicTree(), logicCeilingStatic(), logicBobAndAttack(), logicForwardDrive(),
     logicStalagmite(), keepBelowSky(), keepAboveSky(), bobAboveSky(), logicFactory(), logicAnubis(), splitEnemy(),
@@ -126,7 +126,7 @@ int *loadEnemyModel(char *name)
         enemyModelCount++;
         enemyModels[found].model = loadModel(name);
         if (enemyModelCount >= 50)
-            fatalError("Too many models!");
+            error("Too many models!");
         strcpy(enemyModels[found].name, name);
     }
     return enemyModels[found].model;
@@ -229,13 +229,13 @@ void loadEnemy(char *name)
     else
         f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Unable to open enemy description file");
+        error("Unable to open enemy description file");
     fscanf(f, "%d\n", &enemyTypeCount);
     if (enemyTypeCount > 50)
-        fatalError("Too many enemy defs");
+        error("Too many enemy defs");
     for (i = 0; i < enemyTypeCount; i++) {
         if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &enemyTypes[i].logic, &enemyTypes[i].unused1c, &enemyTypes[i].hitRadius, &enemyTypes[i].groundX, &enemyTypes[i].groundY, &enemyTypes[i].groundZ, names) != 7)
-            fatalError("Out of sync enemy 1!");
+            error("Out of sync enemy 1!");
         enemyTypes[i].weaponType = 0;
         fscanf(f, "%d,%d,%d,%d,%d\n", &enemyTypes[i].thrustSpeed, &enemyTypes[i].rotationSpeed, &enemyTypes[i].fireSpeed, &enemyTypes[i].fireStrength, &enemyTypes[i].weaponType);
         fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].showOnBriefing, &enemyTypes[i].randomGenerate, &enemyTypes[i].powerUpChance, &enemyTypes[i].powerUpType);
@@ -291,7 +291,7 @@ void loadEnemy(char *name)
         }
         j = strlen((char *)enemyTypes[i].description);
         if (j < 1)
-            fatalError("Hose enemy crlf");
+            error("Hose enemy crlf");
         ((char *)enemyTypes[i].description)[j - 1] = 0;
         for (j = 0; j < strlen(names); j++)
             if ((int)names[j] == ',')
@@ -305,7 +305,7 @@ void loadEnemy(char *name)
     loadEnemyModels();
     fscanf(f, "%d\n", &enemyCount);
     if (enemyCount > 500)
-        fatalError("Too many enemies!");
+        error("Too many enemies!");
     for (i = 0; i < enemyCount; i++) {
         enemies[i].pitch = 0;
         enemies[i].bank = 0;
@@ -342,7 +342,7 @@ void saveEnemy(char *name)
     else
         f = openFile("data", name, "wt");
     if (!f)
-        fatalError("Cannot save enemy!");
+        error("Cannot save enemy!");
     fprintf(f, "%d\n", enemyTypeCount);
     for (i = 0; i < enemyTypeCount; i++) {
         fprintf(f, "%d,%d,%d,%d,%d,%d,%s,%s\n", enemyTypes[i].logic, enemyTypes[i].unused1c, enemyTypes[i].hitRadius, enemyTypes[i].groundX, enemyTypes[i].groundY, enemyTypes[i].groundZ, enemyTypes[i].complexName, enemyTypes[i].simpleName);
@@ -382,7 +382,7 @@ void saveEnemyState(void)
     FILE *f = fopen("enemy2.sav", "wt");
 
     if (!f)
-        fatalError("Unable to save enemy state");
+        error("Unable to save enemy state");
     for (i = 0; i < enemyCount; i++)
         fprintf(f, "%d\n", enemies[i].state);
     fclose(f);
@@ -394,7 +394,7 @@ void loadEnemyState(void)
     FILE *f = fopen("enemy2.sav", "rt");
 
     if (!f)
-        fatalError("Unable to load enemy state");
+        error("Unable to load enemy state");
     for (i = 0; i < enemyCount; i++)
         fscanf(f, "%d\n", &enemies[i].state);
     fclose(f);
@@ -463,14 +463,14 @@ void spawnEnemies(void)
             }
         }
         if (kind == -1)
-            fatalError("Hosed spawner");
+            error("Hosed spawner");
         for (i = 0; i < enemyCount; i++)
             if (enemies[i].type == kind) {
                 from = &enemies[i];
                 break;
             }
         if (!from)
-            fatalError("Unable to find a spawn copycat!");
+            error("Unable to find a spawn copycat!");
         n = -1;
         for (i = levelEnemyCount; i < enemyCount; i++)
             if (!enemies[i].health) {
@@ -593,7 +593,7 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
         if (*model == 32)
             model = (int *)model[5];
         else
-            fatalError("Cannot find vertex!");
+            error("Cannot find vertex!");
     }
     p = (VEC *)(model + 5);
     v = p[n];
@@ -646,7 +646,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
             e->spread = 0;
         break;
     default:
-        fatalError("Bad spread");
+        error("Bad spread");
     }
     sinA = sine(e->pitch + up);
     cosA = cosine(e->pitch + up);
@@ -1104,7 +1104,7 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
                 up = -0x2000;
                 break;
             default:
-                fatalError("Bad hash");
+                error("Bad hash");
             }
             e->aim.z = e->aim.x + angle & 65535;
             n = t->hitRadius * 4 + groundHeight(e->at.z, e->at.x);
@@ -1548,7 +1548,7 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Comes along the middle of a tunnel */
-void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
+void tunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
     int speed;
     float dz, x;
@@ -1692,7 +1692,7 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
                 angle = 0x2000;
                 break;
             default:
-                fatalError("Bad hash");
+                error("Bad hash");
             }
             heading = e->aim.x + angle & 65535;
             e->aim.z = heading;
@@ -1738,7 +1738,7 @@ void logicFactoryNome(ENEMY *e, ENEMYTYPE *t)
                 if (enemyTypes[i].logic == 19)
                     break;
             if (i == enemyTypeCount)
-                fatalError("Factory with no C-Nomes!");
+                error("Factory with no C-Nomes!");
             enemies[n].at.x = e->at.x;
             enemies[n].at.y = e->at.y;
             enemies[n].at.z = e->at.z;
@@ -1749,7 +1749,7 @@ void logicFactoryNome(ENEMY *e, ENEMYTYPE *t)
                 if (enemies[j].type == i)
                     break;
             if (j == enemyCount)
-                fatalError("No C-Nomes placed in DB!");
+                error("No C-Nomes placed in DB!");
             enemies[n].type = i;
             enemies[n].health = enemies[j].health;
             resetEnemy(&enemies[n], n);
@@ -2115,7 +2115,7 @@ void logicFactory(ENEMY *e, ENEMYTYPE *t)
                 break;
             }
         if (!from)
-            fatalError("Unable to find a spawn copycat!");
+            error("Unable to find a spawn copycat!");
         n = -1;
         for (i = levelEnemyCount; i < enemyCount; i++)
             if (!enemies[i].health) {
@@ -2222,7 +2222,7 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 16:
-        logicTunnelAttack(e, t);
+        tunnelAttack(e, t);
         checkEnemyNear(e, t);
         break;
     case 17:
@@ -2337,7 +2337,7 @@ void splitEnemy(ENEMY *e)
             break;
         }
     if (half == -1)
-        fatalError("Unable to find half in list");
+        error("Unable to find half in list");
     enemies[enemyCount] = *e;
     enemies[enemyCount + 1] = *e;
     a = &enemies[enemyCount];
@@ -2579,7 +2579,7 @@ int addEnemy(ENEMY *e)
             o->model = enemyTypes[e->type].simpleModel;
         objectCount++;
         if (objectCount > 256)
-            fatalError("FATAL! Too many objects!");
+            error("FATAL! Too many objects!");
     }
     return 0;
 }

@@ -106,7 +106,7 @@
 1f176 setPalette
 1f1bc flipFrame
 1f640 checkMemory
-1f690 fatalError
+1f690 error
 1f720 openFile
 1f7b0 main
 1fd00 loadMod
@@ -142,9 +142,9 @@
 2dbe0 selectSaveGameSlot
 2e060 selectMission
 2e3d0 selectDifficulty
-2e800 askRestoreGame
+2e800 restoreGame
 2ea60 saveGame
-2ebc0 restoreGame
+2ebc0 restoreSave
 2ee70 loadHighScoreList
 2efb0 saveHighScoreList
 2f140 showScores
@@ -294,7 +294,7 @@ adfd0 cosTable
 268f0 coreBoss
 26ac0 cityBoss
 26c60 logicStaticFiring
-26e60 logicTunnelAttack
+26e60 tunnelAttack
 27070 logicTakeoff
 270e0 logicAsteroid
 27250 logicCNome

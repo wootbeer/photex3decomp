@@ -213,7 +213,7 @@
  1f176 40bcb0 46fd30 setPalette
  1f1bc 40bcc0 46f300 flipFrame
  1f23e 40bd50 46f8e0 showFrame
- 1f690 41aec0 473a30 fatalError
+ 1f690 41aec0 473a30 error/fatalError
  1f720 41af00 473a80 openFile
  1f7b0 41afc0 473b20 gameMain/main
  1fa80 41b1b0 473c60 shutdownGame
@@ -282,7 +282,7 @@
  268f0 4114f0      - coreBoss
  26ac0 411760      - cityBoss
  26c60 411990 409de0 logicStaticFiring
- 26e60 411c00 409fd0 logicTunnelAttack
+ 26e60 411c00      - tunnelAttack
  27070 411ee0 40a230 logicTakeoff
  270e0 411f80 40a2c0 logicAsteroid
  27250 412190 40a510 logicCNome
@@ -390,11 +390,11 @@
  2e060 4263b0 482fc0 selectMission
  2e640 426890 4834c0 newGame
  2e740 4269b0 483670 playSavedGame
- 2e800 426ab0 483740 askRestoreGame
+ 2e800 426ab0 483740 askRestoreGame/restoreGame
  2e870 426b30 41ea80 writeSave
  2e950 426ce0 483870 editDescription
  2ea60 426e20 483960 saveGame
- 2ebc0 426ee0 483b60 restoreGame
+ 2ebc0 426ee0 483b60 restoreGame/restoreSave
  2ed30 427020 483d30 resumeGame
  2ed50 426690 483210 playMission
  2edf0 427050 483d60 addColorFlash
@@ -702,7 +702,6 @@
      - 44c280 48d0f0 dialogChangeKeySetting
      - 44c480 4911fc dialogCustomizeKeyboard
      - 44c8e0 48cfd0 changeButtonDialog
-     - 44f490 4466d0 askMission
      - 44f950 46f930 getWordsOfWisdom
      - 44fad0 46fac0 showHighScores
      - 450010 49f4b0 openVideo

@@ -76,7 +76,7 @@ int checkMemory(void)
     return n;
 }
 
-void fatalError(char *format, ...)
+void error(char *format, ...)
 {
     waitNoKey();
     textMode();

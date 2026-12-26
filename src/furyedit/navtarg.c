@@ -377,7 +377,7 @@ void drawSatelliteMap(void)
     if (back) {
         f = openFile("art", "mapback.raw", "rb");
         if (!f)
-            fatalError("Cannot open mapback.raw");
+            error("Cannot open mapback.raw");
         fread(back, screenWidth, screenHeight, f);
         fclose(f);
     }

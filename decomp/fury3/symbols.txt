@@ -94,7 +94,7 @@
 425c30 loadMission # tv 2d9d0
 425e70 selectSaveGameSlot # tv 2dbe0
 4263b0 selectMission # tv 2e060
-426ab0 askRestoreGame # tv 2e800
+426ab0 restoreGame # tv 2e800
 426ce0 editDescription # tv 2e950
 4270e0 loadHighScoreList # tv 2ee70
 428c00 initMap # tv 29ed0
@@ -154,7 +154,7 @@
 431470 worldToView # tv 1d080
 40bcb0 setPalette # tv 1f176
 40bcc0 flipFrame # tv 1f1bc
-41aec0 fatalError # tv 1f690
+41aec0 error # tv 1f690
 41af00 openFile # tv 1f720
 41afc0 gameMain # main in tv 1f7b0
 40d0b0 saveEnemyState # tv 23c90, hellbender 406160
@@ -180,7 +180,7 @@
 4114f0 coreBoss
 411760 cityBoss
 411990 logicStaticFiring
-411c00 logicTunnelAttack
+411c00 tunnelAttack
 411ee0 logicTakeoff
 411f80 logicAsteroid
 412190 logicCNome
@@ -562,7 +562,7 @@
 425860 setMissionLevels
 426b30 writeSave
 426e20 saveGame
-426ee0 restoreGame
+426ee0 restoreSave
 427020 resumeGame
 427070 processScreenFlash
 427460 saveHighScoreList
@@ -707,7 +707,7 @@
 44eb80 showQuickHelp
 44ebc0 showColorWarning
 44f3a0 dialogSelectMission
-44f490 askMission
+44f490 mission
 44f4e0 registrationDialog
 44f6a0 askPilot
 44f760 dialogEndGame

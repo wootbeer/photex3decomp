@@ -26,7 +26,7 @@ void registerState(void *data, int size)
     states[stateCount].size = size;
     stateCount++;
     if (64 <= stateCount)
-        fatalError("Need more states!");
+        error("Need more states!");
 }
 
 /* Everything that a saved game keeps */

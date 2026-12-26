@@ -41,7 +41,7 @@ void mountPod(char *name)
 
     f = fopen(name, "rb");
     if (!f)
-        fatalError("Unable to open .POD file.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.");
+        error("Unable to open .POD file.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.");
     v = &pods[podCount];
     podCount++;
     strcpy(v->name, name);
@@ -116,7 +116,7 @@ FILE *openPodFile(char *name, char *mode)
                 toggleFullScreenMode();
             if (MessageBox(window, "The Fury3 CD is not correctly inserted.  Press OK to try again.  Press Cancel to quit.",
                 programName, MB_OKCANCEL | MB_ICONEXCLAMATION | MB_SYSTEMMODAL) != IDOK)
-                fatalError("Unable to open .POD file.  Check to make sure that the CD is in.  Or try re-installing.");
+                error("Unable to open .POD file.  Check to make sure that the CD is in.  Or try re-installing.");
         }
         fseek(f, found, 0);
     }

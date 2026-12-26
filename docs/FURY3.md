@@ -201,15 +201,17 @@ original's; `names.py FUNCTION NAME...` tests other names. Of our first 792 name
 
 One in 100 names fits by chance, so a hit in a long list of tries proves nothing. Whole groups do. We tried 24,219 names for 767 functions, and
 one computation over all of them learned how many are right and which words the authors used. It finds 178 names with over 90% and 282
-with over 70%; with the table shuffled, three times, 0 and 0 to 1. `decomp/names.new` lists the 204 that we took and 58 that fit
+with over 70%; with the table shuffled, three times, 0 and 0 to 1. `decomp/names.new` lists the 208 that we took and 54 that fit
 but say less than ours. What the authors did:
 
 - a small first letter, and the direction last, `Bot` for bottom: `drawBeamTop`, `drawCrystalLeft`, `drawTwistedBeamBot`
-- no `logic` before the bosses, `coreBoss`, `cityBoss`, `canyonBoss`, and `leftClip`, `rightClip`: from a second pass with the settled names as
+- no `logic` before the bosses, `coreBoss`, `cityBoss`, `canyonBoss`, nor before `tunnelAttack`, and `leftClip`, `rightClip`: from a second pass with the settled names as
   fixed points. Of 5,730 tries for 528 names 26 fit with over 50%; with the places exchanged, three times, none with over 30%
 - `dialogX` for the procedure of a dialog: `dialogAbout`, `dialogGraphicsOptions`, `dialogCalibrateThrotMin`
 - the names of Microsoft's samples for the window: `AppInit`, `AppWndProc`, `AppPaint`, `AppCommand`, `AppExit`
 - `init` and `kill`, `load` and `save`, `new` and `process`: `initTunnel`, `killTunnel`, `saveGround`, `newLaser`, `processLaser`
+- short names: `error`, `mission`, and `restoreGame` for the menu's item. The function that reads the saved game isn't `restoreGame` by its
+  place, so it has a name of ours, `restoreSave`
 - `loadEnemy`, not `loadEnemies`; `SFX` and `Sample` for sounds
 
 Terminal Velocity still links byte for byte with these names, and its 86 pages of addresses to correct are in their order, which depends on names.

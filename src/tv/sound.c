@@ -212,7 +212,7 @@ void initSound(void)
 
     vector = (int *)0x198;
     if (!*vector || *vector == -1)
-        fatalError("Sound driver not loaded!");
+        error("Sound driver not loaded!");
     setDpmiMode();
     loadSoundDriver();
     if (soundCard == 1)
@@ -227,7 +227,7 @@ void initSound(void)
     if (!mixBuffer) {
         mixBuffer = malloc(44100);
         if (!mixBuffer)
-            fatalError("Out of mixBuffer memory!");
+            error("Out of mixBuffer memory!");
     }
     digpakSound->speed = mixSpeed;
     *(int *)&digpakSound->pending = 0;

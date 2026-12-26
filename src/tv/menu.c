@@ -68,7 +68,7 @@ int menuPage;
 #include "level.h"
 extern LEVEL currentLevel;
 void showInstructions(void), showScoresAndCredits(void), showOrderInfo(void), joystickCalibrate(void), customizeKeyboard(void);
-void customizeButtons(void), joinNetGame(void), playDogfight(void), playTeamDogfight(void), newGame(void), askRestoreGame(void);
+void customizeButtons(void), joinNetGame(void), playDogfight(void), playTeamDogfight(void), newGame(void), restoreGame(void);
 void resumeGame(void);
 
 int menuIdleLimit = 0x1e0000;
@@ -827,7 +827,7 @@ FUNCTION playMenu(void)
             if (netFlag)
                 f = playTeamDogfight;
             else
-                f = askRestoreGame;
+                f = restoreGame;
             menuPage = 1;
             menuChoice = 0;
             break;
@@ -939,7 +939,7 @@ FUNCTION runMenuPage(void)
     case 8:
         return mouseOptionsMenu();
     }
-    fatalError("Bad menu!");
+    error("Bad menu!");
     return 0;
 }
 
