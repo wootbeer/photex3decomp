@@ -39,7 +39,7 @@ The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
 `src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,886 of the 2,376 functions
-have the same code (309,557 bytes), 1,885 with all addresses.
+have the same code (309,616 bytes), 1,885 with all addresses.
 Without the start numbers of `numbers.txt` it is 1,736 (259,356 bytes), 1,733 with all addresses. The rest is
 written too, but only nearly the same.
 

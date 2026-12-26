@@ -18,10 +18,10 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
-- Without fillers, of the 852 functions of the source **430** have the same code (92,224 bytes), 427 with all addresses. From Fury3's
+- Without fillers, of the 892 functions of the source **434** have the same code (93,866 bytes), 431 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **501**
-  (121,848 bytes), 500 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **527**
+  (135,064 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
   differ in registers and order only, or their wording isn't found: see the end.
@@ -33,7 +33,7 @@ Two things make it easier than FURY3.EXE:
 
 What it is made of
 ------------------
-Fury3's engine with an editor around it, 51 object files before the run-time library (43f7a2): `decomp/furyedit/objects.txt` has
+Fury3's engine with an editor around it, 54 object files before the run-time library (43f7a2): `decomp/furyedit/objects.txt` has
 where each begins, and whether that is proven. The order is another than in Fury3. Proven borders are those where the variables
 show one: each file's variables with a value and its strings stand together in .data, those without one together in .bss, in the
 reverse order of the files. Three files are only the editor's: `filemgr.c`, `editor.c` and `fractal.c`.
@@ -224,7 +224,7 @@ and compares it with FURYEDIT.EXE:
 |---|---|---|
 | `.bss` | the same | all 355 variables that both name are at their place |
 | `.data` | the same size | all 338 variables at their place; five strings stand elsewhere, which moves 1,705 bytes |
-| `.text` | 288 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
+| `.text` | 80 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
 | `.rdata` | 24 bytes shorter | three constants that nothing in the program uses are lacking, see below |
 | `.idata` | the same | the same in every byte: all five libraries are from Visual C++ 2.0 |
 | `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |
@@ -273,12 +273,12 @@ Some traces are of functions that we don't have, and have not made up:
 - In `fractal.c`, between `smoothGround` and `makeFractalGround`, one that asks "Smoothing (0-255): ".
 - Between `control` and `nav`, one with the constant 65536.
 
-These are all that keeps `.data` and `.rdata` from having the same strings and constants, but for the order of `editLevel`'s string.
+The first and the third, and `editLevel`'s string, are all that `.data` differs by.
 
 What is open
 ------------
-Sixteen of the editor's own functions are right at no start number: `pickOnMap` (the registers of its frame), `tunnelSegmentEditor`,
-`textureGround`, `makeCityBlock`, `enemyEditor`, `editEnemies`, `editPowerUps`, `texturePlacementEditor`, `buildCustomPod`,
-`buildCustomPodDialog`, `createLevelFiles`, `createTunnelShape`, `drawCurrentTexture`, `drawEnemyPreview`, `smoothGround`,
-`makeFractalGround`: all but the first by less than a tenth of the instructions, in registers and order.
-Of the changed ones: `setCockpitView`, `AppInit`, `benchmark`, `logicFactory`, `processPlayerShip`, `drawGroundTile`.
+Of the editor's own functions three come out right at no start number: `pickOnMap` (the program keeps another variable in the registers),
+`textureGround` (two registers changed for each other in one loop) and `removeUnusedTunnelTextures` (the program doesn't keep `tunnelTextureCount` in a
+register). 25 more, and most of the changed ones, are right at some start number or in a test with
+other functions before them, not at the one that is best for their file. Of the changed ones `AppInit`, `spawnEnemies`, `processPlayerShip`,
+`setWindowSize` and `hitObstacle` are open.
