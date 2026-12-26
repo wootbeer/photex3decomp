@@ -137,9 +137,9 @@ void worldToView(int n, VEC *p)
     } else
         v->sx = 0x80000010;
     v->x = a;
+    v->texture[2] = 0xffff;
     v->y = b;
     v->z = c;
-    v->texture[2] = 0xffff;
     v->fog = 0;
 }
 

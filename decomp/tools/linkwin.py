@@ -105,7 +105,13 @@ def in_order(path, at):
             static[i] = at[n]
         i += 1 + s[17]
     moved = False
-    if static:
+    if static and not os.path.exists(path[:-4] + '.c'):       # C++: all variables of the file lie there
+        base = min(static.values())
+        for i, a in static.items():
+            value = (a - base).to_bytes(4, 'little')
+            moved |= d[start + 18 * i + 8:][:4] != value
+            d[start + 18 * i + 8:start + 18 * i + 12] = value
+    elif static:
         source = open(path[:-4] + '.c').read()
         words = {w for m in re.finditer(r'\bstatic ([^;(]*);', source) for w in re.findall(r'\w+', m[1])}
         base = min(at[w] for w in words if w in at and at[w] <= min(static.values()) + 256 and at[w] >= min(static.values()) - 256)
@@ -243,6 +249,7 @@ def main():
     if 'furyedit' in args:
         args.remove('furyedit')
         return link_editor('-v' in args, [a for a in args if a != '-v'])
+    args = [a for a in args if a != 'fury3']
     verbose, args = '-v' in args, [a for a in args if a != '-v']
     photex.game = 'fury3'
     program, work = matchwin.Program(), tempfile.mkdtemp()

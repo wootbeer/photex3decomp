@@ -14,9 +14,9 @@ int depthBias = 0;
 
 void addEdge(VERTEX *a, VERTEX *b)
 {
+    EDGE *e;
     int top, bottom, f, i;
     unsigned h, scale;
-    EDGE *e;
     VERTEX *t;
 
     top = a->sy >> 16;
@@ -95,17 +95,19 @@ void invertDepths(VERTEX *v, int n)
 /* For a texture in perspective: u, v and 1 for each corner, divided by its depth. The nearest keeps them as they are */
 void divideByNearest(VERTEX *v, int n)
 {
-    int i, nearest = 0x7fffffff;
+    int tmp;
+    int i, i2, nearest = 0x7fffffff;
 
     for (i = 0; i < n; i++) {
-        if (nearest > v[i].z)
+        tmp = v[i].z;
+        if (nearest > tmp)
             nearest = v[i].z;
     }
-    for (i = 0; i < n; i++) {
-        if (v[i].z) {
-            v[i].texture[0] = mulDiv(v[i].texture[0], nearest, v[i].z);
-            v[i].texture[1] = mulDiv(v[i].texture[1], nearest, v[i].z);
-            v[i].z = mulDiv(nearest, 0x1000000, v[i].z);
+    for (i2 = 0; i2 < n; i2++) {
+        if (v[i2].z) {
+            v[i2].texture[0] = mulDiv(v[i2].texture[0], nearest, v[i2].z);
+            v[i2].texture[1] = mulDiv(v[i2].texture[1], nearest, v[i2].z);
+            v[i2].z = mulDiv(nearest, 0x1000000, v[i2].z);
         }
     }
 }
@@ -113,10 +115,12 @@ void divideByNearest(VERTEX *v, int n)
 /* The same with the depth itself, for the depth buffer */
 void divideByDepth(VERTEX *v, int n)
 {
+    int tmp;
     int i, z;
 
     for (i = 0; i < n; i++) {
-        z = v[i].z;
+        tmp = v[i].z;
+        z = tmp;
         if (z > 256)
             z = 0x7fffffff / (z >> 8);
         else

@@ -2184,7 +2184,6 @@
 603070 reciprocals
 604070 fogLightTable
 605270 fogTableNear
-606370 fogTableEnd
 606a20 lightTable
 65050c modelFog
 668a40 shadowPicture
@@ -2398,7 +2397,7 @@
 50d7c0 frameDC
 50d7c4 oldBitmap
 50d7d0 logicalPalette
-50dbdc systemPalette
+50dbd8 systemPalette
 50f008 partModelNames
 50f034 otherWing
 50f038 spreadPlace
@@ -2556,6 +2555,7 @@
 7707e0 rightCorners
 770c70 leftCorners
 770c80 cheatPossible
+770d00 enemyTypeList
 78184c targetsLeft
 781850 enemyTypeCount
 781860 enemyModels
@@ -4164,6 +4164,7 @@
 512630 attractMode
 503bd8 inNetGame
 579888 resumeFileName
+579bc0 unusedText4
 579ac0 programDirectory
 46f9a0 setDisplay
 5042d0 ?theGame@@3PAVCTRIApp@@A
@@ -4236,6 +4237,7 @@
 57a408 lpfnWinGStretchBlt
 579778 lpfnWinGCreateBitmap
 579050 lpfnWinGRecommendDIBFormat
+578b40 unusedText1
 578b3c lpfnWinGCreateDC
 50d7bc winG
 50d7a4 soundThreadHandle
@@ -4266,6 +4268,8 @@
 49b0b0 leaveNet
 470830 showFilmDirect
 49fd88 showFilmTall
+49ff20 readJoystickPort
+49ff97 readPortButtons
 470780 showFilmLow
 49fc70 copyTall
 470ae0 readRegistryText
@@ -4477,10 +4481,9 @@
 43d610 ??1CHostDialog@@UAE@XZ
 43d6b0 ??1CSessionDialog@@UAE@XZ
 4ca265 ?DragAcceptFiles@CWnd@@QAEXH@Z
-578714 unusedSetting1
-578718 unusedSetting2
 579764 mainWindow
 578704 windowWidth
+579788 unusedText3
 579780 windowHeight
 50d748 viewStretched
 50d770 sizesView
@@ -4600,6 +4603,7 @@
 4ecfa0 ??_7CTRIDocTemplate@@6B@
 4627f0 ??0CTRIStatusBar@@QAE@XZ
 462e20 ??0CTRIWnd@@QAE@XZ
+462e80 ??1CTRIWnd@@UAE@XZ
 438fd0 ??_GCBitmap@@UAEPAXI@Z
 4eb500 ??_7CBitmap@@6B@
 4e399f ?GetRuntimeClass@CBitmap@@UBEPAUCRuntimeClass@@XZ
@@ -5012,6 +5016,7 @@
 4f2a20 ?messageMap@CMDIFrameWnd@@1UAFX_MSGMAP@@B
 49e020 ??1CMainFrame@@UAE@XZ
 49ef80 ?splitMenuText@CMainFrame@@QAEXPAVCDC@@PAD1PAH222@Z
+57a548 unusedText5
 57a540 newWeaponKey
 5799b0 newFireKey
 57a53c newLeftKey
@@ -5516,7 +5521,6 @@
 5129e8 brightRed
 5129ec brightGreen
 5129f0 brightBlue
-402120 forgetAdapter
 402680 hasDirect3D
 402720 releaseScreen
 4027d0 lockBack
@@ -5546,7 +5550,6 @@
 4047e0 setScreenColors
 516c20 adapterMessage
 4a95c8 DirectDrawCreate
-4eb0d8 IID_Direct3D
 50021c screenHeight3D
 500230 directDraw
 500234 frontBuffer
@@ -5622,7 +5625,20 @@
 51fed4 greenStepWide
 517454 blueShiftWide
 516b18 blueStepWide
-4eb0e8 IID_Texture3D
+4eb058 CLSID_DirectDraw
+4eb068 CLSID_DirectDrawClipper
+4eb078 IID_IDirectDraw
+4eb088 IID_IDirectDraw2
+4eb098 IID_IDirectDrawSurface
+4eb0a8 IID_IDirectDrawSurface2
+4eb0b8 IID_IDirectDrawPalette
+4eb0c8 IID_IDirectDrawClipper
+4eb0d8 IID_IDirect3D
+4eb0e8 IID_IDirect3DTexture
+4eb0f8 IID_IDirect3DLight
+4eb108 IID_IDirect3DMaterial
+4eb118 IID_IDirect3DExecuteBuffer
+4eb128 IID_IDirect3DViewport
 64fa10 wideColorsMapped
 500228 ditherFlag
 491af0 angleOfVector
@@ -6209,6 +6225,7 @@
 50d7c8 frameBitmap
 50dfdc loadingWindow
 50dfe8 oddFilmFrame
+579258 unusedText2
 579058 filmColors
 579fd8 filmInfo
 4ab9d8 SmackNextFrame
@@ -6217,6 +6234,22 @@
 4ab9ea SmackBufferNewPalette
 4ab9f0 SmackBufferSetPalette
 4ab9fc SmackWait
+47fa60 emptyTunnel1
+47fa70 emptyTunnel2
+512e34 tallPage
+49ff20 readJoystickPort
+49ff97 readPortButtons
+40bac0 logicTunnelGuard
+40bae0 logicCaveGuard
+424e90 logicHunt
+424eb0 killTunnelGuard
+499eb0 logicPathFollow
+413570 initGround
+492f40 noAnswer1
+492f50 noAnswer2
+492f60 emptySteering
+499e70 emptyHunt
+62d6e4 spareEnergy
 4a9760 hexDigit
 4a97a0 textToGuid
 4a97f0 guidToText

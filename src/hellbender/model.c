@@ -12,6 +12,7 @@ void killModel(void)
 
 int *loadModel(char *name)
 {
+    int got;
     char s[80];
     int size;
     char *p;
@@ -39,7 +40,8 @@ int *loadModel(char *name)
             fatalError(s);
         }
     }
-    if (size != fread(p, 1, size, f))
+    got = fread(p, 1, size, f);
+    if (size != got)
         fatalError("Model read hose");
     fclose(f);
     if (*p != 20 && *p != 32)

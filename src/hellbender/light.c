@@ -94,8 +94,8 @@ void setRoundLight(LIGHT *l, VEC *at, int size, int brightness)
     l->at.y = at->y;
     l->at.z = at->z;
     l->size = fixMul(size, 0x80000);
-    l->kind = 1;
     l->brightness = brightness;
+    l->kind = 1;
 }
 
 /* Until the picture is drawn */
@@ -111,8 +111,8 @@ void setEvenLight(LIGHT *l, VEC *at, int size, int brightness)
     l->at.y = at->y;
     l->at.z = at->z;
     l->size = fixMul(size, 0x80000);
-    l->kind = 4;
     l->brightness = brightness;
+    l->kind = 4;
 }
 
 void addEvenLight(VEC *at, int size, int brightness)
@@ -127,9 +127,9 @@ void setSpotLight(LIGHT *l, VEC *at, int size, int brightness, VEC *way)
     l->at.y = at->y;
     l->at.z = at->z;
     l->size = fixMul(size, 0x80000);
+    l->brightness = brightness;
     l->kind = 2;
     l->angle = 0x2000;
-    l->brightness = brightness;
     l->cosAngle = cosine(0x2000);
     l->way = *way;
 }
@@ -436,28 +436,6 @@ __inline int lampTexture(int texture)
     return 0;
 }
 
-__inline void setLamp(LAMP *l, LIGHT *light, int z, int x, int layer, int side, int type, int texture)
-{
-    l->light = *light;
-    if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
-        l->state = 2;
-        l->isOn = groundLights[type].startsOn;
-    } else {
-        if (lampTexture(texture) != 2)
-            l->state = 1;
-        else
-            l->state = 0;
-        l->isOn = 0;
-    }
-    l->z = z;
-    l->x = x;
-    l->layer = layer;
-    l->side = side;
-    l->type = type;
-    l->time = 0;
-    l->strength = groundLights[type].strength;
-}
-
 /* A lamp of the level, with up to three lights */
 void addGroundLight(int z, int x, int layer, int side, VEC *at, VEC *way, int texture)
 {
@@ -470,19 +448,70 @@ void addGroundLight(int z, int x, int layer, int side, VEC *at, VEC *way, int te
     if ((char)groundLights[type].flags & 2) {
         l = &lamps[lampCount];
         setSpotLight(&light, at, groundLights[type].size, groundLights[type].brightness, way);
-        setLamp(l, &light, z, x, layer, side, type, texture);
+        l->light = light;
+        if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
+            l->state = 2;
+            l->isOn = groundLights[type].startsOn;
+        } else {
+            if (lampTexture(texture) != 2)
+                l->state = 1;
+            else
+                l->state = 0;
+            l->isOn = 0;
+        }
+        l->z = z;
+        l->x = x;
+        l->layer = layer;
+        l->side = side;
+        l->type = type;
+        l->time = 0;
+        l->strength = groundLights[type].strength;
         countLamp();
     }
     if ((char)groundLights[type].flags & 4) {
         l = &lamps[lampCount];
         setEvenLight(&light, at, 0x10000, groundLights[type].brightness);
-        setLamp(l, &light, z, x, layer, side, type, texture);
+        l->light = light;
+        if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
+            l->state = 2;
+            l->isOn = groundLights[type].startsOn;
+        } else {
+            if (lampTexture(texture) != 2)
+                l->state = 1;
+            else
+                l->state = 0;
+            l->isOn = 0;
+        }
+        l->z = z;
+        l->x = x;
+        l->layer = layer;
+        l->side = side;
+        l->type = type;
+        l->time = 0;
+        l->strength = groundLights[type].strength;
         countLamp();
     }
     if ((char)groundLights[type].flags & 1) {
         l = &lamps[lampCount];
         setRoundLight(&light, at, groundLights[type].size, groundLights[type].brightness);
-        setLamp(l, &light, z, x, layer, side, type, texture);
+        l->light = light;
+        if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
+            l->state = 2;
+            l->isOn = groundLights[type].startsOn;
+        } else {
+            if (lampTexture(texture) != 2)
+                l->state = 1;
+            else
+                l->state = 0;
+            l->isOn = 0;
+        }
+        l->z = z;
+        l->x = x;
+        l->layer = layer;
+        l->side = side;
+        l->type = type;
+        l->time = 0;
+        l->strength = groundLights[type].strength;
         countLamp();
     }
 }
@@ -537,8 +566,8 @@ void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
 void placeGroundLights(void)
 {
     VEC way, at;
-
     int z, side, x;
+    BOXSQUARE *b;
 
     lampCount = 0;
     for (z = 0; z < 128; z++)
@@ -566,13 +595,15 @@ void placeGroundLights(void)
             }
 
             for (side = 0; side < 6; side++) {
-                if (lampTexture(groundBoxes[z][x].textures[side])) {
-                    boxSide(&groundBoxes[z][x], z, x, side, &at, &way);
-                    addGroundLight(z, x, 1, side, &at, &way, groundBoxes[z][x].textures[side]);
+                b = &groundBoxes[z][x];
+                if (lampTexture(b->textures[side])) {
+                    boxSide(b, z, x, side, &at, &way);
+                    addGroundLight(z, x, 1, side, &at, &way, b->textures[side]);
                 }
-                if (lampTexture(cavernBoxes[z][x].textures[side])) {
-                    boxSide(&cavernBoxes[z][x], z, x, side, &at, &way);
-                    addGroundLight(z, x, 4, side, &at, &way, cavernBoxes[z][x].textures[side]);
+                b = &cavernBoxes[z][x];
+                if (lampTexture(b->textures[side])) {
+                    boxSide(b, z, x, side, &at, &way);
+                    addGroundLight(z, x, 4, side, &at, &way, b->textures[side]);
                 }
             }
         }
@@ -640,8 +671,8 @@ void addLightTextures(void)
 /* The kinds of lamps of a level: its name with .glt. Old files have only the size and the brightness */
 void readGroundLight(char *name)
 {
-    char s[256], *p;
     int i, n;
+    char s[256], *p;
     FILE *f;
 
     strcpy(s, name);
@@ -659,7 +690,8 @@ void readGroundLight(char *name)
         return;
     }
     fscanf(f, "%d\n", &groundLightCount);
-    for (i = 0; i < groundLightCount; i++) {
+    i = 0;
+    while (i < groundLightCount) {
         fscanf(f, "%s\n", groundLights[i].onName);
         fscanf(f, "%s\n", groundLights[i].offName);
         fscanf(f, "%s\n", groundLights[i].brokenName);
@@ -679,6 +711,7 @@ void readGroundLight(char *name)
             sscanf(s, "%d,%d,%d,%d,%d\n", &groundLights[i].size, &groundLights[i].brightness, &groundLights[i].onTime, &groundLights[i].flags, &groundLights[i].startsOn);
             fscanf(f, "%d,%d,%d\n", &groundLights[i].offTime, &groundLights[i].strength, &groundLights[i].blinkStrength);
         }
+        i++;
     }
     fclose(f);
 }

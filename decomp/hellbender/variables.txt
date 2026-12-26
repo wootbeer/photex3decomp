@@ -1,0 +1,102 @@
+# What the C files of src/hellbender still say differently about variables than HELLBEND.EXE does. linkhell.py puts it into
+# its own copies of the files before it links them; a line goes as soon as the source itself has it.
+# FILE = DEFINITION: the variable is this file's, by its place: .data in the order of the files, commons in the reverse order.
+# FILE static NAMES: it lies in .bss among the files' own, not with the commons, and no other file uses it.
+# FILE value NAMES: it lies in .data, so it is written with "= 0".
+# FILE change TEXT => TEXT. FILE content NAME: what the game shows or says; it comes from your HELLBEND.EXE.
+# FILE before NAME => TEXT: a function that the file lacks, and the one that follows it.
+switch3d = int direct3DActive = 0, filterFlag = 1;
+cd = int cdAudioPlaying = 0;
+cd value cdStarted
+sfx value ambientSoundCount
+speech = int speechLength = 0, speechBusy = 0;
+speech = char *hundreds[] = { "zero.wav", "one.wav", "two.wav", "three.wav", "four.wav", "five.wav", "six.wav", "seven.wav", "eight.wav", "nine.wav" };
+speech content phrases
+speech = static unsigned char speechData[SPEECH_SIZE];
+speech = static char speechText[256];
+speech = int tenSecondsClock, countdown, secondsClock;
+font change smallFont[c] => smallFont[c - 32]
+font content smallFont
+font value bigFont depthBuffer depthMemory
+font = int radarSpace = 0;
+font = unsigned short wideColors[256];
+font = unsigned int reciprocals[1024];
+title = int pictureShown = 0;
+sky = static char brightSky[64 * 64], normalSky[64 * 64];
+textmodel = static PARTFACE shownFaces[500];
+nav = static int naviCompHeight, naviCompWidth, naviCompY, naviCompX;
+course = int recordingCourse;
+texture = int textureSize;
+view = int lastCameraBank, lastCameraHeading, lastCameraPitch;
+view = VEC lastEye;
+ship = int superWeaponPieces, energy, fuel, shieldPower, spareEnergy;
+ship = char lastTextureText[80];
+spans = unsigned short wideColorsMapped[256];
+render3d = VEC modelAt;
+render3d = int modelFog;
+mod = SFXVOICE sfxVoices[32];
+cd = MCI_OPEN_PARMS cdParameters;
+shadow = int spansShown, cornerMode, polygonKind3D;
+net = char levelFileName[80], netGameName[32], callsign[28];
+net = int volatile packetFrom, receivedLength, packetBad;
+net = int playersWanted, ownId, * volatile receivedData;
+cockmdl = int messagesShown, newGameStarted, lineTime, displayTime;
+ground = int cavernHoles, groundHoles, groundHolesSeen, groundTypeCount, fogStart, cavernHolesSeen, groundTextureCount, fogEnd;
+ground = BOXSQUARE groundBoxes[128][128], cavernBoxes[128][128];
+ground = CAVERNSQUARE cavernSquares[128][128];
+ground = GROUNDSQUARE groundSquares[128][128];
+ground = GROUNDTEXTURE groundTextures[1024];
+ground = struct { int x, z; } objectSquares[256];
+ground = struct { short unused; unsigned short kind; char name[16]; } groundTypes[1088];
+ground = int textureTypes[1024];
+game.h change groundColors[256] => groundColors[1024]
+ground = unsigned char groundColors[1024];
+quake = GROUNDQUAKE groundQuakes[250];
+quake = BOXQUAKE boxQuakes[250];
+quake = int boxQuakeCount, groundQuakeCount;
+enemy = ENEMY *lastHitEnemy;
+enemy = ENEMYTYPE *lastHitType;
+cockmdl static knobPicture displayScreenHeight knobWidth knobHeight horizonSpans displayLineCount horizonPicture horizonLeft horizonTop cockpitPicture messageLineCount iconWidth iconHeight messageCopy horizonHeight horizonWidth displayLeft displayTop knobTop knobLeft knobRight handHeight handWidth messageLines displayLines handPictures displayWidth displayHeight handTop handLeft iconLeft iconTop cockpitSpans
+font static mixedCopy
+game static wrappedText
+ground static floorCorners ceilingLights shadowLight fileTextureCount groundCorners squareHeights floorLights ceilingCorners groundCornerLights
+joyconf static lastButtons
+logic static lastTrailPoint
+matrix static savedScaleY savedCenterY savedCenterX savedScaleX savedViewC savedViewB savedViewA savedBank savedHeading savedPitch savedEyeZ savedEyeY savedEyeX savedZoom
+navtarg static mapY mapX cavernX cavernZ mapWidth mapHeight cavernSeen
+net static lostText netStarted lastHeard frameClock
+shadow static edges lastScanline firstScanline edgeCount
+ship static lastShip
+texture static texturePalette textureRows
+timer static timerRate timerCount timerFrequency
+view before setCockpitView => void checkTunnelStuff(void) {}
+game change recordedCourse => trail
+movie change SMACK *smack = 0; => extern SMACK *smack;
+movie change SMACKBUFFER *smackBuffer = 0; => extern SMACKBUFFER *smackBuffer;
+movie change HWND movieParent = 0; => extern HWND movieParent;
+movie change moviePlaying = 0, movieOpen = 0; => moviePlaying = 0, movieOpen = 0, unusedMovie = 0;
+enemy change int enemyModelCount = 0, spawnClock => int enemyModelCount = 0, unusedEnemy = 1, spawnClock
+sfx change int soundCount = 8; => int soundCount = 64;
+light change int ambient = 0; => int ambient = 0x8000;
+net change showRankingsFlag = 0, smokeClock => showRankingsFlag = 0, unusedNet2 = 0, smokeClock
+net change int positionClock => int unusedNet1 = 0, positionClock
+navtarg change powerUpBlipStep = 1; => powerUpBlipStep = 1, unusedBlip = 0, unusedBlipStep = 1;
+weapon change char *partModelNames[6] => int unusedWeapons[2] = { 0, 0 }; char *partModelNames[6]
+weapon change shotLightCount = 0; => shotLightCount = 0, unusedLight = 0;
+weapon change missileWing = 0, nextPart => missileWing = 0, unusedMissile = 0, nextPart
+font = int unusedColors[11][2] = { { 0, 31 }, { 32, 63 }, { 64, 95 }, { 96, 111 }, { 112, 127 }, { 128, 143 }, { 144, 159 }, { 160, 175 }, { 176, 191 }, { 192, 207 }, { 208, 223 } };
+title = char *unusedPlanets[9] = { "Morbos", "Eyrie", "Iowah", "Kreash", "Chimera", "Asteroid", "Snow City", "Shiva", 0 };
+cockpit change PLACE labelPlaces[11] => PLACE labelPlaces[13]
+enemy change char enemyList[90000]; => char enemyList[202000];
+sfx change sounds[16]; => sounds[64];
+light change GROUNDLIGHT groundLights[128]; => GROUNDLIGHT groundLights[100];
+tunnel change GROUNDTEXTURE tunnelTextureList[256]; => GROUNDTEXTURE tunnelTextureList[1024];
+game.h change extern VOICE voices[12]; => extern VOICE voices[8];
+mod change VOICE voices[12]; => VOICE voices[8];
+clip change faceClippedBottom[64]; => faceClippedBottom[32];
+clip change faceToClip[32]; => faceToClip[64];
+game change char messageText[80]; => char messageText[256];
+ship change char debugText[80]; => extern char debugText[80];
+texture change unsigned char textureRows[256][256]; => unsigned char textureRows[16][256];
+game change missionTitles[16][80], wrappedText[512]; => missionTitles[16][80], wrappedText[256];
+cockmdl change displayLines[8][80]; => displayLines[20][80];

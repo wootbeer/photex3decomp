@@ -301,8 +301,9 @@ typedef struct {
     SPARK sparks[SPARKS];
 } BURST;
 extern BURST bursts[];
-extern char enemyList[], D_61d0c0[];
-extern int lampCount, fuel, shieldPower, D_62d6e4, trackedEnemy, D_512724, D_654664, D_654668, D_654660, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, lockSoundOn, lockSoundChannel, cdAudioPlaying;
+extern char enemyList[];
+extern unsigned char cavernMap[128][128];
+extern int lampCount, fuel, shieldPower, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, lockSoundOn, lockSoundChannel, cdAudioPlaying;
 
 /* demo */
 extern char demoLevel[40];
@@ -466,7 +467,7 @@ VEC mouseMickeys(void);
 /* cockpit */
 void drawBar(int x, int y, int n, int color, int to);
 void drawBarUpright(int x, int y, int n, int color, int to);
-void fillRectangle(int x1, int y1, int x2, int y2, int color);
+void fillRectangle();         /* without its arguments: the maps hand over one too many */
 void drawBox(int x1, int y1, int x2, int y2, int color, int border);
 void loadCockpit(void);
 void freeCockpit(void);
@@ -593,10 +594,10 @@ int hitCarriedEnemy(VEC *at, int power, int weapon);
 int isGroundKill(int logic);
 int isFlyingLogic(int logic);
 void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to);
-void sub_424e90(), logicCavernGuard(), explodeMissile(), sub_424eb0(), aimAhead(), sub_40bac0(), sub_40bae0();
+void logicHunt(), logicCavernGuard(), explodeMissile(), killTunnelGuard(), aimAhead(), logicTunnelGuard(), logicCaveGuard();
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float a, float b, float c, VEC *at, int d);
 int isGoalEnemy(), findDecoy();
-void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicGuard(), logicBackAndRam(), logicKamikaze(), logicCavernHunt(), logicFloorHunt(), sub_499eb0();
+void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicGuard(), logicBackAndRam(), logicKamikaze(), logicCavernHunt(), logicFloorHunt(), logicPathFollow();
 int hitEnemies(VEC *at, int power, int weapon);
 int addEnemy(ENEMY *e);
 

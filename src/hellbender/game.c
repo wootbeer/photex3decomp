@@ -42,8 +42,8 @@ void drawSoundWave(void)
         for (i = 0; i < viewWidth; i++) {
             k = at / 256 & 0xfffe;
             n = soundBuffer[k];
-            m = soundBuffer[k + 1];
             n -= 128;
+            m = soundBuffer[k + 1];
             m -= 128;
             y = (m + n) / 4 + screenHeight / 2;
             if (i)

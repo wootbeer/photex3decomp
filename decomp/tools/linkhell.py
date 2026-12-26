@@ -13,6 +13,7 @@ order or something missing.
 """
 import bisect
 import collections
+import difflib
 import glob
 import os
 import re
@@ -31,7 +32,10 @@ import res  # noqa: E402
 
 # In the order of the program's import table. The first and the third are not in Visual C++: made from the names
 MADE = {'ddraw': 'DDRAW.dll', 'smackw32': 'smackw32.dll'}
-LIBRARIES = 'ddraw winmm smackw32 kernel32 user32 gdi32 comdlg32 winspool advapi32 shell32 comctl32 uuid'.split()
+OF_LIBRARY = ['dplaydll', 'dllmain', 'dplayobj']      # these come from a library of their own, between ddraw's and Smacker's
+LIBRARIES = 'ddraw dplay winmm smackw32 uuid'.split()
+# afx.h and afxcmn.h ask for these themselves, in this order, after LIBCMT and MFC
+ASKED = 'kernel32 user32 gdi32 comdlg32 winspool advapi32 shell32 comctl32'.split()
 WHOLE = 0.95        # so much of a file's code must have a source
 
 
@@ -117,8 +121,8 @@ def library_symbols():
     """{name without its ending: symbol} of the import libraries"""
     out = {}
     vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc41')))
-    for n in LIBRARIES:
-        if n in MADE:
+    for n in LIBRARIES + ASKED:
+        if n in MADE or n == 'dplay':
             continue
         path = next(f for f in glob.glob(os.path.join(vc_dir, 'LIB', '*')) if os.path.basename(f).lower() == n + '.lib')
         d = open(path, 'rb').read()
@@ -128,6 +132,101 @@ def library_symbols():
             if s.startswith('__imp__'):
                 out.setdefault(re.sub(r'@\d+$', '', s[7:]), s)
     return out
+
+
+def without(text, names):
+    """The text without the declarations of these names; the other names of a line stay"""
+    def left(m):
+        parts = re.split(r',(?![^\[(]*[\])])', m[2])
+        stay = [x for x in parts if re.search(r'\w+(?=\s*(?:\[|\(|=|$))', x.strip())[0] not in names]
+        return m[0] if len(stay) == len(parts) else '' if not stay else m[1] + ','.join(stay) + ';'
+    text = re.sub(r'(?m)^extern struct \{[^}]*\} (\w+)[^;,]*;', lambda m: '' if m[1] in names else m[0], text)
+    return re.sub(r'(?m)^((?:extern )?(?:const )?(?:unsigned |signed |struct )?\w+ )([^;(){}=]*);', left, text)
+
+
+def content(program, name, text):
+    """What the game shows or says is not in the sources: it is taken from your HELLBEND.EXE, only for the time of the link"""
+    exe, a = program.exe, program.at[name]
+    if name == 'smallFont':         # from the space on; the program's address is that of a sign 0
+        a += 32 * 48
+        rows = [','.join(map(str, exe.read(a + 48 * i, 48))) for i in range((program.at['bigFont'] - a) // 48)]
+        return 'unsigned char smallFont[%d][48] = {\n%s\n};\n' % (len(rows), ',\n'.join(rows))
+    rows = []
+    for i in range(300):
+        d = exe.read(a + 36 * i, 36)
+        numbers = struct.unpack('<5i', bytes(d[:20]))
+        words = []
+        for k in range(20, 36, 4):
+            to = exe.fixups.get(a + 36 * i + k)
+            s = bytes(exe.read(to, 512)).split(b'\0')[0].decode('latin1') if to else None
+            words.append('0' if s is None else '"%s"' % re.sub(r'[^ -~]', lambda m: '\\%03o' % ord(m[0]), re.sub(r'(["\\\\])', r'\\\1', s)))
+        rows.append('{ %d, { %d, %d, %d, %d }, { %s, %s }, { %s, %s } }' % (*numbers, *words))
+    return 'PHRASE phrases[300] = {\n%s\n};\n' % ',\n'.join(rows)
+
+
+def complete(here, program):
+    """Puts what variables.txt says into the copies of the files"""
+    at = program.at
+    # a D_ with an address where a name is known by now
+    known = {a: n for n, a in at.items() if not re.match(r'\?|D_|sub_', n)}
+    for f in glob.glob(here + '/*.c'):
+        text = open(f, encoding='latin1').read()
+        for n in sorted(set(re.findall(r'\bD_[0-9a-f]{6}\b', text))):
+            if int(n[2:], 16) in known:
+                text = '#define %s %s\n' % (n, known[int(n[2:], 16)]) + text
+        open(f, 'w', encoding='latin1').write(text)
+    jobs = collections.defaultdict(list)
+    for line in open(photex.here('variables.txt')):
+        m = re.match(r'([\w.]+) (=|\w+) (.*)', line)
+        if line[0] != '#' and m:
+            jobs[m[1]].append((m[2], m[3]))
+    for n, some in sorted(jobs.items(), key=lambda x: '.' not in x[0]):
+        path = os.path.join(here, n if '.' in n else n + '.c')
+        if not os.path.exists(path):
+            continue
+        text = open(path, encoding='latin1').read()
+        own, last = set(), []
+        for kind, what in sorted(some, key=lambda x: x[0] != 'change'):
+            if kind == 'change':
+                a, b = what.split(' => ')
+                assert a in text, (n, a)
+                text = text.replace(a, b)
+            elif kind == 'before':
+                name, b = what.split(' => ')
+                k = re.search(r'(?m)^[A-Za-z_][^;={}\n]*\b%s\([^;{}]*\)\n\{' % name, text).start()
+                text = text[:k] + b + '\n\n' + text[k:]
+            elif kind == 'value':
+                for v in what.split():
+                    text = re.sub(r'(?m)^((?!extern )[\w *][^;(){}\n]*?\b%s(?:\[[^\]]*\])*)(?=[,;])' % v, r'\1 = 0', text, count=1)
+            elif kind == 'static':
+                own |= set(what.split())
+                for v in what.split():
+                    m = re.search(r'(?m)^(?!extern |static )((?:unsigned |struct )?\w+) ((?:[^;(){}]*,)?\s*)(\**%s(?:\[[^\]]*\])*)(?=[,;])' % v, text)
+                    assert m, (n, v)
+                    last.append((m[1], m[3]))
+            else:
+                last.append((what, None) if kind == '=' else (content(program, what, text), None))
+        if not last and not own:
+            open(path, 'w', encoding='latin1').write(text)
+            continue
+        names = own | {m for what, x in last if x is None and 'static ' in what for m in re.findall(r'(\w+)(?=\[|,|;)', what)}
+        moved = {m for what, x in last if x is None and '{' in what for m in re.findall(r'^[\w ]*?(\w+)\[', what) + re.findall(r'\} (\w+)\[', what)}
+        text = without(text, names | moved)
+        head = os.path.join(here, 'game.h')
+        if names | moved:           # a static variable must not be declared for all: this file gets its own game.h
+            open(os.path.join(here, 'game_%s.h' % n), 'w', encoding='latin1').write(without(open(head, encoding='latin1').read(), names | moved))
+            text = text.replace('#include "game.h"', '#include "game_%s.h"' % n)
+        values, others = [], []
+        for what, x in last:
+            what = 'static %s %s;' % (what, x) if x else what
+            (values if ' = ' in what else others).append(what)
+        # after the declarations at the top: before the first function
+        k = re.search(r'(?m)^[A-Za-z_][^;={}\n]*\([^;{}]*\)\n\{', text).start()
+        text = text[:k] + '\n'.join(others + values) + '\n' + text[k:]
+        open(path, 'w', encoding='latin1').write(text)
+
+
+ASSEMBLER = 'video', 'joystick', 'texmap'
 
 
 def compile_files(work, program):
@@ -140,16 +239,21 @@ def compile_files(work, program):
             b = os.path.basename(f)
             if b.endswith('.h') or b.endswith(('.c', '.cpp')) and b not in later and folder + '/' + b not in matchwin.NOT_TAKEN['hellbender']:
                 shutil.copy(f, here)
-            elif b == 'texmap.asm' and folder == 'hellbender':
+            elif b[-4:] == '.asm' and folder == 'hellbender':
                 shutil.copy(f, here)
         for f, n in matchwin.start_numbers().items():
             if n and os.path.exists(os.path.join(here, f)):
                 text = open(os.path.join(here, f)).read()
                 open(os.path.join(here, f), 'w').write(matchwin.with_declarations(text, n))
+        if folder == 'hellbender':
+            complete(here, program)
         later |= {os.path.basename(f) for f in glob.glob(here + '/*.c*')}
         if glob.glob(here + '/*.asm'):
             linkwin.assemble(here)
-        matchwin.compile_all(here)
+        said = matchwin.compile_all(here)[1]
+        for line in said.splitlines():
+            if ' error ' in line and not line.startswith(('dosmem', 'commit')):
+                print(line)
         for f in glob.glob(here + '/*.obj'):
             out.setdefault(os.path.basename(f)[:-4], f)
     return out
@@ -159,7 +263,7 @@ def link(verbose, keep, everything):
     photex.game = 'hellbender'
     program, work = matchwin.Program(), tempfile.mkdtemp()
     exe, at = program.exe, program.at
-    lines = [x.split() for x in open(photex.here('objects.txt')) if x.strip() and x[0] != '#']
+    lines = [x.split() for x in open(photex.here('objects.txt')) if re.match('[0-9a-f]{6} ', x)]
     order = [re.sub(r'\W', '', x[1]) for x in lines]
     text = [int(x[0], 16) for x in lines]
     library = [(int(x[0], 16), x[-1]) for x in (y.split() for y in open(photex.here('library.txt'))) if x[0] != '#']
@@ -182,7 +286,7 @@ def link(verbose, keep, everything):
                 k = bisect.bisect(spans, a) - 1
                 size += b - a if a in spans or k >= 0 and (a % 16 or not named(program, a)) else 0
             part[n] = size / max(1, text[i + 1] - text[i])
-            if everything or part[n] >= WHOLE or n == 'texmap' or os.path.exists(objects[n][:-4] + '.cpp'):
+            if everything or part[n] >= WHOLE or n in ASSEMBLER or os.path.exists(objects[n][:-4] + '.cpp'):
                 real.append(n)
         # where the real ones' variables are in the program
         spots = {n: collections.defaultdict(list) for n in real}
@@ -236,8 +340,11 @@ def link(verbose, keep, everything):
                 strays.append((s, a, owner))
             before = [n for lo, hi, n in bss if hi < a]
             k = max([order.index(n) for n in before], default=-1)
-            free = [n for n in order[k + 1:] if n in stands]
-            placed[free[0] if free else stands[-1]].append((s, a))
+            free = [n for n in order[k + 1:] if n in stands] or stands[-1:]
+            if free:
+                placed[free[0]].append((s, a))
+            elif not owner:
+                strays.append((s, a, 'no value'))
         ends = {}
         for n, some in placed.items():
             lo = min(a for _, a in some)
@@ -274,19 +381,19 @@ def link(verbose, keep, everything):
             stand_in(os.path.join(work, n + '.obj'), sizes, names[n], calls)
         for n in real:
             shutil.copy(objects[n], work)
-            if os.path.exists(objects[n][:-4] + '.c'):
-                shutil.copy(objects[n][:-4] + '.c', work)
+            if n not in ASSEMBLER:
+                if os.path.exists(objects[n][:-4] + '.c'):
+                    shutil.copy(objects[n][:-4] + '.c', work)
                 linkwin.in_order(os.path.join(work, n + '.obj'), at)
         for n, dll in MADE.items():
-            made_library(work, n, dll, wanted)
-        # the linker leaves out what nothing calls: here a stand-in or a function without a source can be what calls it
-        kept = ['/include:' + s for n in real for s, value, section, storage, kind in symbols(objects[n])
-                if section > 0 and storage == 2 and kind == 0x20 and plain(s) in at]
+            made_library(work, n, dll, wanted, program)
+        some = [n + '.obj' for n in OF_LIBRARY if n in order]
+        tool(work, 'LIB', '/nologo', '/out:dplay.lib', *some)
         with open(work + '/HELL.RES', 'wb') as f:
             f.write(res.as_file(exe))
         with open(work + '/LINK.RSP', 'w') as f:
-            f.write('\n'.join([n + '.obj' for n in order] + ['HELL.RES', '/nologo', '/subsystem:windows', '/incremental:no', '/force', *os.environ.get('LINK_FLAGS', '').split(),
-                                                             '/map:OURS.MAP', '/out:OURS.EXE'] + kept + [n + '.lib' for n in LIBRARIES]) + '\n')
+            f.write('\n'.join([n + '.obj' for n in order if n not in OF_LIBRARY] + ['HELL.RES', '/nologo', '/subsystem:windows', '/incremental:no', '/force', '/opt:noref', '/debug', '/debugtype:cv', *os.environ.get('LINK_FLAGS', '').split(),
+                                                             '/map:OURS.MAP', '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
         said = tool(work, 'LINK', '@LINK.RSP')
         if not os.path.exists(work + '/OURS.EXE'):
             sys.exit(said)
@@ -304,16 +411,45 @@ def named(program, a):
     return a in program.names
 
 
-def made_library(work, name, dll, wanted):
+def ordinal(program, name):
+    """The number that HELLBEND.EXE imports the function by, from the jump to it; None if it does so by its name"""
+    a = program.at.get(name)
+    m = a and re.search(r'#(\d+)$', program.exe.imports.get(program.exe.fixups.get(a + 2), ''))
+    return m and int(m[1])
+
+
+def made_library(work, name, dll, wanted, program):
     """An import library with the names that our files ask for and that no library of Visual C++ has"""
     some = []
-    for s in wanted:
-        m = re.match(r'__imp__(\w+)(@\d+)?$', s)
+    for s in sorted(wanted):
+        m = re.match(r'(?:__imp_)?_(\w+)(@\d+)?$', s)
         if m and (name == 'smackw32') == m[1].startswith('Smack') and (name == 'smackw32' or m[1].startswith('DirectDraw')):
             some.append(m[1] + (m[2] or ''))
+    some = sorted(set(some))
     with open(work + '/%s.def' % name, 'w') as f:
-        f.write('LIBRARY %s\nEXPORTS\n' % dll + ''.join('  %s @%d\n' % (s, i + 1) for i, s in enumerate(sorted(some))))
+        f.write('LIBRARY %s\nEXPORTS\n' % dll + ''.join('  %s%s\n' % (s, ' @%d NONAME' % n if n else '') for s in some for n in [ordinal(program, s) or ordinal(program, '_' + s)]))
     tool(work, 'LIB', '/nologo', '/machine:ix86', '/def:%s.def' % name, '/out:%s.lib' % name)
+    plain_imports(os.path.join(work, name + '.lib'))
+
+
+def plain_imports(path):
+    """The DLL has the names without the @ and the number of bytes that the callers' symbols have"""
+    d = bytearray(open(path, 'rb').read())
+    at = 8
+    while at + 60 <= len(d):
+        size, start = int(d[at + 48:at + 58]), at + 60
+        for i in range(int.from_bytes(d[start + 2:start + 4], 'little') if d[start:start + 2] == b'\x4c\x01' else 0):
+            h = start + 20 + 40 * i
+            if d[h:h + 8] == b'.idata$6':
+                n, to = (int.from_bytes(d[k:k + 4], 'little') for k in (h + 16, h + 20))
+                m = re.fullmatch(rb'(..)(\w+)@\d+\0+', bytes(d[start + to:start + to + n]), re.S)
+                if m:
+                    short = m[1] + m[2] + b'\0'
+                    short += bytes(len(short) % 2)
+                    d[start + to:start + to + len(short)] = short
+                    d[h + 16:h + 20] = len(short).to_bytes(4, 'little')
+        at = start + size + size % 2
+    open(path, 'wb').write(d)
 
 
 def report(work, program, order, real, part, text, strays, said, verbose):
@@ -325,9 +461,15 @@ def report(work, program, order, real, part, text, strays, said, verbose):
     for n in b:
         print('%-8s %s   %6x at %6x%s' % (n, '%6x at %6x' % a[n] if n in a else 'not linked      ', *b[n],
                                           '   the same' if a.get(n) == b[n] else ''))
-    lacking = sorted(set(re.findall(r'unresolved external symbol ("[^"]*" \(\S+\)|\S+)', said)))
+    built = pe.PE(work + '/OURS.EXE')
+    linkwin.check_imports(built, exe)
+    for n in '.rdata', '.data':
+        same, total, places = same_content(built, exe, n)
+        print('%s: %d of %d bytes of the program\'s are in ours too, in the same order; %d places differ%s' % (
+            n, same, total, len(places), ', at ' + ' '.join('%x' % x for x in places[:40]) if verbose else ''))
+    lacking = sorted(set(re.findall(r'unresolved external symbol ("[^"\n]*(?:"[^"\n]*"[^"\n]*)*" \(\S+\)|\S+)', said)))
     print('names that nothing has: %d%s' % (len(lacking), ': ' + ' '.join(re.sub(r'^"[^"]*" \((\S+)\)$', r'\1', x) for x in lacking) if lacking else ''))
-    twice = sorted(set(re.findall(r'(?:LNK2005: |LNK4006: )("[^"]*" \(\S+\)|\S+) already defined in (\S+)', said)))
+    twice = sorted(set(re.findall(r'(?:LNK2005: |LNK4006: )("[^"\n]*(?:"[^"\n]*"[^"\n]*)*" \(\S+\)|\S+) already defined in (\S+)', said)))
     print('names that two files have: %d%s' % (len(twice), ': ' + ' '.join('%s (%s)' % (re.sub(r'^"[^"]*" \((\S+)\)$', r'\1', x), y) for x, y in twice) if twice else ''))
     print('in a real file\'s part, but not defined there: %d' % len(strays))
     for s, at_, owner in strays:
@@ -364,6 +506,21 @@ def report(work, program, order, real, part, text, strays, said, verbose):
                 if verbose and p - t != last:
                     print('        %x %s: %+d' % (t, s, p - t))
                 last = p - t
+
+
+def same_content(ours, theirs, section):
+    """How much of a section with values is the same, in words and in order. An address counts as an address, whatever it is"""
+    def words(e):
+        a, d, _ = e.sections[section]
+        d = bytes(d)
+        # Without the variables of zeroes that .data has at its end
+        d = d.rstrip(b'\0') + b'\0' * 3
+        moved = {x - a for x in e.fixups}
+        return a, ['address' if i in moved else d[i:i + 4] for i in range(0, len(d) - 3, 4)]
+    a, theirs = words(theirs)
+    blocks = difflib.SequenceMatcher(None, words(ours)[1], theirs, autojunk=False).get_opcodes()
+    return (4 * sum(j - i for kind, _, _, i, j in blocks if kind == 'equal'), 4 * len(theirs),
+            [a + 4 * i for kind, _, _, i, _ in blocks if kind != 'equal'])
 
 
 def map_files(path):

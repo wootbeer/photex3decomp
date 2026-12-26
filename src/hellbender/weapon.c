@@ -684,12 +684,14 @@ void drawExplosion(BLAST *p)
 /* The explosions go on, and throw less and less light */
 void processExplosion(void)
 {
+    int tmp;
     BLAST *p;
     VEC at;
     int i, light;
 
     for (i = 0; i < 16; i++) {
-        p = &explosions[i];
+        tmp = &explosions[i];
+        p = tmp;
         if (p->end > 0) {
             at.x = p->at.x;
             at.y = p->at.y;
@@ -698,8 +700,7 @@ void processExplosion(void)
             if (p->time > p->end)
                 p->end = 0;
             else {
-                light = p->end - p->time;
-                light = mulDiv(light, 65536, p->end);
+                light = mulDiv(p->end - p->time, 65536, p->end);
                 addDrawing(drawExplosion, p, &at, p->size);
                 addLight(&at, 0x169f6, light);
             }
@@ -710,9 +711,9 @@ void processExplosion(void)
 /* A missile leaves */
 TRAIL *newMissile(BODY *from, int target, int power, int topSpeed, int owner, int speed, int weapon, int turnRate)
 {
-    int i, found;
     VEC at;
     TRAIL *p;
+    int i, found;
 
     found = 0;
     for (i = 0; i < 16; i++)
@@ -820,8 +821,8 @@ void burstMirv(TRAIL *p)
             from.at.y = p->at.y;
             from.at.z = p->at.z;
             from.pitch = rand() % 0x8000 - 0x4000;
-            from.bank = 0;
             from.heading = rand() & 0xffff;
+            from.bank = 0;
             newMissile(&from, -1, p->power, p->topSpeed, p->owner, p->speed / 2, DEAD_ON, 0);
         }
         p->speed = 0;
@@ -884,8 +885,8 @@ void burstGuidedMirv(TRAIL *p)
                     continue;
             }
             from.pitch = rand() % 0x8000 - 0x4000;
-            from.bank = 0;
             from.heading = rand() & 0xffff;
+            from.bank = 0;
             newMissile(&from, n, p->power, p->topSpeed, p->owner, p->speed / 2, VIPER, 0x30000);
         }
         for (i = 0; i < 8 - count; i++) {
@@ -893,8 +894,8 @@ void burstGuidedMirv(TRAIL *p)
             from.at.y = p->at.y;
             from.at.z = p->at.z;
             from.pitch = rand() % 0x8000 - 0x4000;
-            from.bank = 0;
             from.heading = rand() & 0xffff;
+            from.bank = 0;
             newMissile(&from, -1, p->power, p->topSpeed, p->owner, p->speed / 2, DEAD_ON, 0);
         }
         p->speed = 0;
@@ -948,6 +949,7 @@ void aimMissile(TRAIL *p, int *heading, int *pitch)
 /* The cruise missile glides along the ground and the ceiling, and explodes only when it flies straight into them */
 void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
 {
+    int x;
     int hitGround, hitCeiling;
     ENEMY *e;
     ENEMYTYPE *t;
@@ -971,8 +973,8 @@ void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
     p->topSpeed = weaponTypes[p->weapon].speed;
     if (speed > p->topSpeed)
         speed = p->topSpeed;
-    dPitch = pitch - p->turn[0];
     p->speed = speed;
+    dPitch = pitch - p->turn[0];
     dHeading = heading - p->turn[2] << 16 >> 16;
     SHORT_WAY(dHeading);
     p->turn[0] += fixMul(dPitch, fixMul(rate, frameTime / 4));
@@ -1012,7 +1014,8 @@ void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
         else
             o.at.y = ceilingHeight(p->at.z, p->at.x, p->at.y);
         o.at.z = p->at.z;
-        from.x = o.at.x;
+        x = o.at.x;
+        from.x = x;
         from.y = o.at.y;
         from.z = o.at.z;
         p->speed = 0;
@@ -1040,9 +1043,9 @@ void steerMissile(TRAIL *p, int heading, int pitch)
     if (p->clock < 65536)
         rate = fixMul(mulDiv(p->clock, 65536, 65536), p->turnRate);
     else if (p->clock > 0x18000) {
-        rate = 0;
         p->turn[0] = pitch;
         p->turn[2] = heading;
+        rate = 0;
     } else
         rate = p->turnRate;
     p->turn[0] += fixMul(dPitch, fixMul(rate, frameTime / 4));
@@ -1226,6 +1229,7 @@ void addBeacon(VEC *from, VEC *to, int end, int begins, int size)
 /* Three long faces between the two places, thinner and thinner */
 void drawBeacon(BEACON *p)
 {
+    int tmp;
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
@@ -1234,7 +1238,8 @@ void drawBeacon(BEACON *p)
 
     if (p->end > 0) {
         n = mulDiv(p->end - p->time, 65536, p->end);
-        length = fixMul(distance(p->from.x, p->from.y, p->from.z, p->to.x, p->to.y, p->to.z), 66191);
+        tmp = distance(p->from.x, p->from.y, p->from.z, p->to.x, p->to.y, p->to.z);
+        length = fixMul(tmp, 66191);
         camera.at.x = p->from.x;
         camera.at.y = p->from.y;
         camera.at.z = p->from.z;
@@ -1433,7 +1438,7 @@ void moveMines(void)
                     packet.kind = 6;
                     packet.damage = n;
                     packet.player = p->owner;
-                    sendKilledByMine(&packet);
+                    receiveHit(&packet);
                     damagePlayers(&at, 0x200000, p->owner, p->power);
                     sendMineGone(i);
                 } else
@@ -1487,12 +1492,14 @@ int isNear(MINE *p, int x, int y, int z, int *d)
 /* How much light a piece of the tunnel gets from shots and explosions */
 int tunnelShotLight(int n)
 {
+    SHOT *shot;
     SHOT *p;
     BLAST *q;
-    int from = n << 20, to = (n + 1) << 20, i, light = 0;
+    int from = n << 20, i, light = 0, to = (n + 1) << 20;
 
     for (i = 0; i < 256; i++) {
-        p = &shots[i];
+        shot = &shots[i];
+        p = shot;
         if (p->speed && p->at.z > from && p->at.z < to)
             light += 4096;
     }
@@ -1753,8 +1760,9 @@ void fireSpreads(int kind, int speed, int power)
         pitch = ship.pitch + spreadPitch[spreadPlace];
         heading = ship.heading + spreadHeading[spreadPlace];
         fireSpread(ship.at.x, ship.at.y, ship.at.z, pitch, ship.bank, heading, kind, speed, power, playerNumber);
-        fireSpread(ship.at.x, ship.at.y, ship.at.z, -pitch, ship.bank, heading + 0x8000 & 0xffff, kind, speed, power,
-                   playerNumber);
+        pitch = -pitch;
+        heading = heading + 0x8000 & 0xffff;
+        fireSpread(ship.at.x, ship.at.y, ship.at.z, pitch, ship.bank, heading, kind, speed, power, playerNumber);
         spreadPlace++;
         if (spreadPlace >= 5)
             spreadPlace = 0;
@@ -1811,7 +1819,9 @@ void netFireSpreads(BODY *p, int power, int speed, int owner, int kind, int guns
         pitch = p->pitch + spreadPitch[spreadPlace];
         heading = p->heading + spreadHeading[spreadPlace];
         fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
-        fireSpread(p->at.x, p->at.y, p->at.z, -pitch, p->bank, heading + 0x8000 & 0xffff, kind, speed, power, owner);
+        pitch = -pitch;
+        heading = heading + 0x8000 & 0xffff;
+        fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
         spreadPlace++;
         if (spreadPlace >= 5)
             spreadPlace = 0;
@@ -1914,7 +1924,7 @@ int isMissileTarget(int model)
 int nextMissileTarget(void)
 {
     ENEMY *p;
-    int found, n, i;
+    int n, i, found;
 
     found = -1;
     n = lastMissileTarget;
@@ -1960,8 +1970,9 @@ void trackTarget(void)
             trackedEnemy = -1;
         else if (!netGame) {
             ENEMY *e = &enemies[trackedEnemy];
+            ENEMYTYPE *t = &enemyTypes[e->type];
 
-            markEnemy(e, &enemyTypes[e->type], 0x97, 0, 17);
+            markEnemy(e, t, 0x97, 0, 17);
         } else
             markPlayer(trackedEnemy, 0x97, 0, 17, 0, 0);
     }
@@ -2096,20 +2107,20 @@ void markPlayer(int n, int color, int bar, int size, int box, int withName)
 /* The same for an enemy: a box on the ground, a diamond in the air */
 void markEnemy(ENEMY *e, ENEMYTYPE *t, int color, int bar, int size)
 {
+    int atX, atY, atZ;
     VEC middle;
-    int x, y, z;
 
     if (e->alive && !e->cloaked) {
         middle.x = t->middle.x;
         middle.y = t->middle.y;
         middle.z = t->middle.z;
-        x = e->at.x + fixMul(e->m[0], middle.x) + fixMul(e->m[1], middle.y) + fixMul(e->m[2], middle.z);
-        y = e->at.y + fixMul(e->m[3], middle.x) + fixMul(e->m[4], middle.y) + fixMul(e->m[5], middle.z);
-        z = e->at.z + fixMul(e->m[6], middle.x) + fixMul(e->m[7], middle.y) + fixMul(e->m[8], middle.z);
+        atX = e->at.x + fixMul(e->m[0], middle.x) + fixMul(e->m[1], middle.y) + fixMul(e->m[2], middle.z);
+        atY = e->at.y + fixMul(e->m[3], middle.x) + fixMul(e->m[4], middle.y) + fixMul(e->m[5], middle.z);
+        atZ = e->at.z + fixMul(e->m[6], middle.x) + fixMul(e->m[7], middle.y) + fixMul(e->m[8], middle.z);
         if (isGroundLogic(t->logic))
-            drawTargetingBox3d(x, y, z, color, bar, e->health, e->startHealth, size, 0);
+            drawTargetingBox3d(atX, atY, atZ, color, bar, e->health, e->startHealth, size, 0);
         else
-            drawTargetingDiamond3d(x, y, z, color, bar, e->health, e->startHealth, size, 0);
+            drawTargetingDiamond3d(atX, atY, atZ, color, bar, e->health, e->startHealth, size, 0);
     }
 }
 
@@ -2400,9 +2411,9 @@ void hitAround(VEC *at, int distance, int power, int weapon)
 /* Everybody is hit */
 void fireAnnihilation(void)
 {
-    ENEMY *p;
     VEC at;
     int i;
+    ENEMY *p;
 
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];
@@ -2437,20 +2448,25 @@ void fireWeapon(void)
     switch (currentWeapon) {
     case SERVO_LASER:
         newPlayerLaser(currentWeapon, speed + weaponTypes[currentWeapon].speed, weaponTypes[currentWeapon].power);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case DISPERSION_CANNON:
         fireSpreads(currentWeapon, speed + weaponTypes[currentWeapon].speed, weaponTypes[currentWeapon].power);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case RAPID_LASER:
         newPlayerLaser(currentWeapon, speed + weaponTypes[currentWeapon].speed, weaponTypes[currentWeapon].power);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case DEAD_ON:
     case MIRV:
         fireMissile(-1, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case VIPER:
         fireMissile(trackedEnemy, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case AFTERBURNER:
         if (!afterburnerOn) {
             VEC at;
@@ -2476,16 +2492,22 @@ void fireWeapon(void)
         break;
     case VALKYRIE:
         fireStraight(currentWeapon, speed + weaponTypes[currentWeapon].speed, weaponTypes[currentWeapon].power);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case CRUISE_MISSILE:
         fireMissile(trackedEnemy, weaponTypes[currentWeapon].power, speed, CRUISE_MISSILE, 0x40000);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
     case CLUSTER_MISSILE:
         fireCluster(speed);
-        goto sound;
-    case GUIDED_MIRV:
-        fireMissile(trackedEnemy, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
-        goto sound;
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        break;
+    case GUIDED_MIRV:                       /* the ship is safe while its pilot flies the missile */
+        fireMissile(-1, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
+        playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
+        shield = 65536;
+        addEnergy(65536);
+        break;
     case FLOATING_MINE: {
         VEC at;
         MINE *mine;
@@ -2505,16 +2527,10 @@ void fireWeapon(void)
         break;
     }
     case SUPER_WEAPON:
-        fireMissile(-1, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
+        fireMissile(trackedEnemy, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
         playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
-        shield = 65536;
-        addEnergy(65536);
         break;
     }
-    goto done;
-sound:
-    playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
-done:
     if (p->ammo != -1) {
         if (currentWeapon == AFTERBURNER) {
             p->ammo += -4096 / weaponTypes[currentWeapon].rate;
@@ -3042,8 +3058,8 @@ void drawSmokePuff(PUFF *p)
 void processSmoke(void)
 {
     PUFF *p;
-    int i;
     VEC at;
+    int i;
 
     for (i = 0, p = puffs; i < 8; i++, p++)
         if (p->time) {

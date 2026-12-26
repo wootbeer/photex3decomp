@@ -22,6 +22,7 @@ int findSample(char *name)
 /* The number of a sound, loaded if it is not there yet. Only the last ones are kept */
 int loadSample(char *name)
 {
+    int tmp;
     int i, n;
     char s[256];
     FILE *f;
@@ -41,7 +42,8 @@ int loadSample(char *name)
     }
     fread(&riff, 1, 8, f);
     fread(&head, 1, 12, f);
-    if (head.size <= 0 || head.size > sizeof format) {
+    tmp = head.size;
+    if (tmp <= 0 || head.size > sizeof format) {
         sprintf(s, "Bad wave length : %d in %s", head.size, name);
         fatalError(s);
     }

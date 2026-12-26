@@ -331,14 +331,14 @@ end:
 /* A level starts: the camera sinks from high above to the ship */
 void sinkToPlayer(void)
 {
-    int keptB, before, now, keptA, x, y, z, heading;
+    int keptB, before, now, keptA, x, z, heading, y;
 
     if (!cinemaFlag || inTunnel == 1)
         return;
     before = getTime();
     keptA = crossHairFlag;
-    keptB = shieldTime;
     crossHairFlag = 0;
+    keptB = shieldTime;
     shieldTime = 0;
     x = ship.at.x;
     z = ship.at.z;

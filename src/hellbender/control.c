@@ -194,7 +194,8 @@ void processCheatCodes(int n)
 /* Follows the keys that are typed: is it one of the cheat codes? */
 void readCheatKeys(void)
 {
-    int found, c, i;
+    int c, i;
+    int found;
 
     if (keys[keyMap] && keys[42] && keys[29]) {
         keys[keyMap] = 0;
@@ -402,8 +403,8 @@ void resetCheats(void)
         for (i = 0; i < 31; i++)
             for (j = 0; j < 6; j++) {
                 cheatCodes[i][j] = cheatCodes[i][j] - j - i - 'A';
-                while (cheatCodes[i][j] < 0)
-                    cheatCodes[i][j] += 26;
+                for (; cheatCodes[i][j] < 0; cheatCodes[i][j] += 26)
+                    ;
                 cheatCodes[i][j] += 'A';
             }
         cheatsReadable = 1;

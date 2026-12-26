@@ -1814,6 +1814,7 @@ hellbender 40f970 readQuakes (likely): file of data read by loadLevel; its partn
 hellbender 410260 writeQuakes (likely): "-------- Ground Quake Count -------" (string and callers only, code not read)
 hellbender 412750 findGroundTexture (likely): "Too many flippin textures 1" (string and callers only, code not read)
 hellbender 412c30 loadGround (likely): as tv 3b7c0: "Bad ground filename!"; matched by string only, size 2368 (tv 608)
+hellbender 413570 initGround (guess): empty, behind loadGround; nothing calls it
 hellbender 41e0c0 writeGroundTypes (sure): "Unable to save ground type list" (string and callers only, code not read)
 hellbender 41f8b0 loadCockpitPictures (likely): "ckpt%d.raw", "knob%d.raw" (string and callers only, code not read)
 hellbender 41fbf0 initCockpit (sure): "No room for cockpit" (string and callers only, code not read)
@@ -1918,6 +1919,9 @@ hellbender 48ed90 readMissionText (likely): "null.txt", "No mission text" (strin
 hellbender 4905b0 calibrateWindowsJoystick (sure): "ShowJoyCPL" (string and callers only, code not read)
 hellbender 492b30 describeState (proven): "_ATTACK_", "RETREAT_", "_PURSUE_" ... for the states
 hellbender 492d60 describeLogic (likely): "Logic %d", "AR", "ARB" (string and callers only, code not read)
+hellbender 492f40 noAnswer1 (guess): gives 0, nothing calls it
+hellbender 492f50 noAnswer2 (guess): gives 0, nothing calls it
+hellbender 492f60 emptySteering (guess): empty, nothing calls it
 hellbender 49a490 playEndingFilms (sure): ending.smk, credits.smk (string and callers only, code not read)
 hellbender 49a530 loadDataPicture (sure): "DATA%d.RAW" (string and callers only, code not read)
 hellbender 49af70 hiJohn (likely): "->Hi, John!<-" (string and callers only, code not read)
@@ -1973,6 +1977,8 @@ hellbender 406dc0 enemyShoots (likely): as fury3 40de60, with changes
 hellbender 4074e0 enemyShootsMissile (sure): an enemy fires a missile at the ship: from its corner, by its type's weapon
 hellbender 407770 enemyShootsInTime (likely): fires when the clock of the enemy's type says so
 hellbender 40b990 flyEnemyTo (sure): turns and moves an enemy towards a point; the flying logics call it
+hellbender 40bac0 logicTunnelGuard (likely): only logics 43 and 44 come here, and describeLogic calls them "TGX" and "TGZ"
+hellbender 40bae0 logicCaveGuard (likely): only logic 45 comes here, and describeLogic calls it "CG", as 59, "CG2", which goes to logicCavernGuard itself
 hellbender 40ca10 dropToLegs (sure): our source after fury3 414280 compiles to this code
 hellbender 40ca50 leavePowerUp (sure): our source after fury3 4142d0 compiles to this code
 hellbender 40cd70 enemyPlayer (sure): our source after fury3 414570 compiles to this code
@@ -2350,6 +2356,8 @@ hellbender 47ef30 drawSmokePuff (likely): as fury3 41a790, with changes
 hellbender 47f110 processSmoke (sure): our source after fury3 41a9e0 compiles to this code
 hellbender 47f4e0 explodeMissile (sure): its code
 hellbender 47fa50 drawTunnelExit (sure): our source after fury3 423a80 compiles to this code
+hellbender 47fa60 emptyTunnel1 (guess): empty, between drawTunnelExit and checkTunnelStuff; nothing tells its name
+hellbender 47fa70 emptyTunnel2 (guess): empty, as emptyTunnel1
 hellbender 47fa90 setCockpitView (sure): our source after fury3 414eb0 compiles to this code
 hellbender 47fad0 setOutsideView (sure): our source after fury3 414f00 compiles to this code
 hellbender 47fef0 setViewZoom (likely): zoom by cockpit and view, then the window's size
@@ -2795,6 +2803,7 @@ hellbender 62d6d4 shipStepZ (likely): how far the ship moved in this frame; the 
 hellbender 62d6d8 shipStepX (likely): as 62d6d4
 hellbender 62d6dc shipStepY (likely): as 62d6d4
 hellbender 62d6e0 shieldPower (likely): see addShieldPower
+hellbender 62d6e4 spareEnergy (guess): stands behind shieldPower, is filled with 0x8000 as energy, fuel and shieldPower and is saved with the game, and nothing reads it
 hellbender 62d6f0 irisModel (likely): used in the same places as fury3 4bd538
 hellbender 62d700 tunnelFiles (likely): used in the same places as fury3 4bed80
 hellbender 648b48 tunnelCount (likely): used in the same places as fury3 4ce1e8
@@ -3042,7 +3051,6 @@ hellbender 401ed0 moveBursts (sure): its code: goes through all bursts
 hellbender 401fb0 moveSparks (sure): its code: goes through all bursts
 hellbender 4020d0 clearBursts (sure): its code: goes through all bursts
 hellbender 4020f0 countSparks (sure): its code: goes through all bursts
-hellbender 402120 forgetAdapter (sure): its code: what it calls of DirectDraw or Direct3D
 hellbender 402160 findDirect3D (sure): its code: what it calls of DirectDraw or Direct3D
 hellbender 402220 closeDirect3D (sure): its code: what it calls of DirectDraw or Direct3D
 hellbender 4022b0 startDirectDraw (sure): its code: what it calls of DirectDraw or Direct3D
@@ -3145,6 +3153,8 @@ hellbender 49ba70 joinLobby (sure): its code: what it calls of DirectPlay
 hellbender 49c690 isInNetGame (sure): its code: what it calls of DirectPlay
 hellbender 49fc70 copyTall (sure): its code
 hellbender 49fd88 showFilmTall (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
+hellbender 49ff20 readJoystickPort (sure): every byte of fury3 408080; nothing calls it here
+hellbender 49ff97 readPortButtons (likely): every byte of fury3 readPortButtons (4080f7); nothing calls it here
 hellbender 500210 nextBurst (sure): its code: goes through all bursts
 hellbender 500218 screenWidth3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 50021c screenHeight3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
@@ -3662,6 +3672,8 @@ hellbender 4248f0 leaveTrail (guess): remembers up to fifty places at least 8 un
 hellbender 424a00 nearTrail (guess): an enemy near the trail gets state 4
 hellbender 424a80 resetWayTry (guess): sets the try of findWay to 0
 hellbender 424a90 findWay (likely): fills a field of 21 x 21 squares of the caverns to find the way to the player
+hellbender 424e90 logicHunt (guess): hands on to logicCavernHunt for the tunnel guards and for logicFloorHunt
+hellbender 424eb0 killTunnelGuard (guess): empty; damageEnemy calls it when an enemy of logic 43 or 44 is shot down
 hellbender 424fc0 findDecoy (guess): the first friendly enemy with logic 50
 hellbender 49da10 findCourse (likely): the course with a number, "Bad course ID for enemy" if it returns 0
 hellbender 674650 trail (guess): a course made of the last places
@@ -3720,7 +3732,9 @@ hellbender 4998e0 seesThroughCavern (likely): lineIsOpen from an enemy to the pl
 hellbender 4999a0 logicCavernHunt (likely): describeLogic calls logic 60 "S&D", it uses findCavernWay
 hellbender 499da0 tryCavernHunt (guess): sets speeds and distances first; nothing calls it
 hellbender 499de0 logicFloorHunt (likely): describeLogic calls logic 61 "SSD", it does the same on the floor
+hellbender 499e70 emptyHunt (guess): empty, behind logicFloorHunt; nothing calls it
 hellbender 499e80 turnAndShoot (likely): turns an enemy as its gun and shoots
+hellbender 499eb0 logicPathFollow (likely): empty; only logic 49 comes here, and describeLogic calls it "PF"
 hellbender 5c00e0 enemyMines (likely): 100 mines as in weapon.c
 hellbender 592c70 cavernWayField (likely): findCavernWay's field of 21 x 21
 hellbender 511b80 pushSide (guess): to which side keepApart pushes next
@@ -3834,6 +3848,7 @@ hellbender 49da00 sameCourse (guess): gives back its argument; uncalled
 hellbender 49dbc0 drawCurve (likely): the curve of fitCurve as lines; uncalled
 hellbender 5b3a20 courses (sure): 20 of 1812 bytes, read by readCourse
 hellbender 51246c courseCount (sure): count of courses
+hellbender 512e34 tallPage (sure): copyTall and showFilmTall add it to a0000, give its high byte to the start of the picture and turn 8000h over
 hellbender 5bc890 drops (sure): 200 drops of rain
 hellbender 5be4b0 flakes (sure): 300 flakes of snow
 hellbender 5c00d0 keptAmbient (sure): the ambient light before the lightning

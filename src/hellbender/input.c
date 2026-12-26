@@ -54,8 +54,8 @@ void editLine(char *s, int max, int x, int y, char *question)
     char t[256];
     int n, c;
 
-    n = 0;
     *s = 0;
+    n = 0;
     waitNoKey();
     for (;;) {
         sprintf(t, "%s%s_    ", question, s);

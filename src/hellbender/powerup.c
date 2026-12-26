@@ -344,7 +344,7 @@ void resetWeapons(int all)
             weapons[28].ammo = 10;
             weapons[19].ammo = playerCount;
             weapons[18].ammo = playerCount * 5;
-            D_62d6e4 = 0x8000;
+            spareEnergy = 0x8000;
             energy = 0x8000;
             fuel = 0x4000;
             shieldPower = 0x4000;
@@ -353,7 +353,7 @@ void resetWeapons(int all)
             weapons[24].ammo = 2;
             weapons[19].ammo = 5;
             weapons[22].ammo = 65536;
-            D_62d6e4 = 0x8000;
+            spareEnergy = 0x8000;
             energy = 0x8000;
             fuel = 0x8000;
             shieldPower = 0x8000;

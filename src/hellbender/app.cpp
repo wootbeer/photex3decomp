@@ -3,6 +3,11 @@
 #include <winbase.h>
 #include <mmsystem.h>
 
+CTRIApp *theGame = 0;
+extern "C" {
+int squares[512];
+}
+
 /* Makes the picture as large as the window again */
 extern "C" void resetWindow(void)
 {
@@ -16,12 +21,12 @@ extern "C" void resetWindow(void)
 /* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
 extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
 {
-    unsigned char plain[152], *p;
-    int ownerSum, j;
+    unsigned char *p;
+    int ownerLength;
     unsigned char *q;
-    int companyLength, ownerLength;
-    unsigned char c;
-    int i, companySum, sum;
+    int i, companySum, j, ownerSum;
+    unsigned char c, plain[152];
+    int companyLength, sum;
 
     char filler[] = "LtRrBceHabCT AhlenN";
 
@@ -345,7 +350,7 @@ BOOL CTRIApp::InitInstance()
     document = openDocument();
     if (document && document->IsKindOf(RUNTIME_CLASS(CTRIDoc)))
         strcpy(((CTRIDoc *)document)->fileName, resumeFileName);
-    menu = CMenu::FromHandle(::GetMenu(GetMainWnd()->m_hWnd));
+    menu = GetMainWnd()->GetMenu();
     if (menu) {
         menu = menu->GetSubMenu(6);
         if (menu)
@@ -460,8 +465,8 @@ int CTRIApp::setUp()
     DWORD id;
 
     captions = new CObList(10);
-    unusedSetting1 = 0;
-    unusedSetting2 = 0;
+    frameInfo.head.biWidth = 0;
+    frameInfo.head.biHeight = 0;
     instance = m_hInstance;
     mainWindow = m_pMainWnd->GetSafeHwnd();
     if (document) {
@@ -522,7 +527,7 @@ int CTRIApp::setUp()
     if (windowsVersion >= 0x350) {
         soundThreadHandle = ::CreateThread(0, 0, (LPTHREAD_START_ROUTINE)musicThread, 0, 0, &id);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
-        ::SetThreadPriority(m_hThread, THREAD_PRIORITY_ABOVE_NORMAL);
+        SetThreadPriority(THREAD_PRIORITY_ABOVE_NORMAL);
     }
     if (windowsVersion != 0x350)
         findDisplayWindow();
@@ -694,12 +699,12 @@ int CTRIApp::isChecked(CWnd *dialog, int id)
 void CTRIApp::setActive(int on)
 {
     if (on) {
-        ::SetThreadPriority(m_hThread, THREAD_PRIORITY_ABOVE_NORMAL);
+        SetThreadPriority(THREAD_PRIORITY_ABOVE_NORMAL);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
         v71();
     } else {
         v70();
-        ::SetThreadPriority(m_hThread, THREAD_PRIORITY_LOWEST);
+        SetThreadPriority(THREAD_PRIORITY_LOWEST);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_LOWEST);
     }
 }
@@ -854,7 +859,7 @@ void CTRIApp::showFrame()
     unsigned char *old;
 
     if (fullScreen) {
-        ::GetWindowRect(m_pMainWnd->m_hWnd, &rect);
+        m_pMainWnd->GetWindowRect(&rect);
         if (screenHeight != 480)
             SetCursorPos(rect.left + 160, rect.top + 100);
     }
@@ -1296,7 +1301,7 @@ void CTRIApp::playFirstDemo(int)
 
 void CTRIApp::nameCheats()
 {
-    CMenu *menu = CMenu::FromHandle(::GetMenu(GetMainWnd()->m_hWnd));
+    CMenu *menu = GetMainWnd()->GetMenu();
     int i;
 
     if (menu) {
@@ -1495,7 +1500,7 @@ void CTRIApp::dumpViewSize()
             position = document->GetFirstViewPosition();
             view = document->GetNextView(position);
             if (view) {
-                ::GetClientRect(view->m_hWnd, &rect);
+                view->GetClientRect(&rect);
                 fprintf(f, "View rectangle is %d wide and %d tall\n", rect.right - rect.left, rect.bottom - rect.top);
             }
         }
@@ -1571,37 +1576,39 @@ void CTRIApp::OnUpdateOptions(CCmdUI *item)
 /* Makes the window as large as the picture that the options ask for, in the middle of the screen */
 void CTRIApp::sizeWindow()
 {
-    RECT desktop;
-    int sizes;
-    RECT outside;
-    int x, width, desktopWide;
-    RECT inside;
-    int height, y;
+    CRect inside, outside;
+    int sizes, x, y, width, desktopWide, height;
+    CRect desktop;
 
     ::GetWindowRect(::GetDesktopWindow(), &desktop);
-    desktopWide = desktop.right - desktop.left;
+    desktopWide = desktop.Width();
     if (m_pMainWnd) {
         sizes = !((CMainFrame *)m_pMainWnd)->isFullScreen() && desktopWide > 640;
-        ::GetWindowRect(m_pMainWnd->m_hWnd, &outside);
-        ::GetClientRect(m_pMainWnd->m_hWnd, &inside);
+        m_pMainWnd->GetWindowRect(&outside);
+        m_pMainWnd->GetClientRect(&inside);
     }
     switch (preferredDisplay) {
     case 0:
-        width = outside.right - outside.left - inside.right + inside.left + 640;
-        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
-        x = (desktop.right - desktop.left - width) / 2;
-        y = (desktop.bottom - desktop.top - height) / 2;
+        if (pixelDoubleBlit) {
+            width = outside.Width() - inside.Width() + 640;
+            height = outside.Height() - inside.Height() + 480;
+        } else {
+            width = outside.Width() - inside.Width() + 640;
+            height = outside.Height() - inside.Height() + 480;
+        }
+        x = (desktop.Width() - width) / 2;
+        y = (desktop.Height() - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
-        wideScreen = 0;
         gamePIXX = 320;
+        wideScreen = 0;
         gamePIXY = 200;
         break;
     case 1:
-        width = outside.right - outside.left - inside.right + inside.left + 640;
-        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
-        x = (desktop.right - desktop.left - width) / 2;
-        y = (desktop.bottom - desktop.top - height) / 2;
+        width = outside.Width() - inside.Width() + 640;
+        height = outside.Height() - inside.Height() + 480;
+        x = (desktop.Width() - width) / 2;
+        y = (desktop.Height() - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
         wideScreen = 0;
@@ -1609,10 +1616,10 @@ void CTRIApp::sizeWindow()
         gamePIXY = 400;
         break;
     case 2:
-        width = outside.right - outside.left - inside.right + inside.left + 640;
-        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
-        x = (desktop.right - desktop.left - width) / 2;
-        y = (desktop.bottom - desktop.top - height) / 2;
+        width = outside.Width() - inside.Width() + 640;
+        height = outside.Height() - inside.Height() + 480;
+        x = (desktop.Width() - width) / 2;
+        y = (desktop.Height() - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         wideScreen = 1;
@@ -1620,10 +1627,10 @@ void CTRIApp::sizeWindow()
         gamePIXY = 480;
         break;
     default:
-        width = outside.right - outside.left - inside.right + inside.left + 640;
-        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
-        x = (desktop.right - desktop.left - width) / 2;
-        y = (desktop.bottom - desktop.top - height) / 2;
+        width = outside.Width() - inside.Width() + 640;
+        height = outside.Height() - inside.Height() + 480;
+        x = (desktop.Width() - width) / 2;
+        y = (desktop.Height() - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         gamePIXX = 320;

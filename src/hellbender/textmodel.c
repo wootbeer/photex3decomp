@@ -1201,9 +1201,9 @@ void partEditor(TEXTMODEL *m)
         y += 7;
         drawText("Press letter to edit this part", 0, y);
         flipFrame();
-        n = -1;
         waitNoKey();
         c = toupper(getKey());
+        n = -1;
         for (i = 0; i < strlen(partLetters); i++)
             if (partLetters[i] == c) {
                 n = i;
@@ -1388,11 +1388,13 @@ again:
 /* A vertex that a face has twice; with less than three corners there is no face */
 void removeDoubleCorners(BODYPART *p)
 {
+    int count;
     int j, n, twice, i, k;
 
 again:
     for (i = 0; p->faceCount > i; i++) {
-        n = p->faces[i].count;
+        count = p->faces[i].count;
+        n = count;
         twice = -1;
         for (j = 0; j < n - 1; j++)
             for (k = j + 1; k < n; k++)
@@ -1616,6 +1618,7 @@ void changeMagnification(TEXTMODEL *m)
 /* Turns the corners as the parts are turned in the first frame, so that no angles are left */
 void removeKeyFrames(TEXTMODEL *m)
 {
+    int tmp;
     int j, x, y, i, z;
 
     gameTime = 0;
@@ -1630,7 +1633,8 @@ void removeKeyFrames(TEXTMODEL *m)
 
             x = p->vertices[j].x;
             y = p->vertices[j].y;
-            z = p->vertices[j].z;
+            tmp = p->vertices[j].z;
+            z = tmp;
             v.x = fixMul(x, p->m[0]) + fixMul(y, p->m[1]) + fixMul(z, p->m[2]);
             v.y = fixMul(x, p->m[3]) + fixMul(y, p->m[4]) + fixMul(z, p->m[5]);
             v.z = fixMul(x, p->m[6]) + fixMul(y, p->m[7]) + fixMul(z, p->m[8]);
@@ -1651,6 +1655,7 @@ void removeKeyFrames(TEXTMODEL *m)
 /* The makers' menu for the bosses */
 void bossEditor(void)
 {
+    int tmp;
     int c;
     char s[80];
 
@@ -1710,7 +1715,8 @@ void bossEditor(void)
         case 'A':
             clearFrame();
             editLine(s, 20, 0, 0, "Enter save name : ");
-            if (strlen(s))
+            tmp = strlen(s);
+            if (tmp)
                 writeTextModel(&editedModel, s);
             break;
         case 'B':
@@ -1817,8 +1823,9 @@ BOX measureTextModel(TEXTMODEL *m)
 /* Whether a place of the model is in the box of a part. Above and before are compared with x: a slip of the makers */
 int isInPart(BODYPART *p, VEC *at)
 {
-    int dx, dy, dz;
+    int dz, dx;
     VEC v;
+    int dy;
 
     dx = at->x - p->at.x;
     dy = at->y - p->at.y;

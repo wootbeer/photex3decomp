@@ -108,14 +108,19 @@ void translateFogTable(void)
 
 int allocDepthBuffer(void)
 {
+    int ok;
+
     if (!svgaFlag)
         depthMemory = malloc(320 * 400 * 4 + 32);
     else
         depthMemory = malloc(640 * 480 * 4 + 32);
     if (!depthMemory)
-        return 0;
-    depthBuffer = (int *)((int)depthMemory + 16 & ~15);
-    return 1;
+        ok = 0;
+    else {
+        depthBuffer = (int *)((int)depthMemory + 16 & ~15);
+        ok = 1;
+    }
+    return ok;
 }
 
 /* The frame buffer, the palette and the large letters */
@@ -238,7 +243,7 @@ void breakText(char *s, int width, char *to)
 
 void drawTextInside(char *s, int left, int y, int right, int bottom, int color)
 {
-    int i, x = left, n = strlen(s);
+    int x = left, n = strlen(s), i;
 
     for (i = 0; i < n; i++) {
         if (s[i] == '\n') {
@@ -316,8 +321,8 @@ void drawLetterEdge(int c, int x, int y)
 /* A character with its shadow, darker by a shift */
 int drawBigLetter(int c, int x, int y, int shift)
 {
-    int i, j, width;
     unsigned char *p, *from, pixel;
+    int i, j, width;
 
     drawLetterEdge(c, x, y);
     if (c >= 32 && c < 128) {
@@ -422,9 +427,9 @@ int nearestColor(int r, int g, int b, int from, int to)
     min = 9999999;
 
     for (i = from; i <= to; i++) {
-        dr = abs(r - currentPalette[i][0]);
         dg = abs(g - currentPalette[i][1]);
         db = abs(b - currentPalette[i][2]);
+        dr = abs(r - currentPalette[i][0]);
         d = dr * 29 + dg * 58 + db * 15;
         if (d < min) {
             min = d;
@@ -605,7 +610,7 @@ void setWindowSize(int left, int top, int right, int bottom)
 
 int textWidth(char *s)
 {
-    int n = 0, c;
+    int c, n = 0;
     unsigned i;
 
     for (i = 0; i < strlen(s); i++) {
@@ -618,6 +623,7 @@ int textWidth(char *s)
 
 int drawBrightLetter(int c, int x, int y)
 {
+    int tmp;
     int i, j, width;
     unsigned char *p;
     unsigned short *q;
@@ -631,7 +637,8 @@ int drawBrightLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    from = smallFont[c];
+    tmp = smallFont[c];
+    from = tmp;
     width = *from++;
     if (colorBits == 8) {
         for (j = 0; j < 7; j++) {
@@ -706,6 +713,7 @@ int drawColoredLetter(int c, int x, int y, int color)
 
 int drawClearLetter(int c, int x, int y)
 {
+    int picture;
     int i, j, width;
     unsigned char *p;
     unsigned short *q;
@@ -719,7 +727,8 @@ int drawClearLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    from = smallFont[c];
+    picture = smallFont[c];
+    from = picture;
     width = *from++;
     if (colorBits == 8) {
         for (j = 0; j < 7; j++) {
@@ -933,7 +942,7 @@ void buildColorMap(void)
     for (r = 0; r < 32; r++)
         for (g = 0; g < 32; g++)
             for (b = 0; b < 32; b++)
-                colorTable[r][g][b] = nearestColor(r * 8, g * 8, b * 8, 0, 240);
+                colorTable[r][g][b] = nearestColor(r * 8, g * 8, b * 8, 0, 239);
 }
 
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */

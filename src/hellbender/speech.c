@@ -81,11 +81,12 @@ void makeLouder(unsigned char *data, int size)
 
 void loadSpeech(char *name)
 {
+    int tmp;
+    int i, n;
+    FILE *f;
     struct { char wave[8]; int size; } head;
     struct { int id, size; } riff, data;
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[8]; } format;
-    int i, n;
-    FILE *f;
 
     if (commentaryFlag && name && *name) {
         f = openFile("sound", name, "rb");
@@ -106,7 +107,8 @@ void loadSpeech(char *name)
                     n += 128;
                     speechData[speechLength + i] = n;
                 }
-                speechLength += data.size;
+                tmp = data.size;
+                speechLength += tmp;
             }
             fclose(f);
         }
@@ -355,13 +357,13 @@ void sayPhrase(int n, int value)
             v->size = speechLength;
             v->volumes[0] = 63;
             v->volumes[1] = 63;
+            v->rate = 11025;
             v->volumes[2] = 63;
             v->volumes[3] = 63;
+            v->playing = 0;
             v->distance = 0x7fffffff;
             v->lastDistance = 0x7fffffff;
-            v->playing = 0;
             v->used = speechData;
-            v->rate = 11025;
             v->channel = 32;
         }
     }

@@ -36,7 +36,7 @@ import photex  # noqa: E402
 
 OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/Ox /Ow /Ob2 /G5 /MT'}
 # Hellbender's files that the options of the others do not fit: in these no function stands inside another one
-FILE_OPTIONS = {'direct3d.c': ['/Ob1'], 'netplay.cpp': ['/Ob1'], 'dplaydll.cpp': ['/Ob1']}
+FILE_OPTIONS = {'direct3d.cpp': ['/Ob1'], 'netplay.cpp': ['/Ob1'], 'dplaydll.cpp': ['/Ob1'], 'dplayobj.cpp': ['/Ob1']}
 # For the files in C++: with exceptions, and MFC linked in
 OTHER = 0x7fff          # as a section's number: another function of the file, in the same section
 CPLUSPLUS = ['/GX', '/DWIN32', '/D_WINDOWS', '/D_MBCS', '/DNDEBUG']
@@ -46,7 +46,9 @@ FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d
 # Fury3 and its editor have a file of their own for everything; Hellbender's source still leans on both games
 FOLDERS = {'fury3': ('fury3',), 'furyedit': ('fury3', 'furyedit'), 'hellbender': ('tv', 'fury3', 'hellbender')}
 # Fury3 has no network game, Hellbender has the one of Terminal Velocity
-NOT_TAKEN = {'hellbender': ('fury3/net.c', 'fury3/window.c')}
+NOT_TAKEN = {'hellbender': ('fury3/net.c', 'fury3/window.c', 'fury3/menu.c', 'fury3/video.c', 'fury3/voxini.c', 'fury3/initlev.c', 'fury3/initpow.c',
+                            'fury3/globals.c', 'tv/menu.c', 'tv/vesa.c', 'tv/tvi.c', 'tv/voxini.c', 'tv/initlev.c', 'tv/initpow.c', 'tv/lines.c',
+                            'tv/globals.c', 'tv/commit.c', 'tv/dosmem.c')}
 
 
 def start_numbers():
@@ -424,7 +426,7 @@ def covered(p, spans, sources):
         end = min(int(line.split()[0], 16) for line in f if line[0] != '#')
     with open(os.path.join(photex.ROOT, 'decomp', 'hellbender', 'objects.txt')) as f:
         files = [line.split() for line in f if line.strip() and line[0] != '#']
-    asm = [(int(x[0], 16), int(y[0], 16)) for x, y in zip(files, files[1:]) if x[1] == 'texmap']
+    asm = [(int(x[0], 16), int(y[0], 16)) for x, y in zip(files, files[1:]) if x[1] in ('video', 'joystick', 'texmap')]
     count, size = collections.Counter(), collections.Counter()
     spans, sources = sorted(spans), sorted(sources)
     for a, b in zip(p.starts, p.starts[1:]):

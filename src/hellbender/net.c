@@ -19,8 +19,12 @@ typedef struct { int kind, n, box, x, y, z; } QUAKEPACKET;
 typedef struct { int used; VEC at; int pitch, heading, distance, owner, power, lifeTime, time, awake; } MINE;
 typedef struct { int kind; double m[9]; } TEN;
 
-extern int packetBad, receivedLength, *receivedData, netState, gamePaused, goalHeading, shieldTime, turnSpeedPitch, turnSpeedBank,
-    turnSpeedHeading, gameRunning, resumeFlag, ownId, listedPlayers, netFlag;
+/* What the net's part of the program sets while a packet comes in */
+extern volatile int receivedLength;
+extern volatile int packetBad;
+extern int *volatile receivedData;
+extern int netState, gamePaused, goalHeading, shieldTime, turnSpeedPitch, turnSpeedBank,
+    turnSpeedHeading, gameRunning, resumeFlag, ownId, netFlag;
 extern char levelFileName[];
 extern MINE mines[];
 extern TEN shipMatrix;
@@ -46,7 +50,7 @@ PLAYER players[8];
 int chosenShipTime, frameClock, netStarted, netStartTime;
 char lostText[40];
 
-int typingMessage = 0, chosenShipAngle = 0, trackedPlayer = 0, infoClock = 0;
+int typingMessage = 0, chosenShipAngle = 0, trackedPlayer = 0, infoClock = 0, inNetGame = 0;
 int playerColors[8] = { 223, 48, 80, 31, 127, 140, 175, 156 };
 int chosenShip = 0, sendInfoFlag = 0;
 char *shipNames[10] = {
@@ -57,7 +61,7 @@ char *playerModelNames[10] = {
     "netship8.bin", "netship9.bin", 0
 };
 char *netGameNames[4] = { "Normal", "Dogfight", "Team Dogfight", "Base Defender" };
-int playerNumber = 0, playerCount = 1;
+int playerNumber = 0, playerCount = 1, listedPlayers = 0, playerAdded = 0;
 int positionClock = 0, showRankingsFlag = 0, smokeClock = 0;
 char waitingSigns[4] = { '\\', '-', '/', '|' };
 int blipColor = 96, blipStep = 1;
@@ -266,26 +270,28 @@ void receiveMessage(MESSAGEPACKET *p)
     strcpy(lastMessage, p->text);
 }
 
-extern int packetFrom;
+extern volatile int packetFrom;
 
 /* Where another player is */
 void receivePosition(POSITIONPACKET *p)
 {
-    remotes[packetFrom].at[0] = p->at.x;
-    remotes[packetFrom].at[1] = p->at.y;
-    remotes[packetFrom].at[2] = p->at.z;
-    remotes[packetFrom].at[3] = p->pitch;
-    remotes[packetFrom].at[4] = p->bank;
-    remotes[packetFrom].at[5] = p->heading;
-    remotes[packetFrom].speed[0] = p->velocity.x;
-    remotes[packetFrom].speed[1] = p->velocity.y;
-    remotes[packetFrom].speed[2] = p->velocity.z;
-    remotes[packetFrom].speed[3] = p->turnSpeedPitch;
-    remotes[packetFrom].speed[4] = p->turnSpeedBank;
-    remotes[packetFrom].speed[5] = p->turnSpeedHeading;
-    remotes[packetFrom].shield = p->shield;
-    remotes[packetFrom].shieldTime = p->shieldTime;
-    remotes[packetFrom].known = 1;
+    int n = packetFrom;
+
+    remotes[n].at[0] = p->at.x;
+    remotes[n].at[1] = p->at.y;
+    remotes[n].at[2] = p->at.z;
+    remotes[n].at[3] = p->pitch;
+    remotes[n].at[4] = p->bank;
+    remotes[n].at[5] = p->heading;
+    remotes[n].speed[0] = p->velocity.x;
+    remotes[n].speed[1] = p->velocity.y;
+    remotes[n].speed[2] = p->velocity.z;
+    remotes[n].speed[3] = p->turnSpeedPitch;
+    remotes[n].speed[4] = p->turnSpeedBank;
+    remotes[n].speed[5] = p->turnSpeedHeading;
+    remotes[n].shield = p->shield;
+    remotes[n].shieldTime = p->shieldTime;
+    remotes[n].known = 1;
 }
 
 /* Tells the others where this player is, eight times a second */
@@ -483,9 +489,14 @@ void sendQuake(int n, int box, int x, int y, int z)
     sendToAll(&p);
 }
 
-/* Terminal Velocity moves the others here between two packets */
+/* Terminal Velocity moves the others here between two packets. The loop is a guess: processPacket calls this function,
+   which only leaves a ret, instead of taking it in, so there was more in it than one sees */
 void movePlayers(void)
 {
+    int i;
+
+    for (i = 0; i < playerCount; i++) {
+    }
 }
 
 /* The one who shot this player hears of it */
@@ -555,9 +566,11 @@ void sendPlayerNumbers(void)
 void receivePlayerNumber(PLAYERPACKET *p)
 {
     PLAYER t, *a, *b;
+    int id;
     int i;
 
-    if (p->id == ownId) {
+    id = p->id;
+    if (id == ownId) {
         if (playerNumber != p->number) {
             a = &players[playerNumber];
             b = &players[p->number];
@@ -882,15 +895,39 @@ void checkPlayerFlyBys(void)
 
     for (i = 0; i < playerCount; i++)
         if (i != playerNumber) {
-            flyBys[i].distance = distance(ship.at.x, ship.at.y, ship.at.z, remotes[i].at[0], remotes[i].at[1],
+            int d;
+
+            flyBys[i].distance = d = distance(ship.at.x, ship.at.y, ship.at.z, remotes[i].at[0], remotes[i].at[1],
                 remotes[i].at[2]) / 65536;
-            if (flyBys[i].distance < 40) {
+            if (d < 40) {
                 if (!flyBys[i].isNear) {
                     turn = anglesToMatrix(remotes[i].at[3], remotes[i].at[4], remotes[i].at[5]);
                     front = turn.m[2] * shipMatrix.m[2] + turn.m[5] * shipMatrix.m[5] + turn.m[8] * shipMatrix.m[8];
                     if (front < 0) {
-                        playFlyBy(i);
-                        flyBys[i].isNear = 1;
+                        int which = rand() / 8192;
+                        VEC at;
+
+                        at.x = remotes[i].at[0];
+                        at.y = remotes[i].at[1];
+                        at.z = remotes[i].at[2];
+                        switch (which) {
+                        case 0:
+                            playSFXPan("flyby56.wav", 3, &at);
+                            flyBys[i].isNear = 1;
+                            break;
+                        case 1:
+                            playSFXPan("flyby60.wav", 3, &at);
+                            flyBys[i].isNear = 1;
+                            break;
+                        case 2:
+                            playSFXPan("flyby80.wav", 3, &at);
+                            flyBys[i].isNear = 1;
+                            break;
+                        default:
+                            playSFXPan("flyby81.wav", 3, &at);
+                            flyBys[i].isNear = 1;
+                            break;
+                        }
                     }
                 }
             } else
@@ -918,7 +955,7 @@ void drawRankings(void);
 void processPacket(void)
 {
     int i, *packet;
-    char s[80];
+    char s[60];
 
     if (strcmp(netLevelPlaying, players[0].level) && levelRunning && playerNumber) {
         keys[keyEndGame] = 1;
@@ -1677,7 +1714,7 @@ void drawNetRadar(void)
     int i, s = sine(cameraHeading), c = cosine(cameraHeading), logic;
     ENEMY *e;
 
-    for (i = 0; i < enemyCount; i++) {
+    for (i = 0; enemyCount > i; i++) {
         e = &enemies[i];
         if (e->health > 0 && e->state != 301) {
             logic = enemyTypes[e->type].logic;
@@ -1690,7 +1727,7 @@ void drawNetRadar(void)
             }
         }
     }
-    blipColor += blipStep;
+    blipColor = blipColor + blipStep;
     if (blipColor > 127) {
         blipColor = 126;
         blipStep = -1;
@@ -1699,7 +1736,8 @@ void drawNetRadar(void)
         blipColor = 97;
         blipStep = 1;
     }
-    for (i = 0; i < powerUpCount; i++) {
+    i = 0;
+    for (; i < powerUpCount; i++) {
         penColor = blipColor;
         if (!(powerUps[i].kind & 0x80000000))
             drawBigBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);

@@ -170,7 +170,7 @@ void fillRectangle(int x1, int y1, int x2, int y2, int color)
             memset(p, lightTable[color], x2 - x1 + 1);
         }
     } else {
-        unsigned short *p, c, n;
+        unsigned short c, n, *p;
 
         c = wideColors[color];
         for (i = y1; i <= y2; i++) {

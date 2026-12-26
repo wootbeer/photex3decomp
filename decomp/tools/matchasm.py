@@ -115,7 +115,8 @@ def main():
             k, wrong = differ(module, start, end, m, symbols)
             if k is None and not wrong:
                 size[game] += end - start
-                print('same     %s %2d functions, %5d bytes' % (title, len(module.publics), end - start))
+                code = sum(module.segments[s][0] == '_TEXT' for s, _ in module.publics.values())
+                print('same     %s %2d functions, %5d bytes' % (title, code, end - start))
             else:
                 bad += 1
                 print('DIFFERS  %s %s' % (title, 'at %x' % (start + k) if k is not None else wrong))

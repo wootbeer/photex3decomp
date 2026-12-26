@@ -27,42 +27,68 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 - The C++ files had a **precompiled header** with the classes of all files, as Visual C++'s wizard makes it. Our `stdafx.h` does the
   same (`/Yustdafx.h`). With it and without `/Gy` the functions of every C++ file come in the order they have in the
   program. Three in `ui` are one or two places late.
-- `direct3d.c`, `netplay.cpp` and `dplaydll.cpp` have `/Ob1` instead of `/Ob2`: their small functions are called, not put in place.
-  In all three many functions come out right that way that do not otherwise. `matchwin.py` has them in `FILE_OPTIONS`.
+- `direct3d.cpp`, `netplay.cpp`, `dplaydll.cpp` and `dplayobj.cpp` have `/Ob1` instead of `/Ob2`: their small functions are called, not put
+  in place. In all four many functions come out right that way that do not otherwise. `matchwin.py` has them in `FILE_OPTIONS`.
 - Whether `/Zi` or `/Z7` was given is open: it changes no code.
+- The program was linked with `/debug /debugtype:cv`: it still has a debug directory with the path of its `.pdb` file, and with it a list
+  of the frames of 3,799 functions (FPO): the bytes of locals and parameters, and the registers saved. `python decomp/tools/frames.py`
+  compares ours with it. Of 2,093 functions 2,026 have the same frame. A wrong one means a real error: a parameter or a local too
+  many or missing. FURY3.EXE has no such list.
 
 The source
 ----------
-`src/hellbender` has the files of Hellbender's own, 60 in C and 14 in C++; what it lacks still comes from `src/fury3` and `src/tv`.
-`python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,652 of 2,450 compiled functions
-(238,375 bytes), 1,648 with all addresses. Before the last merge these were 786 in C (147 KB), and in C++, small ones that the compiler makes itself included,
-781 (69 KB). About 348 KB more in C and 40 KB in C++ are written, but only nearly the same.
+`src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,843 of the 2,356 functions
+have the same code (302,530 bytes), 1,842 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,690 (244,305 bytes), 1,689 with all addresses. The rest is
+written too, but only nearly the same.
 
-Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less in `game.h`
-moves some functions in or out; in C++ files every declaration in the precompiled header does. Counted over 32 such numbers (before `window.cpp`), 1,859 functions (330,417 bytes) are the same
-at one or more, 1,239 at all of them. A single number gives between 1,514 and 1,553, and none is clearly the right one.
-`numbers.txt` has a start number for some files (made by `startnumbers.py`): **fillers, not evidence.** No single number, 0 to 63, suits all C++ files.
+Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
+or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
+does the order of declarations. Counted over the 256 numbers that differ, 1,126 of the 1,315
+functions in the C files of `src/hellbender` (without direct3d.c and sparks.c) are the same at one number at least.
+`numbers.txt` has a start number for each file (made by `startnumbers.py`): **fillers, not evidence.** One number for all files does
+not exist.
 
-Everything before the assembler (49ffb0) has a source now, except `copyTall` (49fc70) and `showFilmTall` (49fd88), which were
-inline assembler for a screen of 320x400, and some empty functions. The other `sub_` pieces in `functions.txt` are parts of the C++
-functions before them, cut off by the compiler's cleaning up after exceptions.
+Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
+are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
 
 Written is not proven. What is a guess:
 
-- Seven dead variables or calls are there only because the compiler then puts the same things in place: `hasBox` in
-  `ceilingHeight`, `unknown` handed to `drawSquare` (three times, ground.c), the call of `emptySoundWave` (game.c), `d` in `netFireStraight` and
-  `half` in `drawHealthBar` (weapon.c). Each has a comment.
-- `model.c` may have been built with `/Ob1`: `loadModelTextures` is the same only that way, and nothing there gets lost. One function is
-  not enough to say so; for all C files together `/Ob1` gives fewer (1,348 instead of 1,529).
+- Seven dead variables, loops or calls are there only because the compiler then puts the same things in place: `hasBox` in
+  `ceilingHeight` and `unknown` handed to `drawSquare` (three times, ground.c), `d` in `netFireStraight` (weapon.c), the call of
+  `emptySoundWave` (game.c), the empty loop in `movePlayers` (net.c): `processPacket` calls that one although only a `ret` is left of
+  it. Each has a comment.
+- `receivedLength`, `packetBad`, `receivedData` are `volatile` in net.c: with the first `nextPacket` and `nextDialogPacket` become the
+  same, with the other two `processPacket` comes nearer. The C++ file that sets them (`netplay`) has them without it.
+- `loadTexturesOfModel` (model.c) lacks something: in the program it is not put in place where it is called, and its loop multiplies
+  where ours adds. `/Ob1` for the file would explain the first only, and makes `computeModelSize` worse. No other file of
+  its kind gets better with `/Ob1`: texture.c, textanim.c, control.c, mod.c, light.c, sky.c, quake.c and level.c get worse,
+  keyframe.c and spans.c don't change.
 - The angles (491af0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
 - Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
+
+What made functions the same, beside the usual:
+
+- Colors as signed `char`; products written out rather than kept in helper variables, or the other way round; an index like
+  `[z + 1 & 127]` in its place instead of worked out before; `vertices[f->v[1]].x` instead of a pointer to the vertex.
+- The small functions of the same file. `steerEnemy` has `moveVectorBy` and `fixToFloat` in place, not formulas of its own; that they are in
+  place shows in the order of loads and in structs that are copied once more.
+- One vector used twice (`offset = vectorFromBody(&prey, &offset)`), and declared for the whole function: variables of an inner block
+  share their place on the stack with others, those of the function don't. The size of the stack frame shows both.
+- `enemies[i].alive` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepApart`).
+- One variable for the result instead of many `return`s (`compareWays`): the function by itself is the same either way, but not where
+  it is put in place (`logicPursue`, `logicBoomAndZoom`).
+- `goto` to a common end is not needed: the compiler joins equal ends itself, and does it as in the program only then (`fireWeapon`).
+- In C++ the class's own member (`formColors->GetPaletteEntries`) instead of the Windows function.
 
 `python decomp/tools/classtables.py hellbender` compares the message maps and the tables of virtual functions, which the code
 does not show. All 134 of our classes are the same.
 
-What made functions the same: colors as signed `char`; products written out rather than kept in helper variables; second
-variables instead of using the first ones again; an index like `[z + 1 & 127]` in its place instead of worked out before; the class's
-own member (`formColors->GetPaletteEntries`) instead of the Windows function.
+`python decomp/tools/meaning.py [FILE]` looks for real errors in the others: it leaves out registers and order, and compares calls, constants,
+borders of comparisons, tests of floating point numbers and so on. It found that `drawFace3D` takes the farthest corner of a face
+and not the nearest, and that the button with the ship forgot `eyeY = 0`; both had passed for a choice of registers. What it prints
+is a place to look at, not a proof.
 
 The C++ part
 ------------
@@ -74,22 +100,29 @@ All of the game's C++ is written, though not all of it is the same. Seen through
 - `ui` dialogs with a picture behind them and controls that draw themselves. `options` the pages of the options. `netdlg` the
   dialogs before a game, most for the net. `dplay` those for DirectPlay's kinds of connection. `netplay` DirectPlay itself.
 - `window` is what the C files ask of the window: frame, colors, display, films, loading window. Much of it is called by nothing.
-- `direct3d.c` is DirectDraw and Direct3D with execute buffers. The first interfaces, so the headers of 4.1 do not have them:
-  `direct3d.h` has the parts the game uses.
+- `direct3d.cpp` is DirectDraw and Direct3D with execute buffers. The first interfaces, so the headers of 4.1 do not have them:
+  `direct3d.h` has the parts the game uses. It was C++: its variables without a value lie in `.bss` like a C++ file's, and
+  `GUID adapterId = noGuid` is done by code before the start, which C does not have. It has all 14 GUIDs of `ddraw.h` and `d3d.h`.
+- MFC's own functions and classes are used, not Windows' (`CRect`, `KillTimer`, `GetEntryCount`). In `sizeWindow` this and a test
+  whose two arms do the same took the difference from 158 instructions to 6.
+- `load` of CUISwitch and CUIShapedButton have loops that look at their end first and jump back, which the compiler only makes of
+  `while (1)` with a `break`.
 
 What is not the game's
 ----------------------
 - `library.txt` (made by `libmap.py`): 1,766 pieces, 234,194 bytes, of LIBCMT.LIB and NAFXCW.LIB. All of it lies from 4aba10 on.
   What it does not cover there are the jumps to Windows' functions and small pieces that clean up after exceptions.
-- 4a9640-4ab9c0, 9,088 bytes, is DirectPlay's own code, compiled into the game; `dplaydll.cpp` has it, written from the program.
+- 4a9640-4ab9c0, 9,088 bytes, is DirectPlay's own code, linked in from a library of three files: `dplaydll.cpp`, `dllmain.c` and
+  `dplayobj.cpp`, written from the program.
   See below.
 - Among the C++ files stand small functions, `sub_...` in `functions.txt`, that the compiler makes itself: they clean up after
   exceptions. They belong to the function before them, and `matchwin.py` counts them so.
 
 DirectPlay's own code
 ---------------------
-`dplaydll` (4a9640-4ab9c0) is, as far as the program shows, the code of Microsoft's DPLAY.DLL of 1995/96, not a
-sample of the SDK. What speaks for it:
+`dplaydll` (4a9640), `dllmain` (4a9f00) and `dplayobj` (4a9f30) are, as far as the program shows, the code of Microsoft's DPLAY.DLL of 1995/96, not a
+sample of the SDK. They stood in a library, not among the game's objects: only so `playInstance` comes to lie where the program has it.
+What speaks for Microsoft's code:
 
 - It has the class behind IDirectPlay itself (its table of functions is at 4efd50), with the interface's
   IID 5454e9a0-db65-11ce-921c-00aa006c4972. A program that uses DirectPlay only calls these.
@@ -103,11 +136,23 @@ original is kept: `SetPlayerName` can return without leaving its critical sectio
 
 The link
 --------
-`MASM_DIR=... python decomp/tools/linkwin.py hellbender [-v]` links with LINK 3.10 of Visual C++ 4.1, in the order of `objects.txt`.
-A file that is not whole yet is replaced by a stand-in: an object without code, of the file's size, with its names. The
-program does not run then. At the moment 57 of 79 files take part themselves. Of the 1,682 names in their
-code 1,238 have the right distance from the start of their file; so do 163 of 180 in `.data`, and all of those in the C++ files' `.data`
-but `keysChanged`.
+`MASM_DIR=... python decomp/tools/linkwin.py hellbender --all FILE [-v]` links with LINK 3.10 of Visual C++ 4.1, in the order of
+`objects.txt`. All 85 files take part themselves, none has a stand-in, and no name is missing. The result was not run.
+
+`variables.txt` lists what the C files still say wrong about their variables: sizes, `static`, values, variables that nothing
+uses. The tool puts it into copies of the files before it compiles them. Each line is a thing to change in the source; then it goes.
+
+| Section | Ours | The program's | |
+|---|---|---|---|
+| `.text` | 957,881 | 958,057 | |
+| `.rdata` | 84,152 | 84,136 | 84,080 bytes the same, in the same order |
+| `.data` | 3,628,592 | 3,638,112 | 91,028 of the 92,884 bytes with values the same, in the same order |
+| `.idata` | 12,904 | 12,924 | the same 507 functions |
+| `.rsrc` | 368,920 | 368,920 | taken from the program |
+
+(An address counts as the same wherever it points.) What is left in `.rdata` are numbers in `drawKeyframes`, `fitCurve`, `setPartNormals`,
+`angleOfVector` and `steerEnemy`; in `.data`, texts in another order or one too many; behind them, rooms between the common variables that
+nothing refers to (the largest 4,096 bytes after `lostText`). `.idata` has 20 bytes more, one more empty entry behind the list of DLLs. Where it comes from is open.
 
 What the layout proved:
 
@@ -115,8 +160,6 @@ What the layout proved:
 - The keys that the options page changes (578f48 on) are common variables, so a C file defines them. `keysChanged` (50d75c),
   `listedPlayers`, `shipTaken` and `shipNames` (503bc8-504234) have values in C files, window's and the net game's.
 - `netLevelName` lies between two variables of `netdlg` and has 33 to 40 bytes, so it is defined there.
-- In `.bss` the compiler orders a C++ file's variables by their names alone. So the order there can test guessed names:
-  at least three of the seven in `netdlg` are not the original ones.
 - 512cd8 is CMainFrame's run-time class, so `mainfrm` begins at 49df60.
 - The game's `messageText` and the one of `direct3d` are two variables, 0x50 and 0x200 bytes.
 
@@ -136,7 +179,7 @@ What the source showed
   sky, courses, lamps), "@Redbook Audio Track", "=New Cinematic Info", "{ Weather" (1 snow, 2 rain, 4 lightning).
 - Mistakes of the original are kept: `readNetPacket` gives Windows the address of its event where the event is meant,
   `moveSquareAlone` tests only x, `isInTriangle` compares with 0x1000 where 0x10000
-  seems meant, `flyShip` passes `hitEnemiesWithShip` an argument too many, `isInPart` compares y and z with x,
+  seems meant, `flyShip` passes `hitEnemiesWithShip` an argument too many and the two maps `fillRectangle`, `isInPart` compares y and z with x,
   `matrixAngles` takes 16383 for radians when something stands upright, `loadSample` reads a sample's bits two bytes too far on, `flySimply` calls
   `distance` with its arguments in the wrong order, `displayDibProc` answers with whatever stands on the stack.
 
@@ -151,7 +194,11 @@ What the code shows:
 
 The assembler
 -------------
-49ffb0-4a95c7, 38,423 bytes, is one file in assembler: `src/hellbender/texmap.asm`. With **MASM 6.11** every byte is the same. It is
+Three files, all theirs to the byte; whether the original had three or one the bytes do not tell. `video.asm` (49fc70-49ff20, 688 bytes: `copyTall` and `showFilmTall`, for a screen of 320x400 without
+DirectDraw) and `joystick.asm` (49ff20-49ffb0, 144 bytes, the game port) are small. No compiler makes their code: `in` and `out` with a
+byte in `ah` ready for the next, `pushad`, `loop`, a value kept in `ebp`, an `add` whose carry is the test.
+
+49ffb0-4a95c7, 38,423 bytes, is `src/hellbender/texmap.asm`. With **MASM 6.11** every byte is the same. It is
 Terminal Velocity's, 32-pixel lines included, taken further:
 
 - A table of reciprocals takes the place of most divisions (`reciprocals`, 0xffffffff / n).
@@ -161,6 +208,11 @@ Terminal Velocity's, 32-pixel lines included, taken further:
 - With Direct3D on, `clearFrame` and `clearWindow` hand over to it.
 - `lineLitMaskedFine`, `lineDepth`, `linePerspective32`, `lineFog32`, `lineSky32` and `lineDepthShaded` are used by nothing.
 
+In the C++ files one function has assembler in it: `setScreenColors` (4047e0, direct3d.cpp), marked there. For the first and the last
+color it writes to the VGA card's ports. The program loads the port with `mov dx, ...` after the value, straight from memory with
+`mov al, ...`; the compiler's `_outp` does not do that. It is the only assembler in the C++ files. The C files have it in
+`fixMul`, `fixDiv` and `mulDiv` (matrix.h), `clipDiv` and `clipMul` (clip.c), `byteTimes` (mod.c) and `facesCamera` (render3d.c).
+
 Names
 -----
 - 126 variables have their original names, from the keys `readIni` (42cc10) uses. `writeIni` agrees on the 80 we could
@@ -168,6 +220,14 @@ Names
 - 18 functions have their original names, from their own error messages: `logicFollowPath`, `heightAtGrid`,
   `enemyPtrToIndex` and so on. Some of those messages were copied from another function without changing the name;
   where a function gives two, we took the one before "unknown logic phase".
+- The order of the variables without a value says something about the names of the rest. The compiler sorts each file's by a hash of the name:
+  `h = h * 4 + (h >> 4) + c`, then `h ^ h >> 16`, of that the last 10 bits (tested with 900 names, all right; in C++ with the name as
+  the linker sees it). `python decomp/tools/varnames.py [FILE]` tells how likely each of our names is the original's, and tests others.
+  Of 520 names 15 are over 80% likely; with the names shuffled 4 are. Most of the 15 are `gameX1`-`gameY2`, `lightX`-`lightZ` and
+  the matrix `s00`-`s22`. In the C++ files few of our names
+  stand out (about 4 of 57 in `options`, 2 of 49 in `window`), so most of them are not the original ones.
+  335 other names for variables in `globals.c` fitted no better than chance (22 good ones, 21 by chance), and no beginning
+  of up to three letters puts the 41 new keys of `options.cpp` in order. So nothing was renamed.
 - Error messages also name the MFC classes `CTRIView`, `CTRIDoc`, `CUIDialog` and `CUIFormView`.
 - `pairs.txt` has the functions it shares with the other games.
 - The developers left text dumps of 18 models in GAME.POD (`MODELS\*.TXT`), and labels in the level files. These are

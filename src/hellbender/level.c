@@ -1,6 +1,6 @@
 #include "game.h"
 
-static int loadingSteps = 0;
+static int loadingSteps;
 void readQuakes();
 
 LEVEL currentLevel;

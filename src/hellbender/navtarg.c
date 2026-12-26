@@ -182,7 +182,7 @@ void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
     up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
     right = right / 2048 / 4 * radarWidth / 2048 + radarWidth / 2 + radarX;
     up = radarHeight / 2 - up / 2048 / 4 * radarHeight / 2048 + radarY;
-    if (radarX <= right && radarX + radarWidth >= right && up >= radarY && radarY + radarHeight >= up && viewTop + 3 <= up &&
+    if (right >= radarX && radarX + radarWidth >= right && up >= radarY && radarY + radarHeight >= up && viewTop + 3 <= up &&
         viewBottom - 3 >= up && viewLeft + 3 <= right && viewRight - 3 >= right) {
         if (y < ship.at.y)
             drawBlip(right, up, 1);
@@ -290,9 +290,9 @@ void drawCompassArrow(int heading)
     at.at.y = 0;
     at.at.z = 0;
     setPlace(&at);
-    heading &= 65535;
     drawModel(compassModel);
     popMatrix();
+    heading &= 65535;
     popWindow3D();
     if (heading > 30720 && heading < 34816) {
         x = radarX + radarWidth / 2;
@@ -394,14 +394,14 @@ void drawGroundMap(void)
     width = textWidth(s);
     left = mapWidth / 2 + mapX + 2;
     top = mapY + 1;
-    fillRectangle(left, top, left + width, top + 7, 0);
+    fillRectangle(left, top, left + width, top + 7, 0, 0);
     drawTextInside(s, left, top + 1, left + width, top + 7, 47);
     sprintf(s, "%3d", x);
     width = textWidth(s);
     left = mapX;
     top = mapHeight / 2 + mapY + 2;
-    bottom = mapHeight / 2 + mapY + 9;
-    fillRectangle(left, top, left + width, bottom, 0);
+    bottom = top + 7;
+    fillRectangle(left, top, left + width, bottom, 0, 0);
     drawTextInside(s, left, top + 1, left + width, bottom, 47);
     drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
 }
@@ -439,32 +439,32 @@ void drawMapBlip(int x, int y, int z, int color, int hollow)
 /* 0 where a cavern is closed, 2 where it goes up to the surface, 1 elsewhere */
 int cavernSquareKind(int x, int z)
 {
-    int n, floor1, floor2, floor3, floor4, ceiling1, ceiling2, ceiling3, ceiling4, bottom, top;
+    int n, floors[4], ceiling1, ceiling2, ceiling3, ceiling4, bottom, top;
 
     x &= 127;
     z &= 127;
-    floor1 = cavernSquares[z][x].floor;
-    floor2 = cavernSquares[z][x + 1 & 127].floor;
-    floor3 = cavernSquares[z + 1 & 127][x + 1 & 127].floor;
-    floor4 = cavernSquares[z + 1 & 127][x].floor;
+    floors[0] = cavernSquares[z][x].floor;
+    floors[1] = cavernSquares[z][x + 1 & 127].floor;
+    floors[2] = cavernSquares[z + 1 & 127][x + 1 & 127].floor;
+    floors[3] = cavernSquares[z + 1 & 127][x].floor;
     ceiling1 = cavernSquares[z][x].ceiling;
     ceiling2 = cavernSquares[z][x + 1 & 127].ceiling;
     ceiling3 = cavernSquares[z + 1 & 127][x + 1 & 127].ceiling;
     ceiling4 = cavernSquares[z + 1 & 127][x].ceiling;
     n = 0;
-    if (ceiling1 > floor1)
+    if (ceiling1 > floors[0])
         n++;
-    if (ceiling2 > floor2)
+    if (ceiling2 > floors[1])
         n++;
-    if (ceiling3 > floor3)
+    if (ceiling3 > floors[2])
         n++;
-    if (ceiling4 > floor4)
+    if (ceiling4 > floors[3])
         n++;
     if (n > 0) {
-        bottom = cavernBoxes[z][x].bottom;
         top = cavernBoxes[z][x].top;
-        if (top >= ceiling1 && top >= ceiling2 && top >= ceiling3 && top >= ceiling4 && bottom <= floor1 && bottom <= floor2 &&
-            bottom <= floor3 && bottom <= floor4)
+        bottom = cavernBoxes[z][x].bottom;
+        if (top >= ceiling1 && top >= ceiling2 && top >= ceiling3 && top >= ceiling4 && bottom <= floors[0] && bottom <= floors[1] &&
+            bottom <= floors[2] && bottom <= floors[3])
             return 0;
         n = 0;
         if (ceiling1 == 0)
@@ -521,7 +521,7 @@ void lookIntoCaverns(void)
     memset(cavernSeen, 0, sizeof cavernSeen);
     if (ship.at.y < 0 || eyeY < 0 || groundHolesSeen)
         exploreCavern(10, 10, x, z);
-    if (!cavernOpen && eyeY >= 0) {
+    if (!cavernOpen && eyeY < 0) {
         cavernHolesSeen = 0;
         groundHolesSeen = 0;
     }
@@ -635,14 +635,14 @@ void drawCavernMap(void)
     width = textWidth(s);
     left = mapWidth / 2 + mapX + 2;
     top = mapY + 1;
-    fillRectangle(left, top, left + width, top + 7, 0);
+    fillRectangle(left, top, left + width, top + 7, 0, 0);
     drawTextInside(s, left, top + 1, left + width, top + 7, 47);
     sprintf(s, "%3d", x);
     width = textWidth(s);
     left = mapX;
     top = mapHeight / 2 + mapY + 2;
-    bottom = mapHeight / 2 + mapY + 9;
-    fillRectangle(left, top, left + width, bottom, 0);
+    bottom = top + 7;
+    fillRectangle(left, top, left + width, bottom, 0, 0);
     drawTextInside(s, left, top + 1, left + width, bottom, 47);
     drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
 }

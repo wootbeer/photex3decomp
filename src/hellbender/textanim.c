@@ -26,6 +26,7 @@ void findAnimatedTextures(void)
 
 void readTextureAnim(char *name)
 {
+    TEXTURENAME t;
     int j, i;
     FILE *f = openFile("data", name, "rt");
 
@@ -40,7 +41,12 @@ void readTextureAnim(char *name)
     }
     fclose(f);
     findAnimatedTextures();
-    loadAnimatedTextures();
+    for (i = 0; i < textureAnimCount; i++)
+        for (j = 0; j < textureAnims[i].count; j++) {
+            strcpy(t.name, textureAnims[i].frames[j]);
+            t.id = 0;
+            setTex(&t);
+        }
 }
 
 void writeTextureAnim(char *name)

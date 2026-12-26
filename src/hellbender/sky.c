@@ -171,11 +171,13 @@ void drawSkySquares(void)
 /* The clouds, seen from below */
 void drawSkyTexture(void)
 {
+    int u;
     FACE face;
     CAMERA camera;
     VEC p;
 
-    skyU = skyU + fixMul(currentLevel.cloudSpeedX, frameTime) & 0xffffff;
+    u = skyU + fixMul(currentLevel.cloudSpeedX, frameTime) & 0xffffff;
+    skyU = u;
     skyV = skyV + fixMul(currentLevel.cloudSpeedZ, frameTime) & 0xffffff;
     if (!direct3DActive && textureResolution) {
         if (cavernHoles || groundHoles)
@@ -486,11 +488,11 @@ void drawSomeStars(void)
     int i, x, y, z, vx, vy, vz;
     VEC *p;
 
-    p = stars;
     relockFrame();
     viewX = 0;
     viewY = 0;
     viewZ = 0;
+    p = stars;
     for (i = 0; i < 1000; i++) {
         x = p->x - viewX;
         y = p->y - viewY;
@@ -513,16 +515,16 @@ void drawSomeStars(void)
 void drawAllStars(void)
 {
     VEC *p;
-    int vy, i, x, y, z, vx, vz, oldX, oldY, oldZ;
+    int vy, i, x, y, vx, vz, oldX, oldY, oldZ, z;
 
     relockFrame();
     oldX = viewX;
     oldY = viewY;
     oldZ = viewZ;
     viewX = 0;
+    viewY = 0;
     viewZ = 0;
     p = stars;
-    viewY = 0;
     for (i = 0; i < 2000; i++) {
         x = p->x - viewX;
         y = p->y - viewY;

@@ -194,7 +194,7 @@ float vectorBetween(VEC *from, VEC *to, FVEC *v)
     v->x = DELTA(to->x, from->x);
     v->y = DELTA(to->y, from->y);
     v->z = DELTA(to->z, from->z);
-    return sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    return sqrt(v->x * v->x + v->z * v->z);
 }
 
 /* Aims an enemy at a place */
@@ -443,41 +443,43 @@ void describeLogic(int logic, char *s)
     }
 }
 
-int sub_492f40(void)
+int noAnswer1(void)
 {
     return 0;
 }
 
-int sub_492f50(void)
+int noAnswer2(void)
 {
     return 0;
 }
 
-void sub_492f60(void)
+void emptySteering(void)
 {
 }
 
 /* How an enemy and the player are to each other: one of APART to PREY_AHEAD */
 int compareWays(ENEMY *e)
 {
-    int same, seen, sees;
+    int same, seen, sees, how;
 
     same = fliesAsPlayer(e);
     seen = playerSees(e);
     sees = enemySees(e);
     if (seen == 1 && sees == 1)
-        return HEAD_ON;
-    if (same && sees == 1)
-        return BEHIND_PREY;
-    if (same && seen == 1)
-        return PREY_BEHIND;
-    if (sees == -2)
-        return PREY_IS_BEHIND;
-    if (sees == 2)
-        return PREY_AHEAD;
-    if (!same && seen != 1 && sees != 1)
-        return CROSSING;
-    return APART;
+        how = HEAD_ON;
+    else if (same && sees == 1)
+        how = BEHIND_PREY;
+    else if (same && seen == 1)
+        how = PREY_BEHIND;
+    else if (sees == -2)
+        how = PREY_IS_BEHIND;
+    else if (sees == 2)
+        how = PREY_AHEAD;
+    else if (!same && seen != 1 && sees != 1)
+        how = CROSSING;
+    else
+        how = APART;
+    return how;
 }
 
 void hitPreyNear(VEC *at, int range, int damage)
@@ -494,7 +496,7 @@ void keepApart(ENEMY *e)
 
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];
-        if (p->alive)
+        if (enemies[i].alive)
             switch (enemyTypes[p->type].logic) {
             case 7:
             case 38:
@@ -540,10 +542,10 @@ void flySimply(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
     sinA = sine(e->pitch);
     cosA = cosine(e->pitch);
     sinB = sine(e->bank);
-    sinC = sine(e->heading);
     cosB = cosine(e->bank);
-    aheadX = fixMul(sinC, cosA);
+    sinC = sine(e->heading);
     cosC = cosine(e->heading);
+    aheadX = fixMul(sinC, cosA);
     aheadY = -sinA;
     aheadZ = fixMul(cosC, cosA);
     dp = e->aim.x - e->pitch;
@@ -572,10 +574,8 @@ void flySimply(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
 /* Goes to a place that is fixed to the player's ship. Returns 1 when it is there */
 int keepPlace(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
 {
-    FVEC v;
+    FVEC v, d;
     VEC p;
-    float x, z;
-    double y;
     int turn, speed, there;
 
     turn = t->rotationSpeed;
@@ -584,12 +584,11 @@ int keepPlace(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
     p.x += prey.at.x;
     p.y += prey.at.y;
     p.z += prey.at.z;
-    x = DELTA(p.x, e->at.x);
-    z = DELTA(p.z, e->at.z);
-    *range = sqrt(x * x + z * z);
-    e->aim.z = atan2(x, z) * 32768.0 / PI;
-    y = DELTA(p.y, e->at.y);
-    e->aim.x = -atan2(y, *range) * 32768.0 / PI;
+    d.x = DELTA(p.x, e->at.x);
+    d.z = DELTA(p.z, e->at.z);
+    *range = sqrt(d.x * d.x + d.z * d.z);
+    e->aim.z = atan2(d.x, d.z) * 32768.0 / PI;
+    e->aim.x = -atan2(DELTA(p.y, e->at.y), *range) * 32768.0 / PI;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -602,8 +601,8 @@ int keepPlace(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
         there = 1;
         turn = 0;
         e->aim.x = prey.pitch;
-        speed = speedForward;
         e->aim.y = prey.bank;
+        speed = speedForward;
         e->aim.z = prey.heading;
     } else {
         there = 0;
@@ -765,22 +764,17 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 }
 
 /* Does an enemy with this logic look out for the ground? */
-int looksAhead(ENEMYTYPE *t)
-{
-    if (t->logic == 60 || t->logic == 43 || t->logic == 44 || t->logic == 61 || t->logic == 59 || t->logic == 50)
-        return 0;
-    return 1;
-}
+
 
 /* Turns and pushes an enemy to a place, as something that has weight. world is used before it has a value */
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
 {
-    FVEC at, going, angle, rate, push, twist, d, v, world, thrust, wish, wrong, change, next;
-    float step, most, range, flat, r, c, s, wishPitchMost, wishHeadingMost, power, low, high, y;
+    FVEC change, acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
+    float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, low, high, y;
     int near2, how, height;
     VEC ahead;
 
-    step = frameTime / 65536.0;
+    step = fixToFloat(frameTime);
     power = 524288;
     keepApart(e);
     at.x = e->at.x;
@@ -798,12 +792,17 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     push = vectorToFloats(&e->push);
     twist = vectorToFloats(&e->twist);
     twist = scaleVector(&twist, PI / 32768 * 10);
-    most = 0.5236f + (turn * RADIANS - 0.5236f) * 1.0f;
+    most = turn * RADIANS;
+    most = 0.5236f + (most - 0.5236f) * 1.0f;
     d.x = DELTA(to->x, e->at.x);
     d.y = DELTA(to->y, e->at.y);
     d.z = DELTA(to->z, e->at.z);
     range = vectorLength(&d);
-    if (looksAhead(t)) {
+    if (t->logic == 60 || t->logic == 43 || t->logic == 44 || t->logic == 61 || t->logic == 59 || t->logic == 50)
+        how = 0;
+    else
+        how = 1;
+    if (how) {
         ahead.x = e->at.x + step * world.x;
         ahead.y = e->at.y + step * world.y;
         ahead.z = e->at.z + step * world.z;
@@ -844,32 +843,32 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
         near2 = 0;
     how = near2 ? 1 : 2;
     if (how == 1) {
-        wish.z = 0;
-        wish.y = angleOfVector(d.x, d.z);
-        wish.x = -angleOfVector(d.y, flat);
+        wishBank = 0;
+        wishHeading = angleOfVector(d.x, d.z);
+        wishPitch = -angleOfVector(d.y, flat);
         if (mode == ON_SPOT || mode == AIM_BACKWARDS) {
             aimAhead(e, t);
-            wish.x = e->gunTurn.x * RADIANS;
-            wish.y = e->gunTurn.z * RADIANS;
+            wishHeading = e->gunTurn.z * RADIANS;
+            wishPitch = e->gunTurn.x * RADIANS;
         }
         wishPitchMost = most;
         wishHeadingMost = most;
     }
     if (how == 2) {
-        wish.z = -angleOfVector(v.x, fabs(v.y));
-        wish.y = angleOfVector(d.x, d.z);
-        wish.x = -angleOfVector(d.y, flat);
+        wishBank = -angleOfVector(v.x, fabs(v.y));
+        wishHeading = angleOfVector(d.x, d.z);
+        wishPitch = -angleOfVector(d.y, flat);
         if (mode == ON_SPOT || mode == AIM_BACKWARDS) {
             aimAhead(e, t);
-            wish.x = e->gunTurn.x * RADIANS;
-            wish.y = e->gunTurn.z * RADIANS;
+            wishHeading = e->gunTurn.z * RADIANS;
+            wishPitch = e->gunTurn.x * RADIANS;
         }
         wishPitchMost = -(most * c);
         wishHeadingMost = s * most;
     }
-    wrong.x = (wish.x - angle.x) * 4.0;
-    wrong.y = angleDifference(wish.y, angle.y) * 4.0;
-    wrong.z = angleDifference(wish.z, angle.z) * 5.0;
+    wrong.x = (wishPitch - angle.x) * 4.0;
+    wrong.y = angleDifference(wishHeading, angle.y) * 4.0;
+    wrong.z = angleDifference(wishBank, angle.z) * 5.0;
     wrong.x += rate.x * -2.5;
     wrong.y += rate.y * -2.5;
     wrong.z -= rate.z * 2.5;
@@ -889,16 +888,11 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     }
     wrong = addVectors(&twist, &wrong);
     change = copyVector(&wrong);
-    next.x = change.x * step + rate.x;
-    next.y = change.y * step + rate.y;
-    next.z = change.z * step + rate.z;
-    rate = next;
-    angle.x = rate.x * step + angle.x;
-    angle.y = rate.y * step + angle.y;
-    angle.z = rate.z * step + angle.z;
-    angle.x = normalAngle(angle.x);
-    angle.y = normalAngle(angle.y);
-    angle.z = normalAngle(angle.z);
+    spin = moveVectorBy(&rate, &change, step);
+    next = moveVectorBy(&angle, &spin, step);
+    angle.x = normalAngle(next.x);
+    angle.y = normalAngle(next.y);
+    angle.z = normalAngle(next.z);
     thrust = scaleVector(&thrust, 0);
     if (mode == BACKWARDS || mode == AIM_BACKWARDS) {
         if (speed > 0)
@@ -913,24 +907,22 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     thrust.x += going.x * -0.1;
     thrust.y += going.y * -0.1;
     thrust = addVectors(&push, &thrust);
-    change = copyVector(&thrust);
-    next.x = change.x * step + going.x;
-    next.y = change.y * step + going.y;
-    next.z = change.z * step + going.z;
-    going = next;
+    acceleration = copyVector(&thrust);
+    going = moveVectorBy(&going, &acceleration, step);
     world = vectorFromEnemy(e, &going);
-    e->at.x = world.x * step + at.x;
-    e->at.y = world.y * step + at.y;
-    e->at.z = world.z * step + at.z;
+    next = moveVectorBy(&at, &world, step);
+    e->at.x = next.x;
+    e->at.y = next.y;
+    e->at.z = next.z;
     e->velocity.x = going.x;
     e->velocity.y = going.y;
     e->velocity.z = going.z;
     e->bank = angle.z * 32768.0 / PI;
     e->pitch = angle.x * 32768.0 / PI;
     e->heading = angle.y * 32768.0 / PI;
-    e->spinRate.x = rate.z * 32768.0 / PI;
-    e->spinRate.y = rate.x * 32768.0 / PI;
-    e->spinRate.z = rate.y * 32768.0 / PI;
+    e->spinRate.x = spin.z * 32768.0 / PI;
+    e->spinRate.y = spin.x * 32768.0 / PI;
+    e->spinRate.z = spin.y * 32768.0 / PI;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -947,10 +939,17 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     y = e->at.y;
     if (y < low && y > high)
         e->at.y = (low + high) * 0.5f;
-    else if (y < low)
-        e->at.y = low < high ? low : (low + high) * 0.5f;
-    else if (y > high)
-        e->at.y = high > low ? high : (low + high) * 0.5f;
+    else if (y < low) {
+        if (low < high)
+            e->at.y = low;
+        else
+            e->at.y = (low + high) * 0.5f;
+    } else if (y > high) {
+        if (high > low)
+            e->at.y = high;
+        else
+            e->at.y = (low + high) * 0.5f;
+    }
     clearPush(e);
 }
 
@@ -977,6 +976,7 @@ int isTooClose(ENEMY *e, ENEMYTYPE *t, int turn)
 void logicPursue(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
+    FVEC offset;
     int turn, speed, mode;
     float strength = 1;
 
@@ -992,13 +992,11 @@ void logicPursue(ENEMY *e, ENEMYTYPE *t)
     turn = t->rotationSpeed;
     speed = t->thrustSpeed;
     if (t->fireStrength <= 16) {
-        FVEC offset, v;
-
         offset.x = 0;
         offset.y = 0;
         offset.z = (t->fireStrength - 1) << 19;
-        v = vectorFromBody(&prey, &offset);
-        to = vectorToInt(&v);
+        offset = vectorFromBody(&prey, &offset);
+        to = vectorToInt(&offset);
         to.x += prey.at.x;
         to.y += prey.at.y;
         to.z += prey.at.z;
@@ -1072,12 +1070,12 @@ void moveEnemyMines(void)
                 newExplosion(&shape.at, 100000, 1, 1);
             p->time += frameTime;
             if (p->time > p->lifeTime) {
-                VEC at;
+                BODY at;
 
-                at.x = p->at.x;
-                at.y = p->at.y;
-                at.z = p->at.z;
-                newExplosion(&at, 100000, 1, 1);
+                at.at.x = p->at.x;
+                at.at.y = p->at.y;
+                at.at.z = p->at.z;
+                newExplosion(&at.at, 100000, 1, 1);
                 p->used = 0;
                 p->lifeTime = 0;
             }
@@ -1172,10 +1170,10 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
             e->state = PURSUE;
         break;
     case RETREAT:
-        speed *= 2;
         to.x = prey.at.x;
         to.y = prey.at.y;
         to.z = prey.at.z;
+        speed *= 2;
         strength = 1;
         mode = AWAY;
         turn /= 2;
@@ -1183,10 +1181,10 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
             e->state = ATTACK;
         break;
     case AVOID:
-        speed *= 2;
         to.x = prey.at.x;
         to.y = prey.at.y;
         to.z = prey.at.z;
+        speed *= 2;
         strength = 1;
         mode = AWAY;
         turn /= 2;
@@ -1292,8 +1290,8 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
     case RETREAT:
         if (speedForward * 2 > speed)
             speed = speedForward * 2;
-        mode = AWAY;
         turn /= 8;
+        mode = AWAY;
         if (t->attackDistance << 16 < e->preyDistance)
             e->state = ATTACK;
         break;
@@ -1309,26 +1307,26 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
             e->state = ATTACK;
         break;
     case LEFT:
-        e->flyTo.x = prey.at.x - fixMul(cosine(prey.heading), 0x100000);
+        e->flyTo.x = prey.at.x - fixMul(0x100000, cosine(prey.heading));
         e->flyTo.y = prey.at.y;
-        e->flyTo.z = prey.at.z + fixMul(sine(prey.heading), 0x100000);
+        e->flyTo.z = prey.at.z + fixMul(0x100000, sine(prey.heading));
         mode = TO;
         e->state = FLY_TO;
         e->last = FAR_AWAY;
         break;
     case RIGHT:
-        e->flyTo.x = prey.at.x + fixMul(cosine(prey.heading), 0x100000);
+        e->flyTo.x = prey.at.x + fixMul(0x100000, cosine(prey.heading));
         e->flyTo.y = prey.at.y;
-        e->flyTo.z = prey.at.z - fixMul(sine(prey.heading), 0x100000);
+        e->flyTo.z = prey.at.z - fixMul(0x100000, sine(prey.heading));
         mode = TO;
         e->state = FLY_TO;
         e->last = FAR_AWAY;
         break;
     case LOOP:
-        mode = TO;
         e->flyTo.x = prey.at.x;
         e->flyTo.y = prey.at.y + 0x100000;
         e->flyTo.z = prey.at.z;
+        mode = TO;
         e->state = FLY_TO;
         e->last = FAR_AWAY;
         break;
@@ -1464,20 +1462,19 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
     }
     if (e->state == 0) {
         clearPush(e);
-        e->flyTo.x = e->at.x;
-        e->flyTo.y = e->at.y;
-        e->flyTo.z = e->at.z;
         e->state = GUARD;
         e->preyDistance = FAR_AWAY;
         e->last = GUARD;
+        e->flyTo.x = e->at.x;
+        e->flyTo.y = e->at.y;
+        e->flyTo.z = e->at.z;
     }
-    homeX = e->flyTo.x;
-    homeZ = e->flyTo.z;
-    speed = t->thrustSpeed;
     turn = t->rotationSpeed;
-    homeZ = e->flyTo.z;
+    speed = t->thrustSpeed;
     range = t->attackDistance << 16;
+    homeX = e->flyTo.x;
     x = DELTA(homeX, e->at.x);
+    homeZ = e->flyTo.z;
     z = DELTA(homeZ, e->at.z);
     d = sqrt(x * x + z * z);
     if (range < d)
@@ -1581,10 +1578,10 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
     }
     if (e->state == 0) {
         clearPush(e);
-        e->flyTo.x = e->at.x;
         e->state = GUARD;
         e->preyDistance = FAR_AWAY;
         e->last = GUARD;
+        e->flyTo.x = e->at.x;
         e->at.y = (ceilingHeight(e->at.z, e->at.x, e->at.y) + heightBelow(e->at.z, e->at.x, e->at.y)) / 2;
         e->flyTo.y = e->at.y;
         switch (e->hash) {
@@ -1600,12 +1597,12 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
         }
         e->flyTo.z = e->at.z;
     }
-    homeX = e->flyTo.x;
-    homeZ = e->flyTo.z;
-    speed = t->thrustSpeed;
     turn = t->rotationSpeed;
+    speed = t->thrustSpeed;
     range = t->attackDistance << 16;
+    homeX = e->flyTo.x;
     x = DELTA(homeX, e->at.x);
+    homeZ = e->flyTo.z;
     z = DELTA(homeZ, e->at.z);
     d = sqrt(x * x + z * z);
     if (range < d)
@@ -1887,9 +1884,9 @@ int wayPastBox(int x, int z)
 
     x &= 127;
     z &= 127;
+    floors[0] = cavernSquares[z][x].floor;
     x2 = x + 1 & 127;
     z2 = z + 1 & 127;
-    floors[0] = cavernSquares[z][x].floor;
     floors[1] = cavernSquares[z][x2].floor;
     floors[2] = cavernSquares[z2][x2].floor;
     floors[3] = cavernSquares[z2][x].floor;
@@ -1907,8 +1904,8 @@ int wayPastBox(int x, int z)
     if (ceilings[3] - floors[3] > 0x500)
         n++;
     if (n > 1) {
-        bottom = cavernBoxes[z][x].bottom;
         top = cavernBoxes[z][x].top;
+        bottom = cavernBoxes[z][x].bottom;
         if (top == bottom)
             return -1;
         n = 0;
@@ -1943,12 +1940,12 @@ int highestCorner(int *x, int *z)
     int n, i, d, most = 0, same = 0, ceilings[4], floors[4], xs[4], zs[4];
 
     xs[0] = *x & 127;
-    xs[1] = *x + 1 & 127;
-    xs[2] = *x + 1 & 127;
-    xs[3] = *x & 127;
     zs[0] = *z & 127;
+    xs[1] = *x + 1 & 127;
     zs[1] = *z & 127;
+    xs[2] = *x + 1 & 127;
     zs[2] = *z + 1 & 127;
+    xs[3] = *x & 127;
     zs[3] = *z + 1 & 127;
     floors[0] = cavernSquares[zs[0]][xs[0]].floor;
     floors[1] = cavernSquares[zs[1]][xs[1]].floor;
@@ -1974,7 +1971,9 @@ int highestCorner(int *x, int *z)
     *z = zs[n];
     if (same == 4)
         return -2;
-    return cavernBoxes[*z][*x].top - cavernBoxes[*z][*x].bottom ? 1 : -1;
+    i = cavernBoxes[*z][*x].bottom;
+    d = cavernBoxes[*z][*x].top;
+    return d - i ? 1 : -1;
 }
 
 void resetCavernHunt(void)
@@ -2007,7 +2006,7 @@ void markCavernBoxes(void)
    player is filled from the square on; squares with a mark up to least are closed */
 int findCavernWay(int x, int z, int n, int least)
 {
-    int left, top, i, j, k, changed, startX, startZ, across, down, toX, toZ, way;
+    int left, top, i, j, k, changed, startX, across, down, toX, toZ, way, startZ;
 
     if (invisibleTime)
         return 0;
@@ -2025,16 +2024,20 @@ int findCavernWay(int x, int z, int n, int least)
     left = toX - 10 & 127;
     top = toZ - 10 & 127;
     x = x - left & 127;
-    toX = toX - left & 127;
     z = z - top & 127;
+    toX = toX - left & 127;
     toZ = toZ - top & 127;
     memset(cavernWayField, 0, sizeof(cavernWayField));
     cavernWayField[z][x] = 1;
     k = huntOffsetX[huntTry];
-    if (cavernMarks[toZ + top & 127][toX + k + left & 127] > least)
-        toX += k;
-    else if (cavernMarks[toZ + top & 127][toX - k * 2 + left & 127] > least)
-        toX -= k * 2;
+    i = toX + k;
+    if (cavernMarks[toZ + top & 127][left + i & 127] > least)
+        toX = i;
+    else {
+        i = toX - k * 2;
+        if (cavernMarks[toZ + top & 127][left + i & 127] > least)
+            toX = i;
+    }
     k = huntOffsetZ[huntTry];
     if (cavernMarks[toZ + top + k & 127][toX + left & 127] > least)
         toZ += k;
@@ -2241,7 +2244,10 @@ void logicCavernHunt(ENEMY *e, ENEMYTYPE *t)
         } else {
             x = computeGridX(e->at.x);
             z = computeGridZ(e->at.z);
-            way = findCavernWay(x, z, e->hash, t->logic != 61 ? 3 : 4);
+            if (t->logic != 61)
+                way = findCavernWay(x, z, e->hash, 3);
+            else
+                way = findCavernWay(x, z, e->hash, 4);
             if (!way) {
                 e->velocity.x = 0;
                 e->velocity.y = 0;
@@ -2287,7 +2293,7 @@ void tryCavernHunt(ENEMY *e, ENEMYTYPE *t)
 /* "SSD": the same on the floor */
 void logicFloorHunt(ENEMY *e, ENEMYTYPE *t)
 {
-    sub_424e90(e, t);
+    logicHunt(e, t);
     e->pitch = 0;
     e->spinRate.y = 0;
     e->bank = 0;
@@ -2301,7 +2307,7 @@ void logicFloorHunt(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void sub_499e70(void)
+void emptyHunt(void)
 {
 }
 
@@ -2314,7 +2320,7 @@ void turnAndShoot(ENEMY *e, ENEMYTYPE *t)
     enemyShootsInTime(e, t, 0);
 }
 
-void sub_499eb0(ENEMY *e, ENEMYTYPE *t)
+void logicPathFollow(ENEMY *e, ENEMYTYPE *t)
 {
 }
 

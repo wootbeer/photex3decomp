@@ -40,6 +40,7 @@ void popMatrix(void);
 void drawAllStars(void);
 void drawModel(int *model);
 
+int joiningGame = 1;
 /* Turns and moves of the ship that the buttons of an earlier dialog made. Only the button's constructor sets them now */
 int shipX = 0, shipY = 0, shipZ = 0, shipPitch = 0, shipBank = 0, shipHeading = 0;
 int turnsUp = 0, turnsDown = 0, turnsLeft = 0, turnsRight = 0, banksLeft = 0, banksRight = 0, zoomsOut = 0, zoomsIn = 0, shipTurns = 0;
@@ -284,11 +285,22 @@ void switchTurning()
     shipTurns = 1 - shipTurns;
 }
 
+/* The one of matrix.h, which is for the C files */
+__inline int fixMul(int a, int b)
+{
+    __asm {
+        mov eax, a
+        mov edx, b
+        imul edx
+        shrd eax, edx, 16
+    }
+}
+
 void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
 {
     RECT rect;
     CDC unused, *dc = CDC::FromHandle(item->hDC);
-    int size, depth, place[4], shownWidth, shownHeight, height;
+    int place[4], shownWidth, shownHeight, height;
     BOX box;
     CPalette *before;
     int now, width;
@@ -309,9 +321,8 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     setCameraMatrix(0, 0, 0);
     box = computeModelSize(playerModels[chosenShip]);
     eyeX = 0;
-    depth = 98304;
-    size = -box.size;
-    eyeZ = (int)((__int64)size * depth >> 16);
+    eyeY = 0;
+    eyeZ = fixMul(-box.size, 98304);
     place[1] = 0;
     place[2] = 0;
     place[3] = 0;
@@ -413,7 +424,7 @@ BOOL CWaitingDialog::OnInitDialog()
     char line[40];
 
     CUIDialog::OnInitDialog();
-    ::SetTimer(m_hWnd, TIMER_GATHER, 2000, 0);
+    SetTimer(TIMER_GATHER, 2000, 0);
     listedPlayers = 0;
     joinedGame->EnumPlayers(session.dwSession, listPlayers, &list, 0);
     wsprintf(line, "Waiting for %d players", playersWanted);
@@ -432,8 +443,8 @@ void CWaitingDialog::OnTimer(UINT id)
         list.ResetContent();
         listedPlayers = 0;
         joinedGame->EnumPlayers(session.dwSession, listPlayers, &list, 0);
-        if (playersWanted == listedPlayers) {
-            ::KillTimer(m_hWnd, TIMER_GATHER);
+        if (listedPlayers == playersWanted) {
+            KillTimer(TIMER_GATHER);
             EndDialog(IDOK);
         }
     }
@@ -515,8 +526,8 @@ void CShipDialog::OnTimer(UINT id)
         measureFrameTime();
         playerCount = listedPlayers;
         if (netState == 2) {
-            ::KillTimer(m_hWnd, TIMER_SHIPS);
-            ::KillTimer(m_hWnd, TIMER_DRAW);
+            KillTimer(TIMER_SHIPS);
+            KillTimer(TIMER_DRAW);
             wsprintf(line, "Game cancelled by the host");
             ::MessageBox(::window, line, programName, MB_ICONEXCLAMATION | MB_SYSTEMMODAL);
             OnCancel();
@@ -550,21 +561,21 @@ void CShipDialog::OnTimer(UINT id)
             if (different != -1) {
                 CString text;
 
-                ::KillTimer(m_hWnd, TIMER_SHIPS);
-                ::KillTimer(m_hWnd, TIMER_DRAW);
+                KillTimer(TIMER_SHIPS);
+                KillTimer(TIMER_DRAW);
                 text.LoadString(3002);
                 ::MessageBox(::window, text, programName, MB_ICONEXCLAMATION);
                 OnCancel();
                 return;
             }
-            ::KillTimer(m_hWnd, TIMER_SHIPS);
-            ::KillTimer(m_hWnd, TIMER_DRAW);
+            KillTimer(TIMER_SHIPS);
+            KillTimer(TIMER_DRAW);
             EndDialog(1);
         }
         return;
     }
     if (id == TIMER_DRAW && ship.turning)
-        ::InvalidateRect(ship.m_hWnd, 0, FALSE);
+        ship.InvalidateRect(0, FALSE);
     CUIDialog::OnTimer(id);
 }
 
@@ -581,8 +592,8 @@ BOOL CShipDialog::OnInitDialog()
         players[i].number = -1;
     chosenShip = 0;
     ship.setTurning(1);
-    ::SetTimer(m_hWnd, TIMER_DRAW, 10, 0);
-    ::SetTimer(m_hWnd, TIMER_SHIPS, 100, 0);
+    SetTimer(TIMER_DRAW, 10, 0);
+    SetTimer(TIMER_SHIPS, 100, 0);
     shield = 65536;
     button2.SetCheck(1);
     return 1;
@@ -658,8 +669,8 @@ void CShipDialog::OnCancel()
 {
     int message;
 
-    ::KillTimer(m_hWnd, TIMER_DRAW);
-    ::KillTimer(m_hWnd, TIMER_SHIPS);
+    KillTimer(TIMER_DRAW);
+    KillTimer(TIMER_SHIPS);
     if (!joiningGame) {
         message = MESSAGE_CANCELLED;
         sendToAll(&message);
@@ -1062,7 +1073,7 @@ BOOL CNetGameDialog::OnInitDialog()
         button = GetDlgItem(6313);
         button->EnableWindow(0);
     }
-    ::SetTimer(m_hWnd, TIMER_SESSIONS, 3000, 0);
+    SetTimer(TIMER_SESSIONS, 3000, 0);
     if (joiningGame) {
         join.SetCheck(1);
         OnJoin();
@@ -1075,7 +1086,7 @@ BOOL CNetGameDialog::OnInitDialog()
 
 void CNetGameDialog::OnBack()
 {
-    ::KillTimer(m_hWnd, TIMER_SESSIONS);
+    KillTimer(TIMER_SESSIONS);
     joinedGame->Release();
     joinedGame = 0;
     EndDialog(-1);
@@ -1125,7 +1136,7 @@ void CNetGameDialog::OnStart()
             createOwnPlayer(&ownId, callsign, netGameName);
             addNetPlayer(ownId, callsign, netGameName);
             strncpy(netLevelName, session.szSessionName, 32);
-            ::KillTimer(m_hWnd, TIMER_SESSIONS);
+            KillTimer(TIMER_SESSIONS);
             EndDialog(1);
         } else
             ::MessageBox(::window, "Connection failed", programName, MB_ICONEXCLAMATION);
@@ -1134,7 +1145,7 @@ void CNetGameDialog::OnStart()
 
 void CNetGameDialog::OnCancel()
 {
-    ::KillTimer(m_hWnd, TIMER_SESSIONS);
+    KillTimer(TIMER_SESSIONS);
     joinedGame->Release();
     joinedGame = 0;
     EndDialog(0);
@@ -1150,7 +1161,8 @@ void CNetGameDialog::OnTimer(UINT id)
 
     if (id == TIMER_SESSIONS) {
         if (!joiningGame) {
-            GetDlgItem(6313)->EnableWindow(1);
+            button = GetDlgItem(6313);
+            button->EnableWindow(1);
             return;
         }
         sessionCount = 0;
@@ -1165,14 +1177,16 @@ void CNetGameDialog::OnTimer(UINT id)
             for (i = 0; i < sessionCount; i++)
                 list->AddString(sessions[i].szSessionName);
             if (sessionCount == 1) {
-                GetDlgItem(6313)->EnableWindow(1);
+                button = GetDlgItem(6313);
+                button->EnableWindow(1);
                 list->SetCurSel(0);
             } else {
                 if (chosen == -1)
                     list->SetCurSel(0);
                 else
                     list->SetCurSel(chosen);
-                GetDlgItem(6313)->EnableWindow(1);
+                button = GetDlgItem(6313);
+                button->EnableWindow(1);
             }
         } else {
             list = (CListBox *)GetDlgItem(6311);
@@ -1217,7 +1231,7 @@ BOOL CGatherDialog::OnInitDialog()
 
     CUIDialog::OnInitDialog();
     start.EnableWindow(0);
-    ::SetTimer(m_hWnd, TIMER_GATHER, 1000, 0);
+    SetTimer(TIMER_GATHER, 1000, 0);
     listedPlayers = 0;
     joinedGame->EnumPlayers(session.dwSession, listPlayers, &list, 0);
     wsprintf(title, "Gathering Players - %s", session.szSessionName);
@@ -1279,8 +1293,8 @@ void CGatherDialog::OnTimer(UINT id)
             }
             strncpy(playerTexts[packetFrom], receivedData + 4, 41);
         }
-        text = chatText;
         typed.GetWindowText(chatText, 255);
+        text = chatText;
         over = strlen(chatText) - 39;
         if (over > 0) {
             text = chatText + over;
@@ -1302,7 +1316,7 @@ void CGatherDialog::OnTimer(UINT id)
 
 void CGatherDialog::OnBack()
 {
-    ::KillTimer(m_hWnd, TIMER_GATHER);
+    KillTimer(TIMER_GATHER);
     if (!joiningGame) {
         endPacket1[0] = 0;
         endPacket1[1] = 'B';
@@ -1320,7 +1334,7 @@ void CGatherDialog::OnBack()
 
 void CGatherDialog::OnCancel()
 {
-    ::KillTimer(m_hWnd, TIMER_GATHER);
+    KillTimer(TIMER_GATHER);
     if (!joiningGame) {
         endPacket2[0] = 0;
         endPacket2[1] = 'B';
@@ -1357,7 +1371,7 @@ void CGatherDialog::OnStart()
         sendToAll(&message);
         joinedGame->EnableNewPlayers(0);
     }
-    ::KillTimer(m_hWnd, TIMER_GATHER);
+    KillTimer(TIMER_GATHER);
     EndDialog(1);
 }
 

@@ -15,11 +15,13 @@ SECTION tunnelSections[90];
 /* The direction a wall faces */
 VEC wallNormal(VEC *a, VEC *b, VEC *c)
 {
-    float ax, az, bx, by, ay, z, length, x, bz, y;
+    int tmp;
+    float ax, ay, az, bx, by, bz, x, y, z, length;
     VEC out;
 
+    tmp = b->x - a->x;
+    ax = tmp;
     ay = b->y - a->y;
-    ax = b->x - a->x;
     az = b->z - a->z;
     bx = c->x - b->x;
     by = c->y - b->y;
@@ -42,6 +44,7 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 /* Works out the shape of a section */
 void computeTunnelSectionPoints(SECTION *s)
 {
+    int tmp;
     int i, j, first, angle, step, c, d, x, y;
 
     first = s->startAngle1;
@@ -59,7 +62,8 @@ void computeTunnelSectionPoints(SECTION *s)
         angle += step;
     }
     angle = 0;
-    step = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
+    tmp = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
+    step = tmp;
     first = s->startAngle2;
     for (i = 0; i < s->sideCount - s->wedge; i++) {
         d = sine(angle + first);
@@ -94,6 +98,10 @@ void computeTunnelSectionPoints(SECTION *s)
         s->normal2[i] = wallNormal(&s->outer[j], &s->outer[i], &s->corners[i]);
         s->distance2[i] = s->normal2[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
     }
+}
+
+void initTunnel(void)
+{
 }
 
 void killTunnel(void)
@@ -2233,7 +2241,7 @@ int touchesTunnel(VEC *p, int damage)
 /* Draws the end of a tunnel */
 void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
 {
-    int i, face[22];
+    int i, i2, face[22];
     SCALE scale;
     SECTION *p = &sections[n];
 
@@ -2246,8 +2254,8 @@ void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
     face[4] = 0;
     face[5] = 0;
     face[1] = p->sideCount;
-    for (i = 0; i < p->sideCount; i++)
-        face[6 + i] = 100 + i;
+    for (i2 = 0; i2 < p->sideCount; i2++)
+        face[6 + i2] = 100 + i2;
     flatFace(face);
 }
 

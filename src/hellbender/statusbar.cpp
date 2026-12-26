@@ -16,7 +16,8 @@ BOOL CTRIStatusBar::Create(CWnd *parent, DWORD style, UINT id)
     CRect rect;
 
     m_dwStyle = style;
-    style = (style & 0xffff0000) | (CCS_NOPARENTALIGN | CCS_NOMOVEY | CCS_NODIVIDER | CCS_NORESIZE);
+    style &= 0xffff0000;
+    style |= CCS_NOPARENTALIGN | CCS_NOMOVEY | CCS_NODIVIDER | CCS_NORESIZE;
     if (parent->GetStyle() & WS_THICKFRAME)
         style |= SBARS_SIZEGRIP;
     if (style & 0x800)

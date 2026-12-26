@@ -23,7 +23,7 @@ void loadNav(char *name)
 {
     float roll;
     char s[256];
-    int i, hasEnd, j, n;
+    int i, hasEnd, j, n, height;
     FILE *f;
 
     f = openFile("data", name, "rt");
@@ -60,9 +60,9 @@ void loadNav(char *name)
         } else
             strcpy(goals[i].nearSound, "null");
         goals[i].done = 0;
-        n = heightBelow(goals[i].at.z, goals[i].at.x, goals[i].at.y);
-        if (goals[i].at.y < n)
-            goals[i].at.y = n;
+        height = heightBelow(goals[i].at.z, goals[i].at.x, goals[i].at.y);
+        if (goals[i].at.y < height)
+            goals[i].at.y = height;
         fgets(s, 256, f);
         strncpy(goals[i].name, s, 79);
         n = strlen(goals[i].name);
@@ -478,8 +478,8 @@ void processNav(void)
     }
     if (keys[keyBeacon] && !typingMessage) {
         keys[keyBeacon] = 0;
-        oldest = 0xffffffff;
         n = goalCount;
+        oldest = 0xffffffff;
         if (countBeacons() >= 10)
             for (j = 0; j < goalCount; j++)
                 if (goals[j].kind == 11 && goals[j].goal.count < oldest) {
@@ -574,11 +574,15 @@ void processNav(void)
         hereY = goals[currentGoal].at.y;
         under = hereY >= 0 ? 0 : 2;
         for (j = 0; j < goalCount; j++)
-            if (goals[j].kind == 11 && (goals[j].at.y >= 0 ? 0 : 2) == under
-                && abs(DELTA(goals[j].at.x, hereX)) < 0x80000 && abs(DELTA(goals[j].at.z, hereZ)) < 0x80000) {
-                sayFile(p->doneSound);
-                nextGoal();
-                break;
+            if (goals[j].kind == 11) {
+                int beaconX = goals[j].at.x, beaconY = goals[j].at.y, beaconZ = goals[j].at.z;
+
+                if ((beaconY >= 0 ? 0 : 2) == under && abs(DELTA(beaconX, hereX)) < 0x80000
+                    && abs(DELTA(beaconZ, hereZ)) < 0x80000) {
+                    sayFile(p->doneSound);
+                    nextGoal();
+                    break;
+                }
             }
         break;
     case 10:

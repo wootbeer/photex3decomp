@@ -21,6 +21,13 @@ void restartCdTrack(void);
 
 IMPLEMENT_DYNAMIC(CMainFrame, CMDIFrameWnd)
 
+/* AppWizard's tool bar and status bar. The window has neither */
+static UINT buttons[] = {
+    ID_FILE_NEW, ID_FILE_OPEN, ID_FILE_SAVE, ID_SEPARATOR, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE, ID_SEPARATOR,
+    ID_FILE_PRINT, ID_APP_ABOUT, ID_CONTEXT_HELP
+};
+static UINT indicators[] = { ID_SEPARATOR, ID_INDICATOR_CAPS, ID_INDICATOR_NUM, ID_INDICATOR_SCRL };
+
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_WM_CREATE()
     ON_COMMAND(ID_WINDOW_NEW, OnWindowNew)
@@ -272,7 +279,7 @@ void CMainFrame::fitView()
     CView *view;
     CFrameWnd *frame;
     CRect rect;
-    int width, height;
+    int height, width;
 
     if (document) {
         place = document->GetFirstViewPosition();
@@ -330,8 +337,8 @@ void CMainFrame::fillScreen(int changeMode)
 
 void CMainFrame::leaveScreen()
 {
-    CRect screen, client, rect;
-    int width, height, x, y;
+    CRect screen, rect, client;
+    int x, height, width, y;
     HWND window;
 
     if (changing)

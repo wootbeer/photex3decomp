@@ -15,7 +15,7 @@ void writePcxLine(int row, FILE *f)
     int i;
     unsigned char *p = rows[row];
 
-    for (i = 0; i < screenWidth; i++) {
+    for (i = 0; screenWidth > i; i++) {
         if (*p >= 0xc0)
             putc(0xc1, f);
         putc(*p, f);

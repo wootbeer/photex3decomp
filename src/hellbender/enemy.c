@@ -134,6 +134,13 @@ void resetEnemy(ENEMY *e, int n)
     e->shotClock = 0;
     if (enemyTypes[e->type].rotationSpeed + e->extraTurn <= 0)
         e->extraTurn /= 2;
+    switch (enemyTypes[e->type].logic) {   /* Fury3 puts these flyers half a model higher here; nothing is left of it, but the compiler saw a switch */
+    case 2:
+    case 4:
+    case 7:
+    case 8:
+        break;
+    }
 }
 
 /* What kinds of enemies there are, and where each one is */
@@ -416,8 +423,9 @@ void resetSpawner(void)
 /* Brings new enemies near the player */
 void spawnEnemies(void)
 {
+    int tmp;
     ENEMY *from;
-    int i, n, angle, kind;
+    int i, i2, angle, n, kind;
 
     from = 0;
 
@@ -452,7 +460,7 @@ void spawnEnemies(void)
             return;
         for (i = 0; i < enemyTypeCount; i++) {
             spawnType++;
-            if (spawnType >= enemyTypeCount)
+            if (enemyTypeCount <= spawnType)
                 spawnType = 0;
             if (enemyTypes[spawnType].randomGenerate) {
                 kind = spawnType;
@@ -469,9 +477,9 @@ void spawnEnemies(void)
         if (!from)
             fatalError("Unable to find a spawn copycat!");
         n = -1;
-        for (i = levelEnemyCount; i < enemyCount; i++)
-            if (!enemies[i].health) {
-                n = i;
+        for (i2 = levelEnemyCount; i2 < enemyCount; i2++)
+            if (!enemies[i2].health) {
+                n = i2;
                 break;
             }
         if (n == -1) {
@@ -482,12 +490,12 @@ void spawnEnemies(void)
         }
         enemies[n] = *from;
         resetEnemy(&enemies[n], n);
-        enemies[n].at.y = groundHeight(prey.at.z, prey.at.x) + fixMul(skyHeight, rand() * 2);
+        tmp = groundHeight(prey.at.z, prey.at.x) + fixMul(skyHeight, rand() * 2);
+        enemies[n].at.y = tmp;
         if (rand() > 0x2000)
             angle = prey.heading + (rand() - 0x4000) / 2;
         else
             angle = rand() * 2;
-        enemies[n].health = enemies[n].startHealth;
         enemies[n].at.x = prey.at.x + fixMul(0x300000, sine(angle));
         enemies[n].at.z = prey.at.z + fixMul(0x300000, cosine(angle));
         enemies[n].health = enemies[n].startHealth;
@@ -640,9 +648,9 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
 /* An enemy shoots */
 void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
-    int dx, dy, dz;
     BODY shot;
     int up, cosB;
+    int dx, dy, dz;
     VEC v;
     int cosA, cosC, side, kind, sinA, sinC;
     VEC at;
@@ -746,10 +754,12 @@ void enemyShootsMissile(ENEMY *e, ENEMYTYPE *t)
 /* Shoots when it is time to, and only from near */
 void enemyShootsInTime(ENEMY *e, ENEMYTYPE *t, int distance)
 {
+    int clock;
     int period = t->fireSpeed;
 
     e->clock += frameTime;
-    if (e->clock > period) {
+    clock = e->clock;
+    if (clock > period) {
         e->clock -= period;
         if (distance < 0x280000) {
             if (t->weaponType != 19)
@@ -1100,9 +1110,10 @@ void checkEnemyNear(ENEMY *e, ENEMYTYPE *t)
 
     e->distance = distance(eyeX, eyeY, eyeZ, e->at.x, e->at.y, e->at.z);
     d = e->distance;
-    if (d)
-        n = (t->hitRadius << 8) / d;
-    else
+    if (d) {
+        n = t->hitRadius << 8;
+        n /= d;
+    } else
         n = 0;
     if (n < 16)
         e->showComplex = 0;
@@ -1426,9 +1437,9 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
     period = t->fireSpeed;
-    e->gunAt.z = e->target.z = e->at.z;
     e->gunAt.x = e->target.x = e->at.x;
     e->gunAt.y = e->target.y = e->at.y;
+    e->gunAt.z = e->target.z = e->at.z;
     e->aim.y = 0;
     if (t->gunCount)
         from = enemyCorner(e, t, t->gunCorners);
@@ -1462,8 +1473,8 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 /* Comes along the middle of a tunnel */
 void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, period, z;
     float dx, dz, x, y, d;
+    int speed, period, z;
     VEC a, b;
     SECTION *p;
 
@@ -1772,9 +1783,9 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
         e->showComplex = 0;
         return;
     }
-    e->showComplex = 1;
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
+    e->showComplex = 1;
     period = t->fireSpeed;
     e->gunAt.x = e->target.x = e->at.x;
     e->gunAt.y = e->target.y = e->at.y;
@@ -1835,13 +1846,15 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
 
 void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    int y;
+    int y, climb, turn;
 
     if (!e->state)
         e->state = 400;
     if (e->state == 400) {
-        e->at.y += fixMul(0x40000, frameTime);
-        e->heading += fixMul(0x1000, frameTime);
+        climb = fixMul(0x40000, frameTime);
+        e->at.y += climb;
+        turn = fixMul(0x1000, frameTime);
+        e->heading += turn;
         y = groundHeight(e->at.z, e->at.x);
         if (skyHeight / 2 + y < e->at.y) {
             t->logic = 29;
@@ -2097,12 +2110,12 @@ void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to)
     flyEnemy(e, t, turn, speed, side);
 }
 
-void sub_40bac0(ENEMY *e, ENEMYTYPE *t)
+void logicTunnelGuard(ENEMY *e, ENEMYTYPE *t)
 {
-    sub_424e90(e, t);
+    logicHunt(e, t);
 }
 
-void sub_40bae0(ENEMY *e, ENEMYTYPE *t)
+void logicCaveGuard(ENEMY *e, ENEMYTYPE *t)
 {
     logicCavernGuard(e, t);
 }
@@ -2277,10 +2290,10 @@ void updateEnemy(ENEMY *e)
         break;
     case 43:
     case 44:
-        sub_40bac0(e, t);
+        logicTunnelGuard(e, t);
         break;
     case 45:
-        sub_40bae0(e, t);
+        logicCaveGuard(e, t);
         break;
     case 46:
         logicFollowPath(e, t);
@@ -2292,7 +2305,7 @@ void updateEnemy(ENEMY *e)
         logicPathDogfight(e, t);
         break;
     case 49:
-        sub_499eb0(e, t);
+        logicPathFollow(e, t);
         break;
     case 50:
         logicTransportDisappear(e, t);
@@ -2337,7 +2350,7 @@ void updateEnemy(ENEMY *e)
         logicAttackAndLeave(e, t);
         break;
     case 64:
-        cloakEnemy(e);
+        cloakEnemy(e, t);
         break;
     }
     setEnemyMatrix(e);
@@ -2529,7 +2542,7 @@ int touchesParts(ENEMY *e, ENEMYTYPE *t, VEC *at, int power)
 
 int touchesEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, int power)
 {
-    int i, reach, x, y, z, n, *model = t->complexModel;
+    int i, reach, y, z, n, *model = t->complexModel, x;
     VEC low, high, v;
 
     if (t->hitCount && e->state != 100 && *model != 38) {
@@ -2635,7 +2648,7 @@ void damageEnemy(ENEMY *e, ENEMYTYPE *t, int power, int weapon, VEC at)
         at.z = e->at.z;
         throwEnemyPart(&at, e, t);
         if (t->logic >= 43 && t->logic <= 44)
-            sub_424eb0(e, t);
+            killTunnelGuard(e, t);
     }
 }
 

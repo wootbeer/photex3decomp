@@ -485,11 +485,13 @@ int *wipe(int *p)
 /* A face is as far as its farthest corner */
 void setFaceDepth(int *p)
 {
+    int nearest;
     int i, z;
 
-    z = vertices[p[6] + firstVertex].z;
+    nearest = vertices[p[6] + firstVertex].z;
+    z = nearest;
     for (i = 1; i < p[1]; i++)
-        if (vertices[p[6 + i * 3] + firstVertex].z > z)
+        if (vertices[p[6 + i * 3] + firstVertex].z < z)
             z = vertices[p[6 + i * 3] + firstVertex].z;
     waitingList[waitingCount].depth = z;
     waitingList[waitingCount].first = firstVertex;

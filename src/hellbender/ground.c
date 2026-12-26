@@ -209,7 +209,7 @@ void loadGround(char *heights, char *squares, char *name)
     fclose(f);
 }
 
-void sub_413570(void)
+void initGround(void)
 {
 }
 
@@ -422,11 +422,12 @@ void setSquareTexture(int texture)
 /* Two squares, each x and z as a byte */
 int areNextSquares(int a, int b)
 {
-    char x1 = a & 255, x2 = b & 255, z1 = a >> 8 & 255, z2 = b >> 8 & 255, d;
+    int x1 = a & 255, z1 = a >> 8 & 255, x2 = b & 255, z2 = b >> 8 & 255;
+    char d;
 
-    d = x1 - x2 << 1 >> 1;
+    d = (char)x1 - (char)x2 << 1 >> 1;
     if (abs(d) < 2) {
-        d = z1 - z2 << 1 >> 1;
+        d = (char)z1 - (char)z2 << 1 >> 1;
         if (abs(d) < 2)
             return 1;
     }
@@ -599,9 +600,9 @@ int fogOfVertex(int n)
    high. The squares go to and fro as a chess board, which way they are divided */
 void drawSquare(int x, int z, int a, int b, int c, int d, int texture, int upsideDown, int *lights, int *unused)
 {
+    BIGFACE two, one;
     int seen, odd, seenToo;
     CAMERA camera;
-    BIGFACE two, one;
 
     squareHeights[0] = a;
     squareHeights[1] = b;
@@ -653,7 +654,7 @@ void drawSquare(int x, int z, int a, int b, int c, int d, int texture, int upsid
     vertices[2].fog = fogOfVertex(2);
     vertices[3].fog = fogOfVertex(3);
     vertices[0].texture[2] += lights[0];
-    vertices[1].texture[2] += lights[1];
+    vertices[1].texture[2] = lights[1] + vertices[1].texture[2];
     vertices[2].texture[2] += lights[2];
     vertices[3].texture[2] += lights[3];
     setSquareTexture(texture);
@@ -713,13 +714,17 @@ void drawSquare(int x, int z, int a, int b, int c, int d, int texture, int upsid
 /* A square of the ground, unless a box covers it or it is a hole */
 void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
+    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top, dx, dz, x1, z1;
 
     x &= 127;
     z &= 127;
-    gridZ = z - cameraZ + 10 & 127;
-    gridX = x - cameraX + 10 & 127;
-    flags = groundCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & groundCorners[gridZ + 1 & 127][gridX].sx & groundCorners[gridZ][gridX + 1 & 127].sx
+    dz = z - cameraZ;
+    dx = x - cameraX;
+    gridZ = dz + 10 & 127;
+    gridX = dx + 10 & 127;
+    z1 = gridZ + 1 & 127;
+    x1 = gridX + 1 & 127;
+    flags = groundCorners[z1][x1].sx & groundCorners[z1][gridX].sx & groundCorners[gridZ][x1].sx
         & groundCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
@@ -735,9 +740,9 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     if (!(d | c | b | a))
         return;
     vertices[0] = groundCorners[gridZ][gridX];
-    vertices[1] = groundCorners[gridZ][gridX + 1 & 127];
-    vertices[2] = groundCorners[gridZ + 1 & 127][gridX + 1 & 127];
-    vertices[3] = groundCorners[gridZ + 1 & 127][gridX];
+    vertices[1] = groundCorners[gridZ][x1];
+    vertices[2] = groundCorners[z1][x1];
+    vertices[3] = groundCorners[z1][gridX];
     if (groundSquares[z][x].shades[1] & 1)
         vertices[0].texture[2] = shadowLight;
     else
@@ -755,9 +760,9 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     else
         vertices[3].texture[2] = groundSquares[z + 1 & 127][x].shades[0] << 8;
     lights[0] = groundCornerLights[gridZ][gridX];
-    lights[1] = groundCornerLights[gridZ][x - cameraX + 11 & 127];
-    lights[2] = groundCornerLights[z - cameraZ + 11 & 127][x - cameraX + 11 & 127];
-    lights[3] = groundCornerLights[z - cameraZ + 11 & 127][gridX];
+    lights[1] = groundCornerLights[gridZ][dx + 11 & 127];
+    lights[2] = groundCornerLights[dz + 11 & 127][dx + 11 & 127];
+    lights[3] = groundCornerLights[dz + 11 & 127][gridX];
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -1317,7 +1322,7 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
 
 void drawGroundBox(int x, int z, int cameraX, int cameraZ)
 {
-    int a, b, c, d;
+    int a, c, b, d;
 
     x &= 127;
     z &= 127;
@@ -1508,7 +1513,7 @@ void drawCavernBox(int x, int z, int cameraX, int cameraZ)
 /* The square to draw each object with: the camera's own, or the side of it that is nearer (farther if it is above) */
 void placeObjects(int x, int z)
 {
-    int i, x1, z1, x2, z2, a, b;
+    int a, i, x1, z1, x2, z2, b;
     OBJECT *o;
 
     sortObjects();
@@ -1556,7 +1561,7 @@ void drawSquareObjects(int x, int z)
     int i;
 
     x &= 127;
-    z &= 127;
+    z = z & 127;
     for (i = 0; i < objectCount; i++)
         if (objectSquares[i].x == x && objectSquares[i].z == z)
             drawObject(&objects[i]);
@@ -1893,7 +1898,8 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned z, unsigned x)
 {
-    int hc, z0, slopeZ, hb, hd, x0, fx, fz, slopeX, ha;
+    int hc, slopeZ, hb, hd, x0, fx, fz, slopeX, ha;
+    int z0;
 
     fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
     fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
@@ -2154,7 +2160,7 @@ int layerAt(unsigned z, unsigned x, int y)
    the ground has a hole here */
 int layerBelow(unsigned z, unsigned x, int y)
 {
-    int layer, z0, h, x0;
+    int layer, h, x0, z0;
 
     x0 = (x & 0x3f80000) >> 19;
     z0 = (z & 0x3f80000) >> 19;
@@ -2186,7 +2192,7 @@ int layerBelow(unsigned z, unsigned x, int y)
 /* How high the floor of the cavern is */
 int cavernHeight(unsigned z, unsigned x)
 {
-    int z0, hd, hb, hc, ha, fx, fz, x0, slopeX, slopeZ;
+    int z0, hd, hb, ha, fx, x0, slopeZ, slopeX, hc, fz;
 
     fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
     fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
@@ -2229,7 +2235,7 @@ int cavernHeight(unsigned z, unsigned x)
 /* How high its ceiling is */
 int cavernTop(unsigned z, unsigned x)
 {
-    int x0, z0, ha, hb, hc, hd, fx, fz, slopeX, slopeZ;
+    int x0, ha, hc, hd, fx, z0, fz, hb, slopeX, slopeZ;
 
     fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
     fz = mulDiv(z & 0x7ffff, 65536, 0x80000);

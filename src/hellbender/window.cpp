@@ -49,20 +49,49 @@ void __cdecl SmackBufferNewPalette(void *buffer, void *palette, unsigned type);
 unsigned short __cdecl SmackBufferSetPalette(void *buffer);
 unsigned short __cdecl SmackBufferFocused(void *buffer);
 
+/* The state of the window, for the files around it too */
+void *smack = 0;
+void *smackBuffer = 0;
+HWND movieParent = 0;
+WNDPROC oldDisplayProc = 0;
 HDC filmDC = 0;
-int unusedFlag = 0;
+int unusedWindow1 = 0, winGFlag = 0, checkedColors = 0, viewStretched = 0, unusedWindow2 = 0, appActive = 1, windowChanged = 0;
+int systemPaletteSaved = 0, keysChanged = 0, directDrawFlag = 0, displayDevices = 0, usedDirect3D = 1, wideScreen = 0;
+int sizesView = 0, preferredDisplay = 0, autoFullScreen = 1, titleShown = 0, pixelDoubleBlit = 0, lobbyKind = 0;
+int formShown = 0, unusedFlag = 0, desktopWidth = 0, displayMode = 0, wasWindow = 0, unusedWindow3 = 16;
+HANDLE unusedHandle1 = 0, soundThreadHandle = 0, unusedHandle2 = 0;
 HPALETTE palette = 0, framePalette = 0;
 HWND displayDib = 0;
+HANDLE unusedHandle3 = 0, winG = 0;
 HDC frameDC = 0;
 HGDIOBJ oldBitmap = 0;
 HBITMAP frameBitmap = 0;
 struct { WORD version, count; PALETTEENTRY entries[256]; } logicalPalette = { 0x300, 256 };
-int systemPaletteSaved = 0;
-PALETTEENTRY systemPalette[256];
+struct { WORD version, count; PALETTEENTRY entries[256]; } systemPalette = { 0x300, 256 };
 CDialog *loadingWindow = 0;
+CPicturePalette *formColors = 0;
+CWnd *viewWindow = 0;
 int oddFilmFrame = 0;
-struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } filmInfo;
+
+int sizedHeight, sizedWidth, windowWidth, windowHeight, fullScreen, resolution, windowsVersion;
+int hadSound, musicWasStarted, hadMusic, answerGiven;
+FRAMEINFO frameInfo, filmInfo;
+void *frameBits, *filmBits;
 unsigned short filmColors[256];
+/* Nothing uses these; the room for them is there. Only their sizes are certain */
+char unusedText1[1024], unusedText2[1024], unusedText3[256], unusedText4[1024], unusedText5[256];
+HCURSOR arrowCursor;
+HWND mainWindow, window;
+HINSTANCE instance;
+char netAddress[256], helpFileName[256], previousDirectory[256], resumeFileName[256], saveFileName[256];
+char programDirectory[256], programName[256], windowTitle[32];
+/* What the program takes from WinG's library */
+FARPROC lpfnWinGCreateDC, lpfnWinGRecommendDIBFormat, lpfnWinGSetDIBColorTable, lpfnWinGCreateBitmap;
+int (__stdcall *lpfnWinGStretchBlt)(HDC, int, int, int, int, HDC, int, int, int, int);
+int (__stdcall *lpfnWinGBitBlt)(HDC, int, int, int, int, HDC, int, int);
+/* These ten lie here, the other new keys in options.cpp */
+int newWeaponKey, newFireKey, newLeftKey, newRightKey, newUpKey, newDownKey, newRollLeftKey, newRollRightKey, newThrottleUpKey,
+    newThrottleDownKey;
 
 /* Serves Windows, unless the program is closing */
 void handleMessages(void);
@@ -99,21 +128,23 @@ int brightened(unsigned char value, int bright)
     unsigned n = value;
 
     if (n < 128)
-        return n * bright >> 7;
-    return ((n - 128) * (256 - bright) >> 7) + bright;
+        n = n * bright >> 7;
+    else
+        return ((n - 128) * (256 - bright) >> 7) + bright;
+    return n;
 }
 
 /* The first and last ten colors stay Windows' own. A menu form brings its own colors */
 void createWindowsPalette(void)
 {
     HDC dc;
-    int i, n, last, red, green, blue;
+    int last, i, blue, green, red, n;
 
     dc = GetDC(0);
     GetSystemPaletteEntries(dc, 0, 10, logicalPalette.entries);
     GetSystemPaletteEntries(dc, 246, 10, logicalPalette.entries + 246);
     if (!systemPaletteSaved) {
-        GetSystemPaletteEntries(dc, 0, 256, systemPalette);
+        GetSystemPaletteEntries(dc, 0, 256, systemPalette.entries);
         systemPaletteSaved = 1;
     }
     ReleaseDC(0, dc);
@@ -151,9 +182,9 @@ void createWindowsPalette(void)
                     logicalPalette.entries[n].peGreen = green;
                     frameInfo.colors[n].rgbGreen = green;
                     blue = brightened(currentPalette[i][2], brightBlue);
-                    logicalPalette.entries[n].peBlue = blue;
-                    frameInfo.colors[n].rgbBlue = blue;
                     frameInfo.colors[n].rgbReserved = 0;
+                    frameInfo.colors[n].rgbBlue = blue;
+                    logicalPalette.entries[n].peBlue = blue;
                 }
             }
         }
@@ -703,8 +734,11 @@ void updateFilm(void)
 /* A film of 320x240 on a screen of 320x200: of each sixth row only what is not black, over the row before */
 void showFilmLow(void)
 {
-    int y, x, rest, pitch = filmInfo.head.biWidth;
-    unsigned char *from = (unsigned char *)filmBits, *to = SCREEN;
+    int pitch = filmInfo.head.biWidth;
+    unsigned char *from = (unsigned char *)filmBits;
+    int y;
+    unsigned char *to = SCREEN;
+    int x, rest;
 
     oddFilmFrame = 1 - oddFilmFrame;
     for (y = 0; y < 240; y++) {
@@ -729,9 +763,11 @@ void showFilmLow(void)
 void showFilmDirect(void)
 {
     unsigned char *from;
-    int i, y, pitch = filmInfo.head.biWidth;
-    unsigned *to, *below, c, left, right, both;
+    unsigned both, c, right;
+    int pitch = filmInfo.head.biWidth;
     unsigned short color;
+    unsigned *to, *below, left;
+    int i, y;
 
     from = (unsigned char *)filmBits;
     lockBackBuffer();

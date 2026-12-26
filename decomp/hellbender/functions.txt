@@ -17,7 +17,7 @@
 4020f0 402111    33   - countSparks
 
 # 402120 direct3d
-402120 402153    51   0 forgetAdapter
+402120 402153    51   0 sub_402120
 402160 402211   177   2 findDirect3D
 402220 402264    68   4 closeDirect3D
 402270 4022aa    58   3 flipDirect3D
@@ -128,8 +128,8 @@
 40b7e0 40b94d   365   1 logicFactory
 40b950 40b984    52   - logicAnubis
 40b990 40bab3   291   - flyEnemyTo
-40bac0 40bad3    19   - sub_40bac0
-40bae0 40baf3    19   - sub_40bae0
+40bac0 40bad3    19   - logicTunnelGuard
+40bae0 40baf3    19   - logicCaveGuard
 40bb00 40c6cc  3020   1 updateEnemy
 40c7d0 40ca0a   570   1 splitEnemy
 40ca10 40ca50    64   - dropToLegs
@@ -215,7 +215,7 @@
 
 # 412c30 ground
 412c30 413569  2361   1 loadGround
-413570 413571     1   - sub_413570
+413570 413571     1   - initGround
 413580 41367b   251  46 groundBetween
 413680 413732   178   - isInShadow
 413740 413822   226   5 drawSquareFace
@@ -369,8 +369,8 @@
 424a00 424a7a   122   - nearTrail
 424a80 424a8b    11   1 resetWayTry
 424a90 424e88  1016   - findWay
-424e90 424ea3    19   3 sub_424e90
-424eb0 424eb1     1   1 sub_424eb0
+424e90 424ea3    19   3 logicHunt
+424eb0 424eb1     1   1 killTunnelGuard
 424ec0 424fb5   245   1 chaseDecoy
 424fc0 42503d   125   1 findDecoy
 
@@ -2368,7 +2368,7 @@
 462e20 462e6b    75   - ??0CTRIWnd@@QAE@XZ
 462e6b 462e75    10   0 sub_462e6b
 462e75 462e7d     8   0 sub_462e75
-462e80 462ebd    61   - sub_462e80
+462e80 462ebd    61   - ??1CTRIWnd@@UAE@XZ
 462ebd 462ec7    10   0 sub_462ebd
 462ec7 462ecf     8   1 sub_462ec7
 462ed0 462f02    50   4 ?openDisplay@CTRIWnd@@QAEXXZ
@@ -2729,8 +2729,8 @@
 
 # 47fa50 view
 47fa50 47fa51     1   1 drawTunnelExit
-47fa60 47fa61     1   - sub_47fa60
-47fa70 47fa71     1   - sub_47fa70
+47fa60 47fa61     1   - emptyTunnel1
+47fa70 47fa71     1   - emptyTunnel2
 47fa80 47fa81     1   1 checkTunnelStuff
 47fa90 47facd    61   - setCockpitView
 47fad0 47fbee   286   - setOutsideView
@@ -3234,9 +3234,9 @@
 492d60 492ea3   323   - describeLogic
 492f20 492f21     1   - sub_492f20
 492f30 492f31     1   - sub_492f30
-492f40 492f43     3   - sub_492f40
-492f50 492f53     3   - sub_492f50
-492f60 492f61     1   - sub_492f60
+492f40 492f43     3   - noAnswer1
+492f50 492f53     3   - noAnswer2
+492f60 492f61     1   - emptySteering
 492f70 4932a2   818   - compareWays
 4932b0 493316   102   - hitPreyNear
 493320 49342c   268   1 keepApart
@@ -3282,9 +3282,9 @@
 4999a0 499d96  1014   3 logicCavernHunt
 499da0 499dd5    53   - tryCavernHunt
 499de0 499e63   131   1 logicFloorHunt
-499e70 499e71     1   - sub_499e70
+499e70 499e71     1   - emptyHunt
 499e80 499eaf    47   - turnAndShoot
-499eb0 499eb1     1   1 sub_499eb0
+499eb0 499eb1     1   1 logicPathFollow
 
 # 499ec0 headlight
 499ec0 499f4a   138   1 runHeadlight
@@ -3512,8 +3512,14 @@
 49f880 49f919   153   1 playMovie
 49f920 49fbcc   684  17 playVideo
 49fbd0 49fc6b   155   - filmMenu
+
+# 49fc70 video
 49fc70 49fd88   280   1 copyTall
-49fd88 49ffb0   552   1 showFilmTall
+49fd88 49ff20   408   1 showFilmTall
+
+# 49ff20 joystick
+49ff20 49ff97   119   0 readJoystickPort
+49ff97 49ffb0    25   0 readPortButtons
 
 # 49ffb0 texmap
 49ffb0 4a0032   130  48 clearFrame
@@ -3587,8 +3593,12 @@
 4a9ccb 4a9ea1   470   0 sub_4a9ccb
 4a9ea1 4a9ea7     6   0 sub_4a9ea1
 4a9ea7 4a9efe    87   0 sub_4a9ea7
+
+# 4a9f00 dllmain
 4a9f00 4a9f17    23   1 startDirectPlayLibrary
 4a9f20 4a9f2c    12   0 stopDirectPlayLibrary
+
+# 4a9f30 dplayobj
 4a9f30 4a9f40    16   1 ??2CDirectPlay@@SAPAXI@Z
 4a9f40 4a9f4e    14   3 ??3CDirectPlay@@SAXPAX@Z
 4a9f50 4a9f58     8   0 ?Initialize@CDirectPlay@@UAGJPAU_GUID@@@Z
@@ -7629,7 +7639,6 @@
 # 43f279 43f283    10
 # 455028 455032    10
 # 47b8c3 47b90d    74
-# 49ff20 49ff97   119
 # 4abff5 4ac000    11
 # 4aca3e 4aca45     7
 # 4b51e9 4b51ec     3

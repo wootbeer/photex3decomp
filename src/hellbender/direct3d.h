@@ -51,87 +51,94 @@ enum {
 };
 #define DDERR_NOTLOCKED 0x88760248
 
-#define METHOD(name) HRESULT (WINAPI *name)
-#define UNKNOWN METHOD(QueryInterface)(void *, const GUID *, void **); METHOD(AddRef)(void *); METHOD(Release)(void *)
+/* What each of the objects begins with */
+#define UNKNOWN \
+    virtual HRESULT WINAPI QueryInterface(const GUID *id, void **object) = 0; \
+    virtual HRESULT WINAPI AddRef() = 0; \
+    virtual HRESULT WINAPI Release() = 0;
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused[2];
-    METHOD(CreatePalette)(void *, DWORD, void *, void *, void *);
-    METHOD(CreateSurface)(void *, DDSURFACEDESC *, void *, void *);
-    void *unused2[4];
-    METHOD(GetCaps)(void *, DDCAPS *, DDCAPS *);
-    void *unused3[7];
-    METHOD(RestoreDisplayMode)(void *);
-    METHOD(SetCooperativeLevel)(void *, HWND, DWORD);
-    METHOD(SetDisplayMode)(void *, DWORD, DWORD, DWORD);
-} *lpVtbl; } DIRECTDRAW;
+struct DIRECTDRAW {
+    UNKNOWN
+    virtual void unused1() = 0, unused2() = 0;
+    virtual HRESULT WINAPI CreatePalette(DWORD, void *, void *, void *) = 0;
+    virtual HRESULT WINAPI CreateSurface(DDSURFACEDESC *, void *, void *) = 0;
+    virtual void unused3() = 0, unused4() = 0, unused5() = 0, unused6() = 0;
+    virtual HRESULT WINAPI GetCaps(DDCAPS *, DDCAPS *) = 0;
+    virtual void unused7() = 0, unused8() = 0, unused9() = 0, unused10() = 0, unused11() = 0, unused12() = 0, unused13() = 0;
+    virtual HRESULT WINAPI RestoreDisplayMode() = 0;
+    virtual HRESULT WINAPI SetCooperativeLevel(HWND, DWORD) = 0;
+    virtual HRESULT WINAPI SetDisplayMode(DWORD, DWORD, DWORD) = 0;
+};
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused[2];
-    METHOD(Blt)(void *, RECT *, void *, RECT *, DWORD, DDBLTFX *);
-    void *unused2[5];
-    METHOD(Flip)(void *, void *, DWORD);
-    METHOD(GetAttachedSurface)(void *, DDSCAPS *, void *);
-    void *unused3[12];
-    METHOD(Lock)(void *, RECT *, DDSURFACEDESC *, DWORD, HANDLE);
-    void *unused4[3];
-    METHOD(SetColorKey)(void *, DWORD, DDCOLORKEY *);
-    void *unused5;
-    METHOD(SetPalette)(void *, void *);
-    METHOD(Unlock)(void *, void *);
-} *lpVtbl; } SURFACE;
+struct SURFACE {
+    UNKNOWN
+    virtual void unused1() = 0, unused2() = 0;
+    virtual HRESULT WINAPI Blt(RECT *, void *, RECT *, DWORD, DDBLTFX *) = 0;
+    virtual void unused3() = 0, unused4() = 0, unused5() = 0, unused6() = 0, unused7() = 0;
+    virtual HRESULT WINAPI Flip(void *, DWORD) = 0;
+    virtual HRESULT WINAPI GetAttachedSurface(DDSCAPS *, void *) = 0;
+    virtual void unused8() = 0, unused9() = 0, unused10() = 0, unused11() = 0, unused12() = 0, unused13() = 0, unused14() = 0, unused15() = 0, unused16() = 0, unused17() = 0, unused18() = 0, unused19() = 0;
+    virtual HRESULT WINAPI Lock(RECT *, DDSURFACEDESC *, DWORD, HANDLE) = 0;
+    virtual void unused20() = 0, unused21() = 0, unused22() = 0;
+    virtual HRESULT WINAPI SetColorKey(DWORD, DDCOLORKEY *) = 0;
+    virtual void unused23() = 0;
+    virtual HRESULT WINAPI SetPalette(void *) = 0;
+    virtual HRESULT WINAPI Unlock(void *) = 0;
+};
 
 typedef BOOL (CALLBACK *DEVICECALLBACK)(GUID *id, char *text, char *name, D3DDEVICEDESC *hard, D3DDEVICEDESC *soft, void *context);
 typedef BOOL (CALLBACK *FORMATCALLBACK)(DDSURFACEDESC *format, void *context);
 typedef BOOL (CALLBACK *DRAWCALLBACK)(GUID *id, char *text, char *name, void *context);
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused;
-    METHOD(EnumDevices)(void *, DEVICECALLBACK, void *);
-    void *unused2[2];
-    METHOD(CreateViewport)(void *, void *, void *);
-} *lpVtbl; } DIRECT3D;
+struct DIRECT3D {
+    UNKNOWN
+    virtual void unused1() = 0;
+    virtual HRESULT WINAPI EnumDevices(DEVICECALLBACK, void *) = 0;
+    virtual void unused2() = 0, unused3() = 0;
+    virtual HRESULT WINAPI CreateViewport(void *, void *) = 0;
+};
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused[3];
-    METHOD(CreateExecuteBuffer)(void *, D3DEXECUTEBUFFERDESC *, void *, void *);
-    void *unused2;
-    METHOD(Execute)(void *, void *, void *, DWORD);
-    METHOD(AddViewport)(void *, void *);
-    void *unused3[4];
-    METHOD(EnumTextureFormats)(void *, FORMATCALLBACK, void *);
-    void *unused4[4];
-    METHOD(BeginScene)(void *);
-    METHOD(EndScene)(void *);
-} *lpVtbl; } DEVICE;
+struct DEVICE {
+    UNKNOWN
+    virtual void unused1() = 0, unused2() = 0, unused3() = 0;
+    virtual HRESULT WINAPI CreateExecuteBuffer(D3DEXECUTEBUFFERDESC *, void *, void *) = 0;
+    virtual void unused4() = 0;
+    virtual HRESULT WINAPI Execute(void *, void *, DWORD) = 0;
+    virtual HRESULT WINAPI AddViewport(void *) = 0;
+    virtual void unused5() = 0, unused6() = 0, unused7() = 0, unused8() = 0;
+    virtual HRESULT WINAPI EnumTextureFormats(FORMATCALLBACK, void *) = 0;
+    virtual void unused9() = 0, unused10() = 0, unused11() = 0, unused12() = 0;
+    virtual HRESULT WINAPI BeginScene() = 0;
+    virtual HRESULT WINAPI EndScene() = 0;
+};
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused;
-    METHOD(Lock)(void *, D3DEXECUTEBUFFERDESC *);
-    METHOD(Unlock)(void *);
-    METHOD(SetExecuteData)(void *, D3DEXECUTEDATA *);
-} *lpVtbl; } EXECUTEBUFFER;
+struct EXECUTEBUFFER {
+    UNKNOWN
+    virtual void unused1() = 0;
+    virtual HRESULT WINAPI Lock(D3DEXECUTEBUFFERDESC *) = 0;
+    virtual HRESULT WINAPI Unlock() = 0;
+    virtual HRESULT WINAPI SetExecuteData(D3DEXECUTEDATA *) = 0;
+};
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused[2];
-    METHOD(SetViewport)(void *, D3DVIEWPORT *);
-} *lpVtbl; } VIEWPORT;
+struct VIEWPORT {
+    UNKNOWN
+    virtual void unused1() = 0, unused2() = 0;
+    virtual HRESULT WINAPI SetViewport(D3DVIEWPORT *) = 0;
+};
 
-typedef struct { struct {
-    UNKNOWN;
-    void *unused;
-    METHOD(GetHandle)(void *, void *, DWORD *);
-    void *unused2;
-    METHOD(Load)(void *, void *);
-} *lpVtbl; } TEXTURE3D;
+struct TEXTURE3D {
+    UNKNOWN
+    virtual void unused1() = 0;
+    virtual HRESULT WINAPI GetHandle(void *, DWORD *) = 0;
+    virtual void unused2() = 0;
+    virtual HRESULT WINAPI Load(void *) = 0;
+};
 
-typedef struct { struct { UNKNOWN; } *lpVtbl; } ANYOBJECT;
+struct ANYOBJECT {
+    UNKNOWN
+};
 
+extern "C" {
 HRESULT WINAPI DirectDrawCreate(GUID *id, DIRECTDRAW **draw, void *outer);
 HRESULT WINAPI DirectDrawEnumerateA(DRAWCALLBACK call, void *context);
+}

@@ -110,8 +110,8 @@ void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned c
                 to[x] = textureRows[0][x * step];
         else if (textureResolution == 0 && newSize == 32 && !smoothTextures)
             for (x = 0; x < newSize; x++) {
-                c = textureRows[0][x * step];
-                to[x] = colorTable[palette[c * 3] >> 3][palette[c * 3 + 1] >> 3][palette[c * 3 + 2] >> 3];
+                c = textureRows[0][x * step] * 3;
+                to[x] = colorTable[palette[c] >> 3][palette[c + 1] >> 3][palette[c + 2] >> 3];
             }
         else
             for (x = 0; x < newSize; x++) {
@@ -120,10 +120,10 @@ void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned c
                 b = 0;
                 for (j = 0; j < step; j++)
                     for (i = 0; i < step; i++) {
-                        c = textureRows[j][x * step + i];
-                        r += palette[c * 3];
-                        g += palette[c * 3 + 1];
-                        b += palette[c * 3 + 2];
+                        c = textureRows[j][x * step + i] * 3;
+                        r += palette[c];
+                        g += palette[c + 1];
+                        b += palette[c + 2];
                     }
                 r /= step * step;
                 g /= step * step;
@@ -137,8 +137,8 @@ void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned c
 /* The mean colour of a square of dots */
 int meanColor(unsigned char *p, int size)
 {
-    unsigned int r, g, b, n;
     int x, y;
+    unsigned int r, g, b, n;
 
     r = 0;
     g = 0;

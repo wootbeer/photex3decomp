@@ -3,7 +3,8 @@
 
 extern "C" {
 extern char helpFileName[256];
-extern int openDialogs, formShown;
+extern int formShown;
+int openDialogs = 0;
 extern CPicturePalette *formColors;
 extern HPALETTE palette;
 extern int directDrawFlag;
@@ -183,11 +184,13 @@ int CPicturePalette::countEntries()
 /* Gives the palette the order that the screen has, so that colors need no translation */
 int CPicturePalette::makeIdentity()
 {
+    int reserved;
     PALETTEENTRY entries[256];
-    int done = 0, i, reserved, size, half;
+    int done = 0;
     HWND hwnd = GetActiveWindow();
-    HDC dc = GetDC(hwnd);
     HPALETTE old;
+    HDC dc = GetDC(hwnd);
+    int i, half, size;
 
     /* The ! belongs to the first part alone, so this never leaves */
     if (!GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE)
@@ -209,8 +212,8 @@ int CPicturePalette::makeIdentity()
         entries[i].peFlags = PC_NOCOLLAPSE;
     for (; i < size; i++)
         entries[i].peFlags = 0;
-    ::ResizePalette((HPALETTE)m_hObject, size);
-    ::SetPaletteEntries((HPALETTE)m_hObject, 0, size, entries);
+    ResizePalette(size);
+    SetPaletteEntries(0, size, entries);
     done = 1;
 end:
     ReleaseDC(hwnd, dc);
@@ -243,15 +246,15 @@ int CPicturePalette::mixWithSystem()
     GetSystemPaletteEntries(dc, 0, half, entries);
     last = size - half;
     GetSystemPaletteEntries(dc, last, half, &entries[last]);
-    ::GetPaletteEntries((HPALETTE)m_hObject, half, size - reserved, &entries[half]);
+    GetPaletteEntries(half, size - reserved, &entries[half]);
     for (i = 0; i < half; i++)
         entries[i].peFlags = 0;
     for (; i < last; i++)
         entries[i].peFlags = PC_NOCOLLAPSE;
     for (; i < size; i++)
         entries[i].peFlags = 0;
-    ::ResizePalette((HPALETTE)m_hObject, size);
-    ::SetPaletteEntries((HPALETTE)m_hObject, 0, size, entries);
+    ResizePalette(size);
+    SetPaletteEntries(0, size, entries);
     done = 1;
 end:
     ReleaseDC(hwnd, dc);
@@ -262,12 +265,10 @@ end:
 int CPicturePalette::nearest(COLORREF color)
 {
     PALETTEENTRY entries[256];
-    WORD count;
 
-    ::GetObject(m_hObject, sizeof(count), &count);
-    if (!count) {
-        int bestDistance = 0x8000001, i, red = GetRValue(color), green = GetGValue(color), distance, entryRed, entryGreen;
-        int blue = GetBValue(color), entryBlue, best = 0;
+    if (!GetEntryCount()) {
+        int i, best = 0, distance, bestDistance = 0x8000001;
+        int red = GetRValue(color), green = GetGValue(color), blue = GetBValue(color), entryRed, entryGreen, entryBlue;
 
         for (i = 10; i < 246; i++) {
             entryRed = colors->palPalEntry[i].peRed;
@@ -278,15 +279,15 @@ int CPicturePalette::nearest(COLORREF color)
                 best = i;
                 bestDistance = distance;
             }
-            if (entryRed == red && green == entryGreen && entryBlue == blue)
+            if (entryRed == red && entryGreen == green && entryBlue == blue)
                 return i;
         }
         return best;
     } else {
-        int i, entryRed, entryGreen, red = GetRValue(color), distance, entryBlue, green = GetGValue(color), best = 0;
-        int bestDistance = 0x8000001, blue = GetBValue(color);
+        int i, best = 0, distance, bestDistance = 0x8000001;
+        int red = GetRValue(color), green = GetGValue(color), blue = GetBValue(color), entryRed, entryGreen, entryBlue;
 
-        ::GetPaletteEntries((HPALETTE)m_hObject, 0, 256, entries);
+        GetPaletteEntries(0, 256, entries);
         for (i = 10; i < 246; i++) {
             entryRed = entries[i].peRed;
             entryGreen = entries[i].peGreen;
@@ -296,7 +297,7 @@ int CPicturePalette::nearest(COLORREF color)
                 best = i;
                 bestDistance = distance;
             }
-            if (entryRed == red && green == entryGreen && entryBlue == blue)
+            if (entryRed == red && entryGreen == green && entryBlue == blue)
                 return i;
         }
         return best;
@@ -350,13 +351,13 @@ CPicture::~CPicture()
    to the palette */
 int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
 {
-    BITMAPINFOHEADER head;
-    BITMAPFILEHEADER fileHead;
-    BITMAPINFO *info = 0;
+    unsigned char map[256], *at;
     CBitmap *old;
+    BITMAPFILEHEADER fileHead;
+    int colorBytes, bytes;
+    BITMAPINFO *info = 0;
+    BITMAPINFOHEADER head;
     FILE *file;
-    unsigned char *at, map[256];
-    int bytes, colorBytes;
     unsigned i;
 
     file = openFile("UI", name, "rb");
@@ -423,7 +424,7 @@ bad:
         dc.CreateCompatibleDC(0);
         if (dc.GetDeviceCaps(BITSPIXEL) > 8) {
             if (palette->colors) {
-                RGBQUAD had[256], table[256];
+                RGBQUAD table[256], had[256];
 
                 old = dc.SelectObject(&bitmap);
                 for (i = 0; i < palette->colors->palNumEntries; i++) {
@@ -446,7 +447,7 @@ bad:
             RGBQUAD had[256];
 
             old = dc.SelectObject(&bitmap);
-            ::GetPaletteEntries((HPALETTE)palette->m_hObject, 0, 256, entries);
+            palette->GetPaletteEntries(0, 256, entries);
             for (i = 0; i < 256; i++) {
                 table[i].rgbRed = entries[i].peRed;
                 table[i].rgbGreen = entries[i].peGreen;
@@ -601,8 +602,8 @@ void CPicture::draw(CPicture *to, RECT *rect, POINT *from)
 
 void CPicture::draw(CPicture *to, int x, int y, int width, int height, int fromX, int fromY)
 {
-    unsigned char *from, *at;
     int pitch, toPitch;
+    unsigned char *from, *at;
 
     if (!width || !height)
         return;
@@ -784,7 +785,9 @@ void CUIDialog::loadPicture()
         made->palNumEntries = count;
         colors.colors = made;
         memcpy(made, formColors->colors, size);
-        colors.Attach(::CreatePalette(made));
+        colors.CreatePalette(made);
+        if (strlen(pictureName))
+            picture.load(pictureName, &colors, 4);
     } else {
         struct { WORD version, count; PALETTEENTRY entries[257]; } system;
 
@@ -793,10 +796,10 @@ void CUIDialog::loadPicture()
         GetPaletteEntries(palette, 0, 256, system.entries);
         colors.colors = (LOGPALETTE *)malloc(sizeof system);
         memcpy(colors.colors, &system, sizeof system);
-        colors.Attach(::CreatePalette(colors.colors));
+        colors.CreatePalette(colors.colors);
+        if (strlen(pictureName))
+            picture.load(pictureName, &colors, 4);
     }
-    if (strlen(pictureName))
-        picture.load(pictureName, &colors, 4);
 }
 
 void CUIDialog::addFont(char *name, int height)
@@ -1331,10 +1334,10 @@ void CUIListBox::set(CFont *font, COLORREF color, COLORREF background, COLORREF 
 
 void CUIListBox::DrawItem(DRAWITEMSTRUCT *item)
 {
-    CDC dc;
-    CString text;
-    CRect rect;
     CFont *oldFont;
+    CDC dc;
+    CRect rect;
+    CString text;
     COLORREF color;
 
     dc.Attach(item->hDC);
@@ -1439,15 +1442,19 @@ END_MESSAGE_MAP()
 
 void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palette)
 {
-    CString text, label;
-    int x, height, toPitch, width, i, topDown, line;
+    int height;
+    CString text;
+    int line;
     CPoint place;
-    int fromPitch;
     CPicture *shape;
-    int y, mask;
-    unsigned char *to, *from;
+    int topDown, toPitch, mask, y;
+    CString label;
+    unsigned char *to;
+    int fromPitch, i, x;
+    unsigned char *from;
+    int width;
 
-    ::SetWindowContextHelpId(m_hWnd, GetDlgCtrlID());
+    SetWindowContextHelpId(GetDlgCtrlID());
     if (picture) {
         delete picture;
         picture = 0;
@@ -1475,11 +1482,14 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
     shape = picture;
     toPitch = shape->lineBytes();
     topDown = behind->topDown;
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    while (1) {
+        if (i >= 4)
+            break;
         if (!topDown)
             line = (behind->section.dsBm.bmHeight - place.y - height) * fromPitch;
         else
-            line = place.y * fromPitch;
+            line = fromPitch * place.y;
         from = behind->bits + line + place.x;
         to = shape->bits + height * i * toPitch;
         for (y = 0; y < height; y++) {
@@ -1489,6 +1499,7 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
             from += fromPitch;
             to += toPitch;
         }
+        i++;
     }
 }
 
@@ -1568,17 +1579,20 @@ END_MESSAGE_MAP()
 void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFont *font, COLORREF color, COLORREF background,
     COLORREF offColor, UINT format, int transparent)
 {
+    int mask;
     CString text, label;
+    int fromPitch;
     unsigned char *to;
-    int y;
-    CPicture made;
     CRect rect;
+    int x;
     BITMAPINFO *info;
-    CPoint place;
-    PALETTEENTRY entries[256];
-    int x, wide, width, height, i, fromPitch, mask;
-    unsigned char *from;
     int toPitch;
+    unsigned char *from;
+    PALETTEENTRY entries[256];
+    CPoint place;
+    int y, height, wide;
+    CPicture made;
+    int i, width;
 
     picture.load(name, palette, 4);
     colors = palette;
@@ -1598,7 +1612,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
         label = text;
         place.x = rect.left;
         place.y = rect.top;
-        wide = rect.Width();
+        wide = rect.right - rect.left;
     }
     width = picture.section.dsBm.bmWidth;
     height = picture.section.dsBm.bmHeight / 5;
@@ -1617,9 +1631,9 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     info->bmiHeader.biWidth = picture.section.dsBm.bmWidth;
     info->bmiHeader.biHeight = picture.section.dsBm.bmHeight;
     info->bmiHeader.biPlanes = 1;
-    info->bmiHeader.biBitCount = 8;
     info->bmiHeader.biCompression = BI_RGB;
-    ::GetPaletteEntries((HPALETTE)palette->m_hObject, 0, 256, entries);
+    info->bmiHeader.biBitCount = 8;
+    palette->GetPaletteEntries(0, 256, entries);
     for (i = 0; i < 256; i++) {
         info->bmiColors[i].rgbBlue = entries[i].peBlue;
         info->bmiColors[i].rgbRed = entries[i].peRed;
@@ -1632,7 +1646,10 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     mask = palette->nearest(RGB(255, 0, 255));
     fromPitch = picture.lineBytes();
     toPitch = made.lineBytes();
-    for (i = 0; i < 5; i++) {
+    i = 0;
+    while (1) {
+        if (i >= 5)
+            break;
         from = picture.bits + fromPitch * i * height;
         to = made.bits + toPitch * height * i;
         for (y = 0; height > y; y++) {
@@ -1642,6 +1659,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
             from += fromPitch;
             to += toPitch;
         }
+        i++;
     }
     rect.SetRect(0, 0, picture.section.dsBm.bmWidth, picture.section.dsBm.bmHeight);
     made.draw(&picture, &rect);
@@ -1863,17 +1881,17 @@ END_MESSAGE_MAP()
 
 void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palette)
 {
+    unsigned char *to;
+    CRect rect;
     CString text, label;
     CPicture made;
-    int x;
-    CRect rect;
-    CPoint place;
-    PALETTEENTRY entries[256];
-    BITMAPINFO *info;
-    int i, width, mask, y, fromPitch, toPitch;
+    int toPitch, height, width;
     unsigned char *from;
-    int height;
-    unsigned char *to;
+    BITMAPINFO *info;
+    int fromPitch, mask, y, i;
+    PALETTEENTRY entries[256];
+    int x;
+    CPoint place;
 
     if (picture) {
         delete picture;
@@ -1908,7 +1926,7 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     info->bmiHeader.biPlanes = 1;
     info->bmiHeader.biBitCount = 8;
     info->bmiHeader.biCompression = BI_RGB;
-    ::GetPaletteEntries((HPALETTE)palette->m_hObject, 0, 256, entries);
+    palette->GetPaletteEntries(0, 256, entries);
     for (i = 0; i < 256; i++) {
         info->bmiColors[i].rgbBlue = entries[i].peBlue;
         info->bmiColors[i].rgbRed = entries[i].peRed;
@@ -1922,8 +1940,8 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     toPitch = made.lineBytes();
     from = picture->bits;
     to = made.bits;
-    for (y = 0; y < height; y++) {
-        for (x = 0; width > x; x++)
+    for (y = 0; height > y; y++) {
+        for (x = 0; x < width; x++)
             if (mask != from[x])
                 to[x] = from[x];
         from += fromPitch;

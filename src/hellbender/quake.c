@@ -337,17 +337,16 @@ void startGroundQuake(int n)
 /* A box that needs a hit explodes and is gone */
 void startBoxQuake(int n, int x, int y, int z)
 {
-    VEC at;
-    BOX size;
+    BODY at;
     BOXSQUARE *box;
     BOXQUAKE *q = &boxQuakes[n];
 
     if (q->needsHit) {
         box = BOX_OF(q);
-        at.x = x;
-        at.y = y;
-        at.z = z;
-        newExplosion(&at, 65536, 0, 1);
+        at.at.x = x;
+        at.at.y = y;
+        at.at.z = z;
+        newExplosion(&at.at, 65536, 0, 1);
         box->bottom = 0;
         box->top = 0;
         q->used = 0;

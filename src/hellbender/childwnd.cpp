@@ -7,6 +7,10 @@ CTRIWnd::CTRIWnd()
 {
 }
 
+CTRIWnd::~CTRIWnd()
+{
+}
+
 void CTRIWnd::openDisplay()
 {
     CWnd *view = GetTopWindow();

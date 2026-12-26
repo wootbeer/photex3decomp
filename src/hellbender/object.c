@@ -110,7 +110,7 @@ int inSight(int x, int y, int z, int size)
         if (abs(dz) > 0x500000)
             return 2;
     }
-    if (y < 0 && !sub_475e20(computeGridX(x), computeGridZ(z)))
+    if (y < 0 && !cavernSquareSeen(computeGridX(x), computeGridZ(z)))
         return 2;
     at[1] = x;
     at[2] = y;
@@ -261,15 +261,17 @@ int addDrawingWithBox(void (*draw)(), int argument, VEC *at, int size, VEC *box)
 /* The far ones first */
 void sortObjects(void)
 {
-    OBJECT t;
     int j, i;
-    OBJECT *p;
+    int high;
     float z, y, x;
+    OBJECT t;
+    OBJECT *p;
 
     p = objects;
     for (i = 0; i < objectCount; i++) {
         x = (eyeX << 6) - (p->at.x << 6) >> 6;
-        y = (eyeY << 6) - (p->at.y << 6) >> 6;
+        high = (eyeY << 6) - (p->at.y << 6) >> 6;
+        y = high;
         z = (eyeZ << 6) - (p->at.z << 6) >> 6;
         p->distance = sqrt(x * x + y * y + z * z);
         p++;

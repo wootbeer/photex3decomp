@@ -322,7 +322,7 @@ class CTRIWnd : public CMDIChildWnd
     DECLARE_DYNCREATE(CTRIWnd)
 public:
     CTRIWnd();
-    virtual ~CTRIWnd() {}
+    virtual ~CTRIWnd();
     void openDisplay();
     HWND getDisplay();
     virtual BOOL PreCreateWindow(CREATESTRUCT &how);
@@ -473,7 +473,7 @@ enum { MENU_NEW_GAME = 32771, MENU_END_GAME, MENU_RESUME, MENU_PAUSE = 32775, ME
 enum { SAVE_FILTER = 130 };
 
 extern "C" {
-extern int squares[512], unusedSetting1, unusedSetting2;
+extern int squares[512];
 extern char windowTitle[];
 extern HWND mainWindow;
 void createFilmBitmap(void);
@@ -497,7 +497,7 @@ extern HPALETTE palette;
 extern HINSTANCE instance;
 extern WNDPROC oldDisplayProc;
 extern CWnd *viewWindow;
-extern struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
+extern struct FRAMEINFO { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
 extern char *cheatCodes[];
 extern int (__stdcall *lpfnWinGBitBlt)(HDC, int, int, int, int, HDC, int, int);
 extern int (__stdcall *lpfnWinGStretchBlt)(HDC, int, int, int, int, HDC, int, int, int, int);
@@ -509,7 +509,7 @@ void setPressedKey(int key);
 void setScanCode(int key);
 char typedKey(unsigned char key);
 void playSavedGame(char *name);
-void fatalError(char *text);
+void fatalError(char *format, ...);
 void waitIdle(void);
 void waitNoKey(void);
 void readIni(void);
@@ -524,7 +524,7 @@ int findDirect3D(void);
 void closeDirect3D(void);
 int startDirectDraw(void);
 void stopDirectDraw(void);
-void flipDirect3D(void);
+int flipDirect3D(void);
 void gameMain(void);
 void openCdAudio(void);
 void stopCd(void);

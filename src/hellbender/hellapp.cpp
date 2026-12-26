@@ -8,6 +8,8 @@ extern char helpFileName[256], webPageLocation[256], netAddress[256], netGameNam
 extern int cockpitMode, chosenCockpitMode, chaseView, cockpitLabels, cinemaFlag, keyCockpitLabel, playerCount;
 extern int fromTitle, saveAfterGame, lobbyKind, netGame, demoRecording;
 extern NETPLAYER players[8];
+/* By this DirectPlay knows the game */
+GUID gameGuid = { 0x1c1310a0, 0x6869, 0x11cf, { 0xa2, 0x8b, 0x00, 0x80, 0x29, 0xe7, 0xbf, 0x7e } };
 extern char netLevelName[], demoLevel[];
 void newGame(void);
 void playNetGame(void);

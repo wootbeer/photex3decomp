@@ -20,7 +20,14 @@ extern "C" {
 extern NETPLAYER players[8];
 extern int playerCount;
 extern char callsign[], netGameName[];
-HINSTANCE instance;
+int serviceCount = 0, sessionCount = 0;
+IDirectPlay *joinedGame = 0;
+int stopSearch = 0, quietErrors = 0, netState = 0, hosting = 0;
+char netErrorText[80];
+DPSESSIONDESC session, sessions[32];
+SERVICE services[10];
+char sentPacket[PACKET_SIZE];
+HANDLE netEvent;
 }
 
 int startNet()
@@ -105,14 +112,15 @@ void findNumber(int number)
 /* Reads one packet, if there is one. DirectPlay's own messages come from player 0 */
 int readNetPacket()
 {
-    CString text;
-    BYTE good;
     DPID from;
-    DWORD size;
-    DPID *gone;
-    int sum, length;
-    char line[80];
+    BYTE good;
     HRESULT error;
+    int sum;
+    DPID *gone;
+    DWORD size;
+    char line[80];
+    int length;
+    CString text;
 
     packetBad = 0;
     if (WaitForSingleObject(&netEvent, 0) != WAIT_TIMEOUT) {
@@ -198,41 +206,41 @@ void reportDirectPlayError(HRESULT error, char *where)
         return;
     if (!quietErrors)
         switch (error) {
-        case E_NOTIMPL:
-            wsprintf(netErrorText, "%s: function is unsupported", where);
-            break;
-        case E_FAIL:
-            wsprintf(netErrorText, "%s: Direct Play Generic Error", where);
-            break;
-        case E_INVALIDARG:
-            wsprintf(netErrorText, "%s: invalid Direct Play parameter(s)", where);
-            break;
-        case DPERR_ACTIVEPLAYERS:
-            wsprintf(netErrorText, "%s: Active players exist on that session", where);
-            break;
-        case DPERR_BUFFERTOOSMALL:
-            wsprintf(netErrorText, "%s: buffer too small for packet", where);
-            break;
-        case DPERR_EXCEPTION:
-            wsprintf(netErrorText, "%s: Direct Play Exception", where);
+        case DPERR_INVALIDPLAYER:
+            wsprintf(netErrorText, "%s: invalid player", where);
             break;
         case DPERR_INVALIDOBJECT:
             wsprintf(netErrorText, "%s: invalid Direct Play object passed as parameter", where);
             break;
-        case DPERR_INVALIDPLAYER:
-            wsprintf(netErrorText, "%s: invalid player", where);
-            break;
-        case DPERR_NOMESSAGES:
-            wsprintf(netErrorText, "%s: no messages after all", where);
-            break;
-        case DPERR_UNAVAILABLE:
-            wsprintf(netErrorText, "%s: Direct Play unavailable", where);
+        case E_INVALIDARG:
+            wsprintf(netErrorText, "%s: invalid Direct Play parameter(s)", where);
             break;
         case DPERR_BUSY:
             wsprintf(netErrorText, "%s: Direct Play is busy", where);
             break;
+        case E_FAIL:
+            wsprintf(netErrorText, "%s: Direct Play Generic Error", where);
+            break;
+        case DPERR_EXCEPTION:
+            wsprintf(netErrorText, "%s: Direct Play Exception", where);
+            break;
+        case DPERR_UNAVAILABLE:
+            wsprintf(netErrorText, "%s: Direct Play unavailable", where);
+            break;
+        case DPERR_ACTIVEPLAYERS:
+            wsprintf(netErrorText, "%s: Active players exist on that session", where);
+            break;
+        case E_NOTIMPL:
+            wsprintf(netErrorText, "%s: function is unsupported", where);
+            break;
         case DPERR_USERCANCEL:
             wsprintf(netErrorText, "%s: user cancelled action", where);
+            break;
+        case DPERR_BUFFERTOOSMALL:
+            wsprintf(netErrorText, "%s: buffer too small for packet", where);
+            break;
+        case DPERR_NOMESSAGES:
+            wsprintf(netErrorText, "%s: no messages after all", where);
             break;
         default:
             wsprintf(netErrorText, "%s: direct play function did not return OK", where);

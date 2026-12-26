@@ -60,7 +60,7 @@ void CTRIView::OnDraw(CDC *dc)
     if (directDrawFlag || fullScreen)
         return;
     to = dc->GetSafeHdc();
-    ::GetClientRect(m_hWnd, &rect);
+    GetClientRect(&rect);
     if (smack && smackBuffer) {
         SmackBufferBlit(smackBuffer, to, 0, 0, 0, 0, ((int *)smack)[1], ((int *)smack)[2]);
         return;
@@ -158,7 +158,7 @@ void CTRIView::OnPaletteChanged(CWnd *who)
 
 BOOL CTRIView::OnQueryNewPalette()
 {
-    CDC *dc = CDC::FromHandle(::GetDC(m_hWnd));
+    CDC *dc = GetDC();
     CPalette *colors;
 
     if (smack && smackBuffer)
@@ -167,7 +167,7 @@ BOOL CTRIView::OnQueryNewPalette()
     colors = CPalette::FromHandle(palette);
     dc->SelectPalette(colors, FALSE);
     dc->RealizePalette();
-    ::ReleaseDC(m_hWnd, dc->m_hDC);
+    ReleaseDC(dc);
     return TRUE;
 }
 
@@ -200,7 +200,7 @@ void CDisplayWnd::OnPaint()
     RECT rect;
     int width, height, shownHeight, shownWidth;
 
-    ::GetClientRect(m_hWnd, &rect);
+    GetClientRect(&rect);
     if (smack && smackBuffer) {
         SmackBufferBlit(smackBuffer, to, 0, 0, 0, 0, ((int *)smack)[1], ((int *)smack)[2]);
         return;

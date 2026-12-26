@@ -195,8 +195,8 @@ void steerShip(void)
         turnHeading = 0;
     } else {
         heading = fixMul(0x2492, rightHeld) - fixMul(0x2492, leftHeld);
-        bank = fixMul(0x2492, rollRightHeld) - fixMul(0x2492, rollLeftHeld);
         pitch = fixMul(0x2492, upHeld) - fixMul(0x2492, downHeld);
+        bank = fixMul(0x2492, rollRightHeld) - fixMul(0x2492, rollLeftHeld);
         if (mouseControl) {
             m = mouseMickeys();
             if (!mouseMotion) {

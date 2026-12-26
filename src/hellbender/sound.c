@@ -117,22 +117,22 @@ void readSoundSettings(int defaults)
 
 void writeSoundSettings(int defaults)
 {
-    char mono[20], stereo[60];
+    char s[80];
     int written;
 
-    sprintf(mono, "%d", monoBufferSize);
-    sprintf(stereo, "%d", stereoBufferSize);
+    sprintf(s, "%d", monoBufferSize);
+    sprintf(s, "%d", stereoBufferSize);
     if (!defaults)
-        written = WritePrivateProfileString(userSection, waveBlockLenKey, stereo, soundInf);
+        written = WritePrivateProfileString(userSection, waveBlockLenKey, s, soundInf);
     else
-        written = WritePrivateProfileString(soundBoardName, waveBlockLenKey, stereo, soundInf);
+        written = WritePrivateProfileString(soundBoardName, waveBlockLenKey, s, soundInf);
     if (written != TRUE)
         showSoundMessage("Unable to write .INF");
-    sprintf(mono, "%d", waveBlocks);
+    sprintf(s, "%d", waveBlocks);
     if (!defaults)
-        written = WritePrivateProfileString(userSection, waveBlocksKey, mono, soundInf);
+        written = WritePrivateProfileString(userSection, waveBlocksKey, s, soundInf);
     else
-        written = WritePrivateProfileString(soundBoardName, waveBlocksKey, mono, soundInf);
+        written = WritePrivateProfileString(soundBoardName, waveBlocksKey, s, soundInf);
     if (written != TRUE)
         showSoundMessage("Unable to write .INF");
 }
@@ -230,6 +230,7 @@ void closeSoundDevice(void)
 
 void initSound(void)
 {
+    int tmp;
     int i;
 
     soundBoardCount = waveOutGetNumDevs();
@@ -251,7 +252,8 @@ void initSound(void)
         getSoundDeviceInfo();
         strcpy(soundBoardNames[i], soundBoardName);
     }
-    if (waveOutGetDevCaps(preferredSoundDevice, &waveCaps, sizeof waveCaps)) {
+    tmp = waveOutGetDevCaps(preferredSoundDevice, &waveCaps, sizeof waveCaps);
+    if (tmp) {
         showSoundMessage("Unable to read device caps");
         return;
     }

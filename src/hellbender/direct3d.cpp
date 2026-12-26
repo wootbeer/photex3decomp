@@ -1,8 +1,11 @@
 /* The game's use of DirectDraw for the whole screen, and of the first Direct3D, with its lists of commands */
-#include <windows.h>
+#include "stdafx.h"
 #include "direct3d.h"
-#include "game.h"
 #include <conio.h>
+
+extern "C" {
+#include "matrix.h"
+
 
 enum { TEXTURES = 1024, FEWEST_TEXTURES = 96, NAME = 20, VERTEX_BYTES = sizeof(D3DTLVERTEX), COMMAND_BYTES = 0x14000 };
 /* Places in lacking */
@@ -15,10 +18,23 @@ enum { FACE_TEXTURE = 1, FACE_MASK = 2, FACE_SHADED = 4, FACE_FILL = 16 };
     (((D3DINSTRUCTION *)(p))->bOpcode = (op), ((D3DINSTRUCTION *)(p))->bSize = (size), ((D3DINSTRUCTION *)(p))->wCount = (count), (p) += 4)
 #define STATE(p, t, v) (((D3DSTATE *)(p))->type = (t), ((D3DSTATE *)(p))->value = (v), (p) += 8)
 #define COLOR(r, g, b, a) (((a) << 24) | ((r) << 16) | ((g) << 8) | (b))
-#define FREE(x) if (x) { (x)->lpVtbl->Release(x); (x) = 0; }
+#define FREE(x) if (x) { (x)->Release(); (x) = 0; }
 
-const GUID IID_Direct3D = { 0x3bba0080, 0x2421, 0x11cf, { 0xa3, 0x1a, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56 } };
-const GUID IID_Texture3D = { 0x2cdcd9e0, 0x25a0, 0x11cf, { 0xa3, 0x1a, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56 } };
+/* What ddraw.h and d3d.h put into a file with INITGUID. The program has them all, though it only asks for two */
+extern "C" const GUID CLSID_DirectDraw = { 0xd7b70ee0, 0x4340, 0x11cf, { 0xb0, 0x63, 0x00, 0x20, 0xaf, 0xc2, 0xcd, 0x35 } };
+extern "C" const GUID CLSID_DirectDrawClipper = { 0x593817a0, 0x7db3, 0x11cf, { 0xa2, 0xde, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56 } };
+extern "C" const GUID IID_IDirectDraw = { 0x6c14db80, 0xa733, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+extern "C" const GUID IID_IDirectDraw2 = { 0xb3a6f3e0, 0x2b43, 0x11cf, { 0xa2, 0xde, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56 } };
+extern "C" const GUID IID_IDirectDrawSurface = { 0x6c14db81, 0xa733, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+extern "C" const GUID IID_IDirectDrawSurface2 = { 0x57805885, 0x6eec, 0x11cf, { 0x94, 0x41, 0xa8, 0x23, 0x03, 0xc1, 0x0e, 0x27 } };
+extern "C" const GUID IID_IDirectDrawPalette = { 0x6c14db84, 0xa733, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+extern "C" const GUID IID_IDirectDrawClipper = { 0x6c14db85, 0xa733, 0x11ce, { 0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60 } };
+extern "C" const GUID IID_IDirect3D = { 0x3bba0080, 0x2421, 0x11cf, { 0xa3, 0x1a, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56 } };
+extern "C" const GUID IID_IDirect3DTexture = { 0x2cdcd9e0, 0x25a0, 0x11cf, { 0xa3, 0x1a, 0x00, 0xaa, 0x00, 0xb9, 0x33, 0x56 } };
+extern "C" const GUID IID_IDirect3DLight = { 0x4417c142, 0x33ad, 0x11cf, { 0x81, 0x6f, 0x00, 0x00, 0xc0, 0x20, 0x15, 0x6e } };
+extern "C" const GUID IID_IDirect3DMaterial = { 0x4417c144, 0x33ad, 0x11cf, { 0x81, 0x6f, 0x00, 0x00, 0xc0, 0x20, 0x15, 0x6e } };
+extern "C" const GUID IID_IDirect3DExecuteBuffer = { 0x4417c145, 0x33ad, 0x11cf, { 0x81, 0x6f, 0x00, 0x00, 0xc0, 0x20, 0x15, 0x6e } };
+extern "C" const GUID IID_IDirect3DViewport = { 0x4417c146, 0x33ad, 0x11cf, { 0x81, 0x6f, 0x00, 0x00, 0xc0, 0x20, 0x15, 0x6e } };
 
 __inline int sameGuid(const GUID *a, const GUID *b)
 {
@@ -44,10 +60,11 @@ int textureOn = 0, alphaTextures = 0, texture3D = -1, nextTexture3D = 0, texture
 int redShiftWide, redStepWide, greenShiftWide, greenStepWide, blueShiftWide, blueStepWide;
 D3DPROCESSVERTICES *cornerCommand;
 int redShift, redStep, greenShift, greenStep, blueShift, blueStep, alphaBits, textureBits;
-char adapterName[256], adapterText[256], adapterMessage[512];
+char adapterName[256], adapterText[256], adapterMessage[2048];
 D3DEXECUTEDATA executeData;
 DWORD textureHandles[TEXTURES];
-GUID adapterId, deviceId;
+GUID adapterId = noGuid;
+GUID deviceId;
 D3DTLVERTEX *nextCorner;
 D3DDEVICEDESC deviceDescription;
 char *nextCommand, *cornerData, *firstCommand;
@@ -63,7 +80,12 @@ unsigned char texels[64][64];
 extern unsigned short wideColorsMapped[256];
 extern HWND mainWindow;
 extern int useZFlag, fullScreen, faceLight, windowsVersion;
-extern int brightRed, brightGreen, brightBlue;
+extern int brightRed, brightGreen, brightBlue, direct3DActive, colorBits, textureSize, textureResolution, filterFlag;
+extern int textureU, textureV, penColor, viewLeft, viewTop, viewRight, viewBottom;
+extern unsigned char currentPalette[256][3], paletteMap[256], *texturePage, *rows[];
+extern unsigned short wideColors[256];
+void initTexture(void);
+void killTexture(void);
 int brightened(unsigned char value, int bright);
 int lockBackBuffer(void);
 void unlockBackBuffer(void);
@@ -92,11 +114,6 @@ void lockExecuteBuffer(void);
 void copyTexels(void);
 int drawFace3D(VERTEX *v, int count, int flags);
 int setScreenPalette(void);
-
-void forgetAdapter(void)
-{
-    adapterId = noGuid;
-}
 
 int findDirect3D(void)
 {
@@ -130,8 +147,8 @@ void closeDirect3D(void)
 {
     releaseScreen();
     if (directDraw) {
-        directDraw->lpVtbl->RestoreDisplayMode(directDraw);
-        directDraw->lpVtbl->SetCooperativeLevel(directDraw, mainWindow, DDSCL_NORMAL);
+        directDraw->RestoreDisplayMode();
+        directDraw->SetCooperativeLevel(mainWindow, DDSCL_NORMAL);
         FREE(directDraw)
     }
 }
@@ -139,7 +156,7 @@ void closeDirect3D(void)
 int flipDirect3D(void)
 {
     if (frontBuffer && !frameLocked)
-        if (frontBuffer->lpVtbl->Flip(frontBuffer, 0, DDFLIP_WAIT))
+        if (frontBuffer->Flip(0, DDFLIP_WAIT))
             fatalError("Toggle failed: Could not flip");
     return 1;
 }
@@ -152,17 +169,21 @@ int startDirectDraw(void)
     int i, bits;
 
     for (;;) {
-        useZFlag = 0;
-        if (!useDirect3D)
+        if (useDirect3D)
+            useZFlag = 0;
+        else
             useZFlag = 1;
         for (i = 0; i < screenHeight3D; i++)
             ownRows[i] = rows[i];
-        bits = useDirect3D ? 16 : 8;
+        if (useDirect3D)
+            bits = 16;
+        else
+            bits = 8;
         colorBits = bits;
         releaseScreen();
-        if (directDraw->lpVtbl->SetCooperativeLevel(directDraw, mainWindow, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN))
+        if (directDraw->SetCooperativeLevel(mainWindow, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN))
             return 0;
-        if (directDraw->lpVtbl->SetDisplayMode(directDraw, screenWidth3D, screenHeight3D, bits))
+        if (directDraw->SetDisplayMode(screenWidth3D, screenHeight3D, bits))
             return 0;
         memset(&frontDescription, 0, sizeof frontDescription);
         frontDescription.dwSize = sizeof frontDescription;
@@ -171,36 +192,37 @@ int startDirectDraw(void)
         if (!useDirect3D)
             frontDescription.dwBackBufferCount = 2;
         frontDescription.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX | DDSCAPS_3DDEVICE | DDSCAPS_VIDEOMEMORY;
-        if (directDraw->lpVtbl->CreateSurface(directDraw, &frontDescription, &frontBuffer, 0)) {
+        if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
             frontDescription.dwBackBufferCount = 1;
-            if (directDraw->lpVtbl->CreateSurface(directDraw, &frontDescription, &frontBuffer, 0)) {
+            if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
                 if (useDirect3D) {
-                    directDraw->lpVtbl->RestoreDisplayMode(directDraw);
+                    directDraw->RestoreDisplayMode();
                     return 0;
                 }
                 frontDescription.ddsCaps.dwCaps &= ~DDSCAPS_VIDEOMEMORY;
-                if (directDraw->lpVtbl->CreateSurface(directDraw, &frontDescription, &frontBuffer, 0)) {
-                    directDraw->lpVtbl->RestoreDisplayMode(directDraw);
+                if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
+                    directDraw->RestoreDisplayMode();
                     return 0;
                 }
             }
         }
         caps.dwCaps = DDSCAPS_BACKBUFFER;
-        if (frontBuffer->lpVtbl->GetAttachedSurface(frontBuffer, &caps, &backBuffer)) {
-            directDraw->lpVtbl->RestoreDisplayMode(directDraw);
+        if (frontBuffer->GetAttachedSurface(&caps, &backBuffer)) {
+            directDraw->RestoreDisplayMode();
             return 0;
         }
         memset(&fill, 0, sizeof fill);
         fill.dwSize = sizeof fill;
-        frontBuffer->lpVtbl->Blt(frontBuffer, 0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fill);
-        backBuffer->lpVtbl->Blt(backBuffer, 0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fill);
+        frontBuffer->Blt(0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fill);
+        backBuffer->Blt(0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fill);
         setScreenPalette();
         if (!useDirect3D)
             break;
         if (!textureSize)
             textureSize = 32;
-        textureWrap = 0x1fffff;
-        if (textureSize != 32)
+        if (textureSize == 32)
+            textureWrap = 0x1fffff;
+        else
             textureWrap = 0x3fffff;
         for (i = 0; i < TEXTURES; i++)
             textureNames3D[i][0] = 0;
@@ -226,8 +248,8 @@ void stopDirectDraw(void)
     if (frameLocked && !unlockBack())
         fatalError("Cannot unlock back buffer");
     releaseScreen();
-    directDraw->lpVtbl->RestoreDisplayMode(directDraw);
-    directDraw->lpVtbl->SetCooperativeLevel(directDraw, mainWindow, DDSCL_NORMAL);
+    directDraw->RestoreDisplayMode();
+    directDraw->SetCooperativeLevel(mainWindow, DDSCL_NORMAL);
     colorBits = 8;
     direct3DActive = 0;
     while (ShowCursor(1) < 1)
@@ -238,8 +260,9 @@ int lockBackBuffer(void)
 {
     if (!lockBack())
         fatalError("Cannot lock back buffer");
-    colorBits = 16;
-    if (!useDirect3D)
+    if (useDirect3D)
+ colorBits = 16;
+ else
         colorBits = 8;
     frameLocked = 1;
     return 1;
@@ -266,11 +289,11 @@ int hasDirect3D(GUID *adapter)
         hard.dwSize = sizeof hard;
         memset(&soft, 0, sizeof soft);
         soft.dwSize = sizeof soft;
-        if (!draw->lpVtbl->GetCaps(draw, &hard, &soft) && (hard.dwCaps & DDCAPS_3D))
+        if (!draw->GetCaps(&hard, &soft) && (hard.dwCaps & DDCAPS_3D))
             return 1;
     }
     if (draw)
-        draw->lpVtbl->Release(draw);
+        draw->Release();
     return 0;
 }
 
@@ -278,7 +301,7 @@ void releaseScreen(void)
 {
     releaseTextures3D();
     if (commandBuffer) {
-        commandBuffer->lpVtbl->Unlock(commandBuffer);
+        commandBuffer->Unlock();
         FREE(commandBuffer)
     }
     FREE(viewport)
@@ -297,7 +320,7 @@ int lockBack(void)
         return 1;
     if (!lockSurface(backBuffer, &frontDescription))
         return 0;
-    line = frontDescription.lpSurface;
+    line = (unsigned char *)frontDescription.lpSurface;
     for (i = 0; i < screenHeight3D; i++) {
         rows[i] = line;
         line += frontDescription.lPitch;
@@ -312,7 +335,7 @@ int lockSurface(SURFACE *surface, DDSURFACEDESC *description)
 
     memset(description, 0, sizeof *description);
     description->dwSize = sizeof *description;
-    error = surface->lpVtbl->Lock(surface, 0, description, DDLOCK_WAIT, 0);
+    error = surface->Lock(0, description, DDLOCK_WAIT, 0);
     return error == 0;
 }
 
@@ -334,7 +357,7 @@ int unlockSurface(SURFACE *surface)
 {
     HRESULT error;
 
-    error = surface->lpVtbl->Unlock(surface, 0);
+    error = surface->Unlock(0);
     return error == DDERR_NOTLOCKED || error == 0;
 }
 
@@ -363,13 +386,15 @@ BOOL CALLBACK chooseAdapter(GUID *id, char *text, char *name, void *context)
     if (id) {
         if (hasDirect3D(id)) {
             *(GUID *)context = *id;
-            length = lstrlen(text) + lstrlen(name) + 1;
+            length = lstrlen(text);
+            length += lstrlen(name) + 1;
             memcpy(adapterText, text, lstrlen(text) + 1);
             memcpy(adapterName, name, lstrlen(name) + 1);
             return 0;
         }
     } else {
-        length = lstrlen(text) + lstrlen(name) + 1;
+        length = lstrlen(text);
+        length += lstrlen(name) + 1;
         memcpy(adapterText, text, lstrlen(text) + 1);
         memcpy(adapterName, name, lstrlen(name) + 1);
     }
@@ -396,7 +421,7 @@ int startDirect3D(void)
     description.dwSize = sizeof description;
     description.dwFlags = D3DDEB_BUFSIZE;
     description.dwBufferSize = commandBytes;
-    if (device->lpVtbl->CreateExecuteBuffer(device, &description, &commandBuffer, 0))
+    if (device->CreateExecuteBuffer(&description, &commandBuffer, 0))
         return 0;
     lockExecuteBuffer();
     direct3DActive = 1;
@@ -411,9 +436,9 @@ void lockExecuteBuffer(void)
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
-    if (commandBuffer->lpVtbl->Lock(commandBuffer, &description))
+    if (commandBuffer->Lock(&description))
         fatalError("Cannot lock execute buffer");
-    base = description.lpData;
+    base = (char *)description.lpData;
     cornerData = base;
     p = base + commandStart;
     firstCommand = p;
@@ -447,11 +472,11 @@ int checkDirect3DFeatures(void)
 {
     int found;
 
-    if (directDraw->lpVtbl->QueryInterface(directDraw, &IID_Direct3D, &direct3D))
+    if (directDraw->QueryInterface(&IID_IDirect3D, (void **)&direct3D))
         return 0;
     found = 0;
     lacking = 0;
-    if (direct3D->lpVtbl->EnumDevices(direct3D, chooseDevice, &found))
+    if (direct3D->EnumDevices(chooseDevice, &found))
         return 0;
     if (!found) {
         if (lacking) {
@@ -489,7 +514,7 @@ int checkDirect3DFeatures(void)
 /* Takes the first device in hardware that can do what the game needs */
 BOOL CALLBACK chooseDevice(GUID *id, char *text, char *name, D3DDEVICEDESC *hard, D3DDEVICEDESC *soft, void *context)
 {
-    int *found = context;
+    int *found = (int *)context;
 
     if (!softwareDevice) {
         if (hard->dcmColorModel) {
@@ -511,7 +536,10 @@ BOOL CALLBACK chooseDevice(GUID *id, char *text, char *name, D3DDEVICEDESC *hard
         *found = 1;
     if (*found) {
         deviceId = *id;
-        deviceDescription = softwareDevice ? *soft : *hard;
+        if (softwareDevice)
+            deviceDescription = *soft;
+        else
+            deviceDescription = *hard;
         ditherFlag &= deviceDescription.dpcTriCaps.dwRasterCaps & 1;
         return 0;
     }
@@ -523,7 +551,7 @@ int makeDevice(void)
     D3DVIEWPORT view;
     int found;
 
-    if (backBuffer->lpVtbl->QueryInterface(backBuffer, &deviceId, &device))
+    if (backBuffer->QueryInterface(&deviceId, (void **)&device))
         return 0;
     if (deviceDescription.dwFlags & 0x800)
         maxCorners = deviceDescription.dwMaxVertexCount;
@@ -539,13 +567,13 @@ int makeDevice(void)
         maxCorners = (DWORD)commandStart / VERTEX_BYTES;
     }
     found = 0;
-    if (device->lpVtbl->EnumTextureFormats(device, chooseTextureFormat, &found))
+    if (device->EnumTextureFormats(chooseTextureFormat, &found))
         return 0;
     if (!found)
         return 0;
-    if (direct3D->lpVtbl->CreateViewport(direct3D, &viewport, 0))
+    if (direct3D->CreateViewport(&viewport, 0))
         return 0;
-    if (device->lpVtbl->AddViewport(device, viewport))
+    if (device->AddViewport(viewport))
         return 0;
     memset(&view, 0, sizeof view);
     view.dwSize = sizeof view;
@@ -556,7 +584,7 @@ int makeDevice(void)
     view.dvScaleY = view.dwHeight * 0.5f;
     view.dvMaxX = view.dwWidth / (view.dvScaleX * 2.0f);
     view.dvMaxY = view.dwHeight / (view.dvScaleY * 2.0f);
-    if (viewport->lpVtbl->SetViewport(viewport, &view))
+    if (viewport->SetViewport(&view))
         return 0;
     if (!makeTextures3D()) {
         if (textureSize > 32) {
@@ -575,7 +603,7 @@ int makeDevice(void)
 /* 16 bits, best with one of them for what can be seen through */
 BOOL CALLBACK chooseTextureFormat(DDSURFACEDESC *format, void *context)
 {
-    int *found = context;
+    int *found = (int *)context;
 
     if (format->ddpfPixelFormat.dwRGBBitCount == 16) {
         if (format->ddpfPixelFormat.dwRGBAlphaBitMask == 0x8000) {
@@ -607,9 +635,9 @@ int makeTextures3D(void)
     description.dwSize = sizeof description;
     description.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
     description.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY;
-    if (directDraw->lpVtbl->CreateSurface(directDraw, &description, &loadSurface, 0))
+    if (directDraw->CreateSurface(&description, &loadSurface, 0))
         return 0;
-    if (loadSurface->lpVtbl->QueryInterface(loadSurface, &IID_Texture3D, &loadTexture3D))
+    if (loadSurface->QueryInterface(&IID_IDirect3DTexture, (void **)&loadTexture3D))
         return 0;
     if (maxD3DTextures < FEWEST_TEXTURES)
         maxD3DTextures = FEWEST_TEXTURES;
@@ -624,17 +652,17 @@ int makeTextures3D(void)
             description.ddsCaps.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_SYSTEMMEMORY | DDSCAPS_ALLOCONLOAD;
         description.dwWidth = textureSize;
         description.dwHeight = textureSize;
-        if (directDraw->lpVtbl->CreateSurface(directDraw, &description, &textureSurfaces[i], 0)) {
+        if (directDraw->CreateSurface(&description, &textureSurfaces[i], 0)) {
             if (i < FEWEST_TEXTURES)
                 return 0;
             break;
         }
-        if (textureSurfaces[i]->lpVtbl->QueryInterface(textureSurfaces[i], &IID_Texture3D, &textures3D[i])) {
+        if (textureSurfaces[i]->QueryInterface(&IID_IDirect3DTexture, (void **)&textures3D[i])) {
             if (i < FEWEST_TEXTURES)
                 return 0;
             break;
         }
-        if (textures3D[i]->lpVtbl->GetHandle(textures3D[i], device, &textureHandles[i])) {
+        if (textures3D[i]->GetHandle(device, &textureHandles[i])) {
             if (i < FEWEST_TEXTURES)
                 return 0;
             break;
@@ -667,12 +695,12 @@ int setFirstStates(void)
     description.dwSize = sizeof description;
     description.dwFlags = D3DDEB_BUFSIZE;
     description.dwBufferSize = 240;
-    if (device->lpVtbl->CreateExecuteBuffer(device, &description, &buffer, 0))
+    if (device->CreateExecuteBuffer(&description, &buffer, 0))
         return 0;
-    if (buffer->lpVtbl->Lock(buffer, &description))
+    if (buffer->Lock(&description))
         return 0;
     memset(description.lpData, 0, 240);
-    start = description.lpData;
+    start = (char *)description.lpData;
     p = start;
     COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 29);
     STATE(p, RS_TEXTUREHANDLE, 0);
@@ -705,20 +733,20 @@ int setFirstStates(void)
     STATE(p, RS_STIPPLEDALPHA, 0);
     STATE(p, RS_STIPPLEENABLE, 0);
     COMMAND(p, D3DOP_EXIT, 0, 0);
-    if (buffer->lpVtbl->Unlock(buffer))
+    if (buffer->Unlock())
         return 0;
     memset(&data, 0, sizeof data);
     data.dwSize = sizeof data;
     data.dwInstructionOffset = 0;
     data.dwInstructionLength = p - start;
-    buffer->lpVtbl->SetExecuteData(buffer, &data);
-    if (device->lpVtbl->BeginScene(device))
+    buffer->SetExecuteData(&data);
+    if (device->BeginScene())
         return 0;
-    if (device->lpVtbl->Execute(device, buffer, viewport, D3DEXECUTE_UNCLIPPED))
+    if (device->Execute(buffer, viewport, D3DEXECUTE_UNCLIPPED))
         return 0;
-    if (device->lpVtbl->EndScene(device))
+    if (device->EndScene())
         return 0;
-    buffer->lpVtbl->Release(buffer);
+    buffer->Release();
     return 1;
 }
 
@@ -726,7 +754,7 @@ void executeFaces(void)
 {
     if (!unlockBack())
         fatalError("Cannot unlock back buffer");
-    if (commandBuffer->lpVtbl->Unlock(commandBuffer))
+    if (commandBuffer->Unlock())
         fatalError("Cannot unlock execute buffer");
     cornerCommand->dwCount = cornersUsed;
     memset(&executeData, 0, sizeof executeData);
@@ -734,13 +762,13 @@ void executeFaces(void)
     executeData.dwVertexCount = cornersUsed;
     executeData.dwInstructionOffset = firstCommand - cornerData;
     executeData.dwInstructionLength = nextCommand - firstCommand;
-    if (commandBuffer->lpVtbl->SetExecuteData(commandBuffer, &executeData))
+    if (commandBuffer->SetExecuteData(&executeData))
         fatalError("Cannot set execute data");
-    if (device->lpVtbl->BeginScene(device))
+    if (device->BeginScene())
         fatalError("Bad begin scene");
-    if (device->lpVtbl->Execute(device, commandBuffer, viewport, D3DEXECUTE_UNCLIPPED))
+    if (device->Execute(commandBuffer, viewport, D3DEXECUTE_UNCLIPPED))
         fatalError("Bad execute");
-    if (device->lpVtbl->EndScene(device))
+    if (device->EndScene())
         fatalError("Bad end scene");
     if (frameLocked && !lockBack())
         fatalError("Cannot lock back buffer");
@@ -793,7 +821,7 @@ int loadDirect3DTexture(void)
     copyTexels();
     if (!lockSurface(surface, &description))
         fatalError("Texture load failed: Could not lock texture buffer");
-    to = description.lpSurface;
+    to = (unsigned short *)description.lpSurface;
     if (alphaTextures) {
         for (y = 0; y < textureSize; y++)
             for (x = 0; x < textureSize; x++) {
@@ -823,13 +851,13 @@ int loadDirect3DTexture(void)
         DDCOLORKEY key;
 
         key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = -1;
-        if (textureSurfaces[texture3D]->lpVtbl->SetColorKey(textureSurfaces[texture3D], DDCKEY_SRCBLT, &key))
+        if (textureSurfaces[texture3D]->SetColorKey(DDCKEY_SRCBLT, &key))
             return 0;
     }
     if (!loadDirectly) {
         if (frameLocked && !unlockBack())
             fatalError("Texture load failed: Cannot unlock back buffer");
-        if (textures3D[texture3D]->lpVtbl->Load(textures3D[texture3D], loadTexture3D))
+        if (textures3D[texture3D]->Load(loadTexture3D))
             fatalError("Texture load failed: Load failed");
         if (frameLocked && !lockBack())
             fatalError("Texture load failed: Cannot lock back buffer");
@@ -853,10 +881,11 @@ void copyTexels(void)
 /* As useTexture3D, but the picture has changed and is loaded anyway */
 int reloadTexture3D(TEXTURECOMMAND *p)
 {
-    int i, found = 0;
+    int i, found;
 
     if (!direct3DActive)
         return 1;
+    found = 0;
     if (textureCount3D > p->place && !strcmp(textureNames3D[p->place], p->name)) {
         found = 1;
         texture3D = p->place;
@@ -905,8 +934,8 @@ int drawFace3D(VERTEX *v, int count, int flags)
     D3DTLVERTEX *to;
     D3DTRIANGLE *t;
     char *p;
-    float nearest;
-    int i, first, fogged, textured, light, n, c;
+    float farthest;
+    int i, first, fogged, shaded, textured, light, n, c;
     int u;
 
     if (!direct3DActive)
@@ -929,7 +958,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
         DDCOLORKEY key;
 
         key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = 0;
-        if (textureSurfaces[texture3D]->lpVtbl->SetColorKey(textureSurfaces[texture3D], DDCKEY_SRCBLT, &key))
+        if (textureSurfaces[texture3D]->SetColorKey(DDCKEY_SRCBLT, &key))
             return 0;
     }
     fogged = 0;
@@ -941,7 +970,8 @@ int drawFace3D(VERTEX *v, int count, int flags)
         fogOn = !fogOn;
         newTriangles = 1;
     }
-    if (!(flags & FACE_SHADED) != flatOn) {
+    shaded = flags & FACE_SHADED;
+    if (!shaded != flatOn) {
         COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
         flatOn = !flatOn;
         STATE(p, RS_SHADEMODE, flatOn ? 1 : 2);
@@ -967,17 +997,20 @@ int drawFace3D(VERTEX *v, int count, int flags)
         COMMAND(p, D3DOP_TRIANGLE, sizeof(D3DTRIANGLE), 0);
         newTriangles = 0;
     }
-    nearest = (float)v[0].z;
-    for (i = 1; i < count; i++)
-        nearest = min(nearest, (float)v[i].z);
+    farthest = (float)v[0].z;
+    for (i = 1; i < count; i++) {
+        float z = (float)v[i].z;
+
+        farthest = max(farthest, z);
+    }
     nextCommand = p;
-    first = cornersUsed;
     light = ((faceLight - 256) ^ 0xff0) >> 4;
+    first = cornersUsed;
     for (i = 0; i < count; i++) {
         to = nextCorner;
         to->sx = v[i].sx * (1 / 65536.0);
         to->sy = v[i].sy * (1 / 65536.0);
-        to->rhw = nearest / v[i].z;
+        to->rhw = farthest / v[i].z;
         to->specular = (255 - (v[i].fog >> 8)) << 24;
         u = v[i].texture[0] & textureWrap;
         to->tu = u / (double)textureSize * (1 / 65536.0);
@@ -986,7 +1019,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
         if (textured) {
             if (flags & FACE_MASK)
                 c = 255;
-            else if (flags & FACE_SHADED) {
+            else if (shaded) {
                 c = (v[i].texture[2] - 4096) >> 8;
                 if (c > 255)
                     c = 255;
@@ -994,7 +1027,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
                 c = light;
             to->color = COLOR(c, c, c, 255);
         } else {
-            if (flags & FACE_SHADED)
+            if (shaded)
                 n = (v[i].fog & 0xff0000) >> 16;
             else
                 n = penColor & 255;
@@ -1039,7 +1072,7 @@ int clearBack(void)
 
         memset(&fill, 0, sizeof fill);
         fill.dwSize = sizeof fill;
-        backBuffer->lpVtbl->Blt(backBuffer, 0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fill);
+        backBuffer->Blt(0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &fill);
     }
     return 1;
 }
@@ -1096,9 +1129,9 @@ int setScreenPalette(void)
                     colors[n].peBlue = brightened(currentPalette[i][2], brightBlue);
                     colors[n].peFlags = PC_RESERVED;
                 }
-            if (directDraw->lpVtbl->CreatePalette(directDraw, DDPCAPS_8BIT, colors, &screenPalette, 0))
+            if (directDraw->CreatePalette(DDPCAPS_8BIT, colors, &screenPalette, 0))
                 return 0;
-            if (frontBuffer->lpVtbl->SetPalette(frontBuffer, screenPalette))
+            if (frontBuffer->SetPalette(screenPalette))
                 return 0;
         }
         ReleaseDC(0, dc);
@@ -1146,7 +1179,7 @@ int setScreenColors(unsigned char *from)
 {
     PALETTEENTRY colors[256];
     HDC dc;
-    int i;
+    int i, n;
     unsigned char red, green, blue, *p;
 
     if (colorBits == 8) {
@@ -1154,35 +1187,48 @@ int setScreenColors(unsigned char *from)
         if (GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE) {
             GetSystemPaletteEntries(dc, 0, 256, colors);
             if (paletteMap[0]) {
-                p = from;
-                for (i = 0; i < 256; i++) {
-                    colors[i].peRed = brightened(p[0] << 2, brightRed);
-                    colors[i].peGreen = brightened(p[1] << 2, brightGreen);
-                    colors[i].peBlue = brightened(p[2] << 2, brightBlue);
-                    colors[i].peFlags = PC_RESERVED;
-                    p += 3;
+                for (n = 0; n < 256; n++) {
+                    colors[n].peRed = brightened(from[n * 3 + 0] << 2, brightRed);
+                    colors[n].peGreen = brightened(from[n * 3 + 1] << 2, brightGreen);
+                    colors[n].peBlue = brightened(from[n * 3 + 2] << 2, brightBlue);
+                    colors[n].peFlags = PC_RESERVED;
                 }
             }
-            if (directDraw->lpVtbl->CreatePalette(directDraw, DDPCAPS_8BIT, colors, &screenPalette, 0))
+            if (directDraw->CreatePalette(DDPCAPS_8BIT, colors, &screenPalette, 0))
                 return 0;
-            if (frontBuffer->lpVtbl->SetPalette(frontBuffer, screenPalette))
+            if (frontBuffer->SetPalette(screenPalette))
                 return 0;
             if (windowsVersion != 0x350)
                 for (i = 0; i < 256; i += 255) {
                     red = from[i * 3];
                     green = from[i * 3 + 1];
                     blue = from[i * 3 + 2];
-                    _outp(0x3c8, i);
-                    _outp(0x3c9, red);
-                    _inp(0x3c7);
-                    _outp(0x3c9, green);
-                    _inp(0x3c7);
-                    _outp(0x3c9, blue);
-                    _inp(0x3c7);
+                    __asm {
+                        mov al, byte ptr i
+                        mov dx, 0x3c8
+                        out dx, al
+                        mov al, red
+                        mov dx, 0x3c9
+                        out dx, al
+                        mov dx, 0x3c7
+                        in al, dx
+                        mov al, green
+                        mov dx, 0x3c9
+                        out dx, al
+                        mov dx, 0x3c7
+                        in al, dx
+                        mov al, blue
+                        mov dx, 0x3c9
+                        out dx, al
+                        mov dx, 0x3c7
+                        in al, dx
+                    }
                 }
         }
         ReleaseDC(0, dc);
     } else
         copyToBackBuffer();
     return 1;
+}
+
 }

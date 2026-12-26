@@ -15,8 +15,8 @@ void registerState(void *data, int size)
 {
     states[stateCount].data = data;
     states[stateCount].size = size;
-    stateCount++;
-    if (96 <= stateCount)
+    stateCount = stateCount + 1;
+    if (stateCount >= 96)
         fatalError("Need more states!");
 }
 
@@ -73,14 +73,14 @@ void initSaveGame(void)
     registerState(&fuel, 4);
     registerState(&energy, 4);
     registerState(&shieldPower, 4);
-    registerState(&D_62d6e4, 4);
+    registerState(&spareEnergy, 4);
     registerState(&trackedEnemy, 4);
     registerState(&superWeaponPieces, 4);
-    registerState(&D_512724, 4);
-    registerState(D_61d0c0, 16384);
-    registerState(&D_654664, 4);
-    registerState(&D_654668, 4);
-    registerState(&D_654660, 4);
+    registerState(&friendlyKills, 4);
+    registerState(cavernMap, 16384);
+    registerState(&countdown, 4);
+    registerState(&secondsClock, 4);
+    registerState(&tenSecondsClock, 4);
     registerState(&lightsOn, 4);
     registerState(&messagesShown, 4);
     registerState(&displayTime, 4);

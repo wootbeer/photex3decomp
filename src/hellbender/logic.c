@@ -528,11 +528,13 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 /* Cannot be seen for some seconds when a missile comes */
 void cloakEnemy(ENEMY *e, ENEMYTYPE *t)
 {
+    int index;
     int n;
     VEC at;
 
     attackRetreat(e, t);
-    if (findMissileAt(enemyPtrToIndex(e), &n)) {
+    index = enemyPtrToIndex(e);
+    if (findMissileAt(index, &n)) {
         if (!e->cloaked) {
             if (missiles[n].clock > 65536) {
                 at.x = e->at.x;
@@ -878,7 +880,7 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     else
         ratio = 0;
     step = frameTime * ratio / 65536.0;
-    if (step < 0 || step > 1.0)
+    if (step < 0.0 || step >= 1.0)
         fatalError("Curve parameter calculation failed");
     e->curveTime += step;
 }
@@ -935,8 +937,8 @@ void leaveTrail(VEC *p)
     trail.points[trailNext].y = p->y;
     trail.points[trailNext].z = p->z;
     lastTrailPoint = trail.points[trailNext];
-    trailNext++;
     trailStarted = 1;
+    trailNext++;
     trailNext %= 50;
     if (trail.count < 50)
         trail.count++;
@@ -947,10 +949,12 @@ void leaveTrail(VEC *p)
 /* Is an enemy near that trail? Then it follows it */
 int nearTrail(ENEMY *e, int d)
 {
+    VEC *p;
     int i, n, least = 0x40000000;
 
     for (i = 0; i < trail.count; i++) {
-        n = distance(e->at.x, e->at.y, e->at.z, trail.points[i].x, trail.points[i].y, trail.points[i].z);
+        p = &trail.points[i];
+        n = distance(e->at.x, e->at.y, e->at.z, p->x, p->y, p->z);
         if (n < least)
             least = n;
     }
@@ -1044,12 +1048,12 @@ int findWay(int x, int z, int n)
     return 0;
 }
 
-void sub_424e90(ENEMY *e, ENEMYTYPE *t)
+void logicHunt(ENEMY *e, ENEMYTYPE *t)
 {
     logicCavernHunt(e, t);
 }
 
-void sub_424eb0(void)
+void killTunnelGuard(void)
 {
 }
 

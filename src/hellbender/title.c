@@ -2,8 +2,8 @@
 char getKey(void);
 void showPicture(char *name)
 {
-    char s[80];
     int i;
+    char s[80];
     unsigned c;
     FILE *f = openFile("art", name, "rb");
 

@@ -3,69 +3,79 @@
         .387
         .model  flat, c
 
+        extrn   clearBits:byte
         extrn   clearFrame3D:near
         extrn   depthBuffer:byte
         extrn   depthLines:byte
-        extrn   depthStart:byte
-        extrn   depthStep:byte
         extrn   direct3DActive:byte
-        extrn   clearBits:byte
-        extrn   endScale:byte
-        extrn   endU:byte
-        extrn   endV:byte
         extrn   faceLight:byte
         extrn   fillWindow3D:near
         extrn   fogLightTable:byte
-        extrn   fogStep:byte
-        extrn   fogTableEnd:byte
         extrn   fogTableNear:byte
         extrn   frameBuffer:byte
-        extrn   leftDepth:byte
-        extrn   lightStep:byte
         extrn   lightTable:byte
         extrn   lineFunction:byte
-        extrn   maskStepU:byte
-        extrn   maskStepV:byte
         extrn   mixedColors:byte
         extrn   modelFog:byte
-        extrn   nextFog:byte
-        extrn   nextScale:byte
-        extrn   nextTextureU:byte
-        extrn   nextTextureV:byte
-        extrn   nextU:byte
-        extrn   nextV:byte
         extrn   penColor:byte
-        extrn   pixelsLeft:byte
-        extrn   poppedDouble:byte
         extrn   reciprocals:byte
         extrn   rows:byte
-        extrn   savedEax:byte
-        extrn   savedEbx:byte
-        extrn   savedEcx:byte
-        extrn   savedEdx:byte
         extrn   screenHeight:byte
         extrn   screenWidth:byte
         extrn   shadowPicture:byte
-        extrn   spanFog:byte
-        extrn   spanLight:byte
-        extrn   spanPixels:byte
-        extrn   spanScale:byte
-        extrn   spanStart:byte
-        extrn   spanTextureU:byte
-        extrn   spanTextureV:byte
-        extrn   spanU:byte
-        extrn   spanV:byte
-        extrn   stepScale:byte
-        extrn   stepU:byte
-        extrn   stepV:byte
         extrn   texturePage:byte
-        extrn   textureStepU:byte
-        extrn   textureStepV:byte
         extrn   viewBottom:byte
         extrn   viewLeft:byte
         extrn   viewRight:byte
         extrn   viewTop:byte
-        extrn   zeroDouble:byte
+
+        .data
+
+        public  pixelsLeft, spanU, spanV, spanScale, nextU, nextV, nextScale, endU, endV, endScale, stepU
+        public  stepV, stepScale, spanTextureU, spanTextureV, nextTextureU, nextTextureV, leftDepth, textureStepU
+        public  textureStepV, spanFog, nextFog, fogStep, spanStart, depthStart, spanPixels, maskStepU, maskStepV
+        public  depthStep, zeroDouble, poppedDouble, spanLight, lightStep, savedEax, savedEbx, savedEcx, savedEdx
+
+                dd      286 dup (0)     ; nothing names these; they lie between tallPage of video.asm and the lines' variables
+pixelsLeft      dd      0
+spanU           dd      0
+spanV           dd      0
+spanScale       dd      0
+nextU           dd      0
+nextV           dd      0
+nextScale       dd      0
+endU            dd      0
+endV            dd      0
+endScale        dd      0
+stepU           dd      0
+stepV           dd      0
+stepScale       dd      0
+spanTextureU    dd      0
+spanTextureV    dd      0
+nextTextureU    dd      0
+nextTextureV    dd      0
+                dd      0               ; not used
+leftDepth       dd      0
+textureStepU    dd      0
+textureStepV    dd      0
+                dd      0               ; not used
+spanFog         dd      0
+nextFog         dd      0
+fogStep         dd      0
+spanStart       dd      0
+depthStart      dd      0
+spanPixels      dd      256 dup (0)     ; a row of a picture
+maskStepU       dd      0
+maskStepV       dd      0
+depthStep       dd      0
+zeroDouble      dq      0
+poppedDouble    dq      0
+spanLight       dd      0
+lightStep       dd      0
+savedEax        dd      0
+savedEbx        dd      0
+savedEcx        dd      0
+savedEdx        dd      0
 
         .code
 
@@ -4788,7 +4798,7 @@ L4a3d87:
         ret
 L4a3d8b:
         dec     ecx
-        mov     eax, dword ptr fogTableEnd
+        mov     eax, dword ptr fogTableNear[17 * 256]
         mov     ebx, ecx
         cmp     ecx, 3
         jb      short L4a3dad
@@ -9662,7 +9672,7 @@ L4a7aab:
         pop     esi
         ret
 L4a7aaf:
-        mov     eax, dword ptr fogTableEnd
+        mov     eax, dword ptr fogTableNear[17 * 256]
         mov     ebx, ecx
         mov     edi, dword ptr spanStart
         cmp     ecx, 3
@@ -10417,7 +10427,7 @@ L4a8600:
         ret
 L4a8604:
         dec     ecx
-        mov     eax, dword ptr fogTableEnd
+        mov     eax, dword ptr fogTableNear[17 * 256]
         mov     ebx, ecx
         pop     edi
         cmp     ecx, 3

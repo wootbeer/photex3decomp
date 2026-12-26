@@ -21,7 +21,7 @@
 4210d0 logic                                501b70  guessed: the variable's first user is 4248f0; the functions before it have no data of their own
 425040 joyconf                              5020a8  guessed: as in the other games; 425040 sets the view for its screen
 425cc0 textanim                             5021ec  guessed: as in the other games
-4261b0 switch3d                             -       likely: the Direct3D switches; no data
+4261b0 switch3d                             502268  likely: the Direct3D switches
 4262d0 pcx                                  502270  guessed
 4264e0 powerup                              502288  proven
 427280 collide                              502880  proven
@@ -84,7 +84,12 @@
 49bad0 dplay                                -       likely: its three dialogs; here the small functions are inlined, so it is another file
 49c7f0 weather                              512454  guessed: snow, rain, lightning
 49d790 course                               51246c  proven: the courses enemies fly
+49df60 globals                              512550  proven: only variables, no code; its commons lie between those of course and movie, in reverse order
 49df60 mainfrm                              512cd8  proven: CMainFrame
 49f4b0 movie                                512d6c  guessed: its data comes after the globals: a library's, or a file put at the end
-49ffb0 texmap                               -       proven: assembler, byte for byte the same
-4a9640 dplaydll                             513750  proven: DPLAY.DLL's own code: IDirectPlay around CreateNewDirectPlay, its errors, the mark 'Kyra'
+49fc70 video                                512e34  likely: assembler, byte for byte the same; a file of its own or the beginning of texmap, both give the same bytes
+49ff20 joystick                             -       likely: the same
+49ffb0 texmap                               512e38  proven: assembler, byte for byte the same; functions that do not begin at a multiple of 16
+4a9640 dplaydll                             513750  proven: DPLAY.DLL's own code, the services: only its texts lie before playLock
+4a9f00 dllmain                              -       proven: playInstance lies behind all commons of the game, so it is C and from a library
+4a9f30 dplayobj                             513980  proven: the object, IDirectPlay around CreateNewDirectPlay, its errors, the mark 'Kyra'

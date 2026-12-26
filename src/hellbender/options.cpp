@@ -48,10 +48,12 @@ void readSoundSettings(int defaults);
 void writeButtonLines(void);
 void writeKeyLines(void);
 
-/* The new keys, until the player takes them. The first ten may be in the file with the other ones */
-int
+/* The new keys, until the player takes them. The first ten lie in window.cpp */
+extern int
     newWeaponKey, newFireKey, newLeftKey, newRightKey, newUpKey, newDownKey, newRollLeftKey, newRollRightKey,
-    newThrottleUpKey, newThrottleDownKey, newKeyCloak, newKeyMissileLock, newKeyBeacon, newKeyHeadlight,
+    newThrottleUpKey, newThrottleDownKey, keysChanged;
+int
+    newKeyCloak, newKeyMissileLock, newKeyBeacon, newKeyHeadlight,
     newKeyNaviComp, newKeyNavChoose, newKeyMap, newKeyMapZoomIn, newKeyMapZoomOut, newKeyTransferWeapon,
     newKeyTransferShields, newKeyCrosshair, newKeyVulcanCannon, newKeyDispersionCannon, newKeySKL, newKeyRFL20,
     newKeyDOM, newKeyCruiseMissile, newKeyViperMissile, newKeyClusterMissile, newKeyMIRVMissile, newKeyGuidedMIRV,
@@ -59,7 +61,7 @@ int
     newKeyMultiTalk, newKeyMultiTaunt1, newKeyMultiTaunt2, newKeyMultiTaunt3, newKeyMultiTaunt4, newKeyMultiTaunt5,
     newKeyMultiTaunt6, newKeyMultiTaunt7, newKeyEndGame, newKeyViewLeft, newKeyViewRight, newKeyViewForward,
     newKeyViewBack, newKeyCockpitLabel;
-int newButtons[BUTTONS], chosenJoystick, newFunction, chosenKey, chosenButton, newKey, keysChanged = 0;
+int newButtons[BUTTONS], chosenJoystick, newFunction, chosenKey, chosenButton, newKey;
 char *keyFunctionNames[FUNCTIONS], *buttonNames[BUTTONS], *keyNames[128];
 char keyFunctionText[2048], buttonNameText[228], keyNameText[2048];
 char buttonLineText[BUTTONS][40], keyLineText[FUNCTIONS][40];
@@ -647,15 +649,11 @@ void CTRIProperties::OnTake()
 void CTRIProperties::OnContextMenu(CWnd *window, CPoint point)
 {
     CWnd *under = WindowFromPoint(point);
-    DWORD ids[4];
     HWND hwnd;
 
     if (under) {
         hwnd = under->m_hWnd;
-        ids[0] = under->GetDlgCtrlID();
-        ids[1] = under->GetDlgCtrlID();
-        ids[2] = 0;
-        ids[3] = 0;
+        DWORD ids[4] = { under->GetDlgCtrlID(), under->GetDlgCtrlID() };
         ::WinHelp(hwnd, helpFileName, HELP_WM_HELP, (DWORD)ids);
     }
 }
@@ -740,38 +738,39 @@ BOOL CPageGame::OnInitDialog()
     theGame->setChecked(this, 6600, cinemaFlag);
     theGame->setChecked(this, 6601, showDemoFlag);
     note.LimitText(sizeof missionText - 1);
-    if (currentLevel.missionFile && currentLevel.missionFile[0] && levelRunning) {
-        if (!strcmp(currentLevel.missionFile, "null.txt")) {
-            note.SetWindowText("No mission text");
-            return 1;
-        }
-        file = openFile("data", currentLevel.missionFile, "rt");
-        if (!file) {
-            note.SetWindowText("Mission file not found");
-            return 1;
-        }
-        if (feof(file)) {
-            note.SetWindowText("No mission text");
-            fclose(file);
-            return 1;
-        }
-        fscanf(file, "%s\n", missionLine);
-        fscanf(file, "%s\n", missionLine);
-        missionText[0] = 0;
-        while (fgets(missionLine, 75, file) && strlen(missionText) < sizeof missionText - sizeof missionLine + 1
-            && missionLine[0] != '.') {
-            end = strchr(missionLine, '\n');
-            if (end) {
-                *end++ = '\r';
-                *end++ = '\n';
-                *end = 0;
-            }
-            strcat(missionText, missionLine);
-        }
-        fclose(file);
-        note.SetWindowText(missionText);
-    } else
+    if (!currentLevel.missionFile || !currentLevel.missionFile[0] || !levelRunning) {
         note.SetWindowText("No current mission");
+        return 1;
+    }
+    if (!strcmp(currentLevel.missionFile, "null.txt")) {
+        note.SetWindowText("No mission text");
+        return 1;
+    }
+    file = openFile("data", currentLevel.missionFile, "rt");
+    if (!file) {
+        note.SetWindowText("Mission file not found");
+        return 1;
+    }
+    if (feof(file)) {
+        note.SetWindowText("No mission text");
+        fclose(file);
+        return 1;
+    }
+    fscanf(file, "%s\n", missionLine);
+    fscanf(file, "%s\n", missionLine);
+    missionText[0] = 0;
+    while (fgets(missionLine, 75, file) && strlen(missionText) < sizeof missionText - sizeof missionLine + 1
+        && missionLine[0] != '.') {
+        end = strchr(missionLine, '\n');
+        if (end) {
+            *end++ = '\r';
+            *end++ = '\n';
+            *end = 0;
+        }
+        strcat(missionText, missionLine);
+    }
+    fclose(file);
+    note.SetWindowText(missionText);
     return 1;
 }
 
@@ -1401,13 +1400,13 @@ void CJoystickDialog::OnOK()
             if (newButtons[j] == newButtons[i])
                 same++;
     memcpy(buttonFunction0, newButtons, sizeof newButtons);
-    ::KillTimer(m_hWnd, JOYSTICK_TIMER);
+    KillTimer(JOYSTICK_TIMER);
     CUIDialog::OnOK();
 }
 
 void CJoystickDialog::OnCancel()
 {
-    ::KillTimer(m_hWnd, JOYSTICK_TIMER);
+    KillTimer(JOYSTICK_TIMER);
     CUIDialog::OnCancel();
 }
 
@@ -1424,7 +1423,7 @@ BOOL CJoystickDialog::OnInitDialog()
     memcpy(newButtons, buttonFunction0, sizeof newButtons);
     writeButtonLines();
     theGame->fillList(this, 7105, buttonLines, buttons, -1, 0);
-    ::SetTimer(m_hWnd, JOYSTICK_TIMER, 100, 0);
+    SetTimer(JOYSTICK_TIMER, 100, 0);
     return 1;
 }
 
