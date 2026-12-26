@@ -224,7 +224,7 @@ void playDemo(void)
     }
 }
 
-void runDemo(void)
+void recordOrPlayDemo(void)
 {
     if (demoRecording)
         recordDemo();

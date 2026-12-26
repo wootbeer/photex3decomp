@@ -28,8 +28,9 @@ def flags(path):
 
 
 # The compiler decides something in two functions, drawGroundWithCeiling and turnToTunnelAxes, by what earlier programs left in
-# memory (docs/TV.md). So their files are compiled in a DOS of their own, behind the files named here, whatever else is asked for.
-OWN = {'ground.c': ['game.c'], 'tunnelnav.c': []}
+# memory (docs/TV.md). So their files are compiled each in a DOS of its own with nothing before them, whatever else is asked for.
+# Both matches rest on that: behind some other files the same source gives other code. The lists name files to compile first.
+OWN = {'ground.c': [], 'tunnelnav.c': []}
 
 
 def compile_all(paths, options=None):

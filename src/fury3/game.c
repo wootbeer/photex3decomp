@@ -197,8 +197,8 @@ int playLevel(char *name)
                 levelRunning = 2;
                 playMissionFilms();
                 startMusic();
-                typeStory();
-                briefMission();
+                typeMissionStory();
+                showMissionBriefing();
                 levelRunning = 0;
             } else
                 startMusic();
@@ -240,7 +240,7 @@ int playLevel(char *name)
             clearFrame();
         }
         clearObjects();
-        runDemo();
+        recordOrPlayDemo();
         if (attractMode && !demoPlaying)
             break;
         if (attractMode && demoPlaying && keyWaiting()) {

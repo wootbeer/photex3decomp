@@ -373,7 +373,7 @@ void drawDoorway(SECTION *s)
     p.x = -p.x;
     worldToView(7, &p);
     scale.scale = 1;
-    setModelColor(&scale);
+    setColor(&scale);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -383,22 +383,22 @@ void drawDoorway(SECTION *s)
     face.v[1] = 1;
     face.v[2] = 5;
     face.v[3] = 4;
-    drawFlatFace(&face);
+    flatFace(&face);
     face.v[0] = 1;
     face.v[1] = 2;
     face.v[2] = 6;
     face.v[3] = 5;
-    drawFlatFace(&face);
+    flatFace(&face);
     face.v[0] = 2;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 6;
-    drawFlatFace(&face);
+    flatFace(&face);
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 4;
-    drawFlatFace(&face);
+    flatFace(&face);
 }
 
 /* The rim between two sections of different sizes */
@@ -422,7 +422,7 @@ void drawRim(SECTION *s, int n)
         worldToView(4 + i, &p);
     }
     scale.scale = 1;
-    setModelColor(&scale);
+    setColor(&scale);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -432,22 +432,22 @@ void drawRim(SECTION *s, int n)
     face.v[1] = 1;
     face.v[2] = 5;
     face.v[3] = 4;
-    drawFlatFace(&face);
+    flatFace(&face);
     face.v[0] = 1;
     face.v[1] = 2;
     face.v[2] = 6;
     face.v[3] = 5;
-    drawFlatFace(&face);
+    flatFace(&face);
     face.v[0] = 2;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 6;
-    drawFlatFace(&face);
+    flatFace(&face);
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 7;
     face.v[3] = 4;
-    drawFlatFace(&face);
+    flatFace(&face);
 }
 
 /* A wall across the tunnel */
@@ -491,11 +491,11 @@ void drawClosedDoor(SECTION *s, int clear)
     face.v[3] = 3;
     if (!clear) {
         if (exactTexture)
-            drawPerspectiveFace(&face);
+            persp(&face);
         else
-            drawLitFace(&face);
+            litFace(&face);
     } else
-        drawMaskedFace(&face);
+        maskFace(&face);
 }
 
 /* A wall over the upper part */
@@ -540,9 +540,9 @@ void drawTopBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = 0;
     face.normalY = -32767;
@@ -553,9 +553,9 @@ void drawTopBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The lower part */
@@ -601,9 +601,9 @@ void drawBottomBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 32767;
@@ -614,9 +614,9 @@ void drawBottomBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The right part */
@@ -662,9 +662,9 @@ void drawRightBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = -32767;
     face.normalY = 0;
@@ -675,9 +675,9 @@ void drawRightBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The left part */
@@ -724,9 +724,9 @@ void drawLeftBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = 32767;
     face.normalY = 0;
@@ -737,9 +737,9 @@ void drawLeftBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The upper half */
@@ -784,9 +784,9 @@ void drawTopHalfBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = 0;
     face.normalY = -32767;
@@ -797,9 +797,9 @@ void drawTopHalfBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The lower half */
@@ -845,9 +845,9 @@ void drawBottomHalfBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 32767;
@@ -858,9 +858,9 @@ void drawBottomHalfBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The right half */
@@ -906,9 +906,9 @@ void drawRightHalfBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = -32767;
     face.normalY = 0;
@@ -919,9 +919,9 @@ void drawRightHalfBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* The left half */
@@ -968,9 +968,9 @@ void drawLeftHalfBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.count = 4;
     face.normalX = 32767;
     face.normalY = 0;
@@ -981,9 +981,9 @@ void drawLeftHalfBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 /* A half that turns */
@@ -1022,9 +1022,9 @@ void drawRotatingHalfBeam(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     popMatrix();
 }
 
@@ -1091,9 +1091,9 @@ void drawRotatingQuarterBeam(SECTION *s)
     face.v[2] = 8;
     face.v[3] = 1;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.normalX = 32767;
     face.normalY = 0;
     face.normalZ = 0;
@@ -1103,9 +1103,9 @@ void drawRotatingQuarterBeam(SECTION *s)
     face.v[2] = 9;
     face.v[3] = 2;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.normalX = 0;
     face.normalY = 0;
     face.normalZ = -32767;
@@ -1115,17 +1115,17 @@ void drawRotatingQuarterBeam(SECTION *s)
     face.v[2] = 4;
     face.v[3] = 5;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.v[0] = 1;
     face.v[1] = 2;
     face.v[2] = 3;
     face.v[3] = 6;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     popMatrix();
 }
 
@@ -1173,9 +1173,9 @@ void drawSlidingDoor(SECTION *s)
     face.v[2] = 2;
     face.v[3] = 3;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.normalX = 32767;
     face.normalY = 0;
     face.normalZ = 0;
@@ -1193,9 +1193,9 @@ void drawSlidingDoor(SECTION *s)
     vertices[3].texture[0] = -0x100000;
     vertices[3].texture[1] = 0xff0000;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.normalX = -32767;
     face.normalY = 0;
     face.normalZ = 0;
@@ -1213,9 +1213,9 @@ void drawSlidingDoor(SECTION *s)
     vertices[2].texture[0] = -0x100000;
     vertices[2].texture[1] = 0xff0000;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.normalX = 0;
     face.normalY = 32767;
     face.normalZ = 0;
@@ -1233,9 +1233,9 @@ void drawSlidingDoor(SECTION *s)
     vertices[0].texture[0] = -0x100000;
     vertices[0].texture[1] = 0xff0000;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
     face.normalX = 0;
     face.normalY = -32767;
     face.normalZ = 0;
@@ -1253,9 +1253,9 @@ void drawSlidingDoor(SECTION *s)
     vertices[3].texture[0] = -0x100000;
     vertices[3].texture[1] = 0xff0000;
     if (exactTexture)
-        drawPerspectiveFace(&face);
+        persp(&face);
     else
-        drawLitFace(&face);
+        litFace(&face);
 }
 
 void slideDoorRight(SECTION *p)
@@ -1318,10 +1318,10 @@ void drawFan(SECTION *p)
     p->phase += frameTime / 4;
     scale.scale = 0x7fffffff / (p->radiusY1 << 8) * 2;
     scale.scale = fixMul(scale.scale, 0x12000);
-    scaleView(&scale);
+    resize(&scale);
     drawModel(fanBodyModel);
     scale.scale = 0x14000;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(0, p->phase, 0, 0, 0, 0);
     drawModel(bladeModel);
     popMatrix();
@@ -1346,7 +1346,7 @@ void drawTopBottomJaws(SECTION *s)
     y = viewY;
     z = viewZ;
     viewY += s->open;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     drawModel(jaw2Model);
     popMatrix();
@@ -1354,7 +1354,7 @@ void drawTopBottomJaws(SECTION *s)
     viewY = y;
     viewZ = z;
     viewY -= s->open;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     drawModel(jaw1Model);
     popMatrix();
@@ -1382,13 +1382,13 @@ void drawLeftRightJaws(SECTION *p)
     y = viewY;
     z = viewZ;
     viewX += p->open;
-    scaleView(&scale);
+    resize(&scale);
     drawModel(jaw2Model);
     viewX = x;
     viewY = y;
     viewZ = z;
     viewX -= p->open;
-    scaleView(&scale);
+    resize(&scale);
     drawModel(jaw1Model);
     viewX = x;
     viewY = y;
@@ -1400,7 +1400,7 @@ void drawTopTwistedBeam(SECTION *p)
     int scale[2];
 
     scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
-    scaleView(scale);
+    resize(scale);
     drawModel(beamModel);
 }
 
@@ -1409,7 +1409,7 @@ void drawBottomTwistedBeam(SECTION *s)
     SCALE scale;
 
     scale.scale = 0x7fffffff / (s->radiusX1 << 8) * 2;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(0, 0x8000, 0, 0, 0, 0);
     drawModel(beamModel);
     popMatrix();
@@ -1420,7 +1420,7 @@ void drawLeftTwistedBeam(SECTION *s)
     SCALE scale;
 
     scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     drawModel(beamModel);
     popMatrix();
@@ -1431,7 +1431,7 @@ void drawRightTwistedBeam(SECTION *s)
     SCALE scale;
 
     scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(0, 0xc000, 0, 0, 0, 0);
     drawModel(beamModel);
     popMatrix();
@@ -1468,7 +1468,7 @@ void drawElectric(SECTION *s)
     default:
         return;
     }
-    setTexture(&texture);
+    setTex(&texture);
     v.x = s->radiusX1;
     v.y = s->radiusY1;
     v.z = 0;
@@ -1504,7 +1504,7 @@ void drawTopCrystal(SECTION *p)
     int scale[2];
 
     scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
-    scaleView(scale);
+    resize(scale);
 }
 
 void drawBottomCrystal(SECTION *p)
@@ -1512,7 +1512,7 @@ void drawBottomCrystal(SECTION *p)
     int scale[2];
 
     scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
-    scaleView(scale);
+    resize(scale);
     pushTurnedMatrix(0, 0x8000, 0, 0, 0, 0);
     popMatrix();
 }
@@ -1522,7 +1522,7 @@ void drawLeftCrystal(SECTION *p)
     int scale[2];
 
     scale[1] = 0x7fffffff / (p->radiusY1 << 8) * 2;
-    scaleView(scale);
+    resize(scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     popMatrix();
 }
@@ -1532,7 +1532,7 @@ void drawRightCrystal(SECTION *p)
     int scale[2];
 
     scale[1] = 0x7fffffff / (p->radiusY1 << 8) * 2;
-    scaleView(scale);
+    resize(scale);
     pushTurnedMatrix(0, 0xc000, 0, 0, 0, 0);
     popMatrix();
 }
@@ -1544,7 +1544,7 @@ void drawIris(SECTION *s)
 
     s->phase = fixDiv(irisModel[4], irisModel[2] * irisModel[3]);
     scale.scale = mulDiv(0x10000, 0x400, s->radiusX1);
-    scaleView(&scale);
+    resize(&scale);
     drawModel(irisModel);
 }
 
@@ -1717,7 +1717,7 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
         worldToView(100 + i, &s->outer[i]);
     }
     for (i = 0; i < s->sideCount; i++) {
-        setTexture(&textures[s->textures[i]]);
+        setTex(&textures[s->textures[i]]);
         j = i + 1;
         if (j >= s->sideCount)
             j = 0;
@@ -1760,9 +1760,9 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.v[2] = 100 + j;
             face.v[3] = 100 + i;
             if (exactTexture)
-                drawPerspectiveFace(&face);
+                persp(&face);
             else
-                drawLitFace(&face);
+                litFace(&face);
         } else {
             face.count = 3;
             face.normalX = s->normal[i].x;
@@ -1773,9 +1773,9 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.v[1] = j;
             face.v[2] = 100 + j;
             if (exactTexture)
-                drawPerspectiveFace(&face);
+                persp(&face);
             else
-                drawLitFace(&face);
+                litFace(&face);
             face.normalX = s->normal2[i].x;
             face.normalY = s->normal2[i].y;
             face.normalZ = s->normal2[i].z;
@@ -1784,9 +1784,9 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.v[1] = 100 + i;
             face.v[2] = i;
             if (exactTexture)
-                drawPerspectiveFace(&face);
+                persp(&face);
             else
-                drawLitFace(&face);
+                litFace(&face);
         }
     }
 }
@@ -1811,9 +1811,9 @@ void drawSection(int n)
     at[1] = tunnelSections[n].x << 8;
     at[2] = tunnelSections[n].y << 8;
     at[3] = n << 20;
-    setModelPlace(at);
+    setPlace(at);
     scale.scale = 256;
-    scaleView(&scale);
+    resize(&scale);
     if (tunnelSections[n].obstacle != 2)
         drawSectionWalls(&tunnelSections[n], n, tunnelTextureList);
     if (n > 0 && tunnelSections[n].sideCount == tunnelSections[n - 1].sideCount && tunnelSections[n].startAngle1 != tunnelSections[n - 1].endAngle1
@@ -1821,9 +1821,9 @@ void drawSection(int n)
         drawRim(tunnelSections, n);
     drawSectionObjects(n);
     if (tunnelSections[n].obstacle) {
-        setModelPlace(at);
-        scaleView(&scale);
-        setTexture(&tunnelTextureList[tunnelSections[n].obstacleTexture]);
+        setPlace(at);
+        resize(&scale);
+        setTex(&tunnelTextureList[tunnelSections[n].obstacleTexture]);
         drawObstacle(&tunnelSections[n]);
     }
 }
@@ -1882,14 +1882,14 @@ void drawFarEnd(int n)
     at[1] = tunnelSections[n].x << 8;
     at[2] = tunnelSections[n].y << 8;
     at[3] = n << 20;
-    setModelPlace(at);
+    setPlace(at);
     a.scale = 256;
-    scaleView(&a);
+    resize(&a);
     p = &tunnelSections[n];
     for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    setModelColor(&scale);
+    setColor(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
@@ -1897,7 +1897,7 @@ void drawFarEnd(int n)
     face[1] = p->sideCount;
     for (i = 0; i < p->sideCount; i++)
         face[6 + i] = 100 + i;
-    drawFlatFace(face);
+    flatFace(face);
 }
 
 /* Draws the tunnel, the farthest sections first */
@@ -2259,7 +2259,7 @@ void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
     for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    setModelColor(&scale);
+    setColor(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
@@ -2267,7 +2267,7 @@ void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
     face[1] = p->sideCount;
     for (i = 0; i < p->sideCount; i++)
         face[6 + i] = 100 + i;
-    drawFlatFace(face);
+    flatFace(face);
 }
 
 void drawMouthSection(SECTION *p, int n, GROUNDTEXTURE *textures)
@@ -2284,7 +2284,7 @@ void drawMouthSection(SECTION *p, int n, GROUNDTEXTURE *textures)
     }
     b = &p[n];
     if (b->obstacle) {
-        setTexture(&textures[b->obstacleTexture]);
+        setTex(&textures[b->obstacleTexture]);
         drawObstacle(b);
     }
 }
@@ -2314,9 +2314,9 @@ void drawTunnelMouth(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
         camera.at.x = p->x + fixMul(v.x, d);
         camera.at.y = p->y + fixMul(v.y, d);
         camera.at.z = p->z + fixMul(v.z, d);
-        setModelPlace(&camera);
+        setPlace(&camera);
         scale.scale = 256;
-        scaleView(&scale);
+        resize(&scale);
         pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
         viewX += sections->x - sections[i].x;
         viewY += sections->y - sections[i].y;
@@ -2344,7 +2344,7 @@ int findTunnelTexture(int n)
         found = mouthTextureCount;
         strcpy(mouthTextures[found].name, tunnelTextureList[n].name);
         mouthTextures[found].changed = 0;
-        setTexture(&mouthTextures[found]);
+        setTex(&mouthTextures[found]);
         mouthTextureCount++;
         if (mouthTextureCount > 128)
             fatalError("tltc too big!");
@@ -2398,10 +2398,10 @@ void readTunnelList(char *name)
 
         texture.changed = 0;
         strcpy(texture.name, tunnelFiles[i].startTexture);
-        setTexture(&texture);
+        setTex(&texture);
         texture.changed = 0;
         strcpy(texture.name, tunnelFiles[i].finishTexture);
-        setTexture(&texture);
+        setTex(&texture);
     }
     mouthTextureCount = 0;
     for (i = 0; i < tunnelCount; i++) {
@@ -2472,9 +2472,9 @@ void drawMouthBarrier(VEC *p, SECTION *s)
     camera.at.x = p->x;
     camera.at.y = p->y;
     camera.at.z = p->z;
-    setModelPlace(&camera);
+    setPlace(&camera);
     scale.scale = 256;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
     barrierSection = *s;
     barrierSection.phase = (gameTime & 0x7fff) - frameTime;

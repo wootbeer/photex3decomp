@@ -187,7 +187,7 @@ void drawTextCentered(char *s, int x, int y, int width)
    the seconds that something found lasts */
 void drawNavCode(void)
 {
-    int z, n, x, i1, y;
+    int z, n, x, row, y, i, right;
     char s[80];
 
     if (!cockpitMode) {
@@ -232,7 +232,7 @@ void drawNavCode(void)
             sprintf(s, "inf");
         drawTextCentered(s, 115, 16, 32);
         {
-            int y, to, middle, length, from, i, x;
+            int to, length, from, middle;
 
             length = fixMul(73, shield);
             x = 175;
@@ -243,7 +243,8 @@ void drawNavCode(void)
                 length *= 2;
             }
             middle = from + (to - from) * 3 / 4;
-            for (i = 0, y = 3; i < 3; i++, y++)
+            y = 3;
+            for (i = 0; i < 3; i++, y++)
                 if (!i)
                     drawBar(x, y, length, from, middle);
                 else
@@ -255,18 +256,19 @@ void drawNavCode(void)
         if (n > 65000)
             n = 65535;
         {
-            int from, to, x, length, middle, i, y;
+            int from, to, length, middle, i;
 
+            x = 175;
             length = fixMul(73, n);
             from = 0x680000;
             to = 23 * n + from;
-            x = 175;
             if (screenWidth != 320) {
                 length *= 2;
                 x = 350;
             }
             middle = from + (to - from) * 3 / 4;
-            for (i = 0, y = 12; i < 3; i++, y++)
+            y = 12;
+            for (i = 0; i < 3; i++, y++)
                 if (!i)
                     drawBar(x, y, length, from, middle);
                 else
@@ -274,7 +276,7 @@ void drawNavCode(void)
         }
     }
     if (goals[currentGoal].kind == 5) {
-        int x, to, y, n, width, length, i, from;
+        int y, n, length, width, to, from;
 
         i = goals[currentGoal].target;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
@@ -291,8 +293,8 @@ void drawNavCode(void)
         length = fixMul(viewRight - x - 4, n);
         if (length + x > viewRight - 4)
             length = viewRight - 4 - x;
-        for (i1 = 0; i1 < 7; i1++)
-            drawBar(x, y + i1, length, from, to);
+        for (row = 0; row < 7; row++)
+            drawBar(x, y + row, length, from, to);
     }
     n = 0;
     if (invincibleTime > 0)
@@ -300,8 +302,6 @@ void drawNavCode(void)
     if (invisibleTime > 0)
         n = invisibleTime / 65536;
     if (n) {
-        int x, y, right;
-
         sprintf(s, "%d", n);
         n = textWidth(s);
         x = viewRight - n - 2;

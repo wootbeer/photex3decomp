@@ -103,12 +103,14 @@ program's order and with its value (`data.py compare`). Everywhere else they are
 - `smallFont` (65f70, 6,144 bytes, the first of `font.c`'s) is a picture of the game's and not in our source. `link.py` takes it from your
   `GAME.EXE` and says so; more of the kind goes into `CONTENT` there.
 
-`link.py ready` puts in every file whose functions are all the program's: 44 of 55. Missing, for the sake of a function or
-two each: `briefing`, `cockpit`, `enemy`, `game`, `ground`, `menu`, `nav`, `net`, `tunnel`, `tvi`, `weapon`.
+`link.py ready` puts in every file whose functions are all the program's: 54 of 55. Only `menu` is missing, for `testSamples`.
 
-What differs then: 184 bytes of filling behind strings, and the order of the fixups on 3 of 86 pages, all of stand-ins. Size, stub, header, every byte
-of code and all fixups are the same. With `--whole` the filling, DOS/4GW Professional and `smallFont` come from your
-`GAME.EXE`, each with its number of bytes; `build/tv/GAME.EXE` is the result, and what is still different is the order of the fixups.
+What differs then: 353 bytes of filling behind strings, and the order of the fixups on one page of 86 (68000), which is the stand-in's for
+`menu`. Size, stub, header, every byte of code and all fixups are the same. With `--whole` the filling, DOS/4GW Professional and
+`smallFont` come from your `GAME.EXE`, each with its number of bytes; `build/tv/GAME.EXE` is the result, and 376 bytes still differ.
+
+With `menu` too, by naming all the files, `.c` and `.asm`, 55 of 55 are ours: then the fixups of all 86 pages are in the program's order, and 77
+bytes of code differ, all in `testSamples`. So when that one matches, nothing else is known to be in the way.
 
 The order of the fixups follows the pieces in which the compiler writes the code: one ends at the first instruction after 172
 bytes. For files that are ours as a whole it is the program's, so it checks the borders between files too: when the functions
@@ -125,9 +127,14 @@ do. So the cuts say how long the original names were, and two of our files had o
   `initMatrix`, `initNav`, `initTunnels`, `initPowerUps`, `initShip`, `initCompass`, `initVideo`; also `resetSfx`, `showTitle`,
   `videoStarted`, and `initQuakes` for the one that gets the `.qke` file. They are guesses; only the sums are certain.
 
-When a file is new in the link and its page has another order, look for a name of another length.
+- `render3d`: the rule holds for tables in `_DATA` too. In `modelCommands` the first piece ends behind 25 entries, so the first 23 names
+  in it have 144 or 145 letters together. That is about 6 each, so the original's were short, and ours are now (`setUV`, `litFace`).
+- `game`: from `groundKills` to `playMissionFilms` the names had 10 to 27 letters more than ours, from `levelRunning` to `addPlayers` 8 to 19. Now
+  `typeMissionStory`, `showMissionBriefing` and `recordOrPlayDemo`. One cut too late moved the seven behind it.
+
+When a file is new in the link and its page has another order, look for a name of another length, up to several pieces before the place.
 
 To do
 -----
-The functions that aren't the program's yet (docs/TV.md). `netGameKind` is a second name of `players[0].game` that `waitForPlayers`
+The function that isn't the program's yet, `testSamples` (docs/TV.md). `netGameKind` is a second name of `players[0].game` that `waitForPlayers`
 needs to match; `data.txt` has it as an `alias`, which `link.py` puts into `net`'s object file when that is ours.

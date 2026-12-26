@@ -53,8 +53,8 @@ void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), check
 void moveShip(), resetControls(), drawShip(), addShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), moveWeapons();
 void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), drawMouseCross(), readJoystickButtons(),
     drawTunnel();
-void drawGround(), addJumpPoint(), initQuakes(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
-void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(),
+void drawGround(), addJumpPoint(), initQuakes(), animateTextures(), startDemo(), stopDemo(), recordOrPlayDemo(), checkTunnels();
+void showMissionBriefing(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeMissionStory(),
     typeEndStory();
 void processNet(), addPlayers(), placeNetPlayer();
 extern char missionFile[];
@@ -171,17 +171,21 @@ void showMessage(char *s, int time)
 /* A message on the screen, big if there is room */
 void drawMessage(char *s)
 {
-    int x, y, left, right, top;
+    /* wording found by trying; the original's is not known */
+    int x, y, left, top, right, height, n;
 
     y = viewTop + viewHeight / 4;
     x = (screenWidth - bigTextWidth(s)) / 2;
     if (x < viewLeft || playerCount > 1) {
+        height = 24;
         y = viewBottom;
         x = (screenWidth - textWidth(s)) / 2;
+        n = x;
+        x = n;
         top = y - 26;
         left = x - 3;
         right = x + textWidth(s) + 1;
-        y -= 24;
+        y -= height;
         drawBox(left, top, right, y + 9, 8, 16);
         drawBrightText(s, x, y);
     } else
@@ -223,7 +227,7 @@ int playLevel(char *name)
 {
     int last;
     char t[80];
-    int now;
+    int now, before;
     char s[80];
     int paused = 0, ended, frame = 0, color;
 
@@ -251,8 +255,8 @@ int playLevel(char *name)
         } else {
             startMusic();
             if (!netGame && !attractMode && strcmp(lastBriefing, currentLevel.briefingFile)) {
-                typeStory();
-                briefMission();
+                typeMissionStory();
+                showMissionBriefing();
                 playMissionFilms();
             }
             setGameScreen();
@@ -292,7 +296,7 @@ int playLevel(char *name)
             clearFrame();
         }
         clearObjects();
-        runDemo();
+        recordOrPlayDemo();
         if (attractMode && !demoPlaying)
             break;
         if (attractMode && demoPlaying && keyWaiting()) {
@@ -458,6 +462,9 @@ int playLevel(char *name)
         }
         showFrame();
         now = readTimer();
+        /* wording found by trying; the original's is not known */
+        before = last;
+        last = before;
         frameTime = (now - last) / 18;
         frame = frameTime;
         if (frameTime > 0x4000)

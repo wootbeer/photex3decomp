@@ -21,9 +21,6 @@ typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
 extern LEVEL currentLevel;
 BOX measureModel(int *);
 
-/* What follows the name of a place depends on its kind */
-typedef struct { VEC at; int kind; char name[80]; int count, list[4], count2, list2[11]; } ORDER;
-
 typedef struct { VEC at; int pitch, bank, heading, type, health, showComplex, startHealth, logicPlaces[15], state, restOfEnemy[19]; } ENEMY;
 BOX jumpPointBox;
 int *jumpPointModel;
@@ -38,7 +35,8 @@ void explodeBig();
 void initNav(), freeNav(), loadNav(), writeNav(), nextGoal(), checkGoal(), leaveTunnelGoal(),
     enterTunnelGoal(), addJumpPoint();
 
-struct PLACE { VEC at; int kind, unknown10[20]; GOAL goal; } goals[32];
+/* What follows the name of a place depends on its kind */
+struct PLACE { VEC at; int kind; char name[80]; GOAL goal; } goals[32];
 int goalCount;
 
 void initNav(void)
@@ -54,39 +52,42 @@ void freeNav(void)
 
 void loadNav(char *name)
 {
+    /* wording found by trying; the original's is not known */
     ENEMY *e;
     FILE *f;
-    int h;
+    int i, h, n, first;
     char s[80];
-    int i, n;
 
     f = openFile("data", name, "rt");
     if (!f)
         fatalError("Unable to open nav file");
     fscanf(f, "%d\n", &goalCount);
     for (i = 0; i < goalCount; i++) {
-        fscanf(f, "%d\n", &((ORDER *)goals)[i].kind);
-        fscanf(f, "%d,%d,%d\n", &((ORDER *)goals)[i].at.x, &((ORDER *)goals)[i].at.y, &((ORDER *)goals)[i].at.z);
-        h = groundHeight(((ORDER *)goals)[i].at.z, ((ORDER *)goals)[i].at.x);
-        if (h > ((ORDER *)goals)[i].at.y)
-            ((ORDER *)goals)[i].at.y = h;
-        fgets(((ORDER *)goals)[i].name, 80, f);
-        n = strlen(((ORDER *)goals)[i].name);
+        fscanf(f, "%d\n", &goals[i].kind);
+        fscanf(f, "%d,%d,%d\n", &goals[i].at.x, &goals[i].at.y, &goals[i].at.z);
+        h = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (h > goals[i].at.y)
+            goals[i].at.y = h;
+        fgets(goals[i].name, 80, f);
+        n = strlen(goals[i].name);
         if (n < 1)
             fatalError("Hose nav crlf");
-        ((ORDER *)goals)[i].name[n - 1] = 0;
-        switch (((ORDER *)goals)[i].kind) {
+        goals[i].name[n - 1] = 0;
+        switch (goals[i].kind) {
         case 0:
-            fscanf(f, "%d\n", &((ORDER *)goals)[i].count);
-            for (n = 0; n < ((ORDER *)goals)[i].count; n++)
-                fscanf(f, "%d\n", &((ORDER *)goals)[i].list[n]);
-            n = ((ORDER *)goals)[i].list[0];
-            ((ORDER *)goals)[i].at.x = enemies[n].at.x;
-            ((ORDER *)goals)[i].at.y = enemies[n].at.y;
-            ((ORDER *)goals)[i].at.z = enemies[n].at.z;
+            fscanf(f, "%d\n", &goals[i].goal.count);
+            for (n = 0; n < goals[i].goal.count; n++)
+                fscanf(f, "%d\n", &goals[i].goal.list[n]);
+            n = first = goals[i].goal.list[0];
+            h = n * sizeof(ENEMY);
+            e = enemies;
+            e = (ENEMY *)((char *)e + h);
+            goals[i].at.x = e->at.x;
+            goals[i].at.y = e->at.y;
+            goals[i].at.z = e->at.z;
             break;
         case 1:
-            fscanf(f, "%s\n", (char *)&((ORDER *)goals)[i].count);
+            fscanf(f, "%s\n", (char *)&goals[i].goal.count);
             fgets(s, 80, f);
             break;
         case 4:
@@ -95,28 +96,28 @@ void loadNav(char *name)
             break;
         case 5:
             fscanf(f, "%d\n", &n);
-            ((ORDER *)goals)[i].count = n;
-            fscanf(f, "%s\n", (char *)((ORDER *)goals)[i].list);
+            goals[i].goal.count = n;
+            fscanf(f, "%s\n", (char *)goals[i].goal.list);
             fgets(s, 80, f);
             n = getc(f);
             ungetc(n, f);
             if (n == '!') {
                 fgets(s, 80, f);
-                fscanf(f, "%d\n", &((ORDER *)goals)[i].count2);
-                for (n = 0; n < ((ORDER *)goals)[i].count2; n++)
-                    fscanf(f, "%d\n", &((ORDER *)goals)[i].list2[n]);
+                fscanf(f, "%d\n", &goals[i].goal.count2);
+                for (n = 0; n < goals[i].goal.count2; n++)
+                    fscanf(f, "%d\n", &goals[i].goal.list2[n]);
             } else {
-                ((ORDER *)goals)[i].count2 = 0;
-                for (n = 0; n < ((ORDER *)goals)[i].count2; n++)
-                    ((ORDER *)goals)[i].list2[n] = 0;
+                goals[i].goal.count2 = 0;
+                for (n = 0; n < goals[i].goal.count2; n++)
+                    goals[i].goal.list2[n] = 0;
             }
             e = &enemies[n];
-            ((ORDER *)goals)[i].at.x = e->at.x;
-            ((ORDER *)goals)[i].at.y = e->at.y;
-            ((ORDER *)goals)[i].at.z = e->at.z;
+            goals[i].at.x = e->at.x;
+            goals[i].at.y = e->at.y;
+            goals[i].at.z = e->at.z;
             break;
         case 6:
-            fscanf(f, "%d,%d,%d\n", &((ORDER *)goals)[i].count, &((ORDER *)goals)[i].list[0], &((ORDER *)goals)[i].list[1]);
+            fscanf(f, "%d,%d,%d\n", &goals[i].goal.count, &goals[i].goal.list[0], &goals[i].goal.list[1]);
             break;
         }
     }
@@ -126,9 +127,9 @@ void loadNav(char *name)
         ship.x = goals[0].at.x;
         ship.z = goals[0].at.z;
         ship.y = groundHeight(ship.z, ship.x) + 0x80000;
-        shipPitch = ((ORDER *)goals)[0].count;
-        shipBank = ((ORDER *)goals)[0].list[0];
-        shipHeading = ((ORDER *)goals)[0].list[1];
+        shipPitch = goals[0].goal.count;
+        shipBank = goals[0].goal.list[0];
+        shipHeading = goals[0].goal.list[1];
         currentGoal = 1;
     } else {
         ship.x = 0;
@@ -145,7 +146,7 @@ void writeNav(char *name)
 {
     FILE *f;
     int i, j, h;
-    ORDER *p;
+    struct PLACE *p;
 
     f = openFile("data", name, "wt");
     if (!f)
@@ -157,16 +158,16 @@ void writeNav(char *name)
         h = groundHeight(goals[i].at.z, goals[i].at.x);
         if (h > goals[i].at.y)
             goals[i].at.y = h;
-        p = (ORDER *)&goals[i];
-        fprintf(f, "%s\n", (char *)goals[i].unknown10);
+        p = &goals[i];
+        fprintf(f, "%s\n", goals[i].name);
         switch (goals[i].kind) {
         case 0:
-            fprintf(f, "%d\n", ((ORDER *)goals)[i].count);
-            for (j = 0; j < ((ORDER *)goals)[i].count; j++)
-                fprintf(f, "%d\n", ((ORDER *)goals)[i].list[j]);
+            fprintf(f, "%d\n", goals[i].goal.count);
+            for (j = 0; j < goals[i].goal.count; j++)
+                fprintf(f, "%d\n", goals[i].goal.list[j]);
             break;
         case 1:
-            fprintf(f, "%s\n", (char *)&p->count);
+            fprintf(f, "%s\n", (char *)&p->goal.count);
             fprintf(f, ";place1\n");
             break;
         case 4:
@@ -174,16 +175,16 @@ void writeNav(char *name)
             fprintf(f, ";place3\n");
             break;
         case 5:
-            fprintf(f, "%d\n", ((ORDER *)goals)[i].count);
-            fprintf(f, "%s\n", (char *)p->list);
+            fprintf(f, "%d\n", goals[i].goal.count);
+            fprintf(f, "%s\n", (char *)p->goal.list);
             fprintf(f, ";place4\n");
             fprintf(f, "!NewH\n");
-            fprintf(f, "%d\n", ((ORDER *)goals)[i].count2);
-            for (j = 0; j < ((ORDER *)goals)[i].count2; j++)
-                fprintf(f, "%d\n", ((ORDER *)goals)[i].list2[j]);
+            fprintf(f, "%d\n", goals[i].goal.count2);
+            for (j = 0; j < goals[i].goal.count2; j++)
+                fprintf(f, "%d\n", goals[i].goal.list2[j]);
             break;
         case 6:
-            fprintf(f, "%d,%d,%d\n", ((ORDER *)goals)[i].count, ((ORDER *)goals)[i].list[0], ((ORDER *)goals)[i].list[1]);
+            fprintf(f, "%d,%d,%d\n", goals[i].goal.count, goals[i].goal.list[0], goals[i].goal.list[1]);
             break;
         }
     }
@@ -223,17 +224,24 @@ void nextGoal(void)
 /* What to do next, how away and in which direction it is */
 void checkGoal(void)
 {
-    float fx;
-    int n;
-    struct { VEC at, turn; int unknown[10]; } o;
-    float away;
-    struct PLACE *p;
-    VEC at;
-    int health, target;
-    float fy, fz;
-    int d, dx;
+    /* wording found by trying; the original's is not known: that i, k and d serve for several things, offset and base */
+    int offset;
+    int base;
+    ENEMY *enemy;
+    float fy;
+    int d;
     GOAL *goal;
-    int i, heading;
+    float fx;
+    ENEMY *e;
+    float fz;
+    int heading;
+    VEC at;
+    float away;
+    int i;
+    int k;
+    struct { VEC at, turn; int unknown[10]; } o;
+    GOAL *goal2;
+    struct PLACE *p;
 
     if (weapons[currentWeapon].have == -1)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
@@ -264,55 +272,57 @@ void checkGoal(void)
     }
     switch (p->kind) {
     case 0:
-        target = -1;
+        k = -1;
         goal = &goals[currentGoal].goal;
         for (i = 0; i < goal->count; i++)
             if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
-                target = goal->list[i];
+                k = goal->list[i];
                 break;
             }
-        if (target == -1) {
+        if (k == -1) {
             nextGoal();
             if (goals[currentGoal].kind == 3)
                 showMessage("Mission Complete", 65536);
             else
                 showMessage("Target Destroyed", 65536);
         } else {
-            at.x = enemies[target].at.x;
-            at.y = enemies[target].at.y;
-            at.z = enemies[target].at.z;
+            offset = k * sizeof(ENEMY);
+            base = (int)enemies;
+            enemy = (ENEMY *)(offset + base);
+            at.x = enemy->at.x;
+            at.y = enemy->at.y;
+            at.z = enemy->at.z;
         }
         break;
     case 5:
-        n = 0;
-        goal = &goals[currentGoal].goal;
-        for (i = 0; i < goal->count2; i++)
-            if (enemies[goal->list2[i]].health > 0) {
-                n++;
-                target = goal->list2[i];
+        d = 0;
+        goal2 = &goals[currentGoal].goal;
+        for (k = 0; k < goal2->count2; k++)
+            if (enemies[goal2->list2[k]].health > 0) {
+                d++;
+                i = goal2->list2[k];
             }
-        if (goal->count2 == 0 || n == 0)
-            target = goal->count;
-        else {
-            health = enemies[goal->count].startHealth;
-            enemies[goal->count].health = health;
-        }
-        if (target == goal->count && (enemies[goal->count].health <= 0 || enemies[goal->count].state == 301)) {
+        if (goal2->count2 == 0 || d == 0)
+            i = goal2->count;
+        else
+            enemies[goal2->count].health = enemies[goal2->count].startHealth;
+        if (goal2->count == i && (enemies[i].health <= 0 || enemies[i].state == 301)) {
             nextGoal();
             showMessage("Boss Destroyed", 65536);
             if (previousMusic[0]) {
                 loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
             }
-            o.at.x = enemies[target].at.x;
-            o.at.y = enemies[target].at.y;
-            o.at.z = enemies[target].at.z;
-            explodeBig(&o.at, enemyTypes[enemies[target].type].size);
+            o.at.x = enemies[i].at.x;
+            o.at.y = enemies[i].at.y;
+            o.at.z = enemies[i].at.z;
+            explodeBig(&o.at, enemyTypes[enemies[i].type].size);
         } else {
-            at.x = enemies[target].at.x;
-            at.y = enemies[target].at.y;
-            at.z = enemies[target].at.z;
-            sprintf(goalText, "Boss : %d%%", mulDiv(enemies[target].health, 100, enemies[target].startHealth));
+            e = &enemies[i];
+            at.x = e->at.x;
+            at.y = e->at.y;
+            at.z = e->at.z;
+            sprintf(goalText, "Boss : %d%%", mulDiv(enemies[i].health, 100, enemies[i].startHealth));
         }
         break;
     case 1:
@@ -322,13 +332,12 @@ void checkGoal(void)
         at.z = p->at.z;
         break;
     }
-    dx = DELTA(ship.x, at.x);
-    fx = dx;
+    fx = k = DELTA(ship.x, at.x);
     d = DELTA(ship.y, at.y);
     fy = d;
     d = DELTA(ship.z, at.z);
     fz = d;
-    heading = atan2(dx, d) * 32768.0 / PI;
+    heading = atan2(k, fz) * 32768.0 / PI;
     if (p->kind == 1)
         away = sqrt(fx * fx + fy * fy + fz * fz);
     else
@@ -336,7 +345,8 @@ void checkGoal(void)
     penColor = 16;
     if (away < 60 * 65536)
         penColor = 31;
-    goalBearing = heading - shipHeading & 65535;
+    k = heading - shipHeading & 65535;
+    goalBearing = k;
     if (p->kind == 3 && away < 15 * 65536)
         levelFinished = 1;
     if (p->kind == 2 && away < 40 * 65536) {

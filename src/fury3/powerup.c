@@ -79,7 +79,7 @@ void drawPowerUp(int *p)
     at[1] = p[0];
     at[2] = p[1];
     at[3] = p[2];
-    setModelPlace(at);
+    setPlace(at);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
     drawModel(powerUpModels[p[3]]);
     popMatrix();

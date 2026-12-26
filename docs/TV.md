@@ -86,7 +86,11 @@ What the code shows of the options:
 - How a small function copied in place is worded counts for its callers, even where it makes no difference by itself (`squareNumber`).
 - `drawGroundWithCeiling` and `turnToTunnelAxes` come out in two ways, by what earlier programs left in memory: the compiler reads
   something there it never wrote. Of 741 functions these are the only two (every file compiled 24 times, with other values in all
-  of the compiler's memory). So `match.py` compiles `ground.c` and `tunnelnav.c` in a DOS of their own, `ground.c` behind `game.c`.
+  of the compiler's memory). So `match.py` compiles `ground.c` and `tunnelnav.c` each in a DOS of its own, with nothing before them.
+  The match of `drawGroundWithCeiling` rests on that choice: behind `nav.c` it is the same too, behind `game.c`, `menu.c`, `tunnel.c`
+  and `weapon.c` it differs. Which files do that changes with any other line of `ground.c` or of the file before it, so it has been turned
+  over twice by changes elsewhere. With the compiler's memory filled in 20 ways, zeros among them, the source gives the game's
+  code in 18. More names in front of the function don't cure that.
 - **A value by way of a variable of its own** (`x = ship.x; shot.at.x = x;`) leaves the instructions as they are, but it is one more
   thing for the compiler to give a register, and that moves the others, even far from it. It settled `setWindow`, `spawnEnemies`,
   `playDemo`, `fireStraight`, `fireBelow` and `flyShip`. Which values had one can't be told: mostly several choices give the same code.
@@ -105,28 +109,35 @@ What the code shows of the options:
 - Globals set first and then clamped (`mouseX = mouseEventX; if (mouseX > ...)`), without locals.
 - A global through a local (`n = goalBearing; f(n);`) gives `mov eax, [x]; push eax`.
 
+Wordings found by trying
+------------------------
+These match, are correct C and do the same as the game's, but the wording was found by trying and is odd in places (a copy that
+does nothing, an address in an `int`, a variable that serves for several things). It says nothing about the original. Each has a comment.
+
+| Function | File | What is odd |
+|---|---|---|
+| `throwBomb` | `weapon` | one value handed through four variables, twice |
+| `briefEnemy` | `briefing` | an address kept in an `int` |
+| `drawMessage` | `game` | a height by way of a variable, a copy that does nothing |
+| `playLevel` | `game` | `before = last; last = before;` |
+| `showPlayerRankings` | `net` | one value handed through up to nine variables; it settles `swapInts` behind it as well |
+| `readTunnel` | `tunnel` | nothing but which variables stand in the inner block |
+| `loadNav` | `nav` | the address of an enemy worked out in steps |
+| `checkGoal` | `nav` | the same, and `i`, `k` and `d` serve for several things |
+| `logicAttackRetreat` | `enemy` | `ahead = shipForwardZ; ahead *= 8;` for one of the three sums only |
+
+`readTunnelList`, `drawNavCode`, `groundHeight` and `drawFilmPicture` were open for as long and came out with a natural wording. What
+helped was not more tries but other shapes: variables in the inner block, an address written out instead of a pointer, a variable of its
+own for what is worked out (`oddX`, `fromRight`, `red` and `green`), and the wording that Fury3's source has.
+
 What is still open
 ------------------
-14 functions. All of them do the same as the game's; only registers, stack places or the order of a few instructions differ. The
-number is that of the instructions that differ in the best wording found, some of them with more variables than src has.
-
-| Function | Differ | What is known |
-|---|---|---|
-| `logicAttackRetreat` | 3 | alone keeps `enemy` out; 30,000 wordings and all sorts of orders of the declarations |
-| `loadNav` | 2 | more or fewer variables make no difference |
-| `checkGoal` | 9 | from 33, by values in variables of their own and the order of the declarations |
-| `throwBomb` | 2 | alone keeps `weapon` out; matches only with long chains of copies, which nobody would write |
-| `drawMessage` | 2 | matches with `height = 24; ... y -= height;` and a senseless `n = x; x = n;` |
-| `playLevel` | 7 | two stack places; 2 with copies of `keys[1]` and of constants |
-| `groundHeight` | 10 | alone keeps `ground` out |
-| `testSamples` | 5 | our code keeps 0 in `ebx` in the last loop, the game's doesn't; 100,000 wordings |
-| `swapInts` | 5 | the difference is in `showPlayerRankings`, whose code the exe has behind it; what mends one breaks the other |
-| `briefEnemy` | 6 | matches only with a pointer kept in an `int` |
-| `drawFilmPicture` | 6 | alone keeps `tvi` out |
-| `drawNavCode` | 37 | stack places of addresses the compiler works out by itself |
-| `readTunnel`, `readTunnelList` | 55, 63 | the same: the places of `&s->x` and its like |
-
-What the compiler finds in memory is not the reason for any of them (see above).
+One function, `testSamples` (`menu`). It does the same as the game's, and 77 bytes differ. In the loop that waits for a key our code
+keeps the 0 in `ebx`, the game's doesn't: 5 instructions with the best wording, 8 with the one in src. The compiler makes a
+variable of every constant in a loop and gives it a register if one is left and worth it, so in the original something else must have
+been in the way. A variable that lives through the loop does that (`while (any == none)`, 3 instructions), but its own instructions
+are too many then. Other options for the file, other orders, all ways for the eight variables to share, blocks and loops around
+the parts, and other contents of the compiler's memory make no difference.
 
 Object files
 ------------

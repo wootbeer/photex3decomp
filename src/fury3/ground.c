@@ -79,7 +79,7 @@ void readGround(char *heights, char *squares, char *name)
     fread(groundTextures, 65536, 1, f);
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
-        setTexture(&groundTextureTable[i]);
+        setTex(&groundTextureTable[i]);
         v = textureV / 65536;
         u = textureU / 65536;
         groundColors[i] = texturePage[(v << 8) + u];
@@ -179,11 +179,11 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
     at[1] = x << 20;
     at[2] = 0;
     at[3] = z << 20;
-    setModelPlace(at);
+    setPlace(at);
     dx = x - cameraX;
     dz = z - cameraZ;
     scale[1] = 0x4000;
-    scaleView(scale);
+    resize(scale);
     x &= 255;
     z &= 255;
     a = groundHeights[(z << 8) + x];
@@ -209,13 +209,13 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[(z << 8) + x];
-    setTexture(&groundTextureTable[i]);
+    setTex(&groundTextureTable[i]);
     setSquareTexture(x, z);
     atTunnel = 0;
     for (i = 0; i < tunnelSquareCount; i++)
         if (x == tunnelSquares[i].x && z == tunnelSquares[i].z) {
             atTunnel = 1;
-            setTexture(&tunnelTextures[i]);
+            setTex(&tunnelTextures[i]);
             break;
         }
     if ((x & 1) == (z & 1)) {
@@ -236,7 +236,7 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
             else
                 drawFlatFogFace(&face);
         } else
-            drawPerspectiveFace(&face);
+            persp(&face);
         face.count = 3;
         face.normalX = (d - c) << 5;
         face.normalY = 0x400;
@@ -254,7 +254,7 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
             else
                 drawFlatFogFace(&face);
         } else
-            drawPerspectiveFace(&face);
+            persp(&face);
     } else {
         face.count = 3;
         face.normalX = (a - b) << 5;
@@ -273,7 +273,7 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
             else
                 drawFlatFogFace(&face);
         } else
-            drawPerspectiveFace(&face);
+            persp(&face);
         face.count = 3;
         face.normalX = (d - c) << 5;
         face.normalY = 0x400;
@@ -291,7 +291,7 @@ void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
             else
                 drawFlatFogFace(&face);
         } else
-            drawPerspectiveFace(&face);
+            persp(&face);
     }
 }
 
@@ -515,13 +515,13 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
     at[1] = x << 20;
     at[2] = 0;
     at[3] = z << 20;
-    setModelPlace(at);
+    setPlace(at);
     dx = x - cameraX;
     dz = z - cameraZ;
     x &= 255;
     z &= 255;
     scale[1] = 0x4000;
-    scaleView(scale);
+    resize(scale);
     tile = (z << 8) + x;
     a = groundHeights[tile];
     b = groundHeights[(z << 8) + (x + 1 & 255)];
@@ -548,13 +548,13 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[tile];
-    setTexture(&groundTextureTable[i]);
+    setTex(&groundTextureTable[i]);
     setSquareTexture(x, z);
     atTunnel = 0;
     for (i = 0; i < tunnelSquareCount; i++)
         if (x == tunnelSquares[i].x && z == tunnelSquares[i].z) {
             atTunnel = 1;
-            setTexture(&tunnelTextures[i]);
+            setTex(&tunnelTextures[i]);
             break;
         }
     if ((x & 1) == (z & 1)) {
@@ -653,13 +653,13 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     at[1] = x << 20;
     at[2] = 0x7f8000;
     at[3] = z << 20;
-    setModelPlace(at);
+    setPlace(at);
     dx = x - cameraX;
     dz = z - cameraZ;
     x &= 255;
     z &= 255;
     scale[1] = 0x4000;
-    scaleView(scale);
+    resize(scale);
     a = 255 - groundHeights[(z << 8) + x];
     b = 255 - groundHeights[(z << 8) + (x + 1 & 255)];
     c = 255 - groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
@@ -686,7 +686,7 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
         return;
     tile = (z << 8) + x;
     i = groundTextures[tile + 10];
-    setTexture(&groundTextureTable[i]);
+    setTex(&groundTextureTable[i]);
     setSquareTexture(x, z);
     if (!((x ^ z) & 1)) {
         if (a | b | c) {

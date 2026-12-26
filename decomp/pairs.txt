@@ -4,7 +4,7 @@
  101f0 42d3b0      - freeTextureCache
  10250 42d410      - recolorTexture
  103b0 42d590      - loadTexture
- 107a0 42d9b0 48a150 setTexture
+ 107a0 42d9b0 48a150 setTex
  10880 42db30 48a310 scaleTextureCorners
  108f0 43b720 40de50 moveFreely
  10d30 43bc10 40e3e0 checkCheats
@@ -76,33 +76,33 @@
  156a0 445330      - resizeWindow
  15770 41dc80 456470 init3D
  15790 41dc90 48a630 freeTextures
- 157a0 41dca0 456490 badModelCommand
- 157c0 41dcc0 4564b0 setModelPlace
- 15820 41dd20      - transformVertices
+ 157a0 41dca0 456490 badOp
+ 157c0 41dcc0 4564b0 setPlace
+ 15820 41dd20      - turnAll
  15880 41dd80      - facesCamera
  158e0 41de30      - setAmbientLight
  158f0 41de40      - getAmbientLight
  15900 41de50 48a6a0 lightAt
  15970 41df40 4566c0 shadeColor
- 159c0 41dfb0      - lightVertices
- 15a30 41e020      - setTextureCoords
- 15a80 41e080 456810 drawFlatFace
- 15b00 41e110 456930 drawShadedFace
- 15b50 41e160 4569f0 drawLitFace
- 15bd0 41e1f0      - drawBlankFace
- 15c20 41e250 456ba0 drawSubModel
- 16200 41f200 457850 setModelColor
- 16210 41f230      - callModel
- 16230 41f250      - drawByPlane
- 16270 41f2a0      - drawLitFaceUV
- 16350 41f3a0 457bb0 drawMaskedFace
- 163b0 41f400      - drawMovedModel
- 16420 41f480      - drawMaskedFaceUV
- 16500 41f580      - skipCommand
- 16510 41f590 457e10 scaleView
- 16560 41f630 457e90 drawPerspectiveFace
- 16600 41f6c0      - drawLines
- 166a0 41f790      - clearDepthBox
+ 159c0 41dfb0      - lightUp
+ 15a30 41e020      - setUV
+ 15a80 41e080 456810 flatFace
+ 15b00 41e110 456930 shadeFace
+ 15b50 41e160 4569f0 litFace
+ 15bd0 41e1f0      - noFace
+ 15c20 41e250 456ba0 subModel
+ 16200 41f200 457850 setColor
+ 16210 41f230      - doModel
+ 16230 41f250      - byPlane
+ 16270 41f2a0      - litUV
+ 16350 41f3a0 457bb0 maskFace
+ 163b0 41f400      - move
+ 16420 41f480      - maskUV
+ 16500 41f580      - skip
+ 16510 41f590 457e10 resize
+ 16560 41f630 457e90 persp
+ 16600 41f6c0      - lines
+ 166a0 41f790      - wipe
  16800 41f8f0      - drawDepthFaceUV
  16920 41fa40      - drawDepthPerspectiveFace
  16a40 41fbb0      - drawDepthFlatFace
@@ -573,7 +573,7 @@
  41dd0 440fd0 44d0b0 recordKey
  41e60 441040 44d140 playDemoKeys
  41eb0 441090 44d180 playDemo
- 42130 4413c0 44d470 runDemo
+ 42130 4413c0 44d470 recordOrPlayDemo
  42160 422600      - turnToTunnelAxes
  42410 422cb0      - moveShipIntoTunnel
  424e0 422da0      - enterTunnel
@@ -614,7 +614,7 @@
  49b40 42a400 430a70 podFileSize
  49c40 446ee0      - recolorPicture
  49cb0 446f50 459d50 briefEnemy
- 4a130 447610      - briefMission
+ 4a130 447610      - showMissionBriefing
  4a1f0 4476f0 45a2a0 finishMission
  4a690 447ca0 45a740 sinkToPlayer
  4a8f0 447f90 45a9a0 debriefing
@@ -627,7 +627,7 @@
  4b930 449160 45b850 typeText
  4bb20 4493a0 45b9f0 playMissionFilms
  4bbb0 449410 45ba50 playEndFilm
- 4bbf0 449450 45bc30 typeStory
+ 4bbf0 449450 45bc30 typeMissionStory
  4bc30 4494a0 45bc70 typeEndStory
  4c2b0 4503e0 49f920 playFilm
  4c450 450540 49fbd0 filmMenu

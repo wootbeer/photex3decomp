@@ -130,7 +130,7 @@ int playSoundAt(char *name, int channel, VEC *at)
     c.at.x = at->x;
     c.at.y = at->y;
     c.at.z = at->z;
-    setModelPlace(&c);
+    setPlace(&c);
     v.x = 0;
     v.y = 0;
     v.z = 0;

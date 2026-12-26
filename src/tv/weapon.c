@@ -9,11 +9,11 @@ extern int chaseView, developerFlag, inTunnel, ceilingFlag, skyHeight, demoRecor
 void addObject();
 int playSoundAt();
 void popMatrix();
-int setTexture();
+int setTex();
 int shipHitBy();
-int setModelPlace();
-int drawMaskedFace();
-int scaleView();
+int setPlace();
+int maskFace();
+int resize();
 int drawMixedFace();
 void moveShots(void);
 int shotHitsPlayer();
@@ -181,18 +181,18 @@ void loadExplosionTextures(void)
     for (i = 0; i < 16; i++) {
         t.changed = 0;
         sprintf(t.name, "blast%d.raw", i + 1);
-        setTexture(&t);
+        setTex(&t);
         t.changed = 0;
         sprintf(t.name, "bigex%d.raw", i + 1);
-        setTexture(&t);
+        setTex(&t);
         t.changed = 0;
         sprintf(t.name, "billow%d.raw", i + 1);
-        setTexture(&t);
+        setTex(&t);
     }
     for (i = 0; i < 4; i++) {
         t.changed = 0;
         sprintf(t.name, "puff%d.raw", i + 1);
-        setTexture(&t);
+        setTex(&t);
     }
     if (partsFlag)
         for (i = 0; i < 4; i++)
@@ -503,11 +503,11 @@ void drawAirExplosion(BLAST *p)
     }
     texture.id = 0;
     sprintf(texture.name, "blast%d.raw", n + 1);
-    setTexture(&texture);
+    setTex(&texture);
     camera.at.x = p->at.x;
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
-    setModelPlace(&camera);
+    setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
     vertices[1].texture[0] = 0xfb0000;
@@ -517,7 +517,7 @@ void drawAirExplosion(BLAST *p)
     vertices[3].texture[0] = 0x40000;
     vertices[3].texture[1] = 0xfb0000;
     light.scale = 256;
-    scaleView(&light);
+    resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
     v.x = -p->size / 256;
     v.y = -p->size / 256;
@@ -541,7 +541,7 @@ void drawAirExplosion(BLAST *p)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawMaskedFace(&face);
+    maskFace(&face);
     popMatrix();
 }
 
@@ -562,11 +562,11 @@ void drawBillow(BLAST *p)
     }
     texture.id = 0;
     sprintf(texture.name, "billow%d.raw", n + 1);
-    setTexture(&texture);
+    setTex(&texture);
     camera.at.x = p->at.x;
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
-    setModelPlace(&camera);
+    setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
     vertices[1].texture[0] = 0xfb0000;
@@ -576,7 +576,7 @@ void drawBillow(BLAST *p)
     vertices[3].texture[0] = 0x40000;
     vertices[3].texture[1] = 0xfb0000;
     light.scale = 256;
-    scaleView(&light);
+    resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
     w = p->size / 256;
     v.x = -w;
@@ -601,7 +601,7 @@ void drawBillow(BLAST *p)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawMaskedFace(&face);
+    maskFace(&face);
     popMatrix();
 }
 
@@ -622,11 +622,11 @@ void drawGroundExplosion(BLAST *p)
     }
     texture.id = 0;
     sprintf(texture.name, "bigex%d.raw", n + 1);
-    setTexture(&texture);
+    setTex(&texture);
     camera.at.x = p->at.x;
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
-    setModelPlace(&camera);
+    setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0xfb0000;
     vertices[1].texture[0] = 0xfb0000;
@@ -636,7 +636,7 @@ void drawGroundExplosion(BLAST *p)
     vertices[3].texture[0] = 0x40000;
     vertices[3].texture[1] = 0x40000;
     light.scale = 256;
-    scaleView(&light);
+    resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
     v.x = -p->size / 512;
     v.y = 0;
@@ -660,7 +660,7 @@ void drawGroundExplosion(BLAST *p)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawMaskedFace(&face);
+    maskFace(&face);
     popMatrix();
 }
 
@@ -1398,12 +1398,14 @@ void checkWeaponKeys(void)
 /* Throws something so that it comes down at a place */
 BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 {
+    /* wording found by trying; the original's is not known */
     float vy, v;
-    int i;
+    int speed1, speed2, i;
     BOMB *p;
-    int s;
+    int down4, s, speed3, fromZ, vx;
     float z, x, d, t, y;
-    int n;
+    int down2, down1, down3, speed4, n;
+    unsigned vz;
     float y2;
     int c;
 
@@ -1421,23 +1423,29 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
     z = n * (1 / 256.0);
     d = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
-    t = d / v;
+    t = d;
+    t /= v;
     p->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
     p->vx = v * 256.0;
-    p->gravity = -0x100000;
+    p->gravity = down4 = down3 = down2 = down1 = -0x100000;
     p->vz = p->vx;
     s = fixSin(p->heading);
     c = fixCos(p->heading);
-    p->vx = fixMul(p->vx, s);
-    p->vz = fixMul(p->vz, c);
+    speed4 = speed3 = speed2 = speed1 = p->vx;
+    vx = fixMul(speed4, s);
+    p->vx = vx;
+    vz = fixMul(p->vz, c);
     p->vy = vy * 256.0;
+    p->vz = vz;
     p->at.x = from->x;
     p->at.y = from->y;
-    p->at.z = from->z;
+    fromZ = from->z;
     p->bank = 0;
+    p->at.z = fromZ;
+    p->speed = speed;
     p->time = 0x80000;
     p->speed = speed;
     p->owner = owner;
@@ -1687,11 +1695,11 @@ void drawPuff(PUFF *p)
     }
     texture.changed = 0;
     sprintf(texture.name, "puff%d.raw", n + 1);
-    setTexture(&texture);
+    setTex(&texture);
     camera.at.x = p->at.x;
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
-    setModelPlace(&camera);
+    setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
     vertices[1].texture[0] = 0xfb0000;
@@ -1701,7 +1709,7 @@ void drawPuff(PUFF *p)
     vertices[3].texture[0] = 0x40000;
     vertices[3].texture[1] = 0xfb0000;
     scale.scale = 256;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
     v.x = -p->model / 256;
     v.y = -p->model / 256;
@@ -1774,11 +1782,11 @@ void drawFlash(FLASH *p)
     }
     texture.changed = 0;
     sprintf(texture.name, "splode%d.raw", n);
-    setTexture(&texture);
+    setTex(&texture);
     camera.at.x = p->at.x;
     camera.at.y = p->at.y;
     camera.at.z = p->at.z;
-    setModelPlace(&camera);
+    setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
     vertices[1].texture[0] = 0xfb0000;
@@ -1788,7 +1796,7 @@ void drawFlash(FLASH *p)
     vertices[3].texture[0] = 0x40000;
     vertices[3].texture[1] = 0xfb0000;
     scale.scale = 256;
-    scaleView(&scale);
+    resize(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
     v.x = -p->model / 256;
     v.y = -p->model / 256;
@@ -1812,7 +1820,7 @@ void drawFlash(FLASH *p)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawMaskedFace(&face);
+    maskFace(&face);
     popMatrix();
 }
 

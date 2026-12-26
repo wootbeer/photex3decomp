@@ -12,7 +12,7 @@ void drawPlayerBlips();
 void drawRadarBlips();
 void drawNavCode(void);
 void endOfRadar();
-void popMatrix(), drawPixel(), setModelPlace(), drawModel(), setCameraMatrix(), pushTurnedMatrix(), clearRadar();
+void popMatrix(), drawPixel(), setPlace(), drawModel(), setCameraMatrix(), pushTurnedMatrix(), clearRadar();
 extern int zoom, lookPitch, lookHeading, joystickButtons;
 extern unsigned char keys[128];
 
@@ -279,7 +279,7 @@ void drawCompassArrow(int angle)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     drawModel(compassModel);
     popMatrix();
     scaleX = oldScaleX;

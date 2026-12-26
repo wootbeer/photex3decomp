@@ -11,7 +11,7 @@ int readTimer();
 void setWindow();
 void drawBrightText();
 void setMenuScreen();
-int setModelPlace();
+int setPlace();
 void drawModel();
 void drawAllStars();
 void setCameraMatrix();
@@ -42,7 +42,7 @@ extern char pilotName[], callSign[];
 extern int *shipModel;
 void drawLoginShip(void);
 
-/* what drawSubModel draws; the model's address counts from here */
+/* what subModel draws; the model's address counts from here */
 typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
 typedef struct { void *data; int changed; char name[16]; } TEXTURE;
 extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag,
@@ -56,12 +56,12 @@ void setCamera();
 int playSoundAt();
 void processPowerup();
 void screenShot();
-int setTexture();
+int setTex();
 void moveShip();
 void setShipMatrix();
 void drawShip();
 void hitShip();
-int drawSubModel();
+int subModel();
 void drawSky();
 void drawFrame();
 void moveWeapons();
@@ -104,11 +104,13 @@ void recolorPicture(void)
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
 int briefEnemy(ENEMY *e)
 {
+    /* wording found by trying; the original's is not known */
+    int value;
     char s[80], *p, *q;
     int x, y, before, now, size, angle = 0, c, d, length;
+    FILE *f;
     unsigned n = 0;
     TYPE *t;
-    FILE *f;
 
     waitNoKey();
     f = openFile("art", "brief.raw", "rb");
@@ -129,8 +131,10 @@ int briefEnemy(ENEMY *e)
         setWindow(80, 22, 239, 99);
         clearObjects();
         t = &enemyTypes[e->type];
-        size = t->modelRadius * 2;
-        angle += frameTime / 4;
+        value = t->modelRadius * 2;
+        size = value;
+        value = frameTime / 4;
+        angle += value;
         c = fixCos(angle);
         d = fixSin(angle);
         eyeX = fixMul(size, c) + e->at.x;
@@ -138,7 +142,8 @@ int briefEnemy(ENEMY *e)
         eyeY = groundHeight(eyeZ, eyeX);
         if (eyeY < e->at.y)
             eyeY = e->at.y;
-        eyeY += size / 2;
+        value = size / 2;
+        eyeY += value;
         cameraHeading = -angle + 0xc000;
         cameraBank = 0;
         cameraPitch = atan2(eyeY - e->at.y, size) / PI * 32768.0;
@@ -164,7 +169,8 @@ int briefEnemy(ENEMY *e)
             x += textWidth(s);
             n++;
             if ((int)t->description[n] == ' ') {
-                p = t->description + n + 1;
+                value = (int)(t->description + n + 1);
+                p = (char *)value;
                 q = strchr(p, ' ');
                 if (q)
                     length = q - p;
@@ -206,7 +212,7 @@ int briefEnemy(ENEMY *e)
     return 1;
 }
 
-void briefMission(void)
+void showMissionBriefing(void)
 {
     int i, j, done, shift;
 
@@ -525,11 +531,11 @@ void debriefing(void)
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        setModelPlace(at);
+        setPlace(at);
         if (strcmp(picture, "null.raw")) {
             strcpy(t.name, picture);
             t.changed = 0;
-            setTexture(&t);
+            setTex(&t);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -538,7 +544,7 @@ void debriefing(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         setWindow(0, 0, screenWidth, screenHeight);
         flipFrame();
         now = readTimer();
@@ -683,11 +689,11 @@ int missionBriefing(void)
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        setModelPlace(at);
+        setPlace(at);
         if (strcmp(picture, "null.raw")) {
             strcpy(t.name, picture);
             t.changed = 0;
-            setTexture(&t);
+            setTex(&t);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -696,7 +702,7 @@ int missionBriefing(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         setWindow(0, 0, screenWidth, screenHeight);
         flipFrame();
         clearKeyBuffer();
@@ -789,7 +795,7 @@ void drawLoginShip(void)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     pushTurnedMatrix(4096, 0, loginAngle, 0, 0, 0);
     drawAllStars();
     drawModel(shipModel);
@@ -935,7 +941,7 @@ void playEndFilm(void)
         playFilm("", currentLevel.story[1]);
 }
 
-void typeStory(void)
+void typeMissionStory(void)
 {
     if (cinemaFlag && strcmp(currentLevel.story[3], "null"))
         typeText(currentLevel.story[3], "vel2.raw", 0);

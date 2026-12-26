@@ -73,7 +73,7 @@ void drawPlanetMap(void)
 
     t.id = 0;
     strcpy(t.name, "mplanet.raw");
-    setTexture(&t);
+    setTex(&t);
     u = textureU / 65536;
     v = textureV / 65536;
     z = sectorZ(ship.at.z) - 32 & 255;
@@ -134,7 +134,7 @@ void drawPlanet(void)
     at.at.x = 0;
     at.at.y = 0;
     at.at.z = 0;
-    setModelPlace(&at);
+    setPlace(&at);
     drawPlanetMap();
     drawModel(shellModel);
     popMatrix();
@@ -273,7 +273,7 @@ void drawMapModels(int color)
         at.at.x = e->at.x;
         at.at.y = e->at.y;
         at.at.z = e->at.z;
-        setModelPlace(&at);
+        setPlace(&at);
         middle.x = 0;
         middle.y = 0;
         middle.z = 0;
@@ -309,7 +309,7 @@ void drawMapModels(int color)
     at.at.x = ship.at.x;
     at.at.z = ship.at.z;
     at.at.y = eyeY - 0x100000;
-    setModelPlace(&at);
+    setPlace(&at);
     pushTurnedMatrix(0, 0, ship.heading, 0, 0, 0);
     drawModel(shipModel);
     popMatrix();
@@ -317,7 +317,7 @@ void drawMapModels(int color)
         at.at.x = tunnelFiles[i].from.x;
         at.at.y = tunnelFiles[i].from.y;
         at.at.z = tunnelFiles[i].from.z;
-        setModelPlace(&at);
+        setPlace(&at);
         middle.x = 0;
         middle.y = 0;
         middle.z = 0;
@@ -335,7 +335,7 @@ void drawMapModels(int color)
             at.at.x = powerUps[i].at.x;
             at.at.y = powerUps[i].at.y;
             at.at.z = powerUps[i].at.z;
-            setModelPlace(&at);
+            setPlace(&at);
             middle.x = 0;
             middle.y = 0;
             middle.z = 0;
@@ -662,7 +662,7 @@ void drawCompassArrow(int angle)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     drawModel(compassModel);
     popMatrix();
     scaleX = oldScaleX;
@@ -737,7 +737,7 @@ void drawNavTarget(void)
     vertices[2].texture[1] = 255 * 65536;
     strcpy(t.name, "navtar01.raw");
     t.id = 0;
-    setTexture(&t);
+    setTex(&t);
     f.count = 3;
     f.normalX = 0;
     f.normalY = 0;
@@ -746,7 +746,7 @@ void drawNavTarget(void)
     f.v[0] = 0;
     f.v[1] = 1;
     f.v[2] = 2;
-    drawLitFace(&f);
+    litFace(&f);
     s = fixSin(ship.heading);
     c = fixCos(ship.heading);
     penColor = 63;

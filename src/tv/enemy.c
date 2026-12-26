@@ -1009,7 +1009,7 @@ void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
 void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 {
     float dx;
-    int side, away;
+    int ahead, side, away;
     float dz;
     int x, angle;
     float dy;
@@ -1031,7 +1031,10 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
         side = -1;
     x = ship.x + shipForwardX * 8;
     y = ship.y + shipForwardY * 8;
-    z = shipForwardZ * 8 + ship.z;
+    /* wording found by trying; the original's is not known */
+    ahead = shipForwardZ;
+    ahead *= 8;
+    z = ship.z + ahead;
     dx = DELTA(x, e->at.x);
     dy = DELTA(y, e->at.y);
     dz = DELTA(z, e->at.z);

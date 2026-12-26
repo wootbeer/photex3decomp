@@ -228,7 +228,7 @@ void drawModelAlone(int *model)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     drawModel(model);
 }
 

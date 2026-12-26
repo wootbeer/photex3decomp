@@ -6,8 +6,8 @@
 extern int zoom, drawingShadow, textureV, textureU;
 void popMatrix();
 void pushMatrix();
-int setTexture();
-int drawMaskedFace();
+int setTex();
+int maskFace();
 int drawMixedFace();
 void drawModel();
 void setCameraMatrix();
@@ -32,8 +32,8 @@ int objectCount, cameraColumn, cameraRow;
 OBJECT objects[256];
 int objectCount, cameraColumn, cameraRow;
 extern int ceilingFlag, inTunnel, eyeY, skyHeight, hasSky, eyeX, eyeZ;
-void setModelPlace(void *);
-void drawSubModel(void *);
+void setPlace(void *);
+void subModel(void *);
 int squareNumber(int);
 int inSight(int x, int y, int z, int size);
 
@@ -71,7 +71,7 @@ void drawObject(OBJECT *o)
             at[1] = o->at.x;
             at[2] = o->at.y;
             at[3] = o->at.z;
-            setModelPlace(at);
+            setPlace(at);
             part[2] = o->turn.x;
             part[3] = o->turn.y;
             part[4] = o->turn.z;
@@ -79,7 +79,7 @@ void drawObject(OBJECT *o)
             part[6] = 0;
             part[7] = 0;
             part[1] = o->model - (int)part;
-            drawSubModel(part);
+            subModel(part);
             break;
         case 1:
             o->draw(o->argument);
@@ -113,7 +113,7 @@ int inSight(int x, int y, int z, int size)
     at[1] = x;
     at[2] = y;
     at[3] = z;
-    setModelPlace(at);
+    setPlace(at);
     v.x = 0;
     v.y = 0;
     v.z = 0;
@@ -237,7 +237,7 @@ void renderShadow(SHADOW *p)
     camera.at.x = 0;
     camera.at.y = 0;
     camera.at.z = 0;
-    setModelPlace(&camera);
+    setPlace(&camera);
     pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, 0, 0, 0);
     drawingShadow = 1;
     memset(shadowPicture, 0, 4096);
@@ -269,7 +269,7 @@ void drawShadow(SHADOWED *o)
     c.at.x = o->at.x;
     c.at.y = o->at.y;
     c.at.z = o->at.z;
-    setModelPlace(&c);
+    setPlace(&c);
     v.x = o->at.x + o->size / 2;
     v.z = o->at.z + o->size / 2;
     v.y = groundHeight(v.z, v.x);
@@ -308,7 +308,7 @@ void drawShadow(SHADOWED *o)
     vertices[3].texture[1] = 0xfb0000;
     t.loaded = 0;
     strcpy(t.name, "shadow.raw");
-    setTexture(&t);
+    setTex(&t);
     if (airShadowFlag == 2) {
         p = textureU / 65536;
         p += textureV / 65536 << 8;
@@ -328,14 +328,14 @@ void drawShadow(SHADOWED *o)
     if (airShadowFlag == 2)
         drawMixedFace(&f);
     else
-        drawMaskedFace(&f);
+        maskFace(&f);
     f.v[0] = 0;
     f.v[1] = 3;
     f.v[2] = 2;
     if (airShadowFlag == 2)
         drawMixedFace(&f);
     else
-        drawMaskedFace(&f);
+        maskFace(&f);
 }
 
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */

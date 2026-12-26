@@ -177,7 +177,7 @@ int briefEnemy(ENEMY *e)
     return 1;
 }
 
-void briefMission(void)
+void showMissionBriefing(void)
 {
     int i, j, done, shift;
 
@@ -533,11 +533,11 @@ void debriefing(void)
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        setModelPlace(at);
+        setPlace(at);
         if (strcmp(texture, "null.raw")) {
             strcpy(t.name, texture);
             t.id = 0;
-            setTexture(&t);
+            setTex(&t);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -546,7 +546,7 @@ void debriefing(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         setWindow(0, 0, screenWidth, screenHeight);
         if (picture) {
             clear = lightTable[0];
@@ -712,13 +712,13 @@ int missionBriefing(void)
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        setModelPlace(at);
+        setPlace(at);
         if (strcmp(texture, "null.raw")) {
             TEXTURENAME t;
 
             strcpy(t.name, texture);
             t.id = 0;
-            setTexture(&t);
+            setTex(&t);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -727,7 +727,7 @@ int missionBriefing(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         setWindow(0, 0, screenWidth, screenHeight);
         if (picture) {
             clear = lightTable[0];
@@ -834,7 +834,7 @@ void drawLoginShip(void)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     pushTurnedMatrix(4096, 0, loginAngle, 0, 0, 0);
     drawAllStars();
     drawModel(shipModel);
@@ -938,7 +938,7 @@ void playEndFilm(void)
         playFilm("", currentLevel.endFilm);
 }
 
-void typeStory(void)
+void typeMissionStory(void)
 {
     if (cinemaFlag && strcmp(currentLevel.storyText, "null"))
         typeText(currentLevel.storyText, "vel2.raw", 0);

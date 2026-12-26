@@ -1,7 +1,7 @@
 #include "game.h"
 
 extern int gameTime;
-int setModelPlace();
+int setPlace();
 void drawModel();
 unsigned modelStructSize(int *);
 

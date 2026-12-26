@@ -3,7 +3,7 @@
 /* declared by address */
 extern int zoom, gameTime;
 void lowMemoryNoMusic();
-int setModelPlace();
+int setPlace();
 void drawModel();
 void setCameraMatrix();
 int fileSize();
@@ -232,7 +232,7 @@ void drawModelAlone(int *model)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     drawModel(model);
 }
 

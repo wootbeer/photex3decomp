@@ -14,10 +14,10 @@ void lineFlat(), lineLit(), linePerspective16(), lineShadow(), lineDepthFlat(), 
 void lineDepthPerspective();
 
 int *(*modelCommands[36])(int *) = {
-    badModelCommand, setModelPlace, transformVertices, lightVertices, setTextureCoords, drawFlatFace, drawShadedFace,
-    drawLitFace, drawBlankFace, drawSubModel, setModelColor, callModel, drawByPlane, setTexture, drawLitFaceUV,
-    drawMaskedFace, drawMovedModel, drawMaskedFaceUV, skipCommand, badModelCommand, scaleView, drawPerspectiveFace,
-    drawLines, clearDepthBox, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, skipFace, skipPairs, animateTexture,
+    badOp, setPlace, turnAll, lightUp, setUV, flatFace, shadeFace,
+    litFace, noFace, subModel, setColor, doModel, byPlane, setTex, litUV,
+    maskFace, move, maskUV, skip, badOp, resize, persp,
+    lines, wipe, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, skipFace, skipPairs, animateTexture,
     drawLitFaceUV2, setVertexColors, drawKeyframes, drawMixedFace, drawDepthPerspectiveFace, 0
 };
 int shadesDark[16] = { 0, 0, 32, 64, 144, 152, 160, 168, 176, 184, 0, 0, 240, 255, 0, 216 };
@@ -35,13 +35,13 @@ void freeTextures(void)
     freeTextureCache();
 }
 
-int *badModelCommand(int *p)
+int *badOp(int *p)
 {
     fatalError("Bad MRGL struct");
     return p;
 }
 
-int *setModelPlace(int *p)
+int *setPlace(int *p)
 {
     viewX = ((eyeX << 4) - (p[1] << 4)) >> 4;
     viewY = ((eyeY << 4) - (p[2] << 4)) >> 4;
@@ -49,7 +49,7 @@ int *setModelPlace(int *p)
     return p + 4;
 }
 
-int *transformVertices(int *p)
+int *turnAll(int *p)
 {
     int i;
     VEC *v = (VEC *)(p + 3);
@@ -106,7 +106,7 @@ int shadeColor(int a, int b)
     return color;
 }
 
-int *lightVertices(int *p)
+int *lightUp(int *p)
 {
     int i;
     VEC *v = (VEC *)(p + 3);
@@ -117,7 +117,7 @@ int *lightVertices(int *p)
     return p;
 }
 
-int *setTextureCoords(int *p)
+int *setUV(int *p)
 {
     int i;
     struct { int u, v; } *q = (void *)(p + 3);
@@ -129,7 +129,7 @@ int *setTextureCoords(int *p)
     return p + 3 + p[2] * 2;
 }
 
-int *drawFlatFace(int *p)
+int *flatFace(int *p)
 {
     int *q = p + 6;
 
@@ -143,7 +143,7 @@ int *drawFlatFace(int *p)
     return p + 6 + p[1];
 }
 
-int *drawShadedFace(int *p)
+int *shadeFace(int *p)
 {
     int *q = p + 6;
 
@@ -155,7 +155,7 @@ int *drawShadedFace(int *p)
     return p + 6 + p[1];
 }
 
-int *drawLitFace(int *p)
+int *litFace(int *p)
 {
     int *q = p + 6;
 
@@ -170,7 +170,7 @@ int *drawLitFace(int *p)
     return p + 6 + p[1];
 }
 
-int *drawBlankFace(int *p)
+int *noFace(int *p)
 {
     int *q = p + 6;
 
@@ -184,7 +184,7 @@ int *drawBlankFace(int *p)
 }
 
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
-int *drawSubModel(int *p)
+int *subModel(int *p)
 {
     int sinP, cosP, sinB, cosB, sinH, cosH, old00, old01, old02, old10, old11, old12, old20, old21, old22;
     int r00, r10, r20, r01, r11, r21, r02, r12, r22, oldX, oldY, oldZ, oldA, oldB, oldC, x, y, z;
@@ -256,20 +256,20 @@ int *drawSubModel(int *p)
     return p + 8;
 }
 
-int *setModelColor(int *p)
+int *setColor(int *p)
 {
     if (!flatModels)
         faceColor = p[1];
     return p + 2;
 }
 
-int *callModel(int *p)
+int *doModel(int *p)
 {
     drawModel((char *)p + p[1]);
     return p + 2;
 }
 
-int *drawByPlane(int *p)
+int *byPlane(int *p)
 {
     if (facesCamera(p + 1)) {
         drawModel((char *)p + p[6]);
@@ -280,7 +280,7 @@ int *drawByPlane(int *p)
     }
 }
 
-int *drawLitFaceUV(int *p)
+int *litUV(int *p)
 {
     int i, n, *q = p + 6;
 
@@ -303,7 +303,7 @@ int *drawLitFaceUV(int *p)
     return p;
 }
 
-int *drawMaskedFace(int *p)
+int *maskFace(int *p)
 {
     int *q = p + 6;
 
@@ -318,7 +318,7 @@ int *drawMaskedFace(int *p)
 }
 
 /* A part of the model, somewhere else */
-int *drawMovedModel(int *p)
+int *move(int *p)
 {
     int x = viewX, y = viewY, z = viewZ;
 
@@ -332,7 +332,7 @@ int *drawMovedModel(int *p)
     return p + 5;
 }
 
-int *drawMaskedFaceUV(int *p)
+int *maskUV(int *p)
 {
     int i, n, *q = p + 6;
 
@@ -356,12 +356,12 @@ int *drawMaskedFaceUV(int *p)
     return p;
 }
 
-int *skipCommand(int *p)
+int *skip(int *p)
 {
     return (int *)((char *)p + p[1]);
 }
 
-int *scaleView(int *p)
+int *resize(int *p)
 {
     viewX = fixMul(viewX, p[1]);
     viewY = fixMul(viewY, p[1]);
@@ -369,7 +369,7 @@ int *scaleView(int *p)
     return p + 2;
 }
 
-int *drawPerspectiveFace(int *p)
+int *persp(int *p)
 {
     int *q = p + 6;
 
@@ -384,7 +384,7 @@ int *drawPerspectiveFace(int *p)
     return p + 6 + p[1];
 }
 
-int *drawLines(int *p)
+int *lines(int *p)
 {
     int i, *q = p + 2;
     VERTEX a, b;
@@ -399,7 +399,7 @@ int *drawLines(int *p)
 }
 
 /* Narrows the window to what these vertices cover; with nothing to see, the model ends here */
-int *clearDepthBox(int *p)
+int *wipe(int *p)
 {
     int n, i, right = viewRight << 16, left = viewLeft << 16, bottom = viewBottom << 16, top = viewTop << 16;
     VERTEX *v;
@@ -618,7 +618,7 @@ int *animateTexture(int *p)
     texture.loaded = 0;
     name = (char *)(p + 7) + p[3] * 32;
     strcpy(texture.name, name);
-    setTexture(&texture);
+    setTex(&texture);
     if (p[6]) {
         p[6] = 0;
         name += 16;

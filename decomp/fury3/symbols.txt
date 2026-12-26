@@ -71,7 +71,7 @@
 416b40 playExplosionSound # tv 197f0
 419270 fireWeapon # tv 1b6d0
 41c100 loadSky # tv 17be0
-41dca0 badModelCommand # tv 157a0
+41dca0 badOp # tv 157a0
 420850 showJoystickValues # tv 334f0
 420900 calibrateJoystick # tv 33580
 420f60 showPicture # tv 2af90
@@ -521,14 +521,14 @@
 41d9f0 writeTextureAnim
 41daf0 restoreTextures
 41dc80 init3D
-41dd20 transformVertices
-41dfb0 lightVertices
-41e020 setTextureCoords
-41f2a0 drawLitFaceUV
-41f400 drawMovedModel
-41f480 drawMaskedFaceUV
-41f580 skipCommand
-41f790 clearDepthBox
+41dd20 turnAll
+41dfb0 lightUp
+41e020 setUV
+41f2a0 litUV
+41f400 move
+41f480 maskUV
+41f580 skip
+41f790 wipe
 41f8f0 drawDepthFaceUV
 41fa40 drawDepthPerspectiveFace
 41fc60 drawDepthFace
@@ -830,24 +830,24 @@
 41d760 drawFrame
 41db90 animateTextures
 41dc90 freeTextures
-41dcc0 setModelPlace
+41dcc0 setPlace
 41dd80 facesCamera
 41de30 setAmbientLight
 41de40 getAmbientLight
 41de50 lightAt
 41df40 shadeColor
-41e080 drawFlatFace
-41e110 drawShadedFace
-41e160 drawLitFace
-41e1f0 drawBlankFace
-41e250 drawSubModel
-41f200 setModelColor
-41f230 callModel
-41f250 drawByPlane
-41f3a0 drawMaskedFace
-41f590 scaleView
-41f630 drawPerspectiveFace
-41f6c0 drawLines
+41e080 flatFace
+41e110 shadeFace
+41e160 litFace
+41e1f0 noFace
+41e250 subModel
+41f200 setColor
+41f230 doModel
+41f250 byPlane
+41f3a0 maskFace
+41f590 resize
+41f630 persp
+41f6c0 lines
 41fbb0 drawDepthFlatFace
 41fd10 drawSkyFace
 41fd70 drawCloudFace
@@ -886,7 +886,7 @@
 42b680 startMusic
 42d180 mixSound
 42d410 recolorTexture
-42d9b0 setTexture
+42d9b0 setTex
 42db30 scaleTextureCorners
 42e140 anglesToMatrix
 42e250 multiplyMatrices
@@ -984,7 +984,7 @@
 440e80 recordDemo
 440fd0 recordKey
 441040 playDemoKeys
-4413c0 runDemo
+4413c0 recordOrPlayDemo
 441450 freeNav
 4424b0 enterTunnelGoal
 442530 addJumpPoint
@@ -1032,14 +1032,14 @@
 446ea0 readScanCode
 446ee0 recolorPicture
 446f50 briefEnemy
-447610 briefMission
+447610 showMissionBriefing
 4476f0 finishMission
 447ca0 sinkToPlayer
 448700 insertCallSign
 448730 missionBriefing
 449160 typeText
 449410 playEndFilm
-449450 typeStory
+449450 typeMissionStory
 4494a0 typeEndStory
 449e50 fillMixBuffer
 44a110 stopMusic

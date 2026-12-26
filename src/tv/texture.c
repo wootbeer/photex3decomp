@@ -198,7 +198,7 @@ int loadTexture(char *name)
 }
 
 /* Sets the texture: a command of a model. Its number is kept there, plus one */
-int *setTexture(int *p)
+int *setTex(int *p)
 {
     int i;
 

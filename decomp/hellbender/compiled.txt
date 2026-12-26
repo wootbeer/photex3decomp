@@ -8,9 +8,9 @@
 146d0 485620 loadPalette
 155d0 45a290 setGameScreen
 15770 456470 init3D
-157a0 456490 badModelCommand
+157a0 456490 badOp
 15970 4566c0 shadeColor
-16510 457e10 scaleView
+16510 457e10 resize
 17b40 44f6f0 initStars
 1a000 477790 drawExplosion
 1c040 47f390 addFlashes
@@ -97,7 +97,7 @@
 4aeb0 45afb0 insertCallSign
 4bb20 45b9f0 playMissionFilms
 4bbb0 45ba50 playEndFilm
-4bbf0 45bc30 typeStory
+4bbf0 45bc30 typeMissionStory
 4bc30 45bc70 typeEndStory
 4c7c0 41e880 freeStates
 4ccd0 431330 receiveMessage

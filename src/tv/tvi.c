@@ -173,7 +173,11 @@ void drawFilmPicture(void)
                     b = p[2];
                     p += 3;
                     for (j = 7; j != -1; j--) {
-                        c = (r >> j & 1) | (g >> j & 1) << 1;
+                        int red, green;
+
+                        red = r >> j & 1;
+                        green = (g >> j & 1) << 1;
+                        c = green | red;
                         c |= (b >> j & 1) << 2;
                         k = colours[c];
                         *to++ = lightTable[k];

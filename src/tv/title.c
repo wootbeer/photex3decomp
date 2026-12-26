@@ -32,14 +32,14 @@ void emptyTool();
 void playLogoFilms();
 int fadePicture();
 
-/* what drawSubModel draws; the model's address counts from here */
+/* what subModel draws; the model's address counts from here */
 typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
 extern int zoom, lightZ, lightY, lightX, viewBottom, faceColor, cameraBank, cameraHeading, cameraPitch, eyeX, eyeY, eyeZ;
 extern int localBusVideo;
 extern float fdivA, fdivScale, fdivB;     /* 4195835, 256 and 3145727 as integers */
 int *loadModel(char *);
-void drawSubModel();
-int *setModelPlace();
+void subModel();
+int *setPlace();
 void setCameraMatrix();
 void freeModel();
 void clearDepthBuffer();
@@ -478,7 +478,7 @@ void benchmark(void)
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        setModelPlace(at);
+        setPlace(at);
         faceColor = 0;
         node.model = ball - (int)&node;
         node.pitch = x;
@@ -487,7 +487,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 1;
         node.model = cube - (int)&node;
         node.pitch = y;
@@ -496,7 +496,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 2;
         node.model = cube - (int)&node;
         node.pitch = z;
@@ -505,7 +505,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 3;
         node.model = cube - (int)&node;
         node.pitch = 0;
@@ -514,7 +514,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 3;
         node.model = cube - (int)&node;
         node.pitch = x;
@@ -523,7 +523,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         if (localBusVideo) {
             sprintf(s, "Copy BW: %f MB/sec %f blit time", speed, blit);
             drawText(s, 0, viewBottom - 8);

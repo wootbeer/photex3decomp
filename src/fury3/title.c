@@ -319,7 +319,7 @@ void benchmark(void)
         at[1] = 0;
         at[2] = 0;
         at[3] = 0;
-        setModelPlace(at);
+        setPlace(at);
         faceColor = 0;
         node.model = (int)sphere - (int)&node;
         node.pitch = x;
@@ -328,7 +328,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 1;
         node.model = (int)box - (int)&node;
         node.pitch = y;
@@ -337,7 +337,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 2;
         node.model = (int)box - (int)&node;
         node.pitch = z;
@@ -346,7 +346,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 3;
         node.model = (int)box - (int)&node;
         node.pitch = 0;
@@ -355,7 +355,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         faceColor = 3;
         node.model = (int)box - (int)&node;
         node.pitch = x;
@@ -364,7 +364,7 @@ void benchmark(void)
         node.at.x = 0;
         node.at.y = 0;
         node.at.z = 0;
-        drawSubModel(&node);
+        subModel(&node);
         if (localBusVideo) {
             sprintf(s, "Copy : %f MB/s  %f%% blit", speed, blit);
             drawText(s, 0, viewBottom - 8);

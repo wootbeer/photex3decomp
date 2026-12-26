@@ -73,7 +73,7 @@ void showPicture();
 int waitIdle();
 void setWindow();
 void drawBrightText();
-int setModelPlace();
+int setPlace();
 void drawModel();
 void drawAllStars();
 void setCameraMatrix();
@@ -870,18 +870,22 @@ void swapInts(int *a, int *b)
 /* The players, the best first */
 void showPlayerRankings(void)
 {
+    /* wording found by trying; the original's is not known */
     char s[40];
-    int y, j, k, n, i, order[8], score[8];
+    int rank, y1, y7, y6, y, order[8], j, k, score[8], n, y2, m, m1, copy;
+    int first, y4, nextY, y5, m2;
 
     for (k = 0; k < playerCount; k++) {
         order[k] = k;
         score[k] = players[k].kills - players[k].suicides;
     }
-    for (i = 0; i < playerCount - 1; i++)
-        for (j = i + 1; j < playerCount; j++)
-            if (score[i] < score[j]) {
-                swapInts(&score[i], &score[j]);
-                swapInts(&order[i], &order[j]);
+    for (k = 0; k < playerCount - 1; k++)
+        for (j = k + 1; j < playerCount; j++)
+            if (score[k] < score[j]) {
+                first = k;
+                copy = first;
+                swapInts(&score[copy], &score[j]);
+                swapInts(&order[k], &order[j]);
             }
     sprintf(s, "Player Rankings");
     y = 64;
@@ -890,14 +894,16 @@ void showPlayerRankings(void)
         drawClearText("Rank    Name", 3, y);
     else
         drawClearText("Rank    Team", 3, y);
-    drawClearText("Call Sign", 120, y);
+    y7 = y6 = copy = y5 = y4 = copy = y2 = y1 = y;
+    drawClearText("Call Sign", 120, y7);
     drawClearText("Kill", 232, y);
     drawClearText("Sui", 256, y);
     drawClearText("Score", 280, y);
     y += 16;
-    for (i = 0; i < playerCount; i++) {
-        n = order[i];
-        sprintf(s, "%d", i + 1);
+    for (k = 0; k < playerCount; k++) {
+        n = order[k];
+        rank = k;
+        sprintf(s, "%d", rank + 1);
         drawClearText(s, 8, y);
         if (netGame == 1)
             drawClearText(players[n].pilot, 24, y);
@@ -905,7 +911,8 @@ void showPlayerRankings(void)
             drawClearText("Arctic", 24, y);
         else
             drawClearText("Canyon", 24, y);
-        if (remotes[n].shield == 0 && n != playerNumber)
+        m = m2 = m1 = n;
+        if (remotes[m].shield == 0 && m != playerNumber)
             sprintf(s, "%s (out)", players[n].name);
         else
             sprintf(s, "%s", players[n].name);
@@ -914,9 +921,12 @@ void showPlayerRankings(void)
         drawClearText(s, 240, y);
         sprintf(s, "%d", players[n].suicides);
         drawClearText(s, 264, y);
-        sprintf(s, "%d", score[i]);
+        sprintf(s, "%d", score[k]);
         drawClearText(s, 288, y);
         y += 8;
+        nextY = y;
+        n = nextY;
+        y = n;
     }
 }
 
@@ -1423,7 +1433,7 @@ void drawChosenShip(void)
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
-    setModelPlace(at);
+    setPlace(at);
     pushTurnedMatrix(4096, 0, chosenShipAngle, 0, 0, 0);
     drawAllStars();
     drawModel(playerModels[chosenShip]);

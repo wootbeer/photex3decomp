@@ -52,7 +52,7 @@
 413a90 drawNavCode # fury3 4091e0
 41f640 loadSky # fury3 41c100
 420660 readTextureAnim # fury3 41d8f0
-420820 badModelCommand # fury3 41dca0
+420820 badOp # fury3 41dca0
 422b90 showPicture # fury3 420f60
 422d40 showLoadingLevel # fury3 421710
 422e80 benchmark # fury3 421a00
@@ -486,14 +486,14 @@
 41fe70 drawSomeStars
 4205a0 findAnimatedTextures
 420800 init3D
-420890 transformVertices
-420ab0 lightVertices
-420b10 setTextureCoords
-4219f0 drawLitFaceUV
-421b10 drawMovedModel
-421b70 drawMaskedFaceUV
-421c40 skipCommand
-421e00 clearDepthBox
+420890 turnAll
+420ab0 lightUp
+420b10 setUV
+4219f0 litUV
+421b10 move
+421b70 maskUV
+421c40 skip
+421e00 wipe
 421f20 drawDepthFaceUV
 422030 drawDepthPerspectiveFace
 4221e0 drawDepthFace
@@ -675,24 +675,24 @@
 4204d0 drawSky
 420550 drawSkyAt
 420810 freeTextures
-420840 setModelPlace
+420840 setPlace
 4208e0 facesCamera
 420970 setAmbientLight
 420980 getAmbientLight
 420990 lightAt
 420a50 shadeColor
-420b60 drawFlatFace
-420bd0 drawShadedFace
-420c10 drawLitFace
-420c90 drawBlankFace
-420ce0 drawSubModel
-421970 setModelColor
-421990 callModel
-4219b0 drawByPlane
-421ac0 drawMaskedFace
-421c50 scaleView
-421cd0 drawPerspectiveFace
-421d50 drawLines
+420b60 flatFace
+420bd0 shadeFace
+420c10 litFace
+420c90 noFace
+420ce0 subModel
+421970 setColor
+421990 doModel
+4219b0 byPlane
+421ac0 maskFace
+421c50 resize
+421cd0 persp
+421d50 lines
 422150 drawDepthFlatFace
 422280 drawSkyFace
 4222d0 drawCloudFace
@@ -715,7 +715,7 @@
 42a790 startMusic
 42bd30 mixSound
 42bf40 recolorTexture
-42c3c0 setTexture
+42c3c0 setTex
 42c4f0 scaleTextureCorners
 42c550 registerState
 42c590 initStates

@@ -42,7 +42,7 @@ void lookAround(void)
         at.at.x = ship.at.x;
         at.at.y = ship.at.y;
         at.at.z = ship.at.z;
-        setModelPlace(&at);
+        setPlace(&at);
         pushTurnedMatrix(ship.pitch, ship.bank, ship.heading, 0, 0, 0);
         pushTurnedMatrix(2048, 0, 0, 0, 0, 512);
         if (lookPitch || lookHeading)

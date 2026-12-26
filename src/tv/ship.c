@@ -15,10 +15,10 @@ extern int shieldTime, shield, faceColor, cameraHeading, cameraPitch, throttle, 
 extern char keys[128];
 void playExplosionSound();
 void popMatrix();
-int setTexture();
-int setModelPlace();
-int drawSubModel();
-int scaleView();
+int setTex();
+int setPlace();
+int subModel();
+int resize();
 int drawMixedFace();
 void drawModel();
 void explodeBig();
@@ -629,11 +629,11 @@ void drawShieldHit(void)
                 strcpy(t.name, "sheild3.raw");
                 break;
             }
-            setTexture(&t);
+            setTex(&t);
             c.at.x = ship.x;
             c.at.y = ship.y;
             c.at.z = ship.z;
-            setModelPlace(&c);
+            setPlace(&c);
             vertices[0].texture[0] = 0x40000;
             vertices[0].texture[1] = 0x40000;
             vertices[1].texture[0] = 0xfb0000;
@@ -643,7 +643,7 @@ void drawShieldHit(void)
             vertices[3].texture[0] = 0x40000;
             vertices[3].texture[1] = 0xfb0000;
             scale.scale = 256;
-            scaleView(&scale);
+            resize(&scale);
             pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
             v.x = -256;
             v.y = -256;
@@ -686,7 +686,7 @@ void drawShip(void)
     c.at.x = ship.x;
     c.at.y = ship.y;
     c.at.z = ship.z;
-    setModelPlace(&c);
+    setPlace(&c);
     if (crossHairFlag) {
         crossWave += crossWaveStep;
         if (crossWave > 63) {
@@ -702,7 +702,7 @@ void drawShip(void)
         if (!chaseView && !lookHeading && !lookPitch) {
             pushTurnedMatrix(0, 0, 0, 0, 0, 0);
             setCameraMatrix(0, 0, 0);
-            setModelPlace(&c);
+            setPlace(&c);
             drawModel(targetModel);
             popMatrix();
         } else {
@@ -713,7 +713,7 @@ void drawShip(void)
             m.x = 0;
             m.y = 0;
             m.z = 0;
-            drawSubModel(&m);
+            subModel(&m);
         }
     }
     if (shieldTime)
@@ -727,7 +727,7 @@ void drawShip(void)
             m.x = 0;
             m.y = 0;
             m.z = 0;
-            drawSubModel(&m);
+            subModel(&m);
         }
         drawShieldHit();
     }

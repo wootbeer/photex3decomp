@@ -4,7 +4,7 @@ struct { char name[20]; int rate, size; void *data; } sounds[8];
 int nextSound;
 /* declared by address */
 extern VOICE voices[12];
-int setModelPlace();
+int setPlace();
 void freeSound();
 
 typedef struct { int command; VEC at; } CAMERA;
@@ -128,7 +128,7 @@ int playSoundAt(char *name, int channel, VEC *at)
     c.at.x = at->x;
     c.at.y = at->y;
     c.at.z = at->z;
-    setModelPlace(&c);
+    setPlace(&c);
     v.x = 0;
     v.y = 0;
     v.z = 0;

@@ -169,7 +169,7 @@
 44f770 loadSky # fury3 41c100, tv 17be0
 451840 loadMod # fury3 42b240, tv 1fd00
 451e30 playModRow # fury3 42b7a0, tv 20280
-456490 badModelCommand # fury3 41dca0, tv 157a0
+456490 badOp # fury3 41dca0, tv 157a0
 45cce0 loadTunnelTextures # fury3 434bd0, tv 342f0
 45d050 readTunnel # fury3 435020, tv 34770
 45d360 writeTunnel # fury3 4353e0, tv 34c70
@@ -1946,7 +1946,7 @@
 44cf40 recordDemo
 44d0b0 recordKey
 44d140 playDemoKeys
-44d470 runDemo
+44d470 recordOrPlayDemo
 44de90 drawBar
 44e1a0 drawBox
 44e3c0 freeCockpit
@@ -1958,14 +1958,14 @@
 451de0 tunePeriod
 454950 clearMouseButtons
 456470 init3D
-4564b0 setModelPlace
-456810 drawFlatFace
-4569f0 drawLitFace
-456ba0 drawSubModel
-457850 setModelColor
-457bb0 drawMaskedFace
-457e10 scaleView
-457e90 drawPerspectiveFace
+4564b0 setPlace
+456810 flatFace
+4569f0 litFace
+456ba0 subModel
+457850 setColor
+457bb0 maskFace
+457e10 resize
+457e90 persp
 459200 drawMixedFace
 459a10 drawModel
 459a40 drawLine3D
@@ -1976,7 +1976,7 @@
 45afb0 insertCallSign
 45b850 typeText
 45ba50 playEndFilm
-45bc30 typeStory
+45bc30 typeMissionStory
 45bc70 typeEndStory
 45bf90 readJoystick
 45c890 wallNormal
@@ -2088,7 +2088,7 @@
 4865c0 loadLightTable
 486890 loadColorMap
 489150 stopMusic
-48a150 setTexture
+48a150 setTex
 48a630 freeTextures
 48d0f0 changeKeyDialog
 49a050 showTitle
@@ -2201,7 +2201,7 @@
 437f90 drawPolygon
 450920 drawSomeStars
 450d10 drawCloudsBelow
-456930 drawShadedFace
+456930 shadeFace
 458d80 drawCloudFace
 458e50 drawFogFace
 458f10 drawFlatFogFace

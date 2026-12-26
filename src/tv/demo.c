@@ -15,7 +15,7 @@ typedef struct { VEC at; int turn[4]; } PLACE;
 
 int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0, unusedDemo = 0;
 
-void loadDemo(), saveDemo(), startDemo(), stopDemo(), recordDemo(), recordKey(), playDemoKeys(), playDemo(), runDemo();
+void loadDemo(), saveDemo(), startDemo(), stopDemo(), recordDemo(), recordKey(), playDemoKeys(), playDemo(), recordOrPlayDemo();
 char demoLevel[40];
 int unusedDemo2[9];
 
@@ -247,7 +247,7 @@ void playDemo(void)
     }
 }
 
-void runDemo(void)
+void recordOrPlayDemo(void)
 {
     if (demoRecording)
         recordDemo();

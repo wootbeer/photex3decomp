@@ -5,11 +5,11 @@ extern unsigned char lightTable[4096];
 extern unsigned char *rows[];
 extern int objectCount, inTunnel, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
 void popMatrix();
-int setTexture();
+int setTex();
 void drawLine();
-int setModelPlace();
-int drawFlatFace();
-int drawShadedFace();
+int setPlace();
+int flatFace();
+int shadeFace();
 int drawSkyFace();
 int drawCloudFace();
 void drawObject();
@@ -64,7 +64,7 @@ void loadSky(char *name, char *palette)
     if (strcmp(name, "stars.vox")) {
         strcpy(skyTexture.name, name);
         skyTexture.id = -1;
-        setTexture(&skyTexture);
+        setTex(&skyTexture);
         hasSky = 1;
         f = openFile("art", palette, "rb");
         if (!f)
@@ -96,7 +96,7 @@ void drawPlainSky(void)
     camera.at.x = eyeX;
     camera.at.y = 0;
     camera.at.z = eyeZ;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 16;
     viewY >>= 16;
     viewZ >>= 16;
@@ -126,11 +126,11 @@ void drawPlainSky(void)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawFlatFace(&face);
+    flatFace(&face);
     camera.at.x = eyeX;
     camera.at.y = skyHeight;
     camera.at.z = eyeZ;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 16;
     viewY >>= 16;
     viewZ >>= 16;
@@ -160,11 +160,11 @@ void drawPlainSky(void)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawFlatFace(&face);
+    flatFace(&face);
     camera.at.x = eyeX;
     camera.at.y = 0;
     camera.at.z = eyeZ;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -197,7 +197,7 @@ void drawPlainSky(void)
     face.v[1] = 1;
     face.v[2] = 3;
     face.v[3] = 2;
-    drawShadedFace(&face);
+    shadeFace(&face);
     popMatrix();
 }
 
@@ -331,7 +331,7 @@ void drawCloudsBelow(void)
     camera.at.x = 0;
     camera.at.y = skyHeight;
     camera.at.z = 0;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -368,12 +368,12 @@ void drawCloudsBelow(void)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    setTexture(&skyTexture);
+    setTex(&skyTexture);
     drawCloudFace(&face);
     camera.at.x = eyeX;
     camera.at.y = skyHeight * 4;
     camera.at.z = eyeZ;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -403,11 +403,11 @@ void drawCloudsBelow(void)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    drawFlatFace(&face);
+    flatFace(&face);
     camera.at.x = eyeX;
     camera.at.y = skyHeight;
     camera.at.z = eyeZ;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -440,7 +440,7 @@ void drawCloudsBelow(void)
     face.v[1] = 1;
     face.v[2] = 3;
     face.v[3] = 2;
-    drawShadedFace(&face);
+    shadeFace(&face);
     popMatrix();
     if (!currentPalette[240][0] && !currentPalette[240][1] && !currentPalette[240][2])
         drawSomeStars();
@@ -451,7 +451,7 @@ void loadCeilingTexture(char *name)
     ceilingFlag = 1;
     strcpy(skyTexture.name, name);
     skyTexture.id = -1;
-    setTexture(&skyTexture);
+    setTex(&skyTexture);
 }
 
 void drawCloudsAbove(void)
@@ -464,7 +464,7 @@ void drawCloudsAbove(void)
     camera.at.x = 0;
     camera.at.y = skyHeight;
     camera.at.z = 0;
-    setModelPlace(&camera);
+    setPlace(&camera);
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
@@ -501,7 +501,7 @@ void drawCloudsAbove(void)
     face.v[1] = 1;
     face.v[2] = 2;
     face.v[3] = 3;
-    setTexture(&skyTexture);
+    setTex(&skyTexture);
     drawSkyFace(&face);
 }
 

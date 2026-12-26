@@ -3,7 +3,7 @@
 
 tv 10010 unusedZero (guess): returns 0, nothing calls it; the only function of the first object file
 tv 10250 recolorTexture (sure): maps a texture without a palette of its own to the level's
-tv 107a0 setTexture (sure): command of a model: finds or loads the texture
+tv 107a0 setTex (sure): command of a model: finds or loads the texture
 tv 10880 scaleTextureCorners (sure): u, v for a 64x64 texture within a 256x256 page
 tv 108f0 moveFreely (sure): moves without the ship's laws, by keys of the number block; runs when the ship does not fly by itself (cheat keys)
 tv 110e0 moveShip (sure): one frame: moveFreely or flyShip, and the keys for the view
@@ -69,33 +69,33 @@ tv 155d0 setGameScreen (sure): video mode of gamePIXX x gamePIXY and the window
 tv 15650 setMenuScreen (sure): 320 x 200
 tv 156a0 resizeWindow (sure): window of the game out of boomZoom (manual: + - resize the screen)
 tv 15790 freeTextures (sure): only calls freeTextureCache
-tv 157a0 badModelCommand (sure): "Bad MRGL struct"; REPLACES drawModel
-tv 157c0 setModelPlace (sure): command 1: camera relative to a point
-tv 15820 transformVertices (sure): command 2
+tv 157a0 badOp (sure): "Bad MRGL struct"; REPLACES drawModel
+tv 157c0 setPlace (sure): command 1: camera relative to a point
+tv 15820 turnAll (sure): command 2
 tv 15880 facesCamera (sure): does a face with this normal look at the camera
 tv 158e0 setAmbientLight (sure): the least light, used in lightAt
 tv 158f0 getAmbientLight (sure): its code
 tv 15900 lightAt (sure): light on a surface with this normal: ambient light and the light's direction
 tv 15970 shadeColor (sure): palette index for a colour and light, four times in an int
-tv 159c0 lightVertices (sure): command 3: light at each vertex from its normal
-tv 15a30 setTextureCoords (sure): command 4: u, v of vertices
-tv 15a80 drawFlatFace (sure): command 5: one colour, by the light
-tv 15b00 drawShadedFace (sure): command 6: colour goes from vertex to vertex
-tv 15b50 drawLitFace (sure): command 7: texture, lit
-tv 15bd0 drawBlankFace (likely): command 8: its line function does nothing
-tv 15c20 drawSubModel (sure): command 9: another model, turned and moved
-tv 16200 setModelColor (sure): command 10
-tv 16210 callModel (sure): command 11: commands somewhere else
-tv 16230 drawByPlane (sure): command 12: two parts, the order by which side of a plane the camera is
-tv 16270 drawLitFaceUV (sure): command 14: texture coordinates in the command
-tv 16350 drawMaskedFace (sure): command 15: texture with holes (colour 0), always bright
-tv 163b0 drawMovedModel (sure): command 16
-tv 16420 drawMaskedFaceUV (sure): command 17
-tv 16500 skipCommand (sure): command 18: jumps p[1] bytes
-tv 16510 scaleView (sure): command 20
-tv 16560 drawPerspectiveFace (sure): command 21: lit texture with perspective
-tv 16600 drawLines (sure): command 22
-tv 166a0 clearDepthBox (sure): command 23: clears the depth buffer where these vertices can be seen
+tv 159c0 lightUp (sure): command 3: light at each vertex from its normal
+tv 15a30 setUV (sure): command 4: u, v of vertices
+tv 15a80 flatFace (sure): command 5: one colour, by the light
+tv 15b00 shadeFace (sure): command 6: colour goes from vertex to vertex
+tv 15b50 litFace (sure): command 7: texture, lit
+tv 15bd0 noFace (likely): command 8: its line function does nothing
+tv 15c20 subModel (sure): command 9: another model, turned and moved
+tv 16200 setColor (sure): command 10
+tv 16210 doModel (sure): command 11: commands somewhere else
+tv 16230 byPlane (sure): command 12: two parts, the order by which side of a plane the camera is
+tv 16270 litUV (sure): command 14: texture coordinates in the command
+tv 16350 maskFace (sure): command 15: texture with holes (colour 0), always bright
+tv 163b0 move (sure): command 16
+tv 16420 maskUV (sure): command 17
+tv 16500 skip (sure): command 18: jumps p[1] bytes
+tv 16510 resize (sure): command 20
+tv 16560 persp (sure): command 21: lit texture with perspective
+tv 16600 lines (sure): command 22
+tv 166a0 wipe (sure): command 23: clears the depth buffer where these vertices can be seen
 tv 16800 drawDepthFaceUV (sure): command 24: lit texture with the depth buffer
 tv 16920 drawDepthPerspectiveFace (sure): command 34: same with perspective
 tv 16a40 drawDepthFlatFace (sure): command 25
@@ -110,7 +110,7 @@ tv 16d50 animateTexture (sure): command 29: next picture, and its sound
 tv 16e00 drawLitFaceUV2 (likely): command 30: the same code as command 14
 tv 16ee0 setVertexColors (sure): command 31
 tv 16f30 drawMixedFace (sure): command 33: texture mixed with what is behind it by the .mix table
-tv 16f90 drawLitFaceAny (sure): like drawLitFace with a normal of any length
+tv 16f90 drawLitFaceAny (sure): like litFace with a normal of any length
 tv 17050 drawPerspectiveFaceAny (sure): its code
 tv 17130 drawFogMaskedFace (sure): texture with fog and holes
 tv 171b0 drawMaskedPerspectiveFace (sure): lit texture with holes and perspective
@@ -494,7 +494,7 @@ tv 41c50 recordDemo (sure): "Demo Record Done"
 tv 41dd0 recordKey (sure): its code
 tv 41e60 playDemoKeys (sure): its code
 tv 41eb0 playDemo (sure): "Demo Play Done"; one moment of a demo; REPLACES endDemoPlay
-tv 42130 runDemo (sure): records or plays, and counts the time
+tv 42130 recordOrPlayDemo (sure): records or plays, and counts the time
 tv 42160 turnToTunnelAxes (sure): from a tunnel's mouth to a place, in the tunnel's axes
 tv 42410 moveShipIntoTunnel (sure): its code
 tv 424e0 enterTunnel (sure): manual: TUN "Enter a tunnel"
@@ -537,7 +537,7 @@ tv 49a40 openPodFile (sure): its code
 tv 49b40 podFileSize (sure): its code
 tv 49c40 recolorPicture (sure): a vga.act picture in the level's colours
 tv 49cb0 briefEnemy (sure): its code
-tv 4a130 briefMission (sure): its code
+tv 4a130 showMissionBriefing (sure): its code
 tv 4a1f0 finishMission (sure): "Cannot finish tunnel"
 tv 4a690 sinkToPlayer (sure): the camera sinks from high above to the ship at the start (not after a death: called when a level begins)
 tv 4a8f0 debriefing (sure): "Air targets destroyed : %d"
@@ -551,7 +551,7 @@ tv 4b880 matchPalette (sure): changes a picture to the game's palette
 tv 4b930 typeText (sure): shows a text letter by letter on a picture
 tv 4bb20 playMissionFilms (sure): before a mission
 tv 4bbb0 playEndFilm (sure): story[1], after a mission
-tv 4bbf0 typeStory (sure): story[3], before a mission
+tv 4bbf0 typeMissionStory (sure): story[3], before a mission
 tv 4bc30 typeEndStory (sure): story[4], after a mission
 tv 4bc70 allocFilm (sure): its code
 tv 4be00 freeFilm (sure): its code
@@ -1420,14 +1420,14 @@ fury3 41d800 findAnimatedTextures (sure): as tv 41490; matched by order in the f
 fury3 41d9f0 writeTextureAnim (sure): as tv 41690: "Unable to open tanim file"; matched by order in the file and callers, size 256 (tv 288)
 fury3 41daf0 restoreTextures (sure): as tv 417b0; matched by order in the file and callers, size 160 (tv 112)
 fury3 41dc80 init3D (likely): as tv 15770; matched by order in the file and callers, size 16 (tv 32)
-fury3 41dd20 transformVertices (sure): as tv 15820; matched by order in the file and callers, size 96 (tv 96)
-fury3 41dfb0 lightVertices (sure): as tv 159c0; matched by order in the file and callers, size 112 (tv 112)
-fury3 41e020 setTextureCoords (sure): as tv 15a30; matched by order in the file and callers, size 96 (tv 80)
-fury3 41f2a0 drawLitFaceUV (sure): as tv 16270; matched by order in the file and callers, size 256 (tv 224)
-fury3 41f400 drawMovedModel (sure): as tv 163b0; matched by order in the file and callers, size 128 (tv 112)
-fury3 41f480 drawMaskedFaceUV (sure): as tv 16420; matched by order in the file and callers, size 256 (tv 224)
-fury3 41f580 skipCommand (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
-fury3 41f790 clearDepthBox (sure): as tv 166a0; matched by order in the file and callers, size 352 (tv 352)
+fury3 41dd20 turnAll (sure): as tv 15820; matched by order in the file and callers, size 96 (tv 96)
+fury3 41dfb0 lightUp (sure): as tv 159c0; matched by order in the file and callers, size 112 (tv 112)
+fury3 41e020 setUV (sure): as tv 15a30; matched by order in the file and callers, size 96 (tv 80)
+fury3 41f2a0 litUV (sure): as tv 16270; matched by order in the file and callers, size 256 (tv 224)
+fury3 41f400 move (sure): as tv 163b0; matched by order in the file and callers, size 128 (tv 112)
+fury3 41f480 maskUV (sure): as tv 16420; matched by order in the file and callers, size 256 (tv 224)
+fury3 41f580 skip (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
+fury3 41f790 wipe (sure): as tv 166a0; matched by order in the file and callers, size 352 (tv 352)
 fury3 41f8f0 drawDepthFaceUV (sure): as tv 16800; matched by order in the file and callers, size 336 (tv 288)
 fury3 41fa40 drawDepthPerspectiveFace (sure): as tv 16920; matched by order in the file and callers, size 368 (tv 288)
 fury3 41fc60 drawDepthFace (sure): as tv 16ae0; matched by order in the file and callers, size 144 (tv 128)
@@ -1683,14 +1683,14 @@ furyedit 41fc10 drawStars (likely): as tv 180b0 and fury3 41c840; matched by ord
 furyedit 41fe70 drawSomeStars (likely): as tv 18270 and fury3 41cb30; matched by order in the file and callers, size 576 (tv 432)
 furyedit 4205a0 findAnimatedTextures (sure): as tv 41490: , called by readTextureAnim; matched by order in the file and callers, size 192 (tv 208)
 furyedit 420800 init3D (likely): as tv 15770 and fury3 41dc80; matched by order in the file and callers, size 16 (tv 32)
-furyedit 420890 transformVertices (sure): as tv 15820; matched by order in the file and callers, size 80 (tv 96)
-furyedit 420ab0 lightVertices (sure): as tv 159c0; matched by order in the file and callers, size 96 (tv 112)
-furyedit 420b10 setTextureCoords (sure): as tv 15a30; matched by order in the file and callers, size 80 (tv 80)
-furyedit 4219f0 drawLitFaceUV (sure): as tv 16270; matched by order in the file and callers, size 208 (tv 224)
-furyedit 421b10 drawMovedModel (sure): as tv 163b0; matched by order in the file and callers, size 96 (tv 112)
-furyedit 421b70 drawMaskedFaceUV (sure): as tv 16420 and fury3 41f480; matched by order in the file and callers, size 208 (tv 224)
-furyedit 421c40 skipCommand (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
-furyedit 421e00 clearDepthBox (sure): as tv 166a0 and fury3 41f790; matched by order in the file and callers, size 288 (tv 352)
+furyedit 420890 turnAll (sure): as tv 15820; matched by order in the file and callers, size 80 (tv 96)
+furyedit 420ab0 lightUp (sure): as tv 159c0; matched by order in the file and callers, size 96 (tv 112)
+furyedit 420b10 setUV (sure): as tv 15a30; matched by order in the file and callers, size 80 (tv 80)
+furyedit 4219f0 litUV (sure): as tv 16270; matched by order in the file and callers, size 208 (tv 224)
+furyedit 421b10 move (sure): as tv 163b0; matched by order in the file and callers, size 96 (tv 112)
+furyedit 421b70 maskUV (sure): as tv 16420 and fury3 41f480; matched by order in the file and callers, size 208 (tv 224)
+furyedit 421c40 skip (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
+furyedit 421e00 wipe (sure): as tv 166a0 and fury3 41f790; matched by order in the file and callers, size 288 (tv 352)
 furyedit 421f20 drawDepthFaceUV (sure): as tv 16800; matched by order in the file and callers, size 272 (tv 288)
 furyedit 422030 drawDepthPerspectiveFace (sure): as tv 16920 and fury3 41fa40; matched by order in the file and callers, size 288 (tv 288)
 furyedit 4221e0 drawDepthFace (sure): as tv 16ae0; matched by order in the file and callers, size 128 (tv 128)
