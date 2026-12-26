@@ -1,60 +1,17 @@
 /* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
+/* The division that a Pentium with the divide bug gets wrong */
+#define DIVIDE(quotient) \
+    do { \
+        float a = fdivScale * fdivA, b = fdivB / fdivScale; \
+\
+        quotient = a / b; \
+    } while (0)
 
-/* declared by address */
-extern int directScreen, fullScreen;
-extern int windowChanged, cinemaFlag;
-extern char callSign[], missionFile[], commandFile[], *planetNames[];
-void closeSplash();
-void drawText();
-void loadPalette();
-void showPicture();
-int readTimer();
-int waitIdle();
-void drawBigText();
-int bigTextWidth();
-void drawBrightText();
-void drawClearText();
-void loadLightTable();
-void loadColorMap();
-void freeMod();
-void startMusic();
-void stopMusic();
-void matchPalette();
-int playFilm();
-int textWidth();
-void waitNoKey();
-void endOfLogoFilms();
-void showLogos();
-void showPublisher();
-void playLogoFilms();
-void waitSecondsOrKey(int seconds);
-void endBusy();
-void fadePicture();
-extern int zoom, lightZ, lightY, lightX, viewBottom, faceColor, cameraBank, cameraHeading, cameraPitch, eyeX, eyeY, eyeZ;
-extern int localBusVideo;
 extern float fdivA, fdivScale, fdivB;     /* 4195835, 256 and 3145727 as integers */
-void editLine();
-int *loadModel(char *);
-void drawSubModel();
-int *setModelPlace();
-void setCameraMatrix(int pitch, int bank, int heading);
-void freeModel();
-void clearDepthBuffer();
-extern char keys[128];
 
-extern unsigned char *frameBuffer;
-extern int levelPlanets[], levelStages[];
-
-extern unsigned char currentPalette[768];
-
-extern char cdRomPath[], textLines[][60], *creditLines[54];
-
-void emptyTool();
-
-void emptyTool(void)
-{
-}
+char *planetNames[9] = { 0, "Terran", "L24-D", "Ares", "New Kroy", "Sebek", "Vestra", "Tiamat", "Fury" };
+int screenShotNumber = 0;
 
 void showPicture(char *name)
 {
@@ -211,106 +168,7 @@ void showLevelComplete(void)
     clearKeyBuffer();
 }
 
-void showMissionComplete(void)
-{
-    char s[20];
-    int end, music = musicFlag;
-
-    musicFlag = 0;
-    startMusic();
-    clearFrame();
-    sprintf(s, "Mission Complete");
-    drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
-    flipFrame();
-    end = readTimer() + 0x240000;
-    while (readTimer() < end)
-        clearKeyBuffer();
-    startMusic();
-    playFilm("", "endg.tvi");
-    stopMusic();
-    musicFlag = music;
-}
-
-/* The credits roll. A line can begin with i for a bright one, or give a name and what it is between quotes */
-void showCredits(void)
-{
-    int passed, time, top, i, x, speed;
-    char s[80], nick[40], name[40];
-    unsigned char *picture;
-    FILE *f;
-    char *p;
-
-    passed = 0;
-    speed = 0x2000;
-    clearFrame();
-    waitNoKey();
-    picture = malloc(64000);
-    if (!picture)
-        return;
-    f = openFile("art", "vel2.raw", "rb");
-    if (!f)
-        fatalError("Unable to load credits");
-    fread(picture, 320, 200, f);
-    fclose(f);
-    loadColorMap("vga.map");
-    matchPalette(picture);
-    clearFrame();
-    time = readTimer();
-    top = screenHeight;
-    for (;;) {
-        memcpy(frameBuffer, picture, 64000);
-        for (i = 0; i < 54; i++) {
-            x = (screenWidth - textWidth(creditLines[i])) / 2;
-            strcpy(s, creditLines[i]);
-            p = strchr(s, '^');
-            if (p) {
-                *p = 0;
-                strcpy(name, s);
-                p++;
-                sprintf(nick, "\"%s\"", p);
-                drawClearText(name, screenWidth / 4 - screenWidth / 8, top + i * 16);
-                drawClearText(nick, screenWidth - screenWidth / 4 - screenWidth / 8, top + i * 16);
-            } else if ((int)*creditLines[i] == 'i')
-                drawBrightText(creditLines[i] + 1, x, top + i * 16);
-            else
-                drawClearText(creditLines[i], x, top + i * 16);
-        }
-        memcpy(frameBuffer, picture, 2560);
-        memcpy(frameBuffer + 61440, picture + 61440, 2560);
-        passed += frameTime;
-        if (passed > speed) {
-            passed -= speed;
-            top--;
-        }
-        flipFrame();
-        i = readTimer();
-        frameTime = (i - time) / 18;
-        if (frameTime > 0x4000)
-            frameTime = 0x4000;
-        time = i;
-        if (keyWaiting())
-            readKey();
-        if (keys[1] || top < -864)
-            break;
-        if (keys[75]) {
-            keys[75] = 0;
-            speed -= 2048;
-            if (speed < 2048)
-                speed = 2048;
-        }
-        if (keys[77]) {
-            keys[77] = 0;
-            speed += 2048;
-            if (speed > 0x10000)
-                speed = 0x10000;
-        }
-    }
-    flipFrame();
-    waitNoKey();
-    free(picture);
-}
-
-void drawBigTextInMiddle(char *s, int line)
+static void drawBigTextInMiddle(char *s, int line)
 {
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2 - line + line * 24, 3);
 }
@@ -353,8 +211,6 @@ void waitSeconds(int seconds)
     endBusy();
 }
 
-extern int briefing, attractMode, screenShotNumber, playerCount, netGame, textLineCount, levelNumber;
-
 void showLoadingLevel(void)
 {
     char s[80];
@@ -389,83 +245,6 @@ void waitSecondsOrKey(int seconds)
     } while (now < end);
 }
 
-/* Rolls the lines of a text file over the picture */
-void rollTextFile(char *name)
-{
-    int passed, y, i;
-    FILE *f;
-    unsigned char *picture;
-    int top, time, now, speed;
-    FILE *pictureFile;
-
-    passed = 0;
-    speed = 0x2000;
-    f = openFile("data", name, "rt");
-    if (!f) {
-        f = openFile(cdRomPath, name, "rt");
-        if (!f)
-            return;
-    }
-    textLineCount = 0;
-    while (fgets(textLines[textLineCount], 59, f))
-        textLineCount++;
-    fclose(f);
-    clearFrame();
-    waitNoKey();
-    picture = malloc(64000);
-    if (!picture)
-        return;
-    pictureFile = openFile("art", "vel2.raw", "rb");
-    if (!pictureFile)
-        fatalError("Unable to load credits");
-    fread(picture, 320, 200, pictureFile);
-    fclose(pictureFile);
-    for (i = 0; i < 64000; i++)
-        picture[i] = lightTable[picture[i]];
-    clearFrame();
-    time = readTimer();
-    top = screenHeight;
-    for (;;) {
-        memcpy(frameBuffer, picture, 64000);
-        for (i = 0; i < textLineCount; i++) {
-            y = top + i * 8;
-            drawClearText(textLines[i], 8, y);
-        }
-        memcpy(frameBuffer, picture, 2560);
-        memcpy(frameBuffer + 61440, picture + 61440, 2560);
-        passed += frameTime;
-        if (passed > speed) {
-            passed -= speed;
-            top--;
-        }
-        flipFrame();
-        now = readTimer();
-        frameTime = (now - time) / 18;
-        if (frameTime > 0x4000)
-            frameTime = 0x4000;
-        time = now;
-        if (keyWaiting())
-            readKey();
-        if (keys[1] || keys[28] || -(textLineCount * 8) > top)
-            break;
-        if (keys[75]) {
-            keys[75] = 0;
-            speed -= 2048;
-            if (speed < 2048)
-                speed = 2048;
-        }
-        if (keys[77]) {
-            keys[77] = 0;
-            speed += 2048;
-            if (speed > 0x10000)
-                speed = 0x10000;
-        }
-    }
-    flipFrame();
-    waitNoKey();
-    free(picture);
-}
-
 /* From one volume to another, for the four voices of the music. A key ends it */
 void fadeMusic(int from, int to, int time)
 {
@@ -497,34 +276,22 @@ void showIntro(void)
         playFilm("", "fury.avi");
 }
 
-/* what drawSubModel draws; the model's address counts from here */
-typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
-
-/* The division that a Pentium with the divide bug gets wrong */
-#define DIVIDE(quotient) \
-    do { \
-        float a = fdivScale * fdivA, b = fdivB / fdivScale; \
-\
-        quotient = a / b; \
-    } while (0)
-
 /* Draws a sphere and boxes as fast as it can, and shows how fast that is; Escape ends it */
 void benchmark(void)
 {
     int y;
     char s[80];
-    int cube, now, x, end, z, quotient, flip, at[4], before;
+    int now, x, end, z, quotient, flip, at[4], before;
     float speed, blit, slowest, fastest;
     int shortest = 0x7fffffff, longest = 0x80000000, shown = 0;
-    int ball;
     NODE node;
     int *sphere, *box;
 
     loadPalette("vga.act");
     loadLightTable("vga.lte");
     setPalette();
-    sphere = (int *)(ball = (int)loadModel("sphere.bin"));
-    box = (int *)(cube = (int)loadModel("rectangl.bin"));
+    sphere = loadModel("sphere.bin");
+    box = loadModel("rectangl.bin");
     waitNoKey();
     x = 0;
     y = 0;
@@ -554,7 +321,7 @@ void benchmark(void)
         at[3] = 0;
         setModelPlace(at);
         faceColor = 0;
-        node.model = ball - (int)&node;
+        node.model = (int)sphere - (int)&node;
         node.pitch = x;
         node.bank = y;
         node.heading = z;
@@ -563,7 +330,7 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 1;
-        node.model = cube - (int)&node;
+        node.model = (int)box - (int)&node;
         node.pitch = y;
         node.bank = z;
         node.heading = x;
@@ -572,7 +339,7 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 2;
-        node.model = cube - (int)&node;
+        node.model = (int)box - (int)&node;
         node.pitch = z;
         node.bank = x;
         node.heading = y;
@@ -581,7 +348,7 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 3;
-        node.model = cube - (int)&node;
+        node.model = (int)box - (int)&node;
         node.pitch = 0;
         node.bank = 0;
         node.heading = z;
@@ -590,7 +357,7 @@ void benchmark(void)
         node.at.z = 0;
         drawSubModel(&node);
         faceColor = 3;
-        node.model = cube - (int)&node;
+        node.model = (int)box - (int)&node;
         node.pitch = x;
         node.bank = 0;
         node.heading = 0;
@@ -692,35 +459,36 @@ void endOfLogoFilms(void)
 {
 }
 
-void writePcx();
-
 void screenShot(void)
 {
     char number[80], name[80];
+    int n;
 
     screenShotNumber++;
     sprintf(number, "0000%d", screenShotNumber);
-    sprintf(name, "vel%s.pcx", number + strlen(number) - 4);
+    n = strlen(number);
+    sprintf(name, "vel%s.pcx", number + n - 4);
     writePcx(name);
 }
 
 void showHelpPage(char *name)
 {
     unsigned char line[256], *p;
-    char s[80];
     int i, y;
     FILE *f = openFile("art", name, "rb");
 
     if (!f) {
+        char s[80];
+
         sprintf(s, "Unable to open help: %s", name);
         fatalError(s);
     }
     y = 30;
     for (i = 0; i < 108; i++) {
         p = rows[y] + 34;
-        y++;
         fread(line, 1, 256, f);
         memcpy(p, line, 256);
+        y++;
     }
     fclose(f);
 }
@@ -784,16 +552,9 @@ void showPublisher(void)
     setPalette();
 }
 
-void showModifiedWarning(void)
+void hiJohn(void)
 {
-    printf("==============================================================================\n");
-    printf("ATTENTION: This version of TV has been modified.  If you would like to get\n");
-    printf("a copy of the original game, call 1-800-APOGEE1 or run TVHELP.EXE.\n");
-    printf("      You will not receive technical support for this modified version.\n");
-    printf("                        Press any key to continue\n");
-    printf("==============================================================================\n");
-    waitNoKey();
-    readKey();
+    printf("->Hi, John!<-");
 }
 
 void lowMemoryNoMusic(void)
@@ -807,9 +568,4 @@ void lowMemoryNoMusic(void)
         flipFrame();
         readKey();
     }
-}
-
-void hiJohn(void)
-{
-    printf("->Hi, John!<-");
 }

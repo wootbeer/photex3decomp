@@ -18,15 +18,15 @@ is there twice, not even from different files, and 173 are used in more than one
 some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about as many functions; `/Ob2` is out, as it puts
 `playDemoKeys` into `playDemo`.
 
-`python decomp/tools/matchwin.py -v` compiles `src/fury3`, and `src/tv` for the files that are not in `src/fury3`, and
-compares the code and the addresses in it with FURY3.EXE: 554 functions are the same (110,146 bytes),
-549 of them with all addresses, and in F!Zone's editor 343 (65,353 bytes), 339 with all. Terminal Velocity's source, not changed at
-all, gave 181 and 142.
+`python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
+549 functions are the same (99,707 bytes), 547 of them with all addresses, and in F!Zone's editor 331 (59,238 bytes),
+328 with all. With the symbols' numbers of each file moved (below) 696 of the 794 come out the same with all addresses,
+158,767 bytes, and 443 in the editor.
 
 What is new for Windows is written too: `window.c` (the window, DISPDIB, WinG, start-up), `sound.c` (waveOut in its thread),
 `dialogs.c`, `menu.c`, `joyapi.c`, `pod.c`, `palette.c`, `map.c`, `cockmdl.c`. `joystick.asm` is the same in both programs.
-Without source are only 24 functions that do nothing, as nothing says what they were. Most of the others that are not the same differ in
-registers and order only. The files' division is ours, not the original's.
+The 17 functions that do nothing are named by their place. Most of the functions that are not the same differ in
+registers and order only.
 
 `fixMul`, `fixDiv` and `mulDiv` are inline functions in assembler (`matrix.h`): the arguments go over the stack, then the same
 instructions as in Terminal Velocity. They are in some 900 places. A function that is not found can still have the right
@@ -35,14 +35,21 @@ source: the compiler's choice between equal ways changes with what else is in th
 What decides between equal ways (`cmp a,b` or `cmp b,a`, the order of a sum, which register) is a running number of the
 symbols, modulo 32. Each variable, function and named parameter declared before counts one, `typedef struct { } T` two,
 each new string one. So a function with the right source can come out the same or not by the number of declarations
-above it. In `src/fury3` their order was partly found by trying; it says nothing about the original's.
+above it. `matchwin.py --numbers` compiles everything 32 times, with 0 to 31 declarations more before each file, and
+counts the functions that are right at one number or more: this says how much of the source is right, while the count at
+the present number is partly chance until the original's headers are known. Some functions depend on two symbols of
+different headers and need more than a shift. The order of some locals in `src/fury3` was found by trying.
+
+Loops that fill or copy become `rep stos` and `rep movs` by themselves, so such code doesn't show a `memset`. The order of
+the locals, and in which block they stand, changes the code; so do `a[i]` or a pointer that runs along, one variable used
+twice or two, `x = 0; if (c) x = 1;` or `if (c) x = 1; else x = 0;`.
 
 Seen in the code: equal calls at the ends of branches are joined from the call on; `case`s with equal `return`s are not;
 `p++` stands as the last statement of the loop, not in the `for`; `char` is signed.
 
 What the code shows:
 
-- **Linked incrementally.** The code starts with a table of 792 jumps, one for each function, and calls go through
+- **Linked incrementally.** The code starts with a table of 792 jumps, one for each function that isn't `static` (two are), and calls go through
   it. Each function starts at 16 bytes and has about a quarter of its size free after it, filled with CC. So where
   each of the 792 begins and ends is certain. The match has to give this table and this room too.
 - The functions are separate for the linker (`/Gy`), and optimised.
@@ -51,8 +58,30 @@ What the code shows:
   the same, and so it is in F!Zone's editor (401090). 12 of its 18 functions are Terminal Velocity's, not changed. Written anew:
   `lineShaded`, `lineFlat`, `lineDepthFlat`, and `drawSpan`, which C can call. `lineMasked` and `lineMixed` draw with
   the light 0 through `lineMaskedPerspective`; the lines with 32 pixels between two divisions are gone.
-- Where the object files begin doesn't show in the code. The strings lie file by file in the data segment, which
-  does show it.
+- Where the object files begin doesn't show in the code, but the data shows it; see below.
+
+The files and the link
+----------------------
+`decomp/fury3/objects.txt` has the object files in their order, and for each border if it is proven or guessed. What
+proves a border:
+
+- `.data` has, file by file, the variables with a value in the order of their definition, then the strings in the order of
+  the functions that use them.
+- The variables without a value lie in `.bss` file by file in the reverse order of the link; inside a file in the order of
+  a hash of the name (`h = h * 4 + (h >> 7) + c`, the last 10 bits). So a name can be tested by its place, a little.
+  Those that are `static` come first.
+- After each piece there is room for the next incremental link, about a fifth in the data and a quarter in the code. This
+  gives the size of the arrays: 1,025 demo records, 2,048 vertices, 90 sections of a tunnel.
+
+A file without data of its own has no such proof; there the division is Terminal Velocity's. The names are ours.
+
+`python decomp/tools/linkwin.py` links `src/fury3` with LINK 2.55 (`/subsystem:windows /incremental:yes`, no debug
+information; with `/map` or an object file in OMF it silently links without the room) and compares the sections and
+the place of each function and variable: 235 of the 794 functions are at theirs. The table has 792 jumps too, and the same
+functions of Windows are imported, from the same DLLs in the same order, but inside a DLL in another order. `.rdata` has
+the same size, the code is 16 bytes shorter. Other sizes that are not the same yet: `.bss` is 27,744 bytes too short (arrays nothing shows the size of, and variables nothing
+uses), and with it its order; `.data` 16 bytes, the import table 20; the resources aren't linked. Functions of another size move those
+that follow by 16 to 112 bytes, until the room of a later file takes it up.
 
 The same engine as Terminal Velocity
 ------------------------------------

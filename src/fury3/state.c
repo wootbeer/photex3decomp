@@ -1,21 +1,9 @@
 #include "game.h"
 
-/* declared by address */
-extern int currentGoal, powerUpCount, stateCount, viewDistance, viewPitch, viewBank, viewHeading, chaseView, throttle,
-    cockpitMode, inTunnel, deadTime, ceilingFlag, invincibleCheat, shipBlink, airKills, totalGreen, totalAir, totalGround, greenKills, groundKills,
-    shield, shipFalling, currentWeapon, enemyCount, levelNumber,
-    invisibleTime, invincibleTime;
-void loadMod();
-void setShipMatrix();
-
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
-extern LEVEL currentLevel;
-
+int stateCount;
 /* What a saved game holds: every variable that has to be in it is registered here */
-extern struct { void *data; int size; } states[64];
-/* Their types are in the files they belong to */
-extern char enemyList[90000], shots[23552], explosions[512], missiles[832], bombs[3584], weapons[184], puffs[160], parts[2048],
-    previousMusic[20], tunnelsFound[40], powerUps[2400];
+struct { void *data; int size; } states[64];
+extern char enemyList[90000];
 
 void registerState(void *data, int size)
 {

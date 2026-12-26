@@ -2,14 +2,9 @@
 
 /* Animated textures: the names the ground or the tunnel uses are changed in time */
 typedef struct { char name[16]; int count, time, clock; char frames[8][16]; int texture; } TEXTUREANIM;
-extern TEXTUREANIM textureAnims[64];
-typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
-void writeTextureAnim(char *name);
-void restoreTextures(void);
-void animateTextures(void);
 
-extern GROUNDTEXTURE tunnelTextureList[], groundTextureTable[];
-extern int tunnelTextureCount, groundTextureCount, textureAnimCount, inTunnel;
+TEXTUREANIM textureAnims[64];
+int textureAnimCount;
 
 /* Finds the texture each of them changes */
 void findAnimatedTextures(void)

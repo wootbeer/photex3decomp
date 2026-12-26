@@ -1,8 +1,5 @@
 #include "game.h"
 
-/* The screen as a PCX file */
-extern unsigned char currentPalette[768];
-
 typedef struct {
     char maker, version, encoding, bits;
     short left, top, right, bottom, dpiX, dpiY;
@@ -11,7 +8,6 @@ typedef struct {
     short lineSize, paletteKind, width, height;
     char filler[54];
 } PCX;
-void writePcx(char *name);
 
 /* A line of the screen, as a PCX file has it, but without runs */
 void writePcxLine(int row, FILE *f)
@@ -63,6 +59,6 @@ void writePcx(char *name)
     }
     putc(12, f);
     for (i = 0; i < 768; i++)
-        putc(currentPalette[i], f);
+        putc(((unsigned char *)currentPalette)[i], f);
     fclose(f);
 }

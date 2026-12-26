@@ -1,8 +1,10 @@
 """Compiles the source with Visual C++ and compares each function with FURY3.EXE, the editor or HELLBEND.EXE.
 
-    python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v] [--names] [FILE.c...]
+    python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v] [--names] [--numbers] [FILE.c...]
 
--v lists the functions; --names puts the new names into symbols.txt.
+-v lists the functions; --names puts the new names into symbols.txt. --numbers compiles everything 32 times, with 0 to
+31 declarations more before each file, and counts the functions that are the same at least once: between equal ways the
+compiler decides by the running numbers of the symbols (docs/FURY3.md), and those the original's headers decided.
 
 A file is taken from src/fury3 if there is one of that name, otherwise from src/tv; so are the headers. For Hellbender
 src/hellbender comes before both. Visual C++ 2.2 goes in vc22/ (MSVC20 from its CD, with BIN and INCLUDE), 4.1 for Hellbender in vc41/
@@ -33,7 +35,8 @@ OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/O2 /Ob2 /Gy /G5'}
 # What the linker of Visual C++ 4.1 puts between two functions: nop, mov, lea and add that change nothing
 FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
 # Where the source is; a file in a later folder is taken before one in an earlier folder
-FOLDERS = {'fury3': ('tv', 'fury3'), 'furyedit': ('tv', 'fury3'), 'hellbender': ('tv', 'fury3', 'hellbender')}
+# Fury3 and its editor have a file of their own for everything; Hellbender's source still leans on both games
+FOLDERS = {'fury3': ('fury3',), 'furyedit': ('fury3',), 'hellbender': ('tv', 'fury3', 'hellbender')}
 # Fury3 has no network game, Hellbender has the one of Terminal Velocity
 NOT_TAKEN = {'hellbender': ('fury3/net.c',)}
 
@@ -73,8 +76,8 @@ class Object:
             name = r[:8].rstrip(b'\0') if r[:4] != b'\0' * 4 else \
                 d[text + struct.unpack_from('<I', r, 4)[0]:].split(b'\0', 1)[0]
             value, section, kind, storage, more = struct.unpack('<IhHBB', r[8:])
-            # WinMain is _WinMain@16 for the linker
-            self.symbols[i] = re.sub(r'^(_\w+)@\d+$', r'\1', name.decode('latin1')), value, section, kind, storage
+            # WinMain is _WinMain@16 for the linker, a static variable name$S123
+            self.symbols[i] = re.sub(r'^(_\w+)(@\d+|\$S\d+)$', r'\1', name.decode('latin1')), value, section, kind, storage
             i += 1 + more
 
     def functions(self):
@@ -151,21 +154,54 @@ class Program:
         return out
 
 
+def numbers(args):
+    """The functions that are the same with all addresses for at least one start of the symbols' numbers"""
+    good, total = {}, 0
+    for k in range(32):
+        r = subprocess.run([sys.executable, __file__] + args + ['-v'], env=dict(os.environ, MORE_SYMBOLS=str(k)),
+                           stdout=subprocess.PIPE).stdout.decode()
+        for name, n in re.findall(r'(?m)^  [0-9a-f]+ \S+ (\S+), (\d+) bytes$', r):
+            good.setdefault(name, (int(n), []))[1].append(k)
+        total = max([total] + [int(n) for n in re.findall(r'of their (\d+) functions', r)])
+    if '-v' in sys.argv:
+        for name, (n, at) in sorted(good.items()):
+            print('  %s: %s' % (name, 'always' if len(at) == 32 else ' '.join(map(str, at))))
+    print('of %d functions %d are the same with all addresses at one or more of 32 symbol numbers (%d bytes), %d at all 32' % (
+        total, len(good), sum(n for n, _ in good.values()), sum(len(at) == 32 for _, at in good.values())))
+
+
 def main():
-    args = [a for a in sys.argv[1:] if a not in ('-v', '--names')]
+    args = [a for a in sys.argv[1:] if a not in ('-v', '--names', '--numbers')]
+    if '--numbers' in sys.argv:
+        return numbers(args)
+    more = int(os.environ.get('MORE_SYMBOLS', 0))
     photex.game = args.pop(0) if args and args[0] in OPTIONS else 'fury3'
     p, work, only = Program(), tempfile.mkdtemp(), args
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
     twins = set()
     try:
-        for folder in FOLDERS[photex.game]:
+        # Every folder has its own headers. A file that a later folder has too is taken from there
+        files, said, objects, later = [], '', [], set()
+        for folder in reversed(FOLDERS[photex.game]):
+            here = os.path.join(work, folder)
+            os.mkdir(here)
+            taken = set()
             for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.[ch]')):
-                if folder + '/' + os.path.basename(f) in NOT_TAKEN.get(photex.game, ()):
+                b = os.path.basename(f)
+                if b in later or folder + '/' + b in NOT_TAKEN.get(photex.game, ()):
                     continue
-                if f.endswith('.h') or not only or os.path.basename(f) in only:
-                    shutil.copy(f, work)
-        files, said = compile_all(work)
-        objects = sorted(glob.glob(work + '/*.obj'))
+                if b.endswith('.h') or not only or b in only:
+                    shutil.copy(f, here)
+                    if more and b.endswith('.c'):
+                        with open(f) as text, open(os.path.join(here, b), 'w') as out:
+                            out.write('extern int %s;\n' % ', '.join('more%d' % i for i in range(more)) + text.read())
+                if b.endswith('.c'):
+                    taken.add(b)
+            later |= taken
+            if glob.glob(here + '/*.c'):
+                f, t = compile_all(here)
+                files, said = files + f, said + t
+            objects += sorted(glob.glob(here + '/*.obj'))
         for f in objects:
             o, file = Object(open(f, 'rb').read()), os.path.basename(f)[:-4]
             for name, c, relocs, section in o.functions():
@@ -229,7 +265,7 @@ def main():
         with open(photex.here('symbols.txt'), 'a', newline='\n') as out:
             out.write('\n# The same place in functions that come out of the same source, by matchwin.py --names\n')
             out.writelines('%x %s\n' % x for x in sorted(new.items()))
-    if not only:
+    if not only and 'MORE_SYMBOLS' not in os.environ:
         tv, names, game = {}, {}, photex.game
         photex.game = 'tv'
         for a, n in photex.table('symbols.txt').items():

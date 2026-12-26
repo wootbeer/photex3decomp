@@ -1,12 +1,5 @@
 #include "game.h"
 
-/* declared by address */
-void drawText();
-int readTimer();
-void clearMouseButtons();
-
-extern char keys[128];
-
 /* Until no key comes any more */
 void waitNoKey(void)
 {
@@ -86,4 +79,8 @@ void editLine(char *s, int max, int x, int y, char *question)
     }
     flipFrame();
     waitNoKey();
+}
+
+void emptyTool(void)
+{
 }

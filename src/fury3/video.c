@@ -1,11 +1,5 @@
 #include "game.h"
 
-void waitIdle(void);
-
-extern int windowsVersion, viewLeft, viewRight, viewTop, viewBottom;
-extern unsigned char *frameBuffer, *rows[], lightTable[];
-extern int *depthBuffer, *depthLines[];
-
 /* Before Windows NT 3.5 and 95 only one program runs at a time, so others get their turn here */
 void fillWindow(int color)
 {

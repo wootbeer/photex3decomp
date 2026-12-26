@@ -1,45 +1,20 @@
-#include <windows.h>
+#include "win.h"
 #include <windowsx.h>
 #include <mmsystem.h>
 #include <dispdib.h>
 #include "game.h"
-
 /* Two messages of DISPDIB that its header does not have yet */
 #define DDM_BEGIN (WM_USER + 3)
 #define DDM_END (WM_USER + 4)
-
 /* The screen itself, as Windows 95 lets a program see it */
 #define SCREEN ((void *)0xa0000)
 
-/* declared by address */
-extern int levelRunning, attractMode, videoStarted, frameTime, aspectRatio, soundFlag, musicFlag, movieOpen, moviePlaying,
-    waveOutOpened, quitFlag, physicalMemory, virtualMemory;
-extern unsigned char *frameBuffer, currentPalette[768], paletteMap[256], keys[128];
-void finishScore();
-void showMessage();
-void drawTimedMessage();
-void updateMenu();
-long windowCommand();
-void openWaveOut();
-void closeWaveOut();
-void startMusic();
-void stopMusic();
-void feedWaveOut();
-void playMovie();
-void closeMovie();
-void placeMovie();
-void centerDialog();
-void setPressedKey();
-void setScanCode();
-void readProductId();
-void checkColorWarning();
-void beginBusy();
-void gameMain();
-void endProgram();
-void flipFrame();
-void handleMessages();
-int setScreenSize();
-void openDisplayDib();
+extern int virtualMemory;
+BOOL (WINAPI *winGBitBlt)(HDC, int, int, int, int, HDC, int, int);
+BOOL (WINAPI *winGStretchBlt)(HDC, int, int, int, int, HDC, int, int, int, int);
+HBITMAP (WINAPI *winGCreateBitmap)(HDC, void *, void **);
+HDC (WINAPI *winGCreateDC)(void);
+UINT (WINAPI *winGSetDIBColorTable)(HDC, UINT, UINT, RGBQUAD *);
 
 int windowsVersion, fullScreen, appActive, hadMusic, savedSoundFlag, savedMusicFlag, clientWidth, clientHeight;
 HINSTANCE instance;
@@ -51,16 +26,9 @@ HCURSOR arrowCursor, busyCursor;
 HICON icon;
 struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
 void *frameBits;
-BOOL (WINAPI *winGBitBlt)(HDC, int, int, int, int, HDC, int, int);
-BOOL (WINAPI *winGStretchBlt)(HDC, int, int, int, int, HDC, int, int, int, int);
-HBITMAP (WINAPI *winGCreateBitmap)(HDC, void *, void **);
 FARPROC winGRecommendDIBFormat;
-HDC (WINAPI *winGCreateDC)(void);
-UINT (WINAPI *winGSetDIBColorTable)(HDC, UINT, UINT, RGBQUAD *);
-
-int windowHeight, windowWidth;
-HANDLE process;
-
+static int windowHeight, windowWidth;
+static HANDLE process;
 int splashClosed = 0, directScreen = 0, manyColors = 0, stretched = 0, minimized = 0, active = 1, windowChanged = 0;
 HWND splash = 0;
 HBITMAP splashBitmap = 0;
@@ -75,6 +43,7 @@ HBITMAP frameBitmap = 0, oldBitmap = 0;
 DWORD soundThreadId = 0;
 HANDLE soundThreadHandle = 0;
 int backgroundDrawn = 0;
+char startDirectory[256], programDirectory[256], helpFile[256], commandFile[256];
 
 void deleteBitmap(HGDIOBJ object)
 {
@@ -89,6 +58,15 @@ int soundThread(void)
         Sleep(50);
     }
     return 0;
+}
+
+/* The clock instead of the arrow while the game is busy; empty by now */
+void beginBusy(void)
+{
+}
+
+void endBusy(void)
+{
 }
 
 /* Serves Windows, and waits here as long as the window is minimized or another program is in front */
@@ -161,9 +139,9 @@ void setFullScreen(HWND hwnd, int full)
         AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, TRUE);
         SetFocus(hwnd);
         rect.right -= rect.left;
+        rect.left = 0;
         rect.bottom -= rect.top;
         rect.top = 0;
-        rect.left = 0;
         GetWindowRect(GetDesktopWindow(), &desktop);
         rect.left = (desktop.right - rect.right) / 2;
         rect.top = (desktop.bottom - rect.bottom) / 2;
@@ -179,7 +157,7 @@ void setFullScreen(HWND hwnd, int full)
 int paintWindow(HWND hwnd, HDC dc)
 {
     RECT rect;
-    int width, height, differs;
+    int height, width, differs;
 
     if (quitFlag)
         return 1;
@@ -244,9 +222,9 @@ void createPalette(void)
     if (paletteMap[0])
         for (i = 0; i < 256; i++) {
             n = paletteMap[i];
-            frameInfo.colors[n].rgbRed = logicalPalette.entries[n].peRed = currentPalette[i * 3];
-            frameInfo.colors[n].rgbGreen = logicalPalette.entries[n].peGreen = currentPalette[i * 3 + 1];
-            frameInfo.colors[n].rgbBlue = logicalPalette.entries[n].peBlue = currentPalette[i * 3 + 2];
+            frameInfo.colors[n].rgbRed = logicalPalette.entries[n].peRed = currentPalette[i][0];
+            frameInfo.colors[n].rgbGreen = logicalPalette.entries[n].peGreen = currentPalette[i][1];
+            frameInfo.colors[n].rgbBlue = logicalPalette.entries[n].peBlue = currentPalette[i][2];
             frameInfo.colors[n].rgbReserved = 0;
         }
     for (i = 10; i < 246; i++)
@@ -260,6 +238,10 @@ void createPalette(void)
         winGSetDIBColorTable(frameDC, 0, 256, frameInfo.colors);
     if (displayDib)
         DisplayDibWindowSetFmt(displayDib, &frameInfo);
+}
+
+void endOfCreatePalette(void)
+{
 }
 
 /* A new bitmap for the frame, with the present palette and the present picture */
@@ -721,9 +703,7 @@ int initApplication(HINSTANCE self, HINSTANCE previous, char *command, int show)
     return 0;
 }
 
-char startDirectory[256], programDirectory[256], helpFile[256], commandFile[256];
-
-int WINAPI runProgram(HINSTANCE self, HINSTANCE previous, char *command, int show)
+int WINAPI WinMain(HINSTANCE self, HINSTANCE previous, char *command, int show)
 {
     int i, n;
 
@@ -735,8 +715,8 @@ int WINAPI runProgram(HINSTANCE self, HINSTANCE previous, char *command, int sho
             break;
         }
     SetCurrentDirectory(programDirectory);
-    n = 0;
     sprintf(helpFile, "%s\\%s", programDirectory, "fury3.hlp");
+    n = 0;
     for (i = 0; i < strlen(command); i++)
         if (command[i] != '"')
             commandFile[n++] = command[i];
@@ -753,6 +733,10 @@ int WINAPI runProgram(HINSTANCE self, HINSTANCE previous, char *command, int sho
     endProgram();
     SetCurrentDirectory(startDirectory);
     return 0;
+}
+
+void initVideo(void)
+{
 }
 
 void quitWindow(void)
@@ -798,20 +782,11 @@ void showFrame(void)
     flipFrame();
 }
 
+void endOfShowFrame(void)
+{
+}
+
 void showOutOfDate(void)
 {
     MessageBox(window, "WARNING: This version is out of date", programName, MB_ICONEXCLAMATION);
-}
-
-/* The clock instead of the arrow while the game is busy; empty by now */
-void beginBusy(void)
-{
-}
-
-void endBusy(void)
-{
-}
-
-void initVideo(void)
-{
 }

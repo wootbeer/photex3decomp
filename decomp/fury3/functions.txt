@@ -1,6 +1,6 @@
 # Made by photex.py funcs. start end size callers name; - = nothing refers to it
 
-# 401000 
+# 402ef0 texmap
 402ef0 402ef5     5   0 lineNothing
 402ef5 40319b   678   0 lineLit
 40319b 4036cf  1332   0 linePerspective16
@@ -20,8 +20,12 @@
 406e40 406fbd   381   0 lineDepthFlat
 406fbd 406fd7    26   1 drawSpan
 406fda 407025    75   0 lineShadow
+
+# 408080 joystick
 408080 4080f7   119   1 readJoystickPort
 4080f7 408110    25   0 readPortButtons
+
+# 408140 model
 408140 408141     1   1 initModels
 408150 408151     1   1 freeModels
 408160 408263   259  25 loadModel
@@ -30,13 +34,17 @@
 408860 408924   196   3 modelStructSize
 408a10 408a92   130   3 drawModelAlone
 408ac0 408ba1   225   1 loadPartialModel
+
+# 408be0 mouse
 408be0 408be1     1   1 initMouse
 408bf0 408bf1     1   1 freeMouse
 408c00 408c01     1   1 readMouse
 408c10 408c11     1   1 drawMouseCross
 408c20 408c21     1   2 clearMouseButtons
 408c30 408c31     1   1 moveMouse
-408c40 408c41     1   1 sub_408c40
+408c40 408c41     1   1 mouseMickeys
+
+# 408c50 cockpit
 408c50 408cea   154   2 drawBar
 408d10 408dbc   172   2 drawBarUpright
 408df0 408e88   152   3 fillRectangle
@@ -49,6 +57,8 @@
 409180 4091cd    77   5 drawTextCentered
 4091e0 4097b7  1495   1 drawNavCode
 409960 409aee   398   1 showStatus
+
+# 409b80 window
 409b80 409b8c    12   7 deleteBitmap
 409b90 409bb6    38   0 soundThread
 409bc0 409bc1     1   7 beginBusy
@@ -58,7 +68,7 @@
 409d40 409f34   500   2 setFullScreen
 409fc0 40a188   456   1 paintWindow
 40a200 40a3cf   463   1 createPalette
-40a450 40a451     1   0 sub_40a450
+40a450 40a451     1   0 endOfCreatePalette
 40a460 40a615   437   1 createFrameBitmap
 40a690 40a6fa   106   2 openSoundOrFilm
 40a720 40a804   228   1 windowSizeChanged
@@ -73,15 +83,17 @@
 40b530 40b855   805   1 initApplication
 40b855 40b85b     6   0 sub_40b855
 40b85b 40b977   284   0 sub_40b85b
-40ba90 40bbb3   291   1 runProgram
-40bc00 40bc01     1   1 findVideoMode
+40ba90 40bbb3   291   1 WinMain
+40bc00 40bc01     1   1 initVideo
 40bc10 40bc36    38   2 quitWindow
 40bc40 40bc90    80   1 closeSplash
 40bcb0 40bcb5     5   9 setPalette
 40bcc0 40bd2d   109  50 flipFrame
 40bd50 40bd55     5   5 showFrame
-40bd60 40bd61     1   0 sub_40bd60
+40bd60 40bd61     1   0 endOfShowFrame
 40bd70 40bd89    25   0 showOutOfDate
+
+# 40bd90 enemy
 40bd90 40bd91     1   1 initEnemies
 40bda0 40bda5     5   1 callFreeEnemyModels
 40bdb0 40bdef    63   2 freeEnemyModels
@@ -158,16 +170,22 @@
 414620 41477e   350   1 touchesEnemy
 4147e0 4148b2   210   7 hitEnemies
 4148f0 414a45   341   1 addEnemy
+
+# 414aa0 joyapi
 414aa0 414c03   355   4 findJoystickCalls
 414c60 414c61     1   4 freeNotebookStick
 414c70 414e11   417  24 readJoystick
 414e80 414ea0    32   1 readJoystickBits
+
+# 414eb0 view
 414eb0 414eed    61   1 setCockpitView
 414f00 415025   293   1 setOutsideView
 415070 4153ac   828   1 setChaseView
 415480 415dfc  2428   2 setCamera
-416080 416163   227   1 loadWeaponModels
-4161a0 4161ef    79   1 freeWeaponModels
+
+# 416080 weapon
+416080 416163   227   1 initWeapons
+4161a0 4161ef    79   1 freeWeapons
 416210 416322   274   1 loadExplosionTextures
 416370 416485   277  20 addShot
 4164d0 416629   345   1 drawLaser
@@ -207,17 +225,25 @@
 41ace0 41ad3e    94   0 addFlashes
 41ad60 41ae43   227   2 explodeBig
 41ae80 41ae9f    31   3 stopAfterburner
+
+# 41aeb0 main
 41aeb0 41aeb6     6   1 freeMemorySize
 41aec0 41aeea    42 135 fatalError
 41af00 41af95   149  64 openFile
 41afc0 41b144   388   1 gameMain
 41b1b0 41b24d   157   2 endProgram
-41b280 41b281     1   0 sub_41b280
+41b280 41b281     1   0 endOfEndProgram
+
+# 41b290 ini
 41b290 41b2b2    34  52 readIniInt
 41b2c0 41b80d  1357   1 readIni
 41b960 41b9a8    72  52 writeIniInt
 41b9c0 41bef5  1333   3 writeIni
-41c050 41c051     1   0 sub_41c050
+
+# 41c050 initlev
+41c050 41c051     1   0 initLevels
+
+# 41c060 sky
 41c060 41c0c8   104   1 initStars
 41c0f0 41c0f1     1   1 freeStars
 41c100 41c1dd   221   2 loadSky
@@ -232,11 +258,15 @@
 41d670 41d6e3   115   5 drawSky
 41d700 41d742    66   1 drawSkyAt
 41d760 41d7df   127   5 drawFrame
+
+# 41d800 textanim
 41d800 41d8b7   183   1 findAnimatedTextures
 41d8f0 41d9bb   203   3 readTextureAnim
 41d9f0 41dab9   201   0 writeTextureAnim
 41daf0 41db6a   122   0 restoreTextures
 41db90 41dc4c   188   5 animateTextures
+
+# 41dc80 render3d
 41dc80 41dc85     5   1 init3D
 41dc90 41dc95     5   1 freeTextures
 41dca0 41dcb2    18   0 badModelCommand
@@ -286,13 +316,17 @@
 4203a0 420455   181   4 drawMaskedPerspectiveFace
 420490 4204db    75  27 drawModel
 4204f0 420766   630   1 drawLine3D
+
+# 420810 joyconf
 420810 420841    49   7 drawCentered
 420850 4208d1   129   8 showJoystickValues
 420900 420c0b   779   0 calibrateJoystick
 420cd0 420e3a   362   1 readJoystickButtons
 420ea0 420f1e   126   0 waitJoystickButton
+
+# 420f60 title
 420f60 420fe8   136   5 showPicture
-421010 4210d5   197   1 showTitlePicture
+421010 4210d5   197   1 showTitle
 421110 4211a1   145   0 showEpilogue
 4211d0 42127f   175   1 showGameOver
 4212b0 421338   136   0 showWinner
@@ -319,6 +353,8 @@
 422540 422569    41   0 showPublisher
 422580 42258e    14   0 hiJohn
 4225a0 4225ea    74   4 lowMemoryNoMusic
+
+# 422600 tunnelnav
 422600 422b56  1366   2 turnToTunnelAxes
 422cb0 422d6f   191   1 moveShipIntoTunnel
 422da0 422ec7   295   1 enterTunnel
@@ -329,9 +365,13 @@
 423a30 423a54    36   0 checkTunnelEnd
 423a60 423a73    19   1 checkTunnels
 423a80 4240de  1630   1 drawTunnelExit
+
+# 424280 shadow
 424280 42446f   495   1 addEdge
 4244f0 424520    48   4 findEdge
 424530 4246c4   404   1 drawPolygon
+
+# 424730 game
 424730 424857   295   1 drawSoundWave
 4248a0 4248a1     1   0 emptySoundWave
 4248b0 42490b    91   2 showFloat
@@ -363,7 +403,9 @@
 4274f0 427604   276   3 checkHighScore
 427650 427784   308   0 editLineTimed
 4277e0 4277eb    11   4 askClear
-4277f0 4277f1     1   0 sub_4277f0
+4277f0 4277f1     1   0 tintPicture
+
+# 427800 navtarg
 427800 42789f   159   5 drawBlip
 4278d0 427996   198   1 drawBlip3D
 4279d0 427a09    57   0 loadShellModel
@@ -373,8 +415,8 @@
 427f40 428102   450   1 drawMapGround
 428180 4286c8  1352   1 drawMapModels
 428870 428b47   727   0 drawSatelliteMap
-428c00 428c17    23   1 loadNavTarget
-428c20 428c33    19   1 freeNavTarget
+428c00 428c17    23   1 initCompass
+428c20 428c33    19   1 freeCompass
 428c40 428d5f   287   6 placeRadar
 428db0 428e59   169   1 drawRadar
 428e90 429058   456   3 drawRadarBlip
@@ -382,24 +424,34 @@
 429380 4293de    94   0 clearRadar
 429400 429692   658   1 drawCompassArrow
 429740 42974e    14   2 drawCompassOnly
-429760 429761     1   0 sub_429760
+429760 429761     1   0 endOfRadar
 429770 429e03  1683   1 drawNavTarget
-42a000 42a001     1   0 sub_42a000
-42a010 42a011     1   0 sub_42a010
+
+# 42a000 initpow
+42a000 42a001     1   0 emptyQuakes1
+42a010 42a011     1   0 emptyQuakes2
 42a020 42a021     1   1 readQuakes
-42a030 42a031     1   0 sub_42a030
-42a040 42a041     1   0 sub_42a040
-42a050 42a051     1   0 sub_42a050
-42a060 42a061     1   5 initPowerUps
+42a030 42a031     1   0 emptyQuakes3
+42a040 42a041     1   0 emptyQuakes4
+42a050 42a051     1   0 emptyQuakes5
+42a060 42a061     1   5 initQuakes
+
+# 42a070 pod
 42a070 42a114   164   3 mountPod
 42a140 42a1d4   148   1 mountPods
 42a200 42a238    56   1 unmountPods
 42a250 42a3a1   337   1 openPodFile
 42a400 42a4fa   250   1 podFileSize
-42a540 42a543     3   0 sub_42a540
+
+# 42a540 globals
+42a540 42a543     3   0 unusedZero
+
+# 42a550 keyframe
 42a550 42a6e3   403   1 setFaceNormal
 42a750 42a8eb   411   1 setFaceNormalUV
 42a960 42af23  1475   0 drawKeyframes
+
+# 42b0a0 mod
 42b0a0 42b100    96   1 noteName
 42b120 42b177    87   5 freeMod
 42b190 42b21b   139   1 readModSample
@@ -412,6 +464,8 @@
 42caa0 42d01f  1407   1 mixSurround
 42d180 42d1ce    78   1 mixSound
 42d1f0 42d206    22   1 stopVoices
+
+# 42d210 texture
 42d210 42d358   328   1 allocTextureCache
 42d3b0 42d3fb    75   1 freeTextureCache
 42d410 42d53e   302   1 recolorTexture
@@ -419,14 +473,18 @@
 42d9a0 42d9ab    11   1 resetLargeTextures
 42d9b0 42dadf   303  32 setTexture
 42db30 42db87    87  19 scaleTextureCorners
+
+# 42dba0 cockmdl
 42dba0 42dbc5    37   1 loadCockpitModels
 42dbd0 42dbe9    25   1 freeCockpitModels
 42dbf0 42dcac   188   0 showCockpitText
-42dce0 42dce1     1   0 sub_42dce0
+42dce0 42dce1     1   0 freeSfx
 42dcf0 42e063   883   1 lookAround
+
+# 42e140 ship
 42e140 42e216   214   3 anglesToMatrix
 42e250 42e39e   334   2 multiplyMatrices
-42e400 42e445    69   1 loadShipModel
+42e400 42e445    69   1 initShip
 42e460 42e47d    29   0 freeShipModel
 42e490 42e509   121   4 resetControls
 42e530 42e7aa   634   1 matrixToAngles
@@ -443,8 +501,10 @@
 430aa0 430b21   129   0 turnShip
 430b50 430b6f    31   0 setShipTurn
 430b80 430ba2    34   1 addShipShadow
-430bb0 430c01    81   1 initSinTables
-430c20 430c21     1   1 nullMatrix
+
+# 430bb0 matrix
+430bb0 430c01    81   1 initMatrix
+430c20 430c21     1   1 freeMatrix
 430c30 430c63    51  73 fixSin
 430c70 430ca3    51  70 fixCos
 430cb0 43116d  1213  16 setCameraMatrix
@@ -459,19 +519,25 @@
 432a10 432ad1   193   3 unitVector
 432b10 432bd4   196   6 unitVectorFloat
 432c10 43385f  3151   0 pushMatrixToward
+
+# 433b80 path
 433b80 433c00   128   5 fileSize
+
+# 433c20 sfx
 433c20 433c7e    94   1 findSound
 433ca0 433e64   452   2 loadSound
-433ee0 433f01    33   2 resetSounds
+433ee0 433f01    33   2 resetSfx
 433f10 433f47    55   2 freeSounds
 433f60 434079   281  18 playSound
 4340c0 4340e8    40   3 freeSound
 434100 43439a   666  33 playSoundAt
 434440 43452d   237   0 loopSound
+
+# 434570 tunnel
 434570 4346eb   379   2 wallNormal
 434750 434a07   695   4 shapeSection
-434ac0 434b82   194   1 loadTunnelModels
-434bc0 434bc1     1   1 freeTunnelModels
+434ac0 434b82   194   1 initTunnels
+434bc0 434bc1     1   1 freeTunnels
 434bd0 434f25   853   0 loadTunnelTextures
 435020 435319   761   3 readTunnel
 4353e0 43561e   574   0 writeTunnel
@@ -529,10 +595,14 @@
 43b010 43b14e   318   0 writeTunnelList
 43b1a0 43b2ee   334   1 drawMouthBarrier
 43b350 43b65d   781   3 addTunnel
+
+# 43b720 control
 43b720 43bb0a  1002   1 moveFreely
 43bc10 43beb3   675   1 checkCheats
 43bfb0 43c070   192   1 readCheatKeys
 43c0a0 43c619  1401   3 moveShip
+
+# 43c780 clip
 43c780 43c8a3   291   4 clipRight
 43c8f0 43ca13   291   4 clipLeft
 43ca60 43cb83   291   4 clipBottom
@@ -547,6 +617,8 @@
 43d520 43d549    41  16 divideCorners
 43d560 43d596    54   4 invertDepths
 43d5b0 43d5c9    25  22 drawClippedFace
+
+# 43d5d0 ground
 43d5d0 43d5e5    21   1 allocGround
 43d5f0 43d5f1     1   1 freeGround
 43d600 43d67b   123   0 loadCityTextures
@@ -573,6 +645,8 @@
 4407a0 4407ad    13  14 sectorX
 4407b0 4407bd    13  12 sectorZ
 4407c0 440a01   577   1 drawMapSquares
+
+# 440aa0 demo
 440aa0 440c01   353   1 loadDemo
 440c60 440da9   329   1 saveDemo
 440e00 440e30    48   1 startDemo
@@ -582,8 +656,10 @@
 441040 441077    55   1 playDemoKeys
 441090 441314   644   1 playDemo
 4413c0 4413e9    41   1 runDemo
-441400 441439    57   1 loadJumpPoint
-441450 44145f    15   1 freeJumpPoint
+
+# 441400 nav
+441400 441439    57   1 initNav
+441450 44145f    15   1 freeNav
 441470 44185d  1005   1 loadNav
 441980 441b8c   524   0 writeNav
 441c40 441d77   311   4 nextGoal
@@ -591,6 +667,8 @@
 442480 44249b    27   0 leaveTunnelGoal
 4424b0 442517   103   1 enterTunnelGoal
 442530 44259d   109   2 addJumpPoint
+
+# 4425c0 level
 4425c0 4428e9   809   3 readLevel
 4429c0 4429eb    43   2 loadLevel
 442a00 442a0b    11   1 startLoadingBar
@@ -599,6 +677,8 @@
 442ac0 442c78   440   1 loadLevelFiles
 442cf0 442f7d   653   1 writeLevel
 443020 443033    19   0 saveLevel
+
+# 443040 font
 443040 4431f1   433   1 initShadeRamps
 443260 4432c9   105   3 translateMixTable
 4432f0 443320    48   2 translateLightTable
@@ -641,8 +721,10 @@
 445310 445311     1   3 setGameScreen
 445320 445321     1   4 setMenuScreen
 445330 445407   215   2 resizeWindow
-445440 44546c    44   1 loadPowerUpModels
-445480 4454a5    37   1 freePowerUpModels
+
+# 445440 powerup
+445440 44546c    44   1 initPowerUps
+445480 4454a5    37   1 freePowerUps
 4454b0 445593   227   3 readPowerUps
 4455d0 445656   134   0 writePowerUps
 445680 4456e4   100   0 drawPowerUp
@@ -652,6 +734,8 @@
 445b00 445b46    70   4 resetWeapons
 445b60 445c32   210   1 dropPowerUp
 445c70 445d67   247  24 giveWeapon
+
+# 445de0 object
 445de0 445de1     1   1 initObjects
 445df0 445df1     1   1 freeObjects
 445e00 445e0d    13   3 resetObjects
@@ -664,10 +748,14 @@
 4463b0 446526   374   1 renderShadow
 446590 44685d   717   0 drawShadow
 446910 446ae5   469   3 addShadow
+
+# 446b60 input
 446b60 446bbc    92  58 waitNoKey
 446be0 446c89   169   0 showTextFile
 446cc0 446da3   227   2 editLine
-446de0 446de1     1   0 sub_446de0
+446de0 446de1     1   0 emptyTool
+
+# 446df0 timer
 446df0 446df9     9   1 startTimer
 446e00 446e09     9   2 stopTimer
 446e10 446e38    40  55 readTimer
@@ -678,6 +766,8 @@
 446eb0 446eba    10   3 setPressedKey
 446ec0 446eca    10   1 setScanCode
 446ed0 446eda    10   7 readJoystickNow
+
+# 446ee0 briefing
 446ee0 446f32    82   3 recolorPicture
 446f50 4474ae  1374   1 briefEnemy
 447610 4476be   174   1 briefMission
@@ -695,6 +785,8 @@
 449410 449443    51   1 playEndFilm
 449450 449485    53   1 typeStory
 4494a0 4494d5    53   1 typeEndStory
+
+# 4494f0 sound
 4494f0 449599   169   1 allocSoundBuffers
 4495d0 44962f    95   1 freeSoundBuffers
 449650 4496b7   103   1 cleanDeviceName
@@ -705,7 +797,7 @@
 449af0 449c8f   415   3 openWaveOut
 449d00 449d37    55   5 closeWaveOut
 449d50 449df4   164   1 initSound
-449e20 449e21     1   0 sub_449e20
+449e20 449e21     1   0 endOfInitSound
 449e30 449e45    21   2 freeSoundDriver
 449e50 449ede   142   2 fillMixBuffer
 449f10 449fcd   189   0 startWaveOut
@@ -713,39 +805,49 @@
 44a0d0 44a0f8    40   1 setMixSpeed
 44a110 44a1a1   145  26 stopMusic
 44a1d0 44a214    68   1 restartSound
-44a230 44a231     1   0 sub_44a230
-44a240 44a241     1   0 sub_44a240
-44a250 44a251     1   0 sub_44a250
+44a230 44a231     1   0 songMenu
+44a240 44a241     1   0 endOfSongMenu
+44a250 44a251     1   0 soundTick
 44a260 44a265     5   1 endOfStartMusic
 44a270 44a2b0    64   3 setSoundBuffers
+
+# 44a2c0 video
 44a2c0 44a35e   158   7 fillWindow
 44a390 44a3ef    95  30 clearFrame
 44a410 44a456    70   3 clearDepthBuffer
 44a470 44a4e9   121   1 clearDepthRectangle
+
+# 44a510 net
 44a510 44a511     1   1 initNet
 44a520 44a521     1   1 freeNet
 44a530 44a531     1   1 processNet
-44a540 44a541     1   0 sub_44a540
+44a540 44a541     1   0 endOfProcessNet
 44a550 44a551     1   1 addPlayers
 44a560 44a561     1   1 sendShot
-44a570 44a571     1   0 sub_44a570
+44a570 44a571     1   0 endOfSendShot
 44a580 44a581     1   1 sendPowerUpTaken
-44a590 44a591     1   0 sub_44a590
+44a590 44a591     1   0 endOfSendPowerUpTaken
 44a5a0 44a5a1     1   1 placeNetPlayer
 44a5b0 44a5b1     1   1 sendExplosion
 44a5c0 44a5c1     1   1 sendEnemyHealth
-44a5d0 44a5d1     1   0 sub_44a5d0
-44a5e0 44a5e1     1   0 sub_44a5e0
+44a5d0 44a5d1     1   0 endOfSendEnemyHealth
+44a5e0 44a5e1     1   0 emptyNet
 44a5f0 44a5f3     3   1 shotHitsPlayer
 44a600 44a601     1   1 drawPlayerBlips
 44a610 44a611     1   2 countSuicide
+
+# 44a620 state
 44a620 44a65c    60  41 registerState
 44a670 44a900   656   1 initStates
 44a9b0 44a9b1     1   1 freeStates
 44a9c0 44aa08    72   1 writeStates
 44aa20 44aa6a    74   2 readStates
+
+# 44aa80 pcx
 44aa80 44aaec   108   2 writePcxLine
 44ab10 44ac88   376   1 writePcx
+
+# 44acf0 menu
 44acf0 44af37   583   1 decodeProductId
 44afd0 44b049   121   1 readProductId
 44b070 44b0e6   118  31 clearControlKeys
@@ -810,6 +912,8 @@
 44fcc0 44fcd7    23   3 playMenuMusic
 44fce0 44fd56   118   1 playNextDemo
 44fd80 44ff82   514   1 playMenu
+
+# 450010 movie
 450010 450029    25   0 openVideo
 450030 450042    18   0 closeVideo
 450050 45019c   332   2 placeMovie
@@ -818,6 +922,8 @@
 450360 4503be    94   3 playMovie
 4503e0 4504f8   280   8 playFilm
 450540 4505db   155   1 filmMenu
+
+# 450602 library
 450602 450608     6   - Sleep
 450608 45060e     6   - ExitProcess
 45060e 450614     6   - FreeLibrary
@@ -1340,7 +1446,7 @@
 45c078 45c07e     6   - CreateFileA
 45c07e 45c084     6   - SetEndOfFile
 45c084 45c08a     6   - RaiseException
-45c08a 45c0bc    50   1 _chdir
+45c08a 45c0bc    50   1 _mkdir
 45c0c8 45c19c   212   1 sub_45c0c8
 45c1d1 45c49e   717   1 __stat
 45c551 45c675   292   4 __mbsicmp

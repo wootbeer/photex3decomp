@@ -2,9 +2,6 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-/* declared by address */
-int podFileSize();
-
 /* A file's size, in the .POD or on the disk */
 int fileSize(char *directory, char *name)
 {

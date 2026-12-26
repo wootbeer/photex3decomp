@@ -1,43 +1,9 @@
 #include "game.h"
 
-/* declared by address */
-extern int inTunnel, lightZ, lightY, lightX, shieldTime, loadingSteps;
-void loadEnemies();
-void loadMod();
-void loadNav();
-void loadPalette();
-void loadSky();
-void readGround(char *heights, char *squares, char *name);
-void readPowerUps();
-void readTextureAnim();
-void readTunnel();
-void readTunnelList();
-void resetControls();
-void loadLevelMixTable();
-void loadFogTable();
-void loadLightTable();
-void loadColorMap();
-void setAmbientLight();
-void resetObjects();
-void resetSfx();
-void freeSounds();
-void moveShipToTunnelStart();
+static int loadingSteps;
 void readQuakes();
-void resetLargeTextures();
-void drawBar();
-void showLoadingLevel();
-void finishLoadingBar();
-void endBusy();
-void loadLevelFiles();
 
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
-extern LEVEL currentLevel;
-
-void initLevels(void)
-{
-}
-
-void readLevel();
+LEVEL currentLevel;
 
 void readLevel(char *name, LEVEL *l)
 {
@@ -88,8 +54,6 @@ void readLevel(char *name, LEVEL *l)
     }
     fclose(f);
 }
-
-void beginBusy();
 
 void loadLevel(char *name)
 {

@@ -1,19 +1,20 @@
 #include "game.h"
 
-/* declared by address */
-extern int videoStarted, bigMemory, largeCacheSize, smallCacheSize, nextSmall, nextLarge, plainPalette, physicalMemory, textureV, textureU, cacheSize, smallTexture;
-
 typedef struct { int part; char name[16]; void *data; int u, v; } TEXTURE;
-extern TEXTURE textures[576];
-extern void *smallCacheMemory, *largeCacheMemory;
-
 typedef struct { int part, name[4]; unsigned char *data; int u, v; } PICTURE;
-extern unsigned char colorMap[256];
 
-extern unsigned char *largeCache, *smallCache, textureRows[1024], colorTable[32][32][32], currentPalette[256][3];
+int cacheSize;
 
-int fileSize(char *, char *);
-int *setTexture(int *p);
+TEXTURE textures[576];
+
+unsigned char textureRows[1024];
+
+int smallTexture;
+
+int largeCacheSize = 64, smallCacheSize = 512;
+void *largeCacheMemory = 0, *smallCacheMemory = 0;
+unsigned char *largeCache = 0, *smallCache = 0;
+int nextSmall = 1, nextLarge = 0;
 
 void allocTextureCache(void)
 {
@@ -72,17 +73,13 @@ void freeTextureCache(void)
     }
 }
 
-void recolorTexture(char *name, PICTURE *t);
-
 /* A texture without a palette of its own is made from the first one */
 void recolorTexture(char *name, PICTURE *t)
 {
-    char s[80], *p;
-    unsigned char *to, *q;
-    int i, j, x, y;
-    FILE *f;
-
     if (!plainPalette && strcmp(name, "sky.raw")) {
+        char s[80], *p;
+        FILE *f;
+
         strcpy(s, name);
         p = strchr(s, '.');
         if (!p)
@@ -90,12 +87,19 @@ void recolorTexture(char *name, PICTURE *t)
         sprintf(p, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
+            unsigned char *to;
+            int i;
+
             to = t->data;
             if (t->part) {
+                int j, x, y;
+
                 x = t->u / 65536;
                 y = t->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
+                        unsigned char *q;
+
                         q = &to[(i + y) * 256 + j + x];
                         *q = colorMap[*q];
                     }
@@ -113,7 +117,6 @@ int loadTexture(char *name)
 {
     int y, g, size;
     int b, i, r, j, row;
-    char s[80];
     FILE *f;
     int n;
     unsigned char *p;
@@ -122,6 +125,8 @@ int loadTexture(char *name)
     size = fileSize("art", name);
     f = openFile("art", name, "rb");
     if (!f) {
+        char s[80];
+
         sprintf(s, "Unable to load texture : %s", name);
         fatalError(s);
     }
@@ -183,7 +188,10 @@ int loadTexture(char *name)
     return n;
 }
 
-extern void *texturePage;
+void resetLargeTextures(void)
+{
+    nextLarge = 0;
+}
 
 /* Sets the texture: a command of a model. Its number is kept there, plus one */
 int *setTexture(int *p)
@@ -216,9 +224,6 @@ again:
     return p + 6;
 }
 
-extern int clippedCornerCount;
-extern VERTEX clippedFace[];
-
 /* Pictures of 64 x 64 in one of 256 x 256: textureU and textureV say which */
 void scaleTextureCorners(void)
 {
@@ -233,9 +238,4 @@ void scaleTextureCorners(void)
             p++;
         }
     }
-}
-
-void resetLargeTextures(void)
-{
-    nextLarge = 0;
 }

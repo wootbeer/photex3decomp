@@ -1,12 +1,6 @@
 #include "game.h"
 
-extern int gameTime;
-int setModelPlace();
-void drawModel(int *p);
-unsigned modelStructSize(int *);
-
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
-
 /* A model that moves: the places of its corners at up to 16 moments */
 typedef struct {
     int kind, size, count, length, time, *model;
@@ -79,19 +73,9 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *drawKeyframes(KEYFRAMES *k)
 {
-    int c, size, b;
-    VEC *v;
-    int after;
-    VEC *v0, *v1;
-    int scale;
-    float u3;
-    int i, *p, *m, next, f, before;
-    float u2;
-    int a, j, d;
-    VEC *to;
-    int t, n, *q;
-    VEC *v2, *v3;
-    float u;
+    float u, u2, u3;
+    VEC *v, *v0, *v1, *v2, *v3, *to;
+    int i, j, *p, *q, *m, size, scale, t, n, f, next, after, before, a, b, c, d;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);
@@ -146,7 +130,7 @@ int *drawKeyframes(KEYFRAMES *k)
     to = (VEC *)(k->model + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
-    u3 = u * u2;
+    u3 = u2 * u;
     a = (-0.5f * u - 0.5f * u3 + u2) * 65536.0;
     b = (1.5f * u3 - 2.5f * u2 + 1.0f) * 65536.0;
     c = (-1.5f * u3 + 2.0f * u2 + 0.5f * u) * 65536.0;
@@ -180,4 +164,3 @@ int *drawKeyframes(KEYFRAMES *k)
     drawModel(k->model);
     return (int *)(k + 1);
 }
-

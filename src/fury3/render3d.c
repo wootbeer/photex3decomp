@@ -1,37 +1,29 @@
 /* Draws a model: a list of commands, each a number and its data. Each function returns where the next one is. */
 #include "game.h"
 
-/* declared by address */
-extern int lineCount, polygonCount, drawingShadow, flatModels, ambientLight, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor,
-    faceLight, windowsVersion;
-void waitIdle();
-void allocTextureCache();
-void freeTextureCache();
-void projectVertex();
-int setTexture();
-void scaleTextureCorners();
-void drawLine();
-void playSound();
-void clipRight();
-void clipBottom();
-void clipLeft();
-void clipTop();
-void divideCorners();
-void drawClippedFace();
-void clearDepthRectangle();
-void worldToView();
-void drawModel();
-void drawLine3D();
+extern int faceLight;
 
-extern int shadesDark[], shadesLight[];
 extern void (*lineFunction)();
-extern int *(*modelCommands[])(int *);
-VEC unitVector(VEC *);
-extern VEC *modelVertices;
-void lineShaded(), lineNothing(), lineMasked(), lineFogFlat(), lineMixed();
-extern int faceVertices[];
 
-extern int emptyModel[];
+VEC *modelVertices;
+void lineShaded(), lineNothing(), lineMasked(), lineFogFlat(), lineMixed();
+int faceVertices[16];
+
+void lineFlat(), lineLit(), linePerspective16(), lineShadow(), lineDepthFlat(), lineDepth(), lineSky16(),
+    lineSky8(), lineFog16(), lineFogMasked(), lineMaskedPerspective();
+void lineDepthPerspective();
+
+int *(*modelCommands[36])(int *) = {
+    badModelCommand, setModelPlace, transformVertices, lightVertices, setTextureCoords, drawFlatFace, drawShadedFace,
+    drawLitFace, drawBlankFace, drawSubModel, setModelColor, callModel, drawByPlane, setTexture, drawLitFaceUV,
+    drawMaskedFace, drawMovedModel, drawMaskedFaceUV, skipCommand, badModelCommand, scaleView, drawPerspectiveFace,
+    drawLines, clearDepthBox, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, skipFace, skipPairs, animateTexture,
+    drawLitFaceUV2, setVertexColors, drawKeyframes, drawMixedFace, drawDepthPerspectiveFace, 0
+};
+int shadesDark[16] = { 0, 0, 32, 64, 144, 152, 160, 168, 176, 184, 0, 0, 240, 255, 0, 216 };
+int shadesLight[16] = { 31, 15, 63, 95, 151, 159, 167, 175, 183, 191, 7, 24, 240, 255, 0, 216 };
+int emptyModel[1] = { 0 };
+int ambientLight = 32768;
 
 void init3D(void)
 {
@@ -136,10 +128,6 @@ int *setTextureCoords(int *p)
     }
     return p + 3 + p[2] * 2;
 }
-
-void clipFace();
-void lineFlat(), lineLit(), linePerspective16(), lineShadow(), lineDepthFlat(), lineDepth(), lineSky16(),
-    lineSky8(), lineFog16(), lineFogMasked(), lineMaskedPerspective();
 
 int *drawFlatFace(int *p)
 {
@@ -449,8 +437,6 @@ int *clearDepthBox(int *p)
     return p + 3;
 }
 
-void invertDepths();
-
 int *drawDepthFaceUV(int *p)
 {
     int i, n, *q = p + 6;
@@ -480,8 +466,6 @@ int *drawDepthFaceUV(int *p)
     p += p[1] * 3 + 6;
     return p;
 }
-
-void lineDepthPerspective();
 
 int *drawDepthPerspectiveFace(int *p)
 {

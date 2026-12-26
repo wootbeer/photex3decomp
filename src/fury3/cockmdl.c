@@ -1,21 +1,5 @@
 #include "game.h"
 
-/* declared by address */
-extern int shield, throttle, goalDistance, chaseView, cockpitMode, shipPitch, shipBank, shipHeading, windowsVersion, joystickButtons,
-    hatUp, hatDown, hatLeft, hatRight;
-extern char weaponText[], goalText[];
-extern unsigned char keys[128];
-void freeModel();
-void drawBrightText();
-int setModelPlace();
-void pushTurnedMatrix();
-void popMatrix();
-void drawModel();
-void drawNavTarget();
-void drawNavCode();
-
-typedef struct { int command; VEC at; } PLACE;
-
 int *cockpitModel, *simpleCockpitModel;
 int lookPitch, lookHeading;
 
@@ -44,18 +28,22 @@ void showCockpitText(int x, int y)
     drawBrightText(s, x, y);
 }
 
+void freeSfx(void)
+{
+}
+
 /* The cockpit, which is a model here. The view turns while the keys or the stick's hat ask for it, and comes back */
 void lookAround(void)
 {
-    PLACE at;
+    CAMERA at;
     int hat;
 
     if (!chaseView && cockpitMode == 1) {
-        at.at.x = ship.x;
-        at.at.y = ship.y;
-        at.at.z = ship.z;
+        at.at.x = ship.at.x;
+        at.at.y = ship.at.y;
+        at.at.z = ship.at.z;
         setModelPlace(&at);
-        pushTurnedMatrix(shipPitch, shipBank, shipHeading, 0, 0, 0);
+        pushTurnedMatrix(ship.pitch, ship.bank, ship.heading, 0, 0, 0);
         pushTurnedMatrix(2048, 0, 0, 0, 0, 512);
         if (lookPitch || lookHeading)
             drawModel(cockpitModel);

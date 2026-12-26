@@ -3,34 +3,25 @@
 #include "game.h"
 #undef isalnum
 #undef isspace
-
 #define BLOCKS 8
 
-/* declared by address */
 extern HWND window;
-extern int windowsVersion, soundFlag, musicFlag, stereoFlag, mixSpeed;
-extern unsigned char *soundBuffer;
-extern char programName[];
-void endOfStartMusic(void);
-void readSoundSettings(int defaults);
-void fillMixBuffer(char *to);
-void stopVoices();
-int mixSound();
-int playModRow();
 int isalnum(int), isspace(int);
-void stopMusic(void);
-void setMixSpeed();
+
 HGLOBAL waveHeaderHandles[BLOCKS], waveBufferHandles[BLOCKS];
 WAVEHDR *waveHeaders[BLOCKS];
 PCMWAVEFORMAT waveFormat;
 char soundBoardName[256], mixBuffer[44100];
-
 int soundBufferSize = 1024, monoBufferSize = 1024, stereoBufferSize = 3072, waveBlocks = 3, noSoundBoard = 0;
 char *soundInf = ".\\system\\fury3.inf", *waveBlocksKey = "WaveBlocks", *waveBlockLenKey = "WaveBlockLen",
      *userSection = "User Section";
 int soundStarted = 0, waveOutOpened = 0;
-
 char *waveBuffers[BLOCKS];
+WAVEOUTCAPS waveCaps;
+HWAVEOUT waveOut;
+int mixPosition, mixBufferFilled, stereoBoard, soundPhase;
+
+unsigned char *soundBuffer;
 
 void allocSoundBuffers(void)
 {
@@ -144,8 +135,6 @@ void writeSoundSettings(int defaults)
         showSoundMessage("Unable to write .INF");
 }
 
-WAVEOUTCAPS waveCaps;
-
 void getSoundBoardName(void)
 {
     char name[256];
@@ -177,10 +166,6 @@ void getSoundBoardName(void)
         sprintf(soundBoardName, "InvalidDeviceName");
 }
 
-void closeWaveOut();
-
-HWAVEOUT waveOut;
-
 void openWaveOut(void)
 {
     char s[256];
@@ -198,9 +183,9 @@ void openWaveOut(void)
     if (stereoFlag)
         channels = 2;
     waveFormat.wf.nChannels = channels;
+    waveFormat.wf.nBlockAlign = waveFormat.wf.nChannels;
     waveFormat.wf.nSamplesPerSec = mixSpeed;
     waveFormat.wf.nAvgBytesPerSec = waveFormat.wf.nChannels * mixSpeed;
-    waveFormat.wf.nBlockAlign = channels;
     if (waveOutOpen(&waveOut, 0, (LPWAVEFORMAT)&waveFormat, (DWORD)window, 0, CALLBACK_WINDOW)) {
         waveOutOpened = 0;
         return;
@@ -237,8 +222,6 @@ void closeWaveOut(void)
     }
 }
 
-int mixPosition, mixBufferFilled, stereoBoard, soundPhase;
-
 void initSound(void)
 {
     soundStarted = 1;
@@ -264,6 +247,10 @@ void initSound(void)
     openWaveOut();
 }
 
+void endOfInitSound(void)
+{
+}
+
 void freeSoundDriver(void)
 {
     closeWaveOut();
@@ -273,7 +260,7 @@ void freeSoundDriver(void)
 
 void fillMixBuffer(char *to)
 {
-    int n, left, done = 0;
+    int done = 0, n, left;
 
     do {
         if (mixPosition >= mixBufferFilled) {
@@ -373,12 +360,22 @@ void restartSound(void)
     openWaveOut();
 }
 
+void songMenu(void)
+{
+}
+
+void endOfSongMenu(void)
+{
+}
+
+void soundTick(void)
+{
+}
+
 void endOfStartMusic(void)
 {
     startWaveOut();
 }
-
-void startMusic();
 
 void setSoundBuffers(int mono, int stereo, int blocks)
 {

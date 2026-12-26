@@ -1,15 +1,6 @@
 #include <windows.h>
+#include "game.h"
 #include <stdio.h>
-
-/* declared by address */
-extern int musicFlag, soundFlag, mixSpeed, skyTextureFlag, joystickActive, xcenter, ycenter, throttleMin,
-    throttleMax, perspectiveFlag, airShadowFlag, gamePIXX, gamePIXY, gameX1, gameY1, gameX2, gameY2,
-    localBusVideo, aspectRatio, flipVideo, textureResolution, difficulty, briefingFlag, cinemaFlag,
-    showDemoFlag, xStickMin, yStickMin, xStickMax, yStickMax, notebookStickFlag, stereoFlag, musicVolume,
-    soundVolume, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, throttleUpKey, throttleDownKey, buttonFire,
-    buttonWeapon, buttonThrottleUp, buttonThrottleDown, boomZoom, autoLevel, rollLeftKey, rollRightKey,
-    partsFlag, showQuickHelpFlag, showColorWarningFlag;
-extern char cdRomPath[], startupPodName[], gamePodName[];
 
 char *gameSection = "Game", *soundSection = "Sound", *graphicsSection = "Graphics", *controlSection = "Control",
      *helpSection = "Help", *iniFile = ".\\system\\fury3.ini", *cdRomSection = "CD-ROM";

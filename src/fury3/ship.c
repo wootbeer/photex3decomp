@@ -1,63 +1,24 @@
 #include "game.h"
-
-/* declared by address */
-extern VEC velocity;
-extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime, invisibleTime, invincibleTime, speedRight,
-    speedUp, speedForward, turnPitch, turnBank, turnHeading, shieldHitTime, shipBlink, crossWave, crossWaveStep, skyHeight, playerCount, shipPitch,
-    shipBank, shipHeading, shipForwardX, shipForwardY, shipForwardZ, netGame, shieldTime, shield, faceColor,
-    cameraHeading, cameraPitch, shipFalling, throttle, lowestThrottle, rollRightHeld, leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld,
-    finishing, mouseLimitX, mouseLimitY, mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton,
-    throttleUpButton, typingMessage, hoverCheat, burnCheat, currentWeapon, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, shipRightX,
-    shipRightY, shipRightZ, shipUpX, shipUpY, shipUpZ, ceilingFlag;
-extern char keys[128], *buttonKeys[6];
-void playExplosionSound();
-void popMatrix();
-int setTexture();
-int setModelPlace();
-int drawSubModel();
-int scaleView();
-int drawMixedFace();
-void drawModel();
-void explodeBig();
-void explodeShip(void);
-void setCameraMatrix();
-void pushTurnedMatrix();
-void addShadow();
-void startTint();
-int groundHeight();
-void resetWeapons();
-void freeModel();
-void sendExplosion();
-void worldToView();
-void readJoystick(), playSound(), countSuicide();
-int ceilingHeight(), hitEnemies(), keepShipInTunnel();
-VEC mouseMickeys(void);
-void hitShip(int damage);
-void setShipMatrix(void);
-
-typedef struct { int kind; float m[9]; } TEN;
-extern TEN shipMatrix;
-extern int *shipModel, *targetModel;
-TEN anglesToMatrix(int, int, int);
-
-TEN multiplyMatrices(TEN, TEN);
-
 #ifndef PI
 #define PI 3.1415926535
 #endif
 
-typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } TURNED;
+typedef struct { int kind; float m[9]; } TEN;
 
-typedef struct { int command; VEC at; } CAMERA;
-/* A command that draws another model, turned: its address is relative to the command */
-typedef struct { int command, offset, pitch, bank, heading, x, y, z; } PIECE;
-typedef struct { int command, scale; } SCALE;
-void turnShip(int a, int b, int c);
-/* What the functions that draw a face take: its corners are at vertex + v[] */
-typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
-void drawShieldHit(void);
-void setShipTurn(TEN *p);
-void setObjectMatrix(TURNED *o);
+extern int rollRightHeld, leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld, mouseLimitX, mouseLimitY, mouseX,
+    mouseY, mouseButtons, turnSpeedPitch, turnSpeedBank, turnSpeedHeading;
+char *buttonKeys[6];
+VEC mouseMickeys(void);
+TEN shipMatrix;
+extern int *targetModel;
+TEN anglesToMatrix(int, int, int);
+TEN multiplyMatrices(TEN, TEN);
+
+int downHeld, rollRightHeld, rollLeftHeld, leftHeld, upHeld, rightHeld, shipFalling;
+char debugText[80];
+
+int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, turnHeading = 0, shieldHitTime = -1,
+    shipBlink = 0, crossWave = 32, crossWaveStep = 1;
 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
@@ -121,8 +82,6 @@ void freeShipModel(void)
     freeModel(shipModel);
     freeModel(targetModel);
 }
-
-VEC matrixToAngles(TEN *t);
 
 /* The three angles of a matrix */
 void resetControls(void)
@@ -199,7 +158,7 @@ VEC matrixToAngles(TEN *t)
 }
 
 /* The matrix of an object's angles */
-void setObjectMatrix(TURNED *o)
+void setObjectMatrix(BODY *o)
 {
     int sinP = fixSin(o->pitch), cosP = fixCos(o->pitch);
     int sinB = fixSin(o->bank), cosB = fixCos(o->bank);
@@ -289,9 +248,9 @@ void steerShip(void)
         turnPitch += pitch;
         turnBank = turnBank - fixMul(heading, 48000) - bank;
         if (autoLevel) {                /* the less, the steeper the ship flies */
-            level = fixSin(shipPitch);
+            level = fixSin(ship.pitch);
             level = 65536 - fixMul(level, level);
-            tilt = shipBank << 16 >> 16;
+            tilt = ship.bank << 16 >> 16;
             if (tilt > -0x4000 && tilt < 0x4000) {
                 t = mulDiv(tilt, 0x2492, frameTime);
                 if (t > 0xc30)
@@ -300,7 +259,7 @@ void steerShip(void)
                     t = -0xc30;
                 turnBank -= fixMul(t, level);
             } else {
-                t = mulDiv(shipBank - 0x8000, 0x2492, frameTime);
+                t = mulDiv(ship.bank - 0x8000, 0x2492, frameTime);
                 if (t > 0xc30)
                     t = 0xc30;
                 if (t < -0xc30)
@@ -356,42 +315,42 @@ void steerShip(void)
     shipMatrix = multiplyMatrices(shipMatrix, turn);
     shipMatrix.kind = turn.kind;
     v = matrixToAngles(&shipMatrix);
-    shipPitch = v.x;
-    shipBank = v.y;
-    shipHeading = v.z;
+    ship.pitch = v.x;
+    ship.bank = v.y;
+    ship.heading = v.z;
     setObjectMatrix(&ship);
-    velocity.x = fixMul(speedRight, shipRightX) + fixMul(speedUp, shipUpX) + fixMul(speedForward, shipForwardX);
-    velocity.y = fixMul(speedRight, shipRightY) + fixMul(speedUp, shipUpY) + fixMul(speedForward, shipForwardY);
-    velocity.z = fixMul(speedRight, shipRightZ) + fixMul(speedUp, shipUpZ) + fixMul(speedForward, shipForwardZ);
+    velocity.x = fixMul(speedRight, ship.m[0]) + fixMul(speedUp, ship.m[1]) + fixMul(speedForward, ship.m[2]);
+    velocity.y = fixMul(speedRight, ship.m[3]) + fixMul(speedUp, ship.m[4]) + fixMul(speedForward, ship.m[5]);
+    velocity.z = fixMul(speedRight, ship.m[6]) + fixMul(speedUp, ship.m[7]) + fixMul(speedForward, ship.m[8]);
     dx = fixMul(velocity.x, frameTime);
     dy = fixMul(velocity.y, frameTime);
     dz = fixMul(velocity.z, frameTime);
-    ship.x += dx;
-    ship.y += dy;
-    ship.z += dz;
+    ship.at.x += dx;
+    ship.at.y += dy;
+    ship.at.z += dz;
     if (inTunnel == 1) {
-        turned = shipHeading << 16 >> 16;
-        if (shipPitch < -10000)
-            shipPitch = -10000;
-        if (shipPitch > 10000)
-            shipPitch = 10000;
+        turned = ship.heading << 16 >> 16;
+        if (ship.pitch < -10000)
+            ship.pitch = -10000;
+        if (ship.pitch > 10000)
+            ship.pitch = 10000;
         if (turned < -10000)
-            shipHeading = 65536 - 10000;
+            ship.heading = 65536 - 10000;
         if (turned > 10000)
-            shipHeading = 10000;
+            ship.heading = 10000;
         setShipMatrix();
     }
 }
 
 void setShipMatrix(void)
 {
-    shipMatrix = anglesToMatrix(shipPitch, shipBank, shipHeading);
+    shipMatrix = anglesToMatrix(ship.pitch, ship.bank, ship.heading);
     setObjectMatrix(&ship);
 }
 
 void explodeShip(void)
 {
-    explodeBig(&ship, 65536);
+    explodeBig(&ship.at, 65536);
     resetWeapons(1);
 }
 
@@ -403,24 +362,24 @@ void crashShip(void)
     velocity.x = 0;
     velocity.y = 0;
     velocity.z = 0;
-    shipPitch += frameTime / 4;
-    if (shipPitch > 0x1fff)
-        shipPitch = 0x1fff;
-    shipBank += frameTime / 4;
-    viewPitch = shipPitch;
+    ship.pitch += frameTime / 4;
+    if (ship.pitch > 0x1fff)
+        ship.pitch = 0x1fff;
+    ship.bank += frameTime / 4;
+    viewPitch = ship.pitch;
     setObjectMatrix(&ship);
     d = fixMul(500000, frameTime);
-    ship.x += fixMul(d, shipForwardX);
-    ship.y += fixMul(d, shipForwardY);
-    ship.z += fixMul(d, shipForwardZ);
-    y = groundHeight(ship.z, ship.x) + 65536;
-    if (y > ship.y) {
-        ship.y = y;
+    ship.at.x += fixMul(d, ship.m[2]);
+    ship.at.y += fixMul(d, ship.m[5]);
+    ship.at.z += fixMul(d, ship.m[8]);
+    y = groundHeight(ship.at.z, ship.at.x) + 65536;
+    if (y > ship.at.y) {
+        ship.at.y = y;
         shipFalling = 0;
         explodeShip();
         deadTime = 65536;
     } else
-        addShadow(&ship, 65536, shipModel);
+        addShadow(&ship.at, 65536, shipModel);
 }
 
 /* A step of the ship: the keys, the ground, the walls and the enemies it runs into */
@@ -500,9 +459,9 @@ void flyShip(void)
         shieldTime = 0;
     steerShip();
     if (inTunnel != 1) {
-        y = groundHeight(ship.z, ship.x);
+        y = groundHeight(ship.at.z, ship.at.x);
         if (ceilingFlag && y == 0x7f8000) {     /* the ground meets the ceiling: turn back */
-            shipHeading = shipHeading + 0x8000 & 0xffff;
+            ship.heading = ship.heading + 0x8000 & 0xffff;
             setShipMatrix();
             playSound("ground.wav");
             hitShip(0x800);
@@ -510,55 +469,55 @@ void flyShip(void)
                 countSuicide();
         }
         low = y + 0x1000;
-        if (low > ship.y) {
-            ship.y = low;
+        if (low > ship.at.y) {
+            ship.at.y = low;
             if (!shieldTime) {
                 playSound("ground.wav");
                 hitShip(0x800);
                 if (shield <= 0)
                     countSuicide();
             }
-            if (shipPitch > 0) {
-                shipPitch = -shipPitch;
+            if (ship.pitch > 0) {
+                ship.pitch = -ship.pitch;
                 setShipMatrix();
             } else {
-                shipPitch *= 2;
-                if (shipPitch < -0x3fff)
-                    shipPitch = -0x3fff;
+                ship.pitch *= 2;
+                if (ship.pitch < -0x3fff)
+                    ship.pitch = -0x3fff;
                 setShipMatrix();
             }
         }
         if (!ceilingFlag) {
-            if (!finishing && ship.y > skyHeight * 2)
-                ship.y = skyHeight * 2;
+            if (!finishing && ship.at.y > skyHeight * 2)
+                ship.at.y = skyHeight * 2;
         } else {
-            y = ceilingHeight(ship.z, ship.x) - 1;
-            if (y < ship.y) {
-                ship.y = y;
+            y = ceilingHeight(ship.at.z, ship.at.x) - 1;
+            if (y < ship.at.y) {
+                ship.at.y = y;
                 playSound("ground.wav");
                 hitShip(0x800);
-                if (shipPitch < 0)
-                    shipPitch = -shipPitch;
+                if (ship.pitch < 0)
+                    ship.pitch = -ship.pitch;
                 else {
-                    shipPitch *= 2;
-                    if (shipPitch > 0x3fff)
-                        shipPitch = 0x3fff;
+                    ship.pitch *= 2;
+                    if (ship.pitch > 0x3fff)
+                        ship.pitch = 0x3fff;
                 }
                 setShipMatrix();
             }
         }
     }
-    ship.x = ship.x << 4 >> 4;
-    ship.y = ship.y << 4 >> 4;
-    ship.z = ship.z << 4 >> 4;
+    ship.at.x = ship.at.x << 4 >> 4;
+    ship.at.y = ship.at.y << 4 >> 4;
+    ship.at.z = ship.at.z << 4 >> 4;
     if (inTunnel == 1 && keepShipInTunnel() && !shieldTime) {
         playSound("scrape.wav");
         hitShip(0x800);
     }
     n = fixMul(0x2000, frameTime);
-    at.x = ship.x;
-    at.y = ship.y;
-    at.z = ship.z;
+    at.x = ship.at.x;
+    at.y = ship.at.y;
+    at.z = ship.at.z;
     if (hitEnemies(&at, n) && !shieldTime)
         hitShip(0x1000);
     if (invisibleTime) {
@@ -608,9 +567,9 @@ void drawShieldHit(void)
                 break;
             }
             setTexture(&t);
-            c.at.x = ship.x;
-            c.at.y = ship.y;
-            c.at.z = ship.z;
+            c.at.x = ship.at.x;
+            c.at.y = ship.at.y;
+            c.at.z = ship.at.z;
             setModelPlace(&c);
             vertices[0].texture[0] = 0x40000;
             vertices[0].texture[1] = 0x40000;
@@ -655,15 +614,15 @@ void drawShieldHit(void)
 void drawShip(void)
 {
     CAMERA c;
-    PIECE m;
+    NODE m;
 
     if (deadTime > 65536)
         return;
     if (shield <= 0 && !shipFalling)
         return;
-    c.at.x = ship.x;
-    c.at.y = ship.y;
-    c.at.z = ship.z;
+    c.at.x = ship.at.x;
+    c.at.y = ship.at.y;
+    c.at.z = ship.at.z;
     setModelPlace(&c);
     if (crossHairFlag) {
         crossWave += crossWaveStep;
@@ -684,13 +643,13 @@ void drawShip(void)
             drawModel(targetModel);
             popMatrix();
         } else {
-            m.offset = (char *)targetModel - (char *)&m;
-            m.pitch = shipPitch;
-            m.bank = shipBank;
-            m.heading = shipHeading;
-            m.x = 0;
-            m.y = 0;
-            m.z = 0;
+            m.model = (char *)targetModel - (char *)&m;
+            m.pitch = ship.pitch;
+            m.bank = ship.bank;
+            m.heading = ship.heading;
+            m.at.x = 0;
+            m.at.y = 0;
+            m.at.z = 0;
             drawSubModel(&m);
         }
     }
@@ -698,13 +657,13 @@ void drawShip(void)
         shipBlink = 1 - shipBlink;
     if (playerCount <= 1) {
         if (chaseView && (!shieldTime || !shipBlink)) {
-            m.offset = (char *)shipModel - (char *)&m;
-            m.pitch = shipPitch;
-            m.bank = shipBank;
-            m.heading = shipHeading;
-            m.x = 0;
-            m.y = 0;
-            m.z = 0;
+            m.model = (char *)shipModel - (char *)&m;
+            m.pitch = ship.pitch;
+            m.bank = ship.bank;
+            m.heading = ship.heading;
+            m.at.x = 0;
+            m.at.y = 0;
+            m.at.z = 0;
             drawSubModel(&m);
         }
         drawShieldHit();
@@ -723,15 +682,15 @@ void hitShip(int damage)
             damage = damage / 2 + 1;
         shieldHitTime = 0;
         if (!developerFlag) {
-            at.x = ship.x;
-            at.y = ship.y;
-            at.z = ship.z;
+            at.x = ship.at.x;
+            at.y = ship.at.y;
+            at.z = ship.at.z;
             playExplosionSound(&at);
             shield -= damage;
             if (shield <= 0) {
                 shield = 0;
                 deadTime = 0;
-                height = ship.y - groundHeight(ship.z, ship.x);
+                height = ship.at.y - groundHeight(ship.at.z, ship.at.x);
                 if (inTunnel != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
                     shipFalling = 1;
                     return;
@@ -763,7 +722,7 @@ int shipHitBy(VEC *at, int hit)
         return 0;
     if (developerFlag)
         return 0;
-    if (DISTANCE(ship.x, at->x) < 65536 && DISTANCE(ship.y, at->y) < 65536 && DISTANCE(ship.z, at->z) < 65536) {
+    if (DISTANCE(ship.at.x, at->x) < 65536 && DISTANCE(ship.at.y, at->y) < 65536 && DISTANCE(ship.at.z, at->z) < 65536) {
         hitShip(hit);
         return 1;
     }
@@ -791,5 +750,5 @@ void setShipTurn(TEN *p)
 void addShipShadow(void)
 {
     if (shield > 0)
-        addShadow(&ship, 65536, shipModel);
+        addShadow(&ship.at, 65536, shipModel);
 }

@@ -494,7 +494,7 @@
 40b370 freeDisplay
 40b460 openDisplayDib
 40b530 initApplication
-40ba90 runProgram
+40ba90 WinMain
 40bc10 quitWindow
 40bc40 closeSplash
 40bd70 showOutOfDate
@@ -1062,7 +1062,6 @@
 47c770 lightTable
 47d770 depthBuffer
 47d780 fogTableNear
-47e880 fogTableEnd
 4eb60c penColor
 4ebc48 frameBuffer
 4ebcb4 texturePage
@@ -1119,7 +1118,6 @@
 472070 powerUps
 4729d0 powerUpCount
 4729e0 powerUpModels
-47d880 fogTable
 47ef30 colorMap
 48f030 currentLevel
 48f3e8 currentGoal
@@ -1731,6 +1729,74 @@
 450884 CommDlgExtendedError
 45088a GetSaveFileNameA
 451ff2 _exit
-45c08a _chdir
+45c08a _mkdir
 53e788 lookPitch
 53e790 lookHeading
+53e720 unusedView
+53e740 mouseFound
+53e744 mouseX
+53e748 mouseY
+53e74c mouseButtons
+53e78c lookBank
+53e7d0 windowsFlag
+53e830 fdivA
+53e834 fdivScale
+53e838 fdivB
+53e85c unusedCheat
+53e880 mouseFlip
+53e884 mouseLeftButton
+53e888 mouseRightButton
+53e890 mouseSenseX
+53e894 mouseSenseY
+5383a0 mouseLimitX
+5383a4 mouseLimitY
+4ebd20 squareDistance
+4dbd20 buttonKeys
+42a540 unusedZero
+429760 endOfRadar
+446de0 emptyTool
+42dce0 freeSfx
+408c40 mouseMickeys
+44a230 songMenu
+44a240 endOfSongMenu
+44a250 soundTick
+41c050 initLevels
+53f6f8 atTunnel
+53f1b8 crossWave
+53f1bc crossWaveStep
+50cd5c fireClock
+4bd530 mouthTextureCount
+53ce6c nextPart
+53e4c4 powerUpBlipColor
+53e4c8 powerUpBlipStep
+53db20 screenShotNumber
+53cc48 shotSpeeds
+49b1d0 squarePerspective
+4eb9c0 turnSpeedPitch
+4eb9c4 turnSpeedBank
+4eb9c8 turnSpeedHeading
+53cd38 fireRates
+53ce64 lastMissileTarget
+514764 weaponBefore
+53e978 noteNames
+52b310 enemyTypeList
+40a450 endOfCreatePalette # empty, no caller: named by its place
+40bd60 endOfShowFrame # empty, no caller: named by its place
+41b280 endOfEndProgram # empty, no caller: named by its place
+4277f0 tintPicture # empty, no caller: named by its place, as in Terminal Velocity
+449e20 endOfInitSound # empty, no caller: named by its place
+44a540 endOfProcessNet # empty, no caller: named by its place
+44a570 endOfSendShot # empty, no caller: named by its place
+44a590 endOfSendPowerUpTaken # empty, no caller: named by its place
+44a5d0 endOfSendEnemyHealth # empty, no caller: named by its place
+44a5e0 emptyNet # empty, no caller: named by its place
+42a000 emptyQuakes1 # empty, no caller: named by its place
+42a010 emptyQuakes2 # empty, no caller: named by its place
+42a030 emptyQuakes3 # empty, no caller: named by its place
+42a040 emptyQuakes4 # empty, no caller: named by its place
+42a050 emptyQuakes5 # empty, no caller: named by its place
+542318 playerColors
+542338 chosenShip
+542340 playerModelNames
+542360 netGameNames
+541c20 powerUpNames

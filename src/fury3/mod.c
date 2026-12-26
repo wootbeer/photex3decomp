@@ -1,27 +1,62 @@
 #include "game.h"
-void endOfStartMusic();
-void startMusic(void);
+/* How far each voice goes for a byte of the output: the song's by their period, the game's by their rate */
+#define SET_STEPS \
+    for (i = 0; i < modVoices; i++) { \
+        if (voices[i].rate) \
+            voices[i].step = 3536900 * 256 / voices[i].rate / mixSpeed; \
+        else \
+            voices[i].step = 0; \
+        voices[i].control[END] = voices[i].size << 8; \
+    } \
+    for (i = 8; i < 12; i++) { \
+        voices[i].step = (voices[i].rate << 8) / mixSpeed; \
+        voices[i].control[END] = voices[i].size << 8; \
+    }
+/* Adds a voice of the song */
+#define MUSIC(to, v) \
+    if (voices[v].used) { \
+        to += volumeLookup[voices[v].volume][NOW(v)]; \
+        voices[v].at += voices[v].step; \
+        if (voices[v].at >= voices[v].control[END]) \
+            voices[v].used = 0; \
+    }
+/* and goes on with one of the game's */
+#define NEXT(v) \
+    voices[v].at += voices[v].step; \
+    if (voices[v].at >= voices[v].control[END]) { \
+        if (voices[v].loop) \
+            voices[v].at -= voices[v].control[END]; \
+        else \
+            voices[v].used = 0; \
+    }
+#define LIMIT(n) \
+    if (n > 8191) \
+        n = 8191; \
+    if (n < -8191) \
+        n = -8191;
+
+typedef struct { char name[20]; int length, finetune, volume, loop, loopLength; } SAMPLE;
 
 extern short periods[][36];
-typedef struct { char name[20]; int length, finetune, volume, loop, loopLength; } SAMPLE;
-extern void *modSamples[31], *modPatterns[128];
-
+void *modSamples[31], *modPatterns[128];
 /* The song: its patterns' order and how many there are, the rows' period in ticks and what a row takes */
-extern int showModFlag, modOrder[128], patternCount, instrumentsUsed, patternsOffset, orderStart;
+extern int showModFlag;
+int modOrder[128], patternCount, instrumentsUsed, patternsOffset, orderStart;
 
-extern short volumeLookup[64][256];
-extern char modName[], songTitle[28];
-extern SAMPLE instruments[31];
-void lowMemoryNoMusic(void);
-void stopMusic();
+short volumeLookup[64][256];
+char modName[20], songTitle[20];
+SAMPLE instruments[31];
+extern int musicStarted;
+int songLength, modTick;
+
 enum { LOOP_LENGTH, TARGET, SLIDE, END };       /* in VOICE.control */
+
+int musicTempo = 500, mixSpeed = 11025, ticksPerRow = 6, modVoices = 4;
 char noteNames[36][4] = {
     "C-1", "C#1", "D-1", "D#1", "E-1", "F-1", "F#1", "G-1", "G#1", "A#1", "A#1", "B-1", "C-2", "C#2", "D-2", "D#2", "E-2",
     "F-2", "F#2", "G-2", "G#2", "A#2", "A#2", "B-2", "C-3", "C#3", "D-3", "D#3", "E-3", "F-3", "F#3", "G-3", "G#3", "A#3",
     "A#3", "B-3"
 };
-
-int musicTempo = 500, mixSpeed = 11025, ticksPerRow = 6, modVoices = 4;
 short periods[16][36] = {
     { 856, 808, 762, 720, 678, 640, 604, 570, 538, 508, 480, 453, 428, 404, 381, 360, 339, 320, 302, 285, 269, 254, 240,
       226, 214, 202, 190, 180, 170, 160, 151, 143, 135, 127, 120, 113 },
@@ -57,6 +92,9 @@ short periods[16][36] = {
       228, 216, 203, 192, 181, 171, 161, 152, 144, 136, 128, 121, 114 }
 };
 
+VOICE voices[12];
+int songAt, songRow;
+
 /* The note a period stands for */
 void noteName(char *s, int period)
 {
@@ -73,10 +111,6 @@ void noteName(char *s, int period)
     }
     sprintf(s, "%s", noteNames[found]);
 }
-
-/* declared by address */
-extern int musicStarted, songLength, modTick, songAt, songRow;
-void freeMod();
 
 void freeMod(void)
 {
@@ -118,9 +152,9 @@ void readModSample(FILE *f, SAMPLE *p)
 /* Reads a song, a .MOD with 4, 6 or 8 voices and 31 or 15 instruments */
 void loadMod(char *name)
 {
-    char mark[5] = { 0, 0, 0, 0, 0 };
-    int start, i, size;
     FILE *f;
+    int i, start, size;
+    char mark[5] = { 0, 0, 0, 0, 0 };
 
     strcpy(modName, name);
     stopMusic();
@@ -158,18 +192,12 @@ void loadMod(char *name)
     fseek(f, orderStart + start, 0);
     songLength = getc(f);
     fseek(f, orderStart + 2 + start, 0);
-    i = 0;
-    while (i < 128) {
+    for (i = 0; i < 128; i++)
         modOrder[i] = getc(f);
-        i++;
-    }
     patternCount = 0;
-    i = 0;
-    while (i < 128) {
+    for (i = 0; i < 128; i++)
         if (modOrder[i] > patternCount)
             patternCount = modOrder[i];
-        i++;
-    }
     patternCount++;
     size = modVoices * 256;
     fseek(f, patternsOffset + start, 0);
@@ -240,9 +268,7 @@ int tunePeriod(int key, int row)
 /* One tick of the song: what the row says for each voice */
 int playModRow(void)
 {
-    int i, command, note, effect, n, sample, period;
-    VOICE *v;
-    char s[4];
+    int i;
 
     if (!patternCount)
         return 1;
@@ -254,6 +280,9 @@ int playModRow(void)
     if (showModFlag && !modTick)
         printf("T%3d P%3d S%2d : ", songAt, modOrder[songAt], songRow);
     for (i = 0; i < modVoices; i++) {
+        int command, note, effect, n, sample, period;
+        VOICE *v;
+
         v = &voices[i];
         note = songRow;
         note = ((int *)modPatterns[modOrder[songAt]])[i + note * modVoices];
@@ -263,6 +292,8 @@ int playModRow(void)
         if (sample > 31)
             sample = 0;
         if (showModFlag && !modTick) {
+            char s[4];
+
             noteName(s, period);
             printf("%s %2d %3x   ", s, sample, effect);
         }
@@ -306,8 +337,8 @@ int playModRow(void)
             v->size = instruments[n].length;
             v->control[LOOP_LENGTH] = instruments[n].loopLength;
             v->loop = instruments[n].loop;
-            v->control[SLIDE] = 0;
             v->instrument = sample;
+            v->control[SLIDE] = 0;
         }
         switch (effect >> 8 & 15) {
         case 1:
@@ -398,42 +429,7 @@ int playModRow(void)
     return 1;
 }
 
-/* How far each voice goes for a byte of the output: the song's by their period, the game's by their rate */
-#define SET_STEPS \
-    for (i = 0; i < modVoices; i++) { \
-        if (voices[i].rate) \
-            voices[i].step = 3536900 * 256 / voices[i].rate / mixSpeed; \
-        else \
-            voices[i].step = 0; \
-        voices[i].control[END] = voices[i].size << 8; \
-    } \
-    for (i = 8; i < 12; i++) { \
-        voices[i].step = (voices[i].rate << 8) / mixSpeed; \
-        voices[i].control[END] = voices[i].size << 8; \
-    }
 #define NOW(v) ((char *)voices[v].used)[voices[v].at >> 8]
-/* Adds a voice of the song */
-#define MUSIC(to, v) \
-    if (voices[v].used) { \
-        to += volumeLookup[voices[v].volume][NOW(v)]; \
-        voices[v].at += voices[v].step; \
-        if (voices[v].at >= voices[v].control[END]) \
-            voices[v].used = 0; \
-    }
-/* and goes on with one of the game's */
-#define NEXT(v) \
-    voices[v].at += voices[v].step; \
-    if (voices[v].at >= voices[v].control[END]) { \
-        if (voices[v].loop) \
-            voices[v].at -= voices[v].control[END]; \
-        else \
-            voices[v].used = 0; \
-    }
-#define LIMIT(n) \
-    if (n > 8191) \
-        n = 8191; \
-    if (n < -8191) \
-        n = -8191;
 
 /* The sound until the next tick, for one loudspeaker */
 int mixMono(unsigned char *to)

@@ -1,10 +1,10 @@
 # Made by matchwin.py. The same code from the same source: in tv, here, its name
 11810 463490 initShip
 11890 463500 resetControls
+11b60 4637f0 setObjectMatrix
 12dd0 464fb0 drawShieldHit
 135d3 46f150 stopTimer
 137b5 46f290 readScanCode
-13d00 484e20 bigTextWidth
 146d0 485620 loadPalette
 155d0 45a290 setGameScreen
 15770 456470 init3D
@@ -13,6 +13,7 @@
 16510 457e10 scaleView
 17b40 44f6f0 initStars
 1a000 477790 drawExplosion
+1c040 47f390 addFlashes
 1c8a0 47f170 explodeSmall
 1cb00 47f3f0 explodeBig
 1cbf0 429e30 initMatrix
@@ -28,6 +29,7 @@
 1e4c0 42f6d0 clearObjects
 1f720 473a80 openFile
 1fc70 4517b0 readModSample
+201c0 451de0 tunePeriod
 22790 489150 stopMusic
 22840 4891f0 restartSound
 23de0 4062f0 resetSpawner
@@ -53,13 +55,12 @@
 2e740 483670 playSavedGame
 2e800 483740 askRestoreGame
 2edf0 483d60 startTint
-2ee10 483d80 drawTint
 2ee70 483dd0 loadScores
 2fb50 44e3c0 freeCockpit
 33490 44cbe0 saveLevel
 33b20 425c20 waitJoystickButton
 342f0 45ccd0 freeTunnels
-34ee0 45d5b0 sectionMiddle
+34c70 45d360 writeTunnel
 34f70 45d630 moveShipToTunnelStart
 34fc0 45d6a0 drawDoorway
 351a0 45d880 drawRim
@@ -80,22 +81,20 @@
 39970 462010 drawMouthSection
 3b610 412b70 allocGround
 3b6c0 412b90 freeGround
-3ea50 470b80 initNav
 3ea90 470bc0 freeNav
 3fb20 426510 freePowerUps
-3fcc0 426630 writePowerUps
 3fd60 4266c0 drawPowerUp
 40430 473d20 initModels
 40b70 4745b0 loadPartialModel
+418f0 44cc00 loadDemo
+41a70 44cd70 saveDemo
 41be0 44cec0 startDemo
 41c20 44cf00 stopDemo
 41dd0 44d0b0 recordKey
 41e60 44d140 playDemoKeys
-42130 44d470 runDemo
 49a00 4308e0 unmountPods
 4ae60 45af80 rollBriefingText
 4aeb0 45afb0 insertCallSign
-4b4a0 45b5e0 editLineAnimated
 4bb20 45b9f0 playMissionFilms
 4bbb0 45ba50 playEndFilm
 4bbf0 45bc30 typeStory

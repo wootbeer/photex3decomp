@@ -1,12 +1,6 @@
 #include <windows.h>
 #include <mmsystem.h>
-
-/* declared by address */
-extern int windowsVersion, joystickActive, joystickX, joystickY, joystickThrottle, joystickButtons, joystickDead,
-    xStickMin, xStickMax, yStickMin, yStickMax, throttleMin, throttleMax, xcenter, ycenter, hatUp, hatDown, hatLeft, hatRight;
-void readJoystickPort();
-void readPortButtons();
-
+#include "game.h"
 /* What Windows 95 has and the header of Windows NT 3.5 does not yet */
 #define JOY_X 0x01
 #define JOY_Y 0x02
@@ -18,17 +12,22 @@ void readPortButtons();
 #define HAS_POV 0x10
 
 typedef struct { DWORD size, flags, x, y, z, r, u, v, buttons, button, pov, reserved1, reserved2; } JOYEX;
+
+void readJoystickPort();
+void readPortButtons();
+
 int hasHat = 0, usePort = 0;
 MMRESULT (WINAPI *joyGetPosition)(UINT, JOYEX *) = 0;
 HMODULE winmm = 0;
+static int joystickFlags;
 
-int joystickFlags;
+int hatUp, hatLeft, hatRight, hatDown;
 
 /* Asks Windows what joystick there is, and how far its axes go */
 void findJoystickCalls(void)
 {
     JOYCAPS caps;
-    int error, left, right, up, down, max, min;
+    int error, right, up, left, down, max, min;
 
     if (windowsVersion == 0x350)
         joystickActive = 0;
@@ -56,18 +55,18 @@ void findJoystickCalls(void)
     right = caps.wXmax;
     up = caps.wYmin;
     down = caps.wYmax;
-    min = caps.wZmin;
     max = caps.wZmax;
+    min = caps.wZmin;
     throttleMin = max;
     throttleMax = min;
     if (min == max && joystickActive == 3)
         joystickActive = 2;
     if (left == right || down == up)
         joystickActive = 0;
-    xStickMin = left;
     xStickMax = right;
     yStickMin = up;
     yStickMax = down;
+    xStickMin = left;
     xcenter = (right + left) / 2;
     ycenter = (up + down) / 2;
     joystickDead = (xcenter + ycenter) / 4;
@@ -81,11 +80,13 @@ void readJoystick(void)
 {
     JOYEX now;
     JOYINFO info;
-    int i, x, y, throttle;
+    int i, x, throttle;
 
     if (windowsVersion == 0x350 || !joystickActive)
         return;
     if (usePort) {
+        int y;
+
         throttle = y = x = 0;
         for (i = 0; i < 8; i++) {
             readJoystickPort();

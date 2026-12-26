@@ -1,23 +1,8 @@
-#include <windows.h>
+#include "win.h"
 #include <mmsystem.h>
 #include "game.h"
 
-/* declared by address */
 extern HWND window;
-extern int fullScreen, musicFlag;
-extern unsigned char keys[128];
-extern char cdRomPath[], programName[];
-void toggleFullScreen();
-void stopMusic();
-void startMusic();
-void openWaveOut();
-void closeWaveOut();
-void waitIdle();
-void clearFrame();
-void flipFrame();
-void loadColorMap();
-void drawText();
-int readKey();
 
 HWND movieWindow;
 int movieFullScreen;

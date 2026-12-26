@@ -1,48 +1,82 @@
-; fury3 402ef0-406fd7, furyedit 401090-405177
+; fury3 402ef0-407025, furyedit 401090-4051c5
         .386p
         .387
         .model  flat, c
 
         extrn   depthBuffer:byte
         extrn   depthLines:byte
-        extrn   depthStart:byte
-        extrn   depthStep:byte
-        extrn   endScale:byte
-        extrn   endU:byte
-        extrn   endV:byte
         extrn   faceLight:byte
-        extrn   fogStep:byte
-        extrn   fogTableEnd:byte
         extrn   fogTableNear:byte
         extrn   frameBuffer:byte
-        extrn   leftDepth:byte
         extrn   lightTable:byte
         extrn   lineFunction:byte
-        extrn   maskStepU:byte
-        extrn   maskStepV:byte
-        extrn   nextFog:byte
-        extrn   nextScale:byte
-        extrn   nextTextureU:byte
-        extrn   nextTextureV:byte
-        extrn   nextU:byte
-        extrn   nextV:byte
         extrn   penColor:byte
-        extrn   pixelsLeft:byte
         extrn   rows:byte
-        extrn   spanFog:byte
-        extrn   spanPixels:byte
-        extrn   spanScale:byte
-        extrn   spanStart:byte
-        extrn   spanTextureU:byte
-        extrn   spanTextureV:byte
-        extrn   spanU:byte
-        extrn   spanV:byte
-        extrn   stepScale:byte
-        extrn   stepU:byte
-        extrn   stepV:byte
+        extrn   shadowPicture:byte
         extrn   texturePage:byte
-        extrn   textureStepU:byte
-        extrn   textureStepV:byte
+
+        .data
+
+        public  pixelsLeft
+pixelsLeft      dd      0
+        public  spanU
+spanU           dd      0
+        public  spanV
+spanV           dd      0
+        public  spanScale
+spanScale       dd      0
+        public  nextU
+nextU           dd      0
+        public  nextV
+nextV           dd      0
+        public  nextScale
+nextScale       dd      0
+        public  endU
+endU            dd      0
+        public  endV
+endV            dd      0
+        public  endScale
+endScale        dd      0
+        public  stepU
+stepU           dd      0
+        public  stepV
+stepV           dd      0
+        public  stepScale
+stepScale       dd      0
+        public  spanTextureU
+spanTextureU    dd      0
+        public  spanTextureV
+spanTextureV    dd      0
+        public  nextTextureU
+nextTextureU    dd      0
+        public  nextTextureV
+nextTextureV    dd      0
+                dd      0
+        public  leftDepth
+leftDepth       dd      0
+        public  textureStepU
+textureStepU    dd      0
+        public  textureStepV
+textureStepV    dd      0
+                dd      0
+        public  spanFog
+spanFog         dd      0
+        public  nextFog
+nextFog         dd      0
+        public  fogStep
+fogStep         dd      0
+        public  spanStart
+spanStart       dd      0
+        public  depthStart
+depthStart      dd      0
+        public  spanPixels
+spanPixels      dd      256 dup (0)
+        public  maskStepU
+maskStepU       dd      0
+        public  maskStepV
+maskStepV       dd      0
+        public  depthStep
+depthStep       dd      0
 
         .code
 
@@ -2712,7 +2746,7 @@ L46687:
         pop     esi
         ret
 L4668b:
-        mov     eax, dword ptr fogTableEnd
+        mov     eax, dword ptr fogTableNear[17 * 256]
         mov     ebx, ecx
         cmp     ecx, 3
         jb      short L466ac
@@ -5282,5 +5316,46 @@ drawSpan proc    uses esi edi, y:dword, left:dword, right:dword
         popad
         ret
 drawSpan endp
+        retn
+        retn
+        retn
+
+        public  lineShadow
+lineShadow:
+        push    esi
+        push    edi
+        mov     eax, dword ptr [esi + 8]
+        mov     ecx, dword ptr [edi + 8]
+        cmp     eax, ecx
+        jbe     short L406fe9
+        xchg    ecx, eax
+        xchg    esi, edi
+L406fe9:
+        shr     eax, 10h
+        shr     ecx, 10h
+        mov     edi, ebx
+        shl     edi, 6
+        add     edi, offset shadowPicture
+        sub     ecx, eax
+        add     edi, eax
+        inc     ecx
+        mov     eax, 1010101h
+        mov     ebx, ecx
+        cmp     ecx, 3
+        jb      short L407020
+        mov     ecx, edi
+        and     ecx, 3
+        sub     ebx, ecx
+        rep stosb
+        mov     ecx, ebx
+        shr     ecx, 2
+        rep stosd
+        mov     ecx, ebx
+        and     ecx, 3
+L407020:
+        rep stosb
+        pop     edi
+        pop     esi
+        ret
 
         end

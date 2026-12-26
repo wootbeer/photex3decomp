@@ -14,7 +14,9 @@ Reality's:
 
 The compiler
 ------------
-**Microsoft Visual C++ 2.2**, as for Fury3: the linker's version is 2.55 in both. Nothing is matched yet.
+**Microsoft Visual C++ 2.2**, as for Fury3: the linker's version is 2.55 in both. From Fury3's
+source, not changed, 331 functions come out the same, 328 with all addresses (443 with the symbols' numbers moved,
+`docs/FURY3.md`).
 Two things make it easier than FURY3.EXE:
 
 - It is not linked incrementally: no table of jumps, and hardly any free room between functions.
@@ -55,6 +57,7 @@ into a key and calls the tool for it. The program still has tools without a menu
 | Move/Delete PowerUps | 41d840 editPowerUps |
 | Place Navigation Points | 41d170 navEditor |
 | (no item) | 41db30 textureAnimEditor |
+| (no item, key T) | 41efd0 emptyTunnelTool: does nothing |
 | (File Manager, a command without an item) | 412a70 fileManager: makes, unpacks and lists .PODs, describes a mission |
 
 What an enemy does

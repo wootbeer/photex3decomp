@@ -1,0 +1,57 @@
+# Object files of FURY3.EXE in link order: start name, where its variables with a value (.data) and without (commons in
+# .bss, in reverse order) begin, and whether the border at its start is proven by the data or guessed from Terminal
+# Velocity's division. The names are those of the source files in src/fury3; they are ours.
+402ef0 texmap    -       -       assembler
+408080 joystick  -       -       guessed: by TV
+408140 model     53b55c  -       guessed: after joystick (TV)
+408be0 mouse     -       5383a0  guessed: empty functions, by TV; its end is proven by its two variables
+408c50 cockpit   53b70c  532d10  proven
+409b80 window    53b8a0  53245c  proven
+40bd90 enemy     53c6c8  5147a0  proven
+414aa0 joyapi    53cb48  514784  proven
+414eb0 view      53cb78  -       guessed: by TV
+416080 weapon    53cba0  50cd58  guessed: by TV
+41aeb0 main      53d3b0  -       guessed: by TV
+41b290 ini       53d49c  -       guessed: 41b280, an empty function before it, may be main's end or ini's start
+41c050 initlev   -       -       guessed: one empty function, by TV
+41c060 sky       53d848  505010  proven
+41d800 textanim  53d87c  502800  proven
+41dc80 render3d  53d8a8  5027b0  proven
+420810 joyconf   53da0c  -       guessed: by TV; its end is proven
+420f60 title     53dafc  -       proven
+422600 tunnelnav 53de84  502434  proven
+424280 shadow    -       5021a0  proven
+424730 game      53de90  500080  proven
+427800 navtarg   53e490  500030  proven
+42a000 initpow   -       -       guessed: empty functions; 42a000, not 42a010, by TV
+42a070 pod       53e5a0  4ff5b0  proven
+42a540 globals   53e704  4eb5f8  proven
+42a550 keyframe  53e90c  -       proven
+42b0a0 mod       53e968  4e2940  proven
+42d210 texture   53f010  4ddd28  proven
+42dba0 cockmdl   53f144  4dbddc  proven
+42e140 ship      53f194  4dbd14  proven
+430bb0 matrix    53f244  4db230  proven
+433b80 path      -       -       guessed: one function, by TV
+433c20 sfx       53f28c  4db028  proven
+434570 tunnel    53f2ac  4bd530  proven
+43b720 control   53f478  4bd4c0  proven
+43c780 clip      -       4bbc74  proven
+43d5d0 ground    53f6f8  4999d0  proven
+440aa0 demo      53f770  4908e0  proven
+441400 nav       53f824  48f3a0  proven
+4425c0 level     53f948  48f030  proven
+443040 font      53f99c  472b70  proven
+445440 powerup   541bf0  472070  proven
+445de0 object    541f04  46bd58  proven
+446b60 input     -       -       guessed: by TV
+446df0 timer     541f14  46bd54  guessed: the end of input; its .data is proven
+446ee0 briefing  541f18  46bd50  proven
+4494f0 sound     54207c  460df0  proven
+44a2c0 video     542300  -       guessed: by TV
+44a510 net       542310  -       proven
+44a620 state     5423f8  460224  proven
+44aa80 pcx       542410  -       guessed: by TV
+44acf0 menu      542428  45fc84  guessed: the start is guessed; dialogs and menus are proven to be one file
+450010 movie     543044  45fc7c  proven
+450602 library   -       -       proven

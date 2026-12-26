@@ -186,7 +186,7 @@
 411b70 411b71     1   - sub_411b70
 411b80 4121af  1583   2 sub_411b80
 4121d0 412296   198   1 sub_4121d0
-4122a0 412301    97   5 initPowerUps
+4122a0 412301    97   5 initQuakes
 412310 4123e3   211   1 sub_412310
 4123f0 41248b   155   1 sub_4123f0
 412490 412552   194   4 sub_412490
@@ -370,8 +370,8 @@
 4262b0 4262c1    17   - sub_4262b0
 4262d0 42631d    77   - sub_4262d0
 426320 4264de   446   - writePcx
-4264e0 42650c    44   1 loadPowerUpModels
-426510 426535    37   1 freePowerUpModels
+4264e0 42650c    44   1 initPowerUps
+426510 426535    37   1 freePowerUps
 426540 426628   232   1 readPowerUps
 426630 4266b8   136   - writePowerUps
 4266c0 426725   101   0 drawPowerUp
@@ -412,8 +412,8 @@
 429ad0 429b44   116   - sub_429ad0
 429b50 429dd0   640   1 sub_429b50
 429dd0 429e21    81   - sub_429dd0
-429e30 429e81    81   1 initSinTables
-429e90 429e91     1   1 nullMatrix
+429e30 429e81    81   1 initMatrix
+429e90 429e91     1   1 freeMatrix
 429ea0 429ed0    48 101 fixSin
 429ed0 429f00    48 102 fixCos
 429f00 42a50d  1549   8 setCameraMatrix
@@ -2131,7 +2131,7 @@
 45c890 45c9dd   333   2 wallNormal
 45c9e0 45ccb2   722   3 shapeSection
 45ccc0 45ccc1     1   1 sub_45ccc0
-45ccd0 45ccd1     1   1 freeTunnelModels
+45ccd0 45ccd1     1   1 freeTunnels
 45cce0 45d03a   858   - loadTunnelTextures
 45d050 45d357   775   1 readTunnel
 45d360 45d5ac   588   - writeTunnel
@@ -2250,7 +2250,7 @@
 463170 4631ea   122  11 fileSize
 4631f0 4632e3   243   4 anglesToMatrix
 4632f0 46348b   411   2 sub_4632f0
-463490 4634d5    69   1 loadShipModel
+463490 4634d5    69   1 initShip
 4634e0 4634fd    29   1 sub_4634e0
 463500 463578   120   2 resetControls
 463580 4637e3   611   1 sub_463580
@@ -2413,8 +2413,8 @@
 470abf 470ac9    10   0 sub_470abf
 470ac9 470ad1     8   1 sub_470ac9
 470ae0 470b7a   154   1 sub_470ae0
-470b80 470bb9    57   1 loadJumpPoint
-470bc0 470bcf    15   1 freeJumpPoint
+470b80 470bb9    57   1 initNav
+470bc0 470bcf    15   1 freeNav
 470bd0 4713e6  2070   1 loadNav
 471430 47172c   764   - writeNav
 471770 471988   536   2 sub_471770
@@ -2454,7 +2454,7 @@
 4749f0 4749f1     1   - sub_4749f0
 474a00 474a01     1   - sub_474a00
 474a10 474a11     1   - sub_474a10
-474a20 474a45    37   1 loadNavTarget
+474a20 474a45    37   1 initCompass
 474a50 474a6d    29   1 sub_474a50
 474a70 474af0   128   - sub_474a70
 474af0 474b21    49   - sub_474af0
@@ -2477,7 +2477,7 @@
 476320 4763c5   165   4 sub_476320
 4763d0 476419    73   1 sub_4763d0
 476420 47643d    29   5 sub_476420
-476440 47659e   350   1 loadWeaponModels
+476440 47659e   350   1 initWeapons
 4765a0 476635   149   1 sub_4765a0
 476640 47677c   316   1 loadWeaponPictures
 476780 47689d   285  27 addShot
@@ -3104,7 +3104,7 @@
 499f60 499f7d    29   - sub_499f60
 499f80 499fb0    48   2 sub_499f80
 499fb0 49a044   148   1 showPicture
-49a050 49a197   327   - showTitlePicture
+49a050 49a197   327   - showTitle
 49a1a0 49a231   145   - showEpilogue
 49a240 49a245     5   1 sub_49a240
 49a250 49a2d6   134   - showWinner

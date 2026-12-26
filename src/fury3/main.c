@@ -1,13 +1,12 @@
 #include <windows.h>
 #include "game.h"
 
-/* declared by address */
-int stopTimer();
-void waitNoKey();
-void freeSoundDriver();
-void quitWindow();
-
-FILE *openPodFile(char *path, char *mode);
+extern int windowsFlag, svgaFlag, freeMemory;
+void readVoxIni();
+int findNotebookStick();
+void freeSfx();
+void runMenus();
+void writeVoxIni();
 
 /* What the memory check of Terminal Velocity found; Windows has always enough */
 int freeMemorySize(void)
@@ -43,82 +42,6 @@ FILE *openFile(char *directory, char *name, char *mode)
         f = fopen(path, mode);
     return f;
 }
-
-/* declared by address */
-extern int windowsFlag, videoStarted, svgaFlag, bigMemory, freeMemory;
-void allocGround();
-void init3D();
-void initMouse();
-void initMatrix();
-void initSound();
-void loadCockpit();
-void initNav();
-void initCompass();
-void initShip();
-void initTunnels();
-void initWeapons();
-void freeMatrix();
-void readVoxIni();
-int startTimer();
-int stopTimer();
-void initGraphics();
-void freeFont();
-void freeTextures();
-void initStars();
-void freeStars();
-void freeWeapons();
-void initObjects();
-int initVideo();
-void freeSoundDriver();
-int findNotebookStick();
-int freeNotebookStick();
-void initEnemies();
-void freeEnemyModels();
-void resetSfx();
-void freeSounds();
-void freeSfx();
-void freeCompass();
-void freeMouse();
-void showTitle();
-void showIntro();
-void freeCockpit();
-void runMenus();
-void freeTunnels();
-void freeGround();
-void freeNav();
-void initPowerUps();
-void freePowerUps();
-void initModels();
-void freeModels();
-void mountPods();
-void quitWindow();
-void freeObjects();
-void callFreeEnemyModels();
-void freeCockpitModels();
-void writeIni();
-void unmountPods();
-void initStates();
-void freeStates();
-void initNet();
-void freeNet();
-void writeVoxIni();
-void endProgram();
-void freeMod();
-
-void readIni();
-int freeMemorySize();
-int readKey();
-void initNet();
-void initSound();
-void findJoystickCalls();
-void setPalette();
-int startTimer();
-void loadCockpitModels();
-void beginBusy();
-void endBusy();
-void playMenu();
-extern int freeMemory, svgaFlag, bigMemory, gamePIXX, gamePIXY, videoStarted;
-extern char missionFile[];
 
 void gameMain(void)
 {
@@ -210,4 +133,8 @@ void endProgram(void)
     unmountPods();
     remove("data\\enemy.sav");
     remove("data\\enemy2.sav");
+}
+
+void endOfEndProgram(void)
+{
 }

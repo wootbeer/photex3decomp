@@ -1,4 +1,5 @@
 # Made by pair.py. The same function in tv, fury3, hellbender; then its name
+ 10010 42a540      - unusedZero
  10020 42d210 489650 allocTextureCache
  101f0 42d3b0      - freeTextureCache
  10250 42d410      - recolorTexture
@@ -235,6 +236,9 @@
  22790 44a110 489150 stopMusic
  227f0 44a0d0      - setMixSpeed
  22840 44a1d0 4891f0 restartSound
+ 22980 44a230      - songMenu
+ 22a70 44a240      - endOfSongMenu
+ 22a80 44a250      - soundTick
  22ae0 44a260      - endOfStartMusic
  22af0 414c70 45bf90 readJoystick
  22b7d 414e80      - readJoystickBits
@@ -322,6 +326,7 @@
  29800 4340c0      - freeSound
  29830 434100 41f0b0 playSoundAt
  29a90 434440      - loopSound
+ 29b50 42dce0      - freeSfx
  29b60 42dcf0 420a60 lookAround
  29da0 427800      - drawBlip
  29e40 4278d0      - drawBlip3D
@@ -334,15 +339,18 @@
  2a460 429380      - clearRadar
  2a4c0 429400 475290 drawCompassArrow
  2a7a0 429740 475430 drawCompassOnly
+ 2a7b0 429760      - endOfRadar
  2a8f0 408be0 454910 initMouse
  2aa70 408bf0 454920 freeMouse
  2aae0 408c00      - readMouse
  2ab80 408c10      - drawMouseCross
  2ac80 408c20 454950 clearMouseButtons
  2ac90 408c30 454960 moveMouse
+ 2acd0 408c40 454970 mouseMickeys
  2ad10 446b60 41f510 waitNoKey
  2ad70 446be0      - showTextFile
  2ae10 446cc0 41f720 editLine
+ 2af00 446de0      - emptyTool
  2af10 433b80 463170 fileSize
  2af90 420f60 499fb0 showPicture
  2b040 421010 49a050 showTitle
@@ -391,12 +399,13 @@
  2ed30 427020      - resumeGame
  2ed50 426690 483210 playMission
  2edf0 427050 483d60 startTint
- 2ee10 427070 483d80 drawTint
+ 2ee10 427070      - drawTint
  2ee70 4270e0 483dd0 loadScores
  2efb0 427460      - saveScores
  2f010 4274f0 4840b0 checkHighScore
  2f450 427650      - editLineTimed
  2f6f0 4277e0      - askClear
+ 2f700 4277f0      - tintPicture
  2f870 408c50 44de90 drawBar
  2f920 408df0      - fillRectangle
  2f9d0 408eb0 44e1a0 drawBox
@@ -408,6 +417,7 @@
  2fcb0 4091e0 44e5e0 drawNavCode
  301b0 409960      - showStatus
  31880 44fd80 454ce0 playMenu
+ 32d10 41c050      - initLevels
  32d20 4425c0 44ba00 readLevel
  33070 4429c0 44bf80 loadLevel
  33090 442ac0 44c0e0 loadLevelFiles
@@ -611,7 +621,7 @@
  4ae60 4486c0 45af80 rollBriefingText
  4aeb0 448700 45afb0 insertCallSign
  4aef0 448730      - missionBriefing
- 4b4a0 448e30 45b5e0 editLineAnimated
+ 4b4a0 448e30      - editLineAnimated
  4b5e0 448f80      - drawLoginShip
  4b880 449150      - matchPalette
  4b930 449160 45b850 typeText
@@ -640,7 +650,6 @@
  4fce0 44a610      - countSuicide
  502b0 44aa80      - writePcxLine
  503a0 44ab10 426320 writePcx
-     - 408c40 454970
      - 409b90 46f750 soundThread
      - 409bc0 46f920 beginBusy
      - 409bd0 46f910 endBusy

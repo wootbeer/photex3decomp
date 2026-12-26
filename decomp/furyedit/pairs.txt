@@ -44,13 +44,14 @@
 40a690 406670   23    4 openSoundOrFilm
 40a720 406690   58   58 windowSizeChanged
 40a840 406780   29   29 toggleFullScreen
+40a9f0 4067e0   89    1 showSplash
 40ab30 4067f0  422  520 windowProc
 40b370 406f90   38  118 freeDisplay
 40b420 4070f0   11   41 textMode
 40b460 407170   57   57 openDisplayDib
 40b530 407220  216  234 initApplication
 40b85b 407580   76   76
-40ba90 4076a0   97   97 runProgram
+40ba90 4076a0   97   97 WinMain
 40bc00 4077d0    1    1 initVideo
 40bc10 4077e0   11   11 quitWindow
 40bc40 407810   17   17 closeSplash
@@ -135,6 +136,8 @@
 450050 40e9d0  116  116 placeMovie
 4501f0 40eb20   20   20 closeMovie
 450360 40eb60   28   28 playMovie
+4503e0 40ebc0   89    2 playFilm
+450540 40ebd0   40    1 filmMenu
 414aa0 40ebe0   94   94 findJoystickCalls
 414c60 40ed50    1    1 freeNotebookStick
 414c70 40ed60  133  133 readJoystick
@@ -270,6 +273,7 @@
 44fbf0 427110   35   35 drawTitle
 44fc90 427190    8    8 freeTitle
 44fcc0 4271b0    5    1 playMenuMusic
+44fce0 4271c0   29    1 playNextDemo
 44fd80 4271d0  125  107 playMenu
 424b70 427390   39   39 showMessage
 424c00 427400   91   91 drawMessage
@@ -557,15 +561,17 @@
 446910 43ea80  126  126 addShadow
 44a510 43ec60    1    1 initNet
 44a520 43ec70    1    1 freeNet
-44a560 43ec80    1    1 sendShot
+44a530 43ec80    1    1 processNet
 44a580 43ec90    1    1 sendPowerUpTaken
-44a5b0 43eca0    1    1 sendExplosion
+44a590 43eca0    1    1 endOfSendPowerUpTaken
 44a5c0 43ecb0    1    1 sendEnemyHealth
-44a600 43ecc0    1    1 drawPlayerBlips
+44a5d0 43ecc0    1    1 endOfSendEnemyHealth
 44a610 43ecd0    1    1 countSuicide
 446b60 43ece0   29   29 waitNoKey
 408be0 43ef00    1    1 initMouse
 408bf0 43ef10    1    1 freeMouse
+408c00 43ef20    1    1 readMouse
+408c10 43ef30    1    1 drawMouseCross
 408c20 43ef40    1    4 clearMouseButtons
 408c30 43ef50    1    1 moveMouse
-408c40 43ef60    1    1
+408c40 43ef60    1    1 mouseMickeys

@@ -1,19 +1,4 @@
 #include "game.h"
-void lowMemoryNoMusic();
-
-/* declared by address */
-extern int zoom, gameTime;
-void drawModel();
-void setCameraMatrix();
-int fileSize();
-
-/* What a model fills, from its middle; size: the distance of its farthest corner */
-typedef struct { VEC low, high, middle; int size; VEC half; } BOX;
-BOX measureModel(int *);
-unsigned modelStructSize(int *);
-int *loadPartialModel();
-void freeModel(int *);
-void setFaceNormal(), setFaceNormalUV();
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
@@ -73,6 +58,95 @@ void freeModel(int *p)
         } else
             free(p);
     }
+}
+
+BOX measureModel(int *model)
+{
+    int scale;
+    float halfZ;
+    int minZ, maxY;
+    float x;
+    int maxX, *c, i;
+    BOX box;
+    float halfY;
+    int *m;
+    float y;
+    VEC *v;
+    float halfX;
+    int *p, maxZ;
+    float z;
+    int minX, minY;
+
+    c = model;
+    if (model[0] == 32) {
+        m = loadModel((char *)(model + 6));
+        box = measureModel(m);
+        freeModel(m);
+        return box;
+    }
+    p = model + 2;
+    v = (VEC *)(p + 3);
+    if (c[0] != 20)
+        fatalError("Unable to read magnify!");
+    scale = 0x7fffffff / c[1] * 2;
+    if (p[0] != 2) {
+        char s[80];
+
+        sprintf(s, "Unable to read verticies in model!");
+        fatalError(s);
+    }
+    maxZ = 0x80000000;
+    maxY = 0x80000000;
+    maxX = 0x80000000;
+    minZ = 0x7fffffff;
+    minY = 0x7fffffff;
+    minX = 0x7fffffff;
+    z = 0;
+    y = 0;
+    x = 0;
+    for (i = 0; i < p[2]; i++) {
+        if (v[i].x > maxX)
+            maxX = v[i].x;
+        if (v[i].y > maxY)
+            maxY = v[i].y;
+        if (v[i].z > maxZ)
+            maxZ = v[i].z;
+        if (v[i].x < minX)
+            minX = v[i].x;
+        if (v[i].y < minY)
+            minY = v[i].y;
+        if (v[i].z < minZ)
+            minZ = v[i].z;
+        x += v[i].x;
+        y += v[i].y;
+        z += v[i].z;
+    }
+    box.high.x = fixMul(maxX, scale);
+    box.high.y = fixMul(maxY, scale);
+    box.high.z = fixMul(maxZ, scale);
+    box.low.x = fixMul(minX, scale);
+    box.low.y = fixMul(minY, scale);
+    box.low.z = fixMul(minZ, scale);
+    x /= p[2];
+    y /= p[2];
+    z /= p[2];
+    box.middle.x = fixMul(x, scale);
+    box.middle.y = fixMul(y, scale);
+    box.middle.z = fixMul(z, scale);
+    box.half.x = abs(box.high.x);
+    if (box.half.x < abs(box.low.x))
+        box.half.x = abs(box.low.x);
+    box.half.y = abs(box.high.y);
+    if (box.half.y < abs(box.low.y))
+        box.half.y = abs(box.low.y);
+    box.half.z = abs(box.high.z);
+    if (box.half.z < abs(box.low.z))
+        box.half.z = abs(box.low.z);
+    halfX = box.half.x;
+    halfY = box.half.y;
+    halfZ = box.half.z;
+    box.size = sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ);
+    return box;
 }
 
 /* How long a command of a model is */
@@ -138,96 +212,6 @@ unsigned modelStructSize(int *p)
     }
 }
 
-BOX measureModel(int *model)
-{
-    char s[80];
-    int scale;
-    float halfZ;
-    int minZ, maxY;
-    float x;
-    int maxX, *c, i;
-    BOX box;
-    float halfY;
-    int *m;
-    float y;
-    VEC *v;
-    float halfX;
-    int *p, maxZ;
-    float z;
-    int minX, minY;
-
-    c = model;
-    if (model[0] == 32) {
-        m = loadModel((char *)(model + 6));
-        box = measureModel(m);
-        freeModel(m);
-        return box;
-    }
-    p = model + 2;
-    v = (VEC *)(p + 3);
-    if (c[0] != 20)
-        fatalError("Unable to read magnify!");
-    scale = 0x7fffffff / c[1] * 2;
-    if (p[0] != 2) {
-        sprintf(s, "Unable to read verticies in model!");
-        fatalError(s);
-    }
-    maxZ = 0x80000000;
-    maxY = 0x80000000;
-    maxX = 0x80000000;
-    minZ = 0x7fffffff;
-    minY = 0x7fffffff;
-    minX = 0x7fffffff;
-    z = 0;
-    y = 0;
-    x = 0;
-    for (i = 0; i < p[2]; i++) {
-        if (v[i].x > maxX)
-            maxX = v[i].x;
-        if (v[i].y > maxY)
-            maxY = v[i].y;
-        if (v[i].z > maxZ)
-            maxZ = v[i].z;
-        if (v[i].x < minX)
-            minX = v[i].x;
-        if (v[i].y < minY)
-            minY = v[i].y;
-        if (v[i].z < minZ)
-            minZ = v[i].z;
-        x += v[i].x;
-        y += v[i].y;
-        z += v[i].z;
-    }
-    box.high.x = fixMul(maxX, scale);
-    box.high.y = fixMul(maxY, scale);
-    box.high.z = fixMul(maxZ, scale);
-    box.low.x = fixMul(minX, scale);
-    box.low.y = fixMul(minY, scale);
-    box.low.z = fixMul(minZ, scale);
-    x /= p[2];
-    y /= p[2];
-    z /= p[2];
-    box.middle.x = fixMul(x, scale);
-    box.middle.y = fixMul(y, scale);
-    box.middle.z = fixMul(z, scale);
-    box.half.x = abs(box.high.x);
-    if (box.half.x < abs(box.low.x))
-        box.half.x = abs(box.low.x);
-    box.half.y = abs(box.high.y);
-    if (box.half.y < abs(box.low.y))
-        box.half.y = abs(box.low.y);
-    box.half.z = abs(box.high.z);
-    if (box.half.z < abs(box.low.z))
-        box.half.z = abs(box.low.z);
-    halfX = box.half.x;
-    halfY = box.half.y;
-    halfZ = box.half.z;
-    box.size = sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ);
-    return box;
-}
-
-int setModelPlace();
-
 /* Draws a model alone, from a distance that suits its size */
 void drawModelAlone(int *model)
 {
@@ -275,8 +259,4 @@ int *loadPartialModel(char *name, int size)
         fatalError("Bad model!");
     *(int *)(p + size) = 0;
     return (int *)p;
-}
-
-void readQuakes(void)
-{
 }

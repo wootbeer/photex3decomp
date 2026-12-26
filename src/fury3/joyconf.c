@@ -1,19 +1,4 @@
 #include "game.h"
-void drawText(char *s, int left, int y);
-
-/* declared by address */
-extern int weaponButton, throttleUpButton, fireButton, throttleDownButton, joystickY, joystickX, joystickButtons,
-    joystickThrottle, windowsVersion;
-int waitIdle();
-int readJoystick();
-void playSound();
-int textWidth();
-void waitNoKey();
-
-extern char keys[128];
-
-extern void *frameBuffer;
-void *loadMenuPicture(void);
 
 void drawCentered(char *s, int y)
 {
@@ -34,8 +19,6 @@ void showJoystickValues(void)
     drawCentered(s, 128);
     flipFrame();
 }
-
-void writeIni();
 
 void calibrateJoystick(void)
 {

@@ -1,65 +1,7 @@
 #include "game.h"
 
-/* declared by address */
-extern int loginTime, zoom, plainPalette, lightZ, lightY, lightX, enemyCount, enemyTypeCount;
-void drawText();
-void popMatrix();
-void showPicture();
-void setWindow(int left, int top, int right, int bottom);
-int readTimer();
-void setMenuScreen();
-void drawModel();
-void drawAllStars();
-void setCameraMatrix();
-void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ);
-int missionBriefing(void);
-void typeText();
-int waitIdle();
-void drawClearText();
-void startMusic();
-void stopMusic(void);
-void matchPalette();
-void waitNoKey();
-int playFilm();
-
-extern unsigned char *frameBuffer, colorMap[256], *rows[];
-
-typedef struct { int startOfType[38], modelRadius, boxesAndWeapon[17], showOnBriefing, powerUpData[3]; char description[340]; } TYPE;
-typedef struct { VEC at; int turn[3], type, restOfEnemy[38]; } ENEMY;
-extern ENEMY *enemies;
-
-typedef struct { int limits[9], size, hitBox[3]; } BOX;
-BOX measureModel(int *);
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
-void drawLoginShip(void);
-typedef struct { void *data; int changed; char name[16]; } TEXTURE;
-
-/* what drawSubModel draws; the model's address counts from here */
-typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
-extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag, quitFlag, finishing, gameTime,
-    skyHeight, shipPitch, shipBank, airKills, greenKills, groundKills, hasSky, fireButton, shieldTime, shield, cameraBank, cameraHeading, cameraPitch,
-    tunnelsFound[];
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
-void clearObjects();
-void setCamera();
-int playSoundAt();
-void processPowerup();
-void screenShot();
-int setTexture();
-void moveShip();
-void drawShip();
-void setShipMatrix();
-int drawSubModel();
-void drawSky();
-void drawFrame();
-void moveWeapons();
-int showFrame();
-void moveEnemies(void);
-int readJoystickNow();
-void drawGround();
-int groundHeight();
+int loginTime;
 void initQuakes();
-void animateTextures(void);
 
 int loginAngle = 0;
 
@@ -84,20 +26,12 @@ void recolorPicture(void)
     }
 }
 
-extern TYPE *enemyTypes;
-extern char keys[128];
-int textWidth();
-
-void drawBrightText();
-
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
 int briefEnemy(ENEMY *e)
 {
-    char s[80], *p, *q;
-    unsigned char *picture, clear;
+    unsigned char *picture;
     int x, y, before, now, size, angle = 0, c, d, length, i;
     unsigned n = 0;
-    TYPE *t;
     FILE *f;
 
     waitNoKey();
@@ -119,6 +53,8 @@ int briefEnemy(ENEMY *e)
     viewC = lightZ;
     zoom = 32768;
     for (;;) {
+        ENEMYTYPE *t;
+
         setWindow(29, 27, 290, 124);
         clearObjects();
         t = &enemyTypes[e->type];
@@ -158,11 +94,15 @@ int briefEnemy(ENEMY *e)
         } else
             fatalError("Cannot brief a tunnel!");
         if (n < strlen(t->description)) {
+            char s[80];
+
             sprintf(s, "%c", t->description[n]);
+            n++;
             drawBrightText(s, x, y);
             x += textWidth(s);
-            n++;
             if ((int)t->description[n] == ' ') {
+                char *p, *q;
+
                 p = t->description + n + 1;
                 q = strchr(p, ' ');
                 if (q)
@@ -179,6 +119,8 @@ int briefEnemy(ENEMY *e)
         drawFrame();
         setWindow(0, 0, screenWidth, screenHeight);
         if (picture) {
+            unsigned char clear;
+
             clear = lightTable[0];
             for (i = 0; i < 64000; i++)
                 if (picture[i] != clear)
@@ -260,9 +202,6 @@ void briefMission(void)
     }
 }
 
-void hitShip();
-void addJumpPoint();
-
 /* The mission is over: the ship is seen from outside, then it blasts away */
 void finishMission(void)
 {
@@ -275,9 +214,9 @@ void finishMission(void)
     before = readTimer();
     viewPitch = 0;
     viewHeading = 0;
-    shipBank = 0;
-    if (shipPitch > 0)
-        shipPitch = 0;
+    ship.bank = 0;
+    if (ship.pitch > 0)
+        ship.pitch = 0;
     finishing = 1;
     kept = crossHairFlag;
     crossHairFlag = 0;
@@ -297,9 +236,9 @@ void finishMission(void)
             if (viewPitch < -0x3f00)
                 viewPitch = -0x3f00;
         }
-        shipPitch -= frameTime / 4;
-        if (shipPitch < -0x3f00)
-            shipPitch = -0x3f00;
+        ship.pitch -= frameTime / 4;
+        if (ship.pitch < -0x3f00)
+            ship.pitch = -0x3f00;
         setShipMatrix();
         throttle = 65535;
         setCamera();
@@ -343,9 +282,9 @@ void finishMission(void)
             goto end;
         if (viewHeading > 0x1c000 && !sounded) {
             sounded = 1;
-            at.x = ship.x;
-            at.y = ship.y;
-            at.z = ship.z;
+            at.x = ship.at.x;
+            at.y = ship.at.y;
+            at.z = ship.at.z;
             playSoundAt("blast4.wav", 3, &at);
         }
         if (viewHeading > 0x20000)
@@ -439,9 +378,9 @@ void sinkToPlayer(void)
     keptB = shieldTime;
     crossHairFlag = 0;
     shieldTime = 0;
-    eyeX = ship.x;
-    eyeZ = ship.z;
-    eyeY = skyHeight / 2 + groundHeight(ship.z, ship.x);
+    eyeX = ship.at.x;
+    eyeZ = ship.at.z;
+    eyeY = skyHeight / 2 + groundHeight(ship.at.z, ship.at.x);
     cameraPitch = 0x3fff;
     cameraBank = 0;
     cameraHeading = 0;
@@ -452,7 +391,7 @@ void sinkToPlayer(void)
         chaseView = 2;
         cameraHeading += frameTime / 4;
         eyeY -= fixMul(0x100000, frameTime);
-        if (ship.y + 65536 > eyeY)
+        if (ship.at.y + 65536 > eyeY)
             break;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         clearKeyBuffer();
@@ -508,26 +447,18 @@ void sinkToPlayer(void)
     shieldTime = keptB;
 }
 
-extern LEVEL currentLevel;
-void freeEnemyModels();
-
-int setModelPlace();
-void freeModel();
-
 /* The mission is won: what was destroyed, and a model that turns */
 void debriefing(void)
 {
-    char texture[20], s[80];
-    NODE node;
-    int n, before;
-    FILE *f;
-    unsigned char *picture, clear;
-    int at[4];
     BOX b;
-    int *model, y, angle, kept;
-    char name[20];
+    FILE *f;
+    unsigned char *picture;
+    int *model;
+    unsigned char clear;
+    TEXTURENAME t;
+    char s[80], name[20], texture[20];
+    int n, y, kept, before, angle;
     int now, time = 0, i;
-    TEXTURE t;
 
     freeEnemyModels();
     if (!strcmp(currentLevel.briefingFile, "null.txt"))
@@ -581,6 +512,9 @@ void debriefing(void)
     cameraPitch = cameraBank = cameraHeading = 0;
     angle = 0;
     for (;;) {
+        NODE node;
+        int at[4];
+
         readJoystickNow();
         setWindow(29, 27, 290, 124);
         fillWindow(0);
@@ -602,7 +536,7 @@ void debriefing(void)
         setModelPlace(at);
         if (strcmp(texture, "null.raw")) {
             strcpy(t.name, texture);
-            t.changed = 0;
+            t.id = 0;
             setTexture(&t);
         }
         node.model = (char *)model - (char *)&node;
@@ -668,11 +602,6 @@ void rollBriefingText(void)
         memcpy(rows[i] + 48, rows[i + 1] + 48, 221);
 }
 
-extern char pilotName[], callSign[];
-void insertCallSign(char *s);
-
-extern char callSign[];
-
 void insertCallSign(char *s)
 {
     s = strchr(s, '$');
@@ -680,22 +609,19 @@ void insertCallSign(char *s)
         sprintf(s, "%s", callSign);
 }
 
-int fileSize();
-
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
 int missionBriefing(void)
 {
-    int i, before, size, *loaded, now;
+    int before, size, *loaded, now;
     char *p, s[80];
     int angle;
     NODE node;
     int *model, done, kept;
     BOX b;
-    int y, at[4];
+    int i, y, at[4];
     FILE *f;
     unsigned char *picture, clear;
     int x;
-    TEXTURE t;
     char name[20];
     int time, lines;
     char texture[20];
@@ -788,8 +714,10 @@ int missionBriefing(void)
         at[3] = 0;
         setModelPlace(at);
         if (strcmp(texture, "null.raw")) {
+            TEXTURENAME t;
+
             strcpy(t.name, texture);
-            t.changed = 0;
+            t.id = 0;
             setTexture(&t);
         }
         node.model = (char *)model - (char *)&node;
@@ -886,8 +814,6 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
     return c != 27;
 }
 
-extern int *shipModel;
-
 /* The ship turns while the player types */
 void drawLoginShip(void)
 {
@@ -926,8 +852,6 @@ void drawLoginShip(void)
 void matchPalette(unsigned char *to)
 {
 }
-
-extern char cdRomPath[];
 
 /* Shows a text, letter by letter, on a picture */
 void typeText(char *name, char *picture, int noFade)

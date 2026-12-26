@@ -1,33 +1,24 @@
 #include "game.h"
-void popMatrix();
-int setModelPlace();
-void drawModel();
-void addPuff();
-void pushTurnedMatrix();
-void addDrawing();
-void playSound();
-void showMessage(char *s, int time);
-int groundHeight();
-void initPowerUps();
-void freeModel();
-void sendPowerUpTaken();
-void upgradeWeapon(int n);
-void resetWeapons();
 
-extern int *powerUpModels[12];
-extern char *powerUpModelNames[12];
-extern struct { int have, guns; } weapons[23];
+int *powerUpModels[12];
 
-typedef struct { VEC at; int kind, size, time; } POWERUP;
-extern POWERUP powerUps[];
+POWERUP powerUps[100];
+int powerUpCount;
 
-typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
-MODELBOX measureModel(int *);
+char *powerUpModelNames[12] = {
+    "powerlas.bin", "powerpla.bin", "powerant.bin", "powermis.bin", "powergmi.bin", "powersup.bin", "powershe.bin",
+    "powervis.bin", "powerinv.bin", "powerfir.bin", "powerzap.bin", "powercan.bin"
+};
+char *powerUpNames[12] = {
+    "Rapid-Fire Lasers", "ServoKinetic Lasers", "Dispersion Cannons", "Dead-On Missiles", "Vipers", "Bion Fury Missiles",
+    "Shields Restored", "Invisibility", "Invincibility", "FFF", "Turbo Thrust", "Shield Boost"
+};
 
-typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
-
-void initQuakes(void)
+/* What the player gets. False if it is of no use now */
+__inline void showTaken(char *text)
 {
+    showMessage(text, 65536);
+    playSound("power-1.wav");
 }
 
 void initPowerUps(void)
@@ -49,13 +40,10 @@ void freePowerUps(void)
     }
 }
 
-/* declared by address */
-extern int skyHeight, powerUpCount, briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
-
 void readPowerUps(char *name)
 {
     int i;
-    MODELBOX b;
+    BOX b;
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
@@ -99,22 +87,15 @@ void drawPowerUp(int *p)
 
 void upgradeWeapon(int n)
 {
-    if (weapons[n].have) {
+    if (weapons[n].ammo) {
         weapons[n].guns *= 2;
-        weapons[n].have += 100;
+        weapons[n].ammo += 100;
         if (weapons[n].guns > 4)
             weapons[n].guns = 4;
     } else {
         weapons[n].guns = 1;
-        weapons[n].have = -1;
+        weapons[n].ammo = -1;
     }
-}
-
-/* What the player gets. False if it is of no use now */
-__inline void showTaken(char *text)
-{
-    showMessage(text, 65536);
-    playSound("power-1.wav");
 }
 
 int takePowerUp(POWERUP *p)
@@ -129,19 +110,19 @@ int takePowerUp(POWERUP *p)
         showTaken("ServoKinetic Lasers! (1)");
         break;
     case 2:
-        weapons[2].have += 100;
+        weapons[2].ammo += 100;
         showTaken("Dispersion Cannons! (2)");
         break;
     case 3:
-        weapons[18].have += 40;
+        weapons[18].ammo += 40;
         showTaken("Dead-On Missiles! (4)");
         break;
     case 4:
-        weapons[19].have += 20;
+        weapons[19].ammo += 20;
         showTaken("Vipers! (5)");
         break;
     case 5:
-        weapons[20].have += 20;
+        weapons[20].ammo += 20;
         showTaken("Bion Fury Missiles! (6)");
         break;
     case 6:
@@ -159,13 +140,13 @@ int takePowerUp(POWERUP *p)
         showTaken("Invincibility!");
         break;
     case 9:
-        if (weapons[21].have)
+        if (weapons[21].ammo)
             return 0;
-        weapons[21].have = 1;
+        weapons[21].ammo = 1;
         showTaken("FFF! (7)");
         break;
     case 10:
-        weapons[22].have += 120;
+        weapons[22].ammo += 120;
         showTaken("Turbo!");
         break;
     case 11:
@@ -185,7 +166,7 @@ int takePowerUp(POWERUP *p)
 /* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
 void processPowerup(void)
 {
-    PLACE place;
+    BODY place;
     VEC at;
     POWERUP *p;
     int i, took;
@@ -204,9 +185,9 @@ void processPowerup(void)
             place.at.z = p->at.z;
             addPuff(&place, p->size);
         }
-        if (!briefing && abs((p->at.x << 4) - (ship.x << 4) >> 4) < p->size
-            && abs((p->at.y << 4) - (ship.y << 4) >> 4) < p->size
-            && abs((p->at.z << 4) - (ship.z << 4) >> 4) < p->size) {
+        if (!briefing && abs((p->at.x << 4) - (ship.at.x << 4) >> 4) < p->size
+            && abs((p->at.y << 4) - (ship.at.y << 4) >> 4) < p->size
+            && abs((p->at.z << 4) - (ship.at.z << 4) >> 4) < p->size) {
             took = takePowerUp(p);
             if (netGame && took)
                 sendPowerUpTaken(i);
@@ -227,18 +208,18 @@ void resetWeapons(int all)
     invincibleTime = 0;
     if (all) {
         for (i = 0; i < 23; i++) {
-            weapons[i].have = 0;
+            weapons[i].ammo = 0;
             weapons[i].guns = 1;
         }
         currentWeapon = 1;
-        weapons[1].have = -1;
+        weapons[1].ammo = -1;
     }
 }
 
 /* Leaves something to pick up */
 void dropPowerUp(VEC *at, int kind)
 {
-    MODELBOX b;
+    BOX b;
     int y;
 
     if (powerUpCount < 99) {

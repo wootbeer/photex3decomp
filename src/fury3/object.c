@@ -1,38 +1,14 @@
 #include "game.h"
 
-/* declared by address */
-extern int zoom, drawingShadow, textureV, textureU;
-void pushMatrix();
-void popMatrix();
-int drawMaskedFace();
-int drawMixedFace();
-void drawModel();
-void setCameraMatrix();
-void pushTurnedMatrix();
-void resetObjects(void);
-int groundHeight();
-
-/* Something to draw, sorted with the others from far to near. */
-typedef struct {
-    VEC at, turn;
-    int model;
-    int size;
-    unsigned kind;                  /* 0 a model, 1 a function */
-    void (*draw)();
-    int argument;
-    int distance;
-    int box[6];
-} OBJECT;
-extern int shadowCount, cameraColumn, cameraRow;
-extern OBJECT objects[];
-void setModelPlace(void *);
-void drawSubModel(int *p);
-int sectorX(int), sectorZ(int);
-int inSight(int x, int y, int z, int size);
-typedef struct { int command; VEC at; } CAMERA;
-
 typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
-extern char *texturePage;
+typedef struct { int start[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
+
+int shadowCount, cameraColumn, cameraRow;
+char shadowPicture[4096];
+SHADOWED shadows[64];
+
+int objectCount;
+OBJECT objects[256];
 
 void initObjects(void)
 {
@@ -47,8 +23,6 @@ void resetObjects(void)
     objectCount = 0;
     shadowCount = 0;
 }
-
-extern int ceilingFlag, inTunnel, eyeY, skyHeight, hasSky, eyeX, eyeZ;
 
 void drawObject(OBJECT *o)
 {
@@ -136,12 +110,12 @@ void addObject(VEC *at, int model, int size)
         o->turn.y = at[1].y;
         o->turn.z = at[1].z;
         o->model = model;
-        o->box[0] = -size;
-        o->box[1] = -size;
-        o->box[2] = -size;
-        o->box[3] = size;
-        o->box[4] = size;
-        o->box[5] = size;
+        o->low.x = -size;
+        o->low.y = -size;
+        o->low.z = -size;
+        o->high.x = size;
+        o->high.y = size;
+        o->high.z = size;
         o->kind = 0;
         objectCount++;
         if (objectCount > 256)
@@ -159,12 +133,12 @@ void addDrawing(void (*draw)(), int argument, VEC *at, int size)
         o->at.x = at->x;
         o->at.y = at->y;
         o->at.z = at->z;
-        o->box[0] = -size;
-        o->box[1] = -size;
-        o->box[2] = -size;
-        o->box[3] = size;
-        o->box[4] = size;
-        o->box[5] = size;
+        o->low.x = -size;
+        o->low.y = -size;
+        o->low.z = -size;
+        o->high.x = size;
+        o->high.y = size;
+        o->high.z = size;
         o->kind = 1;
         o->draw = draw;
         o->argument = argument;
@@ -198,9 +172,6 @@ void sortObjects(void)
                 objects[j] = t;
             }
 }
-
-typedef struct { int start[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
-extern char shadowPicture[4096];
 
 /* Draws the shadow of a model, seen from above */
 void renderShadow(SHADOW *p)
@@ -248,17 +219,13 @@ void renderShadow(SHADOW *p)
     popMatrix();
 }
 
-int setTexture();
-void worldToView();
-typedef struct { int command, count, normalX, normalY, normalZ, distance, v[3]; } FACE;
-
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
 void drawShadow(SHADOWED *o)
 {
     struct { int kind, loaded; char name[16]; } t;
     CAMERA c;
     VEC v;
-    FACE f;
+    TRIANGLE f;
     int i, x, y;
 
     if (airShadowFlag == 2)
@@ -333,14 +300,12 @@ void drawShadow(SHADOWED *o)
         drawMaskedFace(&f);
 }
 
-extern SHADOWED shadows[64];
-
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
 void addShadow(VEC *at, int size, int model)
 {
+    int i, h, d;
     VEC p;
     OBJECT *o;
-    int i, h, d;
 
     if (airShadowFlag && inTunnel != 1 && shadowCount < 64) {
         p.x = at->x;
@@ -365,12 +330,12 @@ void addShadow(VEC *at, int size, int model)
                 o->at.y = p.y;
                 o->at.z = p.z;
                 o->size = size;
-                o->box[0] = -size;
-                o->box[1] = -size;
-                o->box[2] = -size;
-                o->box[3] = size;
-                o->box[4] = size;
-                o->box[5] = size;
+                o->low.x = -size;
+                o->low.y = -size;
+                o->low.z = -size;
+                o->high.x = size;
+                o->high.y = size;
+                o->high.z = size;
                 o->kind = 1;
                 o->draw = drawShadow;
                 o->argument = (int)&shadows[shadowCount];

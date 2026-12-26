@@ -463,7 +463,7 @@
 406f90 freeDisplay
 407170 openDisplayDib
 407220 initApplication
-4076a0 runProgram
+4076a0 WinMain
 4077e0 quitWindow
 407810 closeSplash
 407a30 clearDepthRectangle
@@ -1313,3 +1313,121 @@
 50e404 joystickY
 50e3f8 joystickThrottle
 50ea8c joystickButtons
+43eca0 endOfSendPowerUpTaken # fury3 44a590, by its place
+43ef60 mouseMickeys # fury3 408c40, by its place
+43ecc0 endOfSendEnemyHealth # fury3 44a5d0, by its place
+43ef20 readMouse # fury3 408c00, by its place
+43ef30 drawMouseCross # fury3 408c10, by its place
+43ec80 processNet # fury3 44a530, by its place
+5b88e0 cockpitPicture # fury3 5333a0, by the same code
+5c0638 spanCount # fury3 53b70c, by the same code
+5b82a0 cockpitSpans # fury3 532d60, by the same code
+5c1830 weaponUsable # fury3 53ccd8, by the same code
+5c59a0 screenShotNumber # fury3 53db20, by the same code
+5c69d8 periods # fury3 53ea08, by the same code
+5c6948 noteNames # fury3 53e978, by the same code
+5c6ed8 nextSmall # fury3 53f028, by the same code
+500b10 textureRows # fury3 4ddd30, by the same code
+5c67c8 tunnelLength # fury3 53e794, by the same code
+5c06a4 directScreen # fury3 53b8a4, by the same code
+5b8084 openDialog # fury3 532ae4, by the same code
+5b7e4c accelerators # fury3 5328b0, by the same code
+5c06b0 minimized # fury3 53b8b0, by the same code
+5c06b8 windowChanged # fury3 53b8b8, by the same code
+5c06b4 active # fury3 53b8b4, by the same code
+5b7a20 frameInfo # fury3 532480, by the same code
+5b7f70 clientWidth # fury3 5329d0, by the same code
+5b8080 clientHeight # fury3 532ae0, by the same code
+5c06ac stretched # fury3 53b8ac, by the same code
+5b7e48 frameBits # fury3 5328a8, by the same code
+5c0efc frameDC # fury3 53c0fc, by the same code
+5b7908 winGBitBlt # fury3 53246c, by the same code
+5b7e58 winGStretchBlt # fury3 5328bc, by the same code
+5c6894 levelRunning # fury3 53e860, by the same code
+44a004 windowWidth # fury3 45f004, by the same code
+5c0f10 backgroundDrawn # fury3 53c110, by the same code
+5c06bc splash # fury3 53b8bc, by the same code
+5c06c0 splashBitmap # fury3 53b8c0, by the same code
+5c06a0 splashClosed # fury3 53b8a0, by the same code
+5c16b4 usePort # fury3 53cb4c, by the same code
+5c16bc winmm # fury3 53cb54, by the same code
+5c16b8 joyGetPosition # fury3 53cb50, by the same code
+44a014 joystickFlags # fury3 45f018, by the same code
+5c16b0 hasHat # fury3 53cb48, by the same code
+5c675c joystickDead # fury3 53e72c, by the same code
+523420 pilotName # fury3 502170, by the same code
+522e60 callSign # fury3 500080, by the same code
+523218 highScoreRank # fury3 500570, by the same code
+5c6594 shipMarkColor # fury3 53e4bc, by the same code
+5c6598 shipMarkStep # fury3 53e4c0, by the same code
+505a40 instruments # fury3 4e2c60, by the same code
+500860 waveBufferHandles # fury3 46bc20, by the same code
+4f5a70 waveBuffers # fury3 460e30, by the same code
+4f5a40 waveHeaderHandles # fury3 460e00, by the same code
+500840 waveHeaders # fury3 46bc00, by the same code
+500830 waveFormat # fury3 46bbf0, by the same code
+599c24 hatUp # fury3 514784, by the same code
+599c30 hatDown # fury3 514790, by the same code
+599c28 hatLeft # fury3 514788, by the same code
+599c2c hatRight # fury3 51478c, by the same code
+5c19c4 nextPart # fury3 53ce6c, by the same code
+50ea2c viewHeight # fury3 4ebc4c, by the same code
+50e9d0 viewLeft # fury3 4ebbf0, by the same code
+5c65a0 powerUpBlipStep # fury3 53e4c8, by the same code
+5c659c powerUpBlipColor # fury3 53e4c4, by the same code
+50e1c0 modOrder # fury3 4eb3e0, by the same code
+505f18 songAt # fury3 4e3138, by the same code
+50e3d4 songRow # fury3 4eb5f4, by the same code
+50df20 modTick # fury3 4eb140, by the same code
+5c6938 musicTempo # fury3 53e968, by the same code
+5c6940 ticksPerRow # fury3 53e970, by the same code
+505f20 volumeLookup # fury3 4e3140, by the same code
+5c6884 musicStarted # fury3 53e850, by the same code
+5c68c0 mouseMotion # fury3 53e88c, by the same code
+5c6774 mouseX # fury3 53e744, by the same code
+48ed00 mouseLimitX # fury3 5383a0, by the same code
+5c6778 mouseY # fury3 53e748, by the same code
+48ed04 mouseLimitY # fury3 5383a4, by the same code
+5c68b4 mouseFlip # fury3 53e880, by the same code
+500890 buttonKeys # fury3 4dbd20, by the same code
+5c677c mouseButtons # fury3 53e74c, by the same code
+5c68b8 mouseLeftButton # fury3 53e884, by the same code
+5c68bc mouseRightButton # fury3 53e888, by the same code
+5c8c38 typingMessage # fury3 542310, by the same code
+50e918 throttleDownButton # fury3 4ebb40, by the same code
+50e914 throttleUpButton # fury3 4ebb38, by the same code
+50ea88 lowestThrottle # fury3 4ebcac, by the same code
+5c688c hoverCheat # fury3 53e858, by the same code
+5c689c burnCheat # fury3 53e868, by the same code
+50e7a0 turnSpeedPitch # fury3 4eb9c0, by the same code
+50e7a4 turnSpeedBank # fury3 4eb9c4, by the same code
+50e7a8 turnSpeedHeading # fury3 4eb9c8, by the same code
+50e8ec shipRightX # fury3 4ebb0c, by the same code
+50e8f0 shipUpX # fury3 4ebb10, by the same code
+50e8f8 shipRightY # fury3 4ebb18, by the same code
+50e904 shipRightZ # fury3 4ebb24, by the same code
+50e908 shipUpZ # fury3 4ebb28, by the same code
+5c6760 crossHairFlag # fury3 53e730, by the same code
+5c6ffc crossWave # fury3 53f1b8, by the same code
+5c7000 crossWaveStep # fury3 53f1bc, by the same code
+4d7250 mouthTextureCount # fury3 4bd530, by the same code
+50eb00 squareDistance # fury3 4ebd20, by the same code
+4b5370 squarePerspective # fury3 49b1d0, by the same code
+50e9fc viewWidth # fury3 4ebc1c, by the same code
+50e9dc viewBottom # fury3 4ebbfc, by the same code
+494850 shadows # fury3 471570, by the same code
+4f5a60 mixPosition # fury3 460e20, by the same code
+500880 mixBufferFilled # fury3 46bc40, by the same code
+4f5be0 mixBuffer # fury3 460fa0, by the same code
+500824 soundPhase # fury3 46bbe4, by the same code
+4a1e20 bigFontPictures # fury3 47eb30, by the same code
+4067e0 showSplash # fury3 40a9f0, called at the same places; empty here
+40ebc0 playFilm # fury3 4503e0, by its place; only returns 0 here
+40ebd0 filmMenu # fury3 450540, called for the same key of the menu; empty here
+4234b0 endOfLogoFilms # fury3 422280, called for the same key of the benchmark
+4271c0 playNextDemo # fury3 44fce0, called at the same place of the menu; empty here
+43c4f0 drawLetterEdge # fury3 443650
+43db40 setPressedKey # fury3 446eb0
+43db50 setScanCode # fury3 446ec0
+495e50 scanCode # fury3 46bd54
+41efd0 emptyTunnelTool # empty; the key T, after tunnelEditor

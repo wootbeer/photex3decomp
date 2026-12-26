@@ -1,20 +1,16 @@
 #include "game.h"
 
-/* declared by address */
-extern VEC velocity;
-extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld, rollLeftHeld, rightHeld,
-    upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield, invincibleCheat, hoverCheat, showSoundFlag, burnCheat,
-    showFrameRate, levelFinished, levelNumber, cheatLength, cheatPossible[28], shipFlies, developerFlag,
-    developerStep, crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom, cockpitMode, netGame, chaseView,
-    viewHeading, viewPitch, longRangeRadar, songAt, songRow, joystickButtons;
-extern int hatUp, hatLeft, hatRight, hatDown;               /* the small stick on top */
-extern char keys[128], *cheatCodes[28];
-void waitNoKey();
-void checkCheats(int n);
-void moveMouse(), setShipMatrix(), showMessage(), playSound(), giveWeapon(), askClear(), flyShip(), startMusic(), stopMusic(), resizeWindow();
-int groundHeight(), keepShipInTunnel();
-int readKey(), keyWaiting();
-void readJoystick();
+extern int speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld, leftHeld, rollLeftHeld,
+    rightHeld, upHeld, downHeld;
+int cheatPossible[28];
+
+int cheatLength = 0;
+char *cheatCodes[28] = {
+    "TRYMEON", "TUFENUF", "JUMPNIT", "STPNSHP", "SSMOKIN", "SCOPEIT", "URDUSTD", "FRAMEIT", "GIVITUP", "WORMIT1",
+    "WORMIT2", "WORMIT3", "WORMIT4", "WORMIT5", "WORMIT6", "WORMIT7", "WORMIT8", "WORMIT9", "PACKIN1", "PACKIN2",
+    "PACKIN3", "PACKIN4", "PACKIN5", "PACKIN6", "PACKIN7", "LIVITUP", "ICUNOMO", "IMTUFFF"
+};
+int developerStep = 0;
 
 /* Moves the ship freely, by the keys and without the laws of flight: for the developers */
 void moveFreely(void)
@@ -27,75 +23,75 @@ void moveFreely(void)
     speed = 8;
     if (keys[42] || keys[54])
         speed = 64;
-    s = sin(shipHeading * PI / 32768.0);
-    c = cos(shipHeading * PI / 32768.0);
+    s = sin(ship.heading * PI / 32768.0);
+    c = cos(ship.heading * PI / 32768.0);
     forwardX = s * 32767.0f;
     forwardZ = c * 32767.0f;
     forwardX = fixMul(forwardX, frameTime);
     forwardZ = fixMul(forwardZ, frameTime);
-    s = sin((shipHeading + 0x4000) * PI / 32768.0);
-    c = cos((shipHeading + 0x4000) * PI / 32768.0);
+    s = sin((ship.heading + 0x4000) * PI / 32768.0);
+    c = cos((ship.heading + 0x4000) * PI / 32768.0);
     rightX = s * 32767.0f;
     rightZ = c * 32767.0f;
     rightX = fixMul(rightX, frameTime);
     rightZ = fixMul(rightZ, frameTime);
     if (keys[72]) {
-        ship.x += forwardX * speed;
-        ship.z += forwardZ * speed;
+        ship.at.x += forwardX * speed;
+        ship.at.z += forwardZ * speed;
     }
     if (keys[80]) {
-        ship.x -= forwardX * speed;
-        ship.z -= forwardZ * speed;
+        ship.at.x -= forwardX * speed;
+        ship.at.z -= forwardZ * speed;
     }
     if (keys[75]) {
-        ship.x -= rightX * speed;
-        ship.z -= rightZ * speed;
+        ship.at.x -= rightX * speed;
+        ship.at.z -= rightZ * speed;
     }
     if (keys[77]) {
-        ship.x += rightX * speed;
-        ship.z += rightZ * speed;
+        ship.at.x += rightX * speed;
+        ship.at.z += rightZ * speed;
     }
     if (keys[79]) {
         if (keys[42]) {
-            shipHeading -= 0x400;
-            shipHeading &= 0xfc00;
+            ship.heading -= 0x400;
+            ship.heading &= 0xfc00;
         } else
-            shipHeading -= fixMul(0x4000, frameTime);
+            ship.heading -= fixMul(0x4000, frameTime);
     }
     if (keys[81]) {
         if (keys[42]) {
-            shipHeading += 0x400;
-            shipHeading &= 0xfc00;
+            ship.heading += 0x400;
+            ship.heading &= 0xfc00;
         } else
-            shipHeading += fixMul(0x4000, frameTime);
+            ship.heading += fixMul(0x4000, frameTime);
     }
     if (keys[71])
-        shipBank -= fixMul(0x4000, frameTime);
+        ship.bank -= fixMul(0x4000, frameTime);
     if (keys[73])
-        shipBank += fixMul(0x4000, frameTime);
+        ship.bank += fixMul(0x4000, frameTime);
     if (keys[66])
-        shipPitch -= fixMul(0x4000, frameTime);
+        ship.pitch -= fixMul(0x4000, frameTime);
     if (keys[63])
-        shipPitch += fixMul(0x4000, frameTime);
+        ship.pitch += fixMul(0x4000, frameTime);
     if (keys[16] && !keys[29])
-        ship.y += fixMul(0x7fff, frameTime) * speed;
+        ship.at.y += fixMul(0x7fff, frameTime) * speed;
     if (keys[30])
-        ship.y -= fixMul(0x7fff, frameTime) * speed;
-    ship.x = ship.x << 4 >> 4;
-    ship.y = ship.y << 4 >> 4;
-    ship.z = ship.z << 4 >> 4;
-    if (shipPitch < -0x3fff)
-        shipPitch = -0x3fff;
-    if (shipPitch > 0x3fff)
-        shipPitch = 0x3fff;
-    shipHeading &= 0xffff;
-    shipBank &= 0xffff;
+        ship.at.y -= fixMul(0x7fff, frameTime) * speed;
+    ship.at.x = ship.at.x << 4 >> 4;
+    ship.at.y = ship.at.y << 4 >> 4;
+    ship.at.z = ship.at.z << 4 >> 4;
+    if (ship.pitch < -0x3fff)
+        ship.pitch = -0x3fff;
+    if (ship.pitch > 0x3fff)
+        ship.pitch = 0x3fff;
+    ship.heading &= 0xffff;
+    ship.bank &= 0xffff;
     if (inTunnel == 1)
         keepShipInTunnel();
     else {
-        y = groundHeight(ship.z, ship.x) + 0x1000;
-        if (y > ship.y)
-            ship.y = y;
+        y = groundHeight(ship.at.z, ship.at.x) + 0x1000;
+        if (y > ship.at.y)
+            ship.at.y = y;
     }
     setShipMatrix();
 }
@@ -292,7 +288,7 @@ void moveShip(void)
         shipFlies = 1 - shipFlies;
     }
     if (!briefing && !developerFlag) {
-        if (keys[12] && !typingMessage) {
+        if (keys[26] && !typingMessage) {
             if (!cockpitMode) {
                 boomZoom -= 0x1000;
                 if (boomZoom < 0xf000)
@@ -303,7 +299,7 @@ void moveShip(void)
             keys[26] = 0;
             resizeWindow();
         }
-        if (keys[13] && !typingMessage) {
+        if (keys[27] && !typingMessage) {
             boomZoom += 0x1000;
             if (boomZoom > 0x10000) {
                 boomZoom = 0x10000;
@@ -337,8 +333,8 @@ void moveShip(void)
         if (chaseView && cockpitMode == 1)
             cockpitMode = 2;
     }
-    if (keys[48] && !netGame) {
-        keys[48] = 0;
+    if (keys[47] && !netGame) {
+        keys[47] = 0;
         chaseView++;
         if (chaseView >= 3)
             chaseView = 0;
@@ -355,6 +351,7 @@ void moveShip(void)
         if (keys[52]) {
             keys[52] = 0;
             viewHeading = 0;
+            viewPitch = 0;
         }
         if (keys[74] || joystickButtons == 15 || hatUp) {
             viewPitch += frameTime / 4;
@@ -377,4 +374,3 @@ void moveShip(void)
         keys[20] = 0;
     }
 }
-

@@ -1,93 +1,39 @@
 #include <windows.h>
 #include "game.h"
 
-/* declared by address */
-extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag, throttle, unreadShip, unreadEnd, levelFinished,
-    finishing, resumeFlag, plainPalette, playerCount, netGame, airKills, totalGreen, totalAir, totalGround,
-    greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor,
-    songAt, songRow, missionCount, missionNumber, saveListX, saveListY,
-    newHighScore, highScoreRank, levelNumber, levelCount, unreadShield;
-void checkHighScore();
-void drawText();
-void loadLevel();
-void loadMod();
-void showOrderInfo();
-int playLevel();
-void drawSoundWave(void);
-int readTimer();
-void drawBigText();
-int bigTextWidth();
-void drawLine();
-int selectMission(void);
-void drawBrightText();
-void loadColorMap();
-void setGameScreen();
-void setMenuScreen();
-void startMusic();
-void stopMusic();
-void waitSecondsOrKey();
-void drawBox();
-void resetWeapons();
-void readStates();
-int textWidth();
-void waitNoKey();
-void playMission();
+extern int unreadShip, unreadEnd, resumeFlag;
+int missionCount, missionNumber, saveListX, saveListY, newHighScore, highScoreRank, unreadShield;
 
-extern char messageText[];
-extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag, gameTime,
-    gameRunning, levelRunning, showSoundFlag, showFrameRate, skyHeight, demoPlaying, playerNumber, tunnelVisits, hasSky;
-typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
-extern LEVEL currentLevel;
-void askClear(void);
-int playLevel();
-int askRetryMission();
-void restoreGame(int quick), saveGame(int quick);
-void clearObjects(), setCamera(), loadExplosionTextures(), lookAround(), processPowerup(), readCheatKeys();
-void moveShip(), resetControls(), drawShip(), addShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), moveWeapons();
-void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), drawMouseCross(), readJoystickButtons(), drawTunnel();
-void briefMission(), finishMission(), sinkToPlayer(), debriefing(), playMissionFilms(), playEndFilm(), typeStory(), typeEndStory();
-void processNet(), addPlayers(), placeNetPlayer();
-/* What a saved game starts with */
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
-void waitIdle(), startTint(int n), drawTint(void), readJoystick(), fillWindow(), askWordsOfWisdom(), showHighScores(), showVictory();
-void toggleFullScreen();
-extern int fullScreen, nextSmall, nextLarge, soundBufferSize, writeStates();
+char messageText[80];
+extern int gameRunning;
 extern HWND window;
-extern unsigned char *soundBuffer, *frameBuffer;
-
-extern char pilotName[], callSign[], missionFile[];
-extern unsigned char colorMap[256];
-extern FILE *saveFile;
-
+FILE *saveFile;
 extern SAVE lastSave;
-typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
-extern SCORE highScores[5];
-extern char missionTitle[40], levelNames[][40];
-char *loadMenuPicture(void);
+extern char missionTitle[40];
+char levelNames[128][40];
 
-extern unsigned char currentPalette[256][3], colorTable[];
-extern char levelNames[][40], debugText[];
+extern char debugText[];
+char lastBriefing[48];
+char missionFiles[16][16], missionTitles[16][80];
+void initQuakes();
+char *missionChoices[16];
 
-extern char lastBriefing[];
-
-extern char keys[128];
-
-extern char missionFiles[16][16], missionTitles[16][80];
-
-extern char wordsOfWisdom[];
-char *difficultyNames[4] = { "Easy", "Normal", "Hard", "Terminal" };
+int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageTime = 0;
 int tintColors[] = { 144, 127, 31 };
 int tintNumber = -1, tintTime = 0;
 
-int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageTime = 0;
+char callSign[40], wordsOfWisdom[30], pilotName[48];
+int levelNumber, levelPlanets[128], levelCount, levelStages[156];
+SCORE highScores[5];
 
 /* Draws the sound that is playing, between three lines */
 void drawSoundWave(void)
 {
-    int m, n, i, y, last, at, step;
-    unsigned char *p;
+    int m, n, y, last, at, step;
 
     if (soundFlag || musicFlag) {
+        int i, k;
+
         at = 0;
         penColor = 56;
         step = (soundBufferSize << 8) / viewWidth;
@@ -96,11 +42,9 @@ void drawSoundWave(void)
         drawLine(0, screenHeight / 2 + 64, screenWidth - 1, screenHeight / 2 + 64);
         penColor = 63;
         for (i = 0; i < viewWidth; i++) {
-            n = at / 256;
-            n &= 0xfffe;
-            p = soundBuffer + n;
-            n = p[0];
-            m = p[1];
+            k = at / 256 & 0xfffe;
+            n = soundBuffer[k];
+            m = soundBuffer[k + 1];
             n -= 128;
             m -= 128;
             y = (m + n) / 4 + screenHeight / 2;
@@ -134,7 +78,7 @@ void drawDebugInfo(int n)
         showFloat(n);
         sprintf(s, "Zoom : %f", 65536.0 / zoom);
         drawText(s, viewRight - 120, viewTop);
-        sprintf(s, "Sector : %d,%d", ship.x / 0x100000, ship.z / 0x100000);
+        sprintf(s, "Sector : %d,%d", ship.at.x / 0x100000, ship.at.z / 0x100000);
         drawText(s, viewLeft, viewTop + 8);
         sprintf(s, "Level : %s", levelNames[levelNumber]);
         drawText(s, viewLeft, viewTop);
@@ -216,9 +160,6 @@ void resetView(void)
     levelFinished = 0;
     finishing = 0;
 }
-
-void screenShot(), showGameOver(), showInstructions(), showLoadingLevel(), checkGoal(), showStatus();
-void drawGround(), addJumpPoint(), initQuakes(), animateTextures(), startDemo(), stopDemo(), runDemo(), checkTunnels();
 
 int playLevel(char *name)
 {
@@ -493,8 +434,6 @@ int playLevel(char *name)
     return 0;
 }
 
-extern int levelPlanets[], levelStages[];
-
 /* The levels of the game, if there is no list of them on the disk */
 void setMissionLevels(void)
 {
@@ -610,10 +549,11 @@ void loadMission(char *name)
 char *loadMenuPicture(void)
 {
     char *p = malloc(64000);
-    int i;
-    FILE *f;
 
     if (p) {
+        int i;
+        FILE *f;
+
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
             fatalError("Missing savesc");
@@ -633,11 +573,8 @@ char *loadMenuPicture(void)
 /* Lets the player choose one of eight saved games: -1 if none */
 int selectSaveSlot(char *title, int canDelete, int first)
 {
-    SAVE slot;
-    char s[80];
     void *picture;
-    int hint, chosen, i, n, x, y, row, key;
-    FILE *f;
+    int chosen, key;
 
     chosen = 0;
     picture = loadMenuPicture();
@@ -645,6 +582,9 @@ int selectSaveSlot(char *title, int canDelete, int first)
     if (first != -1)
         chosen = first;
     do {
+        char s[80];
+        int hint, i, n, x, y, row;
+
         if (picture)
             memcpy(frameBuffer, picture, 64000);
         else
@@ -652,10 +592,10 @@ int selectSaveSlot(char *title, int canDelete, int first)
         x = (screenWidth - screenWidth / 2) / 2;
         x += screenWidth / 8;
         y = (screenHeight - 64) / 2 - 8;
-        row = y;
         n = textWidth(title);
         drawText(title, (screenWidth - n) / 2, y - 32);
         y -= 16;
+        row = y;
         drawText("Name", x - screenWidth / 4, y);
         drawText("Description", x, y);
         drawText("Stage", screenWidth - screenWidth / 4, y);
@@ -667,6 +607,9 @@ int selectSaveSlot(char *title, int canDelete, int first)
         saveListX = x;
         saveListY = row;
         for (i = 0; i < 8; i++) {
+            SAVE slot;
+            FILE *f;
+
             sprintf(s, "save%d.dat", i);
             f = openFile("data", s, "rb");
             if (!f) {
@@ -731,12 +674,9 @@ int selectSaveSlot(char *title, int canDelete, int first)
     return chosen;
 }
 
-int askPilot(), askMission(), writeSave(char *name, SAVE s);
-extern char openFileName[], saveFileName[], *missionChoices[];
-
 int selectMission(void)
 {
-    int count, n, j, i, chosen, key;
+    int count, n, i, chosen;
     char *picture;
     FILE *f, *g;
 
@@ -744,8 +684,8 @@ int selectMission(void)
     waitNoKey();
     f = fopen("mission.ini", "rt");
     if (!f) {
-        count = 1;
         sprintf(missionFile, "cyber.vox");
+        count = 1;
         missionNumber = 0;
         missionCount = 1;
         sprintf(missionFiles[0], "cyber.vox");
@@ -753,10 +693,12 @@ int selectMission(void)
         return 1;
     }
     if (f) {
+        int j;
+
         count = 0;
         fscanf(f, "%d\n", &count);
-        missionNumber = 0;
         missionCount = count;
+        missionNumber = 0;
         if (count < 1)
             fatalError("Bad mission file");
         if (count > 16)
@@ -781,7 +723,7 @@ int selectMission(void)
     }
     chosen = askMission(count, missionChoices);
     if (chosen == -1)
-        key = 27;
+        i = 27;
     if (chosen == -1)
         missionFile[0] = 0;
     else {
@@ -790,7 +732,7 @@ int selectMission(void)
     }
     if (picture)
         free(picture);
-    return key != 27;
+    return i != 27;
 }
 
 void playMission(void)
@@ -912,7 +854,7 @@ int writeSave(char *name, SAVE s)
     if (!f) {
         if (fullScreen)
             toggleFullScreen();
-        MessageBox(window, "Unable to save game.  Disk may be write protected!", "Microsoft Fury3", MB_ICONEXCLAMATION);
+        MessageBox(window, "Unable to save game.  Disk may be write protected!", programName, MB_ICONEXCLAMATION);
         return 0;
     }
     strcpy(s.mission, missionFile);
@@ -927,7 +869,7 @@ int writeSave(char *name, SAVE s)
         remove(name);
         if (fullScreen)
             toggleFullScreen();
-        MessageBox(window, "Unable to write file.  Disk may be full.", "Microsoft Fury3", MB_ICONEXCLAMATION);
+        MessageBox(window, "Unable to write file.  Disk may be full.", programName, MB_ICONEXCLAMATION);
         return 0;
     }
     fclose(f);
@@ -1038,8 +980,6 @@ void drawTint(void)
     }
 }
 
-extern char wordsOfWisdom[30];
-
 void loadScores(void)
 {
     FILE *f = openFile("data", "score.dat", "rb");
@@ -1088,7 +1028,7 @@ void saveScores(void)
     FILE *f = openFile("data", "score.dat", "wb");
 
     if (!f) {
-        MessageBox(window, "Unable to write score file.", "Microsoft Fury3", MB_ICONEXCLAMATION);
+        MessageBox(window, "Unable to write score file.", programName, MB_ICONEXCLAMATION);
         return;
     }
     fwrite(wordsOfWisdom, 1, 30, f);
@@ -1102,9 +1042,9 @@ void checkHighScore(void)
     int i, rank, score;
 
     loadScores();
-    rank = -1;
     newHighScore = 0;
     score = totalAir + totalGround - totalGreen;
+    rank = -1;
     for (i = 0; i < 5; i++)
         if (score > highScores[i].score) {
             rank = i;
@@ -1129,15 +1069,16 @@ void checkHighScore(void)
 /* Lets the player type a line, for 30 seconds */
 void editLineTimed(char *s, int max, int x, int y, char *question)
 {
-    char t[256];
     int n, c, last, now, time;
 
+    time = 0;
     *s = 0;
     waitNoKey();
     last = readTimer();
-    time = 0;
     n = 0;
     for (;;) {
+        char t[256];
+
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
@@ -1180,3 +1121,6 @@ void askClear(void)
     clearAsked = 1;
 }
 
+void tintPicture(void)
+{
+}

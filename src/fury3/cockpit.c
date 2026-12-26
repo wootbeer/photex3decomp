@@ -1,25 +1,11 @@
 #include "game.h"
 
-/* declared by address */
-extern int goalCount, currentGoal, spanCount, statusTime, playerCount, penColor, currentWeapon;
-void loadPalette();
-void drawLine(int x1, int y1, int x2, int y2);
-void drawBox(int x1, int y1, int x2, int y2, int color, int border);
-void drawBrightText(char *s, int x, int y);
-void loadLightTable();
-int textWidth();
-void freeCockpit(void);
-extern char cockpitPicture[], *frameBuffer;
+char cockpitPicture[20480];
+struct { int start, end; } cockpitSpans[200];
+extern char *weaponCodes[];
+char goalCode[80];
 
-extern struct { int start, end; } cockpitSpans[];
-
-extern char keys[128], goalText[], goalCode[], *weaponNames[], *weaponCodes[];
-extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
-extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight, viewBottom,
-    invincibleTime, invisibleTime;
-extern struct { int ammo, guns; } weapons[23];
-extern int levelCount, levelNumber;
-int sectorX();
+int spanCount = 0, statusTime = 0;
 
 /* A bar that goes from one colour to another */
 void drawBar(int x, int y, int n, int color, int to)
@@ -151,13 +137,13 @@ void freeCockpit(void)
 {
 }
 
-void copyCockpit();
-
 void copyCockpit(void)
 {
-    int i, start, n;
+    int i;
 
     for (i = 0; i < spanCount; i++) {
+        int start, n;
+
         start = cockpitSpans[i].start;
         n = cockpitSpans[i].end - start;
         if (n)
@@ -167,10 +153,8 @@ void copyCockpit(void)
 
 void copyCockpitDouble(void)
 {
-    int i;
     char *from;
-    short c;
-    int start;
+    int i, start;
     short *to;
     int n;
 
@@ -181,12 +165,22 @@ void copyCockpitDouble(void)
             from = cockpitPicture + start;
             to = (short *)(frameBuffer + start * 2);
             while (n > 0) {
+                short c;
+
                 c = *from++;
                 *to++ = c + (c << 8);
                 n--;
             }
         }
     }
+}
+
+void copyCockpitScaled(void)
+{
+    if (screenWidth == 320)
+        copyCockpit();
+    else
+        copyCockpitDouble();
 }
 
 /* A text in the middle, with places for a screen of 320 by 200 */
@@ -199,10 +193,6 @@ void drawTextCentered(char *s, int x, int y, int width)
     x += (width - textWidth(s)) / 2;
     drawBrightText(s, x, y);
 }
-
-void copyCockpitScaled();
-
-extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
 
 /* What the cockpit shows: the goal, the place, the weapon, the shield and the speed; the health of the boss;
    the seconds that something found lasts */
@@ -239,8 +229,8 @@ void drawNavCode(void)
         drawTextCentered(goalCode, 82, 2, 111);
         sprintf(s, "%d", goalDistance);
         drawTextCentered(s, 223, 2, 39);
-        x = sectorX(ship.x);
-        z = sectorX(ship.z);
+        x = sectorX(ship.at.x);
+        z = sectorX(ship.at.z);
         if (inTunnel != 1 && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else
@@ -283,7 +273,7 @@ void drawNavCode(void)
     if (goals[currentGoal].kind == 5) {
         int width, length, from, to;
 
-        i = goals[currentGoal].target;
+        i = goals[currentGoal].goal.count;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
         x = viewLeft + 4;
         y = viewBottom - 12;
@@ -325,8 +315,6 @@ void drawNavCode(void)
     }
 }
 
-void askClear();
-
 /* The window of the Backspace key: the weapon and what to do. 5 seconds */
 void showStatus(void)
 {
@@ -354,8 +342,8 @@ void showStatus(void)
                 drawBrightText(s, 24, y);
                 sprintf(s, "Current Objective: %s", goalText, goalCode);
                 drawBrightText(s, 24, y + 8);
-                n = currentGoal + 1;
                 t = "";
+                n = currentGoal + 1;
                 if (n >= goalCount) {
                     t = "New Mission";
                     if (levelNumber >= levelCount - 1)
@@ -386,12 +374,4 @@ void showStatus(void)
             }
         }
     }
-}
-
-void copyCockpitScaled(void)
-{
-    if (screenWidth == 320)
-        copyCockpit();
-    else
-        copyCockpitDouble();
 }

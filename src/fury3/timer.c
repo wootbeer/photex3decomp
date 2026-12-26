@@ -1,7 +1,6 @@
 #include <windows.h>
 #include <mmsystem.h>
-
-void waitIdle(void);
+#include "game.h"
 
 int pressedKey = 0;
 int scanCode;

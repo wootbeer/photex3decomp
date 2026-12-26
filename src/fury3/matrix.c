@@ -1,7 +1,9 @@
-#include <math.h>
-#include "matrix.h"
+#include "game.h"
 
-extern int aspectRatio, screenWidth, zoom, longRangeRadar;
+int cosTable[257], sinTable[257];
+int s00[10], s01[10], s02[10], s10[10], s11[10], s12[10], s20[10], s21[10], s22[10];
+int sViewX[10], sViewY[10], sViewZ[10], sViewA[10], sViewB[10], sViewC[10];
+int matrixDepth = 0;
 
 void initMatrix(void)
 {
@@ -114,50 +116,6 @@ void projectVertex(int i)
     vertices[i].sy = mulDiv(vertices[i].y, scaleY, vertices[i].z) + centerY;
 }
 
-void pushMatrix(void)
-{
-    sViewX[matrixDepth] = viewX;
-    sViewY[matrixDepth] = viewY;
-    sViewZ[matrixDepth] = viewZ;
-    sViewA[matrixDepth] = viewA;
-    sViewB[matrixDepth] = viewB;
-    sViewC[matrixDepth] = viewC;
-    s00[matrixDepth] = m00;
-    s01[matrixDepth] = m01;
-    s02[matrixDepth] = m02;
-    s10[matrixDepth] = m10;
-    s11[matrixDepth] = m11;
-    s12[matrixDepth] = m12;
-    s20[matrixDepth] = m20;
-    s21[matrixDepth] = m21;
-    s22[matrixDepth] = m22;
-    matrixDepth++;
-    if (matrixDepth > 9)
-        fatalError("Matrix unbalance");
-}
-
-void popMatrix(void)
-{
-    matrixDepth--;
-    if (matrixDepth < 0)
-        fatalError("Matrix unbalance2");
-    m00 = s00[matrixDepth];
-    m01 = s01[matrixDepth];
-    m02 = s02[matrixDepth];
-    m10 = s10[matrixDepth];
-    m11 = s11[matrixDepth];
-    m12 = s12[matrixDepth];
-    m20 = s20[matrixDepth];
-    m21 = s21[matrixDepth];
-    m22 = s22[matrixDepth];
-    viewX = sViewX[matrixDepth];
-    viewY = sViewY[matrixDepth];
-    viewZ = sViewZ[matrixDepth];
-    viewA = sViewA[matrixDepth];
-    viewB = sViewB[matrixDepth];
-    viewC = sViewC[matrixDepth];
-}
-
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
 void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
@@ -214,6 +172,101 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
     matrixDepth++;
     if (matrixDepth > 9)
         fatalError("Matrix unbalance");
+}
+
+void pushMatrix(void)
+{
+    sViewX[matrixDepth] = viewX;
+    sViewY[matrixDepth] = viewY;
+    sViewZ[matrixDepth] = viewZ;
+    sViewA[matrixDepth] = viewA;
+    sViewB[matrixDepth] = viewB;
+    sViewC[matrixDepth] = viewC;
+    s00[matrixDepth] = m00;
+    s01[matrixDepth] = m01;
+    s02[matrixDepth] = m02;
+    s10[matrixDepth] = m10;
+    s11[matrixDepth] = m11;
+    s12[matrixDepth] = m12;
+    s20[matrixDepth] = m20;
+    s21[matrixDepth] = m21;
+    s22[matrixDepth] = m22;
+    matrixDepth++;
+    if (matrixDepth > 9)
+        fatalError("Matrix unbalance");
+}
+
+void popMatrix(void)
+{
+    matrixDepth--;
+    if (matrixDepth < 0)
+        fatalError("Matrix unbalance2");
+    m00 = s00[matrixDepth];
+    m01 = s01[matrixDepth];
+    m02 = s02[matrixDepth];
+    m10 = s10[matrixDepth];
+    m11 = s11[matrixDepth];
+    m12 = s12[matrixDepth];
+    m20 = s20[matrixDepth];
+    m21 = s21[matrixDepth];
+    m22 = s22[matrixDepth];
+    viewX = sViewX[matrixDepth];
+    viewY = sViewY[matrixDepth];
+    viewZ = sViewZ[matrixDepth];
+    viewA = sViewA[matrixDepth];
+    viewB = sViewB[matrixDepth];
+    viewC = sViewC[matrixDepth];
+}
+
+int distance(int x1, int y1, int z1, int x2, int y2, int z2)
+{
+    float x = ((x1 << 4) - (x2 << 4)) >> 4;
+    float y = ((y1 << 4) - (y2 << 4)) >> 4;
+    float z = ((z1 << 4) - (z2 << 4)) >> 4;
+
+    return sqrt(x * x + y * y + z * z);
+}
+
+int fixSqrt(int n)
+{
+    int r;
+
+    if (n < 1)
+        fatalError("sqrt out of domain!");
+    r = n / 200 + 2;
+    r = (n / r + r) / 2;
+    r = (n / r + r) / 2;
+    r = (n / r + r) / 2;
+    r = (n / r + r) / 2;
+    r = (n / r + r) / 2;
+    r = (n / r + r) / 2;
+    return r;
+}
+
+VEC unitVector(VEC *p)
+{
+    VEC v;
+    int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
+
+    v.x = mulDiv(p->x, 32767, n) * 2;
+    v.y = mulDiv(p->y, 32767, n) * 2;
+    v.z = mulDiv(p->z, 32767, n) * 2;
+    return v;
+}
+
+VEC unitVectorFloat(VEC *p)
+{
+    VEC v;
+    float x = p->x, y = p->y, z = p->z;
+    float n = sqrt(x * x + y * y + z * z);
+
+    x = x / n * 65535.;
+    y = y / n * 65535.;
+    z = z / n * 65535.;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
 }
 
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
@@ -276,55 +329,4 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     matrixDepth++;
     if (matrixDepth > 9)
         fatalError("Matrix unbalance");
-}
-
-int distance(int x1, int y1, int z1, int x2, int y2, int z2)
-{
-    float x = ((x1 << 4) - (x2 << 4)) >> 4;
-    float y = ((y1 << 4) - (y2 << 4)) >> 4;
-    float z = ((z1 << 4) - (z2 << 4)) >> 4;
-
-    return sqrt(x * x + y * y + z * z);
-}
-
-int fixSqrt(int n)
-{
-    int r;
-
-    if (n < 1)
-        fatalError("sqrt out of domain!");
-    r = n / 200 + 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    return r;
-}
-
-VEC unitVector(VEC *p)
-{
-    VEC v;
-    int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
-
-    v.x = mulDiv(p->x, 32767, n) * 2;
-    v.y = mulDiv(p->y, 32767, n) * 2;
-    v.z = mulDiv(p->z, 32767, n) * 2;
-    return v;
-}
-
-VEC unitVectorFloat(VEC *p)
-{
-    VEC v;
-    float x = p->x, y = p->y, z = p->z;
-    float n = sqrt(x * x + y * y + z * z);
-
-    x = x / n * 65535.;
-    y = y / n * 65535.;
-    z = z / n * 65535.;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    return v;
 }

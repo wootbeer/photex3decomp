@@ -1,11 +1,13 @@
 #include "game.h"
 
-/* declared by address */
-extern int lineCount, polygonCount, lastScanline, edgeCount, firstScanline;
-
 typedef struct { int edge[10]; } SHADOW;
-extern SHADOW edges[];
-extern char *texturePage;
+
+int lastScanline, edgeCount, firstScanline;
+SHADOW edges[16];
+SHADOW *findEdge(int n, SHADOW *not);
+void drawSpan(int y, SHADOW *left, SHADOW *right);
+
+int polygonCount, lineCount;
 
 /* One edge of what is drawn, from its upper end down */
 void addEdge(VERTEX *a, VERTEX *b)
@@ -51,8 +53,6 @@ void addEdge(VERTEX *a, VERTEX *b)
     }
 }
 
-SHADOW *findEdge(int n, SHADOW *not);
-
 SHADOW *findEdge(int n, SHADOW *not)
 {
     int i;
@@ -66,14 +66,12 @@ SHADOW *findEdge(int n, SHADOW *not)
     return 0;
 }
 
-void drawSpan(int y, SHADOW *left, SHADOW *right);
-
 /* Draws a polygon of n corners, line by line between its left and right edges */
 void drawPolygon(VERTEX *v, int n)
 {
-    int i, y, next;
     VERTEX *p;
     SHADOW *l, *r;
+    int i, y, next;
 
     polygonCount++;
     if (!texturePage)

@@ -1,5 +1,15 @@
-/* What Terminal Velocity does here over a network. This version is for one player */
+#include "game.h"
 
+int typingMessage = 0;
+int playerColors[8] = { 223, 48, 80, 31, 127, 140, 175, 156 };
+int chosenShip = 0;
+char *playerModelNames[8] = {
+    "snowftr.bin", "icebrd.bin", "hawk.bin", "gull1.bin", "snowftr.bin", "icebrd.bin", "hawk.bin", "gull1.bin"
+};
+char *netGameNames[4] = { "Normal", "Dogfight", "Team Dogfight", "Base Defender" };
+int playerNumber = 0, playerCount = 1;
+
+/* What Terminal Velocity does here over a network. This version is for one player */
 void initNet(void)
 {
 }
@@ -12,6 +22,10 @@ void processNet(void)
 {
 }
 
+void endOfProcessNet(void)
+{
+}
+
 void addPlayers(void)
 {
 }
@@ -20,7 +34,15 @@ void sendShot(int *p)
 {
 }
 
+void endOfSendShot(void)
+{
+}
+
 void sendPowerUpTaken(int n)
+{
+}
+
+void endOfSendPowerUpTaken(void)
 {
 }
 
@@ -33,6 +55,14 @@ void sendExplosion(void)
 }
 
 void sendEnemyHealth(int a, int b, int c)
+{
+}
+
+void endOfSendEnemyHealth(void)
+{
+}
+
+void emptyNet(void)
 {
 }
 

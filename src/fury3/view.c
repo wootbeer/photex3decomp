@@ -1,38 +1,30 @@
 #include "game.h"
 
-/* declared by address */
-extern int viewDistance, viewPitch, viewHeading, chaseView, inTunnel, lookPitch, lookBank, lookHeading, shipPitch, shipBank, shipHeading, shipForwardX,
-    shipUpY, shipForwardY, shipForwardZ, lightZ, lightY, lightX, cameraBank, cameraHeading, cameraPitch;
-void setCameraMatrix();
-int groundHeight();
-
+extern int lookBank;
 extern struct { int kind, id; char name[16]; } skyTexture;
-
-extern int m00, m01, m02, m10, m11, m12, m20, m21, m22;
-VEC outsideWalls(VEC *), tunnelPush(VEC *, int);
 
 void setCockpitView(void)
 {
-    eyeX = ship.x;
-    eyeY = ship.y;
-    eyeZ = ship.z;
-    cameraPitch = shipPitch;
-    cameraBank = shipBank;
-    cameraHeading = shipHeading;
+    eyeX = ship.at.x;
+    eyeY = ship.at.y;
+    eyeZ = ship.at.z;
+    cameraPitch = ship.pitch;
+    cameraBank = ship.bank;
+    cameraHeading = ship.heading;
 }
 
 /* The camera, viewDistance away from the player */
 void setOutsideView(void)
 {
     int sinUp = fixSin(viewPitch), cosUp = fixCos(viewPitch);
-    int sinTurn = fixSin(shipHeading + viewHeading), cosTurn = fixCos(shipHeading + viewHeading);
+    int sinTurn = fixSin(ship.heading + viewHeading), cosTurn = fixCos(ship.heading + viewHeading);
 
-    eyeX = ship.x - fixMul(fixMul(sinTurn, viewDistance), cosUp);
-    eyeY = ship.y + fixMul(sinUp, viewDistance);
-    eyeZ = ship.z - fixMul(fixMul(cosTurn, viewDistance), cosUp);
+    eyeX = ship.at.x - fixMul(fixMul(sinTurn, viewDistance), cosUp);
+    eyeY = ship.at.y + fixMul(sinUp, viewDistance);
+    eyeZ = ship.at.z - fixMul(fixMul(cosTurn, viewDistance), cosUp);
     cameraPitch = viewPitch;
     cameraBank = 0;
-    cameraHeading = shipHeading + viewHeading;
+    cameraHeading = ship.heading + viewHeading;
 }
 
 /* The camera behind the player, turned as the ship is; in a tunnel it is kept inside the walls */
@@ -40,15 +32,15 @@ void setChaseView(void)
 {
     VEC d, p;
 
-    eyeX = ship.x - fixMul(shipForwardX, viewDistance / 2);
-    eyeY = ship.y - fixMul(shipForwardY, viewDistance / 2) + fixMul(shipUpY, viewDistance / 2);
-    eyeZ = ship.z - fixMul(shipForwardZ, viewDistance / 2);
-    eyeX = ship.x - fixMul(shipForwardX, viewDistance);
-    eyeY = ship.y - fixMul(shipForwardY, viewDistance) + fixMul(shipUpY, viewDistance / 2);
-    eyeZ = ship.z - fixMul(shipForwardZ, viewDistance);
-    cameraPitch = shipPitch;
-    cameraBank = shipBank;
-    cameraHeading = shipHeading;
+    eyeX = ship.at.x - fixMul(ship.m[2], viewDistance / 2);
+    eyeY = ship.at.y - fixMul(ship.m[5], viewDistance / 2) + fixMul(ship.m[4], viewDistance / 2);
+    eyeZ = ship.at.z - fixMul(ship.m[8], viewDistance / 2);
+    eyeX = ship.at.x - fixMul(ship.m[2], viewDistance);
+    eyeY = ship.at.y - fixMul(ship.m[5], viewDistance) + fixMul(ship.m[4], viewDistance / 2);
+    eyeZ = ship.at.z - fixMul(ship.m[8], viewDistance);
+    cameraPitch = ship.pitch;
+    cameraBank = ship.bank;
+    cameraHeading = ship.heading;
     if (inTunnel == 1) {
         p.x = eyeX - 47000;
         p.y = eyeY - 47000;
@@ -84,11 +76,6 @@ void setChaseView(void)
 /* Puts the camera where the chosen view has it */
 void setCamera(void)
 {
-    VEC p;
-    int sinP, cosP, sinB, cosB, sinH, cosH;
-    int r00, r01, r02, r10, r11, r12, r20, r21, r22;
-    int a00, a01, a10, a11, a20, a21;
-
     viewA = lightX;
     viewB = lightY;
     viewC = lightZ;
@@ -112,6 +99,8 @@ void setCamera(void)
     if (inTunnel != 1 && groundHeight(eyeZ, eyeX) + 4096 > eyeY)
         eyeY = groundHeight(eyeZ, eyeX) + 4096;
     if (inTunnel == 1) {
+        VEC p;
+
         p.x = eyeX;
         p.y = eyeY;
         p.z = eyeZ;
@@ -124,6 +113,8 @@ void setCamera(void)
     eyeZ = eyeZ << 4 >> 4;
     setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
     if (chaseView == 0 && (lookPitch || lookHeading)) {
+        int sinP, cosP, sinB, cosB, sinH, cosH, r00, r01, r02, r10, r11, r12, r20, r21, r22, a00, a01, a10, a11, a20, a21;
+
         sinP = fixSin(lookPitch);
         cosP = fixCos(lookPitch);
         sinB = fixSin(0);

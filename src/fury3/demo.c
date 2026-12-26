@@ -1,23 +1,13 @@
 #include "game.h"
-int readScanCode();
-void showMessage(char *s, int time);
-void waitNoKey();
-
-extern char keys[128];
-extern char demoLevel[40];
 
 typedef struct { VEC at; int turn[4]; } PLACE;
 
-void editLine(char *s, int max, int x, int y, char *question);
-void loadDemo();
-void playDemoKeys(int from, int to);
-void recordDemo(void);
-void saveDemo(char *name);
-
-/* declared by address */
-extern int demoRecording, demoPlaying, demoTime, demoLength, demoKeysFrom, demoKeysTo, shipPitch, shipBank, shipHeading, currentWeapon;
 /* What the player did: where the ship was, or a key */
-extern struct { int kind, time; VEC at; int turn[4]; } demoRecords[];
+struct { int kind, time; VEC at; int turn[4]; } demoRecords[1025];
+
+char demoLevel[40];
+
+int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0;
 
 /* Without a name, asks for one */
 void loadDemo(char *name)
@@ -60,7 +50,6 @@ void loadDemo(char *name)
 void saveDemo(char *name)
 {
     char s[80];
-    int i;
     FILE *f;
 
     if (!name) {
@@ -71,6 +60,8 @@ void saveDemo(char *name)
         strcpy(s, name);
     f = openFile("demo", s, "wt");
     if (f) {
+        int i;
+
         fprintf(f, "%d\n", demoLength);
         fprintf(f, "%s\n", demoLevel);
         for (i = 0; i < demoLength; i++) {
@@ -122,12 +113,12 @@ void recordDemo(void)
     demoRecords[demoLength].time = demoTime;
     demoRecords[demoLength].kind = 0;
     p = (PLACE *)&demoRecords[demoLength].at;
-    p->at.x = ship.x;
-    p->at.y = ship.y;
-    p->at.z = ship.z;
-    p->turn[0] = shipPitch;
-    p->turn[1] = shipBank;
-    p->turn[2] = shipHeading;
+    p->at.x = ship.at.x;
+    p->at.y = ship.at.y;
+    p->at.z = ship.at.z;
+    p->turn[0] = ship.pitch;
+    p->turn[1] = ship.bank;
+    p->turn[2] = ship.heading;
     if (currentWeapon == 22)
         p->turn[3] = 1;
     else
@@ -171,8 +162,6 @@ void playDemoKeys(int from, int to)
             keys[demoRecords[i].at.x] = 1;
 }
 
-void setShipMatrix();
-
 /* One moment of a demo: the ship between the place before and the one after it */
 void playDemo(void)
 {
@@ -208,18 +197,18 @@ void playDemo(void)
         from = (PLACE *)&demoRecords[last].at;
         start = demoRecords[last].time;
     }
-    ship.x = from->at.x + mulDiv(to->at.x - from->at.x, demoTime - start, end - start);
-    ship.y = from->at.y + mulDiv(to->at.y - from->at.y, demoTime - start, end - start);
-    ship.z = from->at.z + mulDiv(to->at.z - from->at.z, demoTime - start, end - start);
+    ship.at.x = from->at.x + mulDiv(to->at.x - from->at.x, demoTime - start, end - start);
+    ship.at.y = from->at.y + mulDiv(to->at.y - from->at.y, demoTime - start, end - start);
+    ship.at.z = from->at.z + mulDiv(to->at.z - from->at.z, demoTime - start, end - start);
     turn = ((to->turn[0] << 16) - (from->turn[0] << 16)) >> 16;
-    shipPitch = from->turn[0] + mulDiv(turn, demoTime - start, end - start);
-    shipPitch &= 65535;
+    ship.pitch = from->turn[0] + mulDiv(turn, demoTime - start, end - start);
+    ship.pitch &= 65535;
     turn = ((to->turn[1] << 16) - (from->turn[1] << 16)) >> 16;
-    shipBank = from->turn[1] + mulDiv(turn, demoTime - start, end - start);
-    shipBank &= 65535;
+    ship.bank = from->turn[1] + mulDiv(turn, demoTime - start, end - start);
+    ship.bank &= 65535;
     turn = ((to->turn[2] << 16) - (from->turn[2] << 16)) >> 16;
-    shipHeading = from->turn[2] + mulDiv(turn, demoTime - start, end - start);
-    shipHeading &= 65535;
+    ship.heading = from->turn[2] + mulDiv(turn, demoTime - start, end - start);
+    ship.heading &= 65535;
     setShipMatrix();
     for (i = 0; i < 128; i++)
         keys[i] = 0;

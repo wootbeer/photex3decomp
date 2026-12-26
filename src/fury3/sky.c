@@ -1,29 +1,8 @@
 #include "game.h"
-void popMatrix(void);
-
-/* declared by address */
-extern int inTunnel, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
-int setTexture();
-int setModelPlace();
-void drawLine(int x1, int y1, int x2, int y2);
-int drawFlatFace(int *p);
-int drawShadedFace(int *p);
-void drawObject();
-void sortObjects(void);
-void freeStars(void);
 
 int skyHeight = 0x800000, cloudThickness = 0x20000;
 struct { int kind, id; char name[16]; } skyTexture;
-typedef struct { VEC at; int restOfObject[15]; } OBJECT;
-extern OBJECT objects[];
-
-/* What the functions that draw a face take: its corners are at vertex + v[] */
-typedef struct { int command, count, normalX, normalY, normalZ, distance, v[4]; } FACE;
-typedef struct { int command; VEC at; } CAMERA;
-int worldToView(int n, VEC *p);
-
 VEC stars[2000];
-
 int starTones[2000];
 
 void initStars(void)
@@ -43,10 +22,6 @@ void initStars(void)
 void freeStars(void)
 {
 }
-
-void loadSky(char *name, char *palette);
-
-extern unsigned char currentPalette[256][3];
 
 /* The sky and its colours; "stars.vox" is a black one */
 void loadSky(char *name, char *palette)
@@ -75,12 +50,61 @@ void loadSky(char *name, char *palette)
     }
 }
 
+void drawCloudsAbove(void)
+{
+    FACE face;
+    CAMERA camera;
+    VEC p;
+
+    fillWindow(-1);
+    camera.at.x = 0;
+    camera.at.y = skyHeight;
+    camera.at.z = 0;
+    setModelPlace(&camera);
+    viewX >>= 8;
+    viewY >>= 8;
+    viewZ >>= 8;
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(0, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = 0x1fffff;
+    worldToView(1, &p);
+    p.x = -0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(2, &p);
+    p.x = 0x1fffff;
+    p.y = 0;
+    p.z = -0x1fffff;
+    worldToView(3, &p);
+    vertices[0].texture[0] = 0x3fffffff;
+    vertices[0].texture[1] = 0x3fffffff;
+    vertices[1].texture[0] = 0;
+    vertices[1].texture[1] = 0x3fffffff;
+    vertices[2].texture[0] = 0;
+    vertices[2].texture[1] = 0;
+    vertices[3].texture[0] = 0x3fffffff;
+    vertices[3].texture[1] = 0;
+    face.count = 4;
+    face.normalX = 0;
+    face.normalY = -1;
+    face.normalZ = 0;
+    face.distance = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    face.v[3] = 3;
+    setTexture(&skyTexture);
+    drawSkyFace(&face);
+}
+
 void fillSky(void)
 {
     fillWindow(-1);
 }
-
-int pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ);
 
 /* A sky of one colour, and the ground under it */
 void drawPlainSky(void)
@@ -208,8 +232,8 @@ void drawStars(void)
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    for (i = 0; i < 1000; i++) {
-        p = &stars[i];
+    p = stars;
+    for (i = 0; i < 1000; i++, p++) {
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -229,8 +253,6 @@ void drawStars(void)
     }
 }
 
-void drawSomeStars();
-
 /* The stars, some of them */
 void drawSomeStars(void)
 {
@@ -241,8 +263,8 @@ void drawSomeStars(void)
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    for (i = 0; i < 1000; i++) {
-        p = &stars[i];
+    p = stars;
+    for (i = 0; i < 1000; i++, p++) {
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -274,8 +296,8 @@ void drawAllStars(void)
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    for (i = 0; i < 2000; i++) {
-        p = &stars[i];
+    p = stars;
+    for (i = 0; i < 2000; i++, p++) {
         x = p->x - viewX;
         y = p->y - viewY;
         z = p->z - viewZ;
@@ -297,8 +319,6 @@ void drawAllStars(void)
     viewY = oldY;
     viewZ = oldZ;
 }
-
-int drawCloudFace(int *p);
 
 /* The sky seen from above the clouds */
 void drawCloudsBelow(void)
@@ -425,72 +445,15 @@ void drawCloudsBelow(void)
         drawSomeStars();
 }
 
-void loadCeilingTexture(char *name)
+void drawObjectsAbove(void)
 {
-    ceilingFlag = 1;
-    strcpy(skyTexture.name, name);
-    skyTexture.id = -1;
-    setTexture(&skyTexture);
+    int i;
+
+    sortObjects();
+    for (i = 0; i < objectCount; i++)
+        if (objects[i].at.y > skyHeight)
+            drawObject(objects + i);
 }
-
-void drawCloudsAbove();
-
-int drawSkyFace();
-
-void drawCloudsAbove(void)
-{
-    FACE face;
-    CAMERA camera;
-    VEC p;
-
-    fillWindow(-1);
-    camera.at.x = 0;
-    camera.at.y = skyHeight;
-    camera.at.z = 0;
-    setModelPlace(&camera);
-    viewX >>= 8;
-    viewY >>= 8;
-    viewZ >>= 8;
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = 0x1fffff;
-    worldToView(0, &p);
-    p.x = -0x1fffff;
-    p.y = 0;
-    p.z = 0x1fffff;
-    worldToView(1, &p);
-    p.x = -0x1fffff;
-    p.y = 0;
-    p.z = -0x1fffff;
-    worldToView(2, &p);
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = -0x1fffff;
-    worldToView(3, &p);
-    vertices[0].texture[0] = 0x3fffffff;
-    vertices[0].texture[1] = 0x3fffffff;
-    vertices[1].texture[0] = 0;
-    vertices[1].texture[1] = 0x3fffffff;
-    vertices[2].texture[0] = 0;
-    vertices[2].texture[1] = 0;
-    vertices[3].texture[0] = 0x3fffffff;
-    vertices[3].texture[1] = 0;
-    face.count = 4;
-    face.normalX = 0;
-    face.normalY = -1;
-    face.normalZ = 0;
-    face.distance = 0;
-    face.v[0] = 0;
-    face.v[1] = 1;
-    face.v[2] = 2;
-    face.v[3] = 3;
-    setTexture(&skyTexture);
-    drawSkyFace(&face);
-}
-
-void drawObjectsAbove(void);
-
-void drawObjectsAbove();
 
 void drawSky(void)
 {
@@ -530,16 +493,6 @@ void drawSkyAt(void)
         } else
             drawStars();
     }
-}
-
-void drawObjectsAbove(void)
-{
-    int i;
-
-    sortObjects();
-    for (i = 0; i < objectCount; i++)
-        if (objects[i].at.y > skyHeight)
-            drawObject(objects + i);
 }
 
 /* The same, when the camera is not above the clouds yet */

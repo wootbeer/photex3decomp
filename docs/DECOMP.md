@@ -25,10 +25,13 @@ python decomp/tools/match.py                    # compile src/tv, compare every 
 python decomp/tools/match.py src/tv/weapon.c -v  # one file; -v shows where a function begins to differ
 ```
 
-`python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]` compiles `src/fury3` (for Hellbender `src/hellbender`, then `src/fury3`), and
-`src/tv` for the files that are not there, with Visual C++ 2.2 (in `vc22`: BIN and INCLUDE
+`python decomp/tools/matchwin.py [fury3|furyedit|hellbender] [-v]` compiles `src/fury3` (for Hellbender `src/hellbender`, then `src/fury3`, then
+`src/tv`) with Visual C++ 2.2 (in `vc22`: BIN and INCLUDE
 of its MSVC20; Wine outside Windows; for
-Hellbender Visual C++ 4.1 in `vc41`) and compares the functions and the addresses in them with that program; `--names` adds the names that follow to its `symbols.txt`. `libnames.py` names the library's functions.
+Hellbender Visual C++ 4.1 in `vc41`) and compares the functions and the addresses in them with that program; `--names` adds the names that follow to its `symbols.txt`. `--numbers` counts the functions that are the
+same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why). `libnames.py` names the library's functions.
+
+`python decomp/tools/linkwin.py` links Fury3 with Visual C++ 2.2's linker and compares the whole program with FURY3.EXE.
 
 `python decomp/tools/matchasm.py` assembles `src/*/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.
@@ -46,7 +49,7 @@ ready, and compares the whole program; `docs/LINK.md` has how it was put togethe
 | `src/tv/*.asm` | What was written in assembler; `python decomp/tools/matchasm.py` checks it |
 | `decomp/names.txt` | Why things have the names they have, and how sure that is |
 | `decomp/GAME/functions.txt` | The function map, made by `funcs` |
-| `decomp/tv/objects.txt` | The object files, written by hand |
+| `decomp/tv/objects.txt`, `decomp/fury3/objects.txt` | The object files, written by hand |
 | `decomp/pairs.txt` | The same function in the three games, made by `python decomp/tools/pair.py` |
 | `decomp/furyedit/pairs.txt` | The same function in Fury3 and F!Zone's editor, made by it too |
 | `decomp/tools/res.py` | Reader for menus and dialogs |

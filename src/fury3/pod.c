@@ -2,19 +2,14 @@
 #include <direct.h>
 #include "game.h"
 #undef toupper
-int podFileSize(char *name);
-void mountPod(char *name);
-
-int toupper(int);
-void toggleFullScreen(void);
-
-extern HWND window;
-extern int fullScreen;
 
 typedef struct { char name[32]; int size, offset; } PODFILE;
 typedef struct { char name[80]; int count; char title[80]; PODFILE *files; } VOLUME;
-VOLUME pods[16];
 
+int toupper(int);
+extern HWND window;
+
+VOLUME pods[16];
 int podCount = 0;
 
 /* A volume: files packed together */
@@ -37,8 +32,6 @@ void mountPod(char *name)
     fclose(f);
 }
 
-extern char programName[], startupPodName[], gamePodName[];
-
 void mountPods(void)
 {
     char s[80];
@@ -57,7 +50,7 @@ void mountPods(void)
         }
         fclose(f);
     }
-    chdir("data");
+    mkdir("data");
 }
 
 void unmountPods(void)

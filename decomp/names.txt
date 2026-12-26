@@ -1393,7 +1393,7 @@ fury3 40b370 freeDisplay (sure): DeleteDC, FreeLibrary
 fury3 40b460 openDisplayDib (sure): "DISPDIB.DLL", "DisplayDibWindow"
 fury3 40b530 initApplication (sure): registers, looks for a running game; "Fury3 Requires 6MB"
 fury3 40b85b initInstance (sure): CreateThread, "Unable to create sound thread."
-fury3 40ba90 runProgram (sure): called as WinMain by the run-time library
+fury3 40ba90 WinMain (sure): called as WinMain by the run-time library
 fury3 40bc10 quitWindow (sure): posts WM_CLOSE
 fury3 40bc40 closeSplash (sure): destroys the window of showSplash, then the colour warning
 fury3 40bd70 showOutOfDate (sure): "WARNING: This version is out of date"
@@ -1660,7 +1660,7 @@ furyedit 406f90 freeDisplay (sure): as fury3 40b370: DeleteDC, FreeLibrary
 furyedit 407170 openDisplayDib (sure): as fury3 40b460: "DISPDIB.DLL", "DisplayDibWindow"
 furyedit 407220 initApplication (sure): as fury3 40b530: registers, looks for a running game; "Fury3 Requires 6MB"
 furyedit 407580 initInstance (sure): as fury3 40b85b: CreateThread, "Unable to create sound thread."
-furyedit 4076a0 runProgram (sure): as fury3 40ba90: called as WinMain by the run-time library
+furyedit 4076a0 WinMain (sure): as fury3 40ba90: called as WinMain by the run-time library
 furyedit 4077e0 quitWindow (sure): as fury3 40bc10: posts WM_CLOSE
 furyedit 407810 closeSplash (sure): as fury3 40bc40: destroys the window of showSplash, then the colour warning
 furyedit 407a30 clearDepthRectangle (sure): as fury3 44a470: "Bad z span!"; clears a rectangle of the depth buffer
@@ -1980,5 +1980,5 @@ hellbender 4dea8a CScrollBar::Create (sure): MFC 4.1, registers and creates the 
 fury3 4221c0 playLogoFilms (sure): as tv 2bd00: logo.tvi and depa.tvi, or trilogo.raw with more than one player
 fury3 445df0 freeObjects (likely): empty, next to initObjects, called by endProgram where TV calls initObjects
 fury3 53b8b8 windowChanged (likely): set by handleMessages; who waits for a time then starts it again
-fury3 5328c0 commandFile (likely): runProgram copies the command line there; playMenu starts what it names
+fury3 5328c0 commandFile (likely): WinMain copies the command line there; playMenu starts what it names
 fury3 53dafc planetNames (likely): "%s, Mission %d" for cyber.vox takes a name from it by the level's planet

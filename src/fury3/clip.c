@@ -1,7 +1,50 @@
 #include "game.h"
 
-/* declared by address */
-extern int cornersToClip, clippedCornerCount, rightCorners, bottomCorners, leftCorners;
+extern int cornersToClip, rightCorners, bottomCorners, leftCorners;
+extern VERTEX faceToClip[];
+VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[64];
+
+int clippedCornerCount, cornersToClip, leftCorners, bottomCorners, rightCorners;
+VERTEX clippedFace[32], faceToClip[32];
+
+/* A triangle that goes out of view is cut where its edge meets the border */
+__inline int clipDiv(int a, int b)
+{
+    __asm {
+        mov edx, a
+        mov ebx, b
+        cmp edx, ebx
+        jge over
+        neg ebx
+        cmp edx, ebx
+        jle under
+        neg ebx
+        xor eax, eax
+        sar edx, 1
+        rcr eax, 1
+        idiv ebx
+        jmp done
+    over:
+        mov eax, 7fffffffh
+        jmp done
+    under:
+        neg ebx
+        mov eax, 80000000h
+    done:
+    }
+}
+
+__inline int clipMul(int a, int b)
+{
+    __asm {
+        mov eax, a
+        mov edx, b
+        imul edx
+        adc eax, eax
+        adc edx, edx
+        mov eax, edx
+    }
+}
 
 void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
 {
@@ -52,47 +95,6 @@ void clipTop(VERTEX *a, VERTEX *b, VERTEX *to)
     to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
     to->sx = -1;
 }
-
-/* A triangle that goes out of view is cut where its edge meets the border */
-__inline int clipDiv(int a, int b)
-{
-    __asm {
-        mov edx, a
-        mov ebx, b
-        cmp edx, ebx
-        jge over
-        neg ebx
-        cmp edx, ebx
-        jle under
-        neg ebx
-        xor eax, eax
-        sar edx, 1
-        rcr eax, 1
-        idiv ebx
-        jmp done
-    over:
-        mov eax, 7fffffffh
-        jmp done
-    under:
-        neg ebx
-        mov eax, 80000000h
-    done:
-    }
-}
-
-__inline int clipMul(int a, int b)
-{
-    __asm {
-        mov eax, a
-        mov edx, b
-        imul edx
-        adc eax, eax
-        adc edx, edx
-        mov eax, edx
-    }
-}
-
-extern VERTEX faceToClip[], faceClippedRight[], faceClippedLeft[], faceClippedBottom[], clippedFace[];
 
 void clipFaceRight(void)
 {
@@ -249,10 +251,6 @@ void clipFaceTop(void)
         }
     }
 }
-
-extern VERTEX clippedFace[], faceToClip[];
-void drawPolygon();
-void clampCorners(void);
 
 void clampCorners(void)
 {

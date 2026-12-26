@@ -1,12 +1,10 @@
 #include "game.h"
-extern int physicalMemory;
-int setModelPlace();
-void freeSound();
 
-/* declared by address */
-extern int nextSound, soundCount;
+int nextSound;
 
-extern struct { char name[20]; int rate, size; void *data; } sounds[16];
+struct { char name[20]; int rate, size; void *data; } sounds[16];
+
+int soundCount = 8;
 
 int findSound(char *name)
 {
@@ -21,14 +19,14 @@ int findSound(char *name)
 /* The number of a sound, loaded if it is not there yet. Only the last ones are kept */
 int loadSound(char *name)
 {
-    int n;
+    int i, n;
+    FILE *f;
+
     struct { char wave[8]; int size; } head;
-    int i;
     struct { int id, size; } riff, data;
 #pragma pack(1)
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[10]; } format;
 #pragma pack()
-    FILE *f;
 
     n = findSound(name);
     if (n != -1)
@@ -121,8 +119,6 @@ void freeSound(void *data)
             voices[i].used = 0;
     free(data);
 }
-
-typedef struct { int command; VEC at; } CAMERA;
 
 /* Plays a sound that comes from a place, on one of four channels: louder left or right, in front or behind */
 int playSoundAt(char *name, int channel, VEC *at)
