@@ -4,12 +4,12 @@
 
 /* The music on the CD, played by Windows' MCI */
 
+int cdAudioPlaying = 0;
 int cdOpen = 0, cdPaused = 0;
 int cdStarted = 0;
 extern HWND mainWindow;
 
 MCI_OPEN_PARMS cdParameters;            /* its wDeviceID is cdDevice */
-int cdAudioPlaying = 0;
 
 int openCdAudio(void)
 {

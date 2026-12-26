@@ -6052,6 +6052,7 @@
 501838 iconNames
 501868 weaponIcons
 5018e8 handShown
+5018ec welcomeText
 5018f0 headingShown
 52f788 knobPicture
 52f78c displayScreenHeight

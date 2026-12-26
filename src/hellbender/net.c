@@ -20,9 +20,6 @@ typedef struct { int used; VEC at; int pitch, heading, distance, owner, power, l
 typedef struct { int kind; double m[9]; } TEN;
 
 /* What the net's part of the program sets while a packet comes in */
-extern volatile int receivedLength;
-extern volatile int packetBad;
-extern int *volatile receivedData;
 extern int netState, gamePaused, goalHeading, shieldTime, turnSpeedPitch, turnSpeedBank,
     turnSpeedHeading, gameRunning, resumeFlag, ownId, netFlag;
 extern char levelFileName[];
@@ -67,8 +64,9 @@ char waitingSigns[4] = { '\\', '-', '/', '|' };
 int blipColor = 96, blipStep = 1;
 
 char levelFileName[80], netGameName[32], callsign[28];
-int volatile packetFrom, receivedLength, packetBad;
-int playersWanted, ownId, * volatile receivedData;
+int volatile packetFrom, receivedLength;
+int packetBad;
+int playersWanted, ownId, *volatile receivedData;
 static char lostText[40];
 static int netStarted, lastHeard[8], frameClock;
 

@@ -203,6 +203,10 @@ def complete(here, program):
                     m = re.search(r'(?m)^(?!extern |static )((?:unsigned |struct )?\w+) ((?:[^;(){}]*,)?\s*)(\**%s(?:\[[^\]]*\])*)(?=[,;])' % v, text)
                     assert m, (n, v)
                     last.append((m[1], m[3]))
+            elif kind == 'content' and re.search(r'(?m)^char \*%s = "' % what, text):     # a single text
+                s = bytes(program.exe.read(program.exe.fixups[program.at[what]], 512)).split(b'\0')[0]
+                s = ''.join(chr(c) if 32 <= c < 127 and c not in b'"\\' else '\\%03o' % c for c in s)
+                text = re.sub(r'(?m)^(char \*%s = )"[^"\n]*"' % what, lambda m: m[1] + '"' + s + '"', text)
             else:
                 last.append((what, None) if kind == '=' else (content(program, what, text), None))
         if not last and not own:
