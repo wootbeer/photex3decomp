@@ -1146,8 +1146,8 @@ void copyToBackBuffer(void)
 {
     DDSURFACEDESC description;
     int i;
-    DWORD mask;
-    int red, blue, green;
+    DWORD mask, shift;
+    int red, green, blue;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -1155,14 +1155,17 @@ void copyToBackBuffer(void)
         fatalError("Could not lock back buffer");
     if (!unlockSurface(backBuffer))
         fatalError("Could not unlock back buffer");
-    for (redShiftWide = 0, mask = description.ddpfPixelFormat.dwRBitMask; !(mask & 1); mask >>= 1)
-        redShiftWide++;
+    for (shift = 0, mask = description.ddpfPixelFormat.dwRBitMask; !(mask & 1); mask >>= 1)
+        shift++;
+    redShiftWide = shift;
     redStepWide = 255 / (description.ddpfPixelFormat.dwRBitMask >> redShiftWide);
-    for (greenShiftWide = 0, mask = description.ddpfPixelFormat.dwGBitMask; !(mask & 1); mask >>= 1)
-        greenShiftWide++;
+    for (shift = 0, mask = description.ddpfPixelFormat.dwGBitMask; !(mask & 1); mask >>= 1)
+        shift++;
+    greenShiftWide = shift;
     greenStepWide = 255 / (description.ddpfPixelFormat.dwGBitMask >> greenShiftWide);
-    for (blueShiftWide = 0, mask = description.ddpfPixelFormat.dwBBitMask; !(mask & 1); mask >>= 1)
-        blueShiftWide++;
+    for (shift = 0, mask = description.ddpfPixelFormat.dwBBitMask; !(mask & 1); mask >>= 1)
+        shift++;
+    blueShiftWide = shift;
     blueStepWide = 255 / (description.ddpfPixelFormat.dwBBitMask >> blueShiftWide);
     for (i = 0; i < 256; i++) {
         red = (unsigned)currentPalette[i][0] / redStepWide;
