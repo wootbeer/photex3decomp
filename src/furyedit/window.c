@@ -27,6 +27,7 @@ HCURSOR arrowCursor, busyCursor;
 HICON icon;
 struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
 void *frameBits;
+char fury3Directory[256];
 FARPROC winGRecommendDIBFormat;
 static int windowHeight, windowWidth, unusedWindow1, unusedWindow6;
 static HANDLE process;

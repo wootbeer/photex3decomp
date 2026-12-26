@@ -12,7 +12,6 @@ typedef struct { char name[32]; int size, offset; } PODENTRY;
 int podNameCount;
 char podNames[POD_NAMES][32];
 PODENTRY podEntries[POD_NAMES];
-char listedLevel[40];
 FILE *podList;
 
 /* What the game needs without any level */

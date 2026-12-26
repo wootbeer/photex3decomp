@@ -18,12 +18,12 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
-- Without fillers, of the 852 functions of the source **429** have the same code (92,364 bytes), 426 with all addresses. From Fury3's
+- Without fillers, of the 852 functions of the source **427** have the same code (91,134 bytes), 424 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **500**
-  (118,024 bytes), 498 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **499**
+  (121,485 bytes), 498 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
-- Of the 658 functions in C that the program has, 578 are the same with all addresses at one start number or more. The other 80
+- Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
   differ in registers and order only, or their wording isn't found: see the end.
 
 Two things make it easier than FURY3.EXE:
@@ -215,10 +215,47 @@ Other lists
   for Asteroid, Purple Ring, Boss W6, Boss W7, Boss W8, Enemy Missile, Dead-On Missile, Viper, Bion Fury Missile, F3,
   Turbo Thrust.
 
+The link
+--------
+`MASM_DIR=... python decomp/tools/linkwin.py furyedit [-v]` links the editor with LINK 2.55 (`/subsystem:windows /incremental:no`)
+and compares it with FURYEDIT.EXE:
+
+| | Ours | |
+|---|---|---|
+| `.bss` | the same | all 355 variables that both name are at their place |
+| `.data` | the same size | all 332 variables at their place; three runs of strings (1,705 bytes) are in another order |
+| `.text` | 304 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
+| `.rdata` | 32 bytes shorter | constants, in the order of the functions that use them first |
+| `.idata` | the same size | the same 152 functions; inside a DLL the order is another |
+| `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |
+| `.reloc` | shorter | follows the code |
+
+As for Fury3 the tool puts variables in the program's order (26 files), since our names don't give it, and takes the small font from
+the program. For the 18 functions that Fury3's unused functions call and the editor's source lacks it makes empty ones; none
+of them gets into the program.
+
+What the places showed, all corrected in the source:
+
+- Arrays: `textureList` has 3,072 names, `levelStages` 128, `pilotName` and `selectedModel` 40 bytes, `faceClippedBottom` 32 corners
+  as in Terminal Velocity (Fury3's file says 64), `dataDirectory` 256. `editX`, `editY`, `editZ` are three ints.
+- `explosionPicture1` and `2` are one array of two: a pointer, an int and the name, 32 bytes each. Each name then has 24 bytes, so
+  nothing overflows. Fury3 has the same bytes; its file still says otherwise. Terminal Velocity's two names are 24 bytes apart, as in
+  its GROUNDTEXTURE (likely).
+- The menu still has the variables and lists of Fury3's dialogs for the keys; nothing uses them.
+- At first the editor makes room for 128 small textures, and `svgaFlag` and the finer textures are on.
+- `spawnEnemies` does without the message if there is nothing to copy.
+- Unused, `unused...`: 17,016 bytes of static variables in menu.c or a file behind it, 13 masks in ground.c, 40 bytes in nav.c, and single ints.
+  Which file has the 17,016 bytes is not known.
+
+The strings of a function stand in `.data` from its last to its first. So `buildTextureList` has its good case first, and the last case of
+`enemyEditor` is '0'. The three runs that differ: "Click on :" and two more stand where a function before `editEnemies` would have used them first,
+and "Smoothing (0-255): " likewise before `makeFractalGround`, so there was probably a function that nothing calls; "Level not found!" in
+`editLevel` is unexplained.
+
 What is open
 ------------
 Sixteen of the editor's own functions are right at no start number: `pickOnMap` (the registers of its frame), `tunnelSegmentEditor`,
 `textureGround`, `makeCityBlock`, `enemyEditor`, `editEnemies`, `editPowerUps`, `texturePlacementEditor`, `buildCustomPod`,
 `buildCustomPodDialog`, `createLevelFiles`, `createTunnelShape`, `drawCurrentTexture`, `drawEnemyPreview`, `smoothGround`,
 `makeFractalGround`: all but the first by less than a tenth of the instructions, in registers and order.
-Of the changed ones: `setCockpitView`, `windowProc`, `initApplication`, `benchmark`, `logicFactory`, `moveShip`, `drawGroundSquare`.
+Of the changed ones: `setCockpitView`, `initApplication`, `benchmark`, `logicFactory`, `moveShip`, `drawGroundSquare`.

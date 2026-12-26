@@ -23,8 +23,8 @@ int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageT
 int tintColors[] = { 144, 127, 31 };
 int tintNumber = -1, tintTime = 0;
 
-char callSign[40], wordsOfWisdom[30], pilotName[48];
-int levelNumber, levelPlanets[128], levelCount, levelStages[156];
+char callSign[40], wordsOfWisdom[30], pilotName[40];
+int levelNumber, levelPlanets[128], levelCount, levelStages[128];
 SCORE highScores[5];
 
 /* Draws the sound that is playing, between three lines */

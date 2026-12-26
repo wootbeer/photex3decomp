@@ -1,6 +1,8 @@
 """Links Fury3 from src/fury3 with the linker of Visual C++ 2.2 and compares the program with FURY3.EXE.
 
-    MASM_DIR=... python decomp/tools/linkwin.py [-v] [KEEP]
+    MASM_DIR=... python decomp/tools/linkwin.py [furyedit] [-v] [KEEP]
+
+furyedit does it for F!Zone's editor, which isn't linked incrementally: see link_editor.
 
 -v lists every function and variable that isn't at its place; KEEP is a folder to leave the program in. Needs what
 matchwin.py and matchasm.py need. The object files are linked in the order of decomp/fury3/objects.txt. The small font
@@ -229,6 +231,9 @@ def addresses(exe, objects):
 
 def main():
     args = sys.argv[1:]
+    if 'furyedit' in args:
+        args.remove('furyedit')
+        return link_editor('-v' in args, [a for a in args if a != '-v'])
     verbose, args = '-v' in args, [a for a in args if a != '-v']
     photex.game = 'fury3'
     program, work = matchwin.Program(), tempfile.mkdtemp()
@@ -310,6 +315,99 @@ def main():
         shutil.rmtree(work)
 
 
+def read_map(path):
+    """[(address, symbol)] of a linker's map"""
+    out = []
+    for line in open(path, encoding='latin1'):
+        m = re.match(r' [0-9a-f]{4}:[0-9a-f]{8} +(\S+) +([0-9a-f]{8}) ', line)
+        if m:
+            out.append((int(m[2], 16), m[1]))
+    return out
+
+
+def link_editor(verbose, keep):
+    """Without a table of jumps and without free room, and functions that nothing calls are left out"""
+    photex.game = 'furyedit'
+    program, work = matchwin.Program(), tempfile.mkdtemp()
+    order = [l.split()[1] for l in open(photex.here('objects.txt')) if l[0] != '#' or l.startswith('# globals ')]
+    order = [n for n in order if n != 'library']
+    try:
+        later, said = set(), ''
+        for folder in reversed(matchwin.FOLDERS[photex.game]):
+            here = os.path.join(work, folder)
+            shutil.copytree(os.path.join(photex.ROOT, 'src', folder), here)
+            for f in later & set(os.listdir(here)):
+                if not f.endswith('.h'):
+                    os.remove(os.path.join(here, f))
+            for n in [n for n in os.listdir(here) if n.endswith('.c') and n[:-2] not in order]:
+                os.remove(os.path.join(here, n))
+            later |= set(os.listdir(here))
+            for f, n in matchwin.start_numbers().items():
+                if os.path.exists(os.path.join(here, f)):
+                    text = open(os.path.join(here, f)).read()
+                    open(os.path.join(here, f), 'w').write(matchwin.declarations(n) + text)
+            if 'font.c' in os.listdir(here):
+                start, end = program.at['smallFont'], program.at['plainPalette']
+                text, line = open(here + '/font.c').read(), 'extern unsigned char smallFont[][48];'
+                assert line in text
+                open(here + '/font.c', 'w').write(text.replace(line, 'unsigned char smallFont[%d][48] = { %s };' % (
+                    (end - start) // 48, ','.join(map(str, program.exe.read(start, end - start))))))
+            if glob.glob(here + '/*.asm'):
+                assemble(here)
+            said += matchwin.compile_all(here)[1]
+            for f in glob.glob(here + '/*.*'):
+                shutil.copy(f, work)
+        missing = [n for n in order if not os.path.exists(os.path.join(work, n + '.obj'))]
+        if missing:
+            sys.exit('not compiled: %s\n%s' % (' '.join(missing), said))
+        turned = [n for n in order if in_order(os.path.join(work, n + '.obj'), program.at)]
+        with open(work + '/EDITOR.RES', 'wb') as f:
+            f.write(res.as_file(program.exe))
+        with open(work + '/LINK.RSP', 'w') as f:
+            f.write('\n'.join([n + '.obj' for n in order] + ['EDITOR.RES', '/nologo', '/subsystem:windows', '/incremental:no',
+                                                             '/map:OURS.MAP', '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
+        said = tool(work, 'LINK', '@LINK.RSP')
+        # what Fury3's functions call that the editor lacks: only for functions that the linker leaves out itself
+        lacking = sorted(set(re.findall(r'unresolved external symbol "_(\w+)"', said)))
+        if lacking:
+            os.mkdir(work + '/lacking')
+            with open(work + '/lacking/lacking.c', 'w') as f:
+                f.write(''.join('int %s() { return 0; }\n' % n for n in lacking))
+            matchwin.compile_all(work + '/lacking')
+            shutil.copy(work + '/lacking/lacking.obj', work)
+            with open(work + '/LINK.RSP', 'a') as f:
+                f.write('lacking.obj\n')
+            said = tool(work, 'LINK', '@LINK.RSP')
+        if not os.path.exists(work + '/OURS.EXE'):
+            sys.exit(said)
+        ours = pe.PE(work + '/OURS.EXE')
+        print('section        ours              FURYEDIT.EXE')
+        a, b = ({s[0]: s[1:3] for s in sections(x)} for x in (work + '/OURS.EXE', photex.exe_path()))
+        for n in b:
+            print('%-8s %s   %6x at %6x%s' % (n, '%6x at %6x' % a[n] if n in a else 'not linked      ', *b[n],
+                                              '   the same' if a.get(n) == b[n] else ''))
+        print('variables put in the program\'s order: %d files (%s)' % (len(turned), ' '.join(turned)))
+        at = {re.sub(r'(@\d+|\$S\d+)$', '', n[1:]): a for a, n in read_map(work + '/OURS.MAP')}
+        used = [n for n in lacking if n in at]
+        print('lacking in the source: %s; in the program: %s' % (' '.join(lacking) or 'nothing', ' '.join(used) or 'none'))
+        for title in ('.text', '.bss', '.data'):
+            lo, hi = b_range(photex.exe_path(), title)
+            v = sorted((program.at[n], a, n) for n, a in at.items() if lo <= program.at.get(n, 0) < hi)
+            print('%s: %d of %d names are at their place' % (title, sum(x == y for x, y, _ in v), len(v)))
+            shift = 0
+            for x, y, n in v:
+                if y - x != shift and verbose:
+                    print('   %-24s %x here, %x there: %+d' % (n, y, x, y - x - shift))
+                shift = y - x
+        check_imports(ours, program.exe)
+        check_bytes(ours, program.exe)
+        if keep:
+            shutil.copy(work + '/OURS.EXE', keep[0])
+            shutil.copy(work + '/OURS.MAP', keep[0] + '.map')
+    finally:
+        shutil.rmtree(work)
+
+
 def check_jumps(ours, theirs, our_names, their_names):
     """The table of jumps at the start of the code: as many, and each to the same function?"""
     a, b = (list(thunks(p).values()) for p in (ours, theirs))
@@ -322,8 +420,8 @@ def check_jumps(ours, theirs, our_names, their_names):
 def check_imports(ours, theirs):
     a, b = (list(p.imports.values()) for p in (ours, theirs))
     order = sum(x == y for x, y in zip(a, b))
-    print('imports: %d, %d in FURY3.EXE; %s; %d are at the same place in the list' % (
-        len(a), len(b), 'the same functions' if sorted(a) == sorted(b) else 'not the same: ' + ' '.join(
+    print('imports: %d, %d in %s; %s; %d are at the same place in the list' % (
+        len(a), len(b), os.path.basename(photex.exe_path()).upper(), 'the same functions' if sorted(a) == sorted(b) else 'not the same: ' + ' '.join(
             sorted((collections.Counter(a) - collections.Counter(b)) + (collections.Counter(b) - collections.Counter(a)))), order))
 
 
@@ -337,8 +435,8 @@ def check_bytes(ours, theirs):
         stamps = [i for i in different if n == '.rsrc' and in_directory(theirs, i)]
         print('  %-7s %6d bytes, %d different%s' % (n, len(b), len(different) - len(stamps),
                                                     '; not counted: %d in the directories\' times' % len(stamps) if stamps else ''))
-    print('  %d bytes of these are the resources, taken from your FURY3.EXE and not made from the source' % len(
-        theirs.sections['.rsrc'][1]))
+    print('  %d bytes of these are the resources, taken from your %s and not made from the source' % (
+        len(theirs.sections['.rsrc'][1]), os.path.basename(photex.exe_path()).upper()))
 
 
 def in_directory(exe, place):

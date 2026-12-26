@@ -2,19 +2,19 @@
 # which most of its functions are the same. The original had other headers, so other symbols came before; which
 # ones isn't known. Any of the numbers at the end of the line does as well.
 briefing     0    0 of  17,   0 at 0; the same at all
-clip        34   14 of  14,  12 at 0; the same at 34
+clip       248   13 of  14,   8 at 0; the same at 248
 cockmdl      0    2 of   5,   2 at 0; the same at all
 cockpit     83    5 of  12,   1 at 0; the same at 83-84 117-119 151-152
 control      0    0 of   4,   0 at 0; the same at all
 demo         0    0 of   9,   0 at 0; the same at all
-editor       8   36 of  62,  27 at 0; the same at 8 40-41
-enemy       12   49 of  76,  41 at 0; the same at 12 64 235
-filemgr    158   11 of  15,   9 at 0; the same at 158
+editor       5   35 of  62,  24 at 0; the same at 5
+enemy        8   48 of  76,  45 at 0; the same at 8 10 62 68 129 137 199 233
+filemgr     18   10 of  15,   6 at 0; the same at 18 155
 font        72   20 of  42,  14 at 0; the same at 72 199
 fractal      4    2 of   4,   1 at 0; the same at 4 21 38 55 72 90 107 124 141 158 160 175 177 192 194 209 211 226 228
-game         1    8 of  32,   7 at 0; the same at 1-2 4-16 21-25 30-33 35-36 38-50 53 55-57 62-67 69-71 73-88 94-105 107-121 126-136 138-139 141-153 158-170 172-173 175-185 190 192-204 206-207 210-217 222-225 227-239 241 244-249 254-255
+game        32    9 of  32,   8 at 0; the same at 32-33 50 66-67 83-85 100-102 117-119 135-136 152-153 169-170 187 203-204 220-222 238 255
 globals      0    0 of   1,   0 at 0; the same at all
-ground      51   16 of  27,  15 at 0; the same at 51 87 121
+ground      46   16 of  27,  14 at 0; the same at 46 82 116
 ini          0    4 of   4,   4 at 0; the same at all
 initlev      0    0 of   1,   0 at 0; the same at all
 initpow      0    1 of   7,   1 at 0; the same at all
@@ -25,12 +25,12 @@ keyframe     0    0 of   3,   0 at 0; the same at all
 level        1    8 of   8,   7 at 0; the same at 1-10 24-28 33-42 56-60 65-74 88-92 97-106 120-124 129-138 152-156 161-170 184-188 193-202 216-220 225-234 248-252
 main         0    6 of   7,   6 at 0; the same at all
 matrix      13   13 of  16,  10 at 0; the same at 13 65 99 116 133 150 167
-menu       126   39 of  40,  37 at 0; the same at 126
+menu        23   38 of  40,  36 at 0; the same at 23 55 58 87 92 109 119 126 143 151 172 177 183 206 215
 mod         19    9 of  12,   4 at 0; the same at 19 53 87 241
-model       23    7 of   8,   6 at 0; the same at 23 57-58 91-92 125-126 159-160
+model       20    7 of   8,   5 at 0; the same at 20 54-55 88-89 122-123 156-157
 mouse        0    7 of   7,   7 at 0; the same at all
-movie        3    5 of   8,   4 at 0; the same at 3-7 35-39 67-71 99-103 131-135 163-167 195-199 227-231
-nav          0    3 of   9,   3 at 0; the same at 0-5 29-30 34-39 55-57 68-74 87-91 102-108 119-125 136-141 153-159 170-173 186-193 204-205 218-227 251-254
+movie        3    5 of   8,   4 at 0; the same at 3 35 67 99 131 163 195 227
+nav         20    4 of   9,   3 at 0; the same at 20-24 53-56 88 116 148-150 180-184 212-216 244-248
 navtarg     27    9 of  20,   8 at 0; the same at 27-28 59-60 91-92 124 155 188 219-220 251-252
 net          0    8 of  17,   8 at 0; the same at all
 object     175    9 of  12,   7 at 0; the same at 175 209
@@ -44,14 +44,14 @@ shadow     111    3 of   3,   1 at 0; the same at 111
 ship        60   13 of  19,   8 at 0; the same at 60 94
 sky         18    9 of  14,   8 at 0; the same at 18 51-52 85-86 119-120 153-154 187-188 222
 sound        9   12 of  23,   7 at 0; the same at 9-11 17-19 44-45 49-52 78 81-84 113-116 145-148 178-179 232-234 241-242
-state        3    3 of   5,   2 at 0; the same at 3-31 35-63 67-95 99-127 131-159 163-191 195-223 227-255
+state        0    3 of   5,   3 at 0; the same at 0-25 29-57 61-89 93-121 125-153 157-185 189-217 221-249 253-255
 textanim    12    3 of   5,   0 at 0; the same at 12-16 44-51 76-83 108-115 141-147 175-179 204-205 209-211 236-239 243
-texture      5    4 of   7,   3 at 0; the same at 5-11 14-16 31-33 37-45 49-50 66 71-79 83-84 100-101 106-111 117-118 134-135 140-143 151-152 168-170 174-175 185-187 197-199 202-204 219-221 229-233 237-239 254-255
+texture      0    5 of   7,   5 at 0; the same at 0-2 32-36 65-71 99-105 133-138 167-170 201-202 224
 timer        0    8 of  10,   8 at 0; the same at all
 title        0   10 of  28,  10 at 0; the same at 0-2 4-15 17-18 20-32 34 36-49 52-66 69-82 84 86-98 100-101 103-114 116-118 120-130 132-135 137-146 148-152 154-162 164-169 171-178 180-186 188-194 196-203 205-210 212-220 222-226 228-237 239-242 244-247 249-255
 tunnel      76   45 of  61,  41 at 0; the same at 76 109 148-149 161 173 182 205 246
 tunnelnav    0    0 of  10,   0 at 0; the same at all
 video        0    3 of   4,   3 at 0; the same at 0 34-35 51-52 69 86-87 103-104 121 155 172 189 223
-view         9    1 of   4,   0 at 0; the same at 9-16 26-33 43-50 61-67 78-84 87 95-102 104 112-119 121-122 129-136 139 146-153 156 163-171 173 180-185 187-188 197-205 214-222 231-239 249-255
-weapon       8   10 of  41,   8 at 0; the same at 8 42 76 110 144-145 178-179
-window      17   20 of  28,  17 at 0; the same at 17-18 49-50 81-82 114 177 209-210 241-242
+view        84    2 of   4,   0 at 0; the same at 84 101 118 136 153 170
+weapon      18   10 of  41,   8 at 0; the same at 18 70-71 103-105 137-139 171-173 206-208 240-242
+window     142   21 of  28,  19 at 0; the same at 142 209-210

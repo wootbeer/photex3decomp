@@ -16,14 +16,15 @@ extern char fury3Directory[256];
 extern int *powerUpModels[12];
 extern int mouseX, mouseY, mouseQueueStart, mouseQueueEnd, closeLevel;
 
-char missionTitle[40];
+extern char missionTitle[40];
 int textureListCount;
-char selectedModel[80];
-char textureList[4096][16];
+char selectedModel[40];
+char textureList[3072][16];
 char routeMap[256][256];
 unsigned char blockHeights[5][5], blockTextures[5][5];     /* what makeCityBlock makes */
+char listedLevel[40];
 int currentTexture;
-VEC editOffset;
+int editX, editY, editZ;
 
 int currentEnemyType = 0;
 int previewPitch = 0, previewHeading = 0;
@@ -755,9 +756,7 @@ void buildTextureList(void)
     place = 0;
     while (nextPodFile(name, "ART", "RAW", &place)) {
         size = fileSize("art", name);
-        if (size != 4096 && size != 65536)
-            sprintf(s, "Bad file size.");
-        else {
+        if (size == 4096 || size == 65536) {
             strcpy(textureList[textureListCount], name);
             if (!(textureListCount & 15)) {
                 clearFrame();
@@ -770,7 +769,8 @@ void buildTextureList(void)
                 waitIdle();
             }
             textureListCount++;
-        }
+        } else
+            sprintf(s, "Bad file size.");
     }
     find = _findfirst("art\\*.raw", &file);
     if (find != -1) {
@@ -1435,10 +1435,6 @@ void enemyEditor(void)
         if (keyWaiting())
             key = toupper((char)readKey());
         switch (key) {
-        case '0':
-            clearFrame();
-            editLine(t->yellSound, 20, 0, 0, ".WAV file for yell, enter for none: ");
-            break;
         case 'M':
             t->showOnBriefing = 1 - t->showOnBriefing;
             break;
@@ -1505,6 +1501,10 @@ void enemyEditor(void)
         case 'Z':
             clearFrame();
             editLine(t->fireSound, 20, 0, 0, ".WAV file for fire sound, enter for none: ");
+            break;
+        case '0':
+            clearFrame();
+            editLine(t->yellSound, 20, 0, 0, ".WAV file for yell, enter for none: ");
             break;
         }
         if (keys[1]) {
@@ -1673,23 +1673,23 @@ void setEditView(void)
         ship.bank = 0;
         ship.heading = 0;
         ship.at.y = groundHeight(ship.at.z, ship.at.x) + skyHeight / 2;
-        editOffset.x = 0;
-        editOffset.y = 0;
-        editOffset.z = 0;
+        editX = 0;
+        editY = 0;
+        editZ = 0;
     } else if (editView == 1) {
         ship.pitch = 0x2000;
         ship.bank = 0;
-        editOffset.x = fixMul(0x80000, -fixSin(-ship.heading));
-        editOffset.y = -0x80000;
-        editOffset.z = fixMul(0x80000, fixCos(-ship.heading));
-        ship.at.y = groundHeight(ship.at.z - editOffset.z, ship.at.x - editOffset.z) + 0x80000;
+        editX = fixMul(0x80000, -fixSin(-ship.heading));
+        editY = -0x80000;
+        editZ = fixMul(0x80000, fixCos(-ship.heading));
+        ship.at.y = groundHeight(ship.at.z - editZ, ship.at.x - editZ) + 0x80000;
     } else if (editView == 2) {
         ship.pitch = 0x2000;
         ship.bank = 0;
-        editOffset.x = fixMul(0x200000, -fixSin(-ship.heading));
-        editOffset.y = -0x200000;
-        editOffset.z = fixMul(0x200000, fixCos(-ship.heading));
-        ship.at.y = groundHeight(ship.at.z - editOffset.z, ship.at.x - editOffset.z) + 0x200000;
+        editX = fixMul(0x200000, -fixSin(-ship.heading));
+        editY = -0x200000;
+        editZ = fixMul(0x200000, fixCos(-ship.heading));
+        ship.at.y = groundHeight(ship.at.z - editZ, ship.at.x - editZ) + 0x200000;
     }
 }
 
@@ -1741,9 +1741,9 @@ void placeEnemies(void)
             ship.pitch = 0;
             ship.bank = 0;
             ship.heading = 0;
-            editOffset.x = 0;
-            editOffset.y = 0;
-            editOffset.z = enemyTypes[currentEnemyType].hitRadius * 4;
+            editX = 0;
+            editY = 0;
+            editZ = enemyTypes[currentEnemyType].hitRadius * 4;
         }
         clearKeyBuffer();
         setCamera();
@@ -1905,9 +1905,9 @@ void editLevel(void)
             do {
                 value = 0;
                 waitIdle();
-                editOffset.x = 0;
-                editOffset.y = 0;
-                editOffset.z = 0;
+                editX = 0;
+                editY = 0;
+                editZ = 0;
                 markRoute();
                 clearFrame();
                 drawBox(2, 2, 317, 197, 0, shadesLight[6]);
@@ -3703,9 +3703,9 @@ void placePowerUps(void)
             ship.pitch = 0;
             ship.bank = 0;
             ship.heading = 0;
-            editOffset.x = 0;
-            editOffset.y = 0;
-            editOffset.z = size * 2;
+            editX = 0;
+            editY = 0;
+            editZ = size * 2;
         }
         clearKeyBuffer();
         setCamera();
@@ -3935,6 +3935,17 @@ void textureAnimEditor(void)
             if (seconds >= 0.1 && seconds <= 10.0)
                 t->time = seconds * 65536.0f;
             break;
+        case 'N':
+            clearFrame();
+            editLine(s, 1, 0, 0, "Add new record? (Y/N)");
+            if (toupper(s[0]) == 'Y') {
+                n = textureAnimCount;
+                textureAnimCount++;
+                textureAnims[n].count = 0;
+                sprintf(textureAnims[n].name, "NULL.RAW");
+                textureAnims[n].time = 0x4000;
+            }
+            break;
         case 'D':
             clearFrame();
             editLine(s, 1, 0, 0, "Delete Record? (Y/N)");
@@ -3946,17 +3957,6 @@ void textureAnimEditor(void)
                     n = textureAnimCount - 1;
                 if (n < 0)
                     n = 0;
-            }
-            break;
-        case 'N':
-            clearFrame();
-            editLine(s, 1, 0, 0, "Add new record? (Y/N)");
-            if (toupper(s[0]) == 'Y') {
-                n = textureAnimCount;
-                textureAnimCount++;
-                textureAnims[n].count = 0;
-                sprintf(textureAnims[n].name, "NULL.RAW");
-                textureAnims[n].time = 0x4000;
             }
             break;
         case '[':

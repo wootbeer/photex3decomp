@@ -7,7 +7,7 @@ extern HWND window;
 
 HWND movieWindow;
 int movieFullScreen;
-int moviePlaying = 0, movieOpen = 0;
+int moviePlaying = 0, movieOpen = 0, unusedMovie = 0;
 
 int openVideo(void)
 {

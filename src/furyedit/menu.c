@@ -27,8 +27,12 @@ enum { SAVE_DIALOG = 173, NO_BUTTON = 1068 };
 enum { NEW_LEVEL_DIALOG = 174, FRACTAL_RADIO = 1069, COPY_RADIO, FLAT_RADIO };
 enum { PLAY_DIALOG = 185, PODS_DIALOG, SPECIAL_BUTTON = 1071, CUSTOM_BUTTON, ORIGINAL_BUTTON };
 
-char productOwner[256], productCompany[256], productId[256];
-char saveDirectory[256], chosenFileName[256], oldFileName[256], dataDirectory[240];
+static char unusedMenu0[256], saveDirectory[256], productOwner[256], productCompany[256], productId[256];
+static char unusedMenu1[256], unusedMenu2[256], chosenFileName[256], oldFileName[256];
+/* The room of something that the program no longer uses; it is of this file or of one of the next, up to level.c */
+static char unusedMenu4[17016];
+char dataDirectory[256];
+unsigned char *groundHeights, *groundTextures;
 char keyLines[10][40], buttonLines[4][40];
 int oldBufferSize, oldWaveBlocks, oldTextureResolution, oldAirShadow;
 int changedKey, newKey, changedButton, newButton, answer;
@@ -72,7 +76,7 @@ char *keyNames[86] = { "ESC", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", 
     "INS", "DEL", "F11", "F12", 0 };
 char *keyList[10] = { keyLines[0], keyLines[1], keyLines[2], keyLines[3], keyLines[4], keyLines[5], keyLines[6], keyLines[7], keyLines[8],
     keyLines[9] };
-int settingsChanged = 0;
+int settingsChanged = 0, unusedMenu3 = 4;
 char *buttonFunctions[4] = { "Fire", "Turbo Thrust", "Throttle Up", "Throttle Down" };
 int *newButtons[4] = { &newButtonFire, &newButtonWeapon, &newButtonThrottleUp, &newButtonThrottleDown };
 char *buttonNames[9] = { "x", "Button 1", "Button 2", "x", "Button 3", "x", "x", "x", "Button 4" };

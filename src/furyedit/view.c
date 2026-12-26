@@ -6,9 +6,9 @@ extern struct { int kind, id; char name[16]; } skyTexture;
 
 void setCockpitView(void)
 {
-    eyeX = ship.at.x - editOffset.x;
-    eyeY = ship.at.y - editOffset.y;
-    eyeZ = ship.at.z - editOffset.z;
+    eyeX = ship.at.x - editX;
+    eyeY = ship.at.y - editY;
+    eyeZ = ship.at.z - editZ;
     cameraPitch = ship.pitch;
     cameraBank = ship.bank;
     cameraHeading = ship.heading;

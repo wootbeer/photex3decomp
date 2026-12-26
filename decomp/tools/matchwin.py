@@ -32,6 +32,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photex  # noqa: E402
 
 OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/Ox /Ow /Ob2 /Gy /G5 /MT'}
+# Hellbender's files that the options of the others do not fit: in these no function stands inside another one
+FILE_OPTIONS = {'direct3d.c': ['/Ob1'], 'netplay.cpp': ['/Ob1']}
+# For the files in C++: with exceptions, and MFC linked in
+CPLUSPLUS = ['/GX', '/DWIN32', '/D_WINDOWS', '/D_MBCS', '/DNDEBUG']
 # What the linker of Visual C++ 4.1 puts between two functions: nop, mov, lea and add that change nothing
 FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
 # Where the source is; a file in a later folder is taken before one in an earlier folder
@@ -58,6 +62,7 @@ def compile_all(work):
     vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(
         photex.ROOT, 'vc41' if photex.game == 'hellbender' else 'vc22')))
     files = [os.path.basename(f) for f in sorted(glob.glob(work + '/*.c'))]
+    plus = [os.path.basename(f) for f in sorted(glob.glob(work + '/*.cpp'))]
     if os.name == 'nt':
         env, run, vc = dict(os.environ), [], vc_dir
         env['PATH'] = vc_dir + '\\BIN;' + env['PATH']
@@ -66,10 +71,16 @@ def compile_all(work):
         env = {k: os.environ[k] for k in ('HOME', 'PATH', 'WINEPREFIX') if k in os.environ}
         env.update(WINEDEBUG='-all', WINEPATH=vc + '\\BIN')
         run = ['wine']
-    env.update(INCLUDE=vc + '\\INCLUDE')
-    r = subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + files, cwd=work, env=env,
-                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
-    return files, r.stdout.decode('latin1')
+    env.update(INCLUDE=vc + '\\INCLUDE;' + vc + '\\MFC\\INCLUDE')
+    said = ''
+    own = FILE_OPTIONS if photex.game == 'hellbender' else {}
+    groups = [([], [f for f in files if f not in own]), (CPLUSPLUS, [f for f in plus if f not in own])]
+    groups += [(own[f], [f]) for f in files if f in own] + [(CPLUSPLUS + own[f], [f]) for f in plus if f in own]
+    for more, some in groups:
+        if some:
+            said += subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + more + some, cwd=work, env=env,
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300).stdout.decode('latin1')
+    return files + plus, said
 
 
 class Object:
@@ -97,7 +108,7 @@ class Object:
         for name, value, section, kind, storage in self.symbols.values():
             if section > 0 and kind == 0x20:
                 code, relocs = self.sections[section]
-                yield name[1:], code, [
+                yield name[1:] if name[0] == '_' else name, code, [   # a C++ name as the linker has it
                     (at, *self.symbols[k][:3:2], self.symbols[k][1], struct.unpack_from('<i', code, at)[0], t == 0x14)
                     for at, k, t in relocs], section
 
@@ -143,7 +154,7 @@ class Program:
             return None
         out = []
         for at, name, sec, value, add, relative in relocs:
-            if sec < 0:                                    # a number: fs:[0], where the exception handlers hang
+            if sec < 0 or name == '__except_list':         # a number: fs:[0], where the exception handlers hang
                 continue
             v, = struct.unpack_from('<i', self.code, a - self.base + at)
             t = (v + a + at + 4 if relative else v - add) & 0xffffffff
@@ -152,7 +163,7 @@ class Program:
                 out += [] if t == a + value + add else [(name, t, True)]
             elif sec == section:                            # a place in the function itself
                 out += [] if v == a + value + add else [(name, v, True)]
-            elif sec > 0 and not (name.startswith('_') and not name.startswith('__real')):  # a text or a number of the file
+            elif sec > 0 and (name[0] not in '_?' or name.startswith(('__real', '??_C@'))):  # a text or a number of the file
                 have, inner = o.sections[sec]
                 want = have[value + add:]
                 if name.startswith('__real') or sec and name.startswith(('$SG', '??_C@')):
@@ -161,7 +172,7 @@ class Program:
                 else:
                     out.append((name + '?', t, False))
             else:
-                if name not in self.at and (name[1:] in self.at or not (name.startswith('__') or self.library(t))):
+                if name[0] == '_' and name not in self.at and (name[1:] in self.at or not (name.startswith('__') or self.library(t))):
                     name = name[1:]                         # the C library's names are there as the linker sees them
                 known = self.at.get(name)
                 out.append((name, t, known is not None and known != t and self.at.get('_' + name) != t))
@@ -193,7 +204,7 @@ def main():
     p, work, only = Program(), tempfile.mkdtemp(), args
     before = start_numbers()
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
-    twins = set()
+    twins, once = set(), set()
     try:
         # Every folder has its own headers. A file that a later folder has too is taken from there
         files, said, objects, later = [], '', [], set()
@@ -201,19 +212,19 @@ def main():
             here = os.path.join(work, folder)
             os.mkdir(here)
             taken = set()
-            for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.[ch]')):
+            for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.*')):
                 b = os.path.basename(f)
-                if b in later or folder + '/' + b in NOT_TAKEN.get(photex.game, ()):
+                if not b.endswith(('.c', '.h', '.cpp')) or b in later or folder + '/' + b in NOT_TAKEN.get(photex.game, ()):
                     continue
                 if b.endswith('.h') or not only or b in only:
                     shutil.copy(f, here)
-                    if b.endswith('.c') and more + before.get(b, 0):
+                    if b.endswith(('.c', '.cpp')) and more + before.get(b, 0):
                         with open(f) as text, open(os.path.join(here, b), 'w') as out:
                             out.write(declarations(more + before.get(b, 0)) + text.read())
-                if b.endswith('.c'):
+                if b.endswith(('.c', '.cpp')):
                     taken.add(b)
             later |= taken
-            if glob.glob(here + '/*.c'):
+            if glob.glob(here + '/*.c') or glob.glob(here + '/*.cpp'):
                 f, t = compile_all(here)
                 files, said = files + f, said + t
             objects += sorted(glob.glob(here + '/*.obj'))
@@ -221,6 +232,9 @@ def main():
             o, file = Object(open(f, 'rb').read()), os.path.basename(f)[:-4]
             for name, c, relocs, section in o.functions():
                 c = c.rstrip(b'\x90\xcc')
+                if name[0] == '?' and name in once:     # a function of a class's header: the linker keeps one
+                    continue
+                once.add(name)
                 total += 1
                 a, there = p.at.get(name), None
                 if a is not None and p.base <= a < p.base + len(p.code):

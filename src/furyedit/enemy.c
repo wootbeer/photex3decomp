@@ -1,5 +1,5 @@
-/* Fury3's enemy.c. Changed in the editor: modelCorner looks if the model has the corner, and logicFactory does without an
-   enemy to copy */
+/* Fury3's enemy.c. Changed in the editor: modelCorner looks if the model has the corner, and logicFactory and
+   spawnEnemies do without an enemy to copy */
 /* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
@@ -399,7 +399,7 @@ void spawnEnemies(void)
                 break;
             }
         if (!from)
-            fatalError("Unable to find a spawn copycat!");
+            return;
         n = -1;
         for (i = levelEnemyCount; i < enemyCount; i++)
             if (!enemies[i].health) {

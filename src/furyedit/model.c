@@ -3,7 +3,7 @@
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
-static FILE *modelResponse;
+FILE *modelResponse;
 
 void openModelResponse(void)
 {

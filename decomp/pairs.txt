@@ -416,7 +416,7 @@
  2fc40 409180      - drawTextCentered
  2fcb0 4091e0 44e5e0 drawNavCode
  301b0 409960      - showStatus
- 31880 44fd80 454ce0 playMenu
+ 31880 44fd80      - playMenu
  32d10 41c050      - initLevels
  32d20 4425c0 44ba00 readLevel
  33070 4429c0 44bf80 loadLevel
@@ -654,13 +654,9 @@
      - 409b90 46f750 soundThread
      - 409bc0 46f920 beginBusy
      - 409bd0 46f910 endBusy
-     - 409be0 43a2a0 handleMessages
      - 40a200 46f400 createPalette
      - 40a460 46faf0 createFrameBitmap
      - 40a840 46f9c0 toggleFullScreen
-     - 40ab30 43ba10 windowProc
-     - 40b460 438550 openDisplayDib
-     - 40b530 439820 initApplication
      - 40b85b 43a153
      - 40bc10 46fae0 quitWindow
      - 40bda0 4049a0 callFreeEnemyModels
@@ -684,7 +680,6 @@
      - 443330 484590 translateFogTable
      - 443370 4845c0 allocDepthBuffer
      - 445df0 42f4d0 freeObjects
-     - 446eb0 46f2a0 setPressedKey
      - 446ec0 46f2f0 setScanCode
      - 4494f0 487d40 allocSoundBuffers
      - 4495d0 487df0 freeSoundBuffers
@@ -699,12 +694,10 @@
      - 44a270 489520 setSoundBuffers
      - 44acf0 439120 decodeProductId
      - 44afd0 439380 readProductId
-     - 44bbf0 48fb80 soundOptionsDialog
+     - 44b110 48d230 centerDialog
      - 44c280 48d0f0 changeKeyDialog
-     - 44c480 491030 customizeKeyboardDialog
-     - 44d2c0 4905b0 calibrateWindowsJoystick
-     - 44dc80 44db00 askSaveFile
-     - 44fcc0 43b350 playMenuMusic
+     - 44c480 4911fc customizeKeyboardDialog
+     - 44c8e0 48cfd0 changeButtonDialog
      - 450010 49f4b0 openVideo
      - 450030 49f4d0 closeVideo
      - 450050 49f4f0 placeMovie
@@ -714,12 +707,14 @@
      - 40bc40 46ff00 closeSplash
      - 42a020 40f970 readQuakes
      - 442ab0 44c0d0 finishLoadingBar
+     - 446eb0 46f2a0 setPressedKey
      - 4496d0 487ec0 showSoundMessage
      - 449e20 488a00 endOfInitSound
  43852      - 4a099e linePerspective32
  44df7      - 4a246b lineFog32
  4748e      - 4a4d58 lineSky32
  4c880      - 430fc0 readMacro
+ 4cc70      - 430e60 sendToAll
  4ccd0      - 431330 receiveMessage
  4cea0      - 431af0 receiveShot
  4d200      - 432b50 receivePowerUpTaken
@@ -742,4 +737,6 @@
  4f6f0      - 436c60 checkTeams
  4f780      - 436ce0 playTeamDogfight
  4f7d0      - 436db0 joinNetGame
+ 4f800      - 436e50 drawChosenShip
  4e420      - 434bd0 clearPlayers
+ 501f0      - 499f80 checksum

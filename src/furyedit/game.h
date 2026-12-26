@@ -267,7 +267,7 @@ extern char listedLevel[];
 
 /* editor */
 extern int currentTexture, toolCommand, toolMenu, editView;
-extern VEC editOffset;
+extern int editX, editY, editZ;
 extern char routeMap[256][256], *logicNames[], textureList[][16], missionTitle[40], fury3Directory[];
 
 /* input */

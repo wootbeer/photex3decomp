@@ -1836,7 +1836,7 @@ hellbender 4336f0 receiveRidicule (likely): as tv 4daf0: "Remote Ridicule from %
 hellbender 433f30 checkPlayerFlyBys (likely): flyby56.wav ...; called by processNet (string and callers only, code not read)
 hellbender 4340e0 loseContact (sure): "Lost contact with %s" (string and callers only, code not read)
 hellbender 438550 openDisplayDib (sure): "DISPDIB.DLL" (string and callers only, code not read)
-hellbender 439120 decodeProductId (likely): key "LtRrBceHabCT AhlenN" (string and callers only, code not read)
+hellbender 439120 decodeProductId (sure): as in Fury3: takes owner, company and number out of the resource
 hellbender 439eb0 loadWinG (likely): "WING32.DLL", "WinGBitBlt" (string and callers only, code not read)
 hellbender 43a900 startDisplayDib (likely): "Unable to start DisplayDIB Mode!" (string and callers only, code not read)
 hellbender 43b220 drawTitleScreen (likely): "Low on memory..." (string and callers only, code not read)
@@ -2940,7 +2940,9 @@ furyedit 5c35d4 previewPitch sure: turns the enemy shown in the corner
 furyedit 5c35d8 previewHeading sure: turns the enemy shown in the corner
 furyedit 5c35dc newEnemyHealth sure: goes into a placed enemy's health
 furyedit 5c35ec editView sure: 0 from above, 1 from behind, 2 from far behind; F1 changes it
-furyedit 54a29c editOffset likely: what setEditView puts between the place that is edited and the eye
+furyedit 54a29c editX likely: what setEditView puts between the place that is edited and the eye; three ints, not a VEC: the address is no multiple of 8
+furyedit 54a2a0 editY likely: see editX
+furyedit 54a2a4 editZ likely: see editX
 furyedit 5c8cfc mouseQueueEnd likely: moves on with each click; the tools' loops end when it is no longer mouseQueueStart
 furyedit 5c8d00 mouseQueueStart likely: set equal to mouseQueueEnd by clearMouseButtons
 furyedit 5c5b80 closeLevel likely: set by the menu; editLevel then saves the level and ends, as with Escape
@@ -3016,3 +3018,392 @@ furyedit 4253e0 newLevel sure: does the menu item "New Level..."; not newGame, w
 furyedit 43ec80 sendShot sure: empty; addShot calls it, as in Fury3
 furyedit 43eca0 sendExplosion sure: empty; hitShip calls it, as in Fury3
 furyedit 43ecc0 drawPlayerBlips sure: empty; drawRadarBlips calls it, as in Fury3
+furyedit 5930c0 explosionPictures likely: two of 32 bytes, pointer, int and name, by the room and the names' places; Terminal Velocity's GROUNDTEXTURE begins like that
+# Hellbender's C++ part, and its use of DirectDraw, Direct3D and DirectPlay. Names in symbols.txt are the linker's, so C++
+# ones hold the class and the types; what these rest on is said here for all of them together.
+# Classes, sure (their names are in the program): CTRIView, CUIDialog, CUIFormView, CTRIDoc, CTRIStatusBar, CTRIWnd, CPageGame,
+# CPageGraphics, CPageSound, CPageControls, CTRIProperties, CMainFrame.
+# Classes, ours (what they do is sure, by dialog, vtable and base class; the name is not): CTRIApp, CTRIThread, CTRICommandLine,
+# CTRIDocTemplate, CKeyQueue, CDisplayWnd, CAboutDialog, CPicture, CPicturePalette, CCaption, CHellbenderApp, CHellCommandLine,
+# CUIPictureButton, CUIText, CUIEdit, CUIComboBox, CUIListBox, CUIShapedButton, CUISwitch, CUIRadioButton, CUICheckBox, CUIPicture,
+# CUIShapedPicture, CUIFilm, CShipButton, C...Dialog.
+# Functions of classes: On..., and those that replace one of MFC's, are sure: message maps and vtables give message and place.
+# The others are ours by what they do (likely). v and a number: the place in the vtable; empty, or not understood.
+hellbender 4010e0 addMissileFlame (sure): its code: the flame of that kind, called where the ship or a missile flies
+hellbender 4011b0 addHitSparks (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 401240 addSparks (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 401460 addMissileBall (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 401590 addTwoColorBall (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 4017d0 addBall (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 4019f0 addHitBallAt (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 401a70 addHitBall (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 401c90 drawBurst (sure): its code: goes through all bursts
+hellbender 401ed0 moveBursts (sure): its code: goes through all bursts
+hellbender 401fb0 moveSparks (sure): its code: goes through all bursts
+hellbender 4020d0 clearBursts (sure): its code: goes through all bursts
+hellbender 4020f0 countSparks (sure): its code: goes through all bursts
+hellbender 402120 forgetAdapter (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402160 findDirect3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402220 closeDirect3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4022b0 startDirectDraw (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402570 stopDirectDraw (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402680 hasDirect3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402720 releaseScreen (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4027d0 lockBack (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402840 lockSurface (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402870 unlockBack (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4028d0 unlockSurface (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402900 releaseTextures3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4029a0 chooseAdapter (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402a80 endFrame3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402ac0 startDirect3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402e40 chooseDevice (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 402f80 makeDevice (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403190 chooseTextureFormat (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403200 makeTextures3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403470 setFirstStates (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4038b0 useTexture3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403cb0 copyTexels (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403d20 reloadTexture3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403e60 startColors3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403ec0 endColors3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 403ef0 drawFace3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 404380 clearBack (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 404440 fillBack (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4044e0 setFog3D (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 404520 nothing3D (sure): empty but for its answer
+hellbender 404530 setScreenPalette (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 4047e0 setScreenColors (sure): its code: what it calls of DirectDraw or Direct3D
+hellbender 426290 flipFrame3D (sure): its code: flipFrame, with an answer
+hellbender 4262b0 callNothing3D (sure): empty but for its answer
+hellbender 430d00 netStart (likely): its code: around a use of the net
+hellbender 430d20 netEnd (likely): its code: around a use of the net
+hellbender 430d50 readOwnPacket1 (sure): its code: reads what this machine itself has sent
+hellbender 430d90 readOwnPacket (sure): its code: reads what this machine itself has sent
+hellbender 430e60 sendToAll (sure): its code: sends
+hellbender 433380 sendOwnPlayer (sure): its code: sends
+hellbender 4390e0 resetWindow (sure): its code
+hellbender 44b9e0 replayMusic (sure): its code: calls startMusic when the CD track is over (MM_MCINOTIFY)
+hellbender 45ba90 playStartFilm (sure): its code
+hellbender 46f3d0 brightened (sure): its code: the color with the three brightnesses
+hellbender 46f750 soundThread (sure): as fury3 409b90: feeds the sound every 50 ms until the program ends
+hellbender 46f9a0 setDisplay (sure): its code
+hellbender 46fdb0 deleteFrame (sure): its code
+hellbender 46ff10 showCursorAgain (sure): its code
+hellbender 46ff50 makeFrame (sure): its code
+hellbender 470180 typedKey (sure): its code: a key code to the letter typed
+hellbender 470310 startTiming (sure): its code
+hellbender 470750 updateTime (sure): its code
+hellbender 470780 showFilmLow (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
+hellbender 470830 showFilmDirect (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
+hellbender 470980 displayDibProc (sure): its code
+hellbender 470ae0 readRegistryText (sure): its code
+hellbender 48a7f0 addFlash (likely): its code: a burst of sparks of this form; missiles and hits call it
+hellbender 48cb90 setDefaultKeys (sure): its code: the Controls dialogs call it
+hellbender 48cd90 setDefaultButtons (sure): its code: the Controls dialogs call it
+hellbender 48ced0 readNames (sure): its code: reads the names from the string table
+hellbender 48cfb0 changeSetting (sure): its code: the Controls dialogs call it
+hellbender 48cfd0 changeButtonDialog (sure): its code: the Controls dialogs call it
+hellbender 48d230 centerDialog (sure): its code
+hellbender 48d300 rangeDialog (sure): its code: the Controls dialogs call it
+hellbender 48d420 throttleMinDialog (sure): its code: the Controls dialogs call it
+hellbender 48d4f0 throttleMaxDialog (sure): its code: the Controls dialogs call it
+hellbender 48d5c0 getKeyName (sure): its code: the Controls dialogs call it
+hellbender 490d70 writeButtonLines (sure): its code: the Controls dialogs call it
+hellbender 491430 writeKeyLines (sure): its code: the Controls dialogs call it
+hellbender 491af0 angleOfVector (likely): its code; angles are floats from -PI to PI
+hellbender 491b60 limitTo (likely): its code; angles are floats from -PI to PI
+hellbender 491c10 normalizeAngle (likely): its code; angles are floats from -PI to PI
+hellbender 491c80 normalizeAngles (likely): its code; angles are floats from -PI to PI
+hellbender 491df0 vectorToInt (sure): its code
+hellbender 491e40 vectorToFloats (sure): its code
+hellbender 491e90 fixToFloat (sure): its code
+hellbender 491eb0 moveBy (sure): its code
+hellbender 491ec0 lag (sure): its own error text: "invalid K in lag"
+hellbender 491f10 moveVectorBy (sure): its code
+hellbender 491f70 angleBetween (likely): its code; angles are floats from -PI to PI
+hellbender 491f90 angleDifference (likely): its code; angles are floats from -PI to PI
+hellbender 4920d0 uprightEnemy (sure): its code
+hellbender 492120 vectorBetween (sure): its code
+hellbender 492190 turnTowards (sure): its code
+hellbender 492280 clearSpeed (guess): its code: sets three fields of an enemy to 0
+hellbender 4922a0 aimAhead (sure): its code: aims where the player will be when the shot arrives
+hellbender 4924b0 fliesAsPlayer (sure): its code: heading and pitch both within 30 degrees
+hellbender 492750 playerSees (sure): its code: 1 within 30 (the enemy: 15) degrees ahead, 2 ahead, -2 behind
+hellbender 492940 enemySees (sure): its code: 1 within 30 (the enemy: 15) degrees ahead, 2 ahead, -2 behind
+hellbender 492b20 unusedAngles (sure): empty
+hellbender 499f80 checksum (sure): its code
+hellbender 49afd0 startNet (sure): its code: what it calls of DirectPlay
+hellbender 49b050 stopNet (sure): its code: what it calls of DirectPlay
+hellbender 49b080 startService (sure): its code: what it calls of DirectPlay
+hellbender 49b0b0 leaveNet (sure): its code: what it calls of DirectPlay
+hellbender 49b100 findPlayer (sure): its code: what it calls of DirectPlay
+hellbender 49b7a0 createOwnPlayer (sure): its code: what it calls of DirectPlay
+hellbender 49b7d0 addNetPlayer (sure): its code: what it calls of DirectPlay
+hellbender 49b870 addService (sure): its code: what it calls of DirectPlay
+hellbender 49b910 addSession (sure): its code: what it calls of DirectPlay
+hellbender 49b990 startNamedService (sure): its code: what it calls of DirectPlay
+hellbender 49ba70 joinLobby (sure): its code: what it calls of DirectPlay
+hellbender 49c690 isInNetGame (sure): its code: what it calls of DirectPlay
+hellbender 49fc70 copyTall (sure): its code
+hellbender 49fd88 showFilmTall (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
+hellbender 500210 nextBurst (sure): its code: goes through all bursts
+hellbender 500218 screenWidth3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 50021c screenHeight3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500220 screenBits (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500230 directDraw (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500234 frontBuffer (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500238 backBuffer (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 50023c screenPalette (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500240 noGuid (sure): a GUID of zeros
+hellbender 500250 lacking (likely): its code: set when the card lacks it
+hellbender 500254 fogRed (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500258 fogGreen (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 50025c fogBlue (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500260 cornersUsed (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 500264 maskOn (sure): its code: a state that is on
+hellbender 500268 flatOn (sure): its code: a state that is on
+hellbender 50026c fogOn (sure): its code: a state that is on
+hellbender 500270 lastTexture (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 500274 textureWrap (likely): its code: set when the card lacks it
+hellbender 500278 direct3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 50027c device (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500280 viewport (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500284 loadTexture3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500288 commandBuffer (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 50028c loadSurface (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 500290 softwareDevice (likely): its code: set when the card lacks it
+hellbender 500294 newTriangles (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 500298 loadDirectly (likely): its code: set when the card lacks it
+hellbender 50029c backBufferLocked (sure): its code: a state that is on
+hellbender 5002a0 frameLocked (sure): its code: a state that is on
+hellbender 5002a4 textureOn (sure): its code: a state that is on
+hellbender 5002a8 alphaTextures (sure): its code: a state that is on
+hellbender 5002ac texture3D (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 5002b0 nextTexture3D (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 5002b4 textureCount3D (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 5002b8 noFog (likely): its code: set when the card lacks it
+hellbender 5002bc noFogTold (likely): its code: set when the card lacks it
+hellbender 503bd8 inNetGame (sure): its code: is in a net game
+hellbender 503c04 shipTaken (sure): the dialogs show it
+hellbender 503c08 shipNames (sure): the dialogs show it
+hellbender 503c70 listedPlayers (sure): the dialogs show it
+hellbender 503c74 playerAdded (likely): its code
+hellbender 504530 openDialogs (sure): its code: counts the dialogs that are open
+hellbender 5045a0 joiningGame (likely): its code: 1 while a player joins, 0 while the host gathers them
+hellbender 5045a4 shipX (sure): its code: the ship that turns in the dialog
+hellbender 5045a8 shipY (sure): its code: the ship that turns in the dialog
+hellbender 5045ac shipZ (sure): its code: the ship that turns in the dialog
+hellbender 5045b0 shipPitch (sure): its code: the ship that turns in the dialog
+hellbender 5045b4 shipBank (sure): its code: the ship that turns in the dialog
+hellbender 5045b8 shipHeading (sure): its code: the ship that turns in the dialog
+hellbender 5045bc turnsUp (sure): its code: the button held turns or moves that ship so
+hellbender 5045c0 turnsDown (sure): its code: the button held turns or moves that ship so
+hellbender 5045c4 turnsLeft (sure): its code: the button held turns or moves that ship so
+hellbender 5045c8 turnsRight (sure): its code: the button held turns or moves that ship so
+hellbender 5045cc banksLeft (sure): its code: the button held turns or moves that ship so
+hellbender 5045d0 banksRight (sure): its code: the button held turns or moves that ship so
+hellbender 5045d4 zoomsOut (sure): its code: the button held turns or moves that ship so
+hellbender 5045d8 zoomsIn (sure): its code: the button held turns or moves that ship so
+hellbender 5045dc shipTurns (sure): its code: the ship that turns in the dialog
+hellbender 5045e0 drawingShip (sure): its code: the ship that turns in the dialog
+hellbender 5045e4 chosenLevel (sure): the dialogs show it
+hellbender 50c408 gameGuid (sure): the GUID it gives to DirectPlay
+hellbender 50d734 oldDisplayProc (sure): its code: EnumDisplaySettings and SetWindowLong fill it
+hellbender 50d744 checkedColors (sure): its code
+hellbender 50d748 viewStretched (sure): its code
+hellbender 50d750 appActive (sure): wParam of WM_ACTIVATEAPP
+hellbender 50d75c keysChanged (sure): its code
+hellbender 50d764 displayDevices (sure): its code: EnumDisplaySettings and SetWindowLong fill it
+hellbender 50d768 usedDirect3D (sure): its code
+hellbender 50d76c wideScreen (sure): its code
+hellbender 50d770 sizesView (sure): its code
+hellbender 50d77c titleShown (sure): its code: the title picture is on the screen
+hellbender 50d784 lobbyKind (likely): its code
+hellbender 50d788 formShown (sure): its code
+hellbender 50d790 desktopWidth (sure): its code
+hellbender 50d794 displayMode (sure): its code: EnumDisplaySettings and SetWindowLong fill it
+hellbender 50d798 wasWindow (sure): its code
+hellbender 50d7a4 soundThreadHandle (sure): as in Fury3: what CreateThread gives for it
+hellbender 50d7ac palette (sure): what CreatePalette gives
+hellbender 50d7bc winG (sure): the handle of WING32.DLL
+hellbender 50dfe0 formColors (likely): its code: the colors of the forms
+hellbender 50dfe4 viewWindow (sure): its code
+hellbender 511550 buttonLines (sure): the Controls page: the chosen line and its texts
+hellbender 511570 keyLines (sure): the Controls page: the chosen line and its texts
+hellbender 511640 newButtonKeys (sure): the Controls page works on a copy of the keys and buttons
+hellbender 511660 newKeys (sure): the Controls page's copy of the key
+hellbender 511730 bufferSizeNames (sure): the Options dialog's lists
+hellbender 511770 bufferCountNames (sure): the Options dialog's lists
+hellbender 5121cc serviceCount (sure): its code: what it calls of DirectPlay
+hellbender 5121d0 sessionCount (sure): its code: what it calls of DirectPlay
+hellbender 5121d4 joinedGame (sure): its code: what it calls of DirectPlay
+hellbender 5121d8 stopSearch (likely): its code
+hellbender 5121dc quietErrors (likely): its code
+hellbender 5121e0 netState (likely): its code
+hellbender 5121e4 hosting (sure): its code: what it calls of DirectPlay
+hellbender 512630 attractMode (sure): its code
+hellbender 5126fc freePageFile (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 512738 fromTitle (sure): its code
+hellbender 512740 saveAfterGame (sure): its code
+hellbender 5129e8 brightRed (sure): its code: the color with the three brightnesses
+hellbender 5129ec brightGreen (sure): its code: the color with the three brightnesses
+hellbender 5129f0 brightBlue (sure): its code: the color with the three brightnesses
+hellbender 516b10 redStepWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 516b14 cornerCommand (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 516b18 blueStepWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 516b1c redShift (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 516b20 adapterName (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 516c20 messageText (likely): its code: a text for a message is put together there
+hellbender 517420 executeData (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 517450 greenShiftWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 517454 blueShiftWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 517458 textureHandles (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 518458 adapterId (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 518468 alphaBits (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51846c blueStep (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 518470 nextCorner (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 518478 deviceDescription (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 518524 nextCommand (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51852c textureNames3D (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51d528 commandBytes (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51d530 textures3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51e530 deviceId (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51e540 firstCommand (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51e548 ownRows (sure): its code: where the pixels of a texture are made
+hellbender 51ecc8 greenStep (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51eccc cornerData (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51ecd0 adapterText (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51edd0 maxCorners (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51edd8 textureFormat (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51ee44 redStep (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51ee48 blueShift (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51ee50 textureSurfaces (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51fe50 frontDescription (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51febc redShiftWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51fec0 instructionBytes (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51fec4 triangleCommand (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51fec8 commandStart (sure): its code: counts or remembers what the commands for Direct3D hold
+hellbender 51fecc greenShift (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51fed0 textureBits (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51fed4 greenStepWide (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 51fed8 texels (sure): its code: where the pixels of a texture are made
+hellbender 53b970 productOwner (sure): from the registry: the product's owner
+hellbender 53ba70 productCompany (sure): from the registry: the product's owner
+hellbender 53bb70 productId (sure): from the registry: the product's owner
+hellbender 53bc70 squares (sure): its code
+hellbender 53c478 shipSteps (sure): its code: the ship that turns in the dialog
+hellbender 53c47c endPacket1 (likely): its code: two packets that end the game
+hellbender 53c484 endPacket2 (likely): its code: two packets that end the game
+hellbender 53c490 chatText (sure): the dialogs show it
+hellbender 53c590 playerTexts (sure): the dialogs show it
+hellbender 53c6d8 netLevelName (sure): the dialogs show it
+hellbender 53c700 levelFiles (sure): the dialogs show it
+hellbender 5785f8 sizedHeight (sure): its code
+hellbender 5785fc sizedWidth (sure): its code
+hellbender 578600 netAddress (sure): the dialogs show it
+hellbender 578704 viewWidth (sure): its code
+hellbender 578714 unusedSetting1 (likely): set to 0 with the resolution, never read otherwise but as a width and height for Smacker
+hellbender 578718 unusedSetting2 (likely): set to 0 with the resolution, never read otherwise but as a width and height for Smacker
+hellbender 578b3c winGCreateDC (sure): GetProcAddress gets this name
+hellbender 578f40 arrowCursor (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 578f48 newDownKey (sure): the Controls page's copy of the key
+hellbender 579050 winGRecommendDIBFormat (sure): GetProcAddress gets this name
+hellbender 579660 previousDirectory (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 579764 mainWindow (sure): its code
+hellbender 579778 winGCreateBitmap (sure): GetProcAddress gets this name
+hellbender 579780 viewHeight (sure): its code
+hellbender 579888 resumeFileName (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 579988 newRollRightKey (sure): the Controls page's copy of the key
+hellbender 579990 windowTitle (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 5799b0 newFireKey (sure): the Controls page's copy of the key
+hellbender 579ab8 resolution (sure): its code
+hellbender 579ac0 programDirectory (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 579fc0 instance (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
+hellbender 579fc4 newRightKey (sure): the Controls page's copy of the key
+hellbender 57a400 filmBits (sure): its code
+hellbender 57a404 hadSound (sure): musicFlag or soundFlag as it was before the pause
+hellbender 57a408 winGStretchBlt (sure): GetProcAddress gets this name
+hellbender 57a40c newRollLeftKey (sure): the Controls page's copy of the key
+hellbender 57a414 newThrottleUpKey (sure): the Controls page's copy of the key
+hellbender 57a418 answerGiven (sure): the Controls page: the chosen line and its texts
+hellbender 57a428 winGBitBlt (sure): GetProcAddress gets this name
+hellbender 57a42c musicWasStarted (sure): musicFlag or soundFlag as it was before the pause
+hellbender 57a53c newLeftKey (sure): the Controls page's copy of the key
+hellbender 57a540 newWeaponKey (sure): the Controls page's copy of the key
+hellbender 57a648 newUpKey (sure): the Controls page's copy of the key
+hellbender 57a64c hadMusic (sure): musicFlag or soundFlag as it was before the pause
+hellbender 57a650 newThrottleDownKey (sure): the Controls page's copy of the key
+hellbender 590930 missionLine (sure): the Missions page
+hellbender 590980 newKeyDOM (sure): the Controls page's copy of the key
+hellbender 590984 newKeyViperMissile (sure): the Controls page's copy of the key
+hellbender 590988 newKeyMultiTaunt1 (sure): the Controls page's copy of the key
+hellbender 59098c newKeyMultiTaunt3 (sure): the Controls page's copy of the key
+hellbender 590990 newKeyMultiTaunt2 (sure): the Controls page's copy of the key
+hellbender 590994 newKeyMultiTaunt5 (sure): the Controls page's copy of the key
+hellbender 5909b8 newKeyMultiTaunt4 (sure): the Controls page's copy of the key
+hellbender 5909bc newKeyMultiTaunt7 (sure): the Controls page's copy of the key
+hellbender 5909c0 newKeyMultiTaunt6 (sure): the Controls page's copy of the key
+hellbender 5909c4 newKeyEndGame (sure): the Controls page's copy of the key
+hellbender 5909c8 chosenKey (sure): the Controls page: the chosen line and its texts
+hellbender 5909cc newKeySelectPrevWeapon (sure): the Controls page's copy of the key
+hellbender 5909d0 buttonNameText (sure): the Controls page: the chosen line and its texts
+hellbender 590ab4 newKeyNavChoose (sure): the Controls page's copy of the key
+hellbender 590ab8 buttonLineText (sure): the Controls page: the chosen line and its texts
+hellbender 590bf8 newKeyRFL20 (sure): the Controls page's copy of the key
+hellbender 590bfc newKeyClusterMissile (sure): the Controls page's copy of the key
+hellbender 590c00 newKeySKL (sure): the Controls page's copy of the key
+hellbender 590c08 newKeyViewBack (sure): the Controls page's copy of the key
+hellbender 590c0c newKeyMap (sure): the Controls page's copy of the key
+hellbender 590c10 keyFunctionText (sure): the Controls page: the chosen line and its texts
+hellbender 591410 newKeyChangeViews (sure): the Controls page's copy of the key
+hellbender 591418 newButtons (sure): the Controls page works on a copy of the keys and buttons
+hellbender 591438 newKeyDispersionCannon (sure): the Controls page's copy of the key
+hellbender 59143c newKeyViewRight (sure): the Controls page's copy of the key
+hellbender 591444 newKeyCockpitLabel (sure): the Controls page's copy of the key
+hellbender 591448 chosenJoystick (sure): the Controls page: the chosen line and its texts
+hellbender 59144c newFunction (sure): the Controls page: the chosen line and its texts
+hellbender 591518 newKeyCloak (sure): the Controls page's copy of the key
+hellbender 59151c newKeyGuidedMIRV (sure): the Controls page's copy of the key
+hellbender 591520 newKeyTransferWeapon (sure): the Controls page's copy of the key
+hellbender 591524 newKeyMIRVMissile (sure): the Controls page's copy of the key
+hellbender 591528 newKeyCrosshair (sure): the Controls page's copy of the key
+hellbender 59152c newKeySelectNextWeapon (sure): the Controls page's copy of the key
+hellbender 591534 newKeyCruiseMissile (sure): the Controls page's copy of the key
+hellbender 591538 newKeyMapZoomIn (sure): the Controls page's copy of the key
+hellbender 591740 keyLineText (sure): the Controls page: the chosen line and its texts
+hellbender 591f38 newKeyBeacon (sure): the Controls page's copy of the key
+hellbender 591f3c newKeyNaviComp (sure): the Controls page's copy of the key
+hellbender 591f40 newKeyHeadlight (sure): the Controls page's copy of the key
+hellbender 591f48 keyNameText (sure): the Controls page: the chosen line and its texts
+hellbender 592748 newKeyMine (sure): the Controls page's copy of the key
+hellbender 59274c newKeyMapZoomOut (sure): the Controls page's copy of the key
+hellbender 592750 newKeyTransferShields (sure): the Controls page's copy of the key
+hellbender 592754 newKeyMissileLock (sure): the Controls page's copy of the key
+hellbender 592758 newKeyMultiTalk (sure): the Controls page's copy of the key
+hellbender 592760 newKeyInstrument (sure): the Controls page's copy of the key
+hellbender 592768 buttonNames (sure): the Controls page: the chosen line and its texts
+hellbender 59278c chosenButton (sure): the Controls page: the chosen line and its texts
+hellbender 592790 keyFunctionNames (sure): the Controls page: the chosen line and its texts
+hellbender 592860 missionText (sure): the Missions page
+hellbender 592c60 newKeyViewLeft (sure): the Controls page's copy of the key
+hellbender 592c64 newKeyVulcanCannon (sure): the Controls page's copy of the key
+hellbender 592c68 newKeyViewForward (sure): the Controls page's copy of the key
+hellbender 592e30 netErrorText (sure): its code: what it calls of DirectPlay
+hellbender 592e80 session (sure): its code: what it calls of DirectPlay
+hellbender 592f00 sessions (sure): its code: what it calls of DirectPlay
+hellbender 593e80 sentPacket (sure): its code: sends
+hellbender 594680 netEvent (sure): its code: what it calls of DirectPlay
+hellbender 594688 services (sure): its code: what it calls of DirectPlay
+hellbender 64fa10 wideColorsMapped (sure): its code: from the masks of the surface: how far to shift, how much is one step
+hellbender 6674c0 levelFileName (sure): the dialogs show it
+hellbender 667920 netGameName (sure): the dialogs show it
+hellbender 667998 ownId (sure): the dialogs show it
+hellbender 667b30 packetSender (sure): its code: the packet read last
+hellbender 667b34 packetSize (sure): its code: the packet read last
+hellbender 667b38 packetBad (sure): its code: the packet read last
+hellbender 667b3c packet (sure): its code: the packet read last
+hellbender 667ee0 playersWanted (sure): its code: the number of players the host waits for
+hellbender 667ef0 playerIds (sure): the dialogs show it
+hellbender 7b3550 bursts (sure): its code: goes through all bursts
+hellbender 439380 readProductId (sure): Fury3's readProductId, but the resource is in the program itself; the start has it in place too

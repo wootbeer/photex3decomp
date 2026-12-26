@@ -14,6 +14,9 @@ int tunnelSquareCount, groundTextureCount;
 VEC tunnelSquares[10];
 unsigned char groundColors[256], *groundTextures;
 
+int unusedGround1 = 0, unusedGround2 = 0;
+/* the lowest n bits */
+int unusedMasks[13] = { 0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095 };
 int atTunnel = 0;
 
 /* The lists of textures and lights of the ground: under 1 MB if there is room */

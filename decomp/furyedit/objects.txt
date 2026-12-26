@@ -31,8 +31,8 @@
 427a30 navtarg   5c6568  522e10  Fury3        proven
 429230 initpow   -       -       Fury3        guessed: one empty function, by Fury3
 429240 pod       5c6600  522390  own + Fury3  proven
+# globals   5c6734  50e3d8  Fury3        proven: between pod and keyframe; no functions left
 4299c0 keyframe  5c68e8  -       Fury3        proven
-#      globals   5c6734  50e3d8  Fury3        proven: between pod and keyframe; no functions left
 42a2d0 mod       5c6938  505740  Fury3        proven
 42bda0 texture   5c6ec0  500b00  Fury3        proven
 42c550 state     -       5008f4  Fury3        proven

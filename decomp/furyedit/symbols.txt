@@ -1023,8 +1023,6 @@
 52370c groundHeights
 52c290 skyTexture
 5922b4 missileModel
-5930c8 explosionPicture1
-5930e8 explosionPicture2
 5931a0 missiles
 5934e0 fireballModel
 5934f0 weapons
@@ -1472,7 +1470,9 @@
 5c35d8 previewHeading
 5c35dc newEnemyHealth
 5c35ec editView
-54a29c editOffset
+54a29c editX
+54a2a0 editY
+54a2a4 editZ
 5c8cfc mouseQueueEnd
 5c8d00 mouseQueueStart
 5c5b80 closeLevel
@@ -1552,3 +1552,84 @@
 5c5980 planetNames
 5c0af8 systemPalette
 5c8c98 playerNumber
+4d5d10 groundColors # by its place in the linked program (linkwin.py)
+523448 newDownKey # by its place in the linked program (linkwin.py)
+52344c newButtonThrottleDown # by its place in the linked program (linkwin.py)
+523450 newUpKey # by its place in the linked program (linkwin.py)
+523454 newRollLeftKey # by its place in the linked program (linkwin.py)
+523458 newFireKey # by its place in the linked program (linkwin.py)
+52345c newButtonWeapon # by its place in the linked program (linkwin.py)
+523460 newRollRightKey # by its place in the linked program (linkwin.py)
+523464 newButtonFire # by its place in the linked program (linkwin.py)
+523468 newThrotDown # by its place in the linked program (linkwin.py)
+52346c newLeftKey # by its place in the linked program (linkwin.py)
+523470 keyLines # by its place in the linked program (linkwin.py)
+523704 newThrotUp # by its place in the linked program (linkwin.py)
+523708 newRightKey # by its place in the linked program (linkwin.py)
+523710 newWeaponKey # by its place in the linked program (linkwin.py)
+523820 newButtonThrottleUp # by its place in the linked program (linkwin.py)
+523830 buttonLines # by its place in the linked program (linkwin.py)
+5b07b0 enemyTypeList # by its place in the linked program (linkwin.py)
+5c164c unusedMovie # by its place in the linked program (linkwin.py)
+5c5b40 keyOrder # by its place in the linked program (linkwin.py)
+5c5b90 bufferSizes # by its place in the linked program (linkwin.py)
+5c5bd0 bufferCounts # by its place in the linked program (linkwin.py)
+5c5bf0 volumes # by its place in the linked program (linkwin.py)
+5c5c00 formats # by its place in the linked program (linkwin.py)
+5c5c10 shadowDetails # by its place in the linked program (linkwin.py)
+5c5c20 imageQualities # by its place in the linked program (linkwin.py)
+5c5c28 textureDetails # by its place in the linked program (linkwin.py)
+5c5c30 debrisAmounts # by its place in the linked program (linkwin.py)
+5c5c40 keyFunctions # by its place in the linked program (linkwin.py)
+5c5c68 newKeys # by its place in the linked program (linkwin.py)
+5c5c90 keyNames # by its place in the linked program (linkwin.py)
+5c5de8 keyList # by its place in the linked program (linkwin.py)
+5c5e10 settingsChanged # by its place in the linked program (linkwin.py)
+5c5e14 unusedMenu3 # by its place in the linked program (linkwin.py)
+5c5e18 buttonFunctions # by its place in the linked program (linkwin.py)
+5c5e28 newButtons # by its place in the linked program (linkwin.py)
+5c5e38 buttonNames # by its place in the linked program (linkwin.py)
+5c5e60 buttonList # by its place in the linked program (linkwin.py)
+5c5e70 controls # by its place in the linked program (linkwin.py)
+5c5e80 difficulties # by its place in the linked program (linkwin.py)
+5c64c0 gameSpeed # by its place in the linked program (linkwin.py)
+5c64c4 saveSlot # by its place in the linked program (linkwin.py)
+5c64cc unusedGame # by its place in the linked program (linkwin.py)
+5c64d8 tintColors # by its place in the linked program (linkwin.py)
+5c6578 triangleX # by its place in the linked program (linkwin.py)
+5c6588 triangleY # by its place in the linked program (linkwin.py)
+5c6750 unusedView # by its place in the linked program (linkwin.py)
+5c6768 unreadShip # by its place in the linked program (linkwin.py)
+5c6770 mouseFound # by its place in the linked program (linkwin.py)
+5c6794 unreadEnd # by its place in the linked program (linkwin.py)
+5c6798 levelFinished # by its place in the linked program (linkwin.py)
+5c67b4 unusedEditor # by its place in the linked program (linkwin.py)
+5c67c0 lookBank # by its place in the linked program (linkwin.py)
+5c67cc clearColor # by its place in the linked program (linkwin.py)
+5c6804 windowsFlag # by its place in the linked program (linkwin.py)
+5c6878 resumeFlag # by its place in the linked program (linkwin.py)
+5c687c gameRunning # by its place in the linked program (linkwin.py)
+5c6890 unusedCheat # by its place in the linked program (linkwin.py)
+5c6898 showSoundFlag # by its place in the linked program (linkwin.py)
+5c68a0 showFrameRate # by its place in the linked program (linkwin.py)
+5c68c4 mouseSenseX # by its place in the linked program (linkwin.py)
+5c68c8 mouseSenseY # by its place in the linked program (linkwin.py)
+5c6ee0 unusedTexture # by its place in the linked program (linkwin.py)
+5c6ff4 unusedShip # by its place in the linked program (linkwin.py)
+5c7398 cheatLength # by its place in the linked program (linkwin.py)
+5c73a0 cheatCodes # by its place in the linked program (linkwin.py)
+5c8c40 playerColors # by its place in the linked program (linkwin.py)
+5c8c60 chosenShip # by its place in the linked program (linkwin.py)
+5c8c68 playerModelNames # by its place in the linked program (linkwin.py)
+5c8c88 netGameNames # by its place in the linked program (linkwin.py)
+5c8d04 mouseEventX # by its place in the linked program (linkwin.py)
+5c8d08 mouseEventY # by its place in the linked program (linkwin.py)
+5c8d0c mouseEventButtons # by its place in the linked program (linkwin.py)
+5c8d10 mouseEventMoveX # by its place in the linked program (linkwin.py)
+5c8d14 mouseEventMoveY # by its place in the linked program (linkwin.py)
+5930c0 explosionPictures # names at +8 and +40
+5c6fc0 unusedStateFlag # by its place
+5c7520 unusedGround1 # by its place
+5c7524 unusedGround2 # by its place
+5c7528 unusedMasks # by its place and its values
+5c75b8 unusedNav # by its place

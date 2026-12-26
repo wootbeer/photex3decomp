@@ -7,7 +7,8 @@
 # where functions without data stand at the border. "guessed": only texts, or nothing, and the division of the other games.
 # 512550-512760 are the settings and flags that every file uses: a file of their own at the end, without functions, as
 # "globals" in Fury3. .bss (commons) was not looked at.
-401000 direct3d                             500210  proven: the first file
+401000 sparks                               500210  proven: the first file
+402120 direct3d                             500218  proven: nextBurst before it is of the sparks. Without /Ob2 (/Ob1): small functions stay calls
 404990 enemy                                500748  proven
 40de50 control                              500d60  proven
 40ee30 clip                                 -       guessed: as in the other games; no data
@@ -20,7 +21,8 @@
 4210d0 logic                                501b70  guessed: the variable's first user is 4248f0; the functions before it have no data of their own
 425070 joyconf                              5020a8  guessed: as in the other games
 425cc0 textanim                             5021ec  guessed: as in the other games
-4262d0 pcx                                  502270  guessed: the Direct3D switches 426260-4262b0 stand before it
+4261b0 switch3d                             -       likely: the Direct3D switches; no data
+4262d0 pcx                                  502270  guessed
 4264e0 powerup                              502288  proven
 427280 collide                              502880  proven
 429e30 matrix                               5029d4  proven
@@ -30,24 +32,29 @@
 430cf0 net                                  503bc8  proven
 437270 keyframe                             504234  guessed: as in the other games
 437b20 shadow                               504280  proven
-4383b0 (view, C++)                          5042c0  proven: several files up to 44b4b0: window, dialogs, MFC's CTRIView; not divided yet
+4383b0 triview                              5042c0  proven: CTRIView
+4393e0 app                                  -       likely: CKeyQueue and CTRIApp
+43d800 ui                                   504538  likely: CUIDialog, CUIFormView and the controls
+446420 doctempl                             -       likely: CTRIDocTemplate
+4466d0 netdlg                               -       likely: the dialogs before a game, most of them for the net
 44b4b0 cdaudio                              504e90  guessed: MCI commands; C or C++ is not known
 44ba00 level                                504ea8  guessed: as in the other games
 44cc00 demo                                 505140  guessed: as in the other games
-44d4f6 (file dialogs, C++)                  505270  guessed
+44d4a0 doc                                  505270  proven: CTRIDoc
 44de90 cockpit                              5052d0  proven
 44f6f0 sky                                  5055d8  proven
 4516f0 mod                                  505648  proven
 453e10 speech                               505bf0  guessed: 505bec before it is a variable of mod
 454910 mouse                                -       guessed: as in the other games; no data
-454980 (menus, C++)                         50c408  guessed
+454980 hellapp                              50c408  proven: CHellbenderApp; the only variable is DirectPlay's GUID of the game
 456470 render3d                             50c438  proven
 459cf0 briefing                             50c58c  guessed: after render3d in Terminal Velocity too
+45bcb0 caption                              -       likely: CCaption
 45bde0 joyapi                               50c8d4  proven
 45c0f0 spans                                50c8f8  guessed: fills polygons without a texture; new in Hellbender
 45c790 podlist                              50c920  guessed: two functions; may belong to spans or tunnel
 45c890 tunnel                               50c93c  guessed: as in the other games
-46278f (dialog, C++)                        50cbe0  guessed
+462740 childwnd                             50cbe0  proven: CTRIStatusBar and CTRIWnd
 463170 path                                 50cc40  guessed: as in the other games
 4631f0 ship                                 50cc60  proven
 465cd0 skyshadow                            50cccc  guessed: pictures of shadows; may be the end of ship
@@ -66,12 +73,15 @@
 487d40 sound                                51103c  proven
 489600 texture                              5112c8  proven
 48a620 light                                511388  proven
-48ced0 (missions, keys and joystick, C++)   5114f8  proven: several files up to 492750, their data lies in 5114f8-511b74
-492750 steering                             511b80  proven: enemy logic, the later kinds; 511c50 and after it texts for drawEnemyLogicName
+48cb90 options                              5114f8  proven: the pages of the options and the dialogs for a key and the joystick
+491af0 angles                               -       likely: floats for the enemies' logic; 492b30 has texts, 511c50, so 492750 is not a border
+492f20 steering                             511d50  guessed: enemy logic, the later kinds; its first text is "Out of it 1!"
 499f50 title                                511d98  proven
-49afd0 dplay                                5121cc  proven: DirectPlay
+49afd0 netplay                              5121cc  proven: DirectPlay, without inlining (/Ob1)
+49bad0 dplay                                -       likely: its three dialogs; here the small functions are inlined, so it is another file
 49c7f0 weather                              512454  guessed: snow, rain, lightning
 49d7a0 course                               51246c  proven: the courses enemies fly
-49e070 (display, C++)                       -       guessed
+49df70 mainfrm                              512cd8  proven: CMainFrame
 49f4b0 movie                                512d6c  guessed: its data comes after the globals: a library's, or a file put at the end
 49ffb0 texmap                               -       proven: assembler, byte for byte the same
+4a9640 (DirectPlay)                         -       likely: DirectPlay's own start-up code, up to 4ab9c0: IUnknown, __try, the paths of its service DLLs, but Hellbender's key in the registry. Its data was not looked at

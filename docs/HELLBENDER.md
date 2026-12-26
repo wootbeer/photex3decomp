@@ -13,7 +13,7 @@ The compiler
 for byte: 386 pieces of LIBCMT.LIB (the multithreaded C library) and 1,568 of NAFXCW.LIB (MFC 4.1, linked in). The
 functions found that way have their names in `symbols.txt` (`decomp/tools/libnames.py`).
 
-The options are `/Ox /Ow /Ob2 /Gy /G5 /MT`, for all C files alike. What each rests on:
+The options are `/Ox /Ow /Ob2 /Gy /G5 /MT`, for all C files but one. What each rests on:
 
 - `/Ox`, not `/O2`: the same text stands in the program many times over ('%d\n' 130 times), and `/O2` would keep one.
 - `/Ow`: variables whose address is passed on are read again after calls, but not after other writes through pointers.
@@ -21,22 +21,46 @@ The options are `/Ox /Ow /Ob2 /Gy /G5 /MT`, for all C files alike. What each res
   `/Oa` gives fewer.
 - `/MT`: `getc` and `putc` are calls.
 - `/G5` and `/Ob2` as before: without them far fewer are right. `/Oy-` and `/Op` give fewer.
-- The C++ files use `/GX` (frames on `fs:[0]`); of them nothing has been written yet.
+- The C++ files use `/GX` too (frames on `fs:[0]`), and MFC's `/D_MBCS`.
+- `direct3d.c` and `netplay.cpp` have `/Ob1` instead of `/Ob2`: their small functions are called, not put in place. In both many
+  functions come out right that way that do not otherwise. `matchwin.py` has the two in `FILE_OPTIONS`.
 - Whether `/Zi` or `/Z7` was given is open: it changes no code.
 
 The source
 ----------
-`src/hellbender` has 39 C files of Hellbender's own; what it lacks still comes from `src/fury3` and `src/tv`.
-`python decomp/tools/matchwin.py hellbender -v` lists what is the same: 453 of 1,017 compiled functions
-(92,620 bytes), 447 with all addresses.
+`src/hellbender` has the files of Hellbender's own, C and C++; what it lacks still comes from `src/fury3` and `src/tv`.
+`python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,253 of 1,972 compiled functions
+(169,973 bytes), 1,246 with all addresses. Of these 798 functions (77,065 bytes) are of the C++ files, Direct3D, the sparks and
+the angles.
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less in `game.h`
-moves some functions in or out: counted over 32 such numbers, 589 functions
+moves some functions in or out: counted over 32 such numbers (before the C++ files), 589 functions
 (133,301 bytes) are the same with all addresses at one or more, 313 at all (`--numbers`).
 
-Without source are above all the C++ files (window, dialogs, menus, DirectPlay: 4383b0-44b4b0, 454980, 46278f, 48ced0,
-49e070), and of the C files: Direct3D (401000), drawing and reading the ground (412c30-41ab70, and 41c5d0, which lights
-the world), the cockpit's models, the enemies' logic (4210d0, 492750), the net game, briefing, text models (466200),
-weapons (476440), the game itself (480b40), lights (48a620), weather and courses (49c7f0).
+Without source are parts of these C files: drawing and reading the ground (412c30-41ab70, and 41c5d0, which lights the world), the
+cockpit's models, the enemies' logic (4210d0, 492f20), the net game, briefing, text models (466200), weapons (476440), the game
+itself (480b40), lights (48a620), weather and courses (49c7f0).
+
+The C++ part
+------------
+All of the game's C++ is written. Seen through the program's own names (run-time classes, message maps) and its dialogs:
+
+- `triview` CTRIView, the window the game draws in. `childwnd` CTRIWnd around it and CTRIStatusBar. `mainfrm` CMainFrame.
+  `doc` CTRIDoc, a saved game. `doctempl` makes these. `app` the program, with the menu's commands. `hellapp` is the program again:
+  what is Hellbender's alone, on top of what looks like a part made for more than one game (the CTRI classes).
+- `ui` dialogs with a picture behind them and controls that draw themselves. `options` the pages of the options. `netdlg` the
+  dialogs before a game, most for the net. `dplay` those for DirectPlay's kinds of connection. `netplay` DirectPlay itself.
+- `direct3d.c` is DirectDraw and Direct3D with execute buffers. The first interfaces, so the headers of 4.1 do not have them:
+  `direct3d.h` has the parts the game uses.
+
+What is not the game's
+----------------------
+- `library.txt` (made by `libmap.py`): 1,766 pieces, 234,194 bytes, of LIBCMT.LIB and NAFXCW.LIB. All of it lies from 4aba10 on.
+  What it does not cover there are the jumps to Windows' functions and small pieces that clean up after exceptions.
+- 4a9640-4ab9c0, 9,088 bytes, looks like DirectPlay's own start-up code (IUnknown, its service DLLs), but it has the key
+  `Software\Microsoft\Hellbender\Services` in it, so it was compiled for this game. It is not in the compiler's libraries and
+  not written.
+- Among the C++ files stand small functions, `sub_...` in `functions.txt`, that the compiler makes itself: they clean up after
+  exceptions. They belong to the function before them.
 
 The files
 ---------
@@ -59,7 +83,7 @@ What the code shows:
 
 - Not linked incrementally, unlike Fury3. Functions start at 16 bytes, filled up with lea and mov.
 - 401000 to about 4a9640 is the game, near 2,400 functions. After it come DirectPlay's start-up code, the C library
-  and MFC, which match by themselves once the compiler is right.
+  and MFC (see above).
 - Of the 7,375 functions in `functions.txt` many are not anyone's code: the small ones that clean up after C++
   exceptions, and the jumps to Windows' functions.
 - Where the object files begin shows in the data, not in the code. CC as filling marks C++ and library functions.

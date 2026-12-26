@@ -1,0 +1,1958 @@
+/* The program: its window, its idle time, its options, its start and end; without what is Hellbender's own */
+#include "app.h"
+#include <winbase.h>
+#include <mmsystem.h>
+#include "caption.h"
+#include "options.h"
+#include "dplay.h"
+#include "netdlg.h"
+
+/* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
+extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
+{
+    unsigned char plain[152], *p;
+    int ownerSum, j;
+    unsigned char *q;
+    int companyLength, ownerLength;
+    unsigned char c;
+    int i, companySum, sum;
+
+    char filler[] = "LtRrBceHabCT AhlenN";
+
+    if (!from || from[127] || !owner || !company || !id)
+        return 1;
+    plain[127] = 'k';
+    i = 16;
+    for (j = 127; j-- > 0;) {
+        plain[j] = from[i];
+        i = i + 17 & 127;
+    }
+    for (j = 126; j-- > 0;)
+        plain[j + 1] ^= plain[j];
+    ownerLength = (plain[2] << 4) + plain[1] - 1717;
+    if (ownerLength == 0 || ownerLength > 52)
+        return 5;
+    companyLength = (plain[4] << 4) + plain[3] - 1717;
+    if (companyLength == 0 || companyLength > 52)
+        return 6;
+    ownerSum = (plain[6] << 4) + plain[5] - 1717;
+    companySum = (plain[8] << 4) + plain[7] - 1717;
+    p = plain + 15;
+    sum = 0;
+    for (i = ownerLength; i-- > 0;) {
+        c = *p++;
+        *owner++ = c;
+        if (c < ' ')
+            return 7;
+        sum += c;
+    }
+    sum &= 255;
+    *owner = 0;
+    if (sum != ownerSum)
+        return 8;
+    sum = 0;
+    for (i = companyLength; i-- > 0;) {
+        c = *p++;
+        *company++ = c;
+        if (c < ' ')
+            return 9;
+        sum += c;
+    }
+    sum &= 255;
+    *company = 0;
+    if (sum != companySum)
+        return 10;
+    q = (unsigned char *)filler;
+    for (i = 112 - ownerLength - companyLength; i-- > 0;) {
+        if (!*q)
+            q = (unsigned char *)filler;
+        if (*p++ != *q++)
+            return 11;
+    }
+    lstrcpy(id, (char *)from + 128);
+    return lstrlen(id) == 20 ? 0 : 12;
+}
+
+/* Hellbender has them in the program itself */
+extern "C" void readProductId(void)
+{
+    HRSRC place;
+    HGLOBAL data;
+    unsigned char *from;
+
+    memset(productOwner, 0, 768);
+    place = FindResource(instance, MAKEINTRESOURCE(196), MAKEINTRESOURCE(106));
+    if (place) {
+        data = LoadResource(instance, place);
+        if (data) {
+            from = (unsigned char *)LockResource(data);
+            if (from)
+                decodeProductId(from, (unsigned char *)productOwner, (unsigned char *)productCompany, productId);
+        }
+    }
+}
+
+CKeyQueue::CKeyQueue(int count)
+{
+    if (count < 5)
+        fatalError("Too few elements");
+    if (count > 100)
+        fatalError("Too many elements");
+    size = count;
+    items = 0;
+    tail = 0;
+    head = 0;
+}
+
+CKeyQueue::~CKeyQueue()
+{
+    release();
+}
+
+void CKeyQueue::allocate()
+{
+    items = (int *)malloc(size * sizeof(int));
+    if (!items)
+        fatalError("Cannot alloc a queue!");
+}
+
+void CKeyQueue::release()
+{
+    if (items)
+        free(items);
+    items = 0;
+}
+
+void CKeyQueue::add(int item)
+{
+    items[head++] = item;
+    if (head >= size)
+        head = 0;
+}
+
+void CKeyQueue::clearKeys()
+{
+    while (tail != head) {
+        keys[items[tail++]] = 0;
+        if (tail >= size)
+            tail = 0;
+    }
+}
+
+CKeyQueue releasedKeys(20);
+
+CTRIThread::CTRIThread(AFX_THREADPROC run, LPVOID with) : CWinThread(run, with)
+{
+}
+
+BEGIN_MESSAGE_MAP(CTRIApp, CWinApp)
+    ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
+    ON_UPDATE_COMMAND_UI(32780, OnUpdateMute)
+    ON_COMMAND(32780, OnMute)
+    ON_UPDATE_COMMAND_UI(32774, OnUpdateHighScores)
+    ON_COMMAND(32774, OnHighScores)
+    ON_COMMAND(ID_APP_EXIT, OnExit)
+    ON_UPDATE_COMMAND_UI(32787, OnUpdateFullScreen)
+    ON_COMMAND(32787, OnFullScreen)
+    ON_UPDATE_COMMAND_UI(32788, OnUpdateCheat)
+    ON_COMMAND(32788, OnCheat0)
+    ON_COMMAND(32797, OnCheat9)
+    ON_COMMAND(32798, OnCheat10)
+    ON_COMMAND(32799, OnCheat11)
+    ON_COMMAND(32800, OnCheat12)
+    ON_COMMAND(32801, OnCheat13)
+    ON_COMMAND(32802, OnCheat14)
+    ON_COMMAND(32803, OnCheat15)
+    ON_COMMAND(32804, OnCheat16)
+    ON_COMMAND(32805, OnCheat17)
+    ON_COMMAND(32806, OnCheat18)
+    ON_COMMAND(32789, OnCheat1)
+    ON_COMMAND(32807, OnCheat19)
+    ON_COMMAND(32808, OnCheat20)
+    ON_COMMAND(32809, OnCheat21)
+    ON_COMMAND(32810, OnCheat22)
+    ON_COMMAND(32811, OnCheat23)
+    ON_COMMAND(32812, OnCheat24)
+    ON_COMMAND(32813, OnCheat25)
+    ON_COMMAND(32814, OnCheat26)
+    ON_COMMAND(32815, OnCheat27)
+    ON_COMMAND(32790, OnCheat2)
+    ON_COMMAND(32791, OnCheat3)
+    ON_COMMAND(32792, OnCheat4)
+    ON_COMMAND(32793, OnCheat5)
+    ON_COMMAND(32794, OnCheat6)
+    ON_COMMAND(32795, OnCheat7)
+    ON_COMMAND(32796, OnCheat8)
+    ON_UPDATE_COMMAND_UI(ID_APP_EXIT, OnUpdateExit)
+    ON_COMMAND(32817, sizeWindow)
+    ON_UPDATE_COMMAND_UI(32817, OnUpdateSizeWindow)
+    ON_COMMAND(32776, OnOptions)
+    ON_UPDATE_COMMAND_UI(32776, OnUpdateOptions)
+    ON_COMMAND(32820, OnHostGame)
+    ON_UPDATE_COMMAND_UI(32820, OnUpdateHostGame)
+    ON_COMMAND(32821, OnJoinGame)
+    ON_UPDATE_COMMAND_UI(32821, OnUpdateJoinGame)
+    ON_UPDATE_COMMAND_UI(32797, OnUpdateCheat)
+END_MESSAGE_MAP()
+
+CTRIApp::CTRIApp() : CWinApp(NULL)
+{
+    idleTime = 0;
+    unused1 = 0;
+    demoDelay = 60 * 65536;
+    waiting = 1;
+    ready = 0;
+    captions = 0;
+    busyWindow = 0;
+    strcpy(registryKey, "TerminalReality");
+    title = 0;
+    titlePalette = 0;
+    command = 0;
+    showsWindow = 1;
+    documentTemplate = 0;
+    resumeFileName[0] = 0;
+}
+
+int CTRIApp::Run()
+{
+    start();
+    while (!quitFlag) {
+        waitIdle();
+        doCommand();
+        OnIdle(0);
+    }
+    return ExitInstance();
+}
+
+void CTRIApp::doCommand()
+{
+    command = 0;
+}
+
+BOOL CTRIApp::InitApplication()
+{
+    return CWinApp::InitApplication();
+}
+
+void CTRIApp::readCommandLine()
+{
+    CTRICommandLine line;
+
+    ParseCommandLine(line);
+    useCommandLine(&line);
+}
+
+BOOL CTRIApp::InitInstance()
+{
+    int done = 0;
+    CString text;
+    CWnd *other, *popup;
+    HANDLE semaphore;
+    CFrameWnd *frame;
+    CControlBar *bar;
+    CMenu *menu;
+    int i;
+
+    setDirectory();
+    readIni();
+    arrowCursor = ::LoadCursor(0, IDC_ARROW);
+    prepare();
+    readCommandLine();
+    text.LoadString(AFX_IDS_APP_TITLE);
+    strcpy(windowTitle, text);
+    strcpy(programName, windowTitle);
+    text.LoadString(128);
+    semaphore = CreateSemaphore(0, 0, 1, text);
+    if (semaphore && GetLastError() == ERROR_ALREADY_EXISTS) {
+        CloseHandle(semaphore);
+        other = CWnd::FindWindow(0, programName);
+        if (other) {
+            popup = other->GetLastActivePopup();
+            other->SetForegroundWindow();
+            if (other->IsIconic())
+                other->ShowWindow(SW_RESTORE);
+            other->BringWindowToTop();
+            if (other != popup) {
+                popup->BringWindowToTop();
+                popup->SetForegroundWindow();
+            }
+        }
+        return FALSE;
+    }
+    i = GetVersion();
+    if (!(i & 0x80000000))
+        windowsVersion = 0x350;
+    else
+        windowsVersion = (i & 255) << 8;
+    readProductId();
+    mountPods();
+    if (preferredDisplay > 2)
+        preferredDisplay = 1;
+    showBusy();
+    Enable3dControls();
+    LoadStdProfileSettings(0);
+    addTemplates();
+    frame = makeMainWindow();
+    if (!frame->LoadFrame(128, WS_OVERLAPPEDWINDOW, 0, 0))
+        return FALSE;
+    m_pMainWnd = frame;
+    frame->SetWindowText(windowTitle);
+    EnableShellOpen();
+    m_pMainWnd->DragAcceptFiles(TRUE);
+    bar = frame->GetControlBar(AFX_IDW_TOOLBAR);
+    if (bar)
+        frame->ShowControlBar(bar, FALSE, FALSE);
+    bar = frame->GetControlBar(AFX_IDW_STATUS_BAR);
+    if (bar)
+        frame->ShowControlBar(bar, FALSE, FALSE);
+    document = openDocument();
+    if (document && document->IsKindOf(RUNTIME_CLASS(CTRIDoc)))
+        strcpy(((CTRIDoc *)document)->fileName, resumeFileName);
+    menu = CMenu::FromHandle(::GetMenu(GetMainWnd()->m_hWnd));
+    if (menu) {
+        menu = menu->GetSubMenu(6);
+        if (menu)
+            for (i = 0; i < 31; i++)
+                menu->ModifyMenu(i, MF_BYPOSITION, menu->GetMenuItemID(i), cheatCodes[i]);
+    }
+    if (setUp()) {
+        done = 1;
+        ready = done;
+    }
+    return done;
+}
+
+void CTRIApp::v45()
+{
+}
+
+CFrameWnd *CTRIApp::makeMainWindow()
+{
+    return new CMainFrame;
+}
+
+void CTRIApp::setDirectory()
+{
+    int i;
+
+    GetCurrentDirectory(256, previousDirectory);
+    GetModuleFileName(m_hInstance, programDirectory, 256);
+    for (i = strlen(programDirectory); i > 0; i--)
+        if (programDirectory[i] == '\\') {
+            programDirectory[i] = 0;
+            break;
+        }
+    SetCurrentDirectory(programDirectory);
+}
+
+void CTRIApp::prepare()
+{
+    RECT rect;
+
+    srand(timeGetTime());
+    releasedKeys.allocate();
+    ::GetWindowRect(::GetDesktopWindow(), &rect);
+    desktopWidth = rect.right - rect.left;
+    makeSquares();
+    startTiming();
+}
+
+HWND CTRIApp::getViewWindow()
+{
+    POSITION position;
+    CView *view;
+
+    if (document) {
+        position = document->GetFirstViewPosition();
+        view = document->GetNextView(position);
+        if (view)
+            return view->m_hWnd;
+        return m_pMainWnd->GetSafeHwnd();
+    }
+    return m_pMainWnd->GetSafeHwnd();
+}
+
+void CTRIApp::showBusy()
+{
+    if (busyWindow)
+        busyWindow->ShowWindow(SW_SHOW);
+}
+
+void CTRIApp::endBusy()
+{
+    if (busyWindow) {
+        busyWindow->ShowWindow(SW_HIDE);
+        delete busyWindow;
+        busyWindow = 0;
+    }
+}
+
+void CTRIApp::v95()
+{
+}
+
+void CTRIApp::v96()
+{
+}
+
+unsigned CTRIApp::freeMemory()
+{
+    MEMORYSTATUS memory;
+
+    memory.dwLength = sizeof(memory);
+    GlobalMemoryStatus(&memory);
+    return memory.dwAvailPhys;
+}
+
+void CTRIApp::waitSeconds(int seconds)
+{
+    unsigned start = timeGetTime();
+
+    while ((timeGetTime() - start) / 1000 < (unsigned)seconds)
+        ;
+}
+
+int CTRIApp::setUp()
+{
+    CString text;
+    HDC dc;
+    int palettes, bits;
+    MEMORYSTATUS memory;
+    POSITION position;
+    CView *view;
+    DWORD id;
+
+    captions = new CObList(10);
+    unusedSetting1 = 0;
+    unusedSetting2 = 0;
+    instance = m_hInstance;
+    mainWindow = m_pMainWnd->GetSafeHwnd();
+    if (document) {
+        position = document->GetFirstViewPosition();
+        view = document->GetNextView(position);
+        if (view) {
+            viewWindow = view;
+            window = view->m_hWnd;
+        } else {
+            window = m_pMainWnd->GetSafeHwnd();
+            viewWindow = 0;
+        }
+    } else {
+        window = m_pMainWnd->GetSafeHwnd();
+        viewWindow = 0;
+    }
+    memset(&memory, 0, sizeof(memory));
+    memory.dwLength = sizeof(memory);
+    GlobalMemoryStatus(&memory);
+    physicalMemory = memory.dwTotalPhys;
+    freePageFile = memory.dwAvailPageFile;
+    text.LoadString(40002);
+    if (memory.dwAvailPhys + memory.dwAvailPageFile < 16000000)
+        ::MessageBox(window, text, programName, MB_ICONEXCLAMATION);
+    dc = ::GetDC(0);
+    palettes = GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE;
+    if (palettes)
+        bits = GetDeviceCaps(dc, SIZEPALETTE);
+    else
+        bits = GetDeviceCaps(dc, NUMCOLORS);
+    ::ReleaseDC(0, dc);
+    if (!palettes || bits != 256) {
+        if (bits == 16) {
+            text.LoadString(40001);
+            ::MessageBox(window, text, programName, MB_ICONEXCLAMATION);
+            ExitProcess(1);
+        } else
+            v45();
+    }
+    checkedColors = 1;
+    if (windowsVersion == 0x300) {
+        winG = LoadLibrary("WING32.DLL");
+        winGBitBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int))GetProcAddress((HINSTANCE)winG, "WinGBitBlt");
+        winGStretchBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int, int, int))GetProcAddress((HINSTANCE)winG, "WinGStretchBlt");
+        winGCreateBitmap = GetProcAddress((HINSTANCE)winG, "WinGCreateBitmap");
+        winGRecommendDIBFormat = GetProcAddress((HINSTANCE)winG, "WinGRecommendDIBFormat");
+        winGCreateDC = GetProcAddress((HINSTANCE)winG, "WinGCreateDC");
+        winGSetDIBColorTable = GetProcAddress((HINSTANCE)winG, "WinGSetDIBColorTable");
+    }
+    if (windowsVersion >= 0x400) {
+        winGFlag = 1;
+        try {
+            *(volatile char *)0xa0000;
+        } catch (...) {
+            winGFlag = 0;
+        }
+    }
+    if (windowsVersion >= 0x350) {
+        soundThreadHandle = ::CreateThread(0, 0, soundThread, 0, 0, &id);
+        ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
+        ::SetThreadPriority(m_hThread, THREAD_PRIORITY_ABOVE_NORMAL);
+    }
+    if (windowsVersion != 0x350)
+        findDisplayWindow();
+    palettes = useDirect3D;
+    displayDevices = findDirect3D();
+    if (palettes)
+        usedDirect3D = useDirect3D;
+    gameMain();
+    openCdAudio();
+    lastTime = readTimer();
+    return 1;
+}
+
+BOOL CTRIApp::PumpMessage()
+{
+    int running = 1;
+
+    releasedKeys.clearKeys();
+    while (::PeekMessage(&m_msgCur, 0, 0, 0, PM_REMOVE)) {
+        if (m_msgCur.message == WM_QUIT) {
+            quitFlag = 1;
+            if (m_pMainWnd)
+                m_pMainWnd->SendMessage(WM_CLOSE);
+            return FALSE;
+        }
+        if (m_msgCur.message != WM_KICKIDLE && !PreTranslateMessage(&m_msgCur)) {
+            ::TranslateMessage(&m_msgCur);
+            ::DispatchMessage(&m_msgCur);
+        }
+    }
+    updateTime();
+    if (quitFlag && !levelRunning) {
+        if (m_pMainWnd)
+            m_pMainWnd->SendMessage(WM_CLOSE);
+        else
+            running = 0;
+    }
+    return running;
+}
+
+void CTRIApp::makeSquares()
+{
+    int i;
+
+    for (i = 0; i < 512; i++)
+        squares[i] = (i - 255) * (i - 255);
+}
+
+void CTRIApp::findDisplayWindow()
+{
+    CTRIWnd *child;
+    BOOL maximized;
+
+    if (m_pMainWnd->IsKindOf(RUNTIME_CLASS(CMDIFrameWnd))) {
+        child = (CTRIWnd *)((CMDIFrameWnd *)m_pMainWnd)->MDIGetActive(&maximized);
+        if (child && child->IsKindOf(RUNTIME_CLASS(CTRIWnd))) {
+            child->openDisplay();
+            displayDib = child->getDisplay();
+            oldDisplayProc = (WNDPROC)::GetWindowLong(displayDib, GWL_WNDPROC);
+            ::SetWindowLong(displayDib, GWL_WNDPROC, (LONG)displayDibProc);
+            movieParent = displayDib;
+        }
+    }
+}
+
+void CTRIApp::addCaption(CTRIWnd *child)
+{
+    CCaption *caption = new CCaption;
+
+    caption->set(child, 0);
+    captions->InsertBefore(0, caption);
+}
+
+void CTRIApp::drawCaptions()
+{
+    POSITION position = captions->GetHeadPosition();
+    int i;
+    CCaption *caption;
+
+    for (i = captions->GetCount(); i > 0; i--) {
+        caption = (CCaption *)captions->GetNext(position);
+        if (caption)
+            caption->draw();
+    }
+}
+
+void CTRIApp::v66(int)
+{
+}
+
+void CTRIApp::setChecked(CWnd *dialog, int id, int on)
+{
+    CButton *button = (CButton *)dialog->GetDlgItem(id);
+
+    if (button)
+        button->SetCheck(on);
+}
+
+void CTRIApp::fillList(CWnd *dialog, int id, char **items, int count, int first, int chosen)
+{
+    CListBox *list = (CListBox *)dialog->GetDlgItem(id);
+    int i;
+
+    if (list) {
+        if (first < 0)
+            list->ResetContent();
+        for (i = 0; i < count; i++)
+            if (first < 0)
+                list->InsertString(-1, items[i]);
+            else
+                list->InsertString(first + i, items[i]);
+        list->SetCurSel(chosen);
+    }
+}
+
+int CTRIApp::wantsWindow()
+{
+    return showsWindow;
+}
+
+int CTRIApp::getListItem(CWnd *dialog, int id)
+{
+    int item = -1;
+    CListBox *list = (CListBox *)dialog->GetDlgItem(id);
+
+    if (list)
+        item = list->GetCurSel();
+    return item;
+}
+
+void CTRIApp::fillCombo(CWnd *dialog, int id, char **items, int count, int first, int chosen)
+{
+    CComboBox *combo = (CComboBox *)dialog->GetDlgItem(id);
+    int i;
+
+    if (combo) {
+        if (first < 0)
+            combo->ResetContent();
+        for (i = 0; i < count; i++)
+            if (first < 0)
+                combo->InsertString(-1, items[i]);
+            else
+                combo->InsertString(first + i, items[i]);
+        combo->SetCurSel(chosen);
+    }
+}
+
+int CTRIApp::getComboItem(CWnd *dialog, int id)
+{
+    int item = -1;
+    CComboBox *combo = (CComboBox *)dialog->GetDlgItem(id);
+
+    if (combo)
+        item = combo->GetCurSel();
+    return item;
+}
+
+int CTRIApp::isChecked(CWnd *dialog, int id)
+{
+    int on = -1;
+    CButton *button = (CButton *)dialog->GetDlgItem(id);
+
+    if (button)
+        on = button->GetCheck();
+    return on;
+}
+
+void CTRIApp::setActive(int on)
+{
+    if (on) {
+        ::SetThreadPriority(m_hThread, THREAD_PRIORITY_ABOVE_NORMAL);
+        ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
+        v71();
+    } else {
+        v70();
+        ::SetThreadPriority(m_hThread, THREAD_PRIORITY_LOWEST);
+        ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_LOWEST);
+    }
+}
+
+/* 0: 320 by 200, 1: 320 by 400, 2: 640 by 480 */
+void CTRIApp::setResolution(int wanted)
+{
+    switch (wanted) {
+    case 0:
+        if (wanted != resolution && fullScreen && (winGFlag || directDrawFlag))
+            OnFullScreen();
+        gamePIXX = 320;
+        gamePIXY = 200;
+        wideScreen = 0;
+        break;
+    case 1:
+        if (wanted != resolution && fullScreen && (winGFlag || directDrawFlag))
+            OnFullScreen();
+        gamePIXX = 320;
+        gamePIXY = 400;
+        wideScreen = 0;
+        break;
+    case 2:
+        if (wanted != resolution && fullScreen && winGFlag)
+            OnFullScreen();
+        gamePIXX = 640;
+        gamePIXY = 480;
+        wideScreen = 1;
+        break;
+    }
+    setScreenSize(gamePIXX, gamePIXY);
+    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    stopDrawing();
+    resizeWindow();
+    setViewZoom();
+    resolution = wanted;
+}
+
+/* As in the header of Microsoft's display window */
+inline BOOL DisplayDibWindowSetFmt(HWND hwnd, BITMAPINFO *info)
+{
+    COPYDATASTRUCT data;
+
+    data.dwData = 0x400;
+    data.cbData = sizeof(BITMAPINFOHEADER) + 256 * sizeof(RGBQUAD);
+    if (!info)
+        data.cbData = 0;
+    data.lpData = info;
+    return ::SendMessage(hwnd, WM_COPYDATA, 0, (LPARAM)&data);
+}
+
+/* 0: a window, 1: the main window fills the screen, 2: the screen itself, by DirectDraw or DisplayDib */
+void CTRIApp::setDisplay(int display)
+{
+    CString text;
+    int old = displayMode, opened;
+    CMainFrame *frame;
+
+    if (old == display)
+        return;
+    frame = (CMainFrame *)m_pMainWnd;
+    if (frame && frame->isChanging())
+        return;
+    if (windowsVersion == 0x350 && (!displayDevices || !wideScreen) && display == 2)
+        display = 0;
+    switch (display) {
+    case 0:
+    case 1:
+        if (directDrawFlag) {
+            directDrawFlag = 0;
+            frame->setChanging(1);
+            stopDirectDraw();
+            frame->forgetFullScreen();
+            frame->setChanging(0);
+        } else if (fullScreen)
+            ::SendMessage(displayDib, 0x404, 0, 0);
+        fullScreen = 0;
+        if (frame) {
+            if (display == 0) {
+                if (frame->isFullScreen())
+                    frame->leaveScreen();
+                sizeWindow();
+                frame->showAgain();
+            } else if (!frame->isFullScreen()) {
+                frame->fillScreen(1);
+                frame->showAgain();
+            }
+            frame->hideEdge();
+            frame->showAgain();
+            window = getViewWindow();
+            frame->DrawMenuBar();
+        }
+        displayMode = display;
+        break;
+    case 2:
+        frame->fillScreen(1);
+        frame->showAgain();
+        if (titleShown == 1)
+            deleteTitle();
+        if (displayDevices && wideScreen) {
+            frame->setChanging(1);
+            opened = startDirectDraw();
+            frame->setChanging(0);
+            if (opened == 1) {
+                directDrawFlag = 1;
+                fullScreen = 1;
+                clearFrame();
+                theGame->showFrame();
+                displayMode = display;
+            } else {
+                text.LoadString(50004);
+                ::MessageBox(window, text, programName, MB_ICONEXCLAMATION);
+                directDrawFlag = 0;
+                fullScreen = 0;
+            }
+        } else {
+            if (!DisplayDibWindowSetFmt(displayDib, (BITMAPINFO *)&frameInfo)) {
+                frame->setChanging(1);
+                opened = ::SendMessage(displayDib, 0x403, 0, 0);
+                frame->setChanging(0);
+                if (!opened) {
+                    window = displayDib;
+                    ::SetFocus(displayDib);
+                    fullScreen = 1;
+                    showFrame();
+                    displayMode = display;
+                } else {
+                    ::SendMessage(displayDib, 0x404, 0, 0);
+                    window = getViewWindow();
+                    ::SetFocus(window);
+                    ::MessageBox(0, "Error! Unable to start DisplayDIB Mode!  Program is aborting.", programName, 0);
+                }
+            } else
+                ::MessageBox(0, "Error! Unable to start DisplayDIB Mode!  Program is aborting.", programName, 0);
+        }
+        break;
+    }
+    aspectRatio = 0;
+    if (!fullScreen)
+        aspectRatio = 1;
+    if (old == 2) {
+        while (ShowCursor(TRUE) < 0)
+            ;
+        while (ShowCursor(FALSE) > -1)
+            ;
+        ShowCursor(TRUE);
+        SetCursorPos(160, 100);
+        ::SetCursor(arrowCursor);
+    }
+    redrawCockpit();
+}
+
+void CTRIApp::showFrame()
+{
+    RECT rect;
+    unsigned char *old;
+
+    if (fullScreen) {
+        ::GetWindowRect(m_pMainWnd->m_hWnd, &rect);
+        if (screenHeight != 480)
+            SetCursorPos(rect.left + 160, rect.top + 100);
+    }
+    if (smack && moviePlaying == 1) {
+        if (fullScreen == 1 && directDrawFlag) {
+            showFilmDirect();
+            return;
+        }
+        if (windowsVersion >= 0x400 && fullScreen && winGFlag) {
+            old = frameBuffer;
+            frameBuffer = (unsigned char *)filmBits;
+            if (screenHeight == 400)
+                showFilmTall();
+            else
+                showFilmLow();
+            frameBuffer = old;
+            return;
+        }
+    }
+    if (directDrawFlag)
+        flipDirect3D();
+    else if (windowsVersion >= 0x400 && fullScreen && winGFlag) {
+        if (screenHeight == 400)
+            copyTall();
+        else
+            memcpy((void *)0xa0000, frameBuffer, screenWidth * screenHeight);
+    } else if (document && !quitFlag && viewWindow)
+        viewWindow->RedrawWindow(0, 0, RDW_INVALIDATE | RDW_NOERASE | RDW_UPDATENOW);
+}
+
+CAboutDialog::CAboutDialog() : CDialog(100)
+{
+    credits = 0;
+}
+
+CAboutDialog::CAboutDialog(int which) : CDialog(100)
+{
+    credits = which;
+}
+
+void CAboutDialog::DoDataExchange(CDataExchange *exchange)
+{
+    DDX_Control(exchange, 1064, product);
+}
+
+BEGIN_MESSAGE_MAP(CAboutDialog, CDialog)
+    ON_COMMAND(1000, OnCredits)
+END_MESSAGE_MAP()
+
+void CTRIApp::OnAppAbout()
+{
+    CAboutDialog dialog;
+
+    dialog.DoModal();
+}
+
+void CTRIApp::resetIdleTime()
+{
+    idleTime = 0;
+}
+
+BOOL CTRIApp::OnIdle(LONG count)
+{
+    int time;
+
+    CWinApp::OnIdle(count);
+    if (quitFlag && !levelRunning && m_pMainWnd)
+        m_pMainWnd->PostMessage(WM_QUIT);
+    if (!waiting)
+        return TRUE;
+    if (keys[44]) {
+        keys[44] = 0;
+        m_pMainWnd->PostMessage(2026);
+    }
+    if (keys[29] && keys[32]) {
+        keys[32] = 0;
+        m_pMainWnd->PostMessage(2027);
+    }
+    updateTime();
+    if (ready && appActive && showDemoFlag) {
+        time = readTimer();
+        if (!idleTime)
+            lastTime = time - 1;
+        idleTime += time - lastTime;
+        lastTime = time;
+        if (demoDelay < idleTime * (1 / 18.0) && !demoPlaying && !levelRunning && showDemoFlag)
+            m_pMainWnd->PostMessage(2024);
+    } else
+        idleTime = 0;
+    return TRUE;
+}
+
+void CTRIApp::drawTitle()
+{
+    if (!title) {
+        title = new CPicture;
+        if (!title) {
+            clearFrame();
+            drawText("Low on memory...", 0, 0);
+        } else {
+            if (!titlePalette)
+                titlePalette = new CPicturePalette;
+            loadPalette("vga.act");
+            title->load("splash.bmp", titlePalette, 10);
+            titleShown = 1;
+            setPalette();
+        }
+        showFrame();
+    }
+}
+
+void CTRIApp::playTitleMusic()
+{
+    loadMod("sex.mod");
+    startMusic();
+    ::endBusy();
+}
+
+void CTRIApp::deleteTitle()
+{
+    if (title) {
+        delete title;
+        title = 0;
+    }
+    if (titlePalette) {
+        delete titlePalette;
+        titlePalette = 0;
+    }
+    titleShown = 0;
+    pictureShown = 0;
+}
+
+void CTRIApp::OnUpdateMute(CCmdUI *item)
+{
+    if (!noSoundBoard && !movieOpen)
+        item->Enable(TRUE);
+    else
+        item->Enable(FALSE);
+    if (!soundFlag && !musicFlag)
+        item->SetCheck(1);
+    else
+        item->SetCheck(0);
+}
+
+void CTRIApp::OnMute()
+{
+    if (!soundFlag && !musicFlag) {
+        soundFlag = (muteFlag >> 8) & 255;
+        musicFlag = muteFlag & 255;
+        if (!levelRunning || frameTime)
+            startMusic();
+        v71();
+    } else {
+        stopMusic();
+        muteFlag = MAKEWORD((BYTE)musicFlag, (BYTE)soundFlag);
+        musicFlag = 0;
+        soundFlag = 0;
+        v70();
+    }
+}
+
+int CTRIApp::ExitInstance()
+{
+    if (inNetGame) {
+        leaveNet();
+        v91();
+    }
+    if (smackBuffer) {
+        SmackBufferClose(smackBuffer);
+        smackBuffer = 0;
+    }
+    if (smack) {
+        SmackClose(smack);
+        smack = 0;
+    }
+    movieParent = 0;
+    if (appActive)
+        setDisplay(0);
+    writeIni();
+    closeDirect3D();
+    stopCd();
+    if (captions) {
+        delete captions;
+        captions = 0;
+    }
+    deleteTitle();
+    endProgram();
+    deleteFrame();
+    releasedKeys.release();
+    ::DeleteObject(arrowCursor);
+    arrowCursor = 0;
+    return CWinApp::ExitInstance();
+}
+
+void CTRIApp::OnUpdateHighScores(CCmdUI *item)
+{
+    item->Enable(movieOpen == 0);
+}
+
+void CTRIApp::OnHighScores()
+{
+    ::MessageBox(0, "Application specific.  Override for correct functionality.", "High Scores", 0);
+}
+
+int CTRIApp::askQuit(int)
+{
+    int answer;
+
+    {
+        CDialog dialog(143, m_pMainWnd);
+
+        answer = dialog.DoModal();
+    }
+    return answer == IDOK;
+}
+
+void CTRIApp::OnExit()
+{
+    if (!levelRunning) {
+        if (!briefing)
+            quitFlag = 1;
+    } else if (m_pMainWnd)
+        m_pMainWnd->SendMessage(WM_CLOSE);
+    if (quitFlag) {
+        closeHelp();
+        if (movieOpen)
+            closeMovie(window);
+        if (m_pMainWnd)
+            ((CMainFrame *)m_pMainWnd)->leaveScreen();
+        v95();
+    }
+}
+
+void CTRIApp::OnUpdateFullScreen(CCmdUI *item)
+{
+    if (levelRunning) {
+        if (preferredDisplay == 2)
+            item->Enable(displayDevices);
+        else
+            item->Enable(TRUE);
+    } else if (desktopWidth != 640 && !movieOpen)
+        item->Enable(TRUE);
+    else
+        item->Enable(FALSE);
+    if (movieOpen)
+        item->Enable(FALSE);
+}
+
+int CTRIApp::isFullScreen()
+{
+    if (!levelRunning)
+        return ((CMainFrame *)m_pMainWnd)->isFullScreen();
+    return fullScreen;
+}
+
+void CTRIApp::OnFullScreen()
+{
+    int display;
+
+    if (m_pMainWnd && ((CMainFrame *)m_pMainWnd)->isChanging())
+        return;
+    if (!levelRunning) {
+        display = 1 - displayMode;
+        if (display < 0 || display > 2)
+            display = 1;
+        setDisplay(display);
+        return;
+    }
+    if (wasWindow && displayMode == 1) {
+        wasWindow = 0;
+        displayMode = 0;
+    }
+    switch (displayMode) {
+    case 0:
+        switch (preferredDisplay) {
+        case 0:
+            gamePIXX = 320;
+            gamePIXY = 200;
+            wideScreen = 0;
+            break;
+        case 1:
+            gamePIXX = 320;
+            gamePIXY = 400;
+            wideScreen = 0;
+            break;
+        case 2:
+            gamePIXX = 640;
+            gamePIXY = 480;
+            wideScreen = 1;
+            break;
+        }
+        setScreenSize(gamePIXX, gamePIXY);
+        setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+        stopDrawing();
+        resizeWindow();
+        setViewZoom();
+        setDisplay(2);
+        resolution = preferredDisplay;
+        break;
+    case 1:
+        if (desktopWidth == 640) {
+            switch (preferredDisplay) {
+            case 0:
+                gamePIXX = 320;
+                gamePIXY = 200;
+                wideScreen = 0;
+                break;
+            case 1:
+                gamePIXX = 320;
+                gamePIXY = 400;
+                wideScreen = 0;
+                break;
+            case 2:
+                gamePIXX = 640;
+                gamePIXY = 480;
+                wideScreen = 1;
+                break;
+            }
+            setScreenSize(gamePIXX, gamePIXY);
+            setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+            stopDrawing();
+            resizeWindow();
+            setViewZoom();
+            setDisplay(2);
+            resolution = preferredDisplay;
+        } else
+            setDisplay(0);
+        break;
+    case 2:
+        toggleFullScreen();
+        break;
+    }
+}
+
+int CTRIApp::isTypedKey(MSG *message)
+{
+    int key = message->wParam;
+
+    if ((key >= '0' && key <= '9') || (key >= 'A' && key <= 'Z'))
+        return 1;
+    switch (key) {
+    case VK_BACK:
+    case VK_TAB:
+    case VK_RETURN:
+    case VK_ESCAPE:
+    case VK_SPACE:
+        return 1;
+    }
+    return 0;
+}
+
+BOOL CTRIApp::PreTranslateMessage(MSG *message)
+{
+    int key;
+    FILE *f;
+    POSITION position;
+    CView *view;
+    RECT rect;
+
+    switch (message->message) {
+    case WM_QUIT:
+        quitFlag = 1;
+        break;
+    case WM_KEYDOWN:
+    case WM_DEADCHAR:
+        key = (unsigned char)(message->lParam >> 16);
+        keys[key] = 1;
+        if (isTypedKey(message))
+            setPressedKey(typedKey(message->wParam));
+        setScanCode(key);
+        idleTime = 0;
+        break;
+    case WM_KEYUP:
+        releasedKeys.add((unsigned char)(message->lParam >> 16));
+        idleTime = 0;
+        break;
+    case WM_SYSCOMMAND:
+        switch (message->wParam) {
+        case SC_KEYMENU:
+            return TRUE;
+        case SC_SCREENSAVE:
+        case SC_MONITORPOWER:
+            if ((levelRunning && !attractMode && frameTime) || movieOpen)
+                return FALSE;
+            if (fullScreen)
+                toggleFullScreen();
+            break;
+        }
+        break;
+    case 2024:
+        playFirstDemo(0);
+        return TRUE;
+    case 2027:
+        dumpViewSize();
+        break;
+    case 2029:
+        v94();
+        break;
+    case WM_SYSKEYDOWN:
+    case WM_LBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+        if (levelRunning && fullScreen)
+            wasWindow = 1;
+        if (fullScreen)
+            toggleFullScreen();
+    case WM_MENUSELECT:
+    case WM_MENUCHAR:
+        idleTime = 0;
+        if (movieOpen) {
+            closeMovie(window);
+            if (fullScreen)
+                setMenuScreen();
+        }
+        if (levelRunning && attractMode)
+            keys[1] = 1;
+        break;
+    }
+    return CWinThread::PreTranslateMessage(message);
+}
+
+void CTRIApp::v71()
+{
+}
+
+void CTRIApp::v70()
+{
+}
+
+void CTRIApp::playFilm(char *name)
+{
+    ::playFilm("", name);
+}
+
+void CTRIApp::v94()
+{
+}
+
+void CTRIApp::playFirstDemo(int)
+{
+    idleTime = 0;
+}
+
+void CTRIApp::nameCheats()
+{
+    int i;
+    CMenu *menu = CMenu::FromHandle(::GetMenu(GetMainWnd()->m_hWnd));
+
+    if (menu) {
+        menu = menu->GetSubMenu(6);
+        if (menu)
+            for (i = 0; i < 31; i++)
+                menu->ModifyMenu(i, MF_BYPOSITION, menu->GetMenuItemID(i), cheatCodes[i]);
+    }
+}
+
+void CTRIApp::OnUpdateCheat(CCmdUI *item)
+{
+    if (levelRunning)
+        item->Enable(TRUE);
+    else
+        item->Enable(FALSE);
+}
+
+void CTRIApp::OnCheat0()
+{
+    if (levelRunning == 1)
+        checkCheats(0);
+}
+
+void CTRIApp::OnCheat9()
+{
+    if (levelRunning == 1)
+        checkCheats(9);
+}
+
+void CTRIApp::OnCheat10()
+{
+    if (levelRunning == 1)
+        checkCheats(10);
+}
+
+void CTRIApp::OnCheat11()
+{
+    if (levelRunning == 1)
+        checkCheats(11);
+}
+
+void CTRIApp::OnCheat12()
+{
+    if (levelRunning == 1)
+        checkCheats(12);
+}
+
+void CTRIApp::OnCheat13()
+{
+    if (levelRunning == 1)
+        checkCheats(13);
+}
+
+void CTRIApp::OnCheat14()
+{
+    if (levelRunning == 1)
+        checkCheats(14);
+}
+
+void CTRIApp::OnCheat15()
+{
+    if (levelRunning == 1)
+        checkCheats(15);
+}
+
+void CTRIApp::OnCheat16()
+{
+    if (levelRunning == 1)
+        checkCheats(16);
+}
+
+void CTRIApp::OnCheat17()
+{
+    if (levelRunning == 1)
+        checkCheats(17);
+}
+
+void CTRIApp::OnCheat18()
+{
+    if (levelRunning == 1)
+        checkCheats(18);
+}
+
+void CTRIApp::OnCheat1()
+{
+    if (levelRunning == 1)
+        checkCheats(1);
+}
+
+void CTRIApp::OnCheat19()
+{
+    if (levelRunning == 1)
+        checkCheats(19);
+}
+
+void CTRIApp::OnCheat20()
+{
+    if (levelRunning == 1)
+        checkCheats(20);
+}
+
+void CTRIApp::OnCheat21()
+{
+    if (levelRunning == 1)
+        checkCheats(21);
+}
+
+void CTRIApp::OnCheat22()
+{
+    if (levelRunning == 1)
+        checkCheats(22);
+}
+
+void CTRIApp::OnCheat23()
+{
+    if (levelRunning == 1)
+        checkCheats(23);
+}
+
+void CTRIApp::OnCheat24()
+{
+    if (levelRunning == 1)
+        checkCheats(24);
+}
+
+void CTRIApp::OnCheat25()
+{
+    if (levelRunning == 1)
+        checkCheats(25);
+}
+
+void CTRIApp::OnCheat26()
+{
+    if (levelRunning == 1)
+        checkCheats(26);
+}
+
+void CTRIApp::OnCheat27()
+{
+    if (levelRunning == 1)
+        checkCheats(27);
+}
+
+void CTRIApp::OnCheat2()
+{
+    if (levelRunning == 1)
+        checkCheats(2);
+}
+
+void CTRIApp::OnCheat3()
+{
+    if (levelRunning == 1)
+        checkCheats(3);
+}
+
+void CTRIApp::OnCheat4()
+{
+    if (levelRunning == 1)
+        checkCheats(4);
+}
+
+void CTRIApp::OnCheat5()
+{
+    if (levelRunning == 1)
+        checkCheats(5);
+}
+
+void CTRIApp::OnCheat6()
+{
+    if (levelRunning == 1)
+        checkCheats(6);
+}
+
+void CTRIApp::OnCheat7()
+{
+    if (levelRunning == 1)
+        checkCheats(7);
+}
+
+void CTRIApp::OnCheat8()
+{
+    if (levelRunning == 1)
+        checkCheats(8);
+}
+
+void CTRIApp::dumpViewSize()
+{
+    POSITION position;
+    CView *view;
+    RECT rect;
+    FILE *f = fopen("tridump.dbg", "wt");
+
+    if (f) {
+        if (document) {
+            position = document->GetFirstViewPosition();
+            view = document->GetNextView(position);
+            if (view) {
+                ::GetClientRect(view->m_hWnd, &rect);
+                fprintf(f, "View rectangle is %d wide and %d tall\n", rect.right - rect.left, rect.bottom - rect.top);
+            }
+        }
+        fclose(f);
+    }
+}
+
+void CTRIApp::OnUpdateExit(CCmdUI *item)
+{
+    if (!briefing)
+        item->Enable(TRUE);
+    else
+        item->Enable(FALSE);
+}
+
+void CTRIApp::askOptions(int page)
+{
+    CPageGame *game;
+    CPageGraphics *graphics;
+    CPageSound *sound;
+    CPageControls *controls;
+    CTRIProperties *sheet;
+    int oldDisplay, oldDouble, oldDirect3D, newDirect3D;
+
+    game = new CPageGame;
+    graphics = new CPageGraphics;
+    sound = new CPageSound;
+    controls = new CPageControls;
+    sheet = new CTRIProperties(10000, 0, page);
+    CString text;
+    oldDisplay = preferredDisplay;
+    oldDouble = pixelDoubleBlit;
+    oldDirect3D = useDirect3D;
+    sheet->AddPage(game);
+    sheet->AddPage(graphics);
+    sheet->AddPage(sound);
+    sheet->AddPage(controls);
+    sheet->DoModal();
+    waitNoKey();
+    delete sheet;
+    delete game;
+    delete graphics;
+    delete sound;
+    delete controls;
+    if (oldDisplay != preferredDisplay || oldDouble != pixelDoubleBlit) {
+        sizeWindow();
+        makeFrame(screenWidth, screenHeight);
+    }
+    if (useDirect3D != oldDirect3D) {
+        newDirect3D = useDirect3D;
+        useDirect3D = oldDirect3D;
+        closeDirect3D();
+        useDirect3D = newDirect3D;
+        findDirect3D();
+        if (!useDirect3D && newDirect3D) {
+            text.LoadString(50002);
+            m_pMainWnd->MessageBox(text);
+        }
+    }
+    writeIni();
+}
+
+void CTRIApp::OnOptions()
+{
+    askOptions(0);
+}
+
+void CTRIApp::OnUpdateOptions(CCmdUI *item)
+{
+    item->Enable(TRUE);
+}
+
+/* Makes the window as large as the picture that the options ask for, in the middle of the screen */
+void CTRIApp::sizeWindow()
+{
+    RECT desktop, outside, inside;
+    int width, height, x, y, sizes, desktopWide;
+
+    ::GetWindowRect(::GetDesktopWindow(), &desktop);
+    desktopWide = desktop.right - desktop.left;
+    if (m_pMainWnd) {
+        sizes = !((CMainFrame *)m_pMainWnd)->isFullScreen() && desktopWide > 640;
+        ::GetWindowRect(m_pMainWnd->m_hWnd, &outside);
+        ::GetClientRect(m_pMainWnd->m_hWnd, &inside);
+    }
+    switch (preferredDisplay) {
+    case 0:
+        width = outside.right - outside.left - inside.right + inside.left + 640;
+        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
+        x = (desktop.right - desktop.left - width) / 2;
+        y = (desktop.bottom - desktop.top - height) / 2;
+        if (sizes)
+            m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
+        gamePIXX = 320;
+        gamePIXY = 200;
+        wideScreen = 0;
+        break;
+    case 1:
+        width = outside.right - outside.left - inside.right + inside.left + 640;
+        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
+        x = (desktop.right - desktop.left - width) / 2;
+        y = (desktop.bottom - desktop.top - height) / 2;
+        if (sizes)
+            m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+        gamePIXX = 320;
+        gamePIXY = 400;
+        wideScreen = 0;
+        break;
+    case 2:
+        width = outside.right - outside.left - inside.right + inside.left + 640;
+        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
+        x = (desktop.right - desktop.left - width) / 2;
+        y = (desktop.bottom - desktop.top - height) / 2;
+        if (sizes)
+            m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
+        gamePIXX = 640;
+        gamePIXY = 480;
+        wideScreen = 1;
+        break;
+    default:
+        width = outside.right - outside.left - inside.right + inside.left + 640;
+        height = outside.bottom - outside.top - inside.bottom + inside.top + 480;
+        x = (desktop.right - desktop.left - width) / 2;
+        y = (desktop.bottom - desktop.top - height) / 2;
+        if (sizes)
+            m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
+        gamePIXX = 320;
+        gamePIXY = 400;
+        wideScreen = 0;
+        break;
+    }
+    setScreenSize(gamePIXX, gamePIXY);
+    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    stopDrawing();
+    resizeWindow();
+    setViewZoom();
+    if (m_pMainWnd && desktopWide == 640)
+        setDisplay(1);
+    else
+        m_pMainWnd->SetWindowPos(&CWnd::wndTop, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+}
+
+void CTRIApp::OnUpdateSizeWindow(CCmdUI *item)
+{
+    item->Enable(TRUE);
+}
+
+void CTRIApp::getTitle(CPicture **picture, CPicturePalette **colors)
+{
+    *picture = title;
+    *colors = titlePalette;
+}
+
+void CTRIApp::getWindowSize(int *width, int *height)
+{
+    RECT rect;
+
+    if (m_pMainWnd) {
+        ::GetClientRect(m_pMainWnd->m_hWnd, &rect);
+        *width = rect.right - rect.left;
+        *height = rect.bottom - rect.top;
+    } else {
+        *height = 0;
+        *width = 0;
+    }
+}
+
+int CTRIApp::v43c930()
+{
+    return 0;
+}
+
+void CTRIApp::clearPlayers()
+{
+    v91();
+}
+
+void CTRIApp::v91()
+{
+}
+
+void CTRIApp::v87(int)
+{
+}
+
+void CTRIApp::v88()
+{
+}
+
+void CTRIApp::v92()
+{
+}
+
+void CTRIApp::OnHostGame()
+{
+    hosting = 1;
+    inNetGame = 1;
+    waiting = 0;
+    netStart();
+    hostGame();
+    netEnd();
+    inNetGame = 0;
+    hosting = 0;
+    waiting = 1;
+}
+
+void CTRIApp::OnUpdateHostGame(CCmdUI *item)
+{
+    item->Enable(waiting && !movieOpen);
+}
+
+void CTRIApp::OnJoinGame()
+{
+    hosting = 0;
+    inNetGame = 1;
+    waiting = 0;
+    netStart();
+    joinGame();
+    netEnd();
+    inNetGame = 0;
+    waiting = 1;
+}
+
+void CTRIApp::OnUpdateJoinGame(CCmdUI *item)
+{
+    item->Enable(waiting && !movieOpen);
+}
+
+int CTRIApp::hostGame()
+{
+    int answer = IDCANCEL, terms;
+
+    if (askTerms(1)) {
+        CHostDialog dialog(0);
+
+        answer = dialog.DoModal();
+        if (answer == IDOK && joinedGame) {
+            terms = askHosted();
+            playNet(terms);
+            leaveNet();
+        }
+    }
+    return answer == IDOK;
+}
+
+int CTRIApp::joinGame()
+{
+    int answer = IDCANCEL, terms;
+    CString text;
+
+    if (askTerms(2)) {
+        CJoinDialog dialog(0);
+
+        answer = dialog.DoModal();
+        if (answer == IDOK && joinedGame) {
+            if (askPlayer()) {
+                terms = askJoined();
+                if (terms != 2)
+                    playNet(terms);
+                else {
+                    text.LoadString(50003);
+                    m_pMainWnd->MessageBox(text);
+                }
+            }
+            leaveNet();
+        }
+    }
+    return answer == IDOK;
+}
+
+int CTRIApp::askHosted()
+{
+    return 2;
+}
+
+int CTRIApp::askPlayer()
+{
+    int answer;
+
+    {
+        CSessionDialog dialog(0);
+
+        answer = dialog.DoModal();
+    }
+    return answer == IDOK;
+}
+
+int CTRIApp::askJoined()
+{
+    return 2;
+}
+
+int CTRIApp::askTerms(int)
+{
+    return 0;
+}
+
+int CTRIApp::v85(int)
+{
+    return 1;
+}
+
+void CTRIApp::addPlayer(NETPLAYER *)
+{
+}
+
+void CTRIApp::playNet(int)
+{
+}
+
+void CTRIApp::playMusic()
+{
+    startMusic();
+}
+
+CDocument *CTRIApp::getDocument()
+{
+    return document;
+}
+
+CDocument *CTRIApp::openDocument()
+{
+    CDocument *made = 0;
+
+    if (documentTemplate) {
+        made = documentTemplate->CreateNewDocument();
+        if (made)
+            documentTemplate->openView();
+    }
+    return made;
+}
+
+void CTRIApp::addTemplates()
+{
+    CTRIDocTemplate *made = new CTRIDocTemplate(129, RUNTIME_CLASS(CTRIDoc), RUNTIME_CLASS(CTRIWnd), RUNTIME_CLASS(CTRIView));
+
+    AddDocTemplate(made);
+    documentTemplate = made;
+}
+
+int CTRIApp::v76()
+{
+    return 0;
+}
+
+int CTRIApp::v77()
+{
+    return 0;
+}
+
+void CTRIApp::v73()
+{
+}
+
+void CTRIApp::v72(int)
+{
+}
+
+void CTRIApp::v74(int)
+{
+}
+
+void CTRIApp::v75(int)
+{
+}
+
+void CTRIApp::v78()
+{
+}
+
+void CTRIApp::viewClosed()
+{
+    window = 0;
+    viewWindow = 0;
+}
+
+void CTRIApp::viewMade(CWnd *made)
+{
+    POSITION position;
+    CView *view;
+
+    if (document) {
+        position = document->GetFirstViewPosition();
+        view = document->GetNextView(position);
+        if (view) {
+            viewWindow = view;
+            window = view->m_hWnd;
+        } else {
+            window = m_pMainWnd->GetSafeHwnd();
+            viewWindow = 0;
+        }
+        if (view->IsKindOf(RUNTIME_CLASS(CTRIView))) {
+            if (displayDib)
+                ::SendMessage(displayDib, 0x402, 0, 0);
+            findDisplayWindow();
+        }
+    } else {
+        window = m_pMainWnd->GetSafeHwnd();
+        viewWindow = 0;
+    }
+    made->RedrawWindow(0, 0, RDW_INVALIDATE | RDW_ALLCHILDREN);
+}
+
+int CTRIApp::useCommandLine(CTRICommandLine *)
+{
+    return 0;
+}
+
+CWnd *CTRIApp::getMainWindow()
+{
+    return m_pMainWnd;
+}
+
+void CTRIApp::start()
+{
+    if (m_pMainWnd) {
+        drawTitle();
+        playTitleMusic();
+        sizeWindow();
+        OnFullScreen();
+        if (showsWindow) {
+            m_pMainWnd->ShowWindow(m_nCmdShow);
+            m_pMainWnd->UpdateWindow();
+        }
+        if (document && document->IsKindOf(RUNTIME_CLASS(CTRIDoc)))
+            ((CTRIDoc *)document)->restoreGame();
+    }
+}
+
+void CTRIApp::loseFocus(CWnd *)
+{
+}
+
+BOOL CAboutDialog::OnInitDialog()
+{
+    CString format;
+    char text[256];
+
+    CDialog::OnInitDialog();
+    readRegistryText("SOFTWARE\\Microsoft\\Games\\Hellbender", "ProductID", "", productId, 100);
+    format.LoadString(50000);
+    sprintf(text, format, productOwner, productId);
+    product.SetWindowText(text);
+    return TRUE;
+}
+
+void CAboutDialog::OnCredits()
+{
+    EndDialog(0);
+    if (credits) {
+        CCreditsDialog dialog(0);
+
+        dialog.DoModal();
+    } else {
+        CDialog dialog(153, 0);
+
+        dialog.DoModal();
+    }
+}
+
+CTRICommandLine::CTRICommandLine()
+{
+    address[0] = 0;
+    wasOption = 0;
+    kind = 0;
+}
+
+void CTRICommandLine::ParseParam(const char *text, BOOL option, BOOL)
+{
+    if (option) {
+        if (!strncmp(text, "J:", 2) || !strncmp(text, "j:", 2)) {
+            unused = 1;
+            wasOption = 0;
+            kind = 2;
+            if (strlen(text) > 2)
+                strcpy(address, text + 2);
+            else
+                address[0] = 0;
+        } else if (!lstrcmp(text, "H") || !lstrcmp(text, "h")) {
+            kind = 1;
+            wasOption = 0;
+        }
+    } else {
+        if (!wasOption) {
+            m_strFileName = text;
+            m_nShellCommand = FileOpen;
+        }
+        wasOption = 0;
+    }
+}
