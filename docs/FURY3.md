@@ -19,8 +19,11 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-677 of 794 functions are the same with all addresses, 151,346 bytes. That is with start numbers for each file (below), fillers;
-without them it is 564. 770 are the same at one pair of start numbers or more, 24 at none that was tried. The editor's counts are in
+692 of 794 functions are the same with all addresses, 154,858 bytes. That is with start numbers for each file (below), fillers;
+without them it is 560. Some 784 are the same at one point of the three numbers or more, though not all of a file at the same one.
+Ten are the same at none that was tried: `processNav`, `drawKeyframes`, `drawPlanet`, `drawNavCode`, `logicStaticFiring`, `loadTexture`,
+`subModel`, `pushTurnedMatrix`, `finishMission`, `closeSoundBuffers`. `subModel` is with its locals in another order, the last two with
+other orders of `game.h` or more unused variables; `pushTurnedMatrix` differs in one sum's order; the first six are probably still written wrongly somewhere. The editor's counts are in
 FURYEDIT.md.
 
 The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
@@ -58,11 +61,31 @@ The variables of the functions have a table of their own, which goes on from one
 can also hang on how many variables the functions before it have: `groundNormal` was the same at no declaration number, but is at
 many with some 7 to 13 more variables before it, in whichever function. `startnumbers.py` tries this as a second number (`47+2` in `numbers.txt`: 47
 declarations, and 2 variables in a function that nothing calls and that leaves no code). It is as much a filler as the first. It stands for
-variables that the original's functions have and ours don't. Ten functions are right only with it.
+variables that the original's functions have and ours don't. With one number for each file, the first
+alone gives 668 functions, with the second and the third 692.
+
+A third number, after a second `+`, is one of declarations between the last `#include` and the file's own symbols: they part the
+symbols of the headers from those of the file, which the first number moves together. It is a filler like the others, and stands for
+headers that came after `game.h`, or for globals that the original defined elsewhere. The three act apart from each other. With `startnumbers.py --between` it is tried
+where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
+and some functions are right at a first number between 256 and 1,024 only.
+
+With all three taken at random, a function that is the same at none of some hundred points and always has the same difference is written
+wrongly; one whose difference changes and is small now and then is a matter of these numbers. That showed what was wrong in:
+
+- `AppInit`: its parameters are `(self, previous, show, command)`, and in `__try` it reads the screen's address into a variable. A read
+  of memory inside `__try` keeps the compiler from holding globals in registers.
+- `playSFX`: `voice = 11` and then `voices[voice]`, and the order of the assignments. The numbers go through the variable, or the compiler
+  would sort the stores.
+- `drawGroundTile`: `x &= 255` and `z &= 255` come before the scale, as in its sisters. `showStatus`: `if (levelNumber < levelCount - 1)`
+  with both texts in branches. `readJoystick`: `x = y = throttle = 0`. `playMission`: `missionCount > missionNumber`.
+- `drawMapModels`: a counter for each of its three loops.
 
 The order of `game.h` counts too. Of the globals that a function names, the places relative to each other decide, and ours is a guess:
 the variables' order in the program is that of a hash, not of a header. Tested by moving one variable alone: the code changes and
-repeats after 32 places. With other orders `drawFrame`, `processPlayerShip`, `finishMission` and `closeSoundBuffers` come out the same,
+repeats after 32 places. Most pairs of variables have no effect in either order: of 2,103 pairs tried, 32 make a function right more often and 75
+less often. Those that help are taken over where no other function lost by it: `viewRight` after `viewBottom` (`drawFrame` is right only so), `levelCount`
+before `levelNumber` (`playMission`), `joystickActive` before the joystick's place. It is still a guess. With other orders `finishMission` and `closeSoundBuffers` come out the same,
 so their source is right though they count as different here. `dialogControlOptions` shows one piece of the order: the
 least value of the joystick's axes is declared before the greatest. Whether this is also behind each `cmp [enemyCount],reg` against its
 mirror is open in general, but it needs no other type, `volatile` or macro: `nextMissileTarget` is the same with a plain `int enemyCount`,
@@ -136,13 +159,13 @@ information; with `/map` or an object file in OMF it silently links without the 
 | | Ours | |
 |---|---|---|
 | The file | 644,608 bytes | 512 shorter, by `.text` |
-| `.text` | 160 bytes shorter | 23 functions have another room than in the program, 16 bytes more or less each, `drawStars` 32 and `hitObstacle` 80 less, and move what follows. Of the 23, six are right at none of the numbers tried, the others have the right source but not here. The table of jumps has the same 792, in the same order |
+| `.text` | 80 bytes shorter | 16 functions have another room than in the program, 16 bytes more or less each, `hitObstacle` 96 less, and move what follows. Of the 16, three are right at none of the numbers tried (`drawKeyframes`, `pushTurnedMatrix`, `processNav`), the others have the right source but not here. The table of jumps has the same 792, in the same order |
 | `.data` | the same | every one of the 40,736 bytes, addresses included |
 | `.bss` | the same | all 382 variables that the code names are at their place |
-| `.rdata` | the same size | 4 of 865 bytes differ, addresses in code that has moved |
+| `.rdata` | the same size | 4 of 865 bytes differ, addresses in code that has moved, in two tables of `__try`. Each object file has its floating point numbers there, each once, in the order in which the source first has them (HELLBENDER.md), so all of these have the right size, value and order |
 | `.rsrc` | the same, but for the times in it | 179,950 bytes, **taken from your own FURY3.EXE** for the time of the link, not made from the source |
 | `.idata` | the same | every one of the 4,228 bytes |
-| `.reloc` | the same size | follows the code |
+| `.reloc` | 11 bytes longer | follows the code |
 
 What the tool does itself, because our names are not the original's, and says so when it runs:
 
