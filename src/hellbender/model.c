@@ -223,10 +223,13 @@ unsigned modelStructSize(int *p)
     }
 }
 
+/* an animated texture's names */
+typedef char FRAMENAME[32];
+
 void loadTexturesOfModel(model)
 int *model;
 {
-    struct { int kind, animated; char name[16]; } texture;
+    TEXTURENAME texture;
     int *command, i;
     char *p;
 
@@ -240,8 +243,8 @@ int *model;
             setTex((int *)p);
         else if (*command == 29)
             for (i = 0; i < ((int *)p)[2]; i++) {
-                texture.animated = 0;
-                strcpy(texture.name, p + 28 + i * 32);
+                texture.id = 0;
+                strcpy(texture.name, p + 28 + i * sizeof(FRAMENAME));
                 setTex((int *)&texture);
             }
         p += modelStructSize((int *)p);

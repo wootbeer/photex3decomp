@@ -180,7 +180,7 @@ void fillPictureHoles(char *picture, int width, int height, char *behind, int le
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++)
         {
-            char *p = &picture[y * width + x], *q = &behind[(top + y) * gamePIXX + left + x];
+            char *p = &picture[y * width + x], *q = (char *)((int)behind + (top + y) * gamePIXX + left + x);
 
             if (!*p)
                 *p = *q;
