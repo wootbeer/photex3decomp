@@ -88,12 +88,11 @@ void recolorTexture(char *name, PICTURE *t)
         sprintf(p, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
+            int i, j, x, y;
             unsigned char *to;
-            int i;
 
             to = t->data;
             if (t->part) {
-                int j, x, y;
 
                 x = t->u / 65536;
                 y = t->v / 65536;

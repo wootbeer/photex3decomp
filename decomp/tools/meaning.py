@@ -29,6 +29,8 @@ def end(p, a):
     while i < len(p.starts) - 1 and (p.starts[i] % 16 or CLEANS_UP.match(p.code, p.starts[i] - p.base)):
         i += 1
     b = p.starts[i]
+    library = [v for v, n in photex.table('objects.txt').items() if n == 'library' and a < v < b]        # it is no function's rest
+    b = library[0] if library else b
     return next((k for k in range(a + 1, b) if matchwin.FILLER.match(p.code, k - p.base).end() >= b - p.base), b)
 
 
