@@ -175,7 +175,11 @@ BOOL CMainFrame::PreTranslateMessage(MSG *message)
 /* Asks first when a game runs */
 void CMainFrame::OnClose()
 {
-    if (!levelRunning || !appActive) {
+    BOOL running = levelRunning;
+
+    if (running)
+        running = appActive;
+    if (!running) {
         quitFlag = 1;
         if (briefing)
             return;
