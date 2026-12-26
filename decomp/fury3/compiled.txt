@@ -33,6 +33,7 @@
 137b5 446ea0 getKeyScan
 137c1 446e90 keyWaiting
 137d2 409d30 waitIdle
+138a0 4433a0 initGraphics
 13a80 4435a0 freeFont
 13aa0 4435c0 drawText
 13cb0 443830 drawBigText
@@ -213,6 +214,7 @@
 22c70 40bdb0 freeEnemyModels
 22d90 40bf10 loadEnemyModels
 22df0 40bf80 computeEnemySizes
+22f20 40c140 resetEnemy
 23d70 40d1d0 countTarget
 23de0 40d280 resetSpawner
 243f0 40d8e0 moveEnemyTo
