@@ -2067,15 +2067,11 @@ VEC partCorner(TEXTMODEL *m, int n)
 
     if (m->partCount <= n) {
         fatalError("Part number out of range");
-        v.x = 0;
-        v.y = 0;
-        v.z = 0;
+        v.x = v.y = v.z = 0;
         return v;
     }
     if (m->parts[0].legFlag && m->parts[n].health <= 0) {
-        v.y = 0;
-        v.z = 0;
-        v.x = 0;
+        v.x = v.y = v.z = 0;
         return v;
     }
     x = m->parts[n].at.x;
