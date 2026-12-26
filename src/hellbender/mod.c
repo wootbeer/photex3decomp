@@ -142,7 +142,7 @@ void noteName(char *s, int period)
     sprintf(s, "%s", noteNames[found]);
 }
 
-void freeMod(void)
+void killMod(void)
 {
     int i;
 
@@ -188,7 +188,7 @@ void loadMod(char *name)
 
     strcpy(modName, name);
     stopMusic();
-    freeMod();
+    killMod();
     cdAudioPlaying = 0;
     orderStart = 950;
     patternsOffset = 1084;
@@ -235,7 +235,7 @@ void loadMod(char *name)
     for (i = 0; i < patternCount; i++) {
         modPatterns[i] = malloc(size);
         if (!modPatterns[i]) {
-            freeMod();
+            killMod();
             lowMemoryNoMusic();
             fclose(f);
             return;
@@ -246,7 +246,7 @@ void loadMod(char *name)
         if (instruments[i].length > 0) {
             modSamples[i] = malloc(instruments[i].length);
             if (!modSamples[i]) {
-                freeMod();
+                killMod();
                 lowMemoryNoMusic();
                 fclose(f);
                 return;
@@ -267,7 +267,7 @@ void startMusic(void)
         musicStarted = 1;
         stopCd();
         startCdTrack(track);
-        freeMod();
+        killMod();
         endOfStartMusic();
         return;
     }
@@ -495,12 +495,12 @@ void placeSounds(void)
     int sinP, cosP, sinB, cosB, sinH, cosH, a0, a1, a2, b0, b1, b2, c0, c1, c2, i, n, x, y, z, dx, dy, dz, left, right, front, back, sum, speech;
     SFXVOICE *v;
 
-    sinP = fixSin(lastCameraPitch);
-    cosP = fixCos(lastCameraPitch);
-    sinB = fixSin(lastCameraBank);
-    cosB = fixCos(lastCameraBank);
-    sinH = fixSin(lastCameraHeading);
-    cosH = fixCos(lastCameraHeading);
+    sinP = sine(lastCameraPitch);
+    cosP = cosine(lastCameraPitch);
+    sinB = sine(lastCameraBank);
+    cosB = cosine(lastCameraBank);
+    sinH = sine(lastCameraHeading);
+    cosH = cosine(lastCameraHeading);
     a0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     a1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     a2 = fixMul(sinH, cosP);

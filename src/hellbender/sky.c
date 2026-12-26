@@ -105,8 +105,8 @@ void drawSkySquares(void)
     VEC p;
     int x, z, i, eyeSquareX, eyeSquareZ;
 
-    eyeSquareX = sectorX(eyeX) / 16;
-    eyeSquareZ = sectorZ(eyeZ) / 16;
+    eyeSquareX = computeGridX(eyeX) / 16;
+    eyeSquareZ = computeGridZ(eyeZ) / 16;
     vertices[1].texture[0] = 0;
     vertices[1].texture[1] = 0;
     vertices[2].texture[0] = 0;
@@ -161,7 +161,7 @@ void drawSkySquares(void)
 }
 
 /* The clouds, seen from below */
-void drawCloudsAbove(void)
+void drawSkyTexture(void)
 {
     FACE face;
     CAMERA camera;
@@ -171,7 +171,7 @@ void drawCloudsAbove(void)
     skyV = skyV + fixMul(currentLevel.cloudSpeedZ, frameTime) & 0xffffff;
     if (!direct3DActive && textureResolution) {
         if (cavernHoles || groundHoles)
-            fillWindow(-1);
+            clearWindow(-1);
         camera.at.x = 0;
         camera.at.y = skyHeight;
         camera.at.z = 0;
@@ -264,14 +264,14 @@ void drawCloudsAbove(void)
             flatFace(&face);
         }
     } else {
-        fillWindow(-1);
+        clearWindow(-1);
         drawSkySquares();
     }
 }
 
 void fillSky(void)
 {
-    fillWindow(-1);
+    clearWindow(-1);
 }
 
 /* A sky of one colour, and the ground under it, a box around the camera without a lid */
@@ -411,7 +411,7 @@ void drawStars(void)
     int i, x, y, z, vx, vy, vz;
     VEC *p;
 
-    fillWindow(0);
+    clearWindow(0);
     relockFrame();
     viewX = 0;
     viewY = 0;
@@ -443,7 +443,7 @@ void drawSpace(void)
     VEC *p;
 
     if (ceilingHeight(eyeZ, eyeX, eyeY) < worldTop && heightBelow(eyeZ, eyeX, eyeY) > -0x380000) {
-        fillWindow(0);
+        clearWindow(0);
         relockFrame();
         return;
     }
@@ -591,7 +591,7 @@ void drawCloudsBelow(void)
         setTextureDetail(65535);
         drawCloudFace(&face);
     } else {
-        fillWindow(-1);
+        clearWindow(-1);
         drawSkySquares();
     }
     camera.at.x = eyeX;
@@ -674,19 +674,19 @@ void drawCloudsBelow(void)
 void drawSkyBehind(void)
 {
     if (eyeY <= 0 && !cavernHoles && !groundHoles) {
-        fillWindow(-1);
+        clearWindow(-1);
         return;
     }
     if (skyKind == SKY) {
         if (skyHeight - cloudThickness > eyeY) {
             if (skyTextureFlag)
-                drawCloudsAbove();
+                drawSkyTexture();
             else
                 drawPlainSky();
         } else if (skyHeight + cloudThickness < eyeY)
             drawCloudsBelow();
         else
-            fillWindow(-1);
+            clearWindow(-1);
     } else if (skyKind == STARS)
         drawStars();
     else

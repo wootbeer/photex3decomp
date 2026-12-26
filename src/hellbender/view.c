@@ -16,8 +16,8 @@ void setCockpitView(void)
 /* The camera, viewDistance away from the player */
 void setOutsideView(void)
 {
-    int sinUp = fixSin(viewPitch), cosUp = fixCos(viewPitch);
-    int sinTurn = fixSin(ship.heading + viewHeading), cosTurn = fixCos(ship.heading + viewHeading);
+    int sinUp = sine(viewPitch), cosUp = cosine(viewPitch);
+    int sinTurn = sine(ship.heading + viewHeading), cosTurn = cosine(ship.heading + viewHeading);
 
     eyeX = ship.at.x - fixMul(fixMul(sinTurn, viewDistance), cosUp);
     eyeY = ship.at.y + fixMul(sinUp, viewDistance);
@@ -102,7 +102,7 @@ void setCamera(void)
         p.x = eyeX;
         p.y = eyeY;
         p.z = eyeZ;
-        p = tunnelPush(&p, 0);
+        p = tunnelCollision(&p, 0);
         eyeX += p.x;
         eyeY += p.y;
         eyeZ += p.z;
@@ -113,12 +113,12 @@ void setCamera(void)
     if (chaseView == 0 && (lookPitch || lookHeading)) {
         int sinP, cosP, sinB, cosB, sinH, cosH, r00, r01, r02, r10, r11, r12, r20, r21, r22, a00, a01, a10, a11, a20, a21;
 
-        sinP = fixSin(lookPitch);
-        cosP = fixCos(lookPitch);
-        sinB = fixSin(0);
-        cosB = fixCos(0);
-        sinH = fixSin(-lookHeading);
-        cosH = fixCos(-lookHeading);
+        sinP = sine(lookPitch);
+        cosP = cosine(lookPitch);
+        sinB = sine(0);
+        cosB = cosine(0);
+        sinH = sine(-lookHeading);
+        cosH = cosine(-lookHeading);
         r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
         r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
         r02 = fixMul(sinH, cosP);

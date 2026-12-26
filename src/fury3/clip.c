@@ -89,7 +89,7 @@ void clipTop(VERTEX *a, VERTEX *b, VERTEX *to)
     to->sx = -1;
 }
 
-VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[64];
+VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[32], unusedClipped[32];
 int clippedCornerCount, cornersToClip, unusedClip, leftCorners, bottomCorners, rightCorners;
 VERTEX clippedFace[32], faceToClip[32];
 
@@ -272,7 +272,7 @@ void clampCorners(void)
 }
 
 /* The part of a polygon that is in view, cut at each side in turn */
-void clipFace(int n, int *list)
+void clipPoly(int n, int *list)
 {
     int i, out = 0;
 
@@ -349,5 +349,5 @@ void invertDepths(void)
 void drawClippedFace(void)
 {
     if (clippedCornerCount > 2)
-        drawPolygon(clippedFace, clippedCornerCount);
+        fillPolygon(clippedFace, clippedCornerCount);
 }

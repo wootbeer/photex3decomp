@@ -198,8 +198,8 @@ void drawTextureMap(int x0, int z0, int size, int marks)
             setTex((int *)&groundTextureTable[groundTextures[(z & 255) * 256 + (x & 255)]]);
             drawMapSquare(left, top, size);
             for (k = 0; k < goalCount; k++) {
-                goalX = sectorX(goals[k].at.x);
-                goalZ = sectorZ(goals[k].at.z);
+                goalX = computeGridX(goals[k].at.x);
+                goalZ = computeGridZ(goals[k].at.z);
                 if (marks && goalX == x && goalZ == z) {
                     switch (goals[k].kind) {
                     case 0:
@@ -250,12 +250,12 @@ VEC pickOnMap(char *message, int atShip, int legend)
     waitNoKey();
     size = 8;
     showLegend = legend;
-    time = blinkTime = readTimer();
+    time = blinkTime = getTime();
     marks = 0;
     clearMouseButtons();
     if (atShip) {
-        x0 = sectorX(ship.at.x) - screenWidth / 8 / 2 & 255;
-        z0 = sectorZ(ship.at.z) - screenHeight / 8 / 2 & 255;
+        x0 = computeGridX(ship.at.x) - screenWidth / 8 / 2 & 255;
+        z0 = computeGridZ(ship.at.z) - screenHeight / 8 / 2 & 255;
     } else
         x0 = z0 = 0;
     do {
@@ -324,9 +324,9 @@ VEC pickOnMap(char *message, int atShip, int legend)
             clearMouseButtons();
             message[0] = 0;
         }
-        drawMouseCross();
+        displayMouse();
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         time = now;
         if (now - blinkTime > 0x20000) {
@@ -520,8 +520,8 @@ void buildCustomPod(void)
             strcpy(listedLevel, tunnelFiles[j].name);
             loadLevel(tunnelFiles[j].name);
             listLevel();
-            listTexture(tunnelFiles[j].startTexture);
-            listTexture(tunnelFiles[j].finishTexture);
+            listTexture(tunnelFiles[j].startOpenTexture);
+            listTexture(tunnelFiles[j].finishOpenTexture);
         }
     }
     fclose(podList);
@@ -906,7 +906,7 @@ int addTexture(void)
         clearFrame();
         waitNoKey();
         drawText("Too many textures! Please see Mark!", 0, 0);
-        readKey();
+        getKey();
         return 0;
     }
     for (i = 0; i < *count; i++)
@@ -1015,15 +1015,15 @@ void markRoute(void)
             routeMap[i][j] = 0;
     if (goalCount) {
         if (goals[0].kind != 6) {
-            x2 = sectorX(goals[0].at.x);
-            z2 = sectorZ(goals[0].at.z);
+            x2 = computeGridX(goals[0].at.x);
+            z2 = computeGridZ(goals[0].at.z);
             markRouteLine(0, 0, x2, z2);
         }
         for (i = 0; i < goalCount - 1; i++) {
-            x1 = sectorX(goals[i].at.x);
-            z1 = sectorZ(goals[i].at.z);
-            x2 = sectorX(goals[i + 1].at.x);
-            z2 = sectorZ(goals[i + 1].at.z);
+            x1 = computeGridX(goals[i].at.x);
+            z1 = computeGridZ(goals[i].at.z);
+            x2 = computeGridX(goals[i + 1].at.x);
+            z2 = computeGridZ(goals[i + 1].at.z);
             markRouteLine(x1, z1, x2, z2);
         }
     }
@@ -1199,7 +1199,7 @@ void enemyEditor(void)
     DestroyMenu(menu);
     menu = newMenu;
     currentEnemyType = 0;
-    time = readTimer();
+    time = getTime();
     if (!enemyTypeCount)
         if (askAddEnemy())
             currentEnemyType = addEnemyDefinition(currentEnemyType);
@@ -1279,7 +1279,7 @@ void enemyEditor(void)
         sprintf(s, "Number in database : %d", n);
         drawText(s, 0, 168);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         time = now;
         if (keys[48]) {                 /* B */
@@ -1336,12 +1336,12 @@ void enemyEditor(void)
                     waitNoKey();
                     drawText("ERROR! File not found!", 0, 7);
                     flipFrame();
-                    readKey();
+                    getKey();
                     waitNoKey();
                 } else {
                     strcpy(enemyTypes[currentEnemyType].complexName, selectedModel);
-                    enemyTypes[currentEnemyType].complexModel = modelIndex(selectedModel);
-                    measureEnemies();
+                    enemyTypes[currentEnemyType].complexModel = loadEnemyModel(selectedModel);
+                    computeEnemySizes();
                     fclose(f);
                 }
             }
@@ -1354,12 +1354,12 @@ void enemyEditor(void)
                     waitNoKey();
                     drawText("ERROR! File not found!", 0, 7);
                     flipFrame();
-                    readKey();
+                    getKey();
                     waitNoKey();
                 } else {
                     strcpy(enemyTypes[currentEnemyType].simpleName, selectedModel);
-                    enemyTypes[currentEnemyType].simpleModel = modelIndex(selectedModel);
-                    measureEnemies();
+                    enemyTypes[currentEnemyType].simpleModel = loadEnemyModel(selectedModel);
+                    computeEnemySizes();
                     fclose(f);
                 }
             }
@@ -1433,7 +1433,7 @@ void enemyEditor(void)
         }
         key = -1;
         if (keyWaiting())
-            key = toupper((char)readKey());
+            key = toupper((char)getKey());
         switch (key) {
         case 'M':
             t->showOnBriefing = 1 - t->showOnBriefing;
@@ -1510,7 +1510,7 @@ void enemyEditor(void)
         if (keys[1]) {
             n = askSaveChanges();
             if (n == 1)
-                saveEnemies(currentLevel.files[6]);
+                saveEnemy(currentLevel.files[6]);
             keys[1] = n != 2;
         }
     } while (!keys[1]);
@@ -1632,7 +1632,7 @@ int askJumpToNav(void)
             sprintf(line, "Start");
             break;
         }
-        sprintf(s, "Nav %d : Sector %d,%d : %s", i + 1, sectorX(goals[i].at.x), sectorZ(goals[i].at.z), line);
+        sprintf(s, "Nav %d : Sector %d,%d : %s", i + 1, computeGridX(goals[i].at.x), computeGridZ(goals[i].at.z), line);
         drawText(s, 0, 14 + i * 7);
     }
     editLine(line, 3, 0, 126, "Enter nav point to jump to ('G' to specify coords)");
@@ -1679,16 +1679,16 @@ void setEditView(void)
     } else if (editView == 1) {
         ship.pitch = 0x2000;
         ship.bank = 0;
-        editX = fixMul(0x80000, -fixSin(-ship.heading));
+        editX = fixMul(0x80000, -sine(-ship.heading));
         editY = -0x80000;
-        editZ = fixMul(0x80000, fixCos(-ship.heading));
+        editZ = fixMul(0x80000, cosine(-ship.heading));
         ship.at.y = groundHeight(ship.at.z - editZ, ship.at.x - editZ) + 0x80000;
     } else if (editView == 2) {
         ship.pitch = 0x2000;
         ship.bank = 0;
-        editX = fixMul(0x200000, -fixSin(-ship.heading));
+        editX = fixMul(0x200000, -sine(-ship.heading));
         editY = -0x200000;
-        editZ = fixMul(0x200000, fixCos(-ship.heading));
+        editZ = fixMul(0x200000, cosine(-ship.heading));
         ship.at.y = groundHeight(ship.at.z - editZ, ship.at.x - editZ) + 0x200000;
     }
 }
@@ -1725,7 +1725,7 @@ void placeEnemies(void)
         ship.at.y = ship.at.y / tunnelSections[0].sideCount + (tunnelSections[0].y << 8);
     }
     currentEnemyType = 0;
-    time = readTimer();
+    time = getTime();
     do {
         waitIdle();
         viewB = -65535;
@@ -1750,13 +1750,13 @@ void placeEnemies(void)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         if (inTunnel != 1)
             drawGround();
         else
             drawTunnel();
-        x = sectorX(ship.at.x);
-        z = sectorZ(ship.at.z);
+        x = computeGridX(ship.at.x);
+        z = computeGridZ(ship.at.z);
         sprintf(s, "XP : %d, ZP : %d", x, z);
         drawText(s, 0, screenHeight - 21);
         camera.at.x = ship.at.x;
@@ -1795,12 +1795,12 @@ void placeEnemies(void)
             drawText(s, 0, 7);
         }
         flipFrame();
-        now = readTimer();
+        now = getTime();
         shipFlies = 0;
         frameTime = (now - time) / 18;
         time = now;
         gameTime += frameTime;
-        moveShip();
+        processPlayerShip();
         switch (toolCommand) {
         case 101:
             currentEnemyType++;
@@ -1838,8 +1838,8 @@ void placeEnemies(void)
             enemies[enemyCount].type = currentEnemyType;
             enemies[enemyCount].showComplex = 1;
             enemyCount++;
-            saveEnemies("temp.mr");
-            loadEnemies("temp.mr");
+            saveEnemy("temp.mr");
+            loadEnemy("temp.mr");
         }
         if (keys[34]) {                 /* G */
             keys[34] = 0;
@@ -1856,7 +1856,7 @@ void placeEnemies(void)
         if (keys[1]) {
             answer = askSaveChanges();
             if (answer == 1)
-                saveEnemies(currentLevel.files[6]);
+                saveEnemy(currentLevel.files[6]);
             keys[1] = answer != 2;
         }
     } while (!keys[1]);
@@ -1881,7 +1881,7 @@ void editLevel(void)
     toolCommand = 0;
     closeLevel = 0;
     buildTextureList();
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     waitNoKey();
     clearFrame();
     if (strlen(openFileName)) {
@@ -2117,7 +2117,7 @@ void editLevel(void)
             drawText("Level not found!", 0, 7);
             flipFrame();
             waitNoKey();
-            toupper((char)readKey());
+            toupper((char)getKey());
         }
     }
     waitNoKey();
@@ -2274,8 +2274,8 @@ void moveCursor(int half)
 {
     int x, z;
 
-    x = sectorX(ship.at.x);
-    z = sectorZ(ship.at.z);
+    x = computeGridX(ship.at.x);
+    z = computeGridZ(ship.at.z);
     if (keys[72])
         z = z + 1 & 255;
     if (keys[80])
@@ -2301,7 +2301,7 @@ void texturePlacementEditor(void)
     radius = 0;
     ship.at.y = skyHeight - 4096;
     ship.at.z = 0;
-    time = readTimer();
+    time = getTime();
     do {
         waitIdle();
         setEditView();
@@ -2321,13 +2321,13 @@ void texturePlacementEditor(void)
         clearFrame();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         if (inTunnel != 1)
             drawGround();
         else
             drawTunnel();
-        x = sectorX(ship.at.x);
-        z = sectorZ(ship.at.z);
+        x = computeGridX(ship.at.x);
+        z = computeGridZ(ship.at.z);
         x1 = x - radius;
         for (i = x1; i <= x + radius; i++)
             for (j = z - radius; j <= z + radius; j++)
@@ -2340,12 +2340,12 @@ void texturePlacementEditor(void)
         sprintf(s, "Zoom : %f", 65536.0 / zoom);
         drawText(s, screenWidth - 90, 0);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         time = now;
         shipFlies = 0;
         if (editView)
-            moveShip();
+            processPlayerShip();
         else
             moveCursor(1);
         if (keys[19]) {                 /* R */
@@ -2379,7 +2379,7 @@ void texturePlacementEditor(void)
             answer = askSaveChanges();
             if (answer == 1) {
                 removeUnusedGroundTextures();
-                writeGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
+                saveGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
             }
             keys[1] = answer != 2;
         }
@@ -2445,7 +2445,7 @@ void groundAltitudeEditor(void)
     radius = 0;
     ship.at.y = skyHeight - 4096;
     ship.at.z = 0;
-    time = readTimer();
+    time = getTime();
     do {
         waitIdle();
         cockpitMode = 0;
@@ -2465,13 +2465,13 @@ void groundAltitudeEditor(void)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         if (inTunnel != 1)
             drawGround();
         else
             drawTunnel();
-        x = sectorX(ship.at.x);
-        z = sectorZ(ship.at.z);
+        x = computeGridX(ship.at.x);
+        z = computeGridZ(ship.at.z);
         for (i = x - radius; i <= x + radius; i++)
             for (j = z - radius; j <= z + radius; j++)
                 drawAltitudeCorner(i & 255, j & 255);
@@ -2494,12 +2494,12 @@ void groundAltitudeEditor(void)
                     groundHeights[(j & 255) * 256 + (i & 255)] -= keys[42] * 9 + 1;
         }
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         time = now;
         shipFlies = 0;
         if (editView)
-            moveShip();
+            processPlayerShip();
         else
             moveCursor(1);
         if (keys[34]) {                 /* G */
@@ -2534,7 +2534,7 @@ void groundAltitudeEditor(void)
         if (keys[1]) {
             answer = askSaveChanges();
             if (answer == 1)
-                writeGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
+                saveGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
             keys[1] = answer != 2;
         }
     } while (!keys[1]);
@@ -2575,7 +2575,7 @@ int pickObstacle(void)
         }
     }
     flipFrame();
-    key = toupper((char)readKey());
+    key = toupper((char)getKey());
     found = -1;
     for (i = 0; i < 31; i++)
         if (obstacleKeys[i] == key) {
@@ -2641,7 +2641,7 @@ void createTunnelShape(int from)
     drawText("O. Straight Oct", 0, 112);
     drawText("P. Open top 6 sided", 0, 119);
     flipFrame();
-    shape = toupper((char)readKey()) - 'A';
+    shape = toupper((char)getKey()) - 'A';
     if (shape < 0 || shape > 15)
         return;
     if (setTexture == 'Y')
@@ -2768,7 +2768,7 @@ void createTunnelShape(int from)
         for (j = 0; j < tunnelSections[i].sideCount; j++)
             if (setTexture == 'Y')
                 tunnelSections[i].textures[j] = texture;
-        shapeSection(&tunnelSections[i]);
+        computeTunnelSectionPoints(&tunnelSections[i]);
     }
     if (end < tunnelLength - 1) {
         x = tunnelSections[end - 1].x2 - tunnelSections[end].x;
@@ -2793,7 +2793,7 @@ void tunnelSegmentEditor(void)
     side = 0;
     n = 0;
     briefing = 4;
-    time = readTimer();
+    time = getTime();
     clearKeyBuffer();
     do {
         waitIdle();
@@ -2850,13 +2850,13 @@ void tunnelSegmentEditor(void)
             info = 1 - info;
         }
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         time = now;
         key = 0;
         gameTime += frameTime;
         if (keyWaiting()) {
-            key = toupper((char)readKey());
+            key = toupper((char)getKey());
             switch (key) {
             case 4:                     /* Ctrl and D */
                 if (keys[29] && tunnelLength > 1) {
@@ -3021,7 +3021,7 @@ void tunnelSegmentEditor(void)
                 waitNoKey();
                 editLine(s, 1, 0, 0, "Random tunnel (Y/N)? ");
                 if (toupper(s[0]) == 'Y')
-                    loadTunnelTextures();
+                    randomTunnel();
             }
             if (key == 'R' && keys[42]) {
                 clearFrame();
@@ -3049,12 +3049,12 @@ void tunnelSegmentEditor(void)
                 tunnelSections[n].y = tunnelSections[n - 1].y2;
             }
             for (i = 0; i < tunnelLength; i++)
-                shapeSection(&tunnelSections[i]);
+                computeTunnelSectionPoints(&tunnelSections[i]);
             if (key == 27) {
                 answer = askSaveChanges();
                 if (answer == 1) {
                     removeUnusedTunnelTextures();
-                    writeTunnel(currentLevel.files[0], currentLevel.files[3]);
+                    saveTunnel(currentLevel.files[0], currentLevel.files[3]);
                 }
                 if (answer == 2)
                     key = 0;
@@ -3119,7 +3119,7 @@ int editEnemies(int canDelete)
     SetMenu(window, newMenu);
     DestroyMenu(menu);
     menu = newMenu;
-    time = readTimer();
+    time = getTime();
     viewEnemy(0);
     do {
         waitIdle();
@@ -3135,7 +3135,7 @@ int editEnemies(int canDelete)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         if (inTunnel != 1)
             drawGround();
         else
@@ -3146,7 +3146,7 @@ int editEnemies(int canDelete)
         drawShip();
         sprintf(s, "Current enemy : %d", n);
         drawText(s, 0, 0);
-        sprintf(s, "Sector : %d,%d", sectorX(ship.at.x), sectorZ(ship.at.z));
+        sprintf(s, "Sector : %d,%d", computeGridX(ship.at.x), computeGridZ(ship.at.z));
         drawText(s, 0, 7);
         sprintf(s, "Total number of enemies : %d", enemyCount);
         drawText(s, 0, 14);
@@ -3163,11 +3163,11 @@ int editEnemies(int canDelete)
             drawText(s, 0, 35);
         }
         flipFrame();
-        now = readTimer();
+        now = getTime();
         shipFlies = 0;
         frameTime = (now - time) / 18;
         time = now;
-        moveShip();
+        processPlayerShip();
         moveEnemyToView(n);
         viewEnemy(n);
         switch (toolCommand) {
@@ -3246,8 +3246,8 @@ int editEnemies(int canDelete)
         if (keys[1]) {
             answer = askSaveChanges();
             if (answer == 1) {
-                saveEnemies(currentLevel.files[6]);
-                writeNav(currentLevel.files[7]);
+                saveEnemy(currentLevel.files[6]);
+                saveNav(currentLevel.files[7]);
             }
             keys[1] = answer != 2;
         }
@@ -3283,7 +3283,7 @@ int editNavPoint(void)
     drawText("5. Boss", 0, 49);
     drawText("6. Start point", 0, 56);
     flipFrame();
-    kind = toupper((char)readKey()) - '0';
+    kind = toupper((char)getKey()) - '0';
     if (kind >= 0 && kind <= 6) {
         goals[goalCount].kind = kind;
         goals[goalCount].at.x = at.x;
@@ -3486,7 +3486,7 @@ void tuneNavPoint(void)
     ship.at.y = skyHeight - 4096;
     ship.at.x = 0;
     ship.at.z = 0;
-    time = readTimer();
+    time = getTime();
     do {
         waitIdle();
         cockpitMode = 0;
@@ -3502,7 +3502,7 @@ void tuneNavPoint(void)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         drawGround();
         camera.at.x = ship.at.x;
         camera.at.z = ship.at.z;
@@ -3535,11 +3535,11 @@ void tuneNavPoint(void)
         sprintf(s, "Zoom : %f", 65536.0 / zoom);
         drawText(s, screenWidth - 90, 0);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         shipFlies = 0;
         frameTime = (now - time) / 18;
         time = now;
-        moveShip();
+        processPlayerShip();
         if (keys[57]) {                     /* space */
             keys[57] = 0;
             x = ship.at.x;
@@ -3609,13 +3609,13 @@ void navEditor(void)
                 sprintf(what, "Start");
                 break;
             }
-            x = sectorX(goals[i].at.x);
-            z = sectorZ(goals[i].at.z);
+            x = computeGridX(goals[i].at.x);
+            z = computeGridZ(goals[i].at.z);
             sprintf(s, "Nav %d : Sector %d,%d : %s", i + 1, x, z, what);
             drawText(s, 0, 14 + i * 7);
         }
         flipFrame();
-        key = toupper((char)readKey());
+        key = toupper((char)getKey());
         switch (key) {
         case '1':
             editNavPoint();
@@ -3642,7 +3642,7 @@ void navEditor(void)
         if (key == 27) {
             answer = askSaveChanges();
             if (answer == 1)
-                writeNav(currentLevel.files[7]);
+                saveNav(currentLevel.files[7]);
             if (answer == 2)
                 key = 0;
         }
@@ -3683,7 +3683,7 @@ void placePowerUps(void)
         ship.at.x = ship.at.x / tunnelSections[0].sideCount + (tunnelSections[0].x << 8);
         ship.at.y = ship.at.y / tunnelSections[0].sideCount + (tunnelSections[0].y << 8);
     }
-    time = readTimer();
+    time = getTime();
     do {
         waitIdle();
         cockpitMode = 0;
@@ -3694,7 +3694,7 @@ void placePowerUps(void)
         viewB = -65535;
         viewC = 0;
         if (size == -1) {
-            box = measureModel(powerUpModels[newPowerUpKind]);
+            box = computeModelSize(powerUpModels[newPowerUpKind]);
             size = box.size;
         }
         if (inTunnel != 1)
@@ -3712,13 +3712,13 @@ void placePowerUps(void)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         if (inTunnel != 1)
             drawGround();
         else
             drawTunnel();
-        x = sectorX(ship.at.x);
-        z = sectorZ(ship.at.z);
+        x = computeGridX(ship.at.x);
+        z = computeGridZ(ship.at.z);
         sprintf(s, "XP : %d, ZP : %d", x, z);
         drawText(s, 0, screenHeight - 7);
         p.at.x = ship.at.x;
@@ -3737,11 +3737,11 @@ void placePowerUps(void)
         sprintf(s, "Powerup type : %s", powerUpNames[newPowerUpKind]);
         drawText(s, 0, 0);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         shipFlies = 0;
         frameTime = (now - time) / 18;
         time = now;
-        moveShip();
+        processPlayerShip();
         if (keys[57]) {                     /* space */
             keys[57] = 0;
             x = ship.at.x;
@@ -3780,7 +3780,7 @@ void placePowerUps(void)
         if (keys[1]) {
             answer = askSaveChanges();
             if (answer == 1)
-                writePowerUps(currentLevel.files[12]);
+                savePowerUp(currentLevel.files[12]);
             keys[1] = answer != 2;
         }
     } while (!keys[1]);
@@ -3795,7 +3795,7 @@ void editPowerUps(void)
     int n, i, time, now, answer;
 
     briefing = 1;
-    time = readTimer();
+    time = getTime();
     n = 0;
     do {
         waitIdle();
@@ -3823,7 +3823,7 @@ void editPowerUps(void)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         if (inTunnel != 1)
             drawGround();
         else
@@ -3834,16 +3834,16 @@ void editPowerUps(void)
         drawShip();
         sprintf(s, "Current Powerup : %s", powerUpNames[powerUps[n].kind]);
         drawText(s, 0, 0);
-        sprintf(s, "Sector : %d,%d", sectorX(ship.at.x), sectorZ(ship.at.z));
+        sprintf(s, "Sector : %d,%d", computeGridX(ship.at.x), computeGridZ(ship.at.z));
         drawText(s, 0, 7);
         sprintf(s, "Total number of powerups : %d", powerUpCount);
         drawText(s, 0, 14);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         time = now;
         shipFlies = 0;
-        moveShip();
+        processPlayerShip();
         if (keys[27]) {
             n++;
             keys[27] = 0;
@@ -3878,7 +3878,7 @@ void editPowerUps(void)
         if (keys[1]) {
             answer = askSaveChanges();
             if (answer == 1)
-                writePowerUps(currentLevel.files[12]);
+                savePowerUp(currentLevel.files[12]);
             keys[1] = answer != 2;
         }
     } while (!keys[1]);
@@ -3916,7 +3916,7 @@ void textureAnimEditor(void)
             }
         }
         flipFrame();
-        key = toupper((char)readKey());
+        key = toupper((char)getKey());
         switch (key) {
         case 'A':
             editLine(s, 20, 0, 140, "Enter in base name: ");
@@ -4035,7 +4035,7 @@ VEC viewTunnelMap(char *message)
         }
         if (showTunnels)
             for (i = 0; i < tunnelCount; i++) {
-                at = squareAt(tunnelFiles[i].from.x, tunnelFiles[i].from.z);
+                at = getGridSquare(tunnelFiles[i].from.x, tunnelFiles[i].from.z);
                 x = at.x & 255;
                 y = 255 - (at.z & 255) - top;
                 sprintf(s, "TS%d", i + 1);
@@ -4044,7 +4044,7 @@ VEC viewTunnelMap(char *message)
                     penColor = 48;
                     drawPixel(x, y);
                 }
-                at = squareAt(tunnelFiles[i].to.x, tunnelFiles[i].to.z);
+                at = getGridSquare(tunnelFiles[i].to.x, tunnelFiles[i].to.z);
                 x = at.x & 255;
                 y = 255 - (at.z & 255) - top;
                 sprintf(s, "TE%d", i + 1);
@@ -4059,7 +4059,7 @@ VEC viewTunnelMap(char *message)
             showTunnels = 1 - showTunnels;
         }
         readMouse();
-        drawMouseCross();
+        displayMouse();
         flipFrame();
     } while (!keys[1] && mouseQueueEnd == mouseQueueStart);
     clicked.x = (mouseQueue[mouseQueueStart].x << 20) + 0x80000;
@@ -4092,13 +4092,13 @@ void createTunnel(void)
     at = pickOnMap("Choose tunnel exit", 0, 0);
     tunnel.to.x = at.x;
     tunnel.to.z = at.z;
-    sprintf(tunnel.startLevelFile, "DBROWN.RAW");
-    sprintf(tunnel.startTexture, "DENTER.RAW");
-    sprintf(tunnel.finishLevelFile, "DBROWN.RAW");
-    sprintf(tunnel.finishTexture, "DENTER.RAW");
-    tunnel.hasStart = 0;
-    tunnel.hasFinish = 0;
-    tunnel.ceiling = 0;
+    sprintf(tunnel.startClosedTexture, "DBROWN.RAW");
+    sprintf(tunnel.startOpenTexture, "DENTER.RAW");
+    sprintf(tunnel.finishClosedTexture, "DBROWN.RAW");
+    sprintf(tunnel.finishOpenTexture, "DENTER.RAW");
+    tunnel.startLogic = 0;
+    tunnel.finishLogic = 0;
+    tunnel.toChamber = 0;
     tunnelFiles[tunnelCount++] = tunnel;
     createLevelFiles(s, 1);
 }
@@ -4148,7 +4148,7 @@ void moveTunnel(void)
     ship.at.x = goals[0].at.x;
     ship.at.z = goals[0].at.z;
     briefing = 1;
-    time = readTimer();
+    time = getTime();
     do {
         waitIdle();
         cockpitMode = 0;
@@ -4164,7 +4164,7 @@ void moveTunnel(void)
         drawSky();
         clearObjects();
         moveEnemies();
-        processPowerup();
+        processPowerUp();
         drawGround();
         camera.at.x = ship.at.x;
         camera.at.z = ship.at.z;
@@ -4198,11 +4198,11 @@ void moveTunnel(void)
         sprintf(s, "Zoom : %f", 65536.0 / zoom);
         drawText(s, screenWidth - 90, 0);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         shipFlies = 0;
         frameTime = (now - time) / 18;
         time = now;
-        moveShip();
+        processPlayerShip();
         if (keys[57]) {                     /* space */
             keys[57] = 0;
             x = ship.at.x;
@@ -4250,24 +4250,24 @@ void editTunnelAttributes(void)
     do {
         waitIdle();
         clearFrame();
-        sprintf(s, "2. Entrance open texture : %s", t->startTexture);
+        sprintf(s, "2. Entrance open texture : %s", t->startOpenTexture);
         drawText(s, 0, 7);
-        sprintf(s, "4. Exit open texture : %s", t->finishTexture);
+        sprintf(s, "4. Exit open texture : %s", t->finishOpenTexture);
         drawText(s, 0, 21);
-        sprintf(s, "5. Entrance logic : %s", ends[t->hasStart]);
+        sprintf(s, "5. Entrance logic : %s", ends[t->startLogic]);
         drawText(s, 0, 35);
-        sprintf(s, "6. Exit logic : %s", ends[t->hasFinish]);
+        sprintf(s, "6. Exit logic : %s", ends[t->finishLogic]);
         drawText(s, 0, 49);
-        sprintf(s, "7. Exit into a chamber : %s", answers[t->ceiling]);
+        sprintf(s, "7. Exit into a chamber : %s", answers[t->toChamber]);
         drawText(s, 0, 63);
         flipFrame();
-        key = toupper((char)readKey());
+        key = toupper((char)getKey());
         switch (key) {
         case '2':
             editLine(s, 16, 0, 140, "Entrance open texture: ");
             if (strlen(s))
                 if (fileExists("art", s))
-                    strcpy(t->startTexture, s);
+                    strcpy(t->startOpenTexture, s);
                 else
                     MessageBox(window, "Invalid texture name (texture not found.)", programName, 0);
             break;
@@ -4275,23 +4275,23 @@ void editTunnelAttributes(void)
             editLine(s, 16, 0, 140, "Exit open texture: ");
             if (strlen(s))
                 if (fileExists("art", s))
-                    strcpy(t->finishTexture, s);
+                    strcpy(t->finishOpenTexture, s);
                 else
                     MessageBox(window, "Invalid texture name (texture not found.)", programName, 0);
             break;
         case '5':
-            t->hasStart++;
-            if (t->hasStart >= 4)
-                t->hasStart = 0;
+            t->startLogic++;
+            if (t->startLogic >= 4)
+                t->startLogic = 0;
             break;
         case '6':
-            t->hasFinish++;
-            if (t->hasFinish >= 4)
-                t->hasFinish = 0;
+            t->finishLogic++;
+            if (t->finishLogic >= 4)
+                t->finishLogic = 0;
             break;
         case '7':
-            t->ceiling++;
-            t->ceiling &= 1;
+            t->toChamber++;
+            t->toChamber &= 1;
             break;
         }
     } while (key != 27);
@@ -4320,13 +4320,13 @@ void tunnelEditor(void)
         drawText("Available tunnels : ", 0, 0);
         for (i = 0; i < tunnelCount; i++) {
             t = &tunnelFiles[i];
-            from = squareAt(t->from.x, t->from.z);
-            to = squareAt(t->to.x, t->to.z);
+            from = getGridSquare(t->from.x, t->from.z);
+            to = getGridSquare(t->to.x, t->to.z);
             sprintf(s, "%d: %s from %d,%d, to %d,%d  ", i + 1, t->name, from.x & 255, from.z & 255, to.x & 255, to.z & 255);
             drawText(s, 0, 14 + i * 7);
         }
         flipFrame();
-        key = toupper((char)readKey());
+        key = toupper((char)getKey());
         switch (key) {
         case '1':
             createTunnel();
@@ -4352,7 +4352,7 @@ void tunnelEditor(void)
                 key = 0;
         }
     } while (key != 27);
-    readTunnelList(currentLevel.files[14]);
+    loadTunnelList(currentLevel.files[14]);
     waitNoKey();
     newMenu = LoadMenu(instance, MAKEINTRESOURCE(MAIN_MENU));
     SetMenu(window, newMenu);

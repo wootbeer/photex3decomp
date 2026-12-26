@@ -96,9 +96,9 @@ void CTRIView::OnDraw(CDC *dc)
             StretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height, SRCCOPY);
         }
     } else if (!viewStretched)
-        winGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
+        lpfnWinGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
     else
-        winGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, screenWidth, screenHeight);
+        lpfnWinGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, screenWidth, screenHeight);
 }
 
 BOOL CTRIView::OnPreparePrinting(CPrintInfo *info)
@@ -130,7 +130,7 @@ void CTRIView::OnSize(UINT how, int width, int height)
         gamePIXY = height;
         if (levelRunning) {
             setScreenSize(width, height);
-            setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+            setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
             stopDrawing();
             resizeWindow();
         }
@@ -226,16 +226,16 @@ void CDisplayWnd::OnPaint()
             StretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height, SRCCOPY);
         }
     } else if (!viewStretched)
-        winGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
+        lpfnWinGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
     else
-        winGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height);
+        lpfnWinGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, width, height);
 }
 
 /* Makes the picture as large as the window again */
 extern "C" void resetWindow(void)
 {
     setScreenSize(gamePIXX, gamePIXY);
-    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     stopDrawing();
     resizeWindow();
     setViewZoom();

@@ -57,10 +57,10 @@ void readLevel(char *name, LEVEL *l)
 
 void loadLevel(char *name)
 {
-    beginBusy();
+    waitCursor();
     readLevel(name, &currentLevel);
     resetControls();
-    resetObjects();
+    resetObject();
     loadLevelFiles();
     endBusy();
 }
@@ -94,8 +94,8 @@ void finishLoadingBar(void)
 /* Loads what the level names */
 void loadLevelFiles(void)
 {
-    freeSounds();
-    resetSfx();
+    killSFX();
+    initSFX();
     resetLargeTextures();
     lightX = currentLevel.lightVector.x;
     lightY = currentLevel.lightVector.y;
@@ -115,7 +115,7 @@ void loadLevelFiles(void)
         showLoadingBar();
         loadSky(currentLevel.files[4], currentLevel.files[5]);
         showLoadingBar();
-        readGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
+        loadGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
         showLoadingBar();
         setPalette();
         showLoadingBar();
@@ -124,14 +124,14 @@ void loadLevelFiles(void)
     setPalette();
     showLoadingBar();
     loadLevelMixTable(currentLevel.files[2]);
-    beginBusy();
+    waitCursor();
     showLoadingBar();
-    loadEnemies(currentLevel.files[6]);
-    beginBusy();
+    loadEnemy(currentLevel.files[6]);
+    waitCursor();
     showLoadingBar();
     loadMod(currentLevel.files[8]);
     showLoadingBar();
-    readPowerUps(currentLevel.files[12]);
+    loadPowerUp(currentLevel.files[12]);
     setAmbientLight(currentLevel.ambientLight);
     showLoadingBar();
     readTextureAnim(currentLevel.files[13]);
@@ -139,7 +139,7 @@ void loadLevelFiles(void)
         showLoadingBar();
         loadNav(currentLevel.files[7]);
         showLoadingBar();
-        readTunnelList(currentLevel.files[14]);
+        loadTunnelList(currentLevel.files[14]);
     }
     showLoadingBar();
     loadFogTable(currentLevel.files[9]);

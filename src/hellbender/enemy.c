@@ -16,11 +16,11 @@ int enemyModelCount = 0, spawnClock = 0, spawnType = 0;
 int enemySpreadPitch[5] = { 0, -2048, 0, 2048, 0 };
 int enemySpreadHeading[5] = { 0, 0, -2048, 0, 2048 };
 
-void initEnemies(void)
+void initEnemy(void)
 {
 }
 
-void callFreeEnemyModels(void)
+void killEnemy(void)
 {
     freeEnemyModels();
 }
@@ -37,7 +37,7 @@ void freeEnemyModels(void)
     enemyModelCount = 0;
 }
 
-int *modelIndex(char *name)
+int *loadEnemyModel(char *name)
 {
     int i, found = -1;
 
@@ -62,19 +62,19 @@ void loadEnemyModels(void)
     int i;
 
     for (i = 0; i < enemyTypeCount; i++) {
-        enemyTypes[i].complexModel = modelIndex(enemyTypes[i].complexName);
-        enemyTypes[i].simpleModel = modelIndex(enemyTypes[i].simpleName);
+        enemyTypes[i].complexModel = loadEnemyModel(enemyTypes[i].complexName);
+        enemyTypes[i].simpleModel = loadEnemyModel(enemyTypes[i].simpleName);
     }
 }
 
 /* The enemies' sizes, from their models */
-void measureEnemies(void)
+void computeEnemySizes(void)
 {
     int i;
 
     for (i = 0; i < enemyTypeCount; i++) {
-        *(BOX *)&enemyTypes[i].low = measureModel(enemyTypes[i].complexModel);
-        *(BOX *)&enemyTypes[i].simpleBox = measureModel(enemyTypes[i].simpleModel);
+        *(BOX *)&enemyTypes[i].low = computeModelSize(enemyTypes[i].complexModel);
+        *(BOX *)&enemyTypes[i].simpleBox = computeModelSize(enemyTypes[i].simpleModel);
         enemyTypes[i].hitRadius = enemyTypes[i].modelRadius;
         switch (enemyTypes[i].logic) {
         case 0:
@@ -137,7 +137,7 @@ void resetEnemy(ENEMY *e, int n)
 }
 
 /* What kinds of enemies there are, and where each one is */
-void loadEnemies(char *name)
+void loadEnemy(char *name)
 {
     char s[160], names[80];
     int dummy, i, c, x, y, z;
@@ -279,8 +279,8 @@ void loadEnemies(char *name)
                 if (enemies[i].at.y < y)
                     enemies[i].at.y = y;
                 else {
-                    x = sectorX(enemies[i].at.x);
-                    z = sectorZ(enemies[i].at.z);
+                    x = computeGridX(enemies[i].at.x);
+                    z = computeGridZ(enemies[i].at.z);
                     if (cavernBoxes[z][x].bottom < enemies[i].at.y && cavernBoxes[z][x].top > enemies[i].at.y)
                         enemies[i].at.y = heightBelow(enemies[i].at.z, enemies[i].at.x, enemies[i].at.y);
                 }
@@ -289,8 +289,8 @@ void loadEnemies(char *name)
                 if (enemies[i].at.y < y)
                     enemies[i].at.y = y;
                 else {
-                    x = sectorX(enemies[i].at.x);
-                    z = sectorZ(enemies[i].at.z);
+                    x = computeGridX(enemies[i].at.x);
+                    z = computeGridZ(enemies[i].at.z);
                     if (groundBoxes[z][x].bottom < enemies[i].at.y && groundBoxes[z][x].top > enemies[i].at.y)
                         enemies[i].at.y = heightBelow(enemies[i].at.z, enemies[i].at.x, enemies[i].at.y);
                 }
@@ -302,7 +302,7 @@ void loadEnemies(char *name)
             enemies[i].health *= 2;
     }
     fclose(f);
-    measureEnemies();
+    computeEnemySizes();
     for (i = 0; i < enemyCount; i++)
         if (enemyTypes[enemies[i].type].complexModel[0] == 38)
             enemies[i].health = fillPartHealth(enemies[i].partHealth, enemyTypes[enemies[i].type].complexModel);
@@ -316,7 +316,7 @@ void loadEnemies(char *name)
     levelEnemyCount = enemyCount;
 }
 
-void saveEnemies(char *name)
+void saveEnemy(char *name)
 {
     int i, x, y, z;
     FILE *f;
@@ -485,8 +485,8 @@ void spawnEnemies(void)
             angle = prey.heading + (rand() - 0x4000) / 2;
         else
             angle = rand() * 2;
-        enemies[n].at.x = prey.at.x + fixMul(0x300000, fixSin(angle));
-        enemies[n].at.z = prey.at.z + fixMul(0x300000, fixCos(angle));
+        enemies[n].at.x = prey.at.x + fixMul(0x300000, sine(angle));
+        enemies[n].at.z = prey.at.z + fixMul(0x300000, cosine(angle));
         enemies[n].health = enemies[n].startHealth;
     }
 }
@@ -514,7 +514,7 @@ void moveEnemies(void)
             if (briefing)
                 continue;
             if (!hit) {
-                runEnemyLogic(e);
+                updateEnemy(e);
                 countTarget(e);
                 e->alive = 1;
                 liveEnemies[liveEnemyCount] = e;
@@ -657,12 +657,12 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
     default:
         fatalError("Bad spread");
     }
-    sinA = fixSin(e->pitch + up);
-    cosA = fixCos(e->pitch + up);
-    sinB = fixSin(e->bank);
-    cosB = fixCos(e->bank);
-    sinC = fixSin(e->heading + side);
-    cosC = fixCos(e->heading + side);
+    sinA = sine(e->pitch + up);
+    cosA = cosine(e->pitch + up);
+    sinB = sine(e->bank);
+    cosB = cosine(e->bank);
+    sinC = sine(e->heading + side);
+    cosC = cosine(e->heading + side);
     shot.m[2] = fixMul(sinC, cosA);
     shot.m[5] = -sinA;
     shot.m[8] = fixMul(cosC, cosA);
@@ -693,12 +693,12 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->fireSound, 4, &at);
+        playSFXPan(t->fireSound, 4, &at);
     }
     if (t->isBoss)
-        addShot(&shot, t->fireStrength, t->fireVelocity, 2, t->weaponType);
+        newLaser(&shot, t->fireStrength, t->fireVelocity, 2, t->weaponType);
     else
-        addShot(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
+        newLaser(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
 /* The same with a missile */
@@ -721,12 +721,12 @@ void enemyShootsMissile(ENEMY *e, ENEMYTYPE *t)
         shot.at.y += fixMul(v.x, e->m[3]) + fixMul(v.y, e->m[4]) + fixMul(v.z, e->m[5]);
         shot.at.z += fixMul(v.x, e->m[6]) + fixMul(v.y, e->m[7]) + fixMul(v.z, e->m[8]);
     }
-    fireMissile(&shot, 0, 0x4000, 0x400000, 1, t->thrustSpeed + e->extraSpeed + 1, 19, 0x40000);
+    newMissile(&shot, 0, 0x4000, 0x400000, 1, t->thrustSpeed + e->extraSpeed + 1, 19, 0x40000);
     if (t->fireSound[0]) {
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->fireSound, 4, &at);
+        playSFXPan(t->fireSound, 4, &at);
     }
 }
 
@@ -795,12 +795,12 @@ void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     o.z = e->at.z;
     turn = fixMul(turn, frameTime);
     speed = fixMul(speed, frameTime);
-    sinA = fixSin(e->pitch);
-    cosA = fixCos(e->pitch);
-    sinB = fixSin(e->bank);
-    cosB = fixCos(e->bank);
-    sinC = fixSin(e->heading);
-    cosC = fixCos(e->heading);
+    sinA = sine(e->pitch);
+    cosA = cosine(e->pitch);
+    sinB = sine(e->bank);
+    cosB = cosine(e->bank);
+    sinC = sine(e->heading);
+    cosC = cosine(e->heading);
     x = fixMul(sinC, cosA);
     y = -sinA;
     z = fixMul(cosC, cosA);
@@ -829,7 +829,7 @@ void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     e->spin.x = -(int)(atan2(dy, d) / PI * 32768.0);
 }
 
-void explodeEnemy(ENEMY *e, ENEMYTYPE *t)
+void enemyExplosion(ENEMY *e, ENEMYTYPE *t)
 {
     BODY o;
 
@@ -837,16 +837,16 @@ void explodeEnemy(ENEMY *e, ENEMYTYPE *t)
     o.at.y = e->at.y + t->middle.y;
     o.at.z = e->at.z + t->middle.z;
     if (inTunnel == 1) {
-        startExplosion(&o, t->hitRadius, 1, 1);
+        newExplosion(&o, t->hitRadius, 1, 1);
         airKills++;
     } else if (t->logic == 33) {
-        startExplosion(&o, t->hitRadius / 2, 3, 0);
+        newExplosion(&o, t->hitRadius / 2, 3, 0);
         greenKills++;
     } else if (isGroundKill(t->logic)) {
-        startExplosion(&o, t->hitRadius, 0, 1);
+        newExplosion(&o, t->hitRadius, 0, 1);
         groundKills++;
     } else {
-        startExplosion(&o, t->hitRadius, 1, 1);
+        newExplosion(&o, t->hitRadius, 1, 1);
         airKills++;
     }
 }
@@ -862,12 +862,12 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
     if (e->pitch >= 0x1fff)
         e->pitch = 0x1fff;
     e->bank += frameTime / 2;
-    sinA = fixSin(e->pitch);
-    cosA = fixCos(e->pitch);
-    sinB = fixSin(e->bank);
-    cosB = fixCos(e->bank);
-    sinC = fixSin(e->heading);
-    cosC = fixCos(e->heading);
+    sinA = sine(e->pitch);
+    cosA = cosine(e->pitch);
+    sinB = sine(e->bank);
+    cosB = cosine(e->bank);
+    sinC = sine(e->heading);
+    cosC = cosine(e->heading);
     x = fixMul(sinC, cosA);
     y = -sinA;
     z = fixMul(cosC, cosA);
@@ -878,7 +878,7 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
     y = heightBelow(e->at.z, e->at.x, e->at.y);
     if (y > e->at.y) {
         e->health = 0;
-        explodeEnemy(e, t);
+        enemyExplosion(e, t);
     }
     e->clock += frameTime * 2;
     if (e->clock > 65536) {
@@ -886,7 +886,7 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
         o.at.x = e->at.x;
         o.at.y = e->at.y;
         o.at.z = e->at.z;
-        addPuff(&o, t->hitRadius / 2);
+        newSmoke(&o, t->hitRadius / 2);
     }
 }
 
@@ -1015,12 +1015,12 @@ void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
     e->shotClock += frameTime;
     if (e->shotClock >= t->fireSpeed) {
         e->shotClock = e->shotClock - t->fireSpeed;
-        sinA = fixSin(e->gunTurn.x);
-        cosA = fixCos(e->gunTurn.x);
-        sinB = fixSin(0);
-        cosB = fixCos(0);
-        sinC = fixSin(e->gunTurn.z);
-        cosC = fixCos(e->gunTurn.z);
+        sinA = sine(e->gunTurn.x);
+        cosA = cosine(e->gunTurn.x);
+        sinB = sine(0);
+        cosB = cosine(0);
+        sinC = sine(e->gunTurn.z);
+        cosC = cosine(e->gunTurn.z);
         p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
         p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
         p.m[2] = fixMul(sinC, cosA);
@@ -1036,7 +1036,7 @@ void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
         p.turn.x = e->gunTurn.x;
         p.turn.y = 0;
         p.turn.z = e->gunTurn.z;
-        addShot(&p, t->fireStrength, t->fireVelocity, 1, t->secondWeapon);
+        newLaser(&p, t->fireStrength, t->fireVelocity, 1, t->secondWeapon);
     }
 }
 
@@ -1115,16 +1115,16 @@ void checkEnemyFlyBy(ENEMY *e, ENEMYTYPE *t)
             at.z = v412;
             switch (n) {
             case 0:
-                playSoundAt("flyby56.wav", 3, &at);
+                playSFXPan("flyby56.wav", 3, &at);
                 break;
             case 1:
-                playSoundAt("flyby60.wav", 3, &at);
+                playSFXPan("flyby60.wav", 3, &at);
                 break;
             case 2:
-                playSoundAt("flyby80.wav", 3, &at);
+                playSFXPan("flyby80.wav", 3, &at);
                 break;
             default:
-                playSoundAt("flyby81.wav", 3, &at);
+                playSFXPan("flyby81.wav", 3, &at);
                 break;
             }
         }
@@ -1142,7 +1142,7 @@ void pulseSphereBoss(ENEMY *e, ENEMYTYPE *t)
     }
     if (e->state == 100) {
         e->showComplex = 1;
-        s = abs(fixSin(e->turn));
+        s = abs(sine(e->turn));
         e->turn += frameTime / 4;
         r = fixMul(s / 4, e->time);
         p->y = e->time + r;
@@ -1269,12 +1269,12 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
     if (invisibleTime > 0)
         return;
     t = &enemyTypes[e->type];
-    sinA = fixSin(e->gunTurn.x);
-    cosA = fixCos(e->gunTurn.x);
-    sinB = fixSin(e->gunTurn.y);
-    cosB = fixCos(e->gunTurn.y);
-    sinC = fixSin(e->gunTurn.z);
-    cosC = fixCos(e->gunTurn.z);
+    sinA = sine(e->gunTurn.x);
+    cosA = cosine(e->gunTurn.x);
+    sinB = sine(e->gunTurn.y);
+    cosB = cosine(e->gunTurn.y);
+    sinC = sine(e->gunTurn.z);
+    cosC = cosine(e->gunTurn.z);
     shot.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
     shot.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
     shot.m[2] = fixMul(sinC, cosA);
@@ -1291,12 +1291,12 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
     shot.bank = e->gunTurn.y;
     shot.heading = e->gunTurn.z;
     if (t->gunCount) {
-        sinA = fixSin(e->pitch);
-        cosA = fixCos(e->pitch);
-        sinB = fixSin(e->bank);
-        cosB = fixCos(e->bank);
-        sinC = fixSin(e->heading);
-        cosC = fixCos(e->heading);
+        sinA = sine(e->pitch);
+        cosA = cosine(e->pitch);
+        sinB = sine(e->bank);
+        cosB = cosine(e->bank);
+        sinC = sine(e->heading);
+        cosC = cosine(e->heading);
         body.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
         body.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
         body.m[2] = fixMul(sinC, cosA);
@@ -1315,12 +1315,12 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->fireSound, 3, &at);
+        playSFXPan(t->fireSound, 3, &at);
     }
     if (t->isBoss)
-        addShot(&shot, t->fireStrength, t->fireVelocity, 2, t->weaponType);
+        newLaser(&shot, t->fireStrength, t->fireVelocity, 2, t->weaponType);
     else
-        addShot(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
+        newLaser(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
 void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
@@ -1517,7 +1517,7 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
         o.at.x = e->at.x + t->middle.x;
         o.at.y = t->middle.y + y;
         o.at.z = e->at.z + t->middle.z;
-        startExplosion(&o, t->hitRadius, 0, 0);
+        newExplosion(&o, t->hitRadius, 0, 0);
     }
     at.x = e->at.x;
     at.y = e->at.y;
@@ -1600,7 +1600,7 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Makes a new C-Nome when the last one has gone */
-void logicCNomeFactory(ENEMY *e, ENEMYTYPE *t)
+void logicFactoryNome(ENEMY *e, ENEMYTYPE *t)
 {
     BODY o;
     int j, n;
@@ -1648,7 +1648,7 @@ void logicCNomeFactory(ENEMY *e, ENEMYTYPE *t)
             o.at.x = e->at.x;
             o.at.y = e->at.y;
             o.at.z = e->at.z;
-            addPuff(&o, enemyTypes[i].hitRadius);
+            newSmoke(&o, enemyTypes[i].hitRadius);
         }
     }
 }
@@ -1690,8 +1690,8 @@ void logicVolcano(ENEMY *e, ENEMYTYPE *t)
         at.z = e->at.z;
         at.y += t->high.y;
         r = rand() * 2;
-        s = fixSin(r);
-        c = fixCos(r);
+        s = sine(r);
+        c = cosine(r);
         away = fixMul(rand() * 2, 24 << 16);            /* the game never uses it: r is still the angle */
         to.x = fixMul(r, c);
         to.z = fixMul(r, s);
@@ -1711,7 +1711,7 @@ void logicMissile(ENEMY *e, ENEMYTYPE *t)
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt("missile.wav", 2, &at);
+        playSFXPan("missile.wav", 2, &at);
     }
     if (e->state == 700) {
         e->at.y += fixMul(0x400000, frameTime);
@@ -1721,7 +1721,7 @@ void logicMissile(ENEMY *e, ENEMYTYPE *t)
             p.at.x = e->at.x + t->middle.x;
             p.at.y = e->at.y + t->middle.y;
             p.at.z = e->at.z + t->middle.z;
-            addPuff(&p, t->hitRadius);
+            newSmoke(&p, t->hitRadius);
         }
     }
 }
@@ -1737,7 +1737,7 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
         e->state = 800;
     }
     e->clock += frameTime / 8;
-    n = fixSin(e->clock);
+    n = sine(e->clock);
     e->at.y = fixMul(n, t->hitRadius / 4) + e->gunAt.y;
     e->heading += frameTime / 8;
     if (t->secondWeapon) {
@@ -1891,12 +1891,12 @@ void setEnemyMatrix(ENEMY *e)
 {
     int sinA, cosA, sinB, cosB, sinC, cosC;
 
-    sinA = fixSin(e->pitch);
-    cosA = fixCos(e->pitch);
-    sinB = fixSin(e->bank);
-    cosB = fixCos(e->bank);
-    sinC = fixSin(e->heading);
-    cosC = fixCos(e->heading);
+    sinA = sine(e->pitch);
+    cosA = cosine(e->pitch);
+    sinB = sine(e->bank);
+    cosB = cosine(e->bank);
+    sinC = sine(e->heading);
+    cosC = cosine(e->heading);
     e->m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
     e->m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
     e->m[2] = fixMul(sinC, cosA);
@@ -1966,7 +1966,7 @@ void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
         o.at.x = e->at.x + t->middle.x;
         o.at.y = t->middle.y + y;
         o.at.z = e->at.z + t->middle.z;
-        startExplosion(&o, t->hitRadius, 0, 0);
+        newExplosion(&o, t->hitRadius, 0, 0);
     }
     at.x = e->at.x;
     at.y = e->at.y;
@@ -2038,7 +2038,7 @@ void logicFactory(ENEMY *e, ENEMYTYPE *t)
         o.at.x = enemies[n].at.x;
         o.at.y = enemies[n].at.y;
         o.at.z = enemies[n].at.z;
-        addPuff(&o, enemyTypes[t->thrustSpeed].hitRadius);
+        newSmoke(&o, enemyTypes[t->thrustSpeed].hitRadius);
     }
 }
 
@@ -2093,7 +2093,7 @@ void sub_40bae0(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* What an enemy does in a frame */
-void runEnemyLogic(ENEMY *e)
+void updateEnemy(ENEMY *e)
 {
     ENEMYTYPE *t = &enemyTypes[e->type];
     VEC at;
@@ -2102,7 +2102,7 @@ void runEnemyLogic(ENEMY *e)
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt(t->yellSound, 4, &at);
+        playSFXPan(t->yellSound, 4, &at);
     }
     switch (enemyTypes[e->type].logic) {
     case 0:
@@ -2183,7 +2183,7 @@ void runEnemyLogic(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 21:
-        logicCNomeFactory(e, t);
+        logicFactoryNome(e, t);
         checkEnemyNear(e, t);
         break;
     case 22:
@@ -2359,16 +2359,16 @@ void splitEnemy(ENEMY *e)
     at.z = e->at.z;
     switch (i) {
     case 0:
-        playSoundAt("flyby56.wav", 3, &at);
+        playSFXPan("flyby56.wav", 3, &at);
         break;
     case 1:
-        playSoundAt("flyby60.wav", 3, &at);
+        playSFXPan("flyby60.wav", 3, &at);
         break;
     case 2:
-        playSoundAt("flyby80.wav", 3, &at);
+        playSFXPan("flyby80.wav", 3, &at);
         break;
     default:
-        playSoundAt("flyby81.wav", 3, &at);
+        playSFXPan("flyby81.wav", 3, &at);
         break;
     }
 }
@@ -2408,18 +2408,18 @@ void leavePowerUp(ENEMY *e)
             at.x = e->at.x;
             at.y = e->at.y;
             at.z = e->at.z;
-            dropPowerUp(&at, item);
+            createPowerUp(&at, item);
         }
     }
 }
 
 /* An enemy's end */
-void killEnemy(ENEMY *e, ENEMYTYPE *t)
+void blowUpEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     VEC at;
     int state, kind;
 
-    explodeEnemy(e, t);
+    enemyExplosion(e, t);
     kind = t->logic;
     state = e->state;
     if (state == 100) {
@@ -2438,7 +2438,7 @@ void killEnemy(ENEMY *e, ENEMYTYPE *t)
         at.x = e->at.x;
         at.y = e->at.y;
         at.z = e->at.z;
-        playSoundAt("scream1.wav", 4, &at);
+        playSFXPan("scream1.wav", 4, &at);
     }
     if (kind == 19)
         dropToLegs(e);
@@ -2475,16 +2475,16 @@ void throwEnemyPart(VEC *at, ENEMY *e, ENEMYTYPE *t)
         case 2:
         case 4:
         case 7:
-            addPart(&p, 1);
+            newFlyingPart(&p, 1);
             break;
         default:
-            addPart(&p, 0);
+            newFlyingPart(&p, 0);
             break;
         }
     }
 }
 
-VEC enemyTarget(ENEMY *e)
+VEC enemyPlayer(ENEMY *e)
 {
     ENEMYTYPE *t = &enemyTypes[e->type];
     VEC v;
@@ -2598,7 +2598,7 @@ void damageEnemy(ENEMY *e, ENEMYTYPE *t, int power, int weapon, VEC at)
     }
     e->health -= power;
     if (e->health <= 0) {
-        killEnemy(e, t);
+        blowUpEnemy(e, t);
         if (t->friendly)
             friendlyKills++;
         if (friendlyKills >= 3)

@@ -111,7 +111,7 @@ void CTRIDoc::OnResumeGame()
     FILE *f;
 
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
     filter.LoadString(SAVE_FILTER);
     {
         CFileDialog dialog(TRUE, "hel", NULL, OFN_HIDEREADONLY | OFN_FILEMUSTEXIST, filter, NULL);
@@ -173,7 +173,7 @@ void CTRIDoc::OnSaveGameAs()
 
     wasFull = fullScreen;
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
     filter.LoadString(SAVE_FILTER);
     {
         CFileDialog dialog(FALSE, "hel", NULL, OFN_HIDEREADONLY, filter, NULL);
@@ -210,7 +210,7 @@ void CTRIDoc::restoreGame()
 {
     theGame->deleteTitle();
     playSavedGame(resumeFileName);
-    theGame->drawTitle();
+    theGame->loadMenuBackground();
     theGame->playTitleMusic();
     theGame->showFrame();
 }

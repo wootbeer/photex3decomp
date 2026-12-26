@@ -10,7 +10,7 @@ int readJoystick();
 int readJoystickBits();
 #pragma aux (clobbers) readJoystick;
 #pragma aux (clobbers) readJoystickBits;
-void playSound();
+void playSFX();
 int textWidth();
 void waitNoKey();
 void writeVoxIni();
@@ -27,7 +27,7 @@ char *joystickActionNames[] = { "FIRE", "AFTERBURNER", "THROT UP", "THROT DOWN" 
 int *joystickActionButtons[] = { &buttonFire, &buttonWeapon, &buttonThrottleUp, &buttonThrottleDown };
 char *joystickButtonNames[] = { "x", "Button 1", "Button 2", "x", "Button 3", "x", "x", "x", "Button 4" };
 
-void drawCentered(char *s, int y)
+void centerText(char *s, int y)
 {
     int x = (screenWidth - textWidth(s)) / 2;
 
@@ -50,7 +50,7 @@ void showJoystickValues(void)
     flipFrame();
 }
 
-void calibrateJoystick(void)
+void joystickCalibrate(void)
 {
     void *p;
     int y;
@@ -61,9 +61,9 @@ void calibrateJoystick(void)
     else
         clearFrame();
     waitNoKey();
-    drawCentered("Joystick/Gamepad Calibration", 40);
+    centerText("Joystick/Gamepad Calibration", 40);
     y = 56;
-    drawCentered("Center joystick, press a button", y);
+    centerText("Center joystick, press a button", y);
     flipFrame();
     for (;;) {
         clearKeyBuffer();
@@ -78,7 +78,7 @@ void calibrateJoystick(void)
     }
     xcenter = joystickX;
     ycenter = joystickY;
-    playSound("laser.wav");
+    playSFX("laser.wav");
     while (joystickButtons) {
         clearKeyBuffer();
         showJoystickValues();
@@ -89,9 +89,9 @@ void calibrateJoystick(void)
         }
     }
     y += 16;
-    drawCentered("Move joystick to all extremeties.", y);
+    centerText("Move joystick to all extremeties.", y);
     y += 8;
-    drawCentered("Press button when done", y);
+    centerText("Press button when done", y);
     y += 16;
     flipFrame();
     xStickMin = 0x7fffffff;
@@ -117,7 +117,7 @@ void calibrateJoystick(void)
         if (joystickButtons)
             break;
     }
-    playSound("laser.wav");
+    playSFX("laser.wav");
     while (joystickButtons) {
         clearKeyBuffer();
         showJoystickValues();
@@ -128,7 +128,7 @@ void calibrateJoystick(void)
         }
     }
     if (joystickActive >= 3) {
-        drawCentered("Set throttle to min, press button", y);
+        centerText("Set throttle to min, press button", y);
         y += 16;
         flipFrame();
         for (;;) {
@@ -143,7 +143,7 @@ void calibrateJoystick(void)
                 break;
         }
         throttleMin = joystickThrottle;
-        playSound("laser.wav");
+        playSFX("laser.wav");
         while (joystickButtons) {
             clearKeyBuffer();
             readJoystick();
@@ -153,7 +153,7 @@ void calibrateJoystick(void)
                 return;
             }
         }
-        drawCentered("Set throttle to max, press button", y);
+        centerText("Set throttle to max, press button", y);
         flipFrame();
         for (;;) {
             clearKeyBuffer();
@@ -167,7 +167,7 @@ void calibrateJoystick(void)
                 break;
         }
         throttleMax = joystickThrottle;
-        playSound("laser.wav");
+        playSFX("laser.wav");
         while (joystickButtons) {
             clearKeyBuffer();
             readJoystick();
@@ -288,7 +288,7 @@ void customizeButtons(void)
         flipFrame();
         key = keyWaiting();
         if (key)
-            key = toupper(readKey() & 255);
+            key = toupper(getKey() & 255);
         if (keys[80]) {
             keys[80] = 0;
             chosen++;

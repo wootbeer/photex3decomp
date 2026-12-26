@@ -24,8 +24,8 @@ int firstVertex = 0, sortFlag = 1, facesTested = 0;
 int *(*modelCommands[40])(int *) = {
     badOp, setPlace, turnAll, lightUp, setUV, flatFace, shadeFace,
     litFace, drawTextureShadedFace, subModel, setColor, doModel, byPlane, setTex, litUV,
-    maskFace, oldCommand, maskUV, skip, badOp, resize, persp,
-    lines, wipe, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, oldFace, oldPairs, animateTexture,
+    maskFace, oldCommand, maskUV, jump, badOp, resize, persp,
+    lines, wipe, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, oldFace, oldPairs, setAnimatedTexture,
     drawLitFaceUV2, setVertexColors, drawKeyframes, drawMixedFace, drawDepthPerspectiveFaceUV, drawDepthPerspectiveFace,
     drawFogTextureShadedFace, drawFogShadedFace, drawSmoothModel, 0
 };
@@ -33,14 +33,14 @@ int shadesDark[16] = { 0, 0, 32, 64, 96, 128, 144, 160, 176, 192, 208, 224, 240,
 int shadesLight[16] = { 31, 15, 63, 95, 127, 143, 159, 175, 191, 207, 223, 239, 240, 255, 0, 216 };
 int emptyModel[1] = { 0 };
 
-void init3D(void)
+void init3d(void)
 {
-    allocTextureCache();
+    initTexture();
 }
 
 void freeTextures(void)
 {
-    freeTextureCache();
+    killTexture();
 }
 
 int *badOp(int *p)
@@ -176,7 +176,7 @@ int *flatFace(int *p)
         cornerMode = 0;
         faceLight = lightAt(p[2], p[3], p[4]);
         penColor = shadeColor(flatColor, faceLight);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         drawClippedFace();
     }
     return p + 6 + p[1];
@@ -190,7 +190,7 @@ int *shadeFace(int *p)
         lineFunction = lineShaded;
         polygonKind3D = 4;
         cornerMode = 0;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         drawClippedFace();
     }
     return p + 6 + p[1];
@@ -205,7 +205,7 @@ int *litFace(int *p)
         polygonKind3D = 1;
         cornerMode = 0;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -220,7 +220,7 @@ int *drawTextureShadedFace(int *p)
         lineFunction = lineTextureShaded;
         polygonKind3D = 5;
         cornerMode = 4;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -251,12 +251,12 @@ int *subModel(int *p)
     x = oldX - p[5];
     y = oldY - p[6];
     z = oldZ - p[7];
-    sinP = fixSin(p[2]);
-    cosP = fixCos(p[2]);
-    sinB = fixSin(p[3]);
-    cosB = fixCos(p[3]);
-    sinH = fixSin(p[4]);
-    cosH = fixCos(p[4]);
+    sinP = sine(p[2]);
+    cosP = cosine(p[2]);
+    sinB = sine(p[3]);
+    cosB = cosine(p[3]);
+    sinH = sine(p[4]);
+    cosH = cosine(p[4]);
     r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     r02 = fixMul(sinH, cosP);
@@ -339,7 +339,7 @@ int *litUV(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -361,7 +361,7 @@ int *drawWaitingFace(int *p)
         vertices[q[i] + firstVertex].texture[0] = q[i + 1];
         vertices[q[i] + firstVertex].texture[1] = q[i + 2];
     }
-    clipFace(p[1], faceVertices);
+    clipPoly(p[1], faceVertices);
     scaleTextureCorners();
     drawClippedFace();
     p += p[1] * 3 + 6;
@@ -376,7 +376,7 @@ int *maskFace(int *p)
         lineFunction = lineMasked;
         polygonKind3D = 3;
         cornerMode = 2;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -417,7 +417,7 @@ int *maskUV(int *p)
             vertices[q[i]].texture[1] = v;
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -425,7 +425,7 @@ int *maskUV(int *p)
     return p;
 }
 
-int *skip(int *p)
+int *jump(int *p)
 {
     return (int *)((char *)p + p[1]);
 }
@@ -447,7 +447,7 @@ int *persp(int *p)
         polygonKind3D = 1;
         cornerMode = 2;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -477,7 +477,7 @@ int *wipe(int *p)
     depthBias += 0x1000000;
     if (depthBias > 0x7e000000) {
         depthBias = 0;
-        clearDepthBuffer();
+        clearZbuffer();
     }
     return p + 3;
 }
@@ -601,7 +601,7 @@ int *drawDepthFaceUV(int *p)
             vertices[q[i] + firstVertex].texture[0] = q[i + 1];
             vertices[q[i] + firstVertex].texture[1] = q[i + 2];
         }
-        clipFace(p[1], faceVertices);
+        clipPoly(p[1], faceVertices);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -637,7 +637,7 @@ int *drawDepthPerspectiveFaceUV(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -654,7 +654,7 @@ int *drawDepthPerspectiveFace(int *p)
         polygonKind3D = 0x11;
         cornerMode = 3;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -677,7 +677,7 @@ int *drawDepthFlatFace(int *p)
         }
         faceLight = lightAt(p[2], p[3], p[4]);
         penColor = shadeColor(flatColor, faceLight);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         drawClippedFace();
     }
     return p + 6 + p[1];
@@ -692,7 +692,7 @@ int *drawDepthFace(int *p)
         polygonKind3D = 0x11;
         cornerMode = 1;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -725,7 +725,7 @@ int *drawSkyFace(int *p)
         lineFunction = lineSky16;
         polygonKind3D = 9;
         cornerMode = 3;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -742,7 +742,7 @@ int *drawCloudFace(int *p)
             lineFunction = lineSky16;
         polygonKind3D = 9;
         cornerMode = 3;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -757,7 +757,7 @@ int *drawFogFace(int *p)
         lineFunction = lineFog16;
         polygonKind3D = 9;
         cornerMode = 2;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -772,7 +772,7 @@ int *drawFlatFogFace(int *p)
         lineFunction = lineFogFlat;
         polygonKind3D = 9;
         cornerMode = 2;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -780,7 +780,7 @@ int *drawFlatFogFace(int *p)
 }
 
 /* A texture of several pictures */
-int *animateTexture(int *p)
+int *setAnimatedTexture(int *p)
 {
     int n;
     char *name;
@@ -800,7 +800,7 @@ int *animateTexture(int *p)
         p[6] = 0;
         name += 16;
         if (*name)
-            playSound(name);
+            playSFX(name);
     }
     return (int *)((char *)p + p[2] * 32 + 28);
 }
@@ -821,7 +821,7 @@ int *drawLitFaceUV2(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -846,7 +846,7 @@ int *drawMixedFace(int *p)
         lineFunction = lineMixed;
         polygonKind3D = 0x23;
         cornerMode = 2;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -861,7 +861,7 @@ int *drawLitFaceAny(int *p)
     n.x = p[2];
     n.y = p[3];
     n.z = p[4];
-    n = unitVector(&n);
+    n = normalizeVector(&n);
     q = p + 6;
 
     if (faceSeen(p + 2)) {
@@ -869,7 +869,7 @@ int *drawLitFaceAny(int *p)
         polygonKind3D = 1;
         cornerMode = 0;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -884,14 +884,14 @@ int *drawPerspectiveFaceAny(int *p)
     n.x = p[2];
     n.y = p[3];
     n.z = p[4];
-    n = unitVector(&n);
+    n = normalizeVector(&n);
     q = p + 6;
     if (faceSeen(p + 2)) {
         lineFunction = linePerspective16;
         polygonKind3D = 1;
         cornerMode = 2;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -907,7 +907,7 @@ int *drawFogMaskedFace(int *p)
         polygonKind3D = 9;
         cornerMode = 2;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -922,7 +922,7 @@ int *drawMaskedPerspectiveFace(int *p)
     n.x = p[2];
     n.y = p[3];
     n.z = p[4];
-    n = unitVector(&n);
+    n = normalizeVector(&n);
     q = p + 6;
 
     if (faceSeen(p + 2)) {
@@ -930,7 +930,7 @@ int *drawMaskedPerspectiveFace(int *p)
         polygonKind3D = 1;
         cornerMode = 2;
         setFaceLight(p);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -945,7 +945,7 @@ int *drawFogTextureShadedFace(int *p)
         lineFunction = lineFogTextureShaded;
         polygonKind3D = 13;
         cornerMode = 4;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -960,7 +960,7 @@ int *drawFogShadedFace(int *p)
         lineFunction = lineFogShaded16;
         polygonKind3D = 13;
         cornerMode = 5;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -975,7 +975,7 @@ int *drawPerspectiveShadedFace(int *p)
         lineFunction = linePerspectiveShaded16;
         polygonKind3D = 5;
         cornerMode = 5;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -990,7 +990,7 @@ int *drawDepthOnlyFace(int *p)
         lineFunction = lineDepthOnly;
         polygonKind3D = 0x40;
         cornerMode = 1;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         drawClippedFace();
     }
     return p + 6 + p[1];

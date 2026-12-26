@@ -17,11 +17,11 @@ char *powerUpNames[12] = {
 /* What the player gets. False if it is of no use now */
 __inline void showTaken(char *text)
 {
-    showMessage(text, 65536);
-    playSound("power-1.wav");
+    displayMessage(text, 65536);
+    playSFX("power-1.wav");
 }
 
-void initPowerUps(void)
+void initPowerUp(void)
 {
     int i;
 
@@ -30,7 +30,7 @@ void initPowerUps(void)
     resetWeapons(1);
 }
 
-void freePowerUps(void)
+void killPowerUp(void)
 {
     int i;
 
@@ -40,7 +40,7 @@ void freePowerUps(void)
     }
 }
 
-void readPowerUps(char *name)
+void loadPowerUp(char *name)
 {
     int i;
     BOX b;
@@ -51,7 +51,7 @@ void readPowerUps(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = measureModel(powerUpModels[powerUps[i].kind]);
+        b = computeModelSize(powerUpModels[powerUps[i].kind]);
         powerUps[i].size = b.size;
         if (inTunnel != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
@@ -59,7 +59,7 @@ void readPowerUps(char *name)
     fclose(f);
 }
 
-void writePowerUps(char *name)
+void savePowerUp(char *name)
 {
     int i;
     FILE *f = openFile("data", name, "wt");
@@ -164,7 +164,7 @@ int takePowerUp(POWERUP *p)
 }
 
 /* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
-void processPowerup(void)
+void processPowerUp(void)
 {
     BODY place;
     VEC at;
@@ -183,7 +183,7 @@ void processPowerup(void)
             place.at.x = p->at.x;
             place.at.y = p->at.y;
             place.at.z = p->at.z;
-            addPuff(&place, p->size);
+            newSmoke(&place, p->size);
         }
         if (!briefing && abs((p->at.x << 4) - (ship.at.x << 4) >> 4) < p->size
             && abs((p->at.y << 4) - (ship.at.y << 4) >> 4) < p->size
@@ -217,7 +217,7 @@ void resetWeapons(int all)
 }
 
 /* Leaves something to pick up */
-void dropPowerUp(VEC *at, int kind)
+void createPowerUp(VEC *at, int kind)
 {
     BOX b;
     int y;
@@ -229,7 +229,7 @@ void dropPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].kind = kind;
         if (powerUps[powerUpCount].at.y > skyHeight * 2)
             powerUps[powerUpCount].at.y = skyHeight * 2;
-        b = measureModel(powerUpModels[kind]);
+        b = computeModelSize(powerUpModels[kind]);
         powerUps[powerUpCount].size = b.size;
         if (inTunnel != 1) {
             y = b.size * 2 + groundHeight(at->z, at->x);

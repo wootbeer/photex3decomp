@@ -66,7 +66,7 @@ SHADOW *findEdge(int n, SHADOW *not)
 }
 
 /* Draws a polygon of n corners, line by line between its left and right edges */
-void drawPolygon(VERTEX *v, int n)
+void fillPolygon(VERTEX *v, int n)
 {
     int i, y;
     VERTEX *p;

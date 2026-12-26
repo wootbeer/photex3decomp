@@ -1,5 +1,5 @@
 #include "game.h"
-char readKey(void);
+char getKey(void);
 
 /* Until no key comes any more */
 void waitNoKey(void)
@@ -10,8 +10,8 @@ void waitNoKey(void)
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
-    time = readTimer() >> 16;
-    while (time == readTimer() >> 16)
+    time = getTime() >> 16;
+    while (time == getTime() >> 16)
         clearKeyBuffer();
     clearKeyBuffer();
     clearMouseButtons();
@@ -35,7 +35,7 @@ void showTextFile(char *name)
             y += 7;
             if (y > screenHeight - 7) {
                 flipFrame();
-                readKey();
+                getKey();
                 waitNoKey();
                 clearFrame();
                 y = 0;
@@ -43,7 +43,7 @@ void showTextFile(char *name)
         }
         fclose(f);
         flipFrame();
-        readKey();
+        getKey();
     }
     waitNoKey();
 }
@@ -61,7 +61,7 @@ void editLine(char *s, int max, int x, int y, char *question)
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
-        c = readKey();
+        c = getKey();
         if (c == 13)
             break;
         if (c == 27) {

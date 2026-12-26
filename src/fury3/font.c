@@ -106,8 +106,8 @@ int allocDepthBuffer(int width, int height)
 /* The frame buffer, the palette and the large letters */
 void initGraphics(void)
 {
-    int i, n, at;
     FILE *f;
+    int at, i, n;
 
     screenWidth = 0;
     screenHeight = 0;
@@ -116,7 +116,7 @@ void initGraphics(void)
     if (!setScreenSize(320, 200))
         fatalError("Video RAM error.");
     initShadeRamps();
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     loadPalette("vga.act");
     loadMixTable("vga.act");
     f = openFile("startup", "font.ndx", "rb");
@@ -219,8 +219,8 @@ int drawBigLetter(int c, int x, int y, int shift)
 
     drawLetterEdge(c, x, y);
     if (c >= 32 && c < 128) {
-        width = bigWidths[c];
         p = frameBuffer + (y * screenWidth + x);
+        width = bigWidths[c];
         from = bigFontPictures[c];
         for (y = 0; y < 23; y++) {
             for (i = 0; i < width; i++) {
@@ -540,9 +540,9 @@ void clearRow(int y)
 }
 
 /* The part of the screen the world is seen in */
-void setWindow(int left, int top, int right, int bottom)
+void setWindowSize(int left, int top, int right, int bottom)
 {
-    int width, height, x, y;
+    int width, height, y, x;
 
     if (left < 0)
         left = 0;
@@ -697,7 +697,7 @@ void drawClearText(char *s, int x, int y)
 }
 
 /* Sixteen steps of every colour towards one of them */
-void buildFogTable(int color)
+void createFogTable(int color)
 {
     float toR, dr, r, toG, g;
     int j;
@@ -735,7 +735,7 @@ void loadFogTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFogTable(currentLevel.fogColor);
+        createFogTable(currentLevel.fogColor);
         saveFogTable(name);
     }
     fread(fogTableNear[1], 256, 16, f);
@@ -758,7 +758,7 @@ void saveFogTable(char *name)
 }
 
 /* The same for the light table; the first 96 colours change, the others are always bright */
-void buildFadeTable(int color)
+void createLightTable(int color)
 {
     float toB, toR, toG;
     int i;
@@ -798,7 +798,7 @@ void loadLightTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFadeTable(0);
+        createLightTable(0);
         saveLightTable(name);
         translateLightTable();
         return;
@@ -894,11 +894,11 @@ void loadColorMap(char *name)
     free(palette);
 }
 
-void setGameScreen(void)
+void setGameMode(void)
 {
 }
 
-void setMenuScreen(void)
+void setMenuMode(void)
 {
 }
 
@@ -906,7 +906,7 @@ void resizeWindow(void)
 {
     int width, height, left, top, right;
 
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     clearFrame();
     flipFrame();
     if (boomZoom == 0xf000) {
@@ -919,6 +919,6 @@ void resizeWindow(void)
     left = (gamePIXX - width) / 2;
     right = gamePIXX - left;
     top = (gamePIXY - height) / 2;
-    setWindow(left, top, right, gamePIXY - top);
+    setWindowSize(left, top, right, gamePIXY - top);
     placeRadar();
 }

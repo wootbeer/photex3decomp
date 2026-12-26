@@ -52,7 +52,7 @@ void mountPod(char *name)
     fclose(f);
 }
 
-void mountPods(void)
+void initPod(void)
 {
     char s[80];
     int i, n;
@@ -76,7 +76,7 @@ void mountPods(void)
     mkdir("levels");
 }
 
-void unmountPods(void)
+void killPod(void)
 {
     int i;
 
@@ -111,7 +111,7 @@ FILE *openPodFile(char *name, char *mode)
     else {
         while (!(f = fopen(pods[j].name, mode))) {
             if (fullScreen)
-                toggleFullScreen();
+                toggleFullScreenMode();
             if (MessageBox(window, "The Fury3 CD is not correctly inserted.  Press OK to try again.  Press Cancel to quit.",
                 programName, MB_OKCANCEL | MB_ICONEXCLAMATION | MB_SYSTEMMODAL) != IDOK)
                 fatalError("Unable to open .POD file.  Check to make sure that the CD is in.  Or try re-installing.");
@@ -122,7 +122,7 @@ FILE *openPodFile(char *name, char *mode)
 }
 
 /* The size of a file inside a volume */
-int podFileSize(char *name)
+int podFileLength(char *name)
 {
     int i, j, found;
 

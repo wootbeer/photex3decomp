@@ -7,7 +7,7 @@ struct { void *data; int size; } states[64];
 extern int totalGround, greenKills, groundKills, shield, shipFalling, currentWeapon, enemyCount, levelNumber;
 void loadMod();
 void setShipMatrix();
-void writeStates();
+void saveGameState();
 
 #include "level.h"
 extern LEVEL currentLevel;
@@ -30,7 +30,7 @@ void registerState(void *data, int size)
 }
 
 /* Everything that a saved game keeps */
-void initStates(void)
+void initSaveGame(void)
 {
     stateCount = 0;
     registerState(enemyList, sizeof enemyList);
@@ -74,11 +74,11 @@ void initStates(void)
     registerState(&levelNumber, 4);
 }
 
-void freeStates(void)
+void killSaveGame(void)
 {
 }
 
-void writeStates(FILE *f)
+void saveGameState(FILE *f)
 {
     int i;
 
@@ -86,7 +86,7 @@ void writeStates(FILE *f)
         fwrite(states[i].data, 1, states[i].size, f);
 }
 
-void readStates(FILE *f)
+void restoreGameState(FILE *f)
 {
     int i;
 

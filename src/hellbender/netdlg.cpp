@@ -25,14 +25,14 @@ extern int viewStretched, viewWidth, viewHeight;
 void freeNotebookStick(void);
 void findJoystickCalls(void);
 void setDefaultButtons(int joystick, int *buttons);
-void processNet(void);
+void processPacket(void);
 void measureFrameTime(void);
 void sendToAll(void *message);
 void sendOwnPlayer(void);
 char *readOwnPacket(void);
-void fillWindow(int color);
+void clearWindow(int color);
 void setCameraMatrix(int pitch, int bank, int heading);
-BOX measureModel(int *model);
+BOX computeModelSize(int *model);
 int *setPlace(int *place);
 void pushTurnedMatrix(int pitch, int bank, int heading, int x, int y, int z);
 void popMatrix(void);
@@ -132,8 +132,8 @@ CShipButton::CShipButton()
     shipY = 0;
     shipZ = -6144;
     zoom = 32768;
-    time = readTimer();
-    setWindow(0, 0, screenWidth, screenHeight);
+    time = getTime();
+    setWindowSize(0, 0, screenWidth, screenHeight);
 }
 
 void CShipButton::setTurning(int on)
@@ -301,14 +301,14 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     width = screenWidth;
     height = screenHeight;
     setScreenSize(320, 200);
-    setWindow(0, 0, screenWidth - 1, screenHeight - 1);
-    fillWindow(0);
+    setWindowSize(0, 0, screenWidth - 1, screenHeight - 1);
+    clearWindow(0);
     viewA = lightX;
     viewB = lightY;
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    box = measureModel(playerModels[chosenShip]);
+    box = computeModelSize(playerModels[chosenShip]);
     eyeX = 0;
     eyeY = 0;
     depth = 98304;
@@ -322,7 +322,7 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     drawAllStars();
     drawModel(playerModels[chosenShip]);
     popMatrix();
-    now = readTimer();
+    now = getTime();
     frameTime = (now - chosenShipTime) / 18;
     if (frameTime > 16384)
         frameTime = 16384;
@@ -348,13 +348,13 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
         viewWidth = shownWidth;
         viewHeight = shownHeight;
         if (!viewStretched)
-            winGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
+            lpfnWinGBitBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0);
         else
-            winGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, 320, 200);
+            lpfnWinGStretchBlt(to, 0, 0, viewWidth, viewHeight, frameDC, 0, 0, 320, 200);
     }
     dc->SelectPalette(before, FALSE);
     setScreenSize(width, height);
-    setWindow(0, 0, screenWidth - 1, screenHeight - 1);
+    setWindowSize(0, 0, screenWidth - 1, screenHeight - 1);
     drawingShip--;
 }
 
@@ -513,7 +513,7 @@ void CShipDialog::OnTimer(UINT id)
     int i, ready, different;
 
     if (id == TIMER_SHIPS) {
-        processNet();
+        processPacket();
         measureFrameTime();
         playerCount = listedPlayers;
         if (netState == 2) {

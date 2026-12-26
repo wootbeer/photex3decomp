@@ -8,7 +8,7 @@ int groundHeight();
 
 extern struct { int kind, id; char name[16]; } skyTexture;
 
-VEC outsideWalls(VEC *), tunnelPush(VEC *, int);
+VEC outsideWalls(VEC *), tunnelCollision(VEC *, int);
 
 void setCockpitView(void)
 {
@@ -23,8 +23,8 @@ void setCockpitView(void)
 /* The camera, viewDistance away from the player */
 void setOutsideView(void)
 {
-    int sinUp = fixSin(viewPitch), cosUp = fixCos(viewPitch);
-    int sinTurn = fixSin(shipHeading + viewHeading), cosTurn = fixCos(shipHeading + viewHeading);
+    int sinUp = sine(viewPitch), cosUp = cosine(viewPitch);
+    int sinTurn = sine(shipHeading + viewHeading), cosTurn = cosine(shipHeading + viewHeading);
 
     eyeX = ship.x - fixMul(fixMul(sinTurn, viewDistance), cosUp);
     eyeY = ship.y + fixMul(sinUp, viewDistance);
@@ -111,7 +111,7 @@ void setCamera(void)
         p.x = eyeX;
         p.y = eyeY;
         p.z = eyeZ;
-        p = tunnelPush(&p, 0);
+        p = tunnelCollision(&p, 0);
         eyeX += p.x;
         eyeY += p.y;
         eyeZ += p.z;

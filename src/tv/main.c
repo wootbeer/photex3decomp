@@ -3,18 +3,18 @@
 
 /* declared by address */
 extern int windowsFlag, videoStarted, svgaFlag, bigMemory, freeMemory;
-void allocGround();
-void init3D();
+void initGround();
+void init3d();
 void initMouse();
 void initMatrix();
 void initSound();
 void loadCockpit();
 void initNav();
-void initCompass();
+void initMap();
 void initShip();
-void initTunnels();
+void initTunnel();
 void initWeapons();
-void freeMatrix();
+void killMatrix();
 void readVoxIni();
 int startTimer();
 int stopTimer();
@@ -29,32 +29,32 @@ int initVideo();
 void freeSoundDriver();
 int findNotebookStick();
 int freeNotebookStick();
-void initEnemies();
+void initEnemy();
 void freeEnemyModels();
-void resetSfx();
-void freeSounds();
+void initSFX();
+void killSFX();
 void freeSfx();
-void freeCompass();
-void freeMouse();
+void killMap();
+void killMouse();
 void showTitle();
 void showIntro();
 void freeCockpit();
 void runMenus();
-void freeTunnels();
-void freeGround();
+void killTunnel();
+void killGround();
 void freeNav();
-void initPowerUps();
-void freePowerUps();
-void initModels();
-void mountPods();
-void unmountPods();
-void initStates();
-void freeStates();
-void initNet();
-void freeNet();
+void initPowerUp();
+void killPowerUp();
+void initModel();
+void initPod();
+void killPod();
+void initSaveGame();
+void killSaveGame();
+void initNetGame();
+void killNetGame();
 void writeVoxIni();
-void endProgram();
-void freeMod();
+void shutdownGame();
+void killMod();
 
 void waitNoKey();
 FILE *openPodFile(char *path, char *mode);
@@ -99,7 +99,7 @@ void fatalError(char *format, ...)
     breakpoint();
     printf("ERROR : %s\n", format);
     printf("Press any key to return to caller...\n");
-    readKey();
+    getKey();
     exit(1);
 }
 
@@ -149,7 +149,7 @@ int main(int argc, char **argv)
         printf("compatability with version 1.0.\n\n");
         printf("Please run TVHELP.EXE for more information\n\n");
         printf("Press any key to continue...\n");
-        readKey();
+        getKey();
     }
     if (freeMemory > 3000000) {
         svgaFlag = 1;
@@ -161,23 +161,23 @@ int main(int argc, char **argv)
     }
     if (freeMemory > 8000000)
         bigMemory = 1;
-    initModels();
-    mountPods();
+    initModel();
+    initPod();
     initMatrix();
     initObjects();
     initGraphics();
-    init3D();
-    initNet();
+    init3d();
+    initNetGame();
     initWeapons();
     initSound();
-    initEnemies();
-    resetSfx();
-    initCompass();
+    initEnemy();
+    initSFX();
+    initMap();
     initMouse();
-    allocGround();
+    initGround();
     if (argc > 1 && (!strcmp(argv[1], "-pause") || !strcmp(argv[1], "/pause"))) {
         printf("Press any key to continue...\n");
-        readKey();
+        getKey();
     }
     videoStarted = 1;
     initVideo();
@@ -186,11 +186,11 @@ int main(int argc, char **argv)
     startTimer();
     initStars();
     freeSfx();
-    initTunnels();
+    initTunnel();
     initNav();
     initShip();
-    initPowerUps();
-    initStates();
+    initPowerUp();
+    initSaveGame();
     loadCockpit();
     showIntro();
     showTitle("title.raw", 0x480000);
@@ -199,16 +199,16 @@ int main(int argc, char **argv)
     else
         sprintf(missionFile, "cyberdem.vox");
     runMenus();
-    endProgram();
+    shutdownGame();
 }
 
 /* Ends the program */
-void endProgram(void)
+void shutdownGame(void)
 {
     int i;
     FILE *f;
 
-    freeMatrix();
+    killMatrix();
     stopTimer();
     textMode();
     freeNotebookStick();
@@ -217,20 +217,20 @@ void endProgram(void)
     freeStars();
     freeWeapons();
     freeTextures();
-    freeMod();
+    killMod();
     freeSoundDriver();
-    freeSounds();
+    killSFX();
     freeEnemyModels();
     freeSfx();
-    freeCompass();
-    freeMouse();
-    freeNet();
-    freeTunnels();
-    freeGround();
+    killMap();
+    killMouse();
+    killNetGame();
+    killTunnel();
+    killGround();
     freeNav();
-    freePowerUps();
-    initModels();
-    freeStates();
+    killPowerUp();
+    initModel();
+    killSaveGame();
     freeCockpit();
     writeVoxIni();
     f = openFile("startup", "tvreg.bin", "rb");
@@ -242,5 +242,5 @@ void endProgram(void)
         for (i = 0; i < 22; i++)
             printf("\n");
     }
-    unmountPods();
+    killPod();
 }

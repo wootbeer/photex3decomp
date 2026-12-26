@@ -106,8 +106,8 @@ clearFrame:
         pop     esi
         ret
 
-        public  clearDepthBuffer
-clearDepthBuffer:
+        public  clearZbuffer
+clearZbuffer:
         push    esi
         push    edi
         cld
@@ -124,8 +124,8 @@ clearDepthBuffer:
         pop     esi
         ret
 
-        public  fillWindow
-fillWindow:
+        public  clearWindow
+clearWindow:
         push    ebp
         mov     ebp, esp
         push    esi

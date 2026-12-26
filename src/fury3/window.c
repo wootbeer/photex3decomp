@@ -10,11 +10,11 @@
 #define SCREEN ((void *)0xa0000)
 
 extern int virtualMemory;
-BOOL (WINAPI *winGBitBlt)(HDC, int, int, int, int, HDC, int, int);
-BOOL (WINAPI *winGStretchBlt)(HDC, int, int, int, int, HDC, int, int, int, int);
-HBITMAP (WINAPI *winGCreateBitmap)(HDC, void *, void **);
-HDC (WINAPI *winGCreateDC)(void);
-UINT (WINAPI *winGSetDIBColorTable)(HDC, UINT, UINT, RGBQUAD *);
+BOOL (WINAPI *lpfnWinGBitBlt)(HDC, int, int, int, int, HDC, int, int);
+BOOL (WINAPI *lpfnWinGStretchBlt)(HDC, int, int, int, int, HDC, int, int, int, int);
+HBITMAP (WINAPI *lpfnWinGCreateBitmap)(HDC, void *, void **);
+HDC (WINAPI *lpfnWinGCreateDC)(void);
+UINT (WINAPI *lpfnWinGSetDIBColorTable)(HDC, UINT, UINT, RGBQUAD *);
 
 int windowsVersion, fullScreen, appActive, hadMusic, savedSoundFlag, savedMusicFlag, clientWidth, clientHeight;
 HINSTANCE instance;
@@ -26,7 +26,7 @@ HCURSOR arrowCursor, busyCursor;
 HICON icon;
 struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
 void *frameBits;
-FARPROC winGRecommendDIBFormat;
+FARPROC lpfnWinGRecommendDIBFormat;
 static int windowHeight, windowWidth, unusedWindow1, unusedWindow6;
 static HANDLE process;
 int unusedWindow2, unusedWindow3, unusedWindow4, unusedWindow5;
@@ -52,7 +52,7 @@ void deleteBitmap(HGDIOBJ object)
 }
 
 /* Keeps the sound going while the game does something else */
-int soundThread(void)
+int musicThread(void)
 {
     while (!quitFlag) {
         feedWaveOut();
@@ -62,7 +62,7 @@ int soundThread(void)
 }
 
 /* The clock instead of the arrow while the game is busy; empty by now */
-void beginBusy(void)
+void waitCursor(void)
 {
 }
 
@@ -91,7 +91,7 @@ void handleMessages(void)
         if (quitFlag) {
             if (movieOpen)
                 closeMovie(window);
-            endProgram();
+            shutdownGame();
             ExitProcess(0);
         }
         if (minimized) {
@@ -156,7 +156,7 @@ void setFullScreen(HWND hwnd, int full)
         ShowWindow(window, SW_MAXIMIZE);
 }
 
-int paintWindow(HWND hwnd, HDC dc)
+int AppPaint(HWND hwnd, HDC dc)
 {
     RECT rect;
     int height, width, differs;
@@ -188,15 +188,15 @@ int paintWindow(HWND hwnd, HDC dc)
                 StretchBlt(dc, 0, 0, rect.right - rect.left, rect.bottom - rect.top, frameDC, 0, 0, screenWidth, screenHeight, SRCCOPY);
             }
         } else if (!differs)
-            winGBitBlt(dc, 0, 0, width, height, frameDC, 0, 0);
+            lpfnWinGBitBlt(dc, 0, 0, width, height, frameDC, 0, 0);
         else
-            winGStretchBlt(dc, 0, 0, width, height, frameDC, 0, 0, screenWidth, screenHeight);
+            lpfnWinGStretchBlt(dc, 0, 0, width, height, frameDC, 0, 0, screenWidth, screenHeight);
     }
     return 1;
 }
 
 /* The first and last ten colors stay Windows' own */
-void createPalette(void)
+void createWindowsPalette(void)
 {
     HDC dc;
     int i, n;
@@ -237,7 +237,7 @@ void createPalette(void)
     if (windowsVersion != 0x300)
         SetDIBColorTable(frameDC, 0, 256, frameInfo.colors);
     else
-        winGSetDIBColorTable(frameDC, 0, 256, frameInfo.colors);
+        lpfnWinGSetDIBColorTable(frameDC, 0, 256, frameInfo.colors);
     if (displayDib)
         DisplayDibWindowSetFmt(displayDib, &frameInfo);
 }
@@ -247,7 +247,7 @@ void endOfCreatePalette(void)
 }
 
 /* A new bitmap for the frame, with the present palette and the present picture */
-void createFrameBitmap(void)
+void createBitmap(void)
 {
     HBITMAP bitmap;
     void *saved = 0;
@@ -273,9 +273,9 @@ void createFrameBitmap(void)
             frameDC = CreateCompatibleDC(dc);
             ReleaseDC(window, dc);
         } else
-            frameDC = winGCreateDC();
+            frameDC = lpfnWinGCreateDC();
     }
-    createPalette();
+    createWindowsPalette();
     if (frameBitmap) {
         DeleteObject(SelectObject(frameDC, oldBitmap));
         frameBitmap = 0;
@@ -283,7 +283,7 @@ void createFrameBitmap(void)
     if (windowsVersion != 0x300)
         bitmap = CreateDIBSection(frameDC, (BITMAPINFO *)&frameInfo, DIB_RGB_COLORS, &frameBits, 0, 0);
     else
-        bitmap = winGCreateBitmap(frameDC, &frameInfo, &frameBits);
+        bitmap = lpfnWinGCreateBitmap(frameDC, &frameInfo, &frameBits);
     if (!bitmap)
         fatalError("Insufficient memory to create bitmap!  If you are using Windows for Workgroups 3.11, see README for information on creating a swap file.");
     frameBitmap = bitmap;
@@ -304,7 +304,7 @@ void openSoundOrFilm(void)
         if (!movieOpen) {
             soundFlag = savedSoundFlag;
             musicFlag = savedMusicFlag;
-            openWaveOut();
+            openSoundDevice();
             if (hadMusic && !levelRunning)
                 startMusic();
         } else
@@ -313,7 +313,7 @@ void openSoundOrFilm(void)
     }
 }
 
-void windowSizeChanged(HWND hwnd, UINT message, WPARAM how, LPARAM size)
+void newWindowSize(HWND hwnd, UINT message, WPARAM how, LPARAM size)
 {
     if (how == SIZE_MINIMIZED) {
         minimized = 1;
@@ -331,18 +331,18 @@ void windowSizeChanged(HWND hwnd, UINT message, WPARAM how, LPARAM size)
     } else if (movieOpen) {
         if (!moviePlaying)
             playMovie(window, 1);
-        placeMovie(window);
+        moveMovie(window);
     }
     windowWidth = LOWORD(size);
     windowHeight = HIWORD(size);
-    createFrameBitmap();
+    createBitmap();
     if (!backgroundDrawn) {
         PatBlt(frameDC, 0, 0, windowWidth, windowHeight, BLACKNESS);
         backgroundDrawn = 1;
     }
 }
 
-void toggleFullScreen(void)
+void toggleFullScreenMode(void)
 {
     setFullScreen(window, 1 - fullScreen);
     if (!fullScreen) {
@@ -413,7 +413,7 @@ void showSplash(void)
     EndPaint(splash, &paint);
 }
 
-LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK AppWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT paint;
     HDC dc;
@@ -429,7 +429,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     }
     updateMenu();
     if (!waveOutOpened && !minimized && active == 1 && videoStarted && !movieOpen && !moviePlaying) {
-        openWaveOut();
+        openSoundDevice();
         if (levelRunning == 1)
             startMusic();
     }
@@ -441,7 +441,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
             PostQuitMessage(0);
         return 0;
     case WM_SIZE:
-        windowSizeChanged(hwnd, message, wParam, lParam);
+        newWindowSize(hwnd, message, wParam, lParam);
         if (frameTime)
             waitNoKey();
         break;
@@ -452,7 +452,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
             old = SelectPalette(dc, palette, FALSE);
             RealizePalette(dc);
         }
-        paintWindow(hwnd, dc);
+        AppPaint(hwnd, dc);
         if (old)
             SelectPalette(dc, old, FALSE);
         EndPaint(hwnd, &paint);
@@ -473,13 +473,13 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
         appActive = wParam;
         if (!appActive) {
             if (fullScreen)
-                toggleFullScreen();
+                toggleFullScreenMode();
             if (active) {
                 if (levelRunning && frameTime) {
                     keys[25] = 1;
                     frameTime = 0;
                     if (!attractMode && levelRunning == 1) {
-                        showMessage("Paused--F3 to resume", 65536);
+                        displayMessage("Paused--F3 to resume", 65536);
                         drawTimedMessage();
                         flipFrame();
                     }
@@ -491,7 +491,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
                     stopMusic();
                     savedSoundFlag = soundFlag;
                     savedMusicFlag = musicFlag;
-                    closeWaveOut();
+                    closeSoundDevice();
                 }
             }
             active = 0;
@@ -514,18 +514,18 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_RBUTTONDOWN:
     case WM_MBUTTONDOWN:
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         if (movieOpen)
             closeMovie(window);
         break;
     case WM_COMMAND:
-        return windowCommand(hwnd, message, wParam, lParam);
+        return AppCommand(hwnd, message, wParam, lParam);
     case WM_SYSCOMMAND:
         if (wParam == SC_SCREENSAVE) {
             if ((levelRunning && !attractMode && frameTime) || movieOpen)
                 return 0;
             if (fullScreen)
-                toggleFullScreen();
+                toggleFullScreenMode();
         }
         break;
     case WM_INITMENU:
@@ -560,7 +560,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     return DefWindowProc(hwnd, message, wParam, lParam);
 }
 
-void freeDisplay(void)
+void AppExit(void)
 {
     if (frameDC) {
         deleteBitmap(SelectObject(frameDC, oldBitmap));
@@ -579,7 +579,7 @@ void freeDisplay(void)
 void textMode(char *s)
 {
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
     MessageBox(window, s, programName, MB_ICONEXCLAMATION);
 }
 
@@ -589,7 +589,7 @@ void openDisplayDib(void)
 }
 
 /* Opens the window. Returns 0 if the program is running already or cannot run here */
-int initApplication(HINSTANCE self, HINSTANCE previous, char *command, int show)
+int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
 {
     WNDCLASS wc;
     MEMORYSTATUS memory;
@@ -628,7 +628,7 @@ int initApplication(HINSTANCE self, HINSTANCE previous, char *command, int show)
         wc.cbWndExtra = 0;
         wc.cbClsExtra = 0;
         wc.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-        wc.lpfnWndProc = windowProc;
+        wc.lpfnWndProc = AppWndProc;
         if (!RegisterClass(&wc))
             return 0;
     } else {
@@ -651,7 +651,7 @@ int initApplication(HINSTANCE self, HINSTANCE previous, char *command, int show)
     if (!accelerators)
         fatalError("Cannot load accel!");
     busyCursor = LoadCursor(0, IDC_WAIT);
-    beginBusy();
+    waitCursor();
     dc = GetDC(0);
     hasPalette = GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE;
     if (hasPalette)
@@ -668,12 +668,12 @@ int initApplication(HINSTANCE self, HINSTANCE previous, char *command, int show)
     }
     if (windowsVersion == 0x300) {
         winG = LoadLibrary("WING32.DLL");
-        winGBitBlt = (void *)GetProcAddress(winG, "WinGBitBlt");
-        winGStretchBlt = (void *)GetProcAddress(winG, "WinGStretchBlt");
-        winGCreateBitmap = (void *)GetProcAddress(winG, "WinGCreateBitmap");
-        winGRecommendDIBFormat = GetProcAddress(winG, "WinGRecommendDIBFormat");
-        winGCreateDC = (void *)GetProcAddress(winG, "WinGCreateDC");
-        winGSetDIBColorTable = (void *)GetProcAddress(winG, "WinGSetDIBColorTable");
+        lpfnWinGBitBlt = (void *)GetProcAddress(winG, "WinGBitBlt");
+        lpfnWinGStretchBlt = (void *)GetProcAddress(winG, "WinGStretchBlt");
+        lpfnWinGCreateBitmap = (void *)GetProcAddress(winG, "WinGCreateBitmap");
+        lpfnWinGRecommendDIBFormat = GetProcAddress(winG, "WinGRecommendDIBFormat");
+        lpfnWinGCreateDC = (void *)GetProcAddress(winG, "WinGCreateDC");
+        lpfnWinGSetDIBColorTable = (void *)GetProcAddress(winG, "WinGSetDIBColorTable");
     }
     readProductId();
     if (windowsVersion >= 0x400) {
@@ -685,7 +685,7 @@ int initApplication(HINSTANCE self, HINSTANCE previous, char *command, int show)
         }
     }
     if (windowsVersion >= 0x350) {
-        soundThreadHandle = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)soundThread, 0, 0, &soundThreadId);
+        soundThreadHandle = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)musicThread, 0, 0, &soundThreadId);
         if (!soundThreadHandle)
             MessageBox(window, "Unable to create sound thread.", programName, MB_OK);
         else if (!SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_TIME_CRITICAL))
@@ -723,29 +723,29 @@ int WINAPI WinMain(HINSTANCE self, HINSTANCE previous, char *command, int show)
         if (command[i] != '"')
             commandFile[n++] = command[i];
     commandFile[n] = 0;
-    if (!initApplication(self, previous, command, show)) {
+    if (!AppInit(self, previous, command, show)) {
         SetCurrentDirectory(startDirectory);
         DestroyWindow(window);
         return 0;
     }
     waitIdle();
-    beginBusy();
+    waitCursor();
     gameMain();
     waitIdle();
-    endProgram();
+    shutdownGame();
     SetCurrentDirectory(startDirectory);
     return 0;
 }
 
-void initVideo(void)
+void setVideoMode(void)
 {
 }
 
 void quitWindow(void)
 {
     if (fullScreen)
-        toggleFullScreen();
-    freeDisplay();
+        toggleFullScreenMode();
+    AppExit();
     PostMessage(window, WM_CLOSE, 0, 0);
 }
 
@@ -762,7 +762,7 @@ void closeSplash(void)
 
 void setPalette(void)
 {
-    createFrameBitmap();
+    createBitmap();
 }
 
 void flipFrame(void)

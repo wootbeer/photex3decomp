@@ -10,13 +10,13 @@ extern unsigned char lightTable[4096];
 extern unsigned char *rows[];
 extern int mouseFound, attractMode, quitFlag, netFlag, gameRunning, musicStarted, svgaFlag, bigMemory, modVoices,
     demoRecording, demoPlaying, playerNumber, maxMonoSpeed, maxStereoSpeed, songLength, instrumentsUsed;
-void allocTextureCache();
+void initTexture();
 int menuChoice;
 char *menuTitle;
 void benchmark();
 void drawText();
 void editLine();
-void freeTextureCache();
+void killTexture();
 int playLevel();
 void loadDemo();
 void loadMod();
@@ -26,11 +26,11 @@ void showScores();
 void showPicture();
 void soundDebugMenu();
 void testSamples();
-int readTimer();
+int getTime();
 int waitIdle();
 void drawBigText();
 int bigTextWidth();
-void setWindow();
+void setWindowSize();
 void drawBrightText();
 void drawClearText();
 void startMusic();
@@ -39,7 +39,7 @@ void setMixSpeed();
 char *menuBackground;
 int menuItemCount;
 void restartSound();
-void playSound();
+void playSFX();
 void setMouseSense();
 void emptyTool();
 void showCredits();
@@ -67,7 +67,7 @@ extern char demoLevel[], modName[];
 int menuPage;
 #include "level.h"
 extern LEVEL currentLevel;
-void showInstructions(void), showScoresAndCredits(void), showOrderInfo(void), calibrateJoystick(void), customizeKeyboard(void);
+void showInstructions(void), showScoresAndCredits(void), showOrderInfo(void), joystickCalibrate(void), customizeKeyboard(void);
 void customizeButtons(void), joinNetGame(void), playDogfight(void), playTeamDogfight(void), newGame(void), askRestoreGame(void);
 void resumeGame(void);
 
@@ -134,7 +134,7 @@ void customizeKeyboard(void)
         flipFrame();
         key = keyWaiting();
         if (key)
-            key = toupper(readKey() & 255);
+            key = toupper(getKey() & 255);
         if (keys[80]) {
             keys[80] = 0;
             if (++chosen >= 10)
@@ -498,7 +498,7 @@ FUNCTION soundOptionsMenu(void)
             soundVolume += 0x4000;
             if (soundVolume > 0x10000)
                 soundVolume = 0x4000;
-            playSound("laser.wav");
+            playSFX("laser.wav");
             break;
         case 5:
             musicVolume += 0x4000;
@@ -527,7 +527,7 @@ void showNoSvgaMemory(void)
     drawText("Press any key to continue...", 0, 56);
     flipFrame();
     waitNoKey();
-    readKey();
+    getKey();
     waitNoKey();
 }
 
@@ -543,7 +543,7 @@ void showNoTextureMemory(void)
     drawText("Press any key to continue...", 0, 72);
     flipFrame();
     waitNoKey();
-    readKey();
+    getKey();
     waitNoKey();
 }
 
@@ -622,8 +622,8 @@ FUNCTION graphicsOptionsMenu(void)
         case 3:
             if (bigMemory) {
                 textureResolution = 1 - textureResolution;
-                freeTextureCache();
-                allocTextureCache();
+                killTexture();
+                initTexture();
                 if (gameRunning)
                     loadSky(currentLevel.files[4], currentLevel.files[5]);
             } else {
@@ -722,7 +722,7 @@ FUNCTION controlOptionsMenu(void)
             break;
         case 1:
             if (joystickActive)
-                f = calibrateJoystick;
+                f = joystickCalibrate;
             break;
         case 2:
             f = customizeKeyboard;
@@ -966,9 +966,9 @@ void runMenus(void)
     menuPage = 1;
     loadMod("sex.mod");
     startMusic();
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     idle = 0;
-    time = readTimer();
+    time = getTime();
     while (menuPage > 0) {
         page = menuPage;
         chosen = menuChoice;
@@ -985,7 +985,7 @@ void runMenus(void)
             menuIdleLimit = 0x1e0000;
             idle = 0;
         }
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -1013,7 +1013,7 @@ again:
                 startMusic();
             } else if (!musicStarted)
                 startMusic();
-            time = readTimer();
+            time = getTime();
             idle = 0;
         }
         if (idle > menuIdleLimit && showDemoFlag) {
@@ -1137,7 +1137,7 @@ void testSamples(void)
     flipFrame();
     do {
         n = -1;
-        key = toupper(readKey() & 255);
+        key = toupper(getKey() & 255);
         for (i = 0; i < instrumentsUsed; i++)
             if (key == letters[i]) {
                 n = i;
@@ -1183,7 +1183,7 @@ void soundDebugMenu(void)
         drawText("1. Load Module", 0, 16);
         drawText("2. Sample testing", 0, 24);
         flipFrame();
-        switch (readKey() & 255) {
+        switch (getKey() & 255) {
         case '1':
             clearFrame();
             editLine(s, 40, 0, 0, "Mod file : ");
@@ -1209,7 +1209,7 @@ void watchSoundWave(void)
         drawSoundWave();
         flipFrame();
         if (keyWaiting())
-            key = readKey() & 255;
+            key = getKey() & 255;
         else
             key = 0;
     } while (key != 27);

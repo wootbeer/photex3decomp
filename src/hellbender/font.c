@@ -131,7 +131,7 @@ void initGraphics(void)
         fatalError("No room for frame buffer.  Please run SETUP");
     setScreenSize(320, 200);
     initShadeRamps();
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     loadPalette("vga.act");
     loadMixTable("vga.act");
     f = openFile("startup", "font.ndx", "rb");
@@ -573,7 +573,7 @@ void drawClippedPoint3D(int x, int y, int z)
 }
 
 /* The part of the screen the world is seen in */
-void setWindow(int left, int top, int right, int bottom)
+void setWindowSize(int left, int top, int right, int bottom)
 {
     int width, height, x, y;
 
@@ -772,7 +772,7 @@ void drawClearText(char *s, int x, int y)
 }
 
 /* Sixteen steps of every colour towards one of them */
-void buildFogTable(int color)
+void createFogTable(int color)
 {
     float toR, dr, r, toG, g;
     int j;
@@ -810,7 +810,7 @@ void loadFogTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFogTable(currentLevel.fogColor);
+        createFogTable(currentLevel.fogColor);
         saveFogTable(name);
         f = openFile("fog", name, "rb");
     }
@@ -839,7 +839,7 @@ void saveFogTable(char *name)
 }
 
 /* The same for the light table; the first 96 colours change, the others are always bright */
-void buildFadeTable(int color)
+void createLightTable(int color)
 {
     float toB, toR, toG, b, g, r, dr, db, dg;
     int i, j;
@@ -877,7 +877,7 @@ void loadLightTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFadeTable(0);
+        createLightTable(0);
         saveLightTable(name);
     } else {
         fread(&lightTable[256], 256, 16, f);
@@ -985,12 +985,12 @@ void loadColorMap(char *name)
 }
 
 /* The screen of the game and the window in it; there is room for the radar below when it is lower */
-void setGameScreen(void)
+void setGameMode(void)
 {
     int width, height, left, top, right, bottom;
 
     setScreenSize(gamePIXX, gamePIXY);
-    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     stopDrawing();
     if (boomZoom == 0xf000) {
         width = gamePIXX;
@@ -1007,18 +1007,18 @@ void setGameScreen(void)
         top -= radarSpace;
         bottom -= radarSpace;
     }
-    setWindow(left, top, right, bottom);
+    setWindowSize(left, top, right, bottom);
     colorBits = 8;
     startGameColors();
     startGameDrawing();
 }
 
-void setMenuScreen(void)
+void setMenuMode(void)
 {
     startMenuColors();
     colorBits = 8;
     setScreenSize(320, 200);
-    setWindow(0, 0, 319, 199);
+    setWindowSize(0, 0, 319, 199);
     stopDrawing();
     startMenuDrawing();
 }
@@ -1042,7 +1042,7 @@ void resizeWindow(void)
         top -= radarSpace;
         bottom -= radarSpace;
     }
-    setWindow(left, top, right, bottom);
+    setWindowSize(left, top, right, bottom);
 }
 
 /* A point as large as one of a screen of 320x200 */

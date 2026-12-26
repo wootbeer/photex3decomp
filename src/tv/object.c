@@ -12,7 +12,7 @@ int drawMixedFace();
 void drawModel();
 void setCameraMatrix();
 void pushTurnedMatrix();
-void resetObjects();
+void resetObject();
 int groundHeight();
 void worldToView();
 
@@ -55,7 +55,7 @@ void initObjects(void)
 {
 }
 
-void resetObjects(void)
+void resetObject(void)
 {
     objectCount = 0;
     shadowCount = 0;
@@ -134,7 +134,7 @@ int inSight(int x, int y, int z, int size)
     return 1;
 }
 
-void addObject(VEC *at, int model, int size)
+void addObjectToWorld(VEC *at, int model, int size)
 {
     OBJECT *o;
 
@@ -256,7 +256,7 @@ void renderShadow(SHADOW *p)
 }
 
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
-void drawShadow(SHADOWED *o)
+void drawObjectShadow(SHADOWED *o)
 {
     struct { int kind, loaded; char name[16]; } t;
     CAMERA c;
@@ -368,7 +368,7 @@ void addShadow(VEC *at, int size, int model)
                 o->at.y = p.y;
                 o->at.z = p.z;
                 o->kind = 1;
-                o->draw = drawShadow;
+                o->draw = drawObjectShadow;
                 o->size = size;
                 o->box[0] = -size;
                 o->box[1] = -size;

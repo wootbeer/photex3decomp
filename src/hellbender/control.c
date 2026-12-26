@@ -128,23 +128,23 @@ void goToPlanet(int planet)
 }
 
 /* A cheat code was typed */
-void checkCheats(int n)
+void processCheatCodes(int n)
 {
     switch (n) {
     case 0:                             /* STEROID */
         invincibleCheat = 1 - invincibleCheat;
         if (invincibleCheat) {
-            showMessage("Invincible!", 65536);
-            playSound("power-1.wav");
+            displayMessage("Invincible!", 65536);
+            playSFX("power-1.wav");
             shield = 65535;
         } else {
-            showMessage("Invincible off!", 65536);
-            playSound("power-1.wav");
+            displayMessage("Invincible off!", 65536);
+            playSFX("power-1.wav");
         }
         break;
     case 1:                             /* MAXMEUP */
-        showMessage("Shields Restored!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Shields Restored!", 65536);
+        playSFX("power-1.wav");
         shield = 65535;
         break;
     case 2:                             /* IMSTUCK */
@@ -155,8 +155,8 @@ void checkCheats(int n)
     case 7:                             /* FRAMEIT */
         showFrameRate = 1 - showFrameRate;
         if (showFrameRate) {
-            showMessage("Frame Counter", 65536);
-            playSound("power-1.wav");
+            displayMessage("Frame Counter", 65536);
+            playSFX("power-1.wav");
         }
         break;
     case 8:                             /* IMPUMPD */
@@ -170,7 +170,7 @@ void checkCheats(int n)
         giveWeapon(8);
         giveWeapon(9);
         giveWeapon(10);
-        showMessage("Watusi!", 65536);
+        displayMessage("Watusi!", 65536);
         break;
     case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:      /* AUNTEM1 to 8 */
         goToPlanet(n - 8);
@@ -208,7 +208,7 @@ void readCheatKeys(void)
         for (i = 0; i < 31; i++)
             cheatPossible[i] = 1;
     while (keyWaiting()) {
-        c = toupper(readKey());
+        c = toupper(getKey());
         found = -1;
         for (i = 0; i < 31; i++)
             if (cheatCodes[i][cheatLength] == c && cheatPossible[i])
@@ -220,7 +220,7 @@ void readCheatKeys(void)
         else {
             cheatLength++;
             if (cheatLength >= 7) {
-                checkCheats(found);
+                processCheatCodes(found);
                 cheatLength = 0;
             }
         }
@@ -228,7 +228,7 @@ void readCheatKeys(void)
 }
 
 /* Moves the ship, and reads the keys that change the view */
-void moveShip(void)
+void processPlayerShip(void)
 {
     velocity.x = 0;
     velocity.y = 0;

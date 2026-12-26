@@ -17,7 +17,7 @@ void *largeCacheMemory = 0, *smallCacheMemory = 0;
 unsigned char *largeCache = 0, *smallCache = 0;
 int nextSmall = 1, nextLarge = 0, unusedTexture = 0;
 
-void allocTextureCache(void)
+void initTexture(void)
 {
     int i;
 
@@ -58,7 +58,7 @@ void allocTextureCache(void)
     }
 }
 
-void freeTextureCache(void)
+void killTexture(void)
 {
     int i;
 

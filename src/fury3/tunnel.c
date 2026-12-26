@@ -40,7 +40,7 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 }
 
 /* Works out the shape of a section */
-void shapeSection(SECTION *s)
+void computeTunnelSectionPoints(SECTION *s)
 {
     int i, j, angle, step, first, c, d, x, y;
 
@@ -48,8 +48,8 @@ void shapeSection(SECTION *s)
     step = (s->endAngle1 - s->startAngle1) / (s->sideCount - s->wedge);
     first = s->startAngle1;
     for (i = 0; i < s->sideCount - s->wedge; i++) {
-        d = fixSin(angle + first);
-        c = fixCos(angle + first);
+        d = sine(angle + first);
+        c = cosine(angle + first);
         x = fixMul(s->radiusX1, c);
         y = fixMul(s->radiusY1, d);
         s->corners[i].x = x;
@@ -61,8 +61,8 @@ void shapeSection(SECTION *s)
     step = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
     first = s->startAngle2;
     for (i = 0; i < s->sideCount - s->wedge; i++) {
-        d = fixSin(angle + first);
-        c = fixCos(angle + first);
+        d = sine(angle + first);
+        c = cosine(angle + first);
         x = fixMul(s->radiusX2, c);
         y = fixMul(s->radiusY2, d);
         s->outer[i].x = s->x2 + x - s->x;
@@ -95,7 +95,7 @@ void shapeSection(SECTION *s)
     }
 }
 
-void initTunnels(void)
+void initTunnel(void)
 {
     SCALE scale;
 
@@ -114,12 +114,12 @@ void initTunnels(void)
     *(SCALE *)fanBodyModel = scale;
 }
 
-void freeTunnels(void)
+void killTunnel(void)
 {
 }
 
 /* Makes up a tunnel */
-void loadTunnelTextures(void)
+void randomTunnel(void)
 {
     int j, i, n, texture, y, turn, kind, k, x;
 
@@ -224,7 +224,7 @@ void loadTunnelTextures(void)
             texture = rand() * 7 / 32768 + 1;
         for (j = 0; j < tunnelSections[i].sideCount; j++)
             tunnelSections[i].textures[j] = texture;
-        shapeSection(&tunnelSections[i]);
+        computeTunnelSectionPoints(&tunnelSections[i]);
     }
 }
 
@@ -258,7 +258,7 @@ void readTunnel(char *name, char *textures, int unused)
         fscanf(f, "%d\n", &s->flicker);
         fscanf(f, "%d\n", &s->intensity);
         fscanf(f, "%d\n", &s->ambient);
-        shapeSection(s);
+        computeTunnelSectionPoints(s);
         s->phase = rand() & 0xffff;
         s->open = rand() & 0xffff;
     }
@@ -278,7 +278,7 @@ void readTunnel(char *name, char *textures, int unused)
     fclose(g);
 }
 
-void writeTunnel(char *name, char *textures)
+void saveTunnel(char *name, char *textures)
 {
     int j;
     SECTION *s;
@@ -500,7 +500,7 @@ void drawClosedDoor(SECTION *s, int clear)
 }
 
 /* A wall over the upper part */
-void drawTopBeam(SECTION *s)
+void drawBeamTop(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -560,7 +560,7 @@ void drawTopBeam(SECTION *s)
 }
 
 /* The lower part */
-void drawBottomBeam(SECTION *s)
+void drawBeamBot(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -621,7 +621,7 @@ void drawBottomBeam(SECTION *s)
 }
 
 /* The right part */
-void drawRightBeam(SECTION *s)
+void drawBeamRight(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -682,7 +682,7 @@ void drawRightBeam(SECTION *s)
 }
 
 /* The left part */
-void drawLeftBeam(SECTION *s)
+void drawBeamLeft(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -744,7 +744,7 @@ void drawLeftBeam(SECTION *s)
 }
 
 /* The upper half */
-void drawTopHalfBeam(SECTION *s)
+void drawHalfBeamTop(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -804,7 +804,7 @@ void drawTopHalfBeam(SECTION *s)
 }
 
 /* The lower half */
-void drawBottomHalfBeam(SECTION *s)
+void drawHalfBeamBot(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -865,7 +865,7 @@ void drawBottomHalfBeam(SECTION *s)
 }
 
 /* The right half */
-void drawRightHalfBeam(SECTION *s)
+void drawHalfBeamRight(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -926,7 +926,7 @@ void drawRightHalfBeam(SECTION *s)
 }
 
 /* The left half */
-void drawLeftHalfBeam(SECTION *s)
+void drawHalfBeamLeft(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -1131,7 +1131,7 @@ void drawRotatingQuarterBeam(SECTION *s)
 }
 
 /* A box across the whole tunnel */
-void drawSlidingDoor(SECTION *s)
+void drawSlideDoor(SECTION *s)
 {
     FACE face;
     VEC p;
@@ -1269,7 +1269,7 @@ void slideDoorRight(SECTION *p)
         n = 65536 - n;
     p->open = fixMul(n * 4, p->radiusX1);
     viewX += p->open;
-    drawSlidingDoor(p);
+    drawSlideDoor(p);
 }
 
 void slideDoorLeft(SECTION *p)
@@ -1282,7 +1282,7 @@ void slideDoorLeft(SECTION *p)
         n = 65536 - n;
     p->open = fixMul(n * 4, p->radiusX1);
     viewX -= p->open;
-    drawSlidingDoor(p);
+    drawSlideDoor(p);
 }
 
 void slideDoorTop(SECTION *p)
@@ -1295,7 +1295,7 @@ void slideDoorTop(SECTION *p)
         n = 65536 - n;
     p->open = fixMul(n * 4, p->radiusY1);
     viewY += p->open;
-    drawSlidingDoor(p);
+    drawSlideDoor(p);
 }
 
 void slideDoorBottom(SECTION *p)
@@ -1308,7 +1308,7 @@ void slideDoorBottom(SECTION *p)
         n = 65536 - n;
     p->open = fixMul(n * 4, p->radiusY1);
     viewY -= p->open;
-    drawSlidingDoor(p);
+    drawSlideDoor(p);
 }
 
 /* A fan */
@@ -1329,12 +1329,12 @@ void drawFan(SECTION *p)
 }
 
 /* Jaws that close from above and below */
-void drawTopBottomJaws(SECTION *s)
+void drawJawsTopBot(SECTION *s)
 {
     int a, x, y, z;
     SCALE scale;
 
-    clearDepthBuffer();
+    clearZbuffer();
     s->phase += frameTime / 4;
     a = s->phase & 65535;
     if (a > 32768)
@@ -1365,12 +1365,12 @@ void drawTopBottomJaws(SECTION *s)
 }
 
 /* The two jaws of a door */
-void drawLeftRightJaws(SECTION *p)
+void drawJawsLeftRight(SECTION *p)
 {
     int a, x, y, z;
     SCALE scale;
 
-    clearDepthBuffer();
+    clearZbuffer();
     p->phase += frameTime / 4;
     a = p->phase & 65535;
     if (a > 32768)
@@ -1396,7 +1396,7 @@ void drawLeftRightJaws(SECTION *p)
     viewZ = z;
 }
 
-void drawTopTwistedBeam(SECTION *p)
+void drawTwistedBeamTop(SECTION *p)
 {
     int scale[2];
 
@@ -1405,7 +1405,7 @@ void drawTopTwistedBeam(SECTION *p)
     drawModel(beamModel);
 }
 
-void drawBottomTwistedBeam(SECTION *s)
+void drawTwistedBeamBot(SECTION *s)
 {
     SCALE scale;
 
@@ -1416,7 +1416,7 @@ void drawBottomTwistedBeam(SECTION *s)
     popMatrix();
 }
 
-void drawLeftTwistedBeam(SECTION *s)
+void drawTwistedBeamLeft(SECTION *s)
 {
     SCALE scale;
 
@@ -1427,7 +1427,7 @@ void drawLeftTwistedBeam(SECTION *s)
     popMatrix();
 }
 
-void drawRightTwistedBeam(SECTION *s)
+void drawTwistedBeamRight(SECTION *s)
 {
     SCALE scale;
 
@@ -1439,7 +1439,7 @@ void drawRightTwistedBeam(SECTION *s)
 }
 
 /* The electric barrier across a tunnel */
-void drawElectric(SECTION *s)
+void drawElectricField(SECTION *s)
 {
     int n;
     FACE face;
@@ -1449,7 +1449,7 @@ void drawElectric(SECTION *s)
     s->phase += frameTime;
     if (s->phase > 0x10000) {
         s->phase &= 0xffff;
-        playSound("electric.wav");
+        playSFX("electric.wav");
     }
     n = s->phase / 0x2000 & 7;
     texture.changed = 0;
@@ -1500,7 +1500,7 @@ void drawElectric(SECTION *s)
     drawMixedFace(&face);
 }
 
-void drawTopCrystal(SECTION *p)
+void drawCrystalTop(SECTION *p)
 {
     int scale[2];
 
@@ -1508,7 +1508,7 @@ void drawTopCrystal(SECTION *p)
     resize(scale);
 }
 
-void drawBottomCrystal(SECTION *p)
+void drawCrystalBot(SECTION *p)
 {
     int scale[2];
 
@@ -1518,7 +1518,7 @@ void drawBottomCrystal(SECTION *p)
     popMatrix();
 }
 
-void drawLeftCrystal(SECTION *p)
+void drawCrystalLeft(SECTION *p)
 {
     int scale[2];
 
@@ -1528,7 +1528,7 @@ void drawLeftCrystal(SECTION *p)
     popMatrix();
 }
 
-void drawRightCrystal(SECTION *p)
+void drawCrystalRight(SECTION *p)
 {
     int scale[2];
 
@@ -1550,7 +1550,7 @@ void drawIris(SECTION *s)
 }
 
 /* What is at the end of a section */
-void drawObstacle(SECTION *s)
+void drawObstruction(SECTION *s)
 {
     switch (s->obstacle) {
     case 1:
@@ -1563,16 +1563,16 @@ void drawObstacle(SECTION *s)
         drawClosedDoor(s, 1);
         break;
     case 4:
-        drawTopBeam(s);
+        drawBeamTop(s);
         break;
     case 5:
-        drawBottomBeam(s);
+        drawBeamBot(s);
         break;
     case 6:
-        drawLeftBeam(s);
+        drawBeamLeft(s);
         break;
     case 7:
-        drawRightBeam(s);
+        drawBeamRight(s);
         break;
     case 8:
         slideDoorRight(s);
@@ -1587,16 +1587,16 @@ void drawObstacle(SECTION *s)
         slideDoorBottom(s);
         break;
     case 12:
-        drawTopHalfBeam(s);
+        drawHalfBeamTop(s);
         break;
     case 13:
-        drawBottomHalfBeam(s);
+        drawHalfBeamBot(s);
         break;
     case 14:
-        drawLeftHalfBeam(s);
+        drawHalfBeamLeft(s);
         break;
     case 15:
-        drawRightHalfBeam(s);
+        drawHalfBeamRight(s);
         break;
     case 16:
         drawRotatingHalfBeam(s);
@@ -1608,37 +1608,37 @@ void drawObstacle(SECTION *s)
         drawFan(s);
         break;
     case 19:
-        drawTopBottomJaws(s);
+        drawJawsTopBot(s);
         break;
     case 20:
-        drawLeftRightJaws(s);
+        drawJawsLeftRight(s);
         break;
     case 21:
-        drawTopTwistedBeam(s);
+        drawTwistedBeamTop(s);
         break;
     case 22:
-        drawBottomTwistedBeam(s);
+        drawTwistedBeamBot(s);
         break;
     case 23:
-        drawLeftTwistedBeam(s);
+        drawTwistedBeamLeft(s);
         break;
     case 24:
-        drawRightTwistedBeam(s);
+        drawTwistedBeamRight(s);
         break;
     case 25:
-        drawElectric(s);
+        drawElectricField(s);
         break;
     case 26:
-        drawTopCrystal(s);
+        drawCrystalTop(s);
         break;
     case 27:
-        drawBottomCrystal(s);
+        drawCrystalBot(s);
         break;
     case 28:
-        drawLeftCrystal(s);
+        drawCrystalLeft(s);
         break;
     case 29:
-        drawRightCrystal(s);
+        drawCrystalRight(s);
         break;
     case 30:
         drawIris(s);
@@ -1711,7 +1711,7 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
         s->endAngle1 += fixMul(s->rotationSpeed, frameTime);
         s->startAngle2 += fixMul(s->rotationSpeed, frameTime);
         s->endAngle2 += fixMul(s->rotationSpeed, frameTime);
-        shapeSection(s);
+        computeTunnelSectionPoints(s);
     }
     for (i = 0; i < s->sideCount; i++) {
         worldToView(i, &s->corners[i]);
@@ -1792,7 +1792,7 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
     }
 }
 
-void drawSectionObjects(int n)
+void drawTunnelObjects(int n)
 {
     int i, from = n << 20, to = (n + 1) << 20;
 
@@ -1802,7 +1802,7 @@ void drawSectionObjects(int n)
 }
 
 /* Draws a section of a tunnel */
-void drawSection(int n)
+void drawTunnelSection(int n)
 {
     int at[4];
     SCALE scale;
@@ -1820,12 +1820,12 @@ void drawSection(int n)
     if (n > 0 && tunnelSections[n].sideCount == tunnelSections[n - 1].sideCount && tunnelSections[n].startAngle1 != tunnelSections[n - 1].endAngle1
         && tunnelSections[n].sideCount == 4 && tunnelSections[n - 1].sideCount == 4)
         drawRim(tunnelSections, n);
-    drawSectionObjects(n);
+    drawTunnelObjects(n);
     if (tunnelSections[n].obstacle) {
         setPlace(at);
         resize(&scale);
         setTex(&tunnelTextureList[tunnelSections[n].obstacleTexture]);
-        drawObstacle(&tunnelSections[n]);
+        drawObstruction(&tunnelSections[n]);
     }
 }
 
@@ -1918,8 +1918,8 @@ void drawTunnel(void)
         found = 0;
         for (i = to; i > from; i--)
             if (tunnelSections[i].obstacle == 2) {
-                found = 1;
                 to = i;
+                found = 1;
             }
         if (!found)
             drawFarEnd(to);
@@ -1935,7 +1935,7 @@ void drawTunnel(void)
         else
             exactTexture = 0;
         squareDistance = 0;
-        drawSection(i);
+        drawTunnelSection(i);
     }
     i = from - 1;
     if (i >= 0) {
@@ -1946,7 +1946,7 @@ void drawTunnel(void)
         else
             exactTexture = 0;
         squareDistance = 0;
-        drawSection(i);
+        drawTunnelSection(i);
     }
     i = from;
     if (perspectiveFlag)
@@ -1956,7 +1956,7 @@ void drawTunnel(void)
     else
         exactTexture = 0;
     squareDistance = 0;
-    drawSection(i);
+    drawTunnelSection(i);
 }
 
 int length2d(float x, float y)
@@ -1967,10 +1967,12 @@ int length2d(float x, float y)
 /* How far what blocks the tunnel pushes something back */
 VEC hitObstacle(VEC *p, int damage)
 {
-    VEC at;
-    BODY v;
-    int n, x, y, z, along, side, dx, dy, t, a, r, d, sinA, cosA;
+    int n, x, y, z;
     SECTION *s;
+    int along, dx, dy, t, a, d, sinA;
+    BODY v;
+    int side, cosA, r;
+    VEC at;
 
     n = p->z / 0x100000;
     if (n >= tunnelLength) {
@@ -1995,7 +1997,7 @@ VEC hitObstacle(VEC *p, int damage)
                 v.at.x = at.x;
                 v.at.y = at.y;
                 v.at.z = at.z;
-                startExplosion(&v, s->radiusX1 << 8, 1, 1);
+                newExplosion(&v, s->radiusX1 << 8, 1, 1);
             }
             break;
         case 4:
@@ -2056,8 +2058,8 @@ VEC hitObstacle(VEC *p, int damage)
         case 17:
             break;
         case 18:
-            sinA = fixSin(-s->phase);
-            cosA = fixCos(-s->phase);
+            sinA = sine(-s->phase);
+            cosA = cosine(-s->phase);
             side = -dx;
             a = fixMul(cosA, side) - fixMul(sinA, -dy);
             along = fixMul(sinA, side) + fixMul(cosA, -dy);
@@ -2065,8 +2067,8 @@ VEC hitObstacle(VEC *p, int damage)
                 a = s->radiusX1 / 16 * 256;
             if (a < 0 && a > -s->radiusX1 / 16 * 256)
                 a = -s->radiusX1 / 16 * 256;
-            sinA = fixSin(s->phase);
-            cosA = fixCos(s->phase);
+            sinA = sine(s->phase);
+            cosA = cosine(s->phase);
             t = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
             r = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
             at.x = t;
@@ -2145,7 +2147,7 @@ VEC hitObstacle(VEC *p, int damage)
     return at;
 }
 
-VEC tunnelPush(VEC *p, int damage)
+VEC tunnelCollision(VEC *p, int damage)
 {
     VEC b, a;
 
@@ -2166,7 +2168,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x + 0x8000;
     at.y = ship.at.y + 0x8000;
     at.z = ship.at.z - 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2175,7 +2177,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x - 0x8000;
     at.y = ship.at.y + 0x8000;
     at.z = ship.at.z - 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2184,7 +2186,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x - 0x8000;
     at.y = ship.at.y - 0x8000;
     at.z = ship.at.z - 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2193,7 +2195,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x + 0x8000;
     at.y = ship.at.y - 0x8000;
     at.z = ship.at.z - 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2202,7 +2204,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x + 0x8000;
     at.y = ship.at.y + 0x8000;
     at.z = ship.at.z + 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2211,7 +2213,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x - 0x8000;
     at.y = ship.at.y + 0x8000;
     at.z = ship.at.z + 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2220,7 +2222,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x - 0x8000;
     at.y = ship.at.y - 0x8000;
     at.z = ship.at.z + 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2229,7 +2231,7 @@ int keepShipInTunnel(void)
     at.x = ship.at.x + 0x8000;
     at.y = ship.at.y - 0x8000;
     at.z = ship.at.z + 0x8000;
-    at = tunnelPush(&at, 0x10000);
+    at = tunnelCollision(&at, 0x10000);
     ship.at.x += at.x;
     ship.at.y += at.y;
     ship.at.z += at.z;
@@ -2243,7 +2245,7 @@ int touchesTunnel(VEC *p, int damage)
 {
     VEC push;
 
-    push = tunnelPush(p, damage);
+    push = tunnelCollision(p, damage);
     if (push.x || push.y || push.z)
         return 1;
     return 0;
@@ -2285,7 +2287,7 @@ void drawMouthSection(SECTION *p, int n, GROUNDTEXTURE *textures)
     b = &p[n];
     if (b->obstacle) {
         setTex(&textures[b->obstacleTexture]);
-        drawObstacle(b);
+        drawObstruction(b);
     }
 }
 
@@ -2361,12 +2363,13 @@ void swapNumbers(int *a, int *b)
 }
 
 /* The list of tunnels of a mission, and how the first and last five sections of each look from outside */
-void readTunnelList(char *name)
+void loadTunnelList(char *name)
 {
-    int i;
+    FILE *f;
+    int i, j, k;
     LEVEL level;
-    FILE *f = openFile("data", name, "rt");
 
+    f = openFile("data", name, "rt");
     if (!f)
         fatalError("Unable to open tunnel list");
     fscanf(f, "%d\n", &tunnelCount);
@@ -2376,13 +2379,13 @@ void readTunnelList(char *name)
         fscanf(f, "%s\n", tunnelFiles[i].name);
         fscanf(f, "%d,%d,%d\n", &tunnelFiles[i].from.x, &tunnelFiles[i].from.y, &tunnelFiles[i].from.z);
         fscanf(f, "%d,%d,%d\n", &tunnelFiles[i].to.x, &tunnelFiles[i].to.y, &tunnelFiles[i].to.z);
-        fscanf(f, "%d\n", &tunnelFiles[i].hasStart);
-        fscanf(f, "%s\n", tunnelFiles[i].startLevelFile);
-        fscanf(f, "%s\n", tunnelFiles[i].startTexture);
-        fscanf(f, "%d\n", &tunnelFiles[i].hasFinish);
-        fscanf(f, "%s\n", tunnelFiles[i].finishLevelFile);
-        fscanf(f, "%s\n", tunnelFiles[i].finishTexture);
-        fscanf(f, "%d\n", &tunnelFiles[i].ceiling);
+        fscanf(f, "%d\n", &tunnelFiles[i].startLogic);
+        fscanf(f, "%s\n", tunnelFiles[i].startClosedTexture);
+        fscanf(f, "%s\n", tunnelFiles[i].startOpenTexture);
+        fscanf(f, "%d\n", &tunnelFiles[i].finishLogic);
+        fscanf(f, "%s\n", tunnelFiles[i].finishClosedTexture);
+        fscanf(f, "%s\n", tunnelFiles[i].finishOpenTexture);
+        fscanf(f, "%d\n", &tunnelFiles[i].toChamber);
         tunnelFiles[i].from.y = groundHeight(tunnelFiles[i].from.z, tunnelFiles[i].from.x);
         tunnelFiles[i].to.y = groundHeight(tunnelFiles[i].to.z, tunnelFiles[i].to.x);
         tunnelsFound[i] = 0;
@@ -2397,20 +2400,16 @@ void readTunnelList(char *name)
         GROUNDTEXTURE texture;
 
         texture.changed = 0;
-        strcpy(texture.name, tunnelFiles[i].startTexture);
+        strcpy(texture.name, tunnelFiles[i].startOpenTexture);
         setTex(&texture);
         texture.changed = 0;
-        strcpy(texture.name, tunnelFiles[i].finishTexture);
+        strcpy(texture.name, tunnelFiles[i].finishOpenTexture);
         setTex(&texture);
     }
     mouthTextureCount = 0;
     for (i = 0; i < tunnelCount; i++) {
-        int j;
-
         readTunnel(tunnelFiles[i].sectionFile, tunnelFiles[i].textureFile, 0);
         for (j = 0; j < 5; j++) {
-            int k;
-
             tunnelFiles[i].start[j] = tunnelSections[j];
             tunnelFiles[i].finish[j] = tunnelSections[tunnelLength - j - 1];
             /* the end is seen from the other side */
@@ -2418,7 +2417,7 @@ void readTunnelList(char *name)
             swapNumbers(&tunnelFiles[i].finish[j].y, &tunnelFiles[i].finish[j].y2);
             swapNumbers(&tunnelFiles[i].finish[j].radiusX1, &tunnelFiles[i].finish[j].radiusX2);
             swapNumbers(&tunnelFiles[i].finish[j].radiusY1, &tunnelFiles[i].finish[j].radiusY2);
-            shapeSection(&tunnelFiles[i].finish[j]);
+            computeTunnelSectionPoints(&tunnelFiles[i].finish[j]);
             for (k = 0; k < tunnelFiles[i].start[j].sideCount; k++)
                 tunnelFiles[i].start[j].textures[k] = findTunnelTexture(tunnelFiles[i].start[j].textures[k]);
             if (tunnelFiles[i].start[j].obstacle)
@@ -2443,13 +2442,13 @@ void writeTunnelList(char *name)
         fprintf(f, "%s\n", tunnelFiles[i].name);
         fprintf(f, "%d,%d,%d\n", tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z);
         fprintf(f, "%d,%d,%d\n", tunnelFiles[i].to.x, tunnelFiles[i].to.y, tunnelFiles[i].to.z);
-        fprintf(f, "%d\n", tunnelFiles[i].hasStart);
-        fprintf(f, "%s\n", tunnelFiles[i].startLevelFile);
-        fprintf(f, "%s\n", tunnelFiles[i].startTexture);
-        fprintf(f, "%d\n", tunnelFiles[i].hasFinish);
-        fprintf(f, "%s\n", tunnelFiles[i].finishLevelFile);
-        fprintf(f, "%s\n", tunnelFiles[i].finishTexture);
-        fprintf(f, "%d\n", tunnelFiles[i].ceiling);
+        fprintf(f, "%d\n", tunnelFiles[i].startLogic);
+        fprintf(f, "%s\n", tunnelFiles[i].startClosedTexture);
+        fprintf(f, "%s\n", tunnelFiles[i].startOpenTexture);
+        fprintf(f, "%d\n", tunnelFiles[i].finishLogic);
+        fprintf(f, "%s\n", tunnelFiles[i].finishClosedTexture);
+        fprintf(f, "%s\n", tunnelFiles[i].finishOpenTexture);
+        fprintf(f, "%d\n", tunnelFiles[i].toChamber);
     }
     fclose(f);
 }
@@ -2478,7 +2477,7 @@ void drawMouthBarrier(VEC *p, SECTION *s)
     pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
     barrierSection = *s;
     barrierSection.phase = (gameTime & 0x7fff) - frameTime;
-    drawElectric(&barrierSection);
+    drawElectricField(&barrierSection);
     popMatrix();
 }
 
@@ -2500,10 +2499,10 @@ void addTunnel(int x, int z)
     if (goals[currentGoal].kind == 5)
         return;
     for (i = 0; i < tunnelCount; i++) {
-        if (tunnelFiles[i].hasStart) {
+        if (tunnelFiles[i].startLogic) {
             at.x = tunnelFiles[i].from.x;
             at.z = tunnelFiles[i].from.z;
-            v = squareAt(at.x, at.z);
+            v = getGridSquare(at.x, at.z);
             dx = v.x - x;
             dx = abs(dx);
             dz = v.z - z;
@@ -2511,7 +2510,7 @@ void addTunnel(int x, int z)
             if (dx < 5 && dz < 5) {
                 tunnelSquares[tunnelSquareCount] = v;
                 tunnelTextures[tunnelSquareCount].changed = 0;
-                strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].startTexture);
+                strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].startOpenTexture);
                 tunnelSquareCount++;
                 if (tunnelSquareCount >= 10)
                     fatalError("Too many tunnels!");
@@ -2519,10 +2518,10 @@ void addTunnel(int x, int z)
                 drawTunnelMouth(&at, tunnelFiles[i].start, mouthTextures);
             }
         }
-        if (tunnelFiles[i].hasFinish) {
+        if (tunnelFiles[i].finishLogic) {
             at.x = tunnelFiles[i].to.x;
             at.z = tunnelFiles[i].to.z;
-            v = squareAt(at.x, at.z);
+            v = getGridSquare(at.x, at.z);
             dx = v.x - x;
             dx = abs(dx);
             dz = v.z - z;
@@ -2530,7 +2529,7 @@ void addTunnel(int x, int z)
             if (dx < 5 && dz < 5) {
                 tunnelSquares[tunnelSquareCount] = v;
                 tunnelTextures[tunnelSquareCount].changed = 0;
-                strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].finishTexture);
+                strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].finishOpenTexture);
                 tunnelSquareCount++;
                 if (tunnelSquareCount >= 10)
                     fatalError("Too many tunnels!");

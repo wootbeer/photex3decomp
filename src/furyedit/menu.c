@@ -204,10 +204,10 @@ void centerDialog(HWND dialog)
     SetWindowPos(dialog, 0, screen.left + rest.right / 2, screen.top + rest.bottom / 2, 0, 0, SWP_NOSIZE);
 }
 
-void leaveFullScreen(void)
+void stopDisplayDib(void)
 {
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
 }
 
 UINT CALLBACK fileDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
@@ -637,7 +637,7 @@ void newLevel(void)
     menuChoice = NOTHING;
 }
 
-BOOL CALLBACK quickHelpDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogQuickHelp(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -689,7 +689,7 @@ BOOL CALLBACK warningDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPa
     return FALSE;
 }
 
-BOOL CALLBACK aboutTerminalRealityDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogTerminalReality(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -707,7 +707,7 @@ BOOL CALLBACK aboutTerminalRealityDialog(HWND dialog, UINT message, WPARAM wPara
     return FALSE;
 }
 
-BOOL CALLBACK aboutDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogAbout(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     char s[256];
 
@@ -726,7 +726,7 @@ BOOL CALLBACK aboutDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPara
             EndDialog(dialog, 0);
             return TRUE;
         case MAKERS_BUTTON:
-            DialogBox(instance, MAKEINTRESOURCE(ABOUT_MAKERS_DIALOG), dialog, aboutTerminalRealityDialog);
+            DialogBox(instance, MAKEINTRESOURCE(ABOUT_MAKERS_DIALOG), dialog, dialogTerminalReality);
             return TRUE;
         }
         break;
@@ -741,7 +741,7 @@ BOOL CALLBACK highScoresDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM 
     switch (message) {
     case WM_INITDIALOG:
         centerDialog(dialog);
-        loadScores();
+        loadHighScoreList();
         sprintf(s, "Words of Wisdom from %s", highScores[0].call);
         SetDlgItemText(dialog, 1058, s);
         SetDlgItemText(dialog, 1025, wordsOfWisdom);
@@ -1005,26 +1005,26 @@ void updateMenu(void)
 void showQuickHelp(void)
 {
     if (fullScreen)
-        toggleFullScreen();
-    DialogBox(instance, MAKEINTRESOURCE(QUICK_HELP_DIALOG), window, quickHelpDialog);
+        toggleFullScreenMode();
+    DialogBox(instance, MAKEINTRESOURCE(QUICK_HELP_DIALOG), window, dialogQuickHelp);
 }
 
 void showColorWarning(void)
 {
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
     DialogBox(instance, MAKEINTRESOURCE(COLORS_DIALOG), window, warningDialog);
 }
 
 /* Does what a line of the menu says. The tools are told by toolCommand, or by the key that does the same */
-long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
+long AppCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
 {
     int command;
 
     idleTime = 0;
     command = LOWORD(wParam);
     if (command != MENU_FULL_SCREEN && command != MENU_PAUSE && command != MENU_START && command != MENU_SAVE && command != MENU_MUTE)
-        leaveFullScreen();
+        stopDisplayDib();
     switch (command) {
     case MENU_HELP:
         if (levelRunning && frameTime) {
@@ -1153,7 +1153,7 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
         playFury3();
         break;
     case MENU_ABOUT:
-        DialogBox(instance, MAKEINTRESOURCE(ABOUT_DIALOG), owner, aboutDialog);
+        DialogBox(instance, MAKEINTRESOURCE(ABOUT_DIALOG), owner, dialogAbout);
         break;
     case MENU_EXIT:
         PostMessage(owner, WM_CLOSE, 0, 0);
@@ -1163,7 +1163,7 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-BOOL CALLBACK highScoreDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogWordsOfWisdom(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND edit;
 
@@ -1193,18 +1193,18 @@ BOOL CALLBACK highScoreDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM l
     return FALSE;
 }
 
-void askWordsOfWisdom(void)
+void getWordsOfWisdom(void)
 {
-    leaveFullScreen();
-    DialogBox(instance, MAKEINTRESOURCE(WORDS_DIALOG), window, highScoreDialog);
+    stopDisplayDib();
+    DialogBox(instance, MAKEINTRESOURCE(WORDS_DIALOG), window, dialogWordsOfWisdom);
     if (!strlen(wordsOfWisdom))
         strcpy(wordsOfWisdom, "Fury3 Rules!");
-    saveScores();
+    saveHighScoreList();
 }
 
 void showHighScores(void)
 {
-    leaveFullScreen();
+    stopDisplayDib();
     DialogBox(instance, MAKEINTRESOURCE(SCORES_DIALOG), window, highScoresDialog);
 }
 
@@ -1216,7 +1216,7 @@ void checkColorWarning(void)
         showColorWarningFlag = 0;
 }
 
-void drawTitle(void)
+void loadMenuBackground(void)
 {
     if (!titlePicture) {
         titlePicture = malloc(64000);
@@ -1234,7 +1234,7 @@ void drawTitle(void)
     flipFrame();
 }
 
-void freeTitle(void)
+void freeMenuBackground(void)
 {
     if (titlePicture) {
         free(titlePicture);
@@ -1259,10 +1259,10 @@ void playMenu(void)
 
     time = 0;
     menuChoice = NOTHING;
-    drawTitle();
+    loadMenuBackground();
     playMenuMusic();
     showQuickHelpFlag = 0;
-    last = readTimer();
+    last = getTime();
     while (!quitFlag) {
         time += frameTime;
         if (time > 65536) {
@@ -1272,22 +1272,22 @@ void playMenu(void)
             flipFrame();
         }
         waitIdle();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - last) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         last = now;
         if (keys[44]) {
-            freeTitle();
+            freeMenuBackground();
             keys[44] = 0;
             benchmark();
-            drawTitle();
+            loadMenuBackground();
         }
         if (keys[48]) {
-            freeTitle();
+            freeMenuBackground();
             keys[48] = 0;
             filmMenu();
-            drawTitle();
+            loadMenuBackground();
         }
         if (keyWaiting()) {
             idleTime = 0;
@@ -1296,39 +1296,39 @@ void playMenu(void)
         switch (menuChoice) {
         case NEW_LEVEL:
             waitNoKey();
-            freeTitle();
+            freeMenuBackground();
             newLevel();
             menuChoice = NOTHING;
-            drawTitle();
+            loadMenuBackground();
             waitNoKey();
             break;
         case OPEN_LEVEL:
             waitNoKey();
-            freeTitle();
+            freeMenuBackground();
             askOpenLevel();
             if (strlen(openFileName)) {
                 menuChoice = EDITING;
                 editLevel();
             }
             menuChoice = NOTHING;
-            drawTitle();
+            loadMenuBackground();
             waitNoKey();
             break;
         }
         if (windowChanged) {
             windowChanged = 0;
             idleTime = 0;
-            last = readTimer();
+            last = getTime();
             frameTime = 0;
         }
         idleTime += frameTime;
         if (idleTime > idleLimit) {
             idleTime = 0;
             if (showDemoFlag) {
-                freeTitle();
+                freeMenuBackground();
                 stopMusic();
                 playNextDemo();
-                drawTitle();
+                loadMenuBackground();
                 playMenuMusic();
                 waitNoKey();
             }

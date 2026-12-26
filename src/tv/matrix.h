@@ -70,18 +70,18 @@ extern int viewX, viewY, viewZ, viewA, viewB, viewC;
 extern int viewShift, scaleX, scaleY, centerX, centerY;
 extern VERTEX vertices[];
 
-int fixSin(int angle);
-int fixCos(int angle);
+int sine(int angle);
+int cosine(int angle);
 int fixSqrt(int n);
 VEC viewPoint(VEC *p);
 
 /* Written with inline assembly, and they change ebx */
 #pragma aux clobbers "*" parm caller [] value [eax] modify [eax ebx ecx edx];
 #pragma aux (clobbers) setVideoMode;
-#pragma aux (clobbers) fillWindow;
+#pragma aux (clobbers) clearWindow;
 #pragma aux (clobbers) textMode;
-#pragma aux (clobbers) readTimer;
-#pragma aux (clobbers) readKey;
+#pragma aux (clobbers) getTime;
+#pragma aux (clobbers) getKey;
 #pragma aux (clobbers) clearFrame;
 #pragma aux (clobbers) keyWaiting;
 #pragma aux (clobbers) flipFrame;

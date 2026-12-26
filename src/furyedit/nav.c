@@ -13,7 +13,7 @@ PLACETOGO goals[32];
 void initNav(void)
 {
     jumpPointModel = loadModel("jump-pnt.bin");
-    jumpPointBox = measureModel(jumpPointModel);
+    jumpPointBox = computeModelSize(jumpPointModel);
 }
 
 void freeNav(void)
@@ -110,7 +110,7 @@ void loadNav(char *name)
     setShipMatrix();
 }
 
-void writeNav(char *name)
+void saveNav(char *name)
 {
     FILE *f;
     int i, j, h;
@@ -180,15 +180,15 @@ void nextGoal(void)
         at.x = ship.at.x;
         at.y = ship.at.y;
         at.z = ship.at.z;
-        playSoundAt("warning.wav", 3, &at);
-        showMessage("Mission Goal Ahead!", 65536);
+        playSFXPan("warning.wav", 3, &at);
+        displayMessage("Mission Goal Ahead!", 65536);
     }
     if (goals[currentGoal].kind == 3)
-        showMessage("Mission Complete", 65536);
+        displayMessage("Mission Complete", 65536);
 }
 
 /* What to do next, how away and in which direction it is */
-void checkGoal(void)
+void processNav(void)
 {
     float fx;
     int n;
@@ -239,7 +239,7 @@ void checkGoal(void)
             }
         if (target == -1) {
             if (goals[currentGoal].kind != 3)
-                showMessage("Target Destroyed", 65536);
+                displayMessage("Target Destroyed", 65536);
             nextGoal();
         } else {
             at.x = enemies[target].at.x;
@@ -259,7 +259,7 @@ void checkGoal(void)
         else
             enemies[goal->count].health = enemies[goal->count].startHealth;
         if (goal->count == boss && (enemies[boss].health <= 0 || enemies[boss].state == 301)) {
-            showMessage("Guardian Destroyed", 65536);
+            displayMessage("Guardian Destroyed", 65536);
             if (previousMusic[0]) {
                 loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
@@ -295,7 +295,7 @@ void checkGoal(void)
     if (p->kind == 3 && away < 15 * 65536)
         levelFinished = 1;
     if (p->kind == 2 && away < 40 * 65536) {
-        showMessage("Checkpoint", 65536);
+        displayMessage("Checkpoint", 65536);
         nextGoal();
     }
     if (currentGoal >= goalCount)
@@ -340,7 +340,7 @@ void enterTunnelGoal(char *name)
 }
 
 /* The way to a jump point */
-void addJumpPoint(void)
+void createJumpPointModel(void)
 {
     struct { VEC at, turn; int unknown[10]; } o;
 
@@ -351,6 +351,6 @@ void addJumpPoint(void)
         o.turn.x = 0;
         o.turn.y = 0;
         o.turn.z = 0;
-        addObject(&o.at, jumpPointModel, jumpPointBox.size);
+        addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
     }
 }

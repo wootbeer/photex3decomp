@@ -19,7 +19,7 @@ void closeVideo(void)
 }
 
 /* The film into the middle of the window, at double size if there is room */
-void placeMovie(HWND hwnd)
+void moveMovie(HWND hwnd)
 {
     char s[128], *p;
     RECT rect, movie;
@@ -86,7 +86,7 @@ void openMovie(HWND hwnd, char *path)
             MessageBox(hwnd, s, 0, MB_ICONEXCLAMATION);
         }
         if (!movieFullScreen)
-            placeMovie(hwnd);
+            moveMovie(hwnd);
     } else {
         MessageBox(hwnd, "Unable to open .AVI.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.",
             0, MB_ICONEXCLAMATION);
@@ -110,7 +110,7 @@ void playMovie(HWND hwnd, int play)
 }
 
 /* Plays a film of the CD to its end, or until a key says to stop. Returns 0 if it is not there */
-int playFilm(char *folder, char *name)
+int playVideo(char *folder, char *name)
 {
     char path[80];
     FILE *f;
@@ -119,7 +119,7 @@ int playFilm(char *folder, char *name)
     stopMusic();
     movieFullScreen = full = fullScreen;
     if (full)
-        toggleFullScreen();
+        toggleFullScreenMode();
     if (!strlen(folder))
         sprintf(path, "%s\\%s", cdRomPath, name);
     else
@@ -127,7 +127,7 @@ int playFilm(char *folder, char *name)
     f = fopen(path, "rb");
     if (!f) {
         if (full)
-            toggleFullScreen();
+            toggleFullScreenMode();
         return 0;
     }
     fclose(f);
@@ -135,7 +135,7 @@ int playFilm(char *folder, char *name)
     flipFrame();
     openMovie(window, path);
     stopMusic();
-    closeWaveOut();
+    closeSoundDevice();
     playMovie(window, 1);
     do
         waitIdle();
@@ -143,9 +143,9 @@ int playFilm(char *folder, char *name)
     closeMovie(window);
     clearFrame();
     flipFrame();
-    openWaveOut();
+    openSoundDevice();
     if (full)
-        toggleFullScreen();
+        toggleFullScreenMode();
     return 1;
 }
 
@@ -163,10 +163,10 @@ void filmMenu(void)
         drawText("Terminal Video Interface", 0, 0);
         drawText("2. Playback an .AVI file", 0, 24);
         flipFrame();
-        key = (char)readKey();
+        key = (char)getKey();
         if (key == '2') {
             clearFrame();
-            playFilm("d:\\karl", "fury.avi");
+            playVideo("d:\\karl", "fury.avi");
             waitNoKey();
         }
     } while (key != 27);

@@ -10,15 +10,15 @@ char *netGameNames[4] = { "Normal", "Dogfight", "Team Dogfight", "Base Defender"
 int playerNumber = 0, playerCount = 1;
 
 /* What Terminal Velocity does here over a network. This version is for one player */
-void initNet(void)
+void initNetGame(void)
 {
 }
 
-void freeNet(void)
+void killNetGame(void)
 {
 }
 
-void processNet(void)
+void processPacket(void)
 {
 }
 
@@ -30,7 +30,7 @@ void addPlayers(void)
 {
 }
 
-void sendShot(int *p)
+void sendLaserFire(int *p)
 {
 }
 
@@ -66,7 +66,7 @@ void emptyNet(void)
 {
 }
 
-int shotHitsPlayer(void)
+int checkPlayerHit(void)
 {
     return 0;
 }

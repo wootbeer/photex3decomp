@@ -18,7 +18,7 @@ void freeObjects(void)
 {
 }
 
-void resetObjects(void)
+void resetObject(void)
 {
     objectCount = 0;
     shadowCount = 0;
@@ -55,8 +55,8 @@ void clearObjects(void)
 {
     shadowCount = 0;
     objectCount = 0;
-    cameraColumn = sectorX(eyeX);
-    cameraRow = sectorZ(eyeZ);
+    cameraColumn = computeGridX(eyeX);
+    cameraRow = computeGridZ(eyeZ);
 }
 
 int inSight(int x, int y, int z, int size)
@@ -65,7 +65,7 @@ int inSight(int x, int y, int z, int size)
     VEC p, v;               /* p is not used, but there is room for it */
 
     if (inTunnel != 1) {
-        int x1 = sectorX(x), z1 = sectorZ(z);
+        int x1 = computeGridX(x), z1 = computeGridZ(z);
         signed char dx = x1 - cameraColumn, dz = z1 - cameraRow;
 
         if (abs(dx) > 5)
@@ -97,7 +97,7 @@ int inSight(int x, int y, int z, int size)
     return 1;
 }
 
-void addObject(VEC *at, int model, int size)
+void addObjectToWorld(VEC *at, int model, int size)
 {
     OBJECT *o;
 
@@ -220,7 +220,7 @@ void renderShadow(SHADOW *p)
 }
 
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
-void drawShadow(SHADOWED *o)
+void drawObjectShadow(SHADOWED *o)
 {
     struct { int kind, loaded; char name[16]; } t;
     CAMERA c;
@@ -337,7 +337,7 @@ void addShadow(VEC *at, int size, int model)
                 o->high.y = size;
                 o->high.z = size;
                 o->kind = 1;
-                o->draw = drawShadow;
+                o->draw = drawObjectShadow;
                 o->argument = (int)&shadows[shadowCount];
                 shadows[shadowCount].at.x = p.x;
                 shadows[shadowCount].at.y = p.y;

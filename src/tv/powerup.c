@@ -8,13 +8,13 @@ extern int briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, c
 void popMatrix();
 int setPlace();
 void drawModel();
-void addPuff();
+void newSmoke();
 void pushTurnedMatrix();
 void addDrawing();
-void playSound();
-void showMessage();
+void playSFX();
+void displayMessage();
 int groundHeight();
-void initPowerUps();
+void initPowerUp();
 void freeModel();
 void sendPowerUpTaken();
 void resetWeapons();
@@ -26,7 +26,7 @@ POWERUP powerUps[100];
 int *powerUpModels[100];
 
 typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
-MODELBOX measureModel(int *);
+MODELBOX computeModelSize(int *);
 
 typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
 
@@ -39,7 +39,7 @@ char *powerUpNames[12] = {
     "Invincibility", "Smart Bomb", "Afterburner", "Energy can"
 };
 
-void initPowerUps(void)
+void initPowerUp(void)
 {
     int i;
 
@@ -48,7 +48,7 @@ void initPowerUps(void)
     resetWeapons(1);
 }
 
-void freePowerUps(void)
+void killPowerUp(void)
 {
     int i;
 
@@ -58,7 +58,7 @@ void freePowerUps(void)
     }
 }
 
-void readPowerUps(char *name)
+void loadPowerUp(char *name)
 {
     int i;
     MODELBOX b;
@@ -69,7 +69,7 @@ void readPowerUps(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = measureModel(powerUpModels[powerUps[i].kind]);
+        b = computeModelSize(powerUpModels[powerUps[i].kind]);
         powerUps[i].size = b.size;
         if (inTunnel != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
@@ -77,7 +77,7 @@ void readPowerUps(char *name)
     fclose(f);
 }
 
-void writePowerUps(char *name)
+void savePowerUp(char *name)
 {
     int i;
     FILE *f = openFile("data", name, "wt");
@@ -122,62 +122,62 @@ int takePowerUp(POWERUP *p)
     switch ((unsigned)p->kind) {
     case 0:
         upgradeWeapon(3);
-        showMessage("R.T.L. (3)", 65536);
-        playSound("power-1.wav");
+        displayMessage("R.T.L. (3)", 65536);
+        playSFX("power-1.wav");
         break;
     case 1:
         upgradeWeapon(1);
-        showMessage("P.A.C. (1)", 65536);
-        playSound("power-1.wav");
+        displayMessage("P.A.C. (1)", 65536);
+        playSFX("power-1.wav");
         break;
     case 2:
         weapons[2].have += 100;
-        showMessage("I.O.N. (2)", 65536);
-        playSound("power-1.wav");
+        displayMessage("I.O.N. (2)", 65536);
+        playSFX("power-1.wav");
         break;
     case 3:
         weapons[18].have += 40;
-        showMessage("M.A.M. (4)", 65536);
-        playSound("power-1.wav");
+        displayMessage("M.A.M. (4)", 65536);
+        playSFX("power-1.wav");
         break;
     case 4:
         weapons[19].have += 20;
-        showMessage("S.A.D. (5)", 65536);
-        playSound("power-1.wav");
+        displayMessage("S.A.D. (5)", 65536);
+        playSFX("power-1.wav");
         break;
     case 5:
         weapons[20].have += 20;
-        showMessage("S.W.T. (6)", 65536);
-        playSound("power-1.wav");
+        displayMessage("S.W.T. (6)", 65536);
+        playSFX("power-1.wav");
         break;
     case 6:
         if (shield > 60000)
             return 0;
         shield = 65535;
-        showMessage("Shield Restore", 65536);
-        playSound("power-1.wav");
+        displayMessage("Shield Restore", 65536);
+        playSFX("power-1.wav");
         break;
     case 7:
         invisibleTime = 30 << 16;
-        showMessage("Invisibility!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Invisibility!", 65536);
+        playSFX("power-1.wav");
         break;
     case 8:
         invincibleTime = 30 << 16;
-        showMessage("Invincibility!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Invincibility!", 65536);
+        playSFX("power-1.wav");
         break;
     case 9:
         if (weapons[21].have)
             return 0;
         weapons[21].have = 1;
-        showMessage("D.A.M. (7)", 65536);
-        playSound("power-1.wav");
+        displayMessage("D.A.M. (7)", 65536);
+        playSFX("power-1.wav");
         break;
     case 10:
         weapons[22].have += 120;
-        showMessage("Afterburner!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Afterburner!", 65536);
+        playSFX("power-1.wav");
         break;
     case 11:
         if (shield >= 65535)
@@ -185,8 +185,8 @@ int takePowerUp(POWERUP *p)
         shield += 0x4000;
         if (shield > 65535)
             shield = 65535;
-        showMessage("Power Core!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Power Core!", 65536);
+        playSFX("power-1.wav");
         break;
     }
     p->kind |= 0x80000000;
@@ -195,7 +195,7 @@ int takePowerUp(POWERUP *p)
 }
 
 /* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
-void processPowerup(void)
+void processPowerUp(void)
 {
     PLACE place;
     VEC at;
@@ -214,7 +214,7 @@ void processPowerup(void)
             place.at.x = p->at.x;
             place.at.y = p->at.y;
             place.at.z = p->at.z;
-            addPuff(&place, p->size);
+            newSmoke(&place, p->size);
         }
         if (!briefing && labs((p->at.x << 4) - (ship.x << 4) >> 4) < p->size
             && labs((p->at.y << 4) - (ship.y << 4) >> 4) < p->size
@@ -248,7 +248,7 @@ void resetWeapons(int all)
 }
 
 /* Leaves something to pick up */
-void dropPowerUp(VEC *at, int kind)
+void createPowerUp(VEC *at, int kind)
 {
     MODELBOX b;
     int y;
@@ -258,7 +258,7 @@ void dropPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].at.y = at->y;
         powerUps[powerUpCount].at.z = at->z;
         powerUps[powerUpCount].kind = kind;
-        b = measureModel(powerUpModels[kind]);
+        b = computeModelSize(powerUpModels[kind]);
         powerUps[powerUpCount].size = b.size;
         if (inTunnel != 1) {
             y = b.size * 2 + groundHeight(at->z, at->x);

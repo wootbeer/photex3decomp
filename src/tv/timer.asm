@@ -215,8 +215,8 @@ L13717:
         pop     ds
         iretd
 
-        public  readTimer
-readTimer:
+        public  getTime
+getTime:
         push    esi
         push    edi
         cmp     dword ptr windowsFlag, 0
@@ -293,15 +293,15 @@ L137a0:
         pop     esi
         ret
 
-        public  readKey
-readKey:
+        public  getKey
+getKey:
         xor     eax, eax
         int     16h
         and     eax, 0ffh
         ret
 
-        public  readScanCode
-readScanCode:
+        public  getKeyScan
+getKeyScan:
         xor     eax, eax
         int     16h
         mov     al, ah

@@ -16,7 +16,7 @@ void *largeCacheMemory = 0, *smallCacheMemory = 0;
 unsigned char *largeCache = 0, *smallCache = 0;
 int nextSmall = 1, nextLarge = 0, unusedTexture = 0;
 
-void allocTextureCache(void)
+void initTexture(void)
 {
     int i;
 
@@ -57,7 +57,7 @@ void allocTextureCache(void)
     }
 }
 
-void freeTextureCache(void)
+void killTexture(void)
 {
     int i;
 
@@ -76,10 +76,12 @@ void freeTextureCache(void)
 /* A texture without a palette of its own is made from the first one */
 void recolorTexture(char *name, PICTURE *t)
 {
-    if (!plainPalette && strcmp(name, "sky.raw")) {
-        char s[80], *p;
-        FILE *f;
+    int i, j, x, y;
+    unsigned char *to, *q;
+    char s[80], *p;
+    FILE *f;
 
+    if (!plainPalette && strcmp(name, "sky.raw")) {
         strcpy(s, name);
         p = strchr(s, '.');
         if (!p)
@@ -87,19 +89,12 @@ void recolorTexture(char *name, PICTURE *t)
         sprintf(p, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
-            unsigned char *to;
-            int i;
-
             to = t->data;
             if (t->part) {
-                int j, x, y;
-
                 x = t->u / 65536;
                 y = t->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
-                        unsigned char *q;
-
                         q = &to[(i + y) * 256 + j + x];
                         *q = colorMap[*q];
                     }

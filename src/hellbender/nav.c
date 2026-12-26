@@ -11,7 +11,7 @@ PLACETOGO goals[50];
 void initNav(void)
 {
     jumpPointModel = loadModel("jump-pnt.bin");
-    jumpPointBox = measureModel(jumpPointModel);
+    jumpPointBox = computeModelSize(jumpPointModel);
 }
 
 void freeNav(void)
@@ -107,7 +107,7 @@ void loadNav(char *name)
             fscanf(f, "%s\n", (char *)&goals[i].goal.list[2]);
             break;
         case 11:
-            goals[i].goal.count = readTimer();
+            goals[i].goal.count = getTime();
             break;
         case 12:
             fscanf(f, "%d\n", &goals[i].goal.count);
@@ -177,7 +177,7 @@ void loadNav(char *name)
             break;
         }
     currentGoal = 0;
-    srand(readTimer());
+    srand(getTime());
     for (i = 0; i < goalCount; i++)
         if (goals[i].priority == 1 && goals[i].kind <= 9) {
             roll = rand() * (1.0f / RAND_MAX) * 100.0;
@@ -205,7 +205,7 @@ void loadNav(char *name)
     setShipMatrix();
 }
 
-void writeNav(char *name)
+void saveNav(char *name)
 {
     FILE *f;
     int i, j, h;
@@ -314,8 +314,8 @@ void nextGoal(void)
         at.x = ship.at.x;
         at.y = ship.at.y;
         at.z = ship.at.z;
-        playSoundAt("warning.wav", 4, &at);
-        showMessage("Mission Goal Ahead!", 65536);
+        playSFXPan("warning.wav", 4, &at);
+        displayMessage("Mission Goal Ahead!", 65536);
     }
     if (goals[currentGoal].kind == 3) {
         if (currentGoal % 2)
@@ -441,7 +441,7 @@ void stepToLastGoal(void)
         currentGoal = 0;
 }
 
-void checkGoal(void)
+void processNav(void)
 {
     PLACETOGO *p;
     ENEMY *e;
@@ -478,7 +478,7 @@ void checkGoal(void)
                     oldest = goals[j].goal.count;
                     n = j;
                 }
-        now = readTimer();
+        now = getTime();
         goals[n].kind = 11;
         goals[n].at.x = ship.at.x;
         goals[n].at.y = ship.at.y;
@@ -491,7 +491,7 @@ void checkGoal(void)
         if (goals[currentGoal].kind != 8)
             sayPhrase(94, 0);
         else
-            showMessage("Beacon launched", 65536);
+            displayMessage("Beacon launched", 65536);
         if (goalCount == n)
             goalCount++;
     }
@@ -533,7 +533,7 @@ void checkGoal(void)
         else
             enemies[goal->count].health = enemies[goal->count].startHealth;
         if (goal->count == boss && (enemies[boss].health <= 0 || enemies[boss].state == 301)) {
-            showMessage("Guardian Destroyed", 65536);
+            displayMessage("Guardian Destroyed", 65536);
             if (previousMusic[0]) {
                 strcpy(currentLevel.files[8], previousMusic);
                 if (!redbookFlag || !playCdTrack(currentLevel.cdTrack))
@@ -629,7 +629,7 @@ void checkGoal(void)
     switch (p->kind) {
     case 1:
         if (away < 40 * 65536 && ship.at.y < 0) {
-            showMessage("Enter Tunnel", 65536);
+            displayMessage("Enter Tunnel", 65536);
             startGoalQuakes(currentGoal);
             sayFile(p->doneSound);
             nextGoal();
@@ -637,7 +637,7 @@ void checkGoal(void)
         break;
     case 2:
         if (away < 40 * 65536) {
-            showMessage("Checkpoint", 65536);
+            displayMessage("Checkpoint", 65536);
             startGoalQuakes(currentGoal);
             sayFile(p->doneSound);
             nextGoal();
@@ -645,7 +645,7 @@ void checkGoal(void)
         break;
     case 4:
         if (away < 40 * 65536 && ship.at.y > 0) {
-            showMessage("Exit Tunnel", 65536);
+            displayMessage("Exit Tunnel", 65536);
             startGoalQuakes(currentGoal);
             sayFile(p->doneSound);
             nextGoal();
@@ -805,7 +805,7 @@ void markGoal(void)
 }
 
 /* The way to a jump point */
-void addJumpPoint(void)
+void createJumpPointModel(void)
 {
     struct { VEC at, turn; int unknown[10]; } o;
 
@@ -816,6 +816,6 @@ void addJumpPoint(void)
         o.turn.x = 0;
         o.turn.y = 0;
         o.turn.z = 0;
-        addObject(&o.at, jumpPointModel, jumpPointBox.size);
+        addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
     }
 }

@@ -25,7 +25,7 @@ void freeObjects(void)
 {
 }
 
-void resetObjects(void)
+void resetObject(void)
 {
     objectCount = 0;
     shadowCount = 0;
@@ -88,8 +88,8 @@ void clearObjects(void)
 {
     shadowCount = 0;
     objectCount = 0;
-    cameraColumn = sectorX(eyeX);
-    cameraRow = sectorZ(eyeZ);
+    cameraColumn = computeGridX(eyeX);
+    cameraRow = computeGridZ(eyeZ);
 }
 
 /* 0: outside the picture, 1: in it, 2: too far away, or behind the ground */
@@ -110,7 +110,7 @@ int inSight(int x, int y, int z, int size)
         if (abs(dz) > 0x500000)
             return 2;
     }
-    if (y < 0 && !sub_475e20(sectorX(x), sectorZ(z)))
+    if (y < 0 && !sub_475e20(computeGridX(x), computeGridZ(z)))
         return 2;
     at[1] = x;
     at[2] = y;
@@ -136,7 +136,7 @@ int inSight(int x, int y, int z, int size)
     return 1;
 }
 
-int addObject(VEC *at, int model, int size)
+int addObjectToWorld(VEC *at, int model, int size)
 {
     OBJECT *o;
     int seen;
@@ -320,7 +320,7 @@ void raiseDepth(void)
         depthBias += 0x1000000;
         if (depthBias > 0x7e000000) {
             depthBias = 0;
-            clearDepthBuffer();
+            clearZbuffer();
         }
     }
 }
@@ -443,7 +443,7 @@ int dotProduct(int a, int b, int c, int d)
 }
 
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
-void drawShadow(SHADOW *p)
+void drawObjectShadow(SHADOW *p)
 {
     VERTEX v[4];
     TEXTURENAME t;
@@ -457,8 +457,8 @@ void drawShadow(SHADOW *p)
         size = p->size;
         if (screenHeight == 200)
             size = fixMul(size, 46333);
-        c = fixMul(fixCos(p->heading + 0x4000), size);
-        s = fixMul(fixSin(p->heading + 0x4000), size);
+        c = fixMul(cosine(p->heading + 0x4000), size);
+        s = fixMul(sine(p->heading + 0x4000), size);
         v[0].x = p->at.x - c + s;
         v[0].y = p->at.y + size;
         v[0].z = p->at.z + c + s;
@@ -541,7 +541,7 @@ void addShadow(VEC *at, int size, int model)
                 o->high.y = size;
                 o->high.z = size;
                 o->kind = 1;
-                o->draw = drawShadow;
+                o->draw = drawObjectShadow;
                 o->argument = (int)&shadows[shadowCount];
                 shadows[shadowCount].at.x = p.x;
                 shadows[shadowCount].at.y = p.y;

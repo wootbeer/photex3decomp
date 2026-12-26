@@ -2,18 +2,18 @@
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
-void initModels(void)
+void initModel(void)
 {
 }
 
-void freeModels(void)
+void killModel(void)
 {
 }
 
 int *loadModel(char *name)
 {
     char s[80];
-    int size;
+    int size, n;
     char *p;
     FILE *f;
 
@@ -36,7 +36,8 @@ int *loadModel(char *name)
             fatalError(s);
         }
     }
-    if (size != fread(p, 1, size, f))
+    n = fread(p, 1, size, f);
+    if (n != size)
         fatalError("Model read hose");
     fclose(f);
     if (*p != 20 && *p != 32)
@@ -60,7 +61,7 @@ void freeModel(int *p)
     }
 }
 
-BOX measureModel(int *model)
+BOX computeModelSize(int *model)
 {
     int scale;
     float halfZ;
@@ -80,7 +81,7 @@ BOX measureModel(int *model)
     c = model;
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
-        box = measureModel(m);
+        box = computeModelSize(m);
         freeModel(m);
         return box;
     }
@@ -213,12 +214,12 @@ unsigned modelStructSize(int *p)
 }
 
 /* Draws a model alone, from a distance that suits its size */
-void drawModelAlone(int *model)
+void drawModelSimple(int *model)
 {
     int at[4];
     BOX box, b;
 
-    b = measureModel(model);
+    b = computeModelSize(model);
     box = b;
     setCameraMatrix(0, 0, 0);
     zoom = 65536;

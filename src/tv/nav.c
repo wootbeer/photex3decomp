@@ -3,13 +3,13 @@
 int goalDistance, currentGoal;
 /* declared by address */
 extern int shipPitch, shipBank, shipHeading;
-void addObject();
+void addObjectToWorld();
 void loadMod();
-int playSoundAt();
+int playSFXPan();
 void setShipMatrix();
 void startMusic();
 void resetSpawner();
-void showMessage();
+void displayMessage();
 int groundHeight();
 void freeModel();
 
@@ -19,7 +19,7 @@ typedef struct GOAL { int count, list[4], count2, list2[11]; } GOAL;
 #define GOAL_MOD(goal) ((char *)(goal)->list)
 #include "level.h"
 extern LEVEL currentLevel;
-BOX measureModel(int *);
+BOX computeModelSize(int *);
 
 typedef struct { VEC at; int pitch, bank, heading, type, health, showComplex, startHealth, logicPlaces[15], state, restOfEnemy[19]; } ENEMY;
 BOX jumpPointBox;
@@ -32,8 +32,8 @@ extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, 
 extern char keys[128];
 extern char *weaponNames[];
 void explodeBig();
-void initNav(), freeNav(), loadNav(), writeNav(), nextGoal(), checkGoal(), leaveTunnelGoal(),
-    enterTunnelGoal(), addJumpPoint();
+void initNav(), freeNav(), loadNav(), saveNav(), nextGoal(), processNav(), leaveTunnelGoal(),
+    enterTunnelGoal(), createJumpPointModel();
 
 /* What follows the name of a place depends on its kind */
 struct PLACE { VEC at; int kind; char name[80]; GOAL goal; } goals[32];
@@ -42,7 +42,7 @@ int goalCount;
 void initNav(void)
 {
     jumpPointModel = loadModel("jump-pnt.bin");
-    jumpPointBox = measureModel(jumpPointModel);
+    jumpPointBox = computeModelSize(jumpPointModel);
 }
 
 void freeNav(void)
@@ -142,7 +142,7 @@ void loadNav(char *name)
     setShipMatrix();
 }
 
-void writeNav(char *name)
+void saveNav(char *name)
 {
     FILE *f;
     int i, j, h;
@@ -216,13 +216,13 @@ void nextGoal(void)
         at.x = ship.x;
         at.y = ship.y;
         at.z = ship.z;
-        playSoundAt("warning.wav", 3, &at);
-        showMessage("Mission Goal Ahead!", 65536);
+        playSFXPan("warning.wav", 3, &at);
+        displayMessage("Mission Goal Ahead!", 65536);
     }
 }
 
 /* What to do next, how away and in which direction it is */
-void checkGoal(void)
+void processNav(void)
 {
     /* wording found by trying; the original's is not known: that i, k and d serve for several things, offset and base */
     int offset;
@@ -282,9 +282,9 @@ void checkGoal(void)
         if (k == -1) {
             nextGoal();
             if (goals[currentGoal].kind == 3)
-                showMessage("Mission Complete", 65536);
+                displayMessage("Mission Complete", 65536);
             else
-                showMessage("Target Destroyed", 65536);
+                displayMessage("Target Destroyed", 65536);
         } else {
             offset = k * sizeof(ENEMY);
             base = (int)enemies;
@@ -308,7 +308,7 @@ void checkGoal(void)
             enemies[goal2->count].health = enemies[goal2->count].startHealth;
         if (goal2->count == i && (enemies[i].health <= 0 || enemies[i].state == 301)) {
             nextGoal();
-            showMessage("Boss Destroyed", 65536);
+            displayMessage("Boss Destroyed", 65536);
             if (previousMusic[0]) {
                 loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
@@ -351,7 +351,7 @@ void checkGoal(void)
         levelFinished = 1;
     if (p->kind == 2 && away < 40 * 65536) {
         nextGoal();
-        showMessage("Checkpoint", 65536);
+        displayMessage("Checkpoint", 65536);
     }
     if (currentGoal >= goalCount)
         levelFinished = 1;
@@ -395,7 +395,7 @@ void enterTunnelGoal(char *name)
 }
 
 /* The way to a jump point */
-void addJumpPoint(void)
+void createJumpPointModel(void)
 {
     struct { VEC at, turn; int unknown[10]; } o;
 
@@ -406,6 +406,6 @@ void addJumpPoint(void)
         o.turn.x = 0;
         o.turn.y = 0;
         o.turn.z = 0;
-        addObject(&o.at, jumpPointModel, jumpPointBox.size);
+        addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
     }
 }

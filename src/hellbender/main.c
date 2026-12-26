@@ -47,19 +47,19 @@ void gameMain(void)
     svgaFlag = 1;
     printf("SVGA enabled!\n");
     bigMemory = 0;
-    initModels();
-    mountPods();
+    initModel();
+    initPod();
     initMatrix();
     initObjects();
     initSound();
     initGraphics();
-    init3D();
+    init3d();
     initLight();
     loadShipModels();
     initWeapons();
-    initEnemies();
-    resetSfx();
-    initCompass();
+    initEnemy();
+    initSFX();
+    initMap();
     initMouse();
     resetFog();
     sub_49cd30();
@@ -67,20 +67,20 @@ void gameMain(void)
     sub_49d1e0();
     initQuakes();
     videoStarted = 1;
-    initVideo();
+    setVideoMode();
     findJoystickCalls();
     setPalette();
     startTimer();
     timerStarted = 1;
     initStars();
     initCockpit();
-    initTunnels();
+    initTunnel();
     initNav();
     initShip();
-    initPowerUps();
-    initStates();
+    initPowerUp();
+    initSaveGame();
     loadCockpit();
-    beginBusy();
+    waitCursor();
     loadPalette("vga.act");
     loadLightTable("vga.lte");
     loadColorMap("vga.act");
@@ -91,9 +91,9 @@ void gameMain(void)
     sprintf(missionFile, "cyberdem.vox");
 }
 
-void endProgram(void)
+void shutdownGame(void)
 {
-    freeMatrix();
+    killMatrix();
     stopTimer();
     quitWindow();
     freeNotebookStick();
@@ -103,23 +103,23 @@ void endProgram(void)
     freeWeapons();
     freeTextures();
     freeLight();
-    freeMod();
+    killMod();
     freeSoundDriver();
-    freeSounds();
-    callFreeEnemyModels();
+    killSFX();
+    killEnemy();
     freeCockpitModels();
-    freeCompass();
-    freeMouse();
-    freeNet();
-    freeTunnels();
-    freeGround();
+    killMap();
+    killMouse();
+    killNetGame();
+    killTunnel();
+    killGround();
     freeNav();
-    freePowerUps();
-    freeModels();
-    freeStates();
+    killPowerUp();
+    killModel();
+    killSaveGame();
     freeCockpit();
     freeShipModel();
-    unmountPods();
+    killPod();
     remove("data\\enemy.sav");
     remove("data\\enemy2.sav");
 }

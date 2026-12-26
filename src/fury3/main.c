@@ -53,7 +53,7 @@ void gameMain(void)
     }
     if (freeMemory < 2150000) {
         printf("Bob, Ed, Alex, Jo, Amy, John, Craig, Danan, Jamee, and Tony\n");
-        readKey();
+        getKey();
     }
     if (freeMemory > 3000000) {
         svgaFlag = 1;
@@ -65,47 +65,47 @@ void gameMain(void)
     }
     if (freeMemory > 8000000)
         bigMemory = 1;
-    initModels();
-    mountPods();
+    initModel();
+    initPod();
     initMatrix();
     initObjects();
     initGraphics();
-    init3D();
-    initNet();
+    init3d();
+    initNetGame();
     initWeapons();
     initSound();
-    initEnemies();
-    resetSfx();
-    initCompass();
+    initEnemy();
+    initSFX();
+    initMap();
     initMouse();
-    allocGround();
+    initGround();
     videoStarted = 1;
-    initVideo();
+    setVideoMode();
     findJoystickCalls();
     setPalette();
     startTimer();
     initStars();
     loadCockpitModels();
-    initTunnels();
+    initTunnel();
     initNav();
     initShip();
-    initPowerUps();
-    initStates();
+    initPowerUp();
+    initSaveGame();
     loadCockpit();
-    beginBusy();
+    waitCursor();
     showIntro();
     endBusy();
-    beginBusy();
+    waitCursor();
     showTitle("title.raw", 0x60000);
     endBusy();
     sprintf(missionFile, "cyberdem.vox");
     playMenu();
-    endProgram();
+    shutdownGame();
 }
 
-void endProgram(void)
+void shutdownGame(void)
 {
-    freeMatrix();
+    killMatrix();
     stopTimer();
     quitWindow();
     freeNotebookStick();
@@ -114,23 +114,23 @@ void endProgram(void)
     freeStars();
     freeWeapons();
     freeTextures();
-    freeMod();
+    killMod();
     freeSoundDriver();
-    freeSounds();
-    callFreeEnemyModels();
+    killSFX();
+    killEnemy();
     freeCockpitModels();
-    freeCompass();
-    freeMouse();
-    freeNet();
-    freeTunnels();
-    freeGround();
+    killMap();
+    killMouse();
+    killNetGame();
+    killTunnel();
+    killGround();
     freeNav();
-    freePowerUps();
-    freeModels();
-    freeStates();
+    killPowerUp();
+    killModel();
+    killSaveGame();
     freeCockpit();
     writeIni();
-    unmountPods();
+    killPod();
     remove("data\\enemy.sav");
     remove("data\\enemy2.sav");
 }

@@ -100,7 +100,7 @@ void initMouse(void)
         mouseControl = 0;
 }
 
-void freeMouse(void)
+void killMouse(void)
 {
     union REGS in, out;
 
@@ -140,7 +140,7 @@ void drawPixelInWindow(int x, int y)
 }
 
 /* Draws the cross, brighter and darker in turn */
-void drawMouseCross(void)
+void displayMouse(void)
 {
     int i, x, y;
 
@@ -176,7 +176,7 @@ void clearMouseButtons(void)
 }
 
 /* Puts the mouse somewhere */
-void moveMouse(int x, int y)
+void setMousePosition(int x, int y)
 {
     setMouse(x, y);
     mouseEventY = y;

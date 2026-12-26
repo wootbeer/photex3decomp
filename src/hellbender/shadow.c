@@ -142,7 +142,7 @@ void turnLights(VERTEX *v, int n)
 }
 
 /* Draws a polygon of n corners, line by line between its left and right edges */
-void drawPolygon(VERTEX *v, int n)
+void fillPolygon(VERTEX *v, int n)
 {
     VERTEX *p;
     EDGE *l, *r;

@@ -23,7 +23,7 @@ int mixPosition, mixBufferFilled, stereoBoard, soundPhase;
 
 unsigned char *soundBuffer;
 
-void allocSoundBuffers(void)
+void openSoundBuffers(void)
 {
     int i;
 
@@ -43,7 +43,7 @@ void allocSoundBuffers(void)
     }
 }
 
-void freeSoundBuffers(void)
+void closeSoundBuffers(void)
 {
     int i;
 
@@ -115,27 +115,27 @@ void readSoundSettings(int defaults)
 
 void writeSoundSettings(int defaults)
 {
-    char mono[20], stereo[60];
+    char s[80];
     int written;
 
-    sprintf(mono, "%d", monoBufferSize);
-    sprintf(stereo, "%d", stereoBufferSize);
+    sprintf(s, "%d", monoBufferSize);
+    sprintf(s, "%d", stereoBufferSize);
     if (!defaults)
-        written = WritePrivateProfileString(userSection, waveBlockLenKey, stereo, soundInf);
+        written = WritePrivateProfileString(userSection, waveBlockLenKey, s, soundInf);
     else
-        written = WritePrivateProfileString(soundBoardName, waveBlockLenKey, stereo, soundInf);
+        written = WritePrivateProfileString(soundBoardName, waveBlockLenKey, s, soundInf);
     if (written != TRUE)
         showSoundMessage("Unable to write .INF");
-    sprintf(mono, "%d", waveBlocks);
+    sprintf(s, "%d", waveBlocks);
     if (!defaults)
-        written = WritePrivateProfileString(userSection, waveBlocksKey, mono, soundInf);
+        written = WritePrivateProfileString(userSection, waveBlocksKey, s, soundInf);
     else
-        written = WritePrivateProfileString(soundBoardName, waveBlocksKey, mono, soundInf);
+        written = WritePrivateProfileString(soundBoardName, waveBlocksKey, s, soundInf);
     if (written != TRUE)
         showSoundMessage("Unable to write .INF");
 }
 
-void getSoundBoardName(void)
+void getSoundDeviceInfo(void)
 {
     char name[256];
     int length;
@@ -166,7 +166,7 @@ void getSoundBoardName(void)
         sprintf(soundBoardName, "InvalidDeviceName");
 }
 
-void openWaveOut(void)
+void openSoundDevice(void)
 {
     char s[256];
     int i, error, channels;
@@ -201,14 +201,14 @@ void openWaveOut(void)
                     error, i, waveBuffers[i], soundBufferSize, waveOut, waveHeaders[i]);
             MessageBox(window, s, programName, MB_OK);
             waveOutOpened = 0;
-            closeWaveOut();
+            closeSoundDevice();
             return;
         }
     }
     waveOutOpened = 1;
 }
 
-void closeWaveOut(void)
+void closeSoundDevice(void)
 {
     if (waveOutOpened) {
         waveOutOpened = 0;
@@ -235,7 +235,7 @@ void initSound(void)
         showSoundMessage("Unable to read device caps");
         return;
     }
-    getSoundBoardName();
+    getSoundDeviceInfo();
     if (waveCaps.dwFormats & WAVE_FORMAT_1M08)
         stereoBoard = 0;
     if (waveCaps.dwFormats & WAVE_FORMAT_1S08)
@@ -243,8 +243,8 @@ void initSound(void)
     else
         stereoFlag = 0;
     readSoundSettings(0);
-    allocSoundBuffers();
-    openWaveOut();
+    openSoundBuffers();
+    openSoundDevice();
 }
 
 void endOfInitSound(void)
@@ -253,12 +253,12 @@ void endOfInitSound(void)
 
 void freeSoundDriver(void)
 {
-    closeWaveOut();
-    freeSoundBuffers();
+    closeSoundDevice();
+    closeSoundBuffers();
     writeSoundSettings(0);
 }
 
-void fillMixBuffer(char *to)
+void fillBuffer(char *to)
 {
     int done = 0, n, left;
 
@@ -290,7 +290,7 @@ void startWaveOut(void)
     mixBufferFilled = 0;
     mixPosition = 0;
     for (i = 0; waveBlocks > i; i++) {
-        fillMixBuffer(waveBuffers[i]);
+        fillBuffer(waveBuffers[i]);
         soundBuffer = waveBuffers[i];
         waveHeaders[i]->dwBufferLength = soundBufferSize;
         waveOutPrepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
@@ -309,7 +309,7 @@ void feedWaveOut(void)
     for (i = 0; waveBlocks > i; i++)
         if (waveHeaders[i]->dwFlags & WHDR_DONE) {
             waveOutUnprepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
-            fillMixBuffer(waveBuffers[i]);
+            fillBuffer(waveBuffers[i]);
             soundBuffer = waveBuffers[i];
             waveHeaders[i]->dwBufferLength = soundBufferSize;
             waveOutPrepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
@@ -352,12 +352,12 @@ void restartSound(void)
     stopMusic();
     if (!stereoBoard)
         stereoFlag = 0;
-    closeWaveOut();
+    closeSoundDevice();
     if (stereoFlag)
         soundBufferSize = stereoBufferSize;
     else
         soundBufferSize = monoBufferSize;
-    openWaveOut();
+    openSoundDevice();
 }
 
 void songMenu(void)

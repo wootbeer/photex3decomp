@@ -16,8 +16,8 @@ void waitNoKey(void)
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
-    time = readTimer() >> 16;
-    while (time == readTimer() >> 16)
+    time = getTime() >> 16;
+    while (time == getTime() >> 16)
         clearKeyBuffer();
     clearKeyBuffer();
     clearMouseButtons();

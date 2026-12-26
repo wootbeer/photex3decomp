@@ -1,5 +1,5 @@
 #include "game.h"
-char readKey(void);
+char getKey(void);
 void showPicture(char *name)
 {
     char s[80];
@@ -35,9 +35,9 @@ void showTitle(char *name, int time)
         fatalError("Out of mem!");
     memcpy(picture, frameBuffer, 64000);
     flipFrame();
-    end = time + readTimer();
+    end = time + getTime();
     clearKeyBuffer();
-    while (readTimer() < end) {
+    while (getTime() < end) {
         memcpy(frameBuffer, picture, 64000);
         flipFrame();
         if (keyWaiting())
@@ -61,9 +61,9 @@ void showEpilogue(void)
     loadPalette("vga.act");
     setPalette();
     flipFrame();
-    end = readTimer() + 0x21c0000;
+    end = getTime() + 0x21c0000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         ;
     clearKeyBuffer();
 }
@@ -77,9 +77,9 @@ void showWinner(void)
     sprintf(s, "Winner!");
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = readTimer() + 0x240000;
+    end = getTime() + 0x240000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         ;
     clearKeyBuffer();
 }
@@ -91,18 +91,18 @@ int askRetryMission(void)
     int time, last, now, c;
 
     waitNoKey();
-    last = readTimer();
+    last = getTime();
     time = 60 << 16;
     do {
         clearFrame();
         sprintf(s, "Retry Mission (Y/N)");
         drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - last) / 18;
         last = now;
         if (keyWaiting()) {
-            c = toupper(readKey());
+            c = toupper(getKey());
             if (c == 'Y')
                 return 1;
             if (c == 'N')
@@ -113,7 +113,7 @@ int askRetryMission(void)
         if (windowChanged) {
             time = 60 << 16;
             windowChanged = 0;
-            last = readTimer();
+            last = getTime();
             frameTime = 0;
         }
         time -= frameTime;
@@ -130,9 +130,9 @@ void showLevelComplete(void)
     sprintf(s, "Level Complete");
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = readTimer() + 0x240000;
+    end = getTime() + 0x240000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         waitIdle();
     clearKeyBuffer();
 }
@@ -141,21 +141,21 @@ void playEndingFilms(void)
 {
     stopMusic();
     levelRunning = 1;
-    setGameScreen();
-    playFilm("", "ending.smk");
-    playFilm("", "credits.smk");
+    setGameMode();
+    playVideo("", "ending.smk");
+    playVideo("", "credits.smk");
     levelRunning = 0;
-    setMenuScreen();
+    setMenuMode();
     stopMusic();
 }
 
 void waitSeconds(int seconds)
 {
-    int now, end = readTimer() / 18 + seconds;
+    int now, end = getTime() / 18 + seconds;
 
     do {
         flipFrame();
-        now = readTimer() / 18;
+        now = getTime() / 18;
         waitIdle();
         if (keyWaiting())
             break;
@@ -186,12 +186,12 @@ void loadDataPicture(void)
 
 void waitSecondsOrKey(int seconds)
 {
-    int now, end = readTimer() / 18 + seconds;
+    int now, end = getTime() / 18 + seconds;
 
     do {
         flipFrame();
         waitIdle();
-        now = readTimer() / 18;
+        now = getTime() / 18;
         if (keyWaiting())
             break;
     } while (now < end);
@@ -205,7 +205,7 @@ void fadeMusic(int from, int to, int time)
     from = from << 16;
     to = to << 16;
     speed = fixDiv(to - from, time);
-    last = readTimer();
+    last = getTime();
     volume = from;
     while (volume >= 0 && volume <= 63 * 65536) {
         for (i = 8; i < 12; i++)
@@ -213,7 +213,7 @@ void fadeMusic(int from, int to, int time)
         waitIdle();
         if (keys[1] || keys[28])
             break;
-        i = readTimer();
+        i = getTime();
         frameTime = (i - last) / 18;
         last = i;
         volume += fixMul(frameTime, speed);
@@ -226,7 +226,7 @@ void showIntro(void)
 }
 
 /* The makers' films */
-void playLogoFilms(void)
+void playIntroMovie(void)
 {
     int music;
 
@@ -239,9 +239,9 @@ void playLogoFilms(void)
     loadPalette("vga.act");
     loadLightTable("vga.lte");
     clearFrame();
-    playFilm("", "logo.tvi");
+    playVideo("", "logo.tvi");
     waitSeconds(0x8000);
-    playFilm("", "depa.tvi");
+    playVideo("", "depa.tvi");
     stopMusic();
     musicFlag = music;
 }
@@ -277,7 +277,7 @@ void showHelpPage(char *name)
     fclose(f);
 }
 
-void showPages(char *name, int pages, int page)
+void showHelp(char *name, int pages, int page)
 {
     char s[80];
     int key, n;
@@ -289,7 +289,7 @@ void showPages(char *name, int pages, int page)
         showPicture("savesc.raw");
         showHelpPage(s);
         flipFrame();
-        key = readKey();
+        key = getKey();
         if (keys[0x49] || keys[0x4b]) {
             n--;
             if (n < 1)
@@ -306,16 +306,16 @@ void showPages(char *name, int pages, int page)
 
 void showOrderInfo(void)
 {
-    showPages("order", 7, 1);
+    showHelp("order", 7, 1);
 }
 
 void showInstructions(void)
 {
-    showPages("help", 7, 1);
+    showHelp("help", 7, 1);
 }
 
 /* A picture that appears out of the dark, stays for a while and goes again */
-void fadePicture(char *raw, char *act, int time)
+void fadeInScreen(char *raw, char *act, int time)
 {
     loadPalette(act);
     setPalette();
@@ -336,13 +336,13 @@ void hiJohn(void)
 
 void lowMemoryNoMusic(void)
 {
-    freeMod();
+    killMod();
     if (musicFlag) {
         musicFlag = 0;
         clearFrame();
         drawText("Low on memory.  Turning off music.", 0, 0);
         drawText("Press any key to continue...", 0, 7);
         flipFrame();
-        readKey();
+        getKey();
     }
 }

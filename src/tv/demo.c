@@ -4,8 +4,8 @@ struct { int kind, time; VEC at; int turn[4]; } demoRecords[1024];
 extern int shipPitch, shipBank, shipHeading, currentWeapon;
 void editLine();
 void setShipMatrix();
-int readScanCode();
-void showMessage();
+int getKeyScan();
+void displayMessage();
 void waitNoKey();
 
 extern char keys[128];
@@ -15,7 +15,7 @@ typedef struct { VEC at; int turn[4]; } PLACE;
 
 int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0, unusedDemo = 0;
 
-void loadDemo(), saveDemo(), startDemo(), stopDemo(), recordDemo(), recordKey(), playDemoKeys(), playDemo(), recordOrPlayDemo();
+void loadDemo(), saveDemo(), startDemo(), finishDemo(), recordDemo(), recordDemoKey(), playDemoKeys(), playDemo(), processDemo();
 char demoLevel[40];
 int unusedDemo2[9];
 
@@ -103,7 +103,7 @@ void startDemo(void)
         demoLength = 0;
 }
 
-void stopDemo(void)
+void finishDemo(void)
 {
     if (demoRecording) {
         demoRecording = 0;
@@ -134,7 +134,7 @@ void recordDemo(void)
         p->turn[3] = 0;
     demoLength++;
     if (demoLength > 1024) {
-        showMessage("Demo Record Done", 65536);
+        displayMessage("Demo Record Done", 65536);
         if (demoRecording) {
             demoRecording = 0;
             saveDemo(0);
@@ -144,10 +144,10 @@ void recordDemo(void)
         while (keyWaiting()) {
             demoRecords[demoLength].time = demoTime;
             demoRecords[demoLength].kind = 1;
-            demoRecords[demoLength].at.x = (unsigned char)readScanCode();
+            demoRecords[demoLength].at.x = (unsigned char)getKeyScan();
             demoLength++;
             if (demoLength > 1024) {
-                showMessage("Demo Record Done", 65536);
+                displayMessage("Demo Record Done", 65536);
                 if (demoRecording) {
                     demoRecording = 0;
                     saveDemo(0);
@@ -158,14 +158,14 @@ void recordDemo(void)
         }
 }
 
-void recordKey(int key)
+void recordDemoKey(int key)
 {
     demoRecords[demoLength].time = demoTime;
     demoRecords[demoLength].kind = 1;
     demoRecords[demoLength].at.x = key;
     demoLength++;
     if (demoLength > 1024) {
-        showMessage("Demo Record Done", 65536);
+        displayMessage("Demo Record Done", 65536);
         if (demoRecording) {
             demoRecording = 0;
             saveDemo(0);
@@ -201,8 +201,8 @@ void playDemo(void)
             break;
         }
     if (next == -1) {
-        stopDemo();
-        showMessage("Demo Play Done", 0x10000);
+        finishDemo();
+        displayMessage("Demo Play Done", 0x10000);
         return;
     }
     to = (PLACE *)&demoRecords[next].at;
@@ -247,7 +247,7 @@ void playDemo(void)
     }
 }
 
-void recordOrPlayDemo(void)
+void processDemo(void)
 {
     if (demoRecording)
         recordDemo();

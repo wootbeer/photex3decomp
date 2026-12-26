@@ -4,7 +4,7 @@ char songTitle[28];
 /* declared by address */
 extern int musicStarted;
 void endOfStartMusic();
-void freeMod();
+void killMod();
 
 extern short periods[][36];
 typedef struct { char name[20]; int length, finetune, volume, loop, loopLength; } SAMPLE;
@@ -84,7 +84,7 @@ void noteName(char *s, int period)
     sprintf(s, "%s", noteNames[found]);
 }
 
-void freeMod(void)
+void killMod(void)
 {
     int i;
 
@@ -130,7 +130,7 @@ void loadMod(char *name)
 
     strcpy(modName, name);
     stopMusic();
-    freeMod();
+    killMod();
     orderStart = 950;
     patternsOffset = 1084;
     instrumentsUsed = 31;
@@ -182,7 +182,7 @@ void loadMod(char *name)
     for (i = 0; i < patternCount; i++) {
         modPatterns[i] = malloc(size);
         if (!modPatterns[i]) {
-            freeMod();
+            killMod();
             lowMemoryNoMusic();
             fclose(f);
             return;
@@ -193,7 +193,7 @@ void loadMod(char *name)
         if (instruments[i].length > 0) {
             modSamples[i] = malloc(instruments[i].length);
             if (!modSamples[i]) {
-                freeMod();
+                killMod();
                 lowMemoryNoMusic();
                 fclose(f);
                 return;

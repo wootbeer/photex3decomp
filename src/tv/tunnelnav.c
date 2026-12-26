@@ -4,14 +4,14 @@
 /* declared by address */
 extern VEC velocity;
 extern int tunnelCount, tunnelSquareCount, ceilingFlag, tunnelVisits, cameraBank, cameraHeading, cameraPitch;
-void loadEnemies();
+void loadEnemy();
 void loadEnemyState();
 void popMatrix();
 void readLevel();
-void readPowerUps();
+void loadPowerUp();
 void readTextureAnim();
 void readTunnel();
-void saveEnemies();
+void saveEnemy();
 void saveEnemyState();
 void resetControls();
 void setShipMatrix();
@@ -19,7 +19,7 @@ void setAmbientLight();
 void drawSkyAt();
 void setCameraMatrix();
 void pushTurnedMatrix();
-void resetObjects();
+void resetObject();
 void moveShipToTunnelStart();
 void drawGround();
 int groundHeight();
@@ -69,12 +69,12 @@ VEC turnToTunnelAxes(VEC *from, VEC *to)
     heading = atan2(d.x, d.z) / PI * 32768.0;
     d.y = -d.y;
     pitch = -atan2(d.y, len) / PI * 32768.0;
-    sinP = fixSin(pitch);
-    cosP = fixCos(pitch);
-    sinB = fixSin(0);
-    cosB = fixCos(0);
-    sinH = fixSin(heading);
-    cosH = fixCos(heading);
+    sinP = sine(pitch);
+    cosP = cosine(pitch);
+    sinB = sine(0);
+    cosB = cosine(0);
+    sinH = sine(heading);
+    cosH = cosine(heading);
     m0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     m1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     m2 = fixMul(sinH, cosP);
@@ -128,15 +128,15 @@ void enterTunnel(int n)
     moveShipIntoTunnel();
     outsideLevel = currentLevel;
     strcpy(outsideLevel.files[6], "enemy.sav");
-    saveEnemies("enemy.sav");
+    saveEnemy("enemy.sav");
     saveEnemyState();
     readLevel(tunnelFiles[n].name, &level);
     readTunnel(level.files[0], level.files[3], 0);
-    loadEnemies(level.files[6]);
-    readPowerUps(level.files[12]);
+    loadEnemy(level.files[6]);
+    loadPowerUp(level.files[12]);
     readTextureAnim(level.files[13]);
     resetControls();
-    resetObjects();
+    resetObject();
     enterTunnelGoal(tunnelFiles[tunnelNumber].name);
     ceilingFlag = tunnelFiles[n].ceiling;
 }
@@ -207,12 +207,12 @@ void moveShipOutOfTunnel(void)
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
     heading = atan2(d.x, d.z) / PI * 32768.0;
     pitch = -atan2(d.y, len) / PI * 32768.0;
-    sinP = fixSin(pitch);
-    cosP = fixCos(pitch);
-    sinB = fixSin(0);
-    cosB = fixCos(0);
-    sinH = fixSin(heading);
-    cosH = fixCos(heading);
+    sinP = sine(pitch);
+    cosP = cosine(pitch);
+    sinB = sine(0);
+    cosB = cosine(0);
+    sinH = sine(heading);
+    cosH = cosine(heading);
     m0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     m1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     m2 = fixMul(sinH, cosP);
@@ -241,12 +241,12 @@ void leaveTunnel(void)
 
     inTunnel = 4;
     currentLevel = outsideLevel;
-    loadEnemies("enemy.sav");
+    loadEnemy("enemy.sav");
     loadEnemyState();
-    readPowerUps(currentLevel.files[12]);
+    loadPowerUp(currentLevel.files[12]);
     readTextureAnim(currentLevel.files[13]);
     resetControls();
-    resetObjects();
+    resetObject();
     currentGoal = target;
     moveShipOutOfTunnel();
     lightX = currentLevel.lightVector.x;
@@ -263,7 +263,7 @@ void checkTunnelEnd(void)
     }
 }
 
-void checkTunnels(void)
+void checkTunnelStuff(void)
 {
     if (inTunnel == 1) {
         if (ship.z / 0x100000 >= tunnelLength) {
@@ -292,12 +292,12 @@ void drawTunnelExit(void)
     len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
     heading = atan2(d.x, d.z) / PI * 32768.0;
     pitch = -atan2(d.y, len) / PI * 32768.0;
-    sinP = fixSin(pitch);
-    cosP = fixCos(pitch);
-    sinB = fixSin(0);
-    cosB = fixCos(0);
-    sinH = fixSin(heading);
-    cosH = fixCos(heading);
+    sinP = sine(pitch);
+    cosP = cosine(pitch);
+    sinB = sine(0);
+    cosB = cosine(0);
+    sinH = sine(heading);
+    cosH = cosine(heading);
     m0 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     m1 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     m2 = fixMul(sinH, cosP);

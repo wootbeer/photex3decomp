@@ -9,7 +9,7 @@ void resetFog(void)
     fogStart = 0x100000;
 }
 
-void freeGround(void)
+void killGround(void)
 {
 }
 
@@ -215,7 +215,7 @@ VEC cavernCeilingNormal(unsigned z, unsigned x)
     }
 }
 
-VEC squareAt(int x, int z)
+VEC getGridSquare(int x, int z)
 {
     VEC v;
 
@@ -225,12 +225,12 @@ VEC squareAt(int x, int z)
     return v;
 }
 
-int sectorX(unsigned x)
+int computeGridX(unsigned x)
 {
     return (x & 0x3f80000) >> 19;
 }
 
-int sectorZ(unsigned z)
+int computeGridZ(unsigned z)
 {
     return (z & 0x3f80000) >> 19;
 }

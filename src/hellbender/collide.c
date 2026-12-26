@@ -113,10 +113,10 @@ void traceLine(VEC *from, VEC *to, int layers, HIT *hit)
 {
     int x1, z1, x2, z2;
 
-    x1 = sectorX(from->x);
-    z1 = sectorZ(from->z);
-    x2 = sectorX(to->x);
-    z2 = sectorZ(to->z);
+    x1 = computeGridX(from->x);
+    z1 = computeGridZ(from->z);
+    x2 = computeGridX(to->x);
+    z2 = computeGridZ(to->z);
     hitSquare(from, to, x1, z1, layers, hit);
     hitSquare(from, to, x2, z2, layers, hit);
     if (x2 < x1 && z2 > z1) {
@@ -194,8 +194,8 @@ void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
         hit->normal.x = fixMul(e->m[0], dx) + fixMul(e->m[1], dy) + fixMul(e->m[2], dz);
         hit->normal.y = fixMul(e->m[3], dx) + fixMul(e->m[4], dy) + fixMul(e->m[5], dz);
         hit->normal.z = fixMul(e->m[6], dx) + fixMul(e->m[7], dy) + fixMul(e->m[8], dz);
-        hit->x = sectorX(hit->at.x);
-        hit->z = sectorZ(hit->at.z);
+        hit->x = computeGridX(hit->at.x);
+        hit->z = computeGridZ(hit->at.z);
     }
 }
 
@@ -372,10 +372,10 @@ int inSameTriangle(VEC *a, VEC *b)
 {
     int x1, z1, x2, z2, fx1, fz1, fx2, fz2, half1, half2;
 
-    x1 = sectorX(a->x);
-    z1 = sectorZ(a->z);
-    x2 = sectorX(b->x);
-    z2 = sectorZ(b->z);
+    x1 = computeGridX(a->x);
+    z1 = computeGridZ(a->z);
+    x2 = computeGridX(b->x);
+    z2 = computeGridZ(b->z);
     if (x2 == x1 && z2 == z1) {
         fx1 = mulDiv(a->x & 0x7ffff, 65536, 0x80000);
         fz1 = mulDiv(a->z & 0x7ffff, 65536, 0x80000);
@@ -399,8 +399,8 @@ int isInTriangle(int x, int z, int half, VEC *p)
 {
     int px, pz, fx, fz, n;
 
-    px = sectorX(p->x);
-    pz = sectorZ(p->z);
+    px = computeGridX(p->x);
+    pz = computeGridZ(p->z);
     if (px == x && pz == z) {
         fx = mulDiv(p->x & 0x7ffff, 65536, 0x80000);
         fz = mulDiv(p->z & 0x7ffff, 65536, 0x80000);
@@ -680,7 +680,7 @@ void checkCrushed(VEC *p)
         n++;
     }
     if (n > 1 && shield > 0) {
-        showMessage("You have been crushed", 0x30000);
+        displayMessage("You have been crushed", 0x30000);
         if (invincibleCheat)
             shield = 0;
         else
@@ -718,10 +718,10 @@ void timeWallSearch(VEC *from, VEC *to)
     char s[60];
     int i, start;
 
-    start = readTimer();
+    start = getTime();
     for (i = 0; i < 1000; i++)
         wallBetween(from, to, 0x40000);
-    sprintf(s, "binary = %4.2f", (readTimer() - start) / 65536.0);
+    sprintf(s, "binary = %4.2f", (getTime() - start) / 65536.0);
     drawBrightText(s, 0, 80);
 }
 

@@ -209,13 +209,13 @@ void centerDialog(HWND dialog)
     SetWindowPos(dialog, 0, screen.left + rest.right / 2, screen.top + rest.bottom / 2, 0, 0, SWP_NOSIZE);
 }
 
-void leaveFullScreen(void)
+void stopDisplayDib(void)
 {
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
 }
 
-void selectComboItem(HWND combo, int item)
+void setComboBox(HWND combo, int item)
 {
     SendMessage(combo, CB_SETCURSEL, item, 0);
 }
@@ -289,7 +289,7 @@ void paintDialogBitmap(HWND dialog, HBITMAP bitmap, int x, int y)
     EndPaint(dialog, &paint);
 }
 
-BOOL CALLBACK quickHelpDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogQuickHelp(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -341,7 +341,7 @@ BOOL CALLBACK warningDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPa
     return FALSE;
 }
 
-BOOL CALLBACK aboutTerminalRealityDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogTerminalReality(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -359,7 +359,7 @@ BOOL CALLBACK aboutTerminalRealityDialog(HWND dialog, UINT message, WPARAM wPara
     return FALSE;
 }
 
-BOOL CALLBACK aboutDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogAbout(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     char s[256];
 
@@ -378,7 +378,7 @@ BOOL CALLBACK aboutDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPara
             EndDialog(dialog, 0);
             return TRUE;
         case MAKERS_BUTTON:
-            DialogBox(instance, MAKEINTRESOURCE(ABOUT_MAKERS_DIALOG), dialog, aboutTerminalRealityDialog);
+            DialogBox(instance, MAKEINTRESOURCE(ABOUT_MAKERS_DIALOG), dialog, dialogTerminalReality);
             return TRUE;
         }
         break;
@@ -386,7 +386,7 @@ BOOL CALLBACK aboutDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPara
     return FALSE;
 }
 
-BOOL CALLBACK advancedSoundDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogSoundAdvanced(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     char s[256];
     HWND sizes, counts;
@@ -429,8 +429,8 @@ BOOL CALLBACK advancedSoundDialog(HWND dialog, UINT message, WPARAM wParam, LPAR
             break;
         case STANDARD_BUTTON:
             readSoundSettings(1);
-            selectComboItem(sizes, (stereoBufferSize - 1024) / 256);
-            selectComboItem(counts, waveBlocks - 1);
+            setComboBox(sizes, (stereoBufferSize - 1024) / 256);
+            setComboBox(counts, waveBlocks - 1);
             setSoundBuffers(stereoBufferSize / 2, stereoBufferSize, waveBlocks);
             break;
         }
@@ -439,7 +439,7 @@ BOOL CALLBACK advancedSoundDialog(HWND dialog, UINT message, WPARAM wParam, LPAR
     return FALSE;
 }
 
-BOOL CALLBACK soundOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogSoundOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND sound, music, format;
 
@@ -478,7 +478,7 @@ BOOL CALLBACK soundOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARA
             WinHelp(window, helpFile, HELP_CONTEXT, HELP_SOUND);
             return TRUE;
         case ADVANCED_BUTTON:
-            DialogBox(instance, MAKEINTRESOURCE(ADVANCED_SOUND_DIALOG), dialog, advancedSoundDialog);
+            DialogBox(instance, MAKEINTRESOURCE(ADVANCED_SOUND_DIALOG), dialog, dialogSoundAdvanced);
             return TRUE;
         }
         break;
@@ -486,7 +486,7 @@ BOOL CALLBACK soundOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARA
     return FALSE;
 }
 
-BOOL CALLBACK gameOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogGameOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -516,7 +516,7 @@ BOOL CALLBACK gameOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM
     return FALSE;
 }
 
-BOOL CALLBACK graphicsOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogGraphicsOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     static int oldTextureResolution, oldAirShadow;
     HWND shadows, quality, textures, debris;
@@ -545,8 +545,8 @@ BOOL CALLBACK graphicsOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LP
             textureResolution = getComboItem(textures);
             partsFlag = getComboItem(debris);
             if (oldTextureResolution != textureResolution || oldAirShadow != airShadowFlag) {
-                freeTextureCache();
-                allocTextureCache();
+                killTexture();
+                initTexture();
                 if (levelRunning)
                     loadSky(currentLevel.files[4], currentLevel.files[5]);
             }
@@ -562,7 +562,7 @@ BOOL CALLBACK graphicsOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LP
     return FALSE;
 }
 
-BOOL CALLBACK changeKeyDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogChangeKeySetting(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND combo;
     int i, chosen, place;
@@ -611,7 +611,7 @@ void describeKey(void)
         sprintf(keyLines[i], "%s : %s", keyFunctions[i], keyNames[*newKeys[i] - 1]);
 }
 
-BOOL CALLBACK customizeKeyboardDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND list;
     int i, j, same;
@@ -663,7 +663,7 @@ BOOL CALLBACK customizeKeyboardDialog(HWND dialog, UINT message, WPARAM wParam, 
             if (i >= 0 && i < 10) {
                 changedKey = i;
                 newKey = *newKeys[i];
-                DialogBox(instance, MAKEINTRESOURCE(KEY_DIALOG), dialog, changeKeyDialog);
+                DialogBox(instance, MAKEINTRESOURCE(KEY_DIALOG), dialog, dialogChangeKeySetting);
                 if (newKey) {
                     *newKeys[i] = newKey;
                     describeKey();
@@ -751,7 +751,7 @@ void describeButton(void)
         sprintf(buttonLines[i], "%s : %s", buttonFunctions[i], buttonNames[*newButtons[i]]);
 }
 
-BOOL CALLBACK customizeJoystickDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND list;
     int i, j, count, same;
@@ -820,7 +820,7 @@ BOOL CALLBACK customizeJoystickDialog(HWND dialog, UINT message, WPARAM wParam, 
     return FALSE;
 }
 
-BOOL CALLBACK centerJoystickDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogCalibrateCenter(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     readJoystick();
     if (joystickButtons) {
@@ -852,7 +852,7 @@ BOOL CALLBACK centerJoystickDialog(HWND dialog, UINT message, WPARAM wParam, LPA
     return FALSE;
 }
 
-BOOL CALLBACK joystickExtremesDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogCalibrateMove(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     readJoystick();
     if (joystickX < xStickMin)
@@ -896,7 +896,7 @@ BOOL CALLBACK joystickExtremesDialog(HWND dialog, UINT message, WPARAM wParam, L
     return FALSE;
 }
 
-BOOL CALLBACK minThrottleDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogCalibrateThrotMin(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     readJoystick();
     if (joystickButtons) {
@@ -929,7 +929,7 @@ BOOL CALLBACK minThrottleDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM
     return FALSE;
 }
 
-BOOL CALLBACK maxThrottleDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogCalibrateThrotMax(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     readJoystick();
     if (joystickButtons) {
@@ -980,23 +980,23 @@ int calibrateWindowsJoystick(HWND dialog)
             }
         }
     }
-    DialogBox(instance, MAKEINTRESOURCE(CENTER_DIALOG), dialog, centerJoystickDialog);
+    DialogBox(instance, MAKEINTRESOURCE(CENTER_DIALOG), dialog, dialogCalibrateCenter);
     if (!answer) {
         joystickActive = 0;
         return 0;
     }
-    DialogBox(instance, MAKEINTRESOURCE(EXTREMES_DIALOG), dialog, joystickExtremesDialog);
+    DialogBox(instance, MAKEINTRESOURCE(EXTREMES_DIALOG), dialog, dialogCalibrateMove);
     if (!answer) {
         joystickActive = 0;
         return 0;
     }
     if (joystickActive == 3) {
-        DialogBox(instance, MAKEINTRESOURCE(MIN_THROTTLE_DIALOG), dialog, minThrottleDialog);
+        DialogBox(instance, MAKEINTRESOURCE(MIN_THROTTLE_DIALOG), dialog, dialogCalibrateThrotMin);
         if (!answer) {
             joystickActive = 0;
             return 0;
         }
-        DialogBox(instance, MAKEINTRESOURCE(MAX_THROTTLE_DIALOG), dialog, maxThrottleDialog);
+        DialogBox(instance, MAKEINTRESOURCE(MAX_THROTTLE_DIALOG), dialog, dialogCalibrateThrotMax);
         if (!answer) {
             joystickActive = 0;
             return 0;
@@ -1005,7 +1005,7 @@ int calibrateWindowsJoystick(HWND dialog)
     return 1;
 }
 
-BOOL CALLBACK controlOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND combo, customize, calibrate;
     int count;
@@ -1078,12 +1078,12 @@ BOOL CALLBACK controlOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPA
             WinHelp(window, helpFile, HELP_CONTEXT, HELP_CONTROL);
             return TRUE;
         case KEYBOARD_BUTTON:
-            DialogBox(instance, MAKEINTRESOURCE(KEYBOARD_DIALOG), dialog, customizeKeyboardDialog);
+            DialogBox(instance, MAKEINTRESOURCE(KEYBOARD_DIALOG), dialog, dialogCustomizeKeyboard);
             if (settingsChanged)
                 SetDlgItemText(dialog, IDCANCEL, "Close");
             return TRUE;
         case JOYSTICK_BUTTON:
-            DialogBox(instance, MAKEINTRESOURCE(JOYSTICK_DIALOG), dialog, customizeJoystickDialog);
+            DialogBox(instance, MAKEINTRESOURCE(JOYSTICK_DIALOG), dialog, dialogCustomizeJoystick);
             if (settingsChanged)
                 SetDlgItemText(dialog, IDCANCEL, "Close");
             return TRUE;
@@ -1091,7 +1091,7 @@ BOOL CALLBACK controlOptionsDialog(HWND dialog, UINT message, WPARAM wParam, LPA
             joystickActive = getComboItem(combo);
             if (!calibrateWindowsJoystick(dialog)) {
                 joystickActive = 0;
-                selectComboItem(combo, 0);
+                setComboBox(combo, 0);
             }
             SetFocus(dialog);
             return TRUE;
@@ -1244,10 +1244,10 @@ int saveGameAs(void)
 
         full = fullScreen;
         if (full)
-            toggleFullScreen();
+            toggleFullScreenMode();
         saved = askSaveFile();
         if (full)
-            toggleFullScreen();
+            toggleFullScreenMode();
         return saved;
     }
     return 1;
@@ -1260,7 +1260,7 @@ BOOL CALLBACK highScoresDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM 
     switch (message) {
     case WM_INITDIALOG:
         centerDialog(dialog);
-        loadScores();
+        loadHighScoreList();
         sprintf(s, "Words of Wisdom from %s", highScores[0].call);
         SetDlgItemText(dialog, 1058, s);
         SetDlgItemText(dialog, 1025, wordsOfWisdom);
@@ -1457,19 +1457,19 @@ void updateMenu(void)
 void showQuickHelp(void)
 {
     if (fullScreen)
-        toggleFullScreen();
-    DialogBox(instance, MAKEINTRESOURCE(QUICK_HELP_DIALOG), window, quickHelpDialog);
+        toggleFullScreenMode();
+    DialogBox(instance, MAKEINTRESOURCE(QUICK_HELP_DIALOG), window, dialogQuickHelp);
 }
 
 void showColorWarning(void)
 {
     if (fullScreen)
-        toggleFullScreen();
+        toggleFullScreenMode();
     DialogBox(instance, MAKEINTRESOURCE(COLORS_DIALOG), window, warningDialog);
 }
 
 /* Does what a line of the menu says */
-long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
+long AppCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
 {
     int command, full;
 
@@ -1477,7 +1477,7 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
     full = fullScreen;
     command = LOWORD(wParam);
     if (command != MENU_FULL_SCREEN && command != MENU_PAUSE && command != MENU_NEW && command != MENU_SAVE && command != MENU_MUTE)
-        leaveFullScreen();
+        stopDisplayDib();
     switch (command) {
     case MENU_HELP:
         if (levelRunning && frameTime) {
@@ -1548,7 +1548,7 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
             }
         }
         if (full)
-            toggleFullScreen();
+            toggleFullScreenMode();
         if (openFileName[0])
             strcpy(saveFileName, openFileName);
         break;
@@ -1590,7 +1590,7 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
         keys[1] = 1;
         break;
     case MENU_FULL_SCREEN:
-        toggleFullScreen();
+        toggleFullScreenMode();
         break;
     case MENU_MAP:
         longRangeRadar = 1 - longRangeRadar;
@@ -1602,23 +1602,23 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
         cockpitMode = 0;
         break;
     case MENU_GAME_OPTIONS:
-        DialogBox(instance, MAKEINTRESOURCE(GAME_DIALOG), owner, gameOptionsDialog);
+        DialogBox(instance, MAKEINTRESOURCE(GAME_DIALOG), owner, dialogGameOptions);
         break;
     case MENU_SOUND_OPTIONS:
-        DialogBox(instance, MAKEINTRESOURCE(SOUND_DIALOG), window, soundOptionsDialog);
+        DialogBox(instance, MAKEINTRESOURCE(SOUND_DIALOG), window, dialogSoundOptions);
         break;
     case MENU_GRAPHICS_OPTIONS:
-        DialogBox(instance, MAKEINTRESOURCE(GRAPHICS_DIALOG), owner, graphicsOptionsDialog);
+        DialogBox(instance, MAKEINTRESOURCE(GRAPHICS_DIALOG), owner, dialogGraphicsOptions);
         break;
     case MENU_CONTROL_OPTIONS:
-        DialogBox(instance, MAKEINTRESOURCE(CONTROL_DIALOG), owner, controlOptionsDialog);
+        DialogBox(instance, MAKEINTRESOURCE(CONTROL_DIALOG), owner, dialogControlOptions);
         break;
     case MENU_PAUSE:
         if (levelRunning)
             keys[25] = 1;
         break;
     case MENU_ABOUT:
-        DialogBox(instance, MAKEINTRESOURCE(ABOUT_DIALOG), owner, aboutDialog);
+        DialogBox(instance, MAKEINTRESOURCE(ABOUT_DIALOG), owner, dialogAbout);
         break;
     case MENU_EXIT:
         PostMessage(owner, WM_CLOSE, 0, 0);
@@ -1628,7 +1628,7 @@ long windowCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-BOOL CALLBACK selectMissionDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogSelectMission(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND combo;
 
@@ -1659,7 +1659,7 @@ int askMission(int count, char *missions[])
 {
     choiceCount = count;
     choiceList = missions;
-    DialogBox(instance, MAKEINTRESOURCE(MISSION_DIALOG), window, selectMissionDialog);
+    DialogBox(instance, MAKEINTRESOURCE(MISSION_DIALOG), window, dialogSelectMission);
     return chosenMission;
 }
 
@@ -1708,18 +1708,18 @@ int askPilot(void)
 
     full = fullScreen;
     if (full)
-        toggleFullScreen();
+        toggleFullScreenMode();
     DialogBox(instance, MAKEINTRESOURCE(PILOT_DIALOG), window, registrationDialog);
     if (!strlen(pilotName))
         strcpy(pilotName, "");
     if (!strlen(callSign))
         strcpy(callSign, "Councilor");
     if (full)
-        toggleFullScreen();
+        toggleFullScreenMode();
     return answer;
 }
 
-BOOL CALLBACK endGameDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogEndGame(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -1744,11 +1744,11 @@ BOOL CALLBACK endGameDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPa
 
 int askEndGame(void)
 {
-    DialogBox(instance, MAKEINTRESOURCE(END_DIALOG), window, endGameDialog);
+    DialogBox(instance, MAKEINTRESOURCE(END_DIALOG), window, dialogEndGame);
     return answer;
 }
 
-BOOL CALLBACK highScoreDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogWordsOfWisdom(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND edit;
 
@@ -1778,16 +1778,16 @@ BOOL CALLBACK highScoreDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM l
     return FALSE;
 }
 
-void askWordsOfWisdom(void)
+void getWordsOfWisdom(void)
 {
-    leaveFullScreen();
-    DialogBox(instance, MAKEINTRESOURCE(WORDS_DIALOG), window, highScoreDialog);
+    stopDisplayDib();
+    DialogBox(instance, MAKEINTRESOURCE(WORDS_DIALOG), window, dialogWordsOfWisdom);
     if (!strlen(wordsOfWisdom))
         strcpy(wordsOfWisdom, "Fury3 Rules!");
-    saveScores();
+    saveHighScoreList();
 }
 
-BOOL CALLBACK retryDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogGameOver(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -1812,7 +1812,7 @@ BOOL CALLBACK retryDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPara
 
 int askRetry(void)
 {
-    DialogBox(instance, MAKEINTRESOURCE(RETRY_DIALOG), window, retryDialog);
+    DialogBox(instance, MAKEINTRESOURCE(RETRY_DIALOG), window, dialogGameOver);
     if (answer) {
         totalAir = 0;
         totalGround = 0;
@@ -1823,7 +1823,7 @@ int askRetry(void)
 
 void showHighScores(void)
 {
-    leaveFullScreen();
+    stopDisplayDib();
     DialogBox(instance, MAKEINTRESOURCE(SCORES_DIALOG), window, highScoresDialog);
 }
 
@@ -1861,7 +1861,7 @@ void checkColorWarning(void)
         showColorWarningFlag = 0;
 }
 
-void drawTitle(void)
+void loadMenuBackground(void)
 {
     if (!titlePicture) {
         titlePicture = malloc(64000);
@@ -1879,7 +1879,7 @@ void drawTitle(void)
     flipFrame();
 }
 
-void freeTitle(void)
+void freeMenuBackground(void)
 {
     if (titlePicture) {
         free(titlePicture);
@@ -1919,11 +1919,11 @@ void playMenu(void)
 
     time = 0;
     menuChoice = NOTHING;
-    drawTitle();
+    loadMenuBackground();
     playMenuMusic();
     if (!showQuickHelpFlag)
         showQuickHelp();
-    last = readTimer();
+    last = getTime();
     while (!quitFlag) {
         time += frameTime;
         if (time > 65536) {
@@ -1933,22 +1933,22 @@ void playMenu(void)
             flipFrame();
         }
         waitIdle();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - last) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         last = now;
         if (keys[44]) {
-            freeTitle();
+            freeMenuBackground();
             keys[44] = 0;
             benchmark();
-            drawTitle();
+            loadMenuBackground();
         }
         if (keys[48]) {
-            freeTitle();
+            freeMenuBackground();
             keys[48] = 0;
             filmMenu();
-            drawTitle();
+            loadMenuBackground();
         }
         if (keyWaiting()) {
             idleTime = 0;
@@ -1962,21 +1962,21 @@ void playMenu(void)
         switch (menuChoice) {
         case NEW_GAME:
             waitNoKey();
-            freeTitle();
+            freeMenuBackground();
             newGame();
             menuChoice = NOTHING;
-            drawTitle();
+            loadMenuBackground();
             playMenuMusic();
             waitNoKey();
             idleTime = 0;
             break;
         case RESUME_GAME:
             waitNoKey();
-            freeTitle();
+            freeMenuBackground();
             stopMusic();
             playSavedGame(openFileName);
             menuChoice = NOTHING;
-            drawTitle();
+            loadMenuBackground();
             playMenuMusic();
             waitNoKey();
             idleTime = 0;
@@ -1985,17 +1985,17 @@ void playMenu(void)
         if (windowChanged) {
             windowChanged = 0;
             idleTime = 0;
-            last = readTimer();
+            last = getTime();
             frameTime = 0;
         }
         idleTime += frameTime;
         if (idleTime > idleLimit) {
             idleTime = 0;
             if (showDemoFlag) {
-                freeTitle();
+                freeMenuBackground();
                 stopMusic();
                 playNextDemo();
-                drawTitle();
+                loadMenuBackground();
                 playMenuMusic();
                 waitNoKey();
             }

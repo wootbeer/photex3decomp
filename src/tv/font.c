@@ -10,7 +10,7 @@ unsigned char colorTable[32][32][32];
 /* declared by address */
 extern int clearColor, svgaFlag, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor;
 int allocFrameBuffer();
-void buildFadeTable();
+void createLightTable();
 void placeRadar();
 int fileSize();
 void loadPalette();
@@ -19,7 +19,7 @@ unsigned char fogTable[4096];
 unsigned char fogTableEnd[256];
 void loadMixTable();
 int drawLetter();
-void setWindow();
+void setWindowSize();
 void saveFogTable();
 void saveLightTable();
 int setScreenSize();
@@ -40,8 +40,8 @@ unsigned char lightTable[4096];
 unsigned char fogTableNear[256];
 int *depthBuffer;
 void *bigFont;
-void drawClippedPoint3D(), clearRow(), drawBrightText(), drawColoredText(), drawClearText(), buildFogTable(),
-    loadFogTable(), loadLightTable(), buildColorMap(), loadColorMap(), setGameScreen(), setMenuScreen();
+void drawClippedPoint3D(), clearRow(), drawBrightText(), drawColoredText(), drawClearText(), createFogTable(),
+    loadFogTable(), loadLightTable(), buildColorMap(), loadColorMap(), setGameMode(), setMenuMode();
 int drawBigLetter(), bigTextWidth(), nearestColor(), textWidth(), drawBrightLetter(), drawColoredLetter(),
     drawClearLetter();
 
@@ -96,7 +96,7 @@ void initGraphics(void)
         fatalError("VRAM hose!");
     for (i = 0; i < 256; i++)
         plainTable[i] = i;
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     loadPalette("vga.act");
     loadMixTable("vga.act");
     f = openFile("startup", "font.ndx", "rb");
@@ -519,7 +519,7 @@ void clearRow(int y)
 }
 
 /* The part of the screen the world is seen in */
-void setWindow(int left, int top, int right, int bottom)
+void setWindowSize(int left, int top, int right, int bottom)
 {
     int width, height, x, y, edge;
 
@@ -683,7 +683,7 @@ void drawClearText(unsigned char *s, int x, int y)
 }
 
 /* Sixteen steps of every colour towards one of them */
-void buildFogTable(int color)
+void createFogTable(int color)
 {
     float toR, dr, r, toG, g;
     int j;
@@ -721,7 +721,7 @@ void loadFogTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFogTable(currentLevel.fogColor);
+        createFogTable(currentLevel.fogColor);
         saveFogTable(name);
     }
     fread(fogTable, 256, 16, f);
@@ -743,7 +743,7 @@ void saveFogTable(char *name)
 }
 
 /* The same for the light table; the first 96 colours change, the others are always bright */
-void buildFadeTable(int color)
+void createLightTable(int color)
 {
     float toB, toR, toG, b, g, r, dr, db, dg;
     int i, j;
@@ -780,7 +780,7 @@ void loadLightTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFadeTable(0);
+        createLightTable(0);
         saveLightTable(name);
         return;
     }
@@ -874,7 +874,7 @@ void loadColorMap(char *name)
     free(palette);
 }
 
-void setGameScreen(void)
+void setGameMode(void)
 {
     if (!setScreenSize(gamePIXX, gamePIXY)) {
         gamePIXX = 320;
@@ -882,16 +882,16 @@ void setGameScreen(void)
         if (!setScreenSize(320, 200))
             fatalError("FB frag 1");
     }
-    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     setVideoMode();
     resizeWindow();
 }
 
-void setMenuScreen(void)
+void setMenuMode(void)
 {
     if (!setScreenSize(320, 200))
         fatalError("FB frag 2");
-    setWindow(0, 0, 319, 199);
+    setWindowSize(0, 0, 319, 199);
     setVideoMode();
 }
 
@@ -899,7 +899,7 @@ void resizeWindow(void)
 {
     int width, height, left, top, right;
 
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     clearFrame();
     flipFrame();
     if (boomZoom == 0xf000) {
@@ -912,6 +912,6 @@ void resizeWindow(void)
     left = (gamePIXX - width) / 2;
     right = gamePIXX - left;
     top = (gamePIXY - height) / 2;
-    setWindow(left, top, right, gamePIXY - top);
+    setWindowSize(left, top, right, gamePIXY - top);
     placeRadar();
 }

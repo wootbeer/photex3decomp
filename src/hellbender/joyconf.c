@@ -1,6 +1,6 @@
 #include "game.h"
 
-void drawCentered(char *s, int y)
+void centerText(char *s, int y)
 {
     int x = (screenWidth - textWidth(s)) / 2;
 
@@ -16,11 +16,11 @@ void showJoystickValues(void)
     for (i = 0; i < strlen(s); i++)
         if (s[i] == ' ')
             s[i] = '0';
-    drawCentered(s, 112);
+    centerText(s, 112);
     flipFrame();
 }
 
-void calibrateJoystick(void)
+void joystickCalibrate(void)
 {
     void *p;
     int done;
@@ -31,8 +31,8 @@ void calibrateJoystick(void)
     else
         clearFrame();
     waitNoKey();
-    drawCentered("Joystick/Gamepad Calibration", 35);
-    drawCentered("Center joystick, press a button", 49);
+    centerText("Joystick/Gamepad Calibration", 35);
+    centerText("Center joystick, press a button", 49);
     flipFrame();
     done = 0;
     while (!done) {
@@ -48,7 +48,7 @@ void calibrateJoystick(void)
     }
     xcenter = joystickX;
     ycenter = joystickY;
-    playSound("laser.wav");
+    playSFX("laser.wav");
     done = 0;
     while (joystickButtons && !done) {
         clearKeyBuffer();
@@ -59,8 +59,8 @@ void calibrateJoystick(void)
             return;
         }
     }
-    drawCentered("Move joystick to all extremeties.", 63);
-    drawCentered("Press button when done", 70);
+    centerText("Move joystick to all extremeties.", 63);
+    centerText("Press button when done", 70);
     flipFrame();
     xStickMin = 0x7fffffff;
     xStickMax = 0x80000000;
@@ -86,7 +86,7 @@ void calibrateJoystick(void)
         if (joystickButtons)
             break;
     }
-    playSound("laser.wav");
+    playSFX("laser.wav");
     done = 0;
     while (joystickButtons && !done) {
         clearKeyBuffer();
@@ -98,7 +98,7 @@ void calibrateJoystick(void)
         }
     }
     if (joystickActive >= 3) {
-        drawCentered("Set throttle to min, press button", 84);
+        centerText("Set throttle to min, press button", 84);
         flipFrame();
         done = 0;
         while (!done) {
@@ -113,7 +113,7 @@ void calibrateJoystick(void)
                 break;
         }
         throttleMin = joystickThrottle;
-        playSound("laser.wav");
+        playSFX("laser.wav");
         done = 0;
         while (joystickButtons && !done) {
             clearKeyBuffer();
@@ -124,7 +124,7 @@ void calibrateJoystick(void)
                 return;
             }
         }
-        drawCentered("Set throttle to max, press button", 98);
+        centerText("Set throttle to max, press button", 98);
         flipFrame();
         done = 0;
         while (!done) {
@@ -139,7 +139,7 @@ void calibrateJoystick(void)
                 break;
         }
         throttleMax = joystickThrottle;
-        playSound("laser.wav");
+        playSFX("laser.wav");
         done = 0;
         while (joystickButtons && !done) {
             clearKeyBuffer();
@@ -151,7 +151,7 @@ void calibrateJoystick(void)
             }
         }
         if (rudderActive) {
-            drawCentered("Move rudder to extemes, center, then press button", 105);
+            centerText("Move rudder to extemes, center, then press button", 105);
             flipFrame();
             rudderMin = 0x7fffffff;
             rudderMax = 0x80000000;
@@ -172,7 +172,7 @@ void calibrateJoystick(void)
                     break;
             }
             rcenter = joystickRudder;
-            playSound("laser.wav");
+            playSFX("laser.wav");
             done = 0;
             while (joystickButtons && !done) {
                 clearKeyBuffer();

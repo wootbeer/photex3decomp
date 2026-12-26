@@ -1,16 +1,15 @@
 #include "game.h"
 
 /* Before Windows NT 3.5 and 95 only one program runs at a time, so others get their turn here */
-void fillWindow(int color)
+void clearWindow(int color)
 {
     int y, width;
 
     if (windowsVersion < 0x350)
         waitIdle();
     width = viewRight - viewLeft + 1;
-    color = lightTable[color & 255];
-    color = (((((color << 8) + color) << 8) + color) << 8) + color;
-    for (y = viewTop; y <= viewBottom; y++)
+    color = lightTable[color & 255] * 0x1010101;
+    for (y = viewTop; viewBottom >= y; y++)
         memset(rows[y] + viewLeft, color, width);
     if (windowsVersion < 0x350)
         waitIdle();
@@ -25,7 +24,7 @@ void clearFrame(void)
         waitIdle();
 }
 
-void clearDepthBuffer(void)
+void clearZbuffer(void)
 {
     if (windowsVersion < 0x350)
         waitIdle();

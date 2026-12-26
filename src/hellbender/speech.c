@@ -341,7 +341,7 @@ void sayPhrase(int n, int value)
     if (speechText[0] == ' ')
         for (i = 0; i < length; i++)
             speechText[i] = speechText[i + 1];
-    showMessage(speechText, time);
+    displayMessage(speechText, time);
     if (!speechBusy) {
         i = findFreeVoice();
         if (i >= 0) {

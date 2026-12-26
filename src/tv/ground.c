@@ -56,18 +56,18 @@ void worldToView();
 void drawGroundWithCeiling(void);
 
 int atTunnel = 0;
-void allocGround(), freeGround(), lowerGround(), readGround(), writeGround(), setSquareDetail(), setSquareTexture(),
-    drawGroundSquare(), placeObjects(), placeObjectsAbove();
+void initGround(), killGround(), lowerGround(), loadGround(), saveGround(), setSquareDetail(), setSquareTexture(),
+    drawGroundTile(), placeObjects(), placeObjectsAbove();
 void drawSquareObjects(), drawGroundAndObjects();
 struct { int x, z; } objectSquares[256];
 DOSBLOCK groundHeightMemory;
 int groundTextureCount, squarePerspective;
 void drawGround(), drawFloorSquare(), drawCeilingSquare(), drawFloorAndObjects(), drawCeilingAndObjects();
 int groundHeight(), ceilingHeight();
-VEC groundNormal(), squareAt();
+VEC groundNormal(), getGridSquare();
 
 /* The lists of textures and lights of the ground: under 1 MB if there is room */
-void allocGround(void)
+void initGround(void)
 {
     groundTextureMemory = allocDosMemory(65536);
     if (!groundTextureMemory.segment) {
@@ -86,7 +86,7 @@ void allocGround(void)
 }
 
 /* The game ends: nothing to do */
-void freeGround(void)
+void killGround(void)
 {
 }
 
@@ -118,7 +118,7 @@ void lowerGround(void)
 }
 
 /* The ground: its textures' names, then the height and the texture of each of 256 x 256 squares */
-void readGround(char *heights, char *squares, char *name)
+void loadGround(char *heights, char *squares, char *name)
 {
     int i, n, u, v, j;
     FILE *f;
@@ -161,7 +161,7 @@ void readGround(char *heights, char *squares, char *name)
 }
 
 /* The names of the textures, the heights and the textures of the squares */
-void writeGround(char *heights, char *squares, char *name)
+void saveGround(char *heights, char *squares, char *name)
 {
     int i;
     FILE *f = openFile("data", name, "wt");
@@ -239,7 +239,7 @@ void setSquareTexture(int x, int z)
 }
 
 /* A square of the ground: two triangles, whose common side goes the other way in every second one */
-void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
+void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
     int d;
@@ -483,7 +483,7 @@ void drawSquareObjects(int x, int z)
 
 void drawGroundAndObjects(int x, int z, int a, int b)
 {
-    drawGroundSquare(x, z, a, b);
+    drawGroundTile(x, z, a, b);
     drawSquareObjects(x, z, a, b);
 }
 
@@ -1032,7 +1032,7 @@ VEC groundNormal(unsigned z, unsigned x)
     }
 }
 
-VEC squareAt(int x, int z)
+VEC getGridSquare(int x, int z)
 {
     VEC v;
     int y;

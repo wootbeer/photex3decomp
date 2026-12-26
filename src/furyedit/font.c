@@ -117,7 +117,7 @@ void initGraphics(void)
     if (!setScreenSize(320, 200))
         fatalError("Video RAM error.");
     initShadeRamps();
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     loadPalette("vga.act");
     loadMixTable("vga.act");
     f = openFile("startup", "font.ndx", "rb");
@@ -541,7 +541,7 @@ void clearRow(int y)
 }
 
 /* The part of the screen the world is seen in */
-void setWindow(int left, int top, int right, int bottom)
+void setWindowSize(int left, int top, int right, int bottom)
 {
     int width, height, x, y;
 
@@ -697,7 +697,7 @@ void drawClearText(char *s, int x, int y)
 }
 
 /* Sixteen steps of every colour towards one of them */
-void buildFogTable(int color)
+void createFogTable(int color)
 {
     float toR, dr, r, toG, g;
     int j;
@@ -735,7 +735,7 @@ void loadFogTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFogTable(currentLevel.fogColor);
+        createFogTable(currentLevel.fogColor);
         saveFogTable(name);
         f = openFile("fog", name, "rb");
     }
@@ -762,7 +762,7 @@ void saveFogTable(char *name)
 }
 
 /* The same for the light table; the first 96 colours change, the others are always bright */
-void buildFadeTable(int color)
+void createLightTable(int color)
 {
     float toB, toR, toG;
     int i;
@@ -802,7 +802,7 @@ void loadLightTable(char *name)
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
-        buildFadeTable(0);
+        createLightTable(0);
         saveLightTable(name);
         f = openFile("fog", name, "rb");
     }
@@ -897,11 +897,11 @@ void loadColorMap(char *name)
     free(palette);
 }
 
-void setGameScreen(void)
+void setGameMode(void)
 {
 }
 
-void setMenuScreen(void)
+void setMenuMode(void)
 {
 }
 
@@ -909,7 +909,7 @@ void resizeWindow(void)
 {
     int width, height, left, top, right;
 
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
     clearFrame();
     flipFrame();
     if (boomZoom == 0xf000) {
@@ -922,6 +922,6 @@ void resizeWindow(void)
     left = (gamePIXX - width) / 2;
     right = gamePIXX - left;
     top = (gamePIXY - height) / 2;
-    setWindow(left, top, right, gamePIXY - top);
+    setWindowSize(left, top, right, gamePIXY - top);
     placeRadar();
 }

@@ -3,7 +3,7 @@
 #include <sys/stat.h>
 
 /* declared by address */
-int podFileSize();
+int podFileLength();
 
 /* A file's size, in the .POD or on the disk */
 int fileSize(char *directory, char *name)
@@ -16,7 +16,7 @@ int fileSize(char *directory, char *name)
         sprintf(path, "%s\\%s", directory, name);
     else
         strcpy(path, name);
-    size = podFileSize(path);
+    size = podFileLength(path);
     if (size != -1)
         return size;
     stat(path, &st);

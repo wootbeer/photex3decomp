@@ -9,7 +9,7 @@ AMBIENTSOUND ambientSounds[32];
 
 int soundCount = 8;
 
-int findSound(char *name)
+int findSample(char *name)
 {
     int i;
 
@@ -20,7 +20,7 @@ int findSound(char *name)
 }
 
 /* The number of a sound, loaded if it is not there yet. Only the last ones are kept */
-int loadSound(char *name)
+int loadSample(char *name)
 {
     int i, n;
     char s[256];
@@ -32,7 +32,7 @@ int loadSound(char *name)
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[10]; } format;
 #pragma pack()
 
-    n = findSound(name);
+    n = findSample(name);
     if (n != -1)
         return n;
     f = openFile("sound", name, "rb");
@@ -56,7 +56,7 @@ int loadSound(char *name)
         n &= soundCount - 1;
     }
     if (sounds[n].data) {
-        freeSound(sounds[n].data);
+        freeSample(sounds[n].data);
         sounds[n].data = 0;
         sounds[n].name[0] = 0;
     }
@@ -65,7 +65,7 @@ int loadSound(char *name)
     if (!sounds[n].data) {
         for (i = 0; i < soundCount; i++)
             if (sounds[i].data && sounds[i].free) {
-                freeSound(sounds[i].data);
+                freeSample(sounds[i].data);
                 sounds[i].data = 0;
                 sounds[i].name[0] = 0;
             }
@@ -85,7 +85,7 @@ int loadSound(char *name)
     return n;
 }
 
-void resetSfx(void)
+void initSFX(void)
 {
     int i;
 
@@ -113,30 +113,30 @@ void resetSfx(void)
     }
 }
 
-void freeSounds(void)
+void killSFX(void)
 {
     int i;
 
     for (i = 0; i < soundCount; i++) {
         if (sounds[i].data)
-            freeSound(sounds[i].data);
+            freeSample(sounds[i].data);
         sounds[i].data = 0;
         sounds[i].name[0] = 0;
     }
 }
 
 /* A sound that comes from nowhere */
-void playSound(char *name)
+void playSFX(char *name)
 {
     VEC at;
 
     at.x = -1;
     at.z = -1;
     at.y = -1;
-    playSoundAt(name, 0, &at);
+    playSFXPan(name, 0, &at);
 }
 
-void freeSound(void *data)
+void freeSample(void *data)
 {
     int i;
 
@@ -161,7 +161,7 @@ void freeSound(void *data)
 
 /* Plays a sound that comes from a place; a place of -1, -1, -1 is nowhere. One that is still playing begins again.
    On channels 1 and 2 only one sound without a place can be heard at a time */
-int playSoundAt(char *name, int channel, VEC *at)
+int playSFXPan(char *name, int channel, VEC *at)
 {
     int n, i;
     SFXVOICE *v;
@@ -170,7 +170,7 @@ int playSoundAt(char *name, int channel, VEC *at)
         return -1;
     if (name[0] == 0)
         return -1;
-    n = loadSound(name);
+    n = loadSample(name);
     if (n == -1)
         return -1;
     for (i = 0; i < 32; i++)
@@ -213,7 +213,7 @@ void playSoundThen(char *name, int channel, VEC *at, void (*atEnd)())
 {
     int i;
 
-    i = playSoundAt(name, channel, at);
+    i = playSFXPan(name, channel, at);
     if (i >= 0)
         sfxVoices[i].atEnd = atEnd;
 }
@@ -233,7 +233,7 @@ int findVoice(int from, int channel)
 }
 
 /* Plays a sound whose part goes round, as an engine. Its number stands in for the channel */
-int loopSound(char *name, int x, int y, int z, int volume, int from, int to)
+int playSFXRepeat(char *name, int x, int y, int z, int volume, int from, int to)
 {
     int i, n;
     VEC at;
@@ -242,8 +242,8 @@ int loopSound(char *name, int x, int y, int z, int volume, int from, int to)
     at.x = x;
     at.y = y;
     at.z = z;
-    i = playSoundAt(name, 4, &at);
-    n = readTimer();
+    i = playSFXPan(name, 4, &at);
+    n = getTime();
     if (i >= 0) {
         v = &sfxVoices[i];
         v->volume = fixMul(volume, soundVolume);
@@ -277,7 +277,7 @@ void startAmbientSounds(void)
         at.x = a->at.x;
         at.y = a->at.y;
         at.z = a->at.z;
-        n = playSoundAt(a->name, 4, &at);
+        n = playSFXPan(a->name, 4, &at);
         if (n >= 0) {
             v = &sfxVoices[n];
             v->volume = fixMul(a->volume, soundVolume);

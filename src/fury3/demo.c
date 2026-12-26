@@ -95,7 +95,7 @@ void startDemo(void)
         demoLength = 0;
 }
 
-void stopDemo(void)
+void finishDemo(void)
 {
     if (demoRecording) {
         demoRecording = 0;
@@ -126,31 +126,31 @@ void recordDemo(void)
         p->turn[3] = 0;
     demoLength++;
     if (demoLength > 1024) {
-        showMessage("Demo Record Done", 65536);
-        stopDemo();
+        displayMessage("Demo Record Done", 65536);
+        finishDemo();
     } else
         while (keyWaiting()) {
             demoRecords[demoLength].time = demoTime;
             demoRecords[demoLength].kind = 1;
-            demoRecords[demoLength].at.x = (char)readScanCode();
+            demoRecords[demoLength].at.x = (char)getKeyScan();
             demoLength++;
             if (demoLength > 1024) {
-                showMessage("Demo Record Done", 65536);
-                stopDemo();
+                displayMessage("Demo Record Done", 65536);
+                finishDemo();
                 break;
             }
         }
 }
 
-void recordKey(int key)
+void recordDemoKey(int key)
 {
     demoRecords[demoLength].time = demoTime;
     demoRecords[demoLength].kind = 1;
     demoRecords[demoLength].at.x = key;
     demoLength++;
     if (demoLength > 1024) {
-        showMessage("Demo Record Done", 65536);
-        stopDemo();
+        displayMessage("Demo Record Done", 65536);
+        finishDemo();
     }
 }
 
@@ -179,8 +179,8 @@ void playDemo(void)
             break;
         }
     if (next == -1) {
-        stopDemo();
-        showMessage("Demo Play Done", 0x10000);
+        finishDemo();
+        displayMessage("Demo Play Done", 0x10000);
         return;
     }
     to = (PLACE *)&demoRecords[next].at;
@@ -225,7 +225,7 @@ void playDemo(void)
     }
 }
 
-void recordOrPlayDemo(void)
+void processDemo(void)
 {
     if (demoRecording)
         recordDemo();

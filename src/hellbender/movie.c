@@ -1,7 +1,7 @@
 #include "win.h"
 #include <mmsystem.h>
 #include "game.h"
-char readKey(void);
+char getKey(void);
 
 extern HWND window;
 extern struct { BITMAPINFOHEADER head; RGBQUAD colors[256]; } frameInfo;
@@ -39,7 +39,7 @@ void closeVideo(void)
 }
 
 /* The film into the middle of the window, at double size if there is room */
-void placeMovie(HWND hwnd)
+void moveMovie(HWND hwnd)
 {
     char s[128], *p;
     RECT rect, movie;
@@ -151,7 +151,7 @@ void playMovie(HWND hwnd, int play)
 }
 
 /* Plays a film of the CD to its end, or until a key says to stop. Returns 0 if it is not there */
-int playFilm(char *folder, char *name)
+int playVideo(char *folder, char *name)
 {
     char path[80];
     FILE *f;
@@ -173,7 +173,7 @@ int playFilm(char *folder, char *name)
     clearFrame();
     flipFrame();
     stopMusic();
-    closeWaveOut();
+    closeSoundDevice();
     openMovie(window, path);
     if (fullScreen && (winGFlag || directDrawFlag))
         playMovie(window, 1);
@@ -196,7 +196,7 @@ int playFilm(char *folder, char *name)
     setPalette();
     clearFrame();
     flipFrame();
-    openWaveOut();
+    openSoundDevice();
     return 1;
 }
 
@@ -214,10 +214,10 @@ void filmMenu(void)
         drawText("Terminal Video Interface", 0, 0);
         drawText("2. Playback an .AVI file", 0, 21);
         flipFrame();
-        key = readKey();
+        key = getKey();
         if (key == '2') {
             clearFrame();
-            playFilm("d:\\karl", "fury.avi");
+            playVideo("d:\\karl", "fury.avi");
             waitNoKey();
         }
     } while (key != 27);

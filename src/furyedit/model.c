@@ -71,7 +71,7 @@ void freeModel(int *p)
     }
 }
 
-BOX measureModel(int *model)
+BOX computeModelSize(int *model)
 {
     int scale;
     float halfZ;
@@ -91,7 +91,7 @@ BOX measureModel(int *model)
     c = model;
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
-        box = measureModel(m);
+        box = computeModelSize(m);
         freeModel(m);
         return box;
     }
@@ -224,12 +224,12 @@ unsigned modelStructSize(int *p)
 }
 
 /* Draws a model alone, from a distance that suits its size */
-void drawModelAlone(int *model)
+void drawModelSimple(int *model)
 {
     int at[4];
     BOX box, b;
 
-    b = measureModel(model);
+    b = computeModelSize(model);
     box = b;
     setCameraMatrix(0, 0, 0);
     zoom = 65536;

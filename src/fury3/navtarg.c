@@ -56,7 +56,7 @@ void drawBlip3D(int x, int y, int z, int hollow)
 void loadShellModel(void)
 {
     shellModel = loadModel("shell.bin");
-    shellBox = measureModel(shellModel);
+    shellBox = computeModelSize(shellModel);
 }
 
 void freeShellModel(void)
@@ -76,10 +76,10 @@ void drawPlanetMap(void)
     setTex(&t);
     u = textureU / 65536;
     v = textureV / 65536;
-    z = sectorZ(ship.at.z) - 32 & 255;
+    z = computeGridZ(ship.at.z) - 32 & 255;
     for (i = 0; i < 64; i++) {
         p = texturePage + (v << 8) + u;
-        x = sectorX(ship.at.x) - 32 & 255;
+        x = computeGridX(ship.at.x) - 32 & 255;
         for (j = 64; j > 0; j--) {
             *p = groundColors[groundTextures[(z << 8) + x]];
             p++;
@@ -290,6 +290,7 @@ void drawMapModels(int color)
         case 7:
         case 8:
         case 16:
+        case 26:
         case 38:
         case 39:
         case 40:
@@ -362,10 +363,11 @@ void drawMapModels(int color)
 /* The map over the whole screen, until Tab is pressed */
 void drawSatelliteMap(void)
 {
-    char s[80];
     unsigned char *back;
+    int pixel;
+    char s[80];
+    int color = 16, step = 1, i, y, x, width;
     FILE *f;
-    int i, x, y, width, pixel, color = 16, step = 1;
 
     windowChanged = 0;
     back = malloc(screenHeight * screenWidth);
@@ -407,8 +409,8 @@ void drawSatelliteMap(void)
                 color = 17;
             }
             drawMapModels(color);
-            x = sectorX(ship.at.x);
-            y = sectorZ(ship.at.z);
+            x = computeGridX(ship.at.x);
+            y = computeGridZ(ship.at.z);
             sprintf(s, "Sect %d,%d", x, y);
             width = textWidth(s);
             x = (screenWidth - width) / 2;
@@ -448,13 +450,13 @@ void drawSatelliteMap(void)
         free(back);
 }
 
-void initCompass(void)
+void initMap(void)
 {
     compassModel = loadModel("navtarg.bin");
     loadShellModel();
 }
 
-void freeCompass(void)
+void killMap(void)
 {
     freeModel(compassModel);
     freeShellModel();
@@ -559,8 +561,8 @@ void drawRadarBlips(void)
 
     if (inTunnel == 1)
         return;
-    s = fixSin(cameraHeading);
-    c = fixCos(cameraHeading);
+    s = sine(cameraHeading);
+    c = cosine(cameraHeading);
     for (i = 0; i < tunnelCount; i++) {
         penColor = 155;
         drawRadarBlip(tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z, s, c);
@@ -578,6 +580,7 @@ void drawRadarBlips(void)
                 case 7:
                 case 8:
                 case 16:
+                case 26:
                 case 38:
                 case 39:
                 case 40:
@@ -706,11 +709,12 @@ void endOfRadar(void)
 /* The screen with the radar in the cockpit, which is a part of the cockpit's model */
 void drawNavTarget(void)
 {
+    VEC size, *v, from, at;
+    TRIANGLE f;
+    ENEMY *e;
     TEXTURENAME t;
-    FACE f;
-    VEC from, size, at;
-    VEC *v;
-    int i, x, y, s, c;
+    int i, c, below, dx, s, x, y, dz;
+    ENEMYTYPE *type;
 
     v = (VEC *)(simpleCockpitModel + 5);
     from.x = v[29].x;
@@ -719,8 +723,8 @@ void drawNavTarget(void)
     size.y = mulDiv(v[29].y - from.y, 26, 45);
     from.z = v[17].z + mulDiv(v[29].z - v[17].z, 80, 125);
     size.z = mulDiv(v[29].z - from.z, 26, 45);
-    s = fixSin(goalBearing);
-    c = fixCos(goalBearing);
+    s = sine(goalBearing);
+    c = cosine(goalBearing);
     for (i = 0; i < 3; i++) {
         x = fixMul(triangleX[i], c) - fixMul(triangleY[i], s);
         y = fixMul(triangleX[i], s) + fixMul(triangleY[i], c);
@@ -747,14 +751,10 @@ void drawNavTarget(void)
     f.v[1] = 1;
     f.v[2] = 2;
     litFace(&f);
-    s = fixSin(ship.heading);
-    c = fixCos(ship.heading);
+    s = sine(ship.heading);
+    c = cosine(ship.heading);
     penColor = 63;
     for (i = 0; i < enemyCount; i++) {
-        ENEMY *e;
-        ENEMYTYPE *type;
-        int dx, dz, below;
-
         e = &enemies[i];
         if (e->health <= 0 || e->state == 301)
             continue;
@@ -767,6 +767,7 @@ void drawNavTarget(void)
         case 7:
         case 8:
         case 16:
+        case 26:
         case 38:
         case 39:
         case 40:

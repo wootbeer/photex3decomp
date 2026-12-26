@@ -10,13 +10,13 @@ int fileSize();
 
 /* What a model fills, from its middle; size: the distance of its farthest corner */
 typedef struct { VEC low, high, middle; int size; VEC half; } BOX;
-BOX measureModel(int *);
+BOX computeModelSize(int *);
 unsigned modelStructSize(int *);
 int *loadPartialModel(char *name, int size);
 void freeModel(int *);
 void setFaceNormal(), setFaceNormalUV();
 
-void initModels(void)
+void initModel(void)
 {
 }
 
@@ -70,7 +70,7 @@ void freeModel(int *p)
     }
 }
 
-BOX measureModel(int *model)
+BOX computeModelSize(int *model)
 {
     char s[80];
     int scale;
@@ -91,7 +91,7 @@ BOX measureModel(int *model)
     c = model;
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
-        box = measureModel(m);
+        box = computeModelSize(m);
         freeModel(m);
         return box;
     }
@@ -217,12 +217,12 @@ unsigned modelStructSize(int *p)
 }
 
 /* Draws a model alone, from a distance that suits its size */
-void drawModelAlone(int *model)
+void drawModelSimple(int *model)
 {
     int at[4];
     BOX box, b;
 
-    b = measureModel(model);
+    b = computeModelSize(model);
     box = b;
     setCameraMatrix(0, 0, 0);
     zoom = 65536;

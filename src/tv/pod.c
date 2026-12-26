@@ -31,7 +31,7 @@ void mountPod(char *name)
     fclose(f);
 }
 
-void mountPods(void)
+void initPod(void)
 {
     char s[80];
     int i, n;
@@ -59,7 +59,7 @@ void mountPods(void)
     }
 }
 
-void unmountPods(void)
+void killPod(void)
 {
     int i;
 
@@ -99,7 +99,7 @@ FILE *openPodFile(char *name, char *mode)
 }
 
 /* The size of a file inside a volume */
-int podFileSize(char *name)
+int podFileLength(char *name)
 {
     int i, j, found;
 

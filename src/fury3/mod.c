@@ -112,7 +112,7 @@ void noteName(char *s, int period)
     sprintf(s, "%s", noteNames[found]);
 }
 
-void freeMod(void)
+void killMod(void)
 {
     int i;
 
@@ -158,7 +158,7 @@ void loadMod(char *name)
 
     strcpy(modName, name);
     stopMusic();
-    freeMod();
+    killMod();
     orderStart = 950;
     patternsOffset = 1084;
     instrumentsUsed = 31;
@@ -204,7 +204,7 @@ void loadMod(char *name)
     for (i = 0; i < patternCount; i++) {
         modPatterns[i] = malloc(size);
         if (!modPatterns[i]) {
-            freeMod();
+            killMod();
             lowMemoryNoMusic();
             fclose(f);
             return;
@@ -215,7 +215,7 @@ void loadMod(char *name)
         if (instruments[i].length > 0) {
             modSamples[i] = malloc(instruments[i].length);
             if (!modSamples[i]) {
-                freeMod();
+                killMod();
                 lowMemoryNoMusic();
                 fclose(f);
                 return;
@@ -269,6 +269,9 @@ int tunePeriod(int key, int row)
 int playModRow(void)
 {
     int i;
+    int command, note, effect, n, sample, period;
+    VOICE *v;
+    char s[4];
 
     if (!patternCount)
         return 1;
@@ -280,9 +283,6 @@ int playModRow(void)
     if (showModFlag && !modTick)
         printf("T%3d P%3d S%2d : ", songAt, modOrder[songAt], songRow);
     for (i = 0; i < modVoices; i++) {
-        int command, note, effect, n, sample, period;
-        VOICE *v;
-
         v = &voices[i];
         note = songRow;
         note = ((int *)modPatterns[modOrder[songAt]])[i + note * modVoices];
@@ -292,8 +292,6 @@ int playModRow(void)
         if (sample > 31)
             sample = 0;
         if (showModFlag && !modTick) {
-            char s[4];
-
             noteName(s, period);
             printf("%s %2d %3x   ", s, sample, effect);
         }

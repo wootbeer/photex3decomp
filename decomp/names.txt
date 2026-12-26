@@ -6,12 +6,12 @@ tv 10250 recolorTexture (sure): maps a texture without a palette of its own to t
 tv 107a0 setTex (sure): command of a model: finds or loads the texture
 tv 10880 scaleTextureCorners (sure): u, v for a 64x64 texture within a 256x256 page
 tv 108f0 moveFreely (sure): moves without the ship's laws, by keys of the number block; runs when the ship does not fly by itself (cheat keys)
-tv 110e0 moveShip (sure): one frame: moveFreely or flyShip, and the keys for the view
+tv 110e0 processPlayerShip (sure): one frame: moveFreely or flyShip, and the keys for the view
 tv 115e0 anglesToMatrix (sure): float matrix out of pitch, bank, heading
-tv 116d0 multiplyMatrices (sure): product of two float matrices
+tv 116d0 matrixMult (sure): product of two float matrices
 tv 11860 freeShipModel (sure): frees ship.bin and target.bin
 tv 11890 resetControls (sure): speeds, turns, time dead to 0; mouse to the middle
-tv 11920 matrixToAngles (sure): the three angles of a matrix
+tv 11920 matrixToAngle (sure): the three angles of a matrix
 tv 11b60 setObjectMatrix (sure): fixed-point matrix from an object's angles
 tv 11cc0 steerShip (sure): keys, mouse and joystick to turning and speed
 tv 12570 setShipMatrix (sure): both matrices of the player's ship from its angles
@@ -23,13 +23,13 @@ tv 131d0 hitShip (sure): takes damage from the shield, shakes the ship
 tv 133b0 shipHitBy (likely): whether something is near enough to hit the ship, and then damages it
 tv 13460 turnShip (sure): multiplies the ship's matrix with a turn
 tv 134e0 setShipTurn (sure): sets the ship's float matrix
-tv 13500 addShipShadow (sure): shadow of the ship if the shield is not gone
+tv 13500 drawShipShadow (sure): shadow of the ship if the shield is not gone
 tv 13530 startTimer (sure): interrupt 8 and the keyboard's 9
 tv 135d3 stopTimer (sure): puts both interrupts back
-tv 1371a readTimer (sure): its code
+tv 1371a getTime (sure): its code
 tv 13792 clearKeyBuffer (sure): int 16h until it is empty
-tv 137ab readKey (sure): int 16h, the character
-tv 137b5 readScanCode (sure): int 16h, the scan code
+tv 137ab getKey (sure): int 16h, the character
+tv 137b5 getKeyScan (sure): int 16h, the scan code
 tv 137c1 keyWaiting (sure): int 16h function 1
 tv 137d2 waitIdle (guess): empty; called in every loop that waits
 tv 137e0 initLightTables (guess): fills an identity table, runs on into an empty function
@@ -50,14 +50,14 @@ tv 147e0 drawPixel (sure): a point in the pen colour
 tv 14810 drawPoint3D (sure): projects a point and draws it, unchecked
 tv 14870 drawClippedPoint3D (sure): the same if it is in sight
 tv 148e0 clearRow (sure): fills one row of the screen with 64d64
-tv 14910 setWindow (sure): the part of the screen the world is seen in
+tv 14910 setWindowSize (sure): the part of the screen the world is seen in
 tv 14a80 drawBrightLetter (sure): small letter, colours + 32, see-through
 tv 14b30 drawColoredLetter (sure): same code, was meant to take a colour (not used)
 tv 14be0 drawClearLetter (sure): small letter, see-through, own colours
 tv 14c90 drawBrightText (sure): highlighted text of the menus
 tv 14ce0 drawColoredText (sure): passes a colour on
 tv 14d40 drawClearText (sure): its code
-tv 14d90 buildFogTable (sure): sixteen steps of every colour towards one; saved by "Unable to write fog tab"
+tv 14d90 createFogTable (sure): sixteen steps of every colour towards one; saved by "Unable to write fog tab"
 tv 14f60 loadFogTable (sure): reads the .fog file or makes it
 tv 14ff0 saveFogTable (sure): "Unable to write fog tab"
 tv 15220 loadLightTable (sure): reads the .lte file or makes it
@@ -65,10 +65,10 @@ tv 15280 saveLightTable (sure): "Unable to write light tab"
 tv 152d0 setScreenSize (sure): sets size and row addresses of screen and depth buffer
 tv 15340 buildColorMap (sure): nearest palette colour of every 15-bit rgb; saved by "Unable to write quick map!"
 tv 153f0 loadColorMap (sure): reads or makes the .map file, and how vga.act's colours turn into the level's
-tv 155d0 setGameScreen (sure): video mode of gamePIXX x gamePIXY and the window
-tv 15650 setMenuScreen (sure): 320 x 200
+tv 155d0 setGameMode (sure): video mode of gamePIXX x gamePIXY and the window
+tv 15650 setMenuMode (sure): 320 x 200
 tv 156a0 resizeWindow (sure): window of the game out of boomZoom (manual: + - resize the screen)
-tv 15790 freeTextures (sure): only calls freeTextureCache
+tv 15790 freeTextures (sure): only calls killTexture
 tv 157a0 badOp (sure): "Bad MRGL struct"; REPLACES drawModel
 tv 157c0 setPlace (sure): command 1: camera relative to a point
 tv 15820 turnAll (sure): command 2
@@ -91,7 +91,7 @@ tv 16270 litUV (sure): command 14: texture coordinates in the command
 tv 16350 maskFace (sure): command 15: texture with holes (colour 0), always bright
 tv 163b0 move (sure): command 16
 tv 16420 maskUV (sure): command 17
-tv 16500 skip (sure): command 18: jumps p[1] bytes
+tv 16500 jump (sure): command 18: jumps p[1] bytes
 tv 16510 resize (sure): command 20
 tv 16560 persp (sure): command 21: lit texture with perspective
 tv 16600 lines (sure): command 22
@@ -106,7 +106,7 @@ tv 16ba0 drawSkyFace (sure): texture for the sky, perspective, seen from below
 tv 16c10 drawCloudFace (likely): same from above the clouds, coarser for 640
 tv 16c80 drawFogFace (sure): texture with fog and perspective
 tv 16cf0 drawFlatFogFace (likely): texture with fog, without perspective
-tv 16d50 animateTexture (sure): command 29: next picture, and its sound
+tv 16d50 setAnimatedTexture (sure): command 29: next picture, and its sound
 tv 16e00 drawLitFaceUV2 (likely): command 30: the same code as command 14
 tv 16ee0 setVertexColors (sure): command 31
 tv 16f30 drawMixedFace (sure): command 33: texture mixed with what is behind it by the .mix table
@@ -131,56 +131,56 @@ tv 18610 drawCloudsBelow (sure): the cloud layer seen from above
 tv 18a40 loadCeilingTexture (sure): its code
 tv 18a90 drawSky (sure): chooses by the camera's height and skyTextureFlag
 tv 18b20 drawSkyAt (likely): the same without the layer in between
-tv 18b60 drawCloudsAbove (sure): the clouds, seen from below
-tv 18ce0 drawObjectsAbove (sure): sorted objects above the clouds
+tv 18b60 drawSkyTexture (sure): the clouds, seen from below
+tv 18ce0 drawSkyObjects (sure): sorted objects above the clouds
 tv 18d30 drawFrame (sure): a frame round the picture
 tv 18ed0 freeWeapons (sure): frees what initWeapons loaded
-tv 19070 addShot (sure): takes a free place among the shots: the first 128 are the player's, the rest the others'
-tv 19330 moveShots (likely): called with moveExplosions, moveMissiles...; not in C yet
-tv 19860 startExplosion (sure): its code
+tv 19070 newLaser (sure): takes a free place among the shots: the first 128 are the player's, the rest the others'
+tv 19330 processLaser (likely): called with processExplosion, processMissile...; not in C yet
+tv 19860 newExplosion (sure): its code
 tv 19a30 drawAirExplosion (sure): blast%d.raw
-tv 19c40 drawBillow (sure): billow%d.raw
+tv 19c40 drawBillowExplosion (sure): billow%d.raw
 tv 19e00 drawGroundExplosion (sure): bigex%d.raw
 tv 1a000 drawExplosion (sure): by kind
-tv 1a030 moveExplosions (sure): advances each one's time and lists it to be drawn
-tv 1a0c0 fireMissile (sure): missile.wav
-tv 1a190 moveMissiles (sure): bradmis.bin, they follow their target and leave smoke
+tv 1a030 processExplosion (sure): advances each one's time and lists it to be drawn
+tv 1a0c0 newMissile (sure): missile.wav
+tv 1a190 processMissile (sure): bradmis.bin, they follow their target and leave smoke
 tv 1a7a0 tunnelShotLight (sure): light that shots and explosions give one section of a tunnel
 tv 1a820 allShotLight (sure): the same for all shots together; not used in C
 tv 1a870 fireStraight (sure): its code
-tv 1ac30 fireBelow (likely): as fireStraight, from a little below the ship
+tv 1ac30 newPlayerLaser (likely): as fireStraight, from a little below the ship
 tv 1b050 fireSpread (sure): the five places in turn, spread by angle
 tv 1b3d0 isMissileTarget (sure): is a missile on its way to this enemy
 tv 1b400 nextMissileTarget (sure): the next enemy in view, or -1
-tv 1b490 fireWingMissile (sure): weapons 18 to 20, keys 4 to 6: manual MAM, SAD, SWT; left and right wing in turn
+tv 1b490 fireMissile (sure): weapons 18 to 20, keys 4 to 6: manual MAM, SAD, SWT; left and right wing in turn
 tv 1b600 fireAnnihilation (sure): weapon 21, key 7: manual DAM "Discrete Annihilation Missile"; hits all enemies that are alive
 tv 1ba60 nextWeapon (sure): goes to the next weapon; "Weapon hose"
 tv 1bab0 checkWeaponKeys (sure): keys 1 to 7, fire and the weapon key
 tv 1bd70 throwBomb (sure): so that it comes down at a place
 tv 1bee0 moveBombs (sure): fireball.bin
-tv 1c020 moveWeapons (sure): shots, explosions, missiles, bombs, parts, puffs and flashes
-tv 1c040 addFlashes (sure): lists the flashes to be drawn
-tv 1c0b0 addPart (sure): a part flies away from an explosion
-tv 1c220 bouncePart (sure): on the ground or the walls of a tunnel
-tv 1c470 moveParts (sure): its code
-tv 1c5a0 addPuff (sure): of smoke
-tv 1c610 drawPuff (sure): puff%d.raw
-tv 1c830 addPuffs (sure): lists the puffs to be drawn
+tv 1c020 updateWeaponStuff (sure): shots, explosions, missiles, bombs, parts, puffs and flashes
+tv 1c040 processSpark (sure): lists the flashes to be drawn
+tv 1c0b0 newFlyingPart (sure): a part flies away from an explosion
+tv 1c220 bounceFlyingPart (sure): on the ground or the walls of a tunnel
+tv 1c470 processFlyingPart (sure): its code
+tv 1c5a0 newSmoke (sure): of smoke
+tv 1c610 drawSmokePuff (sure): puff%d.raw
+tv 1c830 processSmoke (sure): lists the puffs to be drawn
 tv 1c8a0 explodeSmall (sure): a small fast explosion without a sound, where a shot hits
-tv 1c8e0 drawFlash (sure): splode%d.raw
+tv 1c8e0 drawSpark (sure): splode%d.raw
 tv 1cb00 explodeBig (sure): ten explosions around a place and a large one
 tv 1cbc0 stopAfterburner (sure): weapon 22 (engine4.wav), manual "FLY afterburner": ends its sound
 tv 1cd00 setCameraMatrix (sure): camera matrix from its angles with the screen's proportions
 tv 1d220 pushTurnedMatrix (sure): saves the camera and moves it into an object's axes
 tv 1dd20 pushMatrixToward (sure): saves the camera and turns it along a direction
 tv 1e3f0 initObjects (likely): empty function called at start and end, first of object.c
-tv 1e400 resetObjects (sure): object count and shadow count to 0
+tv 1e400 resetObject (sure): object count and shadow count to 0
 tv 1e410 drawObject (sure): draws one of the sorted things: a model or by its function
 tv 1e500 inSight (sure): 1 if a ball is inside the view, 0 outside, 2 too far
 tv 1e720 addDrawing (sure): puts something with its own draw function among the objects
 tv 1e7d0 sortObjects (sure): distance to camera, far ones first
 tv 1e920 renderShadow (sure): draws the model from above into a 64x64 picture
-tv 1ea80 drawShadow (sure): draws shadow.raw or the rendered shadow on the ground; REPLACES loadShadow
+tv 1ea80 drawObjectShadow (sure): draws shadow.raw or the rendered shadow on the ground; REPLACES loadShadow
 tv 1edd0 addShadow (sure): puts an object's shadow among the things to draw
 tv 1efd0 initVideo (sure): VESA mode 101h, and a selector for A0000
 tv 1f0c1 textMode (sure): frees the selector, mode 3
@@ -195,8 +195,8 @@ tv 1f248 copyFrameLines (likely): line by line over the banks, width by screenWi
 tv 1f37c copyFrame640 (likely): only calls 1f248
 tv 1f386 copyFrame800 (likely): bank by bank
 tv 1f49f copyFrame1024 (likely): bank by bank
-tv 1fa80 endProgram (sure): frees everything, writes VOX.INI, prints tvreg.bin
-tv 1fbf0 freeMod (sure): frees the song's samples and patterns
+tv 1fa80 shutdownGame (sure): frees everything, writes VOX.INI, prints tvreg.bin
+tv 1fbf0 killMod (sure): frees the song's samples and patterns
 tv 20100 startMusic (sure): sets song position, tempo, volume table to the start
 tv 201c0 tunePeriod (sure): period of a note for a finetune row
 tv 20280 playModRow (sure): one tick of the song; prints it only if a debug flag is set; REPLACES showModRow
@@ -219,7 +219,7 @@ tv 21c90 stopDigpak (sure): 68Fh StopSound
 tv 21ce0 audioPendingStatus (sure): 696h
 tv 21d40 setPlayMode (sure): 698h
 tv 22130 freeSoundDriver (likely): empty
-tv 22140 fillMixBuffer (sure): its code
+tv 22140 fillBuffer (sure): its code
 tv 221e0 feedBackfill (sure): keeps a buffer that goes round filled, half after half
 tv 22740 feedSound (sure): one of the two
 tv 22750 feedPolled (sure): "Using polled audio mode!"
@@ -236,10 +236,10 @@ tv 22ba7 findNotebookStick (sure): int 15h function 84h answers 'SG'
 tv 22bcb freeNotebookStick (guess): empty; stands after findNotebookStick
 tv 22bd0 readNotebookStick (sure): int 15h function 84h
 tv 22c3d readNotebookButtons (sure): int 15h function 84h
-tv 22c60 initEnemies (guess): empty
+tv 22c60 initEnemy (guess): empty
 tv 22c70 freeEnemyModels (sure): its code
 tv 22d90 loadEnemyModels (sure): its code
-tv 22df0 measureEnemies (sure): sizes of the kinds of enemies, from their models
+tv 22df0 computeEnemySizes (sure): sizes of the kinds of enemies, from their models
 tv 22f20 resetEnemy (sure): an enemy at its start
 tv 23d70 countTarget (sure): one of those that have to be destroyed
 tv 23de0 resetSpawner (sure): "Hosed spawner"
@@ -250,7 +250,7 @@ tv 24540 modelCorner (sure): "Cannot find vertex!"
 tv 245e0 enemyCorner (sure): where a corner of the enemy's model is on the map
 tv 24700 enemyShoots (sure): its code
 tv 24c30 flyEnemy (sure): its code
-tv 24e50 explodeEnemy (sure): and counts it
+tv 24e50 enemyExplosion (sure): and counts it
 tv 24f80 fallEnemy (sure): state 600: it was hit and falls, with smoke
 tv 25470 aimSecondGun (sure): "New2ndweapon" in the enemy file
 tv 25620 shootSecondGun (sure): "New2ndweapon" in the enemy file
@@ -259,33 +259,33 @@ tv 25e40 checkEnemyFlyBy (sure): flyby56.wav ...
 tv 25f10 pulseSphereBoss (sure): with logicTargeting makes logic 6, F!Zone's list: "Sphere Boss (Smart)"
 tv 262d0 turnGunTo (sure): its code
 tv 26420 enemyGunShoots (sure): the gun that turns by itself
-tv 27470 logicCNomeFactory (sure): logic 21, F!Zone's list: "C-Nome Factory"; REPLACES initCNomeFactory: it runs in every frame and makes the C-Nomes
+tv 27470 logicFactoryNome (sure): logic 21, F!Zone's list: "C-Nome Factory"; REPLACES initCNomeFactory: it runs in every frame and makes the C-Nomes
 tv 277a0 logicVolcano (sure): logic 24, F!Zone's list: "Volcano"
 tv 27f30 setEnemyMatrix (sure): its code
 tv 282a0 keepBelowSky (sure): logic 38, F!Zone's list: "Attack/Retreat below sky"
 tv 282d0 keepAboveSky (sure): logic 39, F!Zone's list: "Attack/Retreat above sky"
 tv 28300 bobAboveSky (sure): logic 40, F!Zone's list: "Bob above sky"
-tv 28610 runEnemyLogic (sure): F!Zone: "Logic"; calls the logicXxx of its number
+tv 28610 updateEnemy (sure): F!Zone: "Logic"; calls the logicXxx of its number
 tv 28b60 splitEnemy (sure): "Unable to find half in list"
 tv 28d20 dropToLegs (sure): a C-Nome that is destroyed becomes the first type with logic 20, F!Zone's list: "C-Nome Legs"
 tv 28d90 leavePowerUp (sure): the item an enemy leaves behind
-tv 28e50 killEnemy (sure): its code
+tv 28e50 blowUpEnemy (sure): its code
 tv 28fe0 throwEnemyPart (sure): a part flies off when it is hit
-tv 29050 enemyTarget (sure): where to aim at it: its corner that can be hit, or its middle
+tv 29050 enemyPlayer (sure): where to aim at it: its corner that can be hit, or its middle
 tv 290d0 touchesEnemy (sure): its code
 tv 29290 hitEnemies (sure): returns how many
 tv 29370 addEnemy (sure): to the objects to be drawn
-tv 294d0 findSound (sure): among the last eight
-tv 296f0 resetSfx (sure): its code
-tv 29700 freeSounds (sure): its code
-tv 29730 playSound (sure): from nowhere
-tv 29800 freeSound (sure): and stops it
-tv 29a90 loopSound (sure): plays a buffer on all four channels round and round; for films
+tv 294d0 findSample (sure): among the last eight
+tv 296f0 initSFX (sure): its code
+tv 29700 killSFX (sure): its code
+tv 29730 playSFX (sure): from nowhere
+tv 29800 freeSample (sure): and stops it
+tv 29a90 playSFXRepeat (sure): plays a buffer on all four channels round and round; for films
 tv 29b50 freeSfx (guess): empty; called at start and end
 tv 29b60 lookAround (sure): manual: Hat "Look around"; REPLACES pickPlace, the editor's name
 tv 29da0 drawBlip (sure): manual: blips; "+" above, "-" below
 tv 29e40 drawBlip3D (sure): the same for a point in the world
-tv 29ef0 freeCompass (sure): its code
+tv 29ef0 killMap (sure): its code
 tv 29f00 placeRadar (sure): where the short or long range radar is on the screen
 tv 2a040 drawRadar (sure): radar and compass arrow, by the cockpit's mode
 tv 2a090 drawRadarBlip (sure): its code
@@ -297,13 +297,13 @@ tv 2a7b0 endOfRadar (guess): empty
 tv 2a7c0 lockMemory (sure): DPMI 600h
 tv 2a820 mouseEventEnd (sure): its address less that of mouseEvent is the size to lock
 tv 2a830 mouseEvent (sure): handler given to int 33h function 12
-tv 2aa70 freeMouse (sure): resets the driver
+tv 2aa70 killMouse (sure): resets the driver
 tv 2aaa0 setMouseSense (sure): mickeys per pixel from mouseSenseX, mouseSenseY
 tv 2aae0 readMouse (sure): takes over what the handler left
 tv 2ab40 drawPixelInWindow (sure): its code
-tv 2ab80 drawMouseCross (sure): its code
+tv 2ab80 displayMouse (sure): its code
 tv 2ac80 clearMouseButtons (likely): its code
-tv 2ac90 moveMouse (sure): puts the mouse somewhere
+tv 2ac90 setMousePosition (sure): puts the mouse somewhere
 tv 2acd0 mouseMickeys (sure): int 33h function 11
 tv 2ad10 waitNoKey (sure): waits until no key comes any more and clears the keys; REPLACES waitKey
 tv 2ad70 showTextFile (sure): shows a text of the directory help, page by page
@@ -316,16 +316,16 @@ tv 2b8b0 waitSeconds (sure): shows the picture for so long, 65536 a second, or u
 tv 2b9c0 waitSecondsOrKey (sure): the same function once more
 tv 2ba10 rollTextFile (sure): rolls a text file over vel2.raw
 tv 2bcf0 showIntro (sure): publisher's picture, then the makers' films
-tv 2bd00 playLogoFilms (sure): logo.tvi and depa.tvi, or trilogo.raw in a net game
+tv 2bd00 playIntroMovie (sure): logo.tvi and depa.tvi, or trilogo.raw in a net game
 tv 2c340 endOfLogoFilms (guess): empty
-tv 2c480 showPages (sure): order1.raw ... or help1.raw ..., PgUp and PgDn
-tv 2c560 fadePicture (sure): appears out of the dark, stays and goes
+tv 2c480 showHelp (sure): order1.raw ... or help1.raw ..., PgUp and PgDn
+tv 2c560 fadeInScreen (sure): appears out of the dark, stays and goes
 tv 2c860 drawSoundWave (sure): draws the bytes of the sound buffer as a curve between three lines (key toggles 64e30)
 tv 2ca40 drawDebugInfo (sure): Zoom, Sector, Level, Stage, Music for the makers; REPLACES drawLongRangeRadar: the long range radar is 2a040/2a240
-tv 2cbe0 showMessage (sure): stores a text and its time; "Sound Muted", "Screen Shot"
+tv 2cbe0 displayMessage (sure): stores a text and its time; "Sound Muted", "Screen Shot"
 tv 2cc50 drawMessage (sure): draws a text, big if it fits
 tv 2cd20 drawTimedMessage (sure): draws the message until its time is up
-tv 2cd70 resetView (sure): sets zoom, chase view, crosshairs, shield back to their start values
+tv 2cd70 initViewMode (sure): sets zoom, chase view, crosshairs, shield back to their start values
 tv 2cdd0 playLevel (sure): shows loading screen, loads a level, main loop; REPLACES gameKeys, which is not what it does
 tv 2db10 loadMenuPicture (sure): reads art\savesc.raw, the picture behind the menus
 tv 2e060 selectMission (sure): title "Select Mission"; manual p.6 "Select Mission"; REPLACES loadMissionList
@@ -336,8 +336,8 @@ tv 2e870 writeSave (sure): writes a save's header and the registered variables
 tv 2e950 editDescription (sure): lets the player type the "Description" of a saved game; REPLACES editSaveName
 tv 2ed30 resumeGame (sure): sets the resume flag, starts the music again and goes on with playMission
 tv 2ed50 playMission (sure): plays the mission's levels one after the other
-tv 2edf0 startTint (likely): sets a colour index and 1/8 second for tinting the screen; called with 0 when the player is hit
-tv 2ee10 drawTint (likely): tints the screen while the time runs
+tv 2edf0 addColorFlash (likely): sets a colour index and 1/8 second for tinting the screen; called with 0 when the player is hit
+tv 2ee10 processScreenFlash (likely): tints the screen while the time runs
 tv 2f010 checkHighScore (sure): puts the pilot among the best five
 tv 2f450 editLineTimed (sure): lets the player type a line for 30 seconds
 tv 2f6f0 askClear (sure): sets the flag that has the main loop clear the screen
@@ -375,50 +375,50 @@ tv 33490 saveLevel (sure): writes the current level
 tv 339a0 readJoystickButtons (sure): sets each button's state: 0 up, 1 just pressed
 tv 33b20 waitJoystickButton (sure): its code
 tv 33dc0 wallNormal (sure): its code
-tv 33f00 shapeSection (sure): its code
-tv 342f0 freeTunnels (guess): empty; stands after initTunnels
+tv 33f00 computeTunnelSectionPoints (sure): its code
+tv 342f0 killTunnel (guess): empty; stands after initTunnel
 tv 34ee0 sectionMiddle (sure): its code
 tv 34f70 moveShipToTunnelStart (sure): its code
 tv 34fc0 drawDoorway (sure): obstacle 1, F!Zone's list: "Doorway"
 tv 351a0 drawRim (sure): between two sections of different turn
 tv 35330 drawClosedDoor (sure): obstacles 2 and 3: "Red closed door", "Red blown open door"
-tv 35480 drawTopBeam (sure): obstacle 4: "Beam on top"
-tv 35680 drawBottomBeam (sure): obstacle 5: "Beam on bot"
-tv 35880 drawRightBeam (sure): obstacle 7: "Beam on right"
-tv 35a80 drawLeftBeam (sure): obstacle 6: "Beam on left"
-tv 35c80 drawTopHalfBeam (sure): obstacle 12: "Half beam on top"
-tv 35e40 drawBottomHalfBeam (sure): obstacle 13: "Half beam on bot"
-tv 36020 drawRightHalfBeam (sure): obstacle 15: "Half beam on right"
-tv 361f0 drawLeftHalfBeam (sure): obstacle 14: "Half beam on left"
+tv 35480 drawBeamTop (sure): obstacle 4: "Beam on top"
+tv 35680 drawBeamBot (sure): obstacle 5: "Beam on bot"
+tv 35880 drawBeamRight (sure): obstacle 7: "Beam on right"
+tv 35a80 drawBeamLeft (sure): obstacle 6: "Beam on left"
+tv 35c80 drawHalfBeamTop (sure): obstacle 12: "Half beam on top"
+tv 35e40 drawHalfBeamBot (sure): obstacle 13: "Half beam on bot"
+tv 36020 drawHalfBeamRight (sure): obstacle 15: "Half beam on right"
+tv 361f0 drawHalfBeamLeft (sure): obstacle 14: "Half beam on left"
 tv 363c0 drawRotatingHalfBeam (sure): obstacle 16: "Rotating bot half beam"
 tv 36500 drawRotatingQuarterBeam (sure): obstacle 17: "Rotating quarter beam (Q1 open)"
-tv 36800 drawSlidingDoor (sure): the door itself, a box across the tunnel, wherever it has slid to
+tv 36800 drawSlideDoor (sure): the door itself, a box across the tunnel, wherever it has slid to
 tv 36c20 slideDoorRight (sure): obstacle 8: "Sliding door right"
 tv 36c90 slideDoorLeft (sure): obstacle 9: "Sliding door left"
 tv 36d00 slideDoorTop (sure): obstacle 10: "Sliding door top"
 tv 36d70 slideDoorBottom (sure): obstacle 11: "Sliding door bot"
 tv 36de0 drawFan (sure): obstacle 18: "Fan"; fanbody.bin and blade.bin
-tv 36ea0 drawTopBottomJaws (sure): obstacle 19: "Jaws top and bot"
-tv 36fe0 drawLeftRightJaws (sure): obstacle 20: "Jaws left and right"
-tv 370f0 drawTopTwistedBeam (sure): obstacle 21: "Twisted beam on top"; beam.bin
-tv 37130 drawBottomTwistedBeam (sure): obstacle 22: "Twisted beam on bot"
-tv 37190 drawLeftTwistedBeam (sure): obstacle 23: "Twisted beam on left"
-tv 371f0 drawRightTwistedBeam (sure): obstacle 24: "Twisted beam on right"
-tv 37410 drawTopCrystal (sure): obstacle 26: "Crystal top"; Terminal Velocity has no model for it and draws nothing
-tv 37440 drawBottomCrystal (sure): obstacle 27: "Crystal bop"
-tv 37490 drawLeftCrystal (sure): obstacle 28: "Crystal left"
-tv 374e0 drawRightCrystal (sure): obstacle 29: "Crystal right"
+tv 36ea0 drawJawsTopBot (sure): obstacle 19: "Jaws top and bot"
+tv 36fe0 drawJawsLeftRight (sure): obstacle 20: "Jaws left and right"
+tv 370f0 drawTwistedBeamTop (sure): obstacle 21: "Twisted beam on top"; beam.bin
+tv 37130 drawTwistedBeamBot (sure): obstacle 22: "Twisted beam on bot"
+tv 37190 drawTwistedBeamLeft (sure): obstacle 23: "Twisted beam on left"
+tv 371f0 drawTwistedBeamRight (sure): obstacle 24: "Twisted beam on right"
+tv 37410 drawCrystalTop (sure): obstacle 26: "Crystal top"; Terminal Velocity has no model for it and draws nothing
+tv 37440 drawCrystalBot (sure): obstacle 27: "Crystal bop"
+tv 37490 drawCrystalLeft (sure): obstacle 28: "Crystal left"
+tv 374e0 drawCrystalRight (sure): obstacle 29: "Crystal right"
 tv 37530 drawIris (sure): obstacle 30: "Iris"; iris.bin
-tv 37620 drawObstacle (sure): F!Zone: "Obstacle : %d"
+tv 37620 drawObstruction (sure): F!Zone: "Obstacle : %d"
 tv 37bd0 drawSectionWalls (sure): its code
-tv 38160 drawSectionObjects (sure): its code
-tv 381c0 drawSection (sure): "Bad tunnel draw"
+tv 38160 drawTunnelObjects (sure): its code
+tv 381c0 drawTunnelSection (sure): "Bad tunnel draw"
 tv 38340 outsideWalls (sure): how far a place is outside the walls
 tv 38500 drawFarEnd (sure): the dark face behind the last section that is drawn
 tv 38600 drawTunnel (sure): its code
 tv 38780 length2d (sure): its code
 tv 38820 hitObstacle (sure): what blocks the tunnel is damaged, and pushes back
-tv 38f00 tunnelPush (sure): hitObstacle and outsideWalls together
+tv 38f00 tunnelCollision (sure): hitObstacle and outsideWalls together
 tv 38f90 keepShipInTunnel (sure): its code
 tv 39820 touchesTunnel (sure): its code
 tv 398c0 drawMouthEnd (sure): the dark face at the end of a mouth
@@ -436,16 +436,16 @@ tv 3afe0 clipFaceLeft (sure): its code
 tv 3b120 clipFaceBottom (likely): its code
 tv 3b260 clipFaceTop (likely): its code
 tv 3b390 clampCorners (sure): keeps clipped corners within the view
-tv 3b400 clipFace (sure): its code
+tv 3b400 clipPoly (sure): its code
 tv 3b520 divideByDepth (sure): u and v by z for one corner
 tv 3b570 divideCorners (sure): for all corners
 tv 3b5a0 invertDepths (sure): only 1/z
 tv 3b5f0 drawClippedFace (sure): its code
-tv 3b6c0 freeGround (sure): empty
+tv 3b6c0 killGround (sure): empty
 tv 3b780 lowerGround (sure): all heights times 7/8
 tv 3bb50 setSquareDetail (sure): perspective and coarseness by distance
 tv 3bc20 setSquareTexture (sure): corners of a tile's texture
-tv 3bcb0 drawGroundSquare (sure): its code
+tv 3bcb0 drawGroundTile (sure): its code
 tv 3c200 placeObjects (sure): the square of the ground each object is drawn with
 tv 3c380 placeObjectsAbove (sure): the same with the ceiling between
 tv 3c500 drawSquareObjects (sure): its code
@@ -459,29 +459,29 @@ tv 3d560 drawFloorAndObjects (sure): its code
 tv 3d5a0 drawCeilingAndObjects (sure): its code
 tv 3d5e0 drawGroundWithCeiling (sure): its code
 tv 3e3b0 groundNormal (sure): its code
-tv 3e5f0 squareAt (sure): column and row of the map for a point
+tv 3e5f0 getGridSquare (sure): column and row of the map for a point
 tv 3e650 squareNumber (sure): its code
 tv 3e670 addEdge (sure): one edge of a polygon, from its upper end down
 tv 3e840 findEdge (sure): the edge that begins at line n
-tv 3e880 drawPolygon (sure): line by line between its left and right edges
+tv 3e880 fillPolygon (sure): line by line between its left and right edges
 tv 3ea90 freeNav (sure): its code
 tv 3f230 nextGoal (sure): goes to the next objective, "Mission Goal Ahead!"; REPLACES warnMissionGoal
-tv 3f350 checkGoal (sure): is the current objective done, how far and where is it; REPLACES showObjectiveMessage
+tv 3f350 processNav (sure): is the current objective done, how far and where is it; REPLACES showObjectiveMessage
 tv 3f9c0 leaveTunnelGoal (sure): next objective if this was "Exit tunnel"
 tv 3f9f0 enterTunnelGoal (sure): looks for the objective "Enter tunnel" with this name and goes to the next
-tv 3fa50 addJumpPoint (sure): puts jump-pnt.bin among the objects if the objective is the jump zone (the comment in nav.c says tunnel)
+tv 3fa50 createJumpPointModel (sure): puts jump-pnt.bin among the objects if the objective is the jump zone (the comment in nav.c says tunnel)
 tv 3fad0 initQuakes (guess): empty; gets the .qke name in startLevel, but Hellbender has the reader of .QKE there
-tv 3fae0 initPowerUps (sure): its code
-tv 3fb20 freePowerUps (sure): its code
+tv 3fae0 initPowerUp (sure): its code
+tv 3fb20 killPowerUp (sure): its code
 tv 3fd60 drawPowerUp (sure): its code
 tv 3fdd0 upgradeWeapon (sure): twice the power and 100 shots, manual p.11
 tv 401a0 resetWeapons (sure): ends invisibility and invincibility, and leaves only the PAC if asked
-tv 401f0 dropPowerUp (sure): leaves something to pick up
+tv 401f0 createPowerUp (sure): leaves something to pick up
 tv 40300 giveWeapon (sure): by a number from 1 to 10
-tv 40430 initModels (likely): empty, called at start and end
+tv 40430 initModel (likely): empty, called at start and end
 tv 40550 freeModel (sure): a model, with its key frames if it has any
-tv 405b0 measureModel (sure): size and middle of a model from its corners; REPLACES readModelVertices
-tv 40ae0 drawModelAlone (sure): from a distance that suits its size
+tv 405b0 computeModelSize (sure): size and middle of a model from its corners; REPLACES readModelVertices
+tv 40ae0 drawModelSimple (sure): from a distance that suits its size
 tv 40c60 setFaceNormal (sure): the direction a face looks and its plane
 tv 40de0 setFaceNormalUV (sure): same for a face with texture coordinates
 tv 40f70 drawKeyframes (sure): command 32: draws a model between its key frames ("Bad key frame"); REPLACES loadKeyframe
@@ -489,12 +489,12 @@ tv 41490 findAnimatedTextures (sure): its code
 tv 417b0 restoreTextures (sure): puts the first names back
 tv 41820 animateTextures (sure): its code
 tv 41be0 startDemo (sure): its code
-tv 41c20 stopDemo (sure): its code
+tv 41c20 finishDemo (sure): its code
 tv 41c50 recordDemo (sure): "Demo Record Done"
-tv 41dd0 recordKey (sure): its code
+tv 41dd0 recordDemoKey (sure): its code
 tv 41e60 playDemoKeys (sure): its code
 tv 41eb0 playDemo (sure): "Demo Play Done"; one moment of a demo; REPLACES endDemoPlay
-tv 42130 recordOrPlayDemo (sure): records or plays, and counts the time
+tv 42130 processDemo (sure): records or plays, and counts the time
 tv 42160 turnToTunnelAxes (sure): from a tunnel's mouth to a place, in the tunnel's axes
 tv 42410 moveShipIntoTunnel (sure): its code
 tv 424e0 enterTunnel (sure): manual: TUN "Enter a tunnel"
@@ -503,10 +503,10 @@ tv 426a0 checkTunnelMouths (sure): enters the tunnel whose mouth the ship flies 
 tv 42800 moveShipOutOfTunnel (sure): its code
 tv 42b20 leaveTunnel (sure): its code
 tv 42bc0 checkTunnelEnd (sure): its code
-tv 42bf0 checkTunnels (sure): at the end of it or at a mouth
+tv 42bf0 checkTunnelStuff (sure): at the end of it or at a mouth
 tv 42c30 drawTunnelExit (sure): the ground seen through the far mouth
-tv 42fc4 clearDepthBuffer (sure): its code
-tv 42fe5 fillWindow (sure): one colour
+tv 42fc4 clearZbuffer (sure): its code
+tv 42fe5 clearWindow (sure): one colour
 tv 4303f clearDepthRectangle (sure): its code
 tv 43073 lineNothing (sure): empty line function
 tv 43078 lineLit (sure): line of a texture through the light table
@@ -531,16 +531,16 @@ tv 4981c lineShadow (sure): into the 64 x 64 shadow picture
 tv 49867 drawSpan (sure): jumps to the line function set
 tv 49870 endOfLines (guess): one ret
 tv 49880 mountPod (sure): "Mounting volume : %s"
-tv 49940 mountPods (sure): "Mounting .POD volumes..."
-tv 49a00 unmountPods (sure): frees their tables
+tv 49940 initPod (sure): "Mounting .POD volumes..."
+tv 49a00 killPod (sure): frees their tables
 tv 49a40 openPodFile (sure): its code
-tv 49b40 podFileSize (sure): its code
+tv 49b40 podFileLength (sure): its code
 tv 49c40 recolorPicture (sure): a vga.act picture in the level's colours
 tv 49cb0 briefEnemy (sure): its code
 tv 4a130 showMissionBriefing (sure): its code
 tv 4a1f0 finishMission (sure): "Cannot finish tunnel"
 tv 4a690 sinkToPlayer (sure): the camera sinks from high above to the ship at the start (not after a death: called when a level begins)
-tv 4a8f0 debriefing (sure): "Air targets destroyed : %d"
+tv 4a8f0 levelDebriefing (sure): "Air targets destroyed : %d"
 tv 4ae60 rollBriefingText (sure): its code
 tv 4aeb0 insertCallSign (sure): puts the call sign in place of $
 tv 4aef0 missionBriefing (sure): manual "Mission Briefing"
@@ -549,7 +549,7 @@ tv 4b5e0 drawLoginShip (sure): the ship turns while the player types
 tv 4b750 loginScreen (sure): manual "Login Screen - Enter in your pilot name and call sign"
 tv 4b880 matchPalette (sure): changes a picture to the game's palette
 tv 4b930 typeText (sure): shows a text letter by letter on a picture
-tv 4bb20 playMissionFilms (sure): before a mission
+tv 4bb20 playLevelMovie (sure): before a mission
 tv 4bbb0 playEndFilm (sure): story[1], after a mission
 tv 4bbf0 typeMissionStory (sure): story[3], before a mission
 tv 4bc30 typeEndStory (sure): story[4], after a mission
@@ -559,17 +559,17 @@ tv 4beb0 drawFilmPicture (sure): 40 x 15 blocks
 tv 4c0f0 readFilmSound (sure): its code
 tv 4c170 feedFilmSound (sure): its code
 tv 4c200 readFilmPicture (sure): its code
-tv 4c2b0 playFilm (sure): its code
+tv 4c2b0 playVideo (sure): its code
 tv 4c450 filmMenu (sure): "Terminal Video Interface"
 tv 4c510 registerState (sure): "Need more states!"
-tv 4c550 initStates (sure): registers everything that a saved game keeps
-tv 4c7c0 freeStates (likely): empty, called at the end
-tv 4c7d0 writeStates (sure): writes all registered variables
-tv 4c820 readStates (sure): reads them, sets the ship's matrix and loads the song
+tv 4c550 initSaveGame (sure): registers everything that a saved game keeps
+tv 4c7c0 killSaveGame (likely): empty, called at the end
+tv 4c7d0 saveGameState (sure): writes all registered variables
+tv 4c820 restoreGameState (sure): reads them, sets the ship's matrix and loads the song
 tv 4c880 readMacro (sure): "CommbatMacro#%d"; manual "Setup Macros"
 tv 4c9b0 forgetPlayers (sure): its code
-tv 4c9e0 initNet (sure): "Net play flag is : %d"
-tv 4cba0 freeNet (sure): frees the ships' models
+tv 4c9e0 initNetGame (sure): "Net play flag is : %d"
+tv 4cba0 killNetGame (sure): frees the ships' models
 tv 4cc00 packetLength (sure): "Bad packet size!"
 tv 4cc70 sendToAll (sure): its code
 tv 4ccb0 nextPacket (sure): a good packet or 0; handlePackets has a copy in place
@@ -596,7 +596,7 @@ tv 4db80 sendRidicule (sure): "Sent Remote Ridicule #%d", or with Shift the macr
 tv 4dd40 typeMessage (sure): "Enter Msg: %s_"
 tv 4deb0 playFlyBy (sure): flyby56.wav
 tv 4df50 checkFlyBys (sure): its code
-tv 4e0c0 processNet (sure): its code
+tv 4e0c0 processPacket (sure): its code
 tv 4e420 clearPlayers (sure): its code
 tv 4e440 swapInts (sure): its code
 tv 4e700 showRankings (sure): by game kind
@@ -604,16 +604,16 @@ tv 4e720 showPlayerRankings (sure): "Player Rankings"
 tv 4e780 showTeamRanking (sure): "Team Dogfight Ranking"
 tv 4e8f0 showBaseRanking (sure): "Base Defender Team Ranking"
 tv 4e9e0 addPlayers (sure): the others' ships among the objects
-tv 4eae0 sendShot (sure): its code
+tv 4eae0 sendLaserFire (sure): its code
 tv 4eb50 explodeAt (likely): its code
 tv 4eb90 hitPlayer (sure): its code
-tv 4ec40 shotHitsPlayer (sure): its code
+tv 4ec40 checkPlayerHit (sure): its code
 tv 4ed50 sendPowerUpTaken (sure): its code
 tv 4edb0 placeNetPlayer (sure): at the start of a net game
 tv 4ee30 sendExplosion (sure): its code
 tv 4ee60 sendEnemyHealth (sure): its code
 tv 4eea0 measureFrameTime (sure): its code
-tv 4eee0 drawTextInMiddle (sure): same as drawCentered; not used
+tv 4eee0 drawTextInMiddle (sure): same as centerText; not used
 tv 4ef20 waitForPlayers (sure): "Talking to other players..."
 tv 4f240 playNetGame (sure): its code
 tv 4f430 selectPlanet (sure): "Select planet"
@@ -653,13 +653,13 @@ tv 64cf0 developerFlag (likely): shows zoom/sector/level, makes the player invul
 tv 64cf8 joystickDead (sure): how far the stick may be from its centre and count as centred
 tv 64cfc crossHairFlag (sure): manual: X toggle cross hair; target.bin is drawn when set
 tv 64d00 throttle (sure): "Throttle Status"
-tv 64d04 unreadShip (guess): resetView sets it to 1 next to shipFlies; nothing reads it
+tv 64d04 unreadShip (guess): initViewMode sets it to 1 next to shipFlies; nothing reads it
 tv 64d08 longRangeRadar (sure): manual: TAB
 tv 64d0c mouseFound (sure): its code
 tv 64d10 mouseX (sure): its code
 tv 64d14 mouseY (sure): its code
 tv 64d18 mouseButtons (likely): its code
-tv 64d30 unreadEnd (guess): resetView clears it with levelFinished, which is next to it; nothing reads it
+tv 64d30 unreadEnd (guess): initViewMode clears it with levelFinished, which is next to it; nothing reads it
 tv 64d34 levelFinished (sure): ends playLevel with the debriefing
 tv 64d3c cockpitMode (sure): manual: C "Cockpit display on/off"
 tv 64d40 briefing (likely): set while the world is drawn for a briefing: no fog, nothing picked up
@@ -1010,7 +1010,7 @@ tv bd3b0 soundBuffer (sure): the one the card plays
 tv bd3b4 mixBufferMemory (sure): its code
 tv bd3c4 enemyModels (sure): its code
 tv bd7ac liveEnemies (sure): its code
-tv bdf7c enemyTypeList (sure): what enemyTypes points to: 50 of 580 bytes; loadEnemies stops at more
+tv bdf7c enemyTypeList (sure): what enemyTypes points to: 50 of 580 bytes; loadEnemy stops at more
 tv c50c4 enemyList (likely): 90000 bytes: 500 of 180
 tv db054 targetsLeft (sure): those that have to be destroyed
 tv db058 levelEnemyCount (sure): before any were added
@@ -1047,7 +1047,7 @@ tv dddf8 newHighScore (sure): set if the pilot is the first
 tv dddfc highScoreRank (sure): place among the five, -1 none
 tv dde00 levelNumber (sure): index of the current level
 tv dde04 levelCount (sure): number of levels in the mission
-tv dde08 unreadShield (guess): resetView clears it after shield; nothing reads it
+tv dde08 unreadShield (guess): initViewMode clears it after shield; nothing reads it
 tv dde0c saveFile (sure): saved game being restored
 tv dde10 wordsOfWisdom (sure): "Words of Wisdom from %s"
 tv dde34 goalCode (sure): in brackets after the goal's text: TGT, TUN...
@@ -1377,28 +1377,28 @@ fury3 4090f0 copyCockpitDouble (likely): as tv 2fbd0; matched by order in the fi
 fury3 409160 copyCockpitScaled (likely): calls copyCockpit or copyCockpitDouble by the size of the screen
 fury3 409960 showStatus (sure): as tv 301b0: "Weapon: %s", "Current Objective: %s"; matched by order in the file and callers, size 544 (tv 432)
 fury3 409b80 deleteBitmap (sure): only DeleteObject
-fury3 409b90 soundThread (sure): feeds the sound every 50 ms until the program ends
+fury3 409b90 musicThread (sure): feeds the sound every 50 ms until the program ends
 fury3 409be0 handleMessages (sure): PeekMessageA, DispatchMessageA
 fury3 409d40 setFullScreen (sure): "Unable to display in Full Screen mode"
-fury3 409fc0 paintWindow (sure): StretchBlt or BitBlt of the frame
-fury3 40a200 createPalette (sure): CreatePalette, SetDIBColorTable
-fury3 40a460 createFrameBitmap (sure): CreateDIBSection, "Insufficient memory to create bitmap!"
+fury3 409fc0 AppPaint (sure): StretchBlt or BitBlt of the frame
+fury3 40a200 createWindowsPalette (sure): CreatePalette, SetDIBColorTable
+fury3 40a460 createBitmap (sure): CreateDIBSection, "Insufficient memory to create bitmap!"
 fury3 40a690 openSoundOrFilm (likely): opens the sound and starts the music again, or goes on with the film
-fury3 40a720 windowSizeChanged (likely): called with the new width and height; stops or goes on with the film
-fury3 40a840 toggleFullScreen (sure): setFullScreen(1 - full screen), and the cursor
+fury3 40a720 newWindowSize (likely): called with the new width and height; stops or goes on with the film
+fury3 40a840 toggleFullScreenMode (sure): setFullScreen(1 - full screen), and the cursor
 fury3 40a8c0 hasFocus (sure): is the focus in the game's window
 fury3 40a900 drawBitmap (sure): the textbook DrawBitmap: BitBlt of an HBITMAP
 fury3 40a9f0 showSplash (sure): window with the bitmap IDR_MAINFRAME at the start
-fury3 40b370 freeDisplay (sure): DeleteDC, FreeLibrary
+fury3 40b370 AppExit (sure): DeleteDC, FreeLibrary
 fury3 40b460 openDisplayDib (sure): "DISPDIB.DLL", "DisplayDibWindow"
-fury3 40b530 initApplication (sure): registers, looks for a running game; "Fury3 Requires 6MB"
+fury3 40b530 AppInit (sure): registers, looks for a running game; "Fury3 Requires 6MB"
 fury3 40b85b initInstance (sure): CreateThread, "Unable to create sound thread."
 fury3 40ba90 WinMain (sure): called as WinMain by the run-time library
 fury3 40bc10 quitWindow (sure): posts WM_CLOSE
 fury3 40bc40 closeSplash (sure): destroys the window of showSplash, then the colour warning
 fury3 40bd70 showOutOfDate (sure): "WARNING: This version is out of date"
-fury3 40bda0 callFreeEnemyModels (sure): only jumps to freeEnemyModels
-fury3 414280 dropToLegs (sure): as tv 28d20: called by killEnemy, next to leavePowerUp; matched by order in the file and callers, size 80 (tv 112)
+fury3 40bda0 killEnemy (sure): only jumps to freeEnemyModels
+fury3 414280 dropToLegs (sure): as tv 28d20: called by blowUpEnemy, next to leavePowerUp; matched by order in the file and callers, size 80 (tv 112)
 fury3 4142d0 leavePowerUp (sure): as tv 28d90; matched by order in the file and callers, size 208 (tv 192)
 fury3 414aa0 findJoystickCalls (sure): "joyGetPosEx" of winmm.dll
 fury3 414e80 readJoystickBits (likely): as tv 22b7d: same place, calls readJoystick; matched by order in the file and callers, size 48 (tv 42)
@@ -1419,14 +1419,14 @@ fury3 41cb30 drawSomeStars (likely): as tv 18270; matched by order in the file a
 fury3 41d800 findAnimatedTextures (sure): as tv 41490; matched by order in the file and callers, size 240 (tv 208)
 fury3 41d9f0 writeTextureAnim (sure): as tv 41690: "Unable to open tanim file"; matched by order in the file and callers, size 256 (tv 288)
 fury3 41daf0 restoreTextures (sure): as tv 417b0; matched by order in the file and callers, size 160 (tv 112)
-fury3 41dc80 init3D (likely): as tv 15770; matched by order in the file and callers, size 16 (tv 32)
+fury3 41dc80 init3d (likely): as tv 15770; matched by order in the file and callers, size 16 (tv 32)
 fury3 41dd20 turnAll (sure): as tv 15820; matched by order in the file and callers, size 96 (tv 96)
 fury3 41dfb0 lightUp (sure): as tv 159c0; matched by order in the file and callers, size 112 (tv 112)
 fury3 41e020 setUV (sure): as tv 15a30; matched by order in the file and callers, size 96 (tv 80)
 fury3 41f2a0 litUV (sure): as tv 16270; matched by order in the file and callers, size 256 (tv 224)
 fury3 41f400 move (sure): as tv 163b0; matched by order in the file and callers, size 128 (tv 112)
 fury3 41f480 maskUV (sure): as tv 16420; matched by order in the file and callers, size 256 (tv 224)
-fury3 41f580 skip (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
+fury3 41f580 jump (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
 fury3 41f790 wipe (sure): as tv 166a0; matched by order in the file and callers, size 352 (tv 352)
 fury3 41f8f0 drawDepthFaceUV (sure): as tv 16800; matched by order in the file and callers, size 336 (tv 288)
 fury3 41fa40 drawDepthPerspectiveFace (sure): as tv 16920; matched by order in the file and callers, size 368 (tv 288)
@@ -1448,14 +1448,14 @@ fury3 4216b0 waitSeconds (sure): as tv 2b8b0; matched by order in the file and c
 fury3 421850 waitSecondsOrKey (sure): as tv 2b9c0; matched by order in the file and callers, size 80 (tv 80)
 fury3 4218a0 fadeMusic (likely): steps the volume of the song's voices from one to the other over a time; nothing calls it
 fury3 4219b0 showIntro (likely): as tv 2bcf0: fury.avi; matched by order in the file and callers, size 80 (tv 16)
-fury3 4221a0 showLogos (sure): as tv 2c270: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
+fury3 4221a0 showTRILogo (sure): as tv 2c270: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
 fury3 4224b0 showInstructions (sure): as tv 2c540: "help"; matched by order in the file and callers, size 32 (tv 32)
-fury3 4224d0 fadePicture (likely): as tv 2c560; matched by order in the file and callers, size 112 (tv 560)
+fury3 4224d0 fadeInScreen (likely): as tv 2c560; matched by order in the file and callers, size 112 (tv 560)
 fury3 422580 hiJohn (likely): "->Hi, John!<-"
-fury3 423a60 checkTunnels (likely): as tv 42bf0; matched by order in the file and callers, size 32 (tv 64)
+fury3 423a60 checkTunnelStuff (likely): as tv 42bf0; matched by order in the file and callers, size 32 (tv 64)
 fury3 424280 addEdge (sure): as tv 3e670: edges of a polygon; matched by order in the file and callers, size 624 (tv 464)
 fury3 4244f0 findEdge (sure): as tv 3e840; matched by order in the file and callers, size 64 (tv 64)
-fury3 424530 drawPolygon (sure): as tv 3e880; matched by order in the file and callers, size 512 (tv 464)
+fury3 424530 fillPolygon (sure): as tv 3e880; matched by order in the file and callers, size 512 (tv 464)
 fury3 424d20 drawTimedMessage (likely): as tv 2cd20; matched by order in the file and callers, size 80 (tv 80)
 fury3 424d70 finishScore (sure): adds the level's score, checkHighScore, the words of wisdom, the list
 fury3 425860 setMissionLevels (sure): names of the levels of a mission that comes with the game: terran.lvl ...
@@ -1463,11 +1463,11 @@ fury3 426b30 writeSave (sure): as tv 2e870: "Unable to save game."; matched by o
 fury3 426e20 saveGame (sure): as tv 2ea60: "Game is saved"; matched by order in the file and callers, size 192 (tv 352)
 fury3 426ee0 restoreGame (sure): as tv 2ebc0; matched by order in the file and callers, size 320 (tv 368)
 fury3 427020 resumeGame (sure): as tv 2ed30; matched by order in the file and callers, size 48 (tv 32)
-fury3 427070 drawTint (sure): as tv 2ee10; matched by order in the file and callers, size 112 (tv 96)
-fury3 427460 saveScores (sure): as tv 2efb0: "Unable to write score file."; matched by order in the file and callers, size 144 (tv 96)
+fury3 427070 processScreenFlash (sure): as tv 2ee10; matched by order in the file and callers, size 112 (tv 96)
+fury3 427460 saveHighScoreList (sure): as tv 2efb0: "Unable to write score file."; matched by order in the file and callers, size 144 (tv 96)
 fury3 4274f0 checkHighScore (sure): as tv 2f010; matched by order in the file and callers, size 352 (tv 304)
 fury3 427650 editLineTimed (sure): as tv 2f450; matched by order in the file and callers, size 400 (tv 384)
-fury3 4277e0 askClear (sure): sets a flag, and is called by drawTimedMessage and showMessage, which are as in Terminal Velocity
+fury3 4277e0 askClear (sure): sets a flag, and is called by drawTimedMessage and displayMessage, which are as in Terminal Velocity
 fury3 4278d0 drawBlip3D (likely): as tv 29e40; matched by order in the file and callers, size 256 (tv 144)
 fury3 4279d0 loadShellModel (sure): "shell.bin"
 fury3 427a20 freeShellModel (sure): 
@@ -1476,14 +1476,14 @@ fury3 427b70 drawPlanet (sure): mplanet.raw and stars
 fury3 427f40 drawMapGround (sure): the ground in the radar's window
 fury3 428180 drawMapModels (sure): the models in the radar's window
 fury3 428870 drawSatelliteMap (sure): mapback.raw; F!Zone's version says "Satellite Communication Unavailable."
-fury3 428c20 freeCompass (likely): as tv 29ef0; matched by order in the file and callers, size 32 (tv 16)
+fury3 428c20 killMap (likely): as tv 29ef0; matched by order in the file and callers, size 32 (tv 16)
 fury3 428db0 drawRadar (likely): as tv 2a040; matched by order in the file and callers, size 224 (tv 80)
 fury3 429380 clearRadar (sure): as tv 2a460; matched by order in the file and callers, size 128 (tv 96)
 fury3 429770 drawNavTarget (sure): "navtar01.raw"
 fury3 42a070 openPodFile (sure): as tv 49a40: "Unable to open .POD file."; matched by order in the file and callers, size 208 (tv 256)
-fury3 42a140 mountPods (sure): as tv 49940: "pod.ini"; matched by order in the file and callers, size 192 (tv 192)
+fury3 42a140 initPod (sure): as tv 49940: "pod.ini"; matched by order in the file and callers, size 192 (tv 192)
 fury3 42a250 openInPod (sure): looks for a file in the PODs; "The Fury3 CD is not correctly inserted."
-fury3 42a400 podFileSize (sure): as tv 49b40; matched by order in the file and callers, size 320 (tv 256)
+fury3 42a400 podFileLength (sure): as tv 49b40; matched by order in the file and callers, size 320 (tv 256)
 fury3 42b740 tunePeriod (likely): as tv 201c0; matched by order in the file and callers, size 96 (tv 192)
 fury3 42be90 mixMono (sure): as tv 20770; matched by order in the file and callers, size 1440 (tv 1296)
 fury3 42c430 mixStereo (sure): as tv 20c80; matched by order in the file and callers, size 1648 (tv 1472)
@@ -1498,8 +1498,8 @@ fury3 430b50 setShipTurn (sure): as tv 134e0; matched by order in the file and c
 fury3 430bb0 initMatrix (sure): as tv 1cbf0; matched by order in the file and callers, size 112 (tv 128)
 fury3 431700 projectVertex (likely): as tv 1d1d0; matched by order in the file and callers, size 176 (tv 80)
 fury3 432c10 pushMatrixToward (sure): as tv 1dd20: "Matrix unbalance"; matched by order in the file and callers, size 3952 (tv 1744)
-fury3 433ee0 resetSfx (likely): as tv 296f0; matched by order in the file and callers, size 48 (tv 16)
-fury3 434440 loopSound (likely): as tv 29a90; matched by order in the file and callers, size 304 (tv 192)
+fury3 433ee0 initSFX (likely): as tv 296f0; matched by order in the file and callers, size 48 (tv 16)
+fury3 434440 playSFXRepeat (likely): as tv 29a90; matched by order in the file and callers, size 304 (tv 192)
 fury3 437910 slideDoorRight (sure): as tv 36c20; matched by order in the file and callers, size 144 (tv 112)
 fury3 4379a0 slideDoorLeft (sure): as tv 36c90; matched by order in the file and callers, size 144 (tv 112)
 fury3 437a30 slideDoorTop (sure): as tv 36d00; matched by order in the file and callers, size 144 (tv 112)
@@ -1513,18 +1513,18 @@ fury3 43c8f0 clipLeft (likely): as tv 3ac50: called by clipFaceLeft; matched by 
 fury3 43ca60 clipBottom (likely): as tv 3ad10: called by clipFaceBottom; matched by order in the file and callers, size 368 (tv 192)
 fury3 43cbd0 clipTop (sure): as tv 3add0: called by clipFaceTop; matched by order in the file and callers, size 368 (tv 208)
 fury3 43d490 divideByDepth (sure): as tv 3b520; matched by order in the file and callers, size 144 (tv 80)
-fury3 43d5d0 allocGround (likely): as tv 3b610; matched by order in the file and callers, size 32 (tv 176)
-fury3 43d6e0 readGround (sure): as tv 3b7c0: "Bad ground filename!"; matched by order in the file and callers, size 624 (tv 608)
-fury3 43d950 writeGround (sure): as tv 3ba20; matched by order in the file and callers, size 352 (tv 304)
-fury3 43dc40 drawGroundSquare (sure): as tv 3bcb0; matched by order in the file and callers, size 1696 (tv 1360)
+fury3 43d5d0 initGround (likely): as tv 3b610; matched by order in the file and callers, size 32 (tv 176)
+fury3 43d6e0 loadGround (sure): as tv 3b7c0: "Bad ground filename!"; matched by order in the file and callers, size 624 (tv 608)
+fury3 43d950 saveGround (sure): as tv 3ba20; matched by order in the file and callers, size 352 (tv 304)
+fury3 43dc40 drawGroundTile (sure): as tv 3bcb0; matched by order in the file and callers, size 1696 (tv 1360)
 fury3 43e630 drawSquareObjects (sure): as tv 3c500; matched by order in the file and callers, size 112 (tv 112)
 fury3 43e6a0 drawGroundAndObjects (sure): as tv 3c570; matched by order in the file and callers, size 64 (tv 64)
 fury3 43fa50 drawCeilingAndObjects (sure): drawCeilingSquare, then drawSquareObjects
-fury3 4407a0 sectorX (sure): bits 20 to 27
-fury3 4407b0 sectorZ (sure): the same code
+fury3 4407a0 computeGridX (sure): bits 20 to 27
+fury3 4407b0 computeGridZ (sure): the same code
 fury3 4407c0 drawMapSquares (sure): 20 by 20 squares around the camera with full light
 fury3 442480 leaveTunnelGoal (sure): as tv 3f9c0; matched by order in the file and callers, size 48 (tv 48)
-fury3 4429c0 loadLevel (sure): readLevel, resetControls, resetObjects, loadLevelFiles, as in Terminal Velocity; REPLACES startLevelFile
+fury3 4429c0 loadLevel (sure): readLevel, resetControls, resetObject, loadLevelFiles, as in Terminal Velocity; REPLACES startLevelFile
 fury3 442ac0 loadLevelFiles (sure): Terminal Velocity's code with a bar that shows how far it is; REPLACES loadLevel
 fury3 442a00 startLoadingBar (likely): sets the steps of the bar back to 0
 fury3 442ab0 finishLoadingBar (likely): empty; called when all is loaded
@@ -1546,25 +1546,25 @@ fury3 444680 drawBrightLetter (sure): as tv 14a80; matched by order in the file 
 fury3 444730 drawColoredLetter (sure): as tv 14b30; matched by order in the file and callers, size 176 (tv 176)
 fury3 4447e0 drawClearLetter (sure): as tv 14be0; matched by order in the file and callers, size 176 (tv 176)
 fury3 444910 drawColoredText (sure): as tv 14ce0; matched by order in the file and callers, size 128 (tv 96)
-fury3 445320 setMenuScreen (likely): as tv 15650: empty;; matched by order in the file and callers, size 16 (tv 80)
-fury3 445b60 dropPowerUp (sure): as tv 401f0; matched by order in the file and callers, size 272 (tv 272)
+fury3 445320 setMenuMode (likely): as tv 15650: empty;; matched by order in the file and callers, size 16 (tv 80)
+fury3 445b60 createPowerUp (sure): as tv 401f0; matched by order in the file and callers, size 272 (tv 272)
 fury3 446df0 startTimer (likely): as tv 13530: timeBeginPeriod; matched by order in the file and callers, size 16 (tv 163)
 fury3 446e00 stopTimer (likely): as tv 135d3: timeEndPeriod; matched by order in the file and callers, size 16 (tv 327)
 fury3 446ed0 readJoystickNow (likely): readJoystickBits and readJoystickButtons
-fury3 447f90 debriefing (likely): as tv 4a8f0: same place after sinkToPlayer; matched by order in the file and callers, size 1840 (tv 1392)
+fury3 447f90 levelDebriefing (likely): as tv 4a8f0: same place after sinkToPlayer; matched by order in the file and callers, size 1840 (tv 1392)
 fury3 4486c0 rollBriefingText (sure): as tv 4ae60; matched by order in the file and callers, size 64 (tv 80)
 fury3 448e30 editLineAnimated (sure): as tv 4b4a0; matched by order in the file and callers, size 336 (tv 320)
 fury3 448f80 drawLoginShip (sure): as tv 4b5e0; matched by order in the file and callers, size 464 (tv 368)
-fury3 4493a0 playMissionFilms (sure): as tv 4bb20; matched by order in the file and callers, size 112 (tv 144)
-fury3 4494f0 allocSoundBuffers (sure): "sndBuffer allocation failed!"
-fury3 4495d0 freeSoundBuffers (sure): "Free fail 1"
+fury3 4493a0 playLevelMovie (sure): as tv 4bb20; matched by order in the file and callers, size 112 (tv 144)
+fury3 4494f0 openSoundBuffers (sure): "sndBuffer allocation failed!"
+fury3 4495d0 closeSoundBuffers (sure): "Free fail 1"
 fury3 449650 cleanDeviceName (likely): leaves letters, digits and spaces
 fury3 4496d0 showSoundMessage (sure): MessageBoxA for the sound
 fury3 449700 readSoundSettings (sure): GetPrivateProfileIntA, "Win95:Default"
 fury3 4498a0 writeSoundSettings (sure): "Unable to write .INF"
-fury3 4499a0 getSoundBoardName (sure): "Unknown Sound Board"
-fury3 449af0 openWaveOut (sure): waveOutOpen
-fury3 449d00 closeWaveOut (sure): waveOutClose
+fury3 4499a0 getSoundDeviceInfo (sure): "Unknown Sound Board"
+fury3 449af0 openSoundDevice (sure): waveOutOpen
+fury3 449d00 closeSoundDevice (sure): waveOutClose
 fury3 449d50 initSound (sure): as tv 21e70: "Unable to read device caps"; matched by order in the file and callers, size 208 (tv 704)
 fury3 449e30 freeSoundDriver (likely): as tv 22130; matched by order in the file and callers, size 32 (tv 16)
 fury3 449f10 startWaveOut (sure): first buffers: waveOutPrepareHeader, waveOutWrite
@@ -1573,14 +1573,14 @@ fury3 44a0d0 setMixSpeed (sure): as tv 227f0: sets mixSpeed; matched by order in
 fury3 44a1d0 restartSound (likely): as tv 22840; matched by order in the file and callers, size 96 (tv 320)
 fury3 44a270 setSoundBuffers (sure): number of buffers for mono and stereo, then the music again
 fury3 44a470 clearDepthRectangle (sure): "Bad z span!"; clears a rectangle of the depth buffer
-fury3 44a9c0 writeStates (sure): as tv 4c7d0; matched by order in the file and callers, size 96 (tv 80)
-fury3 44aa20 readStates (sure): as tv 4c820; matched by order in the file and callers, size 96 (tv 96)
+fury3 44a9c0 saveGameState (sure): as tv 4c7d0; matched by order in the file and callers, size 96 (tv 80)
+fury3 44aa20 restoreGameState (sure): as tv 4c820; matched by order in the file and callers, size 96 (tv 96)
 fury3 44aa80 writePcxLine (likely): as tv 502b0; matched by order in the file and callers, size 144 (tv 240)
 fury3 44acf0 decodeProductId (likely): takes the resource of fury3pid.dll apart, with the key "LtRrBceHabCT AhlenN"
 fury3 44afd0 readProductId (sure): "fury3pid.dll"
 fury3 44b070 clearControlKeys (sure): sets keys[] of every control to 0
-fury3 44b1f0 leaveFullScreen (sure): toggleFullScreen if it is full
-fury3 44b210 selectComboItem (sure): CB_SETCURSEL
+fury3 44b1f0 stopDisplayDib (sure): toggleFullScreenMode if it is full
+fury3 44b210 setComboBox (sure): CB_SETCURSEL
 fury3 44b230 fillCombo (sure): CB_ADDSTRING, CB_SETITEMDATA, CB_SETCURSEL
 fury3 44b2b0 getComboItem (sure): CB_GETCURSEL
 fury3 44b2d0 fillList (sure): LB_ADDSTRING, LB_SETITEMDATA, LB_SETCURSEL
@@ -1588,51 +1588,51 @@ fury3 44b350 replaceListItem (sure): LB_DELETESTRING, LB_INSERTSTRING, LB_SETCUR
 fury3 44b3a0 getListItem (sure): LB_GETCURSEL
 fury3 44b3c0 drawDialogBitmap (sure): the textbook DrawBitmap
 fury3 44b4a0 paintDialogBitmap (sure): BeginPaint, drawDialogBitmap, EndPaint
-fury3 44b6b0 aboutTerminalRealityDialog (sure): dialog 153 'About Terminal Reality'
-fury3 44b910 advancedSoundDialog (sure): dialog 136 'Advanced Sound Options'
-fury3 44bbf0 soundOptionsDialog (sure): dialog 101 'Sound Options'
-fury3 44bec0 gameOptionsDialog (sure): dialog 102 'Game Options'
-fury3 44c280 changeKeyDialog (sure): dialog 134 'Change Key Setting'
+fury3 44b6b0 dialogTerminalReality (sure): dialog 153 'About Terminal Reality'
+fury3 44b910 dialogSoundAdvanced (sure): dialog 136 'Advanced Sound Options'
+fury3 44bbf0 dialogSoundOptions (sure): dialog 101 'Sound Options'
+fury3 44bec0 dialogGameOptions (sure): dialog 102 'Game Options'
+fury3 44c280 dialogChangeKeySetting (sure): dialog 134 'Change Key Setting'
 fury3 44c430 describeKey (sure): "%s : %s"
-fury3 44c480 customizeKeyboardDialog (sure): dialog 105 'Customize Keyboard'
+fury3 44c480 dialogCustomizeKeyboard (sure): dialog 105 'Customize Keyboard'
 fury3 44c8b0 askRestoreDefaults (sure): "Restore these settings to their default values?"
 fury3 44c8e0 changeButtonDialog (sure): dialog 135 'Change Joystick Button Setting'
 fury3 44ca90 describeButton (sure): "%s : %s"
-fury3 44cae0 customizeJoystickDialog (sure): dialog 106 'Customize Joystick'
-fury3 44ce10 centerJoystickDialog (sure): dialog 147 "Center joystick, then press any joystick button."
-fury3 44cf30 joystickExtremesDialog (sure): dialog 148 "Move joystick to all extremes"
-fury3 44d0a0 minThrottleDialog (sure): dialog 149 "Move throttle to minimum position"
-fury3 44d1b0 maxThrottleDialog (sure): dialog 150 "Move throttle to maximum position"
+fury3 44cae0 dialogCustomizeJoystick (sure): dialog 106 'Customize Joystick'
+fury3 44ce10 dialogCalibrateCenter (sure): dialog 147 "Center joystick, then press any joystick button."
+fury3 44cf30 dialogCalibrateMove (sure): dialog 148 "Move joystick to all extremes"
+fury3 44d0a0 dialogCalibrateThrotMin (sure): dialog 149 "Move throttle to minimum position"
+fury3 44d1b0 dialogCalibrateThrotMax (sure): dialog 150 "Move throttle to maximum position"
 fury3 44d2c0 calibrateWindowsJoystick (sure): ShowJoyCPL of joy.cpl, or the four calibration dialogs
-fury3 44d420 controlOptionsDialog (sure): dialog 104 'Flight Control Options'
+fury3 44d420 dialogControlOptions (sure): dialog 104 'Flight Control Options'
 fury3 44d8b0 fileDialogHook (likely): centers the file dialog and puts a name into its field
 fury3 44d930 explorerDialogHook (likely): the same for the dialog of Windows 95 (CDN_INITDONE)
 fury3 44d970 getSavedFileName (likely): takes the last part of the path that was chosen
 fury3 44dc80 askSaveFile (sure): GetSaveFileNameA, "Save Game"
-fury3 44deb0 saveGameAs (sure): windowCommand's "Save As": leaves full screen, askSaveFile
+fury3 44deb0 saveGameAs (sure): AppCommand's "Save As": leaves full screen, askSaveFile
 fury3 44e540 updateMenu (sure): EnableMenuItem, CheckMenuItem for every command
 fury3 44eb80 showQuickHelp (sure): dialog 139 'Quick Help'
 fury3 44ebc0 showColorWarning (sure): dialog 154: "...if you run Fury3 in 256 colors"
-fury3 44f3a0 selectMissionDialog (sure): dialog 145 'Select Mission'
+fury3 44f3a0 dialogSelectMission (sure): dialog 145 'Select Mission'
 fury3 44f490 askMission (sure): shows dialog 145
 fury3 44f4e0 registrationDialog (sure): dialog 141 'Pilot Registration'
 fury3 44f6a0 askPilot (sure): shows dialog 141
-fury3 44f760 endGameDialog (sure): dialog 143 "End game?"
+fury3 44f760 dialogEndGame (sure): dialog 143 "End game?"
 fury3 44f810 askEndGame (sure): shows dialog 143
-fury3 44f950 askWordsOfWisdom (sure): dialog 144 'High Score, for now...' "Please enter your Words of Wisdom:"
-fury3 44f9d0 retryDialog (sure): dialog 146 "Retry Mission?"
+fury3 44f950 getWordsOfWisdom (sure): dialog 144 'High Score, for now...' "Please enter your Words of Wisdom:"
+fury3 44f9d0 dialogGameOver (sure): dialog 146 "Retry Mission?"
 fury3 44fa80 askRetry (sure): shows dialog 146
 fury3 44fad0 showHighScores (sure): dialog 151 'High Score'
 fury3 44fb00 pauseDialog (sure): dialog 152 'Pause'
 fury3 44fb70 pauseGame (sure): stops the music and shows dialog 152
 fury3 44fbb0 checkColorWarning (sure): showColorWarning, unless showColorWarningFlag is off
-fury3 44fbf0 drawTitle (likely): "title.raw" kept in memory; "Low on memory..."
-fury3 44fc90 freeTitle (sure): frees that picture
+fury3 44fbf0 loadMenuBackground (likely): "title.raw" kept in memory; "Low on memory..."
+fury3 44fc90 freeMenuBackground (sure): frees that picture
 fury3 44fcc0 playMenuMusic (sure): "sex.mod"
 fury3 44fce0 playNextDemo (sure): "demo%d.dmo"
 fury3 450010 openVideo (sure): mciSendString "open avivideo"
 fury3 450030 closeVideo (sure): "close avivideo"
-fury3 450050 placeMovie (sure): "where mov source", MoveWindow
+fury3 450050 moveMovie (sure): "where mov source", MoveWindow
 fury3 4501f0 closeMovie (sure): "close mov"
 fury3 450240 openMovie (sure): "open \"%s\" alias mov"
 fury3 450360 playMovie (sure): "play mov fullscreen notify", "pause mov"
@@ -1647,26 +1647,26 @@ furyedit 404042 lineDepth (sure): as tv 487f3; matched by order in the file and 
 furyedit 40443f lineDepthPerspective (sure): as tv 48bf0 and fury3 40629f; matched by order in the file and callers, size 1793 (tv 1793)
 furyedit 405c00 drawBox (sure): fillRectangle or lines around it
 furyedit 405d90 deleteBitmap (sure): as fury3 409b80: only DeleteObject
-furyedit 405da0 soundThread (sure): as fury3 409b90: feeds the sound every 50 ms until the program ends
+furyedit 405da0 musicThread (sure): as fury3 409b90: feeds the sound every 50 ms until the program ends
 furyedit 405df0 handleMessages (sure): as fury3 409be0: PeekMessageA, DispatchMessageA
 furyedit 405f10 setFullScreen (sure): as fury3 409d40: "Unable to display in Full Screen mode"
-furyedit 406110 paintWindow (sure): as fury3 409fc0: StretchBlt or BitBlt of the frame
-furyedit 4062e0 createPalette (sure): as fury3 40a200: CreatePalette, SetDIBColorTable
-furyedit 4064b0 createFrameBitmap (sure): as fury3 40a460: CreateDIBSection, "Insufficient memory to create bitmap!"
+furyedit 406110 AppPaint (sure): as fury3 409fc0: StretchBlt or BitBlt of the frame
+furyedit 4062e0 createWindowsPalette (sure): as fury3 40a200: CreatePalette, SetDIBColorTable
+furyedit 4064b0 createBitmap (sure): as fury3 40a460: CreateDIBSection, "Insufficient memory to create bitmap!"
 furyedit 406670 startSplash (guess): sets a flag once
-furyedit 406690 windowSizeChanged (likely): as fury3 40a720: called with the new width and height; stops or goes on with the film
-furyedit 406780 toggleFullScreen (sure): as fury3 40a840: setFullScreen(1 - full screen), and the cursor
-furyedit 406f90 freeDisplay (sure): as fury3 40b370: DeleteDC, FreeLibrary
+furyedit 406690 newWindowSize (likely): as fury3 40a720: called with the new width and height; stops or goes on with the film
+furyedit 406780 toggleFullScreenMode (sure): as fury3 40a840: setFullScreen(1 - full screen), and the cursor
+furyedit 406f90 AppExit (sure): as fury3 40b370: DeleteDC, FreeLibrary
 furyedit 407170 openDisplayDib (sure): as fury3 40b460: "DISPDIB.DLL", "DisplayDibWindow"
-furyedit 407220 initApplication (sure): as fury3 40b530: registers, looks for a running game; "Fury3 Requires 6MB"
+furyedit 407220 AppInit (sure): as fury3 40b530: registers, looks for a running game; "Fury3 Requires 6MB"
 furyedit 407580 initInstance (sure): as fury3 40b85b: CreateThread, "Unable to create sound thread."
 furyedit 4076a0 WinMain (sure): as fury3 40ba90: called as WinMain by the run-time library
 furyedit 4077e0 quitWindow (sure): as fury3 40bc10: posts WM_CLOSE
 furyedit 407810 closeSplash (sure): as fury3 40bc40: destroys the window of showSplash, then the colour warning
 furyedit 407a30 clearDepthRectangle (sure): as fury3 44a470: "Bad z span!"; clears a rectangle of the depth buffer
-furyedit 407ac0 callFreeEnemyModels (sure): as fury3 40bda0: only jumps to freeEnemyModels
-furyedit 40e3e0 dropToLegs (likely): as tv 28d20 and fury3 414280: called by killEnemy, next to leavePowerUp; matched by order in the file and callers, size 64 (tv 112)
-furyedit 40e9d0 placeMovie (sure): as fury3 450050: "where mov source", MoveWindow
+furyedit 407ac0 killEnemy (sure): as fury3 40bda0: only jumps to freeEnemyModels
+furyedit 40e3e0 dropToLegs (likely): as tv 28d20 and fury3 414280: called by blowUpEnemy, next to leavePowerUp; matched by order in the file and callers, size 64 (tv 112)
+furyedit 40e9d0 moveMovie (sure): as fury3 450050: "where mov source", MoveWindow
 furyedit 40eb20 closeMovie (sure): as fury3 4501f0: "close mov"
 furyedit 40eb60 playMovie (sure): as fury3 450360: "play mov fullscreen notify", "pause mov"
 furyedit 40ebe0 findJoystickCalls (sure): as fury3 414aa0: "joyGetPosEx" of winmm.dll
@@ -1682,14 +1682,14 @@ furyedit 41f880 fillSky (sure): as tv 17cd0 and fury3 41c3d0; matched by order i
 furyedit 41fc10 drawStars (likely): as tv 180b0 and fury3 41c840; matched by order in the file and callers, size 608 (tv 448)
 furyedit 41fe70 drawSomeStars (likely): as tv 18270 and fury3 41cb30; matched by order in the file and callers, size 576 (tv 432)
 furyedit 4205a0 findAnimatedTextures (sure): as tv 41490: , called by readTextureAnim; matched by order in the file and callers, size 192 (tv 208)
-furyedit 420800 init3D (likely): as tv 15770 and fury3 41dc80; matched by order in the file and callers, size 16 (tv 32)
+furyedit 420800 init3d (likely): as tv 15770 and fury3 41dc80; matched by order in the file and callers, size 16 (tv 32)
 furyedit 420890 turnAll (sure): as tv 15820; matched by order in the file and callers, size 80 (tv 96)
 furyedit 420ab0 lightUp (sure): as tv 159c0; matched by order in the file and callers, size 96 (tv 112)
 furyedit 420b10 setUV (sure): as tv 15a30; matched by order in the file and callers, size 80 (tv 80)
 furyedit 4219f0 litUV (sure): as tv 16270; matched by order in the file and callers, size 208 (tv 224)
 furyedit 421b10 move (sure): as tv 163b0; matched by order in the file and callers, size 96 (tv 112)
 furyedit 421b70 maskUV (sure): as tv 16420 and fury3 41f480; matched by order in the file and callers, size 208 (tv 224)
-furyedit 421c40 skip (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
+furyedit 421c40 jump (sure): as tv 16500; matched by order in the file and callers, size 16 (tv 16)
 furyedit 421e00 wipe (sure): as tv 166a0 and fury3 41f790; matched by order in the file and callers, size 288 (tv 352)
 furyedit 421f20 drawDepthFaceUV (sure): as tv 16800; matched by order in the file and callers, size 272 (tv 288)
 furyedit 422030 drawDepthPerspectiveFace (sure): as tv 16920 and fury3 41fa40; matched by order in the file and callers, size 288 (tv 288)
@@ -1706,27 +1706,27 @@ furyedit 422760 drawFogMaskedFace (sure): as tv 17130 and fury3 420310; matched 
 furyedit 422c20 showTitle (sure): as tv 2b040 and fury3 421010; matched by order in the file and callers, size 208 (tv 128)
 furyedit 422cf0 waitSeconds (sure): as tv 2b8b0 and fury3 4216b0; matched by order in the file and callers, size 80 (tv 80)
 furyedit 422e50 showIntro (likely): as tv 2bcf0 and fury3 4219b0: fury.avi; matched by order in the file and callers, size 48 (tv 16)
-furyedit 423490 showLogos (sure): as tv 2c270 and fury3 4221a0: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
-furyedit 423520 fadePicture (likely): as tv 2c560 and fury3 4224d0; matched by order in the file and callers, size 64 (tv 560)
+furyedit 423490 showTRILogo (sure): as tv 2c270 and fury3 4221a0: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
+furyedit 423520 fadeInScreen (likely): as tv 2c560 and fury3 4224d0; matched by order in the file and callers, size 64 (tv 560)
 furyedit 423c10 addEdge (sure): as tv 3e670; matched by order in the file and callers, size 496 (tv 464)
 furyedit 423e00 findEdge (sure): as tv 3e840; matched by order in the file and callers, size 48 (tv 64)
-furyedit 423e30 drawPolygon (sure): as tv 3e880 and fury3 424530; matched by order in the file and callers, size 416 (tv 464)
+furyedit 423e30 fillPolygon (sure): as tv 3e880 and fury3 424530; matched by order in the file and callers, size 416 (tv 464)
 furyedit 423fd0 decodeProductId (likely): as fury3 44acf0: takes the resource of fury3pid.dll apart, with the key "LtRrBceHabCT AhlenN"
 furyedit 424230 readProductId (sure): as fury3 44afd0: "fury3pid.dll"
 furyedit 4242b0 clearControlKeys (sure): as fury3 44b070: sets keys[] of every control to 0
-furyedit 4243f0 leaveFullScreen (sure): as fury3 44b1f0: toggleFullScreen if it is full
+furyedit 4243f0 stopDisplayDib (sure): as fury3 44b1f0: toggleFullScreenMode if it is full
 furyedit 424400 fileDialogHook (likely): as fury3 44d8b0: centers the file dialog and puts a name into its field
 furyedit 424470 explorerDialogHook (likely): as fury3 44d930: the same for the dialog of Windows 95 (CDN_INITDONE)
 furyedit 4244a0 getSavedFileName (likely): as fury3 44d970: takes the last part of the path that was chosen
 furyedit 426a10 showQuickHelp (sure): as fury3 44eb80: dialog 139 'Quick Help'
 furyedit 426a40 showColorWarning (sure): as fury3 44ebc0: dialog 154: "...if you run Fury3 in 256 colors"
-furyedit 427040 askWordsOfWisdom (sure): as fury3 44f950: dialog 144 'High Score, for now...' "Please enter your Words of Wisdom:"
-furyedit 427110 drawTitle (likely): as fury3 44fbf0: "title.raw" kept in memory; "Low on memory..."
-furyedit 427190 freeTitle (sure): as fury3 44fc90: frees that picture
+furyedit 427040 getWordsOfWisdom (sure): as fury3 44f950: dialog 144 'High Score, for now...' "Please enter your Words of Wisdom:"
+furyedit 427110 loadMenuBackground (likely): as fury3 44fbf0: "title.raw" kept in memory; "Low on memory..."
+furyedit 427190 freeMenuBackground (sure): as fury3 44fc90: frees that picture
 furyedit 4271b0 playMenuMusic (sure): as fury3 44fcc0: "sex.mod"
 furyedit 4274f0 drawTimedMessage (likely): as tv 2cd20 and fury3 424d20; matched by order in the file and callers, size 64 (tv 80)
 furyedit 427530 finishScore (sure): as fury3 424d70: adds the level's score, checkHighScore, the words of wisdom, the list
-furyedit 427890 saveScores (sure): as tv 2efb0 and fury3 427460: "Unable to write score file."; matched by order in the file and callers, size 112 (tv 96)
+furyedit 427890 saveHighScoreList (sure): as tv 2efb0 and fury3 427460: "Unable to write score file."; matched by order in the file and callers, size 112 (tv 96)
 furyedit 427900 checkHighScore (sure): as tv 2f010 and fury3 4274f0; matched by order in the file and callers, size 288 (tv 304)
 furyedit 427a20 askClear (sure): as fury3 4277e0
 furyedit 427a30 drawBlip (sure): the same as Fury3's: a small diamond, hollow or not, in the pen's colour, for what is on the map and the radar
@@ -1735,12 +1735,12 @@ furyedit 427c20 drawPlanet (sure): as fury3 427b70: mplanet.raw and stars
 furyedit 427f30 drawMapGround (sure): as fury3 427f40: the ground in the radar's window
 furyedit 428100 drawMapModels (sure): as fury3 428180: it stands before drawSatelliteMap
 furyedit 428690 drawSatelliteMap (sure): called by drawRadar; mapback.raw, "Satellite Communication Unavailable."
-furyedit 428990 freeCompass (likely): as tv 29ef0 and fury3 428c20; matched by order in the file and callers, size 32 (tv 16)
+furyedit 428990 killMap (likely): as tv 29ef0 and fury3 428c20; matched by order in the file and callers, size 32 (tv 16)
 furyedit 428ad0 drawRadar (likely): as tv 2a040 and fury3 428db0; matched by order in the file and callers, size 176 (tv 80)
 furyedit 429330 mountPod (sure): as tv 49a40 and fury3 42a070: "Unable to open .POD file."; matched by order in the file and callers, size 176 (tv 256)
-furyedit 4293e0 mountPods (sure): as tv 49940 and fury3 42a140: "pod.ini"; matched by order in the file and callers, size 192 (tv 192)
+furyedit 4293e0 initPod (sure): as tv 49940 and fury3 42a140: "pod.ini"; matched by order in the file and callers, size 192 (tv 192)
 furyedit 4294e0 openPodFile (sure): as fury3 42a250: looks for a file in the PODs; "The Fury3 CD is not correctly inserted."
-furyedit 429640 podFileSize (sure): as tv 49b40 and fury3 42a400; matched by order in the file and callers, size 256 (tv 256)
+furyedit 429640 podFileLength (sure): as tv 49b40 and fury3 42a400; matched by order in the file and callers, size 256 (tv 256)
 furyedit 42a830 tunePeriod (likely): as tv 201c0: called by playModRow; matched by order in the file and callers, size 80 (tv 192)
 furyedit 42ae10 mixMono (sure): as tv 20770: same place as Fury3's 42be90; matched by order in the file and callers, size 1152 (tv 1296)
 furyedit 42b290 mixStereo (sure): as tv 20c80: same place as Fury3's 42c430; matched by order in the file and callers, size 1312 (tv 1472)
@@ -1749,22 +1749,22 @@ furyedit 42bd80 stopVoices (sure): as tv 218b0 and fury3 42d1f0; matched by orde
 furyedit 42c830 loadCockpitModels (sure): as fury3 42dba0: cockmdl.bin, cocksimp.bin
 furyedit 42c860 freeCockpitModels (sure): as fury3 42dbd0: 
 furyedit 42dd20 explodeShip (sure): as tv 125c0 and fury3 42fb20; matched by order in the file and callers, size 32 (tv 32)
-furyedit 42e900 allocSoundBuffers (sure): as fury3 4494f0: "sndBuffer allocation failed!"
-furyedit 42e9b0 freeSoundBuffers (sure): as fury3 4495d0: "Free fail 1"
+furyedit 42e900 openSoundBuffers (sure): as fury3 4494f0: "sndBuffer allocation failed!"
+furyedit 42e9b0 closeSoundBuffers (sure): as fury3 4495d0: "Free fail 1"
 furyedit 42ea10 cleanDeviceName (likely): as fury3 449650: leaves letters, digits and spaces
 furyedit 42ea80 showSoundMessage (sure): as fury3 4496d0: MessageBoxA for the sound
 furyedit 42eab0 readSoundSettings (sure): as fury3 449700: GetPrivateProfileIntA, "Win95:Default"
 furyedit 42ec00 writeSoundSettings (sure): as fury3 4498a0: "Unable to write .INF"
-furyedit 42ecd0 getSoundBoardName (sure): as fury3 4499a0: "Unknown Sound Board"
-furyedit 42ede0 openWaveOut (sure): as fury3 449af0: waveOutOpen
-furyedit 42ef80 closeWaveOut (sure): as fury3 449d00: waveOutClose
+furyedit 42ecd0 getSoundDeviceInfo (sure): as fury3 4499a0: "Unknown Sound Board"
+furyedit 42ede0 openSoundDevice (sure): as fury3 449af0: waveOutOpen
+furyedit 42ef80 closeSoundDevice (sure): as fury3 449d00: waveOutClose
 furyedit 42efc0 initSound (sure): as tv 21e70 and fury3 449d50: "Unable to read device caps"; matched by order in the file and callers, size 176 (tv 704)
 furyedit 42f070 freeSoundDriver (likely): as tv 22130 and fury3 449e30; matched by order in the file and callers, size 32 (tv 16)
 furyedit 42f1e0 feedWaveOut (sure): as fury3 44a000: fills the buffers that have been played
 furyedit 42f290 setMixSpeed (likely): as tv 227f0 and fury3 44a0d0: sets mixSpeed; matched by order in the file and callers, size 48 (tv 80)
 furyedit 42f370 initMatrix (sure): as tv 1cbf0 and fury3 430bb0; matched by order in the file and callers, size 96 (tv 128)
 furyedit 42fca0 projectVertex (likely): as tv 1d1d0 and fury3 431700; matched by order in the file and callers, size 144 (tv 80)
-furyedit 431030 resetSfx (likely): as tv 296f0 and fury3 433ee0; matched by order in the file and callers, size 48 (tv 16)
+furyedit 431030 initSFX (likely): as tv 296f0 and fury3 433ee0; matched by order in the file and callers, size 48 (tv 16)
 furyedit 433dc0 slideDoorRight (sure): as tv 36c20 and fury3 437910; matched by order in the file and callers, size 112 (tv 112)
 furyedit 433e30 slideDoorLeft (sure): as tv 36c90 and fury3 4379a0; matched by order in the file and callers, size 112 (tv 112)
 furyedit 433ea0 slideDoorTop (sure): as tv 36d00 and fury3 437a30; matched by order in the file and callers, size 112 (tv 112)
@@ -1778,15 +1778,15 @@ furyedit 437a90 clipLeft (sure): as tv 3ac50 and fury3 43c8f0: called by clipFac
 furyedit 437bc0 clipBottom (sure): as tv 3ad10 and fury3 43ca60: called by clipFaceBottom; matched by order in the file and callers, size 304 (tv 192)
 furyedit 437cf0 clipTop (sure): as tv 3add0 and fury3 43cbd0: called by clipFaceTop; matched by order in the file and callers, size 304 (tv 208)
 furyedit 438400 divideByDepth (sure): as tv 3b520 and fury3 43d490; matched by order in the file and callers, size 112 (tv 80)
-furyedit 438500 allocGround (likely): as tv 3b610 and fury3 43d5d0; matched by order in the file and callers, size 32 (tv 176)
-furyedit 438560 readGround (sure): as tv 3b7c0 and fury3 43d6e0: "Bad ground filename!"; matched by order in the file and callers, size 512 (tv 608)
+furyedit 438500 initGround (likely): as tv 3b610 and fury3 43d5d0; matched by order in the file and callers, size 32 (tv 176)
+furyedit 438560 loadGround (sure): as tv 3b7c0 and fury3 43d6e0: "Bad ground filename!"; matched by order in the file and callers, size 512 (tv 608)
 furyedit 438940 drawSquareOutline (sure): lines around a square of the ground
-furyedit 438bf0 drawGroundSquare (sure): as tv 3bcb0 and fury3 43dc40; matched by order in the file and callers, size 1296 (tv 1360)
+furyedit 438bf0 drawGroundTile (sure): as tv 3bcb0 and fury3 43dc40; matched by order in the file and callers, size 1296 (tv 1360)
 furyedit 4393a0 drawSquareObjects (sure): as tv 3c500 and fury3 43e630; matched by order in the file and callers, size 96 (tv 112)
 furyedit 439400 drawGroundAndObjects (sure): as tv 3c570 and fury3 43e6a0; matched by order in the file and callers, size 64 (tv 64)
 furyedit 43a3e0 drawCeilingAndObjects (sure): as fury3 43fa50: drawCeilingSquare, then drawSquareObjects
-furyedit 43ae90 sectorX (sure): as fury3 4407a0: bits 20 to 27
-furyedit 43aea0 sectorZ (sure): as fury3 4407b0: the same code
+furyedit 43ae90 computeGridX (sure): as fury3 4407a0: bits 20 to 27
+furyedit 43aea0 computeGridZ (sure): as fury3 4407b0: the same code
 furyedit 43aeb0 drawMapSquares (sure): as fury3 4407c0: 20 by 20 squares around the camera with full light
 furyedit 43bac0 loadLevel (sure): as fury3 4429c0
 furyedit 43bb00 showLoadingBar (sure): as fury3 442a10: showLoadingLevel, drawBar
@@ -1813,12 +1813,12 @@ hellbender 40dd40 describeEnemyLogic (sure): "Logic : %d,  X: %x,  Y: %x,  Z: %x
 hellbender 40f970 readQuakes (likely): file of data read by loadLevel; its partner 410260 writes "Ground Quake Count" (string and callers only, code not read)
 hellbender 410260 writeQuakes (likely): "-------- Ground Quake Count -------" (string and callers only, code not read)
 hellbender 412750 findGroundTexture (likely): "Too many flippin textures 1" (string and callers only, code not read)
-hellbender 412c30 readGround (likely): as tv 3b7c0: "Bad ground filename!"; matched by string only, size 2368 (tv 608)
+hellbender 412c30 loadGround (likely): as tv 3b7c0: "Bad ground filename!"; matched by string only, size 2368 (tv 608)
 hellbender 41e0c0 writeGroundTypes (sure): "Unable to save ground type list" (string and callers only, code not read)
 hellbender 41f8b0 loadCockpitPictures (likely): "ckpt%d.raw", "knob%d.raw" (string and callers only, code not read)
 hellbender 41fbf0 initCockpit (sure): "No room for cockpit" (string and callers only, code not read)
 hellbender 4205b0 loadCockpitView (likely): "Bad vview!", "ckpt%dr.raw", "ckpt%db.raw" (string and callers only, code not read)
-hellbender 422f20 cloakEnemy (likely): cloak-b.wav, uncloak2.wav; called by runEnemyLogic (string and callers only, code not read)
+hellbender 422f20 cloakEnemy (likely): cloak-b.wav, uncloak2.wav; called by updateEnemy (string and callers only, code not read)
 hellbender 423e60 fitCurve (likely): "Curve parameter calculation failed" (string and callers only, code not read)
 hellbender 429980 checkCrushed (sure): "You have been crushed" (string and callers only, code not read)
 hellbender 42bc40 pushMatrixToward (likely): as tv 1dd20: "Matrix unbalance"; matched by string only, size 3392 (tv 1744)
@@ -1833,7 +1833,7 @@ hellbender 4328f0 sendKilledByMine (likely): "You killed yourself", "Killed by %
 hellbender 433070 receiveKill (likely): as tv 4d5c0: "Killed %s"; matched by string only, size 112 (tv 192)
 hellbender 433620 receivePlayer (sure): "processPacketPlayer:won't let network tell me my own info" (string and callers only, code not read)
 hellbender 4336f0 receiveRidicule (likely): as tv 4daf0: "Remote Ridicule from %s"; matched by string only, size 144 (tv 144)
-hellbender 433f30 checkPlayerFlyBys (likely): flyby56.wav ...; called by processNet (string and callers only, code not read)
+hellbender 433f30 checkPlayerFlyBys (likely): flyby56.wav ...; called by processPacket (string and callers only, code not read)
 hellbender 4340e0 loseContact (sure): "Lost contact with %s" (string and callers only, code not read)
 hellbender 438550 openDisplayDib (sure): "DISPDIB.DLL" (string and callers only, code not read)
 hellbender 439120 decodeProductId (sure): as in Fury3: takes owner, company and number out of the resource
@@ -1888,7 +1888,7 @@ hellbender 46cdb0 freeTextModel (sure): "free model struct null" (string and cal
 hellbender 46ce60 changeMagnification (sure): "Enter in new magnification : " (string and callers only, code not read)
 hellbender 46d180 bossEditor (likely): "Demented Boss Editor" (string and callers only, code not read)
 hellbender 46edd0 partCorner (likely): "Part number out of range" (string and callers only, code not read)
-hellbender 46faf0 createFrameBitmap (likely): "Failed to create bitmap!  Out of memory!" (string and callers only, code not read)
+hellbender 46faf0 createBitmap (likely): "Failed to create bitmap!  Out of memory!" (string and callers only, code not read)
 hellbender 472d40 drawObjectives (likely): scrn2u.wav, "Objective:" (string and callers only, code not read)
 hellbender 476640 loadWeaponPictures (likely): blast, bigex, billow, puff %d.raw; called by playLevel (string and callers only, code not read)
 hellbender 479500 layMine (sure): "Go Faster to Deploy Mine" (string and callers only, code not read)
@@ -1902,13 +1902,13 @@ hellbender 47f920 reloadWeaponPictures (guess): the same pictures, after a chang
 hellbender 482720 setMissionLevels (likely): "morbos.lvl", "morbos2.lvl" (string and callers only, code not read)
 hellbender 483960 saveGame (likely): as tv 2ea60: "Game is saved"; matched by string only, size 512 (tv 352)
 hellbender 487200 clipLine2D (likely): "2d line clipping exceeded max iterations" (string and callers only, code not read)
-hellbender 487d40 allocSoundBuffers (sure): "sndBuffer allocation failed!" (string and callers only, code not read)
-hellbender 487df0 freeSoundBuffers (sure): "Free fail 1" (string and callers only, code not read)
+hellbender 487d40 openSoundBuffers (sure): "sndBuffer allocation failed!" (string and callers only, code not read)
+hellbender 487df0 closeSoundBuffers (sure): "Free fail 1" (string and callers only, code not read)
 hellbender 487ef0 readSoundSettings (sure): "Win95:Default" (string and callers only, code not read)
 hellbender 488040 writeSoundSettings (sure): "Unable to write .INF" (string and callers only, code not read)
-hellbender 488150 getSoundBoardName (likely): "Unknown Sound Board" (string and callers only, code not read)
-hellbender 4882c0 openWaveOut (likely): "waveOutPrepareHeader failure." (string and callers only, code not read)
-hellbender 488470 closeWaveOut (likely): "Wave out reset fail : %d" (string and callers only, code not read)
+hellbender 488150 getSoundDeviceInfo (likely): "Unknown Sound Board" (string and callers only, code not read)
+hellbender 4882c0 openSoundDevice (likely): "waveOutPrepareHeader failure." (string and callers only, code not read)
+hellbender 488470 closeSoundDevice (likely): "Wave out reset fail : %d" (string and callers only, code not read)
 hellbender 488540 initSound (likely): as tv 21e70: "Unknown Sound Board"; matched by string only, size 1216 (tv 704)
 hellbender 488a10 freeSoundDriver (likely): as tv 22130; matched by string only, size 528 (tv 16)
 hellbender 48ae30 addDynamicLights (likely): "Too many lights1!" (string and callers only, code not read)
@@ -1930,7 +1930,7 @@ hellbender 49d900 writeCourse (sure): "Unable to save course to disk." (string a
 hellbender 49e070 findDisplayModeCall (sure): "ChangeDisplaySettingsA" (string and callers only, code not read)
 hellbender 49f4b0 openVideo (sure): "open avivideo" (string and callers only, code not read)
 hellbender 49f4d0 closeVideo (sure): "close avivideo" (string and callers only, code not read)
-hellbender 49f4f0 placeMovie (likely): "where mov source" (string and callers only, code not read)
+hellbender 49f4f0 moveMovie (likely): "where mov source" (string and callers only, code not read)
 hellbender 4a9850 findTcpService (likely): dpwsock.dll, "WinSock TCP Connection" (string and callers only, code not read)
 hellbender 4a9988 findModemService (likely): dpserial.dll (string and callers only, code not read)
 hellbender 4a9a9d findIpxService (likely): "WinSock IPX Connection" (string and callers only, code not read)
@@ -1955,18 +1955,18 @@ hellbender 4de672 CButton::Create (sure): MFC 4.1, registers and creates the cla
 hellbender 4de742 CListBox::Create (sure): MFC 4.1, registers and creates the class "LISTBOX"
 hellbender 4dea1c CEdit::Create (sure): MFC 4.1, registers and creates the class "EDIT"
 hellbender 4dea8a CScrollBar::Create (sure): MFC 4.1, registers and creates the class "SCROLLBAR"
-fury3 4221c0 playLogoFilms (sure): as tv 2bd00: logo.tvi and depa.tvi, or trilogo.raw with more than one player
-fury3 445df0 freeObjects (likely): empty, next to initObjects, called by endProgram where TV calls initObjects
+fury3 4221c0 playIntroMovie (sure): as tv 2bd00: logo.tvi and depa.tvi, or trilogo.raw with more than one player
+fury3 445df0 freeObjects (likely): empty, next to initObjects, called by shutdownGame where TV calls initObjects
 fury3 53b8b8 windowChanged (likely): set by handleMessages; who waits for a time then starts it again
 fury3 5328c0 commandFile (likely): WinMain copies the command line there; playMenu starts what it names
 fury3 53dafc planetNames (likely): "%s, Mission %d" for cyber.vox takes a name from it by the level's planet
 
 # Hellbender: named while its source was written.
 hellbender 401000 addShipFlame (likely): as TV's exhaust of the ship: two points behind it, 401240 draws the trail; as long as the speed
-hellbender 404990 initEnemies (sure): our source after fury3 40bd90 compiles to this code
-hellbender 4049a0 callFreeEnemyModels (sure): our source after fury3 40bda0 compiles to this code
+hellbender 404990 initEnemy (sure): our source after fury3 40bd90 compiles to this code
+hellbender 4049a0 killEnemy (sure): our source after fury3 40bda0 compiles to this code
 hellbender 4049f0 freeEnemyModels (likely): as fury3 40bdb0, with changes
-hellbender 404a40 modelIndex (sure): our source after fury3 40be00 compiles to this code
+hellbender 404a40 loadEnemyModel (sure): our source after fury3 40be00 compiles to this code
 hellbender 404b20 loadEnemyModels (likely): as fury3 40bf10, with changes
 hellbender 406bf0 enemyCorner (likely): as fury3 40dc40, with changes
 hellbender 406dc0 enemyShoots (likely): as fury3 40de60, with changes
@@ -1975,7 +1975,7 @@ hellbender 407770 enemyShootsInTime (likely): fires when the clock of the enemy'
 hellbender 40b990 flyEnemyTo (sure): turns and moves an enemy towards a point; the flying logics call it
 hellbender 40ca10 dropToLegs (sure): our source after fury3 414280 compiles to this code
 hellbender 40ca50 leavePowerUp (sure): our source after fury3 4142d0 compiles to this code
-hellbender 40cd70 enemyTarget (sure): our source after fury3 414570 compiles to this code
+hellbender 40cd70 enemyPlayer (sure): our source after fury3 414570 compiles to this code
 hellbender 40ce00 touchesParts (sure): touchesEnemy for the parts of a text model
 hellbender 40ce70 touchesEnemy (likely): as fury3 414620, with changes
 hellbender 40d2b0 damageEnemy (sure): takes damage from an enemy, explodes it, counts it
@@ -2032,7 +2032,7 @@ hellbender 41a8c0 findHoles (sure): looks for holes in the ground within 10 squa
 hellbender 41b0b0 groundNormal (sure): our source after fury3 4403c0 compiles to this code
 hellbender 41b3c0 cavernFloorNormal (sure): groundNormal for the cavern's floor
 hellbender 41b6d0 cavernCeilingNormal (sure): groundNormal for the cavern's ceiling
-hellbender 41b9e0 squareAt (sure): our source after fury3 440740 compiles to this code
+hellbender 41b9e0 getGridSquare (sure): our source after fury3 440740 compiles to this code
 hellbender 41ba50 layerAbove (sure): number of the layer (box on the ground, ground, ceiling, floor, box in the cavern) over a height
 hellbender 41bbe0 layerAt (likely): only calls layerBelow
 hellbender 41bc00 layerBelow (sure): number of the layer under a height
@@ -2048,18 +2048,18 @@ hellbender 41e1a0 groundTypeBelow (likely): kind of ground under a point; nothin
 hellbender 41e270 writeGroundHeights (sure): heights of the ground's squares into the saved game
 hellbender 41e340 readGroundHeights (sure): the same read back
 hellbender 41e890 saveGroundHeights (sure): opens the file and calls writeGroundHeights
-hellbender 41e960 writeStates (likely): as fury3 44a9c0, with changes
-hellbender 41e9e0 readStates (likely): as fury3 44aa20, with changes
+hellbender 41e960 saveGameState (likely): as fury3 44a9c0, with changes
+hellbender 41e9e0 restoreGameState (likely): as fury3 44aa20, with changes
 hellbender 41ea80 writeSave (sure): our source after fury3 426b30 compiles to this code
-hellbender 41ec40 findSound (likely): as fury3 433c20, with changes
-hellbender 41eca0 loadSound (likely): as fury3 433ca0, with changes
-hellbender 41ef70 resetSfx (sure): our source after fury3 433ee0 compiles to this code
-hellbender 41eff0 freeSounds (sure): our source after fury3 433f10 compiles to this code
-hellbender 41f060 freeSound (likely): as fury3 4340c0, with changes
+hellbender 41ec40 findSample (likely): as fury3 433c20, with changes
+hellbender 41eca0 loadSample (likely): as fury3 433ca0, with changes
+hellbender 41ef70 initSFX (sure): our source after fury3 433ee0 compiles to this code
+hellbender 41eff0 killSFX (sure): our source after fury3 433f10 compiles to this code
+hellbender 41f060 freeSample (likely): as fury3 4340c0, with changes
 hellbender 41f260 emptySfx (sure): empty function among the sounds
-hellbender 41f270 playSoundThen (sure): playSound with a function to call at the sound's end
+hellbender 41f270 playSoundThen (sure): playSFX with a function to call at the sound's end
 hellbender 41f2a0 findVoice (sure): which voice plays a sound
-hellbender 41f2f0 loopSound (sure): our source after fury3 434440 compiles to this code
+hellbender 41f2f0 playSFXRepeat (sure): our source after fury3 434440 compiles to this code
 hellbender 41f3f0 startAmbientSounds (likely): starts the sounds the level plays all the time
 hellbender 41f570 showTextFile (sure): our source after fury3 446be0 compiles to this code
 hellbender 41f8a0 emptyTool (sure): our source after fury3 446de0 compiles to this code
@@ -2067,7 +2067,7 @@ hellbender 41fd70 freeCockpitModels (likely): as fury3 42dbd0, with changes
 hellbender 41fde0 moveStick (likely): the stick in the cockpit's picture, by the turn
 hellbender 420ba0 redrawCockpitTexts (likely): the cockpit's texts are drawn again: two counts to 8 and 9
 hellbender 424ec0 chaseDecoy (likely): prey becomes the first enemy of kind 50 with a mark in its type: the enemies go after it in place of the player
-hellbender 425040 drawCentered (sure): our source after fury3 420810 compiles to this code
+hellbender 425040 centerText (sure): our source after fury3 420810 compiles to this code
 hellbender 425070 showJoystickValues (sure): our source after fury3 420850 compiles to this code
 hellbender 425cc0 findAnimatedTextures (likely): as fury3 41d800, with changes
 hellbender 425d50 readTextureAnim (likely): as fury3 41d8f0, with changes
@@ -2083,7 +2083,7 @@ hellbender 4262a0 setFogColor (sure): hands the fog's colour to Direct3D
 hellbender 4262d0 writePcxLine (sure): our source after fury3 44aa80 compiles to this code
 hellbender 426730 checkSuperWeapon (likely): whether all pieces of the super weapon are there; then it is ready
 hellbender 426760 takePowerUp (sure): our source after fury3 445760 compiles to this code
-hellbender 426f80 dropPowerUp (likely): as fury3 445b60, with changes
+hellbender 426f80 createPowerUp (likely): as fury3 445b60, with changes
 hellbender 427260 loadPowerUpTextures (sure): models and textures of the power-ups
 hellbender 427280 keepOutOfWalls (sure): the ship against ground, boxes and holes, sliding along them
 hellbender 427700 moveCornerOut (likely): moves a corner of the ship out of a wall
@@ -2116,7 +2116,7 @@ hellbender 42c980 setEye (sure): sets eyeX, eyeY, eyeZ
 hellbender 42c9a0 setCameraTurn (sure): sets the camera's three angles
 hellbender 42f4d0 freeObjects (sure): our source after fury3 445df0 compiles to this code
 hellbender 42f4f0 drawObject (likely): as fury3 445e10, with changes
-hellbender 42f9c0 addObjectWithBox (sure): addObject with the box around the model
+hellbender 42f9c0 addObjectWithBox (sure): addObjectToWorld with the box around the model
 hellbender 42fb50 addDrawingWithBox (sure): addDrawing with the box around it
 hellbender 42fd10 clearDepthCube (likely): clears the depth buffer where a box is seen
 hellbender 42fe20 raiseDepth (likely): a bias on depth, for shadows
@@ -2125,8 +2125,8 @@ hellbender 430200 crossProduct (sure): its code
 hellbender 430220 dotProduct (sure): its code
 hellbender 430750 mountPod (sure): our source after fury3 42a070 compiles to this code
 hellbender 430810 unmountPod (sure): closes a pod; its name leaves the list
-hellbender 4308d0 mountPods (sure): our source after fury3 42a140 compiles to this code
-hellbender 4308e0 unmountPods (sure): our source after fury3 42a200 compiles to this code
+hellbender 4308d0 initPod (sure): our source after fury3 42a140 compiles to this code
+hellbender 4308e0 killPod (sure): our source after fury3 42a200 compiles to this code
 hellbender 430b80 listPodFiles (sure): writes a list of the files in the pods
 hellbender 431330 receiveMessage (sure): shows another player's message
 hellbender 431af0 receiveShot (sure): another player's shot
@@ -2158,7 +2158,7 @@ hellbender 437dd0 invertDepths (sure): our source after fury3 43d560 compiles to
 hellbender 437e10 divideByNearest (likely): divides by the nearest depth
 hellbender 437ec0 divideByDepth (likely): as fury3 43d490, with changes
 hellbender 437f40 turnLights (likely): turns the light's direction into a model's
-hellbender 44b4f0 playCdTrack (sure): plays a track of the CD by MCI commands; checkGoal calls it with the level's track
+hellbender 44b4f0 playCdTrack (sure): plays a track of the CD by MCI commands; processNav calls it with the level's track
 hellbender 44b630 startCdTrack (sure): sends "play ... from ... to"
 hellbender 44b7a0 stopCd (sure): sends the MCI command that stops
 hellbender 44bfd0 startLoadingBar (sure): our source after fury3 442a00 compiles to this code
@@ -2169,7 +2169,7 @@ hellbender 44f760 freeStars (sure): our source after fury3 41c0f0 compiles to th
 hellbender 44f8b0 skyFog (sure): fog of a place in the sky by its distance
 hellbender 44f930 setSkyFog (sure): fog of a square's four corners in the sky
 hellbender 44fb10 drawSkySquares (sure): clouds as 9 x 9 large squares, for Direct3D and where no texture page is used
-hellbender 44fd70 drawCloudsAbove (likely): as fury3 41c220, with changes
+hellbender 44fd70 drawSkyTexture (likely): as fury3 41c220, with changes
 hellbender 450110 fillSky (sure): our source after fury3 41c3d0 compiles to this code
 hellbender 450120 drawPlainSky (likely): as fury3 41c3e0, with changes
 hellbender 450500 drawStars (likely): as fury3 41c840, with changes
@@ -2198,7 +2198,7 @@ hellbender 454460 sayParts (sure): plays the pieces of speech one after the othe
 hellbender 454710 speechPlaying (sure): whether speech is being played
 hellbender 454880 sayFile (sure): plays a file of speech
 hellbender 454910 initMouse (sure): our source after fury3 408be0 compiles to this code
-hellbender 454920 freeMouse (sure): our source after fury3 408bf0 compiles to this code
+hellbender 454920 killMouse (sure): our source after fury3 408bf0 compiles to this code
 hellbender 454970 mouseMickeys (sure): our source after fury3 408c40 compiles to this code
 hellbender 456480 freeTextures (sure): our source after fury3 41dc90 compiles to this code
 hellbender 456520 turnAll (likely): as fury3 41dd20, with changes
@@ -2215,7 +2215,7 @@ hellbender 457990 litUV (likely): as fury3 41f2a0, with changes
 hellbender 457ae0 drawWaitingFace (sure): draws one of waitingFaces
 hellbender 457c70 oldCommand (sure): command of a model that is not used any more
 hellbender 457cb0 maskUV (sure): our source after fury3 41f480 compiles to this code
-hellbender 457e00 skip (sure): our source after fury3 41f580 compiles to this code
+hellbender 457e00 jump (sure): our source after fury3 41f580 compiles to this code
 hellbender 457f80 lines (sure): our source after fury3 41f6c0 compiles to this code
 hellbender 458040 wipe (sure): our source after fury3 41f790 compiles to this code
 hellbender 458070 setFaceDepth (likely): depth of a face, to sort by
@@ -2232,7 +2232,7 @@ hellbender 458b50 drawDepthFace (sure): our source after fury3 41fc60 compiles t
 hellbender 458c40 oldFace (sure): command of a model that is not used any more
 hellbender 458c80 oldPairs (sure): command of a model that is not used any more
 hellbender 458cc0 drawSkyFace (sure): our source after fury3 41fd10 compiles to this code
-hellbender 458fd0 animateTexture (sure): our source after fury3 41feb0 compiles to this code
+hellbender 458fd0 setAnimatedTexture (sure): our source after fury3 41feb0 compiles to this code
 hellbender 459080 drawLitFaceUV2 (sure): our source after fury3 41ff80 compiles to this code
 hellbender 4591c0 setVertexColors (sure): our source after fury3 420080 compiles to this code
 hellbender 4592c0 drawLitFaceAny (sure): our source after fury3 420130 compiles to this code
@@ -2247,31 +2247,31 @@ hellbender 45af80 rollBriefingText (likely): as fury3 4486c0, with changes
 hellbender 45afe0 missionBriefing (likely): as fury3 448730, with changes
 hellbender 45b5e0 editLineAnimated (sure): our source after fury3 448e30 compiles to this code
 hellbender 45b6e0 drawLoginShip (likely): as fury3 448f80, with changes
-hellbender 45b9f0 playMissionFilms (sure): our source after fury3 4493a0 compiles to this code
+hellbender 45b9f0 playLevelMovie (sure): our source after fury3 4493a0 compiles to this code
 hellbender 45bf80 freeNotebookStick (sure): our source after fury3 414c60 compiles to this code
 hellbender 45c0d0 readJoystickBits (sure): our source after fury3 414e80 compiles to this code
 hellbender 45c790 grabPicture (sure): copies a rectangle of the screen to memory
 hellbender 45c7e0 mountPodList (sure): opens the pods pod.ini names, or the two of its own, and makes the folder data
-hellbender 45ccc0 initTunnels (likely): as fury3 434ac0, with changes
+hellbender 45ccc0 initTunnel (likely): as fury3 434ac0, with changes
 hellbender 45f200 slideDoorRight (sure): our source after fury3 437910 compiles to this code
 hellbender 45f280 slideDoorLeft (sure): our source after fury3 4379a0 compiles to this code
 hellbender 45f300 slideDoorTop (sure): our source after fury3 437a30 compiles to this code
 hellbender 45f380 slideDoorBottom (sure): our source after fury3 437ac0 compiles to this code
 hellbender 45fb30 drawIris (sure): our source after fury3 438410 compiles to this code
-hellbender 460800 drawSectionObjects (likely): as fury3 438d90, with changes
+hellbender 460800 drawTunnelObjects (likely): as fury3 438d90, with changes
 hellbender 462490 swapNumbers (likely): as fury3 43aaa0, with changes
 hellbender 4624b0 forgetTunnels (likely): the count of tunnels to 0; where Fury3 reads the list of tunnels
 hellbender 4624c0 writeTunnelList (likely): as fury3 43b010, with changes
 hellbender 462600 drawMouthBarrier (sure): our source after fury3 43b1a0 compiles to this code
-hellbender 4632f0 multiplyMatrices (likely): as fury3 42e250, with changes
+hellbender 4632f0 matrixMult (likely): as fury3 42e250, with changes
 hellbender 4634e0 freeShipModel (sure): our source after fury3 42e460 compiles to this code
-hellbender 463580 matrixToAngles (sure): our source after fury3 42e530 compiles to this code
+hellbender 463580 matrixToAngle (sure): our source after fury3 42e530 compiles to this code
 hellbender 464850 explodeShip (sure): our source after fury3 42fb20 compiles to this code
 hellbender 4651c0 drawShip (sure): our source after fury3 430570 compiles to this code
 hellbender 465650 shipHitBy (sure): our source after fury3 4309f0 compiles to this code
 hellbender 4656e0 turnShip (sure): our source after fury3 430aa0 compiles to this code
 hellbender 465770 setShipTurn (sure): our source after fury3 430b50 compiles to this code
-hellbender 465790 addShipShadow (sure): our source after fury3 430b80 compiles to this code
+hellbender 465790 drawShipShadow (sure): our source after fury3 430b80 compiles to this code
 hellbender 4657c0 drawShipNow (sure): jumps to drawShip; address given to addDrawing
 hellbender 4657d0 addShipDrawing (sure): the ship among the things to draw, and the light of its lamps
 hellbender 4658d0 addToStore (likely): adds to a number, at most 65536; the four after it have the same code inside
@@ -2280,7 +2280,7 @@ hellbender 465980 addShieldPower (likely): the third store; it makes damage smal
 hellbender 4659f0 addEnergy (sure): the first store, energy; phrase 76 when it is full
 hellbender 465a70 moveEnergyToShields (sure): key "Transfer Shields" of the INI file: 0x2000 of energy
 hellbender 465ba0 moveEnergyToFuel (sure): key "Transfer Weapon" calls it, but it fills the afterburner's store
-hellbender 465e20 groupAngles (likely): matrixToAngles for a group of a text model, place included
+hellbender 465e20 groupAngles (likely): matrixToAngle for a group of a text model, place included
 hellbender 46d740 drawSmoothModel (likely): draws a text model with normals of its corners
 hellbender 46d760 measureTextModel (sure): size of a text model
 hellbender 46e460 setPartHealth (sure): health of a part of a text model
@@ -2289,9 +2289,9 @@ hellbender 46e4f0 hitParts (sure): a shot at the parts of a text model
 hellbender 46eda0 loadTextModelTextures (sure): its code
 hellbender 46f2a0 setPressedKey (sure): our source after fury3 446eb0 compiles to this code
 hellbender 46f2f0 setScanCode (sure): our source after fury3 446ec0 compiles to this code
-hellbender 46f920 beginBusy (sure): our source after fury3 409bc0 compiles to this code
-hellbender 46f9c0 toggleFullScreen (likely): as fury3 40a840, with changes
-hellbender 46fad0 initVideo (sure): our source after fury3 40bc00 compiles to this code
+hellbender 46f920 waitCursor (sure): our source after fury3 409bc0 compiles to this code
+hellbender 46f9c0 toggleFullScreenMode (likely): as fury3 40a840, with changes
+hellbender 46fad0 setVideoMode (sure): our source after fury3 40bc00 compiles to this code
 hellbender 46fd50 lockFrame (sure): DirectDraw's surface becomes the frame
 hellbender 46fd70 unlockFrame (sure): DirectDraw's surface is given back; was wrongly drawFrame
 hellbender 46fe10 stopDrawing (likely): called before the window or the palette changes
@@ -2306,13 +2306,13 @@ hellbender 471dc0 countBeacons (sure): how many beacons are left
 hellbender 472ae0 markGoal (sure): mark at the goal in the picture
 hellbender 473820 isGoalEnemy (likely): whether an enemy belongs to the current goal
 hellbender 473a10 freeMemorySize (sure): our source after fury3 41aeb0 compiles to this code
-hellbender 473d10 initModels (sure): our source after fury3 408140 compiles to this code
-hellbender 473d20 freeModels (sure): our source after fury3 408150 compiles to this code
+hellbender 473d10 initModel (sure): our source after fury3 408140 compiles to this code
+hellbender 473d20 killModel (sure): our source after fury3 408150 compiles to this code
 hellbender 4744d0 loadTexturesOfModel (sure): its code
 hellbender 474580 loadModelTextures (sure): loadTexturesOfModel for a number
 hellbender 4746a0 drawBlip (likely): as fury3 427800, with changes
 hellbender 474830 drawRadarName (sure): the target's name at the radar
-hellbender 474a50 freeCompass (sure): our source after fury3 428c20 compiles to this code
+hellbender 474a50 killMap (sure): our source after fury3 428c20 compiles to this code
 hellbender 474a70 setRadarPlace (sure): place of the radar in the picture
 hellbender 474af0 setBigRadarPlace (sure): place of the large radar
 hellbender 474b30 drawInstruments (sure): radar, compass and target: 474f00 and 475100 in it
@@ -2333,7 +2333,7 @@ hellbender 476320 markCavern (sure): gives a cavern its number
 hellbender 4763d0 markCaverns (sure): numbers all caverns after a level is loaded
 hellbender 476420 loadCompassTextures (sure): its code
 hellbender 4765a0 freeWeapons (likely): as fury3 4161a0, with changes
-hellbender 477890 fireMissile (likely): as fury3 4175c0, with changes
+hellbender 477890 newMissile (likely): as fury3 4175c0, with changes
 hellbender 479bf0 tunnelShotLight (likely): as fury3 417d50, with changes
 hellbender 479c60 allShotLight (likely): as fury3 417dd0, with changes
 hellbender 47b1d0 fireSpread (likely): as fury3 4188c0, with changes
@@ -2341,13 +2341,13 @@ hellbender 47b620 isMissileTarget (likely): as fury3 418fa0, with changes
 hellbender 47b660 nextMissileTarget (likely): as fury3 418fe0, with changes
 hellbender 47bda0 markPlayer (sure): mark at another player
 hellbender 47c2d0 markEnemy (sure): mark at an enemy
-hellbender 47cd70 fireWingMissile (likely): as fury3 419090, with changes
+hellbender 47cd70 fireMissile (likely): as fury3 419090, with changes
 hellbender 47d490 fireAnnihilation (likely): as fury3 4191d0, with changes
 hellbender 47e620 moveBombs (likely): as fury3 419d70, with changes
-hellbender 47ea10 bouncePart (likely): as fury3 41a180, with changes
-hellbender 47ed50 moveParts (likely): as fury3 41a550, with changes
-hellbender 47ef30 drawPuff (likely): as fury3 41a790, with changes
-hellbender 47f110 addPuffs (sure): our source after fury3 41a9e0 compiles to this code
+hellbender 47ea10 bounceFlyingPart (likely): as fury3 41a180, with changes
+hellbender 47ed50 processFlyingPart (likely): as fury3 41a550, with changes
+hellbender 47ef30 drawSmokePuff (likely): as fury3 41a790, with changes
+hellbender 47f110 processSmoke (sure): our source after fury3 41a9e0 compiles to this code
 hellbender 47f4e0 explodeMissile (sure): its code
 hellbender 47fa50 drawTunnelExit (sure): our source after fury3 423a80 compiles to this code
 hellbender 47fa90 setCockpitView (sure): our source after fury3 414eb0 compiles to this code
@@ -2357,9 +2357,9 @@ hellbender 480b40 isSuperWeaponLevel (likely): one certain level number; the sup
 hellbender 480b60 drawSoundWave (likely): as fury3 424730, with changes
 hellbender 480cb0 showFloat (likely): as fury3 4248b0, with changes
 hellbender 480f90 drawMessage (likely): as fury3 424c00, with changes
-hellbender 481170 resetView (likely): as fury3 424df0, with changes
+hellbender 481170 initViewMode (likely): as fury3 424df0, with changes
 hellbender 4811d0 relockFrame (sure): unlockFrame, then lockFrame
-hellbender 483d80 drawTint (likely): as fury3 427070, with changes
+hellbender 483d80 processScreenFlash (likely): as fury3 427070, with changes
 hellbender 4841d0 editLineTimed (likely): as fury3 427650, with changes
 hellbender 4842f0 redrawCockpit (likely): the cockpit is drawn again in the next 8 pictures
 hellbender 4844d0 translateMixTable (likely): as fury3 443260, with changes
@@ -2384,14 +2384,14 @@ hellbender 485a60 drawBrightLetter (likely): as fury3 444680, with changes
 hellbender 485b80 drawColoredLetter (likely): as fury3 444730, with changes
 hellbender 485ca0 drawClearLetter (likely): as fury3 4447e0, with changes
 hellbender 485e00 drawColoredText (likely): as fury3 444910, with changes
-hellbender 485ed0 buildFogTable (likely): as fury3 444a10, with changes
+hellbender 485ed0 createFogTable (likely): as fury3 444a10, with changes
 hellbender 486180 loadFogTable (likely): as fury3 444c10, with changes
 hellbender 4862a0 saveFogTable (sure): our source after fury3 444cb0 compiles to this code
-hellbender 4862f0 buildFadeTable (likely): as fury3 444d10, with changes
+hellbender 4862f0 createLightTable (likely): as fury3 444d10, with changes
 hellbender 486700 saveLightTable (sure): our source after fury3 444fa0 compiles to this code
 hellbender 486750 setScreenSize (sure): our source after fury3 445000 compiles to this code
 hellbender 4867b0 buildColorMap (likely): as fury3 445070, with changes
-hellbender 486bb0 setGameScreen (likely): as fury3 445310, with changes
+hellbender 486bb0 setGameMode (likely): as fury3 445310, with changes
 hellbender 486d60 resizeWindow (likely): as fury3 445330, with changes
 hellbender 486e20 drawSizedDot (sure): its message "draw320x200SizeDot"; a dot larger on larger screens
 hellbender 4871c0 drawClippedLine (sure): its code
@@ -2413,7 +2413,7 @@ hellbender 487c50 vectorToBody (sure): the same with a BODY
 hellbender 487e50 cleanDeviceName (sure): our source after fury3 449650 compiles to this code
 hellbender 487ec0 showSoundMessage (sure): our source after fury3 4496d0 compiles to this code
 hellbender 488a00 endOfInitSound (sure): our source after fury3 449e20 compiles to this code
-hellbender 488c20 fillMixBuffer (sure): our source after fury3 449e50 compiles to this code
+hellbender 488c20 fillBuffer (sure): our source after fury3 449e50 compiles to this code
 hellbender 488cc0 startWaveOut (sure): our source after fury3 449f10 compiles to this code
 hellbender 488e30 holdSound (sure): sounds wait; soundHeld
 hellbender 488e40 releaseSound (sure): sounds go on
@@ -2425,7 +2425,7 @@ hellbender 4893a0 soundTick (sure): our source after fury3 44a250 compiles to th
 hellbender 4893b0 endOfStartMusic (sure): our source after fury3 44a260 compiles to this code
 hellbender 489520 setSoundBuffers (sure): our source after fury3 44a270 compiles to this code
 hellbender 489600 allocCache (sure): memory for a size of texture
-hellbender 489810 freeTextureCache (sure): our source after fury3 42d3b0 compiles to this code
+hellbender 489810 killTexture (sure): our source after fury3 42d3b0 compiles to this code
 hellbender 489840 shrinkTexture (sure): half the size, by the mean of 4 points
 hellbender 489b60 meanColor (sure): mean colour of points
 hellbender 489c10 storeTexture (sure): puts a texture into the cache
@@ -2450,9 +2450,9 @@ hellbender 49a4e0 waitSeconds (sure): our source after fury3 4216b0 compiles to 
 hellbender 49a6f0 showIntro (sure): our source after fury3 4219b0 compiles to this code
 hellbender 49a7f0 endOfLogoFilms (sure): our source after fury3 422280 compiles to this code
 hellbender 49a810 showHelpPage (sure): our source after fury3 422310 compiles to this code
-hellbender 49a8b0 showPages (likely): as fury3 4223d0, with changes
+hellbender 49a8b0 showHelp (likely): as fury3 4223d0, with changes
 hellbender 49ac70 showInstructions (likely): as fury3 4224b0, with changes
-hellbender 49ae50 fadePicture (likely): as fury3 4224d0, with changes
+hellbender 49ae50 fadeInScreen (likely): as fury3 4224d0, with changes
 hellbender 49d220 startLightning (sure): a free place of five, its next time by chance; called with the last two numbers of the level file, "lightning=4"
 hellbender 49f660 closeMovie (sure): our source after fury3 4501f0 compiles to this code
 hellbender 49f6f0 openMovie (sure): our source after fury3 450240 compiles to this code
@@ -2658,7 +2658,7 @@ hellbender 5785f0 timerFrequency (sure): QueryPerformanceFrequency
 hellbender 578710 frameInfo (likely): used in the same places as fury3 532480
 hellbender 578b38 frameBits (likely): used in the same places as fury3 5328a8
 hellbender 578f50 helpFileName (sure): name of the help file
-hellbender 579760 winGSetDIBColorTable (likely): used in the same places as fury3 532478
+hellbender 579760 lpfnWinGSetDIBColorTable (likely): used in the same places as fury3 532478
 hellbender 57976c fullScreen (likely): used in the same places as fury3 532464
 hellbender 5799b8 saveFileName (likely): used in the same places as fury3 45ff60
 hellbender 57a668 mapY (sure): its code
@@ -2859,15 +2859,15 @@ hellbender 675c80 nextSound (likely): used in the same places as fury3 4db028
 hellbender 675c84 stateCount (likely): used in the same places as fury3 460224
 hellbender 675c90 states (likely): used in the same places as fury3 460230
 hellbender 675f90 cavernHoles (sure): findHoles: holes in the ground near the camera, for the cavern's drawing
-hellbender 675fa0 groundBoxes (sure): readGround: boxes on the ground, 18 bytes
+hellbender 675fa0 groundBoxes (sure): loadGround: boxes on the ground, 18 bytes
 hellbender 6bdfa0 groundHoles (sure): findHoles
 hellbender 6bdfa4 groundHolesSeen (sure): findHoles
-hellbender 6bdfb0 cavernSquares (sure): readGround: 12 bytes
+hellbender 6bdfb0 cavernSquares (sure): loadGround: 12 bytes
 hellbender 6edfb0 groundTypeCount (sure): its code
 hellbender 6edfb4 fogStart (sure): fogOfVertex; was wrongly groundHeights
-hellbender 6edfc0 cavernBoxes (sure): readGround: boxes in the cavern
+hellbender 6edfc0 cavernBoxes (sure): loadGround: boxes in the cavern
 hellbender 7367c0 groundTypes (sure): 20 bytes, "Unable to save ground type list"
-hellbender 73bcc0 groundSquares (sure): readGround: height, texture and shades of the squares
+hellbender 73bcc0 groundSquares (sure): loadGround: height, texture and shades of the squares
 hellbender 753cc0 cavernHolesSeen (sure): findHoles
 hellbender 753cd0 groundTextures (likely): used in the same places as fury3 4bbc70
 hellbender 759cd0 textureTypes (sure): number of the ground type to each texture
@@ -2897,7 +2897,7 @@ hellbender 781850 enemyTypeCount (likely): used in the same places as fury3 5324
 hellbender 781860 enemyModels (likely): used in the same places as fury3 514f80
 hellbender 782030 enemyList (likely): used in the same places as fury3 515370
 hellbender 7b3540 liveEnemyCount (likely): used in the same places as fury3 514f74
-furyedit 43db00 readKey (sure): the same as Fury3's: waits until a key is pressed and gives it
+furyedit 43db00 getKey (sure): the same as Fury3's: waits until a key is pressed and gives it
 furyedit 43eed0 editLine (sure): Fury3's of that name with the same arguments; here a dialog (175, "User Input Needed") does the asking
 furyedit 5922b0 podList (sure): the file level.lst, in which the File Manager lists what belongs into a .POD
 furyedit 54a270 listedLevel (sure): the level file that listLevel writes down first
@@ -2970,8 +2970,8 @@ furyedit 5bd8e0 modelResponse sure: the file model.mr of openModelResponse
 furyedit 5c06f0 logicalPalette sure: 0x300 and 256 before the 256 entries that CreatePalette gets
 furyedit 5c0af4 systemPaletteSaved sure: set once GetSystemPaletteEntries has been called, as in Fury3
 furyedit 5b8098 palette sure: what CreatePalette gives, as in Fury3
-furyedit 5b7a14 winGSetDIBColorTable sure: by its GetProcAddress
-furyedit 5b7a10 winGRecommendDIBFormat sure: by its GetProcAddress
+furyedit 5b7a14 lpfnWinGSetDIBColorTable sure: by its GetProcAddress
+furyedit 5b7a10 lpfnWinGRecommendDIBFormat sure: by its GetProcAddress
 furyedit 5c06c4 winG sure: what LoadLibrary("WING32.DLL") gives
 furyedit 5b8088 icon sure: what LoadIcon gives
 furyedit 5b7f60 busyCursor sure: LoadCursor(IDC_WAIT)
@@ -2988,7 +2988,7 @@ furyedit 5b808c savedSoundFlag sure: soundFlag when another program came in fron
 furyedit 5b7f64 savedMusicFlag sure: musicFlag when another program came in front, as in Fury3
 furyedit 5c76a8 smallFont sure: 48 bytes a letter from space on: width, then 7 rows
 furyedit 5c755c atTunnel sure: the same place in Fury3's drawFloorSquare
-furyedit 5c7410 developerStep sure: the same place in Fury3's moveShip
+furyedit 5c7410 developerStep sure: the same place in Fury3's processPlayerShip
 furyedit 5c5948 emptyModel sure: the same place in Fury3's wipe
 furyedit 5c12f0 enemySpreadHeading sure: the same place in Fury3's enemyShoots
 furyedit 5c12d8 enemySpreadPitch sure: the same place in Fury3's enemyShoots
@@ -2998,7 +2998,7 @@ furyedit 523220 levelStages sure: the same place in Fury3's showLoadingLevel
 furyedit 50e3c0 modName sure: the same place in Fury3's loadMod
 furyedit 5c6944 modVoices sure: the same place in Fury3's loadMod
 furyedit 5c5838 modelCommands sure: the same place in Fury3's drawModel
-furyedit 5c6874 netFlag sure: the same place in Fury3's readGround
+furyedit 5c6874 netFlag sure: the same place in Fury3's loadGround
 furyedit 50dfb4 orderStart sure: the same place in Fury3's loadMod
 furyedit 505f1c patternCount sure: the same place in Fury3's loadMod
 furyedit 50dfb0 patternsOffset sure: the same place in Fury3's loadMod
@@ -3013,9 +3013,9 @@ furyedit 5c6868 fdivScale sure: 256
 furyedit 5c686c fdivB sure: 3145727
 furyedit 5c5980 planetNames sure: "Terran", "L24-D", ... in showLoadingLevel
 furyedit 5c0af8 systemPalette sure: Windows' own colors as a LOGPALETTE, filled by GetSystemPaletteEntries
-furyedit 5c8c98 playerNumber sure: the same place in Fury3's addShot
+furyedit 5c8c98 playerNumber sure: the same place in Fury3's newLaser
 furyedit 4253e0 newLevel sure: does the menu item "New Level..."; not newGame, which pair.py took it for (the place is the same, the code is not)
-furyedit 43ec80 sendShot sure: empty; addShot calls it, as in Fury3
+furyedit 43ec80 sendLaserFire sure: empty; newLaser calls it, as in Fury3
 furyedit 43eca0 sendExplosion sure: empty; hitShip calls it, as in Fury3
 furyedit 43ecc0 drawPlayerBlips sure: empty; drawRadarBlips calls it, as in Fury3
 furyedit 5930c0 explosionPictures likely: two of 32 bytes, pointer, int and name, by the room and the names' places; Terminal Velocity's GROUNDTEXTURE begins like that
@@ -3086,7 +3086,7 @@ hellbender 4390e0 resetWindow (sure): its code
 hellbender 44b9e0 replayMusic (sure): its code: calls startMusic when the CD track is over (MM_MCINOTIFY)
 hellbender 45ba90 playStartFilm (sure): its code
 hellbender 46f3d0 brightened (sure): its code: the color with the three brightnesses
-hellbender 46f750 soundThread (sure): as fury3 409b90: feeds the sound every 50 ms until the program ends
+hellbender 46f750 musicThread (sure): as fury3 409b90: feeds the sound every 50 ms until the program ends
 hellbender 46f9a0 setDisplay (sure): its code
 hellbender 46fdb0 deleteFrame (sure): its code
 hellbender 46ff10 showCursorAgain (sure): its code
@@ -3305,13 +3305,13 @@ hellbender 578600 netAddress (sure): the dialogs show it
 hellbender 578704 viewWidth (sure): its code
 hellbender 578714 unusedSetting1 (likely): set to 0 with the resolution, never read otherwise but as a width and height for Smacker
 hellbender 578718 unusedSetting2 (likely): set to 0 with the resolution, never read otherwise but as a width and height for Smacker
-hellbender 578b3c winGCreateDC (sure): GetProcAddress gets this name
+hellbender 578b3c lpfnWinGCreateDC (sure): GetProcAddress gets this name
 hellbender 578f40 arrowCursor (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
 hellbender 578f48 newDownKey (sure): the Controls page's copy of the key
-hellbender 579050 winGRecommendDIBFormat (sure): GetProcAddress gets this name
+hellbender 579050 lpfnWinGRecommendDIBFormat (sure): GetProcAddress gets this name
 hellbender 579660 previousDirectory (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
 hellbender 579764 mainWindow (sure): its code
-hellbender 579778 winGCreateBitmap (sure): GetProcAddress gets this name
+hellbender 579778 lpfnWinGCreateBitmap (sure): GetProcAddress gets this name
 hellbender 579780 viewHeight (sure): its code
 hellbender 579888 resumeFileName (sure): what GetVersionEx, GetModuleFileName or LoadCursor give
 hellbender 579988 newRollRightKey (sure): the Controls page's copy of the key
@@ -3323,11 +3323,11 @@ hellbender 579fc0 instance (sure): what GetVersionEx, GetModuleFileName or LoadC
 hellbender 579fc4 newRightKey (sure): the Controls page's copy of the key
 hellbender 57a400 filmBits (sure): its code
 hellbender 57a404 hadSound (sure): musicFlag or soundFlag as it was before the pause
-hellbender 57a408 winGStretchBlt (sure): GetProcAddress gets this name
+hellbender 57a408 lpfnWinGStretchBlt (sure): GetProcAddress gets this name
 hellbender 57a40c newRollLeftKey (sure): the Controls page's copy of the key
 hellbender 57a414 newThrottleUpKey (sure): the Controls page's copy of the key
 hellbender 57a418 answerGiven (sure): the Controls page: the chosen line and its texts
-hellbender 57a428 winGBitBlt (sure): GetProcAddress gets this name
+hellbender 57a428 lpfnWinGBitBlt (sure): GetProcAddress gets this name
 hellbender 57a42c musicWasStarted (sure): musicFlag or soundFlag as it was before the pause
 hellbender 57a53c newLeftKey (sure): the Controls page's copy of the key
 hellbender 57a540 newWeaponKey (sure): the Controls page's copy of the key

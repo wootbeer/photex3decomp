@@ -9,8 +9,9 @@ jumps says to about 1 in 100 where its original name must have its hash. A wrong
 
 The model: every function's hash is equally likely anywhere, and SHARE of our names are right. From the order of all the
 functions together follow the chance that each name is the original's, and the places where it can be. SHARE is the one that
-explains the order best (exp(98) times better than none; with the names shuffled, none is best). The chances were tested on
-made-up tables. A list of tried names proves nothing: one in 100 fits by chance.
+explains the order best (with the names shuffled, none is best). The chances were tested on made-up tables. 72 of our first
+792 names were right. About 200 of today's were chosen because they fit, out of about 30 tries each, so for these the test here says too much:
+decomp/names.new has the chances from the test that counts all tries. One in 100 names fits by chance.
 """
 import collections
 import glob
@@ -23,7 +24,7 @@ import linkwin  # noqa: E402
 import matchwin  # noqa: E402
 import photex  # noqa: E402
 
-PLACES, SHARE, RUNS = 1041, 0.09, 5
+PLACES, SHARE, RUNS = 1041, 0.33, 5
 
 
 def bucket(symbol):

@@ -15,8 +15,8 @@ int drawCloudFace();
 void drawObject();
 void sortObjects();
 void freeStars();
-void drawCloudsAbove();
-void drawObjectsAbove();
+void drawSkyTexture();
+void drawSkyObjects();
 
 int skyHeight = 0x800000, cloudThickness = 0x20000;
 struct { int kind, id; char name[16]; } skyTexture;
@@ -83,7 +83,7 @@ void loadSky(char *name, char *palette)
 
 void fillSky(void)
 {
-    fillWindow(-1);
+    clearWindow(-1);
 }
 
 /* A sky of one colour, and the ground under it */
@@ -214,7 +214,7 @@ void drawStars(void)
     int vz;
     VEC *p;
 
-    fillWindow(0);
+    clearWindow(0);
     viewX = 0;
     viewY = 0;
     viewZ = 0;
@@ -454,13 +454,13 @@ void loadCeilingTexture(char *name)
     setTex(&skyTexture);
 }
 
-void drawCloudsAbove(void)
+void drawSkyTexture(void)
 {
     FACE face;
     CAMERA camera;
     VEC p;
 
-    fillWindow(-1);
+    clearWindow(-1);
     camera.at.x = 0;
     camera.at.y = skyHeight;
     camera.at.z = 0;
@@ -511,14 +511,14 @@ void drawSky(void)
         if (hasSky) {
             if (skyHeight - cloudThickness > eyeY) {
                 if (skyTextureFlag)
-                    drawCloudsAbove();
+                    drawSkyTexture();
                 else
                     drawPlainSky();
             } else if (skyHeight + cloudThickness < eyeY) {
                 drawCloudsBelow();
-                drawObjectsAbove();
+                drawSkyObjects();
             } else
-                fillWindow(-1);
+                clearWindow(-1);
         } else
             drawStars();
     }
@@ -534,16 +534,16 @@ void drawSkyAt(void)
     }
     if (eyeY < skyHeight) {
         if (skyTextureFlag)
-            drawCloudsAbove();
+            drawSkyTexture();
         else
             drawPlainSky();
     } else {
         drawCloudsBelow();
-        drawObjectsAbove();
+        drawSkyObjects();
     }
 }
 
-void drawObjectsAbove(void)
+void drawSkyObjects(void)
 {
     int i;
 

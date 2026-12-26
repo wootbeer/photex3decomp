@@ -28,7 +28,7 @@ void stopTimer(void)
 }
 
 /* The time in 65536ths of an 18th of a second, as the PC's timer counts it */
-int readTimer(void)
+int getTime(void)
 {
     if (plainTimer)
         return timeGetTime() * (18 * 65.536);
@@ -43,7 +43,7 @@ int clearKeyBuffer(void)
     return 0;
 }
 
-char readKey(void)
+char getKey(void)
 {
     int key;
 
@@ -66,7 +66,7 @@ int keyWaiting(void)
     return keysIn != keysOut;
 }
 
-unsigned char readScanCode(void)
+unsigned char getKeyScan(void)
 {
     return scanCode;
 }

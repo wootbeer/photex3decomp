@@ -13,7 +13,7 @@ void initMouse(void)
 {
 }
 
-void freeMouse(void)
+void killMouse(void)
 {
 }
 
@@ -21,7 +21,7 @@ void readMouse(void)
 {
 }
 
-void drawMouseCross(void)
+void displayMouse(void)
 {
 }
 
@@ -29,7 +29,7 @@ void clearMouseButtons(void)
 {
 }
 
-void moveMouse(int x, int y)
+void setMousePosition(int x, int y)
 {
 }
 

@@ -19,7 +19,7 @@ void registerState(void *data, int size)
 }
 
 /* Everything that a saved game keeps */
-void initStates(void)
+void initSaveGame(void)
 {
     stateCount = 0;
     registerState(enemyList, 202000);
@@ -93,7 +93,7 @@ void initStates(void)
     registerState(&D_505394, 4);
 }
 
-void freeStates(void)
+void killSaveGame(void)
 {
 }
 
@@ -113,7 +113,7 @@ void saveGroundHeights(HANDLE f)
             WriteFile(f, &cavernSquares[j][i].ceiling, 2, &n, 0);
 }
 
-int writeStates(HANDLE f)
+int saveGameState(HANDLE f)
 {
     int i, n;
 
@@ -127,7 +127,7 @@ int writeStates(HANDLE f)
     return 1;
 }
 
-void readStates(FILE *f)
+void restoreGameState(FILE *f)
 {
     int i, failed;
 
@@ -153,7 +153,7 @@ int writeSave(char *name, SAVE s)
     f = CreateFile(name, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f == INVALID_HANDLE_VALUE) {
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         MessageBox(window, "Unable to save game.  Filename may not be specified, or disk may be write protected!",
             programName, MB_ICONEXCLAMATION);
         return 0;
@@ -165,11 +165,11 @@ int writeSave(char *name, SAVE s)
     s.kind = levelPlanets[levelNumber];
     s.next = levelStages[levelNumber];
     WriteFile(f, &s, sizeof s, &n, 0);
-    if (!writeStates(f)) {
+    if (!saveGameState(f)) {
         CloseHandle(f);
         remove(name);
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         MessageBox(window, "Unable to write file.  Disk may be full.", programName, MB_ICONEXCLAMATION);
         return 0;
     }

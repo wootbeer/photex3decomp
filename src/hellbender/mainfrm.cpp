@@ -5,10 +5,10 @@
 extern "C" {
 extern int windowsVersion, movieOpen, fullScreen, appActive, titleShown, frameTime, briefing, musicStarted;
 extern int musicWasStarted, hadSound, hadMusic;
-int openWaveOut(void);
-void closeWaveOut(void);
-void showMessage(char *text, int time);
-void toggleFullScreen(void);
+int openSoundDevice(void);
+void closeSoundDevice(void);
+void displayMessage(char *text, int time);
+void toggleFullScreenMode(void);
 int playMovie(HWND window, int resume);
 void showCursorAgain(void);
 void replayMusic(void);
@@ -97,7 +97,7 @@ void CMainFrame::OnActivateApp(BOOL active, HTASK task)
         if (movieOpen)
             closeMovie(window);
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         filledScreen = fillsScreen;
         if (appActive) {
             if (levelRunning && frameTime && !inNetGame) {
@@ -109,7 +109,7 @@ void CMainFrame::OnActivateApp(BOOL active, HTASK task)
                 stopMusic();
                 hadSound = soundFlag;
                 hadMusic = musicFlag;
-                closeWaveOut();
+                closeSoundDevice();
             }
         }
         appActive = 0;
@@ -117,13 +117,13 @@ void CMainFrame::OnActivateApp(BOOL active, HTASK task)
     } else {
         if (keys[25]) {
             keys[25] = 0;
-            showMessage(0, 65536);
+            displayMessage(0, 65536);
         }
         if (!appActive) {
             if (!movieOpen) {
                 soundFlag = hadSound;
                 musicFlag = hadMusic;
-                openWaveOut();
+                openSoundDevice();
                 if (musicWasStarted)
                     startMusic();
             } else
@@ -581,7 +581,7 @@ void CMainFrame::OnHelp()
 {
     if (!movieOpen) {
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         theGame->WinHelp(0, HELP_FINDER);
     }
 }

@@ -3,7 +3,7 @@
 /* declared by address */
 void drawText();
 void emptyTool();
-int readTimer();
+int getTime();
 void clearMouseButtons();
 
 extern char keys[128];
@@ -17,8 +17,8 @@ void waitNoKey(void)
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
-    time = readTimer() >> 16;
-    while (time == readTimer() >> 16)
+    time = getTime() >> 16;
+    while (time == getTime() >> 16)
         clearKeyBuffer();
     clearKeyBuffer();
     clearMouseButtons();
@@ -42,7 +42,7 @@ void showTextFile(char *name)
             y += 8;
             if (y > screenHeight - 8) {
                 flipFrame();
-                readKey();
+                getKey();
                 waitNoKey();
                 clearFrame();
                 y = 0;
@@ -50,7 +50,7 @@ void showTextFile(char *name)
         }
         fclose(f);
         flipFrame();
-        readKey();
+        getKey();
     }
     waitNoKey();
 }
@@ -68,7 +68,7 @@ void editLine(char *s, int max, int x, int y, char *question)
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
-        c = (unsigned char)readKey();
+        c = (unsigned char)getKey();
         if (c == 13)
             break;
         if (c == 27) {

@@ -285,7 +285,7 @@ BOOL CTRIApp::InitInstance()
     else
         windowsVersion = (i & 255) << 8;
     readProductId();
-    mountPods();
+    initPod();
     if (preferredDisplay > 2)
         preferredDisplay = 1;
     showBusy();
@@ -467,12 +467,12 @@ int CTRIApp::setUp()
     checkedColors = 1;
     if (windowsVersion == 0x300) {
         winG = LoadLibrary("WING32.DLL");
-        winGBitBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int))GetProcAddress((HINSTANCE)winG, "WinGBitBlt");
-        winGStretchBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int, int, int))GetProcAddress((HINSTANCE)winG, "WinGStretchBlt");
-        winGCreateBitmap = GetProcAddress((HINSTANCE)winG, "WinGCreateBitmap");
-        winGRecommendDIBFormat = GetProcAddress((HINSTANCE)winG, "WinGRecommendDIBFormat");
-        winGCreateDC = GetProcAddress((HINSTANCE)winG, "WinGCreateDC");
-        winGSetDIBColorTable = GetProcAddress((HINSTANCE)winG, "WinGSetDIBColorTable");
+        lpfnWinGBitBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int))GetProcAddress((HINSTANCE)winG, "WinGBitBlt");
+        lpfnWinGStretchBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int, int, int))GetProcAddress((HINSTANCE)winG, "WinGStretchBlt");
+        lpfnWinGCreateBitmap = GetProcAddress((HINSTANCE)winG, "WinGCreateBitmap");
+        lpfnWinGRecommendDIBFormat = GetProcAddress((HINSTANCE)winG, "WinGRecommendDIBFormat");
+        lpfnWinGCreateDC = GetProcAddress((HINSTANCE)winG, "WinGCreateDC");
+        lpfnWinGSetDIBColorTable = GetProcAddress((HINSTANCE)winG, "WinGSetDIBColorTable");
     }
     if (windowsVersion >= 0x400) {
         winGFlag = 1;
@@ -483,7 +483,7 @@ int CTRIApp::setUp()
         }
     }
     if (windowsVersion >= 0x350) {
-        soundThreadHandle = ::CreateThread(0, 0, soundThread, 0, 0, &id);
+        soundThreadHandle = ::CreateThread(0, 0, musicThread, 0, 0, &id);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
         ::SetThreadPriority(m_hThread, THREAD_PRIORITY_ABOVE_NORMAL);
     }
@@ -495,7 +495,7 @@ int CTRIApp::setUp()
         usedDirect3D = useDirect3D;
     gameMain();
     openCdAudio();
-    lastTime = readTimer();
+    lastTime = getTime();
     return 1;
 }
 
@@ -693,7 +693,7 @@ void CTRIApp::setResolution(int wanted)
         break;
     }
     setScreenSize(gamePIXX, gamePIXY);
-    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     stopDrawing();
     resizeWindow();
     setViewZoom();
@@ -901,7 +901,7 @@ BOOL CTRIApp::OnIdle(LONG count)
     }
     updateTime();
     if (ready && appActive && showDemoFlag) {
-        time = readTimer();
+        time = getTime();
         if (!idleTime)
             lastTime = time - 1;
         idleTime += time - lastTime;
@@ -913,7 +913,7 @@ BOOL CTRIApp::OnIdle(LONG count)
     return TRUE;
 }
 
-void CTRIApp::drawTitle()
+void CTRIApp::loadMenuBackground()
 {
     if (!title) {
         title = new CPicture;
@@ -1007,7 +1007,7 @@ int CTRIApp::ExitInstance()
         captions = 0;
     }
     deleteTitle();
-    endProgram();
+    shutdownGame();
     deleteFrame();
     releasedKeys.release();
     ::DeleteObject(arrowCursor);
@@ -1113,7 +1113,7 @@ void CTRIApp::OnFullScreen()
             break;
         }
         setScreenSize(gamePIXX, gamePIXY);
-        setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+        setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
         stopDrawing();
         resizeWindow();
         setViewZoom();
@@ -1140,7 +1140,7 @@ void CTRIApp::OnFullScreen()
                 break;
             }
             setScreenSize(gamePIXX, gamePIXY);
-            setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+            setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
             stopDrawing();
             resizeWindow();
             setViewZoom();
@@ -1150,7 +1150,7 @@ void CTRIApp::OnFullScreen()
             setDisplay(0);
         break;
     case 2:
-        toggleFullScreen();
+        toggleFullScreenMode();
         break;
     }
 }
@@ -1206,7 +1206,7 @@ BOOL CTRIApp::PreTranslateMessage(MSG *message)
             if ((levelRunning && !attractMode && frameTime) || movieOpen)
                 return FALSE;
             if (fullScreen)
-                toggleFullScreen();
+                toggleFullScreenMode();
             break;
         }
         break;
@@ -1226,14 +1226,14 @@ BOOL CTRIApp::PreTranslateMessage(MSG *message)
         if (levelRunning && fullScreen)
             wasWindow = 1;
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
     case WM_MENUSELECT:
     case WM_MENUCHAR:
         idleTime = 0;
         if (movieOpen) {
             closeMovie(window);
             if (fullScreen)
-                setMenuScreen();
+                setMenuMode();
         }
         if (levelRunning && attractMode)
             keys[1] = 1;
@@ -1250,9 +1250,9 @@ void CTRIApp::v70()
 {
 }
 
-void CTRIApp::playFilm(char *name)
+void CTRIApp::playVideo(char *name)
 {
-    ::playFilm("", name);
+    ::playVideo("", name);
 }
 
 void CTRIApp::v94()
@@ -1288,169 +1288,169 @@ void CTRIApp::OnUpdateCheat(CCmdUI *item)
 void CTRIApp::OnCheat0()
 {
     if (levelRunning == 1)
-        checkCheats(0);
+        processCheatCodes(0);
 }
 
 void CTRIApp::OnCheat9()
 {
     if (levelRunning == 1)
-        checkCheats(9);
+        processCheatCodes(9);
 }
 
 void CTRIApp::OnCheat10()
 {
     if (levelRunning == 1)
-        checkCheats(10);
+        processCheatCodes(10);
 }
 
 void CTRIApp::OnCheat11()
 {
     if (levelRunning == 1)
-        checkCheats(11);
+        processCheatCodes(11);
 }
 
 void CTRIApp::OnCheat12()
 {
     if (levelRunning == 1)
-        checkCheats(12);
+        processCheatCodes(12);
 }
 
 void CTRIApp::OnCheat13()
 {
     if (levelRunning == 1)
-        checkCheats(13);
+        processCheatCodes(13);
 }
 
 void CTRIApp::OnCheat14()
 {
     if (levelRunning == 1)
-        checkCheats(14);
+        processCheatCodes(14);
 }
 
 void CTRIApp::OnCheat15()
 {
     if (levelRunning == 1)
-        checkCheats(15);
+        processCheatCodes(15);
 }
 
 void CTRIApp::OnCheat16()
 {
     if (levelRunning == 1)
-        checkCheats(16);
+        processCheatCodes(16);
 }
 
 void CTRIApp::OnCheat17()
 {
     if (levelRunning == 1)
-        checkCheats(17);
+        processCheatCodes(17);
 }
 
 void CTRIApp::OnCheat18()
 {
     if (levelRunning == 1)
-        checkCheats(18);
+        processCheatCodes(18);
 }
 
 void CTRIApp::OnCheat1()
 {
     if (levelRunning == 1)
-        checkCheats(1);
+        processCheatCodes(1);
 }
 
 void CTRIApp::OnCheat19()
 {
     if (levelRunning == 1)
-        checkCheats(19);
+        processCheatCodes(19);
 }
 
 void CTRIApp::OnCheat20()
 {
     if (levelRunning == 1)
-        checkCheats(20);
+        processCheatCodes(20);
 }
 
 void CTRIApp::OnCheat21()
 {
     if (levelRunning == 1)
-        checkCheats(21);
+        processCheatCodes(21);
 }
 
 void CTRIApp::OnCheat22()
 {
     if (levelRunning == 1)
-        checkCheats(22);
+        processCheatCodes(22);
 }
 
 void CTRIApp::OnCheat23()
 {
     if (levelRunning == 1)
-        checkCheats(23);
+        processCheatCodes(23);
 }
 
 void CTRIApp::OnCheat24()
 {
     if (levelRunning == 1)
-        checkCheats(24);
+        processCheatCodes(24);
 }
 
 void CTRIApp::OnCheat25()
 {
     if (levelRunning == 1)
-        checkCheats(25);
+        processCheatCodes(25);
 }
 
 void CTRIApp::OnCheat26()
 {
     if (levelRunning == 1)
-        checkCheats(26);
+        processCheatCodes(26);
 }
 
 void CTRIApp::OnCheat27()
 {
     if (levelRunning == 1)
-        checkCheats(27);
+        processCheatCodes(27);
 }
 
 void CTRIApp::OnCheat2()
 {
     if (levelRunning == 1)
-        checkCheats(2);
+        processCheatCodes(2);
 }
 
 void CTRIApp::OnCheat3()
 {
     if (levelRunning == 1)
-        checkCheats(3);
+        processCheatCodes(3);
 }
 
 void CTRIApp::OnCheat4()
 {
     if (levelRunning == 1)
-        checkCheats(4);
+        processCheatCodes(4);
 }
 
 void CTRIApp::OnCheat5()
 {
     if (levelRunning == 1)
-        checkCheats(5);
+        processCheatCodes(5);
 }
 
 void CTRIApp::OnCheat6()
 {
     if (levelRunning == 1)
-        checkCheats(6);
+        processCheatCodes(6);
 }
 
 void CTRIApp::OnCheat7()
 {
     if (levelRunning == 1)
-        checkCheats(7);
+        processCheatCodes(7);
 }
 
 void CTRIApp::OnCheat8()
 {
     if (levelRunning == 1)
-        checkCheats(8);
+        processCheatCodes(8);
 }
 
 void CTRIApp::dumpViewSize()
@@ -1598,7 +1598,7 @@ void CTRIApp::sizeWindow()
         break;
     }
     setScreenSize(gamePIXX, gamePIXY);
-    setWindow(0, 0, gamePIXX - 1, gamePIXY - 1);
+    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     stopDrawing();
     resizeWindow();
     setViewZoom();
@@ -1882,7 +1882,7 @@ CWnd *CTRIApp::getMainWindow()
 void CTRIApp::start()
 {
     if (m_pMainWnd) {
-        drawTitle();
+        loadMenuBackground();
         playTitleMusic();
         sizeWindow();
         OnFullScreen();

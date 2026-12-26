@@ -16,11 +16,11 @@ void initMatrix(void)
     }
 }
 
-void freeMatrix(void)
+void killMatrix(void)
 {
 }
 
-int fixSin(int angle)
+int sine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
     int a = sinTable[i], b = sinTable[i + 1];
@@ -28,7 +28,7 @@ int fixSin(int angle)
     return a + (b - a) * f / 256;
 }
 
-int fixCos(int angle)
+int cosine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
     int a = cosTable[i], b = cosTable[i + 1];
@@ -39,9 +39,9 @@ int fixCos(int angle)
 /* The matrix of the camera's angles, with the screen's proportions */
 void setCameraMatrix(int pitch, int bank, int heading)
 {
-    int sinP = fixSin(pitch), cosP = fixCos(pitch);
-    int sinB = fixSin(bank), cosB = fixCos(bank);
-    int sinH = fixSin(heading), cosH = fixCos(heading);
+    int sinP = sine(pitch), cosP = cosine(pitch);
+    int sinB = sine(bank), cosB = cosine(bank);
+    int sinH = sine(heading), cosH = cosine(heading);
     int r;
 
     m00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
@@ -172,12 +172,12 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
     x = viewX - atX;
     y = viewY - atY;
     z = viewZ - atZ;
-    sinP = fixSin(pitch);
-    cosP = fixCos(pitch);
-    sinB = fixSin(bank);
-    cosB = fixCos(bank);
-    sinH = fixSin(heading);
-    cosH = fixCos(heading);
+    sinP = sine(pitch);
+    cosP = cosine(pitch);
+    sinB = sine(bank);
+    cosB = cosine(bank);
+    sinH = sine(heading);
+    cosH = cosine(heading);
     r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     r02 = fixMul(sinH, cosP);
@@ -276,7 +276,7 @@ int fixSqrt(int n)
     return r;
 }
 
-VEC unitVector(VEC *p)
+VEC normalizeVector(VEC *p)
 {
     VEC v;
     int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
@@ -328,12 +328,12 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     z = viewZ;
     heading = atan2(dirX, dirZ) / 3.1415926535 * 32768.0;
     pitch = -atan2(dirY, dirZ) / 3.1415926535 * 32768.0;
-    sinP = fixSin(pitch);
-    cosP = fixCos(pitch);
-    sinB = fixSin(0);
-    cosB = fixCos(0);
-    sinH = fixSin(heading);
-    cosH = fixCos(heading);
+    sinP = sine(pitch);
+    cosP = cosine(pitch);
+    sinB = sine(0);
+    cosB = cosine(0);
+    sinH = sine(heading);
+    cosH = cosine(heading);
     r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     r02 = fixMul(sinH, cosP);

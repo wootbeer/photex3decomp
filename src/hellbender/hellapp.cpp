@@ -14,7 +14,7 @@ void newGame(void);
 void playNetGame(void);
 void playLevel(char *name);
 void loadDemo(char *name);
-void playMissionFilms(void);
+void playLevelMovie(void);
 void playStartFilm(void);
 void sendToAll(void *message);
 int joinLobby(void);
@@ -116,7 +116,7 @@ void CHellbenderApp::playMenu()
     document->clearName();
     newGame();
     if (!quitFlag) {
-        drawTitle();
+        loadMenuBackground();
         playTitleMusic();
         waiting = 1;
         resetIdleTime();
@@ -196,7 +196,7 @@ void CHellbenderApp::playNetGame()
     resetIdleTime();
     inNetGame = 0;
     if (!quitFlag) {
-        drawTitle();
+        loadMenuBackground();
         playTitleMusic();
         waiting = 1;
         resetIdleTime();
@@ -263,7 +263,7 @@ void CHellbenderApp::playNet(int terms)
     ::playNetGame();
     if (!quitFlag)
         dialog.DoModal();
-    theGame->drawTitle();
+    theGame->loadMenuBackground();
 }
 
 int CHellbenderApp::askHosted()
@@ -336,7 +336,7 @@ void CHellbenderApp::start()
             showFrame();
         }
         if (answer != 2) {
-            drawTitle();
+            loadMenuBackground();
             playTitleMusic();
         }
     }
@@ -437,7 +437,7 @@ void CHellbenderApp::OnUpdateChaseFar(CCmdUI *item)
 
 void CHellbenderApp::showMissionFilm()
 {
-    playMissionFilms();
+    playLevelMovie();
     playStartFilm();
     redrawCockpit();
     startMusic();
@@ -468,7 +468,7 @@ void CHellbenderApp::playFirstDemo(int number)
     waitNoKey();
     attractMode = 0;
     demoDelay = 60 * 65536;
-    drawTitle();
+    loadMenuBackground();
     playTitleMusic();
     waiting = 1;
     resetIdleTime();
@@ -477,7 +477,7 @@ void CHellbenderApp::playFirstDemo(int number)
 void CHellbenderApp::resetIdleTime()
 {
     idleTime = 0;
-    lastTime = readTimer();
+    lastTime = getTime();
 }
 
 void CHellbenderApp::v96()

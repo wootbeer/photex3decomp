@@ -121,8 +121,8 @@ L4a000c:
         pop     esi
         ret
 
-        public  clearDepthBuffer
-clearDepthBuffer:
+        public  clearZbuffer
+clearZbuffer:
         push    esi
         push    edi
         pushad
@@ -184,8 +184,8 @@ L4a00b1:
         pop     esi
         ret
 
-        public  fillWindow
-fillWindow proc    uses esi edi, color:dword
+        public  clearWindow
+clearWindow proc    uses esi edi, color:dword
         cmp     dword ptr direct3DActive, 0
         je      short L4a00f5
         push    dword ptr color
@@ -235,7 +235,7 @@ L4a0151:
         jbe     short L4a0126
         popad
         ret
-fillWindow endp
+clearWindow endp
 
         public  clearDepthRectangle
 clearDepthRectangle proc    uses esi edi, left:dword, right:dword, top:dword, bottom:dword

@@ -25,6 +25,7 @@ import matchwin  # noqa: E402
 import pe  # noqa: E402
 import photex  # noqa: E402
 import res  # noqa: E402
+import winsort  # noqa: E402
 
 # comdlg32 before winmm: that is the order in the program's import table
 LIBRARIES = 'kernel32 user32 gdi32 winspool comdlg32 advapi32 shell32 winmm'.split()
@@ -42,7 +43,10 @@ def tool(work, name, *args):
         env.update(WINEDEBUG='-all', WINEPATH=vc + '\\BIN')
         run = ['wine']
     env.update(INCLUDE=vc + '\\INCLUDE', LIB=vc + '\\LIB')
-    r = subprocess.run(run + [os.path.join(vc_dir, 'BIN', name + '.EXE'), *args], cwd=work, env=env,
+    path = os.path.join(vc_dir, 'BIN', name + '.EXE')
+    if os.path.exists(os.path.join(work, name + '.EXE')):
+        path = './%s.EXE' % name
+    r = subprocess.run(run + [path, *args], cwd=work, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
     return r.stdout.decode('latin1')
 
@@ -272,6 +276,8 @@ def main():
         with open(work + '/LINK.RSP', 'w') as f:
             f.write('\n'.join([n + '.obj' for n in order] + ['MORE.OBJ', 'FURY3.RES'] + ['/nologo', '/subsystem:windows', '/incremental:yes',
                                                               '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
+        if os.name != 'nt':
+            winsort.prepare(work, os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22'))), tool)
         said = tool(work, 'LINK', '@LINK.RSP')
         if not os.path.exists(work + '/OURS.EXE'):
             sys.exit(said)
@@ -366,6 +372,8 @@ def link_editor(verbose, keep):
         with open(work + '/LINK.RSP', 'w') as f:
             f.write('\n'.join([n + '.obj' for n in order] + ['EDITOR.RES', '/nologo', '/subsystem:windows', '/incremental:no',
                                                              '/map:OURS.MAP', '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
+        if os.name != 'nt':
+            winsort.prepare(work, os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22'))), tool)
         said = tool(work, 'LINK', '@LINK.RSP')
         # what Fury3's functions call that the editor lacks: only for functions that the linker leaves out itself
         lacking = sorted(set(re.findall(r'unresolved external symbol "_(\w+)"', said)))

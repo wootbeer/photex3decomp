@@ -20,7 +20,7 @@ char *powerUpNames[31] = {
     "Super Weapon Piece 6", "Super Weapon Piece 7", "Super Weapon Piece 8"
 };
 
-void initPowerUps(void)
+void initPowerUp(void)
 {
     int i;
 
@@ -29,7 +29,7 @@ void initPowerUps(void)
     resetWeapons(1);
 }
 
-void freePowerUps(void)
+void killPowerUp(void)
 {
     int i;
 
@@ -39,7 +39,7 @@ void freePowerUps(void)
     }
 }
 
-void readPowerUps(char *name)
+void loadPowerUp(char *name)
 {
     int i;
     BOX b;
@@ -50,7 +50,7 @@ void readPowerUps(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = measureModel(powerUpModels[powerUps[i].kind]);
+        b = computeModelSize(powerUpModels[powerUps[i].kind]);
         powerUps[i].size = b.size;
         if (inTunnel != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + heightBelow(powerUps[i].at.z, powerUps[i].at.x, powerUps[i].at.y);
@@ -58,7 +58,7 @@ void readPowerUps(char *name)
     fclose(f);
 }
 
-void writePowerUps(char *name)
+void savePowerUp(char *name)
 {
     int i;
     FILE *f = openFile("data", name, "wt");
@@ -122,7 +122,7 @@ int takePowerUp(POWERUP *p)
         sayPhrase(19, 0);
         break;
     case 7:
-        showMessage("Cloaking Device", 65536);
+        displayMessage("Cloaking Device", 65536);
         break;
     case 9:
         weapons[27].ammo++;
@@ -130,8 +130,8 @@ int takePowerUp(POWERUP *p)
         break;
     case 10:
         weapons[22].ammo = 65535;
-        showMessage("Afterburner Fuel", 65536);
-        playSound("power-1.wav");
+        displayMessage("Afterburner Fuel", 65536);
+        playSFX("power-1.wav");
         break;
     case 11:
         if (shield >= 65530) {
@@ -190,8 +190,8 @@ int takePowerUp(POWERUP *p)
             sayPhrase(75, 0);
         } else
             sayPhrase(74, 0);
-        showMessage("50% Damage Repair", 65536);
-        playSound("power-1.wav");
+        displayMessage("50% Damage Repair", 65536);
+        playSFX("power-1.wav");
         break;
     case 18:
         if (shield > 60000) {
@@ -207,7 +207,7 @@ int takePowerUp(POWERUP *p)
             return 0;
         }
         if (energy < 65536) {
-            showMessage("25% Energy Boost", 65536);
+            displayMessage("25% Energy Boost", 65536);
             sayPhrase(72, 0);
         }
         addEnergy(0x4000);
@@ -218,7 +218,7 @@ int takePowerUp(POWERUP *p)
             return 0;
         }
         if (energy < 0x8000) {
-            showMessage("50% Energy Boost", 65536);
+            displayMessage("50% Energy Boost", 65536);
             sayPhrase(72, 0);
         }
         addEnergy(0x8000);
@@ -281,7 +281,7 @@ int takePowerUp(POWERUP *p)
 }
 
 /* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
-void processPowerup(void)
+void processPowerUp(void)
 {
     BODY place;
     VEC at;
@@ -300,7 +300,7 @@ void processPowerup(void)
             place.at.x = p->at.x;
             place.at.y = p->at.y;
             place.at.z = p->at.z;
-            addPuff(&place, p->size);
+            newSmoke(&place, p->size);
         }
         if (!briefing && abs((p->at.x << 6) - (ship.at.x << 6) >> 6) < p->size
             && abs((p->at.y << 6) - (ship.at.y << 6) >> 6) < p->size
@@ -363,7 +363,7 @@ void resetWeapons(int all)
     }
 }
 
-void dropPowerUp(VEC *at, int kind)
+void createPowerUp(VEC *at, int kind)
 {
     BOX b;
     int low, high;
@@ -375,7 +375,7 @@ void dropPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].kind = kind;
         if (powerUps[powerUpCount].at.y > skyHeight * 2)
             powerUps[powerUpCount].at.y = skyHeight * 2;
-        b = measureModel(powerUpModels[kind]);
+        b = computeModelSize(powerUpModels[kind]);
         powerUps[powerUpCount].size = b.size;
         low = b.size * 2 + heightBelow(at->z, at->x, at->y);
         if (at->y < low)
@@ -439,7 +439,7 @@ void giveWeapon(int kind)
         superWeaponPieces = 255;
         weapons[30].ammo = -1;
         currentWeapon = 30;
-        playSound("power-1.wav");
+        playSFX("power-1.wav");
         break;
     }
 }

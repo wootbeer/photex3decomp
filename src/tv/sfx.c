@@ -5,11 +5,11 @@ int nextSound;
 /* declared by address */
 extern VOICE voices[12];
 int setPlace();
-void freeSound();
+void freeSample();
 
 typedef struct { int command; VEC at; } CAMERA;
 
-int findSound(char *name)
+int findSample(char *name)
 {
     int i;
 
@@ -20,7 +20,7 @@ int findSound(char *name)
 }
 
 /* The number of a sound, loaded if it is not there yet. The last eight are kept */
-int loadSound(char *name)
+int loadSample(char *name)
 {
     int n;
     struct { char wave[8]; int size; } head;
@@ -29,7 +29,7 @@ int loadSound(char *name)
     struct { short tag, channels; int rate, bytes; short align, bits, extra; char more[10]; } format;
     FILE *f;
 
-    n = findSound(name);
+    n = findSample(name);
     if (n != -1)
         return n;
     f = openFile("sound", name, "rb");
@@ -45,7 +45,7 @@ int loadSound(char *name)
     fread(&data, 1, 8, f);
     n = nextSound;
     if (sounds[n].data) {
-        freeSound(sounds[n].data);
+        freeSample(sounds[n].data);
         sounds[n].data = 0;
     }
     strcpy(sounds[n].name, name);
@@ -53,7 +53,7 @@ int loadSound(char *name)
     if (!sounds[n].data) {
         for (i = 0; i < 8; i++)
             if (sounds[i].data) {
-                freeSound(sounds[i].data);
+                freeSample(sounds[i].data);
                 sounds[i].data = 0;
             }
         sounds[n].data = malloc(data.size);
@@ -70,29 +70,29 @@ int loadSound(char *name)
     return n;
 }
 
-void resetSfx(void)
+void initSFX(void)
 {
     nextSound = 0;
 }
 
-void freeSounds(void)
+void killSFX(void)
 {
     int i;
 
     for (i = 0; i < 8; i++) {
         if (sounds[i].data)
-            freeSound(sounds[i].data);
+            freeSample(sounds[i].data);
         sounds[i].data = 0;
     }
 }
 
 /* A sound that comes from nowhere */
-void playSound(char *name)
+void playSFX(char *name)
 {
     int n;
 
     if (soundFlag) {
-        n = loadSound(name);
+        n = loadSample(name);
         if (n != -1) {
             voices[11].used = sounds[n].data;
             voices[11].at = 0;
@@ -108,7 +108,7 @@ void playSound(char *name)
     }
 }
 
-void freeSound(void *data)
+void freeSample(void *data)
 {
     int i;
 
@@ -119,7 +119,7 @@ void freeSound(void *data)
 }
 
 /* Plays a sound that comes from a place, on one of four channels: louder left or right, in front or behind */
-int playSoundAt(char *name, int channel, VEC *at)
+int playSFXPan(char *name, int channel, VEC *at)
 {
     CAMERA c;
     VEC v;
@@ -140,7 +140,7 @@ int playSoundAt(char *name, int channel, VEC *at)
         fatalError("Bad SFX channel");
     if (!soundFlag)
         return -1;
-    n = loadSound(name);
+    n = loadSample(name);
     if (n == -1)
         return -1;
     voice = channel + 8;
@@ -196,7 +196,7 @@ int playSoundAt(char *name, int channel, VEC *at)
     return voice;
 }
 
-void loopSound(void *data, int size, int rate)
+void playSFXRepeat(void *data, int size, int rate)
 {
     int volume, i;
 

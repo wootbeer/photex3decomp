@@ -562,8 +562,8 @@ int makeDevice(void)
         if (textureSize > 32) {
             textureSize = 32;
             textureResolution = 0;
-            freeTextureCache();
-            allocTextureCache();
+            killTexture();
+            initTexture();
             if (!makeTextures3D())
                 return 0;
         } else

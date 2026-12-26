@@ -10,7 +10,7 @@ void soundDebugMenu();
 void startMusic();
 int mixSound();
 void stopVoices();
-void fillMixBuffer();
+void fillBuffer();
 void testSamples();
 void waitNoKey();
 void restartSound();
@@ -267,7 +267,7 @@ void freeSoundDriver(void)
 }
 
 /* Fills a buffer with the music, row after row */
-void fillMixBuffer(char *to)
+void fillBuffer(char *to)
 {
     int n, room, done = 0;
 
@@ -295,8 +295,8 @@ void feedBackfill(void)
         playModRow();
         mixBufferFilled = 0;
         mixPosition = 0;
-        fillMixBuffer(soundBuffer);
-        fillMixBuffer(soundBuffer + soundBufferHalf);
+        fillBuffer(soundBuffer);
+        fillBuffer(soundBuffer + soundBufferHalf);
         digpakSound->at = 0;
         digpakSound->size = soundBufferHalf * 2;
         soundPhase = 1;
@@ -306,7 +306,7 @@ void feedBackfill(void)
         break;
     case 1:
         if (reportDmac() < soundBufferHalf) {
-            fillMixBuffer(soundBuffer);
+            fillBuffer(soundBuffer);
             digpakSound->at = 0;
             massageAudio((int)digpakSound);
             postAudioPending((int)digpakSound);
@@ -315,7 +315,7 @@ void feedBackfill(void)
         break;
     case 2:
         if (reportDmac() > soundBufferHalf) {
-            fillMixBuffer(soundBuffer + soundBufferHalf);
+            fillBuffer(soundBuffer + soundBufferHalf);
             digpakSound->at = soundBufferHalf;
             massageAudio((int)digpakSound);
             postAudioPending((int)digpakSound);
@@ -333,7 +333,7 @@ void feedPolled(void)
         playModRow();
         mixBufferFilled = 0;
         mixPosition = 0;
-        fillMixBuffer(soundBuffer);
+        fillBuffer(soundBuffer);
         digpakSound->at = 0;
         digpakSound->size = soundBufferHalf;
         soundPhase = 2;
@@ -342,7 +342,7 @@ void feedPolled(void)
         break;
     case 1:
         if (audioPendingStatus() != 2) {
-            fillMixBuffer(soundBuffer);
+            fillBuffer(soundBuffer);
             digpakSound->at = 0;
             massageAudio((int)digpakSound);
             postAudioPending((int)digpakSound);
@@ -351,7 +351,7 @@ void feedPolled(void)
         break;
     case 2:
         if (audioPendingStatus() != 2) {
-            fillMixBuffer(soundBuffer + soundBufferHalf);
+            fillBuffer(soundBuffer + soundBufferHalf);
             digpakSound->at = soundBufferHalf;
             massageAudio((int)digpakSound);
             postAudioPending((int)digpakSound);

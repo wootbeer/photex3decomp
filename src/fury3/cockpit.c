@@ -231,8 +231,8 @@ void drawNavCode(void)
         drawTextCentered(goalCode, 82, 2, 111);
         sprintf(s, "%d", goalDistance);
         drawTextCentered(s, 223, 2, 39);
-        x = sectorX(ship.at.x);
-        z = sectorX(ship.at.z);
+        x = computeGridX(ship.at.x);
+        z = computeGridX(ship.at.z);
         if (inTunnel != 1 && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else

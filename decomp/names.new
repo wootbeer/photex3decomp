@@ -1,0 +1,274 @@
+# Names for Fury3 that fit its evidence better than ours: old new why.
+# "jumps": how likely the new name is the original's, by the place of the function in the table of jumps, which is sorted by a hash of the
+# names (docs/FURY3.md, "The original's names"). With the table shuffled the same test finds 0 to 1 names over 70%.
+# Applied in src/fury3 and decomp/fury3. pairs.txt, names.txt, the editor's and Hellbender's symbols.txt still have the old ones.
+aboutDialog dialogAbout jumps 98%
+aboutTerminalRealityDialog dialogTerminalReality jumps 98%
+addFlashes processSpark jumps 90%
+addJumpPoint createJumpPointModel jumps 73%
+addObject addObjectToWorld jumps 71%
+addPart newFlyingPart jumps 84%
+addPuff newSmoke jumps 93%
+addPuffs processSmoke jumps 84%
+addShipShadow drawShipShadow jumps 95%
+addShot newLaser jumps 89%
+advancedSoundDialog dialogSoundAdvanced jumps 98%
+allocGround initGround jumps 55%, and the other names like it
+allocSoundBuffers openSoundBuffers jumps 80%
+allocTextureCache initTexture jumps 94%
+animateTexture setAnimatedTexture jumps 87%
+askWordsOfWisdom getWordsOfWisdom jumps 81%
+beginBusy waitCursor jumps 99%
+bouncePart bounceFlyingPart jumps 78%
+buildFadeTable createLightTable jumps 84%
+buildFogTable createFogTable jumps 56%, and the other names like it
+calibrateJoystick joystickCalibrate jumps 95%
+callFreeEnemyModels killEnemy jumps 96%
+centerJoystickDialog dialogCalibrateCenter jumps 98%
+changeKeyDialog dialogChangeKeySetting jumps 63%, and the other names like it
+checkCheats processCheatCodes jumps 92%
+checkGoal processNav jumps 76%
+checkTunnels checkTunnelStuff jumps 76%
+clearDepthBuffer clearZbuffer jumps 70%, and the other names like it
+clipFace clipPoly jumps 79%
+closeWaveOut closeSoundDevice jumps 81%
+controlOptionsDialog dialogControlOptions jumps 74%
+createFrameBitmap createBitmap jumps 93%
+createPalette createWindowsPalette jumps 76%
+customizeJoystickDialog dialogCustomizeJoystick jumps 99%
+customizeKeyboardDialog dialogCustomizeKeyboard jumps 95%
+debriefing levelDebriefing jumps 92%
+drawBillow drawBillowExplosion jumps 61%, and the other names like it
+drawBottomBeam drawBeamBot jumps 97%
+drawBottomCrystal drawCrystalBot jumps 80%
+drawBottomHalfBeam drawHalfBeamBot jumps 96%
+drawBottomTwistedBeam drawTwistedBeamBot jumps 98%
+drawCentered centerText jumps 90%
+drawCloudsAbove drawSkyTexture jumps 92%
+drawElectric drawElectricField jumps 79%
+drawFlash drawSpark jumps 89%
+drawGroundSquare drawGroundTile jumps 90%
+drawLeftBeam drawBeamLeft jumps 97%
+drawLeftCrystal drawCrystalLeft jumps 99%
+drawLeftHalfBeam drawHalfBeamLeft jumps 98%
+drawLeftRightJaws drawJawsLeftRight jumps 80%
+drawLeftTwistedBeam drawTwistedBeamLeft jumps 97%
+drawModelAlone drawModelSimple jumps 84%
+drawMouseCross displayMouse jumps 89%
+drawObjectsAbove drawSkyObjects jumps 93%
+drawObstacle drawObstruction jumps 84%
+drawPolygon fillPolygon jumps 88%
+drawPuff drawSmokePuff jumps 86%
+drawRightBeam drawBeamRight jumps 98%
+drawRightCrystal drawCrystalRight jumps 97%
+drawRightHalfBeam drawHalfBeamRight jumps 97%
+drawRightTwistedBeam drawTwistedBeamRight jumps 97%
+drawSection drawTunnelSection jumps 98%
+drawSectionObjects drawTunnelObjects jumps 86%
+drawShadow drawObjectShadow jumps 93%
+drawShieldHit drawShipShield jumps 90%
+drawSlidingDoor drawSlideDoor jumps 88%
+drawTint processScreenFlash jumps 76%
+drawTitle loadMenuBackground jumps 89%
+drawTopBeam drawBeamTop jumps 98%
+drawTopBottomJaws drawJawsTopBot jumps 94%
+drawTopCrystal drawCrystalTop jumps 96%
+drawTopHalfBeam drawHalfBeamTop jumps 97%
+drawTopTwistedBeam drawTwistedBeamTop jumps 97%
+dropPowerUp createPowerUp jumps 88%
+endGameDialog dialogEndGame jumps 98%
+endProgram shutdownGame jumps 90%
+enemyTarget enemyPlayer jumps 93%
+explodeEnemy enemyExplosion jumps 82%
+fadePicture fadeInScreen jumps 75%
+fillMixBuffer fillBuffer jumps 95%
+fillWindow clearWindow jumps 92%
+findSound findSample jumps 86%
+fireBelow newPlayerLaser jumps 88%
+fireMissile newMissile jumps 93%
+fireWingMissile fireMissile jumps 93%
+fixCos cosine jumps 58%, and the other names like it
+fixSin sine jumps 78%
+freeCompass killMap jumps 87%
+freeDisplay AppExit jumps 94%
+freeGround killGround jumps 95%
+freeMatrix killMatrix jumps 95%
+freeMod killMod jumps 91%
+freeModels killModel jumps 97%
+freeMouse killMouse jumps 98%
+freeNet killNetGame jumps 95%
+freePowerUps killPowerUp jumps 85%
+freeSound freeSample jumps 62%, and the other names like it
+freeSoundBuffers closeSoundBuffers jumps 69%, and the other names like it
+freeSounds killSFX jumps 92%
+freeStates killSaveGame jumps 97%
+freeTextureCache killTexture jumps 92%
+freeTitle freeMenuBackground jumps 71%
+freeTunnels killTunnel jumps 97%
+gameOptionsDialog dialogGameOptions jumps 98%
+getSoundBoardName getSoundDeviceInfo jumps 74%
+graphicsOptionsDialog dialogGraphicsOptions jumps 99%
+highScoreDialog dialogWordsOfWisdom jumps 98%
+init3D init3d jumps 87%
+initApplication AppInit jumps 99%
+initCompass initMap jumps 90%
+initEnemies initEnemy jumps 90%
+initModels initModel jumps 97%
+initNet initNetGame jumps 98%
+initPowerUps initPowerUp jumps 96%
+initStates initSaveGame jumps 97%
+initTunnels initTunnel jumps 99%
+initVideo setVideoMode jumps 94%
+joystickExtremesDialog dialogCalibrateMove jumps 98%
+killEnemy blowUpEnemy jumps 84%
+leaveFullScreen stopDisplayDib jumps 80%
+loadEnemies loadEnemy jumps 97%
+loadScores loadHighScoreList jumps 53%, and the other names like it
+loadSound loadSample jumps 91%
+logicCNomeFactory logicFactoryNome jumps 88%
+loadTunnelTextures randomTunnel jumps, 1 of 10 tries: 100 times likelier than by chance, and it makes up a tunnel with rand()
+loopSound playSFXRepeat jumps 66%, and the other names like it
+matrixToAngles matrixToAngle jumps 95%
+maxThrottleDialog dialogCalibrateThrotMax jumps 99%
+measureEnemies computeEnemySizes jumps 71%
+measureModel computeModelSize jumps 75%
+minThrottleDialog dialogCalibrateThrotMin jumps 99%
+modelIndex loadEnemyModel jumps 83%
+mountPods initPod jumps 95%
+moveExplosions processExplosion jumps 99%
+moveMissiles processMissile jumps 88%
+moveMouse setMousePosition jumps 97%
+moveParts processFlyingPart jumps 94%
+moveShip processPlayerShip jumps 84%
+moveShots processLaser jumps 96%
+moveWeapons updateWeaponStuff jumps 75%
+multiplyMatrices matrixMult jumps 90%
+openWaveOut openSoundDevice jumps 93%
+paintWindow AppPaint jumps 98%
+placeMovie moveMovie jumps 75%
+playFilm playVideo jumps 72%
+playLogoFilms playIntroMovie jumps 82%
+playMissionFilms playLevelMovie jumps 73%
+playSound playSFX jumps 79%, and the other names like it
+playSoundAt playSFXPan jumps 53%, and the other names like it
+podFileSize podFileLength jumps 81%
+processNet processPacket jumps 82%
+processPowerup processPowerUp jumps 80%
+quickHelpDialog dialogQuickHelp jumps 99%
+readGround loadGround jumps 94%
+readKey getKey jumps 90%
+readPowerUps loadPowerUp jumps 80%
+readScanCode getKeyScan jumps 83%
+readStates restoreGameState jumps 65%, and the other names like it
+readTimer getTime jumps 95%
+readTunnelList loadTunnelList jumps 66%, and the other names like it
+recordKey recordDemoKey jumps 91%
+recordOrPlayDemo processDemo jumps 84%
+resetObjects resetObject jumps 82%
+resetSfx initSFX jumps 92%
+resetView initViewMode jumps 93%
+retryDialog dialogGameOver jumps 98%
+runEnemyLogic updateEnemy jumps 87%
+saveEnemies saveEnemy jumps 95%
+saveScores saveHighScoreList jumps 88%
+sectorX computeGridX jumps 84%, and the other names like it
+sectorZ computeGridZ jumps 47%, and the other names like it
+selectComboItem setComboBox jumps 94%
+selectMissionDialog dialogSelectMission jumps 97%
+selectSaveSlot selectSaveGameSlot jumps 74%
+sendShot sendLaserFire jumps 86%
+setGameScreen setGameMode jumps 85%
+setMenuScreen setMenuMode jumps 82%
+setWindow setWindowSize jumps 89%
+shapeSection computeTunnelSectionPoints jumps 77%
+shotHitsPlayer checkPlayerHit jumps 73%
+showGameOver showGameOverPicture jumps 71%
+showLogos showTRILogo jumps 80%
+showMessage displayMessage jumps 72%
+showPages showHelp jumps 76%
+showPublisher showPublisherLogo jumps 91%
+skip jump jumps 93%
+soundOptionsDialog dialogSoundOptions jumps 97%
+soundThread musicThread jumps 96%
+squareAt getGridSquare jumps 75%
+startExplosion newExplosion jumps 60%, and the other names like it
+startTint addColorFlash jumps 70%
+stopDemo finishDemo jumps 82%
+toggleFullScreen toggleFullScreenMode jumps 87%
+tunnelPush tunnelCollision jumps 83%
+unitVector normalizeVector jumps 70%
+unmountPods killPod jumps 89%
+windowCommand AppCommand jumps 83%
+windowProc AppWndProc jumps 95%
+windowSizeChanged newWindowSize jumps 99%
+writeGround saveGround jumps 97%
+writeNav saveNav jumps 95%
+writePowerUps savePowerUp jumps 96%
+writeStates saveGameState jumps 98%
+writeTunnel saveTunnel jumps 94%
+winGBitBlt lpfnWinGBitBlt order of .bss: the six together fit 100,000 times better than chance
+winGRecommendDIBFormat lpfnWinGRecommendDIBFormat order of .bss: the six together fit 100,000 times better than chance
+winGSetDIBColorTable lpfnWinGSetDIBColorTable order of .bss: the six together fit 100,000 times better than chance
+winGStretchBlt lpfnWinGStretchBlt order of .bss: the six together fit 100,000 times better than chance
+winGCreateDC lpfnWinGCreateDC order of .bss: the six together fit 100,000 times better than chance
+winGCreateBitmap lpfnWinGCreateBitmap order of .bss: the six together fit 100,000 times better than chance
+
+# Not applied: they fit too, but say less than ours, or less than 70%, or the name is taken
+# askRestoreGame doLoadGame jumps 67%
+# badOp badType jumps 50%
+# ceilingHeight skyHeight jumps 99%, a variable has that name
+# copyCockpitDouble displayCockpit2x jumps 62%
+# crashShip processCrash jumps 51%
+# distance distance3 jumps 77%
+# drawCeilingSquare drawCeiling jumps 69%
+# drawClippedFace displayClippedPoly jumps 70%
+# drawCloudFace displayCloudPolygon jumps 85%
+# drawDepthFace displayZbufferFace jumps 71%
+# drawDepthFaceUV drawFaceUvZbuffer jumps 61%
+# drawGroundWithCeiling drawCeilingAndGround jumps 58%
+# drawLine line jumps 73%
+# drawLine3D line3D jumps 61%
+# drawPlainSky drawColorSky jumps 58%
+# drawSoundWave drawScope jumps 66%
+# drawTextCentered centerTextBox jumps 74%
+# editLine getString jumps 66%
+# endBusy arrowCursor jumps 94%, a variable has that name
+# explodeBig bigExplosion jumps 65%
+# fillRectangle solidBox jumps 67%
+# filmMenu showFilms jumps 57%
+# fireAnnihilation fireSmartBomb jumps 60%
+# freeCockpitModels closeModelsCockpit jumps 89%
+# gameMain gameGame jumps 92%
+# getListItem readListBoxItem jumps 55%
+# inSight isObjectVisible jumps 57%
+# invertDepths computeZbuffer jumps 97%
+# isMissileTarget isEnemyAhead jumps 77%
+# keepAboveSky stayAboveSky jumps 53%
+# keepBelowSky stayBelowSky jumps 69%
+# loadEnemyModels loadEnemyDef jumps 66%
+# loadExplosionTextures loadTexturesExplosion jumps 89%
+# logicBobAndAttack logicBobAttack jumps 60%
+# modelCorner computeGunPosition jumps 51%
+# moveEnemyTo updateEnemyPosition jumps 50%
+# nextWeapon findPlayerWeapon jumps 60%
+# pauseGame doGame jumps 84%
+# playMission playTheGame jumps 64%
+# readCheatKeys processCheatCode jumps 54%
+# resetLargeTextures resetTexture jumps 81%
+# sendEnemyHealth sendEnemyDamage jumps 56%
+# setCamera doEyePosition jumps 54%
+# setMissionLevels initLevelList jumps 59%
+# setPalette setpal jumps 64%
+# setSoundBuffers setSfxBuffers jumps 54%
+# setUV opMapUV jumps 63%
+# shootSecondGun fireSecondaryWeapon jumps 58%
+# showLoadingLevel showLoad jumps 84%
+# sinkToPlayer flyToGround jumps 76%
+# songMenu playMenu jumps 94%
+# spawnEnemies respawnEnemy jumps 65%
+# turnShip rotateShip jumps 72%
+# upgradeWeapon powerUpWeapon jumps 67%
+# viewPoint worldToView jumps 66%
+# waitJoystickButton waitButtonPress jumps 59%
+# writeIniInt setInt jumps 87%
+# writeSoundSettings saveSettingsSfx jumps 58%

@@ -531,14 +531,14 @@ void CPicture::drawMasked(CPicture *to, RECT *rect, POINT *from, int mask)
 /* Copies a part to another picture without the points that have the color mask, or that of the first point for -1 */
 void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int fromX, int fromY, int mask)
 {
-    int skip, toSkip, i;
+    int jump, toSkip, i;
     unsigned char *from, *at;
 
     if (!width || !height)
         return;
     if (mask == -1)
         mask = *bits;
-    skip = topDown ? lineBytes() - width : width - lineBytes();
+    jump = topDown ? lineBytes() - width : width - lineBytes();
     toSkip = to->topDown ? to->lineBytes() - width : width - to->lineBytes();
     from = bits + lineBytes() * fromY + fromX;
     at = to->bits + to->lineBytes() * y + x;
@@ -550,7 +550,7 @@ void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int
             from++;
             at++;
         }
-        from += skip;
+        from += jump;
         at += toSkip;
     }
 }
@@ -559,14 +559,14 @@ void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int
 void CPicture::drawShape(CPicture *to, int x, int y, int width, int height, int fromX, int fromY, unsigned char color,
                          int mask, int all)
 {
-    int skip, toSkip, i;
+    int jump, toSkip, i;
     unsigned char *from, *at;
 
     if (!width || !height)
         return;
     if (mask == -1 && !all)
         mask = *bits;
-    skip = topDown ? lineBytes() - width : width - lineBytes();
+    jump = topDown ? lineBytes() - width : width - lineBytes();
     toSkip = to->topDown ? to->lineBytes() - width : width - to->lineBytes();
     from = bits + lineBytes() * fromY + fromX;
     at = to->bits + to->lineBytes() * y + x;
@@ -578,7 +578,7 @@ void CPicture::drawShape(CPicture *to, int x, int y, int width, int height, int 
             from++;
             at++;
         }
-        from += skip;
+        from += jump;
         at += toSkip;
     }
 }

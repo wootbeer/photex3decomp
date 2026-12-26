@@ -11,24 +11,24 @@ extern int gameTime, fireButton;
 void drawText();
 void editLine();
 void showPicture();
-int readTimer();
+int getTime();
 int waitIdle();
 void drawClearText();
 void loadColorMap();
-void setMenuScreen();
+void setMenuMode();
 void startMusic();
 void stopMusic();
-void loopSound();
+void playSFXRepeat();
 int fileSize();
 void readJoystickButtons();
 void drawFilmPicture();
 int filmSoundHalf, filmPictureNumber;
 int textWidth();
 void waitNoKey();
-int playFilm();
+int playVideo();
 
-unsigned char readKey(void);
-#pragma aux readKey parm caller [] value [al] modify [eax ebx ecx edx];
+unsigned char getKey(void);
+#pragma aux getKey parm caller [] value [al] modify [eax ebx ecx edx];
 extern unsigned char currentPalette[768], colorTable[], pictureColors[256];
 
 extern char cdRomPath[];
@@ -195,7 +195,7 @@ void readFilmSound(int size)
     if (soundFlag) {
         if (size > 11026) {
             memcpy(filmSound, filmBlock + 1, 22050);
-            loopSound(filmSound, 22050, 11025);
+            playSFXRepeat(filmSound, 22050, 11025);
             filmSoundHalf = 0;
         } else
             memcpy(filmSoundNext, filmBlock + 1, 11025);
@@ -243,13 +243,13 @@ again:
 }
 
 /* Plays a film; it can also be on the CD */
-int playFilm(char *directory, char *name)
+int playVideo(char *directory, char *name)
 {
     char s[80];
     int i, count, now, last;
     FILE *f;
 
-    setMenuScreen();
+    setMenuMode();
     clearFrame();
     flipFrame();
     f = openFile(directory, name, "rb");
@@ -266,7 +266,7 @@ int playFilm(char *directory, char *name)
     filmPictureNumber = 0;
     readFilmPicture(f, count);
     waitNoKey();
-    last = readTimer();
+    last = getTime();
     while (i < count) {
         if (keyWaiting())
             break;
@@ -283,13 +283,13 @@ int playFilm(char *directory, char *name)
         i++;
         frameTime = 0;
         while (frameTime < 0x1111) {
-            now = readTimer();
+            now = getTime();
             frameTime = (now - last) * 10 / 182;
         }
         last = now;
     }
     fclose(f);
-    loopSound(0, 0, 0);
+    playSFXRepeat(0, 0, 0);
     freeFilm();
     return 1;
 }
@@ -310,11 +310,11 @@ void filmMenu(void)
         drawText("Terminal Video Interface", 0, 0);
         drawText("2. Playback a .TVI file", 0, 24);
         flipFrame();
-        key = readKey();
+        key = getKey();
         if (key == '2') {
             clearFrame();
             editLine(s, 40, 0, 0, "Video to play : ");
-            playFilm("", s);
+            playVideo("", s);
             waitNoKey();
         }
     } while (key != 27);

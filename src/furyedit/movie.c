@@ -20,7 +20,7 @@ void closeVideo(void)
 }
 
 /* The film into the middle of the window, at double size if there is room */
-void placeMovie(HWND hwnd)
+void moveMovie(HWND hwnd)
 {
     char s[128], *p;
     RECT rect, movie;
@@ -87,7 +87,7 @@ void openMovie(HWND hwnd, char *path)
             MessageBox(hwnd, s, 0, MB_ICONEXCLAMATION);
         }
         if (!movieFullScreen)
-            placeMovie(hwnd);
+            moveMovie(hwnd);
     } else {
         MessageBox(hwnd, "Unable to open .AVI.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.",
             0, MB_ICONEXCLAMATION);
@@ -111,7 +111,7 @@ void playMovie(HWND hwnd, int play)
 }
 
 /* Plays a film of the CD to its end, or until a key says to stop. Returns 0 if it is not there */
-int playFilm(char *folder, char *name)
+int playVideo(char *folder, char *name)
 {
     return 0;
 }

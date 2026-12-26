@@ -109,10 +109,10 @@ void readLevel(char *name, LEVEL *l)
 
 void loadLevel(char *name)
 {
-    beginBusy();
+    waitCursor();
     readLevel(name, &currentLevel);
     resetControls();
-    resetObjects();
+    resetObject();
     startLightning(currentLevel.lightningLeast, currentLevel.lightningLast);
     loadLevelFiles();
     endBusy();
@@ -154,8 +154,8 @@ void finishLoadingBar(void)
 /* Loads what the level names */
 void loadLevelFiles(void)
 {
-    freeSounds();
-    resetSfx();
+    killSFX();
+    initSFX();
     setLightVector(currentLevel.lightVector.x, currentLevel.lightVector.y, currentLevel.lightVector.z);
     setAmbientLight(currentLevel.ambientLight);
     inTunnel = currentLevel.kind;
@@ -177,7 +177,7 @@ void loadLevelFiles(void)
             readGroundLight(currentLevel.files[13]);
         else
             readGroundLight(currentLevel.groundLightFile);
-        readGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
+        loadGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
         showLoadingBar();
         setPalette();
         showLoadingBar();
@@ -187,16 +187,16 @@ void loadLevelFiles(void)
     setPalette();
     showLoadingBar();
     makeMixTable(currentLevel.files[2]);
-    beginBusy();
+    waitCursor();
     showLoadingBar();
-    loadEnemies(currentLevel.files[6]);
+    loadEnemy(currentLevel.files[6]);
     readCourse(currentLevel.courseFile);
-    beginBusy();
+    waitCursor();
     showLoadingBar();
     if (!redbookFlag || !playCdTrack(currentLevel.cdTrack))
         loadMod(currentLevel.files[8]);
     showLoadingBar();
-    readPowerUps(currentLevel.files[12]);
+    loadPowerUp(currentLevel.files[12]);
     showLoadingBar();
     readTextureAnim(currentLevel.files[13]);
     if (inTunnel != 1) {

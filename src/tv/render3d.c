@@ -6,18 +6,18 @@ VEC *modelVertices;
 /* declared by address */
 extern int lineCount, polygonCount, drawingShadow, flatModels, viewBottom, viewTop, viewRight, viewLeft, faceColor,
     penColor, faceLight;
-void allocTextureCache();
-void freeTextureCache();
+void initTexture();
+void killTexture();
 void projectVertex();
 int *setTex(int *);
 void scaleTextureCorners();
 void drawLine();
-void playSound();
+void playSFX();
 void clipRight();
 void clipLeft();
 void clipBottom();
 void clipTop();
-void clipFace();
+void clipPoly();
 void divideCorners();
 void invertDepths();
 void drawClippedFace();
@@ -28,7 +28,7 @@ void drawLine3D();
 
 extern void (*lineFunction)();
 
-VEC unitVector(VEC *);
+VEC normalizeVector(VEC *);
 void lineFlat(), lineLit(), linePerspective16(), linePerspective32(), lineShadow(), lineDepthFlat(), lineDepth(), lineSky16(),
     lineSky32(), lineSky8(), lineFog16(), lineFog32(), lineFogMasked(), lineMaskedPerspective();
 void lineShaded(), lineNothing(), lineMasked(), lineFogFlat(), lineMixed();
@@ -39,15 +39,15 @@ void lineDepthPerspective();
 int *badOp(int *), *setPlace(int *), *turnAll(int *), *lightUp(int *),
     *setUV(int *), *flatFace(int *), *shadeFace(int *), *litFace(int *), *noFace(int *),
     *subModel(int *), *setColor(int *), *doModel(int *), *byPlane(int *), *litUV(int *),
-    *maskFace(int *), *move(int *), *maskUV(int *), *skip(int *), *resize(int *),
+    *maskFace(int *), *move(int *), *maskUV(int *), *jump(int *), *resize(int *),
     *persp(int *), *lines(int *), *wipe(int *), *drawDepthFaceUV(int *), *drawDepthFlatFace(int
-    *), *drawDepthFace(int *), *skipFace(int *), *skipPairs(int *), *animateTexture(int *), *drawLitFaceUV2(int *),
+    *), *drawDepthFace(int *), *skipFace(int *), *skipPairs(int *), *setAnimatedTexture(int *), *drawLitFaceUV2(int *),
     *setVertexColors(int *), *drawKeyframes(int *), *drawMixedFace(int *), *drawDepthPerspectiveFace(int *);
 int *(*modelCommands[])(int *) = {
     badOp, setPlace, turnAll, lightUp, setUV, flatFace, shadeFace,
     litFace, noFace, subModel, setColor, doModel, byPlane, setTex, litUV,
-    maskFace, move, maskUV, skip, badOp, resize, persp,
-    lines, wipe, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, skipFace, skipPairs, animateTexture,
+    maskFace, move, maskUV, jump, badOp, resize, persp,
+    lines, wipe, drawDepthFaceUV, drawDepthFlatFace, drawDepthFace, skipFace, skipPairs, setAnimatedTexture,
     drawLitFaceUV2, setVertexColors, drawKeyframes, drawMixedFace, drawDepthPerspectiveFace
 };
 int shadesDark[] = { 0, 0, 32, 64, 144, 152, 160, 168, 176, 184, 0, 0, 240, 255, 0, 216 };
@@ -55,15 +55,15 @@ int shadesLight[] = { 31, 15, 63, 95, 151, 159, 167, 175, 183, 191, 7, 24, 240, 
 int emptyModel[] = { 0 };
 int ambientLight = 0x8000;
 
-void init3D(void)
+void init3d(void)
 {
     printf("Initialize 3D graphics system\n");
-    allocTextureCache();
+    initTexture();
 }
 
 void freeTextures(void)
 {
-    freeTextureCache();
+    killTexture();
 }
 
 int *badOp(int *p)
@@ -164,7 +164,7 @@ int *flatFace(int *p)
         lineFunction = lineFlat;
         faceLight = lightAt(p[2], p[3], p[4]);
         penColor = shadeColor(faceColor, faceLight);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         drawClippedFace();
     }
     return p + 6 + p[1];
@@ -176,7 +176,7 @@ int *shadeFace(int *p)
 
     if (facesCamera(p + 2)) {
         lineFunction = lineShaded;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         drawClippedFace();
     }
     return p + 6 + p[1];
@@ -189,7 +189,7 @@ int *litFace(int *p)
     if (facesCamera(p + 2)) {
         lineFunction = lineLit;
         faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -203,7 +203,7 @@ int *noFace(int *p)
 
     if (facesCamera(p + 2)) {
         lineFunction = lineNothing;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         drawClippedFace();
     }
@@ -234,12 +234,12 @@ int *subModel(int *p)
     x = oldX - p[5];
     y = oldY - p[6];
     z = oldZ - p[7];
-    sinP = fixSin(p[2]);
-    cosP = fixCos(p[2]);
-    sinB = fixSin(p[3]);
-    cosB = fixCos(p[3]);
-    sinH = fixSin(p[4]);
-    cosH = fixCos(p[4]);
+    sinP = sine(p[2]);
+    cosP = cosine(p[2]);
+    sinB = sine(p[3]);
+    cosB = cosine(p[3]);
+    sinH = sine(p[4]);
+    cosH = cosine(p[4]);
     r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     r02 = fixMul(sinH, cosP);
@@ -320,7 +320,7 @@ int *litUV(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -334,7 +334,7 @@ int *maskFace(int *p)
 
     if (facesCamera(p + 2)) {
         lineFunction = lineMasked;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -372,7 +372,7 @@ int *maskUV(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -380,7 +380,7 @@ int *maskUV(int *p)
     return p + 6 + p[1] * 3;
 }
 
-int *skip(int *p)
+int *jump(int *p)
 {
     return (int *)((char *)p + p[1]);
 }
@@ -403,7 +403,7 @@ int *persp(int *p)
         else
             lineFunction = linePerspective32;
         faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -485,7 +485,7 @@ int *drawDepthFaceUV(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         invertDepths();
         drawClippedFace();
@@ -514,7 +514,7 @@ int *drawDepthPerspectiveFace(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -533,7 +533,7 @@ int *drawDepthFlatFace(int *p)
             lineFunction = lineDepthFlat;
         faceLight = lightAt(p[2], p[3], p[4]);
         penColor = shadeColor(faceColor, faceLight);
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         invertDepths();
         drawClippedFace();
     }
@@ -547,7 +547,7 @@ int *drawDepthFace(int *p)
     if (facesCamera(p + 2)) {
         lineFunction = lineDepth;
         faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         invertDepths();
         drawClippedFace();
@@ -574,7 +574,7 @@ int *drawSkyFace(int *p)
             lineFunction = lineSky16;
         else
             lineFunction = lineSky32;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -591,7 +591,7 @@ int *drawCloudFace(int *p)
             lineFunction = lineSky8;
         else
             lineFunction = lineSky16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -608,7 +608,7 @@ int *drawFogFace(int *p)
             lineFunction = lineFog16;
         else
             lineFunction = lineFog32;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -622,7 +622,7 @@ int *drawFlatFogFace(int *p)
 
     if (facesCamera(p + 2)) {
         lineFunction = lineFogFlat;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -631,7 +631,7 @@ int *drawFlatFogFace(int *p)
 }
 
 /* A texture of several pictures */
-int *animateTexture(int *p)
+int *setAnimatedTexture(int *p)
 {
     int n;
     char *name;
@@ -651,7 +651,7 @@ int *animateTexture(int *p)
         p[6] = 0;
         name += 16;
         if (*name)
-            playSound(name);
+            playSFX(name);
     }
     return (int *)((char *)p + p[2] * 32 + 28);
 }
@@ -670,7 +670,7 @@ int *drawLitFaceUV2(int *p)
             vertices[q[i]].texture[1] = q[i + 2];
             n++;
         }
-        clipFace(n, faceVertices);
+        clipPoly(n, faceVertices);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -693,7 +693,7 @@ int *drawMixedFace(int *p)
 
     if (facesCamera(p + 2)) {
         lineFunction = lineMixed;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -709,13 +709,13 @@ int *drawLitFaceAny(int *p)
     n.x = p[2];
     n.y = p[3];
     n.z = p[4];
-    n = unitVector(&n);
+    n = normalizeVector(&n);
     q = p + 6;
 
     if (facesCamera(p + 2)) {
         lineFunction = lineLit;
         faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -731,7 +731,7 @@ int *drawPerspectiveFaceAny(int *p)
     n.x = p[2];
     n.y = p[3];
     n.z = p[4];
-    n = unitVector(&n);
+    n = normalizeVector(&n);
     q = p + 6;
     if (facesCamera(p + 2)) {
         if (screenWidth == 320)
@@ -739,7 +739,7 @@ int *drawPerspectiveFaceAny(int *p)
         else
             lineFunction = linePerspective32;
         faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -754,7 +754,7 @@ int *drawFogMaskedFace(int *p)
     if (facesCamera(p + 2)) {
         lineFunction = lineFogMasked;
         faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();
@@ -770,13 +770,13 @@ int *drawMaskedPerspectiveFace(int *p)
     n.x = p[2];
     n.y = p[3];
     n.z = p[4];
-    n = unitVector(&n);
+    n = normalizeVector(&n);
     q = p + 6;
 
     if (facesCamera(p + 2)) {
         lineFunction = lineMaskedPerspective;
         faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
-        clipFace(p[1], q);
+        clipPoly(p[1], q);
         scaleTextureCorners();
         divideCorners();
         drawClippedFace();

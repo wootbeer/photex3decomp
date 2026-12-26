@@ -39,7 +39,7 @@ What the code shows of the options:
 - Functions and some loops start at 16 bytes, filled with `lea eax, [eax+0]`, `mov edx, edx`.
 - No stack checks.
 - A call that is the last thing in a function becomes a jump, and no jump at all if the function called is the next one. So
-  `moveWeapons` runs on into `addFlashes`, and `initLightTables`, `initStars` and `drawCompassOnly` into empty functions. Such functions can
+  `updateWeaponStuff` runs on into `processSpark`, and `initLightTables`, `initStars` and `drawCompassOnly` into empty functions. Such functions can
   only match with their neighbours in the same file, in the same order.
 - A loop over a table by `p[i]`, where `p` is a local that holds its address, compares with the table's end; `p++` keeps `i`.
 - `while (i < n) { ...; i++; }` has the padding before the `i++`; a `for` does not.
@@ -54,7 +54,7 @@ What the code shows of the options:
 - A 16-bit compare (`cmp ax, si`) is one of two `unsigned short` variables; a value used right in the comparison makes it 32 bits.
 - A `static` function that is copied everywhere is still in the object file. Where the game has none, it was a block or a macro.
 - An ebx that is saved and never used, or a global not kept in ebx over a call: the function called is in assembler and changes ebx.
-  It needs `#pragma aux (clobbers)`. `readTimer`, `readJoystick`, `setPalette` and the video modes are some.
+  It needs `#pragma aux (clobbers)`. `getTime`, `readJoystick`, `setPalette` and the video modes are some.
 - `(float)dx * (float)dx` with an `int dx` takes no place on the stack, a `float` local always does.
 - `y = 32; f(x, y); y = 48;` gives other registers than the constants in the calls, though the constants are still in the code.
 - The terms of a sum are worked out in the order they are written.
@@ -78,7 +78,7 @@ What the code shows of the options:
   registers and stack right.
 - Only registers differ, and nothing helps: look at what each one holds. In `logicVolcano` it was a mistake of ours.
 - The same lines again and again are mostly a small function of the same file, copied in place: call it. Eight blocks of
-  `keepShipInTunnel` were `tunnelPush`. The order of the small function's variables then decides the caller's stack.
+  `keepShipInTunnel` were `tunnelCollision`. The order of the small function's variables then decides the caller's stack.
 - A loop that runs once (`for (j = 0; j < 1; j++)`, in `moveBombs`) leaves nothing but other registers. Visual C++ keeps it.
 - The order of assignments that do not depend on each other counts as much as that of the declarations.
 - `return a < b;` and `if (a < b) return 1; return 0;` use other places on the stack.
@@ -92,8 +92,8 @@ What the code shows of the options:
   over twice by changes elsewhere. With the compiler's memory filled in 20 ways, zeros among them, the source gives the game's
   code in 18. More names in front of the function don't cure that.
 - **A value by way of a variable of its own** (`x = ship.x; shot.at.x = x;`) leaves the instructions as they are, but it is one more
-  thing for the compiler to give a register, and that moves the others, even far from it. It settled `setWindow`, `spawnEnemies`,
-  `playDemo`, `fireStraight`, `fireBelow` and `flyShip`. Which values had one can't be told: mostly several choices give the same code.
+  thing for the compiler to give a register, and that moves the others, even far from it. It settled `setWindowSize`, `spawnEnemies`,
+  `playDemo`, `fireStraight`, `newPlayerLaser` and `flyShip`. Which values had one can't be told: mostly several choices give the same code.
 - A constant by way of a variable (`height = 24; y -= height; f(y + 9);`) isn't folded into the next expression: `sub esi, 24`
   and `[esi + 9]` instead of `[esi - 15]`.
 - The order of the declarations is worth a real search, by the ten thousand, with one variable to a line: `moveShipOutOfTunnel` came out
@@ -123,10 +123,10 @@ does nothing, an address in an `int`, a variable that serves for several things)
 | `showPlayerRankings` | `net` | one value handed through up to nine variables; it settles `swapInts` behind it as well |
 | `readTunnel` | `tunnel` | nothing but which variables stand in the inner block |
 | `loadNav` | `nav` | the address of an enemy worked out in steps |
-| `checkGoal` | `nav` | the same, and `i`, `k` and `d` serve for several things |
+| `processNav` | `nav` | the same, and `i`, `k` and `d` serve for several things |
 | `logicAttackRetreat` | `enemy` | `ahead = shipForwardZ; ahead *= 8;` for one of the three sums only |
 
-`readTunnelList`, `drawNavCode`, `groundHeight` and `drawFilmPicture` were open for as long and came out with a natural wording. What
+`loadTunnelList`, `drawNavCode`, `groundHeight` and `drawFilmPicture` were open for as long and came out with a natural wording. What
 helped was not more tries but other shapes: variables in the inner block, an address written out instead of a pointer, a variable of its
 own for what is worked out (`oddX`, `fromRight`, `red` and `green`), and the wording that Fury3's source has.
 
@@ -136,7 +136,7 @@ The last one
 written out where our code kept a 0 in `ebx`. Tracing the compiler itself (gdb on WCC386.EXE, stopped where it hands out the registers) showed
 why: a constant of an inner loop whose value is already in a register for the outer loop counts as worth any price, so it takes whatever
 register is free, and `ebx` was free. So in the original something in that loop had to change `ebx`: `clearKeyBuffer`, the only call in it. It
-is in assembler, and saves `esi` and `edi` but not `ebx`, just as `readKey` and the others with `#pragma aux (clobbers)` do. With that line
+is in assembler, and saves `esi` and `edi` but not `ebx`, just as `getKey` and the others with `#pragma aux (clobbers)` do. With that line
 in `menu.c` it matches with many wordings. `sound.c` didn't have the line (its `songMenu` needs that), nor does it use any other of those functions.
 
 What it teaches: when a register is free in our code and not in the game's, look first at what the called functions are said to change.
@@ -147,9 +147,9 @@ Object files
 
 WLINK fills up to the next object file with zeros, the compiler with `lea` and `mov`. That shows where the object files of the
 program begin; `objects.txt` has them, 55 before the library, by the names of our source files. The CD and shareware versions agree.
-A border at which nothing had to be filled is not seen, but the code can show it: `addJumpPoint` ends with a `ret`, which the
+A border at which nothing had to be filled is not seen, but the code can show it: `createJumpPointModel` ends with a `ret`, which the
 compiler would have left out before the lone `ret` of `initQuakes`. So that is in the next file, `initpow.c`. In a file
-the functions stand in the program's order, but for a few that the compiler puts elsewhere (`playMission`, `drawCloudsAbove`). A file
+the functions stand in the program's order, but for a few that the compiler puts elsewhere (`playMission`, `drawSkyTexture`). A file
 can begin with a constant or a switch table (`commit.c`), and `sound.c` goes up to `endOfStartMusic`. The strings of each lie in
 the data segment in the same order as the code.
 

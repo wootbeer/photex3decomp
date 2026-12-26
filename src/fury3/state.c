@@ -16,7 +16,7 @@ void registerState(void *data, int size)
 }
 
 /* Everything that a saved game keeps */
-void initStates(void)
+void initSaveGame(void)
 {
     stateCount = 0;
     registerState(enemyList, sizeof enemyList);
@@ -62,11 +62,11 @@ void initStates(void)
     registerState(&invincibleTime, 4);
 }
 
-void freeStates(void)
+void killSaveGame(void)
 {
 }
 
-int writeStates(FILE *f)
+int saveGameState(FILE *f)
 {
     int i, n;
 
@@ -78,7 +78,7 @@ int writeStates(FILE *f)
     return 1;
 }
 
-void readStates(FILE *f)
+void restoreGameState(FILE *f)
 {
     int i;
 

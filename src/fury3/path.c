@@ -13,7 +13,7 @@ int fileSize(char *directory, char *name)
         sprintf(path, "%s\\%s", directory, name);
     else
         strcpy(path, name);
-    size = podFileSize(path);
+    size = podFileLength(path);
     if (size != -1)
         return size;
     stat(path, &st);

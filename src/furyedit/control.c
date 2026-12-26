@@ -1,4 +1,4 @@
-/* Fury3's control.c. Changed in the editor: moveShip has keys to keep the ship's place in a file, and Z also turns the
+/* Fury3's control.c. Changed in the editor: processPlayerShip has keys to keep the ship's place in a file, and Z also turns the
    developer's keys on */
 #include "game.h"
 
@@ -99,31 +99,31 @@ void moveFreely(void)
 }
 
 /* A cheat code was typed */
-void checkCheats(int n)
+void processCheatCodes(int n)
 {
     switch (n) {
     case 0:                             /* TRIGODS */
         invincibleCheat = 1 - invincibleCheat;
         if (invincibleCheat) {
-            showMessage("Invincible!", 65536);
-            playSound("power-1.wav");
+            displayMessage("Invincible!", 65536);
+            playSFX("power-1.wav");
             shield = 65535;
         } else {
-            showMessage("Invincible off!", 65536);
-            playSound("power-1.wav");
+            displayMessage("Invincible off!", 65536);
+            playSFX("power-1.wav");
         }
         break;
     case 1:                             /* TRISHLD */
-        showMessage("Shields Restored!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Shields Restored!", 65536);
+        playSFX("power-1.wav");
         shield = 65535;
         break;
     case 2:                             /* TRINEXT */
         levelFinished = 1;
         break;
     case 3:                             /* TRIHOVR */
-        showMessage("Hover!", 65536);
-        playSound("power-1.wav");
+        displayMessage("Hover!", 65536);
+        playSFX("power-1.wav");
         hoverCheat = 1;
         break;
     case 4:                             /* MANIACS */
@@ -139,23 +139,23 @@ void checkCheats(int n)
     case 5:                             /* TRSCOPE */
         showSoundFlag = 1 - showSoundFlag;
         if (showSoundFlag) {
-            showMessage("Oscilliscope", 65536);
-            playSound("power-1.wav");
+            displayMessage("Oscilliscope", 65536);
+            playSFX("power-1.wav");
         } else
             askClear();
         break;
     case 6:                             /* TRIBURN */
         burnCheat = 1 - burnCheat;
         if (burnCheat) {
-            showMessage("Turbo-Fury!", 65536);
-            playSound("power-1.wav");
+            displayMessage("Turbo-Fury!", 65536);
+            playSFX("power-1.wav");
         }
         break;
     case 7:                             /* TRFRAME */
         showFrameRate = 1 - showFrameRate;
         if (showFrameRate) {
-            showMessage("Frame Counter", 65536);
-            playSound("power-1.wav");
+            displayMessage("Frame Counter", 65536);
+            playSFX("power-1.wav");
         }
         break;
     case 8:                             /* 3DREALM */
@@ -174,7 +174,7 @@ void checkCheats(int n)
         giveWeapon(8);
         giveWeapon(8);
         giveWeapon(8);
-        showMessage("Watusi!", 65536);
+        displayMessage("Watusi!", 65536);
         break;
     case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:
         levelFinished = 1;
@@ -182,7 +182,7 @@ void checkCheats(int n)
         waitNoKey();
         break;
     case 17:
-        showMessage("Gotcha!", 65536);
+        displayMessage("Gotcha!", 65536);
         break;
     default:                            /* TRIFIR1 to 0 */
         giveWeapon(n - 17);
@@ -202,7 +202,7 @@ void readCheatKeys(void)
         for (i = 0; i < 28; i++)
             cheatPossible[i] = 1;
     while (keyWaiting()) {
-        c = toupper(readKey());
+        c = toupper(getKey());
         found = -1;
         for (i = 0; i < 28; i++)
             if (cheatCodes[i][cheatLength] == c && cheatPossible[i])
@@ -214,7 +214,7 @@ void readCheatKeys(void)
         else {
             cheatLength++;
             if (cheatLength >= 7) {
-                checkCheats(found);
+                processCheatCodes(found);
                 cheatLength = 0;
             }
         }
@@ -222,7 +222,7 @@ void readCheatKeys(void)
 }
 
 /* Moves the ship, and reads the keys that change the view */
-void moveShip(void)
+void processPlayerShip(void)
 {
     velocity.x = 0;
     velocity.y = 0;

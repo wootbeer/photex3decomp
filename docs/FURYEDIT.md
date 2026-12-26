@@ -40,7 +40,7 @@ reverse order of the files. Three files are only the editor's: `filemgr.c`, `edi
 
 `src/furyedit` has these three, and a copy of a Fury3 file where at least one function of it differs. A first comment in each says
 what is different. Of the 681 functions 21 are assembler, and two are the parts of an
-exception filter in `initApplication`. The others:
+exception filter in `AppInit`. The others:
 
 | File | Same | Changed | Own | The changed ones |
 |---|---|---|---|---|
@@ -48,14 +48,14 @@ exception filter in `initApplication`. The others:
 | texmap | all | | | assembler, every byte the same |
 | model | 2/3 | 3/3 | 2/2 | `loadModel`, `freeModel`, `loadPartialModel` |
 | cockpit | 5/5 |  |  |  |
-| window | 16/18 | 5/7 |  | `openSoundOrFilm`, `showSplash`, `windowProc`, `freeDisplay`, `textMode`, `initApplication`, `closeSplash` |
+| window | 16/18 | 5/7 |  | `openSoundOrFilm`, `showSplash`, `AppWndProc`, `AppExit`, `textMode`, `AppInit`, `closeSplash` |
 | video | 3/4 |  |  |  |
 | enemy | 64/70 | 1/2 |  | `modelCorner`, `logicFactory` |
-| movie | 3/3 | 2/2 |  | `playFilm`, `filmMenu` |
+| movie | 3/3 | 2/2 |  | `playVideo`, `filmMenu` |
 | joyapi | 2/3 |  |  |  |
 | view | 3/3 | 0/1 |  | `setCockpitView` |
 | weapon | 10/12 |  |  |  |
-| main | 3/3 | 2/2 | 1/1 | `gameMain`, `endProgram` |
+| main | 3/3 | 2/2 | 1/1 | `gameMain`, `shutdownGame` |
 | filemgr |  |  | 15/15 |  |
 | pcx | 2/2 |  |  |  |
 | ini | 3/3 | 1/1 |  | `readIni` |
@@ -63,14 +63,14 @@ exception filter in `initApplication`. The others:
 | sky | 10/12 |  |  |  |
 | textanim | 3/3 |  |  |  |
 | render3d | 46/48 | 1/1 |  | `drawModel` |
-| title | 6/6 | 4/5 |  | `showLoadingLevel`, `showIntro`, `benchmark`, `fadePicture`, `lowMemoryNoMusic` |
+| title | 6/6 | 4/5 |  | `showLoadingLevel`, `showIntro`, `benchmark`, `fadeInScreen`, `lowMemoryNoMusic` |
 | tunnelnav | 0/1 |  |  |  |
 | shadow | 3/3 |  |  |  |
-| menu | 18/18 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `windowCommand`, `drawTitle`, `playMenuMusic`, `playNextDemo`, `playMenu` |
+| menu | 18/18 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `AppCommand`, `loadMenuBackground`, `playMenuMusic`, `playNextDemo`, `playMenu` |
 | game | 8/8 | 1/1 |  | `drawMessage` |
 | navtarg | 8/15 | 1/1 |  | `drawSatelliteMap` |
 | initpow | 1/1 |  |  |  |
-| pod | 3/4 | 1/1 | 2/2 | `mountPods` |
+| pod | 3/4 | 1/1 | 2/2 | `initPod` |
 | keyframe | 0/3 |  |  |  |
 | mod | 9/12 |  |  |  |
 | texture | 5/7 |  |  |  |
@@ -81,10 +81,10 @@ exception filter in `initApplication`. The others:
 | matrix | 14/15 |  |  |  |
 | path | 1/1 |  |  |  |
 | sfx | 5/7 |  |  |  |
-| tunnel | 53/59 | 1/1 |  | `loadTunnelTextures` |
-| control | 0/1 | 0/1 |  | `moveShip` |
+| tunnel | 53/59 | 1/1 |  | `randomTunnel` |
+| control | 0/1 | 0/1 |  | `processPlayerShip` |
 | clip | 14/14 |  |  |  |
-| ground | 20/24 | 0/1 | 1/1 | `drawGroundSquare` |
+| ground | 20/24 | 0/1 | 1/1 | `drawGroundTile` |
 | nav | 4/4 |  |  |  |
 | level | 8/8 |  |  |  |
 | font | 22/27 | 6/6 |  | `drawText`, `drawLetter`, `drawBrightLetter`, `loadFogTable`, `saveFogTable`, `loadLightTable` |
@@ -120,13 +120,13 @@ What the editor changed in Fury3's files
 - It has its own list of pods, makes the directories that it writes to, and can go through the files of the pods by directory and
   extension (`pod.c`).
 - It shows no films (`movie.c`), and at the end it removes POD.INI and MISSION.INI (`window.c`).
-- `moveShip` has keys of the makers: L and S read and write the ship's place in MRGL.MOD, Z turns the developer's keys on and off.
-- `loadTunnelTextures`, in Fury3 a tunnel made by chance, makes one of 90 sections with one texture.
+- `processPlayerShip` has keys of the makers: L and S read and write the ship's place in MRGL.MOD, Z turns the developer's keys on and off.
+- `randomTunnel`, in Fury3 a tunnel made by chance, makes one of 90 sections with one texture.
 - The game itself can still be played in it, up to the menus of Fury3.
 
 The editor
 ----------
-`windowProc` (4067f0) passes menu commands to `windowCommand` (426a70). That does the work itself or sets a mode
+`AppWndProc` (4067f0) passes menu commands to `AppCommand` (426a70). That does the work itself or sets a mode
 (5c35e4) and a key (5c8a24, as if it had been typed). `editLevel` (418da0) is the editor's main loop: it turns the mode
 into a key and calls the tool for it. The program still has tools without a menu item, only a key.
 
@@ -258,4 +258,4 @@ Sixteen of the editor's own functions are right at no start number: `pickOnMap` 
 `textureGround`, `makeCityBlock`, `enemyEditor`, `editEnemies`, `editPowerUps`, `texturePlacementEditor`, `buildCustomPod`,
 `buildCustomPodDialog`, `createLevelFiles`, `createTunnelShape`, `drawCurrentTexture`, `drawEnemyPreview`, `smoothGround`,
 `makeFractalGround`: all but the first by less than a tenth of the instructions, in registers and order.
-Of the changed ones: `setCockpitView`, `initApplication`, `benchmark`, `logicFactory`, `moveShip`, `drawGroundSquare`.
+Of the changed ones: `setCockpitView`, `AppInit`, `benchmark`, `logicFactory`, `processPlayerShip`, `drawGroundTile`.

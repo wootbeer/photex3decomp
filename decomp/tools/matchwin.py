@@ -174,6 +174,10 @@ class Program:
             else:
                 if name[0] == '_' and name not in self.at and (name[1:] in self.at or not (name.startswith('__') or self.library(t))):
                     name = name[1:]                         # the C library's names are there as the linker sees them
+                there = self.exe.imports.get(t) if name.startswith('__imp__') else None
+                if there and '#' not in there:
+                    out.append((name, t, name[7:].split('@')[0] != there))
+                    continue
                 known = self.at.get(name)
                 out.append((name, t, known is not None and known != t and self.at.get('_' + name) != t))
         return out

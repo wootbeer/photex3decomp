@@ -34,7 +34,7 @@ int allocCache(CACHE *c, int level, int count)
     return 1;
 }
 
-void allocTextureCache(void)
+void initTexture(void)
 {
     int ok;
 
@@ -61,7 +61,7 @@ void allocTextureCache(void)
     forgetTextures();
 }
 
-void freeTextureCache(void)
+void killTexture(void)
 {
     int i;
 

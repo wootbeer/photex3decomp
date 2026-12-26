@@ -91,7 +91,7 @@ void drawDebugInfo(int n)
     }
 }
 
-void showMessage(char *s, int time)
+void displayMessage(char *s, int time)
 {
     if (strlen(s) != strlen(messageText) && messageTime)
         askClear();
@@ -141,12 +141,12 @@ void finishScore(void)
     greenKills = 0;
     checkHighScore();
     if (newHighScore)
-        askWordsOfWisdom();
+        getWordsOfWisdom();
     newHighScore = 0;
     showHighScores();
 }
 
-void resetView(void)
+void initViewMode(void)
 {
     zoom = 65536;
     shipFlies = 1;
@@ -169,11 +169,11 @@ int playLevel(char *name)
     int paused = 0, ended, frame = 0, c;
 
     if (resumeFlag)
-        setGameScreen();
+        setGameMode();
     else {
         currentGoal = 0;
         showLoadingLevel();
-        resetView();
+        initViewMode();
         stopMusic();
         messageTime = 0;
         resetWeapons(0);
@@ -187,22 +187,22 @@ int playLevel(char *name)
         greenKills = 0;
         tunnelVisits = 0;
         if (saveFile) {
-            readStates(saveFile);
+            restoreGameState(saveFile);
             fclose(saveFile);
             saveFile = 0;
-            setGameScreen();
+            setGameMode();
             startMusic();
         } else {
             if (!netGame && !attractMode && strcmp(lastBriefing, currentLevel.briefingFile)) {
                 levelRunning = 2;
-                playMissionFilms();
+                playLevelMovie();
                 startMusic();
                 typeMissionStory();
                 showMissionBriefing();
                 levelRunning = 0;
             } else
                 startMusic();
-            setGameScreen();
+            setGameMode();
             startDemo();
             loadExplosionTextures();
             if (!netGame && !attractMode) {
@@ -215,7 +215,7 @@ int playLevel(char *name)
     }
     if (netGame) {
         placeNetPlayer();
-        resetView();
+        initViewMode();
         if (resumeFlag) {
             startMusic();
             resetControls();
@@ -223,13 +223,13 @@ int playLevel(char *name)
     }
     resumeFlag = 0;
     gameRunning = 0;
-    last = readTimer();
+    last = getTime();
     viewDistance = 0x20000;
     viewPitch = 0;
     viewBank = 0;
     viewHeading = 0;
     strcpy(lastBriefing, currentLevel.briefingFile);
-    startTint(-1);
+    addColorFlash(-1);
     waitNoKey();
     if (joystickActive)
         readJoystick();
@@ -240,7 +240,7 @@ int playLevel(char *name)
             clearFrame();
         }
         clearObjects();
-        recordOrPlayDemo();
+        processDemo();
         if (attractMode && !demoPlaying)
             break;
         if (attractMode && demoPlaying && keyWaiting()) {
@@ -251,18 +251,18 @@ int playLevel(char *name)
         readJoystickButtons();
         setCamera();
         checkWeaponKeys();
-        moveWeapons();
+        updateWeaponStuff();
         moveEnemies();
         initQuakes();
-        processPowerup();
+        processPowerUp();
         if (netGame)
             addPlayers();
         animateTextures();
         if (!netGame)
-            addJumpPoint();
+            createJumpPointModel();
         drawSky();
         if (!netGame)
-            addShipShadow();
+            drawShipShadow();
         if (inTunnel != 1) {
             if (!ceilingFlag) {
                 if (hasSky) {
@@ -274,13 +274,13 @@ int playLevel(char *name)
                 drawGround();
         } else
             drawTunnel();
-        drawTint();
+        processScreenFlash();
         drawShip();
         drawFrame();
         if (netGame)
-            processNet();
+            processPacket();
         if (!netGame)
-            checkGoal();
+            processNav();
         lookAround();
         drawRadar();
         showStatus();
@@ -295,7 +295,7 @@ int playLevel(char *name)
             flipFrame();
             waitNoKey();
             levelRunning = 0;
-            c = toupper((char)readKey());
+            c = toupper((char)getKey());
             levelRunning = 1;
             if (c == 'Y') {
                 keys[1] = 1;
@@ -309,14 +309,14 @@ int playLevel(char *name)
             if (keys[0x3e]) {
                 keys[0x3e] = 0;
                 screenShot();
-                showMessage("Screen Shot", 65536);
+                displayMessage("Screen Shot", 65536);
             }
             if (keys[0x3c]) {
                 keys[0x3c] = 0;
                 if (inTunnel != 1)
                     saveGame(0);
                 else
-                    showMessage("Cannot save in tunnel!", 0x20000);
+                    displayMessage("Cannot save in tunnel!", 0x20000);
             }
             if (keys[0x3d]) {
                 keys[0x3d] = 0;
@@ -332,10 +332,10 @@ int playLevel(char *name)
         if (mouseControl) {
             readMouse();
             if (!mouseMotion)
-                drawMouseCross();
+                displayMouse();
         }
         showFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - last) / 18;
         frame = frameTime;
         if (frameTime > 0x4000)
@@ -352,8 +352,8 @@ int playLevel(char *name)
             stopMusic();
         }
         gameTime += frameTime;
-        moveShip();
-        checkTunnels();
+        processPlayerShip();
+        checkTunnelStuff();
         if (keys[0x3b] && developerFlag)
             levelFinished = 1;
         if (keys[0x1c] && developerFlag)
@@ -367,7 +367,7 @@ int playLevel(char *name)
                 startMusic();
             if (paused) {
                 sprintf(t, "Paused--F3 to resume");
-                showMessage(t, 65536);
+                displayMessage(t, 65536);
             } else
                 messageTime = 0;
         }
@@ -377,7 +377,7 @@ int playLevel(char *name)
                 levelRunning = 2;
                 finishMission();
                 waitNoKey();
-                debriefing();
+                levelDebriefing();
                 waitNoKey();
                 playEndFilm();
                 waitNoKey();
@@ -396,7 +396,7 @@ int playLevel(char *name)
     stopAfterburner();
     levelRunning = 0;
     ended = keys[1];
-    setMenuScreen();
+    setMenuMode();
     if (keys[0x3b]) {
         keys[0x3b] = 0;
         stopMusic();
@@ -404,11 +404,11 @@ int playLevel(char *name)
     }
     if (attractMode) {
         stopMusic();
-        stopDemo();
+        finishDemo();
         return 0;
     }
     stopMusic();
-    stopDemo();
+    finishDemo();
     if (ended && shield > 0)
         return 0;
     if (netGame)
@@ -417,7 +417,7 @@ int playLevel(char *name)
         return 1;
     loadMod("sex.mod");
     startMusic();
-    showGameOver();
+    showGameOverPicture();
     finishScore();
     if (askRetryMission()) {
         groundKills = 0;
@@ -541,7 +541,7 @@ void loadMission(char *name)
         drawText("version.  Press any key for information on", 32, 64);
         drawText("how to order the rest of the game.", 32, 72);
         flipFrame();
-        readKey();
+        getKey();
         showOrderInfo();
     }
 }
@@ -571,7 +571,7 @@ char *loadMenuPicture(void)
 }
 
 /* Lets the player choose one of eight saved games: -1 if none */
-int selectSaveSlot(char *title, int canDelete, int first)
+int selectSaveGameSlot(char *title, int canDelete, int first)
 {
     void *picture;
     int chosen, key;
@@ -594,11 +594,10 @@ int selectSaveSlot(char *title, int canDelete, int first)
         y = (screenHeight - 64) / 2 - 8;
         n = textWidth(title);
         drawText(title, (screenWidth - n) / 2, y - 32);
-        y -= 16;
         row = y;
-        drawText("Name", x - screenWidth / 4, y);
-        drawText("Description", x, y);
-        drawText("Stage", screenWidth - screenWidth / 4, y);
+        drawText("Name", x - screenWidth / 4, y - 16);
+        drawText("Description", x, y - 16);
+        drawText("Stage", screenWidth - screenWidth / 4, y - 16);
         if (canDelete) {
             n = textWidth("Press DEL to erase");
             hint = row + 72;
@@ -637,7 +636,7 @@ int selectSaveSlot(char *title, int canDelete, int first)
             row += 8;
         }
         flipFrame();
-        key = toupper((char)readKey());
+        key = toupper((char)getKey());
         if (keys[80]) {
             keys[80] = 0;
             chosen++;
@@ -657,7 +656,7 @@ int selectSaveSlot(char *title, int canDelete, int first)
             drawText(s, (screenWidth - n) / 2, hint);
             flipFrame();
             waitNoKey();
-            key = toupper((char)readKey());
+            key = toupper((char)getKey());
             if (key == 'Y') {
                 sprintf(s, "data\\save%d.dat", chosen);
                 remove(s);
@@ -769,14 +768,14 @@ again:
         showVictory();
         checkHighScore();
         if (newHighScore)
-            askWordsOfWisdom();
+            getWordsOfWisdom();
         newHighScore = 0;
         showHighScores();
     }
     if (escape) {
         checkHighScore();
         if (newHighScore)
-            askWordsOfWisdom();
+            getWordsOfWisdom();
         newHighScore = 0;
         showHighScores();
     }
@@ -839,7 +838,7 @@ void askRestoreGame(void)
     netGame = 0;
     stopMusic();
     loadColorMap("vga.act");
-    n = selectSaveSlot("Select Restore Game", 0, saveSlot);
+    n = selectSaveGameSlot("Select Restore Game", 0, saveSlot);
     if (n != -1) {
         sprintf(s, "data\\save%d.dat", n);
         playSavedGame(s);
@@ -853,7 +852,7 @@ int writeSave(char *name, SAVE s)
 
     if (!f) {
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         MessageBox(window, "Unable to save game.  Disk may be write protected!", programName, MB_ICONEXCLAMATION);
         return 0;
     }
@@ -864,11 +863,11 @@ int writeSave(char *name, SAVE s)
     s.kind = levelPlanets[levelNumber];
     s.next = levelStages[levelNumber];
     fwrite(&s, 1, sizeof s, f);
-    if (!writeStates(f)) {
+    if (!saveGameState(f)) {
         fclose(f);
         remove(name);
         if (fullScreen)
-            toggleFullScreen();
+            toggleFullScreenMode();
         MessageBox(window, "Unable to write file.  Disk may be full.", programName, MB_ICONEXCLAMATION);
         return 0;
     }
@@ -888,7 +887,7 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
         sprintf(t, "%s%s_   ", prefix, s);
         drawText(t, x, y);
         flipFrame();
-        c = (char)readKey();
+        c = (char)getKey();
         if (c == 13)
             break;
         if (c == 27) {
@@ -924,9 +923,9 @@ void saveGame(int quick)
     startMusic();
     if (saved) {
         if (frameTime)
-            showMessage("Game is saved", 65536);
+            displayMessage("Game is saved", 65536);
         else
-            showMessage("Paused--F3 to resume. Game is saved.", 65536);
+            displayMessage("Paused--F3 to resume. Game is saved.", 65536);
     }
     waitNoKey();
 }
@@ -946,7 +945,7 @@ void restoreGame(int quick)
         showLoadingLevel();
         loadMission(missionFile);
         loadLevel(levelNames[levelNumber]);
-        readStates(f);
+        restoreGameState(f);
         fclose(f);
         startMusic();
         waitNoKey();
@@ -962,16 +961,16 @@ void resumeGame(void)
     playMission();
 }
 
-void startTint(int n)
+void addColorFlash(int n)
 {
     tintNumber = n;
     tintTime = 8192;
 }
 
-void drawTint(void)
+void processScreenFlash(void)
 {
     if (tintNumber != -1) {
-        fillWindow(tintColors[tintNumber] * 0x1010101);
+        clearWindow(tintColors[tintNumber] * 0x1010101);
         tintTime -= frameTime;
         if (tintTime < 0) {
             tintTime = 0;
@@ -980,7 +979,7 @@ void drawTint(void)
     }
 }
 
-void loadScores(void)
+void loadHighScoreList(void)
 {
     FILE *f = openFile("data", "score.dat", "rb");
 
@@ -1023,7 +1022,7 @@ void loadScores(void)
     fclose(f);
 }
 
-void saveScores(void)
+void saveHighScoreList(void)
 {
     FILE *f = openFile("data", "score.dat", "wb");
 
@@ -1041,7 +1040,7 @@ void checkHighScore(void)
 {
     int i, rank, score;
 
-    loadScores();
+    loadHighScoreList();
     newHighScore = 0;
     score = totalAir + totalGround - totalGreen;
     rank = -1;
@@ -1061,7 +1060,7 @@ void checkHighScore(void)
         highScores[rank].ground = totalGround;
         highScores[rank].green = totalGreen;
         highScores[rank].score = score;
-        saveScores();
+        saveHighScoreList();
     }
     highScoreRank = rank;
 }
@@ -1074,7 +1073,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
     time = 0;
     *s = 0;
     waitNoKey();
-    last = readTimer();
+    last = getTime();
     n = 0;
     for (;;) {
         char t[256];
@@ -1082,7 +1081,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
         sprintf(t, "%s%s_    ", question, s);
         drawText(t, x, y);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - last) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -1093,7 +1092,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
             break;
         }
         if (keyWaiting())
-            c = (char)readKey();
+            c = (char)getKey();
         else
             c = 0;
         if (c == 13)

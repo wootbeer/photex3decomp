@@ -2,26 +2,26 @@
 #include "double.h"
 /* declared by address */
 extern int inTunnel, lightZ, lightY, lightX, shieldTime;
-void loadEnemies();
+void loadEnemy();
 void loadMod();
 void loadNav();
 void loadPalette();
 void loadSky();
-void readGround();
+void loadGround();
 void readLevel();
-void readPowerUps();
+void loadPowerUp();
 void readTextureAnim();
 void readTunnel();
-void readTunnelList();
+void loadTunnelList();
 void resetControls();
 void loadLevelMixTable();
 void loadFogTable();
 void loadLightTable();
 void loadColorMap();
 void setAmbientLight();
-void resetObjects();
-void resetSfx();
-void freeSounds();
+void resetObject();
+void initSFX();
+void killSFX();
 void moveShipToTunnelStart();
 void initQuakes();
 void loadLevelFiles();
@@ -83,15 +83,15 @@ void loadLevel(char *name)
 {
     readLevel(name, &currentLevel);
     resetControls();
-    resetObjects();
+    resetObject();
     loadLevelFiles();
 }
 
 /* Loads what the level names */
 void loadLevelFiles(void)
 {
-    freeSounds();
-    resetSfx();
+    killSFX();
+    initSFX();
     lightX = currentLevel.lightVector.x;
     lightY = currentLevel.lightVector.y;
     lightZ = currentLevel.lightVector.z;
@@ -104,20 +104,20 @@ void loadLevelFiles(void)
     }
     if (inTunnel == 4) {
         loadSky(currentLevel.files[4], currentLevel.files[5]);
-        readGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
+        loadGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
         setPalette();
         initQuakes(currentLevel.files[11]);
     }
     setPalette();
     loadLevelMixTable(currentLevel.files[2]);
-    loadEnemies(currentLevel.files[6]);
+    loadEnemy(currentLevel.files[6]);
     loadMod(currentLevel.files[8]);
-    readPowerUps(currentLevel.files[12]);
+    loadPowerUp(currentLevel.files[12]);
     setAmbientLight(currentLevel.ambientLight);
     readTextureAnim(currentLevel.files[13]);
     if (inTunnel != 1) {
         loadNav(currentLevel.files[7]);
-        readTunnelList(currentLevel.files[14]);
+        loadTunnelList(currentLevel.files[14]);
     }
     loadFogTable(currentLevel.files[9]);
     loadLightTable(currentLevel.files[10]);

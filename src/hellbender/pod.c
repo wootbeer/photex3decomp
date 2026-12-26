@@ -49,13 +49,13 @@ void unmountPod(char *name)
     }
 }
 
-void mountPods(void)
+void initPod(void)
 {
     if (!podCount)
         mountPodList();
 }
 
-void unmountPods(void)
+void killPod(void)
 {
     int i;
 
@@ -101,7 +101,7 @@ FILE *openPodFile(char *name, char *mode)
 }
 
 /* The size of a file inside a volume */
-int podFileSize(char *name)
+int podFileLength(char *name)
 {
     int i, j, found;
 

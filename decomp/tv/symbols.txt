@@ -87,22 +87,22 @@
 
 # Functions. The names are ours unless noted, from the strings they use and what they do.
 10010 unusedZero # a guess
-10020 allocTextureCache
-101f0 freeTextureCache
+10020 initTexture
+101f0 killTexture
 103b0 loadTexture
-10d30 checkCheats
+10d30 processCheatCodes
 146d0 loadPalette
-15770 init3D
+15770 init3d
 157a0 badOp
 17980 setCamera
 17be0 loadSky
 18dc0 initWeapons
 18f30 loadExplosionTextures
-1cc80 fixSin # table adbcc, interpolated
-1ccc0 fixCos # table adfd0
+1cc80 sine # table adbcc, interpolated
+1ccc0 cosine # table adfd0
 1d080 worldToView
 1db70 fixSqrt
-1ea80 drawShadow
+1ea80 drawObjectShadow
 1f176 setPalette
 1f1bc flipFrame
 1f640 checkMemory
@@ -113,15 +113,15 @@
 20280 playModRow
 21da0 loadSoundDriver
 21e70 initSound
-230a0 loadEnemies
-238c0 saveEnemies
+230a0 loadEnemy
+238c0 saveEnemy
 23c90 saveEnemyState
 23d00 loadEnemyState
 2a8f0 initMouse
 2ad10 waitNoKey
 2ae10 editLine
 2af90 showPicture
-2b160 showGameOver
+2b160 showGameOverPicture
 2b1f0 showWinner
 2b280 askRetryMission
 2b360 showLevelComplete
@@ -129,24 +129,24 @@
 2b900 showLoadingLevel
 2bd20 benchmark
 2c260 emptyBenchmark # does nothing, and nothing calls it
-2c270 showLogos
+2c270 showTRILogo
 2c350 screenShot
 2c3c0 showHelpPage
 2c520 showOrderInfo
 2c540 showInstructions
-2c790 showPublisher
+2c790 showPublisherLogo
 2c7b0 showModifiedWarning
 2ca40 drawDebugInfo
 2cdd0 playLevel
 2d9d0 loadMission
-2dbe0 selectSaveSlot
+2dbe0 selectSaveGameSlot
 2e060 selectMission
 2e3d0 selectDifficulty
 2e800 askRestoreGame
 2ea60 saveGame
 2ebc0 restoreGame
-2ee70 loadScores
-2efb0 saveScores
+2ee70 loadHighScoreList
+2efb0 saveHighScoreList
 2f140 showScores
 2f5d0 enterHighScore
 2fa40 loadCockpit
@@ -163,25 +163,25 @@
 33070 loadLevel
 33090 loadLevelFiles
 331f0 writeLevel
-334b0 drawCentered
+334b0 centerText
 334f0 showJoystickValues
-33580 calibrateJoystick
+33580 joystickCalibrate
 33ba0 customizeButtons
-34230 initTunnels
-34310 loadTunnelTextures
+34230 initTunnel
+34310 randomTunnel
 34770 readTunnel
-34c70 writeTunnel
-39d50 readTunnelList
+34c70 saveTunnel
+39d50 loadTunnelList
 3a550 writeTunnelList
-3b610 allocGround
+3b610 initGround
 3b6d0 loadCityTextures
-3b7c0 readGround
-3ba20 writeGround
+3b7c0 loadGround
+3ba20 saveGround
 3eac0 loadNav # original name, from Hellbender's messages
-3ef80 writeNav
-3f350 checkGoal
-3fb60 readPowerUps
-3fcc0 writePowerUps
+3ef80 saveNav
+3f350 processNav
+3fb60 loadPowerUp
+3fcc0 savePowerUp
 3fe70 takePowerUp
 40440 loadModel
 40b70 loadPartialModel
@@ -193,26 +193,26 @@
 13aa0 drawText
 14a30 textWidth
 11810 initShip
-12dd0 drawShieldHit
+12dd0 drawShipShield
 197f0 playExplosionSound
 1b6d0 fireWeapon
 1da00 popMatrix
 1fb80 noteName
-22cc0 modelIndex
-27470 logicCNomeFactory
-29520 loadSound
-29830 playSoundAt
-29ed0 initCompass
+22cc0 loadEnemyModel
+27470 logicFactoryNome
+29520 loadSample
+29830 playSFXPan
+29ed0 initMap
 2b0c0 showEpilogue
 2c810 lowMemoryNoMusic
 2c9e0 emptySoundWave # does nothing, and nothing calls it
 2c9f0 showFloat
 2e950 editDescription
-37260 drawElectric
+37260 drawElectricField
 3a830 addTunnel
 3ea50 initNav
 3f230 nextGoal
-405b0 measureModel
+405b0 computeModelSize
 40a10 modelStructSize
 40f70 drawKeyframes
 41eb0 playDemo
@@ -221,8 +221,8 @@
 
 # Named in another game, and the same function there (pairs.txt)
 11000 readCheatKeys # fury3 43bfb0
-15040 buildFadeTable # fury3 444d10
-40040 processPowerup # hellbender 426cf0
+15040 createLightTable # fury3 444d10
+40040 processPowerUp # hellbender 426cf0
 
 # matrix.c, object.c and what is before them
 7cfb0 frameTime
@@ -232,15 +232,15 @@ a6830 puffs
 ad96c unusedWeapon1 # a guess
 afed4 objects
 b46d8 objectCount
-1e660 addObject
+1e660 addObjectToWorld
 1e4c0 clearObjects
 1cbf0 initMatrix
-1cc70 freeMatrix
+1cc70 killMatrix
 1cf90 viewPoint
 1d1d0 projectVertex
 1d910 pushMatrix
 1daf0 distance
-1dc30 unitVector
+1dc30 normalizeVector
 1dcb0 unitVectorFloat
 81d74 rows
 64d4c viewShift
@@ -455,14 +455,14 @@ adfd0 cosTable
 
 # Functions the one before runs on into: it ends by calling them, and the compiler left out the jump.
 13800 finishLightTables # a guess
-1c040 addFlashes
+1c040 processSpark
 2a7b0 endOfRadar # a guess
 2c340 endOfLogoFilms # a guess
 4d780 endOfSendAnswer # a guess
 22a70 endOfSongMenu # a guess
 
 # Reached only by a jump: calling them was the last thing some function did (31ce0 picks one of the menu's pages).
-2bd00 playLogoFilms
+2bd00 playIntroMovie
 30980 mainMenu
 30b20 optionsMenu
 30d90 soundOptionsMenu
@@ -564,12 +564,12 @@ adfd0 cosTable
 107a0 setTex
 10880 scaleTextureCorners
 108f0 moveFreely
-110e0 moveShip
+110e0 processPlayerShip
 115e0 anglesToMatrix
-116d0 multiplyMatrices
+116d0 matrixMult
 11860 freeShipModel
 11890 resetControls
-11920 matrixToAngles
+11920 matrixToAngle
 11b60 setObjectMatrix
 11cc0 steerShip
 12570 setShipMatrix
@@ -581,13 +581,13 @@ adfd0 cosTable
 133b0 shipHitBy
 13460 turnShip
 134e0 setShipTurn
-13500 addShipShadow
+13500 drawShipShadow
 13530 startTimer
 135d3 stopTimer
-1371a readTimer
+1371a getTime
 13792 clearKeyBuffer
-137ab readKey
-137b5 readScanCode
+137ab getKey
+137b5 getKeyScan
 137c1 keyWaiting
 137d2 waitIdle # a guess
 137e0 initLightTables # a guess
@@ -607,14 +607,14 @@ adfd0 cosTable
 14810 drawPoint3D
 14870 drawClippedPoint3D
 148e0 clearRow
-14910 setWindow
+14910 setWindowSize
 14a80 drawBrightLetter
 14b30 drawColoredLetter
 14be0 drawClearLetter
 14c90 drawBrightText
 14ce0 drawColoredText
 14d40 drawClearText
-14d90 buildFogTable
+14d90 createFogTable
 14f60 loadFogTable
 14ff0 saveFogTable
 15220 loadLightTable
@@ -622,8 +622,8 @@ adfd0 cosTable
 152d0 setScreenSize
 15340 buildColorMap
 153f0 loadColorMap
-155d0 setGameScreen
-15650 setMenuScreen
+155d0 setGameMode
+15650 setMenuMode
 156a0 resizeWindow
 15790 freeTextures
 157c0 setPlace
@@ -647,7 +647,7 @@ adfd0 cosTable
 16350 maskFace
 163b0 move
 16420 maskUV
-16500 skip
+16500 jump
 16510 resize
 16560 persp
 16600 lines
@@ -662,7 +662,7 @@ adfd0 cosTable
 16c10 drawCloudFace
 16c80 drawFogFace
 16cf0 drawFlatFogFace
-16d50 animateTexture
+16d50 setAnimatedTexture
 16e00 drawLitFaceUV2
 16ee0 setVertexColors
 16f30 drawMixedFace
@@ -686,49 +686,49 @@ adfd0 cosTable
 18a40 loadCeilingTexture
 18a90 drawSky
 18b20 drawSkyAt
-18b60 drawCloudsAbove
-18ce0 drawObjectsAbove
+18b60 drawSkyTexture
+18ce0 drawSkyObjects
 18d30 drawFrame
 18ed0 freeWeapons
-19070 addShot
-19330 moveShots
-19860 startExplosion
+19070 newLaser
+19330 processLaser
+19860 newExplosion
 19a30 drawAirExplosion
-19c40 drawBillow
+19c40 drawBillowExplosion
 19e00 drawGroundExplosion
 1a000 drawExplosion
-1a030 moveExplosions
-1a0c0 fireMissile
-1a190 moveMissiles
+1a030 processExplosion
+1a0c0 newMissile
+1a190 processMissile
 1a7a0 tunnelShotLight
 1a820 allShotLight
 1a870 fireStraight
-1ac30 fireBelow
+1ac30 newPlayerLaser
 1b050 fireSpread
 1b3d0 isMissileTarget
 1b400 nextMissileTarget
-1b490 fireWingMissile
+1b490 fireMissile
 1b600 fireAnnihilation
 1ba60 nextWeapon
 1bab0 checkWeaponKeys
 1bd70 throwBomb
 1bee0 moveBombs
-1c020 moveWeapons
-1c0b0 addPart
-1c220 bouncePart
-1c470 moveParts
-1c5a0 addPuff
-1c610 drawPuff
-1c830 addPuffs
+1c020 updateWeaponStuff
+1c0b0 newFlyingPart
+1c220 bounceFlyingPart
+1c470 processFlyingPart
+1c5a0 newSmoke
+1c610 drawSmokePuff
+1c830 processSmoke
 1c8a0 explodeSmall
-1c8e0 drawFlash
+1c8e0 drawSpark
 1cb00 explodeBig
 1cbc0 stopAfterburner
 1cd00 setCameraMatrix
 1d220 pushTurnedMatrix
 1dd20 pushMatrixToward
 1e3f0 initObjects
-1e400 resetObjects
+1e400 resetObject
 1e410 drawObject
 1e500 inSight
 1e720 addDrawing
@@ -748,8 +748,8 @@ adfd0 cosTable
 1f37c copyFrame640
 1f386 copyFrame800
 1f49f copyFrame1024
-1fa80 endProgram
-1fbf0 freeMod
+1fa80 shutdownGame
+1fbf0 killMod
 20100 startMusic
 201c0 tunePeriod
 20770 mixMono
@@ -771,7 +771,7 @@ adfd0 cosTable
 21ce0 audioPendingStatus
 21d40 setPlayMode
 22130 freeSoundDriver
-22140 fillMixBuffer
+22140 fillBuffer
 221e0 feedBackfill
 22740 feedSound
 22750 feedPolled
@@ -787,10 +787,10 @@ adfd0 cosTable
 22bcb freeNotebookStick # a guess
 22bd0 readNotebookStick
 22c3d readNotebookButtons
-22c60 initEnemies # a guess
+22c60 initEnemy # a guess
 22c70 freeEnemyModels
 22d90 loadEnemyModels
-22df0 measureEnemies
+22df0 computeEnemySizes
 22f20 resetEnemy
 23d70 countTarget
 23de0 resetSpawner
@@ -801,7 +801,7 @@ adfd0 cosTable
 245e0 enemyCorner
 24700 enemyShoots
 24c30 flyEnemy
-24e50 explodeEnemy
+24e50 enemyExplosion
 24f80 fallEnemy
 25470 aimSecondGun
 25620 shootSecondGun
@@ -815,26 +815,26 @@ adfd0 cosTable
 282a0 keepBelowSky
 282d0 keepAboveSky
 28300 bobAboveSky
-28610 runEnemyLogic
+28610 updateEnemy
 28b60 splitEnemy
 28d20 dropToLegs
 28d90 leavePowerUp
-28e50 killEnemy
+28e50 blowUpEnemy
 28fe0 throwEnemyPart
-29050 enemyTarget
+29050 enemyPlayer
 290d0 touchesEnemy
 29290 hitEnemies
 29370 addEnemy
-294d0 findSound
-296f0 resetSfx
-29700 freeSounds
-29730 playSound
-29800 freeSound
-29a90 loopSound
+294d0 findSample
+296f0 initSFX
+29700 killSFX
+29730 playSFX
+29800 freeSample
+29a90 playSFXRepeat
 29b50 freeSfx # a guess
 29da0 drawBlip
 29e40 drawBlip3D
-29ef0 freeCompass
+29ef0 killMap
 29f00 placeRadar
 2a040 drawRadar
 2a090 drawRadarBlip
@@ -845,13 +845,13 @@ adfd0 cosTable
 2a7c0 lockMemory
 2a820 mouseEventEnd
 2a830 mouseEvent
-2aa70 freeMouse
+2aa70 killMouse
 2aaa0 setMouseSense
 2aae0 readMouse
 2ab40 drawPixelInWindow
-2ab80 drawMouseCross
+2ab80 displayMouse
 2ac80 clearMouseButtons
-2ac90 moveMouse
+2ac90 setMousePosition
 2acd0 mouseMickeys
 2ad70 showTextFile
 2af00 emptyTool
@@ -862,20 +862,20 @@ adfd0 cosTable
 2b9c0 waitSecondsOrKey
 2ba10 rollTextFile
 2bcf0 showIntro
-2c480 showPages
-2c560 fadePicture
+2c480 showHelp
+2c560 fadeInScreen
 2c860 drawSoundWave
-2cbe0 showMessage
+2cbe0 displayMessage
 2cc50 drawMessage
 2cd20 drawTimedMessage
-2cd70 resetView
+2cd70 initViewMode
 2db10 loadMenuPicture
 2e740 playSavedGame
 2e870 writeSave
 2ed30 resumeGame
 2ed50 playMission
-2edf0 startTint
-2ee10 drawTint
+2edf0 addColorFlash
+2ee10 processScreenFlash
 2f010 checkHighScore
 2f450 editLineTimed
 2f6f0 askClear
@@ -900,50 +900,50 @@ adfd0 cosTable
 339a0 readJoystickButtons
 33b20 waitJoystickButton
 33dc0 wallNormal
-33f00 shapeSection
-342f0 freeTunnels # a guess
+33f00 computeTunnelSectionPoints
+342f0 killTunnel # a guess
 34ee0 sectionMiddle
 34f70 moveShipToTunnelStart
 34fc0 drawDoorway
 351a0 drawRim
 35330 drawClosedDoor
-35480 drawTopBeam
-35680 drawBottomBeam
-35880 drawRightBeam
-35a80 drawLeftBeam
-35c80 drawTopHalfBeam
-35e40 drawBottomHalfBeam
-36020 drawRightHalfBeam
-361f0 drawLeftHalfBeam
+35480 drawBeamTop
+35680 drawBeamBot
+35880 drawBeamRight
+35a80 drawBeamLeft
+35c80 drawHalfBeamTop
+35e40 drawHalfBeamBot
+36020 drawHalfBeamRight
+361f0 drawHalfBeamLeft
 363c0 drawRotatingHalfBeam
 36500 drawRotatingQuarterBeam
-36800 drawSlidingDoor
+36800 drawSlideDoor
 36c20 slideDoorRight
 36c90 slideDoorLeft
 36d00 slideDoorTop
 36d70 slideDoorBottom
 36de0 drawFan
-36ea0 drawTopBottomJaws
-36fe0 drawLeftRightJaws
-370f0 drawTopTwistedBeam
-37130 drawBottomTwistedBeam
-37190 drawLeftTwistedBeam
-371f0 drawRightTwistedBeam
-37410 drawTopCrystal
-37440 drawBottomCrystal
-37490 drawLeftCrystal
-374e0 drawRightCrystal
+36ea0 drawJawsTopBot
+36fe0 drawJawsLeftRight
+370f0 drawTwistedBeamTop
+37130 drawTwistedBeamBot
+37190 drawTwistedBeamLeft
+371f0 drawTwistedBeamRight
+37410 drawCrystalTop
+37440 drawCrystalBot
+37490 drawCrystalLeft
+374e0 drawCrystalRight
 37530 drawIris
-37620 drawObstacle
+37620 drawObstruction
 37bd0 drawSectionWalls
-38160 drawSectionObjects
-381c0 drawSection
+38160 drawTunnelObjects
+381c0 drawTunnelSection
 38340 outsideWalls
 38500 drawFarEnd
 38600 drawTunnel
 38780 length2d
 38820 hitObstacle
-38f00 tunnelPush
+38f00 tunnelCollision
 38f90 keepShipInTunnel
 39820 touchesTunnel
 398c0 drawMouthEnd
@@ -961,16 +961,16 @@ adfd0 cosTable
 3b120 clipFaceBottom
 3b260 clipFaceTop
 3b390 clampCorners
-3b400 clipFace
+3b400 clipPoly
 3b520 divideByDepth
 3b570 divideCorners
 3b5a0 invertDepths
 3b5f0 drawClippedFace
-3b6c0 freeGround
+3b6c0 killGround
 3b780 lowerGround
 3bb50 setSquareDetail
 3bc20 setSquareTexture
-3bcb0 drawGroundSquare
+3bcb0 drawGroundTile
 3c200 placeObjects
 3c380 placeObjectsAbove
 3c500 drawSquareObjects
@@ -984,36 +984,36 @@ adfd0 cosTable
 3d5a0 drawCeilingAndObjects
 3d5e0 drawGroundWithCeiling
 3e3b0 groundNormal
-3e5f0 squareAt
+3e5f0 getGridSquare
 3e650 squareNumber
 3e670 addEdge
 3e840 findEdge
-3e880 drawPolygon
+3e880 fillPolygon
 3ea90 freeNav
 3f9f0 enterTunnelGoal
-3fa50 addJumpPoint
+3fa50 createJumpPointModel
 3fad0 initQuakes # a guess
-3fae0 initPowerUps
-3fb20 freePowerUps
+3fae0 initPowerUp
+3fb20 killPowerUp
 3fd60 drawPowerUp
 3fdd0 upgradeWeapon
 401a0 resetWeapons
-401f0 dropPowerUp
+401f0 createPowerUp
 40300 giveWeapon
-40430 initModels
+40430 initModel
 40550 freeModel
-40ae0 drawModelAlone
+40ae0 drawModelSimple
 40c60 setFaceNormal
 40de0 setFaceNormalUV
 41490 findAnimatedTextures
 417b0 restoreTextures
 41820 animateTextures
 41be0 startDemo
-41c20 stopDemo
+41c20 finishDemo
 41c50 recordDemo
-41dd0 recordKey
+41dd0 recordDemoKey
 41e60 playDemoKeys
-42130 recordOrPlayDemo
+42130 processDemo
 42160 turnToTunnelAxes
 42410 moveShipIntoTunnel
 424e0 enterTunnel
@@ -1021,10 +1021,10 @@ adfd0 cosTable
 42800 moveShipOutOfTunnel
 42b20 leaveTunnel
 42bc0 checkTunnelEnd
-42bf0 checkTunnels
+42bf0 checkTunnelStuff
 42c30 drawTunnelExit
-42fc4 clearDepthBuffer
-42fe5 fillWindow
+42fc4 clearZbuffer
+42fe5 clearWindow
 4303f clearDepthRectangle
 43073 lineNothing
 43078 lineLit
@@ -1049,16 +1049,16 @@ adfd0 cosTable
 49867 drawSpan
 49870 endOfLines # a guess
 49880 mountPod
-49940 mountPods
-49a00 unmountPods
+49940 initPod
+49a00 killPod
 49a40 openPodFile
-49b40 podFileSize
+49b40 podFileLength
 49c40 recolorPicture
 49cb0 briefEnemy
 4a130 showMissionBriefing
 4a1f0 finishMission
 4a690 sinkToPlayer
-4a8f0 debriefing
+4a8f0 levelDebriefing
 4ae60 rollBriefingText
 4aeb0 insertCallSign
 4aef0 missionBriefing
@@ -1067,7 +1067,7 @@ adfd0 cosTable
 4b750 loginScreen
 4b880 matchPalette
 4b930 typeText
-4bb20 playMissionFilms
+4bb20 playLevelMovie
 4bbb0 playEndFilm
 4bbf0 typeMissionStory
 4bc30 typeEndStory
@@ -1077,17 +1077,17 @@ adfd0 cosTable
 4c0f0 readFilmSound
 4c170 feedFilmSound
 4c200 readFilmPicture
-4c2b0 playFilm
+4c2b0 playVideo
 4c450 filmMenu
 4c510 registerState
-4c550 initStates
-4c7c0 freeStates
-4c7d0 writeStates
-4c820 readStates
+4c550 initSaveGame
+4c7c0 killSaveGame
+4c7d0 saveGameState
+4c820 restoreGameState
 4c880 readMacro
 4c9b0 forgetPlayers
-4c9e0 initNet
-4cba0 freeNet
+4c9e0 initNetGame
+4cba0 killNetGame
 4cc00 packetLength
 4cc70 sendToAll
 4cd10 receivePosition
@@ -1111,7 +1111,7 @@ adfd0 cosTable
 4dd40 typeMessage
 4deb0 playFlyBy
 4df50 checkFlyBys
-4e0c0 processNet
+4e0c0 processPacket
 4e420 clearPlayers
 4e440 swapInts
 4e700 showRankings
@@ -1119,10 +1119,10 @@ adfd0 cosTable
 4e780 showTeamRanking
 4e8f0 showBaseRanking
 4e9e0 addPlayers
-4eae0 sendShot
+4eae0 sendLaserFire
 4eb50 explodeAt
 4eb90 hitPlayer
-4ec40 shotHitsPlayer
+4ec40 checkPlayerHit
 4ed50 sendPowerUpTaken
 4edb0 placeNetPlayer
 4ee30 sendExplosion

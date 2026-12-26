@@ -19,9 +19,9 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-649 of 794 functions are the same with all addresses, 134,906 bytes. That is with a start number for each file (below), a filler;
-without them it is 553, 552 with all addresses. 720 are the same at one start number or more, 74 at none. In F!Zone's
-editor, without start numbers, 331 are the same, 328 with all addresses.
+659 of 794 functions are the same with all addresses, 142,032 bytes. That is with a start number for each file (below), a filler;
+without them it is 557, 556 with all addresses. 741 are the same at one start number or more, 53 at none. The editor's counts are in
+FURYEDIT.md.
 
 What is new for Windows is written too: `window.c` (the window, DISPDIB, WinG, start-up), `sound.c` (waveOut in its thread),
 `dialogs.c`, `menu.c`, `joyapi.c`, `pod.c`, `palette.c`, `map.c`, `cockmdl.c`. `joystick.asm` is the same in both programs.
@@ -58,6 +58,10 @@ functions are right at one number. A variable that holds what we had written int
 Loops that fill or copy become `rep stos` and `rep movs` by themselves, so such code doesn't show a `memset`. The order of
 the locals, and in which block they stand, changes the code; so do `a[i]` or a pointer that runs along, one variable used
 twice or two, `x = 0; if (c) x = 1;` or `if (c) x = 1; else x = 0;`.
+
+A difference in registers alone can still be a wrong source. Three functions of the maps lacked `case 26`, which only the table after the
+code shows, and `selectSaveGameSlot` had its list 16 lines too high, which looked like `sub edi` for `lea ebx`. So first compare
+what is computed, then try the order of the locals.
 
 Seen in the code: equal calls at the ends of branches are joined from the call on; `case`s with equal `return`s are not;
 `p++` stands as the last statement of the loop, not in the `for`; `char` is signed.
@@ -97,13 +101,13 @@ information; with `/map` or an object file in OMF it silently links without the 
 | | Ours | |
 |---|---|---|
 | The file | 644,608 bytes | 512 shorter, by `.text` |
-| `.text` | 192 bytes shorter | the first 36 functions are at their place; 23 of those that are not the same yet have another size and move what follows, by 16 bytes mostly, `hitObstacle` by 80. The table of jumps has the same 792, in the same order |
+| `.text` | 192 bytes shorter | the first 36 functions are at their place; some of those that are not the same yet have another size and move what follows, by 16 bytes mostly, those of tunnel.c by 96 together. The table of jumps has the same 792, in the same order |
 | `.data` | the same | every one of the 40,736 bytes, addresses included |
-| `.bss` | the same | all 383 variables that the code names are at their place |
-| `.rdata` | the same size | 10 of 865 bytes differ |
+| `.bss` | the same | all 382 variables that the code names are at their place |
+| `.rdata` | the same size | 5 of 865 bytes differ, addresses in code that has moved |
 | `.rsrc` | the same, but for the times in it | 179,950 bytes, **taken from your own FURY3.EXE** for the time of the link, not made from the source |
-| `.idata` | 20 bytes shorter | the original has room for a sixth DLL. The same 160 functions of the same DLLs; inside a DLL the order is another |
-| `.reloc` | 24 bytes shorter | follows the code |
+| `.idata` | 20 bytes shorter | all 160 imports are at the program's places. The original has a second empty entry after its five DLLs, and other hints; see below |
+| `.reloc` | 20 bytes shorter | follows the code |
 
 What the tool does itself, because our names are not the original's, and says so when it runs:
 
@@ -112,23 +116,46 @@ What the tool does itself, because our names are not the original's, and says so
   brings it to its place, and adds 520 symbols that mean nothing: the original's table had grown to 1,041 places, probably by being linked
   again and again, ours would have 886.
 
-The small font is taken from FURY3.EXE too. The order of the imports is that of their first mention, the last first; in the original it
-seems to be left over from several links, and is open.
+- It gives LINK.EXE Microsoft's `qsort` (`winsort.py`, `qsort.c`), where it doesn't run on Windows. The linker sorts the imports by the name of
+  the DLL alone, so the order inside a DLL is what `qsort` makes of equals, and Wine's makes something else. With Microsoft's way
+  to divide, all 160 are in the program's order.
+
+The small font is taken from FURY3.EXE too.
+
+**The import libraries were older than ours.** An import carries a hint, the function's number in the DLL that the library was made from.
+The program's hints are those of our Visual C++ 2.2 for all 16 of WINMM and 3 of comdlg32, but only for 1 of 61 of KERNEL32, 21 of 60 of
+USER32 and 7 of 20 of GDI32. LINK.EXE 2.55 itself uses 16 of the same functions of KERNEL32, with the program's hints. So the game was linked
+with `KERNEL32.LIB`, `USER32.LIB` and `GDI32.LIB` from before May 1995, the date in ours. The empty entry of 20 bytes may come from them too; that is a guess.
 
 What the exact places showed:
 
-- 27 variables that nothing uses, `unused...`, and two in `.data`. Their number is certain only where nothing else fits; their sizes to the next multiple of 4 or 16.
+- 24 variables that nothing uses, `unused...`, and two in `.data`. Their number is certain only where nothing else fits; their sizes to the next multiple of 4 or 16.
 - `vertices` has 2,500 elements, `powerUpModels` 100, `partModels` 5, as in Terminal Velocity; its `mouseQueue` is still there, unused.
 - Eight variables of `menu.c` are `static`. `planetNames` begins with the first planet: `planetNames[planet - 1]`.
-- `explosionPicture1` and `2` have 8 bytes, one too few for "exp1.raw" and its 0. It falls into unused bytes.
+- `explosionPictures` is an array of two structs of 32 bytes, with the name at 8, as in `GROUNDTEXTURE`. The editor's variables show it, and that
+  `faceClippedBottom` has 32 vertices, not 64; the 1,024 bytes after it here must be another variable.
 
 The original's names
 --------------------
 The table of jumps is sorted by a hash of the functions' original names, over 1,041 places. So where a function's jump stands says to
 about 1 in 100 where its name must have its hash. `python decomp/tools/names.py` computes for each of our names how likely it is the
-original's: **of 792 about 72 are**, 54 of them with over 90%, among them `loadMission`, `openMovie`, `selectMission`, `writeIni`, `drawBitmap`,
-`loadPalette`, `stopVoices`. With the names shuffled nothing remains of this. `names.py FUNCTION NAME...` tests other names. One in 100 fits by
-chance, so a hit in a long list of tries proves nothing.
+original's; `names.py FUNCTION NAME...` tests other names. Of our first 792 names about 72 were right.
+
+One in 100 names fits by chance, so a hit in a long list of tries proves nothing. Whole groups do. We tried 24,219 names for 767 functions, and
+one computation over all of them learned how many are right and which words the authors used. It finds 178 names with over 90% and 282
+with over 70%; with the table shuffled, three times, 0 and 0 to 1. `decomp/names.new` lists the 204 that we took and 58 that fit
+but say less than ours. What the authors did:
+
+- a small first letter, and the direction last, `Bot` for bottom: `drawBeamTop`, `drawCrystalLeft`, `drawTwistedBeamBot`
+- `dialogX` for the procedure of a dialog: `dialogAbout`, `dialogGraphicsOptions`, `dialogCalibrateThrotMin`
+- the names of Microsoft's samples for the window: `AppInit`, `AppWndProc`, `AppPaint`, `AppCommand`, `AppExit`
+- `init` and `kill`, `load` and `save`, `new` and `process`: `initTunnel`, `killTunnel`, `saveGround`, `newLaser`, `processLaser`
+- `loadEnemy`, not `loadEnemies`; `SFX` and `Sample` for sounds
+
+The names of variables leave a trace too: the compiler writes a file's variables without a value in the order of another hash of
+their names, over 1,024 places (`h = h * 4 + (h >> 7) + c`, in 361 of 361 neighbours of our object files). About one in five of our names
+fits as the original's. The places are known to 20 to 600 of 1,024 only, so single names can't be tested. One group could: the six pointers to
+WinG's functions are `lpfnWinGBitBlt` and so on.
 
 The same engine as Terminal Velocity
 ------------------------------------

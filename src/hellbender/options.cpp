@@ -40,8 +40,8 @@ extern int
 void readJoystick(void);
 void freeNotebookStick(void);
 void findJoystickCalls(void);
-void freeTextureCache(void);
-void allocTextureCache(void);
+void killTexture(void);
+void initTexture(void);
 void loadSky(char *name, char *palette, int height);
 void restartSound(void);
 int playCdTrack(int track);
@@ -290,7 +290,7 @@ extern "C" int CALLBACK changeButtonDialog(HWND dialog, UINT message, WPARAM wPa
 }
 
 /* The key for one kind of work */
-extern "C" int CALLBACK changeKeyDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+extern "C" int CALLBACK dialogChangeKeySetting(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND list = GetDlgItem(dialog, 7303);
     int i, item, found;
@@ -882,8 +882,8 @@ int CPageGraphics::take()
     if (changeSetting(&useDirect3D, direct3D.GetCheck()))
         changes++;
     if (textureResolution != oldTextures || airShadowFlag != oldShadows) {
-        freeTextureCache();
-        allocTextureCache();
+        killTexture();
+        initTexture();
         oldTextures = textureResolution;
         if (levelRunning)
             loadSky(currentLevel.files[4], currentLevel.files[5], currentLevel.skyHeight);
@@ -1490,7 +1490,7 @@ void CKeyDialog::OnChange()
     if (which >= 0 && which < FUNCTIONS) {
         chosenKey = which;
         newKey = *newKeys[which];
-        DialogBoxParam(instance, MAKEINTRESOURCE(7300), GetSafeHwnd(), (DLGPROC)changeKeyDialog, 0);
+        DialogBoxParam(instance, MAKEINTRESOURCE(7300), GetSafeHwnd(), (DLGPROC)dialogChangeKeySetting, 0);
         if (newKey) {
             *newKeys[which] = newKey;
             writeKeyLines();

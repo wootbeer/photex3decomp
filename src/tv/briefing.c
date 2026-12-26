@@ -7,10 +7,10 @@ extern int zoom, plainPalette, lightZ, lightY, lightX, enemyCount, enemyTypeCoun
 void drawText();
 void popMatrix();
 void showPicture();
-int readTimer();
-void setWindow();
+int getTime();
+void setWindowSize();
 void drawBrightText();
-void setMenuScreen();
+void setMenuMode();
 int setPlace();
 void drawModel();
 void drawAllStars();
@@ -24,7 +24,7 @@ void startMusic();
 unsigned char pictureColors[256];
 void stopMusic();
 void matchPalette();
-int playFilm();
+int playVideo();
 void waitNoKey();
 extern unsigned char *frameBuffer, colorMap[256], currentPalette[768], colorTable[];
 extern char cdRomPath[];
@@ -36,7 +36,7 @@ typedef struct { VEC at; int turn[3], type, restOfEnemy[38]; } ENEMY;
 extern ENEMY *enemies;
 
 typedef struct { int limits[9], size, hitBox[3]; } BOX;
-BOX measureModel(int *);
+BOX computeModelSize(int *);
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
 extern char pilotName[], callSign[];
 extern int *shipModel;
@@ -53,18 +53,18 @@ extern char keys[128];
 extern LEVEL currentLevel;
 void clearObjects();
 void setCamera();
-int playSoundAt();
-void processPowerup();
+int playSFXPan();
+void processPowerUp();
 void screenShot();
 int setTex();
-void moveShip();
+void processPlayerShip();
 void setShipMatrix();
 void drawShip();
 void hitShip();
 int subModel();
 void drawSky();
 void drawFrame();
-void moveWeapons();
+void updateWeaponStuff();
 int showFrame();
 void freeEnemyModels();
 void moveEnemies();
@@ -72,7 +72,7 @@ int fileSize();
 void readJoystickButtons();
 void drawGround();
 int groundHeight();
-void addJumpPoint();
+void createJumpPointModel();
 void initQuakes();
 void freeModel();
 void animateTextures();
@@ -119,8 +119,8 @@ int briefEnemy(ENEMY *e)
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
-    before = readTimer();
-    setWindow(80, 22, 239, 99);
+    before = getTime();
+    setWindowSize(80, 22, 239, 99);
     x = 62;
     y = 148;
     viewA = lightX;
@@ -128,15 +128,15 @@ int briefEnemy(ENEMY *e)
     viewC = lightZ;
     zoom = 32768;
     do {
-        setWindow(80, 22, 239, 99);
+        setWindowSize(80, 22, 239, 99);
         clearObjects();
         t = &enemyTypes[e->type];
         value = t->modelRadius * 2;
         size = value;
         value = frameTime / 4;
         angle += value;
-        c = fixCos(angle);
-        d = fixSin(angle);
+        c = cosine(angle);
+        d = sine(angle);
         eyeX = fixMul(size, c) + e->at.x;
         eyeZ = fixMul(size, d) + e->at.z;
         eyeY = groundHeight(eyeZ, eyeX);
@@ -151,10 +151,10 @@ int briefEnemy(ENEMY *e)
         clearKeyBuffer();
         readJoystickButtons();
         briefing = 1;
-        moveWeapons();
+        updateWeaponStuff();
         moveEnemies();
         initQuakes();
-        processPowerup();
+        processPowerUp();
         briefing = 0;
         animateTextures();
         drawSky();
@@ -184,9 +184,9 @@ int briefEnemy(ENEMY *e)
             }
         }
         drawFrame();
-        setWindow(0, 0, screenWidth, screenHeight);
+        setWindowSize(0, 0, screenWidth, screenHeight);
         showFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -217,10 +217,10 @@ void showMissionBriefing(void)
     int i, j, done, shift;
 
     if (briefingFlag) {
-        setMenuScreen();
+        setMenuMode();
         if (missionBriefing()) {
             shift = zoom;
-            readTimer();
+            getTime();
             for (i = 0; i < enemyTypeCount; i++) {
                 done = 0;
                 if (enemyTypes[i].showOnBriefing)
@@ -246,7 +246,7 @@ void finishMission(void)
 
     if (!cinemaFlag || inTunnel == 1)
         return;
-    before = readTimer();
+    before = getTime();
     viewPitch = 0;
     viewHeading = 0;
     shipBank = 0;
@@ -279,12 +279,12 @@ void finishMission(void)
         setCamera();
         clearKeyBuffer();
         readJoystickButtons();
-        moveWeapons();
+        updateWeaponStuff();
         moveEnemies();
         initQuakes();
-        processPowerup();
+        processPowerUp();
         animateTextures();
-        addJumpPoint();
+        createJumpPointModel();
         drawSky();
         if (inTunnel != 1) {
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
@@ -294,7 +294,7 @@ void finishMission(void)
         drawShip();
         drawFrame();
         showFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -302,7 +302,7 @@ void finishMission(void)
         before = now;
         fireButton = 0;
         keys[fireKey] = 0;
-        moveShip();
+        processPlayerShip();
         if (keys[1])
             goto end;
         if (keys[59])
@@ -312,7 +312,7 @@ void finishMission(void)
             at.y = ship.y;
             at.z = ship.z;
             sounded = 1;
-            playSoundAt("blast4.wav", 3, &at);
+            playSFXPan("blast4.wav", 3, &at);
         }
         if (viewHeading > 0x20000)
             break;
@@ -333,10 +333,10 @@ void finishMission(void)
             cameraHeading += frameTime / 4;
         clearKeyBuffer();
         readJoystickButtons();
-        moveWeapons();
+        updateWeaponStuff();
         moveEnemies();
         initQuakes();
-        processPowerup();
+        processPowerUp();
         animateTextures();
         drawSky();
         if (inTunnel != 1) {
@@ -348,7 +348,7 @@ void finishMission(void)
             drawShip();
         drawFrame();
         showFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -356,7 +356,7 @@ void finishMission(void)
         fireButton = 0;
         before = now;
         keys[fireKey] = 0;
-        moveShip();
+        processPlayerShip();
         if (keys[1])
             break;
         if (keys[59])
@@ -384,7 +384,7 @@ void sinkToPlayer(void)
 
     if (!cinemaFlag || inTunnel == 1)
         return;
-    before = readTimer();
+    before = getTime();
     eyeX = ship.x;
     eyeZ = ship.z;
     keptA = crossHairFlag;
@@ -408,10 +408,10 @@ void sinkToPlayer(void)
         clearKeyBuffer();
         readJoystickButtons();
         briefing = 1;
-        moveWeapons();
+        updateWeaponStuff();
         moveEnemies();
         initQuakes();
-        processPowerup();
+        processPowerUp();
         briefing = 0;
         animateTextures();
         drawSky();
@@ -423,7 +423,7 @@ void sinkToPlayer(void)
         drawShip();
         drawFrame();
         showFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -451,7 +451,7 @@ void sinkToPlayer(void)
 }
 
 /* The mission is won: what was destroyed, and a model that turns */
-void debriefing(void)
+void levelDebriefing(void)
 {
     char picture[20], s[80];
     NODE node;
@@ -467,7 +467,7 @@ void debriefing(void)
     freeEnemyModels();
     if (!strcmp(currentLevel.briefingFile, "null.txt"))
         return;
-    setMenuScreen();
+    setMenuMode();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
         fatalError("Unable to open brief.raw");
@@ -482,7 +482,7 @@ void debriefing(void)
     if (!strcmp(name, "aliensh.bin"))
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
-    b = measureModel(model);
+    b = computeModelSize(model);
     fclose(f);
     sprintf(s, "Air targets destroyed : %d", airKills);
     drawBrightText(s, 62, 148);
@@ -508,22 +508,22 @@ void debriefing(void)
     lightX = 0;
     lightY = -46333;
     lightZ = 46333;
-    setWindow(80, 22, 239, 99);
-    before = readTimer();
+    setWindowSize(80, 22, 239, 99);
+    before = getTime();
     cameraPitch = cameraBank = cameraHeading = 0;
     angle = 0;
     do {
         readJoystickButtons();
-        setWindow(80, 22, 239, 99);
-        fillWindow(0);
+        setWindowSize(80, 22, 239, 99);
+        clearWindow(0);
         drawAllStars();
         eyeY = 0;
         cameraPitch = 0;
         cameraBank = 0;
         angle += frameTime / 16;
         cameraHeading = -angle + 0xc000;
-        eyeX = fixMul(b.size, fixCos(angle));
-        eyeZ = fixMul(b.size, fixSin(angle));
+        eyeX = fixMul(b.size, cosine(angle));
+        eyeZ = fixMul(b.size, sine(angle));
         viewA = lightX;
         viewB = lightY;
         viewC = lightZ;
@@ -545,9 +545,9 @@ void debriefing(void)
         node.at.y = 0;
         node.at.z = 0;
         subModel(&node);
-        setWindow(0, 0, screenWidth, screenHeight);
+        setWindowSize(0, 0, screenWidth, screenHeight);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -608,7 +608,7 @@ int missionBriefing(void)
 
     if (!strcmp(currentLevel.briefingFile, "null.txt"))
         return 0;
-    setMenuScreen();
+    setMenuMode();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
         fatalError("Unable to open brief.raw");
@@ -625,24 +625,24 @@ int missionBriefing(void)
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
     loaded = model;
-    b = measureModel(loaded);
+    b = computeModelSize(loaded);
     waitNoKey();
     kept = zoom;
     zoom = 65536;
     lightX = 0;
     lightY = -46333;
     lightZ = 46333;
-    setWindow(80, 22, 239, 99);
+    setWindowSize(80, 22, 239, 99);
     time = 0;
     lines = 8;
     done = 0;
-    before = readTimer();
+    before = getTime();
     angle = 0;
     cameraHeading = 0;
     cameraBank = 0;
     cameraPitch = 0;
     do {
-        setWindow(80, 22, 239, 99);
+        setWindowSize(80, 22, 239, 99);
         time = time + frameTime;
         if (time > 0x2801) {
             rollBriefingText();
@@ -673,15 +673,15 @@ int missionBriefing(void)
                     break;
             }
         }
-        fillWindow(0);
+        clearWindow(0);
         drawAllStars();
         eyeY = 0;
         cameraPitch = 0;
         cameraBank = 0;
         angle += frameTime / 16;
         cameraHeading = -angle + 0xc000;
-        eyeX = fixMul(b.size, fixCos(angle));
-        eyeZ = fixMul(b.size, fixSin(angle));
+        eyeX = fixMul(b.size, cosine(angle));
+        eyeZ = fixMul(b.size, sine(angle));
         viewA = lightX;
         viewB = lightY;
         viewC = lightZ;
@@ -703,11 +703,11 @@ int missionBriefing(void)
         node.at.y = 0;
         node.at.z = 0;
         subModel(&node);
-        setWindow(0, 0, screenWidth, screenHeight);
+        setWindowSize(0, 0, screenWidth, screenHeight);
         flipFrame();
         clearKeyBuffer();
         readJoystickButtons();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
@@ -752,7 +752,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
             draw();
         flipFrame();
         if (keyWaiting())
-            c = readKey() & 255;
+            c = getKey() & 255;
         else
             c = 0;
         if (c == 13)
@@ -781,14 +781,14 @@ void drawLoginShip(void)
     BOX b;
     int at[4], now;
 
-    setWindow(80, 22, 239, 99);
-    fillWindow(0);
+    setWindowSize(80, 22, 239, 99);
+    clearWindow(0);
     viewA = lightX;
     viewB = lightY;
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    b = measureModel(shipModel);
+    b = computeModelSize(shipModel);
     eyeX = 0;
     eyeY = 0;
     eyeZ = fixMul(-b.size, 0x18000);
@@ -800,13 +800,13 @@ void drawLoginShip(void)
     drawAllStars();
     drawModel(shipModel);
     popMatrix();
-    now = readTimer();
+    now = getTime();
     frameTime = (now - loginTime) / 18;
     if (frameTime > 0x4000)
         frameTime = 0x4000;
     loginTime = now;
     loginAngle += frameTime / 8;
-    setWindow(0, 0, screenWidth, screenHeight);
+    setWindowSize(0, 0, screenWidth, screenHeight);
 }
 
 /* Who is playing? */
@@ -865,7 +865,7 @@ void typeText(char *name, char *picture, int noFade)
     showPicture(picture);
     if (!noFade)
         matchPalette(frameBuffer);
-    last = readTimer();
+    last = getTime();
     x = 8;
     y = 8;
     now = gameTime = 0;
@@ -887,7 +887,7 @@ void typeText(char *name, char *picture, int noFade)
             }
         }
         flipFrame();
-        now = readTimer();
+        now = getTime();
         c = (now - last) / 18;
         frameTime = c;
         if (frameTime > 0x4000)
@@ -915,7 +915,7 @@ void typeText(char *name, char *picture, int noFade)
 }
 
 /* The films before a mission */
-void playMissionFilms(void)
+void playLevelMovie(void)
 {
     int music;
 
@@ -925,20 +925,20 @@ void playMissionFilms(void)
             music = musicFlag;
             musicFlag = 0;
             startMusic();
-            playFilm("", currentLevel.story[2]);
+            playVideo("", currentLevel.story[2]);
             stopMusic();
             musicFlag = music;
             startMusic();
         }
         if (strcmp(currentLevel.story[0], "null"))
-            playFilm("", currentLevel.story[0]);
+            playVideo("", currentLevel.story[0]);
     }
 }
 
 void playEndFilm(void)
 {
     if (cinemaFlag && strcmp(currentLevel.story[1], "null"))
-        playFilm("", currentLevel.story[1]);
+        playVideo("", currentLevel.story[1]);
 }
 
 void typeMissionStory(void)

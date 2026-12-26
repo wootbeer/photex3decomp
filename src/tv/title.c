@@ -8,7 +8,7 @@ extern int briefing, attractMode, playerCount, netGame, levelNumber;
 void drawText();
 void loadPalette();
 void showPicture();
-int readTimer();
+int getTime();
 int waitIdle();
 void drawBigText();
 int bigTextWidth();
@@ -16,21 +16,21 @@ void drawBrightText();
 void drawClearText();
 void loadLightTable();
 void loadColorMap();
-void freeMod();
+void killMod();
 char textLines[40][60];
 void startMusic();
 void stopMusic();
 void matchPalette();
-int playFilm();
+int playVideo();
 int textWidth();
 void waitNoKey();
 void writePcx();
-int showLogos();
+int showTRILogo();
 void endOfLogoFilms();
-void showPublisher();
+void showPublisherLogo();
 void emptyTool();
-void playLogoFilms();
-int fadePicture();
+void playIntroMovie();
+int fadeInScreen();
 
 /* what subModel draws; the model's address counts from here */
 typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
@@ -42,7 +42,7 @@ void subModel();
 int *setPlace();
 void setCameraMatrix();
 void freeModel();
-void clearDepthBuffer();
+void clearZbuffer();
 
 extern unsigned char *frameBuffer;
 extern char keys[128];
@@ -96,9 +96,9 @@ void showTitle(char *name, int time)
     setPalette();
     showPicture(name);
     flipFrame();
-    end = time + readTimer();
+    end = time + getTime();
     clearKeyBuffer();
-    while (readTimer() < end) {
+    while (getTime() < end) {
         flipFrame();
         if (keyWaiting())
             break;
@@ -120,14 +120,14 @@ void showEpilogue(void)
     loadPalette("vga.act");
     setPalette();
     flipFrame();
-    end = readTimer() + 0x21c0000;
+    end = getTime() + 0x21c0000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         ;
     clearKeyBuffer();
 }
 
-void showGameOver(void)
+void showGameOverPicture(void)
 {
     char s[20];
     int end;
@@ -136,9 +136,9 @@ void showGameOver(void)
     sprintf(s, "GAME OVER");
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = readTimer() + 0x240000;
+    end = getTime() + 0x240000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         ;
     clearKeyBuffer();
 }
@@ -152,9 +152,9 @@ void showWinner(void)
     sprintf(s, "Winner!");
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = readTimer() + 0x240000;
+    end = getTime() + 0x240000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         ;
     clearKeyBuffer();
 }
@@ -166,18 +166,18 @@ int askRetryMission(void)
     int time, last, now, c;
 
     waitNoKey();
-    last = readTimer();
+    last = getTime();
     time = 60 << 16;
     do {
         clearFrame();
         sprintf(s, "Retry Mission (Y/N)");
         drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - last) / 18;
         last = now;
         if (keyWaiting()) {
-            c = toupper(readKey() & 255);
+            c = toupper(getKey() & 255);
             if (c == 'Y')
                 return 1;
             if (c == 'N' || c == 27)
@@ -197,9 +197,9 @@ void showLevelComplete(void)
     sprintf(s, "Level Complete");
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = readTimer() + 0x240000;
+    end = getTime() + 0x240000;
     clearKeyBuffer();
-    while (readTimer() < end && !keyWaiting())
+    while (getTime() < end && !keyWaiting())
         waitIdle();
     clearKeyBuffer();
 }
@@ -215,11 +215,11 @@ void showMissionComplete(void)
     sprintf(s, "Mission Complete");
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
-    end = readTimer() + 0x240000;
-    while (readTimer() < end)
+    end = getTime() + 0x240000;
+    while (getTime() < end)
         clearKeyBuffer();
     startMusic();
-    playFilm("", "endg.tvi");
+    playVideo("", "endg.tvi");
     stopMusic();
     musicFlag = music;
 }
@@ -248,7 +248,7 @@ void showCredits(void)
     loadColorMap("vga.map");
     matchPalette(picture);
     clearFrame();
-    time = readTimer();
+    time = getTime();
     top = screenHeight;
     for (;;) {
         memcpy(frameBuffer, picture, 64000);
@@ -276,13 +276,13 @@ void showCredits(void)
             top--;
         }
         flipFrame();
-        i = readTimer();
+        i = getTime();
         frameTime = (i - time) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         time = i;
         if (keyWaiting())
-            readKey();
+            getKey();
         if (keys[1] || top < -864)
             break;
         if (keys[75]) {
@@ -305,11 +305,11 @@ void showCredits(void)
 
 void waitSeconds(int seconds)
 {
-    int now, end = readTimer() / 18 + seconds;
+    int now, end = getTime() / 18 + seconds;
 
     do {
         flipFrame();
-        now = readTimer() / 18;
+        now = getTime() / 18;
         waitIdle();
         if (keyWaiting())
             break;
@@ -335,12 +335,12 @@ void showLoadingLevel(void)
 
 void waitSecondsOrKey(int seconds)
 {
-    int now, end = readTimer() / 18 + seconds;
+    int now, end = getTime() / 18 + seconds;
 
     do {
         flipFrame();
         waitIdle();
-        now = readTimer() / 18;
+        now = getTime() / 18;
         if (keyWaiting())
             break;
     } while (now < end);
@@ -380,7 +380,7 @@ void rollTextFile(char *name)
     for (i = 0; i < 64000; i++)
         picture[i] = lightTable[picture[i]];
     clearFrame();
-    time = readTimer();
+    time = getTime();
     top = screenHeight;
     for (;;) {
         memcpy(frameBuffer, picture, 64000);
@@ -396,13 +396,13 @@ void rollTextFile(char *name)
             top--;
         }
         flipFrame();
-        now = readTimer();
+        now = getTime();
         frameTime = (now - time) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         time = now;
         if (keyWaiting())
-            readKey();
+            getKey();
         if (keys[1] || keys[28] || -(textLineCount * 8) > top)
             break;
         if (keys[75]) {
@@ -425,8 +425,8 @@ void rollTextFile(char *name)
 
 void showIntro(void)
 {
-    showPublisher();
-    playLogoFilms();
+    showPublisherLogo();
+    playIntroMovie();
 }
 
 /* The division that a Pentium with the divide bug gets wrong */
@@ -460,11 +460,11 @@ void benchmark(void)
     lightY = -46333;
     lightZ = 46333;
     loadLightTable("vga.lte");
-    before = readTimer();
+    before = getTime();
     do {
         clearFrame();
-        clearDepthBuffer();
-        now = readTimer();
+        clearZbuffer();
+        now = getTime();
         eyeX = 0;
         eyeY = 0;
         eyeZ = -0x2000;
@@ -534,9 +534,9 @@ void benchmark(void)
         drawText(s, 0, viewBottom - 16);
         sprintf(s, "%f", 65536.0 / frameTime);
         drawText(s, screenWidth - 80, viewBottom - 8);
-        flip = readTimer();
+        flip = getTime();
         flipFrame();
-        end = readTimer();
+        end = getTime();
         blit = ((float)end - (float)flip) / ((float)end - (float)before) * 100.0;
         frameTime = (end - before) / 18;
         before = end;
@@ -563,17 +563,17 @@ void emptyBenchmark(void)
 {
 }
 
-int showLogos(void)
+int showTRILogo(void)
 {
-    return fadePicture("trilogo.raw", "trilogo.act", 0x20000);
+    return fadeInScreen("trilogo.raw", "trilogo.act", 0x20000);
 }
 
-void playLogoFilms(void)
+void playIntroMovie(void)
 {
     int music, end, now;
 
     if (playerCount > 1) {
-        showLogos();
+        showTRILogo();
         return;
     }
     stopMusic();
@@ -583,17 +583,17 @@ void playLogoFilms(void)
     loadPalette("vga.act");
     loadLightTable("vga.lte");
     clearFrame();
-    if (!playFilm("", "logo.tvi"))
-        showLogos();
-    end = readTimer() / 18 + 0x8000;
+    if (!playVideo("", "logo.tvi"))
+        showTRILogo();
+    end = getTime() / 18 + 0x8000;
     do {
         flipFrame();
-        now = readTimer() / 18;
+        now = getTime() / 18;
         waitIdle();
         if (keyWaiting())
             break;
     } while (now < end);
-    playFilm("", "depa.tvi");
+    playVideo("", "depa.tvi");
     stopMusic();
     musicFlag = music;
     endOfLogoFilms();
@@ -635,7 +635,7 @@ void showHelpPage(char *name)
     fclose(f);
 }
 
-void showPages(char *name, int pages, int page)
+void showHelp(char *name, int pages, int page)
 {
     char s[80];
     int key, n;
@@ -647,7 +647,7 @@ void showPages(char *name, int pages, int page)
         showPicture("savesc.raw");
         showHelpPage(s);
         flipFrame();
-        key = readKey() & 255;
+        key = getKey() & 255;
         if (keys[0x49] || keys[0x4b]) {
             n--;
             if (n < 1)
@@ -664,16 +664,16 @@ void showPages(char *name, int pages, int page)
 
 void showOrderInfo(void)
 {
-    showPages("order", 7, 1);
+    showHelp("order", 7, 1);
 }
 
 void showInstructions(void)
 {
-    showPages("help", 7, 1);
+    showHelp("help", 7, 1);
 }
 
 /* A picture that appears out of the dark, stays for a while and goes again */
-int fadePicture(char *raw, char *act, int time)
+int fadeInScreen(char *raw, char *act, int time)
 {
     unsigned char *palette;
     FILE *f;
@@ -714,9 +714,9 @@ int fadePicture(char *raw, char *act, int time)
     waitNoKey();
 }
 
-void showPublisher(void)
+void showPublisherLogo(void)
 {
-    fadePicture("publish.raw", "publish.act", 131072);
+    fadeInScreen("publish.raw", "publish.act", 131072);
 }
 
 void showModifiedWarning(void)
@@ -728,18 +728,18 @@ void showModifiedWarning(void)
     printf("                        Press any key to continue\n");
     printf("==============================================================================\n");
     waitNoKey();
-    readKey();
+    getKey();
 }
 
 void lowMemoryNoMusic(void)
 {
-    freeMod();
+    killMod();
     if (musicFlag) {
         musicFlag = 0;
         clearFrame();
         drawText("Low on memory.  Turning off music.", 0, 0);
         drawText("Press any key to continue...", 0, 8);
         flipFrame();
-        readKey();
+        getKey();
     }
 }

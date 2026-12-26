@@ -12,10 +12,10 @@ int clipDiv(int a, int b);
 int clipMul(int a, int b);
 #pragma aux clipMul = "imul edx" "add eax,eax" "adc edx,edx" "mov eax,edx" parm [eax] [edx] value [eax] modify [edx];
 
-void drawPolygon();
+void fillPolygon();
 /* The corners of a face, cut off at the edges of the view. texture[2] is 1 / z once it is divided */
 void clipRight(), clipLeft(), clipBottom(), clipTop(), clipFaceRight(), clipFaceLeft(), clipFaceBottom(), clipFaceTop(),
-    clampCorners(), clipFace(), divideByDepth(), divideCorners(), invertDepths(), drawClippedFace();
+    clampCorners(), clipPoly(), divideByDepth(), divideCorners(), invertDepths(), drawClippedFace();
 
 VERTEX faceToClip[32];
 VERTEX faceClippedBottom[32];
@@ -250,7 +250,7 @@ void clampCorners(void)
 }
 
 /* The part of a polygon that is in view, cut at each side in turn */
-void clipFace(int n, int *list)
+void clipPoly(int n, int *list)
 {
     int i, out = 0;
 
@@ -325,5 +325,5 @@ void invertDepths(void)
 void drawClippedFace(void)
 {
     if (clippedCornerCount > 2)
-        drawPolygon(clippedFace, clippedCornerCount);
+        fillPolygon(clippedFace, clippedCornerCount);
 }

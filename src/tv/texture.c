@@ -24,7 +24,7 @@ int nextSmall = 1, nextLarge = 0, unusedTexture = 0;
 unsigned char textureRows[1024];
 int cacheSize;
 
-void allocTextureCache(void)
+void initTexture(void)
 {
     int i;
 
@@ -70,7 +70,7 @@ void allocTextureCache(void)
     }
 }
 
-void freeTextureCache(void)
+void killTexture(void)
 {
     int i;
 

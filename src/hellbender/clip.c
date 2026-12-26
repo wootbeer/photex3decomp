@@ -271,7 +271,7 @@ void clampCorners(void)
 }
 
 /* The part of a polygon that is in view, cut at each side in turn */
-void clipFace(int n, int *list)
+void clipPoly(int n, int *list)
 {
     int i, x, out = 0, outside = -1;
 
@@ -320,5 +320,5 @@ void clipFace(int n, int *list)
 void drawClippedFace(void)
 {
     if (clippedCornerCount > 2)
-        drawPolygon(clippedFace, clippedCornerCount);
+        fillPolygon(clippedFace, clippedCornerCount);
 }

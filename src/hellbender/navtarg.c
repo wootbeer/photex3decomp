@@ -84,13 +84,13 @@ void drawBlip3D(int x, int y, int z, int hollow)
     }
 }
 
-void initCompass(void)
+void initMap(void)
 {
     compassModel = loadModel("navtarg.bin");
     mapShipModel = loadModel("oldtarg.bin");
 }
 
-void freeCompass(void)
+void killMap(void)
 {
     freeModel(compassModel);
     freeModel(mapShipModel);
@@ -233,8 +233,8 @@ void drawRadar(void)
     ENEMY *e;
     ENEMYTYPE *t;
 
-    sinTurn = fixSin(cameraHeading);
-    cosTurn = fixCos(cameraHeading);
+    sinTurn = sine(cameraHeading);
+    cosTurn = cosine(cameraHeading);
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
@@ -385,8 +385,8 @@ void drawGroundMap(void)
     drawModel(mapShipModel);
     popMatrix();
     popWindow3D();
-    x = sectorX(ship.at.x);
-    z = sectorX(ship.at.z);
+    x = computeGridX(ship.at.x);
+    z = computeGridX(ship.at.z);
     penColor = 159;
     drawLine(mapX + mapWidth / 2, mapY, mapX + mapWidth / 2, mapY + mapHeight);
     drawLine(mapX, mapY + mapHeight / 2, mapX + mapWidth, mapY + mapHeight / 2);
@@ -522,8 +522,8 @@ void lookIntoCaverns(void)
     int x, z;
 
     cavernOpen = 0;
-    x = sectorX(ship.at.x);
-    z = sectorZ(ship.at.z);
+    x = computeGridX(ship.at.x);
+    z = computeGridZ(ship.at.z);
     memset(cavernSeen, 0, sizeof cavernSeen);
     if (ship.at.y < 0 || eyeY < 0 || groundHolesSeen)
         exploreCavern(10, 10, x, z);
@@ -635,8 +635,8 @@ void drawCavernMap(void)
     drawModel(mapShipModel);
     popMatrix();
     popWindow3D();
-    x = sectorX(ship.at.x);
-    z = sectorX(ship.at.z);
+    x = computeGridX(ship.at.x);
+    z = computeGridX(ship.at.z);
     sprintf(s, "%3d", z);
     width = textWidth(s);
     left = mapWidth / 2 + mapX + 2;

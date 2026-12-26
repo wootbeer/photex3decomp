@@ -258,13 +258,13 @@ void buildPod(char *name, char *title, int smallTextures)
     if (smallTextures == 'Y') {
         if (textureResolution) {
             textureResolution = 0;
-            freeTextureCache();
-            allocTextureCache();
+            killTexture();
+            initTexture();
         }
     } else if (!textureResolution) {
         textureResolution = 1;
-        freeTextureCache();
-        allocTextureCache();
+        killTexture();
+        initTexture();
     }
     podNameCount = 0;
     list = fopen("level.lst", "rt");
@@ -360,8 +360,8 @@ void moveLevelIntoPod(void)
         strcpy(listedLevel, tunnelFiles[i].name);
         loadLevel(tunnelFiles[i].name);
         listLevel();
-        listTexture(tunnelFiles[i].startTexture);
-        listTexture(tunnelFiles[i].finishTexture);
+        listTexture(tunnelFiles[i].startOpenTexture);
+        listTexture(tunnelFiles[i].finishOpenTexture);
     }
     fclose(podList);
     askPodName();
@@ -393,8 +393,8 @@ void moveMissionIntoPod(void)
             strcpy(listedLevel, tunnelFiles[j].name);
             loadLevel(tunnelFiles[j].name);
             listLevel();
-            listTexture(tunnelFiles[j].startTexture);
-            listTexture(tunnelFiles[j].finishTexture);
+            listTexture(tunnelFiles[j].startOpenTexture);
+            listTexture(tunnelFiles[j].finishOpenTexture);
         }
     }
     fclose(podList);
@@ -481,7 +481,7 @@ void extractPod(void)
     fclose(f);
     drawText("End.", 0, screenHeight - 8);
     flipFrame();
-    readKey();
+    getKey();
     waitNoKey();
 }
 
@@ -548,14 +548,14 @@ void catalogPod(void)
                 drawText("More...", 0, screenHeight - 8);
                 y = 0;
                 flipFrame();
-                readKey();
+                getKey();
                 clearFrame();
             }
         }
         fclose(f);
         drawText("End.", 0, screenHeight - 8);
         flipFrame();
-        readKey();
+        getKey();
         waitNoKey();
     }
 }
@@ -582,12 +582,12 @@ void describeLevel(char *name, FILE *f)
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
         t = &enemyTypes[e->type];
-        fprintf(f, "Enemy: %d\tName : %s\tLogic : %s\tLocation : %d,%d\n", i, t->complexName, logicNames[t->logic], sectorX(e->at.x),
-            sectorZ(e->at.z));
+        fprintf(f, "Enemy: %d\tName : %s\tLogic : %s\tLocation : %d,%d\n", i, t->complexName, logicNames[t->logic], computeGridX(e->at.x),
+            computeGridZ(e->at.z));
     }
     fprintf(f, "\n");
     for (i = 0; i < goalCount; i++) {
-        fprintf(f, "Nav %d, Sector %d,%d, ", i + 1, sectorX(goals[i].at.x), sectorZ(goals[i].at.z));
+        fprintf(f, "Nav %d, Sector %d,%d, ", i + 1, computeGridX(goals[i].at.x), computeGridZ(goals[i].at.z));
         switch (goals[i].kind) {
         case 0:
             fprintf(f, "Strike %d target(s)\n", goals[i].goal.count);
@@ -634,9 +634,9 @@ void describeLevel(char *name, FILE *f)
     fprintf(f, "Planet has %d tunnels\n\n", tunnelCount);
     for (i = 0; i < tunnelCount; i++) {
         fprintf(f, "Tunnel %d : %s\n", i + 1, tunnelFiles[i].name);
-        fprintf(f, "Entrance : %d,%d\n", sectorX(tunnelFiles[i].from.x), sectorZ(tunnelFiles[i].from.z));
-        fprintf(f, "Exit : %d,%d\n", sectorX(tunnelFiles[i].to.x), sectorZ(tunnelFiles[i].to.z));
-        if (tunnelFiles[i].ceiling)
+        fprintf(f, "Entrance : %d,%d\n", computeGridX(tunnelFiles[i].from.x), computeGridZ(tunnelFiles[i].from.z));
+        fprintf(f, "Exit : %d,%d\n", computeGridX(tunnelFiles[i].to.x), computeGridZ(tunnelFiles[i].to.z));
+        if (tunnelFiles[i].toChamber)
             fprintf(f, "This tunnel exits into a chamber\n");
     }
     fprintf(f, "\n");
@@ -650,7 +650,7 @@ void describeLevel(char *name, FILE *f)
                 sprintf(s, "Random");
             else
                 sprintf(s, "%s", powerUpNames[t->powerUpType]);
-            fprintf(f, "Powerup %s : %d,%d of %s\n", t->complexName, sectorX(e->at.x), sectorZ(e->at.z), s);
+            fprintf(f, "Powerup %s : %d,%d of %s\n", t->complexName, computeGridX(e->at.x), computeGridZ(e->at.z), s);
         }
     }
     fprintf(f, "%c", 12);
@@ -701,7 +701,7 @@ void fileManager(void)
         drawText("6. Move mission into a .POD", 0, 49);
         drawText("7. Create a description of a mission", 0, 56);
         flipFrame();
-        key = toupper(readKey());
+        key = toupper(getKey());
         switch (key) {
         case '1':
             moveLevelIntoPod();

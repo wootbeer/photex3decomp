@@ -119,14 +119,14 @@ do. So the cuts say how long the original names were, and two of our files had o
 - `voxini`: up to `rollLeftKey` 192 bytes at least, with our names 187. Every one of them is written in VOX.INI itself, but only
   `throtUp` and `throtDown` aren't like the others: the variables are `throttleUpKey` and `throttleDownKey` now.
 - `main`: from `svgaFlag` to `initMouse` 191 at most, with our names 204; from `strcmp` to `showTitlePicture` 191 at most, with ours
-  224. So what `main` starts had short names. Now they are pairs with those that `endProgram` calls: `initWeapons` and `freeWeapons`,
-  `initMatrix`, `initNav`, `initTunnels`, `initPowerUps`, `initShip`, `initCompass`, `initVideo`; also `resetSfx`, `showTitle`,
+  224. So what `main` starts had short names. Now they are pairs with those that `shutdownGame` calls: `initWeapons` and `freeWeapons`,
+  `initMatrix`, `initNav`, `initTunnel`, `initPowerUp`, `initShip`, `initMap`, `initVideo`; also `initSFX`, `showTitle`,
   `videoStarted`, and `initQuakes` for the one that gets the `.qke` file. They are guesses; only the sums are certain.
 
 - `render3d`: the rule holds for tables in `_DATA` too. In `modelCommands` the first piece ends behind 25 entries, so the first 23 names
   in it have 144 or 145 letters together. That is about 6 each, so the original's were short, and ours are now (`setUV`, `litFace`).
-- `game`: from `groundKills` to `playMissionFilms` the names had 10 to 27 letters more than ours, from `levelRunning` to `addPlayers` 8 to 19. Now
-  `typeMissionStory`, `showMissionBriefing` and `recordOrPlayDemo`. One cut too late moved the seven behind it.
+- `game`: from `groundKills` to `playLevelMovie` the names had 10 to 27 letters more than ours, from `levelRunning` to `addPlayers` 8 to 19. Now
+  `typeMissionStory`, `showMissionBriefing` and `processDemo`. One cut too late moved the seven behind it.
 
 When a file is new in the link and its page has another order, look for a name of another length, up to several pieces before the place.
 

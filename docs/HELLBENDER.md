@@ -97,7 +97,7 @@ Terminal Velocity's, 32-pixel lines included, taken further:
 - New lines: with a light that changes along the line (`...Shaded...`), such a light and fog together, `lineDepthFog` (a model with
   one fog for all of it), `lineDepthOnly`. Their names are ours.
 - The screen and the depth buffer are cleared 8 bytes at a time through the floating point unit.
-- With Direct3D on, `clearFrame` and `fillWindow` hand over to it.
+- With Direct3D on, `clearFrame` and `clearWindow` hand over to it.
 - `lineLitMaskedFine`, `lineDepth`, `linePerspective32`, `lineFog32`, `lineSky32` and `lineDepthShaded` are used by nothing.
 
 Names

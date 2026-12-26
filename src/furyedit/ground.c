@@ -20,14 +20,14 @@ int unusedMasks[13] = { 0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095 
 int atTunnel = 0;
 
 /* The lists of textures and lights of the ground: under 1 MB if there is room */
-void allocGround(void)
+void initGround(void)
 {
     groundTextures = groundTextureSpace;
     groundHeights = groundHeightSpace;
 }
 
 /* The game ends: nothing to do */
-void freeGround(void)
+void killGround(void)
 {
 }
 
@@ -56,7 +56,7 @@ void lowerGround(void)
 }
 
 /* The ground: its textures' names, then the height and the texture of each of 256 x 256 squares */
-void readGround(char *heights, char *squares, char *name)
+void loadGround(char *heights, char *squares, char *name)
 {
     int i, u, v, j;
     FILE *f;
@@ -95,7 +95,7 @@ void readGround(char *heights, char *squares, char *name)
 }
 
 /* The names of the textures, the heights and the textures of the squares */
-void writeGround(char *heights, char *squares, char *name)
+void saveGround(char *heights, char *squares, char *name)
 {
     int i;
     FILE *f = openFile("data", name, "wt");
@@ -219,7 +219,7 @@ void setSquareTexture(int x, int z)
 }
 
 /* A square of the ground: two triangles, whose common side goes the other way in every second one */
-void drawGroundSquare(int x, int z, int cameraX, int cameraZ)
+void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
     VEC p;
@@ -362,10 +362,10 @@ void placeObjects(int x, int z)
         int x0;
 
         o = &objects[i];
-        x0 = sectorX(o->at.x + o->low.x);
-        z0 = sectorZ(o->at.z + o->low.z);
-        x1 = sectorX(o->at.x + o->high.x);
-        z1 = sectorZ(o->at.z + o->high.z);
+        x0 = computeGridX(o->at.x + o->low.x);
+        z0 = computeGridZ(o->at.z + o->low.z);
+        x1 = computeGridX(o->at.x + o->high.x);
+        z1 = computeGridZ(o->at.z + o->high.z);
         dx0 = x0 - x;
         dx1 = x1 - x;
         if (dx0 < 0 && dx1 > 0)
@@ -413,10 +413,10 @@ void placeObjectsAbove(int x, int z)
     sortObjects();
     for (i = 0; i < objectCount; i++) {
         o = &objects[i];
-        x0 = sectorX(o->at.x + o->low.x);
-        z0 = sectorZ(o->low.z + o->at.z);
-        x1 = sectorX(o->at.x + o->high.x);
-        z1 = sectorZ(o->high.z + o->at.z);
+        x0 = computeGridX(o->at.x + o->low.x);
+        z0 = computeGridZ(o->low.z + o->at.z);
+        x1 = computeGridX(o->at.x + o->high.x);
+        z1 = computeGridZ(o->high.z + o->at.z);
         d0 = x0 - x;
         d1 = x1 - x;
         if (d0 < 0 && d1 > 0)
@@ -467,7 +467,7 @@ void drawSquareObjects(int x, int z)
 
 void drawGroundAndObjects(int x, int z, int a, int b)
 {
-    drawGroundSquare(x, z, a, b);
+    drawGroundTile(x, z, a, b);
     drawSquareObjects(x, z, a, b);
 }
 
@@ -479,8 +479,8 @@ void drawGround(void)
     if (ceilingFlag)
         drawGroundWithCeiling();
     else {
-        x = sectorX(eyeX);
-        z = sectorZ(eyeZ);
+        x = computeGridX(eyeX);
+        z = computeGridZ(eyeZ);
         if (inTunnel != 1)
             addTunnel(x, z);
         placeObjects(x, z);
@@ -842,8 +842,8 @@ void drawGroundWithCeiling(void)
     viewA = currentLevel.bossLightVector.x;
     viewB = currentLevel.bossLightVector.y;
     viewC = currentLevel.bossLightVector.z;
-    x = sectorX(eyeX);
-    z = sectorZ(eyeZ);
+    x = computeGridX(eyeX);
+    z = computeGridZ(eyeZ);
     for (n = -7; n <= 7; n++) {
         if (groundHeights[((z + n & 255) << 8) + (x - 7 & 255)] != 255) {
             clearFrame();
@@ -1011,17 +1011,17 @@ VEC groundNormal(unsigned z, unsigned x)
     }
 }
 
-VEC squareAt(int x, int z)
+VEC getGridSquare(int x, int z)
 {
     VEC v;
 
-    v.x = sectorX(x);
-    v.z = sectorZ(z);
+    v.x = computeGridX(x);
+    v.z = computeGridZ(z);
     v.y = 0;
     return v;
 }
 
-int sectorX(int x)
+int computeGridX(int x)
 {
     int square;
 
@@ -1030,7 +1030,7 @@ int sectorX(int x)
     return square;
 }
 
-int sectorZ(int z)
+int computeGridZ(int z)
 {
     int square;
 
@@ -1054,29 +1054,29 @@ void drawMapSquares(void)
     viewC = -37835;
     light = getAmbientLight();
     setAmbientLight(65535);
-    x = sectorX(eyeX);
-    z = sectorZ(eyeZ);
+    x = computeGridX(eyeX);
+    z = computeGridZ(eyeZ);
     for (r = 20; r > 0; r--) {
-        drawGroundSquare(x + r, z + r, x, z);
-        drawGroundSquare(x - r, z + r, x, z);
-        drawGroundSquare(x - r, z - r, x, z);
-        drawGroundSquare(x + r, z - r, x, z);
+        drawGroundTile(x + r, z + r, x, z);
+        drawGroundTile(x - r, z + r, x, z);
+        drawGroundTile(x - r, z - r, x, z);
+        drawGroundTile(x + r, z - r, x, z);
         for (i = r - 1; i > 0; i--) {
-            drawGroundSquare(x - i, z + r, x, z);
-            drawGroundSquare(x + i, z + r, x, z);
-            drawGroundSquare(x - i, z - r, x, z);
-            drawGroundSquare(x + i, z - r, x, z);
-            drawGroundSquare(x - r, z + i, x, z);
-            drawGroundSquare(x + r, z + i, x, z);
-            drawGroundSquare(x - r, z - i, x, z);
-            drawGroundSquare(x + r, z - i, x, z);
+            drawGroundTile(x - i, z + r, x, z);
+            drawGroundTile(x + i, z + r, x, z);
+            drawGroundTile(x - i, z - r, x, z);
+            drawGroundTile(x + i, z - r, x, z);
+            drawGroundTile(x - r, z + i, x, z);
+            drawGroundTile(x + r, z + i, x, z);
+            drawGroundTile(x - r, z - i, x, z);
+            drawGroundTile(x + r, z - i, x, z);
         }
-        drawGroundSquare(x, z + r, x, z);
-        drawGroundSquare(x, z - r, x, z);
-        drawGroundSquare(x - r, z, x, z);
-        drawGroundSquare(x + r, z, x, z);
+        drawGroundTile(x, z + r, x, z);
+        drawGroundTile(x, z - r, x, z);
+        drawGroundTile(x - r, z, x, z);
+        drawGroundTile(x + r, z, x, z);
     }
-    drawGroundSquare(x, z, x, z);
+    drawGroundTile(x, z, x, z);
     briefing = oldBriefing;
     viewA = oldViewA;
     viewB = oldViewB;

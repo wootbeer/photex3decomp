@@ -74,12 +74,12 @@ void drawBlip3D(int x, int y, int z, int hollow)
     }
 }
 
-void initCompass(void)
+void initMap(void)
 {
     compassModel = loadModel("navtarg.bin");
 }
 
-void freeCompass(void)
+void killMap(void)
 {
     freeModel(compassModel);
 }
@@ -173,8 +173,8 @@ void drawRadarBlips(void)
 
     if (inTunnel == 1)
         return;
-    s = fixSin(cameraHeading);
-    c = fixCos(cameraHeading);
+    s = sine(cameraHeading);
+    c = cosine(cameraHeading);
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];

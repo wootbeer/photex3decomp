@@ -58,7 +58,7 @@ extern unsigned char groundColors[];
 #define BOX_OF(q) ((q)->level == 1 ? &groundBoxes[(q)->z][(q)->x] : &cavernBoxes[(q)->z][(q)->x])
 #define PLAY(n) \
     if (q->sounds[n][0]) \
-        playSoundAt(q->sounds[n], 4, &at);
+        playSFXPan(q->sounds[n], 4, &at);
 
 void sendQuake(int n, int box, int x, int y, int z);
 void findGroundTexture(BOXQUAKE *q);
@@ -257,8 +257,8 @@ void hitBoxQuake(int z, int x, int y, int weapon)
 {
     int i, squareX, squareZ, height, level;
 
-    squareX = sectorX(x);
-    squareZ = sectorZ(z);
+    squareX = computeGridX(x);
+    squareZ = computeGridZ(z);
     height = y / 256;
     for (i = 0; i < boxQuakeCount; i++) {
         BOXQUAKE *q = &boxQuakes[i];
@@ -282,11 +282,11 @@ void hitGroundQuake(int z, int x, int y, int weapon)
 {
     int i, squareX, squareZ, height, level, inside, inX, inZ;
 
-    squareX = sectorX(x);
-    squareZ = sectorZ(z);
+    squareX = computeGridX(x);
+    squareZ = computeGridZ(z);
     height = y / 256;
-    sectorX(ship.at.x);
-    sectorZ(ship.at.z);
+    computeGridX(ship.at.x);
+    computeGridZ(ship.at.z);
     for (i = 0; i < groundQuakeCount; i++) {
         GROUNDQUAKE *q = &groundQuakes[i];
 
@@ -347,7 +347,7 @@ void startBoxQuake(int n, int x, int y, int z)
         at.x = x;
         at.y = y;
         at.z = z;
-        startExplosion(&at, 65536, 0, 1);
+        newExplosion(&at, 65536, 0, 1);
         box->bottom = 0;
         box->top = 0;
         q->used = 0;
@@ -553,7 +553,7 @@ void processBoxQuake(BOXQUAKE *q)
             } else
                 q->state = SINKING;
             if (q->state == SINKING && q->sounds[0][0])
-                playSoundAt(q->sounds[1], 4, &at);
+                playSFXPan(q->sounds[1], 4, &at);
         }
         break;
     case SINKING:
@@ -702,8 +702,8 @@ void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
     at.x = x << 19;
     at.z = z << 19;
     at.y = 0;
-    shipX = sectorX(ship.at.x);
-    shipZ = sectorZ(ship.at.z);
+    shipX = computeGridX(ship.at.x);
+    shipZ = computeGridZ(ship.at.z);
     shipLevel = (ship.at.y <= 0) + 1;
     switch (q->level) {
     case 1:
@@ -737,7 +737,7 @@ void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
                     q->state = RISING;
                     PLAY(0)
                 } else if (q->sounds[1][0])
-                    playSoundAt(q->sounds[0], 4, &at);
+                    playSFXPan(q->sounds[0], 4, &at);
                 break;
             }
             startNextGround(z, shipX, q->level, q->id);
@@ -905,7 +905,7 @@ void moveSquare(GROUNDQUAKE *q, int z, int x, int isLast)
                 } else
                     q->state = SINKING;
                 if (q->state == SINKING && q->sounds[0][0])
-                    playSoundAt(q->sounds[1], 4, &at);
+                    playSFXPan(q->sounds[1], 4, &at);
             }
         }
         break;
@@ -1052,8 +1052,8 @@ int findBoxQuake(int x, int y, int z, int *n)
 
     for (i = 0; i < boxQuakeCount; i++)
         if (boxQuakes[i].used && boxQuakes[i].state && boxQuakes[i].high << 8 >= y && boxQuakes[i].low << 8 <= y) {
-            squareX = sectorX(x);
-            squareZ = sectorZ(z);
+            squareX = computeGridX(x);
+            squareZ = computeGridZ(z);
             if (boxQuakes[i].x == squareX && boxQuakes[i].z == squareZ) {
                 found = 1;
                 *n = i;

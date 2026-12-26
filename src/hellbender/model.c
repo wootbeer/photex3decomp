@@ -2,11 +2,11 @@
 
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
-void initModels(void)
+void initModel(void)
 {
 }
 
-void freeModels(void)
+void killModel(void)
 {
 }
 
@@ -65,7 +65,7 @@ void freeModel(int *p)
     }
 }
 
-BOX measureModel(int *model)
+BOX computeModelSize(int *model)
 {
     int scale;
     float halfZ;
@@ -85,7 +85,7 @@ BOX measureModel(int *model)
     c = model;
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
-        box = measureModel(m);
+        box = computeModelSize(m);
         freeModel(m);
         return box;
     }
