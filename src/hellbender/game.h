@@ -233,7 +233,7 @@ extern int muteFlag, redbookFlag, advancedSoundOptions, autoFullScreen, preferre
     keyViewForward, keyViewBack, keyCockpitLabel;
 extern char callsign[], webPageLocation[], helpFileName[], macros[11][40];
 extern unsigned char currentPalette[256][3], *frameBuffer, *texturePage;
-extern char keys[128], cdRomPath[], missionFile[], gamePodName[], startupPodName[];
+extern char keys[256], cdRomPath[], missionFile[], gamePodName[], startupPodName[];
 extern BODY ship;
 extern VEC velocity;
 

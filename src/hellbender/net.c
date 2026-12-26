@@ -68,6 +68,7 @@ int volatile packetFrom, receivedLength;
 int packetBad;
 int playersWanted, ownId, *volatile receivedData;
 static char lostText[40];
+static char unusedNet[4096];        /* the program keeps this much room, but nothing uses it */
 static int netStarted, lastHeard[8], frameClock;
 
 int openNet(void)

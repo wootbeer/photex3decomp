@@ -420,7 +420,6 @@
 4cd10 431370 receivePosition
 4d050 432700 movePlayers
 4d1c0 4328f0 receiveHit
-4d200 432b50 receivePowerUpTaken
 4d570 433020 receiveExplosion
 4d5c0 433070 receiveKill
 4d680 4330e0 receiveEnemyHealth
@@ -438,7 +437,6 @@
 4edb0 435e50 placeNetPlayer
 4eea0 4361f0 measureFrameTime
 4eee0 436230 drawTextInMiddle
-4f430 4369a0 selectPlanet
 4f6c0 436c20 playDogfight
 4f6f0 436c60 checkTeams
 4f780 436ce0 playTeamDogfight
