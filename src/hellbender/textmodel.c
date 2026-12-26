@@ -1959,8 +1959,9 @@ int fillPartHealth(int *health, TEXTMODEL *m)
 /* A shot at an enemy: brings its place into that of the model and looks which part has it */
 int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power)
 {
-    int x, i, z, y;
+    int i, z, y;
     VEC v;
+    int x;
 
     y = DELTA(at->y, e->at.y);
     x = DELTA(at->x, e->at.x);

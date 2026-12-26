@@ -780,10 +780,10 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 /* Turns and pushes an enemy to a place, as something that has weight. world is used before it has a value */
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
 {
+    VEC ahead;
     FVEC change, acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
     float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, high, low, y;
     int near2, how, height;
-    VEC ahead;
 
     step = fixToFloat(frameTime);
     power = 524288;

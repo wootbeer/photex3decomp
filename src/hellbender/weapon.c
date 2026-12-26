@@ -1401,6 +1401,7 @@ MINE *addMine(int x, int y, int z, int owner, int distance, int power, int lifeT
 /* Mines wait until the ship has left them, then turn and wait for it to come back */
 void moveMines(void)
 {
+    int z;
     int i, j, d, n;
     MINE *p;
     BODY shape;
@@ -1410,7 +1411,8 @@ void moveMines(void)
         if (p->used) {
             shape.at.x = p->at.x;
             shape.at.y = p->at.y;
-            shape.at.z = p->at.z;
+            z = p->at.z;
+            shape.at.z = z;
             shape.pitch = p->pitch;
             shape.bank = 0;
             shape.heading = p->heading;

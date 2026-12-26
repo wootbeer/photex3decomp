@@ -1392,7 +1392,7 @@ int waitForPlayers(void)
 {
     char s[80];
     void *picture;
-    int i, y, bad, ready, sign;
+    int i, i2, y, bad, ready, sign;
 
     sign = 0;
 
@@ -1419,10 +1419,10 @@ int waitForPlayers(void)
         y = 49;
         for (i = 0; i < playerCount; i++) {
             if (players[i].number != -1) {
-                ready++;
                 sprintf(s, "%d", i + 1);
                 drawText(s, 48, y);
                 drawText(players[i].name, 144, y);
+                ready++;
             }
             y = y + 7;
         }
@@ -1443,9 +1443,9 @@ int waitForPlayers(void)
     if (keys[keyEndGame])
         return 0;
     bad = -1;
-    for (i = 1; i < playerCount; i++)
-        if (players[i].version != players[0].version)
-            bad = i;
+    for (i2 = 1; i2 < playerCount; i2++)
+        if (players[i2].version != players[0].version)
+            bad = i2;
     if (bad != -1) {
         sprintf(s, "Player %d has wrong game version.", bad + 1);
         fatalError(s);

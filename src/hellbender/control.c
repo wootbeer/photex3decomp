@@ -113,8 +113,8 @@ void goToPlanet(int planet)
 
     for (i = 0; i < levelCount; i++)
         if (levelPlanets[i] == planet) {
-            levelFinished = 1;
             levelNumber = i - 1;
+            levelFinished = 1;
             break;
         }
 }

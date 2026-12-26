@@ -111,7 +111,8 @@ void killTunnel(void)
 /* Makes up a tunnel */
 void randomTunnel(void)
 {
-    int turn, texture, j, i, n, y, kind, k, x;
+    int turn, j, n, y, kind, k, x, i;
+    int texture;
 
     kind = 0;
     tunnelTextureCount = 8;

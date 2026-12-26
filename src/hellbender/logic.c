@@ -630,6 +630,7 @@ void followOnGround(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 /* The same, but it leans as the ground does */
 void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 {
+    int step;
     int speed, turn, dp, db, dh, dx, dz, before, behind, right, left, sideX, sideZ;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
     VEC p;
@@ -644,7 +645,7 @@ void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c)
         aimAt(e, &p);
     }
     turn = fixMul(turn, frameTime);
-    speed = fixMul(speed, frameTime);
+    step = fixMul(speed, frameTime);
     sinA = sine(e->pitch);
     cosA = cosine(e->pitch);
     sinB = sine(e->bank);
@@ -673,9 +674,9 @@ void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c)
     e->pitch += fixMul(dp, turn);
     e->bank += fixMul(db, turn);
     e->heading = e->heading + fixMul(dh, turn) & 0xffff;
-    e->at.x += fixMul(speed, aheadX);
+    e->at.x += fixMul(step, aheadX);
     e->at.y = heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY;
-    e->at.z += fixMul(speed, aheadZ);
+    e->at.z += fixMul(step, aheadZ);
 }
 
 /* The point of its way that an enemy goes to */
