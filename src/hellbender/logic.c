@@ -426,12 +426,10 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         fatalError("Bad course ID for enemy");
     if (!c->count)
         fatalError("No course points for course");
-    turn = t->rotationSpeed + e->extraTurn;
     speed = t->thrustSpeed + e->extraSpeed;
-    turn = e->extraTurn + t->rotationSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
     switch (e->state) {
     case 0:
-        e->pitch = 0;
         e->state = 400;
         e->time = 0;
         e->pitch = 0;
@@ -508,9 +506,9 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         }
         break;
     case 3000:
-        p.z = e->at.z;
         p.x = e->at.x;
         p.y = skyHeight;
+        p.z = e->at.z;
         if (nearPoint(&e->at, &p, 524000)) {
             q.x = e->at.x;
             q.y = e->at.y;
