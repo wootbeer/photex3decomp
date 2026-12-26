@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Compares the frames of Hellbender's functions with ours.   frames.py [-v] [FILE ...]
+"""Compares the frames of the functions with ours.   frames.py [hellbender|fury3|furyedit] [-v] [FILE ...]
 
 HELLBEND.EXE still has the records that the compiler writes for a debugger, one for each function without a frame pointer of the
 usual kind (FPO): its size, the bytes of its own variables and of its parameters, the registers that it saves. The compiler
 writes the same records into our object files. So this tells for a function that is not the same yet whether variables are
 missing or too many, and for each function whether its parameters are as many as ours.
+
+FURY3.EXE and FURYEDIT.EXE have no such list. There the frame is read from the code: what the function takes from the stack
+pointer at its start, the registers that it puts back before it returns, and how much its last "ret" removes.
 """
 import collections, os, shutil, struct, sys, tempfile
 
-import linkhell, matchwin, photex
+import capstone
+
+import linkhell, matchwin, meaning, photex
 
 Frame = collections.namedtuple('Frame', 'size locals params prolog saved exceptions base')
 
@@ -47,9 +52,65 @@ def ours(path):
     return out
 
 
+def from_code(code, base, tables):
+    """(bytes of its own variables, registers saved, bytes that ret removes)"""
+    own = saved = params = pops = 0
+    big = None
+    for i in meaning.machine.disasm(code[:tables[0]] if tables else code, base):
+        number = i.operands[-1].imm if i.operands and i.operands[-1].type == capstone.x86.X86_OP_IMM else None
+        if not own and i.mnemonic == 'sub' and i.op_str.startswith('esp, '):
+            own = number
+        elif not own and big and i.mnemonic == 'call' and i.address - base < 32:      # more than a page: by __chkstk
+            own = big
+        elif i.mnemonic == 'mov' and i.op_str.startswith('eax, ') and number and 4096 <= number < 0x100000:
+            big = number
+        if i.mnemonic == 'pop' and i.op_str in ('ebx', 'esi', 'edi', 'ebp'):
+            pops += 1
+        elif i.mnemonic == 'ret':
+            saved, params, pops = max(saved, pops), number or 0, 0
+        elif not (i.mnemonic == 'add' and i.op_str.startswith('esp, ')):
+            pops = 0
+    return own, saved, params
+
+
+def by_code(args):
+    """The same for the programs that have no list of frames"""
+    meaning.machine.detail = True
+    program, work = matchwin.Program(), tempfile.mkdtemp()
+    program.jumps = {}
+    mine = {line.split()[1] for line in open(photex.here('objects.txt')) if line[0] not in '# \n'}
+    count = collections.Counter()
+    try:
+        for n, path in meaning.compile_files(work, program).items():
+            if args and n not in args or n not in mine:
+                continue
+            o = matchwin.Object(open(path, 'rb').read())
+            for name, code, relocs, section in o.functions():
+                a = program.at.get(name)
+                if a is None:
+                    continue
+                code, b = code.rstrip(b'\x90\xcc'), meaning.end(program, a)
+                names, _ = meaning.ours(program, o, code, relocs)
+                part, others, _ = meaning.theirs(program, a, b, {})
+                have = from_code(code, 0, meaning.shape(code, 0, names)[1])
+                there = from_code(part, a, meaning.shape(part, a, others)[1])
+                count['compared'] += 1
+                count['the same'] += have == there
+                for k, x, y in zip(('locals', 'saved', 'params'), there, have):
+                    count['other ' + k] += x != y
+                if have != there and ('-v' in sys.argv or have[2] != there[2]):
+                    print('%x %-10s %-28s %5d bytes (ours %d): %s' % (a, n, name, b - a, len(code), ', '.join(
+                        '%s %d (ours %d)' % x for x in zip(('locals', 'saved', 'params'), there, have) if x[1] != x[2])))
+    finally:
+        shutil.rmtree(work)
+    print('; '.join('%s: %d' % x for x in count.items()))
+
+
 def main():
     args = [a for a in sys.argv[1:] if a[0] != '-']
-    photex.game = 'hellbender'
+    photex.game = args.pop(0) if args and args[0] in meaning.GAMES else 'hellbender'
+    if photex.game != 'hellbender':
+        return by_code(args)
     program, work = matchwin.Program(), tempfile.mkdtemp()
     want = theirs(photex.exe_path())
     count = collections.Counter()
