@@ -810,9 +810,9 @@ int loadDirect3DTexture(void)
     int n;
     SURFACE *surface;
     unsigned short *to;
-    int y;
-    unsigned short color;
     int x;
+    unsigned short color;
+    int y;
 
     if (loadDirectly)
         surface = textureSurfaces[texture3D];
@@ -850,7 +850,8 @@ int loadDirect3DTexture(void)
     if (!alphaTextures) {
         DDCOLORKEY key;
 
-        key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = -1;
+        key.dwColorSpaceLowValue = -1;
+        key.dwColorSpaceHighValue = -1;
         if (textureSurfaces[texture3D]->SetColorKey(DDCKEY_SRCBLT, &key))
             return 0;
     }

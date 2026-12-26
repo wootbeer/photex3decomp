@@ -519,7 +519,8 @@ int CTRIApp::setUp()
     if (windowsVersion >= 0x400) {
         winGFlag = 1;
         try {
-            *(volatile char *)0xa0000;
+            volatile char *screen = (volatile char *)0xa0000;
+            *screen;
         } catch (...) {
             winGFlag = 0;
         }

@@ -177,11 +177,13 @@ int readNetPacket()
 int writeTVPacket(void *data, int size, int to)
 {
     HRESULT error;
-    char line[84];
+    char line[80];
+    int sum;
 
     memcpy(sentPacket, data, size);
-    *(int *)(sentPacket + size) = checksum(data, size);
-    size += 4;
+    sum = checksum(data, size);
+    memcpy(sentPacket + size, &sum, sizeof sum);
+    size += sizeof sum;
     if (to == -1) {
         error = joinedGame->Send(ownId, 0, DPSEND_TRYONCE, sentPacket, size);
         if (error != DPERR_INVALIDPLAYER && error < 0) {
