@@ -39,6 +39,8 @@
 14810 485760 drawPoint3D
 14ff0 4862a0 saveFogTable
 15280 486700 saveLightTable
+15340 4867b0 buildColorMap
+153f0 486890 loadColorMap
 15650 486ce0 setMenuMode
 156a0 486d60 resizeWindow
 15770 456470 init3d
@@ -48,6 +50,7 @@
 15880 4565f0 facesCamera
 158e0 48a640 setAmbientLight
 158f0 48a660 getAmbientLight
+15970 4566c0 shadeColor
 15a30 4567c0 setUV
 15b00 456930 shadeFace
 15b50 4569f0 litFace
@@ -64,6 +67,7 @@
 166a0 458040 wipe
 16800 458500 drawDepthFaceUV
 16920 458910 drawDepthPerspectiveFace
+16a40 458a00 drawDepthFlatFace
 16ae0 458b50 drawDepthFace
 16ba0 458cc0 drawSkyFace
 16c80 458e50 drawFogFace
@@ -159,6 +163,7 @@
 25e40 4089e0 checkEnemyFlyBy
 25f10 408b20 pulseSphereBoss
 26000 408c00 logicRuin
+26030 408c30 logicTargetHeading
 27070 40a230 logicTakeoff
 27250 40a510 logicCNome
 277a0 40a970 logicVolcano
@@ -167,7 +172,6 @@
 27bc0 40adc0 logicLavaMan
 27d10 40aef0 logicCanyonBoss
 27da0 40afa0 logicArcticBoss
-27df0 40aff0 logicHelicopter
 27f30 40b1c0 setEnemyMatrix
 280a0 40b480 logicTree
 280e0 40b4d0 logicCeilingStatic
@@ -201,6 +205,7 @@
 2af00 41f8a0 emptyTool
 2af10 463170 fileSize
 2af90 499fb0 showPicture
+2b040 49a050 showTitle
 2b0c0 49a1a0 showEpilogue
 2b160 49a240 showGameOverPicture
 2b1f0 49a250 showWinner
@@ -213,7 +218,6 @@
 2c340 49a7f0 endOfLogoFilms
 2c350 49a800 screenShot
 2c3c0 49a810 showHelpPage
-2c540 49ac70 showInstructions
 2c810 49af80 lowMemoryNoMusic
 2c9e0 480ca0 emptySoundWave
 2c9f0 480cb0 showFloat
@@ -226,6 +230,7 @@
 2e800 483740 askRestoreGame
 2e870 41ea80 writeSave
 2ea60 483960 saveGame
+2ebc0 483b60 restoreGame
 2ed30 483d30 resumeGame
 2edf0 483d60 addColorFlash
 2ee70 483dd0 loadHighScoreList
@@ -339,13 +344,12 @@
 4c9b0 4310d0 forgetPlayers
 4cba0 4311e0 killNetGame
 4cc00 431220 packetLength
+4cc70 430e60 sendToAll
 4ccd0 431330 receiveMessage
 4d050 432700 movePlayers
-4d1c0 4328f0 receiveHit
 4d570 433020 receiveExplosion
 4d5c0 433070 receiveKill
 4d680 4330e0 receiveEnemyHealth
-4d740 433180 sendAnswer
 4d780 4332f0 endOfSendAnswer
 4d8f0 433620 receivePlayerInfo
 4d930 4336a0 placeBase
@@ -355,6 +359,7 @@
 4e420 434bd0 clearPlayers
 4e440 434bf0 swapInts
 4eb50 435560 explodeAt
+4eb90 4355a0 hitPlayer
 4ed50 435cb0 sendPowerUpTaken
 4edb0 435e50 placeNetPlayer
 4eea0 4361f0 measureFrameTime
@@ -366,3 +371,4 @@
 4f800 436e50 drawChosenShip
 4fce0 4371d0 countSuicide
 501d0 499f60 addToChecksum
+503a0 426320 writePcx

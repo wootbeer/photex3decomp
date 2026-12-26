@@ -1,6 +1,5 @@
 /* A window's caption. It is made and kept, but it draws nothing */
-#include "app.h"
-#include "caption.h"
+#include "stdafx.h"
 
 CCaption::CCaption()
 {

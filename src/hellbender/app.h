@@ -187,6 +187,7 @@ public:
     int v43c930();
 
     afx_msg void OnAppAbout();
+    afx_msg void OnUpdateAppAbout(CCmdUI *item);
     afx_msg void OnUpdateMute(CCmdUI *item);
     afx_msg void OnMute();
     afx_msg void OnUpdateHighScores(CCmdUI *item);
@@ -245,6 +246,7 @@ public:
 
     CDisplayWnd();
     virtual ~CDisplayWnd();
+    virtual void DrawItem(DRAWITEMSTRUCT *item);
 
 protected:
     afx_msg BOOL OnEraseBkgnd(CDC *dc);
@@ -320,7 +322,7 @@ class CTRIWnd : public CMDIChildWnd
     DECLARE_DYNCREATE(CTRIWnd)
 public:
     CTRIWnd();
-    virtual ~CTRIWnd();
+    virtual ~CTRIWnd() {}
     void openDisplay();
     HWND getDisplay();
     virtual BOOL PreCreateWindow(CREATESTRUCT &how);
@@ -337,6 +339,8 @@ protected:
 /* The main window */
 class CMainFrame : public CMDIFrameWnd
 {
+    DECLARE_DYNAMIC(CMainFrame)
+
 public:
     LONG (WINAPI *changeDisplay)(DEVMODE *mode, DWORD flags);
     int fillsScreen, unused1, style, exStyle, clientStyle, clientExStyle, modeChanged, filledScreen, changing, unused2, unused3[64], maximized;

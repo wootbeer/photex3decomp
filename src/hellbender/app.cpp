@@ -1,11 +1,17 @@
 /* The program: its window, its idle time, its options, its start and end; without what is Hellbender's own */
-#include "app.h"
+#include "stdafx.h"
 #include <winbase.h>
 #include <mmsystem.h>
-#include "caption.h"
-#include "options.h"
-#include "dplay.h"
-#include "netdlg.h"
+
+/* Makes the picture as large as the window again */
+extern "C" void resetWindow(void)
+{
+    setScreenSize(gamePIXX, gamePIXY);
+    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
+    stopDrawing();
+    resizeWindow();
+    setViewZoom();
+}
 
 /* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
 extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
@@ -140,6 +146,7 @@ void CKeyQueue::clearKeys()
 }
 
 CKeyQueue releasedKeys(20);
+char productOwner[256], productCompany[256], productId[256];
 
 CTRIThread::CTRIThread(AFX_THREADPROC run, LPVOID with) : CWinThread(run, with)
 {
@@ -193,6 +200,36 @@ BEGIN_MESSAGE_MAP(CTRIApp, CWinApp)
     ON_COMMAND(32821, OnJoinGame)
     ON_UPDATE_COMMAND_UI(32821, OnUpdateJoinGame)
     ON_UPDATE_COMMAND_UI(32797, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32798, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32799, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32800, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32801, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32802, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32803, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32804, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32805, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32806, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32789, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32807, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32808, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32809, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32810, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32811, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32812, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32813, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32814, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32815, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32790, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32791, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32792, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32793, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32794, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32795, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(32796, OnUpdateCheat)
+    ON_UPDATE_COMMAND_UI(ID_APP_ABOUT, OnUpdateAppAbout)
+    ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
+    ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
+    ON_COMMAND(ID_FILE_PRINT_SETUP, CWinApp::OnFilePrintSetup)
 END_MESSAGE_MAP()
 
 CTRIApp::CTRIApp() : CWinApp(NULL)
@@ -463,8 +500,8 @@ int CTRIApp::setUp()
             ExitProcess(1);
         } else
             v45();
+        checkedColors = 1;
     }
-    checkedColors = 1;
     if (windowsVersion == 0x300) {
         winG = LoadLibrary("WING32.DLL");
         lpfnWinGBitBlt = (int (__stdcall *)(HDC, int, int, int, int, HDC, int, int))GetProcAddress((HINSTANCE)winG, "WinGBitBlt");
@@ -539,7 +576,7 @@ void CTRIApp::findDisplayWindow()
     CTRIWnd *child;
     BOOL maximized;
 
-    if (m_pMainWnd->IsKindOf(RUNTIME_CLASS(CMDIFrameWnd))) {
+    if (m_pMainWnd->IsKindOf(RUNTIME_CLASS(CMainFrame))) {
         child = (CTRIWnd *)((CMDIFrameWnd *)m_pMainWnd)->MDIGetActive(&maximized);
         if (child && child->IsKindOf(RUNTIME_CLASS(CTRIWnd))) {
             child->openDisplay();
@@ -561,12 +598,13 @@ void CTRIApp::addCaption(CTRIWnd *child)
 
 void CTRIApp::drawCaptions()
 {
-    POSITION position = captions->GetHeadPosition();
+    CObList *list = captions;
+    POSITION position = list->GetHeadPosition();
     int i;
     CCaption *caption;
 
-    for (i = captions->GetCount(); i > 0; i--) {
-        caption = (CCaption *)captions->GetNext(position);
+    for (i = list->GetCount(); i > 0; i--) {
+        caption = (CCaption *)list->GetNext(position);
         if (caption)
             caption->draw();
     }
@@ -671,32 +709,28 @@ void CTRIApp::setResolution(int wanted)
 {
     switch (wanted) {
     case 0:
-        if (wanted != resolution && fullScreen && (winGFlag || directDrawFlag))
+        if (resolution != wanted && fullScreen && (winGFlag || directDrawFlag))
             OnFullScreen();
+        wideScreen = 0;
         gamePIXX = 320;
         gamePIXY = 200;
-        wideScreen = 0;
         break;
     case 1:
-        if (wanted != resolution && fullScreen && (winGFlag || directDrawFlag))
+        if (resolution != wanted && fullScreen && (winGFlag || directDrawFlag))
             OnFullScreen();
+        wideScreen = 0;
         gamePIXX = 320;
         gamePIXY = 400;
-        wideScreen = 0;
         break;
     case 2:
-        if (wanted != resolution && fullScreen && winGFlag)
+        if (resolution != wanted && fullScreen && winGFlag)
             OnFullScreen();
+        wideScreen = 1;
         gamePIXX = 640;
         gamePIXY = 480;
-        wideScreen = 1;
         break;
     }
-    setScreenSize(gamePIXX, gamePIXY);
-    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-    stopDrawing();
-    resizeWindow();
-    setViewZoom();
+    resetWindow();
     resolution = wanted;
 }
 
@@ -846,7 +880,7 @@ void CTRIApp::showFrame()
         if (screenHeight == 400)
             copyTall();
         else
-            memcpy((void *)0xa0000, frameBuffer, screenWidth * screenHeight);
+            memcpy((void *)0xa0000, frameBuffer, screenHeight * screenWidth);
     } else if (document && !quitFlag && viewWindow)
         viewWindow->RedrawWindow(0, 0, RDW_INVALIDATE | RDW_NOERASE | RDW_UPDATENOW);
 }
@@ -975,7 +1009,7 @@ void CTRIApp::OnMute()
         v71();
     } else {
         stopMusic();
-        muteFlag = MAKEWORD((BYTE)musicFlag, (BYTE)soundFlag);
+        muteFlag = ((soundFlag & 255) << 8) | (musicFlag & 255);
         musicFlag = 0;
         soundFlag = 0;
         v70();
@@ -1097,19 +1131,19 @@ void CTRIApp::OnFullScreen()
     case 0:
         switch (preferredDisplay) {
         case 0:
+            wideScreen = 0;
             gamePIXX = 320;
             gamePIXY = 200;
-            wideScreen = 0;
             break;
         case 1:
+            wideScreen = 0;
             gamePIXX = 320;
             gamePIXY = 400;
-            wideScreen = 0;
             break;
         case 2:
+            wideScreen = 1;
             gamePIXX = 640;
             gamePIXY = 480;
-            wideScreen = 1;
             break;
         }
         setScreenSize(gamePIXX, gamePIXY);
@@ -1124,26 +1158,22 @@ void CTRIApp::OnFullScreen()
         if (desktopWidth == 640) {
             switch (preferredDisplay) {
             case 0:
+                wideScreen = 0;
                 gamePIXX = 320;
                 gamePIXY = 200;
-                wideScreen = 0;
                 break;
             case 1:
+                wideScreen = 0;
                 gamePIXX = 320;
                 gamePIXY = 400;
-                wideScreen = 0;
                 break;
             case 2:
+                wideScreen = 1;
                 gamePIXX = 640;
                 gamePIXY = 480;
-                wideScreen = 1;
                 break;
             }
-            setScreenSize(gamePIXX, gamePIXY);
-            setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-            stopDrawing();
-            resizeWindow();
-            setViewZoom();
+            resetWindow();
             setDisplay(2);
             resolution = preferredDisplay;
         } else
@@ -1266,8 +1296,8 @@ void CTRIApp::playFirstDemo(int)
 
 void CTRIApp::nameCheats()
 {
-    int i;
     CMenu *menu = CMenu::FromHandle(::GetMenu(GetMainWnd()->m_hWnd));
+    int i;
 
     if (menu) {
         menu = menu->GetSubMenu(6);
@@ -1541,8 +1571,12 @@ void CTRIApp::OnUpdateOptions(CCmdUI *item)
 /* Makes the window as large as the picture that the options ask for, in the middle of the screen */
 void CTRIApp::sizeWindow()
 {
-    RECT desktop, outside, inside;
-    int width, height, x, y, sizes, desktopWide;
+    RECT desktop;
+    int sizes;
+    RECT outside;
+    int x, width, desktopWide;
+    RECT inside;
+    int height, y;
 
     ::GetWindowRect(::GetDesktopWindow(), &desktop);
     desktopWide = desktop.right - desktop.left;
@@ -1559,9 +1593,9 @@ void CTRIApp::sizeWindow()
         y = (desktop.bottom - desktop.top - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
+        wideScreen = 0;
         gamePIXX = 320;
         gamePIXY = 200;
-        wideScreen = 0;
         break;
     case 1:
         width = outside.right - outside.left - inside.right + inside.left + 640;
@@ -1570,9 +1604,9 @@ void CTRIApp::sizeWindow()
         y = (desktop.bottom - desktop.top - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+        wideScreen = 0;
         gamePIXX = 320;
         gamePIXY = 400;
-        wideScreen = 0;
         break;
     case 2:
         width = outside.right - outside.left - inside.right + inside.left + 640;
@@ -1581,9 +1615,9 @@ void CTRIApp::sizeWindow()
         y = (desktop.bottom - desktop.top - height) / 2;
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
+        wideScreen = 1;
         gamePIXX = 640;
         gamePIXY = 480;
-        wideScreen = 1;
         break;
     default:
         width = outside.right - outside.left - inside.right + inside.left + 640;
@@ -1593,8 +1627,8 @@ void CTRIApp::sizeWindow()
         if (sizes)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         gamePIXX = 320;
-        gamePIXY = 400;
         wideScreen = 0;
+        gamePIXY = 400;
         break;
     }
     setScreenSize(gamePIXX, gamePIXY);
@@ -1621,15 +1655,15 @@ void CTRIApp::getTitle(CPicture **picture, CPicturePalette **colors)
 
 void CTRIApp::getWindowSize(int *width, int *height)
 {
-    RECT rect;
+    CRect rect;
 
     if (m_pMainWnd) {
-        ::GetClientRect(m_pMainWnd->m_hWnd, &rect);
-        *width = rect.right - rect.left;
-        *height = rect.bottom - rect.top;
+        m_pMainWnd->GetClientRect(&rect);
+        *width = rect.Width();
+        *height = rect.Height();
     } else {
-        *height = 0;
         *width = 0;
+        *height = 0;
     }
 }
 
@@ -1955,4 +1989,13 @@ void CTRICommandLine::ParseParam(const char *text, BOOL option, BOOL)
         }
         wasOption = 0;
     }
+}
+
+void CTRIApp::OnUpdateAppAbout(CCmdUI *item)
+{
+    item->Enable(!movieOpen);
+}
+
+void CTRIApp::closeHelp()
+{
 }

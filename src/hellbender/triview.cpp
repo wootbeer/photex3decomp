@@ -1,5 +1,5 @@
 /* The view: the picture of the game in its window, and the window that displays the whole screen */
-#include "app.h"
+#include "stdafx.h"
 #include <windowsx.h>
 #include <dispdib.h>
 
@@ -171,11 +171,6 @@ BOOL CTRIView::OnQueryNewPalette()
     return TRUE;
 }
 
-BEGIN_MESSAGE_MAP(CDisplayWnd, CButton)
-    ON_WM_ERASEBKGND()
-    ON_WM_PAINT()
-END_MESSAGE_MAP()
-
 CDisplayWnd::CDisplayWnd()
 {
     shown = 1;
@@ -184,6 +179,11 @@ CDisplayWnd::CDisplayWnd()
 CDisplayWnd::~CDisplayWnd()
 {
 }
+
+BEGIN_MESSAGE_MAP(CDisplayWnd, CButton)
+    ON_WM_ERASEBKGND()
+    ON_WM_PAINT()
+END_MESSAGE_MAP()
 
 BOOL CDisplayWnd::OnEraseBkgnd(CDC *dc)
 {
@@ -231,12 +231,7 @@ void CDisplayWnd::OnPaint()
         lpfnWinGStretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, width, height);
 }
 
-/* Makes the picture as large as the window again */
-extern "C" void resetWindow(void)
+/* OnPaint has drawn it all */
+void CDisplayWnd::DrawItem(DRAWITEMSTRUCT *)
 {
-    setScreenSize(gamePIXX, gamePIXY);
-    setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-    stopDrawing();
-    resizeWindow();
-    setViewZoom();
 }

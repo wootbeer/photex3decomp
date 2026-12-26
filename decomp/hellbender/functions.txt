@@ -651,7 +651,7 @@
 438ab0 438ab8     8   0 sub_438ab0
 438ab8 438ac2    10   0 sub_438ab8
 438ac2 438aca     8   0 sub_438ac2
-438ad0 438b0d    61   - sub_438ad0
+438ad0 438b0d    61   - ??1CDisplayWnd@@UAE@XZ
 438b0d 438b17    10   0 sub_438b0d
 438b17 438b1f     8   1 sub_438b17
 438b20 438b26     6   0 ?GetMessageMap@CDisplayWnd@@MBEPBUAFX_MSGMAP@@XZ
@@ -663,7 +663,7 @@
 438d73 438d7b     8   1 sub_438d73
 438d7b 438d85    10   0 sub_438d7b
 438d85 438d90    11   1 sub_438d85
-438d90 438d93     3   0 ?DrawItem@CButton@@UAEXPAUtagDRAWITEMSTRUCT@@@Z
+438d90 438d93     3   0 ?DrawItem@CDisplayWnd@@UAEXPAUtagDRAWITEMSTRUCT@@@Z
 438da0 438df6    86   0 ??_GCTRIView@@UAEPAXI@Z
 438df6 438e00    10   0 sub_438df6
 438e00 438e08     8   1 sub_438e00
@@ -909,7 +909,7 @@
 43d262 43d26c    10   0 sub_43d262
 43d26c 43d274     8   0 sub_43d26c
 43d280 43d37b   251   1 ?ParseParam@CTRICommandLine@@UAEXPBDHH@Z
-43d380 43d39a    26   0 sub_43d380
+43d380 43d39a    26   0 ?OnUpdateAppAbout@CTRIApp@@QAEXPAVCCmdUI@@@Z
 43d3a0 43d3a1     1   0 ?closeHelp@CTRIApp@@UAEXXZ
 43d3b0 43d3e7    55   0 ??_GCKeyQueue@@UAEPAXI@Z
 43d3f0 43d440    80   0 ??_GCTRIThread@@UAEPAXI@Z
@@ -1994,10 +1994,10 @@
 454970 454971     1   1 mouseMickeys
 
 # 454980 hellapp
-454980 4549e2    98   0 $E232
+454980 4549e2    98   0 sub_454980
 4549e2 4549ec    10   0 sub_4549e2
 4549ec 4549f6    10   0 sub_4549ec
-454a00 454a45    69   0 $E230
+454a00 454a45    69   0 sub_454a00
 454a45 454a4f    10   0 sub_454a45
 454a4f 454a59    10   1 sub_454a4f
 454a60 454a66     6   0 ?GetMessageMap@CHellbenderApp@@MBEPBUAFX_MSGMAP@@XZ
@@ -2325,7 +2325,7 @@
 462600 46272f   303   - drawMouthBarrier
 462730 462731     1   - sub_462730
 
-# 462740 childwnd
+# 462740 statusbar
 462740 46278f    79   0 ?CreateObject@CTRIStatusBar@@SGPAVCObject@@XZ
 46278f 4627af    32   0 sub_46278f
 4627af 4627b9    10   0 sub_4627af
@@ -2357,6 +2357,8 @@
 462d00 462d56    86   0 ??_GCTRIStatusBar@@UAEPAXI@Z
 462d56 462d60    10   0 sub_462d56
 462d60 462d68     8   1 sub_462d60
+
+# 462d70 childwnd
 462d70 462dc2    82   0 ?CreateObject@CTRIWnd@@SGPAVCObject@@XZ
 462dc2 462de2    32   0 sub_462dc2
 462de2 462dec    10   0 sub_462de2
@@ -3422,10 +3424,10 @@
 49da70 49dbbd   333   2 drawCourse
 49dbc0 49df42   898   - drawCurve
 49df50 49df53     3   - sub_49df50
-49df60 49df70    16   0 sub_49df60
 
-# 49df70 mainfrm
-49df70 49df76     6   0 ?GetRuntimeClass@CMDIFrameWnd@@UBEPAUCRuntimeClass@@XZ
+# 49df60 mainfrm
+49df60 49df70    16   0 sub_49df60
+49df70 49df76     6   0 ?GetRuntimeClass@CMainFrame@@UBEPAUCRuntimeClass@@XZ
 49df80 49df86     6   0 ?GetMessageMap@CMainFrame@@MBEPBUAFX_MSGMAP@@XZ
 49df90 49e003   115   1 ??0CMainFrame@@QAE@XZ
 49e003 49e00d    10   0 sub_49e003
@@ -3567,70 +3569,70 @@
 4a9628 4a962e     6   - waveOutWrite
 4a962e 4a9634     6   - mciSendStringA
 
-# 4a9640 (DirectPlay)
+# 4a9640 dplaydll
 4a9640 4a9723   227   4 DirectPlayCreate
 4a9723 4a9729     6   0 sub_4a9723
 4a9729 4a9760    55   0 sub_4a9729
-4a9760 4a9796    54   2 sub_4a9760
-4a97a0 4a97e6    70   1 sub_4a97a0
-4a97f0 4a9845    85   3 sub_4a97f0
+4a9760 4a9796    54   2 hexDigit
+4a97a0 4a97e6    70   1 textToGuid
+4a97f0 4a9845    85   3 guidToText
 4a9850 4a9982   306   5 DirectPlayEnumerate
 4a9982 4a9988     6   0 sub_4a9982
-4a9988 4a9a97   271   0 findModemService
+4a9988 4a9a97   271   0 sub_4a9988
 4a9a97 4a9a9d     6   0 sub_4a9a97
-4a9a9d 4a9bac   271   0 findIpxService
+4a9a9d 4a9bac   271   0 sub_4a9a9d
 4a9bac 4a9bb2     6   0 sub_4a9bac
-4a9bb2 4a9cc5   275   0 findInternetService
+4a9bb2 4a9cc5   275   0 sub_4a9bb2
 4a9cc5 4a9ccb     6   0 sub_4a9cc5
-4a9ccb 4a9ea1   470   0 readServiceInfo
+4a9ccb 4a9ea1   470   0 sub_4a9ccb
 4a9ea1 4a9ea7     6   0 sub_4a9ea1
 4a9ea7 4a9efe    87   0 sub_4a9ea7
 4a9f00 4a9f17    23   1 startDirectPlayLibrary
 4a9f20 4a9f2c    12   0 stopDirectPlayLibrary
-4a9f30 4a9f40    16   1 sub_4a9f30
-4a9f40 4a9f4e    14   3 sub_4a9f40
-4a9f50 4a9f58     8   0 sub_4a9f50
-4a9f60 4a9f78    24   - sub_4a9f60
-4a9f80 4a9fd4    84   1 sub_4a9f80
+4a9f30 4a9f40    16   1 ??2CDirectPlay@@SAPAXI@Z
+4a9f40 4a9f4e    14   3 ??3CDirectPlay@@SAXPAX@Z
+4a9f50 4a9f58     8   0 ?Initialize@CDirectPlay@@UAGJPAU_GUID@@@Z
+4a9f60 4a9f78    24   - forgetDirectPlay
+4a9f80 4a9fd4    84   1 ?releaseAll@CDirectPlay@@QAEXXZ
 4a9fe0 4aa0f2   274   1 createDirectPlay
 4aa0f2 4aa0fc    10   0 sub_4aa0f2
 4aa0fc 4aa109    13   0 sub_4aa0fc
-4aa110 4aa1ee   222   0 sub_4aa110
-4aa1f0 4aa25b   107   0 sub_4aa1f0
-4aa260 4aa2fa   154   0 sub_4aa260
-4aa300 4aa352    82   1 sub_4aa300
-4aa360 4aa367     7   2 sub_4aa360
-4aa370 4aa409   153   0 sub_4aa370
-4aa410 4aa4ab   155   0 sub_4aa410
-4aa4b0 4aa590   224   0 sub_4aa4b0
+4aa110 4aa1ee   222   0 ?QueryInterface@CDirectPlay@@UAGJABU_GUID@@PAPAX@Z
+4aa1f0 4aa25b   107   0 ?AddRef@CDirectPlay@@UAGKXZ
+4aa260 4aa2fa   154   0 ?Release@CDirectPlay@@UAGKXZ
+4aa300 4aa352    82   1 ??0CDirectPlay@@QAE@XZ
+4aa360 4aa367     7   2 ??1CDirectPlay@@QAE@XZ
+4aa370 4aa409   153   0 ?GetCaps@CDirectPlay@@UAGJPAX@Z
+4aa410 4aa4ab   155   0 ?Open@CDirectPlay@@UAGJPAUDPSESSIONDESC@@@Z
+4aa4b0 4aa590   224   0 ?CreatePlayer@CDirectPlay@@UAGJPAKPAD1PAPAX@Z
 4aa590 4aa596     6   0 sub_4aa590
 4aa596 4aa623   141   0 sub_4aa596
-4aa630 4aa69c   108   0 sub_4aa630
-4aa6a0 4aa707   103   0 sub_4aa6a0
-4aa710 4aa987   631   0 sub_4aa710
-4aa990 4aaa25   149   0 sub_4aa990
+4aa630 4aa69c   108   0 ?DestroyPlayer@CDirectPlay@@UAGJK@Z
+4aa6a0 4aa707   103   0 ?Close@CDirectPlay@@UAGJXZ
+4aa710 4aa987   631   0 ?GetPlayerName@CDirectPlay@@UAGJKPADPAK01@Z
+4aa990 4aaa25   149   0 ?EnumGroupPlayers@CDirectPlay@@UAGJKP6GHKPAD0KPAX@Z1K@Z
 4aaa25 4aaa2b     6   0 sub_4aaa25
 4aaa2b 4aaa6f    68   0 sub_4aaa2b
-4aaa70 4aac34   452   1 registerPlayer
-4aac40 4aae06   454   1 registerSession
-4aae10 4aae8b   123   0 sub_4aae10
-4aae90 4aaf39   169   0 sub_4aae90
+4aaa70 4aac34   452   1 ?loadPlayers@CDirectPlay@@QAEJXZ
+4aac40 4aae06   454   1 ?loadSessions@CDirectPlay@@QAEJXZ
+4aae10 4aae8b   123   0 ?EnumGroups@CDirectPlay@@UAGJKP6GHKPAD0KPAX@Z1K@Z
+4aae90 4aaf39   169   0 ?EnumPlayers@CDirectPlay@@UAGJKP6GHKPAD0KPAX@Z1K@Z
 4aaf39 4aaf3f     6   0 sub_4aaf39
 4aaf3f 4aaf83    68   0 sub_4aaf3f
-4aaf90 4ab082   242   0 sub_4aaf90
-4ab090 4ab15f   207   0 sub_4ab090
-4ab160 4ab28d   301   0 sub_4ab160
-4ab290 4ab2ff   111   0 sub_4ab290
-4ab300 4ab3aa   170   0 sub_4ab300
+4aaf90 4ab082   242   0 ?EnumSessions@CDirectPlay@@UAGJPAUDPSESSIONDESC@@KP6GH0PAXPAKK@Z1K@Z
+4ab090 4ab15f   207   0 ?Send@CDirectPlay@@UAGJKKKPAXK@Z
+4ab160 4ab28d   301   0 ?Receive@CDirectPlay@@UAGJPAK0KPAX0@Z
+4ab290 4ab2ff   111   0 ?AddPlayerToGroup@CDirectPlay@@UAGJKK@Z
+4ab300 4ab3aa   170   0 ?CreateGroup@CDirectPlay@@UAGJPAKPAD1@Z
 4ab3aa 4ab3b0     6   0 sub_4ab3aa
 4ab3b0 4ab429   121   0 sub_4ab3b0
-4ab430 4ab49f   111   0 sub_4ab430
-4ab4a0 4ab50c   108   0 sub_4ab4a0
-4ab510 4ab5a7   151   0 sub_4ab510
-4ab5b0 4ab64e   158   0 sub_4ab5b0
-4ab650 4ab813   451   0 sub_4ab650
-4ab820 4ab88a   106   0 sub_4ab820
-4ab890 4ab936   166   0 sub_4ab890
+4ab430 4ab49f   111   0 ?DeletePlayerFromGroup@CDirectPlay@@UAGJKK@Z
+4ab4a0 4ab50c   108   0 ?DestroyGroup@CDirectPlay@@UAGJK@Z
+4ab510 4ab5a7   151   0 ?GetMessageCount@CDirectPlay@@UAGJKPAK@Z
+4ab5b0 4ab64e   158   0 ?GetPlayerCaps@CDirectPlay@@UAGJKPAX@Z
+4ab650 4ab813   451   0 ?SaveSession@CDirectPlay@@UAGJPAD@Z
+4ab820 4ab88a   106   0 ?EnableNewPlayers@CDirectPlay@@UAGJH@Z
+4ab890 4ab936   166   0 ?SetPlayerName@CDirectPlay@@UAGJKPAD0@Z
 4ab936 4ab93c     6   0 sub_4ab936
 4ab93c 4ab9ba   126   0 sub_4ab93c
 4ab9c0 4ab9c6     6   3 SmackBufferBlit
@@ -6310,7 +6312,7 @@
 4d67cd 4d67d7    10   0 sub_4d67cd
 4d67d7 4d67e0     9   0 sub_4d67d7
 4d67e0 4d67ed    13   1 ?OnFileNew@CWinApp@@IAEXXZ
-4d67ed 4d67f5     8   0 sub_4d67ed
+4d67ed 4d67f5     8   0 ?OnFileOpen@CWinApp@@IAEXXZ
 4d67f5 4d6813    30   1 ?DoPromptFileName@CWinApp@@QAEHAAVCString@@IKHPAVCDocTemplate@@@Z
 4d6813 4d6843    48   1 ?HideApplication@CWinApp@@QAEXXZ
 4d6843 4d689f    92   0 ?DoWaitCursor@CWinApp@@UAEXH@Z
@@ -6675,7 +6677,7 @@
 4de6cf 4de6d9    10   0 sub_4de6cf
 4de6d9 4de6e1     8   1 sub_4de6d9
 4de6e1 4de70e    45   - ?GetCheckedRadioButton@CWnd@@QAEHHH@Z
-4de70e 4de711     3   0 sub_4de70e
+4de70e 4de711     3   0 ?DrawItem@CButton@@UAEXPAUtagDRAWITEMSTRUCT@@@Z
 4de711 4de742    49   0 ?OnChildNotify@CButton@@MAEHIIJPAJ@Z
 4de742 4de763    33   - CListBox::Create
 4de763 4de79e    59   1 ??1CListBox@@UAE@XZ

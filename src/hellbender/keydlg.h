@@ -1,5 +1,4 @@
 /* The dialogs that give the joystick's buttons and the keys their work */
-#include "ui.h"
 
 class CJoystickDialog : public CUIDialog
 {

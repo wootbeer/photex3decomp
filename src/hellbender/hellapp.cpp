@@ -1,6 +1,5 @@
 /* Hellbender's own application: its menu, the start, demos and games with others */
-#include "hellapp.h"
-#include "netdlg.h"
+#include "stdafx.h"
 #include "netgame.h"
 #include <shellapi.h>
 

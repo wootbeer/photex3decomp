@@ -1,0 +1,20 @@
+# Made by startnumbers.py: fillers, not evidence. File, how many declarations that nothing uses go before it: the number at
+# which most of its functions are the same. The original had other headers, so other symbols came before; which
+# ones isn't known. Any of the numbers at the end of the line does as well.
+app.cpp      8  160 of 175, 154 at 0; the same at 8-9 40-41
+caption.cpp   0   11 of  11,  11 at 0; the same at 0-18 20-50 52-63
+childwnd.cpp   0   19 of  20,  19 at 0; the same at 0-2 4-34 36-63
+direct3d    32   29 of  40,  28 at 0; the same at 32
+doc.cpp      0   30 of  32,  30 at 0; the same at all
+doctempl.cpp   0   10 of  10,  10 at 0; the same at 0-3 5-20 22-37 39-54 56-63
+dplay.cpp   56   35 of  35,  32 at 0; the same at 56
+dplaydll.cpp   0   38 of  41,  38 at 0; the same at 0
+hellapp.cpp  21   73 of  75,  72 at 0; the same at 21-22 53-54
+mainfrm.cpp   8   50 of  58,  49 at 0; the same at 8-9 11-15 17-18 20 28-29 31 40-44 46-48 50-53 59-61 63
+netdlg.cpp   4  133 of 146, 132 at 0; the same at 4 9 11-13 39 41 43-45
+netplay.cpp   3   11 of  16,  10 at 0; the same at 3 9 11 15-17 19-25 41 43 47-49 51-57
+options.cpp  15  114 of 130, 110 at 0; the same at 15 47
+sparks       5   11 of  14,  10 at 0; the same at 5-7 17-19 21-24 37-39 49-51 53-56
+statusbar.cpp   0   23 of  27,  23 at 0; the same at 0-16 18-48 50-63
+triview.cpp   3   37 of  40,  36 at 0; the same at 3 5-6 22 28-32 37 39-40 54 56 60-63
+ui.cpp      15  161 of 192, 158 at 0; the same at 15 47

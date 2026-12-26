@@ -659,9 +659,9 @@ int makeTextures3D(void)
 int setFirstStates(void)
 {
     EXECUTEBUFFER *buffer;
-    D3DEXECUTEBUFFERDESC description;
     D3DEXECUTEDATA data;
-    char *start, *p;
+    D3DEXECUTEBUFFERDESC description;
+    char *p, *start;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -779,9 +779,12 @@ int useTexture3D(TEXTURECOMMAND *p)
 int loadDirect3DTexture(void)
 {
     DDSURFACEDESC description;
+    int n;
     SURFACE *surface;
-    unsigned short *to, color;
-    int x, y, n;
+    unsigned short *to;
+    int y;
+    unsigned short color;
+    int x;
 
     if (loadDirectly)
         surface = textureSurfaces[texture3D];
@@ -837,15 +840,13 @@ int loadDirect3DTexture(void)
 /* Out of the page of textures, whose lines are 256 long */
 void copyTexels(void)
 {
-    unsigned char *from, *to;
-    int i, size = textureSize;
+    unsigned char *to;
+    int x, y;
 
-    from = texturePage + (textureV >> 16) * 256 + (textureU >> 16);
-    to = texels[0];
-    for (i = 0; i < size; i++) {
-        memcpy(to, from, size);
-        from += 256;
-        to += 64;
+    for (y = 0; y < textureSize; y++) {
+        to = &texels[0][y * 64];
+        for (x = 0; x < textureSize; x++)
+            *to++ = texturePage[((textureV >> 16) + y) * 256 + (textureU >> 16) + x];
     }
 }
 
@@ -1110,9 +1111,10 @@ int setScreenPalette(void)
 void copyToBackBuffer(void)
 {
     DDSURFACEDESC description;
-    DWORD mask;
     unsigned short color;
     int i;
+    DWORD mask;
+    unsigned short red, blue, green;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -1130,9 +1132,10 @@ void copyToBackBuffer(void)
         blueShiftWide++;
     blueStepWide = 255 / (description.ddpfPixelFormat.dwBBitMask >> blueShiftWide);
     for (i = 0; i < 256; i++) {
-        color = (unsigned)currentPalette[i][0] / redStepWide << redShiftWide;
-        color |= (unsigned)currentPalette[i][1] / greenStepWide << greenShiftWide;
-        color |= (unsigned)currentPalette[i][2] / blueStepWide << blueShiftWide;
+        red = (unsigned)currentPalette[i][0] / redStepWide;
+        green = (unsigned)currentPalette[i][1] / greenStepWide;
+        blue = (unsigned)currentPalette[i][2] / blueStepWide;
+        color = (green << greenShiftWide) | (red << redShiftWide) | (blue << blueShiftWide);
         wideColors[i] = color;
         wideColorsMapped[paletteMap[i]] = color;
     }

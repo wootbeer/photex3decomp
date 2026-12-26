@@ -1,5 +1,5 @@
 /* The document: pausing, ending, saving and resuming the game from the menu */
-#include "app.h"
+#include "stdafx.h"
 
 IMPLEMENT_DYNCREATE(CTRIDoc, CDocument)
 

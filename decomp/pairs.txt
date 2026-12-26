@@ -655,7 +655,6 @@
      - 409b90 46f750 musicThread
      - 409bc0 46f920 waitCursor
      - 409bd0 46f910 endBusy
-     - 409be0 46f330 handleMessages
      - 40a200 46f400 createWindowsPalette
      - 40a460 46faf0 createBitmap
      - 40a840 46f9c0 toggleFullScreenMode
@@ -712,6 +711,7 @@
      - 450360 49f880 playMovie
      - 408d10 44dfd0 drawBarUpright
      - 409160 44e3f0 copyCockpitScaled
+     - 409be0 46f330 handleMessages
      - 40b370 46fa10 AppExit
      - 40bc40 46ff00 closeSplash
      - 42a020 40f970 readQuakes

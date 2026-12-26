@@ -1,5 +1,5 @@
 /* Pictures from .BMP files with their palettes, dialogs with a picture behind them and controls that draw themselves */
-#include "ui.h"
+#include "stdafx.h"
 
 extern "C" {
 extern char helpFileName[256];
@@ -11,7 +11,7 @@ void __cdecl SmackBufferBlit(void *buffer, HDC dc, int x, int y, int left, int t
 }
 
 /* Finds a sign in the text, or nothing */
-static char *findChar(char *text, char sign)
+char *findChar(char *text, char sign)
 {
     while (*text != sign && *text)
         text = CharNext(text);
@@ -19,23 +19,23 @@ static char *findChar(char *text, char sign)
 }
 
 /* Copies up to the sign, and gives the place after it */
-static char *copyField(char *from, char *to, char sign)
+char *copyField(char *from, char *to, char sign)
 {
-    char *end, *next, *at, *p;
+    char *p, *next, *end, *at;
 
-    if (!from)
+    if (from == NULL)
         return from;
     end = findChar(from, sign);
-    if (!end) {
+    if (end == NULL) {
         strcpy(to, from);
         return end;
     }
     next = CharNext(end);
-    if (to) {
-        at = to;
+    if (to != NULL) {
         p = from;
-        while (p != next)
-            *at++ = *p++;
+        at = to;
+        for (; p != next; p++, at++)
+            *at = *p;
         if (p != from)
             at = CharPrev(to, at);
         *at = 0;
@@ -220,11 +220,12 @@ end:
 /* Puts the system's own colors at both ends of the palette */
 int CPicturePalette::mixWithSystem()
 {
-    PALETTEENTRY entries[256];
-    int done = 0, i, reserved, size, half, last;
-    HWND hwnd = GetActiveWindow();
-    HDC dc = GetDC(hwnd);
+    int done = 0, last, i, size, half;
     HPALETTE old;
+    HWND hwnd = GetActiveWindow();
+    PALETTEENTRY entries[256];
+    HDC dc = GetDC(hwnd);
+    int reserved;
 
     if (!GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE)
         goto end;
@@ -265,8 +266,8 @@ int CPicturePalette::nearest(COLORREF color)
 
     ::GetObject(m_hObject, sizeof(count), &count);
     if (!count) {
-        int best = 0, bestDistance = 0x8000001, distance, i, entryRed, entryGreen, entryBlue;
-        int red = GetRValue(color), green = GetGValue(color), blue = GetBValue(color);
+        int bestDistance = 0x8000001, i, red = GetRValue(color), green = GetGValue(color), distance, entryRed, entryGreen;
+        int blue = GetBValue(color), entryBlue, best = 0;
 
         for (i = 10; i < 246; i++) {
             entryRed = colors->palPalEntry[i].peRed;
@@ -277,13 +278,13 @@ int CPicturePalette::nearest(COLORREF color)
                 best = i;
                 bestDistance = distance;
             }
-            if (red == entryRed && green == entryGreen && blue == entryBlue)
+            if (entryRed == red && green == entryGreen && entryBlue == blue)
                 return i;
         }
         return best;
     } else {
-        int best = 0, bestDistance = 0x8000001, distance, i, entryRed, entryGreen, entryBlue;
-        int red = GetRValue(color), green = GetGValue(color), blue = GetBValue(color);
+        int i, entryRed, entryGreen, red = GetRValue(color), distance, entryBlue, green = GetGValue(color), best = 0;
+        int bestDistance = 0x8000001, blue = GetBValue(color);
 
         ::GetPaletteEntries((HPALETTE)m_hObject, 0, 256, entries);
         for (i = 10; i < 246; i++) {
@@ -295,7 +296,7 @@ int CPicturePalette::nearest(COLORREF color)
                 best = i;
                 bestDistance = distance;
             }
-            if (red == entryRed && green == entryGreen && blue == entryBlue)
+            if (entryRed == red && green == entryGreen && entryBlue == blue)
                 return i;
         }
         return best;
@@ -349,14 +350,14 @@ CPicture::~CPicture()
    to the palette */
 int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
 {
-    BITMAPFILEHEADER fileHead;
     BITMAPINFOHEADER head;
+    BITMAPFILEHEADER fileHead;
     BITMAPINFO *info = 0;
-    FILE *file;
-    int colorBytes, bytes;
-    unsigned i;
     CBitmap *old;
+    FILE *file;
     unsigned char *at, map[256];
+    int bytes, colorBytes;
+    unsigned i;
 
     file = openFile("UI", name, "rb");
     if (!file) {
@@ -440,9 +441,9 @@ bad:
                 dc.SelectObject(old);
             }
         } else {
-            RGBQUAD had[256];
-            PALETTEENTRY entries[256];
             RGBQUAD table[256];
+            PALETTEENTRY entries[256];
+            RGBQUAD had[256];
 
             old = dc.SelectObject(&bitmap);
             ::GetPaletteEntries((HPALETTE)palette->m_hObject, 0, 256, entries);
@@ -600,27 +601,25 @@ void CPicture::draw(CPicture *to, RECT *rect, POINT *from)
 
 void CPicture::draw(CPicture *to, int x, int y, int width, int height, int fromX, int fromY)
 {
-    int pitch, toPitch;
     unsigned char *from, *at;
+    int pitch, toPitch;
 
     if (!width || !height)
         return;
     if (topDown) {
         pitch = lineBytes();
-        from = bits + fromY * lineBytes();
+        from = bits + fromY * lineBytes() + fromX;
     } else {
         pitch = -lineBytes();
-        from = bits + (section.dsBm.bmHeight - fromY - 1) * lineBytes();
+        from = bits + (section.dsBm.bmHeight - fromY - 1) * lineBytes() + fromX;
     }
-    from += fromX;
     if (to->topDown) {
         toPitch = to->lineBytes();
-        at = to->bits + y * to->lineBytes();
+        at = to->bits + y * to->lineBytes() + x;
     } else {
         toPitch = -to->lineBytes();
-        at = to->bits + (to->section.dsBm.bmHeight - y - 1) * to->lineBytes();
+        at = to->bits + (to->section.dsBm.bmHeight - y - 1) * to->lineBytes() + x;
     }
-    at += x;
     while (height--) {
         memcpy(at, from, width);
         from += pitch;
@@ -1011,8 +1010,8 @@ END_MESSAGE_MAP()
 
 void CUIPictureButton::load(char *name, CPicturePalette *palette)
 {
-    CString text, label;
     CPoint place;
+    CString text, label;
 
     if (picture) {
         delete picture;
@@ -1027,7 +1026,7 @@ void CUIPictureButton::load(char *name, CPicturePalette *palette)
     else {
         CRect rect;
 
-        GetWindowRect(&rect);
+        GetWindowRect(rect);
         GetParent()->ScreenToClient(&rect);
         label = text;
         place.x = rect.left;
@@ -1039,10 +1038,12 @@ void CUIPictureButton::load(char *name, CPicturePalette *palette)
 void CUIPictureButton::DrawItem(DRAWITEMSTRUCT *item)
 {
     CDC dc;
-    CRect rect;
     CPalette *before = 0;
+    int height, from;
     UINT state = item->itemState;
-    int width, height, from, high;
+    int high;
+    CRect rect;
+    int width;
 
     dc.Attach(item->hDC);
     GetWindowRect(&rect);
@@ -1124,7 +1125,7 @@ void CUIText::OnPaint()
         CPen *oldPen = (CPen *)dc.SelectStockObject(NULL_PEN);
         CBrush brush(background), *oldBrush = dc.SelectObject(&brush);
 
-        dc.Rectangle(&rect);
+        dc.Rectangle(rect);
         dc.SelectObject(oldPen);
         dc.SelectObject(oldBrush);
     }
@@ -1148,12 +1149,13 @@ LRESULT CUIText::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
         return TRUE;
     case WM_GETTEXT:
         if (ready) {
-            if ((UINT)text.GetLength() >= wParam) {
+            if ((UINT)text.GetLength() < wParam) {
+                strcpy((char *)lParam, text);
+                return text.GetLength();
+            } else {
                 strncpy((char *)lParam, text, wParam);
                 return wParam;
             }
-            strcpy((char *)lParam, text);
-            return text.GetLength();
         }
         return CStatic::WindowProc(message, wParam, lParam);
     case WM_GETTEXTLENGTH:
@@ -1232,7 +1234,7 @@ void CUIComboBox::DrawItem(DRAWITEMSTRUCT *item)
     CPen *oldPen = (CPen *)dc.SelectStockObject(NULL_PEN);
     CBrush brush(background), *oldBrush = dc.SelectObject(&brush);
 
-    dc.Rectangle(&rect);
+    dc.Rectangle(rect);
     dc.SelectObject(oldPen);
     dc.SelectObject(oldBrush);
     oldFont = dc.SelectObject(font);
@@ -1438,9 +1440,11 @@ END_MESSAGE_MAP()
 void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palette)
 {
     CString text, label;
+    int x, height, toPitch, width, i, topDown, line;
     CPoint place;
-    int width, height, toPitch, fromPitch, mask, i, x, y, topDown, line;
+    int fromPitch;
     CPicture *shape;
+    int y, mask;
     unsigned char *to, *from;
 
     ::SetWindowContextHelpId(m_hWnd, GetDlgCtrlID());
@@ -1457,7 +1461,7 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
     else {
         CRect rect;
 
-        GetWindowRect(&rect);
+        GetWindowRect(rect);
         GetParent()->ScreenToClient(&rect);
         label = text;
         place.x = rect.left;
@@ -1565,13 +1569,16 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     COLORREF offColor, UINT format, int transparent)
 {
     CString text, label;
+    unsigned char *to;
+    int y;
     CPicture made;
     CRect rect;
+    BITMAPINFO *info;
     CPoint place;
     PALETTEENTRY entries[256];
-    BITMAPINFO *info;
-    int wide, width, height, i, x, y, mask, fromPitch, toPitch;
-    unsigned char *from, *to;
+    int x, wide, width, height, i, fromPitch, mask;
+    unsigned char *from;
+    int toPitch;
 
     picture.load(name, palette, 4);
     colors = palette;
@@ -1582,7 +1589,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     this->format = format;
     this->transparent = transparent;
     GetWindowText(text);
-    GetWindowRect(&rect);
+    GetWindowRect(rect);
     GetParent()->ScreenToClient(&rect);
     if (text.Find('#') != -1) {
         readNumbers(text.GetBuffer(0), label, &place, &wide);
@@ -1628,7 +1635,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     for (i = 0; i < 5; i++) {
         from = picture.bits + fromPitch * i * height;
         to = made.bits + toPitch * height * i;
-        for (y = 0; y < height; y++) {
+        for (y = 0; height > y; y++) {
             for (x = 0; x < width; x++)
                 if (from[x] != mask)
                     to[x] = from[x];
@@ -1646,12 +1653,14 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
 void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
 {
     CDC dc;
-    CString text;
-    CPalette *before = 0;
+    int from = 0;
     CRect rect, textRect;
+    UINT state = item->itemState;
+    CPalette *before = 0;
     CFont *oldFont;
-    UINT state = item->itemState, how;
-    int from = 0, oldMode;
+    int oldMode;
+    UINT how;
+    CString text;
 
     if (!ready)
         return;
@@ -1694,7 +1703,7 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
         CPen *oldPen = (CPen *)dc.SelectStockObject(NULL_PEN);
         CBrush brush(background), *oldBrush = dc.SelectObject(&brush);
 
-        dc.Rectangle(&textRect);
+        dc.Rectangle(textRect);
         dc.SelectObject(oldPen);
         dc.SelectObject(oldBrush);
     }
@@ -1856,12 +1865,15 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
 {
     CString text, label;
     CPicture made;
+    int x;
     CRect rect;
     CPoint place;
     PALETTEENTRY entries[256];
     BITMAPINFO *info;
-    int width, height, i, x, y, mask, fromPitch, toPitch;
-    unsigned char *from, *to;
+    int i, width, mask, y, fromPitch, toPitch;
+    unsigned char *from;
+    int height;
+    unsigned char *to;
 
     if (picture) {
         delete picture;
@@ -1876,7 +1888,7 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     else {
         CRect rect;
 
-        GetWindowRect(&rect);
+        GetWindowRect(rect);
         GetParent()->ScreenToClient(&rect);
         label = text;
         place.x = rect.left;
@@ -1911,8 +1923,8 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     from = picture->bits;
     to = made.bits;
     for (y = 0; y < height; y++) {
-        for (x = 0; x < width; x++)
-            if (from[x] != mask)
+        for (x = 0; width > x; x++)
+            if (mask != from[x])
                 to[x] = from[x];
         from += fromPitch;
         to += toPitch;
@@ -1922,6 +1934,117 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     if (info)
         free(info);
     ready = 1;
+}
+
+/* What the window that gets a control's messages must know: the game stops its keys when the focus goes */
+LRESULT CUICheckBox::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CUISwitch::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIComboBox::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CComboBox::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIEdit::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CEdit::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIListBox::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CListBox::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIPicture::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CButton::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIRadioButton::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CUISwitch::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIPictureButton::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CButton::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUISwitch::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    if (message == WM_KILLFOCUS)
+        theGame->loseFocus(this);
+    return CButton::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIShapedButton::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_KILLFOCUS:
+        theGame->loseFocus(this);
+        break;
+    case WM_HELPHITTEST:
+        return GetDlgCtrlID() | 0x80000000;
+    }
+    return CUIPictureButton::WindowProc(message, wParam, lParam);
+}
+
+LRESULT CUIShapedPicture::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    if (message == WM_KILLFOCUS)
+        theGame->loseFocus(this);
+    return CUIPicture::WindowProc(message, wParam, lParam);
 }
 
 CUIFilm::CUIFilm()

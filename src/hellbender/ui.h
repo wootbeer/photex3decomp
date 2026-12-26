@@ -3,7 +3,6 @@
 #define UI_H
 #include <afxext.h>
 #include <afxcoll.h>
-#include "app.h"
 
 /* The text of a control can say how it looks: "#name,number,number". These read such a text */
 int readNumbers(char *text, CString &name, POINT *place);
@@ -77,20 +76,6 @@ protected:
     DECLARE_MESSAGE_MAP()
 };
 
-/* What the window that gets a control's messages must know: the game stops its keys when the focus goes */
-#define WINDOW_PROC(base) \
-    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam) \
-    { \
-        switch (message) { \
-        case WM_KILLFOCUS: \
-            theGame->loseFocus(this); \
-            break; \
-        case WM_HELPHITTEST: \
-            return GetDlgCtrlID() | 0x80000000; \
-        } \
-        return base::WindowProc(message, wParam, lParam); \
-    }
-
 /* A button whose picture holds four states below each other: at rest, pressed, with the focus, switched off */
 class CUIPictureButton : public CButton
 {
@@ -100,7 +85,7 @@ public:
 
     CUIPictureButton();
     virtual ~CUIPictureButton();
-    WINDOW_PROC(CButton)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void DrawItem(DRAWITEMSTRUCT *item);
     virtual void load(char *name, CPicturePalette *palette);
     DECLARE_MESSAGE_MAP()
@@ -135,7 +120,7 @@ public:
 
     CUIEdit();
     virtual ~CUIEdit();
-    WINDOW_PROC(CEdit)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void set(CFont *font, COLORREF color, COLORREF background, COLORREF selected);
 
 protected:
@@ -154,7 +139,7 @@ public:
 
     CUIComboBox();
     virtual ~CUIComboBox();
-    WINDOW_PROC(CComboBox)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void DrawItem(DRAWITEMSTRUCT *item);
     virtual void MeasureItem(MEASUREITEMSTRUCT *item);
     virtual int CompareItem(COMPAREITEMSTRUCT *item);
@@ -174,7 +159,7 @@ public:
 
     CUIListBox();
     virtual ~CUIListBox();
-    WINDOW_PROC(CListBox)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void DrawItem(DRAWITEMSTRUCT *item);
     virtual void MeasureItem(MEASUREITEMSTRUCT *item);
     virtual int CompareItem(COMPAREITEMSTRUCT *item);
@@ -192,7 +177,7 @@ class CUIShapedButton : public CUIPictureButton
 public:
     CUIShapedButton();
     virtual ~CUIShapedButton();
-    WINDOW_PROC(CUIPictureButton)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void load(char *name, CPicture *behind, CPicturePalette *palette);
     DECLARE_MESSAGE_MAP()
 };
@@ -210,12 +195,7 @@ public:
 
     CUISwitch();
     virtual ~CUISwitch();
-    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
-    {
-        if (message == WM_KILLFOCUS)
-            theGame->loseFocus(this);
-        return CButton::WindowProc(message, wParam, lParam);
-    }
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void DrawItem(DRAWITEMSTRUCT *item);
     virtual void load(char *name, CPicture *behind, CPicturePalette *palette, CFont *font, COLORREF color, COLORREF background,
         COLORREF offColor, UINT format, int transparent);
@@ -233,7 +213,7 @@ class CUIRadioButton : public CUISwitch
 public:
     CUIRadioButton();
     virtual ~CUIRadioButton();
-    WINDOW_PROC(CUISwitch)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
 
 protected:
     afx_msg BOOL OnClicked();
@@ -246,7 +226,7 @@ class CUICheckBox : public CUISwitch
 public:
     CUICheckBox();
     virtual ~CUICheckBox();
-    WINDOW_PROC(CUISwitch)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
 
 protected:
     afx_msg BOOL OnClicked();
@@ -263,7 +243,7 @@ public:
 
     CUIPicture();
     virtual ~CUIPicture();
-    WINDOW_PROC(CButton)
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void DrawItem(DRAWITEMSTRUCT *item);
     virtual void load(char *name, CPicturePalette *palette);
     DECLARE_MESSAGE_MAP()
@@ -274,12 +254,7 @@ class CUIShapedPicture : public CUIPicture
 public:
     CUIShapedPicture();
     virtual ~CUIShapedPicture();
-    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
-    {
-        if (message == WM_KILLFOCUS)
-            theGame->loseFocus(this);
-        return CUIPicture::WindowProc(message, wParam, lParam);
-    }
+    virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void load(char *name, CPicture *behind, CPicturePalette *palette);
     DECLARE_MESSAGE_MAP()
 };

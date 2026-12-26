@@ -1,6 +1,5 @@
 /* The dialogs that open a game over a network: with which service, which game to join, or the name of a new one */
-#include "app.h"
-#include "dplay.h"
+#include "stdafx.h"
 #include "netgame.h"
 
 enum { TIMER_SESSIONS = 'sess' };
@@ -51,8 +50,9 @@ void CJoinDialog::OnChoose()
 
 BOOL CJoinDialog::OnInitDialog()
 {
-    CListBox *list;
+    CWnd *button;
     int i;
+    CListBox *list;
 
     CDialog::OnInitDialog();
     serviceCount = 0;
@@ -64,8 +64,10 @@ BOOL CJoinDialog::OnInitDialog()
             list->AddString(services[i].name);
         if (serviceCount > 0)
             list->SetCurSel(0);
-        else
-            GetDlgItem(IDOK)->EnableWindow(0);
+        else {
+            button = GetDlgItem(IDOK);
+            button->EnableWindow(0);
+        }
     }
     return 1;
 }
@@ -96,9 +98,10 @@ END_MESSAGE_MAP()
 
 BOOL CHostDialog::OnInitDialog()
 {
+    int i;
     CString text;
     CListBox *list;
-    int i;
+    CWnd *button;
 
     CDialog::OnInitDialog();
     serviceCount = 0;
@@ -106,15 +109,18 @@ BOOL CHostDialog::OnInitDialog()
     if (!DirectPlayEnumerate(addService, 0)) {
         list = (CListBox *)GetDlgItem(1042);
         list->ResetContent();
-        for (i = 0; i < serviceCount; i++)
+        for (i = 0; serviceCount > i; i++)
             list->AddString(services[i].name);
         if (serviceCount > 0)
             list->SetCurSel(0);
-        else
-            GetDlgItem(IDOK)->EnableWindow(0);
+        else {
+            button = GetDlgItem(IDOK);
+            button->EnableWindow(0);
+        }
     }
     text.LoadString(11000);
-    GetDlgItem(1043)->SetWindowText(text);
+    CWnd *edit = GetDlgItem(1043);
+    edit->SetWindowText(text);
     return 1;
 }
 
@@ -123,7 +129,8 @@ void CHostDialog::OnOK()
     startService(&services[((CListBox *)GetDlgItem(1042))->GetCurSel()].id);
     if (joinedGame) {
         memset(&session, 0, sizeof session);
-        GetDlgItem(1043)->GetWindowText(session.szSessionName, 32);
+        CWnd *edit = GetDlgItem(1043);
+        edit->GetWindowText(session.szSessionName, 32);
         session.dwSize = sizeof session;
         session.guidSession = gameGuid;
         session.dwMaxPlayers = players;
@@ -177,6 +184,7 @@ BOOL CSessionDialog::OnInitDialog()
 {
     DPSESSIONDESC wanted;
     CListBox *list;
+    CWnd *button;
     int i;
 
     CDialog::OnInitDialog();
@@ -192,8 +200,10 @@ BOOL CSessionDialog::OnInitDialog()
             list->AddString(sessions[i].szSessionName);
         if (sessionCount > 0)
             list->SetCurSel(0);
-        else
-            GetDlgItem(IDOK)->EnableWindow(0);
+        else {
+            button = GetDlgItem(IDOK);
+            button->EnableWindow(0);
+        }
     }
     timer = ::SetTimer(m_hWnd, TIMER_SESSIONS, 500, 0);
     return 1;

@@ -1,5 +1,5 @@
 /* The main window, which can become as large as the screen */
-#include "app.h"
+#include "stdafx.h"
 #include <mmsystem.h>
 
 extern "C" {
@@ -18,6 +18,8 @@ void restartCdTrack(void);
 #define STYLE_FULL (WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX)
 #define CLIENT_STYLE (WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | 1)
 #define FRAME_FLAGS (SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE)
+
+IMPLEMENT_DYNAMIC(CMainFrame, CMDIFrameWnd)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWnd)
     ON_WM_CREATE()
@@ -512,7 +514,7 @@ void CMainFrame::v76(int)
 void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *before, int *height, int *width)
 {
     char *mark = strchr(text, '&');
-    int count, i;
+    int i, count;
     SIZE size;
     TEXTMETRIC metric;
 

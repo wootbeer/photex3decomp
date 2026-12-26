@@ -31,7 +31,9 @@ of its MSVC20; Wine outside Windows; for
 Hellbender Visual C++ 4.1 in `vc41`) and compares the functions and the addresses in them with that program; `--names` adds the names that follow to its `symbols.txt`. `--numbers` counts the functions that are the
 same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why). `libnames.py` names the library's functions.
 
-`python decomp/tools/linkwin.py` links Fury3 with Visual C++ 2.2's linker and compares the whole program with FURY3.EXE.
+`python decomp/tools/linkwin.py` links Fury3 with Visual C++ 2.2's linker and compares the whole program with FURY3.EXE;
+`linkwin.py furyedit` and `linkwin.py hellbender` do the same with the other two (docs/FURYEDIT.md, docs/HELLBENDER.md).
+`classtables.py` compares the message maps and tables of virtual functions of Hellbender's classes.
 `startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
 `names.py` says how likely each of Fury3's function names is the original's, and tests others.
 

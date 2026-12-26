@@ -1,8 +1,9 @@
 """Links Fury3 from src/fury3 with the linker of Visual C++ 2.2 and compares the program with FURY3.EXE.
 
-    MASM_DIR=... python decomp/tools/linkwin.py [furyedit] [-v] [KEEP]
+    MASM_DIR=... python decomp/tools/linkwin.py [furyedit|hellbender] [-v] [KEEP]
 
-furyedit does it for F!Zone's editor, which isn't linked incrementally: see link_editor.
+furyedit does it for F!Zone's editor, which isn't linked incrementally: see link_editor. hellbender does it for Hellbender,
+with Visual C++ 4.1 and MFC: see linkhell.py.
 
 -v lists every function and variable that isn't at its place; KEEP is a folder to leave the program in. Needs what
 matchwin.py and matchasm.py need. The object files are linked in the order of decomp/fury3/objects.txt. The small font
@@ -235,6 +236,10 @@ def addresses(exe, objects):
 
 def main():
     args = sys.argv[1:]
+    if 'hellbender' in args:
+        import linkhell
+        args = [a for a in args if a != 'hellbender']
+        return linkhell.link('-v' in args, [a for a in args if a[0] != '-'], '--all' in args)
     if 'furyedit' in args:
         args.remove('furyedit')
         return link_editor('-v' in args, [a for a in args if a != '-v'])

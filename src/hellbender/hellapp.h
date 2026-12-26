@@ -1,7 +1,6 @@
 /* What is Hellbender's own of the application; app.h could serve other games */
 #ifndef HELLAPP_H
 #define HELLAPP_H
-#include "app.h"
 
 enum {
     MENU_NET_GAME = 32819, MENU_CHASE_OFF = 32824, MENU_CHASE_NEAR = 32825, MENU_CHASE_FAR = 32826,

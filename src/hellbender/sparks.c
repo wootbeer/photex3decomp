@@ -150,7 +150,7 @@ void addTwoColorBall(VEC *at, VEC *way0, VEC *speed0)
 {
     BURST *b;
     SPARK *s;
-    int i, pitch, heading, much, sinHeading, cosHeading, sinPitch, cosPitch, x, y, z;
+    int i, pitch, heading, much, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
@@ -202,7 +202,7 @@ void addBall(VEC *at)
 {
     BURST *b;
     SPARK *s;
-    int i, pitch, heading, much, sinHeading, cosHeading, sinPitch, cosPitch, x, y, z;
+    int i, pitch, heading, much, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)

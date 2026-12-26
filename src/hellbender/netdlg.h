@@ -1,7 +1,6 @@
 /* The dialogs for a game with others, the one of the title, and the credits. The names of the classes are ours */
 #ifndef NETDLG_H
 #define NETDLG_H
-#include "ui.h"
 
 /* 145: a mission to start with */
 class CMissionDialog : public CUIDialog

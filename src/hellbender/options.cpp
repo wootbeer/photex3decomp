@@ -1,7 +1,5 @@
 /* The pages of the options, and the dialogs for the keys and for the joystick's buttons */
-#include "app.h"
-#include "options.h"
-#include "keydlg.h"
+#include "stdafx.h"
 #include <mmsystem.h>
 
 #define KEYS 84
@@ -296,7 +294,9 @@ extern "C" int CALLBACK dialogChangeKeySetting(HWND dialog, UINT message, WPARAM
     switch (message) {
     case WM_INITDIALOG:
         SetDlgItemText(dialog, 7302, keyFunctionNames[chosenKey]);
-        for (i = 0; i < KEYS; i++) {
+        for (i = 0;; i++) {
+            if (i >= KEYS)
+                break;
             item = SendMessage(list, CB_ADDSTRING, 0, (LPARAM)keyNames[keyOrder[i]]);
             SendMessage(list, CB_SETITEMDATA, item, i + 300);
         }
@@ -1338,7 +1338,7 @@ void CPageControls::OnKeys()
         length = GetKeyNameText(i << 16, keyNameText + at, sizeof keyNameText - at);
         keyNames[i] = keyNameText + at;
         at += length + 1;
-        if (at >= sizeof keyNameText)
+        if (at >= (int)sizeof keyNameText)
             fatalError("Out of custom key space");
     }
     dialog = new CKeyDialog;
@@ -1576,8 +1576,11 @@ void CKeyDialog::OnOK()
 
 extern "C" void writeKeyLines(void)
 {
-    for (int i = 0; i < FUNCTIONS; i++)
+    for (int i = 0;; i++) {
+        if (i >= FUNCTIONS)
+            break;
         sprintf(keyLineText[i], "%s : %s", keyFunctionNames[i], keyNames[*newKeys[i]]);
+    }
 }
 
 BOOL CKeyDialog::OnInitDialog()

@@ -1,5 +1,5 @@
 /* The dialogs for a game with others, the one of the title, and the credits */
-#include "netdlg.h"
+#include "stdafx.h"
 #include "netgame.h"
 #include <mmsystem.h>
 
@@ -15,9 +15,10 @@ extern NETPLAYER players[8];
 extern REMOTE remotes[8];
 extern int fromTitle, lobbyKind, playerCount, playerNumber, difficulty, missionCount, infoClock, shield;
 extern int joystickActive, throttleMin, throttleMax, xStickMin, xStickMax, yStickMin, yStickMax, buttonFunction0[8];
-extern int formShown;
+extern int formShown, listedPlayers, shipTaken;
+extern char *shipNames[];
 extern CPicturePalette *formColors;
-extern char *missionChoices[], callsign[], netGameName[], netLevelName[], netAddress[], levelFileName[];
+extern char *missionChoices[], callsign[], netGameName[], netAddress[], levelFileName[];
 extern char planetNames[8][80];
 extern int zoom, lightX, lightY, lightZ, viewA, viewB, viewC, eyeX, eyeY, eyeZ;
 extern int *playerModels[], chosenShip, chosenShipAngle, chosenShipTime;
@@ -40,15 +41,13 @@ void drawAllStars(void);
 void drawModel(int *model);
 
 /* Turns and moves of the ship that the buttons of an earlier dialog made. Only the button's constructor sets them now */
-int shipX, shipY, shipZ, shipPitch, shipBank, shipHeading;
-int turnsUp, turnsDown, turnsLeft, turnsRight, banksLeft, banksRight, zoomsOut, zoomsIn, shipTurns;
+int shipX = 0, shipY = 0, shipZ = 0, shipPitch = 0, shipBank = 0, shipHeading = 0;
+int turnsUp = 0, turnsDown = 0, turnsLeft = 0, turnsRight = 0, banksLeft = 0, banksRight = 0, zoomsOut = 0, zoomsIn = 0, shipTurns = 0;
 int drawingShip = 0, chosenLevel = 0;
-int listedPlayers, sendInfoFlag, shipSteps;
-char playerTexts[8][41], chatText[256], levelFiles[8][80];
-char endPacket1[5], endPacket2[5];
-char *shipNames[] = {
-    "Hellbender", "War Hammer", "Nemesis", "Sun Fire", "Sand Tiger", "Behemoth", "Silver Hornet", "Deathbringer", "Bion Ship", 0
-};
+int shipSteps;
+/* 33 to 40 bytes: what lies after it says so */
+char netLevelName[40];
+char endPacket1[5], endPacket2[5], chatText[256], playerTexts[8][41], levelFiles[8][80];
 }
 
 extern "C" int askMission()
@@ -287,13 +286,13 @@ void switchTurning()
 
 void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
 {
-    CDC unused;
-    CDC *dc = CDC::FromHandle(item->hDC);
-    int width, height, now, depth, size, place[4], shownWidth, shownHeight;
-    BOX box;
-    HDC to;
     RECT rect;
+    CDC unused, *dc = CDC::FromHandle(item->hDC);
+    int size, depth, place[4], shownWidth, shownHeight, height;
+    BOX box;
     CPalette *before;
+    int now, width;
+    HDC to;
 
     if (drawingShip > 0)
         return;
@@ -310,7 +309,6 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     setCameraMatrix(0, 0, 0);
     box = computeModelSize(playerModels[chosenShip]);
     eyeX = 0;
-    eyeY = 0;
     depth = 98304;
     size = -box.size;
     eyeZ = (int)((__int64)size * depth >> 16);
@@ -345,8 +343,8 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
             StretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, 320, 200, SRCCOPY);
         }
     } else {
-        windowWidth = shownWidth;
         windowHeight = shownHeight;
+        windowWidth = shownWidth;
         if (!viewStretched)
             lpfnWinGBitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0);
         else
@@ -434,7 +432,7 @@ void CWaitingDialog::OnTimer(UINT id)
         list.ResetContent();
         listedPlayers = 0;
         joinedGame->EnumPlayers(session.dwSession, listPlayers, &list, 0);
-        if (listedPlayers == playersWanted) {
+        if (playersWanted == listedPlayers) {
             ::KillTimer(m_hWnd, TIMER_GATHER);
             EndDialog(IDOK);
         }
@@ -510,7 +508,7 @@ END_MESSAGE_MAP()
 void CShipDialog::OnTimer(UINT id)
 {
     char line[72];
-    int i, ready, different;
+    int ready, different, i;
 
     if (id == TIMER_SHIPS) {
         processPacket();
@@ -547,7 +545,7 @@ void CShipDialog::OnTimer(UINT id)
         if (ready >= playerCount) {
             different = -1;
             for (i = 1; i < playerCount; i++)
-                if (players[i].counts[NET_VERSION] != players[0].counts[NET_VERSION])
+                if (players[0].counts[NET_VERSION] != players[i].counts[NET_VERSION])
                     different = i;
             if (different != -1) {
                 CString text;
@@ -988,10 +986,11 @@ void CNetGameDialog::OnHost()
 
 BOOL CNetGameDialog::OnInitDialog()
 {
-    int i, count, length;
     FILE *file;
     DPSESSIONDESC wanted;
     CListBox *list;
+    int i, count, length;
+    CWnd *button;
 
     CUIDialog::OnInitDialog();
     if (lobbyKind == 1) {
@@ -1047,16 +1046,22 @@ BOOL CNetGameDialog::OnInitDialog()
         for (i = 0; i < sessionCount; i++)
             list->AddString(sessions[i].szSessionName);
         if (sessionCount == 1) {
-            GetDlgItem(6313)->EnableWindow(1);
+            button = GetDlgItem(6313);
+            button->EnableWindow(1);
             list->SetCurSel(0);
-        } else if (sessionCount > 0) {
+        } else if (sessionCount >= 1) {
             if (list->GetCurSel() == -1)
                 list->SetCurSel(0);
-            GetDlgItem(6313)->EnableWindow(1);
-        } else
-            GetDlgItem(6313)->EnableWindow(0);
-    } else
-        GetDlgItem(6313)->EnableWindow(0);
+            button = GetDlgItem(6313);
+            button->EnableWindow(1);
+        } else {
+            button = GetDlgItem(6313);
+            button->EnableWindow(0);
+        }
+    } else {
+        button = GetDlgItem(6313);
+        button->EnableWindow(0);
+    }
     ::SetTimer(m_hWnd, TIMER_SESSIONS, 3000, 0);
     if (joiningGame) {
         join.SetCheck(1);
@@ -1116,16 +1121,15 @@ void CNetGameDialog::OnStart()
         session.guidSession = gameGuid;
         session.dwMaxPlayers = playersWanted;
         session.dwFlags = DPOPEN_CREATESESSION;
-        if (joinedGame->Open(&session)) {
+        if (!joinedGame->Open(&session)) {
+            createOwnPlayer(&ownId, callsign, netGameName);
+            addNetPlayer(ownId, callsign, netGameName);
+            strncpy(netLevelName, session.szSessionName, 32);
+            ::KillTimer(m_hWnd, TIMER_SESSIONS);
+            EndDialog(1);
+        } else
             ::MessageBox(::window, "Connection failed", programName, MB_ICONEXCLAMATION);
-            return;
-        }
     }
-    createOwnPlayer(&ownId, callsign, netGameName);
-    addNetPlayer(ownId, callsign, netGameName);
-    strncpy(netLevelName, session.szSessionName, 32);
-    ::KillTimer(m_hWnd, TIMER_SESSIONS);
-    EndDialog(1);
 }
 
 void CNetGameDialog::OnCancel()
@@ -1403,8 +1407,9 @@ void CServiceDialog::OnTake()
 
 BOOL CServiceDialog::OnInitDialog()
 {
-    CListBox *list;
     int i;
+    CListBox *list;
+    CWnd *button;
 
     CUIDialog::OnInitDialog();
     serviceCount = 0;
@@ -1415,8 +1420,10 @@ BOOL CServiceDialog::OnInitDialog()
             list->AddString(services[i].name);
         if (serviceCount > 0)
             list->SetCurSel(0);
-        else
-            GetDlgItem(6202)->EnableWindow(0);
+        else {
+            button = GetDlgItem(6202);
+            button->EnableWindow(0);
+        }
     }
     return 1;
 }

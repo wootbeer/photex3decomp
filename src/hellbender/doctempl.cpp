@@ -1,5 +1,5 @@
 /* What makes the document with its window and its view. The game has one of them */
-#include "app.h"
+#include "stdafx.h"
 
 CTRIDocTemplate::CTRIDocTemplate(UINT id, CRuntimeClass *document, CRuntimeClass *frame, CRuntimeClass *view)
     : CMultiDocTemplate(id, document, frame, view)

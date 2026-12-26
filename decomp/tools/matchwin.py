@@ -14,6 +14,9 @@ A function is compared where symbols.txt has its name; without an address there 
 "The same" means its code and also every address in it: calls and variables must be what symbols.txt has under that name,
 texts and numbers must have the same bytes, and jumps in tables must go to the same places. A name without an address in
 symbols.txt gets it from the functions that are the same; all of them must agree.
+The pieces that clean up after an exception stand behind their function in one section, so they are compared with it; so are the
+tables that say which piece belongs to which state (.xdata). The last line counts all pieces of code in functions.txt: how many
+lie in a function that is the same, how many in one that has a source.
 The list goes to decomp/GAME/compiled.txt, for pair.py: Terminal Velocity's address, the program's, the name. Files that
 need DOS do not compile here.
 """
@@ -31,10 +34,11 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import photex  # noqa: E402
 
-OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/Ox /Ow /Ob2 /Gy /G5 /MT'}
+OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/Ox /Ow /Ob2 /G5 /MT'}
 # Hellbender's files that the options of the others do not fit: in these no function stands inside another one
-FILE_OPTIONS = {'direct3d.c': ['/Ob1'], 'netplay.cpp': ['/Ob1']}
+FILE_OPTIONS = {'direct3d.c': ['/Ob1'], 'netplay.cpp': ['/Ob1'], 'dplaydll.cpp': ['/Ob1']}
 # For the files in C++: with exceptions, and MFC linked in
+OTHER = 0x7fff          # as a section's number: another function of the file, in the same section
 CPLUSPLUS = ['/GX', '/DWIN32', '/D_WINDOWS', '/D_MBCS', '/DNDEBUG']
 # What the linker of Visual C++ 4.1 puts between two functions: nop, mov, lea and add that change nothing
 FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
@@ -49,7 +53,7 @@ def start_numbers():
     """{file: declarations to put before it} from decomp/GAME/numbers.txt, made by startnumbers.py"""
     path = photex.here('numbers.txt')
     lines = open(path).read().splitlines() if os.path.exists(path) else []
-    return {n + '.c': int(k) for n, k in (line.split()[:2] for line in lines if line and line[0] != '#')}
+    return {n if n.endswith('.cpp') else n + '.c': int(k) for n, k in (line.split()[:2] for line in lines if line and line[0] != '#')}
 
 
 def declarations(n):
@@ -57,7 +61,15 @@ def declarations(n):
     return 'extern int %s;\n' % ', '.join('more%d' % i for i in range(n)) if n else ''
 
 
-def compile_all(work):
+def with_declarations(text, n):
+    """A file's text with the declarations before it; what stands before the precompiled header would not count"""
+    head = '#include "stdafx.h"\n'
+    at = text.index(head) + len(head) if head in text else 0
+    return text[:at] + declarations(n) + text[at:]
+
+
+def compile_all(work, like=None):
+    """Compiles the folder's files. like: the name of the one that all are variants of, for its options"""
     flags = os.environ.get('VC_FLAGS', OPTIONS[photex.game]).split() + ['/W0']
     vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(
         photex.ROOT, 'vc41' if photex.game == 'hellbender' else 'vc22')))
@@ -74,13 +86,31 @@ def compile_all(work):
     env.update(INCLUDE=vc + '\\INCLUDE;' + vc + '\\MFC\\INCLUDE')
     said = ''
     own = FILE_OPTIONS if photex.game == 'hellbender' else {}
-    groups = [([], [f for f in files if f not in own]), (CPLUSPLUS, [f for f in plus if f not in own])]
-    groups += [(own[f], [f]) for f in files if f in own] + [(CPLUSPLUS + own[f], [f]) for f in plus if f in own]
-    for more, some in groups:
+    if like in own:
+        own = dict.fromkeys(files + plus, own[like])
+    groups = collections.defaultdict(list)
+    for f in files:
+        groups[tuple(own.get(f, ()))].append(f)
+    head = 'stdafx.cpp' in plus
+    if head:
+        groups[(*CPLUSPLUS, '/Ycstdafx.h')] = ['stdafx.cpp']
+    for f in plus:
+        if f != 'stdafx.cpp':
+            uses = head and '#include "stdafx.h"' in open(os.path.join(work, f)).read()
+            groups[(*CPLUSPLUS, *own.get(f, ()), *(('/Yustdafx.h',) if uses else ()))].append(f)
+    for more, some in groups.items():
         if some:
-            said += subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + more + some, cwd=work, env=env,
+            said += subprocess.run(run + [os.path.join(vc_dir, 'BIN', 'CL.EXE'), '/nologo', '/c'] + flags + list(more) + some, cwd=work, env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300).stdout.decode('latin1')
     return files + plus, said
+
+
+class Part(int):
+    """A section's number, and where in it the function starts"""
+    def __new__(cls, section, start):
+        self = int.__new__(cls, section)
+        self.start = start
+        return self
 
 
 class Object:
@@ -88,10 +118,12 @@ class Object:
     def __init__(self, d):
         self.d, count = d, struct.unpack_from('<H', d, 2)[0]
         table, n = struct.unpack_from('<II', d, 8)
-        text, i, self.symbols, self.sections = table + 18 * n, 0, {}, {}
+        text, i, self.symbols, self.sections, self.tables = table + 18 * n, 0, {}, {}, set()
         for s in range(count):
             size, at, relocs = struct.unpack_from('<III', d, 20 + 40 * s + 16)
             k, = struct.unpack_from('<H', d, 20 + 40 * s + 32)
+            if d[20 + 40 * s:20 + 40 * s + 6] == b'.xdata':
+                self.tables.add(s + 1)
             self.sections[s + 1] = d[at:at + size] if at else bytes(size), \
                 [struct.unpack_from('<IIH', d, relocs + 10 * j) for j in range(k)]
         while i < n:
@@ -104,13 +136,41 @@ class Object:
             i += 1 + more
 
     def functions(self):
-        """(name, code, [(place, symbol name, section, value, what the code adds, relative?)])"""
+        """(name, code, [(place, symbol name, section, value, what the code adds, relative?)])
+
+        Without /Gy all functions of a file are in one section; then a call from one to the other has its distance
+        already. It is given as a place to fill in here too. A value in the function's own section is from its start.
+        """
+        inside = collections.defaultdict(list)
         for name, value, section, kind, storage in self.symbols.values():
             if section > 0 and kind == 0x20:
-                code, relocs = self.sections[section]
-                yield name[1:] if name[0] == '_' else name, code, [   # a C++ name as the linker has it
-                    (at, *self.symbols[k][:3:2], self.symbols[k][1], struct.unpack_from('<i', code, at)[0], t == 0x14)
-                    for at, k, t in relocs], section
+                inside[section].append((value, name))
+        for section, starts in sorted(inside.items()):
+            code, relocs = self.sections[section]
+            starts.sort()
+            own = {v: n for v, n in starts}
+            for (start, name), (end, _) in zip(starts, starts[1:] + [(len(code), '')]):
+                part, some = code[start:end], []
+                if len(starts) > 1:
+                    # what the compiler fills up with to the next multiple of 16
+                    part = next((part[:k] for k in range(max(0, len(part) - 15), len(part)) if FILLER.fullmatch(part, k)), part)
+                for at, k, kind in relocs:
+                    if start <= at < end:
+                        symbol, value, sec = self.symbols[k][:3]
+                        v, = struct.unpack_from('<i', code, at)
+                        other = sec == section and value + (0 if kind == 0x14 else v) in own and value + v != start
+                        if other:
+                            symbol, value, sec, v = own[value + (0 if kind == 0x14 else v)], 0, OTHER, 0
+                        some.append((at - start, symbol, sec, value - start if sec == section else value, v, kind == 0x14))
+                if len(starts) > 1:
+                    known = {x[0] for x in some}
+                    for m in re.finditer(rb'[\xe8\xe9]', part):
+                        at = m.start() + 1
+                        if at + 4 <= len(part) and at not in known:
+                            to = start + at + 4 + struct.unpack_from('<i', part, at)[0]
+                            if to in own and to != start:
+                                some.append((at, own[to], OTHER, 0, 0, True))
+                yield name[1:] if name[0] == '_' else name, part, sorted(some), Part(section, start)
 
 
 def pattern(code, fixed):
@@ -148,6 +208,38 @@ class Program:
         end = self.base + FILLER.match(self.code, a + n - self.base).end()
         return end >= b or end % 16 == 0
 
+    def compare_table(self, at, start, code_at, o, section, code_section):
+        """The table for the exceptions at this address, ours begins at start: what in it is not as ours, as in compare
+
+        A file has all its tables in one section. This one goes to the next symbol, and on with those that it points to.
+        """
+        data, relocs = o.sections[section]
+        borders = sorted({v for _, v, s, _, _ in o.symbols.values() if s == section} | {len(data)})
+        out, todo, seen = [], [(at, start)], set()
+        while todo:
+            there, start = todo.pop()
+            if start in seen:
+                continue
+            seen.add(start)
+            end = borders[bisect.bisect(borders, start)]
+            have, some = data[start:end], [(p - start, k) for p, k, _ in relocs if start <= p < end]
+            here = self.bytes(there, len(have))
+            if here is None or not pattern(have, {p for p, _ in some}).match(here):
+                out.append(('table for the exceptions', there, True))
+                continue
+            for place, k in some:
+                name, value, sec = o.symbols[k][:3]
+                v, = struct.unpack_from('<i', here, place)
+                add, = struct.unpack_from('<i', have, place)
+                if sec == section:
+                    todo.append((v, value + add))
+                elif sec == code_section:
+                    out += [] if v == code_at + value + add else [('piece for the exceptions', v, True)]
+                elif sec <= 0:
+                    known = self.at.get(name, self.at.get(name[1:]))
+                    out.append((name, v - add, known is not None and known != v - add))
+        return out
+
     def compare(self, a, code, relocs, o, section):
         """None if the code differs, else [(symbol, its address here, wrong?)]"""
         if not pattern(code, {r[0] for r in relocs}).match(self.code, a - self.base):
@@ -159,11 +251,13 @@ class Program:
             v, = struct.unpack_from('<i', self.code, a - self.base + at)
             t = (v + a + at + 4 if relative else v - add) & 0xffffffff
             t = self.map.thunks.get(t, t)
-            if sec == section and relative:                 # a function that calls itself
+            if sec in o.tables:
+                out += self.compare_table(v, value + add, a - getattr(section, 'start', 0), o, sec, section)
+            elif sec == section and relative:               # a function that calls itself
                 out += [] if t == a + value + add else [(name, t, True)]
             elif sec == section:                            # a place in the function itself
                 out += [] if v == a + value + add else [(name, v, True)]
-            elif sec > 0 and (name[0] not in '_?' or name.startswith(('__real', '??_C@'))):  # a text or a number of the file
+            elif 0 < sec < OTHER and (name[0] not in '_?' or name.startswith(('__real', '??_C@'))):  # a text or a number of the file
                 have, inner = o.sections[sec]
                 want = have[value + add:]
                 if name.startswith('__real') or sec and name.startswith(('$SG', '??_C@')):
@@ -207,6 +301,7 @@ def main():
     photex.game = args.pop(0) if args and args[0] in OPTIONS else 'fury3'
     p, work, only = Program(), tempfile.mkdtemp(), args
     before = start_numbers()
+    spans, sources = [], []
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
     twins, once = set(), set()
     try:
@@ -222,9 +317,9 @@ def main():
                     continue
                 if b.endswith('.h') or not only or b in only:
                     shutil.copy(f, here)
-                    if b.endswith(('.c', '.cpp')) and more + before.get(b, 0):
+                    if b.endswith(('.c', '.cpp')) and b != 'stdafx.cpp' and more + before.get(b, 0):
                         with open(f) as text, open(os.path.join(here, b), 'w') as out:
-                            out.write(declarations(more + before.get(b, 0)) + text.read())
+                            out.write(with_declarations(text.read(), more + before.get(b, 0)))
                 if b.endswith(('.c', '.cpp')):
                     taken.add(b)
             later |= taken
@@ -242,6 +337,7 @@ def main():
                 total += 1
                 a, there = p.at.get(name), None
                 if a is not None and p.base <= a < p.base + len(p.code):
+                    sources.append((a, a + len(c)))
                     if p.ends(a, len(c)):
                         there = p.compare(a, c, relocs, o, section)
                 if there is None and len(c) - 4 * len(relocs) >= 20:    # shorter: not to be told from another
@@ -262,6 +358,7 @@ def main():
                 if there is None:
                     continue
                 found[a] = name
+                spans.append((a, a + len(c)))
                 size += len(c)
                 wrong = ['%s is %x here%s' % (n, t, ', not %x' % p.at[n] if n in p.at else ' (%r)' % photex.string_at(p.exe, t))
                          for n, t, w in there if w]
@@ -317,6 +414,35 @@ def main():
                 print(line)
     print('%d of %d files compile; of their %d functions %d have the same code as in %s (%d bytes), %d with all addresses' % (
         len(objects), len(files), total, len(found), p.exe.name, size, len(good)))
+    if photex.game == 'hellbender' and not only:
+        covered(p, spans, sources)
+
+
+def covered(p, spans, sources):
+    """How much of the game's code, up to the first piece of the libraries, has a source and how much is the same"""
+    with open(photex.here('library.txt')) as f:
+        end = min(int(line.split()[0], 16) for line in f if line[0] != '#')
+    with open(os.path.join(photex.ROOT, 'decomp', 'hellbender', 'objects.txt')) as f:
+        files = [line.split() for line in f if line.strip() and line[0] != '#']
+    asm = [(int(x[0], 16), int(y[0], 16)) for x, y in zip(files, files[1:]) if x[1] == 'texmap']
+    count, size = collections.Counter(), collections.Counter()
+    spans, sources = sorted(spans), sorted(sources)
+    for a, b in zip(p.starts, p.starts[1:]):
+        if a >= end:
+            break
+        for kind, some in (('asm', asm), ('same', spans), ('source', sources)):
+            k = bisect.bisect(some, (a, 1 << 40)) - 1
+            # ours can be a little shorter than the program's; a piece that begins where no function begins belongs to the one before
+            if k >= 0 and (a < some[k][1] or kind == 'source' and a % 16 and a < some[k][1] + 64):
+                break
+        else:
+            kind = 'none'
+        count[kind] += 1
+        size[kind] += b - a
+    print("of the game's %d pieces of code (%d bytes) %d (%d) are in functions that are the same, %d (%d) in the assembler file, "
+          '%d (%d) in functions that have a source, %d (%d) have none' % (
+              sum(count.values()), sum(size.values()), count['same'], size['same'], count['asm'], size['asm'],
+              count['source'], size['source'], count['none'], size['none']))
 
 
 if __name__ == '__main__':

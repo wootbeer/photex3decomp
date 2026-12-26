@@ -1,5 +1,5 @@
 /* The game's use of DirectPlay: what the players send */
-#include "app.h"
+#include "stdafx.h"
 #include "netgame.h"
 
 enum { PACKET_SIZE = 2048 };
@@ -115,7 +115,7 @@ int readNetPacket()
     HRESULT error;
 
     packetBad = 0;
-    if (WaitForSingleObject(netEvent, 0) != WAIT_TIMEOUT) {
+    if (WaitForSingleObject(&netEvent, 0) != WAIT_TIMEOUT) {
         good = 1;
         size = PACKET_SIZE;
         error = joinedGame->Receive(&from, &ownId, DPRECEIVE_TOPLAYER, receivedData, &size);
@@ -123,13 +123,13 @@ int readNetPacket()
             return 0;
         wsprintf(line, "ReadPacket:Receive:%d:[%d]", size, error);
         reportDirectPlayError(error, line);
-        if (from == ownId)
+        if (ownId == from)
             return 0;
         receivedLength = size;
         if (from) {
             packetFrom = findPlayer(from);
             length = receivedLength - 4;
-            sum = *(int *)(receivedData + length);
+            memcpy(&sum, receivedData + length, 4);
             if (sum != checksum(receivedData, length)) {
                 packetBad = 1;
                 good = 1;
