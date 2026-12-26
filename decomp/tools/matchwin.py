@@ -52,22 +52,26 @@ NOT_TAKEN = {'hellbender': ('fury3/net.c', 'fury3/window.c', 'fury3/menu.c', 'fu
 
 
 def start_numbers():
-    """{file: declarations to put before it} from decomp/GAME/numbers.txt, made by startnumbers.py"""
+    """{file: (declarations to put before it, variables of a function to put before its first)} from
+    decomp/GAME/numbers.txt, made by startnumbers.py: 7 or 7+4"""
     path = photex.here('numbers.txt')
     lines = open(path).read().splitlines() if os.path.exists(path) else []
-    return {n if n.endswith('.cpp') else n + '.c': int(k) for n, k in (line.split()[:2] for line in lines if line and line[0] != '#')}
+    numbers = (line.split()[:2] for line in lines if line and line[0] != '#')
+    return {n if n.endswith('.cpp') else n + '.c': tuple(map(int, (k + '+0').split('+')[:2])) for n, k in numbers}
 
 
-def declarations(n):
-    """n names that nothing uses. Each counts one symbol (docs/FURY3.md)"""
-    return 'extern int %s;\n' % ', '.join('more%d' % i for i in range(n)) if n else ''
-
-
-def with_declarations(text, n):
-    """A file's text with the declarations before it; what stands before the precompiled header would not count"""
+def filled(text, names, inner=0):
+    """A file's text with fillers. names: declarations at its start that nothing uses, each counts one symbol
+    (docs/FURY3.md). inner: so many variables in a function that nothing calls, before the first; it leaves no code"""
+    if inner:
+        first = re.search(r'(?m)^(?!extern|typedef|struct|else)\w[\w *]*?\b\w+\([^;{]*\)\n\{', text)
+        at = first.start() if first else len(text)
+        text = '%sstatic void more(void)\n{\n    int %s;\n}\n%s' % (
+            text[:at], ', '.join('inner%d' % i for i in range(inner)), text[at:])
+    # what stands before the precompiled header would not count
     head = '#include "stdafx.h"\n'
     at = text.index(head) + len(head) if head in text else 0
-    return text[:at] + declarations(n) + text[at:]
+    return text[:at] + ('extern int %s;\n' % ', '.join('more%d' % i for i in range(names)) if names else '') + text[at:]
 
 
 def compile_all(work, like=None):
@@ -319,9 +323,10 @@ def main():
                     continue
                 if b.endswith('.h') or not only or b in only:
                     shutil.copy(f, here)
-                    if b.endswith(('.c', '.cpp')) and b != 'stdafx.cpp' and more + before.get(b, 0):
+                    names, inner = before.get(b, (0, 0))
+                    if b.endswith(('.c', '.cpp')) and more + names + inner:
                         with open(f) as text, open(os.path.join(here, b), 'w') as out:
-                            out.write(with_declarations(text.read(), more + before.get(b, 0)))
+                            out.write(filled(text.read(), more + names, inner))
                 if b.endswith(('.c', '.cpp')):
                     taken.add(b)
             later |= taken

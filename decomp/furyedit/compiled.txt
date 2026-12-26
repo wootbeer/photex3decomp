@@ -196,6 +196,7 @@
 29700 431060 killSFX
 29800 4311c0 freeSample
 29830 4311f0 playSFXPan
+29da0 427a30 drawBlip
 29ed0 428970 initMap
 29ef0 428990 killMap
 29f00 4289b0 placeRadar

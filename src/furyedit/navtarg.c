@@ -13,14 +13,16 @@ int shipMarkColor = 96, shipMarkStep = 1, powerUpBlipColor = 96, powerUpBlipStep
 /* A small diamond, for a target */
 void drawBlip(int x, int y, int hollow)
 {
-    unsigned char *p, color = lightTable[penColor & 255], black = lightTable[0];
+    char color = lightTable[penColor & 255], black = lightTable[0];
+    unsigned char *p;
 
     if (!hollow)
         rows[y - 2][x] = black;
     p = rows[y - 1] + x - 1;
     p[0] = black;
-    p[1] = color;
-    if (hollow)
+    if (!hollow)
+        p[1] = color;
+    else
         p[1] = black;
     p[2] = black;
     p = rows[y] + x - 2;
@@ -31,8 +33,9 @@ void drawBlip(int x, int y, int hollow)
     p[4] = black;
     p = rows[y + 1] + x - 1;
     p[0] = black;
-    p[1] = color;
-    if (hollow)
+    if (!hollow)
+        p[1] = color;
+    else
         p[1] = black;
     p[2] = black;
     if (!hollow)
@@ -291,6 +294,7 @@ void drawMapModels(int color)
         case 7:
         case 8:
         case 16:
+        case 26:
         case 38:
         case 39:
         case 40:
@@ -579,6 +583,7 @@ void drawRadarBlips(void)
                 case 7:
                 case 8:
                 case 16:
+                case 26:
                 case 38:
                 case 39:
                 case 40:
@@ -707,11 +712,12 @@ void endOfRadar(void)
 /* The screen with the radar in the cockpit, which is a part of the cockpit's model */
 void drawNavTarget(void)
 {
+    VEC size, *v, from, at;
+    TRIANGLE f;
+    ENEMY *e;
     TEXTURENAME t;
-    FACE f;
-    VEC from, size, at;
-    VEC *v;
-    int i, x, y, s, c;
+    int i, c, below, dx, s, x, y, dz;
+    ENEMYTYPE *type;
 
     v = (VEC *)(simpleCockpitModel + 5);
     from.x = v[29].x;
@@ -752,10 +758,6 @@ void drawNavTarget(void)
     c = cosine(ship.heading);
     penColor = 63;
     for (i = 0; i < enemyCount; i++) {
-        ENEMY *e;
-        ENEMYTYPE *type;
-        int dx, dz, below;
-
         e = &enemies[i];
         if (e->health <= 0 || e->state == 301)
             continue;
@@ -768,6 +770,7 @@ void drawNavTarget(void)
         case 7:
         case 8:
         case 16:
+        case 26:
         case 38:
         case 39:
         case 40:

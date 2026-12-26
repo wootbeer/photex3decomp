@@ -595,11 +595,10 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         y = (screenHeight - 64) / 2 - 8;
         n = textWidth(title);
         drawText(title, (screenWidth - n) / 2, y - 32);
-        y -= 16;
         row = y;
-        drawText("Name", x - screenWidth / 4, y);
-        drawText("Description", x, y);
-        drawText("Stage", screenWidth - screenWidth / 4, y);
+        drawText("Name", x - screenWidth / 4, y - 16);
+        drawText("Description", x, y - 16);
+        drawText("Stage", screenWidth - screenWidth / 4, y - 16);
         if (canDelete) {
             n = textWidth("Press DEL to erase");
             hint = row + 72;

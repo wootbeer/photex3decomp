@@ -654,6 +654,7 @@ TRAIL *newMissile(BODY *from, int target, int a, int speed, int owner, int time)
     p->speed = speed;
     p->owner = owner;
     p->target = target;
+    p->smokeClock = 0x4000;
     if (!owner) {
         at.x = p->at.x;
         at.y = p->at.y;

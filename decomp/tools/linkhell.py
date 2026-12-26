@@ -242,9 +242,9 @@ def compile_files(work, program):
             elif b[-4:] == '.asm' and folder == 'hellbender':
                 shutil.copy(f, here)
         for f, n in matchwin.start_numbers().items():
-            if n and os.path.exists(os.path.join(here, f)):
+            if any(n) and os.path.exists(os.path.join(here, f)):
                 text = open(os.path.join(here, f)).read()
-                open(os.path.join(here, f), 'w').write(matchwin.with_declarations(text, n))
+                open(os.path.join(here, f), 'w').write(matchwin.filled(text, *n))
         if folder == 'hellbender':
             complete(here, program)
         later |= {os.path.basename(f) for f in glob.glob(here + '/*.c*')}

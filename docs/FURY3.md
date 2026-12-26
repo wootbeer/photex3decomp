@@ -19,9 +19,12 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-659 of 794 functions are the same with all addresses, 142,032 bytes. That is with a start number for each file (below), a filler;
-without them it is 557, 556 with all addresses. 741 are the same at one start number or more, 53 at none. The editor's counts are in
+669 of 794 functions are the same with all addresses, 146,203 bytes. That is with start numbers for each file (below), fillers;
+without them it is 559. 750 are the same at one pair of start numbers or more, 44 at none that was tried. The editor's counts are in
 FURYEDIT.md.
+
+The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
+without start numbers, and none of those that 2.2 leaves different.
 
 What is new for Windows is written too: `window.c` (the window, DISPDIB, WinG, start-up), `sound.c` (waveOut in its thread),
 `dialogs.c`, `menu.c`, `joyapi.c`, `pod.c`, `palette.c`, `map.c`, `cockmdl.c`. `joystick.asm` is the same in both programs.
@@ -50,6 +53,19 @@ that are right at one number or more. `startnumbers.py` tries all 256 for each f
 `matchwin.py` and `linkwin.py` put that many declarations before the file. **These numbers are fillers, not evidence.** They stand for
 what the original's headers had and ours don't, and no single number for all files, nor one for those with the same headers,
 explains them better than chance does.
+
+The variables of the functions have a table of their own, which goes on from one function to the next and repeats after 32. So a function
+can also hang on how many variables the functions before it have: `groundNormal` was the same at no declaration number, but is at
+many with some 7 to 13 more variables before it, in whichever function. `startnumbers.py` tries this as a second number (`47+2` in `numbers.txt`: 47
+declarations, and 2 variables in a function that nothing calls and that leaves no code). It is as much a filler as the first. It stands for
+variables that the original's functions have and ours don't. Ten functions are right only with it.
+
+The order of `game.h` counts too. Of the globals that a function names, the places relative to each other decide, and ours is a guess:
+the variables' order in the program is that of a hash, not of a header. Tested by moving one variable alone: the code changes and
+repeats after 32 places. With other orders `drawFrame`, `processPlayerShip`, `finishMission` and `closeSoundBuffers` come out the same,
+so their source is right though they count as different here. `dialogControlOptions` shows one piece of the order: the
+least value of the joystick's axes is declared before the greatest. Whether this is also behind each `cmp [enemyCount],reg` against its
+mirror is open: `nextMissileTarget` was right at none of 400 places of `enemyCount`. A header's order that suits all functions isn't found; swapping names until more fit would only be another filler.
 
 Inside a file the numbers do say something: where two neighbours are right at different numbers, something between them is missing.
 In `clip.c` that was where its ten variables are defined: before the first function that uses them, not at the top, and all of its 14
@@ -106,7 +122,7 @@ information; with `/map` or an object file in OMF it silently links without the 
 | `.bss` | the same | all 382 variables that the code names are at their place |
 | `.rdata` | the same size | 5 of 865 bytes differ, addresses in code that has moved |
 | `.rsrc` | the same, but for the times in it | 179,950 bytes, **taken from your own FURY3.EXE** for the time of the link, not made from the source |
-| `.idata` | 20 bytes shorter | all 160 imports are at the program's places. The original has a second empty entry after its five DLLs, and other hints; see below |
+| `.idata` | the same | every one of the 4,228 bytes |
 | `.reloc` | 20 bytes shorter | follows the code |
 
 What the tool does itself, because our names are not the original's, and says so when it runs:
@@ -122,10 +138,10 @@ What the tool does itself, because our names are not the original's, and says so
 
 The small font is taken from FURY3.EXE too.
 
-**The import libraries were older than ours.** An import carries a hint, the function's number in the DLL that the library was made from.
-The program's hints are those of our Visual C++ 2.2 for all 16 of WINMM and 3 of comdlg32, but only for 1 of 61 of KERNEL32, 21 of 60 of
-USER32 and 7 of 20 of GDI32. LINK.EXE 2.55 itself uses 16 of the same functions of KERNEL32, with the program's hints. So the game was linked
-with `KERNEL32.LIB`, `USER32.LIB` and `GDI32.LIB` from before May 1995, the date in ours. The empty entry of 20 bytes may come from them too; that is a guess.
+**The import libraries are of two ages.** An import carries a hint, the function's number in the DLL that the library was made from. The
+program's hints are those of Visual C++ **2.0** for all 141 functions of KERNEL32, USER32 and GDI32, and those of 2.2 for all 19 of WINMM and
+comdlg32. `linkwin.py` takes the three libraries from 2.0 (`vc20/`, or `VC20_DIR`). Each age brings its own empty entry for the end of the
+list, so there are two of them, and `.idata` is the same byte for byte. In F!Zone's editor all five are 2.0's.
 
 What the exact places showed:
 
@@ -151,6 +167,9 @@ but say less than ours. What the authors did:
 - the names of Microsoft's samples for the window: `AppInit`, `AppWndProc`, `AppPaint`, `AppCommand`, `AppExit`
 - `init` and `kill`, `load` and `save`, `new` and `process`: `initTunnel`, `killTunnel`, `saveGround`, `newLaser`, `processLaser`
 - `loadEnemy`, not `loadEnemies`; `SFX` and `Sample` for sounds
+
+Terminal Velocity still links byte for byte with these names, and its 86 pages of addresses to correct are in their order, which depends on names.
+That agrees, but is weak: the same names dealt out at random break only 2 of the pages.
 
 The names of variables leave a trace too: the compiler writes a file's variables without a value in the order of another hash of
 their names, over 1,024 places (`h = h * 4 + (h >> 7) + c`, in 361 of 361 neighbours of our object files). About one in five of our names

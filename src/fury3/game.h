@@ -156,10 +156,10 @@ extern int levelNumber, levelPlanets[], levelCount, levelStages[];
 extern SCORE highScores[5];
 
 /* globals */
-extern int gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, yStickMin, joystickThrottle, totalGreen,
+extern int gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMin, yStickMax, joystickThrottle, totalGreen,
     joystickX, joystickY, *shipModel, xcenter, frameTime, groundKills, ycenter, scaleX, scaleY, airKills, netGame,
     fireButton, throttleUpButton, weaponButton, throttleDownButton, totalGround, m00, m01, m02, m10, m11, m12, m20,
-    m21, m22, textureU, centerX, centerY, xStickMax, viewA, viewB, viewC, throttleMax, xStickMin, cameraBank,
+    m21, m22, textureU, centerX, centerY, xStickMin, viewA, viewB, viewC, throttleMax, xStickMax, cameraBank,
     cameraHeading, throttleMin, cameraPitch, eyeX, eyeY, eyeZ, hasSky, totalAir, viewLeft, viewRight, viewTop,
     viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
     faceColor, greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,

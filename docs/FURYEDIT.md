@@ -18,10 +18,10 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
-- Without fillers, of the 852 functions of the source **427** have the same code (91,134 bytes), 424 with all addresses. From Fury3's
+- Without fillers, of the 852 functions of the source **430** have the same code (92,224 bytes), 427 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **499**
-  (121,485 bytes), 498 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **501**
+  (121,848 bytes), 500 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
   differ in registers and order only, or their wording isn't found: see the end.
@@ -226,7 +226,7 @@ and compares it with FURYEDIT.EXE:
 | `.data` | the same size | all 332 variables at their place; three runs of strings (1,705 bytes) are in another order |
 | `.text` | 304 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
 | `.rdata` | 32 bytes shorter | constants, in the order of the functions that use them first |
-| `.idata` | the same size | the same 152 functions; inside a DLL the order is another |
+| `.idata` | the same size | the same 152 functions, all five libraries from Visual C++ 2.0 by their hints; 57 are at the same place, inside a DLL the order of the others is another |
 | `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |
 | `.reloc` | shorter | follows the code |
 

@@ -30,6 +30,8 @@ import winsort  # noqa: E402
 
 # comdlg32 before winmm: that is the order in the program's import table
 LIBRARIES = 'kernel32 user32 gdi32 winspool comdlg32 advapi32 shell32 winmm'.split()
+# The hints of the programs' imports are those of Visual C++ 2.0's libraries for these, though compiler and linker are 2.2's
+OLDER = {'fury3': 'kernel32 user32 gdi32', 'furyedit': 'kernel32 user32 gdi32 comdlg32 winmm'}
 FONT = 'extern unsigned char smallFont[][72];'
 
 
@@ -50,6 +52,16 @@ def tool(work, name, *args):
     r = subprocess.run(run + [path, *args], cwd=work, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
     return r.stdout.decode('latin1')
+
+
+def older_libraries(work):
+    """Copies into work, where the linker looks first"""
+    folder = os.path.join(os.path.realpath(os.environ.get('VC20_DIR', os.path.join(photex.ROOT, 'vc20'))), 'LIB')
+    if not os.path.isdir(folder):
+        print('without Visual C++ 2.0 (vc20/ or VC20_DIR) .idata cannot be the same')
+        return
+    for name in OLDER[photex.game].split():
+        shutil.copy(os.path.join(folder, name.upper() + '.LIB'), work)
 
 
 def assemble(work):
@@ -263,9 +275,9 @@ def main():
         assert FONT in font
         values = ','.join(map(str, bytes(theirs.read(start, end - start))))
         open(work + '/font.c', 'w').write(font.replace(FONT, 'unsigned char smallFont[%d][72] = { %s };' % ((end - start) // 72, values)))
-        for f, n in matchwin.start_numbers().items():
+        for f, more in matchwin.start_numbers().items():
             text = open(os.path.join(work, f)).read()
-            open(os.path.join(work, f), 'w').write(matchwin.declarations(n) + text)
+            open(os.path.join(work, f), 'w').write(matchwin.filled(text, *more))
         assemble(work)
         files, said = matchwin.compile_all(work)
         objects = [os.path.join(work, n + '.obj') for n in order]
@@ -288,6 +300,7 @@ def main():
         with open(work + '/LINK.RSP', 'w') as f:
             f.write('\n'.join([n + '.obj' for n in order] + ['MORE.OBJ', 'FURY3.RES'] + ['/nologo', '/subsystem:windows', '/incremental:yes',
                                                               '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
+        older_libraries(work)
         if os.name != 'nt':
             winsort.prepare(work, os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22'))), tool)
         said = tool(work, 'LINK', '@LINK.RSP')
@@ -360,10 +373,10 @@ def link_editor(verbose, keep):
             for n in [n for n in os.listdir(here) if n.endswith('.c') and n[:-2] not in order]:
                 os.remove(os.path.join(here, n))
             later |= set(os.listdir(here))
-            for f, n in matchwin.start_numbers().items():
+            for f, more in matchwin.start_numbers().items():
                 if os.path.exists(os.path.join(here, f)):
                     text = open(os.path.join(here, f)).read()
-                    open(os.path.join(here, f), 'w').write(matchwin.declarations(n) + text)
+                    open(os.path.join(here, f), 'w').write(matchwin.filled(text, *more))
             if 'font.c' in os.listdir(here):
                 start, end = program.at['smallFont'], program.at['plainPalette']
                 text, line = open(here + '/font.c').read(), 'extern unsigned char smallFont[][48];'
@@ -384,6 +397,7 @@ def link_editor(verbose, keep):
         with open(work + '/LINK.RSP', 'w') as f:
             f.write('\n'.join([n + '.obj' for n in order] + ['EDITOR.RES', '/nologo', '/subsystem:windows', '/incremental:no',
                                                              '/map:OURS.MAP', '/out:OURS.EXE'] + [n + '.lib' for n in LIBRARIES]) + '\n')
+        older_libraries(work)
         if os.name != 'nt':
             winsort.prepare(work, os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22'))), tool)
         said = tool(work, 'LINK', '@LINK.RSP')
@@ -448,7 +462,7 @@ def check_imports(ours, theirs):
 def check_bytes(ours, theirs):
     """What is in the sections without code; addresses in .data that point to code are left out"""
     print('contents:')
-    for n in ('.rdata', '.data', '.rsrc'):
+    for n in ('.rdata', '.data', '.idata', '.rsrc'):
         (at, a, _), (_, b, _) = ours.sections[n], theirs.sections[n]
         places = {p - at + i for e in (ours, theirs) for p, t in e.fixups.items() if t < at for i in range(4)} if n == '.data' else ()
         different = [i for i, (x, y) in enumerate(zip(a, b)) if x != y and i not in places]

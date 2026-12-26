@@ -5,7 +5,12 @@
 Between equal ways the compiler chooses by an address in its table of symbols, and that address repeats after 256
 symbols (docs/FURY3.md). So each file is compiled 256 times, with 0 to 255 declarations before it that nothing uses,
 and decomp/GAME/numbers.txt gets the number at which most functions are the same as in the program with all addresses.
-matchwin.py and linkwin.py put as many before the file. -v lists for every function the numbers at which it is the same:
+matchwin.py and linkwin.py put as many before the file.
+
+The variables of the functions have a table of their own, which goes on from function to function and repeats after 32.
+So a second number, after a +, is how many variables stand before the file's first function, in one that nothing calls:
+the original's functions had others than ours, or its headers had functions. It is tried only with a number of
+declarations where the first alone leaves functions different, and only taken if more functions are the same. -v lists for every function the numbers at which it is the same:
 where neighbours have none in common, something between them has more or fewer symbols than ours, or they are wrong.
 --turn N tries only 0 to N-1 declarations.
 """
@@ -20,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matchwin  # noqa: E402
 import photex  # noqa: E402
 
-TURN, AT_ONCE = 256, 64
+TURN, INNER, AT_ONCE = 256, 32, 64
 
 
 def same(program, o):
@@ -37,25 +42,24 @@ class DoesNotCompile(Exception):
     pass
 
 
-def scan(program, path, turn):
-    """{function: [the numbers at which it is the same]}, in the order of the file"""
+def scan(program, path, tries):
+    """{function: [those of the tries, (declarations, inner variables), at which it is the same]}, in the file's order"""
     with open(path) as f:
         text = f.read()
     out, end = collections.OrderedDict(), os.path.splitext(path)[1]
-    for start in range(0, turn, AT_ONCE):
-        work = tempfile.mkdtemp()
+    for start in range(0, len(tries), AT_ONCE):
+        some, work = tries[start:start + AT_ONCE], tempfile.mkdtemp()
         try:
             for h in glob.glob(os.path.join(os.path.dirname(path), '*.h')):
                 shutil.copy(h, work)
             if end == '.cpp' and '#include "stdafx.h"' in text:
                 shutil.copy(os.path.join(os.path.dirname(path), 'stdafx.cpp'), work)
-            count = range(start, min(turn, start + AT_ONCE))
-            for k in count:
-                with open(os.path.join(work, 'v%d%s' % (k, end)), 'w') as f:
-                    f.write(matchwin.with_declarations(text, k))
+            for i, t in enumerate(some):
+                with open(os.path.join(work, 'v%d%s' % (i, end)), 'w') as f:
+                    f.write(matchwin.filled(text, *t))
             said = matchwin.compile_all(work, os.path.basename(path))[1]
-            for k in count:
-                obj = os.path.join(work, 'v%d.obj' % k)
+            for i, t in enumerate(some):
+                obj = os.path.join(work, 'v%d.obj' % i)
                 if not os.path.exists(obj):
                     raise DoesNotCompile(said)
                 with open(obj, 'rb') as f:
@@ -63,10 +67,25 @@ def scan(program, path, turn):
                 for name, *_ in o.functions():
                     out.setdefault(name, [])
                 for name in same(program, o):
-                    out[name].append(k)
+                    out[name].append(t)
         finally:
             shutil.rmtree(work)
     return out
+
+
+def counts(found, tries):
+    return {t: sum(t in numbers for numbers in found.values()) for t in tries}
+
+
+def second(program, path):
+    """The best try with inner variables too: a coarse net, then its best four rows in full. With its count"""
+    net = [(k, m) for m in range(2, INNER, 2) for k in range(0, TURN, 7)]
+    count = counts(scan(program, path, net), net)
+    rows = sorted(range(2, INNER, 2), key=lambda m: -max(count[t] for t in net if t[1] == m))[:4]
+    full = [(k, m) for m in rows for k in range(TURN) if (k, m) not in count]
+    count.update(counts(scan(program, path, full), full))
+    best = max(count.values())
+    return min((t for t in count if count[t] == best), key=lambda t: (t[1], t[0])), best
 
 
 def ranges(numbers):
@@ -99,19 +118,26 @@ def main():
         with open(path) as f:
             lines = {line.split()[0]: line.rstrip('\n') for line in f if line[0] != '#'}
     for file in files:
-        name = file[:-2] if file.endswith('.c') else file
+        tries, name = [(k, 0) for k in range(turn)], file[:-2] if file.endswith('.c') else file
         try:
-            found = scan(program, where[file], turn)
+            found = scan(program, where[file], tries)
         except DoesNotCompile as said:
             if args:
                 sys.exit(str(said))
             print('%-10s does not compile' % name)
             continue
-        count = [sum(k in numbers for numbers in found.values()) for k in range(turn)]
-        best = max(count)
-        at = [k for k in range(turn) if count[k] == best]
-        lines[name] = '%-10s %3d  %3d of %3d, %3d at 0; the same at %s' % (
-            name, at[0], best, len(found), count[0], ranges(at) if len(at) < turn else 'all')
+        count = counts(found, tries)
+        found = {f: [k for k, _ in numbers] for f, numbers in found.items()}
+        best = max(count.values())
+        at = [k for k in range(turn) if count[k, 0] == best]
+        number, first = str(at[0]), best
+        if best < len(found):
+            t, more = second(program, where[file])
+            if more > best:
+                number, best = '%d+%d' % t, more
+        lines[name] = '%-10s %6s  %3d of %3d, %3d at 0; %s at %s' % (
+            name, number, best, len(found), count[0, 0], 'the same' if best == first else '%d' % first,
+            ranges(at) if len(at) < turn else 'all')
         print(lines[name], flush=True)
         if '-v' in sys.argv:
             for f, numbers in found.items():
@@ -120,7 +146,8 @@ def main():
     with open(path, 'w', newline='\n') as f:
         f.write('''# Made by startnumbers.py: fillers, not evidence. File, how many declarations that nothing uses go before it: the number at
 # which most of its functions are the same. The original had other headers, so other symbols came before; which
-# ones isn't known. Any of the numbers at the end of the line does as well.
+# ones isn't known. Any of the numbers at the end of the line does as well. The number after a + is one of variables in
+# a function that nothing calls, before the file's first: a filler too, for variables that ours has not.
 ''')
         f.writelines(lines[n] + '\n' for n in sorted(lines))
 

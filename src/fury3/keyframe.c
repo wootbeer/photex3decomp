@@ -131,9 +131,9 @@ int *drawKeyframes(KEYFRAMES *k)
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;
-    a = (-0.5f * u - 0.5f * u3 + u2) * 65536.0;
-    b = (1.5f * u3 - 2.5f * u2 + 1.0f) * 65536.0;
-    c = (-1.5f * u3 + 2.0f * u2 + 0.5f * u) * 65536.0;
+    a = (-(0.5f * u3) + u2 + -0.5f * u) * 65536.0;
+    b = (1.5f * u3 + -2.5f * u2 + 1) * 65536.0;
+    c = (0.5f * u + (2.0f * u2 + -1.5f * u3)) * 65536.0;
     d = (0.5f * u3 + -0.5f * u2) * 65536.0;
     for (after = 0; after < p[2]; after++) {
         to->x = fixMul(v0->x, a) + fixMul(v1->x, b) + fixMul(v2->x, c) + fixMul(v3->x, d);
