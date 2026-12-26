@@ -176,18 +176,18 @@ void drawCurve(COURSE *c, ENEMY *e)
     p2 = pointAhead(e, c, 1);
     p3 = pointAhead(e, c, 2);
     x3 = p3.x;
+    y3 = p3.y;
     x2 = p2.x;
     x1 = p1.x;
     x0 = p0.x;
-    y3 = p3.y;
     y2 = p2.y;
     y1 = p1.y;
     y0 = p0.y;
     z3 = p3.z;
     z2 = p2.z;
     z1 = p1.z;
-    z0 = p0.z;
     t = 0;
+    z0 = p0.z;
     do {
         double t2 = t;
 

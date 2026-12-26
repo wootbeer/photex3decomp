@@ -2269,8 +2269,8 @@ int cavernHeight(unsigned z, unsigned x)
         ha = cavernSquares[z0][x0].floor << 8;
         hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
         hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-        slopeX = hc - hd;
         slopeZ = hd - ha;
+        slopeX = hc - hd;
         return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
     } else {
         fx = 65536 - fx;

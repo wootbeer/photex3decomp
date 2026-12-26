@@ -79,7 +79,7 @@ void killTexture(void)
 void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned char *palette, int n,
     unsigned char *from)
 {
-    int i, j, x, y, step, r, g, b, c;
+    int i, j, x, step, r, g, b, c, y;
 
     if (n == 0 && newSize == 64 && f) {
         for (i = 0; i < 64; i++) {
@@ -116,8 +116,7 @@ void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned c
         else
             for (x = 0; x < newSize; x++) {
                 r = 0;
-                g = 0;
-                b = 0;
+                g = b = 0;
                 for (j = 0; j < step; j++)
                     for (i = 0; i < step; i++) {
                         c = textureRows[j][x * step + i] * 3;

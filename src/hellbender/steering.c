@@ -275,13 +275,16 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
 /* Do the player and an enemy fly in the same direction? */
 int fliesAsPlayer(BODY *b)
 {
+    int same;
     float turn, pitch;
 
     turn = angleDifference(prey.heading * (TURN / 65536), b->heading * (TURN / 65536));
     pitch = angleDifference(prey.pitch * (TURN / 65536), b->pitch * (TURN / 65536));
     if (fabs(turn) < PI / 6 && fabs(pitch) < PI / 6)
-        return 1;
-    return 0;
+        same = 1;
+    else
+        same = 0;
+    return same;
 }
 
 /* 1 if the player has the enemy in front of the guns, 2 if it is only before the player, -2 if it is behind */

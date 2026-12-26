@@ -43,7 +43,7 @@ void freeEnemyModels(void)
 
 int *loadEnemyModel(char *name)
 {
-    int i, found = -1;
+    int found = -1, i;
 
     for (i = 0; i < enemyModelCount; i++)
         if (strcmp(name, enemyModels[i].name) == 0) {
@@ -63,11 +63,12 @@ int *loadEnemyModel(char *name)
 
 void loadEnemyModels(void)
 {
-    int i;
+    int i, *model;
 
     for (i = 0; i < enemyTypeCount; i++) {
         enemyTypes[i].complexModel = loadEnemyModel(enemyTypes[i].complexName);
-        enemyTypes[i].simpleModel = loadEnemyModel(enemyTypes[i].simpleName);
+        model = loadEnemyModel(enemyTypes[i].simpleName);
+        enemyTypes[i].simpleModel = model;
     }
 }
 
