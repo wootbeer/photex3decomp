@@ -1673,8 +1673,9 @@ void groundObjectsBelow(int x, int z, int y)
 void drawGroundAndObjects(int x, int z, int cameraX, int cameraZ)
 {
     int low, high, middle;
+    int dx = x - cameraX, dz = z - cameraZ;
 
-    if ((x - cameraX) * (x - cameraX) + (z - cameraZ) * (z - cameraZ) > 121)
+    if (dx * dx + dz * dz > 121)
         return;
     x &= 127;
     z &= 127;
@@ -1778,8 +1779,9 @@ void cavernObjectsAbove(int x, int z, int y)
 void drawCavernAndObjects(int x, int z, int cameraX, int cameraZ)
 {
     int low, high, middle;
+    int dx = x - cameraX, dz = z - cameraZ;
 
-    if ((x - cameraX) * (x - cameraX) + (z - cameraZ) * (z - cameraZ) > 121)
+    if (dx * dx + dz * dz > 121)
         return;
     if (!cavernSquareSeen(x, z))
         return;
