@@ -267,7 +267,7 @@ void processPlayerShip(void)
     }
     if (joystickActive == 1) {
         readJoystick();
-        if (xcenter + joystickDead < joystickX)
+        if (joystickX > xcenter + joystickDead)
             keys[77] = 1;
         else
             keys[77] = 0;
@@ -275,7 +275,7 @@ void processPlayerShip(void)
             keys[75] = 1;
         else
             keys[75] = 0;
-        if (ycenter + joystickDead < joystickY)
+        if (joystickY > ycenter + joystickDead)
             keys[80] = 1;
         else
             keys[80] = 0;

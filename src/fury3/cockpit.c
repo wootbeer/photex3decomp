@@ -347,8 +347,9 @@ void showStatus(void)
                 t = "";
                 n = currentGoal + 1;
                 if (n >= goalCount) {
-                    t = "New Mission";
-                    if (levelNumber >= levelCount - 1)
+                    if (levelNumber < levelCount - 1)
+                        t = "New Mission";
+                    else
                         t = "Return Home";
                 } else
                     switch (goals[n].kind) {
