@@ -1,0 +1,797 @@
+/* Fury3's navtarg.c. Changed in the editor: drawSatelliteMap, for the letters of 7 lines */
+#include "game.h"
+
+int *compassModel;
+
+BOX shellBox;
+int *shellModel;
+int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
+int triangleX[3] = { 0, 20, -20 };
+int triangleY[3] = { 20, -20, -20 };
+int shipMarkColor = 96, shipMarkStep = 1, powerUpBlipColor = 96, powerUpBlipStep = 1;
+
+/* A small diamond, for a target */
+void drawBlip(int x, int y, int hollow)
+{
+    unsigned char *p, color = lightTable[penColor & 255], black = lightTable[0];
+
+    if (!hollow)
+        rows[y - 2][x] = black;
+    p = rows[y - 1] + x - 1;
+    p[0] = black;
+    p[1] = color;
+    if (hollow)
+        p[1] = black;
+    p[2] = black;
+    p = rows[y] + x - 2;
+    p[0] = black;
+    p[1] = color;
+    p[2] = color;
+    p[3] = color;
+    p[4] = black;
+    p = rows[y + 1] + x - 1;
+    p[0] = black;
+    p[1] = color;
+    if (hollow)
+        p[1] = black;
+    p[2] = black;
+    if (!hollow)
+        rows[y + 2][x] = black;
+}
+
+void drawBlip3D(int x, int y, int z, int hollow)
+{
+    int sx, sy;
+
+    if (x <= z && x >= -z && y <= z && y >= -z) {
+        sx = centerX + mulDiv(x, scaleX, z);
+        sy = centerY + mulDiv(y, scaleY, z);
+        sx >>= 16;
+        sy >>= 16;
+        if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
+            drawBlip(sx, sy, hollow);
+    }
+}
+
+/* The planet that turns in the cockpit */
+void loadShellModel(void)
+{
+    shellModel = loadModel("shell.bin");
+    shellBox = measureModel(shellModel);
+}
+
+void freeShellModel(void)
+{
+    freeModel(shellModel);
+}
+
+/* Draws the ground around the ship on the planet's texture */
+void drawPlanetMap(void)
+{
+    TEXTURENAME t;
+    int u, v, x, z, i, j;
+    unsigned char *p;
+
+    t.id = 0;
+    strcpy(t.name, "mplanet.raw");
+    setTex(&t);
+    u = textureU / 65536;
+    v = textureV / 65536;
+    z = sectorZ(ship.at.z) - 32 & 255;
+    for (i = 0; i < 64; i++) {
+        p = texturePage + (v << 8) + u;
+        x = sectorX(ship.at.x) - 32 & 255;
+        for (j = 64; j > 0; j--) {
+            *p = groundColors[groundTextures[(z << 8) + x]];
+            p++;
+            x++;
+            x &= 255;
+        }
+        v++;
+        z++;
+        z &= 255;
+    }
+}
+
+void drawPlanet(void)
+{
+    CAMERA at;
+    int y, oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
+
+    if (inTunnel == 1 || ceilingFlag)
+        return;
+    oldEyeX = eyeX;
+    oldEyeY = eyeY;
+    oldEyeZ = eyeZ;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
+    if (!longRangeRadar) {
+        radarX = 270;
+        radarY = 2;
+        radarWidth = 45;
+        radarHeight = 38;
+    } else {
+        radarX = 79;
+        radarY = 34;
+        radarWidth = 163;
+        radarHeight = 116;
+    }
+    scaleX = (radarWidth << 16) / 2;
+    scaleY = -((radarHeight << 16) / 2);
+    centerX = (radarX + radarWidth / 2) << 16;
+    centerY = (radarY + radarHeight / 2) << 16;
+    zoom = 65536;
+    viewA = 0;
+    viewB = 0;
+    viewC = 65535;
+    setCameraMatrix(0, 0, 0);
+    pushTurnedMatrix(0, ship.heading + 32768, 0, 0, 0, 0);
+    eyeX = 0;
+    eyeY = 0;
+    eyeZ = -(shellBox.size * 7 / 8);
+    at.at.x = 0;
+    at.at.y = 0;
+    at.at.z = 0;
+    setPlace(&at);
+    drawPlanetMap();
+    drawModel(shellModel);
+    popMatrix();
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
+    eyeX = oldEyeX;
+    eyeY = oldEyeY;
+    eyeZ = oldEyeZ;
+    if (cockpitMode && !chaseView) {
+        int x;
+
+        shipMarkColor += shipMarkStep;
+        if (shipMarkColor > 127) {
+            shipMarkStep = -1;
+            shipMarkColor = 126;
+        }
+        if (shipMarkColor < 96) {
+            shipMarkStep = 1;
+            shipMarkColor = 97;
+        }
+        penColor = shipMarkColor;
+        x = radarX + radarWidth / 2;
+        y = radarY + radarHeight / 2;
+        drawPixel(x, y);
+        drawPixel(x - 1, y);
+        drawPixel(x + 1, y);
+        drawPixel(x, y - 1);
+        y++;
+        drawPixel(x - 2, y);
+        drawPixel(x - 1, y);
+        drawPixel(x, y);
+        drawPixel(x + 1, y);
+        drawPixel(x + 2, y);
+    }
+}
+
+/* The ground from high above, for the satellite's map */
+void drawMapGround(void)
+{
+    int oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
+
+    if (inTunnel == 1 || ceilingFlag)
+        return;
+    oldEyeX = eyeX;
+    oldEyeY = eyeY;
+    oldEyeZ = eyeZ;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
+    if (!longRangeRadar) {
+        radarX = 270;
+        radarY = 2;
+        radarWidth = 45;
+        radarHeight = 38;
+    } else {
+        radarX = 34;
+        radarY = 1;
+        radarWidth = 252;
+        radarHeight = 198;
+    }
+    scaleX = (radarWidth << 16) / 2;
+    scaleY = -((radarHeight << 16) / 2);
+    centerX = (radarX + radarWidth / 2) << 16;
+    centerY = (radarY + radarHeight / 2) << 16;
+    zoom = 65536;
+    viewA = 0;
+    viewB = 0;
+    viewC = 65535;
+    setCameraMatrix(16383, 0, ship.heading);
+    eyeX = ship.at.x;
+    eyeZ = ship.at.z;
+    eyeY = groundHeight(ship.at.z, ship.at.x) + skyHeight * 2;
+    drawMapSquares();
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
+    eyeX = oldEyeX;
+    eyeY = oldEyeY;
+    eyeZ = oldEyeZ;
+}
+
+/* The enemies, the ship, the tunnels and the power-ups on the satellite's map */
+void drawMapModels(int color)
+{
+    CAMERA at;
+    VEC middle;
+    ENEMY *e;
+    ENEMYTYPE *t;
+    int i, x, y, oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
+
+    if (inTunnel == 1 || ceilingFlag)
+        return;
+    oldEyeX = eyeX;
+    oldEyeY = eyeY;
+    oldEyeZ = eyeZ;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
+    if (!longRangeRadar) {
+        radarX = 270;
+        radarY = 2;
+        radarWidth = 45;
+        radarHeight = 38;
+    } else {
+        radarX = 34;
+        radarY = 1;
+        radarWidth = 252;
+        radarHeight = 198;
+    }
+    scaleX = (radarWidth << 16) / 2;
+    scaleY = -((radarHeight << 16) / 2);
+    centerX = (radarX + radarWidth / 2) << 16;
+    centerY = (radarY + radarHeight / 2) << 16;
+    zoom = 65536;
+    viewA = 0;
+    viewB = 0;
+    viewC = 65535;
+    setCameraMatrix(16383, 0, ship.heading);
+    eyeX = ship.at.x;
+    eyeZ = ship.at.z;
+    eyeY = groundHeight(eyeZ, eyeX) + skyHeight * 2;
+    flatModels = 1;
+    for (i = 0; i < enemyCount; i++) {
+        e = &enemies[i];
+        if (e->health <= 0)
+            continue;
+        at.at.x = e->at.x;
+        at.at.y = e->at.y;
+        at.at.z = e->at.z;
+        setPlace(&at);
+        middle.x = 0;
+        middle.y = 0;
+        middle.z = 0;
+        worldToView(0, &middle);
+        if (vertices[0].z < 0 || vertices[0].x > vertices[0].z || vertices[0].x < -vertices[0].z || vertices[0].z < vertices[0].y ||
+            vertices[0].y < -vertices[0].z)
+            continue;
+        t = &enemyTypes[e->type];
+        if (t->logic == 18 || t->logic == 33)
+            continue;
+        switch ((unsigned)t->logic) {
+        case 2:
+        case 4:
+        case 7:
+        case 8:
+        case 16:
+        case 38:
+        case 39:
+        case 40:
+            faceColor = 128;
+            break;
+        default:
+            faceColor = 32;
+            break;
+        }
+        faceColor += color;
+        faceColor = -faceColor;
+        pushTurnedMatrix(enemies[i].pitch, enemies[i].bank, enemies[i].heading, 0, 0, 0);
+        drawModel(enemyTypes[enemies[i].type].complexModel);
+        popMatrix();
+    }
+    faceColor = -96 - color;
+    at.at.x = ship.at.x;
+    at.at.z = ship.at.z;
+    at.at.y = eyeY - 0x100000;
+    setPlace(&at);
+    pushTurnedMatrix(0, 0, ship.heading, 0, 0, 0);
+    drawModel(shipModel);
+    popMatrix();
+    for (i = 0; i < tunnelCount; i++) {
+        at.at.x = tunnelFiles[i].from.x;
+        at.at.y = tunnelFiles[i].from.y;
+        at.at.z = tunnelFiles[i].from.z;
+        setPlace(&at);
+        middle.x = 0;
+        middle.y = 0;
+        middle.z = 0;
+        worldToView(0, &middle);
+        penColor = 155;
+        if (vertices[0].sx != -1) {
+            x = vertices[0].sx >> 16;
+            y = vertices[0].sy >> 16;
+            if (screenWidth - 5 >= x && x >= 5 && y >= 5 && screenHeight - 5 >= y)
+                drawBlip(x, y, 0);
+        }
+    }
+    for (i = 0; i < powerUpCount; i++)
+        if (!(powerUps[i].kind & 0x80000000)) {
+            at.at.x = powerUps[i].at.x;
+            at.at.y = powerUps[i].at.y;
+            at.at.z = powerUps[i].at.z;
+            setPlace(&at);
+            middle.x = 0;
+            middle.y = 0;
+            middle.z = 0;
+            worldToView(0, &middle);
+            penColor = color + 96;
+            if (vertices[0].sx != -1) {
+                x = vertices[0].sx >> 16;
+                y = vertices[0].sy >> 16;
+                if (screenWidth - 5 >= x && x >= 5 && y >= 5 && screenHeight - 5 >= y)
+                    drawBlip(x, y, 0);
+            }
+        }
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
+    eyeX = oldEyeX;
+    eyeY = oldEyeY;
+    eyeZ = oldEyeZ;
+    flatModels = 0;
+}
+
+/* The map over the whole screen, until Tab is pressed */
+void drawSatelliteMap(void)
+{
+    char s[80];
+    unsigned char *back;
+    FILE *f;
+    int i, x, y, width, pixel, color = 16, step = 1;
+
+    windowChanged = 0;
+    back = malloc(screenHeight * screenWidth);
+    if (back) {
+        f = openFile("art", "mapback.raw", "rb");
+        if (!f)
+            fatalError("Cannot open mapback.raw");
+        fread(back, screenWidth, screenHeight, f);
+        fclose(f);
+    }
+    if (back)
+        for (i = 0; i < 64000; i++)
+            frameBuffer[i] = lightTable[back[i]];
+    else
+        clearFrame();
+    sprintf(s, "Computing satellite view...");
+    x = (screenWidth - textWidth(s)) / 2;
+    y = screenHeight / 2 - 7;
+    drawText(s, x, y);
+    flipFrame();
+    if (inTunnel != 1 && !ceilingFlag)
+        drawMapGround();
+    else
+        clearFrame();
+    for (;;) {
+        if (inTunnel == 1 || ceilingFlag) {
+            sprintf(s, "Satellite Communication Unavailable.");
+            x = (screenWidth - textWidth(s)) / 2;
+            y = screenHeight / 2 - 7;
+            drawText(s, x, y);
+        } else {
+            color += step;
+            if (color > 31) {
+                step = -1;
+                color = 30;
+            }
+            if (color < 16) {
+                step = 1;
+                color = 17;
+            }
+            drawMapModels(color);
+            x = sectorX(ship.at.x);
+            y = sectorZ(ship.at.z);
+            sprintf(s, "Sect %d,%d", x, y);
+            width = textWidth(s);
+            x = (screenWidth - width) / 2;
+            y = screenHeight / 2 + 49;
+            fillRectangle(x, y, width + x, y + 6, 8);
+            drawBrightText(s, x, y);
+        }
+        if (back)
+            for (i = 0; i < 64000; i++) {
+                pixel = back[i];
+                if (pixel)
+                    frameBuffer[i] = lightTable[pixel];
+            }
+        flipFrame();
+        waitIdle();
+        if (keys[15]) {
+            keys[15] = 0;
+            longRangeRadar = 0;
+            break;
+        }
+        if (keys[1])
+            break;
+        if (keys[62]) {
+            keys[62] = 0;
+            screenShot();
+        }
+        if (!longRangeRadar)
+            break;
+        if (windowChanged) {
+            longRangeRadar = 0;
+            windowChanged = 0;
+            break;
+        }
+    }
+    askClear();
+    if (back)
+        free(back);
+}
+
+void initCompass(void)
+{
+    compassModel = loadModel("navtarg.bin");
+    loadShellModel();
+}
+
+void freeCompass(void)
+{
+    freeModel(compassModel);
+    freeShellModel();
+}
+
+/* Where the map is on the screen, and how large */
+void placeRadar(void)
+{
+    if (!longRangeRadar) {
+        radarX = 274;
+        radarY = 8;
+        radarWidth = 37;
+        radarHeight = 23;
+        if (screenWidth != 320) {
+            radarX = 548;
+            radarWidth = 74;
+        }
+    } else {
+        radarWidth = fixMul(screenWidth * 256 / 320, boomZoom);
+        radarHeight = fixMul(screenHeight * 192 / 200, boomZoom);
+        radarX = (screenWidth - radarWidth) / 2;
+        radarY = (screenHeight - radarHeight) / 2;
+    }
+    if (cockpitMode && !longRangeRadar) {
+        radarX -= screenWidth - viewRight;
+        radarY += viewTop;
+    }
+}
+
+void drawRadar(void)
+{
+    if (attractMode)
+        longRangeRadar = 0;
+    if (longRangeRadar) {
+        drawSatelliteMap();
+        return;
+    }
+    if (cockpitMode == 2)
+        return;
+    if (!longRangeRadar) {
+        placeRadar();
+        drawPlanet();
+        if (!cockpitMode || chaseView) {
+            drawCompassOnly(goalBearing);
+            placeRadar();
+            drawRadarBlips();
+        }
+        if (cockpitMode == 1 && !chaseView) {
+            placeRadar();
+            drawRadarBlips();
+        }
+    } else {
+        placeRadar();
+        drawPlanet();
+        placeRadar();
+        drawRadarBlips();
+        drawCompassOnly(goalBearing);
+    }
+}
+
+/* A target on the map: hollow when it is higher than the player */
+void drawRadarBlip(int x, int y, int z, int s, int c)
+{
+    int dx, dz, px, pz;
+
+    dx = (x << 4) - (ship.at.x << 4) >> 4;
+    dz = (z << 4) - (ship.at.z << 4) >> 4;
+    px = fixMul(dx, c) - fixMul(dz, s);
+    pz = fixMul(dx, s) + fixMul(dz, c);
+    px /= 4096;
+    pz = -pz / 4096;
+    if (longRangeRadar) {
+        px /= 4;
+        pz /= 4;
+    }
+    px = radarX + radarWidth * px / 2048 + radarWidth / 2;
+    pz = radarY + radarHeight * pz / 2048 + radarHeight / 2;
+    if (px >= radarX && px <= radarX + radarWidth && pz >= radarY && pz <= radarY + radarHeight) {
+        if (longRangeRadar) {
+            if (pz < viewTop + 3)
+                return;
+            if (pz > viewBottom - 3)
+                return;
+            if (px < viewLeft + 3)
+                return;
+            if (px > viewRight - 3)
+                return;
+        }
+        if (y < ship.at.y)
+            drawBlip(px, pz, 1);
+        else
+            drawBlip(px, pz, 0);
+    }
+}
+
+/* The map of what is near the ship: enemies, tunnels and power-ups, which blink */
+void drawRadarBlips(void)
+{
+    int i, s, c;
+    ENEMY *p;
+    ENEMYTYPE *t;
+
+    if (inTunnel == 1)
+        return;
+    s = fixSin(cameraHeading);
+    c = fixCos(cameraHeading);
+    for (i = 0; i < tunnelCount; i++) {
+        penColor = 155;
+        drawRadarBlip(tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z, s, c);
+    }
+    if (!cockpitMode || chaseView) {
+    penColor = 151;
+    for (i = 0; i < enemyCount; i++) {
+        p = &enemies[i];
+        if ((longRangeRadar || p->alive) && p->health > 0 && p->state != 301) {
+            t = &enemyTypes[p->type];
+            if (t->logic != 18 && t->logic != 33) {
+                switch ((unsigned)t->logic) {
+                case 2:
+                case 4:
+                case 7:
+                case 8:
+                case 16:
+                case 38:
+                case 39:
+                case 40:
+                    penColor = 148;
+                    break;
+                default:
+                    penColor = 63;
+                    break;
+                }
+                drawRadarBlip(p->at.x, p->at.y, p->at.z, s, c);
+            }
+        }
+    }
+    }
+    powerUpBlipColor += powerUpBlipStep;
+    if (powerUpBlipColor > 127) {
+        powerUpBlipColor = 126;
+        powerUpBlipStep = -1;
+    }
+    if (powerUpBlipColor < 96) {
+        powerUpBlipColor = 97;
+        powerUpBlipStep = 1;
+    }
+    for (i = 0; i < powerUpCount; i++) {
+        penColor = powerUpBlipColor;
+        if (!(powerUps[i].kind & 0x80000000))
+            drawRadarBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
+    }
+    if (netGame)
+        drawPlayerBlips(s, c);
+}
+
+void clearRadar(int color)
+{
+    int i;
+    unsigned char *p;
+
+    for (i = 0; i < radarHeight; i++) {
+        p = rows[radarY + i] + radarX;
+        memset(p, lightTable[color], radarWidth);
+    }
+}
+
+/* The arrow of the compass, turned by the angle */
+void drawCompassArrow(int angle)
+{
+    int oldX, oldY, oldZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom, at[4];
+
+    oldX = eyeX;
+    oldY = eyeY;
+    oldZ = eyeZ;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
+    radarX = 270;
+    radarY = 2;
+    radarWidth = 45;
+    radarHeight = 38;
+    if (screenWidth != 320) {
+        radarX = 540;
+        radarWidth = 90;
+    }
+    if (cockpitMode) {
+        radarX -= screenWidth - viewRight;
+        radarY += viewTop;
+    }
+    scaleX = (radarWidth << 16) / 2;
+    scaleY = (-radarHeight << 16) / 2;
+    centerX = radarWidth / 2 + radarX << 16;
+    centerY = radarHeight / 2 + radarY << 16;
+    zoom = 65536;
+    viewA = 0;
+    viewB = 0;
+    viewC = 65535;
+    setCameraMatrix(0, 0, 0);
+    pushTurnedMatrix(0, 0x8000 - angle, 0, 0, 0, 0);
+    eyeX = 0;
+    eyeY = 0;
+    eyeZ = -0xc000;
+    at[1] = 0;
+    at[2] = 0;
+    at[3] = 0;
+    setPlace(at);
+    drawModel(compassModel);
+    popMatrix();
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
+    eyeX = oldX;
+    eyeY = oldY;
+    eyeZ = oldZ;
+    angle &= 65535;
+    if (angle > 0x7800 && angle < 0x8800) {
+        int y, x;
+
+        x = radarX + radarWidth / 2;
+        y = radarY + 1;
+        penColor = 138;
+        drawPixel(x, y);
+        drawPixel(x - 2, y);
+        drawPixel(x - 1, y);
+        drawPixel(x + 1, y);
+        drawPixel(x + 2, y);
+        y++;
+        drawPixel(x - 1, y);
+        drawPixel(x, y);
+        drawPixel(x + 1, y);
+        y++;
+        drawPixel(x, y);
+    }
+}
+
+void drawCompassOnly(int n)
+{
+    drawCompassArrow(n);
+}
+
+void endOfRadar(void)
+{
+}
+
+/* The screen with the radar in the cockpit, which is a part of the cockpit's model */
+void drawNavTarget(void)
+{
+    TEXTURENAME t;
+    FACE f;
+    VEC from, size, at;
+    VEC *v;
+    int i, x, y, s, c;
+
+    v = (VEC *)(simpleCockpitModel + 5);
+    from.x = v[29].x;
+    size.x = mulDiv(v[30].x - from.x, 45, 53);
+    from.y = v[17].y + mulDiv(v[29].y - v[17].y, 80, 125);
+    size.y = mulDiv(v[29].y - from.y, 26, 45);
+    from.z = v[17].z + mulDiv(v[29].z - v[17].z, 80, 125);
+    size.z = mulDiv(v[29].z - from.z, 26, 45);
+    s = fixSin(goalBearing);
+    c = fixCos(goalBearing);
+    for (i = 0; i < 3; i++) {
+        x = fixMul(triangleX[i], c) - fixMul(triangleY[i], s);
+        y = fixMul(triangleX[i], s) + fixMul(triangleY[i], c);
+        at.x = from.x + mulDiv(x, size.x, 24);
+        at.y = from.y - mulDiv(y, size.y, 24);
+        at.z = from.z - mulDiv(y, size.z, 24);
+        worldToView(i, &at);
+    }
+    vertices[0].texture[0] = 128 * 65536;
+    vertices[0].texture[1] = 0;
+    vertices[1].texture[0] = 255 * 65536;
+    vertices[1].texture[1] = 255 * 65536;
+    vertices[2].texture[0] = 65536;
+    vertices[2].texture[1] = 255 * 65536;
+    strcpy(t.name, "navtar01.raw");
+    t.id = 0;
+    setTex(&t);
+    f.count = 3;
+    f.normalX = 0;
+    f.normalY = 0;
+    f.normalZ = -65535;
+    f.distance = 0;
+    f.v[0] = 0;
+    f.v[1] = 1;
+    f.v[2] = 2;
+    litFace(&f);
+    s = fixSin(ship.heading);
+    c = fixCos(ship.heading);
+    penColor = 63;
+    for (i = 0; i < enemyCount; i++) {
+        ENEMY *e;
+        ENEMYTYPE *type;
+        int dx, dz, below;
+
+        e = &enemies[i];
+        if (e->health <= 0 || e->state == 301)
+            continue;
+        type = &enemyTypes[e->type];
+        if (type->logic == 18 || type->logic == 33)
+            continue;
+        switch ((unsigned)type->logic) {
+        case 2:
+        case 4:
+        case 7:
+        case 8:
+        case 16:
+        case 38:
+        case 39:
+        case 40:
+            penColor = 148;
+            break;
+        default:
+            penColor = 63;
+            break;
+        }
+        dx = DELTA(e->at.x, ship.at.x);
+        dz = DELTA(e->at.z, ship.at.z);
+        x = fixMul(dx, c) - fixMul(dz, s);
+        y = fixMul(dx, s) + fixMul(dz, c);
+        x /= 4096;
+        y /= 4096;
+        if (x < -2048 || x > 2048 || y < -2048 || y > 2048)
+            continue;
+        at.x = from.x + mulDiv(x, size.x, 2048);
+        at.y = mulDiv(y, size.y, 2048) + from.y;
+        at.z = mulDiv(y, size.z, 2048) + from.z;
+        worldToView(0, &at);
+        below = 0;
+        if (e->at.y < ship.at.y)
+            below = 1;
+        drawBlip3D(vertices[0].x, vertices[0].y, vertices[0].z, below);
+    }
+}

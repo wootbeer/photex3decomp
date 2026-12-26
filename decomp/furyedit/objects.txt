@@ -1,0 +1,59 @@
+# Object files of FURYEDIT.EXE in link order: start, name, where its variables with a value (.data) and without (commons in
+# .bss, in reverse order) begin, what its functions are, and whether the border at its start is proven by the data or
+# guessed from Fury3's division. "own": only the editor has it; "own + Fury3": both kinds. The names of the files are ours,
+# those of Fury3's files where it has the same ones.
+401000 joystick  -       -       Fury3        assembler; the program begins with it
+401090 texmap    5c0000  4a1b70  Fury3        assembler
+4051d0 model     5c0478  -       Fury3        proven; the first two functions (a model response file) are new in it
+405ac0 cockpit   5c0638  5b82a0  Fury3        proven
+405d90 window    5c0698  5b78fc  Fury3        proven
+4078e0 video     5c12b0  -       Fury3        guessed: by its functions; its end is proven
+407ab0 enemy     5c12c0  599c40  Fury3        proven
+40e9d0 movie     5c1644  599c34  Fury3        proven
+40ebe0 joyapi    5c16b0  599c24  Fury3        proven
+40ef10 view      5c16d8  -       Fury3        guessed: by Fury3; its end is proven
+40fd80 weapon    5c16f8  5922b4  Fury3        proven
+4107d0 main      5c1cdc  -       Fury3        guessed: by Fury3; its end is proven
+410b80 filemgr   5c1da8  54a2a8  own          proven: the File Manager, pods and their lists
+412ba0 pcx       5c3280  -       Fury3        guessed: by Fury3; its end is proven
+412d90 ini       5c3294  -       Fury3        proven
+4138b0 editor    5c35d0  52e1f0  own + Fury3  proven, and that it is one file: all its variables with a value stand before its first
+#                                             string, and those without one are mixed up to makeCityBlock's. drawNavLegend and
+#                                             pickOnMap, of cockpit and cockmdl in Fury3, are in it
+41f5c0 sky       5c57f0  5264d0  Fury3        proven
+4205a0 textanim  5c581c  523cc0  Fury3        proven
+420800 render3d  5c5838  523c78  Fury3        proven
+422b90 title     5c597c  -       Fury3        proven
+4235b0 tunnelnav -       523c74  Fury3        proven
+423c10 shadow    -       5239e0  Fury3        proven
+423fd0 menu      5c5b40  523700  own + Fury3  proven; newLevel is in it, its strings among the others, where Fury3 has newGame in game
+427390 game      5c64c8  522e60  Fury3        proven
+427a30 navtarg   5c6568  522e10  Fury3        proven
+429230 initpow   -       -       Fury3        guessed: one empty function, by Fury3
+429240 pod       5c6600  522390  own + Fury3  proven
+4299c0 keyframe  5c68e8  -       Fury3        proven
+#      globals   5c6734  50e3d8  Fury3        proven: between pod and keyframe; no functions left
+42a2d0 mod       5c6938  505740  Fury3        proven
+42bda0 texture   5c6ec0  500b00  Fury3        proven
+42c550 state     -       5008f4  Fury3        proven
+42c830 cockmdl   -       5008ec  Fury3        proven
+42c880 ship      5c6fd8  500884  Fury3        proven
+42e900 sound     5c701c  4f5a34  Fury3        proven
+42f370 matrix    5c7248  4f4f50  Fury3        proven
+430d80 path      -       -       Fury3        guessed: one function, by Fury3
+430e00 sfx       5c7288  4f4d48  Fury3        proven
+431490 tunnel    5c729c  4d7250  Fury3        proven
+436f30 control   5c7410  -       Fury3        proven
+437960 clip      -       4d5e10  Fury3        proven
+438500 ground    5c755c  4b3b70  Fury3        proven
+43b100 nav       -       4b2690  Fury3        proven
+43b790 level     -       4b2320  Fury3        proven
+43c000 font      5c76a4  495e60  Fury3        proven
+43daa0 timer     5c8a24  495e50  Fury3        proven
+43db60 powerup   5c8a28  495350  Fury3        proven
+43e220 object    -       48f030  Fury3        proven
+43ec60 net       5c8c38  -       Fury3        proven
+43ece0 input     5c8cfc  48ef90  own + Fury3  proven; the start by Fury3
+43ef00 mouse     -       48ed00  Fury3        proven
+43ef70 fractal   5c8d18  44ed00  own          proven: the ground from chance
+43f7a2 library   -       -       -            proven

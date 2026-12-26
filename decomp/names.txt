@@ -1729,7 +1729,7 @@ furyedit 427530 finishScore (sure): as fury3 424d70: adds the level's score, che
 furyedit 427890 saveScores (sure): as tv 2efb0 and fury3 427460: "Unable to write score file."; matched by order in the file and callers, size 112 (tv 96)
 furyedit 427900 checkHighScore (sure): as tv 2f010 and fury3 4274f0; matched by order in the file and callers, size 288 (tv 304)
 furyedit 427a20 askClear (sure): as fury3 4277e0
-furyedit 427a30 loadMapModels (likely): "shell.bin": loadModel, measureModel, freeModel
+furyedit 427a30 drawBlip (sure): the same as Fury3's: a small diamond, hollow or not, in the pen's colour, for what is on the map and the radar
 furyedit 427b20 drawPlanetMap (likely): as fury3 427a40: "mplanet.raw" around the shell
 furyedit 427c20 drawPlanet (sure): as fury3 427b70: mplanet.raw and stars
 furyedit 427f30 drawMapGround (sure): as fury3 427f40: the ground in the radar's window
@@ -1737,9 +1737,9 @@ furyedit 428100 drawMapModels (sure): as fury3 428180: it stands before drawSate
 furyedit 428690 drawSatelliteMap (sure): called by drawRadar; mapback.raw, "Satellite Communication Unavailable."
 furyedit 428990 freeCompass (likely): as tv 29ef0 and fury3 428c20; matched by order in the file and callers, size 32 (tv 16)
 furyedit 428ad0 drawRadar (likely): as tv 2a040 and fury3 428db0; matched by order in the file and callers, size 176 (tv 80)
-furyedit 429330 openPodFile (sure): as tv 49a40 and fury3 42a070: "Unable to open .POD file."; matched by order in the file and callers, size 176 (tv 256)
+furyedit 429330 mountPod (sure): as tv 49a40 and fury3 42a070: "Unable to open .POD file."; matched by order in the file and callers, size 176 (tv 256)
 furyedit 4293e0 mountPods (sure): as tv 49940 and fury3 42a140: "pod.ini"; matched by order in the file and callers, size 192 (tv 192)
-furyedit 4294e0 openInPod (sure): as fury3 42a250: looks for a file in the PODs; "The Fury3 CD is not correctly inserted."
+furyedit 4294e0 openPodFile (sure): as fury3 42a250: looks for a file in the PODs; "The Fury3 CD is not correctly inserted."
 furyedit 429640 podFileSize (sure): as tv 49b40 and fury3 42a400; matched by order in the file and callers, size 256 (tv 256)
 furyedit 42a830 tunePeriod (likely): as tv 201c0: called by playModRow; matched by order in the file and callers, size 80 (tv 192)
 furyedit 42ae10 mixMono (sure): as tv 20770: same place as Fury3's 42be90; matched by order in the file and callers, size 1152 (tv 1296)
@@ -1798,7 +1798,7 @@ furyedit 43c460 freeFont (sure): its code, and it stands between initGraphics an
 furyedit 43cf30 drawLetter (sure): as tv 14720 and fury3 4442d0; matched by order in the file and callers, size 160 (tv 192)
 furyedit 43d150 drawBrightLetter (likely): called by drawMiddleText
 furyedit 43d1e0 drawBrightText (likely): a text of letters from 20h to 7Fh in lookAround, drawMessage and the satellite map
-furyedit 43d480 writeFogTable (sure): "Unable to write fog table (%s)."
+furyedit 43d480 saveFogTable sure: writes the table loadFogTable reads, as in Fury3
 furyedit 43daa0 startTimer (likely): as tv 13530 and fury3 446df0: timeBeginPeriod; matched by order in the file and callers, size 16 (tv 163)
 furyedit 43dab0 stopTimer (likely): as tv 135d3 and fury3 446e00: timeEndPeriod; matched by order in the file and callers, size 16 (tv 327)
 hellbender 402270 flipDirect3D (likely): "Toggle failed: Could not flip" (string and callers only, code not read)
@@ -2897,3 +2897,122 @@ hellbender 781850 enemyTypeCount (likely): used in the same places as fury3 5324
 hellbender 781860 enemyModels (likely): used in the same places as fury3 514f80
 hellbender 782030 enemyList (likely): used in the same places as fury3 515370
 hellbender 7b3540 liveEnemyCount (likely): used in the same places as fury3 514f74
+furyedit 43db00 readKey (sure): the same as Fury3's: waits until a key is pressed and gives it
+furyedit 43eed0 editLine (sure): Fury3's of that name with the same arguments; here a dialog (175, "User Input Needed") does the asking
+furyedit 5922b0 podList (sure): the file level.lst, in which the File Manager lists what belongs into a .POD
+furyedit 54a270 listedLevel (sure): the level file that listLevel writes down first
+furyedit 54a2a8 podNameCount (sure): how many names podNames has; at most 4096 ("Too many files in a single .POD.")
+furyedit 54a2b0 podNames (sure): the names in level.lst without repetition, sorted; behind a comma the palette of a texture
+furyedit 56a2b0 podEntries (sure): the directory of the .POD that is written: name, size, place
+furyedit 5c1da8 startupModels (sure): moveStartupIntoPod lists them in models\
+furyedit 5c1e90 startupPictures (sure): the same, in art\
+furyedit 5c20a0 startupPalettes (sure): the same, in art\
+furyedit 5c20b0 startupTables (sure): the same, in fog\
+furyedit 5c20c0 startupFonts (likely): the same, in startup\
+furyedit 5c20d0 startupSounds (sure): the same, in sound\
+furyedit 5c2154 startupMusic (sure): the same, in music\
+furyedit 5c2158 startupDemos (sure): the same, in demo\
+furyedit 5c35f8 logicNames (sure): the kinds of behaviour an enemy can have
+furyedit 5c5b7c menuChoice (sure): begins with -1 as in Fury3; askUser puts it to 0 while its dialog is open
+furyedit 48ef90 inputText (sure): the answer in the dialog "User Input"
+furyedit 48efe0 inputQuestion (sure): the question in it
+furyedit 44ed00 fractal (sure): 256 * 256 numbers that fractalize fills and smoothGround makes into the ground's heights
+furyedit 4139f0 drawMapSquare sure: draws a ground square's texture, shrunk to size * size points, on the map of textures
+furyedit 413a90 drawNavLegend sure: the colours of the navigation points' kinds, with their names (key L on the map)
+furyedit 413c10 drawTextureMap sure: the ground from above, a square of points for each of its squares, with the navigation points
+furyedit 413ea0 pickOnMap sure: moves about on the map of textures and gives the place that was clicked, "Upper Left (X,Z)", "Jump to (x,z): "
+furyedit 52e1f0 textureListCount sure: how many names textureList has ("Building texture list.")
+furyedit 52e250 textureList sure: the names of all .RAW files of 4096 or 65536 bytes in ART, sorted
+furyedit 54a298 currentTexture sure: the one of textureList to be placed; [ and ] change it
+furyedit 5c35f0 bigTexture sure: whether the current texture is shown large; key W changes it
+furyedit 52e200 selectedModel sure: the name chosen in the dialog "Select Model"
+furyedit 53a270 routeMap sure: 256 * 256 squares, -1 where the way between the navigation points goes
+furyedit 5c35d0 currentEnemyType sure: the one that the enemy editor shows and that is placed
+furyedit 5c35e4 toolCommand sure: the command of a tool's menu, for the tool's loop
+furyedit 5c35e8 toolMenu sure: which tool's menu the window has; 0: the usual one
+furyedit 5b8090 menu sure: the window's menu, as in Fury3
+furyedit 50e950 missionTitle sure: "Enter name of your mission", the first line of the .VOX file
+furyedit 5b7910 fury3Directory likely: "." or where Fury3 is; POD.INI, MISSION.INI and the folder custom are there
+furyedit 5c36a8 fireSpreadNames sure: "Forward", "3 horiz", "5 horiz/vert"
+furyedit 5c36b8 enemyTemplateNames sure: "Air Enemy", "Bunker", "Ground Enemy", "Ground Other", "None"
+furyedit 5c36d0 obstacleNames sure: "None", "Doorway", "Red closed door"
+furyedit 5c35d4 previewPitch sure: turns the enemy shown in the corner
+furyedit 5c35d8 previewHeading sure: turns the enemy shown in the corner
+furyedit 5c35dc newEnemyHealth sure: goes into a placed enemy's health
+furyedit 5c35ec editView sure: 0 from above, 1 from behind, 2 from far behind; F1 changes it
+furyedit 54a29c editOffset likely: what setEditView puts between the place that is edited and the eye
+furyedit 5c8cfc mouseQueueEnd likely: moves on with each click; the tools' loops end when it is no longer mouseQueueStart
+furyedit 5c8d00 mouseQueueStart likely: set equal to mouseQueueEnd by clearMouseButtons
+furyedit 5c5b80 closeLevel likely: set by the menu; editLevel then saves the level and ends, as with Escape
+furyedit 5c35e0 outlineColor sure: 0 or 31 by turns, for the squares and corners that a tool changes
+furyedit 5c374c obstacleKeys sure: the letters to choose an obstacle by, "ABC...890"
+furyedit 523600 openFileName sure: the name that the dialog Open Level gave, as in Fury3
+furyedit 5c3750 newPowerUpKind sure: the kind that placePowerUps puts down ("Powerup type")
+furyedit 48ed10 mouseQueue likely: 32 clicks of five numbers (place, button, place again), written by the window procedure at mouseQueueEnd
+furyedit 5c6738 shipFlies sure: Fury3's source has it; the same code uses it
+furyedit 5c8a58 powerUpNames sure: "Lasers", ...; the same code as Fury3's uses it
+furyedit 52e230 blockHeights sure: heights of the five by five squares that makeCityBlock makes
+furyedit 53a250 blockTextures sure: textures of the five by five squares that makeCityBlock makes
+furyedit 5c16f8 weaponNames sure: the names that enemyEditor shows for "Weapon Type"; Fury3's table of the same use
+furyedit 424810 writeCustomPods sure: writes pod.ini and mission.ini with the pods chosen in the list
+furyedit 424de0 playSpecialLevels sure: the button "Play Special Edition Levels"; writes the two lists for furyse.pod and starts Fury3
+furyedit 424ff0 playCustomLevels sure: the button "Play Custom Levels"; starts Fury3 after the dialog Select .POD Files
+furyedit 425070 playOriginalLevels sure: the button "Play Original Fury3 Levels"; removes the two lists and starts Fury3
+furyedit 425e00 updateMenu sure: EnableMenuItem for every command, as in Fury3
+furyedit 5238d0 saveFileName sure: the name that the dialog Save New Level gave, as in Fury3
+furyedit 523720 dataDirectory sure: where the dialogs of files begin, as in Fury3
+furyedit 5c5b84 idleLimit sure: compared with idleTime in playMenu, as in Fury3
+furyedit 5c5b88 idleTime sure: set to 0 by every command, frameTime is added, as in Fury3
+furyedit 4270e0 checkColorWarning sure: as in Fury3
+furyedit 5bd8e0 modelResponse sure: the file model.mr of openModelResponse
+furyedit 5c06f0 logicalPalette sure: 0x300 and 256 before the 256 entries that CreatePalette gets
+furyedit 5c0af4 systemPaletteSaved sure: set once GetSystemPaletteEntries has been called, as in Fury3
+furyedit 5b8098 palette sure: what CreatePalette gives, as in Fury3
+furyedit 5b7a14 winGSetDIBColorTable sure: by its GetProcAddress
+furyedit 5b7a10 winGRecommendDIBFormat sure: by its GetProcAddress
+furyedit 5c06c4 winG sure: what LoadLibrary("WING32.DLL") gives
+furyedit 5b8088 icon sure: what LoadIcon gives
+furyedit 5b7f60 busyCursor sure: LoadCursor(IDC_WAIT)
+furyedit 5b7f80 startDirectory sure: GetCurrentDirectory at the start of WinMain
+furyedit 5b7e60 commandFile sure: the command line without quotation marks, as in Fury3
+furyedit 5c0f08 soundThreadId sure: the last argument of CreateThread
+furyedit 5c0f0c soundThreadHandle sure: what CreateThread gives
+furyedit 5c68e4 virtualMemory sure: dwAvailPageFile, as in Fury3
+furyedit 44a00c process sure: what GetCurrentProcess gives
+furyedit 5c06c8 className sure: RegisterClass gets it, "FURY3EDITOR"
+furyedit 5b7a18 appActive sure: wParam of WM_ACTIVATEAPP, as in Fury3
+furyedit 5b7e50 hadMusic sure: musicFlag when another program came in front, as in Fury3
+furyedit 5b808c savedSoundFlag sure: soundFlag when another program came in front, as in Fury3
+furyedit 5b7f64 savedMusicFlag sure: musicFlag when another program came in front, as in Fury3
+furyedit 5c76a8 smallFont sure: 48 bytes a letter from space on: width, then 7 rows
+furyedit 5c755c atTunnel sure: the same place in Fury3's drawFloorSquare
+furyedit 5c7410 developerStep sure: the same place in Fury3's moveShip
+furyedit 5c5948 emptyModel sure: the same place in Fury3's wipe
+furyedit 5c12f0 enemySpreadHeading sure: the same place in Fury3's enemyShoots
+furyedit 5c12d8 enemySpreadPitch sure: the same place in Fury3's enemyShoots
+furyedit 505738 instrumentsUsed sure: the same place in Fury3's loadMod
+furyedit 522f00 levelPlanets sure: the same place in Fury3's showLoadingLevel
+furyedit 523220 levelStages sure: the same place in Fury3's showLoadingLevel
+furyedit 50e3c0 modName sure: the same place in Fury3's loadMod
+furyedit 5c6944 modVoices sure: the same place in Fury3's loadMod
+furyedit 5c5838 modelCommands sure: the same place in Fury3's drawModel
+furyedit 5c6874 netFlag sure: the same place in Fury3's readGround
+furyedit 50dfb4 orderStart sure: the same place in Fury3's loadMod
+furyedit 505f1c patternCount sure: the same place in Fury3's loadMod
+furyedit 50dfb0 patternsOffset sure: the same place in Fury3's loadMod
+furyedit 4a1c70 ramps sure: the same place in Fury3's initShadeRamps
+furyedit 5c67a8 showModFlag sure: the same place in Fury3's playModRow
+furyedit 505720 songTitle sure: the same place in Fury3's loadMod
+furyedit 4f5bd4 soundBuffer sure: the same place in Fury3's feedWaveOut
+furyedit 5c12d0 spawnType sure: the same place in Fury3's spawnEnemies
+furyedit 523c74 tunnelNumber sure: the same place in Fury3's drawTunnelExit
+furyedit 5c6864 fdivA sure: 4195835, for the test of the Pentium's divide
+furyedit 5c6868 fdivScale sure: 256
+furyedit 5c686c fdivB sure: 3145727
+furyedit 5c5980 planetNames sure: "Terran", "L24-D", ... in showLoadingLevel
+furyedit 5c0af8 systemPalette sure: Windows' own colors as a LOGPALETTE, filled by GetSystemPaletteEntries
+furyedit 5c8c98 playerNumber sure: the same place in Fury3's addShot
+furyedit 4253e0 newLevel sure: does the menu item "New Level..."; not newGame, which pair.py took it for (the place is the same, the code is not)
+furyedit 43ec80 sendShot sure: empty; addShot calls it, as in Fury3
+furyedit 43eca0 sendExplosion sure: empty; hitShip calls it, as in Fury3
+furyedit 43ecc0 drawPlayerBlips sure: empty; drawRadarBlips calls it, as in Fury3

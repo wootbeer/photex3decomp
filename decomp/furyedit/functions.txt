@@ -1,8 +1,10 @@
 # Made by photex.py funcs. start end size callers name; - = nothing refers to it
 
-# 401000 
+# 401000 joystick
 401000 401077   119   1 readJoystickPort
 401077 401090    25   0 readPortButtons
+
+# 401090 texmap
 401090 401095     5   0 lineNothing
 401095 40133b   678   0 lineLit
 40133b 40186f  1332   0 linePerspective16
@@ -22,6 +24,8 @@
 404fe0 40515d   381   0 lineDepthFlat
 40515d 405177    26   1 drawSpan
 40517a 4051c5    75   0 lineShadow
+
+# 4051d0 model
 4051d0 4051f9    41   1 openModelResponse
 405200 40520f    15   1 closeModelResponse
 405210 405328   280  37 loadModel
@@ -30,11 +34,15 @@
 4057e0 4058a4   196   4 modelStructSize
 405930 4059b2   130   2 drawModelAlone
 4059c0 405ab7   247   1 loadPartialModel
+
+# 405ac0 cockpit
 405ac0 405b5a   154   1 drawBar
 405b60 405bf8   152   2 fillRectangle
 405c00 405c67   103  16 drawBox
 405c70 405d7b   267   1 loadCockpit
 405d80 405d81     1   1 freeCockpit
+
+# 405d90 window
 405d90 405d9c    12   7 deleteBitmap
 405da0 405dc6    38   0 soundThread
 405dd0 405dd1     1   7 beginBusy
@@ -62,10 +70,14 @@
 407810 407860    80   1 closeSplash
 407860 407865     5   7 setPalette
 407870 4078dd   109  55 flipFrame
+
+# 4078e0 video
 4078e0 40797e   158   3 fillWindow
 407980 4079df    95  81 clearFrame
 4079e0 407a26    70   3 clearDepthBuffer
 407a30 407aa9   121   1 clearDepthRectangle
+
+# 407ab0 enemy
 407ab0 407ab1     1   1 initEnemies
 407ac0 407ac5     5   1 callFreeEnemyModels
 407ad0 407b0f    63   1 freeEnemyModels
@@ -138,18 +150,26 @@
 40e630 40e78e   350   1 touchesEnemy
 40e790 40e862   210   3 hitEnemies
 40e870 40e9c5   341   1 addEnemy
+
+# 40e9d0 movie
 40e9d0 40eb1c   332   1 placeMovie
 40eb20 40eb5c    60   6 closeMovie
 40eb60 40ebbe    94   1 playMovie
 40ebc0 40ebc3     3   1 playFilm
 40ebd0 40ebd1     1   1 filmMenu
+
+# 40ebe0 joyapi
 40ebe0 40ed43   355   1 findJoystickCalls
 40ed50 40ed51     1   1 freeNotebookStick
 40ed60 40ef01   417   2 readJoystick
+
+# 40ef10 view
 40ef10 40ef65    85   1 setCockpitView
 40ef70 40f095   293   1 setOutsideView
 40f0a0 40f3dc   828   1 setChaseView
 40f3e0 40fd5e  2430   9 setCamera
+
+# 40fd80 weapon
 40fd80 40fe63   227   1 initWeapons
 40fe70 40febf    79   1 freeWeapons
 40fec0 40ffd5   277   5 addShot
@@ -162,12 +182,16 @@
 410640 410696    86   5 addPuff
 4106a0 4106d2    50   1 explodeSmall
 4106e0 4107c3   227   1 explodeBig
+
+# 4107d0 main
 4107d0 4107d6     6   1 freeMemorySize
 4107e0 41080a    42 130 fatalError
 410810 4108a7   151   5 fileExists
 4108b0 410945   149  62 openFile
 410950 410ad4   388   1 gameMain
 410ae0 410b7d   157   2 endProgram
+
+# 410b80 filemgr
 410b80 410c36   182  11 listTexture
 410c40 410cea   170   4 listModel
 410cf0 411153  1123   6 listLevel
@@ -183,18 +207,24 @@
 4123d0 41293e  1390   1 describeLevel
 412960 412a6b   267   1 describeMission
 412a70 412b76   262   1 fileManager
+
+# 412ba0 pcx
 412ba0 412c0c   108   2 writePcxLine
 412c10 412d88   376   1 writePcx
+
+# 412d90 ini
 412d90 412db2    34  52 readIniInt
 412dc0 41331b  1371   1 readIni
 413320 413368    72  52 writeIniInt
 413370 4138a5  1333   1 writeIni
+
+# 4138b0 editor
 4138b0 4139c5   277   0 selectModelDialog
 4139d0 4139f0    32   2 selectModel
-4139f0 413a85   149   1 drawMapTile
-413a90 413bd8   328   1 drawNavCode
+4139f0 413a85   149   1 drawMapSquare
+413a90 413bd8   328   1 drawNavLegend
 413c10 413e75   613   1 drawTextureMap
-413ea0 4145df  1855   6 lookAround
+413ea0 4145df  1855   6 pickOnMap
 4145e0 414815   565   1 copyTerrain
 414820 4149fa   474   0 buildCustomPodDialog
 414a00 414f80  1408   1 buildCustomPod
@@ -251,6 +281,8 @@
 41efd0 41efd1     1   1 emptyTunnelTool
 41efe0 41f261   641   1 makeCityBlock
 41f270 41f5ba   842   1 makeRandomCity
+
+# 41f5c0 sky
 41f5c0 41f628   104   1 initStars
 41f630 41f631     1   1 freeStars
 41f640 41f71d   221   1 loadSky
@@ -263,38 +295,42 @@
 420480 4204c3    67   1 drawObjectsAbove
 4204d0 420543   115   7 drawSky
 420550 420592    66   1 drawSkyAt
+
+# 4205a0 textanim
 4205a0 420657   183   1 findAnimatedTextures
 420660 42072b   203   1 readTextureAnim
 420730 4207f9   201   2 writeTextureAnim
+
+# 420800 render3d
 420800 420805     5   1 init3D
 420810 420815     5   1 freeTextures
-420820 420832    18   0 badModelCommand
-420840 420887    71  40 setModelPlace
-420890 4208d9    73   0 transformVertices
+420820 420832    18   0 badOp
+420840 420887    71  40 setPlace
+420890 4208d9    73   0 turnAll
 4208e0 42096d   141  23 facesCamera
 420970 42097a    10   8 setAmbientLight
 420980 420986     6   2 getAmbientLight
 420990 420a48   184  15 lightAt
 420a50 420aa6    86   5 shadeColor
-420ab0 420b03    83   0 lightVertices
-420b10 420b54    68   0 setTextureCoords
-420b60 420bce   110  13 drawFlatFace
-420bd0 420c0f    63   2 drawShadedFace
-420c10 420c81   113  30 drawLitFace
-420c90 420cd4    68   0 drawBlankFace
-420ce0 42196c  3212   9 drawSubModel
-421970 42198e    30   4 setModelColor
-421990 4219a8    24   0 callModel
-4219b0 4219ef    63   0 drawByPlane
-4219f0 421ab4   196   0 drawLitFaceUV
-421ac0 421b09    73   3 drawMaskedFace
-421b10 421b6d    93   0 drawMovedModel
-421b70 421c3b   203   0 drawMaskedFaceUV
-421c40 421c4a    10   0 skipCommand
-421c50 421cca   122  27 scaleView
-421cd0 421d41   113  33 drawPerspectiveFace
-421d50 421df6   166   0 drawLines
-421e00 421f19   281   0 clearDepthBox
+420ab0 420b03    83   0 lightUp
+420b10 420b54    68   0 setUV
+420b60 420bce   110  13 flatFace
+420bd0 420c0f    63   2 shadeFace
+420c10 420c81   113  30 litFace
+420c90 420cd4    68   0 noFace
+420ce0 42196c  3212   9 subModel
+421970 42198e    30   4 setColor
+421990 4219a8    24   0 doModel
+4219b0 4219ef    63   0 byPlane
+4219f0 421ab4   196   0 litUV
+421ac0 421b09    73   3 maskFace
+421b10 421b6d    93   0 move
+421b70 421c3b   203   0 maskUV
+421c40 421c4a    10   0 skip
+421c50 421cca   122  27 resize
+421cd0 421d41   113  33 persp
+421d50 421df6   166   0 lines
+421e00 421f19   281   0 wipe
 421f20 422028   264   0 drawDepthFaceUV
 422030 42214b   283   0 drawDepthPerspectiveFace
 422150 4221d6   134   0 drawDepthFlatFace
@@ -315,6 +351,8 @@
 4227e0 422895   181   4 drawMaskedPerspectiveFace
 4228a0 42290b   107  26 drawModel
 422910 422b86   630  17 drawLine3D
+
+# 422b90 title
 422b90 422c18   136   3 showPicture
 422c20 422ce5   197   1 showTitle
 422cf0 422d33    67   1 waitSeconds
@@ -326,10 +364,16 @@
 4234c0 423520    96   1 screenShot
 423520 423556    54   1 fadePicture
 423560 4235aa    74   4 lowMemoryNoMusic
+
+# 4235b0 tunnelnav
 4235b0 423c0e  1630   1 drawTunnelExit
+
+# 423c10 shadow
 423c10 423dff   495   1 addEdge
 423e00 423e30    48   4 findEdge
 423e30 423fc4   404   1 drawPolygon
+
+# 423fd0 menu
 423fd0 424223   595   1 decodeProductId
 424230 4242a9   121   1 readProductId
 4242b0 424326   118  39 clearControlKeys
@@ -342,30 +386,36 @@
 424690 42471d   141   0 saveChangesDialog
 424720 424740    32  11 askSaveChanges
 424740 42480b   203   1 askNewLevel
-424810 424c24  1044   1 playCustomLevels
+424810 424c24  1044   1 writeCustomPods
 424c30 424d0e   222   0 selectPodsDialog
 424d10 424d30    32   1 selectPods
-424d30 4251b0  1152   0 playFury3Dialog
+424d30 424ddc   172   0 playFury3Dialog
+424de0 424fee   526   0 playSpecialLevels
+424ff0 42506f   127   0 playCustomLevels
+425070 4251b0   320   0 playOriginalLevels
 4251b0 4251ee    62   1 playFury3
 4251f0 4253da   490   0 newLevelDialog
-4253e0 4255a1   449   1 newGame
+4253e0 4255a1   449   1 newLevel
 4255b0 42565f   175   0 quickHelpDialog
 425660 42570f   175   0 warningDialog
 425710 425764    84   0 aboutTerminalRealityDialog
 425770 4258f4   388   0 aboutDialog
 425900 425df5  1269   0 highScoresDialog
-425e00 4269f2  3058   1 updateMenus
+425e00 4269f2  3058   1 updateMenu
 426a10 426a3e    46   1 showQuickHelp
 426a40 426a6e    46   1 showColorWarning
 426a70 426ec8  1112   1 windowCommand
 426f70 42703f   207   0 highScoreDialog
 427040 4270a5   101   1 askWordsOfWisdom
-4270b0 42710b    91   0 showHighScores
+4270b0 4270d5    37   0 showHighScores
+4270e0 42710b    43   0 checkColorWarning
 427110 427189   121   5 drawTitle
 427190 4271ad    29   5 freeTitle
 4271b0 4271b5     5   2 playMenuMusic
 4271c0 4271c1     1   1 playNextDemo
 4271d0 427387   439   1 playMenu
+
+# 427390 game
 427390 4273f9   105   2 showMessage
 427400 4274e4   228   1 drawMessage
 4274f0 427523    51   1 drawTimedMessage
@@ -375,7 +425,9 @@
 427890 4278fa   106   2 saveScores
 427900 427a14   276   1 checkHighScore
 427a20 427a2b    11   3 askClear
-427a30 427acf   159   4 loadMapModels
+
+# 427a30 navtarg
+427a30 427acf   159   4 drawBlip
 427ad0 427b09    57   0 loadShellModel
 427b10 427b1f    15   0 freeShellModel
 427b20 427c19   249   1 drawPlanetMap
@@ -391,7 +443,11 @@
 428d50 428f2d   477   2 drawRadarBlips
 428f80 429212   658   1 drawCompassArrow
 429220 42922e    14   2 drawCompassOnly
+
+# 429230 initpow
 429230 429231     1   1 readQuakes
+
+# 429240 pod
 429240 429321   225   1 podHasFile
 429330 4293d4   164   3 mountPod
 4293e0 42949b   187   1 mountPods
@@ -399,9 +455,13 @@
 4294e0 429631   337   1 openPodFile
 429640 42973a   250   1 podFileSize
 429740 4299c0   640   4 nextPodFile
+
+# 4299c0 keyframe
 4299c0 429b55   405   1 setFaceNormal
 429b60 429cf5   405   1 setFaceNormalUV
 429d00 42a2cd  1485   0 drawKeyframes
+
+# 42a2d0 mod
 42a2d0 42a330    96   1 noteName
 42a330 42a387    87   5 freeMod
 42a390 42a41b   139   1 readModSample
@@ -414,18 +474,26 @@
 42b7b0 42bd2a  1402   1 mixSurround
 42bd30 42bd7e    78   1 mixSound
 42bd80 42bd96    22   1 stopVoices
+
+# 42bda0 texture
 42bda0 42bee8   328   1 allocTextureCache
 42bef0 42bf3b    75   1 freeTextureCache
 42bf40 42c06d   301   1 recolorTexture
 42c070 42c3ad   829   2 loadTexture
 42c3b0 42c3bb    11   1 resetLargeTextures
-42c3c0 42c4ef   303  23 setTexture
+42c3c0 42c4ef   303  23 setTex
 42c4f0 42c547    87  19 scaleTextureCorners
+
+# 42c550 state
 42c550 42c58c    60  41 registerState
 42c590 42c820   656   1 initStates
 42c820 42c821     1   1 freeStates
+
+# 42c830 cockmdl
 42c830 42c855    37   1 loadCockpitModels
 42c860 42c879    25   1 freeCockpitModels
+
+# 42c880 ship
 42c880 42c956   214   2 anglesToMatrix
 42c960 42caae   334   1 multiplyMatrices
 42cab0 42caf5    69   1 initShip
@@ -440,6 +508,8 @@
 42e350 42e544   500   1 drawShieldHit
 42e560 42e72a   458   6 drawShip
 42e730 42e8f3   451   6 hitShip
+
+# 42e900 sound
 42e900 42e9a9   169   1 allocSoundBuffers
 42e9b0 42ea0f    95   1 freeSoundBuffers
 42ea10 42ea77   103   1 cleanDeviceName
@@ -457,6 +527,8 @@
 42f290 42f2b8    40   1 setMixSpeed
 42f2c0 42f351   145   6 stopMusic
 42f360 42f365     5   1 endOfStartMusic
+
+# 42f370 matrix
 42f370 42f3c1    81   1 initMatrix
 42f3d0 42f3d1     1   1 freeMatrix
 42f3e0 42f413    51  55 fixSin
@@ -472,7 +544,11 @@
 430b60 430bde   126   1 fixSqrt
 430be0 430ca1   193   3 unitVector
 430cb0 430d74   196   4 unitVectorFloat
+
+# 430d80 path
 430d80 430e00   128   6 fileSize
+
+# 430e00 sfx
 430e00 430e5e    94   1 findSound
 430e60 431026   454   2 loadSound
 431030 431051    33   2 resetSfx
@@ -480,6 +556,8 @@
 4310a0 4311b9   281   7 playSound
 4311c0 4311e7    39   3 freeSound
 4311f0 43148a   666  18 playSoundAt
+
+# 431490 tunnel
 431490 43160b   379   2 wallNormal
 431610 4318c3   691   6 shapeSection
 4318d0 431992   194   1 initTunnels
@@ -540,8 +618,12 @@
 436990 436ace   318   1 writeTunnelList
 436ad0 436c1e   334   1 drawMouthBarrier
 436c20 436f2d   781   3 addTunnel
+
+# 436f30 control
 436f30 43731c  1004   1 moveFreely
 437320 437952  1586   8 moveShip
+
+# 437960 clip
 437960 437a83   291   4 clipRight
 437a90 437bb3   291   4 clipLeft
 437bc0 437ce3   291   4 clipBottom
@@ -556,6 +638,8 @@
 438470 438499    41  16 divideCorners
 4384a0 4384d6    54   4 invertDepths
 4384e0 4384f9    25  22 drawClippedFace
+
+# 438500 ground
 438500 438515    21   1 allocGround
 438520 438521     1   1 freeGround
 438530 43855e    46   1 lowerGround
@@ -582,10 +666,14 @@
 43ae90 43ae9d    13  31 sectorX
 43aea0 43aead    13  31 sectorZ
 43aeb0 43b0f1   577   1 drawMapSquares
+
+# 43b100 nav
 43b100 43b139    57   1 initNav
 43b140 43b14f    15   1 freeNav
 43b150 43b53d  1005   1 loadNav
 43b560 43b76c   524   2 writeNav
+
+# 43b790 level
 43b790 43bab9   809   2 readLevel
 43bac0 43baeb    43  10 loadLevel
 43baf0 43bafb    11   1 startLoadingBar
@@ -594,6 +682,8 @@
 43bb90 43bd48   440   1 loadLevelFiles
 43bd50 43bfdd   653   1 writeLevel
 43bfe0 43bff3    19   1 saveLevel
+
+# 43c000 font
 43c000 43c1b1   433   1 initShadeRamps
 43c1c0 43c229   105   3 translateMixTable
 43c230 43c260    48   1 translateLightTable
@@ -619,7 +709,7 @@
 43d1e0 43d23b    91   3 drawBrightText
 43d240 43d3d4   404   1 buildFogTable
 43d3e0 43d473   147   1 loadFogTable
-43d480 43d4e6   102   1 writeFogTable
+43d480 43d4e6   102   1 saveFogTable
 43d4f0 43d692   418   1 buildFadeTable
 43d6a0 43d70d   109   5 loadLightTable
 43d710 43d75b    75   1 saveLightTable
@@ -627,14 +717,18 @@
 43d7b0 43d800    80   1 buildColorMap
 43d800 43d9b5   437   2 loadColorMap
 43d9c0 43da97   215   2 resizeWindow
+
+# 43daa0 timer
 43daa0 43daa9     9   1 startTimer
 43dab0 43dab9     9   2 stopTimer
 43dac0 43dae8    40  37 readTimer
 43daf0 43dafd    13  16 clearKeyBuffer
-43db00 43db22    34  18 waitKeyPress
+43db00 43db22    34  18 readKey
 43db30 43db3b    11   7 keyWaiting
 43db40 43db4a    10   1 setPressedKey
 43db50 43db5a    10   1 setScanCode
+
+# 43db60 powerup
 43db60 43db8c    44   1 initPowerUps
 43db90 43dbb5    37   1 freePowerUps
 43dbc0 43dca4   228   1 readPowerUps
@@ -645,6 +739,8 @@
 43dfc0 43e0e4   292   8 processPowerup
 43e0f0 43e136    70   2 resetWeapons
 43e140 43e212   210   1 dropPowerUp
+
+# 43e220 object
 43e220 43e221     1   1 initObjects
 43e230 43e231     1   1 freeObjects
 43e240 43e24d    13   1 resetObjects
@@ -656,18 +752,24 @@
 43e630 43e7a5   373   1 renderShadow
 43e7b0 43ea7d   717   0 drawShadow
 43ea80 43ec55   469   2 addShadow
+
+# 43ec60 net
 43ec60 43ec61     1   1 initNet
 43ec70 43ec71     1   1 freeNet
-43ec80 43ec81     1   1 processNet
+43ec80 43ec81     1   1 sendShot
 43ec90 43ec91     1   1 sendPowerUpTaken
-43eca0 43eca1     1   1 endOfSendPowerUpTaken
+43eca0 43eca1     1   1 sendExplosion
 43ecb0 43ecb1     1   1 sendEnemyHealth
-43ecc0 43ecc1     1   1 endOfSendEnemyHealth
+43ecc0 43ecc1     1   1 drawPlayerBlips
 43ecd0 43ecd1     1   2 countSuicide
+
+# 43ece0 input
 43ece0 43ed3c    92  50 waitNoKey
 43ed40 43ee05   197   0 userInputDialog
 43ee10 43eec5   181   1 askUser
-43eed0 43eefb    43  86 askLine
+43eed0 43eefb    43  86 editLine
+
+# 43ef00 mouse
 43ef00 43ef01     1   1 initMouse
 43ef10 43ef11     1   1 freeMouse
 43ef20 43ef21     1   2 readMouse
@@ -675,10 +777,14 @@
 43ef40 43ef4d    13   5 clearMouseButtons
 43ef50 43ef51     1   1 moveMouse
 43ef60 43ef61     1   1 mouseMickeys
+
+# 43ef70 fractal
 43ef70 43ef8e    30   5 fractalNoise
 43ef90 43f410  1152   4 fractalize
 43f410 43f5b9   425   1 smoothGround
 43f5c0 43f7a2   482   1 makeFractalGround
+
+# 43f7a2 library
 43f7a2 43f7a8     6   1 GetOpenFileNameA
 43f7a8 43f7ae     6   1 GetSaveFileNameA
 43f7ae 43f7d1    35   1 sub_43f7ae
@@ -795,7 +901,7 @@
 440b68 440b70     8   - sub_440b68
 440b70 440c1e   174   0 __except_handler3
 440c1e 440c39    27   - __seh_longjmp_unwind@4
-440c39 440c43    10   1 sub_440c39
+440c39 440c43    10   1 _srand
 440c43 440c61    30  66 _rand
 440c61 440c77    22  97 _fscanf
 440c77 440cd2    91  16 _fgets
@@ -818,7 +924,7 @@
 441683 4416ea   103   6 sub_441683
 4416ec 44174a    94   1 _strstr
 44174a 4417a6    92   4 _atof
-4417a8 4417d5    45   2 sub_4417a8
+4417a8 4417d5    45   2 __chkstk
 4417d8 4417fc    36   3 _strncpy
 4417fc 441806    10   0 _asin
 441806 44180d     7   0 _acos
@@ -1026,9 +1132,9 @@
 448e1f 448e7b    92   1 sub_448e1f
 448e7b 448efc   129   1 __mbschr
 448efc 448f02     6   1 RtlUnwind
-448f02 448f34    50  14 sub_448f02
+448f02 448f34    50  14 _mkdir
 448f34 449008   212   1 sub_448f34
-449008 4492d5   717   1 __stat
+449008 4492d5   717   1 _stat
 4492d5 4493f9   292   4 __mbsicmp
 4493f9 449461   104   1 __mbsrchr
 449461 4497c9   872   1 __fullpath

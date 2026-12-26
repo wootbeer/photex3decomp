@@ -49,7 +49,7 @@
 4108b0 openFile # fury3 41af00
 410950 gameMain # fury3 41afc0
 412c10 writePcx # fury3 44ab10
-413a90 drawNavCode # fury3 4091e0
+413a90 drawNavLegend # fury3 4091e0
 41f640 loadSky # fury3 41c100
 420660 readTextureAnim # fury3 41d8f0
 420820 badOp # fury3 41dca0
@@ -122,9 +122,9 @@
 412a70 fileManager
 4138b0 selectModelDialog
 4139d0 selectModel
-4139f0 drawMapTile
+4139f0 drawMapSquare
 413c10 drawTextureMap
-413ea0 lookAround # on the map, with the mouse
+413ea0 pickOnMap # on the map, with the mouse
 4145e0 copyTerrain
 414820 buildCustomPodDialog
 414a00 buildCustomPod
@@ -186,13 +186,13 @@
 424690 saveChangesDialog
 424720 askSaveChanges
 424740 askNewLevel
-424810 playCustomLevels
+424810 writeCustomPods
 424c30 selectPodsDialog
 424d10 selectPods
 424d30 playFury3Dialog
 4251b0 playFury3
 4251f0 newLevelDialog
-4253e0 newGame
+4253e0 newLevel
 4255b0 quickHelpDialog
 425660 warningDialog
 425710 aboutTerminalRealityDialog
@@ -204,10 +204,10 @@
 438760 writeGround
 43bd50 writeLevel
 43bfe0 saveLevel
-43db00 waitKeyPress
+43db00 readKey
 43ed40 userInputDialog
 43ee10 askUser
-43eed0 askLine
+43eed0 editLine
 43ef70 fractalNoise
 43ef90 fractalize
 43f410 smoothGround
@@ -217,7 +217,7 @@
 412dc0 readIni # Fury3's has other settings
 413320 writeIniInt
 413370 writeIni
-425e00 updateMenus # what can be chosen now
+425e00 updateMenu # what can be chosen now
 429240 podHasFile
 429740 nextPodFile # of a folder and an extension
 43e140 dropPowerUp
@@ -415,7 +415,7 @@
 448a5f ___crtsetenv
 448d29 _realloc
 448e7b __mbschr
-449008 __stat
+449008 _stat
 4492d5 __mbsicmp
 4493f9 __mbsrchr
 449461 __fullpath
@@ -532,7 +532,7 @@
 427890 saveScores
 427900 checkHighScore
 427a20 askClear
-427a30 loadMapModels
+427a30 drawBlip
 427b20 drawPlanetMap
 427c20 drawPlanet
 427f30 drawMapGround
@@ -601,7 +601,7 @@
 43cf30 drawLetter
 43d150 drawBrightLetter
 43d1e0 drawBrightText
-43d480 writeFogTable
+43d480 saveFogTable
 43daa0 startTimer
 43dab0 stopTimer
 
@@ -1313,12 +1313,12 @@
 50e404 joystickY
 50e3f8 joystickThrottle
 50ea8c joystickButtons
-43eca0 endOfSendPowerUpTaken # fury3 44a590, by its place
+43eca0 sendExplosion
 43ef60 mouseMickeys # fury3 408c40, by its place
-43ecc0 endOfSendEnemyHealth # fury3 44a5d0, by its place
+43ecc0 drawPlayerBlips
 43ef20 readMouse # fury3 408c00, by its place
 43ef30 drawMouseCross # fury3 408c10, by its place
-43ec80 processNet # fury3 44a530, by its place
+43ec80 sendShot
 5b88e0 cockpitPicture # fury3 5333a0, by the same code
 5c0638 spanCount # fury3 53b70c, by the same code
 5b82a0 cockpitSpans # fury3 532d60, by the same code
@@ -1431,3 +1431,124 @@
 43db50 setScanCode # fury3 446ec0
 495e50 scanCode # fury3 46bd54
 41efd0 emptyTunnelTool # empty; the key T, after tunnelEditor
+
+# Data of the editor alone, by hand
+5922b0 podList
+54a270 listedLevel
+54a2a8 podNameCount
+54a2b0 podNames
+56a2b0 podEntries
+5c1da8 startupModels
+5c1e90 startupPictures
+5c20a0 startupPalettes
+5c20b0 startupTables
+5c20c0 startupFonts
+5c20d0 startupSounds
+5c2154 startupMusic
+5c2158 startupDemos
+5c35f8 logicNames
+5c5b7c menuChoice
+48ef90 inputText
+48efe0 inputQuestion
+44ed00 fractal
+440c39 _srand
+448f02 _mkdir
+52e1f0 textureListCount
+52e250 textureList
+54a298 currentTexture
+5c35f0 bigTexture
+52e200 selectedModel
+53a270 routeMap
+5c35d0 currentEnemyType
+5c35e4 toolCommand
+5c35e8 toolMenu
+5b8090 menu
+50e950 missionTitle
+5b7910 fury3Directory
+5c36a8 fireSpreadNames
+5c36b8 enemyTemplateNames
+5c36d0 obstacleNames
+5c35d4 previewPitch
+5c35d8 previewHeading
+5c35dc newEnemyHealth
+5c35ec editView
+54a29c editOffset
+5c8cfc mouseQueueEnd
+5c8d00 mouseQueueStart
+5c5b80 closeLevel
+5c35e0 outlineColor
+5c374c obstacleKeys
+523600 openFileName
+5c3750 newPowerUpKind
+48ed10 mouseQueue
+5c6738 shipFlies
+5c8a58 powerUpNames
+52e230 blockHeights
+53a250 blockTextures
+5c16f8 weaponNames
+424de0 playSpecialLevels
+424ff0 playCustomLevels
+425070 playOriginalLevels
+5238d0 saveFileName
+523720 dataDirectory
+5c5b84 idleLimit
+5c5b88 idleTime
+4270e0 checkColorWarning
+43f7a2 GetOpenFileNameA
+43f7a8 GetSaveFileNameA
+4417a8 __chkstk
+44a718 chosenFileName
+5c0f00 frameBitmap
+5c0f04 oldBitmap
+44a118 saveDirectory
+5b8094 winGCreateBitmap
+5b7e54 winGCreateDC
+44a000 windowHeight
+5bd8e0 modelResponse
+5c06f0 logicalPalette
+5c0af4 systemPaletteSaved
+5b8098 palette
+5b7a14 winGSetDIBColorTable
+5b7a10 winGRecommendDIBFormat
+5c06c4 winG
+5b8088 icon
+5b7f60 busyCursor
+5b7f80 startDirectory
+5b7e60 commandFile
+5c0f08 soundThreadId
+5c0f0c soundThreadHandle
+5c68e4 virtualMemory
+44a00c process
+5c06c8 className
+5b7a18 appActive
+5b7e50 hadMusic
+5b808c savedSoundFlag
+5b7f64 savedMusicFlag
+5c76a8 smallFont
+5c755c atTunnel
+5c7410 developerStep
+5c5948 emptyModel
+5c12f0 enemySpreadHeading
+5c12d8 enemySpreadPitch
+505738 instrumentsUsed
+522f00 levelPlanets
+523220 levelStages
+50e3c0 modName
+5c6944 modVoices
+5c5838 modelCommands
+5c6874 netFlag
+50dfb4 orderStart
+505f1c patternCount
+50dfb0 patternsOffset
+4a1c70 ramps
+5c67a8 showModFlag
+505720 songTitle
+4f5bd4 soundBuffer
+5c12d0 spawnType
+523c74 tunnelNumber
+5c6864 fdivA
+5c6868 fdivScale
+5c686c fdivB
+5c5980 planetNames
+5c0af8 systemPalette
+5c8c98 playerNumber

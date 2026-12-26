@@ -14,9 +14,18 @@ Reality's:
 
 The compiler
 ------------
-**Microsoft Visual C++ 2.2**, as for Fury3: the linker's version is 2.55 in both. From Fury3's
-source, not changed, 331 functions come out the same, 328 with all addresses (443 with the symbols' numbers moved,
-`docs/FURY3.md`).
+**Microsoft Visual C++ 2.2**, `/O2`, as for Fury3 ([FURY3.md](FURY3.md) has its rules): the linker's version is 2.55 in both.
+`python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
+name, and compares with FURYEDIT.EXE:
+
+- Without fillers, of the 852 functions of the source **429** have the same code (92,364 bytes), 426 with all addresses. From Fury3's
+  source alone it was 331, 328 with all addresses.
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **500**
+  (118,024 bytes), 498 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+  don't know.
+- Of the 658 functions in C that the program has, 578 are the same with all addresses at one start number or more. The other 80
+  differ in registers and order only, or their wording isn't found: see the end.
+
 Two things make it easier than FURY3.EXE:
 
 - It is not linked incrementally: no table of jumps, and hardly any free room between functions.
@@ -24,15 +33,96 @@ Two things make it easier than FURY3.EXE:
 
 What it is made of
 ------------------
-Fury3's engine with an editor around it. Of its 671 functions before the run-time library (43f7a2):
+Fury3's engine with an editor around it, 51 object files before the run-time library (43f7a2): `decomp/furyedit/objects.txt` has
+where each begins, and whether that is proven. The order is another than in Fury3. Proven borders are those where the variables
+show one: each file's variables with a value and its strings stand together in .data, those without one together in .bss, in the
+reverse order of the files. Three files are only the editor's: `filemgr.c`, `editor.c` and `fractal.c`.
 
-- 496 pair with one of Fury3, 430 of them with the same number of instructions: `decomp/furyedit/pairs.txt`, made by
-  `python decomp/tools/pair.py`.
-- 175 have no pair. Most are the editor's own; some are engine functions that changed or that the pairing could not tell
-  apart, and the texture mappers in assembly.
+`src/furyedit` has these three, and a copy of a Fury3 file where at least one function of it differs. A first comment in each says
+what is different. Of the 681 functions 21 are assembler, and two are the parts of an
+exception filter in `initApplication`. The others:
 
-`decomp/furyedit/symbols.txt` has the names. Those of the editor's own functions are ours, from its menus, dialogs and
-messages: `python decomp/tools/photex.py furyedit res` prints the menus and dialogs with their command numbers.
+| File | Same | Changed | Own | The changed ones |
+|---|---|---|---|---|
+| joystick | all | | | assembler, every byte the same |
+| texmap | all | | | assembler, every byte the same |
+| model | 2/3 | 3/3 | 2/2 | `loadModel`, `freeModel`, `loadPartialModel` |
+| cockpit | 5/5 |  |  |  |
+| window | 16/18 | 5/7 |  | `openSoundOrFilm`, `showSplash`, `windowProc`, `freeDisplay`, `textMode`, `initApplication`, `closeSplash` |
+| video | 3/4 |  |  |  |
+| enemy | 64/70 | 1/2 |  | `modelCorner`, `logicFactory` |
+| movie | 3/3 | 2/2 |  | `playFilm`, `filmMenu` |
+| joyapi | 2/3 |  |  |  |
+| view | 3/3 | 0/1 |  | `setCockpitView` |
+| weapon | 10/12 |  |  |  |
+| main | 3/3 | 2/2 | 1/1 | `gameMain`, `endProgram` |
+| filemgr |  |  | 15/15 |  |
+| pcx | 2/2 |  |  |  |
+| ini | 3/3 | 1/1 |  | `readIni` |
+| editor |  |  | 48/62 |  |
+| sky | 10/12 |  |  |  |
+| textanim | 3/3 |  |  |  |
+| render3d | 46/48 | 1/1 |  | `drawModel` |
+| title | 6/6 | 4/5 |  | `showLoadingLevel`, `showIntro`, `benchmark`, `fadePicture`, `lowMemoryNoMusic` |
+| tunnelnav | 0/1 |  |  |  |
+| shadow | 3/3 |  |  |  |
+| menu | 18/18 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `windowCommand`, `drawTitle`, `playMenuMusic`, `playNextDemo`, `playMenu` |
+| game | 8/8 | 1/1 |  | `drawMessage` |
+| navtarg | 8/15 | 1/1 |  | `drawSatelliteMap` |
+| initpow | 1/1 |  |  |  |
+| pod | 3/4 | 1/1 | 2/2 | `mountPods` |
+| keyframe | 0/3 |  |  |  |
+| mod | 9/12 |  |  |  |
+| texture | 5/7 |  |  |  |
+| state | 3/3 |  |  |  |
+| cockmdl | 2/2 |  |  |  |
+| ship | 13/14 |  |  |  |
+| sound | 15/17 |  |  |  |
+| matrix | 14/15 |  |  |  |
+| path | 1/1 |  |  |  |
+| sfx | 5/7 |  |  |  |
+| tunnel | 53/59 | 1/1 |  | `loadTunnelTextures` |
+| control | 0/1 | 0/1 |  | `moveShip` |
+| clip | 14/14 |  |  |  |
+| ground | 20/24 | 0/1 | 1/1 | `drawGroundSquare` |
+| nav | 4/4 |  |  |  |
+| level | 8/8 |  |  |  |
+| font | 22/27 | 6/6 |  | `drawText`, `drawLetter`, `drawBrightLetter`, `loadFogTable`, `saveFogTable`, `loadLightTable` |
+| timer | 8/8 |  |  |  |
+| powerup | 10/10 |  |  |  |
+| object | 10/11 |  |  |  |
+| net | 8/8 |  |  |  |
+| input | 1/1 | 1/1 | 2/2 | `editLine` |
+| mouse | 6/6 | 1/1 |  | `clearMouseButtons` |
+| fractal |  |  | 2/4 |  |
+| **all** | 453/510 | 39/46 | 86/102 | and 21 in assembler |
+
+"Same" is Fury3's source without a change; for those that don't come out the same (50 of the 57 don't in Fury3 either) it is an
+assumption, from the same calls, strings and numbers. Seven do in Fury3 and not here, so they may be worded otherwise in the
+editor: `resetEnemy`, `drawSomeStars`, `drawPlanetMap`, `drawCompassArrow`, `loadMod`, `translateMixTable`, `renderShadow`. "Changed" is a function of Fury3 that the editor has otherwise. The numbers
+are: come out the same with all addresses at one or more of 256 start numbers (docs/FURY3.md) / all.
+
+`/O2` has every function apart for the linker, which leaves out those that nothing calls. So a function of Fury3 that is not in
+the editor may have been in its source all the same, and the copies keep them (joystick set-up, demos, network).
+
+`decomp/furyedit/symbols.txt` has the names, `decomp/names.txt` the reasons. Those of the editor's own functions are ours, from
+its menus, dialogs and messages: `python decomp/tools/photex.py furyedit res` prints the menus and dialogs with their command
+numbers. `decomp/furyedit/pairs.txt`, made by `pair.py` before there was source, has the same function in Fury3 and here by the look
+of the code; where it differs from symbols.txt it is wrong (its `newGame` at 4253e0 is `newLevel`).
+
+What the editor changed in Fury3's files
+----------------------------------------
+- The small letters are 6 wide and 7 high (Fury3: 8 high), so everything that writes lines is changed: `font.c`, `title.c`,
+  `game.c`, `navtarg.c`, the dialogs.
+- The camera can stand away from the ship (`view.c`, `editOffset`), the ground can be drawn with the edges of its squares
+  (`ground.c`), and a mouse click is put in a queue of 32 (`window.c`, `mouse.c`).
+- Every model that is read or freed is written into MODEL.MR (`model.c`). `modelCorner` looks if the corner is there.
+- It has its own list of pods, makes the directories that it writes to, and can go through the files of the pods by directory and
+  extension (`pod.c`).
+- It shows no films (`movie.c`), and at the end it removes POD.INI and MISSION.INI (`window.c`).
+- `moveShip` has keys of the makers: L and S read and write the ship's place in MRGL.MOD, Z turns the developer's keys on and off.
+- `loadTunnelTextures`, in Fury3 a tunnel made by chance, makes one of 90 sections with one texture.
+- The game itself can still be played in it, up to the menus of Fury3.
 
 The editor
 ----------
@@ -124,3 +214,11 @@ Other lists
   Laser, Red Laser, Blue Laser, Bullet, Purple Ball for Mine, Blue Fire Ball for Artic, Gold Ball for Canyon, Atom Weapon
   for Asteroid, Purple Ring, Boss W6, Boss W7, Boss W8, Enemy Missile, Dead-On Missile, Viper, Bion Fury Missile, F3,
   Turbo Thrust.
+
+What is open
+------------
+Sixteen of the editor's own functions are right at no start number: `pickOnMap` (the registers of its frame), `tunnelSegmentEditor`,
+`textureGround`, `makeCityBlock`, `enemyEditor`, `editEnemies`, `editPowerUps`, `texturePlacementEditor`, `buildCustomPod`,
+`buildCustomPodDialog`, `createLevelFiles`, `createTunnelShape`, `drawCurrentTexture`, `drawEnemyPreview`, `smoothGround`,
+`makeFractalGround`: all but the first by less than a tenth of the instructions, in registers and order.
+Of the changed ones: `setCockpitView`, `windowProc`, `initApplication`, `benchmark`, `logicFactory`, `moveShip`, `drawGroundSquare`.

@@ -36,7 +36,7 @@ OPTIONS = {'fury3': '/O2', 'furyedit': '/O2', 'hellbender': '/Ox /Ow /Ob2 /Gy /G
 FILLER = re.compile(rb'(?:[\x90\xcc]|\x8b\xff|\x8d\x49\x00|\x8d\x64\x24\x00|\x8d\xa4\x24\0{4}|\x8d\x9b\0{4}|\x05\0{4})*')
 # Where the source is; a file in a later folder is taken before one in an earlier folder
 # Fury3 and its editor have a file of their own for everything; Hellbender's source still leans on both games
-FOLDERS = {'fury3': ('fury3',), 'furyedit': ('fury3',), 'hellbender': ('tv', 'fury3', 'hellbender')}
+FOLDERS = {'fury3': ('fury3',), 'furyedit': ('fury3', 'furyedit'), 'hellbender': ('tv', 'fury3', 'hellbender')}
 # Fury3 has no network game, Hellbender has the one of Terminal Velocity
 NOT_TAKEN = {'hellbender': ('fury3/net.c',)}
 

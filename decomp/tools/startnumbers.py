@@ -75,13 +75,17 @@ def main():
     args = [a for a in sys.argv[1:] if a != '-v']
     photex.game = args.pop(0) if args and args[0] in ('fury3', 'furyedit') else 'fury3'
     program, path = matchwin.Program(), photex.here('numbers.txt')
-    files = args or [os.path.basename(f) for f in sorted(glob.glob(os.path.join(photex.ROOT, 'src', 'fury3', '*.c')))]
+    where = {}                          # a file that a later folder has too is taken from there, as in matchwin.py
+    for folder in matchwin.FOLDERS[photex.game]:
+        for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.c')):
+            where[os.path.basename(f)] = f
+    files = [os.path.basename(f) for f in args] or sorted(where)
     lines = {}
     if args and os.path.exists(path):
         with open(path) as f:
             lines = {line.split()[0]: line.rstrip('\n') for line in f if line[0] != '#'}
     for file in files:
-        found, name = scan(program, os.path.join(photex.ROOT, 'src', 'fury3', os.path.basename(file))), file[:-2]
+        found, name = scan(program, where[file]), file[:-2]
         count = [sum(k in numbers for numbers in found.values()) for k in range(TURN)]
         best = max(count)
         at = [k for k in range(TURN) if count[k] == best]
