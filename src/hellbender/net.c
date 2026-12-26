@@ -494,8 +494,10 @@ void sendQuake(int n, int box, int x, int y, int z)
     sendToAll(&p);
 }
 
-/* Terminal Velocity moves the others here between two packets. Here it is empty, but the program calls it */
-void movePlayers(void)
+/* Terminal Velocity moves the others here between two packets. Here it is empty, but the program
+   calls it. A guess: with a parameter in the old style, which the call leaves out, the compiler calls it too */
+void movePlayers(n)
+int n;
 {
 }
 
