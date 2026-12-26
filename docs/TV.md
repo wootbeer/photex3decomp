@@ -130,14 +130,16 @@ does nothing, an address in an `int`, a variable that serves for several things)
 helped was not more tries but other shapes: variables in the inner block, an address written out instead of a pointer, a variable of its
 own for what is worked out (`oddX`, `fromRight`, `red` and `green`), and the wording that Fury3's source has.
 
-What is still open
-------------------
-One function, `testSamples` (`menu`). It does the same as the game's, and 77 bytes differ. In the loop that waits for a key our code
-keeps the 0 in `ebx`, the game's doesn't: 5 instructions with the best wording, 8 with the one in src. The compiler makes a
-variable of every constant in a loop and gives it a register if one is left and worth it, so in the original something else must have
-been in the way. A variable that lives through the loop does that (`while (any == none)`, 3 instructions), but its own instructions
-are too many then. Other options for the file, other orders, all ways for the eight variables to share, blocks and loops around
-the parts, and other contents of the compiler's memory make no difference.
+The last one
+------------
+`testSamples` (`menu`) was the last, after some 55,000 wordings, and the wording was never the trouble. The game's loop has the constants 0
+written out where our code kept a 0 in `ebx`. Tracing the compiler itself (gdb on WCC386.EXE, stopped where it hands out the registers) showed
+why: a constant of an inner loop whose value is already in a register for the outer loop counts as worth any price, so it takes whatever
+register is free, and `ebx` was free. So in the original something in that loop had to change `ebx`: `clearKeyBuffer`, the only call in it. It
+is in assembler, and saves `esi` and `edi` but not `ebx`, just as `readKey` and the others with `#pragma aux (clobbers)` do. With that line
+in `menu.c` it matches with many wordings. `sound.c` didn't have the line (its `songMenu` needs that), nor does it use any other of those functions.
+
+What it teaches: when a register is free in our code and not in the game's, look first at what the called functions are said to change.
 
 Object files
 ------------

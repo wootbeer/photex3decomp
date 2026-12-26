@@ -1,4 +1,8 @@
 #include "game.h"
+
+/* In assembler too, and it changes ebx as those in matrix.h do. sound.c did not know that: its songMenu keeps nothing else in ebx
+   and only comes out right without this line */
+#pragma aux (clobbers) clearKeyBuffer;
 int unusedMenu[11];
 /* declared by address */
 extern VOICE voices[12];
@@ -1114,7 +1118,7 @@ again:
 void testSamples(void)
 {
     char s[80], *letters;
-    int x, i, y, key, n, any, j;
+    int n, y, i, key, x;
 
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
     clearFrame();
@@ -1155,11 +1159,11 @@ void testSamples(void)
             voices[4].size = instruments[n].size;
             do {
                 clearKeyBuffer();
-                any = 0;
-                for (j = 0; j < 128; j++)
-                    if (keys[j])
-                        any = 1;
-            } while (!any);
+                n = 0;                      /* n: a key is down */
+                for (i = 0; i < 128; i++)
+                    if (keys[i])
+                        n = 1;
+            } while (!n);
             stopMusic();
         }
     } while (key != 27);
