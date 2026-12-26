@@ -74,7 +74,7 @@ void findJoystickCalls(void)
     rcenter = (rudderLow + rudderHigh) / 2;
     joystickDead = (xcenter + ycenter) / 4;
     rudderDead = rcenter / 2;
-    joystickButtonCount = caps.buttonCount;
+    joystickButtonCount = caps.maxButtons;
     if (joystickButtonCount > 8)
         joystickButtonCount = 8;
 }

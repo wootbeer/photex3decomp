@@ -58,7 +58,7 @@ void readCourse(char *name)
             }
         }
         fclose(f);
-        courseCount = i;
+        courseCount = n;
     }
 }
 
