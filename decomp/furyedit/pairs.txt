@@ -97,8 +97,6 @@
 410520 40b390  122  123 logicTargetPitch
 410700 40b510  133  133 turnGunTo
 410930 40b6d0  524  526 enemyGunShoots
-4114f0 40c050  160  161 logicCoreBoss
-411760 40c240  142  142 logicCityBoss
 411990 40c400  160  161 logicStaticFiring
 411c00 40c600  176  177 logicTunnelAttack
 411ee0 40c850   34   34 logicTakeoff
@@ -110,7 +108,6 @@
 4129a0 40cfe0   47   47 logicBob
 412a50 40d070  131  131 logicAlienBoss
 412c50 40d200  106  105 logicLavaMan
-412df0 40d350   44   44 logicCanyonBoss
 412ec0 40d3f0   22   22 logicArcticBoss
 412f10 40d430   84   84 logicHelicopter
 4130a0 40d570  179  179 setEnemyMatrix
@@ -448,8 +445,6 @@
 43b350 436c20  225  225 addTunnel
 43b720 436f30  237  238 moveFreely
 43c0a0 437320  314  359 processPlayerShip
-43c780 437960  108  108 clipRight
-43c8f0 437a90  108  108 clipLeft
 43ca60 437bc0  108  108 clipBottom
 43cbd0 437cf0  108  108 clipTop
 43cd40 437e20   84   84 clipFaceRight
