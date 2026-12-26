@@ -1765,8 +1765,12 @@ void logicBackAndRam(ENEMY *e, ENEMYTYPE *t)
         mode = TO;
         if (t->retreatDistance << 16 > e->preyDistance)
             e->state = RETREAT;
-        else if (e->at.y < heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius + 16)
-            e->state = RETREAT;
+        else {
+            int least = heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius + 16;
+
+            if (e->at.y < least)
+                e->state = RETREAT;
+        }
         break;
     case RETREAT:
         mode = AWAY;
