@@ -592,7 +592,7 @@ void openDisplayDib(void)
 }
 
 /* Opens the window. Returns 0 if the program is running already or cannot run here */
-int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
+int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
 {
     WNDCLASS wc;
     MEMORYSTATUS memory;
@@ -600,7 +600,7 @@ int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
     DWORD version;
     HDC dc;
     int hasPalette, colors;
-    char first;
+    char *screen;
 
     other = FindWindow(className, 0);
     if (other) {
@@ -682,7 +682,7 @@ int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
     if (windowsVersion >= 0x400) {
         directScreen = 1;
         __try {
-            first = *(char *)SCREEN;
+            screen = SCREEN;
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             directScreen = 0;
         }
@@ -726,7 +726,7 @@ int WINAPI WinMain(HINSTANCE self, HINSTANCE previous, char *command, int show)
         if (command[i] != '"')
             commandFile[n++] = command[i];
     commandFile[n] = 0;
-    if (!AppInit(self, previous, command, show)) {
+    if (!AppInit(self, previous, show, command)) {
         SetCurrentDirectory(startDirectory);
         DestroyWindow(window);
         return 0;

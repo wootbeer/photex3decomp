@@ -174,6 +174,7 @@
 25f10 40b160 pulseSphereBoss
 26000 40b230 logicRuin
 26030 40b260 logicTargetHeading
+26ac0 40c240 cityBoss
 27070 40c850 logicTakeoff
 270e0 40c8d0 logicAsteroid
 27470 40cc70 logicFactoryNome
@@ -182,6 +183,7 @@
 27980 40cfe0 logicBob
 27a20 40d070 logicAlienBoss
 27bc0 40d200 logicLavaMan
+27d10 40d350 canyonBoss
 27da0 40d3f0 logicArcticBoss
 27df0 40d430 logicHelicopter
 27f30 40d570 setEnemyMatrix
@@ -205,6 +207,7 @@
 294d0 430e00 findSample
 296f0 431030 initSFX
 29700 431060 killSFX
+29730 4310a0 playSFX
 29800 4311c0 freeSample
 29830 4311f0 playSFXPan
 29da0 427a30 drawBlip
@@ -302,6 +305,8 @@
 39d30 436530 swapNumbers
 3a710 436ad0 drawMouthBarrier
 3a830 436c20 addTunnel
+3ab90 437960 rightClip
+3ac50 437a90 leftClip
 3ad10 437bc0 clipBottom
 3add0 437cf0 clipTop
 3aea0 437e20 clipFaceRight
@@ -370,5 +375,4 @@
 4ee60 43ecb0 sendEnemyHealth
 4fc30 43ecc0 drawPlayerBlips
 4fce0 43ecd0 countSuicide
-502b0 412ba0 writePcxLine
 503a0 412c10 writePcx

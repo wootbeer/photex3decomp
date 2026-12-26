@@ -91,21 +91,22 @@ void killSFX(void)
 /* A sound that comes from nowhere */
 void playSFX(char *name)
 {
-    int n;
+    int n, voice;
 
     if (soundFlag) {
         n = loadSample(name);
         if (n != -1) {
-            voices[11].used = sounds[n].data;
-            voices[11].rate = sounds[n].rate;
-            voices[11].size = sounds[n].size;
-            voices[11].loop = 0;
-            voices[11].at = 0;
-            voices[11].volume = fixMul(63, soundVolume);
-            voices[11].volumes[0] = fixMul(63, soundVolume);
-            voices[11].volumes[1] = fixMul(63, soundVolume);
-            voices[11].volumes[2] = fixMul(63, soundVolume);
-            voices[11].volumes[3] = fixMul(63, soundVolume);
+            voice = 11;
+            voices[voice].used = sounds[n].data;
+            voices[voice].rate = sounds[n].rate;
+            voices[voice].size = sounds[n].size;
+            voices[voice].at = 0;
+            voices[voice].volume = fixMul(63, soundVolume);
+            voices[voice].volumes[0] = fixMul(63, soundVolume);
+            voices[voice].volumes[1] = fixMul(63, soundVolume);
+            voices[voice].volumes[2] = fixMul(63, soundVolume);
+            voices[voice].volumes[3] = fixMul(63, soundVolume);
+            voices[voice].loop = 0;
         }
     }
 }

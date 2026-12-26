@@ -214,7 +214,7 @@ winGCreateDC lpfnWinGCreateDC order of .bss: the six together fit 100,000 times 
 winGCreateBitmap lpfnWinGCreateBitmap order of .bss: the six together fit 100,000 times better than chance
 
 # Second pass, with the 264 settled names as fixed points: 5,730 tries for the 528 others, 26 fit with over 50%; with the places of these
-# others exchanged, three times, none with over 30%. Applied only in src/fury3 and decomp/fury3
+# others exchanged, three times, none with over 30%. Applied in Fury3 and Terminal Velocity
 logicVolcano volcanoLogic second pass, jumps 91%
 logicCanyonBoss canyonBoss second pass, jumps 79%, and coreBoss, cityBoss like it
 logicCoreBoss coreBoss second pass, jumps 69%, and canyonBoss, cityBoss like it

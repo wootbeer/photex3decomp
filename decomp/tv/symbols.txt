@@ -291,8 +291,8 @@ adfd0 cosTable
 25c50 logicGroundDumb
 26030 logicTargetHeading
 26150 logicTargetPitch
-268f0 logicCoreBoss
-26ac0 logicCityBoss
+268f0 coreBoss
+26ac0 cityBoss
 26c60 logicStaticFiring
 26e60 logicTunnelAttack
 27070 logicTakeoff
@@ -303,7 +303,7 @@ adfd0 cosTable
 27980 logicBob
 27a20 logicAlienBoss
 27bc0 logicLavaMan
-27d10 logicCanyonBoss
+27d10 canyonBoss
 27df0 logicHelicopter
 28130 logicForwardDrive
 281b0 logicStalagmite
@@ -810,7 +810,7 @@ adfd0 cosTable
 25f10 pulseSphereBoss
 262d0 turnGunTo
 26420 enemyGunShoots
-277a0 logicVolcano
+277a0 volcanoLogic
 27f30 setEnemyMatrix
 282a0 keepBelowSky
 282d0 keepAboveSky
@@ -952,8 +952,8 @@ adfd0 cosTable
 39c20 findTunnelTexture
 39d30 swapNumbers
 3a710 drawMouthBarrier
-3ab90 clipRight
-3ac50 clipLeft
+3ab90 rightClip
+3ac50 leftClip
 3ad10 clipBottom
 3add0 clipTop
 3aea0 clipFaceRight

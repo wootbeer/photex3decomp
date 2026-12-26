@@ -356,8 +356,8 @@
 26150 262c8   376   1 logicTargetPitch
 262d0 26420   336   4 turnGunTo
 26420 268f0  1232   4 enemyGunShoots
-268f0 26ab7   455   1 logicCoreBoss
-26ac0 26c5a   410   1 logicCityBoss
+268f0 26ab7   455   1 coreBoss
+26ac0 26c5a   410   1 cityBoss
 26c60 26e53   499   8 logicStaticFiring
 26e60 27067   519   1 logicTunnelAttack
 27070 270d8   104   1 logicTakeoff
@@ -365,12 +365,12 @@
 27250 27462   530   1 logicCNome
 27470 276fb   651   1 logicCNomeFactory
 27700 27798   152   1 logicVolcanoBoss
-277a0 2789f   255   - logicVolcano
+277a0 2789f   255   - volcanoLogic
 278a0 27979   217   1 logicMissile
 27980 27a16   150   2 logicBob
 27a20 27bbf   415   1 logicAlienBoss
 27bc0 27d09   329   1 logicLavaMan
-27d10 27d9d   141   1 logicCanyonBoss
+27d10 27d9d   141   1 canyonBoss
 27da0 27de5    69   - logicArcticBoss
 27df0 27f27   311   1 logicHelicopter
 27f30 280a0   368   2 setEnemyMatrix
@@ -634,8 +634,8 @@
 3a830 3ab83   851   3 addTunnel
 
 # 3ab90 clip
-3ab90 3ac4e   190   4 clipRight
-3ac50 3ad0a   186   4 clipLeft
+3ab90 3ac4e   190   4 rightClip
+3ac50 3ad0a   186   4 leftClip
 3ad10 3adce   190   4 clipBottom
 3add0 3ae8b   187   4 clipTop
 3aea0 3afc7   295   1 clipFaceRight

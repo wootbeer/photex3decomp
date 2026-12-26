@@ -199,7 +199,6 @@
 278a0 40aa90 logicMissile
 27980 40ab80 logicBob
 27bc0 40adc0 logicLavaMan
-27d10 40aef0 logicCanyonBoss
 27da0 40afa0 logicArcticBoss
 27f30 40b1c0 setEnemyMatrix
 280a0 40b480 logicTree
@@ -344,8 +343,6 @@
 39d30 462490 swapNumbers
 3a550 4624c0 writeTunnelList
 3a710 462600 drawMouthBarrier
-3ab90 40ee30 clipRight
-3ac50 40ef80 clipLeft
 3ad10 40f0d0 clipBottom
 3add0 40f220 clipTop
 3aea0 40f370 clipFaceRight

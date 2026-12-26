@@ -84,12 +84,12 @@ ENEMY *liveEnemies[500];
 int levelEnemyCount, liveEnemyCount;
 void logicTargeting(), flyEnemy(), enemyExplosion(), fallEnemy(), logicFlyingDumb(), logicFlying(), aimSecondGun(),
     shootSecondGun(), logicAttackRetreat(), logicGroundDumb(), logicSpinForDrill(), checkEnemyNear(), checkEnemyFlyBy(),
-    pulseSphereBoss(), logicRuin(), logicTargetHeading(), logicTargetPitch(), turnGunTo(), enemyGunShoots(), logicCoreBoss(),
-    logicCityBoss(), logicStaticFiring();
+    pulseSphereBoss(), logicRuin(), logicTargetHeading(), logicTargetPitch(), turnGunTo(), enemyGunShoots(), coreBoss(),
+    cityBoss(), logicStaticFiring();
 struct { char name[16]; int *model; } enemyModels[50];
 int targetsLeft;
 void logicTunnelAttack(), logicTakeoff(), logicAsteroid(), logicCNome(), logicFactoryNome(), logicVolcanoBoss(),
-    logicVolcano(), logicMissile(), logicBob(), logicAlienBoss(), logicLavaMan(), logicCanyonBoss(), logicArcticBoss(),
+    volcanoLogic(), logicMissile(), logicBob(), logicAlienBoss(), logicLavaMan(), canyonBoss(), logicArcticBoss(),
     logicHelicopter(), setEnemyMatrix(), logicTree(), logicCeilingStatic(), logicBobAndAttack(), logicForwardDrive(),
     logicStalagmite(), keepBelowSky(), keepAboveSky(), bobAboveSky(), logicFactory(), logicAnubis(), splitEnemy(),
     dropToLegs(), leavePowerUp(), blowUpEnemy(), throwEnemyPart();
@@ -1417,7 +1417,7 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
         newLaser(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
-void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
+void coreBoss(ENEMY *e, ENEMYTYPE *t)
 {
     float time, d, y, x;
     int period, speed;
@@ -1462,7 +1462,7 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
         e->showComplex = 0;
 }
 
-void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
+void cityBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
     float x, y, z, d, time;
@@ -1783,7 +1783,7 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void logicVolcano(ENEMY *e, ENEMYTYPE *t)
+void volcanoLogic(ENEMY *e, ENEMYTYPE *t)
 {
     int size, r, c, period, s, item, away;
     VEC at, to;
@@ -1926,7 +1926,7 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     logicStaticFiring(e, t);
 }
 
-void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
+void canyonBoss(ENEMY *e, ENEMYTYPE *t)
 {
     if (!e->state)
         e->state = 400;
@@ -2208,10 +2208,10 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 12:
-        logicCoreBoss(e, t);
+        coreBoss(e, t);
         break;
     case 13:
-        logicCityBoss(e, t);
+        cityBoss(e, t);
         checkEnemyNear(e, t);
         break;
     case 14:
@@ -2264,7 +2264,7 @@ void updateEnemy(ENEMY *e)
         logicAlienBoss(e, t);
         break;
     case 28:
-        logicCanyonBoss(e, t);
+        canyonBoss(e, t);
         break;
     case 29:
         logicAttackRetreat(e, t);

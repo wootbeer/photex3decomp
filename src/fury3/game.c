@@ -759,7 +759,7 @@ again:
     keys[1] = 0;
     if (shield > 0 && levelNumber == levelCount && levelCount != 0) {
         missionNumber++;
-        if (missionNumber < missionCount) {
+        if (missionCount > missionNumber) {
             strcpy(missionFile, missionFiles[missionNumber]);
             loadMission(missionFile);
             levelNumber = 0;

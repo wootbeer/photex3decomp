@@ -18,10 +18,10 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
-- Without fillers, of the 892 functions of the source **437** have the same code (95,958 bytes), 434 with all addresses. From Fury3's
+- Without fillers, of the 892 functions of the source **439** have the same code (96,347 bytes), 434 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **531**
-  (137,576 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+  (137,749 bytes), 529 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - With more fillers between the functions of a few files, `decomp/furyedit/between.txt`: **553** (148,923 bytes), all with all addresses. See `python decomp/tools/betweennumbers.py`.
 - Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80

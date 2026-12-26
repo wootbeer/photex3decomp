@@ -229,11 +229,12 @@ void drawMapGround(void)
 /* The enemies, the ship, the tunnels and the power-ups on the satellite's map */
 void drawMapModels(int color)
 {
-    CAMERA at;
-    VEC middle;
-    ENEMY *e;
     ENEMYTYPE *t;
-    int i, x, y, oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
+    ENEMY *e;
+    int n, tunnel, i, x, y;
+    VEC middle;
+    int oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
+    CAMERA at;
 
     if (inTunnel == 1 || ceilingFlag)
         return;
@@ -269,8 +270,8 @@ void drawMapModels(int color)
     eyeZ = ship.at.z;
     eyeY = groundHeight(eyeZ, eyeX) + skyHeight * 2;
     flatModels = 1;
-    for (i = 0; i < enemyCount; i++) {
-        e = &enemies[i];
+    for (n = 0; n < enemyCount; n++) {
+        e = &enemies[n];
         if (e->health <= 0)
             continue;
         at.at.x = e->at.x;
@@ -305,22 +306,22 @@ void drawMapModels(int color)
         }
         faceColor += color;
         faceColor = -faceColor;
-        pushTurnedMatrix(enemies[i].pitch, enemies[i].bank, enemies[i].heading, 0, 0, 0);
-        drawModel(enemyTypes[enemies[i].type].complexModel);
+        pushTurnedMatrix(enemies[n].pitch, enemies[n].bank, enemies[n].heading, 0, 0, 0);
+        drawModel(enemyTypes[enemies[n].type].complexModel);
         popMatrix();
     }
     faceColor = -96 - color;
     at.at.x = ship.at.x;
-    at.at.z = ship.at.z;
     at.at.y = eyeY - 0x100000;
+    at.at.z = ship.at.z;
     setPlace(&at);
     pushTurnedMatrix(0, 0, ship.heading, 0, 0, 0);
     drawModel(shipModel);
     popMatrix();
-    for (i = 0; i < tunnelCount; i++) {
-        at.at.x = tunnelFiles[i].from.x;
-        at.at.y = tunnelFiles[i].from.y;
-        at.at.z = tunnelFiles[i].from.z;
+    for (tunnel = 0; tunnel < tunnelCount; tunnel++) {
+        at.at.x = tunnelFiles[tunnel].from.x;
+        at.at.y = tunnelFiles[tunnel].from.y;
+        at.at.z = tunnelFiles[tunnel].from.z;
         setPlace(&at);
         middle.x = 0;
         middle.y = 0;

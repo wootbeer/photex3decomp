@@ -182,10 +182,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     setPlace(at);
     dx = x - cameraX;
     dz = z - cameraZ;
-    scale[1] = 0x4000;
-    resize(scale);
     x &= 255;
     z &= 255;
+    scale[1] = 0x4000;
+    resize(scale);
     a = groundHeights[(z << 8) + x];
     b = groundHeights[(z << 8) + (x + 1 & 255)];
     c = groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
