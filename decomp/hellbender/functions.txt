@@ -178,6 +178,7 @@
 
 # 40f900 quake
 40f900 40f939    57   1 initQuakes
+40f940 40f96d    45   0 clearQuakes
 40f970 410254  2276   1 readQuakes
 410260 410791  1329   - writeQuakes
 4107a0 41089a   250   1 hitBoxQuake
@@ -208,12 +209,12 @@
 4129b0 412a49   153   - updateSwitch
 412a50 412b6c   284   6 setSwitch
 412b70 412b85    21   1 resetFog
+
+# 412b90 ground
 412b90 412b91     1   1 killGround
 412ba0 412ba1     1   - emptyGround1
 412bb0 412bb1     1   - emptyGround2
 412bc0 412c23    99   5 findGroundColors
-
-# 412c30 ground
 412c30 413569  2361   1 loadGround
 413570 413571     1   - initGround
 413580 41367b   251  46 groundBetween
@@ -277,6 +278,8 @@
 41c4b0 41c4c8    24   - heightBelowPoint
 41c4d0 41c562   146  30 ceilingHeight
 41c570 41c588    24   - heightAbovePoint
+41c590 41c5a4    20   0 squaresApartX
+41c5b0 41c5c4    20   0 squaresApartZ
 41c5d0 41de9d  6349   1 shadeGround
 41dea0 41dfe7   327   - lastFreePoint
 41dff0 41e0a4   180   - keepOutOfGround
@@ -2427,7 +2430,6 @@
 
 # 465e20 textmodel
 465e20 46606e   590   - matrixAngles
-
 466070 4661ff   399   - setPartNormals
 466200 466286   134   - scanFor
 466290 466356   198   - scanForPartial
@@ -3205,9 +3207,9 @@
 491a9a 491aa2     8   1 sub_491a9a
 491ab0 491ab8     8   0 ?OnTake@CUIDialog@@QAEXXZ
 491ac0 491adf    31   0 ??_GCSliderCtrl@@UAEPAXI@Z
-491ae0 491ae1     1   - emptyAngles
 
-# 491af0 steering
+# 491ae0 steering
+491ae0 491ae1     1   - emptyAngles
 491af0 491b5b   107   - angleOfVector
 491b60 491c01   161   - limitTo
 491c10 491c71    97   - normalizeAngle
@@ -7635,8 +7637,6 @@
 4eadae 4eae69   187   1 ?AfxWinTerm@@YGXXZ
 
 # Not reached as code: tables, constants, or assembly still to look at
-# 40f940 40f970    48
-# 41c590 41c5d0    64
 # 43f279 43f283    10
 # 455028 455032    10
 # 47b8c3 47b90d    74

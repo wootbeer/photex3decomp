@@ -755,7 +755,7 @@ int groundCornerLight(int x, int z)
 
 void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
+    int bottom, lights[4], a, b, c, d, flags, gridX, gridZ, top;
 
     x &= 127;
     z &= 127;
@@ -2398,6 +2398,22 @@ int heightAbovePoint(VEC *p)
     return ceilingHeight(p->z, p->x, p->y);
 }
 
+/* How far one square's number is from another's: seven bits with their sign. Nothing calls these two; areNextSquares counts
+   the same way. The names are ours */
+int squaresApartX(char a, char b)
+{
+    char d = a - b << 1 >> 1;
+
+    return d;
+}
+
+int squaresApartZ(char a, char b)
+{
+    char d = a - b << 1 >> 1;
+
+    return d;
+}
+
 /* The light of every corner by the way the ground looks there, and what is in the shadow: for each box a bit for each of
    its eight corners */
 void shadeGround(void)
@@ -2482,6 +2498,7 @@ void shadeGround(void)
 /* The last place on the way from one point to another that is not in the ground, in 32 steps */
 VEC lastFreePoint(VEC *from, VEC *to)
 {
+    int below;
     VEC step, p;
     int i;
 
@@ -2493,7 +2510,8 @@ VEC lastFreePoint(VEC *from, VEC *to)
         p.x += step.x;
         p.y += step.y;
         p.z += step.z;
-        if (p.y < heightBelow(p.z, p.x, p.y)) {
+        below = heightBelow(p.z, p.x, p.y);
+        if (p.y < below) {
             p.x -= step.x;
             p.y -= step.y;
             p.z -= step.z;

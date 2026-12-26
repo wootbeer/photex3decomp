@@ -6319,3 +6319,6 @@
 49a720 emptyTitle3
 49af60 emptyTitle4
 49df50 noCurve
+41c590 squaresApartX
+41c5b0 squaresApartZ
+40f940 clearQuakes
