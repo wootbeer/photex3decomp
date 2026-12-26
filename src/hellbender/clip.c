@@ -46,7 +46,7 @@ __inline int clipMul(int a, int b)
     }
 }
 
-void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
+void rightClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->z - a->x, b->x + a->z - (a->x + b->z));
 
@@ -59,7 +59,7 @@ void clipRight(VERTEX *a, VERTEX *b, VERTEX *to)
     to->sx = -1;
 }
 
-void clipLeft(VERTEX *a, VERTEX *b, VERTEX *to)
+void leftClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->x + a->z, a->x + a->z - b->x - b->z);
 
@@ -122,13 +122,13 @@ void clipFaceRight(void)
             rightCorners++;
             break;
         case 1:
-            clipRight(b, a, &faceClippedRight[rightCorners]);
+            rightClip(b, a, &faceClippedRight[rightCorners]);
             rightCorners++;
             break;
         case 2:
             faceClippedRight[rightCorners] = *a;
             rightCorners++;
-            clipRight(a, b, &faceClippedRight[rightCorners]);
+            rightClip(a, b, &faceClippedRight[rightCorners]);
             rightCorners++;
             break;
         case 3:
@@ -159,13 +159,13 @@ void clipFaceLeft(void)
             leftCorners++;
             break;
         case 1:
-            clipLeft(b, a, &faceClippedLeft[leftCorners]);
+            leftClip(b, a, &faceClippedLeft[leftCorners]);
             leftCorners++;
             break;
         case 2:
             faceClippedLeft[leftCorners] = *a;
             leftCorners++;
-            clipLeft(a, b, &faceClippedLeft[leftCorners]);
+            leftClip(a, b, &faceClippedLeft[leftCorners]);
             leftCorners++;
             break;
         case 3:

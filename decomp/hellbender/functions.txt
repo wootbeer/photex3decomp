@@ -99,8 +99,8 @@
 408d50 408ed1   385   1 logicTargetPitch
 408ee0 4090a8   456   4 turnGunTo
 4090b0 409a43  2451   - enemyGunShoots
-409a50 409c2d   477   1 logicCoreBoss
-409c30 409dda   426   1 logicCityBoss
+409a50 409c2d   477   1 coreBoss
+409c30 409dda   426   1 cityBoss
 409de0 409fc6   486   8 logicStaticFiring
 409fd0 40a22d   605   1 logicTunnelAttack
 40a230 40a2b3   131   1 logicTakeoff
@@ -108,12 +108,12 @@
 40a510 40a6e7   471   1 logicCNome
 40a700 40a8d5   469   1 logicFactoryNome
 40a8e0 40a96a   138   1 logicVolcanoBoss
-40a970 40aa85   277   - logicVolcano
+40a970 40aa85   277   - volcanoLogic
 40aa90 40ab7d   237   1 logicMissile
 40ab80 40ac2f   175   2 logicBob
 40ac30 40adbe   398   1 logicAlienBoss
 40adc0 40aeeb   299   1 logicLavaMan
-40aef0 40af99   169   1 logicCanyonBoss
+40aef0 40af99   169   1 canyonBoss
 40afa0 40afe1    65   - logicArcticBoss
 40aff0 40b1b1   449   1 logicHelicopter
 40b1c0 40b47c   700   2 setEnemyMatrix
@@ -164,8 +164,8 @@
 40edf0 40ee2e    62   - uncodeCheats
 
 # 40ee30 clip
-40ee30 40ef77   327   3 clipRight
-40ef80 40f0c7   327   3 clipLeft
+40ee30 40ef77   327   3 rightClip
+40ef80 40f0c7   327   3 leftClip
 40f0d0 40f217   327   3 clipBottom
 40f220 40f369   329   3 clipTop
 40f370 40f45d   237   1 clipFaceRight
