@@ -1468,7 +1468,7 @@ void tryBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
 /* "SG": stays near the place where it began */
 void logicGuard(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, mode, homeX, homeZ, changed, range;
+    int speed, turn, mode, homeX, homeZ, changed, range, meets;
     double d;
     VEC to;
     float z, x, strength;
@@ -1568,7 +1568,10 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
         aimAhead(e, t);
         shootSecondGun(e, t);
     }
-    if ((e->state == PURSUE || e->state == ATTACK || e->state == GUARD) * (e->preyDistance < 0x40000) * !changed) {
+    meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
+    meets *= e->preyDistance < 0x40000;
+    meets *= !changed;
+    if (meets) {
         damageEnemy(e, t, 0x10000, 1000, to);
         hitPreyNear(&to, 0x80000, 0x8000);
     }
@@ -1589,7 +1592,7 @@ int facesPlace(ENEMY *e, VEC *to);
 void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
-    int homeX, homeZ, range, speed, turn, mode, changed = 0;
+    int homeX, homeZ, range, speed, turn, mode, changed = 0, meets;
     float strength = 1, x, z;
     double d;
 
@@ -1700,7 +1703,10 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
         aimAhead(e, t);
         shootSecondGun(e, t);
     }
-    if ((e->state == PURSUE || e->state == ATTACK || e->state == GUARD) * (e->preyDistance < 0x40000) * !changed) {
+    meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
+    meets *= e->preyDistance < 0x40000;
+    meets *= !changed;
+    if (meets) {
         damageEnemy(e, t, 0x10000, 1000, to);
         hitPreyNear(&to, 0x80000, 0x8000);
     }
