@@ -80,14 +80,12 @@ void readJoystick(void)
 {
     JOYEX now;
     JOYINFO info;
-    int i, x, throttle;
+    int i, x, y, throttle;
 
     if (windowsVersion == 0x350 || !joystickActive)
         return;
     if (usePort) {
-        int y;
-
-        throttle = y = x = 0;
+        x = y = throttle = 0;
         for (i = 0; i < 8; i++) {
             readJoystickPort();
             x += joystickX;
