@@ -38,9 +38,9 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,874 of the 2,376 functions
-have the same code (304,343 bytes), 1,873 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,727 (254,903 bytes), 1,725 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,886 of the 2,376 functions
+have the same code (309,557 bytes), 1,885 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,736 (259,356 bytes), 1,733 with all addresses. The rest is
 written too, but only nearly the same.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
