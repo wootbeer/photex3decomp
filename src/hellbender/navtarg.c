@@ -5,13 +5,16 @@ int *compassModel, *mapShipModel;
 
 int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
 int mapRange = 64; /* squares */
-int powerUpBlipColor = 96, powerUpBlipStep = 1;
-int mapX, mapY, mapWidth, mapHeight;
+/* What is called unused has its place in the program, but nothing uses it */
+int powerUpBlipColor = 96, powerUpBlipStep = 1, unusedBlip = 0, unusedBlipStep = 1;
 
 /* What of the caverns is near: 1 is rock, 2 is open, 3 has an opening to the surface. The ship is in the middle */
-unsigned char cavernSeen[21][21];
-int cavernX, cavernZ, cavernOpen;
+
+int cavernOpen;
 unsigned char cavernMap[128][128], cavernMarks[128][128];
+
+static int mapY, mapX, cavernX, cavernZ, mapWidth, mapHeight;
+static unsigned char cavernSeen[21][21];
 
 void drawBlip(int x, int y, int hollow)
 {
@@ -84,6 +87,51 @@ void drawBlip3D(int x, int y, int z, int hollow)
     }
 }
 
+/* The pilot's name beside the blip, on the big radar */
+void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
+{
+    int right, up;
+
+    if (bigRadar) {
+        x -= ship.at.x;
+        x = x << 6 >> 6;
+        z -= ship.at.z;
+        z = z << 6 >> 6;
+        right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
+        up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
+        right = right / 2048;
+        up = up / 2048;
+        right = right / 4 * radarWidth / 2048;
+        up = -(up / 4 * radarHeight / 2048);
+        right += radarX + radarWidth / 2;
+        up += radarY + radarHeight / 2;
+        if (right >= radarX && right <= radarX + radarWidth && up >= radarY && up <= radarY + radarHeight
+            && up >= viewTop + 3 && up <= viewBottom - 10 && right >= viewLeft + 3 && right <= viewRight - 3)
+            drawText(players[n].name, right + 6, up);
+    }
+}
+
+/* Empty in the program, and nothing calls them; the names are ours */
+void emptyRadar1(void)
+{
+}
+
+void emptyRadar2(void)
+{
+}
+
+void emptyRadar3(void)
+{
+}
+
+void emptyRadar4(void)
+{
+}
+
+void emptyRadar5(int n)
+{
+}
+
 void initMap(void)
 {
     compassModel = loadModel("navtarg.bin");
@@ -138,30 +186,6 @@ void drawInstruments(void)
                 drawNetRadar();
         }
         drawCompassArrow(goalHeading);
-    }
-}
-
-/* The pilot's name beside the blip, on the big radar */
-void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
-{
-    int right, up;
-
-    if (bigRadar) {
-        x -= ship.at.x;
-        x = x << 6 >> 6;
-        z -= ship.at.z;
-        z = z << 6 >> 6;
-        right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
-        up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
-        right = right / 2048;
-        up = up / 2048;
-        right = right / 4 * radarWidth / 2048;
-        up = -(up / 4 * radarHeight / 2048);
-        right += radarX + radarWidth / 2;
-        up += radarY + radarHeight / 2;
-        if (right >= radarX && right <= radarX + radarWidth && up >= radarY && up <= radarY + radarHeight
-            && up >= viewTop + 3 && up <= viewBottom - 10 && right >= viewLeft + 3 && right <= viewRight - 3)
-            drawText(players[n].name, right + 6, up);
     }
 }
 

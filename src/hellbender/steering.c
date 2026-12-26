@@ -47,6 +47,11 @@ int huntOffsetZ[3] = { 0, -1, 1 };
     while ((a) < -PI) \
         (a) += TURN
 
+/* Empty in the program, and nothing calls it; the name is ours */
+void emptyAngles(float x, float y, float z)
+{
+}
+
 __inline float normalAngle(float a)
 {
     NORMALIZE(a);
@@ -330,7 +335,7 @@ int enemySees(ENEMY *e)
     return sees;
 }
 
-void unusedAngles(void)
+void unusedAngles(float angle)
 {
 }
 
@@ -344,20 +349,17 @@ void describeState(int state, char *s)
     case RETREAT:
         strcpy(s, "RETREAT_");
         break;
-    case AVOID:
-        strcpy(s, "_AVOID__");
-        break;
     case PURSUE:
         strcpy(s, "_PURSUE_");
         break;
-    case TAIL:
-        strcpy(s, "__TAIL__");
+    case AVOID:
+        strcpy(s, "_AVOID__");
         break;
     case LEAD:
         strcpy(s, "__LEAD__");
         break;
-    case KAMIKAZE:
-        strcpy(s, "KAMIKAZE");
+    case TAIL:
+        strcpy(s, "__TAIL__");
         break;
     case GUARD:
         strcpy(s, "__GUARD_");
@@ -365,14 +367,17 @@ void describeState(int state, char *s)
     case SEEK:
         strcpy(s, "__SEEK__");
         break;
-    case LEFT:
-        strcpy(s, "__LEFT__");
+    case LOOP:
+        strcpy(s, "__LOOP__");
         break;
     case RIGHT:
         strcpy(s, "__RIGHT_");
         break;
-    case LOOP:
-        strcpy(s, "__LOOP__");
+    case LEFT:
+        strcpy(s, "__LEFT__");
+        break;
+    case KAMIKAZE:
+        strcpy(s, "KAMIKAZE");
         break;
     case FULL:
         strcpy(s, "__FULL__");
@@ -443,12 +448,21 @@ void describeLogic(int logic, char *s)
     }
 }
 
-int noAnswer1(void)
+/* Empty in the program, and nothing calls them; the names are ours */
+void emptyLogic1(ENEMY *e)
+{
+}
+
+void emptyLogic2(ENEMY *e)
+{
+}
+
+int noAnswer1(ENEMY *e, ENEMYTYPE *t)
 {
     return 0;
 }
 
-int noAnswer2(void)
+int noAnswer2(ENEMY *e, ENEMYTYPE *t)
 {
     return 0;
 }
@@ -1351,6 +1365,16 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
         aimAhead(e, t);
         shootSecondGun(e, t);
     }
+}
+
+/* attackRetreat with short distances. Nothing calls it */
+void attackRetreatClose(ENEMY *e, ENEMYTYPE *t)
+{
+    t->rotationSpeed = 0x8000;
+    t->thrustSpeed = 0x100000;
+    t->retreatDistance = 8;
+    t->attackDistance = 48;
+    attackRetreat(e, t);
 }
 
 /* "B&Z": dives at the player and climbs to the sky again */
@@ -2307,7 +2331,7 @@ void logicFloorHunt(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void emptyHunt(void)
+void emptyHunt(ENEMY *e, ENEMYTYPE *t)
 {
 }
 
@@ -2322,14 +2346,4 @@ void turnAndShoot(ENEMY *e, ENEMYTYPE *t)
 
 void logicPathFollow(ENEMY *e, ENEMYTYPE *t)
 {
-}
-
-/* attackRetreat with short distances. Nothing calls it */
-void attackRetreatClose(ENEMY *e, ENEMYTYPE *t)
-{
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x100000;
-    t->retreatDistance = 8;
-    t->attackDistance = 48;
-    attackRetreat(e, t);
 }

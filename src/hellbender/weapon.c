@@ -5,12 +5,10 @@ typedef struct { VEC from, to; int pitch, heading, size, time, begins, end; } BE
 /* A floating mine: once something came near it is awake, and explodes at whoever is near then */
 typedef struct { int used; VEC at; int pitch, heading, distance, owner, power, lifeTime, time, awake; } MINE;
 typedef struct { int time; VEC at; int model; } FLASH;
-/* kind: 0 a shot with a model, 1 a missile with a model, 2 without a model; rate: how fast it shoots */
-typedef struct { int kind; char model[20], code[8]; int speed, power, usable, rate; char sound[20]; } WEAPONTYPE;
 
 /* The weapons the program names */
 enum { SERVO_LASER = 1, DISPERSION_CANNON, RAPID_LASER, ENEMY_MISSILE = 17, DEAD_ON, VIPER, AFTERBURNER = 22, VALKYRIE,
-       CRUISE_MISSILE, CLUSTER_MISSILE, MIRV, GUIDED_MIRV, FLOATING_MINE, SUPER_WEAPON = 30 };
+       CRUISE_MISSILE, CLUSTER_MISSILE, MIRV, GUIDED_MIRV, FLOATING_MINE, CLOAK, SUPER_WEAPON };
 
 extern int debugTextY, speedForward, infoClock, liveEnemyCount;
 extern ENEMY *liveEnemies[];
@@ -91,13 +89,14 @@ WEAPONTYPE weaponTypes[32] = {
     { 1, "mine.bin", "TEX", 3145728, 65536, 0, 1, "missile.wav" },
     { 2, "", "COURSE", 3145728, 65536, 0, 1, "" }
 };
+int unusedWeapons[2] = { 0, 0 };        /* unused, as unusedLight and unusedMissile: they have a place, no use */
 char *partModelNames[6] = { "frag1.bin", "frag2.bin", "frag3.bin", "pipe.bin", "chunk.bin", 0 };
-int cloakEnergy = 0, cannonModel = 0, shotLightCount = 0;
+int cloakEnergy = 0, cannonModel = 0, shotLightCount = 0, unusedLight = 0;
 int nextMirvTarget = 0, otherWing = 0, spreadPlace = 0;
 int spreadHeading[5] = { 0, -1024, 0, 1024, 0 };
 int spreadPitch[5] = { -1024, 0, 0, 0, 1024 };
 int spreadSide[5] = { -1, -1, 0, 1, 1 };
-int lastMissileTarget = 0, missileWing = 0, nextPart = 0;
+int lastMissileTarget = 0, missileWing = 0, unusedMissile = 0, nextPart = 0;
 
 void initWeapons(void)
 {
@@ -1511,7 +1510,7 @@ int tunnelShotLight(int n)
     return light;
 }
 
-int allShotLight(void)
+int allShotLight(VEC *at)
 {
     SHOT *p = shots;
     BLAST *q;
@@ -1630,7 +1629,7 @@ void netFireStraight(BODY *p, int power, int speed, int owner, int kind, int gun
 {
     int d;
 
-    d = fixMul(speed, frameTime);       /* a guess, for the inlining: nothing uses it */
+    d = fixMul(speed, frameTime);       /* the program computes it too, and doesn't use it */
     if (kind != VALKYRIE) {
         p->at.x += p->m[2] / 2;
         p->at.y += p->m[5] / 2;
@@ -1810,7 +1809,7 @@ void fireSpreads(int kind, int speed, int power)
         sendShots(playerNumber, kind, power, guns, otherWing, speed);
 }
 
-void netFireSpreads(BODY *p, int power, int speed, int owner, int kind, int guns)
+void netFireSpreads(BODY *p, int power, int speed, int owner, int kind, int guns, int wing)
 {
     int i, pitch, heading;
 
@@ -2520,7 +2519,7 @@ void fireWeapon(void)
             playSFXPan("buzz.wav", 4, &at);
             weapons[FLOATING_MINE].ammo++;
         } else {
-            playSFXPan("mines-x8.wav", 4, &at);
+            playSFXPan(weaponTypes[FLOATING_MINE].sound, 4, &at);
             if (netGame)
                 sendMine(mine);
         }
@@ -3275,7 +3274,7 @@ void toggleCloak(int on)
         }
     } else {
         invisibleTime = 1;
-        playSFXPan("cloak-b.wav", 4, &at);
+        playSFXPan(weaponTypes[CLOAK].sound, 4, &at);
         displayMessage("Cloaking", 65536);
         if (netGame) {
             infoClock += 0x50000;

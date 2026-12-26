@@ -121,6 +121,20 @@ int takePowerUp(POWERUP *p)
             weapons[19].ammo += 20;
         sayPhrase(19, 0);
         break;
+    case 17:
+        if (shield > 60000) {
+            sayPhrase(78, 0);
+            return 0;
+        }
+        shield += 0x8000;
+        if (shield > 65535) {
+            shield = 65535;
+            sayPhrase(75, 0);
+        } else
+            sayPhrase(74, 0);
+        displayMessage("50% Damage Repair", 65536);
+        playSFX("power-1.wav");
+        break;
     case 7:
         displayMessage("Cloaking Device", 65536);
         break;
@@ -178,20 +192,6 @@ int takePowerUp(POWERUP *p)
             sayPhrase(75, 0);
         } else
             sayPhrase(74, 0);
-        break;
-    case 17:
-        if (shield > 60000) {
-            sayPhrase(78, 0);
-            return 0;
-        }
-        shield += 0x8000;
-        if (shield > 65535) {
-            shield = 65535;
-            sayPhrase(75, 0);
-        } else
-            sayPhrase(74, 0);
-        displayMessage("50% Damage Repair", 65536);
-        playSFX("power-1.wav");
         break;
     case 18:
         if (shield > 60000) {

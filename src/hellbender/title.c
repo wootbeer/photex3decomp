@@ -1,5 +1,8 @@
 #include "game.h"
 char getKey(void);
+
+int pictureShown = 0;
+
 void showPicture(char *name)
 {
     int i;
@@ -65,6 +68,11 @@ void showEpilogue(void)
     clearKeyBuffer();
     while (getTime() < end && !keyWaiting())
         ;
+    clearKeyBuffer();
+}
+
+void showGameOverPicture(void)
+{
     clearKeyBuffer();
 }
 
@@ -163,6 +171,9 @@ void waitSeconds(int seconds)
     endBusy();
 }
 
+/* Not used */
+char *unusedPlanets[9] = { "Morbos", "Eyrie", "Iowah", "Kreash", "Chimera", "Asteroid", "Snow City", "Shiva", 0 };
+
 /* The picture that is shown while a level is loaded, for the height of the screen */
 void loadDataPicture(void)
 {
@@ -223,6 +234,19 @@ void fadeMusic(int from, int to, int time)
 void showIntro(void)
 {
     closeSplash();
+}
+
+/* Empty in the program, and nothing calls them; the names are ours */
+void emptyTitle1(void)
+{
+}
+
+void emptyTitle2(void)
+{
+}
+
+void emptyTitle3(void)
+{
 }
 
 /* The makers' films */
@@ -331,6 +355,11 @@ void fadeInScreen(char *raw, char *act, int time)
     flipFrame();
 }
 
+/* Empty in the program, and nothing calls it; the name is ours */
+void emptyTitle4(void)
+{
+}
+
 void hiJohn(void)
 {
     printf("->Hi, John!<-");
@@ -347,9 +376,4 @@ void lowMemoryNoMusic(void)
         flipFrame();
         getKey();
     }
-}
-
-void showGameOverPicture(void)
-{
-    clearKeyBuffer();
 }

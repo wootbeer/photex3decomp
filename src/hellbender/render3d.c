@@ -33,6 +33,9 @@ int shadesDark[16] = { 0, 0, 32, 64, 96, 128, 144, 160, 176, 192, 208, 224, 240,
 int shadesLight[16] = { 31, 15, 63, 95, 127, 143, 159, 175, 191, 207, 223, 239, 240, 255, 0, 216 };
 int emptyModel[1] = { 0 };
 
+VEC modelAt;
+int modelFog;
+
 void init3d(void)
 {
     initTexture();
@@ -41,6 +44,16 @@ void init3d(void)
 void freeTextures(void)
 {
     killTexture();
+}
+
+/* For the commands of older model files */
+static __inline int *complain(int *p)
+{
+    char s[80];
+
+    sprintf(s, "Old func : %d", *p);
+    fatalError(s);
+    return emptyModel;
 }
 
 int *badOp(int *p)
@@ -385,11 +398,7 @@ int *maskFace(int *p)
 
 int *oldCommand(int *p)
 {
-    char s[80];
-
-    sprintf(s, "Old func : %d", *p);
-    fatalError(s);
-    return emptyModel;
+    return complain(p);
 }
 
 int *maskUV(int *p)
@@ -705,20 +714,12 @@ int *drawDepthFace(int *p)
 
 int *oldFace(int *p)
 {
-    char s[80];
-
-    sprintf(s, "Old func : %d", *p);
-    fatalError(s);
-    return emptyModel;
+    return complain(p);
 }
 
 int *oldPairs(int *p)
 {
-    char s[80];
-
-    sprintf(s, "Old func : %d", *p);
-    fatalError(s);
-    return emptyModel;
+    return complain(p);
 }
 
 int *drawSkyFace(int *p)

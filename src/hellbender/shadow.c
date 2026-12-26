@@ -5,12 +5,14 @@ typedef struct {
     int top, bottom, x, stepX, light, stepLight, u, stepU, v, stepV, depth, stepDepth, fog, stepFog;
 } EDGE;
 
-int lastScanline, edgeCount, firstScanline;
-EDGE edges[16];
 void drawSpan(int y, EDGE *left, EDGE *right);
 
 int polygonCount;
-int depthBias = 0;
+int depthBias = 0x7e000000;
+
+int spansShown, cornerMode, polygonKind3D;
+static EDGE edges[16];
+static int lastScanline, firstScanline, edgeCount;
 
 void addEdge(VERTEX *a, VERTEX *b)
 {

@@ -14,13 +14,18 @@ TEN anglesToMatrix(int, int, int);
 TEN matrixMult(TEN, TEN);
 
 char *mouseKeys[6];
-BODY lastShip;
+
 int shipStepX, shipStepY, shipStepZ, lightsOn;
 int downHeld, rollRightHeld, rollLeftHeld, leftHeld, upHeld, rightHeld, shipFalling;
-char debugText[80];
+extern char debugText[80];
 
+/* What is called unused has its place in the program, but nothing uses it */
 int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, turnHeading = 0, shieldHitTime = -1,
-    quietTime = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1;
+    quietTime = 0, unusedShip = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1;
+
+int superWeaponPieces, energy, fuel, shieldPower, spareEnergy;
+char lastTextureText[80];
+static BODY lastShip;
 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
@@ -739,7 +744,7 @@ void drawShipShadow(void)
         addShadow(&ship.at, 0x20000, shipModel);
 }
 
-void drawShipNow(void)
+void drawShipNow(int unused)
 {
     drawShip();
 }
@@ -801,6 +806,11 @@ int addEnergy(int n)
     if (energy + n > 65536 && energy < 65536)
         sayPhrase(76, 0);
     return addToStore(&energy, n);
+}
+
+/* Empty in the program, and nothing calls it; the name is ours */
+void emptyEnergy(int amount)
+{
 }
 
 /* Weapon energy into the shields; what does not fit goes back */

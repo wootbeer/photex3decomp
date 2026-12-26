@@ -12,10 +12,10 @@ HGLOBAL waveHeaderHandles[BLOCKS], waveBufferHandles[BLOCKS];
 WAVEHDR *waveHeaders[BLOCKS];
 PCMWAVEFORMAT waveFormat;
 char soundBoardName[256], mixBuffer[44100];
+int preferredSoundDevice = 0, soundBoardCount = 0;
 int soundBufferSize = 1024, monoBufferSize = 1024, stereoBufferSize = 3072, waveBlocks = 3, noSoundBoard = 0;
 char *soundInf = ".\\system\\hellbend.inf", *waveBlocksKey = "WaveBlocks", *waveBlockLenKey = "WaveBlockLen",
      *userSection = "User Section";
-int preferredSoundDevice = 0, soundBoardCount = 0;
 int waveOutOpened = 0, soundHeld = 0, soundMissed = 0;
 char soundBoardNames[8][256];
 char *waveBuffers[BLOCKS];
@@ -418,11 +418,11 @@ void restartSound(void)
     openSoundDevice();
 }
 
-void songMenu(void)
+void songMenu(char *name, int x, int y)
 {
 }
 
-void endOfSongMenu(void)
+void endOfSongMenu(char *name)
 {
 }
 

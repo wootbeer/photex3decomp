@@ -4,12 +4,14 @@
 
 extern HWND window;
 
-double timerRate;
 int keysOut = 0, keysIn = 0, lastKey = 0;       /* where the next key is taken from and put into the queue */
 int plainTimer = 0;
-LARGE_INTEGER timerCount, timerFrequency;
+
 int scanCode;
 int keyQueue[20];
+
+static double timerRate;
+static LARGE_INTEGER timerCount, timerFrequency;
 
 void startTimer(void)
 {

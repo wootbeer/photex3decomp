@@ -8,6 +8,8 @@ char goalText[48], previousMusic[20], weaponText[40];
 int goalCount, currentGoal, goalDistance;
 PLACETOGO goals[50];
 
+static int naviCompHeight, naviCompWidth, naviCompY, naviCompX;
+
 void initNav(void)
 {
     jumpPointModel = loadModel("jump-pnt.bin");
@@ -272,63 +274,6 @@ void saveNav(char *name)
     currentGoal = 0;
 }
 
-
-
-/* In a net game a goal may be another player: is he there? A beacon always is */
-int playerIsAlive(void)
-{
-    int alive;
-
-    if (currentGoal != playerNumber && remotes[currentGoal].shield > 0)
-        alive = 1;
-    else
-        alive = goals[currentGoal].kind == 11;
-    return alive;
-}
-
-void nextGoal(void)
-{
-    VEC at;
-    GOAL *p;
-    int i;
-
-    if (goals[currentGoal].kind != 11)
-        goals[currentGoal].done = 1;
-    goals[currentGoal].time = 0;
-    resetSpawner();
-    for (i = 0; i < goalCount; i++) {
-        if (!goals[i].priority && !goals[i].done && goals[i].kind != 7)
-            break;
-        if (!goals[i].done && goals[i].kind == 7) {
-            goals[i].done = 1;
-            startGoalQuakes(i);
-            break;
-        }
-    }
-    stepToNextGoal();
-    if (goals[currentGoal].kind == 5) {
-        p = &goals[currentGoal].goal;
-        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
-            strcpy(previousMusic, currentLevel.files[8]);
-            strcpy(currentLevel.files[8], GOAL_MOD(p));
-            loadMod(GOAL_MOD(p));
-            startMusic();
-        } else
-            previousMusic[0] = 0;
-        at.x = ship.at.x;
-        at.y = ship.at.y;
-        at.z = ship.at.z;
-        playSFXPan("warning.wav", 4, &at);
-        displayMessage("Mission Goal Ahead!", 65536);
-    }
-    if (goals[currentGoal].kind == 3) {
-        if (currentGoal % 2)
-            sayPhrase(87, 0);
-        else
-            sayPhrase(88, 0);
-    }
-}
-
 /* The next goal to do; a sync point holds everything back that is before it */
 void stepToNextGoal(void)
 {
@@ -384,6 +329,61 @@ void stepToNextGoal(void)
     } while (again);
     if (goalCount == n)
         currentGoal = 0;
+}
+
+/* In a net game a goal may be another player: is he there? A beacon always is */
+int playerIsAlive(void)
+{
+    int alive;
+
+    if (currentGoal != playerNumber && remotes[currentGoal].shield > 0)
+        alive = 1;
+    else
+        alive = goals[currentGoal].kind == 11;
+    return alive;
+}
+
+void nextGoal(void)
+{
+    VEC at;
+    GOAL *p;
+    int i;
+
+    if (goals[currentGoal].kind != 11)
+        goals[currentGoal].done = 1;
+    goals[currentGoal].time = 0;
+    resetSpawner();
+    for (i = 0; i < goalCount; i++) {
+        if (!goals[i].priority && !goals[i].done && goals[i].kind != 7)
+            break;
+        if (!goals[i].done && goals[i].kind == 7) {
+            goals[i].done = 1;
+            startGoalQuakes(i);
+            break;
+        }
+    }
+    stepToNextGoal();
+    if (goals[currentGoal].kind == 5) {
+        p = &goals[currentGoal].goal;
+        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
+            strcpy(previousMusic, currentLevel.files[8]);
+            strcpy(currentLevel.files[8], GOAL_MOD(p));
+            loadMod(GOAL_MOD(p));
+            startMusic();
+        } else
+            previousMusic[0] = 0;
+        at.x = ship.at.x;
+        at.y = ship.at.y;
+        at.z = ship.at.z;
+        playSFXPan("warning.wav", 4, &at);
+        displayMessage("Mission Goal Ahead!", 65536);
+    }
+    if (goals[currentGoal].kind == 3) {
+        if (currentGoal % 2)
+            sayPhrase(87, 0);
+        else
+            sayPhrase(88, 0);
+    }
 }
 
 void stepToLastGoal(void)
@@ -639,17 +639,17 @@ void processNav(void)
         p->nearSound[0] = 0;
     }
     switch (p->kind) {
-    case 1:
-        if (away < 40 * 65536 && ship.at.y < 0) {
-            displayMessage("Enter Tunnel", 65536);
+    case 2:
+        if (away < 40 * 65536) {
+            displayMessage("Checkpoint", 65536);
             startGoalQuakes(currentGoal);
             sayFile(p->doneSound);
             nextGoal();
         }
         break;
-    case 2:
-        if (away < 40 * 65536) {
-            displayMessage("Checkpoint", 65536);
+    case 1:
+        if (away < 40 * 65536 && ship.at.y < 0) {
+            displayMessage("Enter Tunnel", 65536);
             startGoalQuakes(currentGoal);
             sayFile(p->doneSound);
             nextGoal();
@@ -718,14 +718,14 @@ void processNav(void)
     case 1:
         sprintf(goalText, "Enter Tunnel");
         break;
+    case 4:
+        sprintf(goalText, "Exit Tunnel");
+        break;
     case 2:
         sprintf(goalText, "Fly to Checkpoint");
         break;
     case 3:
         sprintf(goalText, "Fly to Jump Zone");
-        break;
-    case 4:
-        sprintf(goalText, "Exit Tunnel");
         break;
     case 5:
         break;
@@ -833,7 +833,7 @@ void createJumpPointModel(void)
 }
 
 int naviCompOn, naviCompStep, lettersShown, naviCompClock, beepPhase, runningLight;
-extern int naviCompX, naviCompY, naviCompWidth, naviCompHeight, developerFlag, deadTime, shipFalling;
+extern int developerFlag, deadTime, shipFalling;
 void breakText(char *s, int width, char *to);
 int textWidth(char *s);
 
@@ -1020,7 +1020,7 @@ void sayDoneSound(PLACETOGO *goal)
 }
 
 /* Whether destroying the enemy is what the goal wants. With a list of enemies, any of them that lives will do */
-int isGoalEnemy(ENEMY *e)
+int isGoalEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     GOAL *goal;
     int found, i;

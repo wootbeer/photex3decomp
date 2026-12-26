@@ -41,14 +41,13 @@ void *addMine();
 char macroLine[80];
 int *playerModels[9];
 char planetNames[8][80];
-int lastHeard[8], hitPauses[8], savedHits[8], ownKills, ownDeaths, netLevelNumber, bytesSent, bytesReceived;
+int hitPauses[8], savedHits[8], ownKills, ownDeaths, netLevelNumber, bytesSent, bytesReceived;
 char netLevelPlaying[40], lastMessage[80], typedMessage[56], macros[11][40];
 struct { int distance, isNear; } flyBys[8];
 struct { int id, number; } playerIds[8];
 REMOTE remotes[9];
 PLAYER players[8];
-int chosenShipTime, frameClock, netStarted, netStartTime;
-char lostText[40];
+int chosenShipTime, netStartTime;
 
 int typingMessage = 0, chosenShipAngle = 0, trackedPlayer = 0, infoClock = 0, inNetGame = 0;
 int playerColors[8] = { 223, 48, 80, 31, 127, 140, 175, 156 };
@@ -62,9 +61,16 @@ char *playerModelNames[10] = {
 };
 char *netGameNames[4] = { "Normal", "Dogfight", "Team Dogfight", "Base Defender" };
 int playerNumber = 0, playerCount = 1, listedPlayers = 0, playerAdded = 0;
-int positionClock = 0, showRankingsFlag = 0, smokeClock = 0;
+/* What is called unused has its place in the program, but nothing uses it */
+int unusedNet1 = 0, positionClock = 0, showRankingsFlag = 0, unusedNet2 = 0, smokeClock = 0;
 char waitingSigns[4] = { '\\', '-', '/', '|' };
 int blipColor = 96, blipStep = 1;
+
+char levelFileName[80], netGameName[32], callsign[28];
+int volatile packetFrom, receivedLength, packetBad;
+int playersWanted, ownId, * volatile receivedData;
+static char lostText[40];
+static int netStarted, lastHeard[8], frameClock;
 
 int openNet(void)
 {
@@ -453,7 +459,7 @@ void sendMissileGone(int n)
 void receiveCloak(CLOAKPACKET *p)
 {
     if (p->on)
-        playSFXPan("cloak-b.wav", 4, &p->at);
+        playSFXPan(weaponTypes[29].sound, 4, &p->at);
     else
         playSFXPan("uncloak2.wav", 4, &p->at);
 }
@@ -489,14 +495,9 @@ void sendQuake(int n, int box, int x, int y, int z)
     sendToAll(&p);
 }
 
-/* Terminal Velocity moves the others here between two packets. The loop is a guess: processPacket calls this function,
-   which only leaves a ret, instead of taking it in, so there was more in it than one sees */
+/* Terminal Velocity moves the others here between two packets. Here it is empty, but the program calls it */
 void movePlayers(void)
 {
-    int i;
-
-    for (i = 0; i < playerCount; i++) {
-    }
 }
 
 /* The one who shot this player hears of it */
@@ -687,7 +688,7 @@ void receiveEnemyHealth(ENEMYPACKET *p)
     }
 }
 
-void sendAnswer(void)
+void sendAnswer(NUMBERPACKET *from)
 {
     NUMBERPACKET p;
 
@@ -696,11 +697,11 @@ void sendAnswer(void)
     sendToAll(&p);
 }
 
-void endOfSendAnswer(void)
+void endOfSendAnswer(void *packet)
 {
 }
 
-void emptyNet(void)
+void emptyNet(void *packet)
 {
 }
 
@@ -904,30 +905,8 @@ void checkPlayerFlyBys(void)
                     turn = anglesToMatrix(remotes[i].at[3], remotes[i].at[4], remotes[i].at[5]);
                     front = turn.m[2] * shipMatrix.m[2] + turn.m[5] * shipMatrix.m[5] + turn.m[8] * shipMatrix.m[8];
                     if (front < 0) {
-                        int which = rand() / 8192;
-                        VEC at;
-
-                        at.x = remotes[i].at[0];
-                        at.y = remotes[i].at[1];
-                        at.z = remotes[i].at[2];
-                        switch (which) {
-                        case 0:
-                            playSFXPan("flyby56.wav", 3, &at);
-                            flyBys[i].isNear = 1;
-                            break;
-                        case 1:
-                            playSFXPan("flyby60.wav", 3, &at);
-                            flyBys[i].isNear = 1;
-                            break;
-                        case 2:
-                            playSFXPan("flyby80.wav", 3, &at);
-                            flyBys[i].isNear = 1;
-                            break;
-                        default:
-                            playSFXPan("flyby81.wav", 3, &at);
-                            flyBys[i].isNear = 1;
-                            break;
-                        }
+                        playFlyBy(i);
+                        flyBys[i].isNear = 1;
                     }
                 }
             } else
@@ -1066,7 +1045,7 @@ void processPacket(void)
                 receiveEnemyHealth(packet);
                 break;
             case 11:
-                sendAnswer();
+                sendAnswer(packet);
                 break;
             case 12:
                 break;
@@ -1276,7 +1255,7 @@ void sendMissile(TRAIL *m)
     sendToAll(&p);
 }
 
-void explodeAt(VEC *at)
+void explodeAt(VEC *at, int owner)
 {
     BODY p;
 
@@ -1537,6 +1516,7 @@ int selectPlanet(void)
     int count;
     void *picture;
     int i, width, y, key, chosen = 0;
+    char *title = "Select planet";
     FILE *f;
 
     picture = loadMenuPicture();
@@ -1563,8 +1543,8 @@ int selectPlanet(void)
             memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        width = textWidth("Select planet");
-        drawText("Select planet", (screenWidth - width) / 2, 35);
+        width = textWidth(title);
+        drawText(title, (screenWidth - width) / 2, 35);
         y = 49;
         for (i = 0; i < count; i++) {
             sprintf(s, "%s", planetNames[i]);

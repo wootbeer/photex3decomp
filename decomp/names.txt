@@ -3990,3 +3990,24 @@ hellbender 4ab9e4 SmackColorRemap (probable): number 15; its arguments
 hellbender 4ab9ea SmackBufferNewPalette (probable): number 7; its arguments
 hellbender 4ab9f0 SmackBufferSetPalette (guess): number 9; called before the film's colors, only its answer counts
 hellbender 4ab9fc SmackWait (sure): number 32; film goes on when it gives 0
+hellbender 412ba0 emptyGround1 (guess): empty, in ground.c; nothing calls it and nothing tells its name
+hellbender 412bb0 emptyGround2 (guess): empty, in ground.c; nothing calls it and nothing tells its name
+hellbender 44f6e0 endOfStatus (guess): empty, in cockpit.c; nothing calls it and nothing tells its name
+hellbender 45c880 endOfPodList (guess): empty, in podlist.c; nothing calls it and nothing tells its name
+hellbender 462730 emptyMouth (guess): empty, in tunnel.c; nothing calls it and nothing tells its name
+hellbender 465a60 emptyEnergy (guess): empty, in ship.c; nothing calls it and nothing tells its name
+hellbender 473a20 emptyMemory (guess): empty, in main.c; nothing calls it and nothing tells its name
+hellbender 4749d0 emptyRadar1 (guess): empty, in navtarg.c; nothing calls it and nothing tells its name
+hellbender 4749e0 emptyRadar2 (guess): empty, in navtarg.c; nothing calls it and nothing tells its name
+hellbender 4749f0 emptyRadar3 (guess): empty, in navtarg.c; nothing calls it and nothing tells its name
+hellbender 474a00 emptyRadar4 (guess): empty, in navtarg.c; nothing calls it and nothing tells its name
+hellbender 474a10 emptyRadar5 (guess): empty, in navtarg.c; nothing calls it and nothing tells its name
+hellbender 491ae0 emptyAngles (guess): empty, in steering.c; nothing calls it and nothing tells its name
+hellbender 492f20 emptyLogic1 (guess): empty, in steering.c; nothing calls it and nothing tells its name
+hellbender 492f30 emptyLogic2 (guess): empty, in steering.c; nothing calls it and nothing tells its name
+hellbender 499f50 endOfHeadlight (guess): empty, in headlight.c; nothing calls it and nothing tells its name
+hellbender 49a700 emptyTitle1 (guess): empty, in title.c; nothing calls it and nothing tells its name
+hellbender 49a710 emptyTitle2 (guess): empty, in title.c; nothing calls it and nothing tells its name
+hellbender 49a720 emptyTitle3 (guess): empty, in title.c; nothing calls it and nothing tells its name
+hellbender 49af60 emptyTitle4 (guess): empty, in title.c; nothing calls it and nothing tells its name
+hellbender 49df50 noCurve (guess): empty but for its answer 0, in course.c; nothing calls it and nothing tells its name

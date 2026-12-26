@@ -16,7 +16,7 @@ void logicCavernHunt(ENEMY *e, ENEMYTYPE *t);
 
 COURSE trail;
 int trailFirst, trailNext;
-VEC lastTrailPoint;
+
 static char wayField[21][21];
 
 int trailStarted = 0;
@@ -40,6 +40,8 @@ void aimAt(ENEMY *e, VEC *p);
 void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c);
 void followOnGround(ENEMY *e, ENEMYTYPE *t, COURSE *c);
 void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c);
+
+static VEC lastTrailPoint;
 
 /* Attacks for half a minute, then leaves for the sky */
 void logicAttackAndLeave(ENEMY *e, ENEMYTYPE *t)
@@ -785,23 +787,7 @@ int passedPoint(ENEMY *e, COURSE *c)
     return 0;
 }
 
-/* What the four points of a curve count for how fast it goes, at time t from the second to the third */
-void curveSpeeds(float *a, float *b, float *c, float *d, float t)
-{
-    *a = t * t * -13.5 + t * 18 - 5.5;
-    *b = t * t * 40.5 - t * 45 + 9.0;
-    *c = t * t * -40.5 + t * 36 - 4.5;
-    *d = t * t * 13.5 - t * 9 + 1.0;
-}
-
-/* and for where it is */
-void curvePlaces(float *a, float *b, float *c, float *d, float t)
-{
-    *a = t * t * t * -4.5 + t * t * 9 - t * 5.5 + 1.0;
-    *b = t * t * t * 13.5 - t * t * 22.5 + t * 9;
-    *c = t * t * t * -13.5 + t * t * 18 - t * 4.5;
-    *d = t * t * t * 4.5 - t * t * 4.5 + t;
-}
+void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(float *a, float *b, float *c, float *d, float t);
 
 /* Flies in a curve through four points. Nothing calls it */
 void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
@@ -883,6 +869,24 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     if (step < 0.0 || step >= 1.0)
         fatalError("Curve parameter calculation failed");
     e->curveTime += step;
+}
+
+/* What the four points of a curve count for how fast it goes, at time t from the second to the third */
+void curveSpeeds(float *a, float *b, float *c, float *d, float t)
+{
+    *a = t * t * -13.5 + t * 18 - 5.5;
+    *b = t * t * 40.5 - t * 45 + 9.0;
+    *c = t * t * -40.5 + t * 36 - 4.5;
+    *d = t * t * 13.5 - t * 9 + 1.0;
+}
+
+/* and for where it is */
+void curvePlaces(float *a, float *b, float *c, float *d, float t)
+{
+    *a = t * t * t * -4.5 + t * t * 9 - t * 5.5 + 1.0;
+    *b = t * t * t * 13.5 - t * t * 22.5 + t * 9;
+    *c = t * t * t * -13.5 + t * t * 18 - t * 4.5;
+    *d = t * t * t * 4.5 - t * t * 4.5 + t;
 }
 
 int nearestPoint(ENEMY *e, COURSE *c)
@@ -1053,7 +1057,7 @@ void logicHunt(ENEMY *e, ENEMYTYPE *t)
     logicCavernHunt(e, t);
 }
 
-void killTunnelGuard(void)
+void killTunnelGuard(ENEMY *e, ENEMYTYPE *t)
 {
 }
 

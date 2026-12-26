@@ -54,6 +54,9 @@
         n = -8191;
 
 /* A sample times a volume, halved */
+
+SFXVOICE sfxVoices[32];
+
 __inline int byteTimes(int volume, char sample)
 {
     __asm {
@@ -76,12 +79,12 @@ int modOrder[128], patternCount, instrumentsUsed, patternsOffset, orderStart;
 char modName[20], songTitle[20];
 SAMPLE instruments[31];
 extern int musicStarted;
-int mixedSounds, swapSides = 0, maxMixedSounds = 6;
+int mixedSounds;
 int songLength, modTick;
 
 enum { LOOP_LENGTH, TARGET, SLIDE, END };       /* in VOICE.control */
 
-int musicTempo = 500, mixSpeed = 11025, ticksPerRow = 6, modVoices = 4;
+int musicTempo = 500, mixSpeed = 11025, ticksPerRow = 6, modVoices = 4, swapSides = 0, maxMixedSounds = 6;
 char noteNames[36][4] = {
     "C-1", "C#1", "D-1", "D#1", "E-1", "F-1", "F#1", "G-1", "G#1", "A#1", "A#1", "B-1", "C-2", "C#2", "D-2", "D#2", "E-2",
     "F-2", "F#2", "G-2", "G#2", "A#2", "A#2", "B-2", "C-3", "C#3", "D-3", "D#3", "E-3", "F-3", "F#3", "G-3", "G#3", "A#3",
@@ -122,7 +125,7 @@ short periods[16][36] = {
       228, 216, 203, 192, 181, 171, 161, 152, 144, 136, 128, 121, 114 }
 };
 
-VOICE voices[12];
+VOICE voices[8];
 int songAt, songRow;
 
 /* The note a period stands for */

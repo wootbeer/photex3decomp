@@ -2,10 +2,10 @@
 
 extern int cornersToClip, rightCorners, bottomCorners, leftCorners;
 extern VERTEX faceToClip[];
-VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[64];
+VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedBottom[32];
 
 int clippedCornerCount, cornersToClip, leftCorners, bottomCorners, rightCorners;
-VERTEX clippedFace[32], faceToClip[32];
+VERTEX clippedFace[32], faceToClip[64];
 
 /* A triangle that goes out of view is cut where its edge meets the border */
 __inline int clipDiv(int a, int b)

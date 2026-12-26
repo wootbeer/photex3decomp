@@ -6,6 +6,10 @@ int sViewX[10], sViewY[10], sViewZ[10], sViewA[10], sViewB[10], sViewC[10];
 int pixelShape;                         /* how high a pixel of the screen is for its width */
 int matrixDepth = 0;
 
+static int savedScaleY[10], savedCenterY[10], savedCenterX[10], savedScaleX[10], savedViewC[10], savedViewB[10],
+    savedViewA[10], savedBank[10], savedHeading[10], savedPitch[10], savedEyeZ[10], savedEyeY[10], savedEyeX[10],
+    savedZoom[10];
+
 void initMatrix(void)
 {
     int i;
@@ -141,6 +145,37 @@ void worldToView(int n, VEC *p)
     v->y = b;
     v->z = c;
     v->fog = 0;
+}
+
+/* Puts a corner of the model on the screen, or marks it when it is out of view */
+void projectCorner(int n)
+{
+    int x, z, y, out;
+    VERTEX *v;
+
+    v = &vertices[n];
+
+    z = v->z;
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    if (z > 0) {
+        out = 0;
+        if (x > z)
+            out = 1;
+        if (x < -z)
+            out |= 2;
+        if (y > z)
+            out |= 4;
+        if (y < -z)
+            out |= 8;
+        if (!out) {
+            v->sx = mulDiv(x, scaleX, z) + centerX;
+            v->sy = mulDiv(y, scaleY, z) + centerY;
+        } else
+            v->sx = out | 0x80000000;
+    } else
+        v->sx = 0x80000010;
 }
 
 void projectVertex(int i)
@@ -302,6 +337,13 @@ VEC unitVectorFloat(VEC *p)
     return v;
 }
 
+int lengthOfVector(VEC *v)
+{
+    float x = v->x, y = v->y, z = v->z;
+
+    return sqrt(x * x + y * y + z * z);
+}
+
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
 void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
@@ -366,44 +408,6 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
         fatalError("Matrix unbalance");
 }
 
-/* Puts a corner of the model on the screen, or marks it when it is out of view */
-void projectCorner(int n)
-{
-    int x, z, y, out;
-    VERTEX *v;
-
-    v = &vertices[n];
-
-    z = v->z;
-    x = v->x;
-    y = v->y;
-    z = v->z;
-    if (z > 0) {
-        out = 0;
-        if (x > z)
-            out = 1;
-        if (x < -z)
-            out |= 2;
-        if (y > z)
-            out |= 4;
-        if (y < -z)
-            out |= 8;
-        if (!out) {
-            v->sx = mulDiv(x, scaleX, z) + centerX;
-            v->sy = mulDiv(y, scaleY, z) + centerY;
-        } else
-            v->sx = out | 0x80000000;
-    } else
-        v->sx = 0x80000010;
-}
-
-int lengthOfVector(VEC *v)
-{
-    float x = v->x, y = v->y, z = v->z;
-
-    return sqrt(x * x + y * y + z * z);
-}
-
 void setEye(int x, int y, int z)
 {
     eyeX = x;
@@ -419,8 +423,6 @@ void setCameraTurn(int pitch, int bank, int heading)
     setCameraMatrix(pitch, bank, heading);
 }
 
-int savedScaleY[10], savedCenterY[10], savedCenterX[10], savedScaleX[10], savedViewC[10], savedViewB[10], savedViewA[10],
-    savedBank[10], savedHeading[10], savedPitch[10], savedEyeZ[10], savedEyeY[10], savedEyeX[10], savedZoom[10];
 int windowDepth = 0;
 
 /* A small picture in the picture, with a view of its own, until popWindow3D */

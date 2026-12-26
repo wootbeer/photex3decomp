@@ -21,12 +21,13 @@ void __cdecl SmackToBuffer(SMACK *smack, int left, int top, int pitch, int heigh
 SMACKBUFFER *__cdecl SmackBufferOpen(HWND hwnd, int blit, int width, int height, short zoomWidth, short zoomHeight);
 void __cdecl SmackBufferClose(SMACKBUFFER *buffer);
 
-SMACK *smack = 0;
-SMACKBUFFER *smackBuffer = 0;
-HWND movieParent = 0;
+extern SMACK *smack;
+extern SMACKBUFFER *smackBuffer;
+extern HWND movieParent;
 HWND movieWindow;
 int movieFullScreen;
-int moviePlaying = 0, movieOpen = 0;
+/* What is called unused has its place in the program, but nothing uses it */
+int moviePlaying = 0, movieOpen = 0, unusedMovie = 0;
 
 int openVideo(void)
 {

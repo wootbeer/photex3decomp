@@ -1,27 +1,28 @@
 #include "game.h"
 #include <ctype.h>
 
-
 extern struct { struct { int size, width, height; } head; } frameInfo;
 
 /* Two rows more than the file has: the first and the last once again */
 unsigned char mixedColors[65536], fogTableNear[18][256], fogLightTable[18][256];
 int bigWidths[256];
 unsigned char *bigFontPictures[256];
-void *bigFont;
 void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, int bottom);
 extern unsigned char smallFont[256][48];
 
 /* The game's colors come in ramps. Windows keeps ten colors at each end of the palette for itself, so the ramps
    have to do with 20 colors less */
 struct { int first, last; float room, size; } ramps[11];
-unsigned char paletteMap[256], paletteUnmap[256], mixedCopy[65536];
+unsigned char paletteMap[256], paletteUnmap[256];
 
-int *depthLines[768], *depthBuffer;
-void *depthMemory;
+int *depthLines[768];
+extern int *depthBuffer, plainPalette;
+extern void *bigFont, *depthMemory;
 unsigned char colorTable[32][32][32], *rows[768], lightTable[18 * 256], colorMap[256];
 
-int plainPalette = 1;
+unsigned short wideColors[256];
+unsigned int reciprocals[1024];
+static unsigned char mixedCopy[65536];
 
 void initShadeRamps(void)
 {
@@ -75,6 +76,17 @@ void initShadeRamps(void)
             }
 }
 
+/* These lie behind the small font in the program. */
+void *bigFont = 0;
+int *depthBuffer = 0;
+void *depthMemory = 0;
+int plainPalette = 1, radarSpace = 0;
+/* The palette's ranges of one color each, from dark to bright; not used */
+int unusedColors[11][2] = {
+    { 0, 31 }, { 32, 63 }, { 64, 95 }, { 96, 111 }, { 112, 127 }, { 128, 143 }, { 144, 159 }, { 160, 175 }, { 176, 191 },
+    { 192, 207 }, { 208, 223 }
+};
+
 void translateMixTable(void)
 {
     int i, j;
@@ -106,7 +118,7 @@ void translateFogTable(void)
             fogTableNear[i][j] = paletteMap[fogTableNear[i][j]];
 }
 
-int allocDepthBuffer(void)
+int allocDepthBuffer(int width, int height)
 {
     int ok;
 
@@ -132,9 +144,10 @@ void initGraphics(void)
 
     screenWidth = 0;
     screenHeight = 0;
-    if (!allocDepthBuffer())
+    if (!allocDepthBuffer(320, 200))
         fatalError("No room for frame buffer.  Please run SETUP");
-    setScreenSize(320, 200);
+    if (!setScreenSize(320, 200))
+        fatalError("VRAM hose!");
     initShadeRamps();
     setWindowSize(0, 0, screenWidth, screenHeight);
     loadPalette("vga.act");
@@ -492,7 +505,7 @@ void loadMixTable(char *name)
 }
 
 /* The same with the quick table, for a level with its own palette */
-void makeMixTable(void)
+void makeMixTable(char *name)
 {
     int r, g, b, r1, g1, b1, r2, g2, b2, i, j;
 
@@ -1002,7 +1015,8 @@ void setGameMode(void)
 {
     int width, height, left, top, right, bottom;
 
-    setScreenSize(gamePIXX, gamePIXY);
+    if (!setScreenSize(gamePIXX, gamePIXY))
+        fatalError("FB frag 1");
     setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     stopDrawing();
     if (boomZoom == 0xf000) {
@@ -1030,7 +1044,8 @@ void setMenuMode(void)
 {
     startMenuColors();
     colorBits = 8;
-    setScreenSize(320, 200);
+    if (!setScreenSize(320, 200))
+        fatalError("FB frag 2");
     setWindowSize(0, 0, 319, 199);
     stopDrawing();
     startMenuDrawing();
@@ -1100,22 +1115,6 @@ void drawClippedLine(int x1, int y1, int x2, int y2)
     clipLine2D(x1, y1, x2, y2, viewLeft, viewTop, viewRight, viewBottom);
 }
 
-/* Which edges of the rectangle the point is outside of */
-int edgesPassed(int x, int y, int left, int top, int right, int bottom)
-{
-    int code = 0;
-
-    if (y > bottom)
-        code = 1;
-    if (y < top)
-        code |= 2;
-    if (x > right)
-        code |= 4;
-    if (x < left)
-        code |= 8;
-    return code;
-}
-
 void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, int bottom)
 {
     int dx = x2 - x1, dy = y2 - y1;
@@ -1162,4 +1161,20 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
         fatalError("2d line clipping exceeded max iterations");
     if (seen)
         drawLine(x1, y1, x2, y2);
+}
+
+/* Which edges of the rectangle the point is outside of */
+int edgesPassed(int x, int y, int left, int top, int right, int bottom)
+{
+    int code = 0;
+
+    if (y > bottom)
+        code = 1;
+    if (y < top)
+        code |= 2;
+    if (x > right)
+        code |= 4;
+    if (x < left)
+        code |= 8;
+    return code;
 }

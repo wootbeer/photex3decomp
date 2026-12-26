@@ -1,5 +1,7 @@
 #include "game.h"
 
+static int lastButtons;
+
 void centerText(char *s, int y)
 {
     int x = (screenWidth - textWidth(s)) / 2;
@@ -190,8 +192,6 @@ void joystickCalibrate(void)
     if (p)
         free(p);
 }
-
-int lastButtons;
 
 /* What the joystick's buttons do: each stands for a key */
 void readJoystickButtons(void)

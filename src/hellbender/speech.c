@@ -18,11 +18,15 @@ typedef struct {
 #define PART_GIVEN 0x60000              /* the phrase with the number that was given */
 
 extern int tenSecondsClock, countdown, secondsClock;
-extern int speechLength, speechBusy;
-extern char *hundreds[];
 extern PHRASE phrases[300];
-extern unsigned char speechData[SPEECH_SIZE];
-extern char speechText[];
+
+static unsigned char speechData[SPEECH_SIZE];
+static char speechText[256];
+int tenSecondsClock, countdown, secondsClock;
+int speechLength = 0, speechBusy = 0;
+char *hundreds[] = {
+    "zero.wav", "one.wav", "two.wav", "three.wav", "four.wav", "five.wav", "six.wav", "seven.wav", "eight.wav", "nine.wav"
+};
 
 void startCountdown(int time)
 {

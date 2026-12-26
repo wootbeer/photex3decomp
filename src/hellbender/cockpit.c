@@ -6,10 +6,8 @@
 typedef struct { int x, y, width, height; } PLACE;
 
 int findMissileAt();
-typedef struct { int kind; char model[20], code[8]; int speed, power, usable, rate; char sound[20]; } WEAPONTYPE;
 
 extern int weaponBefore, cockpitLabels;
-extern WEAPONTYPE weaponTypes[];
 void drawShipStatus(void), warnMissileLock(void), stopLockSound(void);
 
 char goalCode[80];
@@ -19,8 +17,9 @@ PLACE statusPlaces[12] = {
     {312, 3, 80, 17}, {140, 36, 110, 17}, {312, 24, 80, 17}, {514, 96, 88, 17}, {140, 13, 110, 17}, {310, 7, 70, 17},
     {50, 373, 14, 50}, {21, 373, 14, 50}, {79, 373, 14, 50}, {547, 373, 14, 50}, {576, 373, 14, 50}, {605, 373, 14, 50}
 };
-int lockSoundOn = 0, lockSoundChannel = -1;
-PLACE labelPlaces[11] = {
+/* What is called unused has its place in the program, but nothing uses it */
+int lockSoundOn = 0, lockSoundChannel = -1, unusedLock1 = 0, unusedLock2 = 0;
+PLACE labelPlaces[13] = {
     {23, 250, 200, 17}, {51, 290, 200, 17}, {81, 330, 200, 17}, {562, 330, 200, 17}, {590, 290, 200, 17},
     {621, 250, 200, 17}, {380, 135, 200, 17}, {200, 77, 200, 17}, {200, 77, 200, 17}, {20, 85, 200, 17}, {20, 85, 200, 17}
 };
@@ -307,20 +306,20 @@ void drawNavCode(void)
     case 6:
         strcpy(goalCode, "STR");
         break;
-    case 8:
-        strcpy(goalCode, "RES");
-        break;
-    case 11:
-        strcpy(goalCode, "BCN");
-        break;
     case 12:
         strcpy(goalCode, "EST");
         break;
     case 13:
         strcpy(goalCode, "MSG");
         break;
+    case 8:
+        strcpy(goalCode, "RES");
+        break;
     case 15:
         strcpy(goalCode, "PLY");
+        break;
+    case 11:
+        strcpy(goalCode, "BCN");
         break;
     }
     sprintf(s, "Obj: %s", goalCode);
@@ -518,4 +517,9 @@ void drawShipStatus(void)
         } else if (labelShown > 3)
             labelShown = 0;
     }
+}
+
+/* Empty in the program, and nothing calls it; the name is ours */
+void endOfStatus(void)
+{
 }

@@ -15,6 +15,8 @@ extern COURSE trail;
 COURSE courses[20];
 int courseCount = 0;
 
+int recordingCourse;
+
 void clearRecordedCourse(void)
 {
     trail.count = 0;
@@ -208,4 +210,10 @@ void drawCurve(COURSE *c, ENEMY *e)
         last = p;
         t = t2 + 0.05;
     } while (t <= 1.0);
+}
+
+/* Nothing calls it; the name is ours */
+int noCurve(void)
+{
+    return 0;
 }

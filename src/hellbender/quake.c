@@ -67,6 +67,10 @@ void updateSwitch(BOXQUAKE *q);
 void startBoxQuake(int n, int x, int y, int z);
 void startGroundQuake(int n);
 
+GROUNDQUAKE groundQuakes[250];
+BOXQUAKE boxQuakes[250];
+int boxQuakeCount, groundQuakeCount;
+
 void initQuakes(void)
 {
     int i;
@@ -841,7 +845,7 @@ void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
     }
 }
 
-void emptyQuake(void)
+void emptyQuake(int x, int y, int z)
 {
 }
 

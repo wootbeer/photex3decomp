@@ -24,3 +24,8 @@ void mountPodList(void)
     }
     mkdir("data");
 }
+
+/* Empty in the program, and nothing calls it; the name is ours */
+void endOfPodList(void)
+{
+}

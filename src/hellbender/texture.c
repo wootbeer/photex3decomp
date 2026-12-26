@@ -16,13 +16,13 @@ typedef struct { void *memory; unsigned char *data; int count; } CACHE;
 TEXTURE textures[1024];
 CACHE caches[4];
 
-unsigned char texturePalette[256][3];
-unsigned char textureRows[256][256];
-
 int smoothTextures = 1;
 int textureSizes[4] = { 16, 32, 64, 256 };
 int nextSmall = 1, nextLarge = 1;
 int currentTexture = 0, textureDetail = 65535;
+
+int textureSize;
+static unsigned char texturePalette[256][3], textureRows[16][256];
 
 int allocCache(CACHE *c, int level, int count)
 {

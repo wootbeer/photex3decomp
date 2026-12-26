@@ -6,14 +6,6 @@ extern int chosenCockpitMode, cockpitLabels, unusedCheat;
 int cheatPossible[31];
 
 int cheatLength = 0, cheatsReadable = 0;
-/* The first six letters are moved on, by the letter's place plus the code's number, until uncodeCheats is called */
-char *cheatCodes[31] = {
-    "SUGUSND", "NCAQJAP", "KPWYAJK", "VXUTZPP", "WXSVSRN", "XIVXNST", "AYLDCED", "MZJWPUT", "QVZFYCD", "JEYFRA1",
-    "KFZGSB2", "LGAHTC3", "MHBIUD4", "NICJVE5", "OJDKWF6", "PKELXG7", "QLFMYH8", "NGKGDP9", "MKXZWA1", "NLYAXB2",
-    "OMZBYC3", "PNACZD4", "QOBDAE5", "RPCEBF6", "SQDFCG7", "TREGDH8", "USFHEI9", "VTGIFJ0", "HUIIPS5", "XVFMVVR",
-    "XTZSXFR"
-};
-int developerStep = 0;
 
 /* Moves the ship freely, by the keys and without the laws of flight: for the developers */
 void moveFreely(void)
@@ -191,6 +183,14 @@ void processCheatCodes(int n)
     }
 }
 
+/* The first six letters are moved on, by the letter's place plus the code's number, until uncodeCheats is called */
+char *cheatCodes[31] = {
+    "SUGUSND", "NCAQJAP", "KPWYAJK", "VXUTZPP", "WXSVSRN", "XIVXNST", "AYLDCED", "MZJWPUT", "QVZFYCD", "JEYFRA1",
+    "KFZGSB2", "LGAHTC3", "MHBIUD4", "NICJVE5", "OJDKWF6", "PKELXG7", "QLFMYH8", "NGKGDP9", "MKXZWA1", "NLYAXB2",
+    "OMZBYC3", "PNACZD4", "QOBDAE5", "RPCEBF6", "SQDFCG7", "TREGDH8", "USFHEI9", "VTGIFJ0", "HUIIPS5", "XVFMVVR",
+    "XTZSXFR"
+};
+
 /* Follows the keys that are typed: is it one of the cheat codes? */
 void readCheatKeys(void)
 {
@@ -227,6 +227,8 @@ void readCheatKeys(void)
         }
     }
 }
+
+int developerStep = 0;
 
 /* Moves the ship, and reads the keys that change the view */
 void processPlayerShip(void)

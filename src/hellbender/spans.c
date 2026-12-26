@@ -5,7 +5,7 @@
 typedef struct { int count, start[8], end[8]; } SPANS;
 
 /* 256 colours to 65536: the picture's own numbers */
-extern unsigned short wideColorsMapped[256];
+unsigned short wideColorsMapped[256];
 
 void buildSpans(char *picture, SPANS *spans, int width, int height)
 {
@@ -114,7 +114,7 @@ unsigned char *loadSpanPicture(char *name, int width, int height, SPANS *spans, 
 }
 
 /* A part of a picture as large as the screen. Nothing calls it */
-void drawPicturePart(unsigned char *picture, int left, int top, int right, int bottom)
+void drawPicturePart(unsigned char *picture, int unused, int left, int top, int right, int bottom)
 {
     int y, x, width;
 

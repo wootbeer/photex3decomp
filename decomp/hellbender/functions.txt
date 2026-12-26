@@ -209,8 +209,8 @@
 412a50 412b6c   284   6 setSwitch
 412b70 412b85    21   1 resetFog
 412b90 412b91     1   1 killGround
-412ba0 412ba1     1   - sub_412ba0
-412bb0 412bb1     1   - sub_412bb0
+412ba0 412ba1     1   - emptyGround1
+412bb0 412bb1     1   - emptyGround2
 412bc0 412c23    99   5 findGroundColors
 
 # 412c30 ground
@@ -1926,7 +1926,7 @@
 44eec0 44ef81   193   3 drawLabelLeft
 44ef90 44eff3    99   - drawLabelLine
 44f000 44f6bb  1723   1 drawShipStatus
-44f6e0 44f6e1     1   - sub_44f6e0
+44f6e0 44f6e1     1   - endOfStatus
 
 # 44f6f0 sky
 44f6f0 44f758   104   1 initStars
@@ -2259,7 +2259,7 @@
 
 # 45c7e0 podlist
 45c7e0 45c878   152   0 mountPodList
-45c880 45c881     1   - sub_45c880
+45c880 45c881     1   - endOfPodList
 
 # 45c890 tunnel
 45c890 45c9dd   333   2 wallNormal
@@ -2323,7 +2323,7 @@
 4624b0 4624bb    11   1 forgetTunnels
 4624c0 462600   320   - writeTunnelList
 462600 46272f   303   - drawMouthBarrier
-462730 462731     1   - sub_462730
+462730 462731     1   - emptyMouth
 
 # 462740 statusbar
 462740 46278f    79   0 ?CreateObject@CTRIStatusBar@@SGPAVCObject@@XZ
@@ -2416,7 +2416,7 @@
 465910 46597e   110   6 addFuel
 465980 4659ee   110   - addShieldPower
 4659f0 465a5e   110   5 addEnergy
-465a60 465a61     1   - sub_465a60
+465a60 465a61     1   - emptyEnergy
 465a70 465b97   295   1 moveEnergyToShields
 465ba0 465cc7   295   1 moveEnergyToFuel
 
@@ -2592,7 +2592,7 @@
 473970 4739a4    52   - neededGoalsDone
 4739b0 473a10    96   1 placeAtRandomGoal
 473a10 473a16     6   - freeMemorySize
-473a20 473a21     1   - sub_473a20
+473a20 473a21     1   - emptyMemory
 473a30 473a75    69 360 fatalError
 473a80 473b12   146  94 openFile
 473b20 473c55   309   1 gameMain
@@ -2612,11 +2612,11 @@
 # 4746a0 navtarg
 4746a0 474828   392   5 drawBlip
 474830 4749cc   412   1 drawRadarName
-4749d0 4749d1     1   - sub_4749d0
-4749e0 4749e1     1   - sub_4749e0
-4749f0 4749f1     1   - sub_4749f0
-474a00 474a01     1   - sub_474a00
-474a10 474a11     1   - sub_474a10
+4749d0 4749d1     1   - emptyRadar1
+4749e0 4749e1     1   - emptyRadar2
+4749f0 4749f1     1   - emptyRadar3
+474a00 474a01     1   - emptyRadar4
+474a10 474a11     1   - emptyRadar5
 474a20 474a45    37   1 initMap
 474a50 474a6d    29   1 killMap
 474a70 474af0   128   - setRadarPlace
@@ -3204,7 +3204,7 @@
 491a9a 491aa2     8   1 sub_491a9a
 491ab0 491ab8     8   0 ?OnTake@CUIDialog@@QAEXXZ
 491ac0 491adf    31   0 ??_GCSliderCtrl@@UAEPAXI@Z
-491ae0 491ae1     1   - sub_491ae0
+491ae0 491ae1     1   - emptyAngles
 
 # 491af0 steering
 491af0 491b5b   107   - angleOfVector
@@ -3232,8 +3232,8 @@
 # 492b30 already
 492b30 492d1f   495   - describeState
 492d60 492ea3   323   - describeLogic
-492f20 492f21     1   - sub_492f20
-492f30 492f31     1   - sub_492f30
+492f20 492f21     1   - emptyLogic1
+492f30 492f31     1   - emptyLogic2
 492f40 492f43     3   - noAnswer1
 492f50 492f53     3   - noAnswer2
 492f60 492f61     1   - emptySteering
@@ -3288,7 +3288,7 @@
 
 # 499ec0 headlight
 499ec0 499f4a   138   1 runHeadlight
-499f50 499f51     1   - sub_499f50
+499f50 499f51     1   - endOfHeadlight
 
 # 499f60 crc
 499f60 499f7d    29   - addToChecksum
@@ -3308,9 +3308,9 @@
 49a5e0 49a61e    62   - waitSecondsOrKey
 49a620 49a6ee   206   - fadeMusic
 49a6f0 49a6f5     5   1 showIntro
-49a700 49a701     1   - sub_49a700
-49a710 49a711     1   - sub_49a710
-49a720 49a721     1   - sub_49a720
+49a700 49a701     1   - emptyTitle1
+49a710 49a711     1   - emptyTitle2
+49a720 49a721     1   - emptyTitle3
 49a730 49a7eb   187   - playIntroMovie
 49a7f0 49a7f1     1   1 endOfLogoFilms
 49a800 49a801     1   7 screenShot
@@ -3319,7 +3319,7 @@
 49aa90 49ac61   465   - showOrderInfo
 49ac70 49ae41   465   - showInstructions
 49ae50 49af5a   266   - fadeInScreen
-49af60 49af61     1   - sub_49af60
+49af60 49af61     1   - emptyTitle4
 49af70 49af7e    14   - hiJohn
 49af80 49afca    74   4 lowMemoryNoMusic
 
@@ -3423,7 +3423,7 @@
 49da40 49da6e    46   1 drawCourses
 49da70 49dbbd   333   2 drawCourse
 49dbc0 49df42   898   - drawCurve
-49df50 49df53     3   - sub_49df50
+49df50 49df53     3   - noCurve
 
 # 49df60 mainfrm
 49df60 49df70    16   0 sub_49df60

@@ -2,10 +2,10 @@
 #include "game.h"
 
 extern int unreadShip, unreadEnd, resumeFlag, gameRunning, allGoalsDone, cockpitMode, chosenCockpitMode;
-extern int escapeAsked, saveAfterGame, netState, newGameStarted, recordedCourse[], recordingCourse;
+extern int escapeAsked, saveAfterGame, netState, newGameStarted, trail[], recordingCourse;
 int missionCount, missionNumber, saveListX, saveListY, newHighScore, highScoreRank, unreadShield, endTime, debugTextY;
 
-char messageText[80];
+char messageText[256];
 extern HWND window;
 FILE *saveFile;
 extern char missionTitle[40], resumeFileName[];
@@ -13,7 +13,7 @@ char levelNames[128][40];
 
 extern char lastTextureText[];
 char lastBriefing[48];
-char missionFiles[16][16], missionTitles[16][80], wrappedText[512];
+char missionFiles[16][16], missionTitles[16][80];
 char *missionChoices[16];
 
 int gameSpeed = 0x10000, saveSlot = -1, framesToClear = 0, gamePaused = 0, unusedGame = 0, messageTime = 0;
@@ -25,6 +25,34 @@ int levelNumber, levelPlanets[128], levelCount, levelStages[128];
 SCORE highScores[5];
 
 /* Draws the sound that is playing, between three lines */
+
+static char wrappedText[256];
+
+/* Whether two texts have the same first letters, in any case. Nothing calls it */
+int startsAlike(char *a, char *b, int n)
+{
+    int i;
+
+    if (!a)
+        return 0;
+    if (!b)
+        return 0;
+    if (strlen(a) < n)
+        return 0;
+    if (strlen(b) < n)
+        return 0;
+    for (i = 0; i < n; i++)
+        if (toupper(b[i]) != toupper(a[i]))
+            return 0;
+    return 1;
+}
+
+/* The levels where a weapon is put together from its pieces */
+int isSuperWeaponLevel(void)
+{
+    return goals[currentGoal].kind == 14;
+}
+
 void drawSoundWave(void)
 {
     int m, n, y, last, at, step;
@@ -54,7 +82,7 @@ void drawSoundWave(void)
     }
 }
 
-void emptySoundWave(void)
+void emptySoundWave(int time)
 {
 }
 
@@ -176,6 +204,13 @@ void initViewMode(void)
     endTime = 0x30000;
 }
 
+/* The picture may have moved in memory */
+void relockFrame(void)
+{
+    unlockFrame();
+    lockFrame();
+}
+
 /* Draws all of a frame */
 void drawFrameOfLevel(void)
 {
@@ -193,7 +228,7 @@ void drawFrameOfLevel(void)
         lockFrame();
     if (developerFlag && longRangeRadar) {
         if (recordingCourse)
-            drawCourse(recordedCourse);
+            drawCourse(trail);
         drawCourses();
     }
     processScreenFlash();
@@ -209,7 +244,7 @@ void drawFrameOfLevel(void)
     drawDebugInfo(frameTime);
     if (showSoundFlag) {
         drawSoundWave();
-        emptySoundWave();       /* a guess: playLevel calls this function, so there is more in it than one sees */
+        emptySoundWave(0);      /* a guess: with it playLevel calls drawSoundWave, as in the program */
     }
     if (showFrameRate)
         showFloat(frameTime);
@@ -896,6 +931,11 @@ int selectMission(void)
     return i != 27;
 }
 
+int askNewPilot(void)
+{
+    return askDifficulty();
+}
+
 void playMission(void)
 {
     resetCheats();
@@ -932,11 +972,6 @@ again:
         newHighScore = 0;
         showHighScores();
     }
-}
-
-int askNewPilot(void)
-{
-    return askDifficulty();
 }
 
 /* A new game. The pilot "Terminal", "Reality" gets the missions of geiger.vox */
@@ -1257,38 +1292,6 @@ void redrawCockpit(void)
     redrawCockpitTexts();
 }
 
-void tintPicture(void)
+void tintPicture(void *picture, int color)
 {
-}
-
-/* Whether two texts have the same first letters, in any case. Nothing calls it */
-int startsAlike(char *a, char *b, int n)
-{
-    int i;
-
-    if (!a)
-        return 0;
-    if (!b)
-        return 0;
-    if (strlen(a) < n)
-        return 0;
-    if (strlen(b) < n)
-        return 0;
-    for (i = 0; i < n; i++)
-        if (toupper(b[i]) != toupper(a[i]))
-            return 0;
-    return 1;
-}
-
-/* The levels where a weapon is put together from its pieces */
-int isSuperWeaponLevel(void)
-{
-    return goals[currentGoal].kind == 14;
-}
-
-/* The picture may have moved in memory */
-void relockFrame(void)
-{
-    unlockFrame();
-    lockFrame();
 }

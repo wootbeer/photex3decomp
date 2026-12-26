@@ -788,7 +788,7 @@ void drawLoginShip(void)
 }
 
 /* The pictures have the palette already */
-void emptyMatchPalette(void)
+void emptyMatchPalette(void *picture)
 {
 }
 

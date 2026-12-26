@@ -13,7 +13,7 @@
 40de50 control                              500d60  proven
 40ee30 clip                                 -       guessed: as in the other games; no data
 40f900 quake                                500f58  guessed: its texts are one run; 412750 still names quake things, 412c30 the ground's files
-412c30 ground                               501308  guessed: the small functions 412a80-412bc0 may belong to either
+412b90 ground                               501308  likely: the first small functions from here on are its; those from 412a80 may belong to either
 41e270 state                                5016b8  guessed: by Terminal Velocity's; ground.c would also fit
 41ec40 sfx                                  501774  proven
 41f510 input                                5017a8  guessed: one text file viewer and the key waits
@@ -75,7 +75,7 @@
 489600 texture                              5112c8  proven
 48a620 light                                511388  proven
 48cb90 options                              5114f8  proven: the pages of the options and the dialogs for a key and the joystick
-491af0 steering                             511b80  likely: angles as floats, then enemy logic, the later kinds: the logics have the angles' small functions in line, and
+491ae0 steering                             511b80  likely: angles as floats, then enemy logic, the later kinds: the logics have the angles' small functions in line, and
                                                     492b30 already has the texts at 511c50
 499ec0 headlight                            -       guessed: one function; may be the end of steering
 499f60 crc                                  -       guessed: as in Terminal Velocity

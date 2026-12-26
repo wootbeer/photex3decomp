@@ -11,15 +11,25 @@ typedef struct { int command, count, normalX, normalY, normalZ, distance, v[8]; 
 #define SLOPE(h) (((h) << 8) / 256 / 64)
 
 extern int direct3DActive, skyKind, noGround;
-extern struct { int x, z; } objectSquares[];
-VERTEX floorCorners[22][22];
-int ceilingLights[22][22], shadowLight, fileTextureCount;
-VERTEX groundCorners[22][22];
-int squareHeights[4], floorLights[22][22];
-VERTEX ceilingCorners[22][22];
-int groundCornerLights[22][22];
+
 int lengthOfVector(VEC *v);
 void projectCorner(int n), showLoadingText(char *s), addLightTextures(void), shadeGround(void);
+
+int cavernHoles, groundHoles, groundHolesSeen, groundTypeCount, fogStart, cavernHolesSeen, groundTextureCount, fogEnd;
+BOXSQUARE groundBoxes[128][128], cavernBoxes[128][128];
+CAVERNSQUARE cavernSquares[128][128];
+GROUNDSQUARE groundSquares[128][128];
+GROUNDTEXTURE groundTextures[1024];
+struct { int x, z; } objectSquares[256];
+GROUNDTYPE groundTypes[1088];
+int textureTypes[1024];
+unsigned char groundColors[1024];
+static VERTEX floorCorners[22][22];
+static int ceilingLights[22][22], shadowLight, fileTextureCount;
+static VERTEX groundCorners[22][22];
+static int squareHeights[4], floorLights[22][22];
+static VERTEX ceilingCorners[22][22];
+static int groundCornerLights[22][22];
 
 void resetFog(void)
 {
@@ -29,6 +39,28 @@ void resetFog(void)
 
 void killGround(void)
 {
+}
+
+/* Empty in the program, and nothing calls them; the names are ours */
+void emptyGround1(void)
+{
+}
+
+void emptyGround2(void)
+{
+}
+
+/* The colour of each texture for the map: that of the point that its first corner has */
+void findGroundColors(void)
+{
+    int i, u, v;
+
+    for (i = 0; i < groundTextureCount; i++) {
+        setTex((int *)&groundTextures[i]);
+        v = textureV / 65536;
+        u = textureU / 65536;
+        groundColors[i] = texturePage[(v << 8) + u];
+    }
 }
 
 /* The ground's textures, the heights and the textures of the squares, then the same for the boxes and the caverns: they
@@ -91,6 +123,8 @@ void loadGround(char *heights, char *squares, char *name)
     f = openFile("data", file, "rb");
     if (!f)
         return;
+    if (!f)                             /* can't be: only the text of it is left in the program */
+        fatalError("Unable to read ground box layer 0");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             groundBoxes[z][x].bottom = getc(f) << 7;
@@ -209,7 +243,7 @@ void loadGround(char *heights, char *squares, char *name)
     fclose(f);
 }
 
-void initGround(void)
+void initGround(int x, int z, int unused)
 {
 }
 
@@ -1556,7 +1590,7 @@ void placeObjects(int x, int z)
     }
 }
 
-void drawSquareObjects(int x, int z)
+void drawSquareObjects(int x, int z, int cameraX, int cameraZ)
 {
     int i;
 
@@ -1587,7 +1621,7 @@ void drawAllLayers(int x, int z, int cameraX, int cameraZ)
         drawGroundTile(x, z, cameraX, cameraZ);
         drawGroundBox(x, z, cameraX, cameraZ);
     }
-    drawSquareObjects(x, z);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
 /* The objects of a square that are higher than y, and those that are lower */
@@ -2309,23 +2343,23 @@ int heightBelowPoint(VEC *p)
     return heightBelow(p->z, p->x, p->y);
 }
 
-/* How high the thing above a point is; worldTop: the sky. hasBox isn't used */
-int ceilingHeight(unsigned z, unsigned x, int y)
+/* How high the thing above a point is; worldTop: the sky. */
+int ceilingHeight(z, x, y)
+unsigned z, x;
+int y;
 {
-    int x0, z0, h, low, hasBox;
+    int x0, z0, h, low;
 
     x0 = (x & 0x3f80000) >> 19;
     z0 = (z & 0x3f80000) >> 19;
     h = y / 256;
     if (y > 0) {
         low = groundBoxes[z0][x0].bottom;
-        hasBox = groundBoxes[z0][x0].top != low;        /* a guess, for the inlining: nothing uses it */
         if (low > h)
             return low << 8;
         return worldTop;
     }
     low = cavernBoxes[z0][x0].bottom;
-    hasBox = cavernBoxes[z0][x0].top != low;
     if (low > h)
         return low << 8;
     h = cavernTop(z, x);
@@ -2512,17 +2546,4 @@ int groundTypeBelow(VEC *p)
         break;
     }
     return textureTypes[n & 0xfff];
-}
-
-/* The colour of each texture for the map: that of the point that its first corner has */
-void findGroundColors(void)
-{
-    int i, u, v;
-
-    for (i = 0; i < groundTextureCount; i++) {
-        setTex((int *)&groundTextures[i]);
-        v = textureV / 65536;
-        u = textureU / 65536;
-        groundColors[i] = texturePage[(v << 8) + u];
-    }
 }

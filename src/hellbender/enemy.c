@@ -7,14 +7,18 @@ struct { char name[16]; int *model; } enemyModels[100];
 ENEMY *liveEnemies[500];
 
 int enemyCount, enemyTypeCount;
-char enemyList[90000];
+char enemyList[202000];
 
 ENEMYTYPE enemyTypeList[100];
 ENEMYTYPE *enemyTypes = enemyTypeList;
 ENEMY *enemies = enemyList;
-int enemyModelCount = 0, spawnClock = 0, spawnType = 0;
+/* What is called unused has its place in the program, but nothing uses it */
+int enemyModelCount = 0, unusedEnemy = 1, spawnClock = 0, spawnType = 0;
 int enemySpreadPitch[5] = { 0, -2048, 0, 2048, 0 };
 int enemySpreadHeading[5] = { 0, 0, -2048, 0, 2048 };
+
+ENEMY *lastHitEnemy;
+ENEMYTYPE *lastHitType;
 
 void initEnemy(void)
 {
@@ -1508,7 +1512,9 @@ void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void logicTakeoff(ENEMY *e)
+void logicTakeoff(e, t)
+ENEMY *e;
+ENEMYTYPE *t;
 {
     if (!e->state)
         e->state = 400;
@@ -2675,7 +2681,7 @@ int hitEnemies(VEC *at, int power, int weapon)
 }
 
 /* The ship flies into them */
-int hitEnemiesWithShip(VEC *at, int power)
+int hitEnemiesWithShip(VEC *at, int power, int damage)
 {
     ENEMY *e;
     ENEMYTYPE *t;
@@ -2694,7 +2700,7 @@ int hitEnemiesWithShip(VEC *at, int power)
                     hits = 1;
                     damageEnemy(e, t, power, 1000, p);
                     if (!shieldTime)
-                        hitShip(power);
+                        hitShip(damage);
                     break;
                 }
             }
@@ -2719,6 +2725,60 @@ int hitCarriedEnemy(VEC *at, int power, int weapon)
         lastHitType = t;
     }
     return hits;
+}
+
+extern int debugTextY;
+
+void clearHit(HIT *hit), pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power);
+void pushHitEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, VEC *last, int speed);
+
+/* A shot pushes the enemy away */
+void shotHitsEnemy(SHOT *s, ENEMY *e, ENEMYTYPE *t)
+{
+    VEC at, last;
+
+    at.x = s->at.x;
+    at.y = s->at.y;
+    at.z = s->at.z;
+    last.x = s->last.x;
+    last.y = s->last.y;
+    last.z = s->last.z;
+    pushHitEnemy(e, t, &at, &last, s->speed);
+}
+
+/* Only those that fly freely */
+void pushHitEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, VEC *last, int speed)
+{
+    HIT hit;
+    VEC way;
+
+    switch (t->logic) {
+    case 7:
+    case 38:
+    case 39:
+    case 43:
+    case 44:
+    case 45:
+    case 49:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 61:
+    case 64:
+        clearHit(&hit);
+        lineHitsEnemy(last, at, e, t, &hit);
+        if (hit.hit) {
+            way.x = DELTA(at->x, last->x);
+            way.y = DELTA(at->y, last->y);
+            way.z = DELTA(at->z, last->z);
+            pushEnemy(e, t, &hit.at, &way, 0x10000);
+        }
+    }
 }
 
 /* A model whose parts can be shot off */
@@ -2899,28 +2959,6 @@ int isFlyingLogic(int logic)
     }
 }
 
-int enemyPtrToIndex(ENEMY *e)
-{
-    int i;
-
-    for (i = 0; i < enemyCount; i++)
-        if (e == enemies + i)
-            break;
-    if (i == enemyCount)
-        fatalError("enemyPtrToIndex: Bad dynamic enemy pointer used");
-    return i;
-}
-
-void loadEnemyTextures(void)
-{
-    int i;
-
-    for (i = 0; i < enemyModelCount; i++)
-        loadModelTextures(enemyModels[i].model);
-}
-
-extern int debugTextY;
-
 /* For the makers: a line for each enemy that is near */
 void describeEnemyLogic(void)
 {
@@ -2939,54 +2977,22 @@ void describeEnemyLogic(void)
     }
 }
 
-void clearHit(HIT *hit), pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power);
-void pushHitEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, VEC *last, int speed);
-
-/* A shot pushes the enemy away */
-void shotHitsEnemy(SHOT *s, ENEMY *e, ENEMYTYPE *t)
+int enemyPtrToIndex(ENEMY *e)
 {
-    VEC at, last;
+    int i;
 
-    at.x = s->at.x;
-    at.y = s->at.y;
-    at.z = s->at.z;
-    last.x = s->last.x;
-    last.y = s->last.y;
-    last.z = s->last.z;
-    pushHitEnemy(e, t, &at, &last, s->speed);
+    for (i = 0; i < enemyCount; i++)
+        if (e == enemies + i)
+            break;
+    if (i == enemyCount)
+        fatalError("enemyPtrToIndex: Bad dynamic enemy pointer used");
+    return i;
 }
 
-/* Only those that fly freely */
-void pushHitEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, VEC *last, int speed)
+void loadEnemyTextures(void)
 {
-    HIT hit;
-    VEC way;
+    int i;
 
-    switch (t->logic) {
-    case 7:
-    case 38:
-    case 39:
-    case 43:
-    case 44:
-    case 45:
-    case 49:
-    case 53:
-    case 54:
-    case 55:
-    case 56:
-    case 57:
-    case 58:
-    case 59:
-    case 60:
-    case 61:
-    case 64:
-        clearHit(&hit);
-        lineHitsEnemy(last, at, e, t, &hit);
-        if (hit.hit) {
-            way.x = DELTA(at->x, last->x);
-            way.y = DELTA(at->y, last->y);
-            way.z = DELTA(at->z, last->z);
-            pushEnemy(e, t, &hit.at, &way, 0x10000);
-        }
-    }
+    for (i = 0; i < enemyModelCount; i++)
+        loadModelTextures(enemyModels[i].model);
 }

@@ -7,7 +7,7 @@ int *jaw1Model, *beamModel, *jaw2Model, *irisModel, *bladeModel, *fanBodyModel;
 GROUNDTEXTURE mouthTextures[128];
 SECTION barrierSection;
 
-GROUNDTEXTURE tunnelTextureList[256];
+GROUNDTEXTURE tunnelTextureList[1024];
 int tunnelsFound[10], tunnelTextureCount, tunnelCount;
 TUNNEL tunnelFiles[10];
 SECTION tunnelSections[90];
@@ -2350,7 +2350,7 @@ void swapNumbers(int *a, int *b)
 }
 
 /* The game no longer reads a list of tunnels: there are none */
-void forgetTunnels(void)
+void forgetTunnels(char *name)
 {
     tunnelCount = 0;
 }
@@ -2404,4 +2404,9 @@ void drawMouthBarrier(VEC *p, SECTION *s)
     barrierSection.phase = (gameTime & 0x7fff) - frameTime;
     drawElectricField(&barrierSection);
     popMatrix();
+}
+
+/* Empty in the program, and nothing calls it; the name is ours */
+void emptyMouth(int x, int z)
+{
 }

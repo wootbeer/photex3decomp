@@ -5,9 +5,11 @@
 /* The music on the CD, played by Windows' MCI */
 
 int cdOpen = 0, cdPaused = 0;
-int cdStarted;
-extern MCI_OPEN_PARMS cdParameters;     /* its wDeviceID is cdDevice */
+int cdStarted = 0;
 extern HWND mainWindow;
+
+MCI_OPEN_PARMS cdParameters;            /* its wDeviceID is cdDevice */
+int cdAudioPlaying = 0;
 
 int openCdAudio(void)
 {
@@ -17,6 +19,20 @@ int openCdAudio(void)
     cdParameters.lpstrDeviceType = "cdaudio";
     cdOpen = !mciSendCommand(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_SHAREABLE | MCI_WAIT, (DWORD)&cdParameters);
     return cdOpen;
+}
+
+/* Has the track play from the next turn of the game on */
+int playCdTrack(int track)
+{
+    if (cdOpen && redbookFlag) {
+        if (isCdTrack(track)) {
+            cdAudioPlaying = track;
+            musicStarted = 0;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 int countCdTracks(void)
@@ -45,20 +61,6 @@ int isCdTrack(int track)
         && track <= status.dwReturn)
         found = 1;
     return found;
-}
-
-/* Has the track play from the next turn of the game on */
-int playCdTrack(int track)
-{
-    if (cdOpen && redbookFlag) {
-        if (isCdTrack(track)) {
-            cdAudioPlaying = track;
-            musicStarted = 0;
-            return 1;
-        }
-        return 0;
-    }
-    return 0;
 }
 
 int startCdTrack(int track)

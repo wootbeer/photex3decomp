@@ -223,7 +223,8 @@ unsigned modelStructSize(int *p)
     }
 }
 
-void loadTexturesOfModel(int *model)
+void loadTexturesOfModel(model)
+int *model;
 {
     struct { int kind, animated; char name[16]; } texture;
     int *command, i;

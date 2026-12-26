@@ -3,6 +3,28 @@
 extern int lookBank;
 extern struct { int kind, id; char name[16]; } skyTexture;
 
+int lastCameraBank, lastCameraHeading, lastCameraPitch;
+VEC lastEye;
+
+/* Terminal Velocity and Fury3 have here how the ship gets into a tunnel and out again. In Hellbender a tunnel leads to
+   another part of the level or to another level (nav.c), and only empty functions are left. Nothing calls the two in the
+   middle; their names are ours */
+void drawTunnelExit(void)
+{
+}
+
+void emptyTunnel1(void)
+{
+}
+
+void emptyTunnel2(void)
+{
+}
+
+void checkTunnelStuff(void)
+{
+}
+
 void setCockpitView(void)
 {
     eyeX = ship.at.x;
@@ -71,6 +93,20 @@ void setChaseView(void)
         eyeY += d.y;
         eyeZ += d.z;
     }
+}
+
+/* The view that is made of only the cockpit's windscreen is wider */
+void setViewZoom(void)
+{
+    if (!chaseView && cockpitMode == 2) {
+        boomZoom = 0xf000;
+        zoom = 0xc000;
+    } else {
+        boomZoom = 0x10000;
+        zoom = 0x10000;
+    }
+    resizeWindow();
+    redrawCockpit();
 }
 
 /* Puts the camera where the chosen view has it */
@@ -152,23 +188,4 @@ void setCamera(void)
     lastCameraPitch = cameraPitch;
     lastCameraBank = cameraBank;
     lastCameraHeading = cameraHeading;
-}
-
-/* The way out of a tunnel is not drawn */
-void drawTunnelExit(void)
-{
-}
-
-/* The view that is made of only the cockpit's windscreen is wider */
-void setViewZoom(void)
-{
-    if (!chaseView && cockpitMode == 2) {
-        boomZoom = 0xf000;
-        zoom = 0xc000;
-    } else {
-        boomZoom = 0x10000;
-        zoom = 0x10000;
-    }
-    resizeWindow();
-    redrawCockpit();
 }

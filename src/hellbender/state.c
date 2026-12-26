@@ -11,6 +11,50 @@ struct { void *data; int size; } states[96];
 
 extern HWND window;
 
+/* The same as saveGroundHeights, for a FILE. Nothing calls it */
+void writeGroundHeights(FILE *f)
+{
+    FILE *file;
+    int i, j;
+
+    file = f;
+    for (i = 0; i < 128; i++) {
+        for (j = 0; j < 128; j++)
+            if (fwrite(&groundSquares[j][i].height, 1, 2, f) != 2)
+                return;
+        fflush(f);
+    }
+    for (i = 0; i < 128; i++) {
+        for (j = 0; j < 128; j++)
+            if (fwrite(&cavernSquares[j][i].floor, 1, 2, f) != 2)
+                return;
+        fflush(f);
+    }
+    for (i = 0; i < 128; i++) {
+        for (j = 0; j < 128; j++)
+            if (fwrite(&cavernSquares[j][i].ceiling, 1, 2, f) != 2)
+                return;
+        fflush(f);
+    }
+}
+
+void readGroundHeights(FILE *f)
+{
+    FILE *file;
+    int j, i;
+
+    file = f;
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            fread(&groundSquares[j][i].height, 1, 2, f);
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            fread(&cavernSquares[j][i].floor, 1, 2, f);
+    for (i = 0; i < 128; i++)
+        for (j = 0; j < 128; j++)
+            fread(&cavernSquares[j][i].ceiling, 1, 2, f);
+}
+
 void registerState(void *data, int size)
 {
     states[stateCount].data = data;
@@ -179,48 +223,4 @@ int writeSave(char *name, SAVE s)
     }
     CloseHandle(f);
     return 1;
-}
-
-/* The same as saveGroundHeights, for a FILE. Nothing calls it */
-void writeGroundHeights(FILE *f)
-{
-    FILE *file;
-    int i, j;
-
-    file = f;
-    for (i = 0; i < 128; i++) {
-        for (j = 0; j < 128; j++)
-            if (fwrite(&groundSquares[j][i].height, 1, 2, f) != 2)
-                return;
-        fflush(f);
-    }
-    for (i = 0; i < 128; i++) {
-        for (j = 0; j < 128; j++)
-            if (fwrite(&cavernSquares[j][i].floor, 1, 2, f) != 2)
-                return;
-        fflush(f);
-    }
-    for (i = 0; i < 128; i++) {
-        for (j = 0; j < 128; j++)
-            if (fwrite(&cavernSquares[j][i].ceiling, 1, 2, f) != 2)
-                return;
-        fflush(f);
-    }
-}
-
-void readGroundHeights(FILE *f)
-{
-    FILE *file;
-    int j, i;
-
-    file = f;
-    for (i = 0; i < 128; i++)
-        for (j = 0; j < 128; j++)
-            fread(&groundSquares[j][i].height, 1, 2, f);
-    for (i = 0; i < 128; i++)
-        for (j = 0; j < 128; j++)
-            fread(&cavernSquares[j][i].floor, 1, 2, f);
-    for (i = 0; i < 128; i++)
-        for (j = 0; j < 128; j++)
-            fread(&cavernSquares[j][i].ceiling, 1, 2, f);
 }

@@ -12,6 +12,8 @@ int setFog3D(int color);
 int nothing3D(void);
 void flipFrame(void);
 
+int direct3DActive = 0, filterFlag = 1;
+
 int setTexture3D(void *texture)
 {
     if (useDirect3D)

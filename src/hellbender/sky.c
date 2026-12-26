@@ -11,7 +11,8 @@ struct { int kind, id; char name[16]; } skyTexture;
 VEC stars[2000];
 int starTones[2000];
 int skyU, skyV;
-extern char brightSky[64 * 64], normalSky[64 * 64];
+
+static char brightSky[64 * 64], normalSky[64 * 64];
 
 void initStars(void)
 {

@@ -15,21 +15,6 @@ extern int weaponBefore;
 void loadCockpitPictures(void), clearCockpitMessages(void), drawWeaponIcon(void), showWeaponDisplay(void), drawMessages(void);
 void placeDisplay(void), addDisplayLine(char *s), breakMessage(char *s, int width), redrawCockpitTexts(void);
 
-char *knobPicture;
-int displayScreenHeight, knobWidth, knobHeight;
-SPANS horizonSpans[101];
-int displayLineCount;
-char *horizonPicture;
-int horizonLeft, horizonTop;
-char *cockpitPicture;
-int messageLineCount, iconWidth, iconHeight;
-char messageCopy[2048];
-int horizonHeight, horizonWidth, displayLeft, displayTop, knobTop, knobLeft, knobRight, handHeight, handWidth;
-char *messageLines[20], displayLines[8][80];
-char *handPictures[27];
-int displayWidth, displayHeight, handTop, handLeft, iconLeft, iconTop;
-SPANS cockpitSpans[480];
-
 /* How many pictures the cockpit and the display are still drawn as a whole */
 int cockpitRedraws = 4, displayRedraws = 5;
 /* hn: the hand fires, hp: it does not, ht: it changes the weapon; back, middle, front and left, middle, right */
@@ -42,6 +27,21 @@ int weaponIcons[32] = { 0, 2, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4,
 int handShown = 0;
 char *welcomeText = "Welcome to Hellbender, Councilor.";         /* longer in the game, and not used */
 int headingShown = 0;
+
+int messagesShown, newGameStarted, lineTime, displayTime;
+static char *knobPicture;
+static int displayScreenHeight, knobWidth, knobHeight;
+static SPANS horizonSpans[101];
+static int displayLineCount;
+static char *horizonPicture;
+static int horizonLeft, horizonTop;
+static char *cockpitPicture;
+static int messageLineCount, iconWidth, iconHeight;
+static char messageCopy[2048];
+static int horizonHeight, horizonWidth, displayLeft, displayTop, knobTop, knobLeft, knobRight, handHeight, handWidth;
+static char *messageLines[20], displayLines[20][80], *handPictures[27];
+static int displayWidth, displayHeight, handTop, handLeft, iconLeft, iconTop;
+static SPANS cockpitSpans[480];
 
 void loadCockpitPictures(void)
 {
@@ -431,7 +431,7 @@ void addDisplayLine(char *s)
     displayTime = 0;
 }
 
-void showCockpitMessage(char *s)
+void showCockpitMessage(char *s, int time)
 {
     strcpy(messageCopy, s);
     placeDisplay();

@@ -18,14 +18,14 @@ typedef struct {
 LIGHT lights[500];
 LAMP lamps[500];
 int lampCount;
-GROUNDLIGHT groundLights[128];
+GROUNDLIGHT groundLights[100];
 int groundLightCount;
 static char lampOfTexture[1024], isLampTexture[1024];
 static int lightGridX, lightGridZ;
 static LIGHT *lightGrid[21][21][10];
 
 int lightCount = 0;
-int ambient = 0;
+int ambient = 0x8000;
 
 void initLight(void)
 {
@@ -421,21 +421,6 @@ void countLamp(void)
         fatalError("Too many light sources!!");
 }
 
-/* Is a texture that of a lamp? 1 if it is on, 2 if it is off */
-__inline int lampTexture(int texture)
-{
-    int i;
-
-    texture &= 0xfff;
-    for (i = 0; i < groundLightCount; i++) {
-        if (groundLights[i].onTexture == texture)
-            return 1;
-        if (groundLights[i].offTexture == texture)
-            return 2;
-    }
-    return 0;
-}
-
 /* A lamp of the level, with up to three lights */
 void addGroundLight(int z, int x, int layer, int side, VEC *at, VEC *way, int texture)
 {
@@ -560,6 +545,21 @@ void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
         way->y = -65535;
         break;
     }
+}
+
+/* Is a texture that of a lamp? 1 if it is on, 2 if it is off */
+__inline int lampTexture(int texture)
+{
+    int i;
+
+    texture &= 0xfff;
+    for (i = 0; i < groundLightCount; i++) {
+        if (groundLights[i].onTexture == texture)
+            return 1;
+        if (groundLights[i].offTexture == texture)
+            return 2;
+    }
+    return 0;
 }
 
 /* Finds all lamps of the level by their textures */

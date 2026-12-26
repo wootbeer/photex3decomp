@@ -9,6 +9,11 @@ int freeMemorySize(void)
     return 6 * 1024 * 1024;
 }
 
+/* Empty in the program, and nothing calls it; the name is ours */
+void emptyMemory(void)
+{
+}
+
 void fatalError(char *format, ...)
 {
     if (timerStarted)
@@ -44,8 +49,11 @@ FILE *openFile(char *directory, char *name, char *mode)
 void gameMain(void)
 {
     freeMemory = 0x600000;
-    svgaFlag = 1;
-    printf("SVGA enabled!\n");
+    if (freeMemory > 3000000) {
+        svgaFlag = 1;
+        printf("SVGA enabled!\n");
+    } else
+        printf("Not enough memory for SVGA\n");
     bigMemory = 0;
     initModel();
     initPod();

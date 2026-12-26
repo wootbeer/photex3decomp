@@ -238,7 +238,7 @@ extern BODY ship;
 extern VEC velocity;
 
 /* mod */
-extern VOICE voices[12];
+extern VOICE voices[8];
 extern SFXVOICE sfxVoices[32];
 extern int lastCameraPitch, lastCameraBank, lastCameraHeading, musicStarted;
 extern VEC lastEye;
@@ -277,6 +277,10 @@ typedef struct { int hit; VEC normal, at; int distance, layer, side, half, x, z,
 extern int clippedCornerCount;
 extern VERTEX clippedFace[];
 
+/* kind: 0 a shot with a model, 1 a missile with a model, 2 without a model; rate: how fast it shoots */
+typedef struct { int kind; char model[20], code[8]; int speed, power, usable, rate; char sound[20]; } WEAPONTYPE;
+extern WEAPONTYPE weaponTypes[32];
+
 /* ground */
 extern GROUNDTEXTURE groundTextures[], tunnelTextures[10];
 extern GROUNDSQUARE groundSquares[128][128];
@@ -284,8 +288,9 @@ extern CAVERNSQUARE cavernSquares[128][128];
 extern BOXSQUARE groundBoxes[128][128], cavernBoxes[128][128];
 extern int groundHoles, groundHolesSeen, cavernHoles, cavernHolesSeen, tunnelSquareCount, groundTextureCount, fogStart, fogEnd;
 extern VEC tunnelSquares[10];
-extern unsigned char groundColors[256];
-extern struct { short unused; unsigned short kind; char name[16]; } groundTypes[];
+extern unsigned char groundColors[1024];
+typedef struct { short unused; unsigned short kind; char name[16]; } GROUNDTYPE;
+extern GROUNDTYPE groundTypes[];
 extern int groundTypeCount, textureTypes[], worldTop;
 
 /* state */
@@ -551,7 +556,7 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t);
 void logicCityBoss(ENEMY *e, ENEMYTYPE *t);
 void logicStaticFiring(ENEMY *e, ENEMYTYPE *t);
 void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t);
-void logicTakeoff(ENEMY *e);
+void logicTakeoff();
 void logicAsteroid(ENEMY *e, ENEMYTYPE *t);
 void logicCNome(ENEMY *e, ENEMYTYPE *t);
 void logicFactoryNome(ENEMY *e, ENEMYTYPE *t);
@@ -589,7 +594,7 @@ int touchesParts(ENEMY *e, ENEMYTYPE *t, VEC *at, int power);
 int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power);
 int touchesEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, int power);
 void damageEnemy(ENEMY *e, ENEMYTYPE *t, int power, int weapon, VEC at);
-int hitEnemiesWithShip();      /* ship.c calls it with an argument too many */
+int hitEnemiesWithShip(VEC *at, int power, int damage);
 int hitCarriedEnemy(VEC *at, int power, int weapon);
 int isGroundKill(int logic);
 int isFlyingLogic(int logic);
@@ -631,7 +636,7 @@ void processExplosion(void);
 TRAIL *newMissile();
 void processMissile(void);
 int tunnelShotLight(int n);
-int allShotLight(void);
+int allShotLight(VEC *at);
 void fireStraight(int kind, int speed, int model);
 void newPlayerLaser(int kind, int speed, int model);
 void fireSpreads(int kind, int speed, int model);
@@ -797,7 +802,7 @@ void drawPolygon3D(VERTEX *v, int n, int kind);
 
 /* game */
 void drawSoundWave(void);
-void emptySoundWave(void);
+void emptySoundWave(int time);
 void showFloat(int n);
 void drawDebugInfo(int n);
 void displayMessage(char *s, int time);
@@ -833,7 +838,7 @@ void redrawCockpit(void);
 /* navtarg */
 extern int *compassModel, *mapShipModel, mapOn, bigRadar, colorBits, goalHeading, skyKind;
 
-extern int radarX, radarY, radarWidth, radarHeight, mapRange, cavernX, cavernZ, cavernOpen;
+extern int radarX, radarY, radarWidth, radarHeight, mapRange, cavernOpen;
 extern unsigned short wideColors[256];
 void drawNetRadar(void);
 int isGroundLogic(int logic);
@@ -936,7 +941,7 @@ int *loadTextModel(char *name);
 void freeTextModel(TEXTMODEL *model);
 BOX measureTextModel(TEXTMODEL *model);
 void loadTextModelTextures(TEXTMODEL *model);
-void loadTexturesOfModel(int *model);
+void loadTexturesOfModel();
 void scaleTextureCorners(void);
 void setTextureDetail(int n);
 void textureChanged();
@@ -997,7 +1002,7 @@ void playSFX(char *name);
 void freeSample(void *data);
 int playSFXPan(char *name, int channel, VEC *at);
 int playSFXRepeat(char *name, int x, int y, int z, int volume, int from, int to);
-void emptySfx(void);
+void emptySfx(int n, int volume, int pan);
 int playSoundThen(char *name, int channel, VEC *at, void (*atEnd)());
 int findVoice(int from, int channel);
 int findFreeVoice(void);
@@ -1073,7 +1078,7 @@ void readCheatKeys(void);
 void processPlayerShip(void);
 
 /* ground */
-void initGround(void);
+void initGround(int x, int z, int unused);
 void killGround(void);
 void loadCityTextures(void);
 void lowerGround(void);
@@ -1083,11 +1088,11 @@ void setSquareDetail(int x, int z, int a, int b, int c, int d, int e, int f);
 void setSquareTexture(int texture);
 void placeObjects(int x, int z);
 void placeObjectsAbove(int x, int z);
-void drawSquareObjects(int x, int z);
+void drawSquareObjects(int x, int z, int cameraX, int cameraZ);
 void hitQuakes(int z, int x, int y, int weapon);
 void drawGround(void);
 int heightBelow(unsigned z, unsigned x, int y);
-int ceilingHeight(unsigned z, unsigned x, int y);
+int ceilingHeight();
 int groundHeight(unsigned z, unsigned x);
 int fogOfVertex(int n);
 void drawFloorSquare(int x, int z, int cameraX, int cameraZ);
@@ -1137,7 +1142,7 @@ void initShadeRamps(void);
 void translateMixTable(void);
 void translateLightTable(void);
 void translateFogTable(void);
-int allocDepthBuffer(void);
+int allocDepthBuffer(int width, int height);
 void initGraphics(void);
 void freeFont(void);
 void drawText(char *s, int left, int y);
@@ -1255,8 +1260,8 @@ void stopMusic(void);
 void restartSound(void);
 void endOfStartMusic(void);
 void setSoundBuffers(int mono, int stereo, int blocks);
-void songMenu(void);
-void endOfSongMenu(void);
+void songMenu(char *name, int x, int y);
+void endOfSongMenu(char *name);
 void soundTick(void);
 
 /* video */

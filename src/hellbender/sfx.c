@@ -2,12 +2,11 @@
 
 int nextSound;
 
-struct { char name[20]; int rate, size; void *data; int free; } sounds[16];
+struct { char name[20]; int rate, size; void *data; int free; } sounds[64];
 
-int ambientSoundCount;
 AMBIENTSOUND ambientSounds[32];
 
-int soundCount = 8;
+int soundCount = 64, ambientSoundCount = 0;
 
 int findSample(char *name)
 {
@@ -205,7 +204,7 @@ int playSFXPan(char *name, int channel, VEC *at)
     return i;
 }
 
-void emptySfx(void)
+void emptySfx(int n, int volume, int pan)
 {
 }
 

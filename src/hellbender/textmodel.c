@@ -37,8 +37,6 @@ typedef struct { float m[3][4]; VEC turn, at; } MATRIX;
 typedef struct { int command, first, count; } WIPE;
 typedef struct { int command, color; } COLOR;
 
-/* The face commands made from the parts */
-extern PARTFACE shownFaces[500];
 extern int spansShown;
 void matrixAngles(MATRIX *m), turnPart(TEXTMODEL *m, int n, int angle), pitchPart(TEXTMODEL *m, int n, int angle);
 int *setColor(int *p);
@@ -50,6 +48,9 @@ int shownFaceCount = 0;
 MATRIX readMatrix;
 TEXTMODEL editedModel;
 struct { VEC at; int u, v; } textureCorners[256];
+
+/* The face commands made from the parts */
+static PARTFACE shownFaces[500];
 
 /* The direction and the distance of each face, from its first three corners */
 void setPartNormals(BODYPART *p)

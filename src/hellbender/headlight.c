@@ -17,3 +17,8 @@ void runHeadlight(void)
             lightsOn = 0;
     }
 }
+
+/* Empty in the program, and nothing calls it; the name is ours */
+void endOfHeadlight(void)
+{
+}
