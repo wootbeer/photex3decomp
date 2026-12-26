@@ -52,22 +52,26 @@ NOT_TAKEN = {'hellbender': ('fury3/net.c', 'fury3/window.c', 'fury3/menu.c', 'fu
 
 
 def start_numbers():
-    """{file: (declarations to put before it, variables of a function to put before its first)} from
-    decomp/GAME/numbers.txt, made by startnumbers.py: 7 or 7+4"""
+    """{file: (declarations to put before it, variables of a function to put before its first, declarations to put
+    after its headers)} from decomp/GAME/numbers.txt, made by startnumbers.py: 7, 7+4 or 7+4+30"""
     path = photex.here('numbers.txt')
     lines = open(path).read().splitlines() if os.path.exists(path) else []
     numbers = (line.split()[:2] for line in lines if line and line[0] != '#')
-    return {n if n.endswith('.cpp') else n + '.c': tuple(map(int, (k + '+0').split('+')[:2])) for n, k in numbers}
+    return {n if n.endswith('.cpp') else n + '.c': tuple(map(int, (k + '+0+0').split('+')[:3])) for n, k in numbers}
 
 
-def filled(text, names, inner=0):
+def filled(text, names, inner=0, between=0):
     """A file's text with fillers. names: declarations at its start that nothing uses, each counts one symbol
-    (docs/FURY3.md). inner: so many variables in a function that nothing calls, before the first; it leaves no code"""
+    (docs/FURY3.md). inner: so many variables in a function that nothing calls, before the first; it leaves no code.
+    between: declarations like the first, but after the file's last #include, so between the headers' symbols and its own"""
     if inner:
         first = re.search(r'(?m)^(?!extern|typedef|struct|else)\w[\w *]*?\b\w+\([^;{]*\)\n\{', text)
         at = first.start() if first else len(text)
         text = '%sstatic void more(void)\n{\n    int %s;\n}\n%s' % (
             text[:at], ', '.join('inner%d' % i for i in range(inner)), text[at:])
+    if between:
+        at = max([m.end() for m in re.finditer(r'(?m)^#include.*\n', text)] or [0])
+        text = '%sextern int %s;\n%s' % (text[:at], ', '.join('between%d' % i for i in range(between)), text[at:])
     # what stands before the precompiled header would not count
     head = '#include "stdafx.h"\n'
     at = text.index(head) + len(head) if head in text else 0
@@ -323,10 +327,10 @@ def main():
                     continue
                 if b.endswith('.h') or not only or b in only:
                     shutil.copy(f, here)
-                    names, inner = before.get(b, (0, 0))
-                    if b.endswith(('.c', '.cpp')) and more + names + inner:
+                    names, inner, between = before.get(b, (0, 0, 0))
+                    if b.endswith(('.c', '.cpp')) and more + names + inner + between:
                         with open(f) as text, open(os.path.join(here, b), 'w') as out:
-                            out.write(filled(text.read(), more + names, inner))
+                            out.write(filled(text.read(), more + names, inner, between))
                 if b.endswith(('.c', '.cpp')):
                     taken.add(b)
             later |= taken

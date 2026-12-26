@@ -1,6 +1,6 @@
 """Finds for each file of Fury3's source how many symbols the original had before it that ours has not.
 
-    python decomp/tools/startnumbers.py [fury3|furyedit|hellbender] [-v] [--turn N] [FILE.c...]
+    python decomp/tools/startnumbers.py [fury3|furyedit|hellbender] [-v] [--turn N] [--between] [FILE.c...]
 
 Between equal ways the compiler chooses by an address in its table of symbols, and that address repeats after 256
 symbols (docs/FURY3.md). So each file is compiled 256 times, with 0 to 255 declarations before it that nothing uses,
@@ -10,8 +10,12 @@ matchwin.py and linkwin.py put as many before the file.
 The variables of the functions have a table of their own, which goes on from function to function and repeats after 32.
 So a second number, after a +, is how many variables stand before the file's first function, in one that nothing calls:
 the original's functions had others than ours, or its headers had functions. It is tried only with a number of
-declarations where the first alone leaves functions different, and only taken if more functions are the same. -v lists for every function the numbers at which it is the same:
-where neighbours have none in common, something between them has more or fewer symbols than ours, or they are wrong.
+declarations where the first alone leaves functions different, and only taken if more functions are the same.
+A third one, after another +, is how many declarations go between the headers' and the file's own: the original may have
+had other headers after game.h, or globals that ours has elsewhere. It nearly repeats after 256 too. It is tried only
+with --between, where the first two leave functions different, and also only taken if more are the same.
+-v lists for every function the numbers at which it is the same: where neighbours have none in common, something
+between them has more or fewer symbols than ours, or they are wrong.
 --turn N tries only 0 to N-1 declarations.
 """
 import collections
@@ -43,7 +47,8 @@ class DoesNotCompile(Exception):
 
 
 def scan(program, path, tries):
-    """{function: [those of the tries, (declarations, inner variables), at which it is the same]}, in the file's order"""
+    """{function: [those of the tries at which it is the same]}, in the file's order. A try is what matchwin.filled takes:
+    (declarations, inner variables, declarations after the headers), the last may be missing"""
     with open(path) as f:
         text = f.read()
     out, end = collections.OrderedDict(), os.path.splitext(path)[1]
@@ -78,14 +83,39 @@ def counts(found, tries):
 
 
 def second(program, path):
-    """The best try with inner variables too: a coarse net, then its best four rows in full. With its count"""
+    """The best try with inner variables too: a coarse net, then its best four rows in full. And all counts"""
     net = [(k, m) for m in range(2, INNER, 2) for k in range(0, TURN, 7)]
     count = counts(scan(program, path, net), net)
     rows = sorted(range(2, INNER, 2), key=lambda m: -max(count[t] for t in net if t[1] == m))[:4]
     full = [(k, m) for m in rows for k in range(TURN) if (k, m) not in count]
     count.update(counts(scan(program, path, full), full))
+    return first_best(count), count
+
+
+def first_best(count):
     best = max(count.values())
-    return min((t for t in count if count[t] == best), key=lambda t: (t[1], t[0])), best
+    return min((t for t in count if count[t] == best), key=lambda t: (t[2:], t[1], t[0]))
+
+
+def third(program, path, count, functions):
+    """The best try with declarations after the headers too. From each of the best four pairs on, one number after the
+    other is tried in full, as long as that gives more. With its count"""
+    count = {(t + (0,))[:3]: n for t, n in count.items()}
+    starts = sorted(count, key=lambda t: (-count[t], t[1], t[0]))[:4]
+    for at in starts:
+        still = 0
+        for step in [2, 0, 1] * 4:
+            line = [at[:step] + (i,) + at[step + 1:] for i in range(INNER if step == 1 else TURN)]
+            new = [t for t in line if t not in count]
+            count.update(counts(scan(program, path, new), new))
+            best = max(line, key=lambda t: (count[t], t == at))
+            still = still + 1 if count[best] == count[at] else 0
+            at = best
+            if still == 3 or count[at] == functions:
+                break
+        if count[at] == functions:
+            break
+    return first_best(count), max(count.values())
 
 
 def ranges(numbers):
@@ -99,7 +129,7 @@ def ranges(numbers):
 
 
 def main():
-    args, turn = [a for a in sys.argv[1:] if a != '-v'], TURN
+    args, turn = [a for a in sys.argv[1:] if a not in ('-v', '--between')], TURN
     if '--turn' in args:
         k = args.index('--turn')
         turn = int(args[k + 1])
@@ -132,9 +162,13 @@ def main():
         at = [k for k in range(turn) if count[k, 0] == best]
         number, first = str(at[0]), best
         if best < len(found):
-            t, more = second(program, where[file])
-            if more > best:
-                number, best = '%d+%d' % t, more
+            t, pairs = second(program, where[file])
+            if pairs[t] > best:
+                number, best = '%d+%d' % t, pairs[t]
+            if best < len(found) and '--between' in sys.argv:
+                t, more = third(program, where[file], {**count, **pairs}, len(found))
+                if more > best:
+                    number, best = '%d+%d+%d' % t, more
         lines[name] = '%-10s %6s  %3d of %3d, %3d at 0; %s at %s' % (
             name, number, best, len(found), count[0, 0], 'the same' if best == first else '%d' % first,
             ranges(at) if len(at) < turn else 'all')
@@ -147,7 +181,8 @@ def main():
         f.write('''# Made by startnumbers.py: fillers, not evidence. File, how many declarations that nothing uses go before it: the number at
 # which most of its functions are the same. The original had other headers, so other symbols came before; which
 # ones isn't known. Any of the numbers at the end of the line does as well. The number after a + is one of variables in
-# a function that nothing calls, before the file's first: a filler too, for variables that ours has not.
+# a function that nothing calls, before the file's first: a filler too, for variables that ours has not. The one after a
+# second + is one of declarations between the headers and the file's own symbols: a filler as well.
 ''')
         f.writelines(lines[n] + '\n' for n in sorted(lines))
 
