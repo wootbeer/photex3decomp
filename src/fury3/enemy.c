@@ -148,8 +148,11 @@ void resetEnemy(ENEMY *e, int n)
 /* What kinds of enemies there are, and where each one is */
 void loadEnemy(char *name)
 {
-    char s[160], names[80];
-    int dummy, i, c, y;
+    int dummy;
+    char s[160];
+    int i, m, k;
+    char names[80];
+    int type, n, c, y;  /* n: a guess, something more was declared here */
     FILE *f;
 
     freeEnemyModels();
@@ -159,76 +162,76 @@ void loadEnemy(char *name)
     fscanf(f, "%d\n", &enemyTypeCount);
     if (enemyTypeCount > 50)
         fatalError("Too many enemy defs");
-    for (i = 0; i < enemyTypeCount; i++) {
+    for (type = 0; type < enemyTypeCount; type++) {
         int j;
 
-        if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &enemyTypes[i].logic, &enemyTypes[i].unused1c, &enemyTypes[i].hitRadius, &enemyTypes[i].groundX, &enemyTypes[i].groundY, &enemyTypes[i].groundZ, names) != 7)
+        if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &enemyTypes[type].logic, &enemyTypes[type].unused1c, &enemyTypes[type].hitRadius, &enemyTypes[type].groundX, &enemyTypes[type].groundY, &enemyTypes[type].groundZ, names) != 7)
             fatalError("Unrecoverable error loading game data.");
-        enemyTypes[i].weaponType = 0;
-        fscanf(f, "%d,%d,%d,%d,%d\n", &enemyTypes[i].thrustSpeed, &enemyTypes[i].rotationSpeed, &enemyTypes[i].fireSpeed, &enemyTypes[i].fireStrength, &enemyTypes[i].weaponType);
-        fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].showOnBriefing, &enemyTypes[i].randomGenerate, &enemyTypes[i].powerUpChance, &enemyTypes[i].powerUpType);
+        enemyTypes[type].weaponType = 0;
+        fscanf(f, "%d,%d,%d,%d,%d\n", &enemyTypes[type].thrustSpeed, &enemyTypes[type].rotationSpeed, &enemyTypes[type].fireSpeed, &enemyTypes[type].fireStrength, &enemyTypes[type].weaponType);
+        fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[type].showOnBriefing, &enemyTypes[type].randomGenerate, &enemyTypes[type].powerUpChance, &enemyTypes[type].powerUpType);
         fgets(s, 159, f);
-        sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d", &enemyTypes[i].gunCount, &enemyTypes[i].gunCorners, &enemyTypes[i].moreGunCorners[0], &enemyTypes[i].moreGunCorners[1], &enemyTypes[i].moreGunCorners[2], &enemyTypes[i].moreGunCorners[3], &enemyTypes[i].moreGunCorners[4], &enemyTypes[i].moreGunCorners[5], &enemyTypes[i].moreGunCorners[6]);
+        sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d", &enemyTypes[type].gunCount, &enemyTypes[type].gunCorners, &enemyTypes[type].moreGunCorners[0], &enemyTypes[type].moreGunCorners[1], &enemyTypes[type].moreGunCorners[2], &enemyTypes[type].moreGunCorners[3], &enemyTypes[type].moreGunCorners[4], &enemyTypes[type].moreGunCorners[5], &enemyTypes[type].moreGunCorners[6]);
         c = getc(f);
         ungetc(c, f);
         if (c == ';') {
             fgets(s, 159, f);
             fgets(s, 159, f);
-            sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &enemyTypes[i].hitCount, &enemyTypes[i].hitCorners[0], &enemyTypes[i].hitRadii[0], &enemyTypes[i].hitCorners[1], &enemyTypes[i].hitRadii[1], &enemyTypes[i].hitCorners[2], &enemyTypes[i].hitRadii[2], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[3], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[4], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[5], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[6], &enemyTypes[i].hitCorners[3], &enemyTypes[i].hitRadii[7]);
+            sscanf(s, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &enemyTypes[type].hitCount, &enemyTypes[type].hitCorners[0], &enemyTypes[type].hitRadii[0], &enemyTypes[type].hitCorners[1], &enemyTypes[type].hitRadii[1], &enemyTypes[type].hitCorners[2], &enemyTypes[type].hitRadii[2], &enemyTypes[type].hitCorners[3], &enemyTypes[type].hitRadii[3], &enemyTypes[type].hitCorners[3], &enemyTypes[type].hitRadii[4], &enemyTypes[type].hitCorners[3], &enemyTypes[type].hitRadii[5], &enemyTypes[type].hitCorners[3], &enemyTypes[type].hitRadii[6], &enemyTypes[type].hitCorners[3], &enemyTypes[type].hitRadii[7]);
         } else {
-            enemyTypes[i].hitCount = 0;
+            enemyTypes[type].hitCount = 0;
             for (j = 0; j < 4; j++) {
-                enemyTypes[i].hitCorners[j] = 0;
-                enemyTypes[i].hitRadii[j] = 0;
+                enemyTypes[type].hitCorners[j] = 0;
+                enemyTypes[type].hitRadii[j] = 0;
             }
         }
         c = getc(f);
         ungetc(c, f);
         if (c == '!') {
             fgets(s, 79, f);
-            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].attackDistance, &enemyTypes[i].retreatDistance, &enemyTypes[i].isBoss, &dummy);
+            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[type].attackDistance, &enemyTypes[type].retreatDistance, &enemyTypes[type].isBoss, &dummy);
         } else {
-            enemyTypes[i].attackDistance = 32;
-            enemyTypes[i].retreatDistance = 16;
+            enemyTypes[type].attackDistance = 32;
+            enemyTypes[type].retreatDistance = 16;
         }
-        fgets(enemyTypes[i].description, 160, f);
+        fgets(enemyTypes[type].description, 160, f);
         c = getc(f);
         ungetc(c, f);
         if (c == '#') {
             fgets(s, 79, f);
-            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].fireSpread, &enemyTypes[i].secondWeapon, &enemyTypes[i].secondWeaponDistance, &enemyTypes[i].fireVelocity);
+            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[type].fireSpread, &enemyTypes[type].secondWeapon, &enemyTypes[type].secondWeaponDistance, &enemyTypes[type].fireVelocity);
         } else {
-            enemyTypes[i].fireVelocity = enemyTypes[i].thrustSpeed * 2;
-            enemyTypes[i].fireSpread = 0;
-            enemyTypes[i].secondWeapon = 0;
-            enemyTypes[i].secondWeaponDistance = 0;
+            enemyTypes[type].fireVelocity = enemyTypes[type].thrustSpeed * 2;
+            enemyTypes[type].fireSpread = 0;
+            enemyTypes[type].secondWeapon = 0;
+            enemyTypes[type].secondWeaponDistance = 0;
         }
         c = getc(f);
         ungetc(c, f);
         if (c == '%') {
             fgets(s, 79, f);
-            fscanf(f, "%s\n", enemyTypes[i].fireSound);
-            fscanf(f, "%s\n", enemyTypes[i].yellSound);
-            if (strcmp(enemyTypes[i].fireSound, "null") == 0)
-                enemyTypes[i].fireSound[0] = 0;
-            if (strcmp(enemyTypes[i].yellSound, "null") == 0)
-                enemyTypes[i].yellSound[0] = 0;
+            fscanf(f, "%s\n", enemyTypes[type].fireSound);
+            fscanf(f, "%s\n", enemyTypes[type].yellSound);
+            if (strcmp(enemyTypes[type].fireSound, "null") == 0)
+                enemyTypes[type].fireSound[0] = 0;
+            if (strcmp(enemyTypes[type].yellSound, "null") == 0)
+                enemyTypes[type].yellSound[0] = 0;
         } else {
-            enemyTypes[i].fireSound[0] = 0;
-            enemyTypes[i].yellSound[0] = 0;
+            enemyTypes[type].fireSound[0] = 0;
+            enemyTypes[type].yellSound[0] = 0;
         }
-        j = strlen(enemyTypes[i].description);
+        j = strlen(enemyTypes[type].description);
         if (j < 1)
             fatalError("Hose enemy crlf");
-        enemyTypes[i].description[j - 1] = 0;
+        enemyTypes[type].description[j - 1] = 0;
         for (j = 0; j < strlen(names); j++)
             if ((int)names[j] == ',')
                 break;
         names[j] = 0;
         j++;
-        strcpy(enemyTypes[i].simpleName, names + j);
-        strcpy(enemyTypes[i].complexName, names);
-        enemyTypes[i].unused20 = 0;
+        strcpy(enemyTypes[type].simpleName, names + j);
+        strcpy(enemyTypes[type].complexName, names);
+        enemyTypes[type].unused20 = 0;
     }
     loadEnemyModels();
     fscanf(f, "%d\n", &enemyCount);
@@ -253,11 +256,11 @@ void loadEnemy(char *name)
     }
     fclose(f);
     computeEnemySizes();
-    for (i = 0; i < enemyCount; i++)
-        resetEnemy(&enemies[i], i);
-    for (i = 0; i < enemyTypeCount; i++) {
-        drawModelSimple(enemyTypes[i].complexModel);
-        drawModelSimple(enemyTypes[i].simpleModel);
+    for (k = 0; k < enemyCount; k++)
+        resetEnemy(&enemies[k], k);
+    for (m = 0; m < enemyTypeCount; m++) {
+        drawModelSimple(enemyTypes[m].complexModel);
+        drawModelSimple(enemyTypes[m].simpleModel);
     }
     resetSpawner();
 }

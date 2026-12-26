@@ -201,7 +201,7 @@ int AppPaint(HWND hwnd, HDC dc)
 void createWindowsPalette(void)
 {
     HDC dc;
-    int i, n;
+    int i, j, k, last, n, red, green, blue;   /* last: a guess, something more was declared here */
 
     dc = GetDC(0);
     GetSystemPaletteEntries(dc, 0, 10, logicalPalette.entries);
@@ -224,15 +224,18 @@ void createWindowsPalette(void)
         logicalPalette.entries[i + 246].peFlags = 0;
     }
     if (paletteMap[0])
-        for (i = 0; i < 256; i++) {
-            n = paletteMap[i];
-            frameInfo.colors[n].rgbRed = logicalPalette.entries[n].peRed = currentPalette[i][0];
-            frameInfo.colors[n].rgbGreen = logicalPalette.entries[n].peGreen = currentPalette[i][1];
-            frameInfo.colors[n].rgbBlue = logicalPalette.entries[n].peBlue = currentPalette[i][2];
+        for (j = 0; j < 256; j++) {
+            n = paletteMap[j];
+            red = currentPalette[j][0];
+            frameInfo.colors[n].rgbRed = logicalPalette.entries[n].peRed = red;
+            green = currentPalette[j][1];
+            frameInfo.colors[n].rgbGreen = logicalPalette.entries[n].peGreen = green;
+            blue = currentPalette[j][2];
+            frameInfo.colors[n].rgbBlue = logicalPalette.entries[n].peBlue = blue;
             frameInfo.colors[n].rgbReserved = 0;
         }
-    for (i = 10; i < 246; i++)
-        logicalPalette.entries[i].peFlags = PC_RESERVED;
+    for (k = 10; k < 246; k++)
+        logicalPalette.entries[k].peFlags = PC_RESERVED;
     if (palette)
         deleteBitmap(palette);
     palette = CreatePalette((LOGPALETTE *)&logicalPalette);

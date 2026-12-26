@@ -1648,7 +1648,7 @@ void drawObstruction(SECTION *s)
 /* The walls of a section */
 void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
 {
-    int j, i, flash;
+    int j, i, flash, k, x, y;    /* x and y: a guess, something more was declared here */
     SECTION *next;
     int light;
     FACE face;
@@ -1712,9 +1712,9 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
         s->endAngle2 += fixMul(s->rotationSpeed, frameTime);
         computeTunnelSectionPoints(s);
     }
-    for (i = 0; i < s->sideCount; i++) {
-        worldToView(i, &s->corners[i]);
-        worldToView(100 + i, &s->outer[i]);
+    for (k = 0; k < s->sideCount; k++) {
+        worldToView(k, &s->corners[k]);
+        worldToView(100 + k, &s->outer[k]);
     }
     for (i = 0; i < s->sideCount; i++) {
         setTex(&textures[s->textures[i]]);
