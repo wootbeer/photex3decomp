@@ -160,12 +160,12 @@
 22c60 407ab0 initEnemy
 22c70 407ad0 freeEnemyModels
 22cc0 407b10 loadEnemyModel
-238c0 408690 saveEnemy
+22df0 407c40 computeEnemySizes
 23d70 408a10 countTarget
 23de0 408aa0 resetSpawner
 243f0 408fc0 moveEnemyTo
 24540 409180 modelCorner
-245e0 4092b0 enemyCorner
+24a90 409ad0 logicTargeting
 24c30 409c80 flyEnemy
 24e50 409f10 enemyExplosion
 24f80 40a030 fallEnemy
@@ -177,9 +177,11 @@
 25f10 40b160 sphereBoss
 26000 40b230 logicRuin
 262d0 40b510 turnGunTo
+268f0 40c050 coreBoss
 26ac0 40c240 cityBoss
 27070 40c850 logicTakeoff
 270e0 40c8d0 logicAsteroid
+27250 40ca80 logicCNome
 27700 40ce70 volcanoBossLogic
 278a0 40cf00 logicMissile
 27980 40cfe0 logicBob

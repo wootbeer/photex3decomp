@@ -364,7 +364,7 @@ end:
 /* A level starts: the camera sinks from high above to the ship */
 void sinkToPlayer(void)
 {
-    int keptB, before, now, keptA;
+    int before, keptA, keptB, now;
 
     if (!cinemaFlag || inTunnel == 1)
         return;
@@ -452,10 +452,11 @@ void levelDebriefing(void)
     char name[20];
     int before;
     BOX b;
-    int y, angle, n;
+    int y, angle;
     FILE *f;
     int *model;
     unsigned char clear;
+    int n;
 
     int now, time = 0, i;
 

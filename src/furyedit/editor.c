@@ -243,14 +243,14 @@ VEC pickOnMap(char *message, int atShip, int legend)
 {
     VEC at;
     char s[40];
-    int x0, z0, size, columns, lines, x, z, mapX, mapZ, marks, info, showLegend, flash, now, time, blinkTime;
+    int x0, z0, size, columns, lines, x, z, mapX, mapZ, jumpZ, jumpX, marks, info, showLegend, flash, now, time, blinkTime;
 
     info = 1;
     flash = 0;
     waitNoKey();
     size = 8;
     showLegend = legend;
-    time = blinkTime = getTime();
+    blinkTime = time = getTime();
     marks = 0;
     clearMouseButtons();
     if (atShip) {
@@ -267,23 +267,22 @@ VEC pickOnMap(char *message, int atShip, int legend)
         clearFrame();
         drawTextureMap(x0, z0, size, marks);
         if (flash > 0) {
-            int i, n, middleX, middleY, left, right, top, bottom;
+            int i, dx, dy, right, bottom;   /* the frame's other corner is jumpX, jumpZ: two variables for both, as in the program */
 
             for (i = 0; i < 4; i++) {
-                n = flash + i;
-                if (n > 32)
+                if (flash + i > 32)
                     break;
-                middleX = screenWidth / 2;
-                middleY = screenHeight / 2;
-                left = middleX - middleX / 32 * n;
-                right = middleX + middleX / 32 * n;
-                top = middleY - middleY / 32 * n;
-                bottom = middleY + middleY / 32 * n;
+                dx = screenWidth / 2 / 32 * (flash + i);
+                dy = screenHeight / 2 / 32 * (flash + i);
+                jumpX = screenWidth / 2 - dx;
+                right = screenWidth / 2 + dx;
+                jumpZ = screenHeight / 2 - dy;
+                bottom = screenHeight / 2 + dy;
                 penColor = nearestColor(255, 0, 0, 0, 255);
-                drawLine(left, top, right, top);
-                drawLine(right, top, right, bottom);
-                drawLine(right, bottom, left, bottom);
-                drawLine(left, bottom, left, top);
+                drawLine(jumpX, jumpZ, right, jumpZ);
+                drawLine(right, jumpZ, right, bottom);
+                drawLine(right, bottom, jumpX, bottom);
+                drawLine(jumpX, bottom, jumpX, jumpZ);
             }
             flash--;
         }
@@ -291,7 +290,9 @@ VEC pickOnMap(char *message, int atShip, int legend)
             drawBox(1, 1, 318, 22, 0, shadesLight[5]);
             sprintf(s, "Upper Left (X,Z): %d,%d", x0, z0);
             drawText(s, 5, 9);
-            sprintf(s, "Lower Right (X,Z): %d,%d", x0 + columns & 255, z0 + lines & 255);
+            mapX = x0 + columns & 255;
+            mapZ = z0 + lines & 255;
+            sprintf(s, "Lower Right (X,Z): %d,%d", mapX, mapZ);
             drawText(s, 5, 16);
             sprintf(s, "View: %d x %d", columns, lines);
             drawText(s, screenWidth - 90, 2);
@@ -310,7 +311,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
         x = x0 + mouseX / size & 255;
         z = z0 + lines - mouseY / size - 1 & 255;
         if (columns * size < mouseX || lines * size < mouseY || mouseY <= 23)
-            x = z = -1;
+            z = x = -1;
         if (strlen(message)) {
             drawBox(78, 78, 242, 104, 0, shadesLight[6]);
             drawBox(80, 80, 240, 102, 0, shadesLight[6]);
@@ -376,8 +377,6 @@ VEC pickOnMap(char *message, int atShip, int legend)
             showLegend = 1 - showLegend;
         }
         if (keys[36]) {                 /* J */
-            int jumpX, jumpZ;
-
             keys[36] = 0;
             drawBox(95, 98, 225, 112, 0, nearestColor(255, 255, 255, 0, 255));
             getString(s, 7, 105, 103, "Jump to (x,z): ");
@@ -398,7 +397,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
         at.x = (x << 24) + 0x800000 >> 4;
         at.z = (z << 24) + 0x800000 >> 4;
     } else
-        at.x = at.z = 0;
+        at.z = at.x = 0;
     at.y = groundHeight(at.z, at.x);
     return at;
 }

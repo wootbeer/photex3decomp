@@ -20,19 +20,19 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
 691 of 794 functions are the same with all addresses, 154,441 bytes. That is with start numbers for each file (below), fillers;
-without them it is 561. With more fillers, between the functions (`between.txt`), it is 753, 191,994 bytes: see below. 785 are the same at
+without them it is 561. With more fillers, between the functions (`between.txt`), it is 753, 191,994 bytes: see below. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
-The other nine:
+The other six:
 
 - `steerShip`, `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
   before the others. For `steerShip` it is enough that `lowestThrottle` comes before `throttle`. The order in `game.h` is a guess of ours, and the compiler
   decides some ties by it.
-- `worldToView` has one comparison the other way round (`cmp edx,eax; jle` for `cmp eax,edx; jge`). The same text is right in the editor.
-- `drawSkyStars` is right in the editor, with the same text.
-- `pushTurnedMatrix` differs in the order of some sums of three terms.
+- `pushTurnedMatrix` has two registers exchanged in one sum, in the editor too. No order of its variables changes that.
 - `keyFrame` calculates what the program does, with the formula of a Catmull-Rom curve as one writes it; registers differ. The editor's code for the
   same formula has other signs and another sum first. The compiler does that by itself: three ways to write the last line gave the same code.
-- `processNav` keeps one more variable on the stack in the program, so it is probably still worded otherwise somewhere.
+
+Three that were here are right now, with trial wordings: `processNav` with a variable of its own for the last enemy that lives, `worldToView` and `drawSkyStars`
+with their variables declared in groups.
 
 The editor's counts are in
 FURYEDIT.md.
@@ -117,6 +117,11 @@ variables stand in another order. A header's order that suits all functions isn'
 files: ours has 556 functions the same on average, with the order of Terminal Velocity's names 555, Hellbender's 558, by file and first use
 555 to 557, by the alphabet 550 to 552. One order differs from number to number by more than that, so none is better. Swapping names until more
 fit would only be another filler.
+
+A header for each module instead of one `game.h` does no better. Each at 17 start numbers alike for all files, functions the same on average: `game.h` as it is
+561; one header in the order of the definitions 558; the variables in the program's order 556; a header for each module, every file with all of them 565, with only those it needs 563 or 560,
+by the alphabet 561, its own first 561 or last 557; each file with `extern`s of its own 562. Random orders give 555 to 559. The best is 4 functions of 794 better,
+which is less than one start number differs from the next, so `game.h` stays, and the order of headers says nothing about names either.
 
 **The share of the numbers at which a function is right** says more than whether there is one. With a variable that is missing it is 0 or
 1 in 100; with it, often 1 in 3. But variables that nothing uses can raise it too, even in `drawObstruction`, which has none, so what counts

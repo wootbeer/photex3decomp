@@ -353,9 +353,10 @@ void resetSpawner(void)
 /* Brings new enemies near the player */
 void respawnEnemy(void)
 {
-    ENEMY *from = 0;
-    int i, n, kind, angle;
+    ENEMY *from;
+    int kind, i, n, angle;
 
+    from = 0;
     if (inTunnel == 1 || ceilingFlag)
         return;
     switch (difficulty) {
@@ -628,7 +629,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
-    float x, z, y, d, time;
+    float x, y, z, d, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -949,7 +950,7 @@ void fireSecondaryWeapon(ENEMY *e, ENEMYTYPE *t)
 /* Attacks, turns away, and attacks again */
 void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 {
-    int side, away, x, angle, speed, turn, z, y, n, up, period;
+    int side, away, x, angle, speed, turn, z, y, up, period, n;
     float dx, dz, dy, d;
 
     if (!e->state)
@@ -1261,7 +1262,7 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
 /* Goes from home to the target, and turns to where it aims */
 void turnGunTo(ENEMY *e, int speed, int turn)
 {
-    int dp, dy, dx, spin, dz, dh, db, move;
+    int db, dh, dp, dx, dy, dz, move, spin;
 
     move = fixMul(frameTime, speed);
     spin = fixMul(frameTime, turn);
@@ -1290,13 +1291,9 @@ void turnGunTo(ENEMY *e, int speed, int turn)
 /* An enemy whose gun turns by itself shoots */
 void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 {
-    int cosB;
-    VEC at;
-    int sinC;
-    int sinA, cosA, sinB;
     BODY shot, body;
-    int cosC;
-    VEC v;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
+    VEC at, v;
 
     if (invisibleTime > 0)
         return;
@@ -1357,12 +1354,8 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 
 void coreBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    float time, y, z;
-    int turn;
-    float x;
-    int period;
-    float d;
-    int speed;
+    int speed, turn, period;
+    float x, y, z, time, d;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1495,10 +1488,11 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 /* Comes along the middle of a tunnel */
 void tunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, period;
-    float dz, x, y, dx, d;
     VEC a, b;
+    float d, dx, dz;
     SECTION *p;
+    int period, speed;
+    float x, y;
 
     speed = t->thrustSpeed + e->extraSpeed;
     period = t->fireSpeed;
@@ -1584,13 +1578,8 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
 
 void logicCNome(ENEMY *e, ENEMYTYPE *t)
 {
-    float d;
-    int side;
-    float dx;
-    int away, z, angle, speed;
-    float dz;
-    int turn, x;
-    int heading;
+    float d, dx, dz;
+    int side, away, x, z, angle, speed, turn, heading;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;

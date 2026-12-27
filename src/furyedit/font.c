@@ -108,7 +108,7 @@ int allocDepthBuffer(int width, int height)
 void initGraphics(void)
 {
     FILE *f;
-    int at, i, n;
+    int i, n, at;
 
     screenWidth = 0;
     screenHeight = 0;
@@ -166,11 +166,8 @@ void drawText(char *s, int left, int y)
 /* The black edge of a big letter */
 void drawLetterEdge(int c, int x, int y)
 {
-    unsigned char *b;
-    int width;
-    unsigned char *p;
-    int j;
-    unsigned char *d, pixel, color;
+    unsigned char *b, *p, *d, pixel, color;
+    int width, j;
 
     if (y >= 1 && y + 24 < screenHeight && x >= 1 && x + 23 < screenWidth) {
         color = lightTable[0];
@@ -380,9 +377,8 @@ void loadMixTable(char *name)
 void loadLevelMixTable(char *name)
 {
     FILE *f;
-    char s[80];
+    char s[80], *p;
     int r, g, b, r1, g1, b1, r2, g2, b2, i, j;
-    char *p;
 
     if (!plainPalette) {
         for (i = 0; i < 256; i++)

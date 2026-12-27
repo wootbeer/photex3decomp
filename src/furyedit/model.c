@@ -19,10 +19,10 @@ void closeModelResponse(void)
 
 int *loadModel(char *name)
 {
-    char s[80];
-    int size;
     char *p;
     FILE *f;
+    char s[80];
+    int size;
 
     size = fileSize("models", name);
     if (!size) {

@@ -298,12 +298,12 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 /* The square of the ground to draw each object with */
 void placeObjects(int x, int z)
 {
-    int i, az, z0, x1, z1, ax;
-    OBJECT *o;
-    signed char dx0, dx1;
-    int bx;
     signed char dz0, dz1;
-    int bz;
+    int bx, bz, ax, az;
+    signed char dx0, dx1;
+    int x1, z0, z1;
+    OBJECT *o;
+    int i;
 
     sortObjects();
     for (i = 0; objectCount > i; i++) {
