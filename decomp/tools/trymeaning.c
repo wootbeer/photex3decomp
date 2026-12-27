@@ -294,6 +294,7 @@ static u32 source(u32 n) { u32 key = 0x3e000000 + now->nevents * 256 + (n & 255)
 static char words[256][64], marks[256][64]; static int nwords, nmarks, mark; static u32 stops_at;                              /* the texts in the function: what a line of a file may be */
 void set_words(const char *w, int n) { nwords = n > 256 ? 256 : n; memcpy(words, w, nwords * 64); nmarks = 0;
     for (int i = 0; i < nwords; i++) if (strlen(words[i]) > 1 && !strpbrk(words[i], "% \n\\")) strcpy(marks[nmarks++], words[i]); }
+static u32 own_low, own_high; void set_own(u32 low, u32 high) { own_low = low; own_high = high; }
 void set_stops(u32 at) { stops_at = at; }
 
 static int text_into(u32 to, const char *s) { int n = 0; do wr(to + n, 1, (u8)s[n], 0); while (s[n++]); return n - 1; }
@@ -424,6 +425,7 @@ int run(int side, u32 entry, u32 seed_, int every_, u32 limit, u32 ecx, const u3
     for (;;) {
         if ((i = code_index(pc)) < 0) { now->need = pc; STOP(NEED); }
         Code *c = &codes[i]; const Operand *o = c->o;
+        if (!in_frame(r[4])) STOP(ODD);                                   /* the stack has gone astray */
         if (++now->steps > limit) STOP(LIMIT);
         if (used > CELLS / 2) STOP(FULL);
         now->last = pc; pc = c->next; size = o[0].size;
@@ -502,9 +504,10 @@ int run(int side, u32 entry, u32 seed_, int every_, u32 limit, u32 ecx, const u3
             Known *n = known_of(b); int how = n->at ? n->how : 0, takes = n->at ? n->takes : -1, count = c->args;
             u32 sp = r[4] + 4;
             if (bad) break;
+            if (b > own_low && b < own_high || b > 0x60000000 && b < 0x61000000) how = 1;  /* a part of the function itself */
             int texts = how == 2; if (how == 2) how = 0, k = -1; else k = region_of(b);
             if (how >= 10 && how < 20) { model(how, sp); pc = pop(); break; }
-            if (takes > 0) count = takes / 4;
+            if (takes >= 0) count = takes / 4;
             if (count > 12) count = 12;
             if (how == 0 && k >= 0 && regions[k].kind == 3) {        /* one that gets a place in the frame has to be entered */
                 for (k = 0; k < count; k++) if (in_frame(rd(sp + 4 * k, 4, 0))) how = 1;
@@ -651,6 +654,7 @@ int compare(Found *out, int most, int result, int *rough)
         for (i = 0; i < 2; i++) for (u32 k = first[i]; k < end[i]; k++) {
             u32 key = runs[i].stores[k].key, x = value_at(0, key, e, &p), y = value_at(1, key, e, &q);
             if (x == y || i && runs[0].nstores && 0) continue;
+            if (both_code(x, y)) continue;
             if (near_enough(x, y, p > q ? p : q) || same_text(x, y)) { ++*rough; continue; }
             FOUND(1, e, 0, key, x, y);
         }
@@ -659,7 +663,7 @@ int compare(Found *out, int most, int result, int *rough)
         Event *s = &a->events[e], *t = &b->events[e];
         if (s->target != t->target) { FOUND(2, e, 0, 0, s->target, t->target); return n; }
         int count = s->count < 0 ? t->count : t->count < 0 ? s->count : s->count < t->count ? s->count : t->count;
-        for (i = 0; i < count; i++) if (s->args[i] != t->args[i] && !(in_frame(s->args[i]) && in_frame(t->args[i])) && !same_text(s->args[i], t->args[i])) {
+        for (i = 0; i < count; i++) if (s->args[i] != t->args[i] && !(in_frame(s->args[i]) && in_frame(t->args[i])) && !both_code(s->args[i], t->args[i]) && !same_text(s->args[i], t->args[i])) {
             if (near_enough(s->args[i], t->args[i], 1) && (s->args[i] & 0x7f800000) > 0x30000000 && (s->args[i] & 0x7f800000) < 0x50000000) { ++*rough; continue; }
             FOUND(3, e, i, s->target, s->args[i], t->args[i]);
         }
@@ -674,7 +678,7 @@ int compare(Found *out, int most, int result, int *rough)
             }
         }
         if (n) return n;
-        if (s->self != t->self && s->self && t->self && !(in_frame(s->self) && in_frame(t->self))) FOUND(3, e, -1, s->target, s->self, t->self);
+        if (s->self != t->self && s->self && t->self && !(in_frame(s->self) && in_frame(t->self)) && !both_code(s->self, t->self)) FOUND(3, e, -1, s->target, s->self, t->self);
         if (n) return n;
     }
     if (whole && a->nevents != b->nevents) FOUND(4, both, 0, 0, a->nevents, b->nevents);

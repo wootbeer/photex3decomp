@@ -44,6 +44,7 @@ FILLED = {'joyGetPosEx': (1, 13), 'joyGetPos': (1, 4), 'joyGetDevCapsA': (1, 101
           'GetObjectA': (2, 6), 'GetDIBits': (4, 10), 'BeginPaint': (1, 16), 'GetTextMetricsA': (1, 14), 'GetTextExtentPoint32A': (3, 2),
           'mciSendCommandA': (3, 4), 'GetPaletteEntries': (3, 16), 'GetSystemPaletteEntries': (3, 16), 'CoCreateGuid': (0, 4)}
 NO_NUMBER = meaning.NO_NUMBER
+LIBRARIES = os.environ.get('MSVC41_DIR', '/home/user/vc41')
 STATUS = ['the end', 'more code', 'too long', 'a wild pointer', 'a division', 'too much', 'an odd instruction']
 u32 = ctypes.c_uint32
 
@@ -260,6 +261,7 @@ class Pair:
         c.know(u32(a), 0, shared['known'].get(a, (0, -1))[1])
         texts = [w for w in (meaning.what_is(p.exe.read(v, 60), NO_NUMBER) for v in sorted({v for k, v in p.exe.fixups.items() if a <= k < b and low_data(p, v)})) if w]
         words = b''.join(eval(w[5:]).encode('latin1')[:60].ljust(64, b'\0') for w in texts[:256])
+        c.set_own(u32(a), u32(b))
         c.set_stops(u32(p.at.get('error', 0)))
         c.set_words(words, len(words) // 64)
         for v in calls[0] ^ calls[1]:
@@ -566,6 +568,10 @@ def shared_things(p, objects, paths_of):
             out['regions'].append((low, low + len(data), bytes(data), 2))
     # what the functions take off the stack, and how many parameters they usually get
     takes = {m[1]: int(m[2]) for path in paths_of.values() for s in linkhell.symbols(path) for m in [re.match(r'__imp__(\w+)@(\d+)$', s[0])] if m}
+    for lib in 'USER32 KERNEL32 GDI32 ADVAPI32 SHELL32 COMDLG32 WINMM'.split():      # those that only the libraries call
+        for folder in glob.glob(os.path.join(LIBRARIES, '[Ll][Ii][Bb]', lib + '.[Ll][Ii][Bb]')):
+            for n, k in re.findall(rb'__imp__(\w+)@(\d+)\0', open(folder, 'rb').read()):
+                takes.setdefault(n.decode(), int(k))
     known, models = {}, {p.at[n]: k for n, k in MODELS.items() if n in p.at}
     for a in p.starts[:-1]:
         t = meaning.takes_away(p, a)
@@ -690,7 +696,7 @@ def main():
                 if a is None or args and n not in args and name not in args and re.sub(r'^\?(\w+)@(\w+)@@.*', r'\2::\1', name) not in args:
                     continue
                 code, b = code.rstrip(b'\x90\xcc'), meaning.end(p, a)
-                equal = len(code) == b - a and p.compare(a, code, relocs, o, section) is not None
+                equal = p.compare(a, code, relocs, o, section) is not None        # as long as ours: an exception handler is a start of its own
                 if equal != ('-c' in flags):
                     continue
                 pair = Pair(t, p, o, name, code, relocs, section, a, b, None, shared)
