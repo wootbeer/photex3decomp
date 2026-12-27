@@ -663,7 +663,8 @@ int groundStep(GROUNDQUAKE *q)
     if (q->state == RISING || q->state == SINKING) {
         way = q->high - q->low;
         if (frameTime > 0) {
-            frames = (q->state == RISING ? q->riseTime : q->sinkTime) / frameTime;
+            frames = q->state == RISING ? q->riseTime : q->sinkTime;
+            frames /= frameTime;
             if (!frames)
                 frames = 1;
             n = way / frames;
@@ -716,7 +717,7 @@ int groundTilt(GROUNDQUAKE *q)
 /* A square of a quake of the third kind: it starts where the ship is, and each square moves alone */
 void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
 {
-    int shipZ, n, height, shipX, level, shipLevel;
+    int shipLevel, shipZ, n, height, shipX, level;
     VEC at;
 
     at.x = x << 19;
