@@ -595,8 +595,8 @@ void processBoxQuake(BOXQUAKE *q)
                     PLAY(0)
             }
         }
+        top -= n;
         bottom -= n;
-        top = top - n;
         box->bottom = bottom;
         box->top = top;
         q->bottom = bottom;

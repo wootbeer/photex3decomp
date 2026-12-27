@@ -38,10 +38,13 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,967 of the 2,382 functions
-have the same code (342,597 bytes), 1,966 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,762 (275,579 bytes), 1,760 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,970 of the 2,382 functions
+have the same code (346,499 bytes), 1,968 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,763 (276,013 bytes), 1,761 with all addresses. The rest is
 written too, but only nearly the same.
+With more fillers, between the functions (`between.txt`), it is 2,028 (373,614 bytes), 2,026 with all addresses. That is a count of its
+own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
+The search was cut short: nine files (weapon, ground, logic, render3d, font, navtarg, collide, net, quake) have none.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -53,8 +56,8 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the 1,351 functions there with an address of their own 97 were the same at none (118 the round before, 145
-before that). `never.txt` lists them, with what differs. 36 of them differ in registers and the order of two sides only.
+tried for each C file. Of the 1,351 functions there with an address of their own 93 were the same at none (97 the round before, 118
+before that). `never.txt` lists them, with what differs. 33 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -95,7 +98,8 @@ Written is not proven. What is a guess:
 - A statement without effect (`p.kind = 0`) as the last case, 14, of `giveWeapon`: the table of the `switch` has an entry of its own for it.
 - Functions of which only a `ret` is left (`emptyGround1`, `emptyRadar1`, `emptyTitle1` and so on): their places and the bytes of their
   parameters are proven, names and types are not. The values handed to `emptySoundWave` and `allocDepthBuffer` are guesses too.
-- Variables called `unused...` have their place and value in `.data`, but nothing refers to them.
+- Variables called `unused...` have their place and value in `.data`, but nothing refers to them. Of `unusedPlace1` and `2` (collide.c)
+  only the 8 bytes, all 0, are proven; whether they are numbers, and two, is not.
 - Five tests that can't fail stand for messages that are in the program although no code uses them: 'Not enough memory for SVGA' in
   `gameMain`, 'Unable to read ground box layer 0' in `loadGround`, 'VRAM hose!' in `initGraphics`, 'FB frag 1' in `setGameMode` and
   'FB frag 2' in `setMenuMode`. Terminal Velocity has the same tests in main.c and font.c; the one in `loadGround` is a guess.
@@ -116,9 +120,14 @@ What made functions the same, beside the usual:
   `if (groundBetween(...))` (`shadeGround`, `loadAscModel`, `restoreGameState`).
 - An inner loop's value from the outer one with a name of its own (`from = paletteUnmap[i]`), a difference with a name of its own instead
   of a parameter that is changed (`drawRadarName`), and one set of variables used again for the difference now and later (`aimAhead`).
+- Two nested tests with the pointer moved between them, not one long condition with an index: `q += modelStructSize(q) / 4; if (*q == 24)`
+  (`turnAll`).
+- `top` before `bottom` where a box sinks (`processBoxQuake`).
+- Variables that only a loop's body uses, declared there: the four differences in `nearestColor` (so `buildColorMap` is the same).
 - Separate tests with an early `return` rather than one long condition (`drawCockpit`), `if`/`else` rather than a value that is overwritten
   (`drawCloudFace`), a time chosen first and divided in a second step (`moveSquareAlone`).
-- The natural order, `x`, `y`, `z`, and of the declarations as they are used, comes nearer than a scrambled one (`subModel`, `loadAscModel`).
+- The natural order, `x`, `y`, `z`, and of the declarations as they are used, comes nearer than a scrambled one (`subModel`, `loadAscModel`,
+  `lineHitsEnemy`); `createFogTable` is only the same so.
 - Variables of floating point: the order in which they are declared goes with the order in which they get their values (`drawCurve`).
 - `square & 127` and the like as variables of the inner block for each row and column, and a small function for each corner's light
   (`drawCavernFloor`, `drawCavernCeiling`, `drawGroundTile`).

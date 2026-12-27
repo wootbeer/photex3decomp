@@ -1,6 +1,7 @@
 # The functions of Hellbender's C++ files that no start number makes right. They were compiled with some 200 to 300 sets of
 # start number, names before our own headers and variables inside, chosen at random. A function that was right once is not here,
 # so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 25 of 1,086 functions.
+# The declarations in up to 24 other orders were tried for 16 of them, load@CUISwitch among them, at 12 start numbers each: none was right.
 # Address, name, how many instructions differ at best, bytes of ours and of the program, what differs.
 
 # The program does something more or in another order
