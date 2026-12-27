@@ -758,7 +758,6 @@ int nearPoint(VEC *a, VEC *b, int d)
     return 0;
 }
 
-
 /* Is an enemy as far from the last point as the next one is? */
 int passedPoint(ENEMY *e, COURSE *c)
 {
