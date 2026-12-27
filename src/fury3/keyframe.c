@@ -80,9 +80,9 @@ int *drawKeyframes(KEYFRAMES *k)
         for (i = 0; i < k->count; i++) {
             q = k->frames[i] + 2;
             if (q[0] != 2)
-                fatalError("Bad key frame");
+                error("Bad key frame");
             if (p[2] != q[2])
-                fatalError("Key frame vertex mismatch");
+                error("Key frame vertex mismatch");
         }
         m = k->model;
         for (i = 0; i < k->count; i++)
@@ -114,12 +114,12 @@ int *drawKeyframes(KEYFRAMES *k)
         before = k->count - 1;
     p = k->model + 2;
     if (p[0] != 2)
-        fatalError("Bad keyframe 1");
-    v0 = (VEC *)(k->frames[before] + 5);
+        error("Bad keyframe 1");
     v1 = (VEC *)(k->frames[n] + 5);
     v2 = (VEC *)(k->frames[next] + 5);
-    v3 = (VEC *)(k->frames[after] + 5);
+    v0 = (VEC *)(k->frames[before] + 5);
     to = (VEC *)(k->model + 5);
+    v3 = (VEC *)(k->frames[after] + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;
@@ -139,7 +139,7 @@ int *drawKeyframes(KEYFRAMES *k)
     }
     q = (int *)to;
     if (q[0] != 23)
-        fatalError("ZBP not found!");
+        error("ZBP not found!");
     q += 3;
     v = (VEC *)(k->model + 5);
     do {

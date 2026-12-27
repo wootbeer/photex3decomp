@@ -188,7 +188,7 @@
 1f176 40bcb0 setPalette
 1f1bc 40bcc0 flipFrame
 1f23e 40bd50 showFrame
-1f690 41aec0 fatalError
+1f690 41aec0 error
 1f720 41af00 openFile
 1fa80 41b1b0 shutdownGame
 1fb80 42b0a0 noteName
@@ -281,7 +281,6 @@
 29ef0 428c20 killMap
 29f00 428c40 placeRadar
 2a040 428db0 drawRadar
-2a240 4290d0 drawRadarBlips
 2a460 429380 clearRadar
 2a7a0 429740 drawCompassOnly
 2a7b0 429760 endOfRadar
@@ -333,11 +332,11 @@
 2db10 425d90 loadMenuPicture
 2e640 426890 newGame
 2e740 4269b0 playSavedGame
-2e800 426ab0 askRestoreGame
+2e800 426ab0 restoreGame
 2e870 426b30 writeSave
 2e950 426ce0 editDescription
 2ea60 426e20 saveGame
-2ebc0 426ee0 restoreGame
+2ebc0 426ee0 restoreSave
 2ed30 427020 resumeGame
 2ed50 426690 playMission
 2edf0 427050 addColorFlash
@@ -350,8 +349,8 @@
 2f870 408c50 drawBar
 2f920 408df0 fillRectangle
 2f9d0 408eb0 drawBox
-2fa40 408f30 loadCockpit
 2fb50 409080 freeCockpit
+2fbd0 4090f0 copyCockpitDouble
 2fc40 409180 drawTextCentered
 301b0 409960 showStatus
 31880 44fd80 playMenu

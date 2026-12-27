@@ -98,7 +98,7 @@ void drawPlanetMap(void)
 void drawPlanet(void)
 {
     CAMERA at;
-    int y, oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
+    int y, oldEyeX, oldEyeY, oldEyeZ, oldZoom, oldScaleX, oldScaleY, oldCenterX, oldCenterY;
 
     if (inTunnel == 1 || ceilingFlag)
         return;
@@ -161,9 +161,9 @@ void drawPlanet(void)
             shipMarkStep = 1;
             shipMarkColor = 97;
         }
-        penColor = shipMarkColor;
         x = radarX + radarWidth / 2;
         y = radarY + radarHeight / 2;
+        penColor = shipMarkColor;
         drawPixel(x, y);
         drawPixel(x - 1, y);
         drawPixel(x + 1, y);
@@ -378,7 +378,7 @@ void drawSatelliteMap(void)
     if (back) {
         f = openFile("art", "mapback.raw", "rb");
         if (!f)
-            fatalError("Cannot open mapback.raw");
+            error("Cannot open mapback.raw");
         fread(back, screenWidth, screenHeight, f);
         fclose(f);
     }

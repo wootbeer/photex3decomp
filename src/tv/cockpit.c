@@ -97,7 +97,7 @@ void loadCockpit(void)
     FILE *f = openFile("art", "statbar.raw", "rb");
 
     if (!f)
-        fatalError("Statbar missing");
+        error("Statbar missing");
     fread(cockpitPicture, 320, 64, f);
     n = 20480;
     fclose(f);
@@ -113,7 +113,7 @@ void loadCockpit(void)
         cockpitSpans[spanCount].end = to;
         spanCount++;
         if (spanCount >= 200)
-            fatalError("Too many spans!");
+            error("Too many spans!");
     } while (i < 20480);
     loadPalette("vga.act");
     loadLightTable("vga.lte");

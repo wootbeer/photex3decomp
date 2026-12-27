@@ -39,7 +39,7 @@ void clearDepthRectangle(int x1, int x2, int y1, int y2)
 
     width = x2 - x1 + 1;
     if (width < 1 || width > screenWidth)
-        fatalError("Bad z span!");
+        error("Bad z span!");
     for (y = y1; y <= y2; y++)
         memset(depthLines[y] + x1, 0, width * 4);
     if (windowsVersion < 0x350)

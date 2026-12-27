@@ -22,7 +22,7 @@
 40c050 coreBoss # fury3 4114f0
 40c240 cityBoss # fury3 411760
 40c400 logicStaticFiring # fury3 411990
-40c600 logicTunnelAttack # fury3 411c00
+40c600 tunnelAttack # fury3 411c00
 40c850 logicTakeoff # fury3 411ee0
 40c8d0 logicAsteroid # fury3 411f80
 40ca80 logicCNome # fury3 412190
@@ -45,7 +45,7 @@
 40f3e0 setCamera # fury3 415480
 40fd80 initWeapons # fury3 416080
 40ffe0 playExplosionSound # fury3 416b40
-4107e0 fatalError # fury3 41aec0
+4107e0 error # fury3 41aec0
 4108b0 openFile # fury3 41af00
 410950 gameMain # fury3 41afc0
 412c10 writePcx # fury3 44ab10

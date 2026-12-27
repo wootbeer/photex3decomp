@@ -62,7 +62,7 @@ __inline int mulDiv(int a, int b, int c)
 }
 #endif
 
-void fatalError(char *format, ...);
+void error(char *format, ...);
 
 extern int cosTable[257], sinTable[257];
 extern int matrixDepth;

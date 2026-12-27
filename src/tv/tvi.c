@@ -160,7 +160,7 @@ void drawFilmPicture(void)
                     }
                 }
                 if (total != 64)
-                    fatalError("Bad size");
+                    error("Bad size");
                 break;
             case 4:                             /* eight colours, three bits for each */
                 p++;
@@ -185,7 +185,7 @@ void drawFilmPicture(void)
                 }
                 break;
             default:
-                fatalError("Bad token!");
+                error("Bad token!");
             }
     flipFrame();
 }

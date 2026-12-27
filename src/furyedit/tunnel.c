@@ -236,10 +236,10 @@ void readTunnel(char *name, char *textures, int unused)
 
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Unable to open save tunnel file");
+        error("Unable to open save tunnel file");
     fscanf(f, "%d\n", &tunnelLength);
     if (tunnelLength > 90)
-        fatalError("Tunnel is too big!");
+        error("Tunnel is too big!");
     for (i = 0; i < tunnelLength; i++) {
         s = &tunnelSections[i];
         fscanf(f, "%d,%d,%d,%d,%d\n", &s->x, &s->y, &s->x2, &s->y2, &s->sideCount);
@@ -266,7 +266,7 @@ void readTunnel(char *name, char *textures, int unused)
         tunnelSections[tunnelLength] = tunnelSections[tunnelLength - 1];
     g = openFile("data", textures, "rt");
     if (!g)
-        fatalError("Unable to open tunnel texture");
+        error("Unable to open tunnel texture");
     fscanf(g, "%d\n", &tunnelTextureCount);
     for (i = 0; i < tunnelTextureCount; i++) {
         tunnelTextureList[i].changed = 0;
@@ -286,7 +286,7 @@ void saveTunnel(char *name, char *textures)
 
     f = openFile("data", name, "wt");
     if (!f)
-        fatalError("Unable to open save tunnel file");
+        error("Unable to open save tunnel file");
     fprintf(f, "%d\n", tunnelLength);
     for (i = 0; i < tunnelLength; i++) {
         s = &tunnelSections[i];
@@ -309,7 +309,7 @@ void saveTunnel(char *name, char *textures)
     fclose(f);
     f = openFile("data", textures, "wt");
     if (!f)
-        fatalError("Unable to open tunnel texture write");
+        error("Unable to open tunnel texture write");
     fprintf(f, "%d\n", tunnelTextureCount);
     for (i = 0; i < tunnelTextureCount; i++) {
         tunnelTextureList[i].changed = 0;
@@ -1809,7 +1809,7 @@ void drawTunnelSection(int n)
     SCALE scale;
 
     if (n < 0 || n > 127)
-        fatalError("Bad tunnel draw");
+        error("Bad tunnel draw");
     at[1] = tunnelSections[n].x << 8;
     at[2] = tunnelSections[n].y << 8;
     at[3] = n << 20;
@@ -2276,7 +2276,7 @@ void drawMouthSection(SECTION *p, int n, GROUNDTEXTURE *textures)
     SECTION *a, *b;
 
     if (n < 0 || n > 127)
-        fatalError("Bad tunnel draw");
+        error("Bad tunnel draw");
     if (p[n].obstacle != 2)
         drawSectionWalls(&p[n], n, textures);
     if (n > 0) {
@@ -2334,7 +2334,7 @@ int findTunnelTexture(int n)
     int i, found;
 
     if (n < 0 || n >= tunnelTextureCount)
-        fatalError("Bad texture index");
+        error("Bad texture index");
     found = -1;
     for (i = 0; i < mouthTextureCount; i++)
         if (!strcmp(mouthTextures[i].name, tunnelTextureList[n].name)) {
@@ -2348,7 +2348,7 @@ int findTunnelTexture(int n)
         setTex(&mouthTextures[found]);
         mouthTextureCount++;
         if (mouthTextureCount > 128)
-            fatalError("tltc too big!");
+            error("tltc too big!");
     }
     return found;
 }
@@ -2370,10 +2370,10 @@ void loadTunnelList(char *name)
 
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Unable to open tunnel list");
+        error("Unable to open tunnel list");
     fscanf(f, "%d\n", &tunnelCount);
     if (tunnelCount > 10)
-        fatalError("Too many tunnels!");
+        error("Too many tunnels!");
     for (i = 0; i < tunnelCount; i++) {
         fscanf(f, "%s\n", tunnelFiles[i].name);
         fscanf(f, "%d,%d,%d\n", &tunnelFiles[i].from.x, &tunnelFiles[i].from.y, &tunnelFiles[i].from.z);
@@ -2435,7 +2435,7 @@ void writeTunnelList(char *name)
     FILE *f = openFile("data", name, "wt");
 
     if (!f)
-        fatalError("Unable to open tunnel list");
+        error("Unable to open tunnel list");
     fprintf(f, "%d\n", tunnelCount);
     for (i = 0; i < tunnelCount; i++) {
         fprintf(f, "%s\n", tunnelFiles[i].name);
@@ -2512,7 +2512,7 @@ void addTunnel(int x, int z)
                 strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].startOpenTexture);
                 tunnelSquareCount++;
                 if (tunnelSquareCount >= 10)
-                    fatalError("Too many tunnels!");
+                    error("Too many tunnels!");
                 at.y = groundHeight(at.z, at.x);
                 drawTunnelMouth(&at, tunnelFiles[i].start, mouthTextures);
             }
@@ -2531,7 +2531,7 @@ void addTunnel(int x, int z)
                 strcpy(tunnelTextures[tunnelSquareCount].name, tunnelFiles[i].finishOpenTexture);
                 tunnelSquareCount++;
                 if (tunnelSquareCount >= 10)
-                    fatalError("Too many tunnels!");
+                    error("Too many tunnels!");
                 at.y = groundHeight(at.z, at.x);
                 drawTunnelMouth(&at, tunnelFiles[i].finish, mouthTextures);
                 at.x = tunnelFiles[i].to.x;

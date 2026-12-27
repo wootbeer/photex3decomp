@@ -47,7 +47,7 @@ extern LEVEL currentLevel;
 void askClear(void);
 int playLevel(char *name);
 int askRetryMission();
-void restoreGame(int quick), saveGame(int quick);
+void restoreSave(int quick), saveGame(int quick);
 void clearObjects(), setCamera(), loadExplosionTextures(), lookAround(), processPowerUp(), readCheatKeys();
 void screenShot(), showGameOverPicture(), showInstructions(), showLoadingLevel(), processNav(), showStatus();
 void processPlayerShip(), resetControls(), drawShip(), drawShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), updateWeaponStuff();
@@ -85,7 +85,7 @@ SCORE highScores[5];
 int levelCount, unreadShield;
 FILE *saveFile;
 void displayMessage(), drawMessage(), drawTimedMessage(), initViewMode(), loadMission(), newGame(), playSavedGame(),
-    askRestoreGame(), editDescription(), resumeGame(), addColorFlash(), processScreenFlash(), loadHighScoreList(), saveHighScoreList(), editLineTimed();
+    restoreGame(), editDescription(), resumeGame(), addColorFlash(), processScreenFlash(), loadHighScoreList(), saveHighScoreList(), editLineTimed();
 int selectSaveGameSlot(), selectMission(), selectDifficulty();
 
 /* Draws the sound that is playing, between three lines */
@@ -398,7 +398,7 @@ int playLevel(char *name)
                 flipFrame();
                 waitNoKey();
                 if (toupper(getKey() & 255) == 'Y')
-                    restoreGame(1);
+                    restoreSave(1);
                 waitNoKey();
             }
             if (keys[0x3f] && !developerFlag) {
@@ -446,7 +446,7 @@ int playLevel(char *name)
             }
             if (keys[0x3d]) {
                 keys[0x3d] = 0;
-                restoreGame(0);
+                restoreSave(0);
             }
         }
         drawTimedMessage();
@@ -547,7 +547,7 @@ void loadMission(char *name)
     FILE *f = fopen(name, "rt");
 
     if (!f)
-        fatalError("Unable to open mission");
+        error("Unable to open mission");
     else {
         fscanf(f, "%d\n", &levelCount);
         fgets(missionTitle, 40, f);
@@ -584,7 +584,7 @@ unsigned char *loadMenuPicture(void)
     if (p) {
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
-            fatalError("Missing savesc");
+            error("Missing savesc");
         fread(p, 320, 200, f);
         fclose(f);
         if (!plainPalette) {
@@ -734,16 +734,16 @@ int selectMission(void)
         missionNumber = 0;
         missionCount = count;
         if (count < 1)
-            fatalError("Bad mission file");
+            error("Bad mission file");
         if (count > 16)
-            fatalError("Too many missions!");
+            error("Too many missions!");
         for (j = 0; j < count; j++)
             fscanf(f, "%s\n", missionFiles[j]);
         fclose(f);
         for (j = 0; j < count; j++) {
             g = fopen(missionFiles[j], "rt");
             if (!g)
-                fatalError("Unable to find mission");
+                error("Unable to find mission");
             fscanf(g, "%d\n", &dummy);
             fgets(missionTitles[j], 79, g);
             fclose(g);
@@ -953,7 +953,7 @@ void playSavedGame(char *name)
     }
 }
 
-void askRestoreGame(void)
+void restoreGame(void)
 {
     char s[80];
     int n;
@@ -1056,7 +1056,7 @@ void saveGame(int quick)
     startMusic();
 }
 
-void restoreGame(int quick)
+void restoreSave(int quick)
 {
     char name[80];
     SAVE s;
@@ -1154,7 +1154,7 @@ void saveHighScoreList(void)
     FILE *f = fopen("score.dat", "wb");
 
     if (!f)
-        fatalError("Unable to write score.dat");
+        error("Unable to write score.dat");
     fwrite(wordsOfWisdom, 1, 30, f);
     fwrite(highScores, 1, 280, f);
     fclose(f);

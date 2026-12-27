@@ -13,7 +13,7 @@ void readLevel(char *name, LEVEL *l)
 
     f = openFile("levels", name, "rt");
     if (!f)
-        fatalError("Unable to read level");
+        error("Unable to read level");
     fscanf(f, "%d\n", &l->kind);
     fscanf(f, "%s\n", l->briefingFile);
     fscanf(f, "%s\n", l->files[0]);
@@ -155,7 +155,7 @@ void writeLevel(char *name, LEVEL *l)
 
     f = openFile("levels", name, "wt");
     if (!f)
-        fatalError("Unable to write level");
+        error("Unable to write level");
     fprintf(f, "%d\n", l->kind);
     fprintf(f, "%s\n", l->briefingFile);
     fprintf(f, "%s\n", l->files[0]);

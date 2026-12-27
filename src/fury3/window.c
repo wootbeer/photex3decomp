@@ -288,7 +288,7 @@ void createBitmap(void)
     else
         bitmap = lpfnWinGCreateBitmap(frameDC, &frameInfo, &frameBits);
     if (!bitmap)
-        fatalError("Insufficient memory to create bitmap!  If you are using Windows for Workgroups 3.11, see README for information on creating a swap file.");
+        error("Insufficient memory to create bitmap!  If you are using Windows for Workgroups 3.11, see README for information on creating a swap file.");
     frameBitmap = bitmap;
     oldBitmap = SelectObject(frameDC, bitmap);
     frameInfo.head.biSizeImage = -(int)(frameInfo.head.biWidth * frameInfo.head.biHeight);
@@ -635,7 +635,7 @@ int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
         if (!RegisterClass(&wc))
             return 0;
     } else {
-        fatalError("This is Win32.  Should never get here");
+        error("This is Win32.  Should never get here");
         exit(0);
     }
     menu = LoadMenu(self, MAKEINTRESOURCE(128));
@@ -652,7 +652,7 @@ int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
             return 0;
     accelerators = LoadAccelerators(instance, MAKEINTRESOURCE(128));
     if (!accelerators)
-        fatalError("Cannot load accel!");
+        error("Cannot load accel!");
     busyCursor = LoadCursor(0, IDC_WAIT);
     waitCursor();
     dc = GetDC(0);

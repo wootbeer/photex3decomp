@@ -62,7 +62,7 @@ __inline int mulDiv(int a, int b, int c)
 }
 #endif
 
-void fatalError(char *format, ...);
+void error(char *format, ...);
 
 extern int matrixDepth;
 extern int m00, m01, m02, m10, m11, m12, m20, m21, m22;

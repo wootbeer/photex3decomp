@@ -25,7 +25,7 @@ void loadDemo(char *name)
         strcpy(s, name);
     f = openFile("demo", s, "rt");
     if (!f)
-        fatalError("Unable to load demo");
+        error("Unable to load demo");
     fscanf(f, "%d\n", &demoLength);
     fscanf(f, "%s\n", demoLevel);
     if (demoLength > 1024)
@@ -42,7 +42,7 @@ void loadDemo(char *name)
             fscanf(f, "%d\n", &demoRecords[i].at.x);
             break;
         default:
-            fatalError("Unknown demo record");
+            error("Unknown demo record");
         }
     }
     fclose(f);
@@ -77,7 +77,7 @@ void saveDemo(char *name)
                 fprintf(f, "%d\n", demoRecords[i].at.x);
                 break;
             default:
-                fatalError("Unknown demo record");
+                error("Unknown demo record");
             }
         }
         fclose(f);

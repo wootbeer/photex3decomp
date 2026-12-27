@@ -171,7 +171,7 @@ void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int at
     m22 = fixMul(r02, s02[matrixDepth]) + fixMul(r12, s12[matrixDepth]) + fixMul(r22, s22[matrixDepth]);
     matrixDepth++;
     if (matrixDepth > 9)
-        fatalError("Matrix unbalance");
+        error("Matrix unbalance");
 }
 
 void pushMatrix(void)
@@ -193,14 +193,14 @@ void pushMatrix(void)
     s22[matrixDepth] = m22;
     matrixDepth++;
     if (matrixDepth > 9)
-        fatalError("Matrix unbalance");
+        error("Matrix unbalance");
 }
 
 void popMatrix(void)
 {
     matrixDepth--;
     if (matrixDepth < 0)
-        fatalError("Matrix unbalance2");
+        error("Matrix unbalance2");
     m00 = s00[matrixDepth];
     m01 = s01[matrixDepth];
     m02 = s02[matrixDepth];
@@ -232,7 +232,7 @@ int fixSqrt(int n)
     int r;
 
     if (n < 1)
-        fatalError("sqrt out of domain!");
+        error("sqrt out of domain!");
     r = n / 200 + 2;
     r = (n / r + r) / 2;
     r = (n / r + r) / 2;
@@ -328,5 +328,5 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     m22 = fixMul(r02, s02[matrixDepth]) + fixMul(r12, s12[matrixDepth]) + fixMul(r22, s22[matrixDepth]);
     matrixDepth++;
     if (matrixDepth > 9)
-        fatalError("Matrix unbalance");
+        error("Matrix unbalance");
 }

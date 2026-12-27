@@ -27,13 +27,13 @@ void initTexture(void)
     while ((smallCacheMemory = malloc((smallCacheSize << 12) + 65536)) == 0) {
         smallCacheSize /= 2;
         if (smallCacheSize < 128)
-            fatalError("Insufficient memory for texture maps.   If you are using Windows for Workgroups 3.11, "
+            error("Insufficient memory for texture maps.   If you are using Windows for Workgroups 3.11, "
                 "see README for information on creating a swap file.");
     }
     if (!videoStarted)
         printf("Texture cache size : %d\n", smallCacheSize);
     if (!smallCacheMemory)
-        fatalError("Insufficient memory for texture maps.   If you are using Windows for Workgroups 3.11, "
+        error("Insufficient memory for texture maps.   If you are using Windows for Workgroups 3.11, "
                 "see README for information on creating a swap file.");
     smallCache = (unsigned char *)((int)smallCacheMemory + 65536 & 0xffff0000);
     largeCacheSize = 0;
@@ -83,7 +83,7 @@ void recolorTexture(char *name, PICTURE *t)
         strcpy(s, name);
         p = strchr(s, '.');
         if (!p)
-            fatalError("hose!");
+            error("hose!");
         sprintf(p, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
@@ -123,7 +123,7 @@ int loadTexture(char *name)
         char s[80];
 
         sprintf(s, "Unable to load texture : %s", name);
-        fatalError(s);
+        error(s);
     }
     if (size == 4096) {
         n = nextSmall;
@@ -161,9 +161,11 @@ int loadTexture(char *name)
                 r = 0;
                 for (j = 0; j < 4; j++)
                     for (i = 0; i < 4; i++) {
-                        r += currentPalette[textureRows[x * 4 + i + j * 256]][0];
-                        g += currentPalette[textureRows[x * 4 + i + j * 256]][1];
-                        b += currentPalette[textureRows[x * 4 + i + 256 * j]][2];
+                        int c = textureRows[x * 4 + i + j * 256] * 3;
+                        
+                        r += currentPalette[0][c];
+                        g += currentPalette[0][c + 1];
+                        b += currentPalette[0][c + 2];
                     }
                 p[x] = colorTable[r / 128][g / 128][b / 128];
             }

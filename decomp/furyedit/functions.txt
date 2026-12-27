@@ -117,7 +117,7 @@
 40c050 40c23e   494   1 coreBoss
 40c240 40c3f5   437   1 cityBoss
 40c400 40c5f3   499   5 logicStaticFiring
-40c600 40c84a   586   1 logicTunnelAttack
+40c600 40c84a   586   1 tunnelAttack
 40c850 40c8ce   126   1 logicTakeoff
 40c8d0 40ca71   417   1 logicAsteroid
 40ca80 40cc5c   476   1 logicCNome
@@ -185,7 +185,7 @@
 
 # 4107d0 main
 4107d0 4107d6     6   1 freeMemorySize
-4107e0 41080a    42 130 fatalError
+4107e0 41080a    42 130 error
 410810 4108a7   151   5 fileExists
 4108b0 410945   149  62 openFile
 410950 410ad4   388   1 gameMain
