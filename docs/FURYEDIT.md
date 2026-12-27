@@ -20,19 +20,19 @@ name, and compares with FURYEDIT.EXE:
 
 - `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
   not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
-  `meaning.py furyedit` lists those that are not the same: 537 + 122 = 659.
+  `meaning.py furyedit` lists those that are not the same: 539 + 120 = 659.
 - Without fillers **442** have the same code (97,349 bytes), 437 with all addresses. From Fury3's source alone it was 331 and 328.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **537**
-  (144,171 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **539**
+  (144,981 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - With more fillers, between the functions, `decomp/furyedit/between.txt`: **608** (180,116 bytes), all with all addresses. It is made by
   `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says.
 
-The 122 that are not the same with one number for each file, by what they need:
+The 120 that are not the same with one number for each file, by what they need:
 
 | | | |
 |---|---|---|
-| Fillers between the functions, all in one build | 74 | `between.txt`; three others are lost by it (`setCamera`, `drawLine3D`, `distance`) |
+| Fillers between the functions, all in one build | 72 | `between.txt`; three others are lost by it (`setCamera`, `drawLine3D`, `distance`) |
 | Another start number of the file | 19 | found by some 640 tries of all three numbers for each file |
 | Another number, and tried alone in its file | 10 | `logicTargeting`, `translateMixTable`, `playModRow`, `drawRadarBlip`, `drawCompassArrow`, `makeCityBlock`, `computeTunnelSectionPoints`, `groundHeight`, `drawStars`, `drawTunnelExit`. The other functions of the file were only declared, so it isn't shown that the whole file can have it |
 | Another order of `game.h` | 2 | `setWindowSize`, `textureGround`: right with three or four variables declared before the others. The order in `game.h` is a guess of ours |
@@ -320,8 +320,8 @@ Seventeen functions came out right at no number, in no place and with no order o
 
 - Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
 - `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`.
-- `pushTurnedMatrix`: the order in some sums of three terms. `drawKeyframes`: two pairs of registers changed for each other; its
-  calculation is the program's. Both are open in Fury3 too.
+- `pushTurnedMatrix`: the order in some sums of three terms. `drawKeyframes`: `n` and `before` have each other's register; its
+  calculation is the program's, with the formula of a Catmull-Rom curve as one writes it. Both are open in Fury3 too.
 - `randomTunnel`, changed in the editor: registers.
 - `pickOnMap`: the program keeps the left edge of the map in a register for the whole loop, ours another variable, and it needs four bytes less on the stack. This one
   is probably worded otherwise.
@@ -331,4 +331,4 @@ In `filemgr.c`, `fractal.c`, `clip.c`, `pod.c`, `weapon.c`, `powerup.c`, `pcx.c`
 
 **Wordings found by trying.** These say what the program does, but how they are written (the order of declarations, a value kept in a variable or
 not) was chosen because it comes out the same: `groundHeight`, `drawTunnelObjects`, `drawGroundTile`, `loadTexture`, `textureGround`, `drawFloorSquare`,
-`drawPlanet`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, and the declarations of `randomTunnel`.
+`drawPlanet`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, `drawKeyframes`, and the declarations of `randomTunnel`.

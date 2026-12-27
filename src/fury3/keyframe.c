@@ -65,9 +65,9 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *drawKeyframes(KEYFRAMES *k)
 {
-    float u2, u, u3;
-    VEC *v, *v0, *v1, *v2, *v3, *to;
-    int i, j, *p, *q, *m, size, scale, t, n, f, next, after, before, a, b, c, d;
+    float u, u2, u3;
+    int *p, size, next, *q, f, j, scale, t, *m, i, after, n, before, a, b, c, d;
+    VEC *to, *v, *v3, *v1, *v2, *v0;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);
@@ -88,8 +88,7 @@ int *drawKeyframes(KEYFRAMES *k)
         for (i = 0; i < k->count; i++)
             if (m[1] != k->frames[i][1]) {
                 scale = fixDiv(m[1], k->frames[i][1]);
-                q = k->frames[i];
-                q += 2;
+                q = k->frames[i] + 2;
                 v = (VEC *)(k->frames[i] + 5);
                 for (j = 0; j < q[2]; j++) {
                     v->x = fixMul(v->x, scale);
@@ -102,8 +101,8 @@ int *drawKeyframes(KEYFRAMES *k)
     k->time = gameTime % (k->count * k->length);
     t = fixDiv(k->time, k->length);
     n = t >> 16;
-    f = t & 65535;
     next = n + 1;
+    f = t & 65535;
     if (next >= k->count)
         next = 0;
     after = next + 1;
@@ -115,27 +114,27 @@ int *drawKeyframes(KEYFRAMES *k)
     p = k->model + 2;
     if (p[0] != 2)
         error("Bad keyframe 1");
-    v1 = (VEC *)(k->frames[n] + 5);
-    v2 = (VEC *)(k->frames[next] + 5);
     v0 = (VEC *)(k->frames[before] + 5);
-    to = (VEC *)(k->model + 5);
+    v2 = (VEC *)(k->frames[next] + 5);
+    v1 = (VEC *)(k->frames[n] + 5);
     v3 = (VEC *)(k->frames[after] + 5);
+    to = (VEC *)(k->model + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;
-    a = (-(0.5f * u3) + u2 + -0.5f * u) * 65536.0;
-    b = (1.5f * u3 + -2.5f * u2 + 1) * 65536.0;
-    c = (0.5f * u + (2.0f * u2 + -1.5f * u3)) * 65536.0;
-    d = (0.5f * u3 + -0.5f * u2) * 65536.0;
+    a = (-0.5f * u3 + u2 - 0.5f * u) * 65536.0;
+    b = (1.5f * u3 - 2.5f * u2 + 1) * 65536.0;
+    c = (-1.5f * u3 + 2.0f * u2 + 0.5f * u) * 65536.0;
+    d = (0.5f * u3 - 0.5f * u2) * 65536.0;
     for (after = 0; after < p[2]; after++) {
-        to->x = fixMul(v0->x, a) + fixMul(v1->x, b) + fixMul(v2->x, c) + fixMul(v3->x, d);
-        to->y = fixMul(v0->y, a) + fixMul(v1->y, b) + fixMul(v2->y, c) + fixMul(v3->y, d);
-        to->z = fixMul(v0->z, a) + fixMul(v1->z, b) + fixMul(v2->z, c) + fixMul(v3->z, d);
+        to->x = fixMul(v1->x, b) + fixMul(v0->x, a) + fixMul(v2->x, c) + fixMul(v3->x, d);
+        to->y = fixMul(v1->y, b) + fixMul(v0->y, a) + fixMul(v2->y, c) + fixMul(v3->y, d);
+        to->z = fixMul(v1->z, b) + fixMul(v0->z, a) + fixMul(v2->z, c) + fixMul(v3->z, d);
         v0++;
         v1++;
-        v2++;
         v3++;
         to++;
+        v2++;
     }
     q = (int *)to;
     if (q[0] != 23)

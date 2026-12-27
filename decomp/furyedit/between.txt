@@ -62,7 +62,6 @@ menu:decodeProductId 3
 menu:playSpecialLevels 29
 window:createWindowsPalette 68
 window:WinMain 3
-keyframe:setFaceNormal 100
 editor:drawMapSquare 58
 editor:drawTextureMap 118
 editor:buildCustomPodDialog 47

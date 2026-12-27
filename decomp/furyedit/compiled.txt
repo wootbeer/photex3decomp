@@ -356,6 +356,8 @@
 40a10 4057e0 modelStructSize
 40ae0 405930 drawModelSimple
 40b70 4059c0 loadPartialModel
+40c60 4299c0 setFaceNormal
+40de0 429b60 setFaceNormalUV
 41490 4205a0 findAnimatedTextures
 41560 420660 readTextureAnim
 41690 420730 writeTextureAnim

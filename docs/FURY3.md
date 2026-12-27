@@ -30,8 +30,8 @@ The other nine:
 - `worldToView` has one comparison the other way round (`cmp edx,eax; jle` for `cmp eax,edx; jge`). The same text is right in the editor.
 - `drawStars` is right in the editor, with the same text.
 - `pushTurnedMatrix` differs in the order of some sums of three terms.
-- `drawKeyframes` calculates what the program does; registers differ. The editor's code for the same formula looks different (`- 0.5 * u` where Fury3 has `+ -0.5 * u`), but the
-  compiler makes the one of the other by itself: three ways to write the last line gave the same code.
+- `drawKeyframes` calculates what the program does, with the formula of a Catmull-Rom curve as one writes it; registers differ. The editor's code for the
+  same formula has other signs and another sum first. The compiler does that by itself: three ways to write the last line gave the same code.
 - `processNav` keeps one more variable on the stack in the program, so it is probably still worded otherwise somewhere.
 
 The editor's counts are in
