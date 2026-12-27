@@ -174,7 +174,8 @@ def takes_away(p, a, known={}):
 
 
 def follow(p, o, code, relocs, section, a, b, imports):
-    """What is different on the way through our function and the program's at a, see paths.py: [(address, program's, ours)]"""
+    """What is different on the way through our function and the program's at a, see paths.py: [(address, program's, ours)],
+    and whether all paths could be followed to their ends and are the same"""
     slots = {n: v for v, n in p.exe.imports.items()}
     names, _ = ours(p, o, code, relocs)
 
@@ -259,7 +260,8 @@ def follow(p, o, code, relocs, section, a, b, imports):
         if isinstance(v, str):
             v = int(v, 16) if re.match('[0-9a-f]{6}$', v) else v
         return v if isinstance(v, str) else p.exe.imports.get(v) or p.name.get(v)
-    return [(a + y, its, own) for y, its, own in paths.compare(one, two, shown, seeds)]
+    out, whole = paths.compare(one, two, shown, seeds)
+    return [(a + y, its, own) for y, its, own in out], whole
 
 
 def compile_files(work, p):
@@ -307,8 +309,9 @@ def main():
     mine = {line.split()[1] for line in open(photex.here('objects.txt')) if line[0] not in '# \n'} | {'globals'}
     looked = found = wrong = 0
     try:
-        objects = {n: matchwin.Object(open(path, 'rb').read()) for n, path in compile_files(work, p).items()}
-        takes = {m[1]: int(m[2]) for o in objects.values() for s in o.symbols.values()
+        paths_of = compile_files(work, p)
+        objects = {n: matchwin.Object(open(path, 'rb').read()) for n, path in paths_of.items()}
+        takes = {m[1]: int(m[2]) for path in paths_of.values() for s in linkhell.symbols(path)
                  for m in [re.match(r'__imp__(\w+)@(\d+)$', s[0])] if m}             # what the functions of Windows take away
         for n, o in objects.items():
             if args and n not in args or n not in mine or n in ('video', 'joystick', 'texmap'):
@@ -320,7 +323,7 @@ def main():
                 code, b = code.rstrip(b'\x90\xcc'), end(p, a)
                 words = p.compare(a, code, relocs, o, section) if len(code) == b - a else None
                 if words is not None:
-                    if '-c' in sys.argv and not any(w[2] for w in words) and follow(p, o, code, relocs, section, a, b, takes):
+                    if '-c' in sys.argv and not any(w[2] for w in words) and follow(p, o, code, relocs, section, a, b, takes)[0]:
                         wrong += 1
                         print('%x %-10s %s is the same, but not on the way through' % (a, n, name))
                     continue
@@ -339,7 +342,8 @@ def main():
                 (one, tables), (two, more) = shape(code, 0, names), shape(part, a, others)
                 jumps = elsewhere((one, {k: v for k, v in cases.items() if tables and k >= tables[0]}),
                                   (two, {k: p.exe.fixups[k + a] - a for k in more}), a)
-                way = follow(p, o, code, relocs, section, a, b, takes)
+                way, whole = follow(p, o, code, relocs, section, a, b, takes)
+                jumps = [] if whole else jumps                                  # only another order of the blocks
                 if any(lines) or jumps or way:
                     found += 1
                     print('%x %-10s %s\n    only ours:          %s\n    only the program\'s: %s' % (a, n, name, *lines))

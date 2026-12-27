@@ -263,12 +263,12 @@ def all_found(some, others):
 # ---- the state of one side
 
 class State:
-    __slots__ = 'regs', 'stack', 'float', 'flags', 'escaped', 'pending', 'carry', 'results', 'stored'
+    __slots__ = 'regs', 'stack', 'float', 'flags', 'escaped', 'pending', 'carry', 'results', 'stored', 'set'
 
     def copy(self):
         s = State()
         s.regs, s.stack, s.float = dict(self.regs), dict(self.stack), list(self.float)
-        s.results, s.stored = collections.Counter(self.results), dict(self.stored)
+        s.results, s.stored, s.set = collections.Counter(self.results), dict(self.stored), self.set
         s.flags, s.escaped, s.pending, s.carry = self.flags, set(self.escaped), self.pending, self.carry
         return s
 
@@ -278,7 +278,7 @@ def first():
     s.regs = {r: thing('at start', r) for r in 'eax ecx edx ebx ebp esi edi'.split()}
     s.regs['esp'] = (0, ((FRAME, 1),))
     s.stack, s.float, s.flags, s.escaped, s.pending, s.carry = {}, [], None, set(), 0, None
-    s.results, s.stored = collections.Counter(), {}
+    s.results, s.stored, s.set = collections.Counter(), {}, False
     return s
 
 
@@ -304,7 +304,7 @@ class Side:
         self.data, self.places, self.entries = code, places, entries
         self.call, self.leaves, self.constant = call, leaves, constant
         self.whole = whole
-        self.code = {}
+        self.code, self.been = {}, set()
         for i in machine.disasm(code[:tables[0]] if tables else code, 0):
             self.code[i.address] = i
 
@@ -379,6 +379,8 @@ class Side:
         if o.type == x86.X86_OP_MEM:
             return self.write(s, self.where(s, i, o), o.size, v, seen)
         r, size, high = BIG[i.reg_name(o.reg)]
+        if r == 'eax':                                # set on purpose, not left from a loop
+            s.set = i.mnemonic == 'mov' or i.mnemonic in ('xor', 'sub', 'or', 'sbb') and not v[1]
         if size == 4:
             s.regs[r] = v
         else:
@@ -488,22 +490,23 @@ class Side:
             i, steps = self.code.get(at), steps + 1
             if i is None or steps > 3000:
                 return seen, ('end',)
+            self.been.add(at)
             m, ops, at = i.mnemonic, i.operands, i.address + i.size
             if m == 'jmp':
                 if ops[0].type == x86.X86_OP_IMM:
                     at = ops[0].imm
                     if at not in self.code or self.leaves(i.address + 1):       # to another function: its end
                         seen.append(('call', self.call(i.address + 1)[0], None, ()))
-                        return seen, ('return', UNKNOWN)
+                        return seen, ('return', UNKNOWN, False)
                     continue
                 if ops[0].type == x86.X86_OP_MEM and ops[0].mem.index:
                     return seen, self.cases(s, i, ops[0])
                 seen.append(('call', self.call(i.address + i.disp_offset)[0] if i.disp_offset else None, None, ()))
-                return seen, ('return', UNKNOWN)
+                return seen, ('return', UNKNOWN, False)
             if m[0] == 'j':
                 return seen, ('ask', *self.question(s, m, ops[0].imm, at))
             if m.startswith('ret'):
-                return seen, ('return', s.regs['eax'])
+                return seen, ('return', s.regs['eax'], s.set)
             self.step(s, i, m, ops, seen)
 
     def cases(self, s, i, o):
@@ -567,7 +570,7 @@ class Side:
             return ((None, None), no, yes) if turned else ((None, None), yes, no)
         d = plus(a, b, -1)
         if not known(d):
-            return ((None, q), no, yes) if turned else ((None, q), yes, no)
+            return ((None, q, a, b), no, yes) if turned else ((None, q, a, b), yes, no)
         # "0 < x" without a sign is "x is not 0"
         if q == 'below unsigned' and (a == plain(0) or b == plain(1)):
             q, turned, d = 'equal', turned != (a == plain(0)), b if a == plain(0) else a
@@ -642,6 +645,10 @@ class Side:
         elif m == 'leave':
             r['esp'] = plus(r['ebp'], plain(4))
             r['ebp'] = self.read(s, r['ebp'], 4)
+        elif m == 'pushfd':
+            r['esp'] = plus(r['esp'], plain(-4))
+        elif m == 'popfd':
+            r['esp'], s.flags = plus(r['esp'], plain(4)), None
         elif m in ('nop', 'cld', 'std', 'wait'):
             pass
         elif m == 'sahf':
@@ -854,12 +861,19 @@ def differ(one, two):
     return out, left
 
 
+def alike(q, r):
+    """Two questions with values that aren't known: is the answer yes to one a yes to the other?"""
+    if q[1] != r[1]:
+        return False
+    return q[1] in (None, 'known', 'equal') or any(known(x) and known(y) and equal(x, y) for x, y in zip(q[2:], r[2:]))
+
+
 def compare(ours, theirs, names, pairs=()):
-    """[(place in theirs, what the program does, what ours does)]. pairs: places that lie in blocks that are the same, to go on
+    """[(place in theirs, what the program does, what ours does)], and whether every path could be followed. pairs: places that lie in blocks that are the same, to go on
     from after two paths have parted
 
     A store may come before a branch on one side and after it on the other: it is owed until the next call or the end."""
-    out, been, met, reported = [], set(), set(), set()
+    out, been, reported, whole = [], set(), set(), True
     todo = collections.deque([(0, 0, first(), first(), (), ())])
     seeds = collections.deque(pairs)
 
@@ -879,14 +893,14 @@ def compare(ours, theirs, names, pairs=()):
     while todo or seeds:
         if not todo:
             x, y = seeds.popleft()
-            if y in met:
+            if y in theirs.been:
                 continue
+            whole = False
             todo.append((x, y, nothing(), nothing(), (), ()))
         x, y, s, t, here, there = todo.popleft()
         if (x, y, here, there) in been:
             continue
         been.add((x, y, here, there))
-        met.add(y)
         if len(been) > MOST:
             out.append((y, 'too many paths', ''))
             break
@@ -905,7 +919,8 @@ def compare(ours, theirs, names, pairs=()):
                 report(y, asks(last, names), asks(end, names))
             continue
         if end[0] == 'return':
-            if known(end[1]) and known(last[1]) and not equal(end[1], last[1]) and not (end[1][1] and last[1][1]):
+            if known(end[1]) and known(last[1]) and not equal(end[1], last[1]) and \
+                    (end[2] and not end[1][1] or last[2] and not last[1][1]):
                 report(y, asks(last, names), asks(end, names))
         elif end[0] == 'ask':
             q, r = end[1], last[1]
@@ -913,8 +928,9 @@ def compare(ours, theirs, names, pairs=()):
                 tell(there, here)
                 report(y, asks(last, names), asks(end, names))
                 continue
-            if (q[0] is None) != (r[0] is None) or q[0] is None and (q != r or q[1] and 'below' in q[1]):
+            if (q[0] is None) != (r[0] is None) or q[0] is None and not alike(q, r):
                 tell(there, here)
+                whole = False
                 continue                              # which answer is which can't be told
             for a, b, s, t in (end[2], last[2], s.copy(), t.copy()), (end[3], last[3], s, t):
                 if (here or there) and (a <= x or b <= y):
@@ -925,9 +941,10 @@ def compare(ours, theirs, names, pairs=()):
         elif end[0] == 'cases':
             if len(end[2]) != len(last[2]):
                 report(y, '%d cases' % len(last[2]), '%d cases' % len(end[2]))
+            whole = whole and len(end[2]) > 0
             for a, b in dict.fromkeys(zip(end[2], last[2])):
                 todo.append((a, b, s.copy(), t.copy(), (), ()))
-    return out
+    return out, whole and not out
 
 
 def asks(end, names):
