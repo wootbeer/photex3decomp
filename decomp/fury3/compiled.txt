@@ -281,7 +281,6 @@
 29ef0 428c20 killMap
 29f00 428c40 placeRadar
 2a040 428db0 drawRadar
-2a240 4290d0 drawRadarBlips
 2a460 429380 clearRadar
 2a7a0 429740 drawCompassOnly
 2a7b0 429760 endOfRadar
@@ -350,8 +349,8 @@
 2f870 408c50 drawBar
 2f920 408df0 fillRectangle
 2f9d0 408eb0 drawBox
-2fa40 408f30 loadCockpit
 2fb50 409080 freeCockpit
+2fbd0 4090f0 copyCockpitDouble
 2fc40 409180 drawTextCentered
 301b0 409960 showStatus
 31880 44fd80 playMenu

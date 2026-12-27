@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finds fillers between the functions of a file, so that all of its functions that are right at any start number are right at once.
 
-    python decomp/tools/betweennumbers.py GAME [--start] [--lock FILE] FILE.c...
+    python decomp/tools/betweennumbers.py GAME [--start] [--wide N] [--lock FILE] [--out FILE] FILE.c...
     python decomp/tools/betweennumbers.py --with matchwin|linkwin|meaning ARGUMENTS OF THAT TOOL
 
 One start number (startnumbers.py) is often not enough for a whole file: some function of ours has more or fewer symbols
@@ -13,20 +13,28 @@ the most functions in a row are the same, and goes on with the next that is not.
     fractal:smoothGround 0+2      before smoothGround: 0 declarations and an uncalled function with 2 variables
     ui.cpp:readNumbers/3 31       before the third function with that name
 
-    ui.cpp 27                     the file's own number, in place of the one in numbers.txt (--start looks for it first)
+    ui.cpp 27                     the file's own number, in place of the one in numbers.txt (--start looks for it first);
+                                  like there with a second and third part, 27+4+30
 
 Each belongs to the file's number. The other tools do not know them; --with runs one of them with these fillers.
 They are fillers and no evidence: many others would do as well. What they show is that nothing in those functions' own wording
 is wrong, and between which functions the original may have had other symbols than ours. A function that no filler makes right is
 passed over; some need the names of the headers at another place in the table too, and those move only with the file's own number.
+A match that took such a search says less about the wording than one at the file's own number: docs/FURY3.md has a test of how much.
+--wide N: for a function that none of these makes right N more tries, with up to 1,023 declarations and 31 variables.
+--out: where the fillers are written instead of between.txt, one file for each process that runs.
 --lock: a file to hold while the compiler runs.
 """
 import collections
 import fcntl
+import glob
 import importlib
 import os
+import random
 import re
+import shutil
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matchwin  # noqa: E402
@@ -48,7 +56,7 @@ def read():
             file, _, function = name.partition(':')
             file = file if file.endswith('.cpp') else file + '.c'
             if not function:
-                own[file] = int(k), 0
+                own[file] = tuple(map(int, (k + '+0+0').split('+')[:3]))
                 continue
             out[file].append((function, *map(int, (k + '+0').split('+')[:2])))
     return out, own
@@ -63,9 +71,9 @@ def put(text, between):
     for k, (function, n, m) in enumerate(between):
         function, _, turn = function.partition('/')
         at = [x.start() for x in re.finditer(HEAD, text) if x[1] == function][int(turn or 1) - 1]
-        more = ''.join('extern int between%d_%d;\n' % (k, i) for i in range(n))
+        more = ''.join('extern int before%d_%d;\n' % (k, i) for i in range(n))
         if m:
-            more += 'static void between%d(void)\n{\n    int %s;\n}\n' % (k, ', '.join('inner%d' % i for i in range(m)))
+            more += 'static void before%d(void)\n{\n    int %s;\n}\n' % (k, ', '.join('inner%d' % i for i in range(m)))
         text = text[:at] + more + text[at:]
     return text
 
@@ -73,7 +81,7 @@ def put(text, between):
 def filled(text, names, inner=0, *more):
     """matchwin.filled, and for the tries of search a tuple of fillers as the last"""
     if more and isinstance(more[-1], tuple):
-        return plain_filled(put(text, more[-1]), names, inner, *more[:-1])
+        return put(plain_filled(text, names, inner, *more[:-1]), more[-1])
     return plain_filled(text, names, inner, *more)
 
 
@@ -85,7 +93,7 @@ def compile_all(work, *more, **how):
             path = os.path.join(work, file)
             with open(path) as f:
                 text = f.read()
-            if 'between0' not in text:
+            if not re.search(r'\bbefore0(_0)?\b', text):
                 with open(path, 'w') as f:
                     f.write(put(text, between[file]))
     return plain_compile(work, *more, **how)
@@ -115,19 +123,32 @@ def scan(program, path, tries, lock):
     return out, list(found)
 
 
-def search(program, path, start, first):
-    if first:                                               # the file's own number: the lowest of the best
-        tries = [(k, 0, ()) for k in range(256)]
-        found = scan(program, path, tries, LOCK)[0]
-        start = max(zip(map(len, found), range(0, -256, -1), tries))[2][:2]
-    with open(path) as f:
-        text = f.read()
+def emptied(text, heads, order):
+    """The text with nothing in the functions of order, so that it compiles faster"""
+    for start in sorted((heads[h] for h in order), reverse=True):
+        a = text.index('\n{', start) + 2
+        text = text[:a] + text[text.index('\n}', a):]
+    return text
+
+
+def heads_of(text):
+    """{name, or name/2 for the second with it: its place}"""
     heads, many = {}, {}
-    for m in re.finditer(HEAD, text):                       # the second of a name is name/2
+    for m in re.finditer(HEAD, text):
         many[m[1]] = many.get(m[1], 0) + 1
         heads['%s/%d' % (m[1], many[m[1]]) if many[m[1]] > 1 else m[1]] = m.start()
-    n, m = start
-    (good,), names = scan(program, path, [(n, m, ())], LOCK)
+    return heads
+
+
+def search(program, path, start, first, wide):
+    if first:                                               # the file's own number: the lowest of the best
+        tries = [(k, 0, 0, ()) for k in range(256)]
+        found = scan(program, path, tries, LOCK)[0]
+        start = max(zip(map(len, found), range(0, -256, -1), tries))[2][:3]
+    with open(path) as f:
+        text = f.read()
+    heads = heads_of(text)
+    (good,), names = scan(program, path, [(*start, ())], LOCK)
     head, many = {}, {}                                     # the object file has them in the source's order
     for f in names:
         many[simple(f)] = many.get(simple(f), 0) + 1
@@ -139,11 +160,11 @@ def search(program, path, start, first):
     while True:
         wrong = [f for f in order if f not in good and f not in passed]
         if not wrong:
-            return n, m, between, order, good, passed, first
+            return start, between, order, good, passed, first
         f, best = wrong[0], None
         k = order.index(f)
-        for some in INNER:
-            tries = [(n, m, (*between, (head[f], a, b))) for b in some for a in range(0, 256, 1 if len(some) == 1 else 3)]
+        rounds = [[(*start, (*between, (head[f], a, b))) for b in some for a in range(0, 256, 1 if len(some) == 1 else 3)] for some in INNER]
+        for tries in rounds:
             for t, now in zip(tries, scan(program, path, tries, LOCK)[0]):
                 if f not in now:
                     continue
@@ -152,16 +173,39 @@ def search(program, path, start, first):
                     if g not in now and g not in passed:
                         break
                     row += 1
-                key = row, len(now), -t[2][-1][1] - t[2][-1][2]
+                key = row, len(now), -t[3][-1][1] - t[3][-1][2]
                 if best is None or key > best[0]:
                     best = key, t, now
             if best:
                 break
-        print('   ', head[f], '%d+%d, %d in a row' % (*best[1][2][-1][1:], best[0][0]) if best else 'passed over', file=sys.stderr, flush=True)
+        if not best and wide:                               # only this function counts, so without the ones behind it
+            dice, short = random.Random(head[f]), os.path.join(tempfile.mkdtemp(), os.path.basename(path))
+            for h in glob.glob(os.path.join(os.path.dirname(path), '*.h')):
+                shutil.copy(h, os.path.dirname(short))
+            with open(short, 'w') as out:
+                out.write(emptied(text, heads, [head[g] for g in order[k + 1:]]))
+            for _ in range(0, wide, startnumbers.AT_ONCE):
+                tries = [(*start, (*between, (head[f], dice.randrange(1024), dice.randrange(32)))) for _ in range(startnumbers.AT_ONCE)]
+                hits = [t for t, now in zip(tries, scan(program, short, tries, LOCK)[0]) if f in now]
+                for t, now in zip(hits, scan(program, path, hits, LOCK)[0] if hits else ()):
+                    if f in now and (best is None or len(now) > best[0][1]):
+                        best = (1, len(now)), t, now
+                if best:
+                    break
+            shutil.rmtree(os.path.dirname(short))
+        print('   ', head[f], '%d+%d, %d in a row' % (*best[1][3][-1][1:], best[0][0]) if best else 'passed over', file=sys.stderr, flush=True)
         if best:
-            between, good = list(best[1][2]), best[2]
+            between, good = list(best[1][3]), best[2]
         else:
             passed.append(f)
+
+
+def plus(numbers):
+    """7, 7+4 or 7+4+30"""
+    numbers = list(numbers)
+    while len(numbers) > 1 and not numbers[-1]:
+        numbers.pop()
+    return '+'.join(map(str, numbers))
 
 
 def main():
@@ -171,26 +215,28 @@ def main():
         tool = importlib.import_module(sys.argv[2])
         sys.argv[:3] = [tool.__file__]
         return tool.main()
-    args, LOCK = sys.argv[1:], None
-    if '--lock' in args:
-        k = args.index('--lock')
-        LOCK = args[k + 1]
-        del args[k:k + 2]
+    args, given = sys.argv[1:], {'--lock': None, '--wide': 0, '--out': None}
+    for name in given:
+        if name in args:
+            k = args.index(name)
+            given[name] = args[k + 1]
+            del args[k:k + 2]
+    LOCK = given['--lock']
     own = '--start' in args
     args = [a for a in args if a != '--start']
     photex.game = args.pop(0)
-    program, path = matchwin.Program(), photex.here('between.txt')
+    program, path = matchwin.Program(), given['--out'] or photex.here('between.txt')
     for file in args:
         source = [p for p in (os.path.join(photex.ROOT, 'src', g, file) for g in reversed(matchwin.FOLDERS[photex.game])) if os.path.exists(p)][0]
-        n, m, between, order, good, passed, first = search(program, source, matchwin.start_numbers().get(file, (0, 0))[:2], own)
+        start, between, order, good, passed, first = search(program, source, matchwin.start_numbers().get(file, (0, 0, 0)), own, int(given['--wide']))
         name = file[:-2] if file.endswith('.c') else file
         lines = ['# Fillers, not evidence, by betweennumbers.py, which explains them; they belong to the numbers of numbers.txt\n']
         if os.path.exists(path):
             with open(path) as f:
                 lines = [line for line in f if line.split()[0].partition(':')[0] != name]
-        if (n, m) != plain_numbers().get(file, (0, 0))[:2] and not m:
-            lines.append('%s %d\n' % (name, n))
-        lines += ['%s:%s %s\n' % (name, f, '%d+%d' % (a, b) if b else a) for f, a, b in between]
+        if start != plain_numbers().get(file, (0, 0, 0)):
+            lines.append('%s %s\n' % (name, plus(start)))
+        lines += ['%s:%s %s\n' % (name, f, plus((a, b))) for f, a, b in between]
         with open(path, 'w', newline='\n') as f:
             f.writelines(lines)
         print('%s: %d of %d, %d without these fillers%s' % (
