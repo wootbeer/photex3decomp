@@ -538,7 +538,7 @@
  3f9c0 442480      - leaveTunnelGoal
  3f9f0 4424b0      - enterTunnelGoal
  3fa50 442530 472cd0 createJumpPointModel
- 3fad0 42a060 40f900 processEarthQuake
+ 3fad0 42a060 4122a0 processEarthQuake
  3fae0 445440 4264e0 initPowerUp
  3fb20 445480 426510 killPowerUp
  3fb60 4454b0 426540 loadPowerUp
@@ -716,7 +716,10 @@
      - 409be0 46f330 handleMessages
      - 40b370 46fa10 AppExit
      - 40bc40 46ff00 closeSplash
+     - 42a000 40f900 initEarthQuake
+     - 42a010 40f940 killEarthQuake
      - 42a020 40f970 loadEarthQuake
+     - 42a030 410260 saveEarthQuake
      - 442ab0 44c0d0 finishLoadingBar
      - 446eb0 46f2a0 bufferKey
      - 4496d0 487ec0 showSoundMessage
