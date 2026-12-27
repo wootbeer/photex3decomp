@@ -87,7 +87,7 @@ Written is not proven. What is a guess:
 - `processPacket` calls `movePlayers` although only a `ret` is left of it. The compiler does so if the function has a parameter in the old
   style that the call leaves out, so ours has one: a guess.
 - Local variables that only name a value: `next` in `followCourse`, `way` in `nearPoint`, `hit` in `isInShadow`, `n` in `restoreGameState`,
-  `got` in `scanFor`, `from` in `translateMixTable` and `makeMixTable`. They follow from the code the compiler makes, in the function
+  `got` in `scanFor`, `from` in `translateMixTable`. They follow from the code the compiler makes, in the function
   itself or where it is put in place; their names are ours. With the first two `logicPathDogfight` and `logicTransportDisappear` call
   `wrapPoint` as the program does.
 - `fillBuffer` declares `left` before `n`: so it and `feedWaveOut` are the same at some number, but no longer `releaseSound`, which was the
