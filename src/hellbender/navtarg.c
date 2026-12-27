@@ -73,7 +73,9 @@ void drawBlip(int x, int y, int hollow)
     }
 }
 
-void drawBlip3D(int x, int y, int z, int hollow)
+/* Fury3 and TV draw their radars' blips with it. Here nothing calls it and the program doesn't have it; that it was still in
+   the source, as a static function, is a guess */
+static void drawBlip3D(int x, int y, int z, int hollow)
 {
     int sx, sy;
 

@@ -458,6 +458,16 @@ void stepToLastGoal(void)
         currentGoal = 0;
 }
 
+int countBeacons(void)
+{
+    int i, n = 0;
+
+    for (i = 0; i < goalCount; i++)
+        if (goals[i].kind == 11)
+            n++;
+    return n;
+}
+
 void processNav(void)
 {
     PLACETOGO *p;
@@ -775,14 +785,6 @@ void processNav(void)
             goals[currentGoal].time = 0;
         }
     }
-}int countBeacons(void)
-{
-    int i, n = 0;
-
-    for (i = 0; i < goalCount; i++)
-        if (goals[i].kind == 11)
-            n++;
-    return n;
 }
 /* The square around what the goal is about */
 void markGoal(void)

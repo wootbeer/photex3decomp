@@ -70,7 +70,8 @@ void loadKeyframes(KEYFRAMES *k)
 
     k->model = loadModel(k->names[0]);
     size = modelStructSize(k->model);
-    size += modelStructSize((int *)((char *)k->model + size));
+    p = (int *)((char *)k->model + size);
+    size += modelStructSize(p);
     for (i = 0; i < k->count; i++)
         if (!k->frames[i])
             k->frames[i] = loadPartialModel(k->names[i], size);

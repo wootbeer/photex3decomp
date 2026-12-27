@@ -144,11 +144,9 @@ void setPartNormals(BODYPART *p)
 void scanFor(FILE *f, char *word)
 {
     char s[80], t[80];
-    int got;
 
     do {
-        got = fscanf(f, "%s", s);
-        if (got != 1) {
+        if (fscanf(f, "%s", s) != 1) {
             sprintf(t, "Hit end looking for : %s", word);
             error(t);
         }

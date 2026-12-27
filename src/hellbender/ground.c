@@ -749,12 +749,13 @@ void drawSquare(int x, int z, int a, int b, int c, int d, int texture, int upsid
     }
 }
 
-/* A square of the ground, unless a box covers it or it is a hole */
-int groundCornerLight(int x, int z)
+/* The light at a corner of a square near the camera: worked out before for the ground, the floors and the ceilings */
+static int groundCornerLight(int x, int z)
 {
     return groundCornerLights[z + 10 & 127][x + 10 & 127];
 }
 
+/* A square of the ground, unless a box covers it or it is a hole */
 void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
     int bottom, lights[4], a, b, c, d, flags, gridX, gridZ, top;
@@ -1422,12 +1423,12 @@ VEC cavernFloorCornerNormal(int x, int z)
     return n;
 }
 
-/* The floor of a cavern, unless it has none or a box covers it */
-int floorCornerLight(int x, int z)
+static int floorCornerLight(int x, int z)
 {
     return floorLights[z + 10 & 127][x + 10 & 127];
 }
 
+/* The floor of a cavern, unless it has none or a box covers it */
 void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
 {
     int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
@@ -1496,12 +1497,12 @@ VEC cavernCeilingCornerNormal(int x, int z)
     return n;
 }
 
-/* And its ceiling */
-int ceilingCornerLight(int x, int z)
+static int ceilingCornerLight(int x, int z)
 {
     return ceilingLights[z + 10 & 127][x + 10 & 127];
 }
 
+/* And its ceiling */
 void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
 {
     int lights[4], a, b, c, d, flags, gridX, gridZ;

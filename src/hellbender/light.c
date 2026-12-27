@@ -546,7 +546,7 @@ void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
 }
 
 /* Is a texture that of a lamp? 1 if it is on, 2 if it is off */
-__inline int lampTexture(int texture)
+int lampTexture(int texture)
 {
     int i;
 
@@ -813,7 +813,8 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
             break;
         }
     if (to >= 0) {
-        to = (to & 0xfff) + high;
+        to &= 0xfff;
+        to += high;
         switch (layer) {
         case 0:
             groundSquares[squareZ][squareX].texture = to;
