@@ -155,7 +155,8 @@ def search(program, path, start, first, wide):
     for f in names:
         many[simple(f)] = many.get(simple(f), 0) + 1
         h = '%s/%d' % (simple(f), many[simple(f)]) if many[simple(f)] > 1 else simple(f)
-        if h in heads:
+        a = program.at.get(f)                               # what the program does not have can't be the same
+        if h in heads and a is not None and program.base <= a < program.base + len(program.code):
             head[f] = h
     order = sorted(head, key=lambda f: heads[head[f]])
     first, between, passed, turns = len(good & set(order)), [], [], {}

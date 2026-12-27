@@ -53,7 +53,7 @@ timer        0    8 of  10,   8 at 0; the same at all
 title           2   11 of  28,   9 at 0; the same at 2 36 70 87 104 121 138 155 172 174 190 207 241
 tunnel         71   48 of  61,  46 at 0; the same at 71
 tunnelnav    0    0 of  10,   0 at 0; the same at all
-video        0    3 of   4,   3 at 0; the same at 0 34-35 51-52 69 86-87 103-104 121 155 172 189 223
+video          21    4 of   4,   1 at 0; the same at 21 23-25 27-30 55 57 59-62 85 89-90 92-94 117-120 124 126 149-153 158 181-185 187-188 213-217 219-222 245-249 251-254
 view           84    3 of   4,   1 at 0; the same at 84 101 118 136 153 170
 weapon         16   11 of  41,   9 at 0; the same at 16 39 70-71 103-105 135 137 173 206-208 238 240-241
 window        141   23 of  31,  21 at 0; the same at 141-142 209-210
