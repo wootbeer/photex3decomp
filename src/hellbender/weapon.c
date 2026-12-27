@@ -1401,6 +1401,7 @@ MINE *addMine(int x, int y, int z, int owner, int distance, int power, int lifeT
 /* Mines wait until the ship has left them, then turn and wait for it to come back */
 void moveMines(void)
 {
+    int z;
     int i, j, d, n;
     MINE *p;
     BODY shape;
@@ -1410,7 +1411,8 @@ void moveMines(void)
         if (p->used) {
             shape.at.x = p->at.x;
             shape.at.y = p->at.y;
-            shape.at.z = p->at.z;
+            z = p->at.z;
+            shape.at.z = z;
             shape.pitch = p->pitch;
             shape.bank = 0;
             shape.heading = p->heading;
@@ -2072,13 +2074,12 @@ int canTarget(int weapon)
 /* A mark round the middle of another player's ship: a box or a diamond */
 void markPlayer(int n, int color, int bar, int size, int box, int withName)
 {
-    int sinA, cosA, sinB, cosB, sinC, cosC, m0, m1, m2, m3, m4, m5, m6, m7, m8, x, y, z;
-    VEC middle;
+    int sinA, cosA, sinB, cosB, sinC, cosC, m0, m1, m2, m3, m4, m5, m6, m7, m8, middleX, middleY, middleZ, x, y, z;
 
     if (n != playerNumber && n >= 0) {
-        middle.x = remotes[n].box.middle.x;
-        middle.y = remotes[n].box.middle.y;
-        middle.z = remotes[n].box.middle.z;
+        middleX = remotes[n].box.middle.x;
+        middleY = remotes[n].box.middle.y;
+        middleZ = remotes[n].box.middle.z;
         sinA = sine(remotes[n].at[3]);
         cosA = cosine(remotes[n].at[3]);
         sinB = sine(remotes[n].at[4]);
@@ -2094,9 +2095,9 @@ void markPlayer(int n, int color, int bar, int size, int box, int withName)
         m6 = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
         m7 = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
         m8 = fixMul(cosC, cosA);
-        x = remotes[n].at[0] + fixMul(m0, middle.x) + fixMul(m1, middle.y) + fixMul(m2, middle.z);
-        y = remotes[n].at[1] + fixMul(m3, middle.x) + fixMul(m4, middle.y) + fixMul(m5, middle.z);
-        z = remotes[n].at[2] + fixMul(m6, middle.x) + fixMul(m7, middle.y) + fixMul(m8, middle.z);
+        x = remotes[n].at[0] + fixMul(m0, middleX) + fixMul(m1, middleY) + fixMul(m2, middleZ);
+        y = remotes[n].at[1] + fixMul(m3, middleX) + fixMul(m4, middleY) + fixMul(m5, middleZ);
+        z = remotes[n].at[2] + fixMul(m6, middleX) + fixMul(m7, middleY) + fixMul(m8, middleZ);
         if (box)
             drawTargetingBox3d(x, y, z, color, bar, remotes[n].shield, 65536, size, withName);
         else
@@ -2761,7 +2762,6 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
     x = n * (1 / 256.0);
     n = to->z - from->z;
     z = n * (1 / 256.0);
-    p->gravity = -0x100000;
     d = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
     t = d / v;
@@ -2769,6 +2769,7 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
+    p->gravity = -0x100000;
     p->vx = v * 256.0;
     p->vz = p->vx;
     s = sine(p->heading);

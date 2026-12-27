@@ -315,7 +315,7 @@ int lightIsHidden(VEC *from, VEC *to)
 /* How much a light gives at a place, d away from it */
 int lightFrom(VEC *at, VEC *d, LIGHT *l)
 {
-    int x, z, r, n, dot;
+    int z, r, n, dot, x;
 
     x = computeGridX(at->x);
     z = computeGridZ(at->z);

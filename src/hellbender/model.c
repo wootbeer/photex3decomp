@@ -73,7 +73,7 @@ BOX computeModelSize(int *model)
     float halfZ;
     int minZ, maxY;
     float x;
-    int maxX, *c, i;
+    int maxX, i;
     BOX box;
     float halfY;
     int *m;
@@ -84,7 +84,6 @@ BOX computeModelSize(int *model)
     float z;
     int minX, minY;
 
-    c = model;
     if (model[0] == 32) {
         m = loadModel((char *)(model + 6));
         box = computeModelSize(m);
@@ -94,10 +93,10 @@ BOX computeModelSize(int *model)
     if (model[0] == 38)
         return measureTextModel(model);
     p = model + 2;
-    v = (VEC *)(p + 3);
-    if (c[0] != 20)
+    v = (VEC *)(model + 5);
+    if (model[0] != 20)
         fatalError("Unable to read magnify!");
-    scale = 0x7fffffff / c[1] * 2;
+    scale = 0x7fffffff / model[1] * 2;
     if (p[0] != 2) {
         char s[80];
 

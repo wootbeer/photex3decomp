@@ -424,32 +424,32 @@ void setSquareTexture(int texture)
 {
     setTex((int *)&groundTextures[texture & 0xfff]);
     if (textureSize == 256) {
-        vertices[0].texture[0] = 0x4000;
-        vertices[0].texture[1] = 0xffc000;
         vertices[1].texture[0] = 0xffc000;
         vertices[1].texture[1] = 0xffc000;
-        vertices[2].texture[0] = 0xffc000;
-        vertices[2].texture[1] = 0x4000;
+        vertices[0].texture[0] = 0x4000;
+        vertices[0].texture[1] = 0xffc000;
         vertices[3].texture[0] = 0x4000;
         vertices[3].texture[1] = 0x4000;
+        vertices[2].texture[0] = 0xffc000;
+        vertices[2].texture[1] = 0x4000;
     } else if (!direct3DActive) {
-        vertices[0].texture[0] = 0x20000;
-        vertices[0].texture[1] = 0xfe0000;
         vertices[1].texture[0] = 0xfe0000;
         vertices[1].texture[1] = 0xfe0000;
+        vertices[0].texture[0] = 0x20000;
+        vertices[0].texture[1] = 0xfe0000;
+        vertices[3].texture[0] = 0x20000;
+        vertices[3].texture[1] = 0x20000;
         vertices[2].texture[0] = 0xfe0000;
         vertices[2].texture[1] = 0x20000;
-        vertices[3].texture[0] = 0x20000;
-        vertices[3].texture[1] = 0x20000;
     } else {
-        vertices[0].texture[0] = 0x20000;
-        vertices[0].texture[1] = 0xf70000;
         vertices[1].texture[0] = 0xf70000;
         vertices[1].texture[1] = 0xf70000;
-        vertices[2].texture[0] = 0xf70000;
-        vertices[2].texture[1] = 0x20000;
+        vertices[0].texture[0] = 0x20000;
+        vertices[0].texture[1] = 0xf70000;
         vertices[3].texture[0] = 0x20000;
         vertices[3].texture[1] = 0x20000;
+        vertices[2].texture[0] = 0xf70000;
+        vertices[2].texture[1] = 0x20000;
     }
     turnTexture(0, 1, 2, 3, texture);
     setFaceDetail(0, 1, 2, 3);
@@ -748,19 +748,20 @@ void drawSquare(int x, int z, int a, int b, int c, int d, int texture, int upsid
 }
 
 /* A square of the ground, unless a box covers it or it is a hole */
+int groundCornerLight(int x, int z)
+{
+    return groundCornerLights[z + 10 & 127][x + 10 & 127];
+}
+
 void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
-    int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top, dx, dz, x1, z1;
+    int bottom, lights[4], a, b, c, d, flags, gridX, gridZ, top;
 
     x &= 127;
     z &= 127;
-    dz = z - cameraZ;
-    dx = x - cameraX;
-    gridZ = dz + 10 & 127;
-    gridX = dx + 10 & 127;
-    z1 = gridZ + 1 & 127;
-    x1 = gridX + 1 & 127;
-    flags = groundCorners[z1][x1].sx & groundCorners[z1][gridX].sx & groundCorners[gridZ][x1].sx
+    gridZ = z - cameraZ + 10 & 127;
+    gridX = x - cameraX + 10 & 127;
+    flags = groundCorners[gridZ + 1 & 127][gridX + 1 & 127].sx & groundCorners[gridZ + 1 & 127][gridX].sx & groundCorners[gridZ][gridX + 1 & 127].sx
         & groundCorners[gridZ][gridX].sx;
     if (flags & 0x80000000 && flags & 255)
         return;
@@ -776,9 +777,9 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     if (!(d | c | b | a))
         return;
     vertices[0] = groundCorners[gridZ][gridX];
-    vertices[1] = groundCorners[gridZ][x1];
-    vertices[2] = groundCorners[z1][x1];
-    vertices[3] = groundCorners[z1][gridX];
+    vertices[1] = groundCorners[gridZ][gridX + 1 & 127];
+    vertices[2] = groundCorners[gridZ + 1 & 127][gridX + 1 & 127];
+    vertices[3] = groundCorners[gridZ + 1 & 127][gridX];
     if (groundSquares[z][x].shades[1] & 1)
         vertices[0].texture[2] = shadowLight;
     else
@@ -795,10 +796,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = groundSquares[z + 1 & 127][x].shades[0] << 8;
-    lights[0] = groundCornerLights[gridZ][gridX];
-    lights[1] = groundCornerLights[gridZ][dx + 11 & 127];
-    lights[2] = groundCornerLights[dz + 11 & 127][dx + 11 & 127];
-    lights[3] = groundCornerLights[dz + 11 & 127][gridX];
+    lights[0] = groundCornerLight(x - cameraX, z - cameraZ);
+    lights[1] = groundCornerLight(x - cameraX + 1, z - cameraZ);
+    lights[2] = groundCornerLight(x - cameraX + 1, z - cameraZ + 1);
+    lights[3] = groundCornerLight(x - cameraX, z - cameraZ + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -893,8 +894,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
     BIGFACE face;
     CAMERA camera;
     VEC p;
+    int bottom[2], top[2];
     BOXSQUARE *square, *next;
-    int low, high, low2, high2, a, b, c, d, flags, height, light;
+    int texture;
+    int low, high, low2, high2, flags, height, light;
     int light0, light1, light2, light3, light4, light5, light6, light7;
 
     x &= 127;
@@ -905,8 +908,8 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
     if (low == high)
         return;
     camera.at.x = x << 19;
-    camera.at.y = low << 8;
     camera.at.z = z << 19;
+    camera.at.y = low << 8;
     setPlace((int *)&camera);
     p.x = 0;
     p.y = 0;
@@ -992,37 +995,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 0;
             face.v[1] = 1;
+            texture = square->textures[0];
             face.v[2] = 5;
             face.v[3] = 4;
-            setBoxTexture(&face, square->textures[0]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height0 && low < height1) {
                 cutBoxEdge(low, high, height0, 0, 4, 8);
                 shadeBoxCorner(x, height0, z, 8);
-                a = height0;
+                bottom[0] = height0;
                 cutBoxEdge(low, high, height1, 1, 5, 9);
                 shadeBoxCorner(x + 1, height1, z, 9);
-                b = height1;
+                bottom[1] = height1;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 4, 0, 12);
                 shadeBoxCorner(x, low2, z, 12);
                 cutBoxEdge(high, low, low2, 5, 1, 13);
                 shadeBoxCorner(x + 1, low2, z, 13);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 0, 4, 8);
                 shadeBoxCorner(x, high2, z, 8);
                 cutBoxEdge(low, high, high2, 1, 5, 9);
                 shadeBoxCorner(x + 1, high2, z, 9);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 8;
             face.v[1] = 9;
@@ -1044,10 +1048,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1067,37 +1071,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 2;
             face.v[1] = 3;
+            texture = square->textures[1];
             face.v[2] = 7;
             face.v[3] = 6;
-            setBoxTexture(&face, square->textures[1]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height2 && low < height3) {
                 cutBoxEdge(low, high, height2, 2, 6, 10);
                 shadeBoxCorner(x + 1, height2, z + 1, 10);
-                a = height2;
+                bottom[0] = height2;
                 cutBoxEdge(low, high, height3, 3, 7, 11);
                 shadeBoxCorner(x, height3, z + 1, 11);
-                b = height3;
+                bottom[1] = height3;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 6, 2, 14);
                 shadeBoxCorner(x + 1, low2, z + 1, 14);
                 cutBoxEdge(high, low, low2, 7, 3, 15);
                 shadeBoxCorner(x, low2, z + 1, 15);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 2, 6, 10);
                 shadeBoxCorner(x + 1, high2, z + 1, 10);
                 cutBoxEdge(low, high, high2, 3, 7, 11);
                 shadeBoxCorner(x, high2, z + 1, 11);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 10;
             face.v[1] = 11;
@@ -1119,10 +1124,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1142,37 +1147,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 1;
             face.v[1] = 2;
+            texture = square->textures[2];
             face.v[2] = 6;
             face.v[3] = 5;
-            setBoxTexture(&face, square->textures[2]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height1 && low < height2) {
                 cutBoxEdge(low, high, height1, 1, 5, 9);
                 shadeBoxCorner(x + 1, height1, z, 9);
-                a = height1;
+                bottom[0] = height1;
                 cutBoxEdge(low, high, height2, 2, 6, 10);
                 shadeBoxCorner(x + 1, height2, z + 1, 10);
-                b = height2;
+                bottom[1] = height2;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 5, 1, 13);
                 shadeBoxCorner(x + 1, low2, z, 13);
                 cutBoxEdge(high, low, low2, 6, 2, 14);
                 shadeBoxCorner(x + 1, low2, z + 1, 14);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 1, 5, 9);
                 shadeBoxCorner(x + 1, high2, z, 9);
                 cutBoxEdge(low, high, high2, 2, 6, 10);
                 shadeBoxCorner(x + 1, high2, z + 1, 10);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 9;
             face.v[1] = 10;
@@ -1194,10 +1200,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1217,37 +1223,38 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 3;
             face.v[1] = 0;
+            texture = square->textures[3];
             face.v[2] = 4;
             face.v[3] = 7;
-            setBoxTexture(&face, square->textures[3]);
+            setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
-            a = low;
-            b = low;
-            c = high;
-            d = high;
+            bottom[0] = low;
+            bottom[1] = low;
+            top[0] = high;
+            top[1] = high;
             if (low < height0 && low < height3) {
                 cutBoxEdge(low, high, height0, 0, 4, 8);
                 shadeBoxCorner(x, height0, z, 8);
-                a = height0;
+                bottom[0] = height0;
                 cutBoxEdge(low, high, height3, 3, 7, 11);
                 shadeBoxCorner(x, height3, z + 1, 11);
-                b = height3;
+                bottom[1] = height3;
             }
             if (low2 < high && high2 >= high) {
                 cutBoxEdge(high, low, low2, 4, 0, 12);
                 shadeBoxCorner(x, low2, z, 12);
                 cutBoxEdge(high, low, low2, 7, 3, 15);
                 shadeBoxCorner(x, low2, z + 1, 15);
-                c = low2;
-                d = low2;
+                top[0] = low2;
+                top[1] = low2;
             }
             if (high2 < high && high2 > low && low2 <= low) {
                 cutBoxEdge(low, high, high2, 0, 4, 8);
                 shadeBoxCorner(x, high2, z, 8);
                 cutBoxEdge(low, high, high2, 3, 7, 11);
                 shadeBoxCorner(x, high2, z + 1, 11);
-                a = high2;
-                b = high2;
+                bottom[0] = high2;
+                bottom[1] = high2;
             }
             face.v[0] = 11;
             face.v[1] = 8;
@@ -1269,10 +1276,10 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             if (eyeY >= 0) {
                 int heights[16];
 
-                heights[face.v[0]] = a;
-                heights[face.v[1]] = b;
-                heights[face.v[2]] = d;
-                heights[face.v[3]] = c;
+                heights[face.v[0]] = bottom[0];
+                heights[face.v[1]] = bottom[1];
+                heights[face.v[2]] = top[1];
+                heights[face.v[3]] = top[0];
                 clipAtSky(&face, heights);
             }
             drawBoxFace(&face);
@@ -1285,13 +1292,14 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
     face.normalZ = 0;
     face.distance = height;
     if (faceSeen(&face.normalX)) {
+        texture = square->textures[4];
         memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
         face.count = 4;
         face.v[0] = 12;
         face.v[1] = 13;
         face.v[2] = 14;
         face.v[3] = 15;
-        setBoxTexture(&face, square->textures[4]);
+        setBoxTexture(&face, texture);
         light = lightAt(0, 65535, 0);
         if (vertices[12].texture[2] == -1)
             vertices[12].texture[2] = light;
@@ -1326,10 +1334,11 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
         memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
         face.count = 4;
         face.v[0] = 8;
+        texture = square->textures[5];
         face.v[1] = 9;
         face.v[2] = 10;
         face.v[3] = 11;
-        setBoxTexture(&face, square->textures[5]);
+        setBoxTexture(&face, texture);
         light = lightAt(0, -65535, 0);
         if (vertices[8].texture[2] == -1)
             vertices[8].texture[2] = light;
@@ -1412,6 +1421,11 @@ VEC cavernFloorCornerNormal(int x, int z)
 }
 
 /* The floor of a cavern, unless it has none or a box covers it */
+int floorCornerLight(int x, int z)
+{
+    return floorLights[z + 10 & 127][x + 10 & 127];
+}
+
 void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
 {
     int lights[4], a, b, c, d, flags, gridX, gridZ, bottom, top;
@@ -1458,10 +1472,10 @@ void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = cavernSquares[z + 1 & 127][x].shades[0] << 8;
-    lights[0] = floorLights[gridZ][gridX];
-    lights[1] = floorLights[gridZ][x - cameraX + 11 & 127];
-    lights[2] = floorLights[z - cameraZ + 11 & 127][x - cameraX + 11 & 127];
-    lights[3] = floorLights[z - cameraZ + 11 & 127][gridX];
+    lights[0] = floorCornerLight(x - cameraX, z - cameraZ);
+    lights[1] = floorCornerLight(x - cameraX + 1, z - cameraZ);
+    lights[2] = floorCornerLight(x - cameraX + 1, z - cameraZ + 1);
+    lights[3] = floorCornerLight(x - cameraX, z - cameraZ + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -1481,6 +1495,11 @@ VEC cavernCeilingCornerNormal(int x, int z)
 }
 
 /* And its ceiling */
+int ceilingCornerLight(int x, int z)
+{
+    return ceilingLights[z + 10 & 127][x + 10 & 127];
+}
+
 void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
 {
     int lights[4], a, b, c, d, flags, gridX, gridZ;
@@ -1522,10 +1541,10 @@ void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
         vertices[3].texture[2] = shadowLight;
     else
         vertices[3].texture[2] = cavernSquares[z + 1 & 127][x].shades[1] << 8;
-    lights[0] = ceilingLights[gridZ][gridX];
-    lights[1] = ceilingLights[gridZ][x - cameraX + 11 & 127];
-    lights[2] = ceilingLights[z - cameraZ + 11 & 127][x - cameraX + 11 & 127];
-    lights[3] = ceilingLights[z - cameraZ + 11 & 127][gridX];
+    lights[0] = ceilingCornerLight(x - cameraX, z - cameraZ);
+    lights[1] = ceilingCornerLight(x - cameraX + 1, z - cameraZ);
+    lights[2] = ceilingCornerLight(x - cameraX + 1, z - cameraZ + 1);
+    lights[3] = ceilingCornerLight(x - cameraX, z - cameraZ + 1);
     {
         int unknown;            /* a guess: something is handed over that nobody sets or reads */
 
@@ -1654,8 +1673,9 @@ void groundObjectsBelow(int x, int z, int y)
 void drawGroundAndObjects(int x, int z, int cameraX, int cameraZ)
 {
     int low, high, middle;
+    int dx = x - cameraX, dz = z - cameraZ;
 
-    if ((x - cameraX) * (x - cameraX) + (z - cameraZ) * (z - cameraZ) > 121)
+    if (dx * dx + dz * dz > 121)
         return;
     x &= 127;
     z &= 127;
@@ -1759,8 +1779,9 @@ void cavernObjectsAbove(int x, int z, int y)
 void drawCavernAndObjects(int x, int z, int cameraX, int cameraZ)
 {
     int low, high, middle;
+    int dx = x - cameraX, dz = z - cameraZ;
 
-    if ((x - cameraX) * (x - cameraX) + (z - cameraZ) * (z - cameraZ) > 121)
+    if (dx * dx + dz * dz > 121)
         return;
     if (!cavernSquareSeen(x, z))
         return;
@@ -1827,7 +1848,7 @@ void drawCavernRings(int x, int z)
    is none, and a cavern whose ceiling is 0 high is open. Close to them everything is drawn at once */
 void findHoles(void)
 {
-    int x, z, x1, z1, y, found;
+    int x, z, x1, z1, x2, z2, y, found;
     CAMERA camera;
     VEC p;
 
@@ -1855,22 +1876,24 @@ void findHoles(void)
         }
         return;
     }
-    for (z1 = z - 10; z1 <= z + 10; z1++)
-        for (x1 = x - 10; x1 <= x + 10; x1++) {
-            if (!groundSquares[z1 & 127][x1 & 127].height && !groundHolesSeen) {
-                camera.at.x = x1 << 19;
+    for (z2 = z - 10; z2 <= z + 10; z2++)
+        for (x2 = x - 10; x2 <= x + 10; x2++) {
+            int column = x2 & 127, row = z2 & 127;
+
+            if (!groundSquares[row][column].height && !groundHolesSeen) {
+                camera.at.x = x2 << 19;
+                camera.at.z = z2 << 19;
                 camera.at.y = 0;
-                camera.at.z = z1 << 19;
                 setPlace((int *)&camera);
                 worldToView(0, &p);
                 if (!(vertices[0].sx & 0x80000000))
                     groundHolesSeen++;
                 groundHoles++;
             }
-            if (!cavernSquares[z1 & 127][x1 & 127].ceiling && !cavernHolesSeen) {
-                camera.at.x = x1 << 19;
+            if (!cavernSquares[row][column].ceiling && !cavernHolesSeen) {
+                camera.at.x = x2 << 19;
+                camera.at.z = z2 << 19;
                 camera.at.y = 0;
-                camera.at.z = z1 << 19;
                 setPlace((int *)&camera);
                 worldToView(0, &p);
                 if (!(vertices[0].sx & 0x80000000))
@@ -2246,8 +2269,8 @@ int cavernHeight(unsigned z, unsigned x)
         ha = cavernSquares[z0][x0].floor << 8;
         hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
         hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-        slopeX = hc - hd;
         slopeZ = hd - ha;
+        slopeX = hc - hd;
         return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
     } else {
         fx = 65536 - fx;
@@ -2375,6 +2398,22 @@ int heightAbovePoint(VEC *p)
     return ceilingHeight(p->z, p->x, p->y);
 }
 
+/* How far one square's number is from another's: seven bits with their sign. Nothing calls these two; areNextSquares counts
+   the same way. The names are ours */
+int squaresApartX(char a, char b)
+{
+    char d = a - b << 1 >> 1;
+
+    return d;
+}
+
+int squaresApartZ(char a, char b)
+{
+    char d = a - b << 1 >> 1;
+
+    return d;
+}
+
 /* The light of every corner by the way the ground looks there, and what is in the shadow: for each box a bit for each of
    its eight corners */
 void shadeGround(void)
@@ -2459,8 +2498,10 @@ void shadeGround(void)
 /* The last place on the way from one point to another that is not in the ground, in 32 steps */
 VEC lastFreePoint(VEC *from, VEC *to)
 {
-    VEC step, p;
+    int ceiling;
     int i;
+    int below;
+    VEC step, p;
 
     step.x = (to->x - from->x) / 32;
     step.y = (to->y - from->y) / 32;
@@ -2470,13 +2511,15 @@ VEC lastFreePoint(VEC *from, VEC *to)
         p.x += step.x;
         p.y += step.y;
         p.z += step.z;
-        if (p.y < heightBelow(p.z, p.x, p.y)) {
+        below = heightBelow(p.z, p.x, p.y);
+        if (p.y < below) {
             p.x -= step.x;
             p.y -= step.y;
             p.z -= step.z;
             return p;
         }
-        if (p.y > ceilingHeight(p.z, p.x, p.y)) {
+        ceiling = ceilingHeight(p.z, p.x, p.y);
+        if (p.y > ceiling) {
             p.x -= step.x;
             p.y -= step.y;
             p.z -= step.z;

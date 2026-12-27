@@ -1638,8 +1638,8 @@
 4087e0 logicGroundDumb
 408c30 logicTargetHeading
 408d50 logicTargetPitch
-409a50 logicCoreBoss
-409c30 logicCityBoss
+409a50 coreBoss
+409c30 cityBoss
 409de0 logicStaticFiring
 409fd0 logicTunnelAttack
 40a230 logicTakeoff
@@ -1671,7 +1671,7 @@
 408940 logicSpinForDrill
 408c00 logicRuin
 40ac30 logicAlienBoss
-40aef0 logicCanyonBoss
+40aef0 canyonBoss
 40afa0 logicArcticBoss
 40b480 logicTree
 40b4d0 logicCeilingStatic
@@ -1874,7 +1874,7 @@
 408b20 pulseSphereBoss
 408ee0 turnGunTo
 4090b0 enemyGunShoots
-40a970 logicVolcano
+40a970 volcanoLogic
 40b1c0 setEnemyMatrix
 40b780 keepBelowSky
 40b7a0 keepAboveSky
@@ -2575,8 +2575,8 @@
 40ca10 dropToLegs
 40ca50 leavePowerUp
 40cd70 enemyPlayer
-40ee30 clipRight
-40ef80 clipLeft
+40ee30 rightClip
+40ef80 leftClip
 40f0d0 clipBottom
 40f220 clipTop
 40f370 clipFaceRight
@@ -6320,3 +6320,6 @@
 49a720 emptyTitle3
 49af60 emptyTitle4
 49df50 noCurve
+41c590 squaresApartX
+41c5b0 squaresApartZ
+40f940 clearQuakes

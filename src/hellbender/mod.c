@@ -496,7 +496,7 @@ int compareDistances(SFXVOICE *a, SFXVOICE *b)
 void placeSounds(void)
 {
     SFXVOICE *v;
-    int sinP, cosP, sinB, cosB, sinH, cosH, a0, a1, a2, b0, b1, b2, c0, c1, c2, i, n, x, y, z, dx, dy, dz, left, right, front, back, sum, speech;
+    int dx, sinP, cosP, sinB, cosB, sinH, cosH, a0, a1, a2, b0, b1, b2, c0, c1, c2, i, n, x, y, z, dy, dz, left, right, front, back, sum, speech;
 
     sinP = sine(lastCameraPitch);
     cosP = cosine(lastCameraPitch);

@@ -46,7 +46,7 @@ void setOutsideView(void)
     eyeZ = ship.at.z - fixMul(fixMul(cosTurn, viewDistance), cosUp);
     cameraPitch = viewPitch;
     cameraBank = 0;
-    cameraHeading = ship.heading + viewHeading;
+    cameraHeading = viewHeading + ship.heading;
 }
 
 /* The camera behind the player, turned as the ship is; in a tunnel it is kept inside the walls */

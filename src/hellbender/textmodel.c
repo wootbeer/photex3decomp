@@ -915,7 +915,7 @@ void viewKeyframedModel(TEXTMODEL *m)
 void centerModel(TEXTMODEL *m)
 {
     MATRIX b, a;
-    double lowest = FLT_MAX, x, y, z, x1, y1, z1, sumX = 0, sumY = 0, sumZ = 0;
+    double lowest = FLT_MAX, x, y, z, y1, z1, x1, sumX = 0, sumY = 0, sumZ = 0;
     int i, n, j;
 
     n = 0;
@@ -1959,8 +1959,9 @@ int fillPartHealth(int *health, TEXTMODEL *m)
 /* A shot at an enemy: brings its place into that of the model and looks which part has it */
 int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power)
 {
-    int x, i, z, y;
+    int i, z, y;
     VEC v;
+    int x;
 
     y = DELTA(at->y, e->at.y);
     x = DELTA(at->x, e->at.x);
@@ -2067,15 +2068,11 @@ VEC partCorner(TEXTMODEL *m, int n)
 
     if (m->partCount <= n) {
         fatalError("Part number out of range");
-        v.x = 0;
-        v.y = 0;
-        v.z = 0;
+        v.x = v.y = v.z = 0;
         return v;
     }
     if (m->parts[0].legFlag && m->parts[n].health <= 0) {
-        v.y = 0;
-        v.z = 0;
-        v.x = 0;
+        v.x = v.y = v.z = 0;
         return v;
     }
     x = m->parts[n].at.x;

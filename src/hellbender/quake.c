@@ -84,6 +84,18 @@ void initQuakes(void)
     }
 }
 
+/* As initQuakes, but the counts stay. Nothing calls it; the name is ours */
+void clearQuakes(void)
+{
+    int i;
+
+    for (i = 0; i < 250; i++) {
+        groundQuakes[i].used = 0;
+        boxQuakes[i].watchBox = -1;
+        boxQuakes[i].used = 0;
+    }
+}
+
 #define READ_NAME(to) \
     fgets(name, 15, f); \
     *strchr(name, '\n') = 0; \

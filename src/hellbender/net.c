@@ -494,8 +494,10 @@ void sendQuake(int n, int box, int x, int y, int z)
     sendToAll(&p);
 }
 
-/* Terminal Velocity moves the others here between two packets. Here it is empty, but the program calls it */
-void movePlayers(void)
+/* Terminal Velocity moves the others here between two packets. Here it is empty, but the program
+   calls it. A guess: with a parameter in the old style, which the call leaves out, the compiler calls it too */
+void movePlayers(n)
+int n;
 {
 }
 
@@ -1108,7 +1110,7 @@ void drawPlayerRankings(void)
 {
     int score[8], order[8];
     char s[40];
-    int i, y, j, n;
+    int i, j, n;
 
     if (directDrawFlag)
         lockFrame();
@@ -1122,37 +1124,37 @@ void drawPlayerRankings(void)
                 swapInts(&score[i], &score[j]);
                 swapInts(&order[i], &order[j]);
             }
-    y = screenHeight * 98 / 480;
+    j = screenHeight * 98 / 480;
     sprintf(s, "Player Rankings");
-    drawClearText(s, (screenWidth - textWidth(s)) / 2, y);
-    y += 21;
+    drawClearText(s, (screenWidth - textWidth(s)) / 2, j);
+    j += 21;
     if (netGame == 1)
-        drawClearText("Rank    Name", 3, y);
+        drawClearText("Rank    Name", 3, j);
     else
-        drawClearText("Rank    Team", 3, y);
-    drawClearText("Call Sign", 90, y);
-    drawClearText("Kill", 156, y);
-    drawClearText("Death", 174, y);
-    drawClearText("Score", 210, y);
-    y += 16;
+        drawClearText("Rank    Team", 3, j);
+    drawClearText("Call Sign", 90, j);
+    drawClearText("Kill", 156, j);
+    drawClearText("Death", 174, j);
+    drawClearText("Score", 210, j);
+    j += 16;
     for (i = 0; i < playerCount; i++) {
         n = order[i];
         sprintf(s, "%d", i + 1);
-        drawClearText(s, 6, y);
+        drawClearText(s, 6, j);
         if (netGame == 1)
-            drawClearText(players[n].name, 18, y);
+            drawClearText(players[n].name, 18, j);
         if (!remotes[n].shield && playerNumber != n)
             sprintf(s, "%s (out)", players[n].name);
         else
             sprintf(s, "%s", players[n].name);
-        drawClearText(s, 90, y);
+        drawClearText(s, 90, j);
         sprintf(s, "%d", players[n].kills);
-        drawClearText(s, 156, y);
+        drawClearText(s, 156, j);
         sprintf(s, "%d", players[n].deaths);
-        drawClearText(s, 174, y);
+        drawClearText(s, 174, j);
         sprintf(s, "%d", score[i]);
-        drawClearText(s, 210, y);
-        y += 8;
+        drawClearText(s, 210, j);
+        j += 8;
     }
     unlockFrame();
 }
@@ -1392,7 +1394,7 @@ int waitForPlayers(void)
 {
     char s[80];
     void *picture;
-    int i, y, bad, ready, sign;
+    int i, i2, y, bad, ready, sign;
 
     sign = 0;
 
@@ -1419,10 +1421,10 @@ int waitForPlayers(void)
         y = 49;
         for (i = 0; i < playerCount; i++) {
             if (players[i].number != -1) {
-                ready++;
                 sprintf(s, "%d", i + 1);
                 drawText(s, 48, y);
                 drawText(players[i].name, 144, y);
+                ready++;
             }
             y = y + 7;
         }
@@ -1443,9 +1445,9 @@ int waitForPlayers(void)
     if (keys[keyEndGame])
         return 0;
     bad = -1;
-    for (i = 1; i < playerCount; i++)
-        if (players[i].version != players[0].version)
-            bad = i;
+    for (i2 = 1; i2 < playerCount; i2++)
+        if (players[i2].version != players[0].version)
+            bad = i2;
     if (bad != -1) {
         sprintf(s, "Player %d has wrong game version.", bad + 1);
         fatalError(s);

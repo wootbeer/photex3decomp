@@ -279,7 +279,8 @@ void showWeaponDisplay(void)
 
 void drawMessages(void)
 {
-    int i, y;
+    int i;
+    int y;
 
     placeDisplay();
     fillRectangle(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
@@ -441,7 +442,7 @@ void showCockpitMessage(char *s, int time)
 /* Breaks a message into lines that fit the display */
 void breakMessage(char *s, int width)
 {
-    char *p, *lastSpace, *last, c;
+    char c, *p, *lastSpace, *last;
     int n = 0, length;
 
     strcpy(messageCopy, s);
