@@ -1,5 +1,5 @@
 /* Fury3's enemy.c. Changed in the editor: modelCorner looks if the model has the corner, and logicFactory and
-   spawnEnemies do without an enemy to copy */
+   respawnEnemy do without an enemy to copy */
 /* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
@@ -351,7 +351,7 @@ void resetSpawner(void)
 }
 
 /* Brings new enemies near the player */
-void spawnEnemies(void)
+void respawnEnemy(void)
 {
     ENEMY *from = 0;
     int i, n, kind, angle;
@@ -459,7 +459,7 @@ void moveEnemies(void)
         }
     }
     if (!briefing)
-        spawnEnemies();
+        respawnEnemy();
     for (i = 0; i < enemyCount; i++)
         if (enemies[i].alive) {
             t = &enemyTypes[enemies[i].type];
@@ -513,7 +513,7 @@ void moveEnemyTo(ENEMY *e, int speed, int turn)
 }
 
 /* A corner of the model */
-VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
+VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int corner)
 {
     int *model = t->complexModel;
     VEC v, *p;
@@ -527,13 +527,13 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
     }
     p = (VEC *)(model + 5);
     counts = model + 2;
-    if (n < 0 || counts[2] <= n) {
+    if (corner < 0 || counts[2] <= corner) {
         char s[80];
 
         sprintf(s, "Bad vertex intertial : %s", t->complexName);
         error(s);
     }
-    v = p[n];
+    v = p[corner];
     v.x = mulDiv(v.x, 65536, model[1]);
     v.y = mulDiv(v.y, 65536, model[1]);
     v.z = mulDiv(v.z, 65536, model[1]);
@@ -541,11 +541,11 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
 }
 
 /* Where a point of an enemy's model is */
-VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n)
+VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int corner)
 {
     VEC v, r;
 
-    v = modelCorner(e, t, n);
+    v = modelCorner(e, t, corner);
     r.x = e->at.x;
     r.y = e->at.y;
     r.z = e->at.z;
@@ -913,7 +913,7 @@ void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Its gun shoots */
-void shootSecondGun(ENEMY *e, ENEMYTYPE *t)
+void fireSecondaryWeapon(ENEMY *e, ENEMYTYPE *t)
 {
     struct { VEC at, turn; int unknown18, m[9]; } p;
     int sinA, cosA, sinB, cosB, sinC, cosC;
@@ -1056,7 +1056,7 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
         }
         if (t->secondWeapon && d * 1.52587890625e-05f < t->secondWeaponDistance) {
             aimSecondGun(e, t);
-            shootSecondGun(e, t);
+            fireSecondaryWeapon(e, t);
         }
     }
 }
@@ -1152,7 +1152,7 @@ void checkEnemyFlyBy(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void pulseSphereBoss(ENEMY *e, ENEMYTYPE *t)
+void sphereBoss(ENEMY *e, ENEMYTYPE *t)
 {
     VEC *p = (VEC *)t->complexModel;
     int s, r;
@@ -1707,7 +1707,7 @@ void logicFactoryNome(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
+void volcanoBossLogic(ENEMY *e, ENEMYTYPE *t)
 {
     int speed = t->thrustSpeed + e->extraSpeed;
     int period = t->fireSpeed;
@@ -1725,7 +1725,7 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
     e->clock += frameTime;
     if (e->clock > period) {
         e->clock -= period;
-        throwBomb(&from, &to, shot, 1, speed * 2);
+        newFireBall(&from, &to, shot, 1, speed * 2);
     }
 }
 
@@ -1752,7 +1752,7 @@ void volcanoLogic(ENEMY *e, ENEMYTYPE *t)
         to.z = fixMul(r, s);
         to.y = groundHeight(to.z, to.x);
         e->clock -= period;
-        throwBomb(&at, &to, item, 1, size * 2);
+        newFireBall(&at, &to, item, 1, size * 2);
     }
 }
 
@@ -1978,7 +1978,7 @@ void logicCeilingStatic(ENEMY *e, ENEMYTYPE *t)
     e->pitch = -32768;
 }
 
-void logicBobAndAttack(ENEMY *e, ENEMYTYPE *t)
+void logicBobAttack(ENEMY *e, ENEMYTYPE *t)
 {
     e->heading += frameTime / 8;
     logicStaticFiring(e, t);
@@ -2027,7 +2027,7 @@ void logicStalagmite(ENEMY *e, ENEMYTYPE *t)
     e->health = isNear;
 }
 
-void keepBelowSky(ENEMY *e, ENEMYTYPE *t)
+void stayBelowSky(ENEMY *e, ENEMYTYPE *t)
 {
     int y = skyHeight - t->hitRadius;
 
@@ -2035,7 +2035,7 @@ void keepBelowSky(ENEMY *e, ENEMYTYPE *t)
         e->at.y = y;
 }
 
-void keepAboveSky(ENEMY *e, ENEMYTYPE *t)
+void stayAboveSky(ENEMY *e, ENEMYTYPE *t)
 {
     int y = skyHeight + t->hitRadius;
 
@@ -2140,7 +2140,7 @@ void updateEnemy(ENEMY *e)
         break;
     case 6:
         logicTargeting(e, t);
-        pulseSphereBoss(e, t);
+        sphereBoss(e, t);
         break;
     case 7:
         logicAttackRetreat(e, t);
@@ -2201,7 +2201,7 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 23:
-        logicVolcanoBoss(e, t);
+        volcanoBossLogic(e, t);
         checkEnemyNear(e, t);
         break;
     case 24:
@@ -2241,7 +2241,7 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 35:
-        logicBobAndAttack(e, t);
+        logicBobAttack(e, t);
         break;
     case 36:
         logicForwardDrive(e, t);
@@ -2252,12 +2252,12 @@ void updateEnemy(ENEMY *e)
     case 38:
         logicAttackRetreat(e, t);
         checkEnemyFlyBy(e, t);
-        keepBelowSky(e, t);
+        stayBelowSky(e, t);
         break;
     case 39:
         logicAttackRetreat(e, t);
         checkEnemyFlyBy(e, t);
-        keepAboveSky(e, t);
+        stayAboveSky(e, t);
         break;
     case 40:
         logicBob(e, t);
@@ -2512,7 +2512,7 @@ int addEnemy(ENEMY *e)
     OBJECT *o;
     int seen;
 
-    seen = inSight(e->at.x, e->at.y, e->at.z, enemyTypes[e->type].hitRadius);
+    seen = isObjectVisible(e->at.x, e->at.y, e->at.z, enemyTypes[e->type].hitRadius);
     if (seen) {
         if (seen == 2)
             return 1;

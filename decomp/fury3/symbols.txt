@@ -67,11 +67,11 @@
 412400 logicFactoryNome # tv 27470
 415480 setCamera # tv 17980
 416080 initWeapons # tv 18dc0
-416210 loadExplosionTextures # tv 18f30
+416210 loadTexturesExplosion # tv 18f30
 416b40 playExplosionSound # tv 197f0
 419270 fireWeapon # tv 1b6d0
 41c100 loadSky # tv 17be0
-41dca0 badOp # tv 157a0
+41dca0 badType # tv 157a0
 420850 showJoystickValues # tv 334f0
 420900 joystickCalibrate # tv 33580
 420f60 showPicture # tv 2af90
@@ -89,7 +89,7 @@
 422540 showPublisherLogo # tv 2c790
 4225a0 lowMemoryNoMusic # tv 2c810
 4248b0 showFloat # tv 2c9f0
-424930 drawDebugInfo # tv 2ca40
+424930 debugInfo # tv 2ca40
 424e60 playLevel # tv 2cdd0
 425c30 loadMission # tv 2d9d0
 425e70 selectSaveGameSlot # tv 2dbe0
@@ -98,7 +98,7 @@
 426ce0 editDescription # tv 2e950
 4270e0 loadHighScoreList # tv 2ee70
 428c00 initMap # tv 29ed0
-42a960 drawKeyframes # tv 40f70
+42a960 keyFrame # tv 40f70
 42b0a0 noteName # tv 1fb80
 42b240 loadMod # tv 1fd00
 42b7a0 playModRow # tv 20280
@@ -132,7 +132,7 @@
 445760 takePowerUp # tv 3fe70
 446590 drawObjectShadow # tv 1ea80
 44ab10 writePcx # tv 503a0
-44df00 highScoresDialog
+44df00 dialogHighScore
 
 # Fury3's own
 41b290 readIniInt
@@ -160,7 +160,7 @@
 40d0b0 saveEnemyState # tv 23c90, hellbender 406160
 40d140 loadEnemyState # tv 23d00, hellbender 4061e0
 446b60 waitNoKey # tv 2ad10
-446cc0 editLine # tv 2ae10
+446cc0 getString # tv 2ae10
 442ac0 loadLevelFiles # tv 33090
 43b350 addTunnel # tv 3a830
 445990 processPowerUp # hellbender 426cf0
@@ -184,7 +184,7 @@
 411ee0 logicTakeoff
 411f80 logicAsteroid
 412190 logicCNome
-412680 logicVolcanoBoss
+412680 volcanoBossLogic
 412880 logicMissile
 4129a0 logicBob
 412a50 logicAlienBoss
@@ -194,7 +194,7 @@
 412f10 logicHelicopter
 413410 logicTree
 413460 logicCeilingStatic
-413490 logicBobAndAttack
+413490 logicBobAttack
 4134c0 logicForwardDrive
 413590 logicStalagmite
 413730 logicFactory
@@ -453,7 +453,7 @@
 4460f0 addObjectToWorld
 44b110 centerDialog
 44b4f0 dialogQuickHelp
-44b5d0 warningDialog
+44b5d0 dialogColorWarning
 44b720 dialogAbout
 44bff0 dialogGraphicsOptions
 44daa0 askOpenLevel
@@ -492,7 +492,7 @@
 40a900 drawBitmap
 40a9f0 showSplash
 40b370 AppExit
-40b460 openDisplayDib
+40b460 initDispDib
 40b530 AppInit
 40ba90 WinMain
 40bc10 quitWindow
@@ -509,13 +509,13 @@
 417dd0 allShotLight
 417e20 fireStraight
 418fa0 isMissileTarget
-419780 nextWeapon
-41ad60 explodeBig
+419780 findPlayerWeapon
+41ad60 bigExplosion
 41ae80 stopAfterburner
 41aeb0 freeMemorySize
 41c060 initStars
 41c3d0 fillSky
-41c840 drawStars
+41c840 drawSkyStars
 41cb30 drawSomeStars
 41d800 findAnimatedTextures
 41d9f0 writeTextureAnim
@@ -531,7 +531,7 @@
 41f790 wipe
 41f8f0 drawDepthFaceUV
 41fa40 drawDepthPerspectiveFace
-41fc60 drawDepthFace
+41fc60 displayZbufferFace
 41fcf0 skipFace
 41fd00 skipPairs
 41fdf0 drawFogFace
@@ -566,20 +566,20 @@
 427020 resumeGame
 427070 processScreenFlash
 427460 saveHighScoreList
-4274f0 checkHighScore
+4274f0 updateHighScoreList
 427650 editLineTimed
 4277e0 askClear
 4278d0 drawBlip3D
-4279d0 loadShellModel
-427a20 freeShellModel
+4279d0 initPlanetMap
+427a20 killPlanetMap
 427a40 drawPlanetMap
-427b70 drawPlanet
+427b70 displayMapBackground
 427f40 drawMapGround
 428180 drawMapModels
 428870 drawSatelliteMap
 428c20 killMap
-428db0 drawRadar
-429380 clearRadar
+428db0 displayMap
+429380 clearMapWindow
 429770 drawNavTarget
 42a070 mountPod
 42a140 initPod
@@ -588,13 +588,13 @@
 42b740 tunePeriod
 42be90 mixMono
 42c430 mixStereo
-42caa0 mixSurround
+42caa0 mixProLogic
 42d1f0 stopVoices
 42dba0 loadCockpitModels
-42dbd0 freeCockpitModels
+42dbd0 closeModelsCockpit
 42dbf0 showCockpitText
 42e460 freeShipModel
-42fb20 explodeShip
+42fb20 blowUpShip
 430b50 setShipTurn
 430bb0 initMatrix
 431700 projectVertex
@@ -611,8 +611,8 @@
 43b010 writeTunnelList
 43c780 rightClip
 43c8f0 leftClip
-43ca60 clipBottom
-43cbd0 clipTop
+43ca60 topClip
+43cbd0 botClip
 43d490 divideByDepth
 43d5d0 initGround
 43d6e0 loadGround
@@ -676,9 +676,9 @@
 44b210 setComboBox
 44b230 fillCombo
 44b2b0 getComboItem
-44b2d0 fillList
+44b2d0 initListBox
 44b350 replaceListItem
-44b3a0 getListItem
+44b3a0 readListBoxItem
 44b3c0 drawDialogBitmap
 44b4a0 paintDialogBitmap
 44b6b0 dialogTerminalReality
@@ -698,14 +698,14 @@
 44d1b0 dialogCalibrateThrotMax
 44d2c0 calibrateWindowsJoystick
 44d420 dialogControlOptions
-44d8b0 fileDialogHook
-44d930 explorerDialogHook
+44d8b0 centerDialogHook
+44d930 centerDialogHook95
 44d970 getSavedFileName
 44dc80 askSaveFile
 44deb0 saveGameAs
 44e540 updateMenu
-44eb80 showQuickHelp
-44ebc0 showColorWarning
+44eb80 showDialogQuickHelp
+44ebc0 showDialogColorWarning
 44f3a0 dialogSelectMission
 44f490 mission
 44f4e0 registrationDialog
@@ -716,15 +716,15 @@
 44f9d0 dialogGameOver
 44fa80 askRetry
 44fad0 showHighScores
-44fb00 pauseDialog
+44fb00 dialogPaused
 44fb70 pauseGame
 44fbb0 checkColorWarning
 44fbf0 loadMenuBackground
 44fc90 freeMenuBackground
-44fcc0 playMenuMusic
+44fcc0 loadMenuMusic
 44fce0 playNextDemo
-450010 openVideo
-450030 closeVideo
+450010 initAVI
+450030 killAVI
 450050 moveMovie
 4501f0 closeMovie
 450240 openMovie
@@ -745,10 +745,10 @@
 408a10 drawModelSimple
 408c20 clearMouseButtons
 408c50 drawBar
-408df0 fillRectangle
+408df0 solidBox
 408eb0 drawBox
 409080 freeCockpit
-409180 drawTextCentered
+409180 centerTextBox
 409d30 waitIdle
 40b420 textMode
 40bd50 showFrame
@@ -759,7 +759,7 @@
 40c140 resetEnemy
 40d1d0 countTarget
 40d280 resetSpawner
-40d2c0 spawnEnemies
+40d2c0 respawnEnemy
 40d690 moveEnemies
 40d8e0 moveEnemyTo
 40db10 modelCorner
@@ -769,16 +769,16 @@
 40ebb0 enemyExplosion
 40ed10 fallEnemy
 40f370 aimSecondGun
-40f5a0 shootSecondGun
+40f5a0 fireSecondaryWeapon
 4100d0 checkEnemyNear
 410150 checkEnemyFlyBy
-410280 pulseSphereBoss
+410280 sphereBoss
 410700 turnGunTo
 410930 enemyGunShoots
 412730 volcanoLogic
 4130a0 setEnemyMatrix
-4136d0 keepBelowSky
-4136f0 keepAboveSky
+4136d0 stayBelowSky
+4136f0 stayAboveSky
 413710 bobAboveSky
 413970 updateEnemy
 413fb0 splitEnemy
@@ -803,12 +803,12 @@
 4176b0 processMissile
 418350 newPlayerLaser
 4188c0 fireSpread
-418fe0 nextMissileTarget
+418fe0 findMissileTarget
 419090 fireMissile
-4191d0 fireAnnihilation
+4191d0 fireSmartBomb
 4197d0 checkWeaponKeys
-419b30 throwBomb
-419d70 moveBombs
+419b30 newFireBall
+419d70 processFireBall
 419f30 updateWeaponStuff
 419f60 newFlyingPart
 41a180 bounceFlyingPart
@@ -821,7 +821,7 @@
 41b1b0 shutdownGame
 41c0f0 freeStars
 41c220 drawSkyTexture
-41c3e0 drawPlainSky
+41c3e0 drawColorSky
 41ce10 drawAllStars
 41d150 drawCloudsBelow
 41d610 drawSkyObjects
@@ -841,7 +841,7 @@
 41e160 litFace
 41e1f0 noFace
 41e250 subModel
-41f200 setColor
+41f200 color
 41f230 doModel
 41f250 byPlane
 41f3a0 maskFace
@@ -850,12 +850,12 @@
 41f6c0 lines
 41fbb0 drawDepthFlatFace
 41fd10 drawSkyFace
-41fd70 drawCloudFace
+41fd70 displayCloudPolygon
 41feb0 setAnimatedTexture
 4200d0 drawMixedFace
 420490 drawModel
 4204f0 drawLine3D
-420ea0 waitJoystickButton
+420ea0 waitButtonPress
 4223d0 showHelp
 422600 turnToTunnelAxes
 422cb0 moveShipIntoTunnel
@@ -865,7 +865,7 @@
 423970 leaveTunnel
 423a30 checkTunnelEnd
 423a80 drawTunnelExit
-424730 drawSoundWave
+424730 drawScope
 424b70 displayMessage
 424c00 drawMessage
 424df0 initViewMode
@@ -873,13 +873,13 @@
 426690 playMission
 4269b0 playSavedGame
 427050 addColorFlash
-427800 drawBlip
-428c40 placeRadar
-428e90 drawRadarBlip
+427800 drawMapBlip
+428c40 computeMapSize
+428e90 drawMapDot
 4290d0 drawRadarBlips
 429400 drawCompassArrow
 429740 drawCompassOnly
-42a060 initQuakes
+42a060 processEarthQuake
 42a550 setFaceNormal
 42a750 setFaceNormalUV
 42b120 killMod
@@ -900,7 +900,7 @@
 430570 drawShip
 4307b0 hitShip
 4309f0 shipHitBy
-430aa0 turnShip
+430aa0 rotateShip
 430b80 drawShipShadow
 430c20 killMatrix
 430cb0 setCameraMatrix
@@ -958,14 +958,14 @@
 43b1a0 drawMouthBarrier
 43b720 moveFreely
 43c0a0 processPlayerShip
-43cd40 clipFaceRight
-43cea0 clipFaceLeft
-43d000 clipFaceBottom
-43d160 clipFaceTop
+43cd40 rightClipEdge
+43cea0 leftClipEdge
+43d000 topClipEdge
+43d160 botClipEdge
 43d340 clipPoly
 43d520 divideCorners
-43d560 invertDepths
-43d5b0 drawClippedFace
+43d560 computeZbuffer
+43d5b0 displayClippedPoly
 43d5f0 killGround
 43d6a0 lowerGround
 43dab0 setSquareDetail
@@ -1007,32 +1007,32 @@
 444f20 loadLightTable
 444fa0 saveLightTable
 445000 setScreenSize
-445070 buildColorMap
-4450e0 loadColorMap
+445070 createQuickColorMap
+4450e0 loadQuickColorMap
 445330 resizeWindow
 445440 initPowerUp
 445480 killPowerUp
 445680 drawPowerUp
-445700 upgradeWeapon
+445700 powerUpWeapon
 445b00 resetWeapons
 445c70 giveWeapon
 445de0 initObjects
 445e00 resetObject
 445e10 drawObject
-445f60 inSight
+445f60 isObjectVisible
 4461b0 addDrawing
 446270 sortObjects
 4463b0 renderShadow
 446910 addShadow
 446be0 showTextFile
 446e10 getTime
-446e50 clearKeyBuffer
+446e50 initKeyBuffer
 446e60 getKey
-446e90 keyWaiting
+446e90 keyPressed
 446ea0 getKeyScan
 446ee0 recolorPicture
 446f50 briefEnemy
-447610 showMissionBriefing
+447610 levelBriefing
 4476f0 finishMission
 447ca0 sinkToPlayer
 448700 insertCallSign
@@ -1135,8 +1135,8 @@
 4bc090 faceToClip
 4bc4a0 faceClippedLeft
 4bc8a0 leftCorners
-4bc8a4 bottomCorners
-4bc8b0 faceClippedBottom
+4bc8a4 topCorners
+4bc8b0 faceClippedTop
 4bd0b0 rightCorners
 4bd0c0 faceClippedRight
 4bd4c0 cheatPossible
@@ -1402,7 +1402,7 @@
 408d10 drawBarUpright
 442a00 startLoadingBar
 442ab0 finishLoadingBar
-42a020 readQuakes
+42a020 loadEarthQuake
 42d9a0 resetLargeTextures
 45f01c loadingSteps
 4ebcc4 lightX
@@ -1440,7 +1440,7 @@
 
 # The same place in functions that come out of the same source, by matchwin.py --names
 408bf0 killMouse
-414c60 freeNotebookStick
+414c60 killStick
 445df0 freeObjects
 44a520 killNetGame
 44a5f0 checkPlayerHit
@@ -1576,8 +1576,8 @@
 408be0 initMouse
 532ae4 openDialog
 5328b0 accelerators
-446eb0 setPressedKey
-446ec0 setScanCode
+446eb0 bufferKey
+446ec0 bufferScan
 4ff5b0 pods
 53e5a0 podCount
 4ebcd0 startupPodName
@@ -1753,7 +1753,7 @@
 42a540 unusedZero
 429760 endOfRadar
 446de0 emptyTool
-42dce0 freeSfx
+42dce0 closeCockpit
 408c40 mouseMickeys
 44a230 songMenu
 44a240 endOfSongMenu
@@ -1788,9 +1788,9 @@
 44a590 endOfSendPowerUpTaken # empty, no caller: named by its place
 44a5d0 endOfSendEnemyHealth # empty, no caller: named by its place
 44a5e0 emptyNet # empty, no caller: named by its place
-42a000 emptyQuakes1 # empty, no caller: named by its place
-42a010 emptyQuakes2 # empty, no caller: named by its place
-42a030 emptyQuakes3 # empty, no caller: named by its place
+42a000 initEarthQuake # empty, no caller: named by its place
+42a010 killEarthQuake # empty, no caller: named by its place
+42a030 saveEarthQuake # empty, no caller: named by its place
 42a040 emptyQuakes4 # empty, no caller: named by its place
 42a050 emptyQuakes5 # empty, no caller: named by its place
 542318 playerColors

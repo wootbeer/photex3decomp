@@ -31,7 +31,7 @@ extern struct { int unknown[2], x, y, unknown10[141]; } tunnelSections[];
 extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, penColor, goalBearing;
 extern char keys[128];
 extern char *weaponNames[];
-void explodeBig();
+void bigExplosion();
 void initNav(), freeNav(), loadNav(), saveNav(), nextGoal(), processNav(), leaveTunnelGoal(),
     enterTunnelGoal(), createJumpPointModel();
 
@@ -316,7 +316,7 @@ void processNav(void)
             o.at.x = enemies[i].at.x;
             o.at.y = enemies[i].at.y;
             o.at.z = enemies[i].at.z;
-            explodeBig(&o.at, enemyTypes[enemies[i].type].size);
+            bigExplosion(&o.at, enemyTypes[enemies[i].type].size);
         } else {
             e = &enemies[i];
             at.x = e->at.x;

@@ -21,16 +21,16 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
 691 of 794 functions are the same with all addresses, 154,441 bytes. That is with start numbers for each file (below), fillers;
 without them it is 561. With more fillers, between the functions (`between.txt`), it is 753, 191,994 bytes: see below. 785 are the same at
-one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawRadarBlip` only alone, with the file's other functions declared).
+one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other nine:
 
 - `steerShip`, `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
   before the others. For `steerShip` it is enough that `lowestThrottle` comes before `throttle`. The order in `game.h` is a guess of ours, and the compiler
   decides some ties by it.
 - `worldToView` has one comparison the other way round (`cmp edx,eax; jle` for `cmp eax,edx; jge`). The same text is right in the editor.
-- `drawStars` is right in the editor, with the same text.
+- `drawSkyStars` is right in the editor, with the same text.
 - `pushTurnedMatrix` differs in the order of some sums of three terms.
-- `drawKeyframes` calculates what the program does, with the formula of a Catmull-Rom curve as one writes it; registers differ. The editor's code for the
+- `keyFrame` calculates what the program does, with the formula of a Catmull-Rom curve as one writes it; registers differ. The editor's code for the
   same formula has other signs and another sum first. The compiler does that by itself: three ways to write the last line gave the same code.
 - `processNav` keeps one more variable on the stack in the program, so it is probably still worded otherwise somewhere.
 
@@ -111,7 +111,7 @@ less often. Those that help are taken over where no other function lost by it: `
 before `levelNumber` (`playMission`), `joystickActive` before the joystick's place. It is still a guess. With other orders `finishMission` and `closeSoundBuffers` come out the same,
 so their source is right though they count as different here. `dialogControlOptions` shows one piece of the order: the
 least value of the joystick's axes is declared before the greatest. Whether this is also behind each `cmp [enemyCount],reg` against its
-mirror is open in general, but it needs no other type, `volatile` or macro: `nextMissileTarget` is the same with a plain `int enemyCount`,
+mirror is open in general, but it needs no other type, `volatile` or macro: `findMissileTarget` is the same with a plain `int enemyCount`,
 once its variables are declared and set as in Hellbender, and `drawFloorSquare`, with the same difference at `tunnelSquareCount`, once its
 variables stand in another order. A header's order that suits all functions isn't found. Whole orders, each at 12 numbers alike for all
 files: ours has 556 functions the same on average, with the order of Terminal Velocity's names 555, Hellbender's 558, by file and first use
@@ -127,7 +127,7 @@ is a variable with a use. Found this way:
 - A value has a name: `tmp` in `wallNormal` and `computeTunnelSectionPoints`, as in Hellbender (27 of 120 numbers with it, 0 without),
   `z` in `drawTunnelObjects`, `p = name` in `openPodFile`.
 - Or it has none: `computeModelSize` had a second name for its parameter too many. In `logicFactory` the kind and the number are one variable.
-- The variables' order alone: `drawStars`, `drawFloorSquare`, `drawTunnelExit`. It decides much where they go to the stack, and little elsewhere.
+- The variables' order alone: `drawSkyStars`, `drawFloorSquare`, `drawTunnelExit`. It decides much where they go to the stack, and little elsewhere.
   These orders were found by search; others may do as well.
 
 Six functions have variables that nothing uses, marked `a guess` in the source: there the code only shows that there were more.
@@ -214,7 +214,7 @@ What the exact places showed:
 - `vertices` has 2,500 elements, `powerUpModels` 100, `partModels` 5, as in Terminal Velocity; its `mouseQueue` is still there, unused.
 - Eight variables of `menu.c` are `static`. `planetNames` begins with the first planet: `planetNames[planet - 1]`.
 - `explosionPictures` is an array of two structs of 32 bytes, with the name at 8, as in `GROUNDTEXTURE`. The editor's variables show it, and that
-  `faceClippedBottom` has 32 vertices, not 64; the 1,024 bytes after it here must be another variable.
+  `faceClippedTop` has 32 vertices, not 64; the 1,024 bytes after it here must be another variable.
 
 The original's names
 --------------------
@@ -237,13 +237,29 @@ but say less than ours. What the authors did:
   place, so it has a name of ours, `restoreSave`
 - `loadEnemy`, not `loadEnemies`; `SFX` and `Sample` for sounds
 
+A third pass made its lists from the words and patterns of the names with evidence: 208,704 names for 477 functions that were still open.
+Of them it finds 37 with over 70% and 82 with over 50%; with the places exchanged, five times, none and 0 to 2. By hand we tried 5,668 more for 111
+functions. 39 of these fit over 100 times better than by chance, but 13 to 30 do with the places exchanged, so there a name counts only if it was among the first tries
+or has a partner. We took 81 names (`decomp/names.new`, with their numbers and those we left out). Now 362 of our 792 names fit, 286 before. A name chosen
+because it fits proves less than the figure of `names.py` for it: we expect about 55 of the 76 new ones to be right. What they show:
+
+- `topClip` and `botClip` were exchanged in our sources: `scaleY` is negative, so y > z is the top of the picture
+- more groups: `initEarthQuake`, `killEarthQuake`, `loadEarthQuake`, `saveEarthQuake` (all empty here); `initKeyBuffer`, `bufferKey`, `bufferScan`; `displayMap`,
+  `drawMapDot`, `drawMapBlip`, `clearMapWindow`, `computeMapSize`; `initAVI`, `killAVI`; `initListBox`, `readListBoxItem`
+- the commands of a model have short names without a verb: `badType`, `color`, `jump`, `keyFrame`
+
+Terminal Velocity gave a test of its own. Its link cuts the code by the length of the names. With `closeCockpit` `main` had too long ones,
+and with `initStick` and `killStick`, found from FURY3.EXE, it fits again; with `badType` the commands were too long, and with `color` they fit.
+
 Terminal Velocity still links byte for byte with these names, and its 86 pages of addresses to correct are in their order, which depends on names.
 That agrees, but is weak: the same names dealt out at random break only 2 of the pages.
 
 The names of variables leave a trace too: the compiler writes a file's variables without a value in the order of another hash of
 their names, over 1,024 places (`h = h * 4 + (h >> 7) + c`, in 361 of 361 neighbours of our object files). About one in five of our names
 fits as the original's. The places are known to 20 to 600 of 1,024 only, so single names can't be tested. One group could: the six pointers to
-WinG's functions are `lpfnWinGBitBlt` and so on.
+WinG's functions are `lpfnWinGBitBlt` and so on. File by file the same computation finds little: 3 of 350 variables over 80% and 8 over 60%, with
+the places exchanged 0 and 1; in the editor 0 and 4 of 311, exchanged 1 and 2. The best are `eyeX`, `eyeY`, `eyeZ` together and `faceClippedLeft`, `leftCorners`
+in `clip.c`, where `faceClippedTop` fits better than our `faceClippedBottom` did. It is too weak to look for names with.
 
 The same engine as Terminal Velocity
 ------------------------------------

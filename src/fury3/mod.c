@@ -517,7 +517,7 @@ int mixStereo(unsigned char *to)
 }
 
 /* The same with surround: what comes from behind is added on the left and taken away on the right */
-int mixSurround(unsigned char *to)
+int mixProLogic(unsigned char *to)
 {
     int count, i, left, right, behind, a, b;
     unsigned c;
@@ -574,7 +574,7 @@ int mixSound(unsigned char *to)
     if (stereoFlag == 1)
         count = mixStereo(to);
     if (stereoFlag == 2)
-        count = mixSurround(to);
+        count = mixProLogic(to);
     if (stereoFlag == 0)
         count = mixMono(to);
     return count;

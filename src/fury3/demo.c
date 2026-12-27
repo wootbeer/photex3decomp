@@ -20,7 +20,7 @@ void loadDemo(char *name)
     if (!name) {
         clearFrame();
         waitNoKey();
-        editLine(s, 20, 0, 0, "Load which demo : ");
+        getString(s, 20, 0, 0, "Load which demo : ");
     } else
         strcpy(s, name);
     f = openFile("demo", s, "rt");
@@ -56,7 +56,7 @@ void saveDemo(char *name)
     if (!name) {
         clearFrame();
         waitNoKey();
-        editLine(s, 20, 0, 0, "Save demo (CR to abort) : ");
+        getString(s, 20, 0, 0, "Save demo (CR to abort) : ");
     } else
         strcpy(s, name);
     f = openFile("demo", s, "wt");
@@ -129,7 +129,7 @@ void recordDemo(void)
         displayMessage("Demo Record Done", 65536);
         finishDemo();
     } else
-        while (keyWaiting()) {
+        while (keyPressed()) {
             demoRecords[demoLength].time = demoTime;
             demoRecords[demoLength].kind = 1;
             demoRecords[demoLength].at.x = (char)getKeyScan();

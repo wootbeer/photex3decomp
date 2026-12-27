@@ -1,7 +1,7 @@
 #include "game.h"
 unsigned char *groundHeights;
 /* declared by address */
-extern int objectCount, cornersToClip, clippedCornerCount, rightCorners, bottomCorners, leftCorners, ceilingFlag, netFlag,
+extern int objectCount, cornersToClip, clippedCornerCount, rightCorners, topCorners, leftCorners, ceilingFlag, netFlag,
     skyHeight, textureV, textureU, squareDistance, smallTexture;
 void loadCityTextures();
 int setTex();
@@ -9,11 +9,11 @@ void drawObject();
 void sortObjects();
 int squareNumber(int x);
 
-void clipFaceRight();
-void clipFaceLeft();
+void rightClipEdge();
+void leftClipEdge();
 unsigned char groundColors[256];
-void clipFaceBottom();
-void clipFaceTop();
+void topClipEdge();
+void botClipEdge();
 void clampCorners();
 
 typedef struct { unsigned short selector, segment; } DOSBLOCK;
@@ -481,10 +481,10 @@ void drawSquareObjects(int x, int z)
             drawObject(&objects[i]);
 }
 
-void drawGroundAndObjects(int x, int z, int a, int b)
+void drawGroundAndObjects(int x, int z, int cameraX, int cameraZ)
 {
-    drawGroundTile(x, z, a, b);
-    drawSquareObjects(x, z, a, b);
+    drawGroundTile(x, z, cameraX, cameraZ);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
 /* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
@@ -838,16 +838,16 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     }
 }
 
-void drawFloorAndObjects(int x, int z, int a, int b)
+void drawFloorAndObjects(int x, int z, int cameraX, int cameraZ)
 {
-    drawFloorSquare(x, z, a, b);
-    drawSquareObjects(x, z, a, b);
+    drawFloorSquare(x, z, cameraX, cameraZ);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
-void drawCeilingAndObjects(int x, int z, int a, int b)
+void drawCeilingAndObjects(int x, int z, int cameraX, int cameraZ)
 {
-    drawCeilingSquare(x, z, a, b);
-    drawSquareObjects(x, z, a, b);
+    drawCeilingSquare(x, z, cameraX, cameraZ);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
 /* The same for a level with a ceiling: the one of the two that is farther from the camera first */

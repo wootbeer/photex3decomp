@@ -1,7 +1,7 @@
 #include "game.h"
 
 static int loadingSteps;
-void readQuakes();
+void loadEarthQuake();
 
 LEVEL currentLevel;
 
@@ -104,7 +104,7 @@ void loadLevelFiles(void)
     startLoadingBar();
     loadPalette(currentLevel.files[2]);
     showLoadingBar();
-    loadColorMap(currentLevel.files[2]);
+    loadQuickColorMap(currentLevel.files[2]);
     if (inTunnel == 1) {
         showLoadingBar();
         readTunnel(currentLevel.files[0], currentLevel.files[3], 0);
@@ -119,7 +119,7 @@ void loadLevelFiles(void)
         showLoadingBar();
         setPalette();
         showLoadingBar();
-        readQuakes(currentLevel.files[11]);
+        loadEarthQuake(currentLevel.files[11]);
     }
     setPalette();
     showLoadingBar();

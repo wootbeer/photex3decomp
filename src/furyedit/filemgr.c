@@ -223,7 +223,7 @@ int writeIntoPod(char *name, FILE *to)
         if (!palette)
             error("Invalid palette name for texture.");
         loadPalette(palette);
-        loadColorMap(palette);
+        loadQuickColorMap(palette);
         t.id = 0;
         strcpy(t.name, name + 4);
         setTex((int *)&t);
@@ -333,9 +333,9 @@ void askPodName(void)
     char small[2], name[80], title[80];
 
     clearFrame();
-    editLine(name, 20, 0, 0, "Enter name of .POD to build : ");
-    editLine(title, 79, 0, 14, "Enter volume name : ");
-    editLine(small, 1, 0, 21, "Compress textures (Y/N) ? ");
+    getString(name, 20, 0, 0, "Enter name of .POD to build : ");
+    getString(title, 79, 0, 14, "Enter volume name : ");
+    getString(small, 1, 0, 21, "Compress textures (Y/N) ? ");
     small[0] = toupper(small[0]);
     buildPod(name, title, small[0] == 'Y');
 }
@@ -347,7 +347,7 @@ void moveLevelIntoPod(void)
     int i;
 
     clearFrame();
-    editLine(s, 20, 0, 0, "Enter planet level file : ");
+    getString(s, 20, 0, 0, "Enter planet level file : ");
     if (!strchr(s, '.'))
         sprintf(s + strlen(s), ".lvl");
     podList = fopen("level.lst", "wt");
@@ -375,7 +375,7 @@ void moveMissionIntoPod(void)
     FILE *f;
 
     clearFrame();
-    editLine(name, 20, 0, 0, "Enter mission filename : ");
+    getString(name, 20, 0, 0, "Enter mission filename : ");
     podList = fopen("level.lst", "wt");
     if (!podList)
         error("Error while attempting to create .POD file.");
@@ -418,8 +418,8 @@ void extractPod(void)
 
     clearFrame();
     waitNoKey();
-    editLine(s, 20, 0, 0, "Enter .POD file : ");
-    editLine(levelsOnly, 1, 0, 7, "Copy only level files? (Y/N) ");
+    getString(s, 20, 0, 0, "Enter .POD file : ");
+    getString(levelsOnly, 1, 0, 7, "Copy only level files? (Y/N) ");
     levelsOnly[0] = toupper(levelsOnly[0]);
     if (!strchr(s, '.'))
         strcat(s, ".POD");
@@ -530,7 +530,7 @@ void catalogPod(void)
     y = 0;
     clearFrame();
     waitNoKey();
-    editLine(s, 20, 0, 0, "Enter .POD file : ");
+    getString(s, 20, 0, 0, "Enter .POD file : ");
     f = fopen(s, "rb");
     if (f) {
         fread(&h, 1, sizeof(h), f);
@@ -663,8 +663,8 @@ void describeMission(void)
     FILE *f, *to;
 
     clearFrame();
-    editLine(name, 20, 0, 0, "Enter mission name to dump description : ");
-    editLine(out, 20, 0, 7, "Enter in output filename : ");
+    getString(name, 20, 0, 0, "Enter mission name to dump description : ");
+    getString(out, 20, 0, 7, "Enter in output filename : ");
     f = fopen(name, "rt");
     if (f) {
         to = fopen(out, "wt");

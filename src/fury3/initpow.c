@@ -1,19 +1,19 @@
 /* What is left of the earthquakes: the levels still name a file for them */
 #include "game.h"
 
-void emptyQuakes1(void)
+void initEarthQuake(void)
 {
 }
 
-void emptyQuakes2(void)
+void killEarthQuake(void)
 {
 }
 
-void readQuakes(void)
+void loadEarthQuake(void)
 {
 }
 
-void emptyQuakes3(void)
+void saveEarthQuake(void)
 {
 }
 
@@ -25,6 +25,6 @@ void emptyQuakes5(void)
 {
 }
 
-void initQuakes(void)
+void processEarthQuake(void)
 {
 }

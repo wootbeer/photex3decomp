@@ -66,7 +66,7 @@ SHADOW *findEdge(int n, SHADOW *not)
 }
 
 /* Draws a polygon of n corners, line by line between its left and right edges */
-void fillPolygon(VERTEX *v, int n)
+void fillPolygon(VERTEX *v, int count)
 {
     int i, y;
     VERTEX *p;
@@ -74,7 +74,7 @@ void fillPolygon(VERTEX *v, int n)
 
     polygonCount++;
     p = v;
-    for (i = 0; i < n; i++, p++)
+    for (i = 0; i < count; i++, p++)
         if (p->sx == -1) {
             p->sx = mulDiv(p->x, scaleX, p->z) + centerX;
             p->sy = mulDiv(p->y, scaleY, p->z) + centerY;
@@ -82,8 +82,8 @@ void fillPolygon(VERTEX *v, int n)
     firstScanline = screenHeight;
     lastScanline = 0;
     edgeCount = 0;
-    for (i = 0; i < n; i++)
-        addEdge(&v[i], &v[i + 1 < n ? i + 1 : 0]);
+    for (i = 0; i < count; i++)
+        addEdge(&v[i], &v[i + 1 < count ? i + 1 : 0]);
     l = findEdge(firstScanline, 0);
     if (!l)
         return;

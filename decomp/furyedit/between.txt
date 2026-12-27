@@ -44,7 +44,7 @@ render3d:facesCamera 27
 render3d:maskUV 73
 render3d:setVertexColors 1
 weapon:newLaser 54
-weapon:throwBomb 4
+weapon:newFireBall 4
 filemgr:listLevel 32
 filemgr:buildPod 73
 filemgr:moveLevelIntoPod 82
@@ -85,4 +85,4 @@ font:loadMixTable 108
 font:drawBrightLetter 42
 font:createFogTable 32
 font:createLightTable 62
-font:buildColorMap 23
+font:createQuickColorMap 23

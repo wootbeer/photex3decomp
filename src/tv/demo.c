@@ -2,7 +2,7 @@
 struct { int kind, time; VEC at; int turn[4]; } demoRecords[1024];
 /* declared by address */
 extern int shipPitch, shipBank, shipHeading, currentWeapon;
-void editLine();
+void getString();
 void setShipMatrix();
 int getKeyScan();
 void displayMessage();
@@ -29,7 +29,7 @@ void loadDemo(char *name)
     if (!name) {
         clearFrame();
         waitNoKey();
-        editLine(s, 20, 0, 0, "Load which demo : ");
+        getString(s, 20, 0, 0, "Load which demo : ");
     } else
         strcpy(s, name);
     f = openFile("demo", s, "rt");
@@ -66,7 +66,7 @@ void saveDemo(char *name)
     if (!name) {
         clearFrame();
         waitNoKey();
-        editLine(s, 20, 0, 0, "Save demo (CR to abort) : ");
+        getString(s, 20, 0, 0, "Save demo (CR to abort) : ");
     } else
         strcpy(s, name);
     f = openFile("demo", s, "wt");
@@ -141,7 +141,7 @@ void recordDemo(void)
         } else if (demoPlaying)
             demoPlaying = 0;
     } else
-        while (keyWaiting()) {
+        while (keyPressed()) {
             demoRecords[demoLength].time = demoTime;
             demoRecords[demoLength].kind = 1;
             demoRecords[demoLength].at.x = (unsigned char)getKeyScan();

@@ -239,12 +239,12 @@ int drawBigLetter(int c, int x, int y, int shift)
     return i;
 }
 
-void drawBigText(char *s, int x, int y, int c)
+void drawBigText(char *s, int x, int y, int shift)
 {
     int i, n = strlen(s);
 
     for (i = 0; i < n; i++)
-        x += drawBigLetter(s[i], x, y, c);
+        x += drawBigLetter(s[i], x, y, shift);
 }
 
 int bigTextWidth(char *s)
@@ -834,7 +834,7 @@ int setScreenSize(int w, int h)
     return 1;
 }
 
-void buildColorMap(void)
+void createQuickColorMap(void)
 {
     int r, g, b, n;             /* n: a guess, something more was declared here */
 
@@ -845,7 +845,7 @@ void buildColorMap(void)
 }
 
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
-void loadColorMap(char *name)
+void loadQuickColorMap(char *name)
 {
     char *p;
     unsigned char *palette;
@@ -863,7 +863,7 @@ void loadColorMap(char *name)
     sprintf(p, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
-        buildColorMap();
+        createQuickColorMap();
         f = openFile("fog", s, "wb");
         if (!f)
             error("Unable to write quick map!");
@@ -922,5 +922,5 @@ void resizeWindow(void)
     right = gamePIXX - left;
     top = (gamePIXY - height) / 2;
     setWindowSize(left, top, right, gamePIXY - top);
-    placeRadar();
+    computeMapSize();
 }

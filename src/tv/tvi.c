@@ -9,12 +9,12 @@ extern unsigned char lightTable[4096];
 extern unsigned char *rows[];
 extern int gameTime, fireButton;
 void drawText();
-void editLine();
+void getString();
 void showPicture();
 int getTime();
 int waitIdle();
 void drawClearText();
-void loadColorMap();
+void loadQuickColorMap();
 void setMenuMode();
 void startMusic();
 void stopMusic();
@@ -268,7 +268,7 @@ int playVideo(char *directory, char *name)
     waitNoKey();
     last = getTime();
     while (i < count) {
-        if (keyWaiting())
+        if (keyPressed())
             break;
         readJoystickButtons();
         if (fireButton == 1) {
@@ -304,7 +304,7 @@ void filmMenu(void)
     music = musicFlag;
     musicFlag = 0;
     startMusic();
-    loadColorMap("vga.act");
+    loadQuickColorMap("vga.act");
     do {
         clearFrame();
         drawText("Terminal Video Interface", 0, 0);
@@ -313,7 +313,7 @@ void filmMenu(void)
         key = getKey();
         if (key == '2') {
             clearFrame();
-            editLine(s, 40, 0, 0, "Video to play : ");
+            getString(s, 40, 0, 0, "Video to play : ");
             playVideo("", s);
             waitNoKey();
         }

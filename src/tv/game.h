@@ -1,4 +1,4 @@
-/* What several files use. eyeY and inSight have no name yet: they are called by their address. */
+/* What several files use. eyeY and isObjectVisible have no name yet: they are called by their address. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

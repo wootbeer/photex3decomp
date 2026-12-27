@@ -79,7 +79,7 @@ What the code shows of the options:
 - Only registers differ, and nothing helps: look at what each one holds. In `volcanoLogic` it was a mistake of ours.
 - The same lines again and again are mostly a small function of the same file, copied in place: call it. Eight blocks of
   `keepShipInTunnel` were `tunnelCollision`. The order of the small function's variables then decides the caller's stack.
-- A loop that runs once (`for (j = 0; j < 1; j++)`, in `moveBombs`) leaves nothing but other registers. Visual C++ keeps it.
+- A loop that runs once (`for (j = 0; j < 1; j++)`, in `processFireBall`) leaves nothing but other registers. Visual C++ keeps it.
 - The order of assignments that do not depend on each other counts as much as that of the declarations.
 - `return a < b;` and `if (a < b) return 1; return 0;` use other places on the stack.
 - An index that several branches use is worked out before the `if` by the compiler itself: write it inside each branch.
@@ -92,7 +92,7 @@ What the code shows of the options:
   over twice by changes elsewhere. With the compiler's memory filled in 20 ways, zeros among them, the source gives the game's
   code in 18. More names in front of the function don't cure that.
 - **A value by way of a variable of its own** (`x = ship.x; shot.at.x = x;`) leaves the instructions as they are, but it is one more
-  thing for the compiler to give a register, and that moves the others, even far from it. It settled `setWindowSize`, `spawnEnemies`,
+  thing for the compiler to give a register, and that moves the others, even far from it. It settled `setWindowSize`, `respawnEnemy`,
   `playDemo`, `fireStraight`, `newPlayerLaser` and `flyShip`. Which values had one can't be told: mostly several choices give the same code.
 - A constant by way of a variable (`height = 24; y -= height; f(y + 9);`) isn't folded into the next expression: `sub esi, 24`
   and `[esi + 9]` instead of `[esi - 15]`.
@@ -116,7 +116,7 @@ does nothing, an address in an `int`, a variable that serves for several things)
 
 | Function | File | What is odd |
 |---|---|---|
-| `throwBomb` | `weapon` | one value handed through four variables, twice |
+| `newFireBall` | `weapon` | one value handed through four variables, twice |
 | `briefEnemy` | `briefing` | an address kept in an `int` |
 | `drawMessage` | `game` | a height by way of a variable, a copy that does nothing |
 | `playLevel` | `game` | `before = last; last = before;` |
@@ -135,7 +135,7 @@ The last one
 `testSamples` (`menu`) was the last, after some 55,000 wordings, and the wording was never the trouble. The game's loop has the constants 0
 written out where our code kept a 0 in `ebx`. Tracing the compiler itself (gdb on WCC386.EXE, stopped where it hands out the registers) showed
 why: a constant of an inner loop whose value is already in a register for the outer loop counts as worth any price, so it takes whatever
-register is free, and `ebx` was free. So in the original something in that loop had to change `ebx`: `clearKeyBuffer`, the only call in it. It
+register is free, and `ebx` was free. So in the original something in that loop had to change `ebx`: `initKeyBuffer`, the only call in it. It
 is in assembler, and saves `esi` and `edi` but not `ebx`, just as `getKey` and the others with `#pragma aux (clobbers)` do. With that line
 in `menu.c` it matches with many wordings. `sound.c` didn't have the line (its `songMenu` needs that), nor does it use any other of those functions.
 
@@ -148,7 +148,7 @@ Object files
 WLINK fills up to the next object file with zeros, the compiler with `lea` and `mov`. That shows where the object files of the
 program begin; `objects.txt` has them, 55 before the library, by the names of our source files. The CD and shareware versions agree.
 A border at which nothing had to be filled is not seen, but the code can show it: `createJumpPointModel` ends with a `ret`, which the
-compiler would have left out before the lone `ret` of `initQuakes`. So that is in the next file, `initpow.c`. In a file
+compiler would have left out before the lone `ret` of `processEarthQuake`. So that is in the next file, `initpow.c`. In a file
 the functions stand in the program's order, but for a few that the compiler puts elsewhere (`playMission`, `drawSkyTexture`). A file
 can begin with a constant or a switch table (`commit.c`), and `sound.c` goes up to `endOfStartMusic`. The strings of each lie in
 the data segment in the same order as the code.

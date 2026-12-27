@@ -27,23 +27,23 @@ void copyCockpitDouble(void);
 int spanCount = 0, statusTime = 0;
 
 /* A bar that goes from one colour to another */
-void drawBar(int x, int y, int n, int color, int to)
+void drawBar(int x, int y, int length, int color, int to)
 {
     int i, step;
     unsigned char *p;
 
-    if (n) {
+    if (length) {
         p = rows[y] + x;
-        step = (to - color) / n;
+        step = (to - color) / length;
         if (y & 1) {
-            for (i = 0; i < n; i += 2) {
+            for (i = 0; i < length; i += 2) {
                 *p++ = lightTable[color >> 16];
                 color += step;
                 *p++ = lightTable[color + 32768 >> 16];
                 color += step;
             }
         } else {
-            for (i = 0; i < n; i += 2) {
+            for (i = 0; i < length; i += 2) {
                 *p++ = lightTable[color + 32768 >> 16];
                 color += step;
                 *p++ = lightTable[color >> 16];
@@ -53,7 +53,7 @@ void drawBar(int x, int y, int n, int color, int to)
     }
 }
 
-void fillRectangle(int x1, int y1, int x2, int y2, int color)
+void solidBox(int x1, int y1, int x2, int y2, int color)
 {
     int i;
     unsigned char *p;
@@ -82,7 +82,7 @@ void fillRectangle(int x1, int y1, int x2, int y2, int color)
 
 void drawBox(int x1, int y1, int x2, int y2, int color, int border)
 {
-    fillRectangle(x1, y1, x2, y2, color);
+    solidBox(x1, y1, x2, y2, color);
     penColor = border;
     drawLine(x1, y1 - 1, x2, y1 - 1);
     drawLine(x1, y2 + 1, x2, y2 + 1);
@@ -172,7 +172,7 @@ void copyCockpitDouble(void)
 }
 
 /* A text in the middle, with places for a screen of 320 by 200 */
-void drawTextCentered(char *s, int x, int y, int width)
+void centerTextBox(char *s, int x, int y, int width)
 {
     if (screenWidth != 320) {
         x *= 2;
@@ -215,22 +215,22 @@ void drawNavCode(void)
             strcpy(goalCode, "STR");
             break;
         }
-        drawTextCentered(goalCode, 41, 27, 23);
+        centerTextBox(goalCode, 41, 27, 23);
         sprintf(s, "%d", goalDistance);
-        drawTextCentered(s, 41, 16, 30);
+        centerTextBox(s, 41, 16, 30);
         x = squareNumber(ship.x);
         z = squareNumber(ship.z);
         if (1 != inTunnel && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else
             sprintf(s, "??,??");
-        drawTextCentered(s, 41, 5, 51);
-        drawTextCentered(weaponCodes[currentWeapon], 137, 5, 32);
+        centerTextBox(s, 41, 5, 51);
+        centerTextBox(weaponCodes[currentWeapon], 137, 5, 32);
         if (weapons[currentWeapon].ammo != -1)
             sprintf(s, "%d", weapons[currentWeapon].ammo);
         else
             sprintf(s, "inf");
-        drawTextCentered(s, 115, 16, 32);
+        centerTextBox(s, 115, 16, 32);
         {
             int to, length, from, middle;
 
@@ -284,7 +284,7 @@ void drawNavCode(void)
         y = viewBottom - 12;
         width = textWidth("Boss");
         x += 4;
-        fillRectangle(x - 1, y, x + width, 8 + y, 8);
+        solidBox(x - 1, y, x + width, 8 + y, 8);
         width += 2;
         drawBrightText("Boss", x, y);
         x += width;

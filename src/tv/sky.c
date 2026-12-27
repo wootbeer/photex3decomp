@@ -11,7 +11,7 @@ int setPlace();
 int flatFace();
 int shadeFace();
 int drawSkyFace();
-int drawCloudFace();
+int displayCloudPolygon();
 void drawObject();
 void sortObjects();
 void freeStars();
@@ -87,7 +87,7 @@ void fillSky(void)
 }
 
 /* A sky of one colour, and the ground under it */
-void drawPlainSky(void)
+void drawColorSky(void)
 {
     FACE face;
     CAMERA camera;
@@ -202,7 +202,7 @@ void drawPlainSky(void)
 }
 
 /* The stars */
-void drawStars(void)
+void drawSkyStars(void)
 {
     int i;
     unsigned char *to;
@@ -369,7 +369,7 @@ void drawCloudsBelow(void)
     face.v[2] = 2;
     face.v[3] = 3;
     setTex(&skyTexture);
-    drawCloudFace(&face);
+    displayCloudPolygon(&face);
     camera.at.x = eyeX;
     camera.at.y = skyHeight * 4;
     camera.at.z = eyeZ;
@@ -513,14 +513,14 @@ void drawSky(void)
                 if (skyTextureFlag)
                     drawSkyTexture();
                 else
-                    drawPlainSky();
+                    drawColorSky();
             } else if (skyHeight + cloudThickness < eyeY) {
                 drawCloudsBelow();
                 drawSkyObjects();
             } else
                 clearWindow(-1);
         } else
-            drawStars();
+            drawSkyStars();
     }
 }
 
@@ -529,14 +529,14 @@ void drawSkyAt(void)
     if (ceilingFlag)
         return;
     if (!hasSky) {
-        drawStars();
+        drawSkyStars();
         return;
     }
     if (eyeY < skyHeight) {
         if (skyTextureFlag)
             drawSkyTexture();
         else
-            drawPlainSky();
+            drawColorSky();
     } else {
         drawCloudsBelow();
         drawSkyObjects();

@@ -267,7 +267,7 @@ void processNav(void)
             o.at.x = enemies[boss].at.x;
             o.at.y = enemies[boss].at.y;
             o.at.z = enemies[boss].at.z;
-            explodeBig(&o.at, enemyTypes[enemies[boss].type].hitRadius);
+            bigExplosion(&o.at, enemyTypes[enemies[boss].type].hitRadius);
             nextGoal();
         } else {
             at.x = enemies[boss].at.x;

@@ -34,7 +34,7 @@ The 120 that are not the same with one number for each file, by what they need:
 |---|---|---|
 | Fillers between the functions, all in one build | 72 | `between.txt`; three others are lost by it (`setCamera`, `drawLine3D`, `distance`) |
 | Another start number of the file | 19 | found by some 640 tries of all three numbers for each file |
-| Another number, and tried alone in its file | 10 | `logicTargeting`, `translateMixTable`, `playModRow`, `drawRadarBlip`, `drawCompassArrow`, `makeCityBlock`, `computeTunnelSectionPoints`, `groundHeight`, `drawStars`, `drawTunnelExit`. The other functions of the file were only declared, so it isn't shown that the whole file can have it |
+| Another number, and tried alone in its file | 10 | `logicTargeting`, `translateMixTable`, `playModRow`, `drawMapDot`, `drawCompassArrow`, `makeCityBlock`, `computeTunnelSectionPoints`, `groundHeight`, `drawSkyStars`, `drawTunnelExit`. The other functions of the file were only declared, so it isn't shown that the whole file can have it |
 | Another order of `game.h` | 2 | `setWindowSize`, `textureGround`: right with three or four variables declared before the others. The order in `game.h` is a guess of ours |
 | Right at nothing that was tried | 17 | see the end |
 
@@ -78,7 +78,7 @@ exception filter in `AppInit`. The others:
 | title | 6/6 | 5/5 |  | `showLoadingLevel`, `showIntro`, `benchmark`, `fadeInScreen`, `lowMemoryNoMusic` |
 | tunnelnav | 1/1 |  |  |  |
 | shadow | 3/3 |  |  |  |
-| menu | 19/19 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `AppCommand`, `loadMenuBackground`, `playMenuMusic`, `playNextDemo`, `playMenu` |
+| menu | 19/19 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `AppCommand`, `loadMenuBackground`, `loadMenuMusic`, `playNextDemo`, `playMenu` |
 | game | 8/8 | 1/1 |  | `drawMessage` |
 | navtarg | 14/15 | 1/1 |  | `drawSatelliteMap` |
 | initpow | 1/1 |  |  |  |
@@ -104,7 +104,7 @@ exception filter in `AppInit`. The others:
 | powerup | 10/10 |  |  |  |
 | object | 10/11 |  |  |  |
 | net | 8/8 |  |  |  |
-| input | 1/1 | 1/1 | 2/2 | `editLine` |
+| input | 1/1 | 1/1 | 2/2 | `getString` |
 | mouse | 6/6 | 1/1 |  | `clearMouseButtons` |
 | fractal |  |  | 4/4 |  |
 | **all** | 496/511 | 45/46 | 101/102 | and 21 in assembler |
@@ -196,7 +196,7 @@ below are the first that each of those calls; most then call a second one that s
 | 20 | C-Nome Legs | 25de0 | 4100d0 |
 | 21 | C-Nome Factory | 27470 logicCNomeFactory | 412400 logicCNomeFactory |
 | 22 | Geiger Boss | 24a90 logicTargeting | 40e670 logicTargeting |
-| 23 | Volcano Boss | 27700 logicVolcanoBoss | 412680 logicVolcanoBoss |
+| 23 | Volcano Boss | 27700 volcanoBossLogic | 412680 volcanoBossLogic |
 | 24 | Volcano | 25de0 | 4100d0 |
 | 25 | Missile | 278a0 logicMissile | 412880 logicMissile |
 | 26 | Bob | 27980 logicBob | 4129a0 logicBob |
@@ -208,7 +208,7 @@ below are the first that each of those calls; most then call a second one that s
 | 32 | Helicopter | 27df0 logicHelicopter | 412f10 logicHelicopter |
 | 33 | Tree |  | 413410 logicTree |
 | 34 | Ceiling Static | 3cad0 | 413460 logicCeilingStatic |
-| 35 | Bob and attack | 26c60 logicStaticFiring | 413490 logicBobAndAttack |
+| 35 | Bob and attack | 26c60 logicStaticFiring | 413490 logicBobAttack |
 | 36 | Forward drive | 28130 logicForwardDrive | 4134c0 logicForwardDrive |
 | 37 | Falling stalag | 281b0 logicStalagmite | 413590 logicStalagmite |
 | 38 | Attack/Retreat below sky | 25810 logicAttackRetreat | 40f9d0 logicAttackRetreat |
@@ -249,14 +249,14 @@ the program.
 
 What the places showed, all corrected in the source:
 
-- Arrays: `textureList` has 3,072 names, `levelStages` 128, `pilotName` and `selectedModel` 40 bytes, `faceClippedBottom` 32 corners
+- Arrays: `textureList` has 3,072 names, `levelStages` 128, `pilotName` and `selectedModel` 40 bytes, `faceClippedTop` 32 corners
   as in Terminal Velocity (Fury3's file says 64), `dataDirectory` 256. `editX`, `editY`, `editZ` are three ints.
 - `explosionPicture1` and `2` are one array of two: a pointer, an int and the name, 32 bytes each. Each name then has 24 bytes, so
   nothing overflows. Fury3 has the same bytes; its file still says otherwise. Terminal Velocity's two names are 24 bytes apart, as in
   its GROUNDTEXTURE (likely).
 - The menu still has the variables and lists of Fury3's dialogs for the keys; only functions that nothing calls use them (see below).
 - At first the editor makes room for 128 small textures, and `svgaFlag` and the finer textures are on.
-- `spawnEnemies` does without the message if there is nothing to copy.
+- `respawnEnemy` does without the message if there is nothing to copy.
 - Unused, `unused...`: 17,008 bytes of static variables in menu.c or a file behind it, 13 masks in ground.c, 16 bytes in nav.c, and single ints.
   Which file has the 17,008 bytes is not known.
 
@@ -299,7 +299,7 @@ The bytes that are lacking
 | | |
 |---|---|
 | Shorter | `textureGround` 48, `hitObstacle` 48; `resetEnemy`, `logicFlyingDumb`, `enemyGunShoots`, `logicTree`, `makeCityBlock`, `drawPlanetMap`, `placeObjects` 16 each |
-| Longer | `pickOnMap` 32, `drawGroundTile` 32; `spawnEnemies`, `drawMapSquare`, `drawSomeStars`, `subModel`, `fillBuffer`, `groundHeight`, `translateLightTable` 16 each |
+| Longer | `pickOnMap` 32, `drawGroundTile` 32; `respawnEnemy`, `drawMapSquare`, `drawSomeStars`, `subModel`, `fillBuffer`, `groundHeight`, `translateLightTable` 16 each |
 
 Twelve of the 18 have the right size at another number, or with fillers between the functions, or `textureGround` with another order of `game.h`.
 The other six are at the end, under those right at nothing tried.
@@ -320,7 +320,7 @@ Seventeen functions came out right at no number, in no place and with no order o
 
 - Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
 - `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`.
-- `pushTurnedMatrix`: the order in some sums of three terms. `drawKeyframes`: `n` and `before` have each other's register; its
+- `pushTurnedMatrix`: the order in some sums of three terms. `keyFrame`: `n` and `before` have each other's register; its
   calculation is the program's, with the formula of a Catmull-Rom curve as one writes it. Both are open in Fury3 too.
 - `randomTunnel`, changed in the editor: registers.
 - `pickOnMap`: the program keeps the left edge of the map in a register for the whole loop, ours another variable, and it needs four bytes less on the stack. This one
@@ -331,4 +331,4 @@ In `filemgr.c`, `fractal.c`, `clip.c`, `pod.c`, `weapon.c`, `powerup.c`, `pcx.c`
 
 **Wordings found by trying.** These say what the program does, but how they are written (the order of declarations, a value kept in a variable or
 not) was chosen because it comes out the same: `groundHeight`, `drawTunnelObjects`, `drawGroundTile`, `loadTexture`, `textureGround`, `drawFloorSquare`,
-`drawPlanet`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, `drawKeyframes`, and the declarations of `randomTunnel`.
+`displayMapBackground`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, `keyFrame`, and the declarations of `randomTunnel`.

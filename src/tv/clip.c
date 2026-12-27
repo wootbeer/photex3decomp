@@ -3,7 +3,7 @@
 VERTEX faceClippedLeft[64];
 VERTEX faceClippedRight[32];
 VERTEX clippedFace[32];
-int leftCorners;
+int leftCorners, topCorners;
 /* declared by address */
 
 /* A triangle that goes out of view is cut where its edge meets the border */
@@ -14,12 +14,12 @@ int clipMul(int a, int b);
 
 void fillPolygon();
 /* The corners of a face, cut off at the edges of the view. texture[2] is 1 / z once it is divided */
-void rightClip(), leftClip(), clipBottom(), clipTop(), clipFaceRight(), clipFaceLeft(), clipFaceBottom(), clipFaceTop(),
-    clampCorners(), clipPoly(), divideByDepth(), divideCorners(), invertDepths(), drawClippedFace();
+void rightClip(), leftClip(), topClip(), botClip(), rightClipEdge(), leftClipEdge(), topClipEdge(), botClipEdge(),
+    clampCorners(), clipPoly(), divideByDepth(), divideCorners(), computeZbuffer(), displayClippedPoly();
 
 VERTEX faceToClip[32];
-VERTEX faceClippedBottom[32];
-int cornersToClip, unusedClip, clippedCornerCount, rightCorners, bottomCorners;
+VERTEX faceClippedTop[32];
+int cornersToClip, unusedClip, clippedCornerCount, rightCorners;
 
 void rightClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
@@ -46,7 +46,7 @@ void leftClip(VERTEX *a, VERTEX *b, VERTEX *to)
     to->sx = -1;
 }
 
-void clipBottom(VERTEX *a, VERTEX *b, VERTEX *to)
+void topClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->z - a->y, b->y + a->z - (a->y + b->z));
 
@@ -58,7 +58,7 @@ void clipBottom(VERTEX *a, VERTEX *b, VERTEX *to)
     to->sx = -1;
 }
 
-void clipTop(VERTEX *a, VERTEX *b, VERTEX *to)
+void botClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
     int t = clipDiv(a->y + a->z, a->y + a->z - (b->y + b->z));
 
@@ -71,7 +71,7 @@ void clipTop(VERTEX *a, VERTEX *b, VERTEX *to)
     to->sx = -1;
 }
 
-void clipFaceRight(void)
+void rightClipEdge(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
@@ -110,7 +110,7 @@ void clipFaceRight(void)
     }
 }
 
-void clipFaceLeft(void)
+void leftClipEdge(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
@@ -149,7 +149,7 @@ void clipFaceLeft(void)
     }
 }
 
-void clipFaceBottom(void)
+void topClipEdge(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
@@ -167,20 +167,20 @@ void clipFaceBottom(void)
             sides |= 2;
         switch (sides) {
         case 0:
-            faceClippedBottom[bottomCorners] = *a;
-            bottomCorners++;
+            faceClippedTop[topCorners] = *a;
+            topCorners++;
             break;
         case 1:
-            clipBottom(b, a, &faceClippedBottom[bottomCorners]);
-            bottomCorners++;
-            faceClippedBottom[bottomCorners] = *b;
-            bottomCorners++;
+            topClip(b, a, &faceClippedTop[topCorners]);
+            topCorners++;
+            faceClippedTop[topCorners] = *b;
+            topCorners++;
             break;
         case 2:
-            faceClippedBottom[bottomCorners] = *a;
-            bottomCorners++;
-            clipBottom(a, b, &faceClippedBottom[bottomCorners]);
-            bottomCorners++;
+            faceClippedTop[topCorners] = *a;
+            topCorners++;
+            topClip(a, b, &faceClippedTop[topCorners]);
+            topCorners++;
             break;
         case 3:
             break;
@@ -188,17 +188,17 @@ void clipFaceBottom(void)
     }
 }
 
-void clipFaceTop(void)
+void botClipEdge(void)
 {
     int i, j, sides;
     VERTEX *a, *b;
 
-    for (i = 0; i < bottomCorners; i++) {
+    for (i = 0; i < topCorners; i++) {
         j = i + 1;
-        if (j == bottomCorners)
+        if (j == topCorners)
             j = 0;
-        a = &faceClippedBottom[i];
-        b = &faceClippedBottom[j];
+        a = &faceClippedTop[i];
+        b = &faceClippedTop[j];
         sides = 0;
         if (-a->z >= a->y)
             sides = 1;
@@ -210,7 +210,7 @@ void clipFaceTop(void)
             clippedCornerCount++;
             break;
         case 1:
-            clipTop(b, a, &clippedFace[clippedCornerCount]);
+            botClip(b, a, &clippedFace[clippedCornerCount]);
             clippedCornerCount++;
             clippedFace[clippedCornerCount] = *b;
             clippedCornerCount++;
@@ -218,7 +218,7 @@ void clipFaceTop(void)
         case 2:
             clippedFace[clippedCornerCount] = *a;
             clippedCornerCount++;
-            clipTop(a, b, &clippedFace[clippedCornerCount]);
+            botClip(a, b, &clippedFace[clippedCornerCount]);
             clippedCornerCount++;
             break;
         case 3:
@@ -250,16 +250,16 @@ void clampCorners(void)
 }
 
 /* The part of a polygon that is in view, cut at each side in turn */
-void clipPoly(int n, int *list)
+void clipPoly(int count, int *list)
 {
     int i, out = 0;
 
-    for (i = 0; i < n; i++)
+    for (i = 0; i < count; i++)
         if (vertices[list[i]].sx == -1)
             out++;
     if (out == 0) {
         clippedCornerCount = 0;
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < count; i++) {
             clippedFace[clippedCornerCount] = vertices[list[i]];
             clippedCornerCount++;
         }
@@ -267,22 +267,22 @@ void clipPoly(int n, int *list)
         cornersToClip = 0;
         rightCorners = 0;
         leftCorners = 0;
-        bottomCorners = 0;
+        topCorners = 0;
         clippedCornerCount = 0;
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < count; i++) {
             faceToClip[cornersToClip] = vertices[list[i]];
             cornersToClip++;
         }
-        clipFaceRight();
+        rightClipEdge();
         if (rightCorners < 3)
             return;
-        clipFaceLeft();
+        leftClipEdge();
         if (leftCorners < 3)
             return;
-        clipFaceBottom();
-        if (bottomCorners < 3)
+        topClipEdge();
+        if (topCorners < 3)
             return;
-        clipFaceTop();
+        botClipEdge();
         if (clippedCornerCount < 3)
             return;
         clampCorners();
@@ -309,7 +309,7 @@ void divideCorners(void)
         divideByDepth(&clippedFace[i]);
 }
 
-void invertDepths(void)
+void computeZbuffer(void)
 {
     int i, z;
 
@@ -322,7 +322,7 @@ void invertDepths(void)
     }
 }
 
-void drawClippedFace(void)
+void displayClippedPoly(void)
 {
     if (clippedCornerCount > 2)
         fillPolygon(clippedFace, clippedCornerCount);

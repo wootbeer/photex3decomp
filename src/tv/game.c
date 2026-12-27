@@ -11,7 +11,7 @@ extern int currentGoal, zoom, shipFlies, chaseView, developerFlag, crossHairFlag
 char levelNames[128][40];
 extern int totalAir, totalGround, greenKills, groundKills, shield, viewHeight, viewWidth, viewBottom, viewTop, viewRight,
     viewLeft, penColor, frameBuffer, songAt, songRow, soundBufferHalf, soundBuffer;
-void checkHighScore(), enterHighScore(), showScores();
+void updateHighScoreList(), enterHighScore(), showScores();
 void drawText();
 void loadLevel();
 void loadMod();
@@ -22,7 +22,7 @@ void drawBigText();
 int bigTextWidth();
 void drawLine();
 void drawBrightText();
-void loadColorMap();
+void loadQuickColorMap();
 void setGameMode();
 void setMenuMode();
 void startMusic();
@@ -48,13 +48,13 @@ void askClear(void);
 int playLevel(char *name);
 int askRetryMission();
 void restoreSave(int quick), saveGame(int quick);
-void clearObjects(), setCamera(), loadExplosionTextures(), lookAround(), processPowerUp(), readCheatKeys();
+void clearObjects(), setCamera(), loadTexturesExplosion(), lookAround(), processPowerUp(), readCheatKeys();
 void screenShot(), showGameOverPicture(), showInstructions(), showLoadingLevel(), processNav(), showStatus();
 void processPlayerShip(), resetControls(), drawShip(), drawShipShadow(), drawSky(), drawFrame(), checkWeaponKeys(), updateWeaponStuff();
-void stopAfterburner(), showFrame(), moveEnemies(), drawRadar(), readMouse(), displayMouse(), readJoystickButtons(),
+void stopAfterburner(), showFrame(), moveEnemies(), displayMap(), readMouse(), displayMouse(), readJoystickButtons(),
     drawTunnel();
-void drawGround(), createJumpPointModel(), initQuakes(), animateTextures(), startDemo(), finishDemo(), processDemo(), checkTunnelStuff();
-void showMissionBriefing(), finishMission(), sinkToPlayer(), levelDebriefing(), playLevelMovie(), playEndFilm(), typeMissionStory(),
+void drawGround(), createJumpPointModel(), processEarthQuake(), animateTextures(), startDemo(), finishDemo(), processDemo(), checkTunnelStuff();
+void levelBriefing(), finishMission(), sinkToPlayer(), levelDebriefing(), playLevelMovie(), playEndFilm(), typeMissionStory(),
     typeEndStory();
 void processPacket(), addPlayers(), placeNetPlayer();
 extern char missionFile[];
@@ -79,7 +79,7 @@ int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageT
 char *difficultyNames[4] = { "Easy", "Normal", "Hard", "Terminal" };
 int tintColors[] = { 144, 127, 31 };
 int tintNumber = -1, tintTime = 0;
-void drawSoundWave(), emptySoundWave(), showFloat(), drawDebugInfo();
+void drawScope(), emptySoundWave(), showFloat(), debugInfo();
 char messageText[80];
 SCORE highScores[5];
 int levelCount, unreadShield;
@@ -89,7 +89,7 @@ void displayMessage(), drawMessage(), drawTimedMessage(), initViewMode(), loadMi
 int selectSaveGameSlot(), selectMission(), selectDifficulty();
 
 /* Draws the sound that is playing, between three lines */
-void drawSoundWave(void)
+void drawScope(void)
 {
     int m, n, i, y, last, at;
     unsigned char *p;
@@ -131,16 +131,16 @@ void emptySoundWave(void)
 {
 }
 
-void showFloat(int n)
+void showFloat(int value)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / n);
+    sprintf(s, " %f", 65536. / value);
     drawText(s, viewRight - 80, viewBottom - 16);
 }
 
 /* What the map shows for the makers of the game */
-void drawDebugInfo(int n)
+void debugInfo(int n)
 {
     char s[80];
 
@@ -256,12 +256,12 @@ int playLevel(char *name)
             startMusic();
             if (!netGame && !attractMode && strcmp(lastBriefing, currentLevel.briefingFile)) {
                 typeMissionStory();
-                showMissionBriefing();
+                levelBriefing();
                 playLevelMovie();
             }
             setGameMode();
             startDemo();
-            loadExplosionTextures();
+            loadTexturesExplosion();
             if (!netGame)
                 sinkToPlayer();
             clearFrame();
@@ -299,7 +299,7 @@ int playLevel(char *name)
         processDemo();
         if (attractMode && !demoPlaying)
             break;
-        if (attractMode && demoPlaying && keyWaiting()) {
+        if (attractMode && demoPlaying && keyPressed()) {
             keys[1] = 1;
             break;
         }
@@ -309,7 +309,7 @@ int playLevel(char *name)
         checkWeaponKeys();
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         if (netGame)
             addPlayers();
@@ -339,7 +339,7 @@ int playLevel(char *name)
             processPacket();
         if (!netGame)
             processNav();
-        drawRadar();
+        displayMap();
         lookAround();
         showStatus();
         if (keys[1]) {
@@ -450,9 +450,9 @@ int playLevel(char *name)
             }
         }
         drawTimedMessage();
-        drawDebugInfo(frame);
+        debugInfo(frame);
         if (showSoundFlag)
-            drawSoundWave();
+            drawScope();
         if (showFrameRate)
             showFloat(frame);
         if (mouseControl) {
@@ -769,7 +769,7 @@ int selectMission(void)
             y += 8;
         }
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             key = toupper(getKey() & 255);
         else
             key = 0;
@@ -833,7 +833,7 @@ int selectDifficulty(void)
             y += 8;
         }
         flipFrame();
-        key = keyWaiting();
+        key = keyPressed();
         if (key)
             key = toupper(getKey() & 255);
         if (keys[72]) {
@@ -894,7 +894,7 @@ again:
         showMissionComplete();
     }
     if (!escape) {
-        checkHighScore();
+        updateHighScoreList();
         if (newHighScore)
             enterHighScore();
         newHighScore = 0;
@@ -960,7 +960,7 @@ void restoreGame(void)
 
     netGame = 0;
     stopMusic();
-    loadColorMap("vga.act");
+    loadQuickColorMap("vga.act");
     n = selectSaveGameSlot("Select Restore Game", 0, saveSlot);
     if (n != -1) {
         sprintf(s, "save%d.dat", n);
@@ -1099,9 +1099,9 @@ void resumeGame(void)
     playMission();
 }
 
-void addColorFlash(int n)
+void addColorFlash(int tint)
 {
-    tintNumber = n;
+    tintNumber = tint;
     tintTime = 8192;
 }
 
@@ -1161,7 +1161,7 @@ void saveHighScoreList(void)
 }
 
 /* Is this one of the best five? */
-void checkHighScore(void)
+void updateHighScoreList(void)
 {
     int i, rank, score;
 
@@ -1279,7 +1279,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
             *s = 0;
             break;
         }
-        if (keyWaiting())
+        if (keyPressed())
             c = getKey() & 255;
         else
             c = 0;

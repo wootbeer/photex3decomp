@@ -12,14 +12,14 @@ void waitNoKey(void)
 {
     int i, time;
 
-    clearKeyBuffer();
+    initKeyBuffer();
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
     time = getTime() >> 16;
     while (time == getTime() >> 16)
-        clearKeyBuffer();
-    clearKeyBuffer();
+        initKeyBuffer();
+    initKeyBuffer();
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
@@ -52,7 +52,7 @@ BOOL CALLBACK userInputDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM l
     return FALSE;
 }
 
-/* max, x and y are what Fury3's editLine needs; the dialog doesn't */
+/* max, x and y are what Fury3's getString needs; the dialog doesn't */
 void askUser(char *s, int max, int x, int y, char *question)
 {
     int choice = menuChoice;
@@ -66,7 +66,7 @@ void askUser(char *s, int max, int x, int y, char *question)
     menuChoice = choice;
 }
 
-void editLine(char *s, int max, int x, int y, char *question)
+void getString(char *s, int max, int x, int y, char *question)
 {
     askUser(s, max, x, y, question);
     flipFrame();

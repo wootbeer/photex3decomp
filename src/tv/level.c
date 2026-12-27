@@ -17,13 +17,13 @@ void resetControls();
 void loadLevelMixTable();
 void loadFogTable();
 void loadLightTable();
-void loadColorMap();
+void loadQuickColorMap();
 void setAmbientLight();
 void resetObject();
 void initSFX();
 void killSFX();
 void moveShipToTunnelStart();
-void initQuakes();
+void processEarthQuake();
 void loadLevelFiles();
 
 #include "level.h"
@@ -97,7 +97,7 @@ void loadLevelFiles(void)
     lightZ = currentLevel.lightVector.z;
     inTunnel = currentLevel.kind;
     loadPalette(currentLevel.files[2]);
-    loadColorMap(currentLevel.files[2]);
+    loadQuickColorMap(currentLevel.files[2]);
     if (inTunnel == 1) {
         readTunnel(currentLevel.files[0], currentLevel.files[3], 0);
         moveShipToTunnelStart();
@@ -106,7 +106,7 @@ void loadLevelFiles(void)
         loadSky(currentLevel.files[4], currentLevel.files[5]);
         loadGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
         setPalette();
-        initQuakes(currentLevel.files[11]);
+        processEarthQuake(currentLevel.files[11]);
     }
     setPalette();
     loadLevelMixTable(currentLevel.files[2]);

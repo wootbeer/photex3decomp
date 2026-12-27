@@ -27,7 +27,7 @@
 40c8d0 logicAsteroid # fury3 411f80
 40ca80 logicCNome # fury3 412190
 40cc70 logicFactoryNome # fury3 412400
-40ce70 logicVolcanoBoss # fury3 412680
+40ce70 volcanoBossLogic # fury3 412680
 40cf00 logicMissile # fury3 412880
 40cfe0 logicBob # fury3 4129a0
 40d070 logicAlienBoss # fury3 412a50
@@ -37,7 +37,7 @@
 40d430 logicHelicopter # fury3 412f10
 40d830 logicTree # fury3 413410
 40d880 logicCeilingStatic # fury3 413460
-40d8a0 logicBobAndAttack # fury3 413490
+40d8a0 logicBobAttack # fury3 413490
 40d8d0 logicForwardDrive # fury3 4134c0
 40d970 logicStalagmite # fury3 413590
 40dad0 logicFactory # fury3 413730
@@ -52,16 +52,16 @@
 413a90 drawNavLegend # fury3 4091e0
 41f640 loadSky # fury3 41c100
 420660 readTextureAnim # fury3 41d8f0
-420820 badOp # fury3 41dca0
+420820 badType # fury3 41dca0
 422b90 showPicture # fury3 420f60
 422d40 showLoadingLevel # fury3 421710
 422e80 benchmark # fury3 421a00
 4234c0 screenShot # fury3 422290
 423560 lowMemoryNoMusic # fury3 4225a0
-425900 highScoresDialog # fury3 44df00
+425900 dialogHighScore # fury3 44df00
 4275c0 loadHighScoreList # fury3 4270e0
 428970 initMap # fury3 428c00
-429d00 drawKeyframes # fury3 42a960
+429d00 keyFrame # fury3 42a960
 42a2d0 noteName # fury3 42b0a0
 42a420 loadMod # fury3 42b240
 42a880 playModRow # fury3 42b7a0
@@ -194,7 +194,7 @@
 4251f0 newLevelDialog
 4253e0 newLevel
 4255b0 dialogQuickHelp
-425660 warningDialog
+425660 dialogColorWarning
 425710 dialogTerminalReality
 425770 dialogAbout
 426a70 AppCommand
@@ -207,7 +207,7 @@
 43db00 getKey
 43ed40 userInputDialog
 43ee10 askUser
-43eed0 editLine
+43eed0 getString
 43ef70 fractalNoise
 43ef90 fractalize
 43f410 smoothGround
@@ -461,7 +461,7 @@
 406690 newWindowSize
 406780 toggleFullScreenMode
 406f90 AppExit
-407170 openDisplayDib
+407170 initDispDib
 407220 AppInit
 4076a0 WinMain
 4077e0 quitWindow
@@ -477,12 +477,12 @@
 40ef70 setOutsideView
 410200 tunnelShotLight
 410270 allShotLight
-4106e0 explodeBig
+4106e0 bigExplosion
 4107d0 freeMemorySize
 412ba0 writePcxLine
 41f5c0 initStars
 41f880 fillSky
-41fc10 drawStars
+41fc10 drawSkyStars
 41fe70 drawSomeStars
 4205a0 findAnimatedTextures
 420800 init3d
@@ -496,7 +496,7 @@
 421e00 wipe
 421f20 drawDepthFaceUV
 422030 drawDepthPerspectiveFace
-4221e0 drawDepthFace
+4221e0 displayZbufferFace
 422260 skipFace
 422270 skipPairs
 422330 drawFogFace
@@ -518,28 +518,28 @@
 424230 readProductId
 4242b0 clearControlKeys
 4243f0 stopDisplayDib
-424400 fileDialogHook
-424470 explorerDialogHook
+424400 centerDialogHook
+424470 centerDialogHook95
 4244a0 getSavedFileName
-426a10 showQuickHelp
-426a40 showColorWarning
+426a10 showDialogQuickHelp
+426a40 showDialogColorWarning
 427040 getWordsOfWisdom
 427110 loadMenuBackground
 427190 freeMenuBackground
-4271b0 playMenuMusic
+4271b0 loadMenuMusic
 4274f0 drawTimedMessage
 427530 finishScore
 427890 saveHighScoreList
-427900 checkHighScore
+427900 updateHighScoreList
 427a20 askClear
-427a30 drawBlip
+427a30 drawMapBlip
 427b20 drawPlanetMap
-427c20 drawPlanet
+427c20 displayMapBackground
 427f30 drawMapGround
 428100 drawMapModels
 428690 drawSatelliteMap
 428990 killMap
-428ad0 drawRadar
+428ad0 displayMap
 429330 mountPod
 4293e0 initPod
 4294e0 openPodFile
@@ -547,11 +547,11 @@
 42a830 tunePeriod
 42ae10 mixMono
 42b290 mixStereo
-42b7b0 mixSurround
+42b7b0 mixProLogic
 42bd80 stopVoices
 42c830 loadCockpitModels
-42c860 freeCockpitModels
-42dd20 explodeShip
+42c860 closeModelsCockpit
+42dd20 blowUpShip
 42e900 openSoundBuffers
 42e9b0 closeSoundBuffers
 42ea10 cleanDeviceName
@@ -578,8 +578,8 @@
 436990 writeTunnelList
 437960 rightClip
 437a90 leftClip
-437bc0 clipBottom
-437cf0 clipTop
+437bc0 topClip
+437cf0 botClip
 438400 divideByDepth
 438500 initGround
 438560 loadGround
@@ -617,7 +617,7 @@
 405330 freeModel
 405930 drawModelSimple
 405ac0 drawBar
-405b60 fillRectangle
+405b60 solidBox
 405d80 freeCockpit
 405f00 waitIdle
 4070f0 textMode
@@ -630,7 +630,7 @@
 407da0 resetEnemy
 408a10 countTarget
 408aa0 resetSpawner
-408ae0 spawnEnemies
+408ae0 respawnEnemy
 408de0 moveEnemies
 408fc0 moveEnemyTo
 409180 modelCorner
@@ -640,15 +640,15 @@
 409f10 enemyExplosion
 40a030 fallEnemy
 40a560 aimSecondGun
-40a720 shootSecondGun
+40a720 fireSecondaryWeapon
 40b010 checkEnemyNear
 40b070 checkEnemyFlyBy
-40b160 pulseSphereBoss
+40b160 sphereBoss
 40b510 turnGunTo
 40b6d0 enemyGunShoots
 40d570 setEnemyMatrix
-40da70 keepBelowSky
-40da90 keepAboveSky
+40da70 stayBelowSky
+40da90 stayAboveSky
 40dab0 bobAboveSky
 40dca0 updateEnemy
 40e1a0 splitEnemy
@@ -662,14 +662,14 @@
 40fe70 freeWeapons
 40fec0 newLaser
 410080 newExplosion
-4102b0 throwBomb
+4102b0 newFireBall
 410480 newFlyingPart
 410640 newSmoke
 4106a0 explodeSmall
 410ae0 shutdownGame
 41f630 freeStars
 41f720 drawSkyTexture
-41f890 drawPlainSky
+41f890 drawColorSky
 4200b0 drawCloudsBelow
 420480 drawSkyObjects
 4204d0 drawSky
@@ -686,7 +686,7 @@
 420c10 litFace
 420c90 noFace
 420ce0 subModel
-421970 setColor
+421970 color
 421990 doModel
 4219b0 byPlane
 421ac0 maskFace
@@ -695,7 +695,7 @@
 421d50 lines
 422150 drawDepthFlatFace
 422280 drawSkyFace
-4222d0 drawCloudFace
+4222d0 displayCloudPolygon
 4223d0 setAnimatedTexture
 422590 drawMixedFace
 4228a0 drawModel
@@ -704,8 +704,8 @@
 427390 displayMessage
 427400 drawMessage
 4275a0 addColorFlash
-4289b0 placeRadar
-428b80 drawRadarBlip
+4289b0 computeMapSize
+428b80 drawMapDot
 428d50 drawRadarBlips
 428f80 drawCompassArrow
 429220 drawCompassOnly
@@ -789,14 +789,14 @@
 436ad0 drawMouthBarrier
 436f30 moveFreely
 437320 processPlayerShip
-437e20 clipFaceRight
-437f30 clipFaceLeft
-438050 clipFaceBottom
-438160 clipFaceTop
+437e20 rightClipEdge
+437f30 leftClipEdge
+438050 topClipEdge
+438160 botClipEdge
 4382f0 clipPoly
 438470 divideCorners
-4384a0 invertDepths
-4384e0 drawClippedFace
+4384a0 computeZbuffer
+4384e0 displayClippedPoly
 438520 killGround
 438530 lowerGround
 438880 setSquareDetail
@@ -825,21 +825,21 @@
 43d6a0 loadLightTable
 43d710 saveLightTable
 43d760 setScreenSize
-43d7b0 buildColorMap
-43d800 loadColorMap
+43d7b0 createQuickColorMap
+43d800 loadQuickColorMap
 43d9c0 resizeWindow
 43dac0 getTime
-43daf0 clearKeyBuffer
-43db30 keyWaiting
+43daf0 initKeyBuffer
+43db30 keyPressed
 43db60 initPowerUp
 43db90 killPowerUp
 43dd40 drawPowerUp
-43ddb0 upgradeWeapon
+43ddb0 powerUpWeapon
 43e0f0 resetWeapons
 43e220 initObjects
 43e240 resetObject
 43e250 drawObject
-43e360 inSight
+43e360 isObjectVisible
 43e4a0 addDrawing
 43e530 sortObjects
 43e630 renderShadow
@@ -921,8 +921,8 @@
 4d6230 faceToClip
 4d6630 faceClippedLeft
 4d6a30 leftCorners
-4d6a34 bottomCorners
-4d6a40 faceClippedBottom
+4d6a34 topCorners
+4d6a40 faceClippedTop
 4d6e40 rightCorners
 4d6e50 faceClippedRight
 4d7254 jaw2Model
@@ -1096,10 +1096,10 @@
 44eb90 loadingSteps
 
 # The same place in functions that come out of the same source, by matchwin.py --names
-40ed50 freeNotebookStick
-427ad0 loadShellModel
-427b10 freeShellModel
-429230 readQuakes
+40ed50 killStick
+427ad0 initPlanetMap
+427b10 killPlanetMap
+429230 loadEarthQuake
 42c3b0 resetLargeTextures
 43bb80 finishLoadingBar
 43c5e0 drawBigLetter
@@ -1425,8 +1425,8 @@
 4234b0 endOfLogoFilms # fury3 422280, called for the same key of the benchmark
 4271c0 playNextDemo # fury3 44fce0, called at the same place of the menu; empty here
 43c4f0 drawLetterEdge # fury3 443650
-43db40 setPressedKey # fury3 446eb0
-43db50 setScanCode # fury3 446ec0
+43db40 bufferKey # fury3 446eb0
+43db50 bufferScan # fury3 446ec0
 495e50 scanCode # fury3 46bd54
 41efd0 emptyTunnelTool # empty; the key T, after tunnelEditor
 

@@ -16,7 +16,7 @@ char levelNames[128][40];
 extern char debugText[];
 char lastBriefing[48];
 char missionFiles[16][16], missionTitles[16][80];
-void initQuakes();
+void processEarthQuake();
 char *missionChoices[16];
 
 int gameSpeed = 0x10000, saveSlot = -1, clearAsked = 0, unusedGame = 0, messageTime = 0;
@@ -28,7 +28,7 @@ int levelNumber, levelPlanets[128], levelCount, levelStages[128];
 SCORE highScores[5];
 
 /* Draws the sound that is playing, between three lines */
-void drawSoundWave(void)
+void drawScope(void)
 {
     int m, n, y, last, at, step;
 
@@ -62,16 +62,16 @@ void emptySoundWave(void)
 {
 }
 
-void showFloat(int n)
+void showFloat(int value)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / n);
+    sprintf(s, " %f", 65536. / value);
     drawText(s, viewRight - 80, viewBottom - 16);
 }
 
 /* What the map shows for the makers of the game */
-void drawDebugInfo(int n)
+void debugInfo(int n)
 {
     char s[80];
 
@@ -140,7 +140,7 @@ void finishScore(void)
     airKills = 0;
     groundKills = 0;
     greenKills = 0;
-    checkHighScore();
+    updateHighScoreList();
     if (newHighScore)
         getWordsOfWisdom();
     newHighScore = 0;
@@ -199,13 +199,13 @@ int playLevel(char *name)
                 playLevelMovie();
                 startMusic();
                 typeMissionStory();
-                showMissionBriefing();
+                levelBriefing();
                 levelRunning = 0;
             } else
                 startMusic();
             setGameMode();
             startDemo();
-            loadExplosionTextures();
+            loadTexturesExplosion();
             if (!netGame && !attractMode) {
                 levelRunning = 2;
                 sinkToPlayer();
@@ -244,7 +244,7 @@ int playLevel(char *name)
         processDemo();
         if (attractMode && !demoPlaying)
             break;
-        if (attractMode && demoPlaying && keyWaiting()) {
+        if (attractMode && demoPlaying && keyPressed()) {
             keys[1] = 1;
             break;
         }
@@ -254,7 +254,7 @@ int playLevel(char *name)
         checkWeaponKeys();
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         if (netGame)
             addPlayers();
@@ -283,7 +283,7 @@ int playLevel(char *name)
         if (!netGame)
             processNav();
         lookAround();
-        drawRadar();
+        displayMap();
         showStatus();
         if (keys[1]) {
             if (attractMode || !shield)
@@ -325,9 +325,9 @@ int playLevel(char *name)
             }
         }
         drawTimedMessage();
-        drawDebugInfo(frame);
+        debugInfo(frame);
         if (showSoundFlag)
-            drawSoundWave();
+            drawScope();
         if (showFrameRate)
             showFloat(frame);
         if (mouseControl) {
@@ -767,14 +767,14 @@ again:
             goto again;
         }
         showVictory();
-        checkHighScore();
+        updateHighScoreList();
         if (newHighScore)
             getWordsOfWisdom();
         newHighScore = 0;
         showHighScores();
     }
     if (escape) {
-        checkHighScore();
+        updateHighScoreList();
         if (newHighScore)
             getWordsOfWisdom();
         newHighScore = 0;
@@ -838,7 +838,7 @@ void restoreGame(void)
 
     netGame = 0;
     stopMusic();
-    loadColorMap("vga.act");
+    loadQuickColorMap("vga.act");
     n = selectSaveGameSlot("Select Restore Game", 0, saveSlot);
     if (n != -1) {
         sprintf(s, "data\\save%d.dat", n);
@@ -962,9 +962,9 @@ void resumeGame(void)
     playMission();
 }
 
-void addColorFlash(int n)
+void addColorFlash(int tint)
 {
-    tintNumber = n;
+    tintNumber = tint;
     tintTime = 8192;
 }
 
@@ -1037,7 +1037,7 @@ void saveHighScoreList(void)
 }
 
 /* Is this one of the best five? */
-void checkHighScore(void)
+void updateHighScoreList(void)
 {
     int i, rank, score;
 
@@ -1092,7 +1092,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
             *s = 0;
             break;
         }
-        if (keyWaiting())
+        if (keyPressed())
             c = (char)getKey();
         else
             c = 0;

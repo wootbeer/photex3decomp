@@ -294,3 +294,99 @@ askRestoreGame restoreGame jumps 65%; what was restoreGame, not the original's n
 # mouseMickeys mouseMickey jumps 58%
 logicTunnelAttack tunnelAttack jumps 56%
 # drawDebugInfo debugInfo jumps 55%
+# From the third pass. "NN%" is from one computation over 208,704 names for 477 functions, made of the words and patterns of the names
+# with evidence; about 25% to 30% of the functions seem to have their name in the list. With the places exchanged, five times, nothing was over 70%
+# (here 37) and 0 to 2 over 50% (here 82). "xNN" is how much better than by chance a name fits that was tried by hand: 5,668 names for 111
+# functions, of which 39 fit over 100 times better; with the places exchanged, eight times, 13 to 30. So there about half are chance, and we took
+# only those that were among the first few tries, say what the function does, or have a partner that fits too.
+clipBottom topClip x1037; ours was wrong: y > z is the top of the picture, since scaleY is negative
+clipTop botClip x132
+clipFaceBottom topClipEdge does not fit by its place, but its three partners do
+clipFaceTop botClipEdge x119
+clipFaceLeft leftClipEdge x75
+clipFaceRight rightClipEdge x416
+emptyQuakes1 initEarthQuake jumps 90%; the order init, kill, load, save is that of the other files
+emptyQuakes2 killEarthQuake jumps 73%
+readQuakes loadEarthQuake x35
+emptyQuakes3 saveEarthQuake jumps 71%
+initQuakes processEarthQuake x1034, 5 tried
+invertDepths computeZbuffer jumps 94%
+freeSfx closeCockpit jumps 89%; an empty function next to closeModelsCockpit
+freeCockpitModels closeModelsCockpit jumps 86%
+loadExplosionTextures loadTexturesExplosion x445
+logicVolcanoBoss volcanoBossLogic jumps 88%
+openDisplayDib initDispDib jumps 88%
+pauseDialog dialogPaused jumps 88%
+highScoresDialog dialogHighScore jumps 86%
+warningDialog dialogColorWarning jumps 72%
+showQuickHelp showDialogQuickHelp jumps 81%
+showColorWarning showDialogColorWarning x92
+logicBobAndAttack logicBobAttack jumps 86%
+playMenuMusic loadMenuMusic jumps 85%
+clearKeyBuffer initKeyBuffer jumps 85%
+setPressedKey bufferKey x243
+setScanCode bufferScan x667
+loadShellModel initPlanetMap jumps 85%
+freeShellModel killPlanetMap jumps 81%
+mixSurround mixProLogic jumps 85%
+openVideo initAVI jumps 79%
+closeVideo killAVI jumps 81%
+keepBelowSky stayBelowSky jumps 77%
+keepAboveSky stayAboveSky jumps 69%
+spawnEnemies respawnEnemy jumps 80%
+drawRadarBlip drawMapDot jumps 73%
+drawRadar displayMap x325
+drawBlip drawMapBlip jumps 64%
+placeRadar computeMapSize jumps 63%
+clearRadar clearMapWindow jumps 64%
+drawPlanet displayMapBackground jumps 44%
+badOp badType jumps 72%
+setColor color x227; found by hand, and TV's link needs it: with badType alone the names of the model's commands are too long for its cuts
+drawKeyframes keyFrame x302, 14 tried
+fillList initListBox jumps 72%
+getListItem readListBoxItem jumps 68%
+buildColorMap createQuickColorMap jumps 71%; "Unable to write quick map!"
+loadColorMap loadQuickColorMap x76
+drawDebugInfo debugInfo jumps 71%
+throwBomb newFireBall x494
+moveBombs processFireBall x52
+explodeShip blowUpShip jumps 66%
+showMissionBriefing levelBriefing jumps 65%
+turnShip rotateShip jumps 64%
+drawPlainSky drawColorSky jumps, with drawSkyStars
+drawStars drawSkyStars x230
+editLine getString jumps 76%
+checkHighScore updateHighScoreList x520
+nextMissileTarget findMissileTarget x154
+nextWeapon findPlayerWeapon x363
+upgradeWeapon powerUpWeapon x326
+fireAnnihilation fireSmartBomb x208
+fillRectangle solidBox jumps 64%
+pulseSphereBoss sphereBoss jumps 65%
+explodeBig bigExplosion x167
+shootSecondGun fireSecondaryWeapon x465
+drawTextCentered centerTextBox x325
+inSight isObjectVisible jumps
+fileDialogHook centerDialogHook x401, 1 tried
+explorerDialogHook centerDialogHook95 x217, 3 tried
+drawSoundWave drawScope jumps 52%, drawSoundScope 33%
+drawClippedFace displayClippedPoly x397
+drawCloudFace displayCloudPolygon x398, 3 tried
+drawDepthFace displayZbufferFace x247, 4 tried
+freeNotebookStick killStick x559, 13 tried; and TV's main, whose names were 5 letters too long for its cuts with closeCockpit, fits with initStick and killStick
+findNotebookStick initStick the partner of killStick; FURY3.EXE does not have it
+waitJoystickButton waitButtonPress x183, 3 tried
+keyWaiting keyPressed x177, 3 tried
+# setTex texture x458, 3 tried; not taken: files that call it have variables of the name
+# logicCNome logicWalker x232, and dropToLegs walkerLegs x266; F!Zone calls it C-Nome
+# setVertexColors colorList x61
+# enemyShoots enemyLaser x164; it shoots what the enemy's type has
+# playMission playTheGame x184
+# showHighScores displayHighScore x37
+# sendEnemyHealth sendEnemyDamage x84; empty, so the code does not tell
+# drawFlatFogFace displayFoggedPoly x218
+# copyCockpitDouble displayCockpit2x x208
+# isMissileTarget isEnemyAhead fits, but the function asks whether another missile has the target
+# logicStalagmite logicStalag jumps 87%
+# writeIniInt setInt jumps 91%
+# ceilingHeight skyHeight fits; a variable has the name

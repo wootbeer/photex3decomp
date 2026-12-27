@@ -167,7 +167,7 @@ void freeWeapons(void)
 }
 
 /* The pictures of the explosions are loaded before they are wanted */
-void loadExplosionTextures(void)
+void loadTexturesExplosion(void)
 {
     int i;
     GROUNDTEXTURE t;
@@ -199,8 +199,8 @@ void loadExplosionTextures(void)
             drawModelSimple(partModels[i]);
 }
 
-/* Fires: b is whose shot it is */
-SHOT *newLaser(PLACE *from, int a, int b, int owner, int model)
+/* A shot leaves; owner 0 is the player */
+SHOT *newLaser(PLACE *from, int power, int speed, int owner, int model)
 {
     int i, found;
     SHOT *p;
@@ -232,8 +232,8 @@ SHOT *newLaser(PLACE *from, int a, int b, int owner, int model)
     p->m[8] = from->turnAndMatrix[12];
     p->lifeTime = 0x20000;
     p->owner = owner;
-    p->power = a;
-    p->speed = b;
+    p->power = power;
+    p->speed = speed;
     if (!owner && !netGame)
         p->mustDraw = 1;
     else
@@ -700,7 +700,7 @@ void processExplosion(void)
 }
 
 /* A missile leaves */
-TRAIL *newMissile(PLACE *from, int target, int a, int speed, int owner, int time)
+TRAIL *newMissile(PLACE *from, int target, int power, int speed, int owner, int time)
 {
     int i, found;
     VEC at;
@@ -721,7 +721,7 @@ TRAIL *newMissile(PLACE *from, int target, int a, int speed, int owner, int time
     p->turn[2] = from->turnAndMatrix[2];
     p->clock = 0x30000;
     p->smokeClock = 0x4000;
-    p->power = a;
+    p->power = power;
     p->used = time;
     p->speed = speed;
     p->owner = owner;
@@ -880,11 +880,11 @@ void processMissile(void)
 }
 
 /* How much light a piece of the tunnel gets from shots and explosions */
-int tunnelShotLight(int n)
+int tunnelShotLight(int section)
 {
     SHOT *p = shots;
     BLAST *q;
-    int from = n << 20, to = (n + 1) << 20, i, light = 0;
+    int from = section << 20, to = (section + 1) << 20, i, light = 0;
 
     for (i = 0; i < 256; i++)
         if (p[i].speed && from < p[i].at.z && to > p[i].at.z)
@@ -1136,14 +1136,14 @@ int isMissileTarget(int model)
 }
 
 /* The next enemy to aim at, or -1 */
-int nextMissileTarget(void)
+int findMissileTarget(void)
 {
     int i, n = lastMissileTarget, found = -1;
     TARGET *p;
 
     for (i = 0; i < enemyCount; i++) {
         p = enemies + n;
-        if (p->alive && p->state != 301 && inSight(p->at.x, p->at.y, p->at.z, 0)) {
+        if (p->alive && p->state != 301 && isObjectVisible(p->at.x, p->at.y, p->at.z, 0)) {
             found = n;
             break;
         }
@@ -1159,7 +1159,7 @@ int nextMissileTarget(void)
 }
 
 /* A shot from under a wing, the left one and the right one in turn */
-void fireMissile(int a, int b, int c)
+void fireMissile(int target, int power, int speed)
 {
     PLACE p;
     int d;
@@ -1185,11 +1185,11 @@ void fireMissile(int a, int b, int c)
     p.at.x -= shipUpX;
     p.at.y -= shipUpY;
     p.at.z -= shipUpZ;
-    newMissile(&p, a, b, 0x400000, 0, c + 1);
+    newMissile(&p, target, power, 0x400000, 0, speed + 1);
 }
 
 /* Everybody is hit */
-void fireAnnihilation(void)
+void fireSmartBomb(void)
 {
     int i;
     TARGET *p;
@@ -1262,13 +1262,13 @@ void fireWeapon(void)
         fireMissile(-1, 0x4000, speed);
         break;
     case 19:
-        fireMissile(nextMissileTarget(), 0x8000, speed);
+        fireMissile(findMissileTarget(), 0x8000, speed);
         break;
     case 20:
-        fireMissile(nextMissileTarget(), 0x10000, speed);
+        fireMissile(findMissileTarget(), 0x10000, speed);
         break;
     case 21:
-        fireAnnihilation();
+        fireSmartBomb();
         shield = 65535;
         break;
     case 22:
@@ -1302,7 +1302,7 @@ void fireWeapon(void)
     }
 }
 
-void nextWeapon(void)
+void findPlayerWeapon(void)
 {
     int n = 0;
 
@@ -1396,7 +1396,7 @@ void checkWeaponKeys(void)
 }
 
 /* Throws something so that it comes down at a place */
-BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
+BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
 {
     /* wording found by trying; the original's is not known */
     float vy, v;
@@ -1454,7 +1454,7 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 }
 
 /* What was thrown */
-void moveBombs(void)
+void processFireBall(void)
 {
     VEC at;
     int time;
@@ -1498,7 +1498,7 @@ void updateWeaponStuff(void)
     processLaser();
     processExplosion();
     processMissile();
-    moveBombs();
+    processFireBall();
     processFlyingPart();
     processSmoke();
     processSpark();
@@ -1824,7 +1824,7 @@ void drawSpark(FLASH *p)
     popMatrix();
 }
 
-void explodeBig(VEC *at, int size)
+void bigExplosion(VEC *at, int size)
 {
     PLACE p;
     int i;

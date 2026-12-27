@@ -73,7 +73,7 @@ void readJoystickButtons();
 void drawGround();
 int groundHeight();
 void createJumpPointModel();
-void initQuakes();
+void processEarthQuake();
 void freeModel();
 void animateTextures();
 int textWidth();
@@ -148,12 +148,12 @@ int briefEnemy(ENEMY *e)
         cameraBank = 0;
         cameraPitch = atan2(eyeY - e->at.y, size) / PI * 32768.0;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         briefing = 1;
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         briefing = 0;
         animateTextures();
@@ -212,7 +212,7 @@ int briefEnemy(ENEMY *e)
     return 1;
 }
 
-void showMissionBriefing(void)
+void levelBriefing(void)
 {
     int i, j, done, shift;
 
@@ -277,11 +277,11 @@ void finishMission(void)
         setShipMatrix();
         throttle = 65535;
         setCamera();
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         animateTextures();
         createJumpPointModel();
@@ -331,11 +331,11 @@ void finishMission(void)
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         if (viewHeading > 0x22000)
             cameraHeading += frameTime / 4;
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         animateTextures();
         drawSky();
@@ -405,12 +405,12 @@ void sinkToPlayer(void)
         if (ship.y + 65536 > eyeY)
             break;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         briefing = 1;
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         briefing = 0;
         animateTextures();
@@ -705,7 +705,7 @@ int missionBriefing(void)
         subModel(&node);
         setWindowSize(0, 0, screenWidth, screenHeight);
         flipFrame();
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         now = getTime();
         frameTime = (now - before) / 18;
@@ -751,7 +751,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
         if (draw)
             draw();
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             c = getKey() & 255;
         else
             c = 0;

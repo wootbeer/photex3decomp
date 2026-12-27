@@ -3,7 +3,7 @@
 /* declared by address */
 extern int showModFlag, windowsFlag, musicStarted, maxMonoSpeed, maxStereoSpeed, songAt, songRow;
 void drawText();
-void editLine();
+void getString();
 void loadMod();
 int playModRow();
 void soundDebugMenu();
@@ -412,7 +412,7 @@ void songMenu(void)
     showModFlag = 1;
     startMusic();
     do {
-        clearKeyBuffer();
+        initKeyBuffer();
         if (keys[13]) {
             songAt++;
             songRow = 0;

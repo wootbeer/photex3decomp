@@ -9,12 +9,12 @@ HWND movieWindow;
 int movieFullScreen;
 int moviePlaying = 0, movieOpen = 0, unusedMovie = 0;
 
-int openVideo(void)
+int initAVI(void)
 {
     return mciSendString("open avivideo", 0, 0, 0) == 0;
 }
 
-void closeVideo(void)
+void killAVI(void)
 {
     mciSendString("close avivideo", 0, 0, 0);
 }

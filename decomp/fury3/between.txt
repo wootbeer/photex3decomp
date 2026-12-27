@@ -13,7 +13,7 @@ enemy:enemyShoots 231
 enemy:logicFlyingDumb 26
 enemy:enemyShoots 26
 enemy:logicFlyingDumb 6
-enemy:shootSecondGun 43
+enemy:fireSecondaryWeapon 43
 enemy:logicAttackRetreat 164
 enemy:logicGroundDumb 144
 enemy:logicTargetHeading 189
@@ -23,8 +23,8 @@ enemy:cityBoss 135
 enemy:tunnelAttack 18
 weapon:newLaser 85
 weapon:processMissile 37
-weapon:nextMissileTarget 152
-weapon:moveBombs 7
+weapon:findMissileTarget 152
+weapon:processFireBall 7
 sky:drawAllStars 32
 tunnelnav:turnToTunnelAxes 52
 tunnelnav:checkTunnelMouths 16
@@ -33,7 +33,7 @@ game:selectSaveGameSlot 177
 game:editLineTimed 23
 navtarg:drawMapGround 69
 navtarg:drawRadarBlips 24
-navtarg:clearRadar 60
+navtarg:clearMapWindow 60
 keyframe:setFaceNormalUV 10
 matrix:viewPoint 47
 tunnel:wallNormal 21

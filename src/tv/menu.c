@@ -2,7 +2,7 @@
 
 /* In assembler too, and it changes ebx as those in matrix.h do. sound.c did not know that: its songMenu keeps nothing else in ebx
    and only comes out right without this line */
-#pragma aux (clobbers) clearKeyBuffer;
+#pragma aux (clobbers) initKeyBuffer;
 int unusedMenu[11];
 /* declared by address */
 extern VOICE voices[12];
@@ -15,7 +15,7 @@ int menuChoice;
 char *menuTitle;
 void benchmark();
 void drawText();
-void editLine();
+void getString();
 void killTexture();
 int playLevel();
 void loadDemo();
@@ -43,7 +43,7 @@ void playSFX();
 void setMouseSense();
 void emptyTool();
 void showCredits();
-void drawSoundWave();
+void drawScope();
 void initLevels();
 void endOfLines();
 void filmMenu();
@@ -132,7 +132,7 @@ void customizeKeyboard(void)
             y += 8;
         }
         flipFrame();
-        key = keyWaiting();
+        key = keyPressed();
         if (key)
             key = toupper(getKey() & 255);
         if (keys[80]) {
@@ -203,7 +203,7 @@ void drawMenu(void)
     char s[80];
     int n, h, i, row, j;
 
-    if (keyWaiting())
+    if (keyPressed())
         menuIdleLimit = 0x1e0000;
     if (menuIdleLimit != 0x1e0000)
         return;
@@ -972,9 +972,9 @@ void runMenus(void)
     while (menuPage > 0) {
         page = menuPage;
         chosen = menuChoice;
-        if (keyWaiting())
+        if (keyPressed())
             idle = 0;
-        clearKeyBuffer();
+        initKeyBuffer();
         clearFrame();
         if (menuBackground)
             memcpy(frameBuffer, menuBackground, screenWidth * screenHeight);
@@ -1048,7 +1048,7 @@ again:
                 free(menuBackground);
             menuBackground = 0;
             stopMusic();
-            editLine(demoLevel, 20, 0, 0, "Record which level : ");
+            getString(demoLevel, 20, 0, 0, "Record which level : ");
             attractMode = 0;
             playLevel(demoLevel);
             goto back;
@@ -1059,7 +1059,7 @@ again:
                 free(menuBackground);
             menuBackground = 0;
             stopMusic();
-            editLine(demoLevel, 20, 0, 0, "Play which demo : ");
+            getString(demoLevel, 20, 0, 0, "Play which demo : ");
             loadDemo(demoLevel);
             attractMode = 1;
             demoRecording = 0;
@@ -1084,7 +1084,7 @@ again:
             keys[50] = 0;
             stopMusic();
             clearFrame();
-            editLine(s, 79, 0, 0, "Mod file to play : ");
+            getString(s, 79, 0, 0, "Mod file to play : ");
             loadMod(s);
             startMusic();
             watchSoundWave();
@@ -1158,7 +1158,7 @@ void testSamples(void)
             voices[4].volume = 63;
             voices[4].size = instruments[n].size;
             do {
-                clearKeyBuffer();
+                initKeyBuffer();
                 n = 0;                      /* n: a key is down */
                 for (i = 0; i < 128; i++)
                     if (keys[i])
@@ -1186,7 +1186,7 @@ void soundDebugMenu(void)
         switch (getKey() & 255) {
         case '1':
             clearFrame();
-            editLine(s, 40, 0, 0, "Mod file : ");
+            getString(s, 40, 0, 0, "Mod file : ");
             loadMod(s);
             startMusic();
             break;
@@ -1206,9 +1206,9 @@ void watchSoundWave(void)
 
     do {
         clearFrame();
-        drawSoundWave();
+        drawScope();
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             key = getKey() & 255;
         else
             key = 0;

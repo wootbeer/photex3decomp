@@ -108,8 +108,8 @@ L22b90:
         pop     esi
         ret
 
-        public  findNotebookStick
-findNotebookStick:
+        public  initStick
+initStick:
         push    esi
         push    edi
         pushad
@@ -127,8 +127,8 @@ L22bc7:
         pop     esi
         ret
 
-        public  freeNotebookStick
-freeNotebookStick:
+        public  killStick
+killStick:
         push    esi
         push    edi
         pop     edi
