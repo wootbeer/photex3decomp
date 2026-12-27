@@ -34,7 +34,8 @@ void recolorPicture(void)
 int briefEnemy(ENEMY *e)
 {
     unsigned char *picture;
-    int x, y, before, now, size, angle = 0, c, d, length, i, atX, atY, atZ, pitch, heading;
+    int x, y, before, size, angle = 0, c, d, length, i, atX, atY, atZ, pitch, heading;
+    int now;
     unsigned n = 0;
     FILE *f;
 
@@ -415,13 +416,13 @@ void levelDebriefing(void)
 {
     char texture[20], s[80];
     unsigned char *picture;
+    FILE *f;
     TEXTURENAME t;
     int kept;
     char name[20];
     int before;
     BOX b;
     int y, angle, n;
-    FILE *f;
     int *model;
     unsigned char clear;
 

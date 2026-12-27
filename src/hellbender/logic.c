@@ -426,12 +426,10 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         fatalError("Bad course ID for enemy");
     if (!c->count)
         fatalError("No course points for course");
-    turn = t->rotationSpeed + e->extraTurn;
     speed = t->thrustSpeed + e->extraSpeed;
-    turn = e->extraTurn + t->rotationSpeed;
+    turn = t->rotationSpeed + e->extraTurn;
     switch (e->state) {
     case 0:
-        e->pitch = 0;
         e->state = 400;
         e->time = 0;
         e->pitch = 0;
@@ -508,9 +506,9 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         }
         break;
     case 3000:
-        p.z = e->at.z;
         p.x = e->at.x;
         p.y = skyHeight;
+        p.z = e->at.z;
         if (nearPoint(&e->at, &p, 524000)) {
             q.x = e->at.x;
             q.y = e->at.y;
@@ -630,6 +628,7 @@ void followOnGround(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 /* The same, but it leans as the ground does */
 void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 {
+    int step;
     int speed, turn, dp, db, dh, dx, dz, before, behind, right, left, sideX, sideZ;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
     VEC p;
@@ -644,7 +643,7 @@ void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c)
         aimAt(e, &p);
     }
     turn = fixMul(turn, frameTime);
-    speed = fixMul(speed, frameTime);
+    step = fixMul(speed, frameTime);
     sinA = sine(e->pitch);
     cosA = cosine(e->pitch);
     sinB = sine(e->bank);
@@ -673,9 +672,9 @@ void followOnSlopes(ENEMY *e, ENEMYTYPE *t, COURSE *c)
     e->pitch += fixMul(dp, turn);
     e->bank += fixMul(db, turn);
     e->heading = e->heading + fixMul(dh, turn) & 0xffff;
-    e->at.x += fixMul(speed, aheadX);
+    e->at.x += fixMul(step, aheadX);
     e->at.y = heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY;
-    e->at.z += fixMul(speed, aheadZ);
+    e->at.z += fixMul(step, aheadZ);
 }
 
 /* The point of its way that an enemy goes to */
@@ -793,9 +792,9 @@ void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(f
 void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
 {
     VEC p1, p2, p3, p0;
-    float t, a, b, c2, d, x0, x1, x2, x3, y0, y1, y2, y3, z0, z1, z2, z3, ratio, step, vx, vy, vz;
+    float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, step, vx, vy, vz;
     double dx, dy, dz;
-    float sx, sy, sz;
+    float sz, sy, sx;
     int dh;
     int sinA, cosA, sinB, cosB, sinC, cosC, m[9];
 
@@ -806,28 +805,28 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     p3 = pointAhead(e, c, 2);
     curveSpeeds(&a, &b, &c2, &d, t);
     x0 = p0.x;
-    x1 = p3.x;
+    x3 = p3.x;
     x2 = p2.x;
-    x3 = p1.x;
-    sx = a * x0 + b * x1 + c2 * x2 + d * x3;
+    x1 = p1.x;
+    sx = d * x3 + c2 * x2 + b * x1 + a * x0;
     y0 = p0.y;
-    y1 = p3.y;
+    y3 = p3.y;
     y2 = p2.y;
-    y3 = p1.y;
-    sy = a * y0 + b * y1 + c2 * y2 + d * y3;
+    y1 = p1.y;
+    sy = d * y3 + c2 * y2 + b * y1 + a * y0;
     z0 = p0.z;
-    z1 = p3.z;
+    z3 = p3.z;
     z2 = p2.z;
-    z3 = p1.z;
-    sz = a * z0 + b * z1 + c2 * z2 + d * z3;
+    z1 = p1.z;
+    sz = d * z3 + c2 * z2 + b * z1 + a * z0;
     curvePlaces(&a, &b, &c2, &d, t);
-    e->at.x = a * x0 + b * x1 + c2 * x2 + d * x3;
-    e->at.y = a * y0 + b * y1 + c2 * y2 + d * y3;
-    e->at.z = a * z0 + b * z1 + c2 * z2 + d * z3;
+    e->at.x = d * x3 + c2 * x2 + b * x1 + a * x0;
+    e->at.y = d * y3 + c2 * y2 + b * y1 + a * y0;
+    e->at.z = d * z3 + c2 * z2 + b * z1 + a * z0;
     dx = sx;
     dz = sz;
-    dy = sy;
     e->aim.z = atan2(dx, dz) * 32768.0 / PI;
+    dy = sy;
     e->aim.x = -atan2(dy, sqrt(sx * sx + sz * sz)) * 32768.0 / PI;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
@@ -979,7 +978,7 @@ void resetWayTry(void)
    player is filled from the square on. Nothing calls it */
 int findWay(int x, int z, int n)
 {
-    int toZ, left, top, j, down, k, toX, changed, startX, way, across, startZ, i;
+    int toZ, top, j, down, toX, changed, startX, way, across, startZ, i, left;
 
     n &= 3;
     startX = wayStartX[n];
@@ -1000,16 +999,14 @@ int findWay(int x, int z, int n)
     toZ = toZ - top & 127;
     memset(wayField, 0, sizeof(wayField));
     wayField[z][x] = 1;
-    k = wayOffsetX[wayTry];
-    if (cavernMarks[toZ + top & 127][toX + left + k & 127] > 1)
-        toX += k;
-    else if (cavernMarks[toZ + top & 127][left - k * 2 + toX & 127] > 1)
-        toX -= k * 2;
-    k = wayOffsetZ[wayTry];
-    if (cavernMarks[toZ + top + k & 127][toX + left & 127] > 1)
-        toZ += k;
-    else if (cavernMarks[top - k * 2 + toZ & 127][toX + left & 127] > 1)
-        toZ -= k * 2;
+    if (cavernMarks[toZ + top & 127][toX + left + wayOffsetX[wayTry] & 127] > 1)
+        toX += wayOffsetX[wayTry];
+    else if (cavernMarks[toZ + top & 127][left - wayOffsetX[wayTry] * 2 + toX & 127] > 1)
+        toX -= wayOffsetX[wayTry] * 2;
+    if (cavernMarks[toZ + top + wayOffsetZ[wayTry] & 127][toX + left & 127] > 1)
+        toZ += wayOffsetZ[wayTry];
+    else if (cavernMarks[top - wayOffsetZ[wayTry] * 2 + toZ & 127][toX + left & 127] > 1)
+        toZ -= wayOffsetZ[wayTry] * 2;
     while (!wayField[toZ][toX]) {
         changed = 0;
         for (j = startZ; j < 21 && j >= 0; j += down)

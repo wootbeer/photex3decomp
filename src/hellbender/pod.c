@@ -34,7 +34,7 @@ void mountPod(char *name)
 
 void unmountPod(char *name)
 {
-    int i, n;
+    int n, i;
 
     for (i = 0; i < podCount; i++)
         if (strcmp(pods[i].name, name) == 0)

@@ -89,14 +89,14 @@ int unusedColors[11][2] = {
 
 void translateMixTable(void)
 {
-    int i, j;
+    int i, j, k;
 
     for (i = 0; i < 256; i++)
         for (j = 0; j < 256; j++)
             mixedCopy[i * 256 + j] = paletteMap[mixedColors[paletteUnmap[i] * 256 + j]];
     memcpy(mixedColors, mixedCopy, 65536);
-    for (i = 0; i < 256; i++)
-        mixedColors[i * 256] = i;
+    for (k = 0; k < 256; k++)
+        mixedColors[k * 256] = k;
 }
 
 void translateLightTable(void)
@@ -597,7 +597,7 @@ void drawClippedPoint3D(int x, int y, int z)
 /* The part of the screen the world is seen in */
 void setWindowSize(int left, int top, int right, int bottom)
 {
-    int width, height, x, y;
+    int height, x, y, width;
 
     if (left < 0)
         left = 0;

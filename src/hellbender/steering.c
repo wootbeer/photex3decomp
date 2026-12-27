@@ -275,13 +275,16 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
 /* Do the player and an enemy fly in the same direction? */
 int fliesAsPlayer(BODY *b)
 {
+    int same;
     float turn, pitch;
 
     turn = angleDifference(prey.heading * (TURN / 65536), b->heading * (TURN / 65536));
     pitch = angleDifference(prey.pitch * (TURN / 65536), b->pitch * (TURN / 65536));
     if (fabs(turn) < PI / 6 && fabs(pitch) < PI / 6)
-        return 1;
-    return 0;
+        same = 1;
+    else
+        same = 0;
+    return same;
 }
 
 /* 1 if the player has the enemy in front of the guns, 2 if it is only before the player, -2 if it is behind */
@@ -780,10 +783,10 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 /* Turns and pushes an enemy to a place, as something that has weight. world is used before it has a value */
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
 {
+    VEC ahead;
     FVEC change, acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
     float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, high, low, y;
     int near2, how, height;
-    VEC ahead;
 
     step = fixToFloat(frameTime);
     power = 524288;
@@ -1468,7 +1471,7 @@ void tryBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
 /* "SG": stays near the place where it began */
 void logicGuard(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, mode, homeX, homeZ, changed, range;
+    int speed, turn, mode, homeX, homeZ, changed, range, meets;
     double d;
     VEC to;
     float z, x, strength;
@@ -1568,7 +1571,10 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
         aimAhead(e, t);
         shootSecondGun(e, t);
     }
-    if ((e->state == PURSUE || e->state == ATTACK || e->state == GUARD) * (e->preyDistance < 0x40000) * !changed) {
+    meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
+    meets *= e->preyDistance < 0x40000;
+    meets *= !changed;
+    if (meets) {
         damageEnemy(e, t, 0x10000, 1000, to);
         hitPreyNear(&to, 0x80000, 0x8000);
     }
@@ -1589,7 +1595,7 @@ int facesPlace(ENEMY *e, VEC *to);
 void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
-    int homeX, homeZ, range, speed, turn, mode, changed = 0;
+    int homeX, homeZ, range, speed, turn, mode, changed = 0, meets;
     float strength = 1, x, z;
     double d;
 
@@ -1700,7 +1706,10 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
         aimAhead(e, t);
         shootSecondGun(e, t);
     }
-    if ((e->state == PURSUE || e->state == ATTACK || e->state == GUARD) * (e->preyDistance < 0x40000) * !changed) {
+    meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
+    meets *= e->preyDistance < 0x40000;
+    meets *= !changed;
+    if (meets) {
         damageEnemy(e, t, 0x10000, 1000, to);
         hitPreyNear(&to, 0x80000, 0x8000);
     }
@@ -1759,8 +1768,12 @@ void logicBackAndRam(ENEMY *e, ENEMYTYPE *t)
         mode = TO;
         if (t->retreatDistance << 16 > e->preyDistance)
             e->state = RETREAT;
-        else if (e->at.y < heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius + 16)
-            e->state = RETREAT;
+        else {
+            int least = heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius + 16;
+
+            if (e->at.y < least)
+                e->state = RETREAT;
+        }
         break;
     case RETREAT:
         mode = AWAY;

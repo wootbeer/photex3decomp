@@ -90,7 +90,7 @@ void drawBlip3D(int x, int y, int z, int hollow)
 /* The pilot's name beside the blip, on the big radar */
 void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
 {
-    int right, up;
+    int up, right;
 
     if (bigRadar) {
         x -= ship.at.x;

@@ -43,7 +43,7 @@ void freeEnemyModels(void)
 
 int *loadEnemyModel(char *name)
 {
-    int i, found = -1;
+    int found = -1, i;
 
     for (i = 0; i < enemyModelCount; i++)
         if (strcmp(name, enemyModels[i].name) == 0) {
@@ -63,11 +63,12 @@ int *loadEnemyModel(char *name)
 
 void loadEnemyModels(void)
 {
-    int i;
+    int i, *model;
 
     for (i = 0; i < enemyTypeCount; i++) {
         enemyTypes[i].complexModel = loadEnemyModel(enemyTypes[i].complexName);
-        enemyTypes[i].simpleModel = loadEnemyModel(enemyTypes[i].simpleName);
+        model = loadEnemyModel(enemyTypes[i].simpleName);
+        enemyTypes[i].simpleModel = model;
     }
 }
 
@@ -259,12 +260,12 @@ void loadEnemy(char *name)
         if (j < 1)
             fatalError("Hose enemy crlf");
         enemyTypes[i].description[j - 1] = 0;
-        for (j = 0; j < strlen(names); j++)
-            if ((int)names[j] == ',')
+        for (j = 0; j < strlen(names); j++) {
+            if (names[j] == ',')
                 break;
+        }
         names[j] = 0;
-        j++;
-        strcpy(enemyTypes[i].simpleName, names + j);
+        strcpy(enemyTypes[i].simpleName, &names[j + 1]);
         strcpy(enemyTypes[i].complexName, names);
         enemyTypes[i].unused20 = 0;
     }
@@ -314,9 +315,12 @@ void loadEnemy(char *name)
     }
     fclose(f);
     computeEnemySizes();
-    for (i = 0; i < enemyCount; i++)
-        if (enemyTypes[enemies[i].type].complexModel[0] == 38)
-            enemies[i].health = fillPartHealth(enemies[i].partHealth, enemyTypes[enemies[i].type].complexModel);
+    for (i = 0; i < enemyCount; i++) {
+        ENEMY *e = &enemies[i];
+
+        if (enemyTypes[e->type].complexModel[0] == 38)
+            e->health = fillPartHealth(e->partHealth, enemyTypes[e->type].complexModel);
+    }
     for (i = 0; i < enemyCount; i++)
         resetEnemy(&enemies[i], i);
     for (i = 0; i < enemyTypeCount; i++) {
@@ -1353,7 +1357,7 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
         newLaser(&shot, t->fireStrength, t->fireVelocity, 1, t->weaponType);
 }
 
-void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
+void coreBoss(ENEMY *e, ENEMYTYPE *t)
 {
     float z;
     int turn;
@@ -1397,7 +1401,7 @@ void logicCoreBoss(ENEMY *e, ENEMYTYPE *t)
         e->showComplex = 0;
 }
 
-void logicCityBoss(ENEMY *e, ENEMYTYPE *t)
+void cityBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
     float x, y, z, d, time;
@@ -1707,7 +1711,7 @@ void logicVolcanoBoss(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void logicVolcano(ENEMY *e, ENEMYTYPE *t)
+void volcanoLogic(ENEMY *e, ENEMYTYPE *t)
 {
     int size, r, c, period, s, item, away;
     VEC at, to;
@@ -1850,7 +1854,7 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     logicStaticFiring(e, t);
 }
 
-void logicCanyonBoss(ENEMY *e, ENEMYTYPE *t)
+void canyonBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int y, climb, turn;
 
@@ -2186,10 +2190,10 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 12:
-        logicCoreBoss(e, t);
+        coreBoss(e, t);
         break;
     case 13:
-        logicCityBoss(e, t);
+        cityBoss(e, t);
         checkEnemyNear(e, t);
         break;
     case 14:
@@ -2242,7 +2246,7 @@ void updateEnemy(ENEMY *e)
         logicAlienBoss(e, t);
         break;
     case 28:
-        logicCanyonBoss(e, t);
+        canyonBoss(e, t);
         break;
     case 29:
         logicAttackRetreat(e, t);

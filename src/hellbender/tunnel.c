@@ -111,7 +111,8 @@ void killTunnel(void)
 /* Makes up a tunnel */
 void randomTunnel(void)
 {
-    int turn, texture, j, i, n, y, kind, k, x;
+    int turn, j, n, y, kind, k, x, i;
+    int texture;
 
     kind = 0;
     tunnelTextureCount = 8;
@@ -1769,6 +1770,7 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
             face.normalX = s->normal2[i].x;
             face.normalY = s->normal2[i].y;
             face.normalZ = s->normal2[i].z;
+            face.distance = s->distance2[i];
             face.v[0] = 100 + j;
             face.v[1] = 100 + i;
             face.v[2] = i;

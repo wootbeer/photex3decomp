@@ -491,7 +491,7 @@ void drawShipStatus(void)
             drawLabel("Distance to Objective", 8);
             break;
         case 3:
-            drawLabelLine(84, 96, 250, 43);
+            drawLabelLine(84, 96, 50, 43);
             if (!messagesShown)
                 drawLabel("Weapon Display", 9);
             else
