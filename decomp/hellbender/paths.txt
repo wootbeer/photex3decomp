@@ -1,11 +1,15 @@
 # Does each function that is not the same yet do the same as the program's? 397 of them, and what is known of each.
 #   whole  decomp/tools/meaning.py followed both codes on every path and found the same calls, constants, tests and stores
 #   tried  it could not (69 functions), but decomp/tools/trymeaning.py has gone every branch both ways with the same numbers in both codes and
-#          compared all that they store, call and hand over, to the end
-#   read   neither, some branches are open: there every instruction that differs was read by hand
-# 328 are whole, 58 more are tried, 11 read. No difference in behaviour is left that we know of, but this is no proof: trying shows
-# only what the numbers met (a "<" for a "<=" shows only if both sides are once equal; meaning.py and expressions.py compare those), and
-# what was read by hand was read by us. A mistake that all of this passes over is still possible in any of them.
+#          compared all that they store, call and hand over, to the end. Besides, all instructions were compared without registers, places on the
+#          stack and order: in 36 of these 58 nothing differs, in the other 22 what is left was read by hand and does the same
+#   read   some branches are open even so: every place that differs, and the open branches, were read by hand
+# 328 are whole, 58 tried, 11 read. No difference in behaviour is left that we know of, but this is no proof. Trying alone misses things:
+# of 79 errors put into right functions on purpose, 6 seconds each, it passed over 16, 4 of them in functions with no branch left open
+# (a "<" for a "<=", a rounding). It also does not count the cases of a switch as branches; of the 58, spawnEnemies, blowUpEnemy,
+# moveSquareAlone, receiveHit, processPacket, fillPolygon, CPicture::load, drawSectionWalls, loadNav, drawNaviComp, steerEnemy and
+# attackRetreat have one, and there the cases rest on the comparison of the instructions. What neither would show is a wrong variable
+# in the right kind of instruction where no try came with telling numbers.
 #
 # Not a difference, though it shows in tries: what stands on the stack before anything is put there, which is another thing in ours wherever two
 # variables have each other's places; the last digits of floating point numbers.

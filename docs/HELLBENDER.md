@@ -75,10 +75,11 @@ All are corrected; no other difference in meaning is known now.
 memory and compares what they leave there, what they call and with what. No code of the program is run by the machine. Where no
 numbers lead behind a question, `-f` gives the same question of the run the other answer in both codes, or the same number to a `switch`, and
 goes on. Of the 397 functions that are not the same, meaning.py followed 328 whole; of the other 69 all but 11 were tried on every branch;
-in those 11 what differs was read by hand. No difference in behaviour is known now. `paths.txt` has the state of each. That is no proof:
-of 80 errors put into right functions on purpose it noticed 64; most of the other 16 change nothing, but 6 were real, 4 of them a
-"<" for a "<=" (`meaning.py` compares those). In 478 functions with the same code turned questions gave no false alarm, the numbers alone 2,
-from a code address left on the stack.
+in those 11 what differs was read by hand. As a second check the instructions of the 58 were compared without registers and order. No
+difference in behaviour is known now. `paths.txt` has the state of each. That is no proof: of 79 errors put into right functions on
+purpose, 6 seconds each, trying alone noticed 63. Nearly all of the 16 it passed over were real changes (a packet's length in one case of a
+`switch`, a turned question, a "<" for a "<="), 12 of them in functions where it had not yet come behind every branch. In 547 functions with
+the same code turned questions gave no false alarm, the numbers alone 2, from code addresses left on the stack.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
@@ -238,6 +239,7 @@ are the game's contents: the spoken phrases, the small font and the cockpit's we
 doesn't have: three small ones for the light of a corner in ground.c, `clamp` in steering.c and `drawBlip3D` in navtarg.c were put in place
 everywhere, but as they were not `static`, a copy stayed behind. They are `static` now. The other way round, the program has a `lampTexture`
 of its own that nothing calls (48bd10), so it is no `__inline` function. (That `drawBlip3D` was there at all is a guess.)
+(It had been 176 before `lineHitsEnemy` became 16 bytes shorter, `lineHitsPlane` and `subModel` 16 longer, by new wordings and another number.)
 What is left are the functions that are not the same: 48 bytes too few `drawShipStatus`; 32 too few `CGatherDialog::OnTimer`
 `findCavernWay`; 16 too few `CTRIApp::showFrame` `CTRIApp::askOptions` `lineHitsEnemy` `wallBetween` `processPlayerShip` `drawFace3D`
 `followOnSlopes` `courseDistance` `findWay` `markGoal` `sendPosition` `logicBackAndRam` `wayPastBox` `isInPart` `hitObstacle`
