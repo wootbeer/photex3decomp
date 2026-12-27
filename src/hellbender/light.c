@@ -546,7 +546,7 @@ void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
 }
 
 /* Is a texture that of a lamp? 1 if it is on, 2 if it is off */
-__inline int lampTexture(int texture)
+int lampTexture(int texture)
 {
     int i;
 

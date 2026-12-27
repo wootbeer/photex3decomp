@@ -711,7 +711,8 @@ void pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power)
     e->twist = vectorToInt(&twist);
 }
 
-float clamp(float a, float most)
+/* Not more than this, in either direction */
+static float clamp(float a, float most)
 {
     if (a > most)
         return most;
