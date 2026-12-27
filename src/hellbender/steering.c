@@ -647,7 +647,7 @@ void logicLead(ENEMY *e, ENEMYTYPE *t)
         enemyShootsInTime(e, t, range);
     if (t->secondWeapon && range / 65536 < t->secondWeaponDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 
@@ -673,7 +673,7 @@ void logicTail(ENEMY *e, ENEMYTYPE *t)
         enemyShootsInTime(e, t, range);
     if (t->secondWeapon && range / 65536 < t->secondWeaponDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 
@@ -1230,7 +1230,7 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
     steerEnemy(e, t, speed, turn, strength, &to, mode);
     if (e->state == ATTACK && t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 
@@ -1364,7 +1364,7 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
     }
     if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 
@@ -1455,7 +1455,7 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
     }
     if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 
@@ -1567,7 +1567,7 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
         enemyShootsInTime(e, t, 0);
     if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
     meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
     meets *= e->preyDistance < 0x40000;
@@ -1702,7 +1702,7 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
         enemyShootsInTime(e, t, 0);
     if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
     meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
     meets *= e->preyDistance < 0x40000;
@@ -1802,7 +1802,7 @@ void logicBackAndRam(ENEMY *e, ENEMYTYPE *t)
         enemyShootsInTime(e, t, 0);
     if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
     if (ram && e->last != e->health) {
         VEC at;
@@ -1893,7 +1893,7 @@ void logicKamikaze(ENEMY *e, ENEMYTYPE *t)
     }
     if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 
@@ -2125,7 +2125,7 @@ void shootWhenSeen(ENEMY *e, ENEMYTYPE *t)
             enemyShootsInTime(e, t, 0);
         if (t->secondWeaponDistance << 16 > e->preyDistance) {
             aimAhead(e, t);
-            shootSecondGun(e, t);
+            fireSecondaryWeapon(e, t);
         }
     }
 }
@@ -2335,7 +2335,7 @@ void logicFloorHunt(ENEMY *e, ENEMYTYPE *t)
         enemyShootsInTime(e, t, 0);
     if (t->secondWeaponDistance << 16 > e->preyDistance) {
         aimAhead(e, t);
-        shootSecondGun(e, t);
+        fireSecondaryWeapon(e, t);
     }
 }
 

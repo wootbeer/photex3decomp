@@ -286,7 +286,7 @@ void fillSky(void)
 }
 
 /* A sky of one colour, and the ground under it, a box around the camera without a lid */
-void drawPlainSky(void)
+void drawColorSky(void)
 {
     FACE face;
     CAMERA camera;
@@ -417,7 +417,7 @@ void drawPlainSky(void)
 }
 
 /* The stars */
-void drawStars(void)
+void drawSkyStars(void)
 {
     VEC *p;
     int vz;
@@ -460,7 +460,7 @@ void drawSpace(void)
         return;
     }
     p = stars;
-    drawStars();
+    drawSkyStars();
     relockFrame();
     viewX = 0;
     viewY = 0;
@@ -601,7 +601,7 @@ void drawCloudsBelow(void)
         face.v[3] = 3;
         setTex((int *)&skyTexture);
         setTextureDetail(65535);
-        drawCloudFace(&face);
+        displayCloudPolygon(&face);
     } else {
         clearWindow(-1);
         drawSkySquares();
@@ -694,13 +694,13 @@ void drawSkyBehind(void)
             if (skyTextureFlag)
                 drawSkyTexture();
             else
-                drawPlainSky();
+                drawColorSky();
         } else if (skyHeight + cloudThickness < eyeY)
             drawCloudsBelow();
         else
             clearWindow(-1);
     } else if (skyKind == STARS)
-        drawStars();
+        drawSkyStars();
     else
         drawSpace();
 }

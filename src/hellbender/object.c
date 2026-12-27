@@ -93,7 +93,7 @@ void clearObjects(void)
 }
 
 /* 0: outside the picture, 1: in it, 2: too far away, or behind the ground */
-int inSight(int x, int y, int z, int size)
+int isObjectVisible(int x, int y, int z, int size)
 {
     int at[4], dx, dz;
     VEC v;
@@ -141,7 +141,7 @@ int addObjectToWorld(VEC *at, int model, int size)
     OBJECT *o;
     int seen;
 
-    seen = inSight(at[0].x, at[0].y, at[0].z, size);
+    seen = isObjectVisible(at[0].x, at[0].y, at[0].z, size);
     if (seen == 1) {
         o = &objects[objectCount];
         o->at.x = at[0].x;
@@ -172,7 +172,7 @@ int addObjectWithBox(VEC *at, int model, int size, VEC *box)
     OBJECT *o;
     int seen;
 
-    seen = inSight(at[0].x, at[0].y, at[0].z, size);
+    seen = isObjectVisible(at[0].x, at[0].y, at[0].z, size);
     if (seen == 1) {
         o = &objects[objectCount];
         o->at.x = at[0].x;
@@ -205,9 +205,9 @@ int addDrawing(void (*draw)(), int argument, VEC *at, int size)
 
     if (size < 0) {
         size = -size;
-        seen = inSight(at->x, at->y, at->z, 256);
+        seen = isObjectVisible(at->x, at->y, at->z, 256);
     } else
-        seen = inSight(at->x, at->y, at->z, size);
+        seen = isObjectVisible(at->x, at->y, at->z, size);
     if (seen == 1) {
         o = &objects[objectCount];
         o->at.x = at->x;
@@ -235,7 +235,7 @@ int addDrawingWithBox(void (*draw)(), int argument, VEC *at, int size, VEC *box)
     OBJECT *o;
     int seen;
 
-    seen = inSight(at->x, at->y, at->z, size);
+    seen = isObjectVisible(at->x, at->y, at->z, size);
     if (seen == 1) {
         o = &objects[objectCount];
         o->at.x = at->x;
@@ -528,7 +528,7 @@ void addShadow(VEC *at, int size, int model)
             p.x -= fixMul(viewA, d);
             p.y -= fixMul(viewB, d);
             p.z -= fixMul(viewC, d);
-            if (inSight(p.x, p.y, p.z, size) == 1) {
+            if (isObjectVisible(p.x, p.y, p.z, size) == 1) {
                 o = &objects[objectCount];
                 o->at.x = p.x;
                 o->at.y = p.y;

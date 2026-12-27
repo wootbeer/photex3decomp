@@ -53,7 +53,7 @@ int isSuperWeaponLevel(void)
     return goals[currentGoal].kind == 14;
 }
 
-void drawSoundWave(void)
+void drawScope(void)
 {
     int m, n, y, last, at, step;
 
@@ -95,7 +95,7 @@ void showFloat(int n)
 }
 
 /* What the makers of the game wanted to see */
-void drawDebugInfo(int n)
+void debugInfo(int n)
 {
     char s[80];
 
@@ -241,9 +241,9 @@ void drawFrameOfLevel(void)
     drawInstruments();
     emptyStatus();
     drawTimedMessage();
-    drawDebugInfo(frameTime);
+    debugInfo(frameTime);
     if (showSoundFlag) {
-        drawSoundWave();
+        drawScope();
         emptySoundWave(0);      /* a guess: any statement more here, and playLevel calls this function, as in the program */
     }
     if (showFrameRate)
@@ -394,13 +394,13 @@ int playLevel(char *name)
         processDemo();
         if (attractMode && !demoPlaying)
             break;
-        if (attractMode && demoPlaying && keyWaiting()) {
+        if (attractMode && demoPlaying && keyPressed()) {
             keys[1] = 1;
             break;
         }
         readCheatKeys();
         readJoystickButtons();
-        processQuakes();
+        processEarthQuake();
         if (shipFlies == 1)
             checkCrushed(&ship);
         setCamera();
@@ -966,7 +966,7 @@ again:
             goto again;
         }
         playEndingFilms();
-        checkHighScore();
+        updateHighScoreList();
         if (newHighScore)
             getWordsOfWisdom();
         newHighScore = 0;
@@ -1039,7 +1039,7 @@ void restoreGame(void)
 
     netGame = 0;
     stopMusic();
-    loadColorMap("vga.act");
+    loadQuickColorMap("vga.act");
     n = selectSaveGameSlot("Select Restore Game", 0, saveSlot);
     if (n != -1) {
         sprintf(s, "data\\save%d.dat", n);
@@ -1206,7 +1206,7 @@ void saveHighScoreList(void)
 }
 
 /* Is this one of the best five? */
-void checkHighScore(void)
+void updateHighScoreList(void)
 {
     int i, rank, score;
 
@@ -1261,7 +1261,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
             *s = 0;
             break;
         }
-        if (keyWaiting())
+        if (keyPressed())
             c = (char)getKey();
         else
             c = 0;

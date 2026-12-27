@@ -114,7 +114,7 @@ void drawCourse(COURSE *c)
     CAMERA at;
     VEC zero;
     LINES line;
-    COLOR color;
+    COLOR command;
     int i;
 
     if (c->count < 2)
@@ -122,8 +122,8 @@ void drawCourse(COURSE *c)
     line.count = 2;
     line.v[0] = 0;
     line.v[1] = 1;
-    color.color = 1;
-    setColor((int *)&color);
+    command.color = 1;
+    color((int *)&command);
     zero.x = zero.y = zero.z = 0;
     for (i = 1; i < c->count; i++) {
         at.at.x = c->points[i - 1].x;
@@ -160,15 +160,15 @@ void drawCurve(COURSE *c, ENEMY *e)
     float a, b, g, d, t, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0;
     CAMERA at;
     LINES line;
-    COLOR color;
+    COLOR command;
 
     if (c->count < 3)
         return;
     line.count = 2;
     line.v[0] = 0;
     line.v[1] = 1;
-    color.color = 1;
-    setColor((int *)&color);
+    command.color = 1;
+    color((int *)&command);
     p = pointAhead(e, c, -1);
     last = p;
     p0 = pointAhead(e, c, -1);

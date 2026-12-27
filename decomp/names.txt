@@ -1810,8 +1810,8 @@ hellbender 403780 executeFaces (likely): "Cannot unlock execute buffer", "Cannot
 hellbender 4039f0 loadDirect3DTexture (likely): "Texture load failed: ..." (string and callers only, code not read)
 hellbender 404660 copyToBackBuffer (likely): "Could not lock back buffer" (string and callers only, code not read)
 hellbender 40dd40 describeEnemyLogic (sure): "Logic : %d,  X: %x,  Y: %x,  Z: %x" (string and callers only, code not read)
-hellbender 40f970 readQuakes (likely): file of data read by loadLevel; its partner 410260 writes "Ground Quake Count" (string and callers only, code not read)
-hellbender 410260 writeQuakes (likely): "-------- Ground Quake Count -------" (string and callers only, code not read)
+hellbender 40f970 loadEarthQuake (likely): file of data read by loadLevel; its partner 410260 writes "Ground Quake Count"; the name is Fury3's, whose table of jumps fits it (x35)
+hellbender 410260 saveEarthQuake (likely): "-------- Ground Quake Count -------", the partner of loadEarthQuake; fourth in the file, as in Fury3
 hellbender 412750 findGroundTexture (likely): "Too many flippin textures 1" (string and callers only, code not read)
 hellbender 412c30 loadGround (likely): as tv 3b7c0: "Bad ground filename!"; matched by string only, size 2368 (tv 608)
 hellbender 413570 initGround (guess): empty, behind loadGround; nothing calls it
@@ -1841,7 +1841,7 @@ hellbender 439120 decodeProductId (sure): as in Fury3: takes owner, company and 
 hellbender 439eb0 loadWinG (likely): "WING32.DLL", "WinGBitBlt" (string and callers only, code not read)
 hellbender 43a900 startDisplayDib (likely): "Unable to start DisplayDIB Mode!" (string and callers only, code not read)
 hellbender 43b220 drawTitleScreen (likely): "Low on memory..." (string and callers only, code not read)
-hellbender 43b350 playMenuMusic (sure): "sex.mod" (string and callers only, code not read)
+hellbender 43b350 loadMenuMusic (sure): "sex.mod" (string and callers only, code not read)
 hellbender 43c1c0 dumpTriangles (sure): "tridump.dbg" (string and callers only, code not read)
 hellbender 43d0a0 readRegistryProductId (sure): "ProductID" (string and callers only, code not read)
 hellbender 4468b0 listPlayers (sure): "%d. %s (host)\t%s" (string and callers only, code not read)
@@ -1932,8 +1932,8 @@ hellbender 49d290 runLightning (likely): lghtng.wav, thun-c.wav; .LVL's Weather 
 hellbender 49d7d0 readCourse (sure): "Unable to load course file." (string and callers only, code not read)
 hellbender 49d900 writeCourse (sure): "Unable to save course to disk." (string and callers only, code not read)
 hellbender 49e070 findDisplayModeCall (sure): "ChangeDisplaySettingsA" (string and callers only, code not read)
-hellbender 49f4b0 openVideo (sure): "open avivideo" (string and callers only, code not read)
-hellbender 49f4d0 closeVideo (sure): "close avivideo" (string and callers only, code not read)
+hellbender 49f4b0 initAVI (sure): "open avivideo"; the name is Fury3's, whose table of jumps fits it (jumps 79%)
+hellbender 49f4d0 killAVI (sure): "close avivideo"; the name is Fury3's, whose table of jumps fits it (jumps 81%)
 hellbender 49f4f0 moveMovie (likely): "where mov source" (string and callers only, code not read)
 hellbender 4a9850 DirectPlayEnumerate (likely): dpwsock.dll, "WinSock TCP Connection" (string and callers only, code not read)
 hellbender 4a9988 findModemService (likely): dpserial.dll (string and callers only, code not read)
@@ -1997,15 +1997,15 @@ hellbender 40ed70 resetCheats (sure): all cheats off, and the cheat codes made r
 hellbender 40edf0 uncodeCheats (sure): only the second part of resetCheats; nothing calls it
 hellbender 40ee30 clipRight (likely): as fury3 43c780, with changes
 hellbender 40ef80 clipLeft (likely): as fury3 43c8f0, with changes
-hellbender 40f0d0 clipBottom (sure): our source after fury3 43ca60 compiles to this code
-hellbender 40f220 clipTop (likely): as fury3 43cbd0, with changes
-hellbender 40f370 clipFaceRight (sure): our source after fury3 43cd40 compiles to this code
-hellbender 40f460 clipFaceLeft (sure): our source after fury3 43cea0 compiles to this code
-hellbender 40f560 clipFaceBottom (sure): our source after fury3 43d000 compiles to this code
-hellbender 40f650 clipFaceTop (sure): our source after fury3 43d160 compiles to this code
+hellbender 40f0d0 topClip (sure): our source after fury3 43ca60 compiles to this code; the name is Fury3's, whose table of jumps fits it (x1037)
+hellbender 40f220 botClip (likely): as fury3 43cbd0, with changes; the name is Fury3's, whose table of jumps fits it (x132)
+hellbender 40f370 rightClipEdge (sure): our source after fury3 43cd40 compiles to this code; the name is Fury3's, whose table of jumps fits it (x416)
+hellbender 40f460 leftClipEdge (sure): our source after fury3 43cea0 compiles to this code; the name is Fury3's, whose table of jumps fits it (x75)
+hellbender 40f560 topClipEdge (sure): our source after fury3 43d000 compiles to this code; named as its three partners, though its own place in Fury3's table of jumps does not fit
+hellbender 40f650 botClipEdge (sure): our source after fury3 43d160 compiles to this code; the name is Fury3's, whose table of jumps fits it (x119)
 hellbender 40f750 clampCorners (sure): our source after fury3 43d2c0 compiles to this code
-hellbender 40f8e0 drawClippedFace (sure): our source after fury3 43d5b0 compiles to this code
-hellbender 40f900 initQuakes (sure): our source after fury3 42a060 compiles to this code
+hellbender 40f8e0 displayClippedPoly (sure): our source after fury3 43d5b0 compiles to this code; the name is Fury3's, whose table of jumps fits it (x397)
+hellbender 40f900 initEarthQuake (sure): called once at the start, all quakes off; Fury3 has initEarthQuake, killEarthQuake, loadEarthQuake, saveEarthQuake and processEarthQuake in this order, empty (table of jumps 90%), and all five of ours stand in the same order
 hellbender 4107a0 hitBoxQuake (sure): starts the box quake whose switch or box was hit
 hellbender 4108a0 hitGroundQuake (sure): starts the ground quake whose square was hit
 hellbender 410ab0 startGroundQuake (sure): sets the quake's state and plays its sound
@@ -2023,7 +2023,7 @@ hellbender 411530 moveSquareAlone (sure): moves one square without its neighbour
 hellbender 411b70 emptyQuake (sure): empty function among the quakes
 hellbender 411b80 moveSquare (sure): moves the ground's square or the cavern's floor or ceiling, and what stands on it
 hellbender 4121d0 processGroundQuake (sure): one frame of a ground quake; next to processBoxQuake, which has its name from its message
-hellbender 4122a0 processQuakes (sure): one frame of all quakes
+hellbender 4122a0 processEarthQuake (sure): called in every frame, moves all quakes in use; Fury3's of that name is empty and called at the same places
 hellbender 412310 findGroundQuake (sure): which ground quake has this square
 hellbender 4123f0 findBoxQuake (sure): which box quake has this square
 hellbender 412490 loadSwitchTextures (sure): textures of the switches of box quakes
@@ -2069,7 +2069,7 @@ hellbender 41f2f0 playSFXRepeat (sure): our source after fury3 434440 compiles t
 hellbender 41f3f0 startAmbientSounds (likely): starts the sounds the level plays all the time
 hellbender 41f570 showTextFile (sure): our source after fury3 446be0 compiles to this code
 hellbender 41f8a0 emptyTool (sure): our source after fury3 446de0 compiles to this code
-hellbender 41fd70 freeCockpitModels (likely): as fury3 42dbd0, with changes
+hellbender 41fd70 closeModelsCockpit (likely): as fury3 42dbd0, with changes; the name is Fury3's, whose table of jumps fits it (jumps 86%)
 hellbender 41fde0 moveStick (likely): the stick in the cockpit's picture, by the turn
 hellbender 420ba0 redrawCockpitTexts (likely): the cockpit's texts are drawn again: two counts to 8 and 9
 hellbender 424ec0 chaseDecoy (likely): prey becomes the first enemy of kind 50 with a mark in its type: the enemies go after it in place of the player
@@ -2157,10 +2157,10 @@ hellbender 437230 hitPlayers (likely): flyShip calls it with the ship and a powe
 hellbender 437270 setFaceNormal (likely): as fury3 42a550, with changes
 hellbender 4373e0 setFaceNormalUV (likely): as fury3 42a750, with changes
 hellbender 437550 loadKeyframes (sure): as Fury3's: the model's keyframes; it was wrongly blendKeyframes
-hellbender 437710 drawKeyframes (likely): as fury3 42a960, with changes
+hellbender 437710 keyFrame (likely): as fury3 42a960, with changes; the name is Fury3's, whose table of jumps fits it (x302)
 hellbender 437b20 addEdge (likely): as fury3 424280, with changes
 hellbender 437d90 findEdge (likely): as fury3 4244f0, with changes
-hellbender 437dd0 invertDepths (sure): our source after fury3 43d560 compiles to this code
+hellbender 437dd0 computeZbuffer (sure): our source after fury3 43d560 compiles to this code; the name is Fury3's, whose table of jumps fits it (jumps 94%)
 hellbender 437e10 divideByNearest (likely): divides by the nearest depth
 hellbender 437ec0 divideByDepth (likely): as fury3 43d490, with changes
 hellbender 437f40 turnLights (likely): turns the light's direction into a model's
@@ -2177,8 +2177,8 @@ hellbender 44f930 setSkyFog (sure): fog of a square's four corners in the sky
 hellbender 44fb10 drawSkySquares (sure): clouds as 9 x 9 large squares, for Direct3D and where no texture page is used
 hellbender 44fd70 drawSkyTexture (likely): as fury3 41c220, with changes
 hellbender 450110 fillSky (sure): our source after fury3 41c3d0 compiles to this code
-hellbender 450120 drawPlainSky (likely): as fury3 41c3e0, with changes
-hellbender 450500 drawStars (likely): as fury3 41c840, with changes
+hellbender 450120 drawColorSky (likely): as fury3 41c3e0, with changes; the name is Fury3's, whose table of jumps fits it
+hellbender 450500 drawSkyStars (likely): as fury3 41c840, with changes; the name is Fury3's, whose table of jumps fits it (x230)
 hellbender 4506e0 drawSpace (likely): sky "space.vox": stars above and below
 hellbender 451180 drawSkyBehind (sure): drawGround calls it first: clouds, stars or space
 hellbender 451210 drawFrame (sure): our source after fury3 41d760 compiles to this code
@@ -2191,7 +2191,7 @@ hellbender 452550 compareDistances (sure): for qsort: which sound is nearer
 hellbender 452580 placeSounds (sure): volume for left, right and behind by place, and which sounds are played
 hellbender 452e60 mixMono (likely): as fury3 42be90, with changes
 hellbender 4532e0 mixStereo (likely): as fury3 42c430, with changes
-hellbender 4537f0 mixSurround (likely): as fury3 42caa0, with changes
+hellbender 4537f0 mixProLogic (likely): as fury3 42caa0, with changes; the name is Fury3's, whose table of jumps fits it (jumps 85%)
 hellbender 453d40 mixSound (sure): our source after fury3 42d180 compiles to this code
 hellbender 453d90 stopGameSounds (sure): its code
 hellbender 453db0 stopSong (sure): its code
@@ -2234,7 +2234,7 @@ hellbender 458500 drawDepthFaceUV (sure): our source after fury3 41f8f0 compiles
 hellbender 458710 drawDepthPerspectiveFaceUV (likely): as its neighbours, u and v from the corners
 hellbender 458910 drawDepthPerspectiveFace (sure): our source after fury3 41fa40 compiles to this code
 hellbender 458a00 drawDepthFlatFace (sure): our source after fury3 41fbb0 compiles to this code
-hellbender 458b50 drawDepthFace (sure): our source after fury3 41fc60 compiles to this code
+hellbender 458b50 displayZbufferFace (sure): our source after fury3 41fc60 compiles to this code; the name is Fury3's, whose table of jumps fits it (x247)
 hellbender 458c40 oldFace (sure): command of a model that is not used any more
 hellbender 458c80 oldPairs (sure): command of a model that is not used any more
 hellbender 458cc0 drawSkyFace (sure): our source after fury3 41fd10 compiles to this code
@@ -2254,7 +2254,7 @@ hellbender 45afe0 missionBriefing (likely): as fury3 448730, with changes
 hellbender 45b5e0 editLineAnimated (sure): our source after fury3 448e30 compiles to this code
 hellbender 45b6e0 drawLoginShip (likely): as fury3 448f80, with changes
 hellbender 45b9f0 playLevelMovie (sure): our source after fury3 4493a0 compiles to this code
-hellbender 45bf80 freeNotebookStick (sure): our source after fury3 414c60 compiles to this code
+hellbender 45bf80 killStick (sure): our source after fury3 414c60 compiles to this code; the name is Fury3's, whose table of jumps fits it (x559)
 hellbender 45c0d0 readJoystickBits (sure): our source after fury3 414e80 compiles to this code
 hellbender 45c790 grabPicture (sure): copies a rectangle of the screen to memory
 hellbender 45c7e0 mountPodList (sure): opens the pods pod.ini names, or the two of its own, and makes the folder data
@@ -2272,10 +2272,10 @@ hellbender 462600 drawMouthBarrier (sure): our source after fury3 43b1a0 compile
 hellbender 4632f0 matrixMult (likely): as fury3 42e250, with changes
 hellbender 4634e0 freeShipModel (sure): our source after fury3 42e460 compiles to this code
 hellbender 463580 matrixToAngle (sure): our source after fury3 42e530 compiles to this code
-hellbender 464850 explodeShip (sure): our source after fury3 42fb20 compiles to this code
+hellbender 464850 blowUpShip (sure): our source after fury3 42fb20 compiles to this code; the name is Fury3's, whose table of jumps fits it (jumps 66%)
 hellbender 4651c0 drawShip (sure): our source after fury3 430570 compiles to this code
 hellbender 465650 shipHitBy (sure): our source after fury3 4309f0 compiles to this code
-hellbender 4656e0 turnShip (sure): our source after fury3 430aa0 compiles to this code
+hellbender 4656e0 rotateShip (sure): our source after fury3 430aa0 compiles to this code; the name is Fury3's, whose table of jumps fits it (jumps 64%)
 hellbender 465770 setShipTurn (sure): our source after fury3 430b50 compiles to this code
 hellbender 465790 drawShipShadow (sure): our source after fury3 430b80 compiles to this code
 hellbender 4657c0 drawShipNow (sure): jumps to drawShip; address given to addDrawing
@@ -2293,8 +2293,8 @@ hellbender 46e460 setPartHealth (sure): health of a part of a text model
 hellbender 46e4a0 fillPartHealth (sure): health of all parts
 hellbender 46e4f0 hitParts (sure): a shot at the parts of a text model
 hellbender 46eda0 loadTextModelTextures (sure): its code
-hellbender 46f2a0 setPressedKey (sure): our source after fury3 446eb0 compiles to this code
-hellbender 46f2f0 setScanCode (sure): our source after fury3 446ec0 compiles to this code
+hellbender 46f2a0 bufferKey (sure): our source after fury3 446eb0 compiles to this code; the name is Fury3's, whose table of jumps fits it (x243)
+hellbender 46f2f0 bufferScan (sure): our source after fury3 446ec0 compiles to this code; the name is Fury3's, whose table of jumps fits it (x667)
 hellbender 46f920 waitCursor (sure): our source after fury3 409bc0 compiles to this code
 hellbender 46f9c0 toggleFullScreenMode (likely): as fury3 40a840, with changes
 hellbender 46fad0 setVideoMode (sure): our source after fury3 40bc00 compiles to this code
@@ -2316,19 +2316,19 @@ hellbender 473d10 initModel (sure): our source after fury3 408140 compiles to th
 hellbender 473d20 killModel (sure): our source after fury3 408150 compiles to this code
 hellbender 4744d0 loadTexturesOfModel (sure): its code
 hellbender 474580 loadModelTextures (sure): loadTexturesOfModel for a number
-hellbender 4746a0 drawBlip (likely): as fury3 427800, with changes
+hellbender 4746a0 drawMapBlip (likely): as fury3 427800, with changes; the name is Fury3's, whose table of jumps fits it (jumps 64%)
 hellbender 474830 drawRadarName (sure): the target's name at the radar
 hellbender 474a50 killMap (sure): our source after fury3 428c20 compiles to this code
 hellbender 474a70 setRadarPlace (sure): place of the radar in the picture
 hellbender 474af0 setBigRadarPlace (sure): place of the large radar
 hellbender 474b30 drawInstruments (sure): radar, compass and target: 474f00 and 475100 in it
 hellbender 474d30 drawBigBlip (sure): a point in the large radar
-hellbender 474f00 drawRadarBlip (likely): as fury3 428e90, with changes
-hellbender 475100 drawRadar (likely): as fury3 428db0, with changes
+hellbender 474f00 drawMapDot (likely): as fury3 428e90, with changes; the name is Fury3's, whose table of jumps fits it (jumps 73%)
+hellbender 475100 displayMap (likely): as fury3 428db0, with changes; the name is Fury3's, whose table of jumps fits it (x325)
 hellbender 475440 setMapPlace (sure): place of the map in the picture
 hellbender 4754b0 drawGroundMap (sure): the ground's colours in the map
 hellbender 4759b0 drawMapGoals (sure): the goals in the map
-hellbender 475a00 drawMapBlip (sure): a point in the map
+hellbender 475a00 drawGoalBlip (sure): draws the blip of a goal on the map
 hellbender 475b20 cavernSquareKind (sure): wall, floor or hole of a cavern square
 hellbender 475c60 exploreCavern (sure): from the ship's square on: which squares of a cavern belong together
 hellbender 475d70 lookIntoCaverns (sure): marks what can be seen through the holes
@@ -2344,12 +2344,12 @@ hellbender 479bf0 tunnelShotLight (likely): as fury3 417d50, with changes
 hellbender 479c60 allShotLight (likely): as fury3 417dd0, with changes
 hellbender 47b1d0 fireSpread (likely): as fury3 4188c0, with changes
 hellbender 47b620 isMissileTarget (likely): as fury3 418fa0, with changes
-hellbender 47b660 nextMissileTarget (likely): as fury3 418fe0, with changes
+hellbender 47b660 findMissileTarget (likely): as fury3 418fe0, with changes; the name is Fury3's, whose table of jumps fits it (x154)
 hellbender 47bda0 markPlayer (sure): mark at another player
 hellbender 47c2d0 markEnemy (sure): mark at an enemy
 hellbender 47cd70 fireMissile (likely): as fury3 419090, with changes
-hellbender 47d490 fireAnnihilation (likely): as fury3 4191d0, with changes
-hellbender 47e620 moveBombs (likely): as fury3 419d70, with changes
+hellbender 47d490 fireSmartBomb (likely): as fury3 4191d0, with changes; the name is Fury3's, whose table of jumps fits it (x208)
+hellbender 47e620 processFireBall (likely): as fury3 419d70, with changes; the name is Fury3's, whose table of jumps fits it (x52)
 hellbender 47ea10 bounceFlyingPart (likely): as fury3 41a180, with changes
 hellbender 47ed50 processFlyingPart (likely): as fury3 41a550, with changes
 hellbender 47ef30 drawSmokePuff (likely): as fury3 41a790, with changes
@@ -2362,7 +2362,7 @@ hellbender 47fa90 setCockpitView (sure): our source after fury3 414eb0 compiles 
 hellbender 47fad0 setOutsideView (sure): our source after fury3 414f00 compiles to this code
 hellbender 47fef0 setViewZoom (likely): zoom by cockpit and view, then the window's size
 hellbender 480b40 isSuperWeaponLevel (likely): one certain level number; the super weapon is lost everywhere else
-hellbender 480b60 drawSoundWave (likely): as fury3 424730, with changes
+hellbender 480b60 drawScope (likely): as fury3 424730, with changes; the name is Fury3's, whose table of jumps fits it (jumps 52%)
 hellbender 480cb0 showFloat (likely): as fury3 4248b0, with changes
 hellbender 480f90 drawMessage (likely): as fury3 424c00, with changes
 hellbender 481170 initViewMode (likely): as fury3 424df0, with changes
@@ -2398,7 +2398,7 @@ hellbender 4862a0 saveFogTable (sure): our source after fury3 444cb0 compiles to
 hellbender 4862f0 createLightTable (likely): as fury3 444d10, with changes
 hellbender 486700 saveLightTable (sure): our source after fury3 444fa0 compiles to this code
 hellbender 486750 setScreenSize (sure): our source after fury3 445000 compiles to this code
-hellbender 4867b0 buildColorMap (likely): as fury3 445070, with changes
+hellbender 4867b0 createQuickColorMap (likely): as fury3 445070, with changes; the name is Fury3's, whose table of jumps fits it (jumps 71%)
 hellbender 486bb0 setGameMode (likely): as fury3 445310, with changes
 hellbender 486d60 resizeWindow (likely): as fury3 445330, with changes
 hellbender 486e20 drawSizedDot (sure): its message "draw320x200SizeDot"; a dot larger on larger screens
@@ -2891,11 +2891,11 @@ hellbender 76f144 cornersToClip (likely): used in the same places as fury3 4bc08
 hellbender 76f148 clippedCornerCount (likely): used in the same places as fury3 4bbc74
 hellbender 76f150 faceToClip (likely): used in the same places as fury3 4bc090
 hellbender 76fa50 faceClippedRight (likely): used in the same places as fury3 4bd0c0
-hellbender 76fed4 bottomCorners (likely): used in the same places as fury3 4bc8a4
+hellbender 76fed4 topCorners (likely): used in the same places as fury3 4bc8a4
 hellbender 76fee0 faceClippedLeft (likely): used in the same places as fury3 4bc4a0
 hellbender 770360 clippedFace (likely): used in the same places as fury3 4bbc80
 hellbender 7707e0 rightCorners (likely): used in the same places as fury3 4bd0b0
-hellbender 7707f0 faceClippedBottom (likely): used in the same places as fury3 4bc8b0
+hellbender 7707f0 faceClippedTop (likely): used in the same places as fury3 4bc8b0
 hellbender 770c70 leftCorners (likely): used in the same places as fury3 4bc8a0
 hellbender 770c80 cheatPossible (likely): used in the same places as fury3 4bd4c0
 hellbender 781070 liveEnemies (likely): used in the same places as fury3 5147a0
@@ -3516,7 +3516,7 @@ hellbender 478f00 addBeacon (likely): a trail between two places in the list the
 hellbender 479040 drawBeacon (likely): draws one, three faces with puff4.raw
 hellbender 4795f0 addMine (sure): puts a mine at a place
 hellbender 479b60 isNear (sure): whether a place is within a mine's distance
-hellbender 479ca0 nextWeapon (sure): the next weapon with ammunition
+hellbender 479ca0 findPlayerWeapon (sure): the next weapon with ammunition; the name is Fury3's, whose table of jumps fits it (x363)
 hellbender 479ce0 fireStraight (sure): the guns shoot straight ahead, as in Fury3
 hellbender 47a2d0 netFireStraight (sure): the same for another player
 hellbender 47a5d0 newPlayerLaser (sure): as in Fury3
@@ -3767,7 +3767,7 @@ hellbender 48b300 putLight (sure): puts a light into the squares of lightGrid
 hellbender 48b690 countLamp (sure): "Too many light sources!!"
 hellbender 48bb50 boxSide (sure): the middle of a side of a box and its normal
 hellbender 48bd10 lampTexture (sure): 1 if a texture is that of a lamp that is on, 2 if off
-hellbender 44e1a0 fillRectangle (sure): as in fury3
+hellbender 44e1a0 solidBox (sure): as in fury3; the name is Fury3's, whose table of jumps fits it (jumps 64%)
 hellbender 44e2a0 drawBox (sure): as in fury3: fillRectangle and a border
 hellbender 44dfd0 drawBarUpright (sure): as in fury3
 hellbender 44e3d0 copyCockpit (guess): empty; the place of fury3's function
@@ -4011,3 +4011,24 @@ hellbender 49a710 emptyTitle2 (guess): empty, in title.c; nothing calls it and n
 hellbender 49a720 emptyTitle3 (guess): empty, in title.c; nothing calls it and nothing tells its name
 hellbender 49af60 emptyTitle4 (guess): empty, in title.c; nothing calls it and nothing tells its name
 hellbender 49df50 noCurve (guess): empty but for its answer 0, in course.c; nothing calls it and nothing tells its name
+hellbender 406330 respawnEnemy (likely): the name is Fury3's, whose table of jumps fits it (jumps 80%)
+hellbender 408460 fireSecondaryWeapon (likely): the name is Fury3's, whose table of jumps fits it (x465)
+hellbender 408b20 sphereBoss (likely): the name is Fury3's, whose table of jumps fits it (jumps 65%)
+hellbender 40a8e0 volcanoBossLogic (likely): the name is Fury3's, whose table of jumps fits it (jumps 88%)
+hellbender 40b500 logicBobAttack (likely): the name is Fury3's, whose table of jumps fits it (jumps 86%)
+hellbender 40b780 stayBelowSky (likely): the name is Fury3's, whose table of jumps fits it (jumps 77%)
+hellbender 40b7a0 stayAboveSky (likely): the name is Fury3's, whose table of jumps fits it (jumps 69%)
+hellbender 41f720 getString (likely): the name is Fury3's, whose table of jumps fits it (jumps 76%)
+hellbender 425c20 waitButtonPress (likely): the name is Fury3's, whose table of jumps fits it (x183)
+hellbender 42f710 isObjectVisible (likely): the name is Fury3's, whose table of jumps fits it
+hellbender 456490 badType (likely): the name is Fury3's, whose table of jumps fits it (jumps 72%)
+hellbender 457850 color (likely): the name is Fury3's, whose table of jumps fits it (x227)
+hellbender 458d80 displayCloudPolygon (likely): the name is Fury3's, whose table of jumps fits it (x398)
+hellbender 46f1e0 initKeyBuffer (likely): the name is Fury3's, whose table of jumps fits it (jumps 85%)
+hellbender 46f260 keyPressed (likely): the name is Fury3's, whose table of jumps fits it (x177)
+hellbender 47e480 newFireBall (likely): the name is Fury3's, whose table of jumps fits it (x494)
+hellbender 47f3f0 bigExplosion (likely): the name is Fury3's, whose table of jumps fits it (x167)
+hellbender 480d00 debugInfo (likely): the name is Fury3's, whose table of jumps fits it (jumps 71%)
+hellbender 4840b0 updateHighScoreList (likely): the name is Fury3's, whose table of jumps fits it (x520)
+hellbender 486890 loadQuickColorMap (likely): the name is Fury3's, whose table of jumps fits it (x76)
+hellbender 40f940 killEarthQuake (likely): all quakes off, the counts stay; nothing calls it; second in the file, as in Fury3

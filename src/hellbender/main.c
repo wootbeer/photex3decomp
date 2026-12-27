@@ -73,7 +73,7 @@ void gameMain(void)
     placeRain();
     startSnow();
     initLightning();
-    initQuakes();
+    initEarthQuake();
     videoStarted = 1;
     setVideoMode();
     findJoystickCalls();
@@ -91,7 +91,7 @@ void gameMain(void)
     waitCursor();
     loadPalette("vga.act");
     loadLightTable("vga.lte");
-    loadColorMap("vga.act");
+    loadQuickColorMap("vga.act");
     makeMixTable("vga.act");
     setPalette();
     showIntro();
@@ -104,7 +104,7 @@ void shutdownGame(void)
     killMatrix();
     stopTimer();
     quitWindow();
-    freeNotebookStick();
+    killStick();
     freeFont();
     freeObjects();
     freeStars();
@@ -115,7 +115,7 @@ void shutdownGame(void)
     freeSoundDriver();
     killSFX();
     killEnemy();
-    freeCockpitModels();
+    closeModelsCockpit();
     killMap();
     killMouse();
     killNetGame();

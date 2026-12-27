@@ -147,7 +147,7 @@ void CTRIDoc::OnResumeGame()
         else if (attractMode) {
             keys[1] = 1;
             keys[57] = 1;
-            setPressedKey(57);
+            bufferKey(57);
         }
         if (!levelRunning)
             restoreGame();

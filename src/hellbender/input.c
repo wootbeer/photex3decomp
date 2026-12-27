@@ -6,14 +6,14 @@ void waitNoKey(void)
 {
     int i, time;
 
-    clearKeyBuffer();
+    initKeyBuffer();
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
     time = getTime() >> 16;
     while (time == getTime() >> 16)
-        clearKeyBuffer();
-    clearKeyBuffer();
+        initKeyBuffer();
+    initKeyBuffer();
     clearMouseButtons();
     for (i = 0; i < 128; i++)
         keys[i] = 0;
@@ -49,7 +49,7 @@ void showTextFile(char *name)
 }
 
 /* Lets the player type a line of at most max characters after the question */
-void editLine(char *s, int max, int x, int y, char *question)
+void getString(char *s, int max, int x, int y, char *question)
 {
     char t[256];
     int n, c;

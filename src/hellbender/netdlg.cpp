@@ -23,7 +23,7 @@ extern char planetNames[8][80];
 extern int zoom, lightX, lightY, lightZ, viewA, viewB, viewC, eyeX, eyeY, eyeZ;
 extern int *playerModels[], chosenShip, chosenShipAngle, chosenShipTime;
 extern int viewStretched, windowWidth, windowHeight;
-void freeNotebookStick(void);
+void killStick(void);
 void findJoystickCalls(void);
 void setDefaultButtons(int joystick, int *buttons);
 void processPacket(void);
@@ -117,7 +117,7 @@ BOOL CALLBACK listPlayers(DPID id, char *name, char *longName, DWORD flags, void
 void checkJoystick()
 {
     if (windowsVersion >= 0x400) {
-        freeNotebookStick();
+        killStick();
         findJoystickCalls();
     }
     if (joystickActive >= 3 && throttleMin == throttleMax) {
@@ -888,7 +888,7 @@ BOOL CTitleDialog::OnInitDialog()
         joystickActive = 0;
         joysticks.EnableWindow(0);
     }
-    freeNotebookStick();
+    killStick();
     findJoystickCalls();
     joysticks.set(getFont(2), 0xff0000, 0xffffff, 0xff);
     difficulties.set(getFont(2), 0xff0000, 0xffffff, 0xff);

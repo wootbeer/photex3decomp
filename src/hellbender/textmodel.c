@@ -39,7 +39,7 @@ typedef struct { int command, color; } COLOR;
 
 extern int spansShown;
 void turnPart(TEXTMODEL *m, int n, int angle), pitchPart(TEXTMODEL *m, int n, int angle);
-int *setColor(int *p);
+int *color(int *p);
 BLAST *newExplosion(VEC *p, int size, int kind, int flags);
 
 char *partLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -319,10 +319,10 @@ void loadKeyframedAscModel(TEXTMODEL *m)
     int i, j;
 
     clearFrame();
-    editLine(file, 79, 0, 0, "Enter in .ASC file : ");
+    getString(file, 79, 0, 0, "Enter in .ASC file : ");
     if (!strlen(file))
         return;
-    editLine(keyFile, 79, 0, 0, "Enter in KEYFRAME.TXT file : ");
+    getString(keyFile, 79, 0, 0, "Enter in KEYFRAME.TXT file : ");
     if (!strlen(keyFile))
         return;
     f = fopen(keyFile, "rt");
@@ -561,7 +561,7 @@ void drawBoxSide(int a, int b, int c, int d)
 void drawPartBox(BODYPART *p)
 {
     VEC v;
-    COLOR color;
+    COLOR command;
 
     pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, p->at.x, p->at.y, p->at.z);
     v.x = p->high.x;
@@ -584,8 +584,8 @@ void drawPartBox(BODYPART *p)
     worldToView(6, &v);
     v.z = p->low.z;
     worldToView(7, &v);
-    color.color = 0;
-    setColor((int *)&color);
+    command.color = 0;
+    color((int *)&command);
     drawBoxSide(0, 1, 5, 4);
     drawBoxSide(1, 2, 6, 5);
     drawBoxSide(2, 3, 7, 6);
@@ -754,7 +754,7 @@ void viewKeyframedModel(TEXTMODEL *m)
             heading += frameTime / 4;
         }
         clearWindow(0x1f1f1f1f);
-        clearKeyBuffer();
+        initKeyBuffer();
         clearZbuffer();
         if (keys[13]) {
             zoom >>= 1;
@@ -1055,7 +1055,7 @@ void loadAscModel(TEXTMODEL *m)
     VEC v;
 
     clearFrame();
-    editLine(file, 79, 0, 0, "Enter in .ASC file : ");
+    getString(file, 79, 0, 0, "Enter in .ASC file : ");
     if (!strlen(file))
         return;
     f = fopen(file, "rt");
@@ -1192,12 +1192,12 @@ void editPart(BODYPART *p, TEXTMODEL *m)
         c = toupper(getKey());
         switch (c) {
         case '1':
-            editLine(s, 15, 0, 70, "Enter in new part name : ");
+            getString(s, 15, 0, 70, "Enter in new part name : ");
             if (strlen(s))
                 strcpy(p->name, s);
             break;
         case '2':
-            editLine(s, 15, 0, 70, "Enter in parent node, or -1 for root : ");
+            getString(s, 15, 0, 70, "Enter in parent node, or -1 for root : ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n >= -1 && n < m->partCount)
@@ -1205,7 +1205,7 @@ void editPart(BODYPART *p, TEXTMODEL *m)
             }
             break;
         case '3':
-            editLine(s, 15, 0, 70, "Enter in HP : ");
+            getString(s, 15, 0, 70, "Enter in HP : ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n >= 1)
@@ -1330,7 +1330,7 @@ void askMergeVertices(TEXTMODEL *m)
     int i;
 
     clearFrame();
-    editLine(s, 20, 0, 0, "Enter tolerance [.1] : ");
+    getString(s, 20, 0, 0, "Enter tolerance [.1] : ");
     tolerance = 0.1;
     if (strlen(s))
         tolerance = atof(s);
@@ -1666,7 +1666,7 @@ void changeMagnification(TEXTMODEL *m)
     b = measureTextModel(m);
     sprintf(s, "Current radius : %d", b.size);
     drawText(s, 0, 7);
-    editLine(s, 10, 0, 21, "Enter in new magnification : ");
+    getString(s, 10, 0, 21, "Enter in new magnification : ");
     if (strlen(s))
         m->magnification = 65536.0 / atof(s);
 }
@@ -1761,7 +1761,7 @@ void bossEditor(void)
             break;
         case '8':
             clearFrame();
-            editLine(s, 20, 0, 0, "Enter time per frame in seconds : ");
+            getString(s, 20, 0, 0, "Enter time per frame in seconds : ");
             if (strlen(s))
                 editedModel.timePerFrame = atof(s) * 65536.0;
             break;
@@ -1770,14 +1770,14 @@ void bossEditor(void)
             break;
         case 'A':
             clearFrame();
-            editLine(s, 20, 0, 0, "Enter save name : ");
+            getString(s, 20, 0, 0, "Enter save name : ");
             tmp = strlen(s);
             if (tmp)
                 writeTextModel(&editedModel, s);
             break;
         case 'B':
             clearFrame();
-            editLine(s, 20, 0, 0, "Enter load name : ");
+            getString(s, 20, 0, 0, "Enter load name : ");
             if (strlen(s))
                 readTextModel(&editedModel, s);
             break;

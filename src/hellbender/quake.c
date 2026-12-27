@@ -71,7 +71,7 @@ GROUNDQUAKE groundQuakes[250];
 BOXQUAKE boxQuakes[250];
 int boxQuakeCount, groundQuakeCount;
 
-void initQuakes(void)
+void initEarthQuake(void)
 {
     int i;
 
@@ -84,8 +84,8 @@ void initQuakes(void)
     }
 }
 
-/* As initQuakes, but the counts stay. Nothing calls it; the name is ours */
-void clearQuakes(void)
+/* As initEarthQuake, but the counts stay. Nothing calls it; it stands where Fury3 has killEarthQuake */
+void killEarthQuake(void)
 {
     int i;
 
@@ -103,7 +103,7 @@ void clearQuakes(void)
         name[0] = 0; \
     strcpy(to, name);
 
-void readQuakes(char *file)
+void loadEarthQuake(char *file)
 {
     FILE *f;
     char name[16];
@@ -213,7 +213,7 @@ void readQuakes(char *file)
     else \
         fprintf(f, "NULL\n");
 
-void writeQuakes(char *file)
+void saveEarthQuake(char *file)
 {
     int i;
     FILE *f;
@@ -1029,7 +1029,7 @@ void processGroundQuake(GROUNDQUAKE *q)
     }
 }
 
-void processQuakes(void)
+void processEarthQuake(void)
 {
     int i;
     GROUNDQUAKE *g;

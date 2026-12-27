@@ -632,7 +632,7 @@ void CTRIApp::setChecked(CWnd *dialog, int id, int on)
         button->SetCheck(on);
 }
 
-void CTRIApp::fillList(CWnd *dialog, int id, char **items, int count, int first, int chosen)
+void CTRIApp::initListBox(CWnd *dialog, int id, char **items, int count, int first, int chosen)
 {
     CListBox *list = (CListBox *)dialog->GetDlgItem(id);
     int i;
@@ -654,7 +654,7 @@ int CTRIApp::wantsWindow()
     return showsWindow;
 }
 
-int CTRIApp::getListItem(CWnd *dialog, int id)
+int CTRIApp::readListBoxItem(CWnd *dialog, int id)
 {
     int item = -1;
     CListBox *list = (CListBox *)dialog->GetDlgItem(id);
@@ -1232,8 +1232,8 @@ BOOL CTRIApp::PreTranslateMessage(MSG *message)
         key = (unsigned char)(message->lParam >> 16);
         keys[key] = 1;
         if (isTypedKey(message))
-            setPressedKey(typedKey(message->wParam));
-        setScanCode(key);
+            bufferKey(typedKey(message->wParam));
+        bufferScan(key);
         idleTime = 0;
         break;
     case WM_KEYUP:

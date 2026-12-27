@@ -36,7 +36,7 @@ extern int
     keyMultiTalk, keyMultiTaunt1, keyMultiTaunt2, keyMultiTaunt3, keyMultiTaunt4, keyMultiTaunt5, keyMultiTaunt6,
     keyMultiTaunt7, keyEndGame, keyViewLeft, keyViewRight, keyViewForward, keyViewBack, keyCockpitLabel;
 void readJoystick(void);
-void freeNotebookStick(void);
+void killStick(void);
 void findJoystickCalls(void);
 void killTexture(void);
 void initTexture(void);
@@ -1175,7 +1175,7 @@ BOOL CPageControls::OnInitDialog()
     }
     button = GetDlgItem(6905);
     button->EnableWindow(hasRudder && joystickActive > 0);
-    freeNotebookStick();
+    killStick();
     findJoystickCalls();
     return 1;
 }
@@ -1194,7 +1194,7 @@ int CPageControls::take()
         changes++;
     joystickDeadZonePercent = zone.GetPos();
     if (windowsVersion >= 0x400) {
-        freeNotebookStick();
+        killStick();
         findJoystickCalls();
     }
     if (joystickActive >= 3 && throttleMin == throttleMax) {
@@ -1359,7 +1359,7 @@ int CPageControls::showControlPanel()
     if (windowsVersion >= 0x400 && (library = LoadLibrary("joy.cpl")) != 0
         && (show = (void (WINAPI *)(HWND))GetProcAddress(library, "ShowJoyCPL")) != 0) {
         show(0);
-        freeNotebookStick();
+        killStick();
         findJoystickCalls();
         SetFocus();
         return 1;
@@ -1372,7 +1372,7 @@ void CJoystickDialog::OnDefaults()
     if (MessageBox("Restore these settings to their default values?", programName, MB_OKCANCEL | MB_ICONQUESTION) == IDOK) {
         setDefaultButtons(chosenJoystick, newButtons);
         writeButtonLines();
-        theGame->fillList(this, 7105, buttonLines, buttons, -1, 0);
+        theGame->initListBox(this, 7105, buttonLines, buttons, -1, 0);
     }
 }
 
@@ -1425,7 +1425,7 @@ BOOL CJoystickDialog::OnInitDialog()
     buttons = joystickButtonCount;
     memcpy(newButtons, buttonFunction0, sizeof newButtons);
     writeButtonLines();
-    theGame->fillList(this, 7105, buttonLines, buttons, -1, 0);
+    theGame->initListBox(this, 7105, buttonLines, buttons, -1, 0);
     SetTimer(JOYSTICK_TIMER, 100, 0);
     return 1;
 }
@@ -1478,7 +1478,7 @@ void CKeyDialog::OnDefaults()
         GetDlgItem(7005);
         setDefaultKeys();
         writeKeyLines();
-        theGame->fillList(this, 7005, keyLines, FUNCTIONS, -1, 0);
+        theGame->initListBox(this, 7005, keyLines, FUNCTIONS, -1, 0);
     }
 }
 
@@ -1640,6 +1640,6 @@ BOOL CKeyDialog::OnInitDialog()
     newKeyViewBack = keyViewBack;
     newKeyCockpitLabel = keyCockpitLabel;
     writeKeyLines();
-    theGame->fillList(this, 7005, keyLines, FUNCTIONS, -1, 0);
+    theGame->initListBox(this, 7005, keyLines, FUNCTIONS, -1, 0);
     return 1;
 }

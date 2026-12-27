@@ -141,7 +141,7 @@ void drawBarUpright(int x, int y, int n, int color, int to)
     }
 }
 
-void fillRectangle(int x1, int y1, int x2, int y2, int color)
+void solidBox(int x1, int y1, int x2, int y2, int color)
 {
     int i;
 
@@ -201,7 +201,7 @@ void drawBox(int x1, int y1, int x2, int y2, int color, int border)
         y2 = 0;
     if (y2 >= screenHeight)
         y2 = screenHeight - 1;
-    fillRectangle(x1, y1, x2, y2, color);
+    solidBox(x1, y1, x2, y2, color);
     penColor = border;
     drawLine(x1, y1 - 1, x2, y1 - 1);
     drawLine(x1, y2 + 1, x2, y2 + 1);
@@ -248,7 +248,7 @@ void drawStatusText(char *s, int n)
     y = down(statusPlaces[n].y) + 1;
     width = across(statusPlaces[n].width);
     height = down(statusPlaces[n].height);
-    fillRectangle(x, y, x + width, y + height, 0);
+    solidBox(x, y, x + width, y + height, 0);
     n = textWidth(s);
     x += (width - n) / 2;
     y += (height - 7) / 2;
@@ -272,7 +272,7 @@ void drawStatusBar(int value, int n, int color, int colors)
     top = bottom - fixMul(height, value);
     from = color + colors << 16;
     to = from - fixMul(colors << 16, value);
-    fillRectangle(x, y, x + width - 1, top, 1);
+    solidBox(x, y, x + width - 1, top, 1);
     for (i = 0; i < width; i++)
         drawBarUpright(x + i, top, bottom - top, from, to);
 }
@@ -341,7 +341,7 @@ void drawNavCode(void)
         x = viewLeft + 4;
         y = viewBottom - 11;
         width = textWidth(s);
-        fillRectangle(x - 1, y, x + width, y + 7, 8);
+        solidBox(x - 1, y, x + width, y + 7, 8);
         drawBrightText(s, x, y);
         x += width + 2;
         from = 0x210000;
@@ -431,7 +431,7 @@ void drawLabel(char *s, int n)
     y = screenHeight * labelPlaces[n].y / 480 + 1;
     width = textWidth(s) + 4;
     height = screenHeight * labelPlaces[n].height / 480;
-    fillRectangle(x, y, x + width, y + height, 0);
+    solidBox(x, y, x + width, y + height, 0);
     drawBox(x, y, x + width, y + height, 0, 151);
     x += 2;
     y += (height - 7) / 2 + 1;
@@ -448,7 +448,7 @@ void drawLabelLeft(char *s, int n)
     y = screenHeight * labelPlaces[n].y / 480 + 1;
     width = length + 4;
     height = screenHeight * labelPlaces[n].height / 480;
-    fillRectangle(x - width, y, x, y + height, 0);
+    solidBox(x - width, y, x, y + height, 0);
     drawBox(x - width, y, x, y + height, 0, 151);
     x -= length + 2;
     y += (height - 7) / 2 + 1;

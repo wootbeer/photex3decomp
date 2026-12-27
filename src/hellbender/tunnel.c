@@ -364,7 +364,7 @@ void drawDoorway(SECTION *s)
     p.x = -p.x;
     worldToView(7, &p);
     scale.scale = 1;
-    setColor(&scale);
+    color(&scale);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -413,7 +413,7 @@ void drawRim(SECTION *s, int n)
         worldToView(4 + i, &p);
     }
     scale.scale = 1;
-    setColor(&scale);
+    color(&scale);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -1880,7 +1880,7 @@ void drawFarEnd(int n)
     for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    setColor(&scale);
+    color(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
@@ -2250,7 +2250,7 @@ void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
     for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    setColor(&scale);
+    color(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;

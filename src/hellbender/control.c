@@ -208,7 +208,7 @@ void readCheatKeys(void)
     if (!cheatLength)
         for (i = 0; i < 31; i++)
             cheatPossible[i] = 1;
-    while (keyWaiting()) {
+    while (keyPressed()) {
         c = toupper(getKey());
         found = -1;
         for (i = 0; i < 31; i++)
@@ -248,7 +248,7 @@ void processPlayerShip(void)
         developerFlag = 0;
         shipFlies = 1;
     }
-    if (keyWaiting()) {                 /* typing PICANTE makes a developer of the player */
+    if (keyPressed()) {                 /* typing PICANTE makes a developer of the player */
         if (keys[25])
             developerStep = 1;
         else if (keys[23] && developerStep == 1)

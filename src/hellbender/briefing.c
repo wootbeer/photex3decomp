@@ -76,12 +76,12 @@ int briefEnemy(ENEMY *e)
         heading = -angle + 0xc000;
         pitch = atan2(atY - e->at.y, size) / PI * 32768.0;
         setCameraTurn(pitch, 0, heading);
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         briefing = 1;
         updateWeaponStuff();
         moveEnemies();
-        processQuakes();
+        processEarthQuake();
         processPowerUp();
         briefing = 0;
         animateTextures();
@@ -169,7 +169,7 @@ int briefEnemy(ENEMY *e)
     return 1;
 }
 
-/* The place of fury3's showMissionBriefing: nothing before a level is left */
+/* The place of fury3's levelBriefing: nothing before a level is left */
 void beforeLevel(void)
 {
 }
@@ -221,11 +221,11 @@ void finishMission(void)
         y = eyeY;
         z = eyeZ;
         findHoles();
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         updateWeaponStuff();
         moveEnemies();
-        processQuakes();
+        processEarthQuake();
         processPowerUp();
         animateTextures();
         lockFrame();
@@ -280,11 +280,11 @@ void finishMission(void)
         setCameraTurn(cameraPitch, cameraBank, cameraHeading);
         if (viewHeading > 0x22000)
             cameraHeading += frameTime / 4;
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         updateWeaponStuff();
         moveEnemies();
-        processQuakes();
+        processEarthQuake();
         processPowerUp();
         animateTextures();
         lockFrame();
@@ -362,12 +362,12 @@ void sinkToPlayer(void)
             break;
         setEye(x, y, z);
         setCameraMatrix(0x3fff, 0, heading);
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         briefing = 1;
         updateWeaponStuff();
         moveEnemies();
-        processQuakes();
+        processEarthQuake();
         processPowerUp();
         briefing = 0;
         animateTextures();
@@ -684,7 +684,7 @@ int missionBriefing(void)
                     frameBuffer[i] = picture[i];
         }
         flipFrame();
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickButtons();
         now = getTime();
         frameTime = (now - before) / 18;
@@ -734,7 +734,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
         if (draw)
             draw();
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             c = (char)getKey();
         else
             c = 0;

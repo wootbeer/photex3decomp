@@ -121,7 +121,7 @@ Written is not proven. What is a guess:
 - The angles (491ae0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
 - Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
 
-Three small functions that nothing calls (`clearQuakes`, `squaresApartX`, `squaresApartZ`) were missing until the gaps between the
+Three small functions that nothing calls (`killEarthQuake`, `squaresApartX`, `squaresApartZ`) were missing until the gaps between the
 listed functions were looked at for bytes that are no filler. All gaps in the game's part are checked now. Their names are ours.
 
 What made functions the same, beside the usual:
@@ -138,9 +138,9 @@ What made functions the same, beside the usual:
 - Two nested tests with the pointer moved between them, not one long condition with an index: `q += modelStructSize(q) / 4; if (*q == 24)`
   (`turnAll`).
 - `top` before `bottom` where a box sinks (`processBoxQuake`).
-- Variables that only a loop's body uses, declared there: the four differences in `nearestColor` (so `buildColorMap` is the same).
+- Variables that only a loop's body uses, declared there: the four differences in `nearestColor` (so `createQuickColorMap` is the same).
 - Separate tests with an early `return` rather than one long condition (`drawCockpit`), `if`/`else` rather than a value that is overwritten
-  (`drawCloudFace`), a time chosen first and divided in a second step (`moveSquareAlone`).
+  (`displayCloudPolygon`), a time chosen first and divided in a second step (`moveSquareAlone`).
 - The natural order, `x`, `y`, `z`, and of the declarations as they are used, comes nearer than a scrambled one (`subModel`, `loadAscModel`,
   `lineHitsEnemy`); `createFogTable` is only the same so.
 - Variables of floating point: the order in which they are declared goes with the order in which they get their values (`drawCurve`).
@@ -292,7 +292,7 @@ What the source showed
   sky, courses, lamps), "@Redbook Audio Track", "=New Cinematic Info", "{ Weather" (1 snow, 2 rain, 4 lightning).
 - Mistakes of the original are kept: `readNetPacket` gives Windows the address of its event where the event is meant,
   `moveSquareAlone` tests only x, `isInTriangle` compares with 0x1000 where 0x10000
-  seems meant, the two maps pass `fillRectangle` an argument too many, `isInPart` compares y and z with x,
+  seems meant, the two maps pass `solidBox` an argument too many, `isInPart` compares y and z with x,
   `matrixAngles` takes 16383 for radians when something stands upright, `loadSample` reads a sample's bits two bytes too far on, `flySimply` calls
   `distance` with its arguments in the wrong order, `displayDibProc` answers with whatever stands on the stack.
 

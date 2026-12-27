@@ -200,7 +200,7 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
             enemyShootsInTime(e, t, 0);
         if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
             aimAhead(e, t);
-            shootSecondGun(e, t);
+            fireSecondaryWeapon(e, t);
         }
         break;
     case 200:
@@ -256,7 +256,7 @@ void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
             enemyShootsInTime(e, t, 0);
         if (t->secondWeapon) {
             aimAhead(e, t);
-            shootSecondGun(e, t);
+            fireSecondaryWeapon(e, t);
         }
         break;
     default:

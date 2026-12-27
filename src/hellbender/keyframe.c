@@ -100,7 +100,7 @@ void loadKeyframes(KEYFRAMES *k)
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
-int *drawKeyframes(KEYFRAMES *k)
+int *keyFrame(KEYFRAMES *k)
 {
     VEC *v2, *v, *v3, *v1, *v0, *to;
     float u, u2, u3;

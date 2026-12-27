@@ -38,7 +38,7 @@ void joystickCalibrate(void)
     flipFrame();
     done = 0;
     while (!done) {
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystick();
         showJoystickValues();
         if (keys[1]) {
@@ -53,7 +53,7 @@ void joystickCalibrate(void)
     playSFX("laser.wav");
     done = 0;
     while (joystickButtons && !done) {
-        clearKeyBuffer();
+        initKeyBuffer();
         showJoystickValues();
         readJoystick();
         if (keys[1]) {
@@ -70,7 +70,7 @@ void joystickCalibrate(void)
     yStickMax = 0x80000000;
     done = 0;
     while (!done) {
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystick();
         showJoystickValues();
         if (joystickX < xStickMin)
@@ -91,7 +91,7 @@ void joystickCalibrate(void)
     playSFX("laser.wav");
     done = 0;
     while (joystickButtons && !done) {
-        clearKeyBuffer();
+        initKeyBuffer();
         showJoystickValues();
         readJoystick();
         if (keys[1]) {
@@ -104,7 +104,7 @@ void joystickCalibrate(void)
         flipFrame();
         done = 0;
         while (!done) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -118,7 +118,7 @@ void joystickCalibrate(void)
         playSFX("laser.wav");
         done = 0;
         while (joystickButtons && !done) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -130,7 +130,7 @@ void joystickCalibrate(void)
         flipFrame();
         done = 0;
         while (!done) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -144,7 +144,7 @@ void joystickCalibrate(void)
         playSFX("laser.wav");
         done = 0;
         while (joystickButtons && !done) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -159,7 +159,7 @@ void joystickCalibrate(void)
             rudderMax = 0x80000000;
             done = 0;
             while (!done) {
-                clearKeyBuffer();
+                initKeyBuffer();
                 readJoystick();
                 showJoystickValues();
                 if (keys[1]) {
@@ -177,7 +177,7 @@ void joystickCalibrate(void)
             playSFX("laser.wav");
             done = 0;
             while (joystickButtons && !done) {
-                clearKeyBuffer();
+                initKeyBuffer();
                 readJoystick();
                 showJoystickValues();
                 if (keys[1]) {
@@ -187,7 +187,7 @@ void joystickCalibrate(void)
             }
         }
     }
-    clearKeyBuffer();
+    initKeyBuffer();
     writeIni();
     if (p)
         free(p);
@@ -210,7 +210,7 @@ void readJoystickButtons(void)
 }
 
 /* Waits for a button of the joystick, or -1 for ESC */
-int waitJoystickButton(void)
+int waitButtonPress(void)
 {
     readJoystick();
     while (joystickButtons) {

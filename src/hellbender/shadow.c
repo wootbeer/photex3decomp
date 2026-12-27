@@ -81,7 +81,7 @@ EDGE *findEdge(int n, EDGE *not)
 }
 
 /* For the depth buffer: 1 / z */
-void invertDepths(VERTEX *v, int n)
+void computeZbuffer(VERTEX *v, int n)
 {
     int i, z;
 
@@ -167,7 +167,7 @@ void fillPolygon(VERTEX *v, int n)
     }
     switch (cornerMode) {
     case 1:
-        invertDepths(v, n);
+        computeZbuffer(v, n);
         break;
     case 2:
         divideByNearest(v, n);

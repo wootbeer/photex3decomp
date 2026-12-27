@@ -704,7 +704,7 @@ int mixStereo(unsigned char *to)
     return count * 2;
 }
 
-int mixSurround(unsigned char *to)
+int mixProLogic(unsigned char *to)
 {
     int count, n, i, j, song, left, right, a, b, behind;
     unsigned c;
@@ -762,7 +762,7 @@ int mixSound(unsigned char *to)
     case 1:
         return mixStereo(to);
     case 2:
-        return mixSurround(to);
+        return mixProLogic(to);
     }
     return mixMono(to);
 }

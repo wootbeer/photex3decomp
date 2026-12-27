@@ -39,15 +39,15 @@ void showTitle(char *name, int time)
     memcpy(picture, frameBuffer, 64000);
     flipFrame();
     end = time + getTime();
-    clearKeyBuffer();
+    initKeyBuffer();
     while (getTime() < end) {
         memcpy(frameBuffer, picture, 64000);
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             break;
         waitIdle();
     }
-    clearKeyBuffer();
+    initKeyBuffer();
     waitNoKey();
     free(picture);
 }
@@ -65,15 +65,15 @@ void showEpilogue(void)
     setPalette();
     flipFrame();
     end = getTime() + 0x21c0000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         ;
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 void showGameOverPicture(void)
 {
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 void showWinner(void)
@@ -86,10 +86,10 @@ void showWinner(void)
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
     end = getTime() + 0x240000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         ;
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 /* Is the mission to be flown again? No, after a minute */
@@ -109,7 +109,7 @@ int askRetryMission(void)
         now = getTime();
         frameTime = (now - last) / 18;
         last = now;
-        if (keyWaiting()) {
+        if (keyPressed()) {
             c = toupper(getKey());
             if (c == 'Y')
                 return 1;
@@ -139,10 +139,10 @@ void showLevelComplete(void)
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
     end = getTime() + 0x240000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         waitIdle();
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 void playEndingFilms(void)
@@ -165,7 +165,7 @@ void waitSeconds(int seconds)
         flipFrame();
         now = getTime() / 18;
         waitIdle();
-        if (keyWaiting())
+        if (keyPressed())
             break;
     } while (now < end);
     endBusy();
@@ -203,7 +203,7 @@ void waitSecondsOrKey(int seconds)
         flipFrame();
         waitIdle();
         now = getTime() / 18;
-        if (keyWaiting())
+        if (keyPressed())
             break;
     } while (now < end);
 }

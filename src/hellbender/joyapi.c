@@ -79,7 +79,7 @@ void findJoystickCalls(void)
         joystickButtonCount = 8;
 }
 
-void freeNotebookStick(void)
+void killStick(void)
 {
 }
 

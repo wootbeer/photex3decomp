@@ -7,7 +7,7 @@
 
 typedef struct { int count, start[8], end[8]; } SPANS;
 
-void pushWindow3D(), popWindow3D(), fillRectangle(), buildSpans(), drawSpanPicture(), drawFullPicture(), drawPictureOverView();
+void pushWindow3D(), popWindow3D(), solidBox(), buildSpans(), drawSpanPicture(), drawFullPicture(), drawPictureOverView();
 void fillPictureHoles(), grabPicture(), drawWeaponStatus();
 int speechPlaying(void);
 unsigned char *loadSpanPicture();
@@ -126,7 +126,7 @@ void clearCockpitMessages(void)
     messagesShown = 0;
 }
 
-void freeCockpitModels(void)
+void closeModelsCockpit(void)
 {
     int i;
 
@@ -172,7 +172,7 @@ void drawHorizon(void)
     at.at.y = 0;
     at.at.z = 0;
     setPlace((int *)&at);
-    fillRectangle(horizonLeft + 1, horizonTop + 1, horizonLeft + horizonWidth - 2, horizonTop + horizonHeight - 2, 24);
+    solidBox(horizonLeft + 1, horizonTop + 1, horizonLeft + horizonWidth - 2, horizonTop + horizonHeight - 2, 24);
     v.x = 32767;
     v.y = -255;
     v.z = 32767;
@@ -223,7 +223,7 @@ void drawDisplay(void)
         displayTime = 0;
         messagesShown = 1;
         lineTime = 0x20000;
-        fillRectangle(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
+        solidBox(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
     }
     if (displayScreenHeight != screenHeight)
         clearCockpitMessages();
@@ -249,7 +249,7 @@ void drawDisplay(void)
     if (displayRedraws > 0) {
         displayRedraws--;
         if (cockpitMode == 2 && !lookHeading)
-            fillRectangle(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
+            solidBox(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
     }
     switch (messagesShown) {
     case 0:
@@ -285,7 +285,7 @@ void drawMessages(void)
     int y;
 
     placeDisplay();
-    fillRectangle(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
+    solidBox(displayLeft, displayTop, displayLeft + displayWidth, displayTop + displayHeight, 0);
     y = displayTop;
     for (i = 0; i < displayLineCount; i++) {
         drawTextInside(displayLines[i], displayLeft, y, displayLeft + displayWidth, displayTop + displayHeight, 47);
@@ -503,7 +503,7 @@ void drawWeaponIcon(void)
     n = weaponIcons[n];
     if (n < 0 || n >= 12)
         error("drawWeaponIcon: bad selected weapon");
-    fillRectangle(iconLeft + 1, iconTop + 1, iconLeft + iconWidth - 2, iconTop + iconHeight - 2, 0);
+    solidBox(iconLeft + 1, iconTop + 1, iconLeft + iconWidth - 2, iconTop + iconHeight - 2, 0);
     t.id = 0;
     sprintf(t.name, "%s.raw", iconNames[n]);
     setTex((int *)&t);

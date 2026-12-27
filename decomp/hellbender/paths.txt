@@ -6,7 +6,7 @@
 #   read   some branches are open even so: every place that differs, and the open branches, were read by hand
 # 328 are whole, 58 tried, 11 read. No difference in behaviour is left that we know of, but this is no proof. Trying alone misses things:
 # of 79 errors put into right functions on purpose, 6 seconds each, it passed over 16, 4 of them in functions with no branch left open
-# (a "<" for a "<=", a rounding). It also does not count the cases of a switch as branches; of the 58, spawnEnemies, blowUpEnemy,
+# (a "<" for a "<=", a rounding). It also does not count the cases of a switch as branches; of the 58, respawnEnemy, blowUpEnemy,
 # moveSquareAlone, receiveHit, processPacket, fillPolygon, CPicture::load, drawSectionWalls, loadNav, drawNaviComp, steerEnemy and
 # attackRetreat have one, and there the cases rest on the comparison of the instructions. What neither would show is a wrong variable
 # in the right kind of instruction where no try came with telling numbers.
@@ -27,7 +27,7 @@
 403470 direct3d    setFirstStates                   whole  all 12, 8 turned     differs in tries: a code address stands where a value never set is read
 4039f0 direct3d    loadDirect3DTexture              whole  all 42, 12 turned    differs in tries: a made-up function pointer into the middle of a function
 403ef0 direct3d    drawFace3D                       tried  all 62               a constant is made in another way
-406330 enemy       spawnEnemies                     tried  all 52, 2 turned
+406330 enemy       respawnEnemy                     tried  all 52, 2 turned
 40cb00 enemy       blowUpEnemy                      tried  all 34               the two sides of a test of floating point numbers have each other's places
 40e600 control     readCheatKeys                    tried  all 26
 40e700 control     processPlayerShip                tried  all 154, 2 turned
@@ -42,7 +42,7 @@
 423e60 logic       fitCurve                         tried  all 64, 8 turned
 424a90 logic       findWay                          tried  all 70, 4 turned
 425110 joyconf     joystickCalibrate                tried  all 120, 74 turned
-42f710 object      inSight                          tried  all 34
+42f710 object      isObjectVisible                          tried  all 34
 4328f0 net         receiveHit                       tried  all 12, 2 turned     the compiler puts a shared end or a jump to another place
 434180 net         processPacket                    tried  all 140, 6 turned    names a text or a table's end by the variable that lies beside it
 434c10 net         drawPlayerRankings               tried  all 28, 2 turned
@@ -127,10 +127,10 @@ sparks: addHitBall drawBurst
 direct3d: startDirectDraw chooseAdapter reloadTexture3D
 enemy: freeEnemyModels loadEnemyModels computeEnemySizes loadEnemy moveEnemies moveEnemyTo enemyCorner enemyShoots enemyShootsMissile
     logicTargeting logicFlying logicGroundDumb logicTargetPitch turnGunTo enemyGunShoots coreBoss cityBoss logicStaticFiring logicCNome
-    volcanoLogic logicAlienBoss logicHelicopter logicStalagmite keepAboveSky logicFactory logicAnubis flyEnemyTo splitEnemy touchesEnemy
+    volcanoLogic logicAlienBoss logicHelicopter logicStalagmite stayAboveSky logicFactory logicAnubis flyEnemyTo splitEnemy touchesEnemy
     hitEnemies hitEnemiesWithShip enemyPtrToIndex
 control: processCheatCodes resetCheats
-quake: readQuakes hitBoxQuake hitGroundQuake startNextBoxes findGroundQuake findBoxQuake findGroundTexture updateSwitch
+quake: loadEarthQuake hitBoxQuake hitGroundQuake startNextBoxes findGroundQuake findBoxQuake findGroundTexture updateSwitch
 ground: findGroundColors loadGround drawSquareFace drawBoxFace areNextSquares fogOfVertex drawGroundTile setBoxTexture drawBox3d
     drawGroundBox drawCavernFloor placeObjects drawSquareObjects drawAllLayers groundObjectsAbove cavernObjectsBelow cavernObjectsAbove
     findHoles groundHeight cavernFloorNormal layerAbove layerBelow cavernHeight cavernTop heightBelow ceilingHeight shadeGround
@@ -146,15 +146,15 @@ object: drawObject addDrawing sortObjects drawObjectShadow
 pod: openPodFile
 net: sendPacket sendToAll sendPosition receiveShots sendMine sendMissileGone sendQuake receivePowerUpTaken receivePlayerNumber
     sendPlayerInfo sendRidicule checkPlayerFlyBys loseContact checkPlayerHit playNetGame drawNetRadar
-keyframe: drawKeyframes
+keyframe: keyFrame
 app: CTRIApp::addCaption CTRIApp::setResolution CTRIApp::OnIdle CTRIApp::loadMenuBackground CTRIApp::PreTranslateMessage
 ui: copyField readNumbers CPicturePalette::mixWithSystem CPicture::draw CUIDialog::stopTimers CUIEdit::OnCtlColor
 netdlg: checkJoystick CShipButton::DrawItem CMissionDialog::OnInitDialog CTitleDialog::takeSettings CGatherDialog::OnStart
 level: loadLevelFiles
 demo: recordDemo playDemoKeys playDemo processDemo
-cockpit: fillRectangle
-sky: drawSkyTexture drawStars drawAllStars initBrightSky
-mod: noteName mixStereo mixSurround
+cockpit: solidBox
+sky: drawSkyTexture drawSkyStars drawAllStars initBrightSky
+mod: noteName mixStereo mixProLogic
 speech: makeLouder sayParts
 render3d: lightUp subModel compareDepths drawWaitingFaces drawDepthFaceUV
 briefing: sinkToPlayer
@@ -168,14 +168,14 @@ textmodel: setTextureCorners findBounds viewPart moveTextModel drawTextModel joi
 window: setMode deleteFrame showFilmFrame showFilmLow showFilmDirect
 nav: saveNav markGoal isGoalEnemy
 model: computeModelSize loadTexturesOfModel
-navtarg: drawRadarBlip drawRadar drawGroundMap drawMapGoals cavernSquareKind drawCavernMap
+navtarg: drawMapDot displayMap drawGroundMap drawMapGoals cavernSquareKind drawCavernMap
 weapon: newLaser newExplosion newMissile processMissile burstGuidedMirv moveCruiseMissile steerMissile missileHitsGround addBeacon
     addMine moveMines netFireSpreads markPlayer markEnemy drawTargetingBox3d drawHealthBar drawTargetingDiamond3d hitAround
-    fireAnnihilation selectPrevWeapon moveBombs updateWeaponStuff newFlyingPart bounceFlyingPart newSmoke
+    fireSmartBomb selectPrevWeapon processFireBall updateWeaponStuff newFlyingPart bounceFlyingPart newSmoke
 view: setCamera
-game: startsAlike drawSoundWave loadMission loadMenuPicture selectMission playMission editDescription
+game: startsAlike drawScope loadMission loadMenuPicture selectMission playMission editDescription
 font: initShadeRamps initGraphics drawTextInside drawLetterEdge drawBigText drawLine nearestColor loadMixTable makeMixTable
-    drawClippedPoint3D setWindowSize drawColoredText createFogTable createLightTable loadLightTable buildColorMap loadColorMap
+    drawClippedPoint3D setWindowSize drawColoredText createFogTable createLightTable loadLightTable createQuickColorMap loadQuickColorMap
     setGameMode clipLine2D
 vectors: addVectors dotVectors vectorFromEnemy vectorFromBody
 sound: fillBuffer releaseSound feedWaveOut

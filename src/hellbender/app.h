@@ -173,8 +173,8 @@ public:
     void addCaption(CTRIWnd *child);
     void drawCaptions();
     void setChecked(CWnd *dialog, int id, int on);
-    void fillList(CWnd *dialog, int id, char **items, int count, int first, int chosen);
-    int getListItem(CWnd *dialog, int id);
+    void initListBox(CWnd *dialog, int id, char **items, int count, int first, int chosen);
+    int readListBoxItem(CWnd *dialog, int id);
     void fillCombo(CWnd *dialog, int id, char **items, int count, int first, int chosen);
     int getComboItem(CWnd *dialog, int id);
     int isChecked(CWnd *dialog, int id);
@@ -505,8 +505,8 @@ extern FARPROC lpfnWinGRecommendDIBFormat, lpfnWinGCreateBitmap, lpfnWinGCreateD
 extern void *smack, *smackBuffer;
 void toggleFullScreenMode(void);
 void setDisplay(int mode);
-void setPressedKey(int key);
-void setScanCode(int key);
+void bufferKey(int key);
+void bufferScan(int key);
 char typedKey(unsigned char key);
 void playSavedGame(char *name);
 void error(char *format, ...);

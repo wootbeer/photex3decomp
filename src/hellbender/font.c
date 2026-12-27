@@ -950,7 +950,7 @@ int setScreenSize(int w, int h)
     return 1;
 }
 
-void buildColorMap(void)
+void createQuickColorMap(void)
 {
     int r, g, b;
 
@@ -961,7 +961,7 @@ void buildColorMap(void)
 }
 
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
-void loadColorMap(char *name)
+void loadQuickColorMap(char *name)
 {
     char s[80], *p;
     unsigned char *palette;
@@ -979,7 +979,7 @@ void loadColorMap(char *name)
     sprintf(p, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
-        buildColorMap();
+        createQuickColorMap();
         f = openFile("fog", s, "wb");
         if (!f)
             error("Unable to write quick map!");

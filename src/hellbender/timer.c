@@ -38,7 +38,7 @@ int getTime(void)
     return (timerCount.HighPart * 4294967296.0 + timerCount.LowPart) / timerRate * 65536.0;
 }
 
-int clearKeyBuffer(void)
+int initKeyBuffer(void)
 {
     if (!typingMessage)
         keysOut = keysIn = lastKey = 0;
@@ -61,7 +61,7 @@ char getKey(void)
     return key;
 }
 
-int keyWaiting(void)
+int keyPressed(void)
 {
     if (keysIn == keysOut)
         waitIdle();
@@ -74,7 +74,7 @@ unsigned char getKeyScan(void)
 }
 
 /* A key that was typed. If the queue is full the oldest one is lost */
-void setPressedKey(int key)
+void bufferKey(int key)
 {
     keyQueue[keysIn] = key;
     keysIn++;
@@ -87,7 +87,7 @@ void setPressedKey(int key)
     }
 }
 
-void setScanCode(int code)
+void bufferScan(int code)
 {
     scanCode = code;
 }

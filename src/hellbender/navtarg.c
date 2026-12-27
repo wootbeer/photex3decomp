@@ -16,7 +16,7 @@ unsigned char cavernMap[128][128], cavernMarks[128][128];
 static int mapY, mapX, cavernX, cavernZ, mapWidth, mapHeight;
 static unsigned char cavernSeen[21][21];
 
-void drawBlip(int x, int y, int hollow)
+void drawMapBlip(int x, int y, int hollow)
 {
     if (colorBits == 8) {
         char *p, color = lightTable[penColor & 255], black = lightTable[0];
@@ -85,7 +85,7 @@ static void drawBlip3D(int x, int y, int z, int hollow)
         sx >>= 16;
         sy >>= 16;
         if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
-            drawBlip(sx, sy, hollow);
+            drawMapBlip(sx, sy, hollow);
     }
 }
 
@@ -178,7 +178,7 @@ void drawInstruments(void)
     }
     if (cockpitMode && !lookPitch && !lookHeading) {
         setRadarPlace();
-        drawRadar();
+        displayMap();
         if (netGame) {
             if (bigRadar) {
                 setBigRadarPlace();
@@ -197,7 +197,7 @@ void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
     int right, up;
 
     if (!bigRadar) {
-        drawRadarBlip(x, y, z, sinTurn, cosTurn);
+        drawMapDot(x, y, z, sinTurn, cosTurn);
         return;
     }
     x -= ship.at.x;
@@ -211,14 +211,14 @@ void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
     if (right >= radarX && radarX + radarWidth >= right && up >= radarY && radarY + radarHeight >= up && viewTop + 3 <= up &&
         viewBottom - 3 >= up && viewLeft + 3 <= right && viewRight - 3 >= right) {
         if (y < ship.at.y)
-            drawBlip(right, up, 1);
+            drawMapBlip(right, up, 1);
         else
-            drawBlip(right, up, 0);
+            drawMapBlip(right, up, 0);
     }
 }
 
 /* The same on the round one */
-void drawRadarBlip(int x, int y, int z, int sinTurn, int cosTurn)
+void drawMapDot(int x, int y, int z, int sinTurn, int cosTurn)
 {
     int right, up, dx, dz;
 
@@ -245,13 +245,13 @@ void drawRadarBlip(int x, int y, int z, int sinTurn, int cosTurn)
     if (up > radarY + radarHeight)
         error("Doh4!");
     if (ship.at.y > y)
-        drawBlip(right, up, 1);
+        drawMapBlip(right, up, 1);
     else
-        drawBlip(right, up, 0);
+        drawMapBlip(right, up, 0);
 }
 
 /* The enemies and the power-ups on the radar */
-void drawRadar(void)
+void displayMap(void)
 {
     int sinTurn, cosTurn, i;
     ENEMY *e;
@@ -275,7 +275,7 @@ void drawRadar(void)
             penColor = 63;
         else
             penColor = 148;
-        drawRadarBlip(e->at.x, e->at.y, e->at.z, sinTurn, cosTurn);
+        drawMapDot(e->at.x, e->at.y, e->at.z, sinTurn, cosTurn);
     }
     powerUpBlipColor += powerUpBlipStep;
     if (powerUpBlipColor > 127) {
@@ -289,7 +289,7 @@ void drawRadar(void)
     for (i = 0; i < powerUpCount; i++) {
         penColor = powerUpBlipColor;
         if (!(powerUps[i].kind & 0x80000000))
-            drawRadarBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, sinTurn, cosTurn);
+            drawMapDot(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, sinTurn, cosTurn);
     }
 }
 
@@ -420,14 +420,14 @@ void drawGroundMap(void)
     width = textWidth(s);
     left = mapWidth / 2 + mapX + 2;
     top = mapY + 1;
-    fillRectangle(left, top, left + width, top + 7, 0, 0);
+    solidBox(left, top, left + width, top + 7, 0, 0);
     drawTextInside(s, left, top + 1, left + width, top + 7, 47);
     sprintf(s, "%3d", x);
     width = textWidth(s);
     left = mapX;
     top = mapHeight / 2 + mapY + 2;
     bottom = top + 7;
-    fillRectangle(left, top, left + width, bottom, 0, 0);
+    solidBox(left, top, left + width, bottom, 0, 0);
     drawTextInside(s, left, top + 1, left + width, bottom, 47);
     drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
 }
@@ -438,10 +438,10 @@ void drawMapGoals(void)
 
     for (i = 1; i < goalCount; i++)
         if (goals[i].kind == 1)
-            drawMapBlip(goals[i].at.x, goals[i].at.y, goals[i].at.z, 143, 1);
+            drawGoalBlip(goals[i].at.x, goals[i].at.y, goals[i].at.z, 143, 1);
 }
 
-void drawMapBlip(int x, int y, int z, int color, int hollow)
+void drawGoalBlip(int x, int y, int z, int color, int hollow)
 {
     int range, right, up;
 
@@ -457,7 +457,7 @@ void drawMapBlip(int x, int y, int z, int color, int hollow)
             right = mapX + mulDiv(right, mapWidth, range);
             up = mapY + mulDiv(up, mapHeight, range);
             penColor = color;
-            drawBlip(right, up, hollow);
+            drawMapBlip(right, up, hollow);
         }
     }
 }
@@ -661,14 +661,14 @@ void drawCavernMap(void)
     width = textWidth(s);
     left = mapWidth / 2 + mapX + 2;
     top = mapY + 1;
-    fillRectangle(left, top, left + width, top + 7, 0, 0);
+    solidBox(left, top, left + width, top + 7, 0, 0);
     drawTextInside(s, left, top + 1, left + width, top + 7, 47);
     sprintf(s, "%3d", x);
     width = textWidth(s);
     left = mapX;
     top = mapHeight / 2 + mapY + 2;
     bottom = top + 7;
-    fillRectangle(left, top, left + width, bottom, 0, 0);
+    solidBox(left, top, left + width, bottom, 0, 0);
     drawTextInside(s, left, top + 1, left + width, bottom, 47);
     drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
 }

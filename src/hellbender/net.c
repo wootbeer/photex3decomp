@@ -28,7 +28,7 @@ extern TEN shipMatrix;
 TEN anglesToMatrix(int, int, int);
 int startNet(void), readNetPacket(void), writeTVPacket(), getTime();
 void stopNet(void), displayMessage(), netFireStraight(), netFireSpreads(), startGroundQuake(), startBoxQuake(), hitShip(), warnMissileLock();
-int playSFXPan(), distance(), textWidth(), heightBelow(), keyWaiting(), getKey(), isGroundLogic();
+int playSFXPan(), distance(), textWidth(), heightBelow(), keyPressed(), getKey(), isGroundLogic();
 void drawText(), drawClearText(), drawBrightText(), redrawCockpit(), redrawCockpitTexts(), waitNoKey(), clearFrame();
 void emptyMatchPalette(), placeAtRandomGoal(), stopMusic(), resetCheats(), stopLockSound(), setWindowSize(), clearWindow();
 void setCameraMatrix(), pushTurnedMatrix(), drawModel(), popMatrix(), drawBigBlip(), drawRadarName();
@@ -658,7 +658,7 @@ void receiveExplosion(NUMBERPACKET *q)
     p.at.x = remotes[n].at[0];
     p.at.y = remotes[n].at[1];
     p.at.z = remotes[n].at[2];
-    explodeBig(&p, remotes[n].box.size);
+    bigExplosion(&p, remotes[n].box.size);
 }
 
 void receiveKill(KILLPACKET *p)
@@ -835,11 +835,11 @@ void typeMessage(void)
     char s[80];
     int n, c, width;
 
-    fillRectangle(2, screenHeight - 9, screenWidth - 2, screenHeight - 2, 0);
+    solidBox(2, screenHeight - 9, screenWidth - 2, screenHeight - 2, 0);
     sprintf(s, "Enter Msg: %s_", typedMessage);
     drawText(s, 2, screenHeight - 9);
     width = textWidth(s) + 2;
-    if (keyWaiting()) {
+    if (keyPressed()) {
         c = (char)getKey();
         n = strlen(typedMessage);
         if (c == 8 && n > 0)
@@ -964,7 +964,7 @@ void processPacket(void)
             typingMessage = 1;
             waitNoKey();
         }
-        clearKeyBuffer();
+        initKeyBuffer();
         typedMessage[0] = 0;
     }
     if (!typingMessage) {

@@ -1528,7 +1528,7 @@ int allShotLight(VEC *at)
 }
 
 /* The next weapon that the player has and may use */
-void nextWeapon(void)
+void findPlayerWeapon(void)
 {
     do {
         currentWeapon++;
@@ -1921,7 +1921,7 @@ int isMissileTarget(int model)
 }
 
 /* The next enemy to aim at, or -1 */
-int nextMissileTarget(void)
+int findMissileTarget(void)
 {
     ENEMY *p;
     int n, i, found;
@@ -1931,7 +1931,7 @@ int nextMissileTarget(void)
 
     for (i = 0; i < enemyCount; i++) {
         p = enemies + n;
-        if (p->alive && p->state != 301 && inSight(p->at.x, p->at.y, p->at.z, 0)) {
+        if (p->alive && p->state != 301 && isObjectVisible(p->at.x, p->at.y, p->at.z, 0)) {
             found = n;
             break;
         }
@@ -2044,7 +2044,7 @@ int canTarget(int weapon)
             e = &enemies[trackedEnemy];
             t = &enemyTypes[e->type];
             if (e->alive && !e->cloaked && !t->friendly && e->state != 301 && e->state != 600 && t->logic != 33
-                && inSight(e->at.x, e->at.y, e->at.z, 0) == 1)
+                && isObjectVisible(e->at.x, e->at.y, e->at.z, 0) == 1)
                 switch (weapon) {
                 case VIPER:
                     if (isFlyingLogic(t->logic))
@@ -2409,7 +2409,7 @@ void hitAround(VEC *at, int distance, int power, int weapon)
 }
 
 /* Everybody is hit */
-void fireAnnihilation(void)
+void fireSmartBomb(void)
 {
     VEC at;
     int i;
@@ -2437,7 +2437,7 @@ void fireWeapon(void)
         return;
     p = &weapons[currentWeapon];
     if (!p->ammo)
-        nextWeapon();
+        findPlayerWeapon();
     x = velocity.x;
     y = velocity.y;
     z = velocity.z;
@@ -2546,7 +2546,7 @@ void fireWeapon(void)
                 p->ammo = -1;
                 p->guns = 1;
             } else
-                nextWeapon();
+                findPlayerWeapon();
         }
     }
 }
@@ -2738,7 +2738,7 @@ void selectPrevWeapon(void)
 }
 
 /* Throws something so that it comes down at a place */
-BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
+BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
 {
     float vy, v;
     int i;
@@ -2788,7 +2788,7 @@ BOMB *throwBomb(VEC *from, VEC *to, int hit, int owner, int speed)
 }
 
 /* What was thrown */
-void moveBombs(void)
+void processFireBall(void)
 {
     BOMB *p;
     VEC at;
@@ -2833,7 +2833,7 @@ void updateWeaponStuff(void)
     processLaser();
     processExplosion();
     processMissile();
-    moveBombs();
+    processFireBall();
     processFlyingPart();
     processSmoke();
     processSpark();
@@ -3161,7 +3161,7 @@ void processSpark(void)
         }
 }
 
-void explodeBig(VEC *at, int size)
+void bigExplosion(VEC *at, int size)
 {
     BODY p;
     int i;

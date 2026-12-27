@@ -87,6 +87,6 @@ VEC viewPoint(VEC *p);
 #pragma aux (clobbers) getTime;
 #pragma aux (clobbers) getKey;
 #pragma aux (clobbers) clearFrame;
-#pragma aux (clobbers) keyWaiting;
+#pragma aux (clobbers) keyPressed;
 #pragma aux (clobbers) flipFrame;
 #pragma aux (clobbers) setPalette;
