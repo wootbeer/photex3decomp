@@ -3670,7 +3670,7 @@ hellbender 424a80 resetWayTry (sure): its code: sets wayTry to 0
 hellbender 424a90 findWay (likely): fills a field of 21 x 21 squares of the caverns to find the way to the player
 hellbender 424e90 seekAndDestroy (likely): only calls logicSeekAndDestroy; the tunnel guards and logicSurfaceSeekAndDestroy use it
 hellbender 424eb0 killTunnelGuard (guess): empty; damageEnemy calls it when an enemy of logic 43 or 44 is shot down
-hellbender 424fc0 findDecoy (sure): its code: the first friendly enemy with logic 50; the decoy is a weapon of the manual
+hellbender 424fc0 findDecoy (likely): its code: the first friendly enemy with logic 50, which chaseDecoy makes the prey of the others; no text calls it a decoy
 hellbender 49da10 findCourse (likely): the course with a number, "Bad course ID for enemy" if it returns 0
 hellbender 674650 trail (likely): its code: a course made of the last fifty places
 hellbender 674d64 trailNext (sure): its code: where the next place goes
