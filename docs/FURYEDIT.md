@@ -18,6 +18,8 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
+- `matchwin.py` counts the 892 functions of the source. The program has 658 of them; the other 234 come with Fury3's files and are
+  not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 658.
 - Without fillers, of the 892 functions of the source **441** have the same code (97,786 bytes), 436 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **535**
