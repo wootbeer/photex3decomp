@@ -52,6 +52,7 @@
 15790 456480 freeTextures
 157a0 456490 badOp
 157c0 4564b0 setPlace
+15820 456520 turnAll
 15880 4565f0 facesCamera
 158e0 48a640 setAmbientLight
 158f0 48a660 getAmbientLight
@@ -72,7 +73,6 @@
 16560 457e90 persp
 16600 457f80 lines
 166a0 458040 wipe
-16800 458500 drawDepthFaceUV
 16920 458910 drawDepthPerspectiveFace
 16a40 458a00 drawDepthFlatFace
 16ae0 458b50 drawDepthFace
@@ -89,6 +89,7 @@
 17130 459500 drawFogMaskedFace
 171b0 4595f0 drawMaskedPerspectiveFace
 17270 459a10 drawModel
+172a0 459a40 drawLine3D
 17500 47fa90 setCockpitView
 17560 47fad0 setOutsideView
 17650 47fbf0 setChaseView

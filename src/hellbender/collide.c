@@ -153,9 +153,9 @@ void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
 /* The line is turned into the enemy's own directions, and what it hits back */
 void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
 {
-    int x1, z1, dz, dx, dy, z2, x2;
-    VEC b, a;
     BOX box;
+    int x1, z1, x2, z2, dx, dy, dz;
+    VEC a, b;
 
     if (e->state == 301)
         box = *(BOX *)t->simpleBox;
@@ -560,6 +560,9 @@ void intersectingBoxSurface(VEC *from, VEC *to, int x, int z, int layer, HIT *hi
         }
     }
 }
+
+/* A guess: only their 8 bytes are in the program, all 0, and nothing refers to them */
+int unusedPlace1 = 0, unusedPlace2 = 0;
 
 /* The sides of a box for x, y and z, first the high one, and which way they look */
 static int sides[3][2] = {{2, 3}, {4, 5}, {1, 0}};

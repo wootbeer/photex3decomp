@@ -90,12 +90,15 @@ int *turnAll(int *p)
         q = &p[n];
         if (p[n] == 23)
             q += modelStructSize(q) / 4;
-        if (*q == 13 && q[modelStructSize(q) / 4] == 24) {
-            n = p[2] * 3 + 3;
-            drawWaitingFaces(&p[n]);
-            if (!sortFlag)
-                firstVertex += p[2];
-            return emptyModel;
+        if (*q == 13) {
+            q += modelStructSize(q) / 4;
+            if (*q == 24) {
+                n = p[2] * 3 + 3;
+                drawWaitingFaces(&p[n]);
+                if (!sortFlag)
+                    firstVertex += p[2];
+                return emptyModel;
+            }
         }
     }
     p += p[2] * 3 + 3;
