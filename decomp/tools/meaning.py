@@ -303,7 +303,7 @@ def constant(p, k, op):
     start, data = p.exe.sections['.rdata'][:2] if op.mnemonic[0] == 'f' else p.exe.sections['.data'][:2]
     if v in p.exe.imports or v in p.named or not start <= v < start + len(data):
         return None
-    if op.mnemonic[0] != 'f' and any(o.type == capstone.x86.X86_OP_MEM and o.mem.index for o in op.operands):   # an array less some places
+    if op.mnemonic[0] != 'f' and re.search(r'\[e\w\w ', op.op_str):         # an array less some places
         return None
     try:
         return p.exe.read(v, 200)
