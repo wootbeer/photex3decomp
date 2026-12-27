@@ -458,9 +458,9 @@ int nearestColor(int r, int g, int b, int from, int to)
 /* The table of what two colours make together, or the file it was once kept in */
 void loadMixTable(char *name)
 {
-    int r, g, b, r1, g1, b1, r2, g2, b2;
+    int r, g, j, b, r1, g1, b1, r2, g2, b2;
     char *p;
-    int i, j;
+    int i;
     FILE *f;
     char s[80];
 

@@ -70,13 +70,12 @@ void writeTextureAnim(char *name)
 void restoreTextures(void)
 {
     int i, n;
-    TEXTUREANIM *t;
+    GROUNDTEXTURE *p = groundTextures;
 
     for (i = 0; i < textureAnimCount; i++) {
-        t = &textureAnims[i];
-        n = t->texture;
+        n = textureAnims[i].texture;
         if (n != -1)
-            strcpy(groundTextures[n].name, t->name);
+            strcpy(p[n].name, textureAnims[i].name);
     }
 }
 

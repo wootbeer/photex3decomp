@@ -572,20 +572,14 @@ void cloakEnemy(ENEMY *e, ENEMYTYPE *t)
 void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 {
     int speed, turn;
-    VEC p;
+    VEC p, next;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
     coursePoint(e, c, &p);
     steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
-    if (passedPoint(e, c)) {
-        if (e->pathStep == 1)
-            e->pathPoint++;
-        else
-            e->pathPoint--;
-        if (wrapPoint(c, &e->pathPoint) > 0 && !c->periodic)
-            e->pathStep = -e->pathStep;
-    }
+    if (passedPoint(e, c))
+        nextPoint(e, c, &next);
 }
 
 /* The same on the ground, always upright */
