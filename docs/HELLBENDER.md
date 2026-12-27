@@ -53,7 +53,15 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold the first and the third.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. With all 256 first numbers, 320 random
-pairs and 64 to 400 random triples for each C file, 145 of 1,352 functions were never the same; those are the ones to work on.
+pairs and 64 to 400 random triples for each C file, 145 of 1,352 functions were never the same; after another round of work on them
+it is 118. `never.txt` lists them, with what differs. 41 of them differ in registers and the order of two sides only.
+
+What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
+and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
+swapped, `steerShip` did not stop the bank when a mission is finished, `findJoystickCalls` took the number of buttons for the most
+buttons, `drawSectionWalls` forgot the second triangle's distance, `readCourse` kept one number for another, `drawShipStatus` drew a line
+to 250 instead of 50, and `giveWeapon` gave nothing for number 10. No other difference is known now; the comparison does not see which
+variable on the stack is handed over by its address.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
