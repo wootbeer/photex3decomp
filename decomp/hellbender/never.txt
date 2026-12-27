@@ -28,7 +28,7 @@
 420080 drawDisplay                    cockmdl.c    26    2    +0 of 1034  a few loads or operands in another order
 420d00 breakMessage                   cockmdl.c     7    7    -1 of 358   a few loads or operands in another order
 422790 logicTransportTakeoffLandLeave logic.c       6    0    +0 of 1927  only registers or the order of the two sides
-423480 followOnSlopes                 logic.c       2    0    -2 of 1219  only registers or the order of the two sides
+423480 followCourseAttitude                 logic.c       2    0    -2 of 1219  only registers or the order of the two sides
 423e60 fitCurve                       logic.c      80    6    -4 of 2071  a few loads or operands in another order
 425110 joystickCalibrate              joyconf.c    30   10    -2 of 2745  order of loads, or other values kept in registers
 426e90 resetWeapons                   powerup.c     6    6    +1 of 228   a few loads or operands in another order
@@ -101,9 +101,9 @@
 487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
 488e40 releaseSound                   sound.c       4    2    +2 of 382   a few loads or operands in another order
 48b1e0 lightFrom                      light.c       4    0    +0 of 283   only registers or the order of the two sides; right at some triples only as long as lampTexture is __inline
-493480 flySimply                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
+493480 flyInFormation                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
 4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
 4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order
-498df0 highestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
+498df0 roomiestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
 499ec0 runHeadlight                   headlight.c   12    0    +0 of 138   only registers or the order of the two sides
 49c9b0 drawSnow                       weather.c    29   10   -13 of 894   order of loads, or other values kept in registers

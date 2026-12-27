@@ -30,7 +30,7 @@ void processPacket(void);
 void measureFrameTime(void);
 void sendToAll(void *message);
 void sendPlayerInfo(void);
-char *nextDialogPacket(void);
+char *nextLobbyPacket(void);
 void clearWindow(int color);
 void setCameraMatrix(int pitch, int bank, int heading);
 BOX computeModelSize(int *model);
@@ -1287,7 +1287,7 @@ void CGatherDialog::OnTimer(UINT id)
         else
             start.EnableWindow(1);
         for (i = 0; i < listedPlayers * 2; i++) {
-            if (!nextDialogPacket())
+            if (!nextLobbyPacket())
                 break;
             if (packetBad)
                 continue;

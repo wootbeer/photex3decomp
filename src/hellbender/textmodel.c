@@ -37,7 +37,7 @@ typedef struct { float m[3][4]; VEC turn, at; } MATRIX;
 typedef struct { int command, first, count; } WIPE;
 typedef struct { int command, color; } COLOR;
 
-extern int spansShown;
+extern int spanCount;
 void turnPart(TEXTMODEL *m, int n, int angle), pitchPart(TEXTMODEL *m, int n, int angle);
 int *color(int *p);
 BLAST *newExplosion(VEC *p, int size, int kind, int flags);
@@ -884,13 +884,13 @@ void viewKeyframedModel(TEXTMODEL *m)
         }
         sprintf(s, "%f", 65536.0 / frameTime);
         drawText(s, viewRight - 60, viewBottom - 7);
-        sprintf(s, "SC : %d PC : %d", spansShown, polygonCount);
+        sprintf(s, "SC : %d PC : %d", spanCount, polygonCount);
         drawText(s, viewTop, viewBottom - 7);
         sprintf(s, "Frame : %d", m->position / 65536);
         drawText(s, 0, 0);
         sprintf(s, "Current part : %s", m->parts[part].name);
         drawText(s, 0, viewBottom - 14);
-        spansShown = 0;
+        spanCount = 0;
         polygonCount = 0;
         flipFrame();
         now = getTime();

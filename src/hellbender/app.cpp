@@ -366,7 +366,7 @@ BOOL CTRIApp::InitInstance()
     return done;
 }
 
-void CTRIApp::v45()
+void CTRIApp::warnWrongColors()
 {
 }
 
@@ -431,11 +431,11 @@ void CTRIApp::endBusy()
     }
 }
 
-void CTRIApp::v95()
+void CTRIApp::beforeExit()
 {
 }
 
-void CTRIApp::v96()
+void CTRIApp::beforeClose()
 {
 }
 
@@ -508,7 +508,7 @@ int CTRIApp::setUp()
             ::MessageBox(window, text, programName, MB_ICONEXCLAMATION);
             ExitProcess(1);
         } else
-            v45();
+            warnWrongColors();
         checkedColors = 1;
     }
     if (windowsVersion == 0x300) {
@@ -706,9 +706,9 @@ void CTRIApp::setActive(int on)
     if (on) {
         SetThreadPriority(THREAD_PRIORITY_ABOVE_NORMAL);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
-        v71();
+        soundOn();
     } else {
-        v70();
+        soundOff();
         SetThreadPriority(THREAD_PRIORITY_LOWEST);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_LOWEST);
     }
@@ -1019,13 +1019,13 @@ void CTRIApp::OnMute()
         musicFlag = muteFlag & 255;
         if (!levelRunning || frameTime)
             startMusic();
-        v71();
+        soundOn();
     } else {
         stopMusic();
         muteFlag = ((soundFlag & 255) << 8) | (musicFlag & 255);
         musicFlag = 0;
         soundFlag = 0;
-        v70();
+        soundOff();
     }
 }
 
@@ -1033,7 +1033,7 @@ int CTRIApp::ExitInstance()
 {
     if (inNetGame) {
         leaveNet();
-        v91();
+        leftNetGame();
     }
     if (smackBuffer) {
         SmackBufferClose(smackBuffer);
@@ -1097,7 +1097,7 @@ void CTRIApp::OnExit()
             closeMovie(window);
         if (m_pMainWnd)
             ((CMainFrame *)m_pMainWnd)->leaveScreen();
-        v95();
+        beforeExit();
     }
 }
 
@@ -1260,7 +1260,7 @@ BOOL CTRIApp::PreTranslateMessage(MSG *message)
         dumpViewSize();
         break;
     case 2029:
-        v94();
+        message2029();
         break;
     case WM_SYSKEYDOWN:
     case WM_LBUTTONDOWN:
@@ -1285,11 +1285,11 @@ BOOL CTRIApp::PreTranslateMessage(MSG *message)
     return CWinThread::PreTranslateMessage(message);
 }
 
-void CTRIApp::v71()
+void CTRIApp::soundOn()
 {
 }
 
-void CTRIApp::v70()
+void CTRIApp::soundOff()
 {
 }
 
@@ -1298,7 +1298,7 @@ void CTRIApp::playVideo(char *name)
     ::playVideo("", name);
 }
 
-void CTRIApp::v94()
+void CTRIApp::message2029()
 {
 }
 
@@ -1689,14 +1689,14 @@ int CTRIApp::v43c930()
 
 void CTRIApp::clearPlayers()
 {
-    v91();
+    leftNetGame();
 }
 
-void CTRIApp::v91()
+void CTRIApp::leftNetGame()
 {
 }
 
-void CTRIApp::v87(int)
+void CTRIApp::removePlayer(int)
 {
 }
 
@@ -1704,7 +1704,7 @@ void CTRIApp::v88()
 {
 }
 
-void CTRIApp::v92()
+void CTRIApp::sessionLost()
 {
 }
 
@@ -1812,7 +1812,7 @@ int CTRIApp::askTerms(int)
     return 0;
 }
 
-int CTRIApp::v85(int)
+int CTRIApp::acceptPlayer(int)
 {
     return 1;
 }

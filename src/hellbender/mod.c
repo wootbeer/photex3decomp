@@ -84,7 +84,7 @@ int songLength, modTick;
 
 enum { LOOP_LENGTH, TARGET, SLIDE, END };       /* in VOICE.control */
 
-int musicTempo = 500, mixSpeed = 11025, ticksPerRow = 6, modVoices = 4, swapSides = 0, maxMixedSounds = 6;
+int musicTempo = 500, mixSpeed = 11025, ticksPerRow = 6, modVoices = 4, monoSfx = 0, maxMixedSounds = 6;
 char noteNames[36][4] = {
     "C-1", "C#1", "D-1", "D#1", "E-1", "F-1", "F#1", "G-1", "G#1", "A#1", "A#1", "B-1", "C-2", "C#2", "D-2", "D#2", "E-2",
     "F-2", "F#2", "G-2", "G#2", "A#2", "A#2", "B-2", "C-3", "C#3", "D-3", "D#3", "E-3", "F-3", "F#3", "G-3", "G#3", "A#3",
@@ -547,7 +547,7 @@ void placeSounds(void)
                         left = 63;
                     if (left < 0)
                         left = 0;
-                    if (swapSides)
+                    if (monoSfx)
                         right = left;
                     sum = right + left;
                     if (sum > 63)

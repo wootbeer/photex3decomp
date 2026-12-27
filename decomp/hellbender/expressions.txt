@@ -1,7 +1,7 @@
 # Made by expressions.py hellbender -l: address, function, file, how many of its expressions only the program and only ours has.
 # A place to look at, not always an error: some of these are the same at a number that was not tried.
 # These four were read against the program and mean the same: two sides of a comparison, and the order of sums of floating point numbers.
-498df0 highestCorner, steering.c: 1 and 1 of 10
+498df0 roomiestCorner, steering.c: 1 and 1 of 10
     program 498f4f  return (and(fffffffe, sbb((-movsx([(@cavernBoxes + 2322*[stack + 4*P{L{0}|L{ffffffff}}])]) + movsx([(@6edfc2 + 2322*[stack + 4*P{L{0}|L{ffffffff}}])])) <unsigned 1)) + 1)
     ours    15e  return (and(fffffffe, sbb((-[(@cavernBoxes + 2322*[stack + 4*P{L{0}|L{ffffffff}}])] + [(@6edfc2 + 2322*[stack + 4*P{L{0}|L{ffffffff}}])]) <unsigned 1)) + 1)
 469310 centerModel, textmodel.c: 1 and 1 of 15

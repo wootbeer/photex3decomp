@@ -481,7 +481,7 @@ void CHellbenderApp::resetIdleTime()
     lastTime = getTime();
 }
 
-void CHellbenderApp::v96()
+void CHellbenderApp::beforeClose()
 {
 }
 
@@ -576,7 +576,7 @@ void CHellbenderApp::playDemo()
     playFirstDemo(0);
 }
 
-int CHellbenderApp::v85(int number)
+int CHellbenderApp::acceptPlayer(int number)
 {
     struct { int kind, id, unused; } message;
 

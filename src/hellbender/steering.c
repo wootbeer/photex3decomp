@@ -24,21 +24,21 @@ extern BOX mineBox;
 FVEC copyVector(FVEC *from), addVectors(FVEC *a, FVEC *b), scaleVector(FVEC *v, float a), directionOf(FVEC *v), crossVectors(FVEC *a, FVEC *b), vectorFromEnemy(ENEMY *e, FVEC *v), vectorToEnemy(ENEMY *e, FVEC *v), vectorFromBody(BODY *o, FVEC *v), vectorToBody(BODY *o, FVEC *v);
 float vectorLength(FVEC *v);
 int distance(), heightBelow(), computeGridX(), computeGridZ(), isNear();
-void clearHit(HIT *hit), logicCavernHunt(ENEMY *e, ENEMYTYPE *t);
+void clearHit(HIT *hit), logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t);
 
 MINE enemyMines[100];
 static char cavernWayField[21][21];
 
-int pushSide = 1;
-int huntStepX[10] = { 0, 0, 1, 1, 1, 0, -1, -1, -1, 0 };
-int huntStepZ[10] = { 0, 1, 1, 0, -1, -1, -1, 0, 1, 0 };
-int huntStartX[4] = { 0, 20, 20, 0 };
-int huntStartZ[4] = { 0, 0, 20, 20 };
-int huntAcross[4] = { 1, -1, -1, 1 };
-int huntDown[4] = { 1, 1, -1, -1 };
-int huntTry = 0;
-int huntOffsetX[3] = { 0, -1, 1 };
-int huntOffsetZ[3] = { 0, -1, 1 };
+int keepApartSide = 1;
+int seekStepX[10] = { 0, 0, 1, 1, 1, 0, -1, -1, -1, 0 };
+int seekStepZ[10] = { 0, 1, 1, 0, -1, -1, -1, 0, 1, 0 };
+int seekStartX[4] = { 0, 20, 20, 0 };
+int seekStartZ[4] = { 0, 0, 20, 20 };
+int seekAcross[4] = { 1, -1, -1, 1 };
+int seekDown[4] = { 1, 1, -1, -1 };
+int seekTry = 0;
+int seekOffsetX[3] = { 0, -1, 1 };
+int seekOffsetZ[3] = { 0, -1, 1 };
 
 /* Leaves an angle between -PI and PI */
 #define NORMALIZE(a) \
@@ -223,7 +223,7 @@ void turnTowards(ENEMY *e, VEC *to, float *distance)
     }
 }
 
-void clearSpeed(ENEMY *e)
+void clearVelocity(ENEMY *e)
 {
     e->velocity.x = 0;
     e->velocity.y = 0;
@@ -471,7 +471,7 @@ void emptySteering(void)
 }
 
 /* How an enemy and the player are to each other: one of APART to PREY_AHEAD */
-int compareWays(ENEMY *e)
+int getDogfightPosition(ENEMY *e)
 {
     int same, seen, sees, how;
 
@@ -502,7 +502,7 @@ void hitPreyNear(VEC *at, int range, int damage)
 }
 
 /* Pushes an enemy to one side and the other when it is near another one. It is always near itself */
-void keepApart(ENEMY *e)
+void keepEnemiesApart(ENEMY *e)
 {
     int i;
     ENEMY *p;
@@ -523,8 +523,8 @@ void keepApart(ENEMY *e)
             case 58:
             case 64:
                 if (DISTANCE(e->at.x, p->at.x) <= 0x80000 && DISTANCE(e->at.y, p->at.y) <= 0x80000 && DISTANCE(e->at.z, p->at.z) <= 0x80000) {
-                    pushSide = !pushSide;
-                    if (pushSide)
+                    keepApartSide = !keepApartSide;
+                    if (keepApartSide)
                         e->push.x += rand() * 8;
                     else
                         e->push.x -= rand() * 8;
@@ -535,7 +535,7 @@ void keepApart(ENEMY *e)
 }
 
 /* Turns to where it aims and goes on, without any weight */
-void flySimply(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
+void flyInFormation(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
 {
     VEC last;
     int dp, step, dh, d, y;
@@ -585,7 +585,7 @@ void flySimply(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
 }
 
 /* Goes to a place that is fixed to the player's ship. Returns 1 when it is there */
-int keepPlace(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
+int keepFormation(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
 {
     FVEC v, d;
     VEC p;
@@ -621,7 +621,7 @@ int keepPlace(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
         there = 0;
         speed = t->thrustSpeed + e->extraSpeed;
     }
-    flySimply(e, t, turn, speed);
+    flyInFormation(e, t, turn, speed);
     return there;
 }
 
@@ -642,7 +642,7 @@ void logicLead(ENEMY *e, ENEMYTYPE *t)
     offset.x = 0;
     offset.y = 0;
     offset.z = 32 * 65536;
-    keepPlace(e, t, &offset, &range);
+    keepFormation(e, t, &offset, &range);
     if (e->state == ATTACK)
         enemyShootsInTime(e, t, range);
     if (t->secondWeapon && range / 65536 < t->secondWeaponDistance) {
@@ -668,7 +668,7 @@ void logicTail(ENEMY *e, ENEMYTYPE *t)
     offset.x = 0;
     offset.y = 0;
     offset.z = -16 * 65536;
-    keepPlace(e, t, &offset, &range);
+    keepFormation(e, t, &offset, &range);
     if (e->state == ATTACK)
         enemyShootsInTime(e, t, range);
     if (t->secondWeapon && range / 65536 < t->secondWeaponDistance) {
@@ -722,7 +722,7 @@ static float clamp(float a, float most)
 }
 
 /* The same with a force that says itself how strong it is */
-void pushEnemyBy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
+void pushEnemyWithForce(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
 {
     FVEC v, a, f, twist, most;
     float size, power;
@@ -791,7 +791,7 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
 
     step = fixToFloat(frameTime);
     power = 524288;
-    keepApart(e);
+    keepEnemiesApart(e);
     at.x = e->at.x;
     at.y = e->at.y;
     at.z = e->at.z;
@@ -1020,7 +1020,7 @@ void logicPursue(ENEMY *e, ENEMYTYPE *t)
         to.y = prey.at.y;
         to.z = prey.at.z;
     }
-    compareWays(e);
+    getDogfightPosition(e);
     switch (e->state) {
     case ATTACK:
         mode = TO;
@@ -1173,7 +1173,7 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
     range = t->retreatDistance << 16;
     if (e->state != AVOID && isTooClose(e, t, turn))
         e->state = AVOID;
-    ways = compareWays(e);
+    ways = getDogfightPosition(e);
     switch (e->state) {
     case ATTACK:
         to.x = prey.at.x;
@@ -1268,7 +1268,7 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
     to.x = prey.at.x;
     to.y = prey.at.y;
     to.z = prey.at.z;
-    ways = compareWays(e);
+    ways = getDogfightPosition(e);
     switch (ways) {
     case HEAD_ON:
         if (e->preyDistance < 0x200000)
@@ -1403,7 +1403,7 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
     e->preySeen = 0;
     if (e->state == ATTACK && isTooClose(e, t, turn))
         e->state = AVOID;
-    ways = compareWays(e);
+    ways = getDogfightPosition(e);
     switch (e->state) {
     case ATTACK:
         to.x = prey.at.x;
@@ -1469,7 +1469,7 @@ void tryBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* "SG": stays near the place where it began */
-void logicGuard(ENEMY *e, ENEMYTYPE *t)
+void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, mode, homeX, homeZ, changed, range, meets;
     double d;
@@ -1578,13 +1578,13 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void tryGuard(ENEMY *e, ENEMYTYPE *t)
+void trySurfaceGuard(ENEMY *e, ENEMYTYPE *t)
 {
     t->rotationSpeed = 0x8000;
     t->thrustSpeed = 0x80000;
     t->retreatDistance = 8;
     t->attackDistance = 32;
-    logicGuard(e, t);
+    logicSurfaceGuard(e, t);
 }
 
 int facesPlace(ENEMY *e, VEC *to);
@@ -1747,7 +1747,7 @@ void logicBackAndRam(ENEMY *e, ENEMYTYPE *t)
     to.y = prey.at.y;
     to.z = prey.at.z;
     if (e->state != AVOID)
-        switch (compareWays(e)) {
+        switch (getDogfightPosition(e)) {
         case HEAD_ON:
             if (t->attackDistance << 16 > e->preyDistance)
                 e->state = RETREAT;
@@ -1906,9 +1906,8 @@ void tryKamikaze(ENEMY *e, ENEMYTYPE *t)
     logicKamikaze(e, t);
 }
 
-/* Is there room above or below the box in a square of the caverns? 0 no box in the way, 1 the way is below it, -1 there is
-   none */
-int wayPastBox(int x, int z)
+/* Is there room beside the box in a square of the caverns? 1 above it, -1 below it or there is no box, 0 nowhere */
+int roomPastBox(int x, int z)
 {
     int floors[4], ceilings[4], x2, z2, n, bottom, top;
 
@@ -1964,8 +1963,8 @@ int wayPastBox(int x, int z)
     return 0;
 }
 
-/* The corner of a square where the cavern is highest. Nothing calls it */
-int highestCorner(int *x, int *z)
+/* The corner of a square with the most room between the floor and the ceiling. Nothing calls it */
+int roomiestCorner(int *x, int *z)
 {
     int n, i, d, most = 0, same = 0, ceilings[4], floors[4], xs[4], zs[4];
 
@@ -2006,9 +2005,9 @@ int highestCorner(int *x, int *z)
     return d - i ? 1 : -1;
 }
 
-void resetCavernHunt(void)
+void resetSeekTry(void)
 {
-    huntTry = 0;
+    seekTry = 0;
 }
 
 /* Marks where an enemy can pass a box in the caverns: 5 without a box, 4 above it */
@@ -2019,7 +2018,7 @@ void markCavernBoxes(void)
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             if (cavernMarks[z][x] == 2)
-                switch (wayPastBox(x, z)) {
+                switch (roomPastBox(x, z)) {
                 case -1:
                     cavernMarks[z][x] = 5;
                     break;
@@ -2041,10 +2040,10 @@ int findCavernWay(int x, int z, int n, int least)
     if (invisibleTime)
         return 0;
     n &= 3;
-    startX = huntStartX[n];
-    startZ = huntStartZ[n];
-    across = huntAcross[n];
-    down = huntDown[n];
+    startX = seekStartX[n];
+    startZ = seekStartZ[n];
+    across = seekAcross[n];
+    down = seekDown[n];
     toX = computeGridX(prey.at.x);
     toZ = computeGridZ(prey.at.z);
     if (cavernMarks[toZ][toX] < 2)
@@ -2059,7 +2058,7 @@ int findCavernWay(int x, int z, int n, int least)
     toZ = toZ - top & 127;
     memset(cavernWayField, 0, sizeof(cavernWayField));
     cavernWayField[z][x] = 1;
-    k = huntOffsetX[huntTry];
+    k = seekOffsetX[seekTry];
     i = toX + k;
     if (cavernMarks[toZ + top & 127][left + i & 127] > least)
         toX = i;
@@ -2068,7 +2067,7 @@ int findCavernWay(int x, int z, int n, int least)
         if (cavernMarks[toZ + top & 127][left + i & 127] > least)
             toX = i;
     }
-    k = huntOffsetZ[huntTry];
+    k = seekOffsetZ[seekTry];
     if (cavernMarks[toZ + top + k & 127][toX + left & 127] > least)
         toZ += k;
     else if (cavernMarks[top - k * 2 + toZ & 127][toX + left & 127] > least)
@@ -2102,8 +2101,8 @@ int findCavernWay(int x, int z, int n, int least)
         way = (unsigned char)cavernWayField[toZ][toX];
         if (!way)
             return 0;
-        toX -= huntStepX[way];
-        toZ -= huntStepZ[way];
+        toX -= seekStepX[way];
+        toZ -= seekStepZ[way];
         if (toX < 0)
             error("Out of it 1!");
         if (toZ < 0)
@@ -2118,7 +2117,7 @@ int findCavernWay(int x, int z, int n, int least)
     return i == 256 ? 0 : way;
 }
 
-void shootWhenSeen(ENEMY *e, ENEMYTYPE *t)
+void fireAtPrey(ENEMY *e, ENEMYTYPE *t)
 {
     if (t->logic != 61) {
         if (enemySees(e) == 1)
@@ -2226,7 +2225,7 @@ int seesThroughCavern(ENEMY *e)
 
 /* "S&D": finds its way through the caverns to the player and explodes there. It stays away as far as *closest, which gets
    less while it does not hurt the player */
-void logicCavernHunt(ENEMY *e, ENEMYTYPE *t)
+void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
     int d, x, z, way, floor, ceiling, speed = 0;
@@ -2241,14 +2240,14 @@ void logicCavernHunt(ENEMY *e, ENEMYTYPE *t)
         *wait = 0x20000;
         *lastShield = shield;
     }
-    if (huntTry >= 3) {
+    if (seekTry >= 3) {
         e->velocity.x = 0;
         e->velocity.y = 0;
         e->velocity.z = 0;
         e->state = FULL;
         steerEnemy(e, t, 0, 32768, 1, &to, TO);
     } else {
-        d = distance(e->at.x, e->at.y, e->at.z, prey.at.x + (huntOffsetX[huntTry] << 19), prey.at.y, prey.at.z + (huntOffsetZ[huntTry] << 19));
+        d = distance(e->at.x, e->at.y, e->at.z, prey.at.x + (seekOffsetX[seekTry] << 19), prey.at.y, prey.at.z + (seekOffsetZ[seekTry] << 19));
         if (d < 0x40000) {
             to.x = e->at.x;
             to.y = e->at.y;
@@ -2262,7 +2261,7 @@ void logicCavernHunt(ENEMY *e, ENEMYTYPE *t)
             e->velocity.y = 0;
             e->velocity.z = 0;
             steerEnemy(e, t, 0, 32768, 1, &to, TO);
-            huntTry++;
+            seekTry++;
             *wait -= frameTime;
             if (*wait < 0) {
                 *wait = 0x30000;
@@ -2288,8 +2287,8 @@ void logicCavernHunt(ENEMY *e, ENEMYTYPE *t)
                 steerEnemy(e, t, 0, 32768, 1, &to, TO);
             } else {
                 e->state = SEEK;
-                to.x = ((huntStepX[way] + x & 127) << 19) + 0x40000;
-                to.z = ((huntStepZ[way] + z & 127) << 19) + 0x40000;
+                to.x = ((seekStepX[way] + x & 127) << 19) + 0x40000;
+                to.z = ((seekStepZ[way] + z & 127) << 19) + 0x40000;
                 floor = heightBelow(to.z, to.x, e->at.y);
                 ceiling = ceilingHeight(to.z, to.x, e->at.y);
                 if (floor > 0)
@@ -2307,25 +2306,25 @@ void logicCavernHunt(ENEMY *e, ENEMYTYPE *t)
                 }
                 steerEnemy(e, t, speed, 32768, 1, &to, TO);
             }
-            huntTry++;
+            seekTry++;
         }
     }
-    shootWhenSeen(e, t);
+    fireAtPrey(e, t);
 }
 
-void tryCavernHunt(ENEMY *e, ENEMYTYPE *t)
+void trySeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
 {
     t->rotationSpeed = 0x8000;
     t->thrustSpeed = 0x80000;
     t->retreatDistance = 32;
     t->attackDistance = 48;
-    logicCavernHunt(e, t);
+    logicSeekAndDestroy(e, t);
 }
 
 /* "SSD": the same on the floor */
-void logicFloorHunt(ENEMY *e, ENEMYTYPE *t)
+void logicSurfaceSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
 {
-    logicHunt(e, t);
+    seekAndDestroy(e, t);
     e->pitch = 0;
     e->spinRate.y = 0;
     e->bank = 0;
@@ -2339,7 +2338,7 @@ void logicFloorHunt(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void emptyHunt(ENEMY *e, ENEMYTYPE *t)
+void endOfSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
 {
 }
 

@@ -114,7 +114,7 @@
 496060 steering    logicMiner                       tried  all 118, 16 turned
 4967b0 steering    attackRetreat                    tried  all 134, 14 turned
 498190 steering    logicBackAndRam                  tried  all 144, 26 turned   the compiler puts a shared end or a jump to another place
-498df0 steering    highestCorner                    whole  all 10               loads heights with 16 bits and compares them so; the program widens them first
+498df0 steering    roomiestCorner                    whole  all 10               loads heights with 16 bits and compares them so; the program widens them first
 498f60 steering    markCavernBoxes                  whole  all 12               compares with a 2 that is in a register
 498fd0 steering    findCavernWay                    tried  all 74, 4 turned
 499fb0 title       showPicture                      tried  all 4
@@ -137,8 +137,8 @@ ground: findGroundColors loadGround drawSquareFace drawBoxFace areNextSquares fo
     writeGroundTypes
 state: writeGroundHeights
 cockmdl: drawDisplay drawMessages turnHead
-logic: logicFollowPathAttitude logicFollowPath logicTransportTakeoffLandLeave followOnGround followOnSlopes nextPoint nearestPoint
-    courseDistance nearTrail chaseDecoy findDecoy
+logic: logicFollowPathAttitude logicFollowPath logicTransportTakeoffLandLeave followGroundCourse followCourseAttitude nextCoursePoint nearestCoursePoint
+    distanceToCourse findTrail chaseDecoy findDecoy
 powerup: resetWeapons createPowerUp
 collide: lineHitsEnemy inSameTriangle lineHitsPlane hitCavernEdge lineHitsBox keepBelowCeiling timeWallSearch wallBetween
 matrix: setCameraMatrix projectCorner pushTurnedMatrix distance pushMatrixToward
@@ -183,7 +183,7 @@ texture: meanColor
 light: addDynamicLights lightFrom addGroundLight addLightTextures
 options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu CPageGame::take CPageGame::OnKillActive CPageGraphics::take
     CPageSound::take CPageControls::take CPageControls::showChoice
-steering: keepApart flySimply keepPlace lowestHeight dropEnemyMine wayPastBox lineIsOpen
+steering: keepEnemiesApart flyInFormation keepFormation lowestHeight dropEnemyMine roomPastBox lineIsOpen
 headlight: runHeadlight
 netplay: findPlayer startNamedService
 weather: drawSnow

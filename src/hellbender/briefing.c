@@ -901,7 +901,7 @@ void playDeathFilm(void)
 }
 
 /* Terminal Reality's and the game's */
-void playLogoFilms1(void)
+void playLogoFilms(void)
 {
     if (cinemaFlag) {
         playVideo("", "tri.smk");

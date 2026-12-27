@@ -7,7 +7,7 @@ typedef struct { int groundCourse, count, periodic; VEC points[150]; } COURSE;
 typedef struct { int command, count, v[2]; } LINES;
 typedef struct { int command, color; } COLOR;
 
-VEC pointAhead(ENEMY *e, COURSE *c, int ahead);
+VEC coursePointAhead(ENEMY *e, COURSE *c, int ahead);
 void drawCourse(COURSE *c);
 void curvePlaces();             /* it wants t as a float and is given a double here */
 extern COURSE trail;
@@ -169,12 +169,12 @@ void drawCurve(COURSE *c, ENEMY *e)
     line.v[1] = 1;
     command.color = 1;
     color((int *)&command);
-    p = pointAhead(e, c, -1);
+    p = coursePointAhead(e, c, -1);
     last = p;
-    p0 = pointAhead(e, c, -1);
-    p1 = pointAhead(e, c, 0);
-    p2 = pointAhead(e, c, 1);
-    p3 = pointAhead(e, c, 2);
+    p0 = coursePointAhead(e, c, -1);
+    p1 = coursePointAhead(e, c, 0);
+    p2 = coursePointAhead(e, c, 1);
+    p3 = coursePointAhead(e, c, 2);
     t = 0;
     x3 = p3.x;
     x2 = p2.x;

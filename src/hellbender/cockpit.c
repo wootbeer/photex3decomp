@@ -8,7 +8,7 @@ typedef struct { int x, y, width, height; } PLACE;
 int findMissileAt();
 
 extern int weaponBefore, cockpitLabels;
-void drawShipStatus(void), warnMissileLock(void), stopLockSound(void);
+void drawShipStatus(void), warnMissileLock(void), stopMissileLockSound(void);
 
 char goalCode[80];
 
@@ -18,7 +18,7 @@ PLACE statusPlaces[12] = {
     {50, 373, 14, 50}, {21, 373, 14, 50}, {79, 373, 14, 50}, {547, 373, 14, 50}, {576, 373, 14, 50}, {605, 373, 14, 50}
 };
 /* What is called unused has its place in the program, but nothing uses it */
-int lockSoundOn = 0, lockSoundChannel = -1, unusedLock1 = 0, unusedLock2 = 0;
+int missileLockSoundOn = 0, missileLockChannel = -1, unusedLock1 = 0, unusedLock2 = 0;
 PLACE labelPlaces[13] = {
     {23, 250, 200, 17}, {51, 290, 200, 17}, {81, 330, 200, 17}, {562, 330, 200, 17}, {590, 290, 200, 17},
     {621, 250, 200, 17}, {380, 135, 200, 17}, {200, 77, 200, 17}, {200, 77, 200, 17}, {20, 85, 200, 17}, {20, 85, 200, 17}
@@ -395,26 +395,26 @@ void warnMissileLock(void)
     int distance;
 
     if (findMissileAt(playerNumber, &distance)) {
-        if (!lockSoundOn) {
-            lockSoundOn = 1;
-            lockSoundChannel = playSFXRepeat("m-lock7.wav", -1, -1, -1, 32768, 0, 6640);
+        if (!missileLockSoundOn) {
+            missileLockSoundOn = 1;
+            missileLockChannel = playSFXRepeat("m-lock7.wav", -1, -1, -1, 32768, 0, 6640);
             displayMessage("Enemy Missile Lock", 0x20000);
         }
     } else
-        stopLockSound();
+        stopMissileLockSound();
 }
 
-void stopLockSound(void)
+void stopMissileLockSound(void)
 {
-    if (lockSoundOn) {
-        int i = findVoice(0, lockSoundChannel);
+    if (missileLockSoundOn) {
+        int i = findVoice(0, missileLockChannel);
 
         if (i >= 0) {
             sfxVoices[i].used = 0;
             sfxVoices[i].channel = 0;
             sfxVoices[i].playing = 0;
         }
-        lockSoundOn = 0;
+        missileLockSoundOn = 0;
     }
 }
 

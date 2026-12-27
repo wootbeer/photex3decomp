@@ -513,7 +513,7 @@ int playLevel(char *name)
             if (endTime == 0x30000) {
                 displayMessage("Your mission failed", 0x30000);
                 stopAfterburner();
-                stopLockSound();
+                stopMissileLockSound();
                 waitNoKey();
                 endTime -= frameTime;
             } else if (endTime <= 0) {
@@ -540,7 +540,7 @@ int playLevel(char *name)
                     break;
                 }
                 stopAfterburner();
-                stopLockSound();
+                stopMissileLockSound();
                 waitNoKey();
                 endTime -= frameTime;
             } else if (endTime <= 0) {
@@ -551,7 +551,7 @@ int playLevel(char *name)
         }
         if (levelFinished) {
             stopAfterburner();
-            stopLockSound();
+            stopMissileLockSound();
             if (!attractMode) {
                 levelRunning = 1;
                 finishMission();
@@ -567,7 +567,7 @@ int playLevel(char *name)
         }
         if (allGoalsDone) {
             stopAfterburner();
-            stopLockSound();
+            stopMissileLockSound();
             if (!attractMode) {
                 levelRunning = 1;
                 waitNoKey();
@@ -591,7 +591,7 @@ int playLevel(char *name)
             keys[1] = 1;
     }
     stopAfterburner();
-    stopLockSound();
+    stopMissileLockSound();
     levelRunning = 0;
     ended = keys[1];
     setMenuMode();
@@ -994,7 +994,7 @@ void newGame(void)
         return;
     setGameMode();
     playMicrosoftLogo();
-    playLogoFilms1();
+    playLogoFilms();
     playIntroFilm();
     setMenuMode();
     sprintf(pilotName, "John Doe");

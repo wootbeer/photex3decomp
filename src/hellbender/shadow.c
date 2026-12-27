@@ -10,7 +10,7 @@ void drawSpan(int y, EDGE *left, EDGE *right);
 int polygonCount;
 int depthBias = 0x7e000000;
 
-int spansShown, cornerMode, polygonKind3D;
+int spanCount, cornerMode, polygonKind3D;
 static EDGE edges[16];
 static int lastScanline, firstScanline, edgeCount;
 

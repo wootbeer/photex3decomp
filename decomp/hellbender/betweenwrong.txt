@@ -11,8 +11,8 @@ quake: hitGroundQuake* moveSquareAlone findGroundQuake findBoxQuake findGroundTe
 ground: loadGround* drawSquare drawBox3d* drawSquareObjects drawAllLayers groundObjectsAbove drawGroundAndObjects*
     cavernObjectsBelow drawCavernAndObjects* groundHeight layerAbove* cavernTop ceilingHeight shadeGround writeGroundTypes
 cockmdl: loadCockpitPictures* drawDisplay* drawMessages turnHead breakMessage*
-logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followOnGround followOnSlopes* nextPoint aimAt+
-    fitCurve* nearestPoint courseDistance nearTrail findWay chaseDecoy findDecoy
+logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followGroundCourse followCourseAttitude* nextCoursePoint aimAtPoint+
+    fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseDecoy findDecoy
 joyconf: joystickCalibrate*
 powerup: resetWeapons*
 collide: lineHitsEnemy* hitCavernEdge* lineHitsBox* keepBelowCeiling timeWallSearch wallBetween*
@@ -59,7 +59,7 @@ sound: initSound releaseSound* feedWaveOut endOfStartMusic+
 light: addDynamicLights addGroundLight addLightTextures
 options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu* CPageGame::take CPageGame::OnKillActive
     CPageGraphics::take CPageSound::take CPageControls::take* CPageControls::showChoice CPageControls::OnKeys*
-steering: flySimply* pushEnemy steerEnemy* attackRetreat* wayPastBox highestCorner* markCavernBoxes findCavernWay lineIsOpen
+steering: flyInFormation* pushEnemy steerEnemy* attackRetreat* roomPastBox roomiestCorner* markCavernBoxes findCavernWay lineIsOpen
     seesThroughCavern+
 headlight: runHeadlight*
 title: showInstructions+ fadeInScreen+

@@ -308,7 +308,7 @@ typedef struct {
 extern BURST bursts[];
 extern char enemyList[];
 extern unsigned char cavernMap[128][128];
-extern int lampCount, fuel, shieldPower, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, lockSoundOn, lockSoundChannel, cdAudioPlaying;
+extern int lampCount, fuel, shieldPower, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, missileLockSoundOn, missileLockChannel, cdAudioPlaying;
 
 /* demo */
 extern char demoLevel[40];
@@ -530,7 +530,7 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int n);
 void enemyShoots(ENEMY *e, ENEMYTYPE *t);
 void enemyShootsMissile(ENEMY *e, ENEMYTYPE *t);
 VEC partCorner(TEXTMODEL *model, int n);
-void resetCavernHunt(void);
+void resetSeekTry(void);
 void enemyShootsInTime(ENEMY *e, ENEMYTYPE *t, int distance);
 void attackRetreat(ENEMY *e, ENEMYTYPE *t);
 void logicTargeting(ENEMY *e, ENEMYTYPE *t);
@@ -599,10 +599,10 @@ int hitCarriedEnemy(VEC *at, int power, int weapon);
 int isGroundKill(int logic);
 int isFlyingLogic(int logic);
 void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to);
-void logicHunt(), logicCavernGuard(), explodeMissile(), killTunnelGuard(), aimAhead(), logicTunnelGuard(), logicCaveGuard();
+void seekAndDestroy(), logicCavernGuard(), explodeMissile(), killTunnelGuard(), aimAhead(), logicTunnelGuard(), logicCaveGuard();
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float a, float b, float c, VEC *at, int d);
 int isGoalEnemy(), findDecoy();
-void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicGuard(), logicBackAndRam(), logicKamikaze(), logicCavernHunt(), logicFloorHunt(), logicPathFollow();
+void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicSurfaceGuard(), logicBackAndRam(), logicKamikaze(), logicSeekAndDestroy(), logicSurfaceSeekAndDestroy(), logicPathFollow();
 int hitEnemies(VEC *at, int power, int weapon);
 int addEnemy(ENEMY *e);
 

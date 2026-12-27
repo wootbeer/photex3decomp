@@ -54,11 +54,11 @@ tunnel:drawMouthEnd 222
 tunnel:drawMouthSection 183
 tunnel:drawTunnelMouth 199
 steering:aimAhead 7
-steering:compareWays 39
-steering:keepApart 235
-steering:keepPlace 61
+steering:getDogfightPosition 39
+steering:keepEnemiesApart 235
+steering:keepFormation 61
 steering:pushEnemy 26
-steering:pushEnemyBy 113
+steering:pushEnemyWithForce 113
 steering:dropEnemyMine 69
 steering:logicMiner 17
 steering:logicBackAndRam 34

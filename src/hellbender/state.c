@@ -135,8 +135,8 @@ void initSaveGame(void)
     registerState(boxQuakes, 46000);
     registerState(&goalCount, 4);
     registerState(goals, 12800);
-    registerState(&lockSoundOn, 4);
-    registerState(&lockSoundChannel, 4);
+    registerState(&missileLockSoundOn, 4);
+    registerState(&missileLockChannel, 4);
 }
 
 void killSaveGame(void)

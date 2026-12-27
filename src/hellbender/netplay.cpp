@@ -152,13 +152,13 @@ int readNetPacket()
             case DPSYS_DELETEPLAYER:
                 gone = (DPID *)receivedData + 1;
                 joinedGame->DestroyPlayer(*gone);
-                theGame->v87(*gone);
+                theGame->removePlayer(*gone);
                 return 0;
             case DPSYS_SESSIONLOST:
                 text.LoadString(50007);
                 MessageBox(window, text, programName, MB_ICONEXCLAMATION);
                 netState = 1;
-                theGame->v92();
+                theGame->sessionLost();
                 return 0;
             case DPSYS_DELETEFROMGROUP:
                 good = 0;
@@ -259,7 +259,7 @@ int createOwnPlayer(DPID *id, char *name, char *longName)
 
 void addNetPlayer(DPID id, char *name, char *longName)
 {
-    if (theGame->v85(id)) {
+    if (theGame->acceptPlayer(id)) {
         playerIds[playerCount].id = id;
         playerIds[playerCount].number = playerCount;
         strncpy(players[playerCount].name, name, 19);

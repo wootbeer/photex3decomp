@@ -521,7 +521,7 @@ void moveEnemies(void)
     targetsLeft = 0;
     liveEnemyCount = 0;
     resetWayTry();
-    resetCavernHunt();
+    resetSeekTry();
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
         t = enemyTypes + e->type;
@@ -2122,7 +2122,7 @@ void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to)
 
 void logicTunnelGuard(ENEMY *e, ENEMYTYPE *t)
 {
-    logicHunt(e, t);
+    seekAndDestroy(e, t);
 }
 
 void logicCaveGuard(ENEMY *e, ENEMYTYPE *t)
@@ -2342,16 +2342,16 @@ void updateEnemy(ENEMY *e)
         logicKamikaze(e, t);
         break;
     case 58:
-        logicGuard(e, t);
+        logicSurfaceGuard(e, t);
         break;
     case 59:
         logicCavernGuard(e, t);
         break;
     case 60:
-        logicCavernHunt(e, t);
+        logicSeekAndDestroy(e, t);
         break;
     case 61:
-        logicFloorHunt(e, t);
+        logicSurfaceSeekAndDestroy(e, t);
         break;
     case 62:
         logicFollowPathAttitude(e, t);

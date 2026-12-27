@@ -101,10 +101,10 @@ Written is not proven. What is a guess:
   steering.c and textmodel.c were not tried, the compiler stops with an internal error there.
 - `processPacket` calls `movePlayers` although only a `ret` is left of it. The compiler does so if the function has a parameter in the old
   style that the call leaves out, so ours has one: a guess.
-- Local variables that only name a value: `next` in `followCourse`, `way` in `nearPoint`, `hit` in `isInShadow`, `n` in `restoreGameState`,
+- Local variables that only name a value: `next` in `followCourse`, `way` in `isNearPoint`, `hit` in `isInShadow`, `n` in `restoreGameState`,
   `from` in `translateMixTable` and `drawSpanPicture`, `p` in `loadCockpitPictures`. They follow from the code the compiler makes, in the function
   itself or where it is put in place; their names are ours. With the first two `logicPathDogfight` and `logicTransportDisappear` call
-  `wrapPoint` as the program does.
+  `wrapCoursePoint` as the program does.
 - `fillBuffer` declares `left` before `n`: so it and `feedWaveOut` are the same at some number, but no longer `releaseSound`, which was the
   same with the two the other way round. No order was found that suits all three.
 - A statement without effect (`p.kind = 0`) as the last case, 14, of `giveWeapon`: the table of the `switch` has an entry of its own for it.
@@ -116,7 +116,7 @@ Written is not proven. What is a guess:
   `gameMain`, 'Unable to read ground box layer 0' in `loadGround`, 'VRAM hose!' in `initGraphics`, 'FB frag 1' in `setGameMode` and
   'FB frag 2' in `setMenuMode`. Terminal Velocity has the same tests in main.c and font.c; the one in `loadGround` is a guess.
 - `packetFrom`, `receivedLength` and `receivedData` are `volatile` in net.c: with the first `receivePosition`, with the second `nextPacket`
-  and `nextDialogPacket` become the same, with the third `processPacket` comes nearer. The C++ files that set them speak against it
+  and `nextLobbyPacket` become the same, with the third `processPacket` comes nearer. The C++ files that set them speak against it
   (`readNetPacket`, `stopNet` and `OnTimer` of CGatherDialog are only the same without), so the reason may be another one.
 - The angles (491ae0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
 - Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
@@ -146,7 +146,7 @@ What made functions the same, beside the usual:
 - Variables of floating point: the order in which they are declared goes with the order in which they get their values (`drawCurve`).
 - `square & 127` and the like as variables of the inner block for each row and column, and a small function for each corner's light
   (`drawCavernFloor`, `drawCavernCeiling`, `drawGroundTile`).
-- A condition of factors as `meets = a; meets *= b; meets *= c;` (`logicGuard`). A table's entry read each time and not kept (`findWay`).
+- A condition of factors as `meets = a; meets *= b; meets *= c;` (`logicSurfaceGuard`). A table's entry read each time and not kept (`findWay`).
 - One variable used for two things (`drawPlayerRankings`), and a variable in the small function for its answer (`fliesAsPlayer` in `logicMiner`).
 
 - `i * sizeof(NAME)` in an address multiplies in the loop, where an index makes the compiler add (`loadTexturesOfModel`). Sums of
@@ -154,7 +154,7 @@ What made functions the same, beside the usual:
 - Two pointers made in the loop's body (`CORNER *p = &a[i], *q = &b[j]`) are not the same as the indices (`haveSameSide`), and
   `s = &b->sparks[i]` in the body not the same as `s++` in the loop's head (`addSparks`).
 - The place of a vector on the stack shows which variable was used again: `a = vectorToFloats(arm); a = scaleVector(&a, ...)`
-  (`pushEnemy`, `pushEnemyBy`), or that a difference had a variable of its own (`facesPlace`).
+  (`pushEnemy`, `pushEnemyWithForce`), or that a difference had a variable of its own (`facesPlace`).
 - Parameters that are swapped first and copied to variables afterwards (`lineIsOpen`). A result put in a variable before `return` (`lowestHeight`).
 - The tables of bytes of a `switch` show empty `case`s: of several in a row every second has an entry of its own (`saveNav`).
 - Colors as signed `char`; products written out rather than kept in helper variables, or the other way round; an index like
@@ -163,8 +163,8 @@ What made functions the same, beside the usual:
   place shows in the order of loads and in structs that are copied once more.
 - One vector used twice (`offset = vectorFromBody(&prey, &offset)`), and declared for the whole function: variables of an inner block
   share their place on the stack with others, those of the function don't. The size of the stack frame shows both.
-- `enemies[i].alive` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepApart`).
-- One variable for the result instead of many `return`s (`compareWays`): the function by itself is the same either way, but not where
+- `enemies[i].alive` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepEnemiesApart`).
+- One variable for the result instead of many `return`s (`getDogfightPosition`): the function by itself is the same either way, but not where
   it is put in place (`logicPursue`, `logicBoomAndZoom`).
 - `goto` to a common end is not needed: the compiler joins equal ends itself, and does it as in the program only then (`fireWeapon`).
 - In C++ the class's own member (`formColors->GetPaletteEntries`) instead of the Windows function.
@@ -244,7 +244,7 @@ of its own that nothing calls (48bd10), so it is no `__inline` function. (That `
 (It had been 176 before `lineHitsEnemy` became 16 bytes shorter, `lineHitsPlane` and `subModel` 16 longer, by new wordings and another number.)
 What is left are the functions that are not the same: 48 bytes too few `drawShipStatus`; 32 too few `CGatherDialog::OnTimer`
 `findCavernWay`; 16 too few `CTRIApp::showFrame` `CTRIApp::askOptions` `lineHitsEnemy` `wallBetween` `processPlayerShip` `drawFace3D`
-`followOnSlopes` `courseDistance` `findWay` `markGoal` `sendPosition` `logicBackAndRam` `wayPastBox` `isInPart` `hitObstacle`
+`followCourseAttitude` `distanceToCourse` `findWay` `markGoal` `sendPosition` `logicBackAndRam` `roomPastBox` `isInPart` `hitObstacle`
 `CUISwitch::load` `steerMissile` `fireSpreads` `trackTarget`; 16 too many `briefEnemy` `inSameTriangle` `lineHitsPlane` `processNav`
 `cavernSquareKind` `subModel` `feedWaveOut` `buildSpans` `measureTextModel` `CPicture::draw` `addMine` `createWindowsPalette`.
 
@@ -293,7 +293,7 @@ What the source showed
 - Mistakes of the original are kept: `readNetPacket` gives Windows the address of its event where the event is meant,
   `moveSquareAlone` tests only x, `isInTriangle` compares with 0x1000 where 0x10000
   seems meant, the two maps pass `solidBox` an argument too many, `isInPart` compares y and z with x,
-  `matrixAngles` takes 16383 for radians when something stands upright, `loadSample` reads a sample's bits two bytes too far on, `flySimply` calls
+  `matrixAngles` takes 16383 for radians when something stands upright, `loadSample` reads a sample's bits two bytes too far on, `flyInFormation` calls
   `distance` with its arguments in the wrong order, `displayDibProc` answers with whatever stands on the stack.
 
 What the code shows:

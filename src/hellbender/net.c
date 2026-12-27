@@ -30,7 +30,7 @@ int startNet(void), readNetPacket(void), writeTVPacket(), getTime();
 void stopNet(void), displayMessage(), netFireStraight(), netFireSpreads(), startGroundQuake(), startBoxQuake(), hitShip(), warnMissileLock();
 int playSFXPan(), distance(), textWidth(), heightBelow(), keyPressed(), getKey(), isGroundLogic();
 void drawText(), drawClearText(), drawBrightText(), redrawCockpit(), redrawCockpitTexts(), waitNoKey(), clearFrame();
-void emptyMatchPalette(), placeAtRandomGoal(), stopMusic(), resetCheats(), stopLockSound(), setWindowSize(), clearWindow();
+void emptyMatchPalette(), placeAtRandomGoal(), stopMusic(), resetCheats(), stopMissileLockSound(), setWindowSize(), clearWindow();
 void setCameraMatrix(), pushTurnedMatrix(), drawModel(), popMatrix(), drawBigBlip(), drawRadarName();
 void sendPlayerInfo(void), sendInfoInTime(void), drawPlayerRankings(void), drawBaseRanking(void);
 void *addMine();
@@ -109,7 +109,7 @@ int *nextPacket(void)
 }
 
 /* The same, for the dialog where the players gather */
-int *nextDialogPacket(void)
+int *nextLobbyPacket(void)
 {
     if (readNetPacket()) {
         bytesReceived += receivedLength;
@@ -1486,7 +1486,7 @@ void playNetGame(void)
             resumeFlag = 1;
         resetWeapons(1);
         playLevel(players[0].level);
-        stopLockSound();
+        stopMissileLockSound();
         if (keys[keyEndGame] || quitFlag) {
             message.kind = 3;
             sprintf(message.text, "%s leaves the game", callsign);

@@ -31,11 +31,11 @@ public:
     virtual int askHosted();
     virtual int askJoined();
     virtual int askTerms(int number);
-    virtual int v85(int number);
+    virtual int acceptPlayer(int number);
     virtual void addPlayer(NETPLAYER *player);
     virtual void playNet(int terms);
     virtual void clearPlayers();
-    virtual void v96();
+    virtual void beforeClose();
     virtual int askQuit(int number);
     virtual void readCommandLine();
     virtual void closeHelp();

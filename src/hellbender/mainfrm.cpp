@@ -190,12 +190,12 @@ void CMainFrame::OnClose()
         if (isFullScreen())
             leaveScreen();
         quitFlag = 0;
-        theGame->v96();
+        theGame->beforeClose();
         theGame->closeHelp();
         quitFlag = 1;
         CMDIFrameWnd::OnClose();
     } else if (theGame->askQuit(1)) {
-        theGame->v96();
+        theGame->beforeClose();
         theGame->closeHelp();
         quitFlag = 1;
         if (isFullScreen())

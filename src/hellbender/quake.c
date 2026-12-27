@@ -673,7 +673,7 @@ int groundStep(GROUNDQUAKE *q)
     return n;
 }
 
-int groundTilt(GROUNDQUAKE *q)
+int groundQuakeFrames(GROUNDQUAKE *q)
 {
     int n = 0, frames;
 
