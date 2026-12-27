@@ -1,0 +1,88 @@
+/* matrix.c: the camera's matrix, its stack, and fixed-point (16.16) arithmetic. */
+
+typedef struct { int x, y, z; } VEC;
+
+typedef struct {
+    int x, y, z;            /* seen from the camera */
+    int texture[3];
+    int sx, sy;             /* on the screen */
+} VERTEX;
+
+#ifdef __WATCOMC__
+int fixMul(int a, int b);
+#pragma aux fixMul = "imul edx" "shrd eax,edx,16" parm [edx] [eax] value [eax] modify [edx];
+
+/* a * 65536 / b, for a's sign and a positive b */
+int fixDiv(int a, int b);
+#pragma aux fixDiv = "cdq" "mov ecx,edx" "xor eax,edx" "xor edx,edx" "div ebx" "cmp eax,7fffh" "jb small" "mov eax,7fffh" \
+    "small: push eax" "xor eax,eax" "div ebx" "pop edx" "shrd eax,edx,16" "xor eax,ecx" parm [eax] [ebx] value [eax] modify [ecx edx];
+int mulDiv(int a, int b, int c);
+#pragma aux mulDiv = "imul edx" "idiv ebx" parm [eax] [edx] [ebx] value [eax] modify [edx];
+#else                               /* the Windows games' own */
+__inline int fixMul(int a, int b)
+{
+    __asm {
+        mov eax, a
+        mov edx, b
+        imul edx
+        shrd eax, edx, 16
+    }
+}
+__inline int fixDiv(int a, int b)
+{
+    __asm {
+        mov eax, a
+        mov ebx, b
+        cdq
+        mov ecx, edx
+        xor eax, edx
+        xor edx, edx
+        div ebx
+        cmp eax, 7fffh
+        jb small_
+        mov eax, 7fffh
+    small_:
+        push eax
+        xor eax, eax
+        div ebx
+        pop edx
+        shrd eax, edx, 16
+        xor eax, ecx
+    }
+}
+__inline int mulDiv(int a, int b, int c)
+{
+    __asm {
+        mov eax, a
+        mov edx, b
+        mov ebx, c
+        imul edx
+        idiv ebx
+    }
+}
+#endif
+
+void error(char *format, ...);
+
+extern int matrixDepth;
+extern int m00, m01, m02, m10, m11, m12, m20, m21, m22;
+extern int viewX, viewY, viewZ, viewA, viewB, viewC;
+extern int viewShift, scaleX, scaleY, centerX, centerY;
+extern VERTEX vertices[];
+
+int sine(int angle);
+int cosine(int angle);
+int fixSqrt(int n);
+VEC viewPoint(VEC *p);
+
+/* Written with inline assembly, and they change ebx */
+#pragma aux clobbers "*" parm caller [] value [eax] modify [eax ebx ecx edx];
+#pragma aux (clobbers) setVideoMode;
+#pragma aux (clobbers) clearWindow;
+#pragma aux (clobbers) textMode;
+#pragma aux (clobbers) getTime;
+#pragma aux (clobbers) getKey;
+#pragma aux (clobbers) clearFrame;
+#pragma aux (clobbers) keyWaiting;
+#pragma aux (clobbers) flipFrame;
+#pragma aux (clobbers) setPalette;

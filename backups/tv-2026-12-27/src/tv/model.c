@@ -1,0 +1,268 @@
+#include "game.h"
+
+/* declared by address */
+extern int zoom, gameTime;
+void lowMemoryNoMusic();
+int setPlace();
+void drawModel();
+void setCameraMatrix();
+int fileSize();
+
+/* What a model fills, from its middle; size: the distance of its farthest corner */
+typedef struct { VEC low, high, middle; int size; VEC half; } BOX;
+BOX computeModelSize(int *);
+unsigned modelStructSize(int *);
+int *loadPartialModel(char *name, int size);
+void freeModel(int *);
+void setFaceNormal(), setFaceNormalUV();
+
+void initModel(void)
+{
+}
+
+int *loadModel(char *name)
+{
+    char s[80];
+    int size, c;
+    char *p;
+    FILE *f;
+
+    size = fileSize("models", name);
+    if (!size) {
+        sprintf(s, "Unable to get lnth of: %s", name);
+        error(s);
+    }
+    f = openFile("models", name, "rb");
+    if (!f) {
+        sprintf(s, "Unable to open model: %s", name);
+        error(s);
+    }
+    p = malloc(size);
+    if (!p) {
+        lowMemoryNoMusic();
+        p = malloc(size);
+        if (!p) {
+            sprintf(s, "Out of model mem : %s", name);
+            error(s);
+        }
+    }
+    if (fread(p, 1, size, f) != size)
+        error("Model read hose");
+    fclose(f);
+    c = *(unsigned char *)p;
+    if (c != 20 && c != 32)
+        error("Bad model!");
+    return (int *)p;
+}
+
+void freeModel(int *p)
+{
+    int i, *q;
+
+    if (p) {
+        q = p;
+        if (p[0] == 32) {
+            freeModel((int *)p[5]);
+            for (i = 0; i < q[2]; i++)
+                freeModel((int *)q[70 + i]);
+        }
+        free(p);
+    }
+}
+
+BOX computeModelSize(int *model)
+{
+    char s[80];
+    int scale;
+    float halfZ;
+    int minZ, maxY;
+    float x;
+    int maxX, *c, i;
+    BOX box;
+    float halfY;
+    int *m;
+    float y;
+    VEC *v;
+    float halfX;
+    int *p, maxZ;
+    float z;
+    int minX, minY;
+
+    c = model;
+    if (model[0] == 32) {
+        m = loadModel((char *)(model + 6));
+        box = computeModelSize(m);
+        freeModel(m);
+        return box;
+    }
+    p = model + 2;
+    v = (VEC *)(p + 3);
+    if (c[0] != 20)
+        error("Unable to read magnify!");
+    scale = 0x7fffffff / c[1] * 2;
+    if (p[0] != 2) {
+        sprintf(s, "Unable to read verticies in model!");
+        error(s);
+    }
+    maxZ = 0x80000000;
+    maxY = 0x80000000;
+    maxX = 0x80000000;
+    minZ = 0x7fffffff;
+    minY = 0x7fffffff;
+    minX = 0x7fffffff;
+    z = 0;
+    y = 0;
+    x = 0;
+    for (i = 0; i < p[2]; i++) {
+        if (v[i].x > maxX)
+            maxX = v[i].x;
+        if (v[i].y > maxY)
+            maxY = v[i].y;
+        if (v[i].z > maxZ)
+            maxZ = v[i].z;
+        if (v[i].x < minX)
+            minX = v[i].x;
+        if (v[i].y < minY)
+            minY = v[i].y;
+        if (v[i].z < minZ)
+            minZ = v[i].z;
+        x += v[i].x;
+        y += v[i].y;
+        z += v[i].z;
+    }
+    box.high.x = fixMul(maxX, scale);
+    box.high.y = fixMul(maxY, scale);
+    box.high.z = fixMul(maxZ, scale);
+    box.low.x = fixMul(minX, scale);
+    box.low.y = fixMul(minY, scale);
+    box.low.z = fixMul(minZ, scale);
+    x /= p[2];
+    y /= p[2];
+    z /= p[2];
+    box.middle.x = fixMul(x, scale);
+    box.middle.y = fixMul(y, scale);
+    box.middle.z = fixMul(z, scale);
+    box.half.x = abs(box.high.x);
+    if (box.half.x < abs(box.low.x))
+        box.half.x = abs(box.low.x);
+    box.half.y = abs(box.high.y);
+    if (box.half.y < abs(box.low.y))
+        box.half.y = abs(box.low.y);
+    box.half.z = abs(box.high.z);
+    if (box.half.z < abs(box.low.z))
+        box.half.z = abs(box.low.z);
+    halfX = box.half.x;
+    halfY = box.half.y;
+    halfZ = box.half.z;
+    box.size = sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ);
+    return box;
+}
+
+/* How long a command of a model is */
+unsigned modelStructSize(int *p)
+{
+    switch (p[0]) {
+    case 0:
+        return 4;
+    case 1:
+        return 16;
+    case 2:
+        return p[2] * 12 + 12;
+    case 3:
+    case 31:
+        return p[2] * 4 + 12;
+    case 4:
+        return p[2] * 8 + 12;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 15:
+    case 21:
+    case 25:
+    case 26:
+    case 27:
+    case 33:
+        return p[1] * 4 + 24;
+    case 9:
+        return 32;
+    case 10:
+    case 11:
+    case 18:
+    case 20:
+        return 8;
+    case 12:
+        return 28;
+    case 13:
+        return 24;
+    case 14:
+    case 17:
+    case 24:
+    case 30:
+        return p[1] * 12 + 24;
+    case 16:
+        return 20;
+    case 22:
+        return p[1] * 4 + 8;
+    case 23:
+        return 12;
+    case 29:
+        return p[2] * 32 + 28;
+    case 32:
+        return 344;
+    default:
+        error("Bad MRGL type");
+        return 4;
+    }
+}
+
+/* Draws a model alone, from a distance that suits its size */
+void drawModelSimple(int *model)
+{
+    int at[4];
+    BOX box, b;
+
+    b = computeModelSize(model);
+    box = b;
+    setCameraMatrix(0, 0, 0);
+    zoom = 65536;
+    eyeX = 0;
+    eyeY = 0;
+    eyeZ = -box.size * 16;
+    at[1] = 0;
+    at[2] = 0;
+    at[3] = 0;
+    setPlace(at);
+    drawModel(model);
+}
+
+/* The first bytes of a model: enough to show it */
+int *loadPartialModel(char *name, int size)
+{
+    char *p;
+    char s[80];
+    int c;
+    FILE *f = openFile("models", name, "rb");
+
+    if (!f) {
+        sprintf(s, "Unable to open model: %s", name);
+        error(s);
+    }
+    p = malloc(size + 4);
+    if (!p) {
+        lowMemoryNoMusic();
+        p = malloc(size + 4);
+        if (!p) {
+            sprintf(s, "Out of partial model mem : %s", name);
+            error(s);
+        }
+    }
+    if (fread(p, 1, size, f) != size)
+        error("Model read hose");
+    fclose(f);
+    c = *(unsigned char *)p;
+    if (c != 20 && c != 32)
+        error("Bad model!");
+    *(int *)(p + size) = 0;
+    return (int *)p;
+}

@@ -1,0 +1,14 @@
+/gamefiles/
+/build/
+/watcom
+__pycache__/
+*.pyc
+/vc22
+/vc41
+/masm
+/vc20
+/fury3
+/furyedit
+/hellbender
+*.exe
+*.EXE

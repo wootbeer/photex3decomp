@@ -1,0 +1,318 @@
+#include "game.h"
+#include "double.h"
+int powerUpCount;
+#pragma function(labs)
+
+/* declared by address */
+extern int briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
+void popMatrix();
+int setPlace();
+void drawModel();
+void newSmoke();
+void pushTurnedMatrix();
+void addDrawing();
+void playSFX();
+void displayMessage();
+int groundHeight();
+void initPowerUp();
+void freeModel();
+void sendPowerUpTaken();
+void resetWeapons();
+
+extern struct { int have, guns; } weapons[24];
+
+typedef struct { VEC at; int kind, size, time; } POWERUP;
+POWERUP powerUps[100];
+int *powerUpModels[100];
+
+typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
+MODELBOX computeModelSize(int *);
+
+typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
+
+char *powerUpModelNames[12] = {
+    "powerlas.bin", "powerpla.bin", "powerant.bin", "powermis.bin", "powergmi.bin", "powersup.bin", "powershe.bin",
+    "powervis.bin", "powerinv.bin", "powerfir.bin", "powerzap.bin", "powercan.bin"
+};
+char *powerUpNames[12] = {
+    "Laser", "Plasma", "Ion Burst", "Missile", "Guided Missile", "Super Missile", "Shield Restore", "Invisibility",
+    "Invincibility", "Smart Bomb", "Afterburner", "Energy can"
+};
+
+void initPowerUp(void)
+{
+    int i;
+
+    for (i = 0; i < 12; i++)
+        powerUpModels[i] = loadModel(powerUpModelNames[i]);
+    resetWeapons(1);
+}
+
+void killPowerUp(void)
+{
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        freeModel(powerUpModels[i]);
+        powerUpModels[i] = 0;
+    }
+}
+
+void loadPowerUp(char *name)
+{
+    int i;
+    MODELBOX b;
+    FILE *f = openFile("data", name, "rt");
+
+    if (!f)
+        error("Unable to load powerUp");
+    fscanf(f, "%d\n", &powerUpCount);
+    for (i = 0; i < powerUpCount; i++) {
+        fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
+        b = computeModelSize(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = b.size;
+        if (inTunnel != 1)
+            powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
+    }
+    fclose(f);
+}
+
+void savePowerUp(char *name)
+{
+    int i;
+    FILE *f = openFile("data", name, "wt");
+
+    if (!f)
+        error("Unable to save powerUp");
+    fprintf(f, "%d\n", powerUpCount);
+    for (i = 0; i < powerUpCount; i++)
+        fprintf(f, "%d,%d,%d,%d\n", powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, powerUps[i].kind);
+    fclose(f);
+}
+
+void drawPowerUp(int *p)
+{
+    int at[4];
+
+    at[1] = p[0];
+    at[2] = p[1];
+    at[3] = p[2];
+    setPlace(at);
+    pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
+    drawModel(powerUpModels[p[3]]);
+    popMatrix();
+}
+
+void upgradeWeapon(int n)
+{
+    if (weapons[n].have) {
+        weapons[n].guns *= 2;
+        weapons[n].have += 100;
+        if (weapons[n].guns > 4)
+            weapons[n].guns = 4;
+    } else {
+        weapons[n].guns = 1;
+        weapons[n].have = -1;
+    }
+}
+
+/* What the player gets. False if it is of no use now */
+int takePowerUp(POWERUP *p)
+{
+    switch ((unsigned)p->kind) {
+    case 0:
+        upgradeWeapon(3);
+        displayMessage("R.T.L. (3)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 1:
+        upgradeWeapon(1);
+        displayMessage("P.A.C. (1)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 2:
+        weapons[2].have += 100;
+        displayMessage("I.O.N. (2)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 3:
+        weapons[18].have += 40;
+        displayMessage("M.A.M. (4)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 4:
+        weapons[19].have += 20;
+        displayMessage("S.A.D. (5)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 5:
+        weapons[20].have += 20;
+        displayMessage("S.W.T. (6)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 6:
+        if (shield > 60000)
+            return 0;
+        shield = 65535;
+        displayMessage("Shield Restore", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 7:
+        invisibleTime = 30 << 16;
+        displayMessage("Invisibility!", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 8:
+        invincibleTime = 30 << 16;
+        displayMessage("Invincibility!", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 9:
+        if (weapons[21].have)
+            return 0;
+        weapons[21].have = 1;
+        displayMessage("D.A.M. (7)", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 10:
+        weapons[22].have += 120;
+        displayMessage("Afterburner!", 65536);
+        playSFX("power-1.wav");
+        break;
+    case 11:
+        if (shield >= 65535)
+            return 0;
+        shield += 0x4000;
+        if (shield > 65535)
+            shield = 65535;
+        displayMessage("Power Core!", 65536);
+        playSFX("power-1.wav");
+        break;
+    }
+    p->kind |= 0x80000000;
+    p->time = 0;
+    return 1;
+}
+
+/* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
+void processPowerUp(void)
+{
+    PLACE place;
+    VEC at;
+    POWERUP *p;
+    int i, took;
+
+    for (i = 0; i < powerUpCount; i++) {
+        p = &powerUps[i];
+        if (p->kind & 0x80000000) {
+            if (!netGame)
+                continue;
+            p->time += frameTime;
+            if (p->time <= 30 << 16)
+                continue;
+            p->kind &= 0x7fffffff;
+            place.at.x = p->at.x;
+            place.at.y = p->at.y;
+            place.at.z = p->at.z;
+            newSmoke(&place, p->size);
+        }
+        if (!briefing && labs((p->at.x << 4) - (ship.x << 4) >> 4) < p->size
+            && labs((p->at.y << 4) - (ship.y << 4) >> 4) < p->size
+            && labs((p->at.z << 4) - (ship.z << 4) >> 4) < p->size) {
+            took = takePowerUp(p);
+            if (netGame && took)
+                sendPowerUpTaken(i);
+        } else {
+            at.x = p->at.x;
+            at.y = p->at.y;
+            at.z = p->at.z;
+            addDrawing(drawPowerUp, p, &at, p->size);
+        }
+    }
+}
+
+void resetWeapons(int all)
+{
+    int i;
+
+    invisibleTime = 0;
+    invincibleTime = 0;
+    if (all) {
+        for (i = 0; i < 23; i++) {
+            weapons[i].have = 0;
+            weapons[i].guns = 1;
+        }
+        currentWeapon = 1;
+        weapons[1].have = -1;
+    }
+}
+
+/* Leaves something to pick up */
+void createPowerUp(VEC *at, int kind)
+{
+    MODELBOX b;
+    int y;
+
+    if (powerUpCount < 99) {
+        powerUps[powerUpCount].at.x = at->x;
+        powerUps[powerUpCount].at.y = at->y;
+        powerUps[powerUpCount].at.z = at->z;
+        powerUps[powerUpCount].kind = kind;
+        b = computeModelSize(powerUpModels[kind]);
+        powerUps[powerUpCount].size = b.size;
+        if (inTunnel != 1) {
+            y = b.size * 2 + groundHeight(at->z, at->x);
+            if (y > at->y)
+                powerUps[powerUpCount].at.y = y;
+        }
+        powerUpCount++;
+    }
+}
+
+void giveWeapon(int kind)
+{
+    POWERUP p;
+
+    switch (kind) {
+    case 1:
+        p.kind = 1;
+        takePowerUp(&p);
+        break;
+    case 2:
+        p.kind = 2;
+        takePowerUp(&p);
+        break;
+    case 3:
+        p.kind = 0;
+        takePowerUp(&p);
+        break;
+    case 4:
+        p.kind = 3;
+        takePowerUp(&p);
+        break;
+    case 5:
+        p.kind = 4;
+        takePowerUp(&p);
+        break;
+    case 6:
+        p.kind = 5;
+        takePowerUp(&p);
+        break;
+    case 7:
+        p.kind = 9;
+        takePowerUp(&p);
+        break;
+    case 8:
+        p.kind = 10;
+        takePowerUp(&p);
+        break;
+    case 9:
+        p.kind = 7;
+        takePowerUp(&p);
+        break;
+    case 10:
+        p.kind = 8;
+        takePowerUp(&p);
+        break;
+    }
+}
