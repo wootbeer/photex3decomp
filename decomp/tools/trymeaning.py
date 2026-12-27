@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tries out whether our functions do the same as the program's, for those that are not the same.
-                                                          trymeaning.py [hellbender] [-v] [-s] [-f] [-t SECONDS] [-c] [FILE | NAME ...]
+                                                          trymeaning.py [GAME] [-v] [-s] [-f] [-t SECONDS] [-c] [FILE | NAME ...]
 
 meaning.py compares the two codes without values, and has to leave a function where it doesn't know something. This goes the other
 way: it goes through both codes with the same numbers in memory, and compares what they leave there and what they call. The numbers
@@ -20,6 +20,7 @@ To get into every branch, the numbers that a comparison saw are looked for among
 comparison asks for. A branch that was never gone both ways is listed: nothing is known about what is only behind it. So the result
 is "the same in all that was tried, N of M branches both ways", which is much, but not a proof.
 
+GAME: hellbender, fury3 or furyedit. Fury3's calls go through a table of jumps; they are led past it first.
 A function that is the same (-c) must never differ here. -v: each function, -s: the branches that were not gone both ways.
 -f: then goes on behind those: in both codes the same question of the run gets the other answer, whatever the numbers say, a switch
 gets the same case, a loop ends early, and a pointer to nowhere gets a place. Only runs that came to the end on both sides count. What
@@ -193,6 +194,26 @@ class Tester:
         if m == 'jmp' and outside:
             c.rep, c.args = 1, -1
         return c
+
+
+def past_jumps(p):
+    """The same program with calls and pointers that go to the functions themselves instead of the table of jumps"""
+    q, jumps = matchwin.Program(), p.map.thunks
+    base, code, size = q.exe.sections['.text']
+    for a, b in zip(q.starts, q.starts[1:]):
+        if a in jumps or a >= p.c:
+            continue
+        for i in machine.disasm(bytes(code[a - base:b - base]), a):
+            if i.bytes[0] in (0xe8, 0xe9) and i.operands[0].imm in jumps:
+                struct.pack_into('<i', code, i.address - base + 1, jumps[i.operands[0].imm] - i.address - 5)
+    for k, v in q.exe.fixups.items():
+        if v in jumps:
+            low, data = q.exe.object_at(k)[:2]
+            struct.pack_into('<I', data, k - low, jumps[v])
+            q.exe.fixups[k] = jumps[v]
+    q.code = bytes(q.exe.code[1])
+    q.starts = [a for a in q.starts if a not in jumps]
+    return q
 
 
 def low_data(p, v):
@@ -733,7 +754,7 @@ def shown(p, pair, f):
 
     def place(v):
         k = bisect.bisect(places, v) - 1
-        return '%s+%x' % (p.name[places[k]], v - places[k]) if k >= 0 and v - places[k] < 0x40000 and 0x4eb000 <= v < 0x900000 else '%x' % v
+        return '%s+%x' % (p.name[places[k]], v - places[k]) if k >= 0 and v - places[k] < 0x40000 and p.exe.sections['.data'][0] <= v < 0x900000 else '%x' % v
     places = pair.shared.setdefault('places', sorted(p.name))
     return {1: lambda: 'after %d calls %s is %x, ours %x' % (event, place(key * 4 & 0xffffffff), b, a), 2: lambda: 'call %d is %s, ours %s' % (event, name(b), name(a)),
             3: lambda: 'call %d, %s, parameter %d is %x, ours %x' % (event, name(key), n, b, a), 4: lambda: '%d calls, ours %d' % (b, a),
@@ -752,6 +773,7 @@ def main():
     photex.game = args.pop(0) if args and args[0] in meaning.GAMES else 'hellbender'
     os.environ.setdefault('PYTHONHASHSEED', '0')
     p, t = matchwin.Program(), Tester()
+    program, p = p, past_jumps(p) if p.map.thunks else p
     p.name = {a: n for n, a in p.at.items()}
     p.named, p.jumps = set(p.name), {}
     work = os.environ.get('OBJECTS') or tempfile.mkdtemp()
@@ -770,7 +792,7 @@ def main():
                 if a is None or args and n not in args and name not in args and re.sub(r'^\?(\w+)@(\w+)@@.*', r'\2::\1', name) not in args:
                     continue
                 code, b = code.rstrip(b'\x90\xcc'), meaning.end(p, a)
-                equal = p.compare(a, code, relocs, o, section) is not None        # as long as ours: an exception handler is a start of its own
+                equal = program.compare(a, code, relocs, o, section) is not None        # as long as ours: an exception handler is a start of its own
                 if equal != ('-c' in flags):
                     continue
                 pair = Pair(t, p, o, name, code, relocs, section, a, b, None, shared)
