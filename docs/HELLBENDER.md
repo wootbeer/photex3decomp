@@ -38,15 +38,15 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,968 of the 2,378 functions
-have the same code (345,081 bytes), 1,966 with all addresses. The program has 2,363 of them, so 395 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,971 of the 2,378 functions
+have the same code (346,291 bytes), 1,969 with all addresses. The program has 2,363 of them, so 392 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 Without the start numbers of `numbers.txt` it is 1,764 (276,697 bytes), 1,762 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,072 (392,168 bytes), 2,071 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,073 (393,006 bytes), 2,072 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 292 functions that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 291 functions that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -58,8 +58,8 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 93 were the same at none (97 two rounds before, 118
-before that). `never.txt` lists them, with what differs. 34 of them differ in registers and the order of two sides only.
+tried for each C file. Of the functions there with an address of their own 89 were the same at none (93 a round before, 118
+at first). `never.txt` lists them, with what differs. 31 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -82,6 +82,31 @@ difference in behaviour is known now. `paths.txt` has the state of each. That is
 purpose, 6 seconds each, trying alone noticed 63. Nearly all of the 16 it passed over were real changes (a packet's length in one case of a
 `switch`, a turned question, a "<" for a "<="), 12 of them in functions where it had not yet come behind every branch. In 547 functions with
 the same code turned questions gave no false alarm, the numbers alone 2, from code addresses left on the stack.
+
+It works for Fury3 and its editor too (`trymeaning.py fury3`, `furyedit`). Of the 117 functions there that were not the same (at f42126e) 115 did
+the same in all that was tried. The other two are no errors: `setFaceNormalUV` adds its three products in another order, so the last digits differ,
+and in `editLineTimed` two questions stand the other way round, so turning them does not turn the same one. In 687 functions with the same code
+there were 3 false alarms: `fileSize` (a function of the C library with another name), `dialogGraphicsOptions` (its own static variables) and
+`askPilot` (the empty text).
+
+The order in which floating point numbers are added was compared by itself, as a tree of sums for each value stored, where the code goes
+straight on. `fitCurve` adds in the program's order everywhere, also in the `curveSpeeds` put in place there. Eight other functions of ours
+add in another: `logicTargeting`, `coreBoss`, `cityBoss`, `sortObjects`, `joinMatrices`, `vectorFromEnemy`, `vectorToEnemy` and `vectorFromBody`.
+Each of them is right at some start number, so it is the compiler that chooses the order, by the symbols' numbers. The last digit of what
+they work out can differ from the program's in a build where they are not the same.
+
+Small functions as `static`, `__inline`, a macro or written out in place were tried in 29 C files and, the free functions, in 8 C++
+files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three `fixMul` as functions. None makes one of the functions of
+`never.txt` or `nevercpp.txt` right that isn't without it at enough start numbers.
+
+The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
+the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some
+triples (2 of 72, none of about 1,150 before). So **the block a variable is declared in counts**, not only the order. All variables that only
+one inner block uses were moved there by a program, file by file, and one by one in the functions of `never.txt`. That makes `processMissile`
+right at 57 of 72 triples instead of 3, `processFireBall` at 39 instead of 2, `addLightTextures` at 9 instead of 1, `loadSpeech` at 10 instead of 3
+and `logicFlying` at 5 instead of none; these are written so now. In 25 others it makes it worse, so there they stand at the top. The other one
+with too little room is `processNav`, 4 bytes: the program keeps `oldest` on the stack while it counts the beacons, ours has a register for it.
+Which wording does that is open (13 tried).
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
@@ -342,6 +367,8 @@ Names
   335 other names for variables in `globals.c` fitted no better than chance (22 good ones, 21 by chance), and no beginning
   of up to three letters puts the 41 new keys of `options.cpp` in order. So nothing was renamed.
 - Error messages also name the MFC classes `CTRIView`, `CTRIDoc`, `CUIDialog` and `CUIFormView`.
+- 64 of our names for its own functions are still a guess (132 before): mostly empty functions and virtual ones that nothing calls. Neither
+  the code nor a text says what they were for. `emptyRadar1` and the like only tell their place.
 - `pairs.txt` has the functions it shares with the other games.
 - The developers left text dumps of 18 models in GAME.POD (`MODELS\*.TXT`), and labels in the level files. These are
   their names for the fields: see [NAMES.md](NAMES.md).

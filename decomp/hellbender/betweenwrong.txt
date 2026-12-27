@@ -1,18 +1,18 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 292, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 291, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 sparks: drawBurst*
 direct3d: startDirectDraw chooseAdapter* setFirstStates loadDirect3DTexture reloadTexture3D* drawFace3D*
-enemy: loadEnemyModels loadEnemy* enemyCorner enemyShoots enemyShootsMissile logicTargeting turnGunTo enemyGunShoots coreBoss
-    cityBoss logicStaticFiring logicCNome volcanoLogic logicAlienBoss logicHelicopter stayAboveSky logicFactory* logicAnubis
-    flyEnemyTo splitEnemy blowUpEnemy touchesEnemy enemyPtrToIndex
+enemy: loadEnemyModels loadEnemy* enemyCorner enemyShoots enemyShootsMissile logicTargeting logicTargetHeading+
+    enemyGunShoots cityBoss logicStaticFiring tunnelAttack+ logicCNome volcanoBossLogic+ volcanoLogic logicHelicopter
+    logicFactory* logicAnubis flyEnemyTo splitEnemy blowUpEnemy touchesEnemy hitEnemiesWithShip enemyPtrToIndex
 control: readCheatKeys processPlayerShip*
 quake: hitGroundQuake* moveSquareAlone findGroundQuake findBoxQuake findGroundTexture updateSwitch
 ground: loadGround* drawSquare drawBox3d* drawSquareObjects drawAllLayers groundObjectsAbove drawGroundAndObjects*
     cavernObjectsBelow drawCavernAndObjects* groundHeight layerAbove* cavernTop ceilingHeight shadeGround writeGroundTypes
 cockmdl: loadCockpitPictures* drawDisplay* drawMessages turnHead breakMessage*
-logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followGroundCourse followCourseAttitude* nextCoursePoint aimAtPoint+
-    fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseDecoy findDecoy
+logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followGroundCourse followCourseAttitude
+    nextCoursePoint aimAtPoint+ fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseDecoy findDecoy
 joyconf: joystickCalibrate*
 powerup: resetWeapons*
 collide: lineHitsEnemy* hitCavernEdge* lineHitsBox* keepBelowCeiling timeWallSearch wallBetween*
@@ -20,14 +20,14 @@ matrix: setCameraMatrix* projectCorner pushTurnedMatrix distance pushMatrixTowar
 object: isObjectVisible sortObjects drawObjectShadow*
 net: sendToAll sendPosition sendMine sendCloak+ sendQuake receiveHit sendPlayerNumbers+ receivePlayerNumber sendAnswer+
     checkPlayerFlyBys loseContact processPacket* drawPlayerRankings sendShots+ hitPlayer+ checkPlayerHit damagePlayers*
-    sendPowerUpTaken+ sendEnemyHealth+ waitForPlayers* selectPlanet drawNetRadar
+    sendPowerUpTaken+ sendEnemyHealth+ waitForPlayers selectPlanet drawNetRadar
 keyframe: loadKeyframes* keyFrame*
 shadow: fillPolygon*
 app: decodeProductId CTRIApp::prepare CTRIApp::setUp* CTRIApp::addCaption CTRIApp::setResolution CTRIApp::showFrame*
     CTRIApp::OnIdle CTRIApp::loadMenuBackground* CTRIApp::PreTranslateMessage CTRIApp::askOptions*
 ui: copyField readNumbers* readNumbers readNumbers* CPicturePalette::mixWithSystem CPicturePalette::nearest CPicture::load*
-    CPicture::draw* ??1CUIDialog@@UAE@XZ CUIDialog::stopTimers CUIPictureButton::load CUIShapedButton::load* CUIEdit::OnCtlColor
-    CUISwitch::load* CUIPicture::load* CUIShapedPicture::load*
+    CPicture::draw* ??1CUIDialog@@UAE@XZ CUIDialog::stopTimers CUIPictureButton::load CUIShapedButton::load*
+    CUIEdit::OnCtlColor CUISwitch::load* CUIPicture::load* CUIShapedPicture::load*
 netdlg: checkJoystick CShipButton::DrawItem* CMissionDialog::OnInitDialog CShipDialog::OnTimer CResultsDialog::OnInitDialog
     CTitleDialog::takeSettings CNetGameDialog::OnInitDialog CGatherDialog::OnTimer* CGatherDialog::OnStart
 level: loadLevelFiles*
@@ -42,25 +42,26 @@ joyapi: findJoystickCalls*
 spans: buildSpans* drawSpanPicture* drawPictureOverView*
 tunnel: readTunnel outsideWalls hitObstacle* drawMouthEnd findTunnelTexture+ swapNumbers+
 ship: steerShip*
-textmodel: setPartNormals* loadKeyframedAscModel* drawTextModel* viewKeyframedModel* centerModel* groundModel* loadAscModel*
-    joinPartTriangles* joinModelTriangles* readTextModel* removeKeyFrames bossEditor* measureTextModel* isInPart hitParts*
+textmodel: loadKeyframedAscModel* viewKeyframedModel* centerModel* groundModel* loadAscModel* joinPartTriangles*
+    joinModelTriangles* readTextModel* removeKeyFrames bossEditor* measureTextModel* isInPart damagePart hitParts*
+    loadTextModelTextures
 window: createWindowsPalette* setMode deleteFrame showFilmFrame showFilmLow showFilmDirect*
 nav: loadNav* stepToNextGoal processNav* markGoal* drawNaviComp* isGoalEnemy*
 model: computeModelSize* loadTexturesOfModel
-navtarg: drawMapDot* displayMap drawGroundMap* cavernSquareKind* drawCavernMap*
-weapon: newLaser* newExplosion newMissile processMissile burstGuidedMirv* missileHitsGround* moveMines* fireSpreads netFireSpreads
-    trackTarget* markPlayer markEnemy drawTargetingBox3d drawTargetingDiamond3d hitAround* fireWeapon checkWeaponKeys
-    updateWeaponStuff processFlyingPart+ newSmoke
+navtarg: drawMapDot displayMap drawGroundMap* cavernSquareKind* drawCavernMap*
+weapon: newLaser* newExplosion newMissile burstGuidedMirv* moveCruiseMissile steerMissile missileHitsGround* moveMines*
+    fireSpreads trackTarget* drawTargetingBox3d drawHealthBar drawTargetingDiamond3d hitAround* fireWeapon checkWeaponKeys
+    updateWeaponStuff newFlyingPart bounceFlyingPart processFlyingPart+
 view: setCamera
 game: drawScope playLevel* playMission*
-font: initShadeRamps initGraphics* drawLine* loadMixTable* setWindowSize* textWidth drawColoredText createFogTable loadFogTable
-    loadLightTable loadQuickColorMap setGameMode* drawSizedDot+ clipLine2D*
+font: initShadeRamps initGraphics* drawLine* loadMixTable* setWindowSize* textWidth drawColoredText createFogTable
+    loadFogTable loadLightTable loadQuickColorMap setGameMode* drawSizedDot+ clipLine2D*
 sound: initSound releaseSound* feedWaveOut endOfStartMusic+
-light: addDynamicLights addGroundLight addLightTextures
+light: addDynamicLights addGroundLight
 options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu* CPageGame::take CPageGame::OnKillActive
     CPageGraphics::take CPageSound::take CPageControls::take* CPageControls::showChoice CPageControls::OnKeys*
-steering: flyInFormation* pushEnemy steerEnemy* attackRetreat* roomPastBox roomiestCorner* markCavernBoxes findCavernWay lineIsOpen
-    seesThroughCavern+
+steering: flyInFormation* pushEnemy steerEnemy* attackRetreat* roomPastBox roomiestCorner* markCavernBoxes findCavernWay
+    lineIsOpen seesThroughCavern+
 headlight: runHeadlight*
 title: showInstructions+ fadeInScreen+
 netplay: findPlayer readNetPacket* addSession startNamedService

@@ -33,7 +33,7 @@ joyapi          0    3 of   4,   3 at 0; the same at all
 joyconf        11    4 of   5,   3 at 0; the same at 11-18 43 45-50 75-77 79-82 107-111 113-114 139-146 171-178 203-210 235-242
 keyframe       10    2 of   4,   0 at 0; the same at 10 27 44 96 113 130 147 164 182 199 216 233 250
 level           2    7 of   8,   6 at 0; the same at 2-10 19-28 36-42 53-62 70-74 78-79 87-96 104-106 110-113 121-130 142-147 156-164 174-181 190-198 208-216 225-233 242-250
-light        42+6   26 of  31,  18 at 0; 23 at 82
+light      41+6+1   27 of  31,  18 at 0; 24 at 82
 logic      2+0+176   19 of  33,  15 at 0; 18 at 7 96 178 196 199 213 230-231
 main            0    6 of   6,   6 at 0; the same at all
 mainfrm.cpp     66   55 of  58,  52 at 0; the same at 66
