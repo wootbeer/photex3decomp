@@ -121,7 +121,6 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
 {
     COURSE *c;
     VEC p;
-    int x, z;
 
     if (t->path < 0)
         fatalError("Bad course ID passed to logicFollowPathAttitude");
@@ -137,13 +136,11 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
         break;
     case 2:
         coursePoint(e, c, &p);
-        x = p.x;
-        z = p.z;
-        e->at.x = x;
+        e->at.x = p.x;
         e->at.y = p.y;
-        e->at.z = z;
+        e->at.z = p.z;
         nextPoint(e, c, &p);
-        e->heading = atan2(DELTA(p.x, x), DELTA(p.z, z)) * 32768.0 / PI;
+        e->heading = atan2(DELTA(p.x, e->at.x), DELTA(p.z, e->at.z)) * 32768.0 / PI;
         if (e->heading > 0x8000)
             e->heading |= 0xffff0000;
         else if (e->heading < -0x8000)
@@ -417,7 +414,7 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 {
     COURSE *c;
     VEC p, q;
-    int speed, turn, dp, db, most;
+    int speed, turn, most, dp, db;
 
     if (t->path < 0)
         fatalError("Bad course ID passed to logicTransportTakeoffLandLeave");
@@ -426,8 +423,8 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         fatalError("Bad course ID for enemy");
     if (!c->count)
         fatalError("No course points for course");
-    speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
+    speed = t->thrustSpeed + e->extraSpeed;
     switch (e->state) {
     case 0:
         e->state = 400;
@@ -439,7 +436,9 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         aimAt(e, &p);
         if (nearPoint(&e->at, &p, 524000))
             e->state = 3;
-        flyEnemy(e, t, t->rotationSpeed + e->extraTurn, t->thrustSpeed + e->extraSpeed, 1);
+        speed = t->thrustSpeed + e->extraSpeed;
+        turn = t->rotationSpeed + e->extraTurn;
+        flyEnemy(e, t, turn, speed, 1);
         break;
     case 3:
         coursePoint(e, c, &p);
@@ -796,11 +795,12 @@ void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(f
 void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
 {
     VEC p1, p2, p3, p0;
-    float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, step, vx, vy, vz;
+    float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, vx, vy, vz;
     double dx, dy, dz;
     float sz, sy, sx;
     int dh;
-    int sinA, cosA, sinB, cosB, sinC, cosC, m[9];
+    int sinA, cosA, sinB, cosB, sinC, cosC, m[9], tmp;
+    float step;
 
     t = e->curveTime;
     p0 = pointAhead(e, c, -1);
@@ -855,7 +855,8 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     sinC = sine(e->heading);
     cosC = cosine(e->heading);
     m[2] = fixMul(sinC, cosA);
-    m[5] = -sinA;
+    tmp = -sinA;
+    m[5] = tmp;
     m[8] = fixMul(cosC, cosA);
     vx = fixMul(speed, m[2]);
     vy = fixMul(speed, m[5]);
