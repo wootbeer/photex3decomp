@@ -67,7 +67,13 @@ briefing:missionBriefing 221
 matrix 3+3+21
 matrix:distance 159
 matrix:pushMatrixToward 47
-sky:drawAllStars 32
+sky 242+25+109
+sky:fillSky 170
+sky:drawSkyStars 107
+sky:drawSomeStars 205
+sky:drawAllStars 33
+sky:drawCloudsBelow 121
+sky:drawSkyObjects 30
 game:selectSaveGameSlot 177
 game:editLineTimed 23
 nav 92+17+31
@@ -107,3 +113,11 @@ enemy:updateEnemy 237
 enemy:splitEnemy 33
 enemy:enemyPlayer 198
 enemy:addEnemy 246
+render3d 208+9+193
+render3d:subModel 154
+render3d:color 7
+render3d:doModel 92
+render3d:byPlane 123
+render3d:wipe 31
+render3d:drawModel 166
+render3d:drawLine3D 80+13
