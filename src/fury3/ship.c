@@ -348,9 +348,9 @@ void setShipMatrix(void)
     setObjectMatrix(&ship);
 }
 
-void explodeShip(void)
+void blowUpShip(void)
 {
-    explodeBig(&ship.at, 65536);
+    bigExplosion(&ship.at, 65536);
     resetWeapons(1);
 }
 
@@ -376,7 +376,7 @@ void crashShip(void)
     if (y > ship.at.y) {
         ship.at.y = y;
         shipFalling = 0;
-        explodeShip();
+        blowUpShip();
         deadTime = 65536;
     } else
         addShadow(&ship.at, 65536, shipModel);
@@ -698,7 +698,7 @@ void hitShip(int damage)
                 shipFalling = 0;
                 viewPitch = 0;
                 viewHeading = 0;
-                explodeShip();
+                blowUpShip();
                 if (netGame)
                     sendExplosion();
             }
@@ -730,7 +730,7 @@ int shipHitBy(VEC *at, int hit)
 }
 
 /* Turns the ship */
-void turnShip(int a, int b, int c)
+void rotateShip(int a, int b, int c)
 {
     TEN turn = anglesToMatrix(a, b, c);
     int first = shipMatrix.kind;

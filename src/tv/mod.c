@@ -61,7 +61,7 @@ short periods[16][36] = {
       228, 216, 203, 192, 181, 171, 161, 152, 144, 136, 128, 121, 114 }
 };
 void noteName(), readModSample(), loadMod(), startMusic(), mixSound(), stopVoices();
-int tunePeriod(), playModRow(), mixMono(), mixStereo(), mixSurround();
+int tunePeriod(), playModRow(), mixMono(), mixStereo(), mixProLogic();
 
 VOICE voices[12];
 char modName[20];
@@ -529,7 +529,7 @@ int mixStereo(unsigned char *to)
 }
 
 /* The same with surround: what comes from behind is added on the left and taken away on the right */
-int mixSurround(unsigned char *to)
+int mixProLogic(unsigned char *to)
 {
     int count, i, left, right, behind, a, b;
     unsigned c;
@@ -584,7 +584,7 @@ void mixSound(unsigned char *to)
     if (stereoFlag == 1)
         mixStereo(to);
     if (stereoFlag == 2)
-        mixSurround(to);
+        mixProLogic(to);
     if (stereoFlag == 0)
         mixMono(to);
 }

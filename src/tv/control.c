@@ -12,7 +12,7 @@ extern char keys[128];
 void setMousePosition(), setShipMatrix(), displayMessage(), playSFX(), giveWeapon(), askClear(), flyShip(), startMusic(), stopMusic(), resizeWindow();
 int groundHeight(), keepShipInTunnel();
 void readJoystick();
-int getKey(), keyWaiting();
+int getKey(), keyPressed();
 
 int cheatLength = 0;
 char *cheatCodes[28] = {
@@ -107,9 +107,9 @@ void moveFreely(void)
 }
 
 /* A cheat code was typed */
-void processCheatCodes(int n)
+void processCheatCodes(int cheat)
 {
-    switch (n) {
+    switch (cheat) {
     case 0:                             /* TRIGODS */
         invincibleCheat = 1 - invincibleCheat;
         if (invincibleCheat) {
@@ -185,11 +185,11 @@ void processCheatCodes(int n)
         displayMessage("Smokin'!", 65536);
         break;
     case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17:     /* TRWARP1 to 9 */
-        levelNumber = n - 10;
+        levelNumber = cheat - 10;
         levelFinished = 1;
         break;
     default:                            /* TRIFIR1 to 0 */
-        giveWeapon(n - 17);
+        giveWeapon(cheat - 17);
     }
 }
 
@@ -205,7 +205,7 @@ void readCheatKeys(void)
     if (!cheatLength)
         for (i = 0; i < 28; i++)
             cheatPossible[i] = 1;
-    while (keyWaiting()) {
+    while (keyPressed()) {
         c = toupper(getKey());
         found = -1;
         for (i = 0; i < 28; i++)

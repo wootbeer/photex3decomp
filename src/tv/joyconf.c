@@ -66,7 +66,7 @@ void joystickCalibrate(void)
     centerText("Center joystick, press a button", y);
     flipFrame();
     for (;;) {
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystick();
         showJoystickValues();
         if (keys[1]) {
@@ -80,7 +80,7 @@ void joystickCalibrate(void)
     ycenter = joystickY;
     playSFX("laser.wav");
     while (joystickButtons) {
-        clearKeyBuffer();
+        initKeyBuffer();
         showJoystickValues();
         readJoystick();
         if (keys[1]) {
@@ -99,7 +99,7 @@ void joystickCalibrate(void)
     yStickMin = 0x7fffffff;
     yStickMax = 0x80000000;
     for (;;) {
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystick();
         showJoystickValues();
         if (xStickMin > joystickX)
@@ -119,7 +119,7 @@ void joystickCalibrate(void)
     }
     playSFX("laser.wav");
     while (joystickButtons) {
-        clearKeyBuffer();
+        initKeyBuffer();
         showJoystickValues();
         readJoystick();
         if (keys[1]) {
@@ -132,7 +132,7 @@ void joystickCalibrate(void)
         y += 16;
         flipFrame();
         for (;;) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -145,7 +145,7 @@ void joystickCalibrate(void)
         throttleMin = joystickThrottle;
         playSFX("laser.wav");
         while (joystickButtons) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -156,7 +156,7 @@ void joystickCalibrate(void)
         centerText("Set throttle to max, press button", y);
         flipFrame();
         for (;;) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -169,7 +169,7 @@ void joystickCalibrate(void)
         throttleMax = joystickThrottle;
         playSFX("laser.wav");
         while (joystickButtons) {
-            clearKeyBuffer();
+            initKeyBuffer();
             readJoystick();
             showJoystickValues();
             if (keys[1]) {
@@ -178,7 +178,7 @@ void joystickCalibrate(void)
             }
         }
     }
-    clearKeyBuffer();
+    initKeyBuffer();
     writeVoxIni();
     if (p)
         free(p);
@@ -225,7 +225,7 @@ void readJoystickButtons(void)
 }
 
 /* Waits for a button of the joystick, or -1 for ESC */
-int waitJoystickButton(void)
+int waitButtonPress(void)
 {
     readJoystick();
     while (joystickButtons) {
@@ -286,7 +286,7 @@ void customizeButtons(void)
             y += 8;
         }
         flipFrame();
-        key = keyWaiting();
+        key = keyPressed();
         if (key)
             key = toupper(getKey() & 255);
         if (keys[80]) {
@@ -309,7 +309,7 @@ void customizeButtons(void)
             drawText(s, x, y);
             flipFrame();
             waitNoKey();
-            button = waitJoystickButton();
+            button = waitButtonPress();
             if (button != -1)
                 *joystickActionButtons[chosen] = button;
             waitNoKey();

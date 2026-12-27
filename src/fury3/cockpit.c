@@ -8,23 +8,23 @@ char goalCode[80];
 int spanCount = 0, statusTime = 0;
 
 /* A bar that goes from one colour to another */
-void drawBar(int x, int y, int n, int color, int to)
+void drawBar(int x, int y, int length, int color, int to)
 {
     int i, step;
     unsigned char *p;
 
-    if (n) {
+    if (length) {
         p = rows[y] + x;
-        step = (to - color) / n;
+        step = (to - color) / length;
         if (y & 1) {
-            for (i = 0; i < n; i += 2) {
+            for (i = 0; i < length; i += 2) {
                 *p++ = lightTable[color >> 16];
                 color += step;
                 *p++ = lightTable[color + 32768 >> 16];
                 color += step;
             }
         } else {
-            for (i = 0; i < n; i += 2) {
+            for (i = 0; i < length; i += 2) {
                 *p++ = lightTable[color + 32768 >> 16];
                 color += step;
                 *p++ = lightTable[color >> 16];
@@ -35,16 +35,16 @@ void drawBar(int x, int y, int n, int color, int to)
 }
 
 /* The same upright, from the top down */
-void drawBarUpright(int x, int y, int n, int color, int to)
+void drawBarUpright(int x, int y, int length, int color, int to)
 {
     int i, step;
     unsigned char *p;
 
-    if (n) {
+    if (length) {
         p = rows[y] + x;
-        step = (to - color) / n;
+        step = (to - color) / length;
         if (x & 1) {
-            for (i = 0; i < n; i += 2) {
+            for (i = 0; i < length; i += 2) {
                 *p = lightTable[color >> 16];
                 p += screenWidth;
                 color += step;
@@ -53,7 +53,7 @@ void drawBarUpright(int x, int y, int n, int color, int to)
                 color += step;
             }
         } else {
-            for (i = 0; i < n; i += 2) {
+            for (i = 0; i < length; i += 2) {
                 *p = lightTable[color + 32768 >> 16];
                 p += screenWidth;
                 color += step;
@@ -65,7 +65,7 @@ void drawBarUpright(int x, int y, int n, int color, int to)
     }
 }
 
-void fillRectangle(int x1, int y1, int x2, int y2, int color)
+void solidBox(int x1, int y1, int x2, int y2, int color)
 {
     int i;
     unsigned char *p;
@@ -94,7 +94,7 @@ void fillRectangle(int x1, int y1, int x2, int y2, int color)
 
 void drawBox(int x1, int y1, int x2, int y2, int color, int border)
 {
-    fillRectangle(x1, y1, x2, y2, color);
+    solidBox(x1, y1, x2, y2, color);
     penColor = border;
     drawLine(x1, y1 - 1, x2, y1 - 1);
     drawLine(x1, y2 + 1, x2, y2 + 1);
@@ -186,7 +186,7 @@ void copyCockpitScaled(void)
 }
 
 /* A text in the middle, with places for a screen of 320 by 200 */
-void drawTextCentered(char *s, int x, int y, int width)
+void centerTextBox(char *s, int x, int y, int width)
 {
     if (screenWidth != 320) {
         x *= 2;
@@ -230,22 +230,22 @@ void drawNavCode(void)
             strcpy(goalCode, "Start");
             break;
         }
-        drawTextCentered(goalCode, 82, 2, 111);
+        centerTextBox(goalCode, 82, 2, 111);
         sprintf(s, "%d", goalDistance);
-        drawTextCentered(s, 223, 2, 39);
+        centerTextBox(s, 223, 2, 39);
         x = computeGridX(ship.at.x);
         z = computeGridX(ship.at.z);
         if (inTunnel != 1 && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else
             sprintf(s, "??,??");
-        drawTextCentered(s, 217, 12, 45);
-        drawTextCentered(weaponCodes[currentWeapon], 85, 12, 40);
+        centerTextBox(s, 217, 12, 45);
+        centerTextBox(weaponCodes[currentWeapon], 85, 12, 40);
         if (weapons[currentWeapon].ammo != -1)
             sprintf(s, "%d", weapons[currentWeapon].ammo);
         else
             sprintf(s, "INF");
-        drawTextCentered(s, 158, 12, 30);
+        centerTextBox(s, 158, 12, 30);
         x = 17;
         {
             int length, from, to;
@@ -282,7 +282,7 @@ void drawNavCode(void)
         x = viewLeft + 4;
         y = viewBottom - 12;
         width = textWidth("Guardian");
-        fillRectangle(x - 1, y, x + width, y + 8, 8);
+        solidBox(x - 1, y, x + width, y + 8, 8);
         drawBrightText("Guardian", x, y);
         from = 0x680000;
         x += width + 2;

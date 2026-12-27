@@ -103,16 +103,16 @@ void drawPowerUp(int *p)
     popMatrix();
 }
 
-void upgradeWeapon(int n)
+void powerUpWeapon(int kind)
 {
-    if (weapons[n].have) {
-        weapons[n].guns *= 2;
-        weapons[n].have += 100;
-        if (weapons[n].guns > 4)
-            weapons[n].guns = 4;
+    if (weapons[kind].have) {
+        weapons[kind].guns *= 2;
+        weapons[kind].have += 100;
+        if (weapons[kind].guns > 4)
+            weapons[kind].guns = 4;
     } else {
-        weapons[n].guns = 1;
-        weapons[n].have = -1;
+        weapons[kind].guns = 1;
+        weapons[kind].have = -1;
     }
 }
 
@@ -121,12 +121,12 @@ int takePowerUp(POWERUP *p)
 {
     switch ((unsigned)p->kind) {
     case 0:
-        upgradeWeapon(3);
+        powerUpWeapon(3);
         displayMessage("R.T.L. (3)", 65536);
         playSFX("power-1.wav");
         break;
     case 1:
-        upgradeWeapon(1);
+        powerUpWeapon(1);
         displayMessage("P.A.C. (1)", 65536);
         playSFX("power-1.wav");
         break;

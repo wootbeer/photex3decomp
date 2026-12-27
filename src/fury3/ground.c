@@ -2,7 +2,7 @@
 
 struct { int x, z; } objectSquares[256];
 extern VERTEX faceToClip[];
-extern int cornersToClip, rightCorners, bottomCorners, leftCorners, netFlag;
+extern int cornersToClip, rightCorners, topCorners, leftCorners, netFlag;
 int squarePerspective;
 
 unsigned char *groundHeights;
@@ -298,12 +298,12 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 /* The square of the ground to draw each object with */
 void placeObjects(int x, int z)
 {
-    int i, az, z0, x1, z1, ax;
-    OBJECT *o;
-    signed char dx0, dx1;
-    int bx;
     signed char dz0, dz1;
-    int bz;
+    int bx, bz, ax, az;
+    signed char dx0, dx1;
+    int x1, z0, z1;
+    OBJECT *o;
+    int i;
 
     sortObjects();
     for (i = 0; objectCount > i; i++) {
@@ -413,10 +413,10 @@ void drawSquareObjects(int x, int z)
             drawObject(&objects[i]);
 }
 
-void drawGroundAndObjects(int x, int z, int a, int b)
+void drawGroundAndObjects(int x, int z, int cameraX, int cameraZ)
 {
-    drawGroundTile(x, z, a, b);
-    drawSquareObjects(x, z, a, b);
+    drawGroundTile(x, z, cameraX, cameraZ);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
 /* The ground around the camera, from far to near: the squares at a distance of five, then four ... */
@@ -771,16 +771,16 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     }
 }
 
-void drawFloorAndObjects(int x, int z, int a, int b)
+void drawFloorAndObjects(int x, int z, int cameraX, int cameraZ)
 {
-    drawFloorSquare(x, z, a, b);
-    drawSquareObjects(x, z, a, b);
+    drawFloorSquare(x, z, cameraX, cameraZ);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
-void drawCeilingAndObjects(int x, int z, int a, int b)
+void drawCeilingAndObjects(int x, int z, int cameraX, int cameraZ)
 {
-    drawCeilingSquare(x, z, a, b);
-    drawSquareObjects(x, z, a, b);
+    drawCeilingSquare(x, z, cameraX, cameraZ);
+    drawSquareObjects(x, z, cameraX, cameraZ);
 }
 
 /* The same for a level with a ceiling: the one of the two that is farther from the camera first */

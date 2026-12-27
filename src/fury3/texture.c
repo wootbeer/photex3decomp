@@ -74,7 +74,7 @@ void killTexture(void)
 }
 
 /* A texture without a palette of its own is made from the first one */
-void recolorTexture(char *name, PICTURE *t)
+void recolorTexture(char *name, PICTURE *picture)
 {
     if (!plainPalette && strcmp(name, "sky.raw")) {
         char s[80], *p;
@@ -90,10 +90,10 @@ void recolorTexture(char *name, PICTURE *t)
             int i, j, x, y;
             unsigned char *to;
 
-            to = t->data;
-            if (t->part) {
-                x = t->u / 65536;
-                y = t->v / 65536;
+            to = picture->data;
+            if (picture->part) {
+                x = picture->u / 65536;
+                y = picture->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
                         to[(i + y) * 256 + x + j] = colorMap[to[(i + y) * 256 + x + j]];

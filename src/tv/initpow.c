@@ -1,5 +1,5 @@
 #include "game.h"
 
-void initQuakes(void)
+void processEarthQuake(void)
 {
 }

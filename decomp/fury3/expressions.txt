@@ -7,7 +7,7 @@
     program 4420ab  if 0 == (-P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [(@48f4c0 + 164*[@currentGoal])])
     program 4420c9  if [(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 1c)] < 1
     program 4420d2  if 0 == (-[(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 64)] + 12d)
-    program 442164  call explodeBig(&stack, [(580*[(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 18)] + [@enemyTypes] + 8)])
+    program 442164  call bigExplosion(&stack, [(580*[(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 18)] + [@enemyTypes] + 8)])
     program 4421c4  call _sprintf(@goalText, @'Guardian: %d%%', #9a03c72e)
     program 442240  if sqrt({#3a3150fb + {(float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4) * (float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4)}}) < number 3932160.0
     program 44226c  if sqrt({#3a3150fb + {(float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4) * (float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4)}}) < 49700000
@@ -15,7 +15,7 @@
     ours    2d6  if 0 == (-P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [(@48f4c0 + 164*[@currentGoal])])
     ours    2f0  if [(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 1c)] < 1
     ours    2f9  if 0 == (-[(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 64)] + 12d)
-    ours    38b  call explodeBig(&stack, [(580*[(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 18)] + [@enemyTypes] + 8)])
+    ours    38b  call bigExplosion(&stack, [(580*[(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 18)] + [@enemyTypes] + 8)])
     ours    3eb  call _sprintf(@goalText, @'Guardian: %d%%', idiv(low imul(64, [(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 1c)]), [(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 24)]))
     ours    467  if sqrt(#42b7f906) < number 3932160.0
     ours    493  if sqrt(#42b7f906) < 49700000

@@ -16,11 +16,11 @@ void drawClearText();
 int newLaser();
 int newExplosion();
 void newSmoke();
-void explodeBig();
+void bigExplosion();
 int hitEnemies();
-void drawRadarBlip();
+void drawMapDot();
 void displayMessage();
-void fillRectangle();
+void solidBox();
 int groundHeight();
 void freeModel();
 void matchPalette();
@@ -468,7 +468,7 @@ void receiveExplosion(int *packet)
     p.at.x = remotes[i].at[0];
     p.at.y = remotes[i].at[1];
     p.at.z = remotes[i].at[2];
-    explodeBig(&p, remotes[i].box.size);
+    bigExplosion(&p, remotes[i].box.size);
 }
 
 void receiveKill(int *packet)
@@ -656,11 +656,11 @@ void typeMessage(void)
     char s[80];
     int n, c, width;
 
-    fillRectangle(2, screenHeight - 10, screenWidth - 2, screenHeight - 2, 0);
+    solidBox(2, screenHeight - 10, screenWidth - 2, screenHeight - 2, 0);
     sprintf(s, "Enter Msg: %s_", typedMessage);
     drawText(s, 2, screenHeight - 10);
     width = textWidth(s) + 2;
-    if (keyWaiting()) {
+    if (keyPressed()) {
         c = (unsigned char)getKey();
         n = strlen(typedMessage);
         if (c == 8 && n > 0)
@@ -768,7 +768,7 @@ void processPacket(void)
             typingMessage = 1;
             waitNoKey();
         }
-        clearKeyBuffer();
+        initKeyBuffer();
         typedMessage[0] = 0;
     }
     trackPlayer();
@@ -1267,7 +1267,7 @@ void playNetGame(void)
     do {
         do
             waitIdle();
-        while (!keyWaiting());
+        while (!keyPressed());
     } while ((getKey() & 255) != 27);
 }
 
@@ -1482,7 +1482,7 @@ int chooseShip(void)
             if (chosenShip < 0)
                 chosenShip = 3;
         }
-        if (keyWaiting())
+        if (keyPressed())
             key = (unsigned char)getKey();
         if (key == 13)
             break;
@@ -1522,7 +1522,7 @@ void drawPlayerBlips(int a, int b)
             } else
                 penColor = playerColors[i];
             if (remotes[i].shield > 0)
-                drawRadarBlip(remotes[i].at[0], remotes[i].at[1], remotes[i].at[2], a, b);
+                drawMapDot(remotes[i].at[0], remotes[i].at[1], remotes[i].at[2], a, b);
         }
 }
 

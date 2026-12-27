@@ -47,14 +47,14 @@
 # 408c50 cockpit
 408c50 408cea   154   2 drawBar
 408d10 408dbc   172   2 drawBarUpright
-408df0 408e88   152   3 fillRectangle
+408df0 408e88   152   3 solidBox
 408eb0 408f17   103   4 drawBox
 408f30 40903b   267   1 loadCockpit
 409080 409081     1   1 freeCockpit
 409090 4090da    74   0 copyCockpit
 4090f0 409142    82   0 copyCockpitDouble
 409160 409176    22   1 copyCockpitScaled
-409180 4091cd    77   5 drawTextCentered
+409180 4091cd    77   5 centerTextBox
 4091e0 4097b7  1495   1 drawNavCode
 409960 409aee   398   1 showStatus
 
@@ -79,7 +79,7 @@
 40ab30 40b0fa  1482   0 AppWndProc
 40b370 40b3f4   132   1 AppExit
 40b420 40b448    40   1 textMode
-40b460 40b506   166   1 openDisplayDib
+40b460 40b506   166   1 initDispDib
 40b530 40b855   805   1 AppInit
 40b855 40b85b     6   0 sub_40b855
 40b85b 40b977   284   0 sub_40b85b
@@ -107,7 +107,7 @@
 40d140 40d1b3   115   1 loadEnemyState
 40d1d0 40d207    55   1 countTarget
 40d280 40d2b3    51   2 resetSpawner
-40d2c0 40d5b8   760   1 spawnEnemies
+40d2c0 40d5b8   760   1 respawnEnemy
 40d690 40d826   406   5 moveEnemies
 40d8e0 40da9d   445   6 moveEnemyTo
 40db10 40dbfb   235   3 modelCorner
@@ -120,13 +120,13 @@
 40ef50 40f100   432   1 logicFlyingDumb
 40f170 40f30a   410   1 logicFlying
 40f370 40f527   439   1 aimSecondGun
-40f5a0 40f8f4   852   1 shootSecondGun
+40f5a0 40f8f4   852   1 fireSecondaryWeapon
 40f9d0 40fdab   987   6 logicAttackRetreat
 40fec0 41001b   347   1 logicGroundDumb
 410080 4100ba    58   1 logicSpinForDrill
 4100d0 41012e    94  21 checkEnemyNear
 410150 41023b   235   6 checkEnemyFlyBy
-410280 410343   195   1 pulseSphereBoss
+410280 410343   195   1 sphereBoss
 410380 4103a4    36   1 logicRuin
 4103b0 4104d3   291   1 logicTargetHeading
 410520 41069a   378   1 logicTargetPitch
@@ -140,7 +140,7 @@
 411f80 412121   417   1 logicAsteroid
 412190 41236c   476   1 logicCNome
 412400 4125fd   509   1 logicFactoryNome
-412680 412705   133   1 logicVolcanoBoss
+412680 412705   133   1 volcanoBossLogic
 412730 41283d   269   0 volcanoLogic
 412880 412960   224   1 logicMissile
 4129a0 412a29   137   2 logicBob
@@ -152,11 +152,11 @@
 4130a0 41335c   700   2 setEnemyMatrix
 413410 413450    64   1 logicTree
 413460 413480    32   1 logicCeilingStatic
-413490 4134b4    36   1 logicBobAndAttack
+413490 4134b4    36   1 logicBobAttack
 4134c0 41355d   157   1 logicForwardDrive
 413590 41368a   250   1 logicStalagmite
-4136d0 4136ea    26   1 keepBelowSky
-4136f0 41370a    26   1 keepAboveSky
+4136d0 4136ea    26   1 stayBelowSky
+4136f0 41370a    26   1 stayAboveSky
 413710 413728    24   1 bobAboveSky
 413730 4138c0   400   1 logicFactory
 413930 413961    49   1 logicAnubis
@@ -173,7 +173,7 @@
 
 # 414aa0 joyapi
 414aa0 414c03   355   4 findJoystickCalls
-414c60 414c61     1   4 freeNotebookStick
+414c60 414c61     1   4 killStick
 414c70 414e11   417  24 readJoystick
 414e80 414ea0    32   1 readJoystickBits
 
@@ -186,7 +186,7 @@
 # 416080 weapon
 416080 416163   227   1 initWeapons
 4161a0 4161ef    79   1 freeWeapons
-416210 416322   274   1 loadExplosionTextures
+416210 416322   274   1 loadTexturesExplosion
 416370 416485   277  20 newLaser
 4164d0 416629   345   1 drawLaser
 4166d0 416a56   902   1 processLaser
@@ -205,14 +205,14 @@
 418350 4187a8  1112   4 newPlayerLaser
 4188c0 418e3d  1405   3 fireSpread
 418fa0 418fcf    47   0 isMissileTarget
-418fe0 419067   135   2 nextMissileTarget
+418fe0 419067   135   2 findMissileTarget
 419090 419189   249   3 fireMissile
-4191d0 419247   119   1 fireAnnihilation
+4191d0 419247   119   1 fireSmartBomb
 419270 41962c   956   1 fireWeapon
-419780 4197bb    59   0 nextWeapon
+419780 4197bb    59   0 findPlayerWeapon
 4197d0 419a7b   683   1 checkWeaponKeys
-419b30 419cfb   459   2 throwBomb
-419d70 419ed1   353   1 moveBombs
+419b30 419cfb   459   2 newFireBall
+419d70 419ed1   353   1 processFireBall
 419f30 419f53    35   5 updateWeaponStuff
 419f60 41a111   433   4 newFlyingPart
 41a180 41a481   769   1 bounceFlyingPart
@@ -223,7 +223,7 @@
 41aa60 41aa92    50   3 explodeSmall
 41aaa0 41ac6d   461   0 drawSpark
 41ace0 41ad3e    94   0 processSpark
-41ad60 41ae43   227   2 explodeBig
+41ad60 41ae43   227   2 bigExplosion
 41ae80 41ae9f    31   3 stopAfterburner
 
 # 41aeb0 main
@@ -249,8 +249,8 @@
 41c100 41c1dd   221   2 loadSky
 41c220 41c376   342   1 drawSkyTexture
 41c3d0 41c3db    11   1 fillSky
-41c3e0 41c756   886   1 drawPlainSky
-41c840 41ca91   593   1 drawStars
+41c3e0 41c756   886   1 drawColorSky
+41c840 41ca91   593   1 drawSkyStars
 41cb30 41cd75   581   1 drawSomeStars
 41ce10 41d0a8   664   3 drawAllStars
 41d150 41d518   968   2 drawCloudsBelow
@@ -269,7 +269,7 @@
 # 41dc80 render3d
 41dc80 41dc85     5   1 init3d
 41dc90 41dc95     5   1 freeTextures
-41dca0 41dcb2    18   0 badOp
+41dca0 41dcb2    18   0 badType
 41dcc0 41dd07    71  41 setPlace
 41dd20 41dd69    73   0 turnAll
 41dd80 41de0d   141  23 facesCamera
@@ -284,7 +284,7 @@
 41e160 41e1d1   113  30 litFace
 41e1f0 41e234    68   0 noFace
 41e250 41eedb  3211  10 subModel
-41f200 41f21e    30   4 setColor
+41f200 41f21e    30   4 color
 41f230 41f248    24   0 doModel
 41f250 41f28f    63   0 byPlane
 41f2a0 41f364   196   0 litUV
@@ -299,11 +299,11 @@
 41f8f0 41f9f8   264   0 drawDepthFaceUV
 41fa40 41fb5b   283   0 drawDepthPerspectiveFace
 41fbb0 41fc36   134   0 drawDepthFlatFace
-41fc60 41fcd1   113   0 drawDepthFace
+41fc60 41fcd1   113   0 displayZbufferFace
 41fcf0 41fcfc    12   0 skipFace
 41fd00 41fd0c    12   0 skipPairs
 41fd10 41fd59    73   1 drawSkyFace
-41fd70 41fdcf    95   1 drawCloudFace
+41fd70 41fdcf    95   1 displayCloudPolygon
 41fdf0 41fe39    73   4 drawFogFace
 41fe50 41fe99    73   4 drawFlatFogFace
 41feb0 41ff51   161   0 setAnimatedTexture
@@ -322,7 +322,7 @@
 420850 4208d1   129   8 showJoystickValues
 420900 420c0b   779   0 joystickCalibrate
 420cd0 420e3a   362   1 readJoystickButtons
-420ea0 420f1e   126   0 waitJoystickButton
+420ea0 420f1e   126   0 waitButtonPress
 
 # 420f60 title
 420f60 420fe8   136   5 showPicture
@@ -372,10 +372,10 @@
 424530 4246c4   404   1 fillPolygon
 
 # 424730 game
-424730 424857   295   1 drawSoundWave
+424730 424857   295   1 drawScope
 4248a0 4248a1     1   0 emptySoundWave
 4248b0 42490b    91   2 showFloat
-424930 424af2   450   1 drawDebugInfo
+424930 424af2   450   1 debugInfo
 424b70 424bd9   105  25 displayMessage
 424c00 424ce4   228   2 drawMessage
 424d20 424d54    52   2 drawTimedMessage
@@ -400,41 +400,41 @@
 427070 4270be    78   1 processScreenFlash
 4270e0 4273a5   709   2 loadHighScoreList
 427460 4274ca   106   2 saveHighScoreList
-4274f0 427604   276   3 checkHighScore
+4274f0 427604   276   3 updateHighScoreList
 427650 427784   308   0 editLineTimed
 4277e0 4277eb    11   4 askClear
 4277f0 4277f1     1   0 tintPicture
 
 # 427800 navtarg
-427800 42789f   159   5 drawBlip
+427800 42789f   159   5 drawMapBlip
 4278d0 427996   198   1 drawBlip3D
-4279d0 427a09    57   0 loadShellModel
-427a20 427a2f    15   0 freeShellModel
+4279d0 427a09    57   0 initPlanetMap
+427a20 427a2f    15   0 killPlanetMap
 427a40 427b2c   236   1 drawPlanetMap
-427b70 427e7d   781   2 drawPlanet
+427b70 427e7d   781   2 displayMapBackground
 427f40 428102   450   1 drawMapGround
 428180 4286c8  1352   1 drawMapModels
 428870 428b47   727   0 drawSatelliteMap
 428c00 428c17    23   1 initMap
 428c20 428c33    19   1 killMap
-428c40 428d5f   287   6 placeRadar
-428db0 428e59   169   1 drawRadar
-428e90 429058   456   3 drawRadarBlip
+428c40 428d5f   287   6 computeMapSize
+428db0 428e59   169   1 displayMap
+428e90 429058   456   3 drawMapDot
 4290d0 4292ad   477   2 drawRadarBlips
-429380 4293de    94   0 clearRadar
+429380 4293de    94   0 clearMapWindow
 429400 429692   658   1 drawCompassArrow
 429740 42974e    14   2 drawCompassOnly
 429760 429761     1   0 endOfRadar
 429770 429e03  1683   1 drawNavTarget
 
 # 42a000 initpow
-42a000 42a001     1   0 emptyQuakes1
-42a010 42a011     1   0 emptyQuakes2
-42a020 42a021     1   1 readQuakes
-42a030 42a031     1   0 emptyQuakes3
+42a000 42a001     1   0 initEarthQuake
+42a010 42a011     1   0 killEarthQuake
+42a020 42a021     1   1 loadEarthQuake
+42a030 42a031     1   0 saveEarthQuake
 42a040 42a041     1   0 emptyQuakes4
 42a050 42a051     1   0 emptyQuakes5
-42a060 42a061     1   5 initQuakes
+42a060 42a061     1   5 processEarthQuake
 
 # 42a070 pod
 42a070 42a114   164   3 mountPod
@@ -449,7 +449,7 @@
 # 42a550 keyframe
 42a550 42a6e3   403   1 setFaceNormal
 42a750 42a8eb   411   1 setFaceNormalUV
-42a960 42af23  1475   0 drawKeyframes
+42a960 42af23  1475   0 keyFrame
 
 # 42b0a0 mod
 42b0a0 42b100    96   1 noteName
@@ -461,7 +461,7 @@
 42b7a0 42bcc8  1320   1 playModRow
 42be90 42c30b  1147   1 mixMono
 42c430 42c94e  1310   1 mixStereo
-42caa0 42d01f  1407   1 mixSurround
+42caa0 42d01f  1407   1 mixProLogic
 42d180 42d1ce    78   1 mixSound
 42d1f0 42d206    22   1 stopVoices
 
@@ -476,9 +476,9 @@
 
 # 42dba0 cockmdl
 42dba0 42dbc5    37   1 loadCockpitModels
-42dbd0 42dbe9    25   1 freeCockpitModels
+42dbd0 42dbe9    25   1 closeModelsCockpit
 42dbf0 42dcac   188   0 showCockpitText
-42dce0 42dce1     1   0 freeSfx
+42dce0 42dce1     1   0 closeCockpit
 42dcf0 42e063   883   1 lookAround
 
 # 42e140 ship
@@ -491,14 +491,14 @@
 42e850 42eaf1   673   3 setObjectMatrix
 42eba0 42f7ba  3098   1 steerShip
 42fac0 42fb07    71  11 setShipMatrix
-42fb20 42fb3d    29   2 explodeShip
+42fb20 42fb3d    29   2 blowUpShip
 42fb50 42fc89   313   1 crashShip
 42fce0 4301a8  1224   1 flyShip
 4302e0 4304d4   500   1 drawShipShield
 430570 43073a   458   4 drawShip
 4307b0 430973   451   8 hitShip
 4309f0 430a7b   139   3 shipHitBy
-430aa0 430b21   129   0 turnShip
+430aa0 430b21   129   0 rotateShip
 430b50 430b6f    31   0 setShipTurn
 430b80 430ba2    34   1 drawShipShadow
 
@@ -605,18 +605,18 @@
 # 43c780 clip
 43c780 43c8a3   291   4 rightClip
 43c8f0 43ca13   291   4 leftClip
-43ca60 43cb83   291   4 clipBottom
-43cbd0 43ccf4   292   4 clipTop
-43cd40 43ce4f   271   1 clipFaceRight
-43cea0 43cfb3   275   1 clipFaceLeft
-43d000 43d110   272   1 clipFaceBottom
-43d160 43d274   276   1 clipFaceTop
+43ca60 43cb83   291   4 topClip
+43cbd0 43ccf4   292   4 botClip
+43cd40 43ce4f   271   1 rightClipEdge
+43cea0 43cfb3   275   1 leftClipEdge
+43d000 43d110   272   1 topClipEdge
+43d160 43d274   276   1 botClipEdge
 43d2c0 43d326   102   1 clampCorners
 43d340 43d442   258  22 clipPoly
 43d490 43d4fe   110   1 divideByDepth
 43d520 43d549    41  16 divideCorners
-43d560 43d596    54   4 invertDepths
-43d5b0 43d5c9    25  22 drawClippedFace
+43d560 43d596    54   4 computeZbuffer
+43d5b0 43d5c9    25  22 displayClippedPoly
 
 # 43d5d0 ground
 43d5d0 43d5e5    21   1 initGround
@@ -716,8 +716,8 @@
 444f20 444f80    96   6 loadLightTable
 444fa0 444feb    75   1 saveLightTable
 445000 44504e    78   2 setScreenSize
-445070 4450c0    80   1 buildColorMap
-4450e0 445295   437   3 loadColorMap
+445070 4450c0    80   1 createQuickColorMap
+4450e0 445295   437   3 loadQuickColorMap
 445310 445311     1   3 setGameMode
 445320 445321     1   4 setMenuMode
 445330 445407   215   2 resizeWindow
@@ -728,7 +728,7 @@
 4454b0 445593   227   3 loadPowerUp
 4455d0 445656   134   0 savePowerUp
 445680 4456e4   100   0 drawPowerUp
-445700 445747    71   2 upgradeWeapon
+445700 445747    71   2 powerUpWeapon
 445760 4458f0   400  11 takePowerUp
 445990 445ab4   292   5 processPowerUp
 445b00 445b46    70   4 resetWeapons
@@ -741,7 +741,7 @@
 445e00 445e0d    13   3 resetObject
 445e10 445ed3   195   3 drawObject
 445f10 445f45    53   5 clearObjects
-445f60 44609e   318   5 inSight
+445f60 44609e   318   5 isObjectVisible
 4460f0 44618a   154   6 addObjectToWorld
 4461b0 44623f   143   4 addDrawing
 446270 446367   247   4 sortObjects
@@ -752,25 +752,25 @@
 # 446b60 input
 446b60 446bbc    92  58 waitNoKey
 446be0 446c89   169   0 showTextFile
-446cc0 446da3   227   2 editLine
+446cc0 446da3   227   2 getString
 446de0 446de1     1   0 emptyTool
 
 # 446df0 timer
 446df0 446df9     9   1 startTimer
 446e00 446e09     9   2 stopTimer
 446e10 446e38    40  55 getTime
-446e50 446e5d    13  28 clearKeyBuffer
+446e50 446e5d    13  28 initKeyBuffer
 446e60 446e82    34  15 getKey
-446e90 446e9b    11  15 keyWaiting
+446e90 446e9b    11  15 keyPressed
 446ea0 446ea6     6   1 getKeyScan
-446eb0 446eba    10   3 setPressedKey
-446ec0 446eca    10   1 setScanCode
+446eb0 446eba    10   3 bufferKey
+446ec0 446eca    10   1 bufferScan
 446ed0 446eda    10   7 readJoystickNow
 
 # 446ee0 briefing
 446ee0 446f32    82   3 recolorPicture
 446f50 4474ae  1374   1 briefEnemy
-447610 4476be   174   1 showMissionBriefing
+447610 4476be   174   1 levelBriefing
 4476f0 447b72  1154   1 finishMission
 447ca0 447efa   602   1 sinkToPlayer
 447f90 44854f  1471   1 levelDebriefing
@@ -856,13 +856,13 @@
 44b210 44b228    24   3 setComboBox
 44b230 44b291    97  12 fillCombo
 44b2b0 44b2c5    21  16 getComboItem
-44b2d0 44b32b    91   2 fillList
+44b2d0 44b32b    91   2 initListBox
 44b350 44b389    57   4 replaceListItem
-44b3a0 44b3b5    21   2 getListItem
+44b3a0 44b3b5    21   2 readListBoxItem
 44b3c0 44b469   169   1 drawDialogBitmap
 44b4a0 44b4dd    61   0 paintDialogBitmap
 44b4f0 44b59f   175   0 dialogQuickHelp
-44b5d0 44b67f   175   0 warningDialog
+44b5d0 44b67f   175   0 dialogColorWarning
 44b6b0 44b704    84   0 dialogTerminalReality
 44b720 44b8a4   388   0 dialogAbout
 44b910 44bb5a   586   0 dialogSoundAdvanced
@@ -882,16 +882,16 @@
 44d1b0 44d285   213   0 dialogCalibrateThrotMax
 44d2c0 44d3d2   274   1 calibrateWindowsJoystick
 44d420 44d7bb   923   0 dialogControlOptions
-44d8b0 44d911    97   0 fileDialogHook
-44d930 44d95c    44   0 explorerDialogHook
+44d8b0 44d911    97   0 centerDialogHook
+44d930 44d95c    44   0 centerDialogHook95
 44d970 44da5d   237   2 getSavedFileName
 44daa0 44dc15   373   1 askOpenLevel
 44dc80 44de34   436   2 askSaveFile
 44deb0 44dee7    55   1 saveGameAs
-44df00 44e3f5  1269   0 highScoresDialog
+44df00 44e3f5  1269   0 dialogHighScore
 44e540 44ea3a  1274   1 updateMenu
-44eb80 44ebae    46   2 showQuickHelp
-44ebc0 44ebee    46   1 showColorWarning
+44eb80 44ebae    46   2 showDialogQuickHelp
+44ebc0 44ebee    46   1 showDialogColorWarning
 44ec00 44f195  1429   1 AppCommand
 44f3a0 44f45d   189   0 dialogSelectMission
 44f490 44f4c8    56   1 mission
@@ -904,18 +904,18 @@
 44f9d0 44fa5c   140   0 dialogGameOver
 44fa80 44fabe    62   0 askRetry
 44fad0 44faf5    37   3 showHighScores
-44fb00 44fb54    84   0 pauseDialog
+44fb00 44fb54    84   0 dialogPaused
 44fb70 44fb9e    46   0 pauseGame
 44fbb0 44fbdb    43   0 checkColorWarning
 44fbf0 44fc69   121   5 loadMenuBackground
 44fc90 44fcad    29   5 freeMenuBackground
-44fcc0 44fcd7    23   3 playMenuMusic
+44fcc0 44fcd7    23   3 loadMenuMusic
 44fce0 44fd56   118   1 playNextDemo
 44fd80 44ff82   514   1 playMenu
 
 # 450010 movie
-450010 450029    25   0 openVideo
-450030 450042    18   0 closeVideo
+450010 450029    25   0 initAVI
+450030 450042    18   0 killAVI
 450050 45019c   332   2 moveMovie
 4501f0 45022c    60   7 closeMovie
 450240 450327   231   1 openMovie

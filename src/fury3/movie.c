@@ -8,12 +8,12 @@ HWND movieWindow;
 int movieFullScreen;
 int moviePlaying = 0, movieOpen = 0;
 
-int openVideo(void)
+int initAVI(void)
 {
     return mciSendString("open avivideo", 0, 0, 0) == 0;
 }
 
-void closeVideo(void)
+void killAVI(void)
 {
     mciSendString("close avivideo", 0, 0, 0);
 }
@@ -157,7 +157,7 @@ void filmMenu(void)
     music = musicFlag;
     musicFlag = 0;
     startMusic();
-    loadColorMap("vga.act");
+    loadQuickColorMap("vga.act");
     do {
         clearFrame();
         drawText("Terminal Video Interface", 0, 0);

@@ -35,7 +35,7 @@ extern int ceilingFlag, inTunnel, eyeY, skyHeight, hasSky, eyeX, eyeZ;
 void setPlace(void *);
 void subModel(void *);
 int squareNumber(int);
-int inSight(int x, int y, int z, int size);
+int isObjectVisible(int x, int y, int z, int size);
 
 typedef struct { int start[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
 typedef struct { int command; VEC at; } CAMERA;
@@ -96,7 +96,7 @@ void clearObjects(void)
     cameraRow = squareNumber(eyeZ);
 }
 
-int inSight(int x, int y, int z, int size)
+int isObjectVisible(int x, int y, int z, int size)
 {
     int at[4];
     VEC p, v;               /* p is not used, but there is room for it */
@@ -138,7 +138,7 @@ void addObjectToWorld(VEC *at, int model, int size)
 {
     OBJECT *o;
 
-    if (inSight(at[0].x, at[0].y, at[0].z, size) == 1) {
+    if (isObjectVisible(at[0].x, at[0].y, at[0].z, size) == 1) {
         o = &objects[objectCount];
         o->at.x = at[0].x;
         o->at.y = at[0].y;
@@ -165,7 +165,7 @@ void addDrawing(void (*draw)(), int argument, VEC *at, int size)
 {
     OBJECT *o;
 
-    if (inSight(at->x, at->y, at->z, size) == 1) {
+    if (isObjectVisible(at->x, at->y, at->z, size) == 1) {
         o = &objects[objectCount];
         o->at.x = at->x;
         o->at.y = at->y;
@@ -362,7 +362,7 @@ void addShadow(VEC *at, int size, int model)
             p.x -= fixMul(viewA, d);
             p.y -= fixMul(viewB, d);
             p.z -= fixMul(viewC, d);
-            if (inSight(p.x, p.y, p.z, size) == 1) {
+            if (isObjectVisible(p.x, p.y, p.z, size) == 1) {
                 o = &objects[objectCount];
                 o->at.x = p.x;
                 o->at.y = p.y;

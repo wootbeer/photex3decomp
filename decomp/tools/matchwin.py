@@ -17,6 +17,8 @@ symbols.txt gets it from the functions that are the same; all of them must agree
 The pieces that clean up after an exception stand behind their function in one section, so they are compared with it; so are the
 tables that say which piece belongs to which state (.xdata). The last line counts all pieces of code in functions.txt: how many
 lie in a function that is the same, how many in one that has a source.
+A file is "completely right" if every function of it that the program has is the same with all addresses; with -v the
+others are listed with what they lack.
 The list goes to decomp/GAME/compiled.txt, for pair.py: Terminal Velocity's address, the program's, the name. Files that
 need DOS do not compile here.
 """
@@ -313,7 +315,7 @@ def main():
     before = start_numbers()
     spans, sources, lacking = [], [], []
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
-    twins, once = set(), set()
+    twins, once, whole = set(), set(), collections.defaultdict(set)
     try:
         # Every folder has its own headers. A file that a later folder has too is taken from there
         files, said, objects, later = [], '', [], set()
@@ -345,6 +347,7 @@ def main():
                 if name[0] == '?' and name in once:     # a function of a class's header: the linker keeps one
                     continue
                 once.add(name)
+                whole[file].add(name)
                 total += 1
                 a, there = p.at.get(name), None
                 if a is not None and p.base <= a < p.base + len(p.code):
@@ -430,6 +433,12 @@ def main():
         len(objects), len(files), total, len(found), p.exe.name, size, len(good)))
     print('%d of %d functions that the program has; %d more in the source are not in it%s' % (
         len(found), total - len(lacking), len(lacking), ', or not known there: ' + '; '.join(sorted(lacking)) if '-v' in sys.argv and lacking else ''))
+    gone = set(lacking)
+    left = {f: sorted(n for n in names if n not in good and '%s %s' % (f, n) not in gone) for f, names in whole.items()
+            if any('%s %s' % (f, n) not in gone for n in names)}
+    print('%d of %d files completely right%s' % (sum(not n for n in left.values()), len(left), (
+        ': ' + ' '.join(sorted(f for f, n in left.items() if not n)) + ''.join(
+            '\n  %s lacks %s' % (f, ', '.join(n)) for f, n in sorted(left.items()) if n)) if '-v' in sys.argv else ''))
     if photex.game == 'hellbender' and not only:
         covered(p, spans, sources)
 
