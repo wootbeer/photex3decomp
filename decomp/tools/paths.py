@@ -213,6 +213,12 @@ def signed(v, size):
     return op('signed%d' % size, v)
 
 
+@functools.lru_cache(None)
+def reads(v):
+    """Does it have something from memory, which may change?"""
+    return isinstance(v, tuple) and (v[:1] == ('m',) or any(reads(x) for x in v))
+
+
 def in_frame(v):
     return any(t == FRAME for t, _ in v[1])
 
@@ -263,12 +269,13 @@ def all_found(some, others):
 # ---- the state of one side
 
 class State:
-    __slots__ = 'regs', 'stack', 'float', 'flags', 'escaped', 'pending', 'carry', 'results', 'stored', 'set'
+    __slots__ = 'regs', 'stack', 'float', 'flags', 'escaped', 'pending', 'carry', 'results', 'stored', 'set', 'facts'
 
     def copy(self):
         s = State()
         s.regs, s.stack, s.float = dict(self.regs), dict(self.stack), list(self.float)
         s.results, s.stored, s.set = collections.Counter(self.results), dict(self.stored), self.set
+        s.facts = dict(self.facts)
         s.flags, s.escaped, s.pending, s.carry = self.flags, set(self.escaped), self.pending, self.carry
         return s
 
@@ -279,6 +286,7 @@ def first():
     s.regs['esp'] = (0, ((FRAME, 1),))
     s.stack, s.float, s.flags, s.escaped, s.pending, s.carry = {}, [], None, set(), 0, None
     s.results, s.stored, s.set = collections.Counter(), {}, False
+    s.facts = {}                            # what was asked on the way here: {question: answer}
     return s
 
 
@@ -298,12 +306,12 @@ class Side:
     entries: {offset of an address in a table: the offset where it goes}. data: the bytes with the tables of cases.
     call(offset) -> (name or None, how many bytes of parameters it takes away itself or None). leaves(offset): does a
     jump go to another function? constant(value, size) -> bytes.
-    whole(name): is it the function that makes a whole number of the last float?
+    known_as(name): its name in the C library
     """
-    def __init__(self, code, places, entries, tables, call, leaves, constant, whole):
+    def __init__(self, code, places, entries, tables, call, leaves, constant, known_as):
         self.data, self.places, self.entries = code, places, entries
         self.call, self.leaves, self.constant = call, leaves, constant
-        self.whole = whole
+        self.known_as = known_as
         self.code, self.been = {}, set()
         for i in machine.disasm(code[:tables[0]] if tables else code, 0):
             self.code[i.address] = i
@@ -362,6 +370,7 @@ class Side:
             if x[1] == at[1] and x[0] < at[0] + size and at[0] < x[0] + n:
                 del s.stored[x, n]
         s.stored[at, size] = v
+        s.facts = {q: a for q, a in s.facts.items() if not reads(q)}
         seen.append(('store', at, size, v))
 
     def get(self, s, i, o):
@@ -485,7 +494,7 @@ class Side:
 
         The end is ('return', value) or ('ask', question, place if so, place if not) or ('cases', value, [places]) or ('end',)
         """
-        seen, steps, bytes_from = [], 0, None
+        seen, steps, asked = [], 0, set()
         while True:
             i, steps = self.code.get(at), steps + 1
             if i is None or steps > 3000:
@@ -504,7 +513,12 @@ class Side:
                 seen.append(('call', self.call(i.address + i.disp_offset)[0] if i.disp_offset else None, None, ()))
                 return seen, ('return', UNKNOWN, False)
             if m[0] == 'j':
-                return seen, ('ask', *self.question(s, m, ops[0].imm, at))
+                q, yes, no = self.question(s, m, ops[0].imm, at)
+                if q in s.facts and i.address not in asked:         # answered before: the compiler may leave the second out
+                    asked.add(i.address)
+                    at = yes if s.facts[q] else no
+                    continue
+                return seen, ('ask', q, yes, no)
             if m.startswith('ret'):
                 return seen, ('return', s.regs['eax'], s.set)
             self.step(s, i, m, ops, seen)
@@ -699,6 +713,31 @@ class Side:
         elif m != 'not':
             s.flags = 'compare', v if size == 4 else low(v, size), plain(0)
 
+    def arithmetic(self, name, s):
+        """The C library's functions that take floats from the floating point unit and leave them there. False if it is none"""
+        r, f = s.regs, s.float
+        m = re.match(r'__adj_fdiv(r?)_m(\d+)(i?)$', name)
+        if not (name == '__ftol' or name.startswith('__adj_f') or name.startswith('__CI')):
+            return False
+        while len(f) < 2:
+            f.append(UNKNOWN)
+        a = f.pop(0)
+        if name == '__ftol':
+            r['eax'], r['edx'] = op('whole', a) if known(a) else UNKNOWN, UNKNOWN
+        elif m:                                       # the other one was pushed
+            back, bits, whole = m.groups()
+            b = self.read(s, r['esp'], 4) if int(bits) <= 32 else UNKNOWN
+            b = op('float of', b) if whole and known(b) else b
+            f.insert(0, UNKNOWN if not known(a) or not known(b) else of_floats('div', b, a) if back else of_floats('div', a, b))
+            r['esp'] = plus(r['esp'], plain(8 if bits == '64' else 4))
+        elif name in ('__adj_fpatan', '__CIatan2', '__CIpow', '__CIfmod'):
+            f[0] = op('fpatan' if name == '__adj_fpatan' else name, a, f[0]) if known(a) and known(f[0]) else UNKNOWN
+        elif name.startswith('__CI'):
+            f.insert(0, op(name, a) if known(a) else UNKNOWN)
+        else:
+            f.insert(0, UNKNOWN)
+        return True
+
     def calls(self, s, i, ops, seen):
         r = s.regs
         name, takes, target = None, None, None
@@ -706,9 +745,8 @@ class Side:
             name, takes = self.call(i.address + 1)
             if name == 'itself':                        # a piece that cleans up after exceptions
                 name = 'a piece of its own'
-            if self.whole(name):                        # __ftol
-                v = s.float.pop(0) if s.float else UNKNOWN
-                r['eax'], r['edx'], s.flags = op('whole', v) if known(v) else UNKNOWN, UNKNOWN, None
+            if self.arithmetic(self.known_as(name) or '', s):
+                s.flags = None
                 return
         else:
             if ops[0].type == x86.X86_OP_MEM and i.disp_offset and not ops[0].mem.base and not ops[0].mem.index:
@@ -758,6 +796,7 @@ class Side:
         r['eax'], r['ecx'], r['edx'] = thing('result', name or '?', s.results[name], tuple(args)), UNKNOWN, UNKNOWN
         s.results[name] += 1
         s.stored.clear()
+        s.facts = {q: a for q, a in s.facts.items() if not reads(q)}
         if weight(r['eax']) >= 60:
             r['eax'] = thing('result', name, s.results[name] - 1, 'many') if name else UNKNOWN
         s.float.insert(0, thing('float result', name) if name else UNKNOWN)
@@ -868,9 +907,9 @@ def alike(q, r):
     return q[1] in (None, 'known', 'equal') or any(known(x) and known(y) and equal(x, y) for x, y in zip(q[2:], r[2:]))
 
 
-def compare(ours, theirs, names, pairs=()):
+def compare(ours, theirs, names, pairs=(), returns=True):
     """[(place in theirs, what the program does, what ours does)], and whether every path could be followed. pairs: places that lie in blocks that are the same, to go on
-    from after two paths have parted
+    from after two paths have parted. returns: does the function have a result?
 
     A store may come before a branch on one side and after it on the other: it is owed until the next call or the end."""
     out, been, reported, whole = [], set(), set(), True
@@ -915,11 +954,14 @@ def compare(ours, theirs, names, pairs=()):
         here, there = tuple(only), tuple(missing)
         if end[0] != last[0]:
             tell(there, here)
-            if 'end' not in (end[0], last[0]):
+            whole = whole and 'end' not in (end[0], last[0])
+            if any(e[0] == 'ask' and e[1][0] is None for e in (end, last)):
+                whole = False                         # perhaps a question that was answered before
+            elif 'end' not in (end[0], last[0]):
                 report(y, asks(last, names), asks(end, names))
             continue
         if end[0] == 'return':
-            if known(end[1]) and known(last[1]) and not equal(end[1], last[1]) and \
+            if returns and known(end[1]) and known(last[1]) and not equal(end[1], last[1]) and \
                     (end[2] and not end[1][1] or last[2] and not last[1][1]):
                 report(y, asks(last, names), asks(end, names))
         elif end[0] == 'ask':
@@ -932,7 +974,10 @@ def compare(ours, theirs, names, pairs=()):
                 tell(there, here)
                 whole = False
                 continue                              # which answer is which can't be told
-            for a, b, s, t in (end[2], last[2], s.copy(), t.copy()), (end[3], last[3], s, t):
+            for a, b, s, t, answer in (end[2], last[2], s.copy(), t.copy(), True), (end[3], last[3], s, t, False):
+                for state, asked in (s, q), (t, r):
+                    if asked[0]:
+                        state.facts[asked] = answer
                 if (here or there) and (a <= x or b <= y):
                     tell(there, here)                 # a loop
                     todo.append((a, b, s, t, (), ()))

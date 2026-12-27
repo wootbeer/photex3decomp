@@ -10,11 +10,11 @@ same instructions as two checks one after the other, only the jump is longer.
 
 And it follows both codes at the same time, from question to question (paths.py). "from ADDRESS" says what the program does between
 that place and the next branch, and what ours does there: the calls with their arguments, what is stored where, what is asked. A
-constant, an offset or a call on the wrong path shows there. A name with ? is a value that is not known. What a function without a
-result returns is only what is left in eax.
+constant, an offset or a call on the wrong path shows there. A name with ? is a value that is not known.
 
 What it prints is a place to look at, not a proof: the compiler may share the end of two calls, or put a small function in place.
-A function without a line here may still be wrong, for example in the order of its operands.  -s: also the names of variables.
+A function without a line here may still be wrong, for example in the order of its operands.  -s: also the names of variables, and
+of the functions that could not be followed on every path.
 -c: also follows the functions that are the same, where nothing may be told apart.
 """
 import bisect, collections, difflib, glob, os, re, shutil, struct, sys, tempfile
@@ -173,6 +173,15 @@ def takes_away(p, a, known={}):
     return known[a]
 
 
+def without_result(known={}):
+    """The names of the functions that the source says are void"""
+    if photex.game not in known:
+        known[photex.game] = {n for folder in (photex.game, *matchwin.FOLDERS.get(photex.game, ()))
+                              for f in glob.glob(os.path.join(photex.ROOT, 'src', folder, '*.[ch]*'))
+                              for n in re.findall(r'\bvoid\s+(?:__\w+\s+)?((?:\w+::)?\w+)\(', open(f, encoding='latin1').read())}
+    return known[photex.game]
+
+
 def follow(p, o, code, relocs, section, a, b, imports):
     """What is different on the way through our function and the program's at a, see paths.py: [(address, program's, ours)],
     and whether all paths could be followed to their ends and are the same"""
@@ -190,8 +199,8 @@ def follow(p, o, code, relocs, section, a, b, imports):
         k = at[0] - start
         return data[k:k + size] if 0 <= k <= len(data) - size and at[0] not in p.name else None
 
-    def whole(name):
-        return name == '%x' % p.at.get('__ftol', 0)
+    def known_as(name):
+        return p.name.get(int(name, 16)) if re.match('[0-9a-f]{6}$', name or '') else None
 
     # ours
     places, entries, who = {}, {}, {}
@@ -224,7 +233,7 @@ def follow(p, o, code, relocs, section, a, b, imports):
     tables = sorted(k for k, n in names.items() if n is None and (k + 4 in names or k - 4 in names))
     one = paths.Side(code, places, {k: v for k, v in entries.items() if tables and k >= tables[0]}, tables,
                      lambda k: (import_of(k[1]) if isinstance(k, tuple) else who.get(k)) or (None, None),
-                     who.__contains__, constant, whole)
+                     who.__contains__, constant, known_as)
     # the program's
     part, others, _ = theirs(p, a, b, {})
     there, its = {}, {}
@@ -248,7 +257,7 @@ def follow(p, o, code, relocs, section, a, b, imports):
     two = paths.Side(part, there, {k: p.exe.fixups[k + a] - a for k in more}, more,
                      lambda k: (import_of(k[1]) if isinstance(k, tuple) else its.get(k)
                                 or k in there and not there[k][1] and import_of(there[k][0])) or (None, None),
-                     lambda k: its.get(k, ('itself',))[0] != 'itself', constant, whole)
+                     lambda k: its.get(k, ('itself',))[0] != 'itself', constant, known_as)
     # blocks that look the same
     x, y = shape(code, 0, names)[0], shape(part, a, others)[0]
     starts = [{i[2] for i in z if i[2] is not None} | {k[0] for j, k in zip(z, z[1:]) if j[2] is not None} for z in (x, y)]
@@ -260,7 +269,7 @@ def follow(p, o, code, relocs, section, a, b, imports):
         if isinstance(v, str):
             v = int(v, 16) if re.match('[0-9a-f]{6}$', v) else v
         return v if isinstance(v, str) else p.exe.imports.get(v) or p.name.get(v)
-    out, whole = paths.compare(one, two, shown, seeds)
+    out, whole = paths.compare(one, two, shown, seeds, p.name.get(a) not in without_result())
     return [(a + y, its, own) for y, its, own in out], whole
 
 
@@ -308,6 +317,7 @@ def main():
     p.jumps = linkwin.thunks(p.exe) if photex.game == 'fury3' else {}        # linked incrementally: calls go to a table of jumps
     mine = {line.split()[1] for line in open(photex.here('objects.txt')) if line[0] not in '# \n'} | {'globals'}
     looked = found = wrong = 0
+    partly = []
     try:
         paths_of = compile_files(work, p)
         objects = {n: matchwin.Object(open(path, 'rb').read()) for n, path in paths_of.items()}
@@ -343,6 +353,8 @@ def main():
                 jumps = elsewhere((one, {k: v for k, v in cases.items() if tables and k >= tables[0]}),
                                   (two, {k: p.exe.fixups[k + a] - a for k in more}), a)
                 way, whole = follow(p, o, code, relocs, section, a, b, takes)
+                if not whole and not way:
+                    partly.append(name)
                 jumps = [] if whole else jumps                                  # only another order of the blocks
                 if any(lines) or jumps or way:
                     found += 1
@@ -356,6 +368,7 @@ def main():
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print('%d functions are not the same; %d of them differ in more than registers and order' % (looked, found))
+    print('%d of them could not be followed on every path%s' % (len(partly), ': ' + ' '.join(sorted(partly)) if '-s' in sys.argv else ''))
     if '-c' in sys.argv:
         print('%d functions that are the same are told apart: each is an error of paths.py' % wrong)
 
