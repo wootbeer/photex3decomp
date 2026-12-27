@@ -6,11 +6,11 @@ typedef struct { int groundCourse, count, periodic; VEC points[150]; } COURSE;
 extern unsigned char cavernMarks[128][128];
 extern int liveEnemyCount;
 extern ENEMY *liveEnemies[];
-COURSE *findCourse(int n);
+COURSE *findCourse(int number);
 void addBall(VEC *at);
 int distance(), enemyPtrToIndex(), findMissileAt(), playSFXPan(), heightBelow(), computeGridX(), computeGridZ();
-float vectorLength(FVEC *v), dotVectors(FVEC *a, FVEC *b);
-FVEC directionOf(FVEC *v);
+float vectorLength(FVEC *vector), dotVectors(FVEC *a, FVEC *b);
+FVEC directionOf(FVEC *vector);
 int enemySees(ENEMY *e);
 void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t);
 
@@ -30,16 +30,16 @@ int wayTry = 0;
 int wayOffsetX[3] = { 0, -1, 1 };
 int wayOffsetZ[3] = { 0, -1, 1 };
 
-int isNearPoint(VEC *a, VEC *b, int d);
-int nearestCoursePoint(ENEMY *e, COURSE *c);
-int passedCoursePoint(ENEMY *e, COURSE *c);
-unsigned wrapCoursePoint(COURSE *c, int *n);
-void coursePoint(ENEMY *e, COURSE *c, VEC *p);
-void nextCoursePoint(ENEMY *e, COURSE *c, VEC *p);
-void aimAtPoint(ENEMY *e, VEC *p);
-void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c);
-void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c);
-void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *c);
+int isNearPoint(VEC *a, VEC *b, int distance);
+int nearestCoursePoint(ENEMY *e, COURSE *course);
+int passedCoursePoint(ENEMY *e, COURSE *course);
+unsigned wrapCoursePoint(COURSE *course, int *number);
+void coursePoint(ENEMY *e, COURSE *course, VEC *point);
+void nextCoursePoint(ENEMY *e, COURSE *course, VEC *point);
+void aimAtPoint(ENEMY *e, VEC *point);
+void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course);
+void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course);
+void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *course);
 
 static VEC lastTrailPoint;
 
@@ -86,30 +86,30 @@ void logicAttackAndLeave(ENEMY *e, ENEMYTYPE *t)
 
 void logicFollowGroundPath(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p;
 
     if (t->path < 0)
         error("Bad course ID passed to logicFollowPath");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, c);
+        e->pathPoint = nearestCoursePoint(e, course);
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         e->at.x = p.x;
         e->at.y = p.y;
         e->at.z = p.z;
         e->state = 3;
         break;
     case 3:
-        followGroundCourse(e, t, c);
+        followGroundCourse(e, t, course);
         break;
     default:
         error("logicFollowGroundPath: unknown logic phase");
@@ -119,27 +119,27 @@ void logicFollowGroundPath(ENEMY *e, ENEMYTYPE *t)
 
 void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p;
 
     if (t->path < 0)
         error("Bad course ID passed to logicFollowPathAttitude");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, c);
+        e->pathPoint = nearestCoursePoint(e, course);
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         e->at.x = p.x;
         e->at.y = p.y;
         e->at.z = p.z;
-        nextCoursePoint(e, c, &p);
+        nextCoursePoint(e, course, &p);
         e->heading = atan2(DELTA(p.x, e->at.x), DELTA(p.z, e->at.z)) * 32768.0 / PI;
         if (e->heading > 0x8000)
             e->heading |= 0xffff0000;
@@ -148,7 +148,7 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
         e->state = 3;
         break;
     case 3:
-        followCourseAttitude(e, t, c);
+        followCourseAttitude(e, t, course);
         break;
     default:
         error("logicFollowGroundPath: unknown logic phase");
@@ -159,32 +159,32 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
 /* Follows its way, but attacks when the player comes near */
 void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p;
     int speed, turn, size;
 
     if (t->path < 0)
         error("Bad course ID passed to logicFollowPath");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     size = fixMul(20000, 0x80000);
     switch (e->state) {
     case 0:
         attackRetreat(e, t);
         e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, c);
+        e->pathPoint = nearestCoursePoint(e, course);
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         aimAtPoint(e, &p);
         if (isNearPoint(&e->at, &p, size))
             e->state = 3;
         speed = t->thrustSpeed + e->extraSpeed;
         turn = t->rotationSpeed + e->extraTurn;
-        if (c->groundCourse) {
+        if (course->groundCourse) {
             e->at.x = p.x;
             e->at.y = p.y;
             e->at.z = p.z;
@@ -193,7 +193,7 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
             flyEnemy(e, t, turn, speed, 1);
         break;
     case 3:
-        followCourse(e, t, c);
+        followCourse(e, t, course);
         if (isNearPoint(&e->at, &ship.at, t->attackDistance << 16))
             e->state = 200;
         if (enemySees(e) == 1)
@@ -209,7 +209,7 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
     case 2000:
         attackRetreat(e, t);
         if (!isNearPoint(&e->at, &ship.at, t->retreatDistance << 16)) {
-            e->pathPoint = nearestCoursePoint(e, c);
+            e->pathPoint = nearestCoursePoint(e, course);
             e->state = 3;
         }
         break;
@@ -220,29 +220,29 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
 
 void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p;
     int speed, turn;
 
     if (t->path < 0)
         error("Bad course ID passed to logicFollowPath");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, c);
+        e->pathPoint = nearestCoursePoint(e, course);
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         if (isNearPoint(&e->at, &p, 0x80000))
             e->state = 3;
         speed = t->thrustSpeed + e->extraSpeed;
         turn = t->rotationSpeed + e->extraTurn;
-        if (c->groundCourse) {
+        if (course->groundCourse) {
             e->at.x = p.x;
             e->at.y = p.y;
             e->at.z = p.z;
@@ -251,7 +251,7 @@ void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
             steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
         break;
     case 3:
-        followCourse(e, t, c);
+        followCourse(e, t, course);
         if (enemySees(e) == 1)
             enemyShootsInTime(e, t, 0);
         if (t->secondWeapon) {
@@ -267,29 +267,29 @@ void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
 /* Follows its way to the end and is gone */
 void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p;
     int speed, turn;
 
     if (t->path < 0)
         error("Bad course ID passed to logicTransportDisappear");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, c);
+        e->pathPoint = nearestCoursePoint(e, course);
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         if (isNearPoint(&e->at, &p, 524000))
             e->state = 3;
         speed = t->thrustSpeed + e->extraSpeed;
         turn = t->rotationSpeed + e->extraTurn;
-        if (c->groundCourse) {
+        if (course->groundCourse) {
             e->at.x = p.x;
             e->at.y = p.y;
             e->at.z = p.z;
@@ -298,8 +298,8 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
             steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
         break;
     case 3:
-        coursePoint(e, c, &p);
-        if (c->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
+        coursePoint(e, course, &p);
+        if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
             VEC q;
 
             e->health = 0;
@@ -309,7 +309,7 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
             addBall(&q);
             sayFile(t->escapeSound);
         }
-        followCourse(e, t, c);
+        followCourse(e, t, course);
         break;
     default:
         error("logicTransportDisappear: unknown logic phase");
@@ -319,16 +319,16 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
 /* Takes off, follows its way, lands and goes back */
 void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p;
     int speed, turn, dp, db, most;
 
     if (t->path < 0)
         error("Bad course ID passed to logicTransportTakeoffLand");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     turn = t->rotationSpeed + e->extraTurn;
     switch (e->state) {
@@ -338,16 +338,16 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
         e->pitch = 0;
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         if (isNearPoint(&e->at, &p, 1572000))
             e->state = 3;
         speed = t->thrustSpeed + e->extraSpeed;
         steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
         break;
     case 3:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         if (e->pathStep == 1) {
-            if (c->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 1572000)) {
+            if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 1572000)) {
                 e->state = 1001;
                 e->aim.x = 0;
             }
@@ -355,7 +355,7 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
             e->state = 1001;
             e->aim.x = 0;
         }
-        followCourse(e, t, c);
+        followCourse(e, t, course);
         break;
     case 400:
         e->at.y += fixMul(0x40000, frameTime);
@@ -412,16 +412,16 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
 /* Takes off, follows its way, lands, takes off again and leaves for the sky: then the mission is lost */
 void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 {
-    COURSE *c;
+    COURSE *course;
     VEC p, q;
     int speed, turn, most, dp, db;
 
     if (t->path < 0)
         error("Bad course ID passed to logicTransportTakeoffLandLeave");
-    c = findCourse(t->path);
-    if (!c)
+    course = findCourse(t->path);
+    if (!course)
         error("Bad course ID for enemy");
-    if (!c->count)
+    if (!course->count)
         error("No course points for course");
     turn = t->rotationSpeed + e->extraTurn;
     speed = t->thrustSpeed + e->extraSpeed;
@@ -432,7 +432,7 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         e->pitch = 0;
         break;
     case 2:
-        coursePoint(e, c, &p);
+        coursePoint(e, course, &p);
         aimAtPoint(e, &p);
         if (isNearPoint(&e->at, &p, 524000))
             e->state = 3;
@@ -441,12 +441,12 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         flyEnemy(e, t, turn, speed, 1);
         break;
     case 3:
-        coursePoint(e, c, &p);
-        if (c->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
+        coursePoint(e, course, &p);
+        if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
             e->state = 1001;
             e->aim.x = 0;
         }
-        followCourse(e, t, c);
+        followCourse(e, t, course);
         break;
     case 400:
         e->at.y += fixMul(0x40000, frameTime);
@@ -568,21 +568,21 @@ void cloakEnemy(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Flies to the point of its way that is next */
-void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c)
+void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 {
     int speed, turn;
     VEC p, next;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
-    coursePoint(e, c, &p);
+    coursePoint(e, course, &p);
     steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
-    if (passedCoursePoint(e, c))
-        nextCoursePoint(e, c, &next);
+    if (passedCoursePoint(e, course))
+        nextCoursePoint(e, course, &next);
 }
 
 /* The same on the ground, always upright */
-void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c)
+void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 {
     int speed, turn, d;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
@@ -590,11 +590,11 @@ void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 
     speed = e->extraSpeed + t->thrustSpeed;
     turn = e->extraTurn + t->rotationSpeed;
-    coursePoint(e, c, &p);
+    coursePoint(e, course, &p);
     aimAtPoint(e, &p);
     e->at.y = p.y;
     if (DISTANCE(p.x, e->at.x) < 0x80000 && DISTANCE(p.z, e->at.z) < 0x80000) {
-        nextCoursePoint(e, c, &p);
+        nextCoursePoint(e, course, &p);
         aimAtPoint(e, &p);
     }
     turn = fixMul(turn, frameTime);
@@ -619,7 +619,7 @@ void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 }
 
 /* The same, but it leans as the ground does */
-void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *c)
+void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 {
     int step;
     int speed, turn, dp, db, dh, dx, dz, before, behind, right, left, sideX, sideZ;
@@ -628,11 +628,11 @@ void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 
     speed = e->extraSpeed + t->thrustSpeed;
     turn = e->extraTurn + t->rotationSpeed;
-    coursePoint(e, c, &p);
+    coursePoint(e, course, &p);
     aimAtPoint(e, &p);
     e->at.y = p.y;
     if (DISTANCE(p.x, e->at.x) < 0x80000 && DISTANCE(p.z, e->at.z) < 0x80000) {
-        nextCoursePoint(e, c, &p);
+        nextCoursePoint(e, course, &p);
         aimAtPoint(e, &p);
     }
     turn = fixMul(turn, frameTime);
@@ -671,25 +671,25 @@ void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 }
 
 /* The point of its way that an enemy goes to */
-void coursePoint(ENEMY *e, COURSE *c, VEC *p)
+void coursePoint(ENEMY *e, COURSE *course, VEC *point)
 {
-    *p = c->points[e->pathPoint];
+    *point = course->points[e->pathPoint];
 }
 
 /* Goes on to the next point */
-void nextCoursePoint(ENEMY *e, COURSE *c, VEC *p)
+void nextCoursePoint(ENEMY *e, COURSE *course, VEC *point)
 {
     if (e->pathStep == 1)
         e->pathPoint++;
     else
         e->pathPoint--;
-    if (wrapCoursePoint(c, &e->pathPoint) > 0 && !c->periodic)
+    if (wrapCoursePoint(course, &e->pathPoint) > 0 && !course->periodic)
         e->pathStep = -e->pathStep;
-    *p = c->points[e->pathPoint];
+    *point = course->points[e->pathPoint];
 }
 
 /* The point some points after the one an enemy goes to */
-VEC coursePointAhead(ENEMY *e, COURSE *c, int ahead)
+VEC coursePointAhead(ENEMY *e, COURSE *course, int ahead)
 {
     int n;
 
@@ -697,40 +697,40 @@ VEC coursePointAhead(ENEMY *e, COURSE *c, int ahead)
         n = e->pathPoint + ahead;
     else
         n = e->pathPoint - ahead;
-    wrapCoursePoint(c, &n);
-    return c->points[n];
+    wrapCoursePoint(course, &n);
+    return course->points[n];
 }
 
 /* Behind the end: a round way begins again, any other goes back. True if the number changed */
-unsigned wrapCoursePoint(COURSE *c, int *n)
+unsigned wrapCoursePoint(COURSE *course, int *number)
 {
-    int from = *n, to = from;
+    int from = *number, to = from;
 
-    if (c->periodic) {
+    if (course->periodic) {
         if (from < 0)
-            to = c->count - abs(from) % c->count;
-        if (from >= c->count)
-            to = from % c->count;
+            to = course->count - abs(from) % course->count;
+        if (from >= course->count)
+            to = from % course->count;
     } else {
         if (from < 0)
-            to = abs(from) % c->count;
-        if (from >= c->count)
-            to = c->count - from % c->count - 1;
+            to = abs(from) % course->count;
+        if (from >= course->count)
+            to = course->count - from % course->count - 1;
     }
-    *n = to;
+    *number = to;
     return to != from;
 }
 
 /* Where an enemy has to look to see a place */
-void aimAtPoint(ENEMY *e, VEC *p)
+void aimAtPoint(ENEMY *e, VEC *point)
 {
     float x, z;
     double y;
 
-    x = DELTA(p->x, e->at.x);
-    z = DELTA(p->z, e->at.z);
+    x = DELTA(point->x, e->at.x);
+    z = DELTA(point->z, e->at.z);
     e->aim.z = atan2(x, z) * 32768.0 / PI;
-    y = DELTA(p->y, e->at.y);
+    y = DELTA(point->y, e->at.y);
     e->aim.x = -atan2(y, sqrt(x * x + z * z)) * 32768.0 / PI;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
@@ -742,16 +742,16 @@ void aimAtPoint(ENEMY *e, VEC *p)
     }
 }
 
-int isNearPoint(VEC *a, VEC *b, int d)
+int isNearPoint(VEC *a, VEC *b, int distance)
 {
     int way;
 
     way = DISTANCE(b->x, a->x);
-    if (way < d) {
+    if (way < distance) {
         way = DISTANCE(b->y, a->y);
-        if (way < d) {
+        if (way < distance) {
             way = DISTANCE(b->z, a->z);
-            if (way < d)
+            if (way < distance)
                 return 1;
         }
     }
@@ -759,18 +759,18 @@ int isNearPoint(VEC *a, VEC *b, int d)
 }
 
 /* Is an enemy as far from the last point as the next one is? */
-int passedCoursePoint(ENEMY *e, COURSE *c)
+int passedCoursePoint(ENEMY *e, COURSE *course)
 {
     VEC from;
     FVEC way, gone;
     int x, y, z;
     float length;
 
-    from = coursePointAhead(e, c, -1);
+    from = coursePointAhead(e, course, -1);
     {
         VEC to;
 
-        coursePoint(e, c, &to);
+        coursePoint(e, course, &to);
         x = e->at.x;
         y = e->at.y;
         z = e->at.z;
@@ -791,7 +791,7 @@ int passedCoursePoint(ENEMY *e, COURSE *c)
 void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(float *a, float *b, float *c, float *d, float t);
 
 /* Flies in a curve through four points. Nothing calls it */
-void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
+void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
 {
     VEC p1, p2, p3, p0;
     float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, vx, vy, vz;
@@ -802,10 +802,10 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     float step;
 
     t = e->curveTime;
-    p0 = coursePointAhead(e, c, -1);
-    p1 = coursePointAhead(e, c, 0);
-    p2 = coursePointAhead(e, c, 1);
-    p3 = coursePointAhead(e, c, 2);
+    p0 = coursePointAhead(e, course, -1);
+    p1 = coursePointAhead(e, course, 0);
+    p2 = coursePointAhead(e, course, 1);
+    p3 = coursePointAhead(e, course, 2);
     curveSpeeds(&a, &b, &c2, &d, t);
     x0 = p0.x;
     x3 = p3.x;
@@ -893,12 +893,12 @@ void curvePlaces(float *a, float *b, float *c, float *d, float t)
     *d = t * t * t * 4.5 - t * t * 4.5 + t;
 }
 
-int nearestCoursePoint(ENEMY *e, COURSE *c)
+int nearestCoursePoint(ENEMY *e, COURSE *course)
 {
     int i, d, least = 0x40000000, nearest;
 
-    for (i = 0; i < c->count; i++) {
-        d = distance(e->at.x, e->at.y, e->at.z, c->points[i].x, c->points[i].y, c->points[i].z);
+    for (i = 0; i < course->count; i++) {
+        d = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
         if (d < least) {
             least = d;
             nearest = i;
@@ -907,12 +907,12 @@ int nearestCoursePoint(ENEMY *e, COURSE *c)
     return nearest;
 }
 
-int distanceToCourse(ENEMY *e, COURSE *c)
+int distanceToCourse(ENEMY *e, COURSE *course)
 {
     int i, d, least = 0x40000000;
 
-    for (i = 0; i < c->count; i++) {
-        d = distance(e->at.x, e->at.y, e->at.z, c->points[i].x, c->points[i].y, c->points[i].z);
+    for (i = 0; i < course->count; i++) {
+        d = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
         if (d < least)
             least = d;
     }
@@ -934,16 +934,16 @@ void clearTrail(void)
 }
 
 /* Remembers the last fifty places */
-void leaveTrail(VEC *p)
+void leaveTrail(VEC *point)
 {
     if (trailStarted) {
-        if (distance(p->x, p->y, p->z, lastTrailPoint.x, lastTrailPoint.y, lastTrailPoint.z) < 0x80000)
+        if (distance(point->x, point->y, point->z, lastTrailPoint.x, lastTrailPoint.y, lastTrailPoint.z) < 0x80000)
             return;
     } else
         clearTrail();
-    trail.points[trailNext].x = p->x;
-    trail.points[trailNext].y = p->y;
-    trail.points[trailNext].z = p->z;
+    trail.points[trailNext].x = point->x;
+    trail.points[trailNext].y = point->y;
+    trail.points[trailNext].z = point->z;
     lastTrailPoint = trail.points[trailNext];
     trailStarted = 1;
     trailNext++;
@@ -957,12 +957,12 @@ void leaveTrail(VEC *p)
 /* Is an enemy near that trail? Then it follows it */
 int findTrail(ENEMY *e, int d)
 {
-    VEC *p;
+    VEC *point;
     int i, n, least = 0x40000000;
 
     for (i = 0; i < trail.count; i++) {
-        p = &trail.points[i];
-        n = distance(e->at.x, e->at.y, e->at.z, p->x, p->y, p->z);
+        point = &trail.points[i];
+        n = distance(e->at.x, e->at.y, e->at.z, point->x, point->y, point->z);
         if (n < least)
             least = n;
     }
@@ -981,15 +981,15 @@ void resetWayTry(void)
 
 /* Which way to go from a square of the caverns to the player's: 1, 3, 5 or 7, or 0 if there is none. The field around the
    player is filled from the square on. Nothing calls it */
-int findWay(int x, int z, int n)
+int findWay(int x, int z, int order)
 {
     int toZ, top, j, down, toX, changed, startX, way, across, startZ, i, left;
 
-    n &= 3;
-    startX = wayStartX[n];
-    startZ = wayStartZ[n];
-    across = wayAcross[n];
-    down = wayDown[n];
+    order &= 3;
+    startX = wayStartX[order];
+    startZ = wayStartZ[order];
+    across = wayAcross[order];
+    down = wayDown[order];
     toX = computeGridX(ship.at.x);
     toZ = computeGridZ(ship.at.z);
     if (cavernMarks[toZ][toX] < 2)
@@ -1097,14 +1097,14 @@ void chaseDecoy(void)
 int findDecoy(ENEMY **e, ENEMYTYPE **t)
 {
     int i;
-    ENEMY *p;
+    ENEMY *enemy;
     ENEMYTYPE *q;
 
     for (i = 0; i < liveEnemyCount; i++) {
-        p = liveEnemies[i];
-        q = &enemyTypes[p->type];
+        enemy = liveEnemies[i];
+        q = &enemyTypes[enemy->type];
         if (q->logic == 50 && q->friendly) {
-            *e = p;
+            *e = enemy;
             *t = q;
             return 1;
         }

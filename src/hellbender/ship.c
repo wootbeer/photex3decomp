@@ -161,21 +161,21 @@ VEC matrixToAngle(TEN *t)
 }
 
 /* The matrix of an object's angles */
-void setObjectMatrix(BODY *o)
+void setObjectMatrix(BODY *body)
 {
-    int sinP = sine(o->pitch), cosP = cosine(o->pitch);
-    int sinB = sine(o->bank), cosB = cosine(o->bank);
-    int sinH = sine(o->heading), cosH = cosine(o->heading);
+    int sinP = sine(body->pitch), cosP = cosine(body->pitch);
+    int sinB = sine(body->bank), cosB = cosine(body->bank);
+    int sinH = sine(body->heading), cosH = cosine(body->heading);
 
-    o->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
-    o->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
-    o->m[2] = fixMul(sinH, cosP);
-    o->m[3] = fixMul(sinB, cosP);
-    o->m[4] = fixMul(cosB, cosP);
-    o->m[5] = -sinP;
-    o->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
-    o->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
-    o->m[8] = fixMul(cosH, cosP);
+    body->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    body->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    body->m[2] = fixMul(sinH, cosP);
+    body->m[3] = fixMul(sinB, cosP);
+    body->m[4] = fixMul(cosB, cosP);
+    body->m[5] = -sinP;
+    body->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    body->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    body->m[8] = fixMul(cosH, cosP);
 }
 
 /* Turns and moves the ship by the keys, the mouse and the joystick */
@@ -721,9 +721,9 @@ int shipHitBy(VEC *at, int hit)
 }
 
 /* Turns the ship */
-void rotateShip(int a, int b, int c)
+void rotateShip(int pitch, int bank, int heading)
 {
-    TEN turn = anglesToMatrix(a, b, c);
+    TEN turn = anglesToMatrix(pitch, bank, heading);
     int first = shipMatrix.kind;
 
     shipMatrix = matrixMult(shipMatrix, turn);
@@ -770,12 +770,12 @@ void addShipDrawing(void)
 }
 
 /* Adds to one of the ship's stores, which hold no more than 65536; returns what was too much or too little */
-int addToStore(int *store, int n)
+int addToStore(int *store, int amount)
 {
     int rest;
 
     rest = 0;
-    *store += n;
+    *store += amount;
     if (*store > 65536) {
         rest = *store - 65536;
         *store = 65536;
@@ -787,25 +787,25 @@ int addToStore(int *store, int n)
     return rest;
 }
 
-int addFuel(int n)
+int addFuel(int amount)
 {
-    if (fuel + n < 0x199a && fuel > 0x199a)
+    if (fuel + amount < 0x199a && fuel > 0x199a)
         sayPhrase(79, 0);
-    return addToStore(&fuel, n);
+    return addToStore(&fuel, amount);
 }
 
-int addShieldPower(int n)
+int addShieldPower(int amount)
 {
-    if (shieldPower + n < 0x199a && shieldPower > 0x199a)
+    if (shieldPower + amount < 0x199a && shieldPower > 0x199a)
         sayPhrase(80, 0);
-    return addToStore(&shieldPower, n);
+    return addToStore(&shieldPower, amount);
 }
 
-int addEnergy(int n)
+int addEnergy(int amount)
 {
-    if (energy + n > 65536 && energy < 65536)
+    if (energy + amount > 65536 && energy < 65536)
         sayPhrase(76, 0);
-    return addToStore(&energy, n);
+    return addToStore(&energy, amount);
 }
 
 /* Empty in the program, and nothing calls it; the name is ours */

@@ -10,7 +10,7 @@ extern ENEMY *liveEnemies[];
 extern int liveEnemyCount;
 
 /* Moves a point out of the walls, its eight corners one after the other, at most ten times. In vain: back to where it was */
-int keepOutOfWalls(VEC *p, VEC *from)
+int keepOutOfWalls(VEC *point, VEC *from)
 {
     VEC to, old;
     int i;
@@ -18,9 +18,9 @@ int keepOutOfWalls(VEC *p, VEC *from)
     old.x = from->x;
     old.y = from->y;
     old.z = from->z;
-    to.x = p->x;
-    to.y = p->y;
-    to.z = p->z;
+    to.x = point->x;
+    to.y = point->y;
+    to.z = point->z;
     memset(&shipHit, 0, sizeof(shipHit));
     for (i = 0; i < 10; i++) {
         shipHit.hit = 0;
@@ -36,13 +36,13 @@ int keepOutOfWalls(VEC *p, VEC *from)
             break;
     }
     if (shipHit.hit) {
-        p->x = from->x;
-        p->y = from->y;
-        p->z = from->z;
+        point->x = from->x;
+        point->y = from->y;
+        point->z = from->z;
     } else {
-        p->x = to.x;
-        p->y = to.y;
-        p->z = to.z;
+        point->x = to.x;
+        point->y = to.y;
+        point->z = to.z;
     }
     return shipHit.hit;
 }
@@ -276,14 +276,14 @@ void hitSquare(VEC *from, VEC *to, int x, int z, int layers, HIT *hit)
     }
 }
 
-int squareToX(int n)
+int squareToX(int square)
 {
-    return n << 25 >> 6;
+    return square << 25 >> 6;
 }
 
-int squareToZ(int n)
+int squareToZ(int square)
 {
-    return n << 25 >> 6;
+    return square << 25 >> 6;
 }
 
 /* A point in the middle of one of the two triangles of a square */
@@ -395,31 +395,31 @@ int inSameTriangle(VEC *a, VEC *b)
 }
 
 /* A point on the line between the two is in both; in every other square 0x1000 stands where 0x10000 must have been meant */
-int isInTriangle(int x, int z, int half, VEC *p)
+int isInTriangle(int x, int z, int half, VEC *point)
 {
-    int px, pz, fx, fz, n;
+    int px, pz, fx, fz, side;
 
-    px = computeGridX(p->x);
-    pz = computeGridZ(p->z);
+    px = computeGridX(point->x);
+    pz = computeGridZ(point->z);
     if (px == x && pz == z) {
-        fx = mulDiv(p->x & 0x7ffff, 65536, 0x80000);
-        fz = mulDiv(p->z & 0x7ffff, 65536, 0x80000);
+        fx = mulDiv(point->x & 0x7ffff, 65536, 0x80000);
+        fz = mulDiv(point->z & 0x7ffff, 65536, 0x80000);
         if ((px & 1) == (pz & 1)) {
             if (fx > fz)
-                n = 1;
+                side = 1;
             else if (fx < fz)
-                n = 0;
+                side = 0;
             else
                 return 1;
         } else {
             if (65536 - fx > fz)
-                n = 1;
+                side = 1;
             else if (0x1000 - fx < fz)
-                n = 0;
+                side = 0;
             else
                 return 1;
         }
-        return n == half;
+        return side == half;
     }
     return 0;
 }
@@ -667,19 +667,19 @@ int lineHitsBox(VEC *from, VEC *to, VEC *low, VEC *high, HIT *hit)
 }
 
 /* Between a floor that rises and a ceiling that sinks. With the cheat it is the other way round than one would think */
-void checkCrushed(VEC *p)
+void checkCrushed(VEC *point)
 {
     int n, h;
 
     n = 0;
-    h = ceilingHeight(p->z, p->x, p->y - 65536);
-    if (p->y + 65536 > h) {
-        p->y = h - 65536;
+    h = ceilingHeight(point->z, point->x, point->y - 65536);
+    if (point->y + 65536 > h) {
+        point->y = h - 65536;
         n = 1;
     }
-    h = heightBelow(p->z, p->x, p->y + 65536);
-    if (p->y - 65536 < h) {
-        p->y = h + 65536;
+    h = heightBelow(point->z, point->x, point->y + 65536);
+    if (point->y - 65536 < h) {
+        point->y = h + 65536;
         n++;
     }
     if (n > 1 && shield > 0) {
@@ -691,25 +691,25 @@ void checkCrushed(VEC *p)
     }
 }
 
-int keepBelowCeiling(VEC *p, int dx, int dy, int dz)
+int keepBelowCeiling(VEC *point, int dx, int dy, int dz)
 {
     int h;
 
-    h = ceilingHeight(p->z + dz, p->x + dx, p->y - dy);
-    if (p->y + dy > h) {
-        p->y = h - dy;
+    h = ceilingHeight(point->z + dz, point->x + dx, point->y - dy);
+    if (point->y + dy > h) {
+        point->y = h - dy;
         return 1;
     }
     return 0;
 }
 
-int keepAboveGround(VEC *p, int dx, int dy, int dz)
+int keepAboveGround(VEC *point, int dx, int dy, int dz)
 {
-    int h;
+    int ground;
 
-    h = heightBelow(p->z + dz, p->x + dx, p->y - dy);
-    if (p->y + dy < h) {
-        p->y = h - dy;
+    ground = heightBelow(point->z + dz, point->x + dx, point->y - dy);
+    if (point->y + dy < ground) {
+        point->y = ground - dy;
         return 1;
     }
     return 0;

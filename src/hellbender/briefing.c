@@ -421,7 +421,7 @@ void levelDebriefing(void)
     int kept;
     char name[20];
     int before;
-    BOX b;
+    BOX box;
     int y, angle, n;
     int *model;
     unsigned char clear;
@@ -449,7 +449,7 @@ void levelDebriefing(void)
     if (!strcmp(name, "aliensh.bin"))
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
-    b = computeModelSize(model);
+    box = computeModelSize(model);
     fclose(f);
     sprintf(s, "Air targets destroyed: %d", airKills);
     drawBrightText(s, 48, 148);
@@ -486,8 +486,8 @@ void levelDebriefing(void)
         drawAllStars();
         angle += frameTime / 16;
         heading = -angle + 0xc000;
-        x = fixMul(b.size, cosine(angle));
-        z = fixMul(b.size, sine(angle));
+        x = fixMul(box.size, cosine(angle));
+        z = fixMul(box.size, sine(angle));
         setLightVector(0, -46333, 46333);
         setEye(x, 0, z);
         setCameraTurn(0, 0, heading);
@@ -559,11 +559,11 @@ void rollBriefingText(void)
         memcpy(rows[i] + 48, rows[i + 1] + 48, 221);
 }
 
-void insertCallSign(char *s)
+void insertCallSign(char *text)
 {
-    s = strchr(s, '$');
-    if (s)
-        sprintf(s, "%s", callSign);
+    text = strchr(text, '$');
+    if (text)
+        sprintf(text, "%s", callSign);
 }
 
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
@@ -576,7 +576,7 @@ int missionBriefing(void)
     int angle;
     NODE node;
     int *model, done, kept;
-    BOX b;
+    BOX box;
     int i, y, at[4];
     FILE *f;
     unsigned char *picture;
@@ -607,7 +607,7 @@ int missionBriefing(void)
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
     loaded = model;
-    b = computeModelSize(loaded);
+    box = computeModelSize(loaded);
     waitNoKey();
     kept = zoom;
     zoom = 65536;
@@ -652,8 +652,8 @@ int missionBriefing(void)
         drawAllStars();
         angle += frameTime / 16;
         heading = -angle + 0xc000;
-        x = fixMul(b.size, cosine(angle));
-        z = fixMul(b.size, sine(angle));
+        x = fixMul(box.size, cosine(angle));
+        z = fixMul(box.size, sine(angle));
         setLightVector(0, -46333, 46333);
         setEye(x, 0, z);
         setCameraTurn(0, 0, heading);
@@ -719,17 +719,17 @@ int missionBriefing(void)
 }
 
 /* Lets the player type a line; draw is called for every picture. False after Escape */
-int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw)())
+int editLineAnimated(char *text, int max, int x, int y, char *question, void (*draw)())
 {
     char t[256];
     int n, c, left;
 
-    *s = 0;
+    *text = 0;
     waitNoKey();
     n = 0;
     left = x;
     for (;;) {
-        sprintf(t, "%s%s_    ", question, s);
+        sprintf(t, "%s%s_    ", question, text);
         drawText(t, left, y);
         if (draw)
             draw();
@@ -741,17 +741,17 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
         if (c == 13)
             break;
         if (c == 27) {
-            *s = 0;
+            *text = 0;
             break;
         }
         if ((c == 8) & (n > 0)) {
             n--;
-            s[n] = 0;
+            text[n] = 0;
         }
         if ((c > 31) & (c < 128) & (n < max)) {
-            s[n] = c;
+            text[n] = c;
             n++;
-            s[n] = 0;
+            text[n] = 0;
         }
     }
     waitNoKey();
@@ -761,7 +761,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
 /* The ship turns while the player types */
 void drawLoginShip(void)
 {
-    BOX b;
+    BOX box;
     int at[4], now;
 
     setWindowSize(29, 27, 290, 124);
@@ -769,8 +769,8 @@ void drawLoginShip(void)
     setLightVector(0, -46333, 46333);
     zoom = 32768;
     setCameraTurn(0, 0, 0);
-    b = computeModelSize(shipModel);
-    setEye(0, 0, fixMul(-b.size, 0x18000));
+    box = computeModelSize(shipModel);
+    setEye(0, 0, fixMul(-box.size, 0x18000));
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;

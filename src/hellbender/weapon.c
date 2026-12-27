@@ -14,9 +14,10 @@ extern int debugTextY, speedForward, infoClock, liveEnemyCount;
 extern ENEMY *liveEnemies[];
 VEC playerPlace(int player);
 MINE *layMine(int owner, int distance, int power, int lifeTime), *addMine(int x, int y, int z, int owner, int distance, int power, int lifeTime);
-void burstMirv(TRAIL *p), burstGuidedMirv(TRAIL *p), superWeaponHits(TRAIL *p), burstMissile(TRAIL *p), drawMissiles(void);
-void aimMissile(TRAIL *p, int *heading, int *pitch), steerMissile(TRAIL *p, int heading, int pitch);
-void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n);
+void burstMirv(TRAIL *missile), burstGuidedMirv(TRAIL *missile), superWeaponHits(TRAIL *missile),
+    burstMissile(TRAIL *missile), drawMissiles(void);
+void aimMissile(TRAIL *missile, int *heading, int *pitch), steerMissile(TRAIL *missile, int heading, int pitch);
+void moveCruiseMissile(TRAIL *missile, int heading, int pitch, int number);
 void addBeacon(VEC *from, VEC *to, int end, int begins, int size), wrapTurn(int *pitch, int *heading);
 void hitAround(VEC *at, int distance, int power, int weapon), fireCluster(int speed), nearestPlayer(void);
 int nextTarget(int weapon);
@@ -186,7 +187,7 @@ void loadWeaponPictures(void)
 SHOT *newLaser(BODY *from, int power, int speed, int owner, int model)
 {
     int i, found;
-    SHOT *p;
+    SHOT *shot;
 
     if (!owner)
         found = 0;
@@ -197,69 +198,69 @@ SHOT *newLaser(BODY *from, int power, int speed, int owner, int model)
             found = i;
             break;
         }
-    p = &shots[found];
-    p->at.x = from->at.x;
-    p->at.y = from->at.y;
-    p->at.z = from->at.z;
-    p->turn[0] = from->pitch;
-    p->turn[1] = from->bank;
-    p->turn[2] = from->heading;
-    p->m[0] = from->m[0];
-    p->m[1] = from->m[1];
-    p->m[2] = from->m[2];
-    p->m[3] = from->m[3];
-    p->m[4] = from->m[4];
-    p->m[5] = from->m[5];
-    p->m[6] = from->m[6];
-    p->m[7] = from->m[7];
-    p->m[8] = from->m[8];
-    p->power = power;
-    p->lifeTime = 0x20000;
-    p->speed = speed;
-    p->owner = owner;
+    shot = &shots[found];
+    shot->at.x = from->at.x;
+    shot->at.y = from->at.y;
+    shot->at.z = from->at.z;
+    shot->turn[0] = from->pitch;
+    shot->turn[1] = from->bank;
+    shot->turn[2] = from->heading;
+    shot->m[0] = from->m[0];
+    shot->m[1] = from->m[1];
+    shot->m[2] = from->m[2];
+    shot->m[3] = from->m[3];
+    shot->m[4] = from->m[4];
+    shot->m[5] = from->m[5];
+    shot->m[6] = from->m[6];
+    shot->m[7] = from->m[7];
+    shot->m[8] = from->m[8];
+    shot->power = power;
+    shot->lifeTime = 0x20000;
+    shot->speed = speed;
+    shot->owner = owner;
     if (!owner && !netGame)
-        p->mustDraw = 1;
+        shot->mustDraw = 1;
     else
-        p->mustDraw = 0;
+        shot->mustDraw = 0;
     if (owner == playerNumber && netGame)
-        p->mustDraw = 1;
-    p->model = model;
-    p->heard = 0;
-    p->lastDistance = 0x7fffffff;
-    return p;
+        shot->mustDraw = 1;
+    shot->model = model;
+    shot->heard = 0;
+    shot->lastDistance = 0x7fffffff;
+    return shot;
 }
 
 /* Draws something that was shot, and lets it be heard when it passes by */
-void drawLaser(SHOT *s)
+void drawLaser(SHOT *shot)
 {
-    BODY p;
+    BODY body;
     int n, model;
 
-    if ((s->owner != 2 || playerCount != 1) && s->owner != playerNumber && !s->heard) {
-        n = distance(eyeX, eyeY, eyeZ, s->at.x, s->at.y, s->at.z) / 65536.0;
-        if (n < s->lastDistance && n < 16) {
+    if ((shot->owner != 2 || playerCount != 1) && shot->owner != playerNumber && !shot->heard) {
+        n = distance(eyeX, eyeY, eyeZ, shot->at.x, shot->at.y, shot->at.z) / 65536.0;
+        if (n < shot->lastDistance && n < 16) {
             VEC at;
 
-            at.x = s->at.x;
-            at.y = s->at.y;
-            at.z = s->at.z;
-            if (s->model == ENEMY_MISSILE)
+            at.x = shot->at.x;
+            at.y = shot->at.y;
+            at.z = shot->at.z;
+            if (shot->model == ENEMY_MISSILE)
                 playSFXPan("missile.wav", 4, &at);
-            else if (!strcmp(weaponTypes[s->model].sound, ""))
+            else if (!strcmp(weaponTypes[shot->model].sound, ""))
                 playSFXPan("whiz3.wav", 2, &at);
             else
-                playSFXPan(weaponTypes[s->model].sound, 2, &at);
-            s->heard = 1;
+                playSFXPan(weaponTypes[shot->model].sound, 2, &at);
+            shot->heard = 1;
         }
-        s->lastDistance = n;
+        shot->lastDistance = n;
     }
-    p.at.x = s->at.x;
-    p.at.y = s->at.y;
-    p.at.z = s->at.z;
-    p.pitch = s->turn[0];
-    p.bank = s->turn[1];
-    p.heading = s->turn[2];
-    model = s->model;
+    body.at.x = shot->at.x;
+    body.at.y = shot->at.y;
+    body.at.z = shot->at.z;
+    body.pitch = shot->turn[0];
+    body.bank = shot->turn[1];
+    body.heading = shot->turn[2];
+    model = shot->model;
     switch (model) {
     default:
         error("drawLaser: should not need default case");
@@ -272,7 +273,7 @@ void drawLaser(SHOT *s)
     case 7:
     case 8:
     case 17:
-        addObjectToWorld(&p, shotModels[model], 65536);
+        addObjectToWorld(&body, shotModels[model], 65536);
         break;
     case 2:
     case 4:
@@ -284,16 +285,16 @@ void drawLaser(SHOT *s)
     case 14:
     case 15:
     case 16:
-        p.pitch = cameraPitch;
-        p.bank = 0;
-        p.heading = cameraHeading;
-        addObjectToWorld(&p, shotModels[model], 65536);
+        body.pitch = cameraPitch;
+        body.bank = 0;
+        body.heading = cameraHeading;
+        addObjectToWorld(&body, shotModels[model], 65536);
         break;
     case VALKYRIE:
         cannonModel++;
         if (cannonModel >= 3)
             cannonModel = 0;
-        addObjectToWorld(&p, muzzleModels[cannonModel], 65536);
+        addObjectToWorld(&body, muzzleModels[cannonModel], 65536);
         break;
     }
 }
@@ -302,102 +303,102 @@ void drawLaser(SHOT *s)
 void processLaser(void)
 {
     int j;
-    SHOT *s;
+    SHOT *shot;
     int y, z, x;
     VEC at;
     int speed, i;
 
     for (i = 0; i < 256; i++) {
-        s = &shots[i];
-        speed = s->speed;
+        shot = &shots[i];
+        speed = shot->speed;
         if (speed)
             for (j = 0; j < 8; j++) {
-                if (!s->speed)
+                if (!shot->speed)
                     break;
-                at.x = s->at.x;
-                at.y = s->at.y;
-                at.z = s->at.z;
+                at.x = shot->at.x;
+                at.y = shot->at.y;
+                at.z = shot->at.z;
                 if (netGame) {
-                    if (s->owner == playerNumber) {
-                        if (checkPlayerHit(&at, s->power, s->owner)) {
-                            s->speed = 0;
+                    if (shot->owner == playerNumber) {
+                        if (checkPlayerHit(&at, shot->power, shot->owner)) {
+                            shot->speed = 0;
                             continue;
                         }
-                        if (hitEnemies(&at, s->power, s->model)) {
-                            s->speed = 0;
+                        if (hitEnemies(&at, shot->power, shot->model)) {
+                            shot->speed = 0;
                             continue;
                         }
                     }
-                } else if (!s->owner) {
-                    if (hitCarriedEnemy(&at, s->power, s->model)) {
-                        s->speed = 0;
-                        shotHitsEnemy(s, lastHitEnemy, lastHitType);
+                } else if (!shot->owner) {
+                    if (hitCarriedEnemy(&at, shot->power, shot->model)) {
+                        shot->speed = 0;
+                        shotHitsEnemy(shot, lastHitEnemy, lastHitType);
                         continue;
                     }
-                    if (hitEnemies(&at, s->power, s->model)) {
-                        s->speed = 0;
-                        shotHitsEnemy(s, lastHitEnemy, lastHitType);
+                    if (hitEnemies(&at, shot->power, shot->model)) {
+                        shot->speed = 0;
+                        shotHitsEnemy(shot, lastHitEnemy, lastHitType);
                         continue;
                     }
                 } else {
-                    if (hitCarriedEnemy(&at, s->power, s->model)) {
-                        s->speed = 0;
-                        shotHitsEnemy(s, lastHitEnemy, lastHitType);
+                    if (hitCarriedEnemy(&at, shot->power, shot->model)) {
+                        shot->speed = 0;
+                        shotHitsEnemy(shot, lastHitEnemy, lastHitType);
                         continue;
                     }
-                    if (shipHitBy(&at, s->power)) {
-                        s->speed = 0;
+                    if (shipHitBy(&at, shot->power)) {
+                        shot->speed = 0;
                         continue;
                     }
                 }
-                s->last.x = s->at.x;
-                s->last.y = s->at.y;
-                s->last.z = s->at.z;
-                x = s->at.x += fixMul(speed, fixMul(s->m[2], frameTime / 8));
-                y = s->at.y += fixMul(speed, fixMul(s->m[5], frameTime / 8));
-                z = s->at.z += fixMul(speed, fixMul(s->m[8], frameTime / 8));
-                if (!s->mustDraw && (heightBelow(z, x, y) > y || ceilingHeight(z, x, y) < y)) {
-                    s->speed = 0;
-                    if (!s->power)
+                shot->last.x = shot->at.x;
+                shot->last.y = shot->at.y;
+                shot->last.z = shot->at.z;
+                x = shot->at.x += fixMul(speed, fixMul(shot->m[2], frameTime / 8));
+                y = shot->at.y += fixMul(speed, fixMul(shot->m[5], frameTime / 8));
+                z = shot->at.z += fixMul(speed, fixMul(shot->m[8], frameTime / 8));
+                if (!shot->mustDraw && (heightBelow(z, x, y) > y || ceilingHeight(z, x, y) < y)) {
+                    shot->speed = 0;
+                    if (!shot->power)
                         break;
-                    if (s->model == ENEMY_MISSILE) {
+                    if (shot->model == ENEMY_MISSILE) {
                         BODY p;
 
                         p.at.x = at.x;
                         p.at.y = at.y;
                         p.at.z = at.z;
-                        shotHitsLamp(z, x, y, s->last.z, s->last.x, s->last.y);
+                        shotHitsLamp(z, x, y, shot->last.z, shot->last.x, shot->last.y);
                         newExplosion(&p.at, 65536, 0, 1);
-                    } else if (shotHitsLamp(z, x, y, s->last.z, s->last.x, s->last.y)) {
+                    } else if (shotHitsLamp(z, x, y, shot->last.z, shot->last.x, shot->last.y)) {
                         BODY p;
 
                         p.at.x = at.x;
                         p.at.y = at.y;
                         p.at.z = at.z;
                         newExplosion(&p.at, 65536, 1, 1);
-                    } else if (s->model == VALKYRIE)
-                        addHitSparks(s, 20);
+                    } else if (shot->model == VALKYRIE)
+                        addHitSparks(shot, 20);
                     else
                         explodeSmall(&at, 65536);
-                    if (s->owner == playerNumber)
-                        hitQuakes(z, x, y, s->model);
+                    if (shot->owner == playerNumber)
+                        hitQuakes(z, x, y, shot->model);
                 }
             }
     }
     for (i = 0; i < 256; i++) {
-        s = &shots[i];
-        if (s->speed || s->mustDraw) {
-            drawLaser(s);
+        shot = &shots[i];
+        if (shot->speed || shot->mustDraw) {
+            drawLaser(shot);
             if (!(shotLightCount++ & 3)) {
-                at.x = s->at.x;
-                at.y = s->at.y;
-                at.z = s->at.z;
+                at.x = shot->at.x;
+                at.y = shot->at.y;
+                at.z = shot->at.z;
                 addLight(&at, 0x169f6, 0x3fff);
             }
-            s->lifeTime -= frameTime;
-            if (s->lifeTime < 0)
-                s->speed = 0;
-            s->mustDraw = 0;
+            shot->lifeTime -= frameTime;
+            if (shot->lifeTime < 0)
+                shot->speed = 0;
+            shot->mustDraw = 0;
         }
     }
 }
@@ -425,7 +426,7 @@ void playExplosionSound(VEC *at)
 
 /* Starts an explosion: kind 0 and 3 on the ground, 1 in the air, 2 the same and not as fast.
    flags: 1 parts fly away, 2 no sound, and faster */
-BLAST *newExplosion(VEC *p, int size, int kind, int flags)
+BLAST *newExplosion(VEC *point, int size, int kind, int flags)
 {
     int i;
     int n;
@@ -446,41 +447,41 @@ BLAST *newExplosion(VEC *p, int size, int kind, int flags)
         kind = 1;
         explosions[slot].speed = rand() + 0x4000;
     }
-    explosions[slot].at.x = p->x;
-    explosions[slot].at.z = p->z;
+    explosions[slot].at.x = point->x;
+    explosions[slot].at.z = point->z;
     if (kind == 0 || kind == 3) {
-        explosions[slot].at.y = heightBelow(p->z, p->x, p->y);
+        explosions[slot].at.y = heightBelow(point->z, point->x, point->y);
         explosions[slot].size = size * 2;
         n = rand() * 8 / RAND_MAX + 2;
         if (partsFlag == 2)
             n += n;
         if (flags)
             for (i = 0; i < n; i++)
-                newFlyingPart(p, 0);
+                newFlyingPart(point, 0);
     } else {
-        explosions[slot].at.y = p->y;
+        explosions[slot].at.y = point->y;
         explosions[slot].size = size;
         n = rand() * 8 / RAND_MAX + 2;
         if (partsFlag == 2)
             n += n;
         if (flags)
             for (i = 0; i < n; i++)
-                newFlyingPart(p, 1);
+                newFlyingPart(point, 1);
     }
     explosions[slot].end = 0x20000;
     explosions[slot].time = 0;
     explosions[slot].kind = kind;
     if (!quiet) {
-        at.x = p->x;
-        at.y = p->y;
-        at.z = p->z;
+        at.x = point->x;
+        at.y = point->y;
+        at.z = point->z;
         playExplosionSound(&at);
     } else
         explosions[slot].speed *= 2;
     return &explosions[slot];
 }
 
-void drawAirExplosion(BLAST *p)
+void drawAirExplosion(BLAST *blast)
 {
     FACE face;
     TEXTURENAME texture;
@@ -489,23 +490,23 @@ void drawAirExplosion(BLAST *p)
     SCALE light;
     int n, w;
 
-    n = p->time;
+    n = blast->time;
     n /= 4096;
     if (n > 15) {
-        p->end = 0;
+        blast->end = 0;
         return;
     }
     if (n < 0) {
-        p->end = 0;
+        blast->end = 0;
         return;
     }
     texture.id = 0;
     sprintf(texture.name, "blast%d.raw", n + 1);
     setTex(&texture);
     setTextureDetail(0xffff);
-    camera.at.x = p->at.x;
-    camera.at.y = p->at.y;
-    camera.at.z = p->at.z;
+    camera.at.x = blast->at.x;
+    camera.at.y = blast->at.y;
+    camera.at.z = blast->at.z;
     setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
@@ -518,18 +519,18 @@ void drawAirExplosion(BLAST *p)
     light.scale = 256;
     resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -p->size / 256;
-    v.y = -p->size / 256;
+    v.x = -blast->size / 256;
+    v.y = -blast->size / 256;
     v.z = 0;
     worldToView(0, &v);
-    v.x = p->size / 256;
-    v.y = -p->size / 256;
+    v.x = blast->size / 256;
+    v.y = -blast->size / 256;
     worldToView(1, &v);
-    v.x = p->size / 256;
-    v.y = p->size / 256;
+    v.x = blast->size / 256;
+    v.y = blast->size / 256;
     worldToView(2, &v);
-    v.x = -p->size / 256;
-    v.y = p->size / 256;
+    v.x = -blast->size / 256;
+    v.y = blast->size / 256;
     worldToView(3, &v);
     face.count = 4;
     face.normalX = 0;
@@ -544,7 +545,7 @@ void drawAirExplosion(BLAST *p)
     popMatrix();
 }
 
-void drawBillowExplosion(BLAST *p)
+void drawBillowExplosion(BLAST *blast)
 {
     FACE face;
     TEXTURENAME texture;
@@ -553,19 +554,19 @@ void drawBillowExplosion(BLAST *p)
     SCALE light;
     int n, w;
 
-    n = p->time;
+    n = blast->time;
     n /= 4096;
     if (n > 15) {
-        p->end = 0;
+        blast->end = 0;
         return;
     }
     texture.id = 0;
     sprintf(texture.name, "billow%d.raw", n + 1);
     setTex(&texture);
     setTextureDetail(0xffff);
-    camera.at.x = p->at.x;
-    camera.at.y = p->at.y;
-    camera.at.z = p->at.z;
+    camera.at.x = blast->at.x;
+    camera.at.y = blast->at.y;
+    camera.at.z = blast->at.z;
     setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
@@ -578,7 +579,7 @@ void drawBillowExplosion(BLAST *p)
     light.scale = 256;
     resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    w = p->size / 256;
+    w = blast->size / 256;
     v.x = -w;
     v.y = w + w / 2;
     v.z = 0;
@@ -605,7 +606,7 @@ void drawBillowExplosion(BLAST *p)
     popMatrix();
 }
 
-void drawGroundExplosion(BLAST *p)
+void drawGroundExplosion(BLAST *blast)
 {
     FACE face;
     TEXTURENAME texture;
@@ -614,19 +615,19 @@ void drawGroundExplosion(BLAST *p)
     SCALE light;
     int n, w;
 
-    n = p->time;
+    n = blast->time;
     n /= 6144;
     if (n > 15) {
-        p->end = 0;
+        blast->end = 0;
         return;
     }
     texture.id = 0;
     sprintf(texture.name, "bigex%d.raw", n + 1);
     setTex(&texture);
     setTextureDetail(0xffff);
-    camera.at.x = p->at.x;
-    camera.at.y = p->at.y;
-    camera.at.z = p->at.z;
+    camera.at.x = blast->at.x;
+    camera.at.y = blast->at.y;
+    camera.at.z = blast->at.z;
     setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0xfb0000;
@@ -639,18 +640,18 @@ void drawGroundExplosion(BLAST *p)
     light.scale = 256;
     resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -p->size / 512;
+    v.x = -blast->size / 512;
     v.y = 0;
     v.z = 0;
     worldToView(0, &v);
-    v.x = p->size / 512;
+    v.x = blast->size / 512;
     v.y = 0;
     worldToView(1, &v);
-    v.x = p->size / 512;
-    v.y = p->size / 256;
+    v.x = blast->size / 512;
+    v.y = blast->size / 256;
     worldToView(2, &v);
-    v.x = -p->size / 512;
-    v.y = p->size / 256;
+    v.x = -blast->size / 512;
+    v.y = blast->size / 256;
     worldToView(3, &v);
     face.count = 4;
     face.normalX = 0;
@@ -665,17 +666,17 @@ void drawGroundExplosion(BLAST *p)
     popMatrix();
 }
 
-void drawExplosion(BLAST *p)
+void drawExplosion(BLAST *blast)
 {
-    switch (p->kind) {
+    switch (blast->kind) {
     case 0:
-        drawGroundExplosion(p);
+        drawGroundExplosion(blast);
         break;
     case 3:
-        drawBillowExplosion(p);
+        drawBillowExplosion(blast);
         break;
     default:
-        drawAirExplosion(p);
+        drawAirExplosion(blast);
         break;
     }
 }
@@ -684,23 +685,23 @@ void drawExplosion(BLAST *p)
 void processExplosion(void)
 {
     int tmp;
-    BLAST *p;
+    BLAST *blast;
     VEC at;
     int i, light;
 
     for (i = 0; i < 16; i++) {
         tmp = &explosions[i];
-        p = tmp;
-        if (p->end > 0) {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            p->time += fixMul(frameTime, p->speed);
-            if (p->time > p->end)
-                p->end = 0;
+        blast = tmp;
+        if (blast->end > 0) {
+            at.x = blast->at.x;
+            at.y = blast->at.y;
+            at.z = blast->at.z;
+            blast->time += fixMul(frameTime, blast->speed);
+            if (blast->time > blast->end)
+                blast->end = 0;
             else {
-                light = mulDiv(p->end - p->time, 65536, p->end);
-                addDrawing(drawExplosion, p, &at, p->size);
+                light = mulDiv(blast->end - blast->time, 65536, blast->end);
+                addDrawing(drawExplosion, blast, &at, blast->size);
                 addLight(&at, 0x169f6, light);
             }
         }
@@ -711,7 +712,7 @@ void processExplosion(void)
 TRAIL *newMissile(BODY *from, int target, int power, int topSpeed, int owner, int speed, int weapon, int turnRate)
 {
     VEC at;
-    TRAIL *p;
+    TRAIL *missile;
     int i, found;
 
     found = 0;
@@ -720,83 +721,83 @@ TRAIL *newMissile(BODY *from, int target, int power, int topSpeed, int owner, in
             found = i;
             break;
         }
-    p = &missiles[found];
-    p->weapon = weapon;
-    p->at.x = from->at.x;
-    p->at.y = from->at.y;
-    p->at.z = from->at.z;
-    p->turn[0] = from->pitch;
-    p->turn[1] = from->bank;
-    p->turn[2] = from->heading;
-    p->power = power;
-    p->lifeTime = 0x60000;
+    missile = &missiles[found];
+    missile->weapon = weapon;
+    missile->at.x = from->at.x;
+    missile->at.y = from->at.y;
+    missile->at.z = from->at.z;
+    missile->turn[0] = from->pitch;
+    missile->turn[1] = from->bank;
+    missile->turn[2] = from->heading;
+    missile->power = power;
+    missile->lifeTime = 0x60000;
     if (weapon == CRUISE_MISSILE)
-        p->lifeTime = 0xa0000;
-    p->clock = 0;
-    p->turnRate = turnRate;
-    p->speed = speed;
-    p->topSpeed = topSpeed;
-    p->owner = owner;
-    p->target = target;
-    p->smokeClock = 0x3000;
-    p->smokeAt.x = p->at.x;
-    p->smokeAt.y = p->at.y;
-    p->smokeAt.z = p->at.z;
+        missile->lifeTime = 0xa0000;
+    missile->clock = 0;
+    missile->turnRate = turnRate;
+    missile->speed = speed;
+    missile->topSpeed = topSpeed;
+    missile->owner = owner;
+    missile->target = target;
+    missile->smokeClock = 0x3000;
+    missile->smokeAt.x = missile->at.x;
+    missile->smokeAt.y = missile->at.y;
+    missile->smokeAt.z = missile->at.z;
     if (owner != playerNumber) {
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = missile->at.x;
+        at.y = missile->at.y;
+        at.z = missile->at.z;
         playSFXPan(weaponTypes[weapon].sound, 2, &at);
     }
     if (netGame && owner == playerNumber)
-        sendMissile(p);
-    return p;
+        sendMissile(missile);
+    return missile;
 }
 
 /* The guided missiles fly, in four small steps */
 void processMissile(void)
 {
-    TRAIL *p;
+    TRAIL *missile;
     int i, j, heading, pitch;
 
     for (i = 0; i < 16; i++) {
-        p = &missiles[i];
-        if (p->speed)
+        missile = &missiles[i];
+        if (missile->speed)
             for (j = 0; j < 4; j++) {
-                if (!p->speed)
+                if (!missile->speed)
                     break;
-                if (p->weapon == MIRV) {
-                    burstMirv(p);
-                    if (!p->speed)
+                if (missile->weapon == MIRV) {
+                    burstMirv(missile);
+                    if (!missile->speed)
                         break;
-                } else if (p->weapon == GUIDED_MIRV) {
-                    burstGuidedMirv(p);
-                    if (!p->speed)
+                } else if (missile->weapon == GUIDED_MIRV) {
+                    burstGuidedMirv(missile);
+                    if (!missile->speed)
                         break;
-                } else if (p->weapon == SUPER_WEAPON) {
-                    superWeaponHits(p);
-                    if (!p->speed)
+                } else if (missile->weapon == SUPER_WEAPON) {
+                    superWeaponHits(missile);
+                    if (!missile->speed)
                         break;
                 }
                 /* It loses whoever can't be seen any more */
-                if (p->target >= 0) {
+                if (missile->target >= 0) {
                     if (!netGame) {
-                        if (!p->owner) {
-                            if (enemies[p->target].cloaked)
-                                p->target = -1;
+                        if (!missile->owner) {
+                            if (enemies[missile->target].cloaked)
+                                missile->target = -1;
                         } else if (invisibleTime)
-                            p->target = -1;
-                    } else if (players[p->target].flags & 2)
-                        p->target = -1;
+                            missile->target = -1;
+                    } else if (players[missile->target].flags & 2)
+                        missile->target = -1;
                 }
-                aimMissile(p, &heading, &pitch);
-                if (p->weapon == CRUISE_MISSILE)
-                    moveCruiseMissile(p, heading, pitch, i);
+                aimMissile(missile, &heading, &pitch);
+                if (missile->weapon == CRUISE_MISSILE)
+                    moveCruiseMissile(missile, heading, pitch, i);
                 else
-                    steerMissile(p, heading, pitch);
-                if (missileHits(p) && netGame)
+                    steerMissile(missile, heading, pitch);
+                if (missileHits(missile) && netGame)
                     sendMissileGone(i);
-                else if (missileHitsGround(p) && netGame)
+                else if (missileHitsGround(missile) && netGame)
                     sendMissileGone(i);
             }
     }
@@ -804,63 +805,63 @@ void processMissile(void)
 }
 
 /* A MIRV after its first second: ten Dead Ons in all directions */
-void burstMirv(TRAIL *p)
+void burstMirv(TRAIL *missile)
 {
     BODY from;
     VEC at;
     int i;
 
-    if (p->clock > 65536 && frameTime > 0) {
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+    if (missile->clock > 65536 && frameTime > 0) {
+        at.x = missile->at.x;
+        at.y = missile->at.y;
+        at.z = missile->at.z;
         addBall(&at);
         for (i = 0; i < 10; i++) {
-            from.at.x = p->at.x;
-            from.at.y = p->at.y;
-            from.at.z = p->at.z;
+            from.at.x = missile->at.x;
+            from.at.y = missile->at.y;
+            from.at.z = missile->at.z;
             from.pitch = rand() % 0x8000 - 0x4000;
             from.heading = rand() & 0xffff;
             from.bank = 0;
-            newMissile(&from, -1, p->power, p->topSpeed, p->owner, p->speed / 2, DEAD_ON, 0);
+            newMissile(&from, -1, missile->power, missile->topSpeed, missile->owner, missile->speed / 2, DEAD_ON, 0);
         }
-        p->speed = 0;
+        missile->speed = 0;
         hitAround(&at, 0x200000, 0x8000, MIRV);
         if (netGame)
-            damagePlayers(&at, 0x200000, p->owner, 0x8000);
+            damagePlayers(&at, 0x200000, missile->owner, 0x8000);
     }
 }
 
 /* It damages everything it passes */
-void superWeaponHits(TRAIL *p)
+void superWeaponHits(TRAIL *missile)
 {
     VEC at;
     int power;
 
-    at.x = p->at.x;
-    at.y = p->at.y;
-    at.z = p->at.z;
-    power = p->power / 4;
+    at.x = missile->at.x;
+    at.y = missile->at.y;
+    at.z = missile->at.z;
+    power = missile->power / 4;
     hitAround(&at, 0x100000, power, SUPER_WEAPON);
     if (netGame)
         damagePlayers(&at, 0x100000, playerNumber, power);
 }
 
 /* A Viper for everybody there is, and Dead Ons so that it is eight */
-void burstGuidedMirv(TRAIL *p)
+void burstGuidedMirv(TRAIL *missile)
 {
     BODY from;
     VEC at;
     int count, j, n, i;
 
-    if (p->clock > 65536 && frameTime > 0) {
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+    if (missile->clock > 65536 && frameTime > 0) {
+        at.x = missile->at.x;
+        at.y = missile->at.y;
+        at.z = missile->at.z;
         addBall(&at);
-        from.at.x = p->at.x;
-        from.at.y = p->at.y;
-        from.at.z = p->at.z;
+        from.at.x = missile->at.x;
+        from.at.y = missile->at.y;
+        from.at.z = missile->at.z;
         if (netGame)
             count = playerCount;
         else
@@ -886,40 +887,40 @@ void burstGuidedMirv(TRAIL *p)
             from.pitch = rand() % 0x8000 - 0x4000;
             from.heading = rand() & 0xffff;
             from.bank = 0;
-            newMissile(&from, n, p->power, p->topSpeed, p->owner, p->speed / 2, VIPER, 0x30000);
+            newMissile(&from, n, missile->power, missile->topSpeed, missile->owner, missile->speed / 2, VIPER, 0x30000);
         }
         for (i = 0; i < 8 - count; i++) {
-            from.at.x = p->at.x;
-            from.at.y = p->at.y;
-            from.at.z = p->at.z;
+            from.at.x = missile->at.x;
+            from.at.y = missile->at.y;
+            from.at.z = missile->at.z;
             from.pitch = rand() % 0x8000 - 0x4000;
             from.heading = rand() & 0xffff;
             from.bank = 0;
-            newMissile(&from, -1, p->power, p->topSpeed, p->owner, p->speed / 2, DEAD_ON, 0);
+            newMissile(&from, -1, missile->power, missile->topSpeed, missile->owner, missile->speed / 2, DEAD_ON, 0);
         }
-        p->speed = 0;
+        missile->speed = 0;
     }
 }
 
 /* Where the missile has to look to see its target */
-void aimMissile(TRAIL *p, int *heading, int *pitch)
+void aimMissile(TRAIL *missile, int *heading, int *pitch)
 {
     VEC to;
     ENEMY *e;
     double dx, dy, dz;
 
-    if (p->target == -1) {
-        *heading = p->turn[2];
-        *pitch = p->turn[0];
+    if (missile->target == -1) {
+        *heading = missile->turn[2];
+        *pitch = missile->turn[0];
         return;
     }
     if (!netGame) {
-        if (!p->owner) {
-            e = &enemies[p->target];
+        if (!missile->owner) {
+            e = &enemies[missile->target];
             if (e->health <= 0) {
-                p->target = -1;
-                *heading = p->turn[2];
-                *pitch = p->turn[0];
+                missile->target = -1;
+                *heading = missile->turn[2];
+                *pitch = missile->turn[0];
                 return;
             }
             to = enemyPlayer(e);
@@ -929,11 +930,11 @@ void aimMissile(TRAIL *p, int *heading, int *pitch)
             to.z = prey.at.z;
         }
     } else
-        to = playerPlace(p->target);
-    dx = DELTA(to.x, p->at.x);
-    dz = DELTA(to.z, p->at.z);
+        to = playerPlace(missile->target);
+    dx = DELTA(to.x, missile->at.x);
+    dz = DELTA(to.z, missile->at.z);
     *heading = atan2(dx, dz) / PI * 32768.0;
-    dy = DELTA(to.y, p->at.y);
+    dy = DELTA(to.y, missile->at.y);
     *pitch = -atan2(dy, sqrt(dx * dx + dz * dz)) / PI * 32768.0;
     wrapTurn(pitch, heading);
 }
@@ -946,7 +947,7 @@ void aimMissile(TRAIL *p, int *heading, int *pitch)
         a &= 0xffff
 
 /* The cruise missile glides along the ground and the ceiling, and explodes only when it flies straight into them */
-void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
+void moveCruiseMissile(TRAIL *missile, int heading, int pitch, int number)
 {
     int x;
     int hitGround, hitCeiling;
@@ -957,188 +958,189 @@ void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
     hitGround = 0;
     hitCeiling = 0;
 
-    e = &enemies[p->target];
+    e = &enemies[missile->target];
     t = &enemyTypes[e->type];
-    speed = p->speed + fixMul(0x100000, frameTime);
-    if (p->clock < 65536)
-        rate = fixMul(mulDiv(p->clock, 65536, 65536), p->turnRate);
-    else if (p->clock > 0x30000) {
-        p->turn[0] = pitch;
-        p->turn[2] = heading;
+    speed = missile->speed + fixMul(0x100000, frameTime);
+    if (missile->clock < 65536)
+        rate = fixMul(mulDiv(missile->clock, 65536, 65536), missile->turnRate);
+    else if (missile->clock > 0x30000) {
+        missile->turn[0] = pitch;
+        missile->turn[2] = heading;
         rate = 0;
     } else
-        rate = p->turnRate;
-    p->topSpeed = weaponTypes[p->weapon].speed;
-    if (speed > p->topSpeed)
-        speed = p->topSpeed;
-    p->speed = speed;
-    dPitch = pitch - p->turn[0];
-    dHeading = heading - p->turn[2] << 16 >> 16;
+        rate = missile->turnRate;
+    missile->topSpeed = weaponTypes[missile->weapon].speed;
+    if (speed > missile->topSpeed)
+        speed = missile->topSpeed;
+    missile->speed = speed;
+    dPitch = pitch - missile->turn[0];
+    dHeading = heading - missile->turn[2] << 16 >> 16;
     SHORT_WAY(dHeading);
-    p->turn[0] += fixMul(dPitch, fixMul(rate, frameTime / 4));
-    p->turn[2] += fixMul(dHeading, fixMul(rate, frameTime / 4));
-    sinH = sine(p->turn[2]);
-    cosH = cosine(p->turn[2]);
-    sinP = sine(p->turn[0]);
-    cosP = cosine(p->turn[0]);
+    missile->turn[0] += fixMul(dPitch, fixMul(rate, frameTime / 4));
+    missile->turn[2] += fixMul(dHeading, fixMul(rate, frameTime / 4));
+    sinH = sine(missile->turn[2]);
+    cosH = cosine(missile->turn[2]);
+    sinP = sine(missile->turn[0]);
+    cosP = cosine(missile->turn[0]);
     fx = fixMul(sinH, cosP);
     fy = -sinP;
     fz = fixMul(cosH, cosP);
-    p->last.x = p->at.x;
-    p->last.y = p->at.y;
-    p->last.z = p->at.z;
-    p->at.x += fixMul(speed, fixMul(fx, frameTime / 4));
-    p->at.y += fixMul(speed, fixMul(fy, frameTime / 4));
-    p->at.z += fixMul(speed, fixMul(fz, frameTime / 4));
-    ground = heightBelow(p->at.z, p->at.x, p->at.y);
+    missile->last.x = missile->at.x;
+    missile->last.y = missile->at.y;
+    missile->last.z = missile->at.z;
+    missile->at.x += fixMul(speed, fixMul(fx, frameTime / 4));
+    missile->at.y += fixMul(speed, fixMul(fy, frameTime / 4));
+    missile->at.z += fixMul(speed, fixMul(fz, frameTime / 4));
+    ground = heightBelow(missile->at.z, missile->at.x, missile->at.y);
     half = t->modelRadius / 2;
-    if (p->at.y < ground + half) {
+    if (missile->at.y < ground + half) {
         hitGround = 1;
-        p->at.y = ground + half;
+        missile->at.y = ground + half;
     }
-    ceiling = ceilingHeight(p->at.z, p->at.x, p->at.y) - half;
-    if (p->at.y > ceiling) {
+    ceiling = ceilingHeight(missile->at.z, missile->at.x, missile->at.y) - half;
+    if (missile->at.y > ceiling) {
         hitCeiling = 1;
-        p->at.y = ceiling;
+        missile->at.y = ceiling;
     }
     if (abs(fy) > 64000 && (hitGround || hitCeiling)) {
-        BODY o;
+        BODY body;
         VEC from;
         HIT hit;
 
-        o.at.x = p->at.x;
+        body.at.x = missile->at.x;
         if (hitGround)
-            o.at.y = heightBelow(p->at.z, p->at.x, p->at.y);
+            body.at.y = heightBelow(missile->at.z, missile->at.x, missile->at.y);
         else
-            o.at.y = ceilingHeight(p->at.z, p->at.x, p->at.y);
-        o.at.z = p->at.z;
-        x = o.at.x;
+            body.at.y = ceilingHeight(missile->at.z, missile->at.x, missile->at.y);
+        body.at.z = missile->at.z;
+        x = body.at.x;
         from.x = x;
-        from.y = o.at.y;
-        from.z = o.at.z;
-        p->speed = 0;
-        newExplosion(&o.at, 65536, 1, 1);
-        explodeMissile(&o.at, 65536, 3);
-        if (!lineHits(p->at.x, p->at.y, p->at.z, e->at.x, e->at.y, e->at.z, 251, &hit))
-            hitAround(&from, 0x100000, p->power, CRUISE_MISSILE);
+        from.y = body.at.y;
+        from.z = body.at.z;
+        missile->speed = 0;
+        newExplosion(&body.at, 65536, 1, 1);
+        explodeMissile(&body.at, 65536, 3);
+        if (!lineHits(missile->at.x, missile->at.y, missile->at.z, e->at.x, e->at.y, e->at.z, 251, &hit))
+            hitAround(&from, 0x100000, missile->power, CRUISE_MISSILE);
         if (netGame)
-            sendMissileGone(n);
+            sendMissileGone(number);
     }
 }
 
 /* Turns to the target, slowly in the first second, and flies on */
-void steerMissile(TRAIL *p, int heading, int pitch)
+void steerMissile(TRAIL *missile, int heading, int pitch)
 {
     int rate, dHeading, dPitch, sinH, cosH, sinP, cosP;
     VEC dir;
 
-    p->speed += fixMul(0x100000, frameTime);
-    if (p->speed > p->topSpeed)
-        p->speed = p->topSpeed;
-    dPitch = pitch - p->turn[0];
-    dHeading = heading - p->turn[2] << 16 >> 16;
+    missile->speed += fixMul(0x100000, frameTime);
+    if (missile->speed > missile->topSpeed)
+        missile->speed = missile->topSpeed;
+    dPitch = pitch - missile->turn[0];
+    dHeading = heading - missile->turn[2] << 16 >> 16;
     SHORT_WAY(dHeading);
-    if (p->clock < 65536)
-        rate = fixMul(mulDiv(p->clock, 65536, 65536), p->turnRate);
-    else if (p->clock > 0x18000) {
-        p->turn[0] = pitch;
-        p->turn[2] = heading;
+    if (missile->clock < 65536)
+        rate = fixMul(mulDiv(missile->clock, 65536, 65536), missile->turnRate);
+    else if (missile->clock > 0x18000) {
+        missile->turn[0] = pitch;
+        missile->turn[2] = heading;
         rate = 0;
     } else
-        rate = p->turnRate;
-    p->turn[0] += fixMul(dPitch, fixMul(rate, frameTime / 4));
-    p->turn[2] += fixMul(dHeading, fixMul(rate, frameTime / 4));
-    sinH = sine(p->turn[2]);
-    cosH = cosine(p->turn[2]);
-    sinP = sine(p->turn[0]);
-    cosP = cosine(p->turn[0]);
+        rate = missile->turnRate;
+    missile->turn[0] += fixMul(dPitch, fixMul(rate, frameTime / 4));
+    missile->turn[2] += fixMul(dHeading, fixMul(rate, frameTime / 4));
+    sinH = sine(missile->turn[2]);
+    cosH = cosine(missile->turn[2]);
+    sinP = sine(missile->turn[0]);
+    cosP = cosine(missile->turn[0]);
     dir.x = fixMul(sinH, cosP);
     dir.y = -sinP;
     dir.z = fixMul(cosH, cosP);
-    p->last.x = p->at.x;
-    p->last.y = p->at.y;
-    p->last.z = p->at.z;
-    p->at.x += fixMul(p->speed, fixMul(dir.x, frameTime / 4));
-    p->at.y += fixMul(p->speed, fixMul(dir.y, frameTime / 4));
-    p->at.z += fixMul(p->speed, fixMul(dir.z, frameTime / 4));
+    missile->last.x = missile->at.x;
+    missile->last.y = missile->at.y;
+    missile->last.z = missile->at.z;
+    missile->at.x += fixMul(missile->speed, fixMul(dir.x, frameTime / 4));
+    missile->at.y += fixMul(missile->speed, fixMul(dir.y, frameTime / 4));
+    missile->at.z += fixMul(missile->speed, fixMul(dir.z, frameTime / 4));
 }
 
 /* Is it in the ground, or above the ceiling? */
-int missileHitsGround(TRAIL *p)
+int missileHitsGround(TRAIL *missile)
 {
-    BODY o;
+    BODY body;
 
-    if (heightBelow(p->at.z, p->at.x, p->at.y) <= p->at.y && ceilingHeight(p->at.z, p->at.x, p->at.y) >= p->at.y)
+    if (heightBelow(missile->at.z, missile->at.x, missile->at.y) <= missile->at.y && ceilingHeight(missile->at.z,
+        missile->at.x, missile->at.y) >= missile->at.y)
         return 0;
-    burstMissile(p);
-    o.at.x = p->at.x;
-    o.at.y = p->at.y;
-    o.at.z = p->at.z;
-    p->speed = 0;
-    if (shotHitsLamp(p->at.z, p->at.x, p->at.y, p->last.z, p->last.x, p->last.y))
-        newExplosion(&o.at, 65536, 1, 1);
+    burstMissile(missile);
+    body.at.x = missile->at.x;
+    body.at.y = missile->at.y;
+    body.at.z = missile->at.z;
+    missile->speed = 0;
+    if (shotHitsLamp(missile->at.z, missile->at.x, missile->at.y, missile->last.z, missile->last.x, missile->last.y))
+        newExplosion(&body.at, 65536, 1, 1);
     else {
-        newExplosion(&o.at, 65536, 1, 1);
-        explodeMissile(&o.at, 65536, 3);
+        newExplosion(&body.at, 65536, 1, 1);
+        explodeMissile(&body.at, 65536, 3);
     }
-    if (p->owner == playerNumber)
-        hitQuakes(p->at.z, p->at.x, p->at.y, p->weapon);
-    if (p->target == playerNumber) {
-        p->target = -1;
+    if (missile->owner == playerNumber)
+        hitQuakes(missile->at.z, missile->at.x, missile->at.y, missile->weapon);
+    if (missile->target == playerNumber) {
+        missile->target = -1;
         warnMissileLock();
     }
     return 1;
 }
 
 /* A MIRV that hits something bursts at once, a little before the place */
-void burstMissile(TRAIL *p)
+void burstMissile(TRAIL *missile)
 {
     HIT hit;
 
-    if (p->weapon >= MIRV && p->weapon <= GUIDED_MIRV) {
-        if (lineHits(p->last.x, p->last.y, p->last.z, p->at.x, p->at.y, p->at.z, 251, &hit)) {
-            p->at.x = hit.normal.x + hit.at.x;
-            p->at.y = hit.normal.y + hit.at.y;
-            p->at.z = hit.normal.z + hit.at.z;
+    if (missile->weapon >= MIRV && missile->weapon <= GUIDED_MIRV) {
+        if (lineHits(missile->last.x, missile->last.y, missile->last.z, missile->at.x, missile->at.y, missile->at.z, 251, &hit)) {
+            missile->at.x = hit.normal.x + hit.at.x;
+            missile->at.y = hit.normal.y + hit.at.y;
+            missile->at.z = hit.normal.z + hit.at.z;
         }
-        p->clock = 0x1fffff;
-        if (p->weapon == MIRV)
-            burstMirv(p);
+        missile->clock = 0x1fffff;
+        if (missile->weapon == MIRV)
+            burstMirv(missile);
         else
-            burstGuidedMirv(p);
+            burstGuidedMirv(missile);
     }
 }
 
-int missileHits(TRAIL *p)
+int missileHits(TRAIL *missile)
 {
     VEC at;
     int hit = 0;
 
-    at.x = p->at.x;
-    at.y = p->at.y;
-    at.z = p->at.z;
+    at.x = missile->at.x;
+    at.y = missile->at.y;
+    at.z = missile->at.z;
     if (netGame) {
-        if (checkPlayerHit(&at, p->power, p->owner)) {
-            p->speed = 0;
+        if (checkPlayerHit(&at, missile->power, missile->owner)) {
+            missile->speed = 0;
             hit = 1;
         }
-        if (hitEnemies(&at, p->power, p->weapon)) {
-            p->speed = 0;
+        if (hitEnemies(&at, missile->power, missile->weapon)) {
+            missile->speed = 0;
             hit = 1;
         }
-    } else if (!p->owner) {
-        if (hitCarriedEnemy(&at, p->power, p->weapon) || hitEnemies(&at, p->power, p->weapon)) {
-            p->speed = 0;
+    } else if (!missile->owner) {
+        if (hitCarriedEnemy(&at, missile->power, missile->weapon) || hitEnemies(&at, missile->power, missile->weapon)) {
+            missile->speed = 0;
             hit = 1;
         }
-    } else if (hitCarriedEnemy(&at, p->power, p->weapon) || shipHitBy(&at, p->power)) {
-        p->speed = 0;
+    } else if (hitCarriedEnemy(&at, missile->power, missile->weapon) || shipHitBy(&at, missile->power)) {
+        missile->speed = 0;
         hit = 1;
     }
     if (hit) {
-        burstMissile(p);
-        if (p->target == playerNumber) {
-            p->target = -1;
+        burstMissile(missile);
+        if (missile->target == playerNumber) {
+            missile->target = -1;
             warnMissileLock();
         }
     }
@@ -1147,53 +1149,53 @@ int missileHits(TRAIL *p)
 
 void drawMissiles(void)
 {
-    TRAIL *p;
+    TRAIL *missile;
     int i;
     BODY shape;
 
     for (i = 0; i < 16; i++) {
-        p = &missiles[i];
-        if (p->speed) {
-            shape.at.x = p->at.x;
-            shape.at.y = p->at.y;
-            shape.at.z = p->at.z;
-            shape.pitch = p->turn[0];
-            shape.bank = p->turn[1];
-            shape.heading = p->turn[2];
-            addObjectToWorld(&shape, shotModels[p->weapon], 65536);
-            if (p->lifeTime < p->clock)
-                p->speed = 0;
+        missile = &missiles[i];
+        if (missile->speed) {
+            shape.at.x = missile->at.x;
+            shape.at.y = missile->at.y;
+            shape.at.z = missile->at.z;
+            shape.pitch = missile->turn[0];
+            shape.bank = missile->turn[1];
+            shape.heading = missile->turn[2];
+            addObjectToWorld(&shape, shotModels[missile->weapon], 65536);
+            if (missile->lifeTime < missile->clock)
+                missile->speed = 0;
             else
-                p->clock += frameTime;
-            p->smokeClock -= frameTime;
-            if (p->smokeClock < 0)
-                switch (p->weapon) {
+                missile->clock += frameTime;
+            missile->smokeClock -= frameTime;
+            if (missile->smokeClock < 0)
+                switch (missile->weapon) {
                 case DEAD_ON:
                 case MIRV:
                 case GUIDED_MIRV:
-                    p->smokeClock += 0x1000;
-                    addMissileFlame(p, 25);
+                    missile->smokeClock += 0x1000;
+                    addMissileFlame(missile, 25);
                     break;
                 case VIPER:
                 case CRUISE_MISSILE:
                 case CLUSTER_MISSILE: {
                     VEC from, to;
 
-                    from.x = p->smokeAt.x;
-                    from.y = p->smokeAt.y;
-                    from.z = p->smokeAt.z;
-                    to.x = p->at.x;
-                    to.y = p->at.y;
-                    to.z = p->at.z;
+                    from.x = missile->smokeAt.x;
+                    from.y = missile->smokeAt.y;
+                    from.z = missile->smokeAt.z;
+                    to.x = missile->at.x;
+                    to.y = missile->at.y;
+                    to.z = missile->at.z;
                     addBeacon(&from, &to, 0x20000, 0x2000, 25000);
-                    p->smokeAt.x = p->at.x;
-                    p->smokeAt.y = p->at.y;
-                    p->smokeAt.z = p->at.z;
+                    missile->smokeAt.x = missile->at.x;
+                    missile->smokeAt.y = missile->at.y;
+                    missile->smokeAt.z = missile->at.z;
                     break;
                 }
                 case SUPER_WEAPON:
-                    p->smokeClock += 0x1000;
-                    addMissileBall(p);
+                    missile->smokeClock += 0x1000;
+                    addMissileBall(missile);
                     break;
                 }
         }
@@ -1202,30 +1204,30 @@ void drawMissiles(void)
 
 void addBeacon(VEC *from, VEC *to, int end, int begins, int size)
 {
-    BEACON *p;
+    BEACON *beacon;
     double dx, dy, dz;
     int n;
 
     n = nextBeacon++;
     if (nextBeacon >= 100)
         nextBeacon = 0;
-    p = &beacons[n];
-    p->end = end;
-    p->begins = begins;
-    p->size = size;
-    p->from = *from;
-    p->to = *to;
-    p->time = 0;
+    beacon = &beacons[n];
+    beacon->end = end;
+    beacon->begins = begins;
+    beacon->size = size;
+    beacon->from = *from;
+    beacon->to = *to;
+    beacon->time = 0;
     dx = DELTA(to->x, from->x);
     dz = DELTA(to->z, from->z);
-    p->heading = atan2(dx, dz) / PI * 32768.0;
+    beacon->heading = atan2(dx, dz) / PI * 32768.0;
     dy = DELTA(to->y, from->y);
-    p->pitch = -atan2(dy, sqrt(dx * dx + dz * dz)) / PI * 32768.0;
-    wrapTurn(&p->pitch, &p->heading);
+    beacon->pitch = -atan2(dy, sqrt(dx * dx + dz * dz)) / PI * 32768.0;
+    wrapTurn(&beacon->pitch, &beacon->heading);
 }
 
 /* Three long faces between the two places, thinner and thinner */
-void drawBeacon(BEACON *p)
+void drawBeacon(BEACON *beacon)
 {
     int tmp;
     FACE face;
@@ -1234,16 +1236,16 @@ void drawBeacon(BEACON *p)
     VEC v;
     int n, length, width, height;
 
-    if (p->end > 0) {
-        n = mulDiv(p->end - p->time, 65536, p->end);
-        tmp = distance(p->from.x, p->from.y, p->from.z, p->to.x, p->to.y, p->to.z);
+    if (beacon->end > 0) {
+        n = mulDiv(beacon->end - beacon->time, 65536, beacon->end);
+        tmp = distance(beacon->from.x, beacon->from.y, beacon->from.z, beacon->to.x, beacon->to.y, beacon->to.z);
         length = fixMul(tmp, 66191);
-        camera.at.x = p->from.x;
-        camera.at.y = p->from.y;
-        camera.at.z = p->from.z;
+        camera.at.x = beacon->from.x;
+        camera.at.y = beacon->from.y;
+        camera.at.z = beacon->from.z;
         setPlace(&camera);
-        pushTurnedMatrix(p->pitch, 0, p->heading, 0, 0, 0);
-        width = fixMul(p->size, n);
+        pushTurnedMatrix(beacon->pitch, 0, beacon->heading, 0, 0, 0);
+        width = fixMul(beacon->size, n);
         height = fixMul(width, 56755);
         texture.id = 0;
         sprintf(texture.name, "puff4.raw");
@@ -1333,22 +1335,22 @@ void drawBeacon(BEACON *p)
 
 void moveBeacons(void)
 {
-    BEACON *p;
+    BEACON *beacon;
     int i;
     VEC at;
 
     for (i = 0; i < 100; i++) {
-        p = &beacons[i];
-        if (p->end > 0) {
-            p->time += frameTime;
-            if (p->time > p->end)
-                p->end = 0;
+        beacon = &beacons[i];
+        if (beacon->end > 0) {
+            beacon->time += frameTime;
+            if (beacon->time > beacon->end)
+                beacon->end = 0;
             else {
-                at.x = p->to.x;
-                at.y = p->to.y;
-                at.z = p->to.z;
-                if (p->time > p->begins)
-                    addDrawing(drawBeacon, p, &at, 65536);
+                at.x = beacon->to.x;
+                at.y = beacon->to.y;
+                at.z = beacon->to.z;
+                if (beacon->time > beacon->begins)
+                    addDrawing(drawBeacon, beacon, &at, 65536);
             }
         }
     }
@@ -1374,27 +1376,27 @@ MINE *layMine(int owner, int distance, int power, int lifeTime)
 MINE *addMine(int x, int y, int z, int owner, int distance, int power, int lifeTime)
 {
     int i;
-    MINE *p;
+    MINE *mine;
 
     for (i = 0; i < 100; i++)
         if (!mines[i].used)
             break;
     if (i == 100)
         return 0;
-    p = &mines[i];
-    p->used = 1;
-    p->at.x = x;
-    p->at.y = y;
-    p->at.z = z;
-    p->pitch = 0;
-    p->heading = 0;
-    p->owner = owner;
-    p->distance = distance;
-    p->power = power;
-    p->lifeTime = lifeTime;
-    p->time = 0;
-    p->awake = 0;
-    return p;
+    mine = &mines[i];
+    mine->used = 1;
+    mine->at.x = x;
+    mine->at.y = y;
+    mine->at.z = z;
+    mine->pitch = 0;
+    mine->heading = 0;
+    mine->owner = owner;
+    mine->distance = distance;
+    mine->power = power;
+    mine->lifeTime = lifeTime;
+    mine->time = 0;
+    mine->awake = 0;
+    return mine;
 }
 
 /* Mines wait until the ship has left them, then turn and wait for it to come back */
@@ -1402,100 +1404,100 @@ void moveMines(void)
 {
     int z;
     int i, j, d, n;
-    MINE *p;
+    MINE *mine;
     BODY shape;
 
     for (i = 0; i < 100; i++) {
-        p = &mines[i];
-        if (p->used) {
-            shape.at.x = p->at.x;
-            shape.at.y = p->at.y;
-            z = p->at.z;
+        mine = &mines[i];
+        if (mine->used) {
+            shape.at.x = mine->at.x;
+            shape.at.y = mine->at.y;
+            z = mine->at.z;
             shape.at.z = z;
-            shape.pitch = p->pitch;
+            shape.pitch = mine->pitch;
             shape.bank = 0;
-            shape.heading = p->heading;
+            shape.heading = mine->heading;
             addObjectToWorld(&shape, mineModel, mineBox.size);
-            if (p->awake) {
-                p->pitch += fixMul(0x4000, frameTime);
-                p->heading += fixMul(0x2000, frameTime);
-            } else if (!isNear(p, ship.at.x, ship.at.y, ship.at.z, &d))
-                p->awake = 1;
-            if (p->awake && isNear(p, ship.at.x, ship.at.y, ship.at.z, &d)) {
+            if (mine->awake) {
+                mine->pitch += fixMul(0x4000, frameTime);
+                mine->heading += fixMul(0x2000, frameTime);
+            } else if (!isNear(mine, ship.at.x, ship.at.y, ship.at.z, &d))
+                mine->awake = 1;
+            if (mine->awake && isNear(mine, ship.at.x, ship.at.y, ship.at.z, &d)) {
                 VEC at;
 
-                n = mulDiv(abs(p->distance - d), 65536, p->distance);
+                n = mulDiv(abs(mine->distance - d), 65536, mine->distance);
                 if (n < 0x4000)
                     n = 0x4000;
-                n = fixMul(n, p->power);
-                at.x = p->at.x;
-                at.y = p->at.y;
-                at.z = p->at.z;
-                hitAround(&at, 0x200000, p->power, MIRV);
+                n = fixMul(n, mine->power);
+                at.x = mine->at.x;
+                at.y = mine->at.y;
+                at.z = mine->at.z;
+                hitAround(&at, 0x200000, mine->power, MIRV);
                 if (netGame) {
                     struct { int kind, damage, player; } packet;
 
                     packet.kind = 6;
                     packet.damage = n;
-                    packet.player = p->owner;
+                    packet.player = mine->owner;
                     receiveHit(&packet);
-                    damagePlayers(&at, 0x200000, p->owner, p->power);
+                    damagePlayers(&at, 0x200000, mine->owner, mine->power);
                     sendMineGone(i);
                 } else
                     hitShip(n);
-                p->used = 0;
+                mine->used = 0;
             }
             for (j = 0; j < liveEnemyCount; j++) {
                 ENEMY *e = liveEnemies[j];
                 ENEMYTYPE *t = &enemyTypes[e->type];
 
-                if (isNear(p, e->at.x, e->at.y, e->at.z, &d)) {
+                if (isNear(mine, e->at.x, e->at.y, e->at.z, &d)) {
                     VEC at;
 
-                    n = mulDiv(abs(p->distance - d), 65536, p->distance);
+                    n = mulDiv(abs(mine->distance - d), 65536, mine->distance);
                     if (n < 0x4000)
                         n = 0x4000;
                     at.x = e->at.x;
                     at.y = e->at.y;
                     at.z = e->at.z;
-                    damageEnemy(e, t, fixMul(n, p->power), 1000, at);
-                    p->used = 0;
+                    damageEnemy(e, t, fixMul(n, mine->power), 1000, at);
+                    mine->used = 0;
                 }
             }
-            if (!p->used)
+            if (!mine->used)
                 newExplosion(&shape.at, 100000, 1, 1);
-            p->time += frameTime;
-            if (p->time > p->lifeTime) {
+            mine->time += frameTime;
+            if (mine->time > mine->lifeTime) {
                 BODY smoke;
 
-                smoke.at.x = p->at.x;
-                smoke.at.y = p->at.y;
-                smoke.at.z = p->at.z;
+                smoke.at.x = mine->at.x;
+                smoke.at.y = mine->at.y;
+                smoke.at.z = mine->at.z;
                 newSmoke(&smoke.at, 65536);
-                p->lifeTime = 0;
-                p->used = 0;
+                mine->lifeTime = 0;
+                mine->used = 0;
             }
         }
     }
 }
 
-int isNear(MINE *p, int x, int y, int z, int *d)
+int isNear(MINE *mine, int x, int y, int z, int *d)
 {
-    if (DISTANCE(p->at.x, x) < p->distance && DISTANCE(p->at.y, y) < p->distance
-        && DISTANCE(p->at.z, z) < p->distance) {
-        *d = distance(p->at.x, p->at.y, p->at.z, x, y, z);
+    if (DISTANCE(mine->at.x, x) < mine->distance && DISTANCE(mine->at.y, y) < mine->distance
+        && DISTANCE(mine->at.z, z) < mine->distance) {
+        *d = distance(mine->at.x, mine->at.y, mine->at.z, x, y, z);
         return 1;
     }
     return 0;
 }
 
 /* How much light a piece of the tunnel gets from shots and explosions */
-int tunnelShotLight(int n)
+int tunnelShotLight(int section)
 {
     SHOT *shot;
     SHOT *p;
-    BLAST *q;
-    int from = n << 20, i, light = 0, to = (n + 1) << 20;
+    BLAST *blast;
+    int from = section << 20, i, light = 0, to = (section + 1) << 20;
 
     for (i = 0; i < 256; i++) {
         shot = &shots[i];
@@ -1504,8 +1506,8 @@ int tunnelShotLight(int n)
             light += 4096;
     }
     for (i = 0; i < 16; i++) {
-        q = &explosions[i];
-        if (q->end > 0 && q->at.z > from && q->at.z < to)
+        blast = &explosions[i];
+        if (blast->end > 0 && blast->at.z > from && blast->at.z < to)
             light += 16384;
     }
     return light;
@@ -1513,16 +1515,16 @@ int tunnelShotLight(int n)
 
 int allShotLight(VEC *at)
 {
-    SHOT *p = shots;
-    BLAST *q;
+    SHOT *shot = shots;
+    BLAST *blast;
     int i, light = 0;
 
     for (i = 0; i < 256; i++)
-        if (p[i].speed)
+        if (shot[i].speed)
             light += 4096;
-    q = explosions;
+    blast = explosions;
     for (i = 0; i < 16; i++)
-        if (q[i].end > 0)
+        if (blast[i].end > 0)
             light += 16384;
     return light;
 }
@@ -1626,56 +1628,56 @@ void fireStraight(int kind, int speed, int power)
 }
 
 /* Another player's guns do the same */
-void netFireStraight(BODY *p, int power, int speed, int owner, int kind, int guns, int wing)
+void netFireStraight(BODY *body, int power, int speed, int owner, int kind, int guns, int wing)
 {
     int d;
 
     d = fixMul(speed, frameTime);       /* the program computes it too, and doesn't use it */
     if (kind != VALKYRIE) {
-        p->at.x += p->m[2] / 2;
-        p->at.y += p->m[5] / 2;
-        p->at.z += p->m[8] / 2;
+        body->at.x += body->m[2] / 2;
+        body->at.y += body->m[5] / 2;
+        body->at.z += body->m[8] / 2;
     }
     if (guns == 1) {
         if (wing) {
-            p->at.x += p->m[0] * 3 / 4 - p->m[1] / 2;
-            p->at.y += p->m[3] * 3 / 4 - p->m[4] / 2;
-            p->at.z += p->m[6] * 3 / 4 - p->m[7] / 2;
+            body->at.x += body->m[0] * 3 / 4 - body->m[1] / 2;
+            body->at.y += body->m[3] * 3 / 4 - body->m[4] / 2;
+            body->at.z += body->m[6] * 3 / 4 - body->m[7] / 2;
         } else {
-            p->at.x -= p->m[0] * 3 / 4 + p->m[1] / 2;
-            p->at.y -= p->m[3] * 3 / 4 + p->m[4] / 2;
-            p->at.z -= p->m[6] * 3 / 4 + p->m[7] / 2;
+            body->at.x -= body->m[0] * 3 / 4 + body->m[1] / 2;
+            body->at.y -= body->m[3] * 3 / 4 + body->m[4] / 2;
+            body->at.z -= body->m[6] * 3 / 4 + body->m[7] / 2;
         }
-        newLaser(p, power, speed, owner, kind);
+        newLaser(body, power, speed, owner, kind);
     } else if (guns == 2) {
-        p->at.x -= p->m[1] / 2;
-        p->at.y -= p->m[4] / 2;
-        p->at.z -= p->m[7] / 2;
-        p->at.x += p->m[0] / 2;
-        p->at.y += p->m[3] / 2;
-        p->at.z += p->m[6] / 2;
-        newLaser(p, power, speed, owner, kind);
-        p->at.x -= p->m[0];
-        p->at.y -= p->m[3];
-        p->at.z -= p->m[6];
-        newLaser(p, power, speed, owner, kind);
+        body->at.x -= body->m[1] / 2;
+        body->at.y -= body->m[4] / 2;
+        body->at.z -= body->m[7] / 2;
+        body->at.x += body->m[0] / 2;
+        body->at.y += body->m[3] / 2;
+        body->at.z += body->m[6] / 2;
+        newLaser(body, power, speed, owner, kind);
+        body->at.x -= body->m[0];
+        body->at.y -= body->m[3];
+        body->at.z -= body->m[6];
+        newLaser(body, power, speed, owner, kind);
     } else if (guns == 4) {
-        p->at.x += (p->m[0] + p->m[1]) / 2;
-        p->at.y += (p->m[3] + p->m[4]) / 2;
-        p->at.z += (p->m[6] + p->m[7]) / 2;
-        newLaser(p, power, speed, owner, kind);
-        p->at.x -= p->m[0];
-        p->at.y -= p->m[3];
-        p->at.z -= p->m[6];
-        newLaser(p, power, speed, owner, kind);
-        p->at.x -= p->m[1];
-        p->at.y -= p->m[4];
-        p->at.z -= p->m[7];
-        newLaser(p, power, speed, owner, kind);
-        p->at.x += p->m[0];
-        p->at.y += p->m[3];
-        p->at.z += p->m[6];
-        newLaser(p, power, speed, owner, kind);
+        body->at.x += (body->m[0] + body->m[1]) / 2;
+        body->at.y += (body->m[3] + body->m[4]) / 2;
+        body->at.z += (body->m[6] + body->m[7]) / 2;
+        newLaser(body, power, speed, owner, kind);
+        body->at.x -= body->m[0];
+        body->at.y -= body->m[3];
+        body->at.z -= body->m[6];
+        newLaser(body, power, speed, owner, kind);
+        body->at.x -= body->m[1];
+        body->at.y -= body->m[4];
+        body->at.z -= body->m[7];
+        newLaser(body, power, speed, owner, kind);
+        body->at.x += body->m[0];
+        body->at.y += body->m[3];
+        body->at.z += body->m[6];
+        newLaser(body, power, speed, owner, kind);
     }
 }
 
@@ -1810,35 +1812,35 @@ void fireSpreads(int kind, int speed, int power)
         sendShots(playerNumber, kind, power, guns, otherWing, speed);
 }
 
-void netFireSpreads(BODY *p, int power, int speed, int owner, int kind, int guns, int wing)
+void netFireSpreads(BODY *body, int power, int speed, int owner, int kind, int guns, int wing)
 {
     int i, pitch, heading;
 
     switch (guns) {
     case 1:
-        pitch = p->pitch + spreadPitch[spreadPlace];
-        heading = p->heading + spreadHeading[spreadPlace];
-        fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
+        pitch = body->pitch + spreadPitch[spreadPlace];
+        heading = body->heading + spreadHeading[spreadPlace];
+        fireSpread(body->at.x, body->at.y, body->at.z, pitch, body->bank, heading, kind, speed, power, owner);
         pitch = -pitch;
         heading = heading + 0x8000 & 0xffff;
-        fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
+        fireSpread(body->at.x, body->at.y, body->at.z, pitch, body->bank, heading, kind, speed, power, owner);
         spreadPlace++;
         if (spreadPlace >= 5)
             spreadPlace = 0;
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            pitch = p->pitch + spreadPitch[spreadPlace];
-            heading = p->heading + spreadHeading[spreadPlace];
-            fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
+            pitch = body->pitch + spreadPitch[spreadPlace];
+            heading = body->heading + spreadHeading[spreadPlace];
+            fireSpread(body->at.x, body->at.y, body->at.z, pitch, body->bank, heading, kind, speed, power, owner);
             spreadPlace++;
             if (spreadPlace >= 5)
                 spreadPlace = 0;
         }
         for (i = 0; i < 2; i++) {
-            pitch = -(p->pitch + spreadPitch[spreadPlace]);
-            heading = p->heading + spreadHeading[spreadPlace] + 0x8000 & 0xffff;
-            fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
+            pitch = -(body->pitch + spreadPitch[spreadPlace]);
+            heading = body->heading + spreadHeading[spreadPlace] + 0x8000 & 0xffff;
+            fireSpread(body->at.x, body->at.y, body->at.z, pitch, body->bank, heading, kind, speed, power, owner);
             spreadPlace++;
             if (spreadPlace >= 5)
                 spreadPlace = 0;
@@ -1846,17 +1848,17 @@ void netFireSpreads(BODY *p, int power, int speed, int owner, int kind, int guns
         break;
     case 4:
         for (i = 0; i < 9; i++) {
-            pitch = p->pitch + (rand() & 0xfff) - 0x800;
-            heading = p->heading + (rand() & 0xfff) - 0x800;
-            fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
+            pitch = body->pitch + (rand() & 0xfff) - 0x800;
+            heading = body->heading + (rand() & 0xfff) - 0x800;
+            fireSpread(body->at.x, body->at.y, body->at.z, pitch, body->bank, heading, kind, speed, power, owner);
             spreadPlace++;
             if (spreadPlace >= 5)
                 spreadPlace = 0;
         }
         for (i = 0; i < 2; i++) {
-            pitch = -(p->pitch + spreadPitch[spreadPlace]);
-            heading = p->heading + spreadHeading[spreadPlace] + 0x8000 & 0xffff;
-            fireSpread(p->at.x, p->at.y, p->at.z, pitch, p->bank, heading, kind, speed, power, owner);
+            pitch = -(body->pitch + spreadPitch[spreadPlace]);
+            heading = body->heading + spreadHeading[spreadPlace] + 0x8000 & 0xffff;
+            fireSpread(body->at.x, body->at.y, body->at.z, pitch, body->bank, heading, kind, speed, power, owner);
             spreadPlace++;
             if (spreadPlace >= 5)
                 spreadPlace = 0;
@@ -1904,18 +1906,18 @@ void fireSpread(int x, int y, int z, int pitch, int bank, int heading, int kind,
 int isMissileTarget(int model)
 {
     int found, i;
-    TRAIL *p;
+    TRAIL *missile;
 
     found = 0;
 
-    p = missiles;
+    missile = missiles;
 
     for (i = 0; i < 16; i++) {
-        if (p->speed && p->target == model) {
+        if (missile->speed && missile->target == model) {
             found = 1;
             break;
         }
-        p++;
+        missile++;
     }
     return found;
 }
@@ -1923,15 +1925,15 @@ int isMissileTarget(int model)
 /* The next enemy to aim at, or -1 */
 int findMissileTarget(void)
 {
-    ENEMY *p;
+    ENEMY *enemy;
     int n, i, found;
 
     found = -1;
     n = lastMissileTarget;
 
     for (i = 0; i < enemyCount; i++) {
-        p = enemies + n;
-        if (p->alive && p->state != 301 && isObjectVisible(p->at.x, p->at.y, p->at.z, 0)) {
+        enemy = enemies + n;
+        if (enemy->alive && enemy->state != 301 && isObjectVisible(enemy->at.x, enemy->at.y, enemy->at.z, 0)) {
             found = n;
             break;
         }
@@ -2071,20 +2073,20 @@ int canTarget(int weapon)
 }
 
 /* A mark round the middle of another player's ship: a box or a diamond */
-void markPlayer(int n, int color, int bar, int size, int box, int withName)
+void markPlayer(int player, int color, int bar, int size, int box, int withName)
 {
     int sinA, cosA, sinB, cosB, sinC, cosC, m0, m1, m2, m3, m4, m5, m6, m7, m8, middleX, middleY, middleZ, x, y, z;
 
-    if (n != playerNumber && n >= 0) {
-        middleX = remotes[n].box.middle.x;
-        middleY = remotes[n].box.middle.y;
-        middleZ = remotes[n].box.middle.z;
-        sinA = sine(remotes[n].at[3]);
-        cosA = cosine(remotes[n].at[3]);
-        sinB = sine(remotes[n].at[4]);
-        cosB = cosine(remotes[n].at[4]);
-        sinC = sine(remotes[n].at[5]);
-        cosC = cosine(remotes[n].at[5]);
+    if (player != playerNumber && player >= 0) {
+        middleX = remotes[player].box.middle.x;
+        middleY = remotes[player].box.middle.y;
+        middleZ = remotes[player].box.middle.z;
+        sinA = sine(remotes[player].at[3]);
+        cosA = cosine(remotes[player].at[3]);
+        sinB = sine(remotes[player].at[4]);
+        cosB = cosine(remotes[player].at[4]);
+        sinC = sine(remotes[player].at[5]);
+        cosC = cosine(remotes[player].at[5]);
         m0 = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
         m1 = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
         m2 = fixMul(sinC, cosA);
@@ -2094,13 +2096,13 @@ void markPlayer(int n, int color, int bar, int size, int box, int withName)
         m6 = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
         m7 = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
         m8 = fixMul(cosC, cosA);
-        x = remotes[n].at[0] + fixMul(m0, middleX) + fixMul(m1, middleY) + fixMul(m2, middleZ);
-        y = remotes[n].at[1] + fixMul(m3, middleX) + fixMul(m4, middleY) + fixMul(m5, middleZ);
-        z = remotes[n].at[2] + fixMul(m6, middleX) + fixMul(m7, middleY) + fixMul(m8, middleZ);
+        x = remotes[player].at[0] + fixMul(m0, middleX) + fixMul(m1, middleY) + fixMul(m2, middleZ);
+        y = remotes[player].at[1] + fixMul(m3, middleX) + fixMul(m4, middleY) + fixMul(m5, middleZ);
+        z = remotes[player].at[2] + fixMul(m6, middleX) + fixMul(m7, middleY) + fixMul(m8, middleZ);
         if (box)
-            drawTargetingBox3d(x, y, z, color, bar, remotes[n].shield, 65536, size, withName);
+            drawTargetingBox3d(x, y, z, color, bar, remotes[player].shield, 65536, size, withName);
         else
-            drawTargetingDiamond3d(x, y, z, color, bar, remotes[n].shield, 65536, size, withName);
+            drawTargetingDiamond3d(x, y, z, color, bar, remotes[player].shield, 65536, size, withName);
     }
 }
 
@@ -2262,116 +2264,116 @@ void drawTargetingDiamond3d(int x, int y, int z, int color, int bar, int health,
     }
 }
 
-void drawTargetBox(int x, int y, int w, int h, int color)
+void drawTargetBox(int x, int y, int width, int height, int color)
 {
     penColor = color;
-    drawClippedLine(x - w, y - h, x + w, y - h);
-    drawClippedLine(x - w, y + h, x + w, y + h);
-    drawClippedLine(x - w, y - h, x - w, y + h);
-    drawClippedLine(x + w, y - h, x + w, y + h);
+    drawClippedLine(x - width, y - height, x + width, y - height);
+    drawClippedLine(x - width, y + height, x + width, y + height);
+    drawClippedLine(x - width, y - height, x - width, y + height);
+    drawClippedLine(x + width, y - height, x + width, y + height);
 }
 
-void drawTargetDiamond(int x, int y, int w, int h, int color)
+void drawTargetDiamond(int x, int y, int width, int height, int color)
 {
     penColor = color;
-    drawClippedLine(x, y - h, x + w, y);
-    drawClippedLine(x, y - h, x - w, y);
-    drawClippedLine(x, y + h, x + w, y);
-    drawClippedLine(x, y + h, x - w, y);
+    drawClippedLine(x, y - height, x + width, y);
+    drawClippedLine(x, y - height, x - width, y);
+    drawClippedLine(x, y + height, x + width, y);
+    drawClippedLine(x, y + height, x - width, y);
 }
 
 /* A shot from under a wing, the left one and the right one in turn */
 void fireMissile(int target, int power, int speed, int weapon, int turnRate)
 {
-    BODY p;
+    BODY body;
     int d;
 
-    p = ship;
+    body = ship;
     d = fixMul(0x200000, frameTime);
-    p.at.x += ship.m[2] / 2;
-    p.at.y += ship.m[5] / 2;
-    p.at.z += ship.m[8] / 2;
+    body.at.x += ship.m[2] / 2;
+    body.at.y += ship.m[5] / 2;
+    body.at.z += ship.m[8] / 2;
     missileWing = 1 - missileWing;
     if (missileWing) {
-        p.at.x += ship.m[0];
-        p.at.y += ship.m[3];
-        p.at.z += ship.m[6];
+        body.at.x += ship.m[0];
+        body.at.y += ship.m[3];
+        body.at.z += ship.m[6];
     } else {
-        p.at.x -= ship.m[0];
-        p.at.y -= ship.m[3];
-        p.at.z -= ship.m[6];
+        body.at.x -= ship.m[0];
+        body.at.y -= ship.m[3];
+        body.at.z -= ship.m[6];
     }
-    p.at.x -= ship.m[1];
-    p.at.y -= ship.m[4];
-    p.at.z -= ship.m[7];
-    newMissile(&p, target, power, weaponTypes[weapon].speed, playerNumber, speed + 1, weapon, turnRate);
+    body.at.x -= ship.m[1];
+    body.at.y -= ship.m[4];
+    body.at.z -= ship.m[7];
+    newMissile(&body, target, power, weaponTypes[weapon].speed, playerNumber, speed + 1, weapon, turnRate);
 }
 
 /* Four missiles, from four corners and each a little to another side */
 void fireCluster(int speed)
 {
-    BODY p;
+    BODY body;
     int target, power, topSpeed, turnRate, pitch, heading;
 
     target = trackedEnemy;
     power = weaponTypes[CLUSTER_MISSILE].power;
     topSpeed = fixMul(rand() % 0x2000 + 0xc000, weaponTypes[CLUSTER_MISSILE].speed);
     turnRate = fixMul(rand() % 0x8000 + 0x10000, 0x40000);
-    p = ship;
-    p.at.x += ship.m[2] / 2;
-    p.at.y += ship.m[5] / 2;
-    p.at.z += ship.m[8] / 2;
-    pitch = p.pitch;
-    heading = p.heading;
-    SHORT_WAY(p.bank);
-    p.at.x += (ship.m[0] + ship.m[1]) / 2;
-    p.at.y += (ship.m[3] + ship.m[4]) / 2;
-    p.at.z += (ship.m[6] + ship.m[7]) / 2;
-    if (abs(p.bank) < 0x4000) {
-        p.heading += 0x1000;
-        p.pitch -= 0x1000;
+    body = ship;
+    body.at.x += ship.m[2] / 2;
+    body.at.y += ship.m[5] / 2;
+    body.at.z += ship.m[8] / 2;
+    pitch = body.pitch;
+    heading = body.heading;
+    SHORT_WAY(body.bank);
+    body.at.x += (ship.m[0] + ship.m[1]) / 2;
+    body.at.y += (ship.m[3] + ship.m[4]) / 2;
+    body.at.z += (ship.m[6] + ship.m[7]) / 2;
+    if (abs(body.bank) < 0x4000) {
+        body.heading += 0x1000;
+        body.pitch -= 0x1000;
     } else {
-        p.heading = heading - 0x1000;
-        p.pitch = pitch + 0x1000;
+        body.heading = heading - 0x1000;
+        body.pitch = pitch + 0x1000;
     }
-    wrapTurn(&p.pitch, &p.heading);
-    newMissile(&p, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
-    p.at.x -= ship.m[0];
-    p.at.y -= ship.m[3];
-    p.at.z -= ship.m[6];
-    if (abs(p.bank) < 0x4000) {
-        p.heading = heading - 0x1000;
-        p.pitch = pitch - 0x1000;
+    wrapTurn(&body.pitch, &body.heading);
+    newMissile(&body, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
+    body.at.x -= ship.m[0];
+    body.at.y -= ship.m[3];
+    body.at.z -= ship.m[6];
+    if (abs(body.bank) < 0x4000) {
+        body.heading = heading - 0x1000;
+        body.pitch = pitch - 0x1000;
     } else {
-        p.heading = heading + 0x1000;
-        p.pitch = pitch + 0x1000;
+        body.heading = heading + 0x1000;
+        body.pitch = pitch + 0x1000;
     }
-    wrapTurn(&p.pitch, &p.heading);
-    newMissile(&p, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
-    p.at.x -= ship.m[1];
-    p.at.y -= ship.m[4];
-    p.at.z -= ship.m[7];
-    if (abs(p.bank) < 0x4000) {
-        p.heading = heading - 0x1000;
-        p.pitch = pitch + 0x1000;
+    wrapTurn(&body.pitch, &body.heading);
+    newMissile(&body, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
+    body.at.x -= ship.m[1];
+    body.at.y -= ship.m[4];
+    body.at.z -= ship.m[7];
+    if (abs(body.bank) < 0x4000) {
+        body.heading = heading - 0x1000;
+        body.pitch = pitch + 0x1000;
     } else {
-        p.heading = heading + 0x1000;
-        p.pitch = pitch - 0x1000;
+        body.heading = heading + 0x1000;
+        body.pitch = pitch - 0x1000;
     }
-    wrapTurn(&p.pitch, &p.heading);
-    newMissile(&p, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
-    p.at.x += ship.m[0];
-    p.at.y += ship.m[3];
-    p.at.z += ship.m[6];
-    if (abs(p.bank) < 0x4000) {
-        p.heading = heading + 0x1000;
-        p.pitch = pitch + 0x1000;
+    wrapTurn(&body.pitch, &body.heading);
+    newMissile(&body, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
+    body.at.x += ship.m[0];
+    body.at.y += ship.m[3];
+    body.at.z += ship.m[6];
+    if (abs(body.bank) < 0x4000) {
+        body.heading = heading + 0x1000;
+        body.pitch = pitch + 0x1000;
     } else {
-        p.heading = heading - 0x1000;
-        p.pitch = pitch - 0x1000;
+        body.heading = heading - 0x1000;
+        body.pitch = pitch - 0x1000;
     }
-    wrapTurn(&p.pitch, &p.heading);
-    newMissile(&p, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
+    wrapTurn(&body.pitch, &body.heading);
+    newMissile(&body, target, power, topSpeed, playerNumber, speed + 1, CLUSTER_MISSILE, turnRate);
 }
 
 /* Beyond straight up or down it is the pitch on the other side */
@@ -2413,12 +2415,12 @@ void fireSmartBomb(void)
 {
     VEC at;
     int i;
-    ENEMY *p;
+    ENEMY *enemy;
 
     for (i = 0; i < enemyCount; i++) {
-        p = &enemies[i];
-        if (p->alive) {
-            at = enemyPlayer(p);
+        enemy = &enemies[i];
+        if (enemy->alive) {
+            at = enemyPlayer(enemy);
             hitEnemies(&at, 65536, 1000);
         }
     }
@@ -2742,21 +2744,21 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
 {
     float vy, v;
     int i;
-    BOMB *p;
+    BOMB *bomb;
     int s;
     float z, x, d, t, y;
     int n;
     float y2;
     int c;
 
-    p = 0;
+    bomb = 0;
     for (i = 0; i < 64; i++)
         if (!bombs[i].speed) {
-            p = &bombs[i];
+            bomb = &bombs[i];
             break;
         }
-    if (!p)
-        p = bombs;
+    if (!bomb)
+        bomb = bombs;
     n = to->x - from->x;
     x = n * (1 / 256.0);
     n = to->z - from->z;
@@ -2764,33 +2766,33 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     d = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
     t = d / v;
-    p->heading = atan2(x, z) / 3.1415926535 * 32768.0;
+    bomb->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
-    p->gravity = -0x100000;
-    p->vx = v * 256.0;
-    p->vz = p->vx;
-    s = sine(p->heading);
-    c = cosine(p->heading);
-    p->vx = fixMul(p->vx, s);
-    p->vz = fixMul(p->vz, c);
-    p->vy = vy * 256.0;
-    p->at.x = from->x;
-    p->at.y = from->y;
-    p->at.z = from->z;
-    p->speed = speed;
-    p->owner = owner;
-    p->power = hit;
-    p->bank = 0;
-    p->time = 0x80000;
-    return p;
+    bomb->gravity = -0x100000;
+    bomb->vx = v * 256.0;
+    bomb->vz = bomb->vx;
+    s = sine(bomb->heading);
+    c = cosine(bomb->heading);
+    bomb->vx = fixMul(bomb->vx, s);
+    bomb->vz = fixMul(bomb->vz, c);
+    bomb->vy = vy * 256.0;
+    bomb->at.x = from->x;
+    bomb->at.y = from->y;
+    bomb->at.z = from->z;
+    bomb->speed = speed;
+    bomb->owner = owner;
+    bomb->power = hit;
+    bomb->bank = 0;
+    bomb->time = 0x80000;
+    return bomb;
 }
 
 /* What was thrown */
 void processFireBall(void)
 {
-    BOMB *p;
+    BOMB *bomb;
     VEC at;
     int time;
     BODY place;
@@ -2798,32 +2800,32 @@ void processFireBall(void)
 
     time = frameTime;
     for (i = 0; i < 64; i++) {
-        p = &bombs[i];
-        if (p->speed) {
+        bomb = &bombs[i];
+        if (bomb->speed) {
             int j;
 
             for (j = 0; j < 1; j++) {
-                p->vy += fixMul(p->gravity, time);
-                p->at.x += fixMul(p->vx, time);
-                p->at.y += fixMul(p->vy, time);
-                p->at.z += fixMul(p->vz, time);
-                at.x = p->at.x;
-                at.y = p->at.y;
-                at.z = p->at.z;
-                if (shipHitBy(&at, p->power))
-                    p->speed = 0;
+                bomb->vy += fixMul(bomb->gravity, time);
+                bomb->at.x += fixMul(bomb->vx, time);
+                bomb->at.y += fixMul(bomb->vy, time);
+                bomb->at.z += fixMul(bomb->vz, time);
+                at.x = bomb->at.x;
+                at.y = bomb->at.y;
+                at.z = bomb->at.z;
+                if (shipHitBy(&at, bomb->power))
+                    bomb->speed = 0;
             }
-            p->pitch = -atan2(p->vy, p->speed) / 3.1415926535 * 32768.0;
-            place.at.x = p->at.x;
-            place.at.y = p->at.y;
-            place.at.z = p->at.z;
+            bomb->pitch = -atan2(bomb->vy, bomb->speed) / 3.1415926535 * 32768.0;
+            place.at.x = bomb->at.x;
+            place.at.y = bomb->at.y;
+            place.at.z = bomb->at.z;
             place.pitch = cameraPitch;
             place.bank = 0;
             place.heading = cameraHeading;
             addObjectToWorld(&place, fireballModel, 65536);
-            p->time -= frameTime;
-            if (p->time < 0)
-                p->speed = 0;
+            bomb->time -= frameTime;
+            if (bomb->time < 0)
+                bomb->speed = 0;
         }
     }
 }
@@ -2843,19 +2845,19 @@ void updateWeaponStuff(void)
 void newFlyingPart(VEC *at, unsigned kind)
 {
     int y, i, b, c, a;
-    PART *p;
+    PART *part;
 
     if (partsFlag) {
         i = nextPart;
         nextPart++;
         if (nextPart >= 32)
             nextPart = 0;
-        p = &parts[i];
-        p->gravity = -0x100000;
-        p->at.x = at->x;
+        part = &parts[i];
+        part->gravity = -0x100000;
+        part->at.x = at->x;
         y = at->y;
-        p->at.y = y;
-        p->at.z = at->z;
+        part->at.y = y;
+        part->at.z = at->z;
         switch (kind) {
         case 0:
             a = rand() / 4 + 0x2000;
@@ -2866,23 +2868,23 @@ void newFlyingPart(VEC *at, unsigned kind)
             break;
         }
         b = rand() * 2;
-        p->speed.x = fixMul(1000000, cosine(b));
-        p->speed.z = fixMul(1000000, sine(b));
-        p->speed.y = fixMul(1000000, sine(a));
+        part->speed.x = fixMul(1000000, cosine(b));
+        part->speed.z = fixMul(1000000, sine(b));
+        part->speed.y = fixMul(1000000, sine(a));
         c = cosine(a);
-        p->speed.x = fixMul(p->speed.x, c);
-        p->speed.z = fixMul(p->speed.z, c);
-        p->turn.x = p->turn.y = p->turn.z = 0;
-        p->spin.x = rand() * 4 - 65536;
-        p->spin.y = rand() * 4 - 65536;
-        p->spin.z = rand() * 4 - 65536;
-        p->model = rand() * 4 / RAND_MAX;
-        p->time = 0x30000;
+        part->speed.x = fixMul(part->speed.x, c);
+        part->speed.z = fixMul(part->speed.z, c);
+        part->turn.x = part->turn.y = part->turn.z = 0;
+        part->spin.x = rand() * 4 - 65536;
+        part->spin.y = rand() * 4 - 65536;
+        part->spin.z = rand() * 4 - 65536;
+        part->model = rand() * 4 / RAND_MAX;
+        part->time = 0x30000;
     }
 }
 
 /* It bounces on the ground, or in a tunnel on the walls */
-void bounceFlyingPart(PART *p)
+void bounceFlyingPart(PART *part)
 {
     int d2, hit, d;
     VEC n, r;
@@ -2890,54 +2892,55 @@ void bounceFlyingPart(PART *p)
     VEC at, v;
 
     if (inTunnel != 1) {
-        if (ceilingHeight(p->at.z, p->at.x, p->at.y) < eyeY && ceilingHeight(p->at.z, p->at.x, p->at.y) > p->at.y) {
-            p->time = 0;
+        if (ceilingHeight(part->at.z, part->at.x, part->at.y) < eyeY && ceilingHeight(part->at.z, part->at.x,
+            part->at.y) > part->at.y) {
+            part->time = 0;
             return;
         }
-        y = heightBelow(p->at.z, p->at.x, p->at.y);
-        if (y > p->at.y) {
-            p->at.y = y;
-            n = groundNormal(p->at.z, p->at.x);
-            v.x = p->speed.x;
+        y = heightBelow(part->at.z, part->at.x, part->at.y);
+        if (y > part->at.y) {
+            part->at.y = y;
+            n = groundNormal(part->at.z, part->at.x);
+            v.x = part->speed.x;
             v.x = -v.x;
-            v.y = p->speed.y;
+            v.y = part->speed.y;
             v.y = -v.y;
-            v.z = p->speed.z;
+            v.z = part->speed.z;
             v.z = -v.z;
             d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
             d *= 2;
             r.x = fixMul(d, n.x) - v.x;
             r.y = fixMul(d, n.y) - v.y;
             r.z = fixMul(d, n.z) - v.z;
-            p->speed.x = r.x;
-            p->speed.y = r.y;
-            p->speed.z = r.z;
+            part->speed.x = r.x;
+            part->speed.y = r.y;
+            part->speed.z = r.z;
         }
     } else {
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = part->at.x;
+        at.y = part->at.y;
+        at.z = part->at.z;
         n = tunnelCollision(&at, 0);
         hit = n.x | n.y | n.z;
         if (hit) {
             n = unitVectorFloat(&n);
-            p->at.x += n.x;
-            p->at.y += n.y;
-            p->at.z += n.z;
-            v.x = p->speed.x;
+            part->at.x += n.x;
+            part->at.y += n.y;
+            part->at.z += n.z;
+            v.x = part->speed.x;
             v.x = -v.x;
-            v.y = p->speed.y;
+            v.y = part->speed.y;
             v.y = -v.y;
-            v.z = p->speed.z;
+            v.z = part->speed.z;
             v.z = -v.z;
             d2 = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
             d2 *= 2;
             r.x = fixMul(d2, n.x) - v.x;
             r.y = fixMul(d2, n.y) - v.y;
             r.z = fixMul(d2, n.z) - v.z;
-            p->speed.x = r.x;
-            p->speed.y = r.y;
-            p->speed.z = r.z;
+            part->speed.x = r.x;
+            part->speed.y = r.y;
+            part->speed.z = r.z;
         }
     }
 }
@@ -2946,30 +2949,30 @@ void bounceFlyingPart(PART *p)
 void processFlyingPart(void)
 {
     int i;
-    PART *p;
+    PART *part;
     BODY place;
 
-    p = parts;
-    for (i = 0; i < 32; i++, p++)
-        if (p->time) {
-            p->speed.y += fixMul(p->gravity, frameTime);
-            p->at.x += fixMul(p->speed.x, frameTime);
-            p->at.y += fixMul(p->speed.y, frameTime);
-            p->at.z += fixMul(p->speed.z, frameTime);
-            p->turn.x += fixMul(p->spin.x, frameTime);
-            p->turn.y += fixMul(p->spin.y, frameTime);
-            p->turn.z += fixMul(p->spin.z, frameTime);
-            bounceFlyingPart(p);
-            place.at.x = p->at.x;
-            place.at.y = p->at.y;
-            place.at.z = p->at.z;
-            place.pitch = p->turn.x;
-            place.bank = p->turn.y;
-            place.heading = p->turn.z;
-            addObjectToWorld(&place, partModels[p->model], 65536);
-            p->time -= frameTime;
-            if (p->time < 0)
-                p->time = 0;
+    part = parts;
+    for (i = 0; i < 32; i++, part++)
+        if (part->time) {
+            part->speed.y += fixMul(part->gravity, frameTime);
+            part->at.x += fixMul(part->speed.x, frameTime);
+            part->at.y += fixMul(part->speed.y, frameTime);
+            part->at.z += fixMul(part->speed.z, frameTime);
+            part->turn.x += fixMul(part->spin.x, frameTime);
+            part->turn.y += fixMul(part->spin.y, frameTime);
+            part->turn.z += fixMul(part->spin.z, frameTime);
+            bounceFlyingPart(part);
+            place.at.x = part->at.x;
+            place.at.y = part->at.y;
+            place.at.z = part->at.z;
+            place.pitch = part->turn.x;
+            place.bank = part->turn.y;
+            place.heading = part->turn.z;
+            addObjectToWorld(&place, partModels[part->model], 65536);
+            part->time -= frameTime;
+            if (part->time < 0)
+                part->time = 0;
         }
 }
 
@@ -2977,7 +2980,7 @@ void processFlyingPart(void)
 void newSmoke(VEC *at, int model)
 {
     int i, slot;
-    PUFF *p;
+    PUFF *puff;
 
     slot = -1;
     for (i = 0; i < 8; i++)
@@ -2986,17 +2989,17 @@ void newSmoke(VEC *at, int model)
             break;
         }
     if (slot != -1) {
-        p = &puffs[slot];
-        p->at.x = at->x;
-        p->at.y = at->y;
-        p->at.z = at->z;
-        p->model = model;
-        p->time = 0x8000;
+        puff = &puffs[slot];
+        puff->at.x = at->x;
+        puff->at.y = at->y;
+        puff->at.z = at->z;
+        puff->model = model;
+        puff->time = 0x8000;
     }
 }
 
 /* A puff of smoke */
-void drawSmokePuff(PUFF *p)
+void drawSmokePuff(PUFF *puff)
 {
     FACE face;
     GROUNDTEXTURE texture;
@@ -3005,18 +3008,18 @@ void drawSmokePuff(PUFF *p)
     struct { int kind, scale; } scale;
     int n;
 
-    n = (0x8000 - p->time) / 0x2000;
+    n = (0x8000 - puff->time) / 0x2000;
     if (n > 3) {
-        p->time = 0;
+        puff->time = 0;
         return;
     }
     texture.changed = 0;
     sprintf(texture.name, "puff%d.raw", n + 1);
     setTex(&texture);
     setTextureDetail(0xffff);
-    camera.at.x = p->at.x;
-    camera.at.y = p->at.y;
-    camera.at.z = p->at.z;
+    camera.at.x = puff->at.x;
+    camera.at.y = puff->at.y;
+    camera.at.z = puff->at.z;
     setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
@@ -3029,18 +3032,18 @@ void drawSmokePuff(PUFF *p)
     scale.scale = 256;
     resize(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -p->model / 256;
-    v.y = -p->model / 256;
+    v.x = -puff->model / 256;
+    v.y = -puff->model / 256;
     v.z = 0;
     worldToView(0, &v);
-    v.x = p->model / 256;
-    v.y = -p->model / 256;
+    v.x = puff->model / 256;
+    v.y = -puff->model / 256;
     worldToView(1, &v);
-    v.x = p->model / 256;
-    v.y = p->model / 256;
+    v.x = puff->model / 256;
+    v.y = puff->model / 256;
     worldToView(2, &v);
-    v.x = -p->model / 256;
-    v.y = p->model / 256;
+    v.x = -puff->model / 256;
+    v.y = puff->model / 256;
     worldToView(3, &v);
     face.count = 4;
     face.normalX = 0;
@@ -3057,34 +3060,34 @@ void drawSmokePuff(PUFF *p)
 
 void processSmoke(void)
 {
-    PUFF *p;
+    PUFF *puff;
     VEC at;
     int i;
 
-    for (i = 0, p = puffs; i < 8; i++, p++)
-        if (p->time) {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            addDrawing(drawSmokePuff, p, &at, p->model);
-            p->time -= frameTime;
-            if (p->time < 0)
-                p->time = 0;
+    for (i = 0, puff = puffs; i < 8; i++, puff++)
+        if (puff->time) {
+            at.x = puff->at.x;
+            at.y = puff->at.y;
+            at.z = puff->at.z;
+            addDrawing(drawSmokePuff, puff, &at, puff->model);
+            puff->time -= frameTime;
+            if (puff->time < 0)
+                puff->time = 0;
         }
 }
 
 void explodeSmall(VEC *at, int size)
 {
-    BODY p;
+    BODY body;
 
-    p.at.x = at->x;
-    p.at.y = at->y;
-    p.at.z = at->z;
-    newExplosion(&p.at, 60000, 1, 2);
+    body.at.x = at->x;
+    body.at.y = at->y;
+    body.at.z = at->z;
+    newExplosion(&body.at, 60000, 1, 2);
 }
 
 /* An explosion on the ground */
-void drawSpark(FLASH *p)
+void drawSpark(FLASH *flash)
 {
     FACE face;
     GROUNDTEXTURE texture;
@@ -3093,18 +3096,18 @@ void drawSpark(FLASH *p)
     struct { int kind, scale; } scale;
     int n;
 
-    n = (0x4000 - p->time) / 0x800;
+    n = (0x4000 - flash->time) / 0x800;
     if (n > 7) {
-        p->time = 0;
+        flash->time = 0;
         return;
     }
     texture.changed = 0;
     sprintf(texture.name, "splode%d.raw", n);
     setTex(&texture);
     setTextureDetail(0xffff);
-    camera.at.x = p->at.x;
-    camera.at.y = p->at.y;
-    camera.at.z = p->at.z;
+    camera.at.x = flash->at.x;
+    camera.at.y = flash->at.y;
+    camera.at.z = flash->at.z;
     setPlace(&camera);
     vertices[0].texture[0] = 0x40000;
     vertices[0].texture[1] = 0x40000;
@@ -3117,18 +3120,18 @@ void drawSpark(FLASH *p)
     scale.scale = 256;
     resize(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -p->model / 256;
-    v.y = -p->model / 256;
+    v.x = -flash->model / 256;
+    v.y = -flash->model / 256;
     v.z = 0;
     worldToView(0, &v);
-    v.x = p->model / 256;
-    v.y = -p->model / 256;
+    v.x = flash->model / 256;
+    v.y = -flash->model / 256;
     worldToView(1, &v);
-    v.x = p->model / 256;
-    v.y = p->model / 256;
+    v.x = flash->model / 256;
+    v.y = flash->model / 256;
     worldToView(2, &v);
-    v.x = -p->model / 256;
-    v.y = p->model / 256;
+    v.x = -flash->model / 256;
+    v.y = flash->model / 256;
     worldToView(3, &v);
     face.count = 4;
     face.normalX = 0;
@@ -3146,53 +3149,53 @@ void drawSpark(FLASH *p)
 void processSpark(void)
 {
     int i;
-    FLASH *p;
+    FLASH *flash;
     VEC at;
 
-    for (i = 0, p = flashes; i < 8; i++, p++)
-        if (p->time) {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            addDrawing(drawSpark, p, &at, p->model);
-            p->time -= frameTime;
-            if (p->time < 0)
-                p->time = 0;
+    for (i = 0, flash = flashes; i < 8; i++, flash++)
+        if (flash->time) {
+            at.x = flash->at.x;
+            at.y = flash->at.y;
+            at.z = flash->at.z;
+            addDrawing(drawSpark, flash, &at, flash->model);
+            flash->time -= frameTime;
+            if (flash->time < 0)
+                flash->time = 0;
         }
 }
 
 void bigExplosion(VEC *at, int size)
 {
-    BODY p;
+    BODY body;
     int i;
 
     for (i = 0; i < 10; i++) {
-        p.at.x = at->x + fixMul(size * 4, rand() - 16384);
-        p.at.y = at->y + fixMul(size * 4, rand() - 16384);
-        p.at.z = at->z + fixMul(size * 4, rand() - 16384);
-        newExplosion(&p.at, size * 2, 2, 0);
+        body.at.x = at->x + fixMul(size * 4, rand() - 16384);
+        body.at.y = at->y + fixMul(size * 4, rand() - 16384);
+        body.at.z = at->z + fixMul(size * 4, rand() - 16384);
+        newExplosion(&body.at, size * 2, 2, 0);
     }
-    p.at.x = at->x;
-    p.at.y = at->y;
-    p.at.z = at->z;
-    newExplosion(&p.at, size * 4, 2, 1);
+    body.at.x = at->x;
+    body.at.y = at->y;
+    body.at.z = at->z;
+    newExplosion(&body.at, size * 4, 2, 1);
 }
 
 void explodeMissile(VEC *at, int size, int count)
 {
-    BODY p;
+    BODY body;
     int i;
 
     for (i = 0; i < count; i++) {
-        p.at.x = at->x + fixMul(size * 4, rand() - 16384);
-        p.at.y = at->y + fixMul(size * 4, rand() - 16384);
-        p.at.z = at->z + fixMul(size * 4, rand() - 16384);
-        newExplosion(&p.at, size * 2, 2, 0);
+        body.at.x = at->x + fixMul(size * 4, rand() - 16384);
+        body.at.y = at->y + fixMul(size * 4, rand() - 16384);
+        body.at.z = at->z + fixMul(size * 4, rand() - 16384);
+        newExplosion(&body.at, size * 2, 2, 0);
     }
-    p.at.x = at->x;
-    p.at.y = at->y;
-    p.at.z = at->z;
-    newExplosion(&p.at, size * 4, 2, 1);
+    body.at.x = at->x;
+    body.at.y = at->y;
+    body.at.z = at->z;
+    newExplosion(&body.at, size * 4, 2, 1);
 }
 
 void stopAfterburner(void)
@@ -3223,12 +3226,12 @@ void describeLasers(void)
 {
     char s[80];
     int i;
-    SHOT *p;
+    SHOT *shot;
 
     for (i = 0; i < 256; i++) {
-        p = &shots[i];
-        if (p->speed && !p->owner) {
-            sprintf(s, "Laser %d : X=%x,  Y=%x,  Z=%x", i, p->at.x, p->at.y, p->at.z);
+        shot = &shots[i];
+        if (shot->speed && !shot->owner) {
+            sprintf(s, "Laser %d : X=%x,  Y=%x,  Z=%x", i, shot->at.x, shot->at.y, shot->at.z);
             drawText(s, 0, debugTextY);
             debugTextY += 7;
         }
@@ -3236,15 +3239,15 @@ void describeLasers(void)
 }
 
 /* Is a missile of somebody else after this player? */
-int findMissileAt(int player, int *n)
+int findMissileAt(int player, int *number)
 {
     int i, found = 0;
-    TRAIL *p;
+    TRAIL *missile;
 
     for (i = 0; i < 16; i++) {
-        p = &missiles[i];
-        if (p->speed && p->target == player && p->owner != player) {
-            *n = i;
+        missile = &missiles[i];
+        if (missile->speed && missile->target == player && missile->owner != player) {
+            *number = i;
             found = 1;
             break;
         }

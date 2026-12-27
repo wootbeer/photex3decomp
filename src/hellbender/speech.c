@@ -125,19 +125,19 @@ void loadPhrasePart(char *name)
         loadSpeech(name);
 }
 
-void sayNumber(int n)
+void sayNumber(int number)
 {
     int h, t, u;
 
-    h = n / 100;
-    t = n % 100 / 10;
-    u = n % 100 % 10;
+    h = number / 100;
+    t = number % 100 / 10;
+    u = number % 100 % 10;
     if (h) {
         loadSpeech(hundreds[h]);
         loadSpeech("hundred.wav");
     }
-    if (n < 20) {
-        switch (n) {
+    if (number < 20) {
+        switch (number) {
         case 0:
             loadSpeech("zero.wav");
             break;
@@ -283,25 +283,25 @@ void sayMinutes(int time)
 }
 
 /* Says a phrase and writes it into speechText */
-void sayParts(int n, int value)
+void sayParts(int phrase, int value)
 {
     int i;
     char s[60];
 
-    for (i = 0; i < phrases[n].count; i++) {
-        switch (phrases[n].parts[i] & 0xffff0000) {
+    for (i = 0; i < phrases[phrase].count; i++) {
+        switch (phrases[phrase].parts[i] & 0xffff0000) {
         case PART_PHRASE:
-            sayParts(phrases[n].parts[i] & 0xffff, 0);
+            sayParts(phrases[phrase].parts[i] & 0xffff, 0);
             break;
         case PART_FIRST:
-            loadPhrasePart(phrases[n].files[0]);
+            loadPhrasePart(phrases[phrase].files[0]);
             strcat(speechText, " ");
-            strcat(speechText, phrases[n].texts[0]);
+            strcat(speechText, phrases[phrase].texts[0]);
             break;
         case PART_SECOND:
-            loadPhrasePart(phrases[n].files[1]);
+            loadPhrasePart(phrases[phrase].files[1]);
             strcat(speechText, " ");
-            strcat(speechText, phrases[n].texts[1]);
+            strcat(speechText, phrases[phrase].texts[1]);
             break;
         case PART_NUMBER:
             sayNumber(value);
@@ -326,12 +326,12 @@ int speechPlaying(void)
 }
 
 /* Says a phrase if nobody is speaking, and shows it */
-void sayPhrase(int n, int value)
+void sayPhrase(int phrase, int value)
 {
     int i, length, time;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
-    if (n < 0 || n >= 300)
+    if (phrase < 0 || phrase >= 300)
         error("Bad phrase!");
     speechBusy = 0;
     if (findVoice(0, 32) >= 0)
@@ -341,7 +341,7 @@ void sayPhrase(int n, int value)
         speechLength = 0;
     }
     speechText[0] = 0;
-    sayParts(n, value);
+    sayParts(phrase, value);
     length = strlen(speechText);
     time = length / 20 + 4 << 16;
     if (speechText[0] == ' ')
@@ -351,24 +351,24 @@ void sayPhrase(int n, int value)
     if (!speechBusy) {
         i = findFreeVoice();
         if (i >= 0) {
-            v = &sfxVoices[i];
-            memset(v, 0, sizeof(SFXVOICE));
-            v->from.y = -1;
-            v->from.z = -1;
-            v->from.x = -1;
-            v->at = 0;
-            v->volume = 63;
-            v->size = speechLength;
-            v->volumes[0] = 63;
-            v->volumes[1] = 63;
-            v->rate = 11025;
-            v->volumes[2] = 63;
-            v->volumes[3] = 63;
-            v->playing = 0;
-            v->distance = 0x7fffffff;
-            v->lastDistance = 0x7fffffff;
-            v->used = speechData;
-            v->channel = 32;
+            voice = &sfxVoices[i];
+            memset(voice, 0, sizeof(SFXVOICE));
+            voice->from.y = -1;
+            voice->from.z = -1;
+            voice->from.x = -1;
+            voice->at = 0;
+            voice->volume = 63;
+            voice->size = speechLength;
+            voice->volumes[0] = 63;
+            voice->volumes[1] = 63;
+            voice->rate = 11025;
+            voice->volumes[2] = 63;
+            voice->volumes[3] = 63;
+            voice->playing = 0;
+            voice->distance = 0x7fffffff;
+            voice->lastDistance = 0x7fffffff;
+            voice->used = speechData;
+            voice->channel = 32;
         }
     }
 }

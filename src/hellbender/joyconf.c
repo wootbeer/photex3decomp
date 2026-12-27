@@ -2,11 +2,11 @@
 
 static int lastButtons;
 
-void centerText(char *s, int y)
+void centerText(char *text, int y)
 {
-    int x = (screenWidth - textWidth(s)) / 2;
+    int x = (screenWidth - textWidth(text)) / 2;
 
-    drawText(s, x, y);
+    drawText(text, x, y);
 }
 
 void showJoystickValues(void)

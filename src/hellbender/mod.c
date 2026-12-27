@@ -40,10 +40,10 @@
 #define REST(count) \
     if (soundFlag) { \
         for (n = mixedSounds; n < 32; n++) { \
-            v = &sfxVoices[n]; \
-            if (v->used) { \
-                v->at += v->step * count; \
-                SOUND_END(v) \
+            voice = &sfxVoices[n]; \
+            if (voice->used) { \
+                voice->at += voice->step * count; \
+                SOUND_END(voice) \
             } \
         } \
     }
@@ -129,7 +129,7 @@ VOICE voices[8];
 int songAt, songRow;
 
 /* The note a period stands for */
-void noteName(char *s, int period)
+void noteName(char *text, int period)
 {
     int i, found = -1;
 
@@ -139,10 +139,10 @@ void noteName(char *s, int period)
             break;
         }
     if (found == -1) {
-        sprintf(s, "...");
+        sprintf(text, "...");
         return;
     }
-    sprintf(s, "%s", noteNames[found]);
+    sprintf(text, "%s", noteNames[found]);
 }
 
 void killMod(void)
@@ -169,17 +169,17 @@ void killMod(void)
 }
 
 /* An instrument of a .MOD: its numbers have the high byte first and count words */
-void readModSample(FILE *f, SAMPLE *p)
+void readModSample(FILE *f, SAMPLE *sample)
 {
     unsigned char b[8];
 
-    fread(p->name, 22, 1, f);
+    fread(sample->name, 22, 1, f);
     fread(b, 8, 1, f);
-    p->length = ((b[0] << 8) + b[1]) * 2;
-    p->finetune = b[2] & 15;
-    p->volume = b[3];
-    p->loop = ((b[4] << 8) + b[5]) * 2;
-    p->loopLength = ((b[6] << 8) + b[7]) * 2;
+    sample->length = ((b[0] << 8) + b[1]) * 2;
+    sample->finetune = b[2] & 15;
+    sample->volume = b[3];
+    sample->loop = ((b[4] << 8) + b[5]) * 2;
+    sample->loopLength = ((b[6] << 8) + b[7]) * 2;
 }
 
 /* Reads a song, a .MOD with 4, 6 or 8 voices and 31 or 15 instruments */
@@ -318,9 +318,9 @@ int playModRow(void)
         printf("T%3d P%3d S%2d : ", songAt, modOrder[songAt], songRow);
     for (i = 0; i < modVoices; i++) {
         int command, note, effect, n, sample, period;
-        VOICE *v;
+        VOICE *voice;
 
-        v = &voices[i];
+        voice = &voices[i];
         note = songRow;
         note = ((int *)modPatterns[modOrder[songAt]])[i + note * modVoices];
         sample = (note & 0xf0) + (note >> 20 & 15);
@@ -337,62 +337,62 @@ int playModRow(void)
         command = effect >> 8 & 255;
         if (command == 3 || command == 5) {
             if (period && command == 3) {
-                v->control[TARGET] = tunePeriod(period, instruments[v->instrument - 1].finetune);
+                voice->control[TARGET] = tunePeriod(period, instruments[voice->instrument - 1].finetune);
                 period = 0;
             }
             if (effect & 255 && command == 3)
-                v->control[SLIDE] = effect & 255;
-            if (v->control[SLIDE]) {
-                if (v->rate < v->control[TARGET]) {
-                    v->rate += v->control[SLIDE];
-                    if (v->rate > v->control[TARGET]) {
-                        v->rate = v->control[TARGET];
-                        v->control[SLIDE] = 0;
+                voice->control[SLIDE] = effect & 255;
+            if (voice->control[SLIDE]) {
+                if (voice->rate < voice->control[TARGET]) {
+                    voice->rate += voice->control[SLIDE];
+                    if (voice->rate > voice->control[TARGET]) {
+                        voice->rate = voice->control[TARGET];
+                        voice->control[SLIDE] = 0;
                     }
                 }
-                if (v->rate > v->control[TARGET]) {
-                    v->rate -= v->control[SLIDE];
-                    if (v->rate < v->control[TARGET]) {
-                        v->rate = v->control[TARGET];
-                        v->control[SLIDE] = 0;
+                if (voice->rate > voice->control[TARGET]) {
+                    voice->rate -= voice->control[SLIDE];
+                    if (voice->rate < voice->control[TARGET]) {
+                        voice->rate = voice->control[TARGET];
+                        voice->control[SLIDE] = 0;
                     }
                 }
             }
         }
         if (!period && sample && command != 3 && command != 5)
-            period = v->rate;
+            period = voice->rate;
         if (!sample && period && command != 3 && command != 5)
-            sample = v->instrument;
+            sample = voice->instrument;
         if (sample)
-            v->instrument = sample;
+            voice->instrument = sample;
         if (sample && period && !modTick) {
             n = sample - 1;
-            v->used = modSamples[n];
-            v->volume = fixMul(musicVolume, instruments[n].volume);
-            v->at = 0;
-            v->rate = tunePeriod(period, instruments[n].finetune);
-            v->size = instruments[n].length;
-            v->control[LOOP_LENGTH] = instruments[n].loopLength;
-            v->loop = instruments[n].loop;
-            v->instrument = sample;
-            v->control[SLIDE] = 0;
+            voice->used = modSamples[n];
+            voice->volume = fixMul(musicVolume, instruments[n].volume);
+            voice->at = 0;
+            voice->rate = tunePeriod(period, instruments[n].finetune);
+            voice->size = instruments[n].length;
+            voice->control[LOOP_LENGTH] = instruments[n].loopLength;
+            voice->loop = instruments[n].loop;
+            voice->instrument = sample;
+            voice->control[SLIDE] = 0;
         }
         switch (effect >> 8 & 15) {
         case 1:
-            v->rate -= effect & 255;
+            voice->rate -= effect & 255;
             break;
         case 2:
-            v->rate += effect & 255;
+            voice->rate += effect & 255;
             break;
         case 5:
-            v->volume += (effect >> 4 & 15) - (effect & 15);
+            voice->volume += (effect >> 4 & 15) - (effect & 15);
             break;
         case 9:
             if (!modTick)
-                v->at = (effect & 255) << 16;
+                voice->at = (effect & 255) << 16;
             break;
         case 10:
-            v->volume += (effect >> 4 & 15) - (effect & 15);
+            voice->volume += (effect >> 4 & 15) - (effect & 15);
             break;
         case 11:
             if (modTick >= ticksPerRow - 1) {
@@ -402,7 +402,7 @@ int playModRow(void)
             }
             break;
         case 12:
-            v->volume = fixMul(musicVolume, effect & 255);
+            voice->volume = fixMul(musicVolume, effect & 255);
             break;
         case 13:
             songRow = 63;
@@ -423,32 +423,32 @@ int playModRow(void)
         switch (effect >> 4 & 255) {
         case 0xe1:
             if (!modTick)
-                v->rate -= effect & 15;
+                voice->rate -= effect & 15;
             break;
         case 0xe2:
             if (!modTick)
-                v->rate += effect & 15;
+                voice->rate += effect & 15;
             break;
         case 0xe5:
-            v->rate = tunePeriod(v->rate, effect & 15);
+            voice->rate = tunePeriod(voice->rate, effect & 15);
             break;
         case 0xea:
             if (!modTick)
-                v->volume += effect & 15;
+                voice->volume += effect & 15;
             break;
         case 0xeb:
             if (!modTick)
-                v->volume -= effect & 15;
+                voice->volume -= effect & 15;
             break;
         }
-        if (v->rate > 856)
-            v->rate = 856;
-        if (v->rate < 113)
-            v->rate = 113;
-        if (v->volume < 0)
-            v->volume = 0;
-        if (v->volume > 63)
-            v->volume = fixMul(musicVolume, 63);
+        if (voice->rate > 856)
+            voice->rate = 856;
+        if (voice->rate < 113)
+            voice->rate = 113;
+        if (voice->volume < 0)
+            voice->volume = 0;
+        if (voice->volume > 63)
+            voice->volume = fixMul(musicVolume, 63);
     }
     modTick++;
     if (ticksPerRow <= modTick) {
@@ -495,7 +495,7 @@ int compareDistances(SFXVOICE *a, SFXVOICE *b)
 /* How loud each sound is at each side, and the nearest first: only those are mixed */
 void placeSounds(void)
 {
-    SFXVOICE *v;
+    SFXVOICE *voice;
     int dx, sinP, cosP, sinB, cosB, sinH, cosH, a0, a1, a2, b0, b1, b2, c0, c1, c2, i, n, x, y, z, dy, dz, left, right, front, back, sum, speech;
 
     sinP = sine(lastCameraPitch);
@@ -605,12 +605,12 @@ void placeSounds(void)
     if (speech)                                     /* the others are less loud while somebody speaks */
         for (i = 0; i < 32; i++) {
             if (sfxVoices[i].channel != 32) {
-                v = &sfxVoices[i];
-                v->volume >>= 1;
-                v->volumes[0] >>= 1;
-                v->volumes[1] >>= 1;
-                v->volumes[2] >>= 1;
-                v->volumes[3] >>= 1;
+                voice = &sfxVoices[i];
+                voice->volume >>= 1;
+                voice->volumes[0] >>= 1;
+                voice->volumes[1] >>= 1;
+                voice->volumes[2] >>= 1;
+                voice->volumes[3] >>= 1;
             }
         }
     for (i = 0; i < 32; i++)
@@ -626,7 +626,7 @@ void placeSounds(void)
 int mixMono(unsigned char *to)
 {
     int i, j, song, sum, count, n;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
@@ -642,11 +642,11 @@ int mixMono(unsigned char *to)
         }
         if (soundFlag) {
             for (j = 0; j < mixedSounds; j++) {
-                v = &sfxVoices[j];
-                if (v->used) {
-                    sum += byteTimes(v->volume, (char)(((char *)v->used)[v->at >> 8] - 128));
-                    v->at += v->step;
-                    SOUND_END(v)
+                voice = &sfxVoices[j];
+                if (voice->used) {
+                    sum += byteTimes(voice->volume, (char)(((char *)voice->used)[voice->at >> 8] - 128));
+                    voice->at += voice->step;
+                    SOUND_END(voice)
                 }
             }
         }
@@ -662,7 +662,7 @@ int mixStereo(unsigned char *to)
 {
     int j, right, n, count, i, song, left, a, b;
     unsigned c;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
@@ -683,13 +683,13 @@ int mixStereo(unsigned char *to)
         }
         if (soundFlag) {
             for (j = 0; mixedSounds > j; j++) {
-                v = &sfxVoices[j];
-                if (v->used) {
-                    c = ((char *)v->used)[v->at >> 8] + 128 & 255;
-                    left += byteTimes(v->volumes[0], c);
-                    right += byteTimes(v->volumes[1], c);
-                    v->at += v->step;
-                    SOUND_END(v)
+                voice = &sfxVoices[j];
+                if (voice->used) {
+                    c = ((char *)voice->used)[voice->at >> 8] + 128 & 255;
+                    left += byteTimes(voice->volumes[0], c);
+                    right += byteTimes(voice->volumes[1], c);
+                    voice->at += voice->step;
+                    SOUND_END(voice)
                 }
             }
         }
@@ -708,7 +708,7 @@ int mixProLogic(unsigned char *to)
 {
     int count, n, i, j, song, left, right, a, b, behind;
     unsigned c;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
@@ -730,14 +730,14 @@ int mixProLogic(unsigned char *to)
         }
         if (soundFlag) {
             for (j = 0; j < mixedSounds; j++) {
-                v = &sfxVoices[j];
-                if (v->used) {
-                    c = ((char *)v->used)[v->at >> 8] + 128 & 255;
-                    left += byteTimes(v->volumes[0], c);
-                    right += byteTimes(v->volumes[1], c);
-                    behind += byteTimes(v->volumes[3], c);
-                    v->at += v->step;
-                    SOUND_END(v)
+                voice = &sfxVoices[j];
+                if (voice->used) {
+                    c = ((char *)voice->used)[voice->at >> 8] + 128 & 255;
+                    left += byteTimes(voice->volumes[0], c);
+                    right += byteTimes(voice->volumes[1], c);
+                    behind += byteTimes(voice->volumes[3], c);
+                    voice->at += voice->step;
+                    SOUND_END(voice)
                 }
             }
         }

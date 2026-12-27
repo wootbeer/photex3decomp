@@ -76,8 +76,8 @@ extern VERTEX vertices[];
 
 int sine(int angle);
 int cosine(int angle);
-int fixSqrt(int n);
-VEC viewPoint(VEC *p);
+int fixSqrt(int number);
+VEC viewPoint(VEC *point);
 
 /* Written with inline assembly, and they change ebx */
 #pragma aux clobbers "*" parm caller [] value [eax] modify [eax ebx ecx edx];

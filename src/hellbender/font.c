@@ -191,26 +191,26 @@ void freeFont(void)
 }
 
 /* Text with a new line at the right side, and where it says so */
-void drawTextWrapped(char *s, int left, int y, int right, int bottom)
+void drawTextWrapped(char *text, int left, int y, int right, int bottom)
 {
-    int i, x = left, n = strlen(s);
+    int i, x = left, n = strlen(text);
 
     for (i = 0; i < n; i++) {
-        if (s[i] == '\n') {
+        if (text[i] == '\n') {
             x = left;
             y += 7;
             if (y > bottom)
                 break;
         }
-        if (s[i] == '\\' && s[i + 1] == 'n') {
+        if (text[i] == '\\' && text[i + 1] == 'n') {
             i++;
             x = left;
             y += 7;
             if (y > bottom)
                 break;
         }
-        if (s[i] >= 32 && s[i] < 256) {
-            x += drawLetter(s[i], x, y);
+        if (text[i] >= 32 && text[i] < 256) {
+            x += drawLetter(text[i], x, y);
             if (x > right) {
                 x = left;
                 y += 7;
@@ -222,16 +222,16 @@ void drawTextWrapped(char *s, int left, int y, int right, int bottom)
 }
 
 /* Puts ends of lines where the text gets too wide */
-void breakText(char *s, int width, char *to)
+void breakText(char *text, int width, char *to)
 {
     char word[256], *p;
     int i, n, more = 1;
 
-    if (!*s) {
+    if (!*text) {
         *to = 0;
         return;
     }
-    strcpy(to, s);
+    strcpy(to, text);
     n = textWidth(to);
     if (n > width) {
         p = to;
@@ -257,25 +257,25 @@ void breakText(char *s, int width, char *to)
     }
 }
 
-void drawTextInside(char *s, int left, int y, int right, int bottom, int color)
+void drawTextInside(char *text, int left, int y, int right, int bottom, int color)
 {
-    int x = left, n = strlen(s), i;
+    int x = left, n = strlen(text), i;
 
     for (i = 0; i < n; i++) {
-        if (s[i] == '\n') {
+        if (text[i] == '\n') {
             x = left;
             y += 7;
             if (y > bottom)
                 break;
         }
-        if (s[i] == '\\' && s[i + 1] == 'n') {
+        if (text[i] == '\\' && text[i + 1] == 'n') {
             i++;
             x = left;
             y += 7;
             if (y > bottom)
                 break;
-        } else if (s[i] >= 32 && s[i] < 256) {
-            x += drawColoredLetter(s[i], x, y, color);
+        } else if (text[i] >= 32 && text[i] < 256) {
+            x += drawColoredLetter(text[i], x, y, color);
             if (x > right) {
                 x = left;
                 y += 7;
@@ -286,13 +286,13 @@ void drawTextInside(char *s, int left, int y, int right, int bottom, int color)
     }
 }
 
-void drawText(char *s, int x, int y)
+void drawText(char *text, int x, int y)
 {
-    drawTextWrapped(s, x, y, screenWidth, screenHeight);
+    drawTextWrapped(text, x, y, screenWidth, screenHeight);
 }
 
 /* The black edge of a big letter */
-void drawLetterEdge(int c, int x, int y)
+void drawLetterEdge(int letter, int x, int y)
 {
     unsigned char *b;
     int width;
@@ -302,11 +302,11 @@ void drawLetterEdge(int c, int x, int y)
 
     if (y >= 1 && y + 24 < screenHeight && x >= 1 && x + 23 < screenWidth) {
         color = lightTable[0];
-        if (c >= 32 && c < 128) {
+        if (letter >= 32 && letter < 128) {
             unsigned char *a;
 
-            width = bigWidths[c];
-            p = bigFontPictures[c];
+            width = bigWidths[letter];
+            p = bigFontPictures[letter];
             for (i = 0; i < 23; i++) {
                 a = rows[y + i] + x - 1;
                 b = rows[y + i + 1] + x - 1;
@@ -335,15 +335,15 @@ void drawLetterEdge(int c, int x, int y)
 }
 
 /* A character with its shadow, darker by a shift */
-int drawBigLetter(int c, int x, int y, int shift)
+int drawBigLetter(int letter, int x, int y, int shift)
 {
     unsigned char *p, *from, pixel;
     int i, j, width;
 
-    drawLetterEdge(c, x, y);
-    if (c >= 32 && c < 128) {
-        width = bigWidths[c];
-        from = bigFontPictures[c];
+    drawLetterEdge(letter, x, y);
+    if (letter >= 32 && letter < 128) {
+        width = bigWidths[letter];
+        from = bigFontPictures[letter];
         for (j = 0; j < 23; j++) {
             p = rows[y + j] + x;
             for (i = 0; i < width; i++) {
@@ -359,21 +359,21 @@ int drawBigLetter(int c, int x, int y, int shift)
     return 0;
 }
 
-void drawBigText(char *s, int x, int y, int c)
+void drawBigText(char *text, int x, int y, int shift)
 {
-    int i, n = strlen(s);
+    int i, n = strlen(text);
 
     for (i = 0; i < n; i++)
-        x += drawBigLetter(s[i], x, y, c);
+        x += drawBigLetter(text[i], x, y, shift);
 }
 
-int bigTextWidth(char *s)
+int bigTextWidth(char *text)
 {
     int n = 0;
     unsigned i;
 
-    for (i = 0; i < strlen(s); i++)
-        n += bigWidths[s[i]];
+    for (i = 0; i < strlen(text); i++)
+        n += bigWidths[text[i]];
     return n;
 }
 
@@ -436,7 +436,7 @@ void drawLine(int x1, int y1, int x2, int y2)
 }
 
 /* The colour of the palette nearest to this one */
-int nearestColor(int r, int g, int b, int from, int to)
+int nearestColor(int red, int green, int blue, int from, int to)
 {
     int i, min, best;
 
@@ -445,9 +445,9 @@ int nearestColor(int r, int g, int b, int from, int to)
     for (i = from; i <= to; i++) {
         int dr, dg, db, d;
 
-        dg = abs(g - currentPalette[i][1]);
-        db = abs(b - currentPalette[i][2]);
-        dr = abs(r - currentPalette[i][0]);
+        dg = abs(green - currentPalette[i][1]);
+        db = abs(blue - currentPalette[i][2]);
+        dr = abs(red - currentPalette[i][0]);
         d = dr * 29 + dg * 58 + db * 15;
         if (d < min) {
             min = d;
@@ -550,7 +550,7 @@ void loadPalette(char *name)
     fclose(f);
 }
 
-int drawLetter(int c, int x, int y)
+int drawLetter(int letter, int x, int y)
 {
     int i, j, width;
     unsigned char *p;
@@ -565,7 +565,7 @@ int drawLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    from = smallFont[c - 32];
+    from = smallFont[letter - 32];
     width = *from++;
     if (colorBits == 8) {
         for (j = 0; j < 7; j++) {
@@ -626,20 +626,20 @@ void setWindowSize(int left, int top, int right, int bottom)
     viewBottom = (centerY - scaleY) / 65536;
 }
 
-int textWidth(char *s)
+int textWidth(char *text)
 {
     int c, n = 0;
     unsigned i;
 
-    for (i = 0; i < strlen(s); i++) {
-        c = s[i];
+    for (i = 0; i < strlen(text); i++) {
+        c = text[i];
         if (c >= 32 && c < 256)
             n += smallFont[c - 32][0] + 1;
     }
     return n;
 }
 
-int drawBrightLetter(int c, int x, int y)
+int drawBrightLetter(int letter, int x, int y)
 {
     int tmp;
     int i, j, width;
@@ -655,7 +655,7 @@ int drawBrightLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    tmp = smallFont[c - 32];
+    tmp = smallFont[letter - 32];
     from = tmp;
     width = *from++;
     if (colorBits == 8) {
@@ -688,7 +688,7 @@ int drawBrightLetter(int c, int x, int y)
     return width + 1;
 }
 
-int drawColoredLetter(int c, int x, int y, int color)
+int drawColoredLetter(int letter, int x, int y, int color)
 {
     int i, j, width;
     unsigned char *p;
@@ -703,7 +703,7 @@ int drawColoredLetter(int c, int x, int y, int color)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    from = smallFont[c - 32];
+    from = smallFont[letter - 32];
     width = *from++;
     if (colorBits == 8) {
         for (j = 0; j < 7; j++) {
@@ -729,7 +729,7 @@ int drawColoredLetter(int c, int x, int y, int color)
     return width + 1;
 }
 
-int drawClearLetter(int c, int x, int y)
+int drawClearLetter(int letter, int x, int y)
 {
     int picture;
     int i, j, width;
@@ -745,7 +745,7 @@ int drawClearLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 7)
         return 0;
-    picture = smallFont[c - 32];
+    picture = smallFont[letter - 32];
     from = picture;
     width = *from++;
     if (colorBits == 8) {
@@ -772,33 +772,33 @@ int drawClearLetter(int c, int x, int y)
     return width + 1;
 }
 
-void drawBrightText(char *s, int x, int y)
+void drawBrightText(char *text, int x, int y)
 {
-    int i, n = strlen(s);
+    int i, n = strlen(text);
 
     for (i = 0; i < n; i++) {
-        if (s[i] >= 32 && s[i] < 256)
-            x += drawBrightLetter(s[i], x, y);
+        if (text[i] >= 32 && text[i] < 256)
+            x += drawBrightLetter(text[i], x, y);
     }
 }
 
-void drawColoredText(char *s, int x, int y, int color)
+void drawColoredText(char *text, int x, int y, int color)
 {
-    int i, n = strlen(s);
+    int i, n = strlen(text);
 
     for (i = 0; i < n; i++) {
-        if (s[i] >= 32 && s[i] < 256)
-            x += drawColoredLetter(s[i], x, y, color);
+        if (text[i] >= 32 && text[i] < 256)
+            x += drawColoredLetter(text[i], x, y, color);
     }
 }
 
-void drawClearText(char *s, int x, int y)
+void drawClearText(char *text, int x, int y)
 {
-    int i, n = strlen(s);
+    int i, n = strlen(text);
 
     for (i = 0; i < n; i++) {
-        if (s[i] >= 32 && s[i] < 256)
-            x += drawClearLetter(s[i], x, y);
+        if (text[i] >= 32 && text[i] < 256)
+            x += drawClearLetter(text[i], x, y);
     }
 }
 
@@ -937,12 +937,12 @@ void saveLightTable(char *name)
 }
 
 /* The size of the screen, and where its rows begin */
-int setScreenSize(int w, int h)
+int setScreenSize(int width, int height)
 {
     int y;
 
-    screenWidth = w;
-    screenHeight = h;
+    screenWidth = width;
+    screenHeight = height;
     for (y = 0; y < screenHeight; y++) {
         rows[y] = frameBuffer + y * frameInfo.head.width;
         depthLines[y] = depthBuffer + y * screenWidth;

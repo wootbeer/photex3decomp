@@ -13,7 +13,7 @@ typedef struct { int command, count, normalX, normalY, normalZ, distance, v[8]; 
 extern int direct3DActive, skyKind, noGround;
 
 int lengthOfVector(VEC *v);
-void projectCorner(int n), showLoadingText(char *s), addLightTextures(void), shadeGround(void);
+void projectCorner(int number), showLoadingText(char *s), addLightTextures(void), shadeGround(void);
 
 int cavernHoles, groundHoles, groundHolesSeen, groundTypeCount, fogStart, cavernHolesSeen, groundTextureCount, fogEnd;
 BOXSQUARE groundBoxes[128][128], cavernBoxes[128][128];
@@ -282,86 +282,86 @@ int groundBetween(VEC *from, VEC *to)
     return 0;
 }
 
-int isInShadow(VEC *p)
+int isInShadow(VEC *point)
 {
     int hit;
     VEC q;
 
-    q = *p;
+    q = *point;
     q.x -= fixMul(0x300000, lightX);
     q.y -= fixMul(0x300000, lightY);
     q.z -= fixMul(0x300000, lightZ);
-    hit = groundBetween(p, &q);
+    hit = groundBetween(point, &q);
     if (hit)
         return 1;
     return 0;
 }
 
 /* Triangles that reach far need the slow perspective */
-void drawSquareFace(BIGFACE *f)
+void drawSquareFace(BIGFACE *face)
 {
     int i, nearest, farthest, z;
 
     if (flatShadeFlag) {
-        flatFace((int *)f);
+        flatFace((int *)face);
         return;
     }
     if (!perspectiveFlag) {
-        drawFogTextureShadedFace((int *)f);
+        drawFogTextureShadedFace((int *)face);
         return;
     }
     if (perspectiveFlag == 2) {
-        drawFogShadedFace((int *)f);
+        drawFogShadedFace((int *)face);
         return;
     }
     nearest = 0x7fffffff;
     farthest = 0x80000000;
-    for (i = 0; i < f->count; i++) {
-        z = vertices[f->v[i]].z;
+    for (i = 0; i < face->count; i++) {
+        z = vertices[face->v[i]].z;
         if (z < nearest)
             nearest = z;
         if (z > farthest)
             farthest = z;
     }
     if (nearest < 0)
-        drawFogShadedFace((int *)f);
+        drawFogShadedFace((int *)face);
     else if ((double)nearest / farthest < 0.5)
-        drawFogShadedFace((int *)f);
+        drawFogShadedFace((int *)face);
     else
-        drawFogTextureShadedFace((int *)f);
+        drawFogTextureShadedFace((int *)face);
 }
 
-void drawBoxFace(BIGFACE *f)
+void drawBoxFace(BIGFACE *face)
 {
     int i, nearest, farthest, z;
 
     if (flatShadeFlag) {
-        flatFace((int *)f);
+        flatFace((int *)face);
         return;
     }
     if (!perspectiveFlag) {
-        drawFogTextureShadedFace((int *)f);
+        drawFogTextureShadedFace((int *)face);
         return;
     }
     if (perspectiveFlag == 2) {
-        drawFogShadedFace((int *)f);
+        drawFogShadedFace((int *)face);
         return;
     }
     nearest = 0x7fffffff;
     farthest = 0x80000000;
-    for (i = 0; i < f->count; i++) {
-        z = vertices[f->v[i]].z;
+    for (i = 0; i < face->count; i++) {
+        z = vertices[face->v[i]].z;
         if (z < nearest)
             nearest = z;
         if (z > farthest)
             farthest = z;
     }
     if (nearest < 0)
-        drawFogShadedFace((int *)f);
+        drawFogShadedFace((int *)face);
     else if ((double)nearest / farthest < 0.5)
-        drawFogShadedFace((int *)f);
+        drawFogShadedFace((int *)face);
     else
-        drawFogTextureShadedFace((int *)f);
+        drawFogTextureShadedFace((int *)face);
 }
 
 void swapTwo(int *a, int *b)
@@ -525,18 +525,18 @@ void cutEdge(int heightA, int heightB, int height, int a, int b, int to)
 }
 
 /* What of a face is below the clouds */
-void clipBelowSky(BIGFACE *f, int *heights, int sky)
+void clipBelowSky(BIGFACE *face, int *heights, int sky)
 {
     int j, i, kind, a, b, n;
 
     n = 0;
     sky = skyHeight / 256;
-    for (i = 0; i < f->count; i++) {
+    for (i = 0; i < face->count; i++) {
         j = i + 1;
-        if (f->count == j)
+        if (face->count == j)
             j = 0;
-        a = f->v[i];
-        b = f->v[j];
+        a = face->v[i];
+        b = face->v[j];
         kind = 0;
         if (heights[a] > sky)
             kind = 1;
@@ -561,23 +561,23 @@ void clipBelowSky(BIGFACE *f, int *heights, int sky)
     }
     if (n > 8)
         error("Sky clip overflow!");
-    f->count = n;
+    face->count = n;
     for (i = 0; i < n; i++)
-        f->v[i] = i + 16;
+        face->v[i] = i + 16;
 }
 
 /* What of a face is above the clouds */
-void clipAboveSky(BIGFACE *f, int *heights, int sky)
+void clipAboveSky(BIGFACE *face, int *heights, int sky)
 {
     int i, j, n, a, b, kind;
 
     n = 0;
-    for (i = 0; i < f->count; i++) {
+    for (i = 0; i < face->count; i++) {
         j = i + 1;
-        if (f->count == j)
+        if (face->count == j)
             j = 0;
-        a = f->v[i];
-        b = f->v[j];
+        a = face->v[i];
+        b = face->v[j];
         kind = 0;
         if (heights[a] < sky)
             kind = 1;
@@ -602,30 +602,30 @@ void clipAboveSky(BIGFACE *f, int *heights, int sky)
     }
     if (n > 8)
         error("Sky clip overflow!");
-    f->count = n;
+    face->count = n;
     for (i = 0; i < n; i++)
-        f->v[i] = i + 16;
+        face->v[i] = i + 16;
 }
 
-void clipAtSky(BIGFACE *f, int *heights)
+void clipAtSky(BIGFACE *face, int *heights)
 {
     int sky;
 
     if (eyeY >= 0) {
         sky = skyHeight / 256;
         if (skyHeight < eyeY)
-            clipAboveSky(f, heights, sky);
+            clipAboveSky(face, heights, sky);
         else
-            clipBelowSky(f, heights, sky);
+            clipBelowSky(face, heights, sky);
     }
 }
 
 /* How much of a corner disappears in the fog */
-int fogOfVertex(int n)
+int fogOfVertex(int number)
 {
     int z;
 
-    z = vertices[n].z >> viewShift;
+    z = vertices[number].z >> viewShift;
     if (z < fogEnd)
         return 0;
     z -= fogEnd;
@@ -811,15 +811,15 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 }
 
 /* The texture of a side of a box, on its four corners */
-void setBoxTexture(BIGFACE *f, int texture)
+void setBoxTexture(BIGFACE *face, int texture)
 {
     int d, a, b, c;
 
     setTex((int *)&groundTextures[texture & 0xfff]);
-    a = f->v[0];
-    b = f->v[1];
-    c = f->v[2];
-    d = f->v[3];
+    a = face->v[0];
+    b = face->v[1];
+    c = face->v[2];
+    d = face->v[3];
     if (textureSize == 256) {
         vertices[b].texture[0] = 0xffc000;
         vertices[b].texture[1] = 0xffc000;
@@ -877,16 +877,16 @@ void shadeBoxCorner(int x, int y, int z, int corner)
 }
 
 /* A side of a box at the clouds: how high the two ends of its lower and its upper edge are */
-void clipBoxAtSky(BIGFACE *f, int *low, int *high)
+void clipBoxAtSky(BIGFACE *face, int *low, int *high)
 {
     int heights[16];
 
     if (eyeY >= 0) {
-        heights[f->v[0]] = low[0];
-        heights[f->v[1]] = low[1];
-        heights[f->v[2]] = high[1];
-        heights[f->v[3]] = high[0];
-        clipAtSky(f, heights);
+        heights[face->v[0]] = low[0];
+        heights[face->v[1]] = low[1];
+        heights[face->v[2]] = high[1];
+        heights[face->v[3]] = high[0];
+        clipAtSky(face, heights);
     }
 }
 
@@ -1572,21 +1572,21 @@ void drawCavernBox(int x, int z, int cameraX, int cameraZ)
 void placeObjects(int x, int z)
 {
     int a, i, x1, z1, x2, z2, b;
-    OBJECT *o;
+    OBJECT *object;
 
     sortObjects();
     for (i = 0; i < objectCount; i++) {
-        o = &objects[i];
-        x1 = computeGridX(o->at.x + o->low.x);
-        z1 = computeGridZ(o->at.z + o->low.z);
-        x2 = computeGridX(o->at.x + o->high.x);
-        z2 = computeGridZ(o->at.z + o->high.z);
+        object = &objects[i];
+        x1 = computeGridX(object->at.x + object->low.x);
+        z1 = computeGridZ(object->at.z + object->low.z);
+        x2 = computeGridX(object->at.x + object->high.x);
+        z2 = computeGridZ(object->at.z + object->high.z);
         if (x1 > x && x > x2 || x < x2 && x1 < x || !x)
             objectSquares[i].x = x;
         else {
             a = abs(x1 - x);
             b = abs(x2 - x);
-            if (o->at.y + o->low.y < eyeY) {
+            if (object->at.y + object->low.y < eyeY) {
                 if (a < b)
                     objectSquares[i].x = x1;
                 else
@@ -1601,7 +1601,7 @@ void placeObjects(int x, int z)
         else {
             a = abs(z1 - z);
             b = abs(z2 - z);
-            if (o->at.y + o->low.y < eyeY) {
+            if (object->at.y + object->low.y < eyeY) {
                 if (a < b)
                     objectSquares[i].z = z1;
                 else
@@ -2365,9 +2365,9 @@ int heightBelow(unsigned z, unsigned x, int y)
     return h;
 }
 
-int heightBelowPoint(VEC *p)
+int heightBelowPoint(VEC *point)
 {
-    return heightBelow(p->z, p->x, p->y);
+    return heightBelow(point->z, point->x, point->y);
 }
 
 /* How high the thing above a point is; worldTop: the sky. */
@@ -2395,9 +2395,9 @@ int y;
     return h;
 }
 
-int heightAbovePoint(VEC *p)
+int heightAbovePoint(VEC *point)
 {
-    return ceilingHeight(p->z, p->x, p->y);
+    return ceilingHeight(point->z, point->x, point->y);
 }
 
 /* How far one square's number is from another's: seven bits with their sign. Nothing calls these two; areNextSquares counts
@@ -2568,13 +2568,13 @@ void writeGroundTypes(void)
 }
 
 /* The kind of the texture below a point */
-int groundTypeBelow(VEC *p)
+int groundTypeBelow(VEC *point)
 {
     int layer, x0, z0, n;
 
-    layer = layerBelow(p->z, p->x, p->y);
-    z0 = (p->z & 0x3f80000) >> 19;
-    x0 = (p->x & 0x3f80000) >> 19;
+    layer = layerBelow(point->z, point->x, point->y);
+    z0 = (point->z & 0x3f80000) >> 19;
+    x0 = (point->x & 0x3f80000) >> 19;
     switch (layer) {
     case 0:
         n = groundSquares[z0][x0].texture;

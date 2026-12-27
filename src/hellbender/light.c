@@ -35,13 +35,13 @@ void freeLight(void)
 {
 }
 
-void setAmbientLight(int n)
+void setAmbientLight(int light)
 {
-    if (n < 0)
-        n = 0;
-    if (n > 65535)
-        n = 65535;
-    ambient = n;
+    if (light < 0)
+        light = 0;
+    if (light > 65535)
+        light = 65535;
+    ambient = light;
 }
 
 int getAmbientLight(void)
@@ -88,14 +88,14 @@ void countLight(void)
         error("Too many lights1!");
 }
 
-void setRoundLight(LIGHT *l, VEC *at, int size, int brightness)
+void setRoundLight(LIGHT *light, VEC *at, int size, int brightness)
 {
-    l->at.x = at->x;
-    l->at.y = at->y;
-    l->at.z = at->z;
-    l->size = fixMul(size, 0x80000);
-    l->brightness = brightness;
-    l->kind = 1;
+    light->at.x = at->x;
+    light->at.y = at->y;
+    light->at.z = at->z;
+    light->size = fixMul(size, 0x80000);
+    light->brightness = brightness;
+    light->kind = 1;
 }
 
 /* Until the picture is drawn */
@@ -105,14 +105,14 @@ void addLight(VEC *at, int size, int brightness)
     countLight();
 }
 
-void setEvenLight(LIGHT *l, VEC *at, int size, int brightness)
+void setEvenLight(LIGHT *light, VEC *at, int size, int brightness)
 {
-    l->at.x = at->x;
-    l->at.y = at->y;
-    l->at.z = at->z;
-    l->size = fixMul(size, 0x80000);
-    l->brightness = brightness;
-    l->kind = 4;
+    light->at.x = at->x;
+    light->at.y = at->y;
+    light->at.z = at->z;
+    light->size = fixMul(size, 0x80000);
+    light->brightness = brightness;
+    light->kind = 4;
 }
 
 void addEvenLight(VEC *at, int size, int brightness)
@@ -121,17 +121,17 @@ void addEvenLight(VEC *at, int size, int brightness)
     countLight();
 }
 
-void setSpotLight(LIGHT *l, VEC *at, int size, int brightness, VEC *way)
+void setSpotLight(LIGHT *light, VEC *at, int size, int brightness, VEC *way)
 {
-    l->at.x = at->x;
-    l->at.y = at->y;
-    l->at.z = at->z;
-    l->size = fixMul(size, 0x80000);
-    l->brightness = brightness;
-    l->kind = 2;
-    l->angle = 0x2000;
-    l->cosAngle = cosine(0x2000);
-    l->way = *way;
+    light->at.x = at->x;
+    light->at.y = at->y;
+    light->at.z = at->z;
+    light->size = fixMul(size, 0x80000);
+    light->brightness = brightness;
+    light->kind = 2;
+    light->angle = 0x2000;
+    light->cosAngle = cosine(0x2000);
+    light->way = *way;
 }
 
 void addSpotLight(VEC *at, int size, int brightness, VEC *way)
@@ -142,13 +142,13 @@ void addSpotLight(VEC *at, int size, int brightness, VEC *way)
 }
 
 /* Lights from all sides of a box. Nothing calls it */
-void addBoxLights(BOXSQUARE *b, int x, int z)
+void addBoxLights(BOXSQUARE *box, int x, int z)
 {
     int type, i;
     VEC at, way;
 
     for (i = 0; i < 6; i++)
-        if (isLampTexture[b->textures[i]]) {
+        if (isLampTexture[box->textures[i]]) {
             way.z = 0;
             way.y = 0;
             way.x = 0;
@@ -157,40 +157,40 @@ void addBoxLights(BOXSQUARE *b, int x, int z)
                 at.x = (x << 19) + 0x40000;
                 at.z = z << 19;
                 way.z = -65535;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                at.y = box->bottom + (box->top - box->bottom) / 2 << 8;
                 break;
             case 1:
                 at.x = (x << 19) + 0x40000;
                 at.z = (z + 1 & 127) << 19;
                 way.z = 65535;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                at.y = box->bottom + (box->top - box->bottom) / 2 << 8;
                 break;
             case 2:
                 at.x = (x + 1 & 127) << 19;
                 at.z = (z << 19) + 0x40000;
                 way.x = 65535;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                at.y = box->bottom + (box->top - box->bottom) / 2 << 8;
                 break;
             case 3:
                 at.x = x << 19;
                 at.z = (z << 19) + 0x40000;
                 way.x = -65535;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
+                at.y = box->bottom + (box->top - box->bottom) / 2 << 8;
                 break;
             case 4:
                 at.x = (x << 19) + 0x40000;
                 at.z = (z << 19) + 0x40000;
                 way.y = 65535;
-                at.y = b->top << 8;
+                at.y = box->top << 8;
                 break;
             case 5:
                 at.x = (x << 19) + 0x40000;
                 at.z = (z << 19) + 0x40000;
-                at.y = b->bottom << 8;
+                at.y = box->bottom << 8;
                 way.y = -65535;
                 break;
             }
-            type = lampOfTexture[b->textures[i]];
+            type = lampOfTexture[box->textures[i]];
             addSpotLight(&at, groundLights[type].size, groundLights[type].brightness, &way);
         }
 }
@@ -200,37 +200,37 @@ void addDynamicLights(void)
 {
     int i, eyeSquareX, eyeSquareZ, dx, dz, n, x, z;
     unsigned short *p;
-    LAMP *l;
+    LAMP *lamp;
 
     eyeSquareX = computeGridX(eyeX);
     eyeSquareZ = computeGridZ(eyeZ);
     for (i = 0; i < lampCount; i++) {
-        l = &lamps[i];
-        x = l->x;
-        z = l->z;
+        lamp = &lamps[i];
+        x = lamp->x;
+        z = lamp->z;
         dx = eyeSquareX - x & 127;
         dz = eyeSquareZ - z & 127;
         if ((dx <= 10 || dx >= 118) && (dz <= 10 || dz >= 118))
-            switch (l->state) {
+            switch (lamp->state) {
             case 1:
-                lights[lightCount] = l->light;
+                lights[lightCount] = lamp->light;
                 countLight();
                 break;
             case 2:
-                l->time += frameTime;
-                switch (l->isOn) {
+                lamp->time += frameTime;
+                switch (lamp->isOn) {
                 case 0:
-                    if (groundLights[l->type].offTime < l->time) {
-                        l->time = 0;
-                        l->isOn = 1;
-                        n = groundLights[l->type].onTexture & 0xfff;
-                        switch (l->layer) {
+                    if (groundLights[lamp->type].offTime < lamp->time) {
+                        lamp->time = 0;
+                        lamp->isOn = 1;
+                        n = groundLights[lamp->type].onTexture & 0xfff;
+                        switch (lamp->layer) {
                         case 0:
                             p = &groundSquares[z][x].texture;
                             *p = (*p & 0xf000) + n;
                             break;
                         case 1:
-                            p = &groundBoxes[z][x].textures[l->side];
+                            p = &groundBoxes[z][x].textures[lamp->side];
                             *p = (*p & 0xf000) + n;
                             break;
                         case 2:
@@ -242,27 +242,27 @@ void addDynamicLights(void)
                             *p = (*p & 0xf000) + n;
                             break;
                         case 4:
-                            p = &cavernBoxes[z][x].textures[l->side];
+                            p = &cavernBoxes[z][x].textures[lamp->side];
                             *p = (*p & 0xf000) + n;
                             break;
                         }
                     }
                     break;
                 case 1:
-                    if (groundLights[l->type].onTime < l->time) {
-                        l->time = 0;
-                        l->isOn = 0;
-                        n = groundLights[l->type].offTexture;
+                    if (groundLights[lamp->type].onTime < lamp->time) {
+                        lamp->time = 0;
+                        lamp->isOn = 0;
+                        n = groundLights[lamp->type].offTexture;
                         if (n < 0)
-                            n = groundLights[l->type].onTexture;
+                            n = groundLights[lamp->type].onTexture;
                         n &= 0xfff;
-                        switch (l->layer) {
+                        switch (lamp->layer) {
                         case 0:
                             p = &groundSquares[z][x].texture;
                             *p = (*p & 0xf000) + n;
                             break;
                         case 1:
-                            p = &groundBoxes[z][x].textures[l->side];
+                            p = &groundBoxes[z][x].textures[lamp->side];
                             *p = (*p & 0xf000) + n;
                             break;
                         case 2:
@@ -274,15 +274,15 @@ void addDynamicLights(void)
                             *p = (*p & 0xf000) + n;
                             break;
                         case 4:
-                            p = &cavernBoxes[z][x].textures[l->side];
+                            p = &cavernBoxes[z][x].textures[lamp->side];
                             *p = (*p & 0xf000) + n;
                             break;
                         }
                     }
                     break;
                 }
-                if (l->isOn == 1) {
-                    lights[lightCount] = l->light;
+                if (lamp->isOn == 1) {
+                    lights[lightCount] = lamp->light;
                     countLight();
                 }
                 break;
@@ -310,43 +310,43 @@ int lightIsHidden(VEC *from, VEC *to)
     return groundBetween(&a, &b);
 }
 
-/* How much a light gives at a place, d away from it */
-int lightFrom(VEC *at, VEC *d, LIGHT *l)
+/* How much a light gives at a place, "way" from it */
+int lightFrom(VEC *at, VEC *way, LIGHT *light)
 {
     int z, r, n, dot, x;
 
     x = computeGridX(at->x);
     z = computeGridZ(at->z);
-    r = lengthOfVector(d);
-    switch (l->kind) {
+    r = lengthOfVector(way);
+    switch (light->kind) {
     case 1:
-        n = mulDiv(l->brightness, l->size - r, l->size);
+        n = mulDiv(light->brightness, light->size - r, light->size);
         break;
     case 2:
-        dot = fixMul(l->way.x, d->x) + fixMul(l->way.y, d->y) + fixMul(l->way.z, d->z);
-        if (fixMul(r, l->cosAngle) < dot)
-            n = l->brightness;
+        dot = fixMul(light->way.x, way->x) + fixMul(light->way.y, way->y) + fixMul(light->way.z, way->z);
+        if (fixMul(r, light->cosAngle) < dot)
+            n = light->brightness;
         else
             n = 0;
         break;
     case 4:
-        n = l->brightness;
+        n = light->brightness;
         break;
     }
     return n;
 }
 
 /* Puts a light into the squares that it reaches, ten in each */
-void putLight(LIGHT *l, int x, int z, int r)
+void putLight(LIGHT *light, int x, int z, int radius)
 {
     int i, j, k;
 
-    for (i = x - r; i <= x + r; i++)
-        for (j = z - r; j <= z + r; j++)
+    for (i = x - radius; i <= x + radius; i++)
+        for (j = z - radius; j <= z + radius; j++)
             if (i >= 0 && j >= 0 && i <= 20 && j <= 20)
                 for (k = 0; k < 10; k++)
                     if (!lightGrid[j][i][k]) {
-                        lightGrid[j][i][k] = l;
+                        lightGrid[j][i][k] = light;
                         break;
                     }
 }
@@ -354,7 +354,7 @@ void putLight(LIGHT *l, int x, int z, int r)
 void sortLights(void)
 {
     int z, x, i;
-    LIGHT *l;
+    LIGHT *light;
 
     x = computeGridX(eyeX);
     z = computeGridZ(eyeZ);
@@ -362,10 +362,10 @@ void sortLights(void)
     lightGridZ = z - 10 & 127;
     memset(lightGrid, 0, sizeof(lightGrid));
     for (i = 0; i < lightCount; i++) {
-        l = &lights[i];
-        x = computeGridX(l->at.x) - lightGridX & 127;
-        z = computeGridZ(l->at.z) - lightGridZ & 127;
-        putLight(l, x, z, l->size / 0x80000);
+        light = &lights[i];
+        x = computeGridX(light->at.x) - lightGridX & 127;
+        z = computeGridZ(light->at.z) - lightGridZ & 127;
+        putLight(light, x, z, light->size / 0x80000);
     }
 }
 
@@ -424,83 +424,83 @@ void addGroundLight(int z, int x, int layer, int side, VEC *at, VEC *way, int te
 {
     int type;
     LIGHT light;
-    LAMP *l;
+    LAMP *lamp;
 
     texture &= 0xfff;
     type = lampOfTexture[texture];
     if ((char)groundLights[type].flags & 2) {
-        l = &lamps[lampCount];
+        lamp = &lamps[lampCount];
         setSpotLight(&light, at, groundLights[type].size, groundLights[type].brightness, way);
-        l->light = light;
+        lamp->light = light;
         if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
-            l->state = 2;
-            l->isOn = groundLights[type].startsOn;
+            lamp->state = 2;
+            lamp->isOn = groundLights[type].startsOn;
         } else {
             if (lampTexture(texture) != 2)
-                l->state = 1;
+                lamp->state = 1;
             else
-                l->state = 0;
-            l->isOn = 0;
+                lamp->state = 0;
+            lamp->isOn = 0;
         }
-        l->z = z;
-        l->x = x;
-        l->layer = layer;
-        l->side = side;
-        l->type = type;
-        l->time = 0;
-        l->strength = groundLights[type].strength;
+        lamp->z = z;
+        lamp->x = x;
+        lamp->layer = layer;
+        lamp->side = side;
+        lamp->type = type;
+        lamp->time = 0;
+        lamp->strength = groundLights[type].strength;
         countLamp();
     }
     if ((char)groundLights[type].flags & 4) {
-        l = &lamps[lampCount];
+        lamp = &lamps[lampCount];
         setEvenLight(&light, at, 0x10000, groundLights[type].brightness);
-        l->light = light;
+        lamp->light = light;
         if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
-            l->state = 2;
-            l->isOn = groundLights[type].startsOn;
+            lamp->state = 2;
+            lamp->isOn = groundLights[type].startsOn;
         } else {
             if (lampTexture(texture) != 2)
-                l->state = 1;
+                lamp->state = 1;
             else
-                l->state = 0;
-            l->isOn = 0;
+                lamp->state = 0;
+            lamp->isOn = 0;
         }
-        l->z = z;
-        l->x = x;
-        l->layer = layer;
-        l->side = side;
-        l->type = type;
-        l->time = 0;
-        l->strength = groundLights[type].strength;
+        lamp->z = z;
+        lamp->x = x;
+        lamp->layer = layer;
+        lamp->side = side;
+        lamp->type = type;
+        lamp->time = 0;
+        lamp->strength = groundLights[type].strength;
         countLamp();
     }
     if ((char)groundLights[type].flags & 1) {
-        l = &lamps[lampCount];
+        lamp = &lamps[lampCount];
         setRoundLight(&light, at, groundLights[type].size, groundLights[type].brightness);
-        l->light = light;
+        lamp->light = light;
         if ((groundLights[type].onTime || groundLights[type].offTime) && groundLights[type].blinkStrength >= groundLights[type].strength) {
-            l->state = 2;
-            l->isOn = groundLights[type].startsOn;
+            lamp->state = 2;
+            lamp->isOn = groundLights[type].startsOn;
         } else {
             if (lampTexture(texture) != 2)
-                l->state = 1;
+                lamp->state = 1;
             else
-                l->state = 0;
-            l->isOn = 0;
+                lamp->state = 0;
+            lamp->isOn = 0;
         }
-        l->z = z;
-        l->x = x;
-        l->layer = layer;
-        l->side = side;
-        l->type = type;
-        l->time = 0;
-        l->strength = groundLights[type].strength;
+        lamp->z = z;
+        lamp->x = x;
+        lamp->layer = layer;
+        lamp->side = side;
+        lamp->type = type;
+        lamp->time = 0;
+        lamp->strength = groundLights[type].strength;
         countLamp();
     }
 }
 
 /* The middle of a side of a box, and where it looks */
-void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
+void boxSide(BOXSQUARE *box, int z, int x, int side, VEC *at, VEC *way)
 {
     way->x = 0;
     way->z = 0;
@@ -509,37 +509,37 @@ void boxSide(BOXSQUARE *b, int z, int x, int side, VEC *at, VEC *way)
     case 0:
         at->x = (x << 19) + 0x40000;
         at->z = z << 19;
-        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        at->y = (box->top - box->bottom) / 2 + box->bottom << 8;
         way->z = -65535;
         break;
     case 1:
         at->x = (x << 19) + 0x40000;
         at->z = (z + 1 & 127) << 19;
-        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        at->y = (box->top - box->bottom) / 2 + box->bottom << 8;
         way->z = 65535;
         break;
     case 2:
         at->x = (x + 1 & 127) << 19;
         at->z = (z << 19) + 0x40000;
-        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        at->y = (box->top - box->bottom) / 2 + box->bottom << 8;
         way->x = 65535;
         break;
     case 3:
         at->x = x << 19;
         at->z = (z << 19) + 0x40000;
-        at->y = (b->top - b->bottom) / 2 + b->bottom << 8;
+        at->y = (box->top - box->bottom) / 2 + box->bottom << 8;
         way->x = -65535;
         break;
     case 4:
         at->x = (x << 19) + 0x40000;
         at->z = (z << 19) + 0x40000;
-        at->y = b->top << 8;
+        at->y = box->top << 8;
         way->y = 65535;
         break;
     case 5:
         at->x = (x << 19) + 0x40000;
         at->z = (z << 19) + 0x40000;
-        at->y = b->bottom << 8;
+        at->y = box->bottom << 8;
         way->y = -65535;
         break;
     }
@@ -565,7 +565,7 @@ void placeGroundLights(void)
 {
     VEC way, at;
     int z, side, x;
-    BOXSQUARE *b;
+    BOXSQUARE *box;
 
     lampCount = 0;
     for (z = 0; z < 128; z++)
@@ -593,15 +593,15 @@ void placeGroundLights(void)
             }
 
             for (side = 0; side < 6; side++) {
-                b = &groundBoxes[z][x];
-                if (lampTexture(b->textures[side])) {
-                    boxSide(b, z, x, side, &at, &way);
-                    addGroundLight(z, x, 1, side, &at, &way, b->textures[side]);
+                box = &groundBoxes[z][x];
+                if (lampTexture(box->textures[side])) {
+                    boxSide(box, z, x, side, &at, &way);
+                    addGroundLight(z, x, 1, side, &at, &way, box->textures[side]);
                 }
-                b = &cavernBoxes[z][x];
-                if (lampTexture(b->textures[side])) {
-                    boxSide(b, z, x, side, &at, &way);
-                    addGroundLight(z, x, 4, side, &at, &way, b->textures[side]);
+                box = &cavernBoxes[z][x];
+                if (lampTexture(box->textures[side])) {
+                    boxSide(box, z, x, side, &at, &way);
+                    addGroundLight(z, x, 4, side, &at, &way, box->textures[side]);
                 }
             }
         }
@@ -794,19 +794,19 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
         if (groundLights[i].onTexture == texture || texture == groundLights[i].offTexture) {
             if (strlen(groundLights[i].brokenName))
                 for (j = 0; j < lampCount; j++) {
-                    LAMP *l = &lamps[j];
+                    LAMP *lamp = &lamps[j];
 
-                    if (l->z == squareZ && l->x == squareX && l->layer == layer && l->state != 3) {
-                        l->strength--;
-                        if (l->strength <= 0) {
-                            l->state = 3;
+                    if (lamp->z == squareZ && lamp->x == squareX && lamp->layer == layer && lamp->state != 3) {
+                        lamp->strength--;
+                        if (lamp->strength <= 0) {
+                            lamp->state = 3;
                             broke = 1;
                             to = groundLights[i].brokenTexture;
                             if (to < 0)
                                 to = groundLights[i].onTexture;
-                        } else if (groundLights[l->type].blinkStrength >= l->strength) {
-                            l->state = 2;
-                            l->time = 0;
+                        } else if (groundLights[lamp->type].blinkStrength >= lamp->strength) {
+                            lamp->state = 2;
+                            lamp->time = 0;
                         }
                     }
                 }

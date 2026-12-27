@@ -67,130 +67,130 @@ void addEdge(VERTEX *a, VERTEX *b)
     }
 }
 
-EDGE *findEdge(int n, EDGE *not)
+EDGE *findEdge(int line, EDGE *not)
 {
     int i;
-    EDGE *p = edges;
+    EDGE *edge = edges;
 
     for (i = 0; i < edgeCount; i++) {
-        if (n == p->top && p != not)
-            return p;
-        p++;
+        if (line == edge->top && edge != not)
+            return edge;
+        edge++;
     }
     return 0;
 }
 
 /* For the depth buffer: 1 / z */
-void computeZbuffer(VERTEX *v, int n)
+void computeZbuffer(VERTEX *vertex, int count)
 {
     int i, z;
 
-    for (i = 0; i < n; i++) {
-        z = v[i].z >> 8;
+    for (i = 0; i < count; i++) {
+        z = vertex[i].z >> 8;
         if (z)
-            v[i].z = 0x7fffff / z + depthBias;
+            vertex[i].z = 0x7fffff / z + depthBias;
         else
-            v[i].z = depthBias + 0x7fffff;
+            vertex[i].z = depthBias + 0x7fffff;
     }
 }
 
 /* For a texture in perspective: u, v and 1 for each corner, divided by its depth. The nearest keeps them as they are */
-void divideByNearest(VERTEX *v, int n)
+void divideByNearest(VERTEX *vertex, int count)
 {
     int tmp;
     int i, i2, nearest = 0x7fffffff;
 
-    for (i = 0; i < n; i++) {
-        tmp = v[i].z;
+    for (i = 0; i < count; i++) {
+        tmp = vertex[i].z;
         if (nearest > tmp)
-            nearest = v[i].z;
+            nearest = vertex[i].z;
     }
-    for (i2 = 0; i2 < n; i2++) {
-        if (v[i2].z) {
-            v[i2].texture[0] = mulDiv(v[i2].texture[0], nearest, v[i2].z);
-            v[i2].texture[1] = mulDiv(v[i2].texture[1], nearest, v[i2].z);
-            v[i2].z = mulDiv(nearest, 0x1000000, v[i2].z);
+    for (i2 = 0; i2 < count; i2++) {
+        if (vertex[i2].z) {
+            vertex[i2].texture[0] = mulDiv(vertex[i2].texture[0], nearest, vertex[i2].z);
+            vertex[i2].texture[1] = mulDiv(vertex[i2].texture[1], nearest, vertex[i2].z);
+            vertex[i2].z = mulDiv(nearest, 0x1000000, vertex[i2].z);
         }
     }
 }
 
 /* The same with the depth itself, for the depth buffer */
-void divideByDepth(VERTEX *v, int n)
+void divideByDepth(VERTEX *vertex, int count)
 {
     int tmp;
     int i, z;
 
-    for (i = 0; i < n; i++) {
-        tmp = v[i].z;
+    for (i = 0; i < count; i++) {
+        tmp = vertex[i].z;
         z = tmp;
         if (z > 256)
             z = 0x7fffffff / (z >> 8);
         else
             z = 0x7fffffff;
-        v[i].texture[0] = fixMul(v[i].texture[0] >> 8, z);
-        v[i].texture[1] = fixMul(v[i].texture[1] >> 8, z);
-        v[i].z = z;
+        vertex[i].texture[0] = fixMul(vertex[i].texture[0] >> 8, z);
+        vertex[i].texture[1] = fixMul(vertex[i].texture[1] >> 8, z);
+        vertex[i].z = z;
     }
 }
 
 /* From 0 to 1, as the lines want it: 1 is dark */
-void turnLights(VERTEX *v, int n)
+void turnLights(VERTEX *vertex, int count)
 {
     int i;
 
-    for (i = 0; i < n; i++) {
-        if (v[i].texture[2] > 65535)
-            v[i].texture[2] = 65535;
-        if (v[i].texture[2] < 0)
-            v[i].texture[2] = 0;
-        v[i].texture[2] = ((v[i].texture[2] ^ 65535) << 4) + 65536;
+    for (i = 0; i < count; i++) {
+        if (vertex[i].texture[2] > 65535)
+            vertex[i].texture[2] = 65535;
+        if (vertex[i].texture[2] < 0)
+            vertex[i].texture[2] = 0;
+        vertex[i].texture[2] = ((vertex[i].texture[2] ^ 65535) << 4) + 65536;
     }
 }
 
-/* Draws a polygon of n corners, line by line between its left and right edges */
-void fillPolygon(VERTEX *v, int n)
+/* Draws a polygon of "count" corners, line by line between its left and right edges */
+void fillPolygon(VERTEX *vertex, int count)
 {
     VERTEX *p;
     EDGE *l, *r;
     int i, y, next;
 
     polygonCount++;
-    p = v;
-    for (i = 0; i < n; i++, p++)
+    p = vertex;
+    for (i = 0; i < count; i++, p++)
         if (p->sx & 0x80000000) {
             p->sx = mulDiv(p->x, scaleX, p->z) + centerX;
             p->sy = mulDiv(p->y, scaleY, p->z) + centerY;
         }
     if (direct3DActive) {
-        drawPolygon3D(v, n, polygonKind3D);
+        drawPolygon3D(vertex, count, polygonKind3D);
         return;
     }
     switch (cornerMode) {
     case 1:
-        computeZbuffer(v, n);
+        computeZbuffer(vertex, count);
         break;
     case 2:
-        divideByNearest(v, n);
+        divideByNearest(vertex, count);
         break;
     case 3:
-        divideByDepth(v, n);
+        divideByDepth(vertex, count);
         break;
     case 4:
-        turnLights(v, n);
+        turnLights(vertex, count);
         break;
     case 5:
-        divideByNearest(v, n);
-        turnLights(v, n);
+        divideByNearest(vertex, count);
+        turnLights(vertex, count);
         break;
     }
     firstScanline = screenHeight;
     lastScanline = 0;
     edgeCount = 0;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < count; i++) {
         next = i + 1;
-        if (next >= n)
+        if (next >= count)
             next = 0;
-        addEdge(&v[i], &v[next]);
+        addEdge(&vertex[i], &vertex[next]);
     }
     l = findEdge(firstScanline, 0);
     if (!l)

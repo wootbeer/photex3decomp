@@ -72,10 +72,10 @@ int cleanDeviceName(char *name)
     return lstrlen(name);
 }
 
-void showSoundMessage(char *s)
+void showSoundMessage(char *text)
 {
     soundFlag = musicFlag = 0;
-    MessageBox(window, s, programName, MB_ICONEXCLAMATION);
+    MessageBox(window, text, programName, MB_ICONEXCLAMATION);
 }
 
 /* The size and number of the blocks for this sound board, the player's own if there are any */

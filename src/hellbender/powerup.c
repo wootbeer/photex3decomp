@@ -42,7 +42,7 @@ void killPowerUp(void)
 void loadPowerUp(char *name)
 {
     int i;
-    BOX b;
+    BOX box;
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
@@ -50,8 +50,8 @@ void loadPowerUp(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = computeModelSize(powerUpModels[powerUps[i].kind]);
-        powerUps[i].size = b.size;
+        box = computeModelSize(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = box.size;
         if (inTunnel != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + heightBelow(powerUps[i].at.z, powerUps[i].at.x, powerUps[i].at.y);
     }
@@ -71,16 +71,16 @@ void savePowerUp(char *name)
     fclose(f);
 }
 
-void drawPowerUp(int *p)
+void drawPowerUp(int *powerUp)
 {
     int at[4];
 
-    at[1] = p[0];
-    at[2] = p[1];
-    at[3] = p[2];
+    at[1] = powerUp[0];
+    at[2] = powerUp[1];
+    at[3] = powerUp[2];
     setPlace(at);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    drawModel(powerUpModels[p[3]]);
+    drawModel(powerUpModels[powerUp[3]]);
     popMatrix();
 }
 
@@ -95,9 +95,9 @@ void checkSuperWeapon(int pieces)
 }
 
 /* What the player gets. False if it is of no use now */
-int takePowerUp(POWERUP *p)
+int takePowerUp(POWERUP *powerUp)
 {
-    switch (p->kind) {
+    switch (powerUp->kind) {
     case 0:
         weapons[3].ammo += 100;
         sayPhrase(16, 0);
@@ -275,8 +275,8 @@ int takePowerUp(POWERUP *p)
         checkSuperWeapon(superWeaponPieces);
         break;
     }
-    p->time = 0;
-    p->kind |= 0x80000000;
+    powerUp->time = 0;
+    powerUp->kind |= 0x80000000;
     return 1;
 }
 
@@ -285,28 +285,28 @@ void processPowerUp(void)
 {
     BODY place;
     VEC at;
-    POWERUP *p;
+    POWERUP *powerUp;
     int i, j, took;
 
     for (i = 0; i < powerUpCount; i++) {
-        p = &powerUps[i];
-        if (p->kind & 0x80000000) {
+        powerUp = &powerUps[i];
+        if (powerUp->kind & 0x80000000) {
             if (!netGame)
                 continue;
-            p->time += frameTime;
-            if (p->time <= 120 << 16)
+            powerUp->time += frameTime;
+            if (powerUp->time <= 120 << 16)
                 continue;
-            p->kind &= 0x7fffffff;
-            place.at.x = p->at.x;
-            place.at.y = p->at.y;
-            place.at.z = p->at.z;
-            newSmoke(&place, p->size);
+            powerUp->kind &= 0x7fffffff;
+            place.at.x = powerUp->at.x;
+            place.at.y = powerUp->at.y;
+            place.at.z = powerUp->at.z;
+            newSmoke(&place, powerUp->size);
         }
-        if (!briefing && abs((p->at.x << 6) - (ship.at.x << 6) >> 6) < p->size
-            && abs((p->at.y << 6) - (ship.at.y << 6) >> 6) < p->size
-            && abs((p->at.z << 6) - (ship.at.z << 6) >> 6) < p->size) {
-            took = takePowerUp(p);
-            if (took && (p->kind & 0x7fffffff) == 22) {
+        if (!briefing && abs((powerUp->at.x << 6) - (ship.at.x << 6) >> 6) < powerUp->size
+            && abs((powerUp->at.y << 6) - (ship.at.y << 6) >> 6) < powerUp->size
+            && abs((powerUp->at.z << 6) - (ship.at.z << 6) >> 6) < powerUp->size) {
+            took = takePowerUp(powerUp);
+            if (took && (powerUp->kind & 0x7fffffff) == 22) {
                 for (j = 0; j < 50; j++)
                     if (goals[j].kind == 13 && goals[j].goal.count == i) {
                         goals[j].done = 1;
@@ -318,10 +318,10 @@ void processPowerUp(void)
             if (netGame && took)
                 sendPowerUpTaken(i);
         } else {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            addDrawing(drawPowerUp, p, &at, p->size);
+            at.x = powerUp->at.x;
+            at.y = powerUp->at.y;
+            at.z = powerUp->at.z;
+            addDrawing(drawPowerUp, powerUp, &at, powerUp->size);
         }
     }
 }
@@ -365,7 +365,7 @@ void resetWeapons(int all)
 
 void createPowerUp(VEC *at, int kind)
 {
-    BOX b;
+    BOX box;
     int low, high;
 
     if (powerUpCount < 299) {
@@ -375,12 +375,12 @@ void createPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].kind = kind;
         if (powerUps[powerUpCount].at.y > skyHeight * 2)
             powerUps[powerUpCount].at.y = skyHeight * 2;
-        b = computeModelSize(powerUpModels[kind]);
-        powerUps[powerUpCount].size = b.size;
-        low = b.size * 2 + heightBelow(at->z, at->x, at->y);
+        box = computeModelSize(powerUpModels[kind]);
+        powerUps[powerUpCount].size = box.size;
+        low = box.size * 2 + heightBelow(at->z, at->x, at->y);
         if (at->y < low)
             powerUps[powerUpCount].at.y = low;
-        high = ceilingHeight(at->z, at->x, at->y) - b.size * 2;
+        high = ceilingHeight(at->z, at->x, at->y) - box.size * 2;
         if (at->y > high) {
             if (at->y < low)
                 high = (high + low) / 2;

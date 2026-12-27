@@ -163,7 +163,7 @@ void freeSample(void *data)
 int playSFXPan(char *name, int channel, VEC *at)
 {
     int n, i;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
     if (!soundFlag)
         return -1;
@@ -186,21 +186,21 @@ int playSFXPan(char *name, int channel, VEC *at)
     i = findFreeVoice();
     if (i < 0)
         return -1;
-    v = &sfxVoices[i];
-    v->from.y = at->x;
-    v->from.x = at->z;
-    v->from.z = at->y;
-    v->distance = 0x7fffffff;
-    v->lastDistance = 0x7fffffff;
-    v->playing = 0;
-    v->channel = channel;
-    v->rate = sounds[n].rate;
-    v->size = sounds[n].size;
-    v->at = 0;
-    v->volume = fixMul(63, soundVolume);
-    v->loopStart = 0;
-    v->atEnd = 0;
-    v->used = sounds[n].data;
+    voice = &sfxVoices[i];
+    voice->from.y = at->x;
+    voice->from.x = at->z;
+    voice->from.z = at->y;
+    voice->distance = 0x7fffffff;
+    voice->lastDistance = 0x7fffffff;
+    voice->playing = 0;
+    voice->channel = channel;
+    voice->rate = sounds[n].rate;
+    voice->size = sounds[n].size;
+    voice->at = 0;
+    voice->volume = fixMul(63, soundVolume);
+    voice->loopStart = 0;
+    voice->atEnd = 0;
+    voice->used = sounds[n].data;
     return i;
 }
 
@@ -237,7 +237,7 @@ int playSFXRepeat(char *name, int x, int y, int z, int volume, int from, int to)
 {
     int i, n;
     VEC at;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
     at.x = x;
     at.y = y;
@@ -245,21 +245,21 @@ int playSFXRepeat(char *name, int x, int y, int z, int volume, int from, int to)
     i = playSFXPan(name, 4, &at);
     n = getTime();
     if (i >= 0) {
-        v = &sfxVoices[i];
-        v->volume = fixMul(volume, soundVolume);
-        v->volumes[0] = fixMul(volume / 2, soundVolume);
-        v->volumes[1] = fixMul(volume / 2, soundVolume);
+        voice = &sfxVoices[i];
+        voice->volume = fixMul(volume, soundVolume);
+        voice->volumes[0] = fixMul(volume / 2, soundVolume);
+        voice->volumes[1] = fixMul(volume / 2, soundVolume);
         if (to == 0) {
-            v->loopStart = 1;
-            v->loopEnd = v->size << 8;
+            voice->loopStart = 1;
+            voice->loopEnd = voice->size << 8;
         } else {
             if (from > 0)
-                v->loopStart = from << 8;
+                voice->loopStart = from << 8;
             else
-                v->loopStart = 1;
-            v->loopEnd = (to - from) << 8;
+                voice->loopStart = 1;
+            voice->loopEnd = (to - from) << 8;
         }
-        v->channel = n;
+        voice->channel = n;
     }
     return n;
 }
@@ -270,7 +270,7 @@ void startAmbientSounds(void)
     int i, n;
     VEC at;
     AMBIENTSOUND *a;
-    SFXVOICE *v;
+    SFXVOICE *voice;
 
     for (i = 0; i < ambientSoundCount; i++) {
         a = &ambientSounds[i];
@@ -279,19 +279,19 @@ void startAmbientSounds(void)
         at.z = a->at.z;
         n = playSFXPan(a->name, 4, &at);
         if (n >= 0) {
-            v = &sfxVoices[n];
-            v->volume = fixMul(a->volume, soundVolume);
-            v->volumes[0] = fixMul(a->volume / 2, soundVolume);
-            v->volumes[1] = fixMul(a->volume / 2, soundVolume);
+            voice = &sfxVoices[n];
+            voice->volume = fixMul(a->volume, soundVolume);
+            voice->volumes[0] = fixMul(a->volume / 2, soundVolume);
+            voice->volumes[1] = fixMul(a->volume / 2, soundVolume);
             if (a->loopEnd == 0) {
-                v->loopStart = 1;
-                v->loopEnd = v->size << 8;
+                voice->loopStart = 1;
+                voice->loopEnd = voice->size << 8;
             } else {
                 if (a->loopStart > 0)
-                    v->loopStart = a->loopStart << 8;
+                    voice->loopStart = a->loopStart << 8;
                 else
-                    v->loopStart = 1;
-                v->loopEnd = (a->loopEnd - a->loopStart) << 8;
+                    voice->loopStart = 1;
+                voice->loopEnd = (a->loopEnd - a->loopStart) << 8;
             }
         }
     }

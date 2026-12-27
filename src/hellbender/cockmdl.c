@@ -13,7 +13,7 @@ int speechPlaying(void);
 unsigned char *loadSpanPicture();
 extern int weaponBefore;
 void loadCockpitPictures(void), clearCockpitMessages(void), drawWeaponIcon(void), showWeaponDisplay(void), drawMessages(void);
-void placeDisplay(void), addDisplayLine(char *s), breakMessage(char *s, int width), redrawCockpitTexts(void);
+void placeDisplay(void), addDisplayLine(char *text), breakMessage(char *text, int width), redrawCockpitTexts(void);
 
 /* How many pictures the cockpit and the display are still drawn as a whole */
 int cockpitRedraws = 4, displayRedraws = 5;
@@ -426,35 +426,35 @@ void redrawCockpitTexts(void)
 }
 
 /* A new line at the bottom of the display */
-void addDisplayLine(char *s)
+void addDisplayLine(char *text)
 {
     int i;
 
     for (i = 0; i < displayLineCount - 1; i++)
         strcpy(displayLines[i], displayLines[i + 1]);
-    strcpy(displayLines[displayLineCount - 1], s);
+    strcpy(displayLines[displayLineCount - 1], text);
     displayTime = 0;
 }
 
-void showCockpitMessage(char *s, int time)
+void showCockpitMessage(char *text, int time)
 {
-    strcpy(messageCopy, s);
+    strcpy(messageCopy, text);
     placeDisplay();
-    breakMessage(s, displayWidth);
+    breakMessage(text, displayWidth);
 }
 
 /* Breaks a message into lines that fit the display */
-void breakMessage(char *s, int width)
+void breakMessage(char *text, int width)
 {
     char c, *p, *lastSpace, *last;
     int n = 0, length;
 
-    strcpy(messageCopy, s);
+    strcpy(messageCopy, text);
     p = messageCopy;
     last = messageCopy;
     lastSpace = messageCopy;
     messageLines[0] = messageCopy;
-    if (strlen(s))
+    if (strlen(text))
         messageLineCount = 1;
     else
         messageLineCount = 0;
@@ -495,7 +495,7 @@ void drawWeaponIcon(void)
     VEC v;
     FACE face;
     CAMERA at;
-    TEXTURENAME t;
+    TEXTURENAME texture;
 
     n = currentWeapon;
     if (n == 22)
@@ -504,9 +504,9 @@ void drawWeaponIcon(void)
     if (n < 0 || n >= 12)
         error("drawWeaponIcon: bad selected weapon");
     solidBox(iconLeft + 1, iconTop + 1, iconLeft + iconWidth - 2, iconTop + iconHeight - 2, 0);
-    t.id = 0;
-    sprintf(t.name, "%s.raw", iconNames[n]);
-    setTex((int *)&t);
+    texture.id = 0;
+    sprintf(texture.name, "%s.raw", iconNames[n]);
+    setTex((int *)&texture);
     setTextureDetail(65535);
     pushWindow3D(iconLeft + 1, iconTop + 1, iconWidth - 2, iconHeight - 2);
     setLightVector(0, 0, 65535);
@@ -554,11 +554,11 @@ void drawWeaponIcon(void)
 void loadCockpitTextures(void)
 {
     int i;
-    TEXTURENAME t;
+    TEXTURENAME texture;
 
     for (i = 0; i < 12; i++) {
-        t.id = 0;
-        sprintf(t.name, "%s.raw", iconNames[i]);
-        setTex((int *)&t);
+        texture.id = 0;
+        sprintf(texture.name, "%s.raw", iconNames[i]);
+        setTex((int *)&texture);
     }
 }

@@ -29,24 +29,24 @@ __inline int across(int x) { return x * screenWidth / 640; }
 __inline int down(int y) { return y * screenHeight / 480; }
 
 /* A bar that goes from one colour to another */
-void drawBar(int x, int y, int n, int color, int to)
+void drawBar(int x, int y, int length, int color, int to)
 {
     int i, step;
 
-    if (n) {
-        step = (to - color) / n;
+    if (length) {
+        step = (to - color) / length;
         if (colorBits == 8) {
             unsigned char *p = rows[y] + x;
 
             if (y & 1) {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p++ = lightTable[color >> 16];
                     color += step;
                     *p++ = lightTable[color + 32768 >> 16];
                     color += step;
                 }
             } else {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p++ = lightTable[color + 32768 >> 16];
                     color += step;
                     *p++ = lightTable[color >> 16];
@@ -57,14 +57,14 @@ void drawBar(int x, int y, int n, int color, int to)
             unsigned short *p = (unsigned short *)rows[y] + x;
 
             if (y & 1) {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p++ = wideColors[color >> 16];
                     color += step;
                     *p++ = wideColors[color + 32768 >> 16];
                     color += step;
                 }
             } else {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p++ = wideColors[color + 32768 >> 16];
                     color += step;
                     *p++ = wideColors[color >> 16];
@@ -76,18 +76,18 @@ void drawBar(int x, int y, int n, int color, int to)
 }
 
 /* The same upright, from the top down */
-void drawBarUpright(int x, int y, int n, int color, int to)
+void drawBarUpright(int x, int y, int length, int color, int to)
 {
     int i, step, width;
 
-    if (n) {
-        step = (to - color) / n;
+    if (length) {
+        step = (to - color) / length;
         width = rows[1] - rows[0];
         if (colorBits == 8) {
             unsigned char *p = rows[y] + x;
 
             if (x & 1) {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p = lightTable[color >> 16];
                     p += width;
                     color += step;
@@ -95,10 +95,10 @@ void drawBarUpright(int x, int y, int n, int color, int to)
                     p += width;
                     color += step;
                 }
-                if (!(n & 1))
+                if (!(length & 1))
                     *p = lightTable[color >> 16];
             } else {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p = lightTable[color + 32768 >> 16];
                     p += width;
                     color += step;
@@ -106,7 +106,7 @@ void drawBarUpright(int x, int y, int n, int color, int to)
                     p += width;
                     color += step;
                 }
-                if (!(n & 1))
+                if (!(length & 1))
                     *p = lightTable[color + 32768 >> 16];
             }
         } else {
@@ -115,7 +115,7 @@ void drawBarUpright(int x, int y, int n, int color, int to)
             width = (unsigned)width >> 1;
             p = (unsigned short *)rows[y] + x;
             if (x & 1) {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p = wideColors[color >> 16];
                     p += width;
                     color += step;
@@ -123,10 +123,10 @@ void drawBarUpright(int x, int y, int n, int color, int to)
                     p += width;
                     color += step;
                 }
-                if (!(n & 1))
+                if (!(length & 1))
                     *p = wideColors[color >> 16];
             } else {
-                for (i = 0; i < n; i += 2) {
+                for (i = 0; i < length; i += 2) {
                     *p = wideColors[color + 32768 >> 16];
                     p += width;
                     color += step;
@@ -134,7 +134,7 @@ void drawBarUpright(int x, int y, int n, int color, int to)
                     p += width;
                     color += step;
                 }
-                if (!(n & 1))
+                if (!(length & 1))
                     *p = wideColors[color + 32768 >> 16];
             }
         }
@@ -240,30 +240,30 @@ void copyCockpitScaled(void)
 }
 
 /* A text in the middle of its place */
-void drawStatusText(char *s, int n)
+void drawStatusText(char *text, int place)
 {
     int x, y, width, height;
 
-    x = across(statusPlaces[n].x);
-    y = down(statusPlaces[n].y) + 1;
-    width = across(statusPlaces[n].width);
-    height = down(statusPlaces[n].height);
+    x = across(statusPlaces[place].x);
+    y = down(statusPlaces[place].y) + 1;
+    width = across(statusPlaces[place].width);
+    height = down(statusPlaces[place].height);
     solidBox(x, y, x + width, y + height, 0);
-    n = textWidth(s);
-    x += (width - n) / 2;
+    place = textWidth(text);
+    x += (width - place) / 2;
     y += (height - 7) / 2;
-    drawTextInside(s, x, y, x + width, y + height, 47);
+    drawTextInside(text, x, y, x + width, y + height, 47);
 }
 
 /* An upright bar for a value up to 65535, its colours: the last ones are for the full bar */
-void drawStatusBar(int value, int n, int color, int colors)
+void drawStatusBar(int value, int place, int color, int colors)
 {
     int x, y, i, height, from, to, width, top, bottom;
 
-    x = across(statusPlaces[n].x);
-    y = down(statusPlaces[n].y);
-    width = across(statusPlaces[n].width);
-    height = down(statusPlaces[n].height);
+    x = across(statusPlaces[place].x);
+    y = down(statusPlaces[place].y);
+    width = across(statusPlaces[place].width);
+    height = down(statusPlaces[place].height);
     if (value < 0)
         value = 0;
     if (value > 65535)
@@ -423,36 +423,36 @@ void emptyStatus(void)
 }
 
 /* A label, its place is that of its left side */
-void drawLabel(char *s, int n)
+void drawLabel(char *text, int place)
 {
     int x, y, width, height;
 
-    x = screenWidth * labelPlaces[n].x / 640;
-    y = screenHeight * labelPlaces[n].y / 480 + 1;
-    width = textWidth(s) + 4;
-    height = screenHeight * labelPlaces[n].height / 480;
+    x = screenWidth * labelPlaces[place].x / 640;
+    y = screenHeight * labelPlaces[place].y / 480 + 1;
+    width = textWidth(text) + 4;
+    height = screenHeight * labelPlaces[place].height / 480;
     solidBox(x, y, x + width, y + height, 0);
     drawBox(x, y, x + width, y + height, 0, 151);
     x += 2;
     y += (height - 7) / 2 + 1;
-    drawBrightText(s, x, y);
+    drawBrightText(text, x, y);
 }
 
 /* A label, its place is that of its right side */
-void drawLabelLeft(char *s, int n)
+void drawLabelLeft(char *text, int place)
 {
     int x, y, width, height, length;
 
-    length = textWidth(s);
-    x = screenWidth * labelPlaces[n].x / 640;
-    y = screenHeight * labelPlaces[n].y / 480 + 1;
+    length = textWidth(text);
+    x = screenWidth * labelPlaces[place].x / 640;
+    y = screenHeight * labelPlaces[place].y / 480 + 1;
     width = length + 4;
-    height = screenHeight * labelPlaces[n].height / 480;
+    height = screenHeight * labelPlaces[place].height / 480;
     solidBox(x - width, y, x, y + height, 0);
     drawBox(x - width, y, x, y + height, 0, 151);
     x -= length + 2;
     y += (height - 7) / 2 + 1;
-    drawBrightText(s, x, y);
+    drawBrightText(text, x, y);
 }
 
 void drawLabelLine(int x1, int y1, int x2, int y2)

@@ -21,8 +21,10 @@ extern unsigned char cavernMarks[128][128];
 extern VEC velocity;
 extern int *mineModel, speedForward;
 extern BOX mineBox;
-FVEC copyVector(FVEC *from), addVectors(FVEC *a, FVEC *b), scaleVector(FVEC *v, float a), directionOf(FVEC *v), crossVectors(FVEC *a, FVEC *b), vectorFromEnemy(ENEMY *e, FVEC *v), vectorToEnemy(ENEMY *e, FVEC *v), vectorFromBody(BODY *o, FVEC *v), vectorToBody(BODY *o, FVEC *v);
-float vectorLength(FVEC *v);
+FVEC copyVector(FVEC *from), addVectors(FVEC *a, FVEC *b), scaleVector(FVEC *vector, float a),
+    directionOf(FVEC *vector), crossVectors(FVEC *a, FVEC *b), vectorFromEnemy(ENEMY *e, FVEC *vector),
+        vectorToEnemy(ENEMY *e, FVEC *vector), vectorFromBody(BODY *body, FVEC *vector), vectorToBody(BODY *body, FVEC *vector);
+float vectorLength(FVEC *vector);
 int distance(), heightBelow(), computeGridX(), computeGridZ(), isNear();
 void clearHit(HIT *hit), logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t);
 
@@ -52,10 +54,10 @@ void emptyAngles(float x, float y, float z)
 {
 }
 
-__inline float normalAngle(float a)
+__inline float normalAngle(float angle)
 {
-    NORMALIZE(a);
-    return a;
+    NORMALIZE(angle);
+    return angle;
 }
 
 float angleOfVector(float y, float x)
@@ -76,50 +78,50 @@ float angleOfVector(float y, float x)
 }
 
 /* No more than so much to either side */
-float limitTo(float a, float most)
+float limitTo(float value, float most)
 {
     double limit = most;
 
     if (most > 0) {
-        if (a > most)
+        if (value > most)
             return most;
-        if (a < -most)
+        if (value < -most)
             return -most;
     }
     if (limit < 0) {
-        if (a < most)
+        if (value < most)
             return most;
-        if (a > -most)
+        if (value > -most)
             return -most;
     }
     if (limit == 0)
-        a = 0;
-    return a;
+        value = 0;
+    return value;
 }
 
-float normalizeAngle(float a)
+float normalizeAngle(float angle)
 {
-    NORMALIZE(a);
-    return a;
+    NORMALIZE(angle);
+    return angle;
 }
 
-FVEC normalizeAngles(FVEC *v)
+FVEC normalizeAngles(FVEC *vector)
 {
     FVEC r;
 
-    r.x = normalAngle(v->x);
-    r.y = normalAngle(v->y);
-    r.z = normalAngle(v->z);
+    r.x = normalAngle(vector->x);
+    r.y = normalAngle(vector->y);
+    r.z = normalAngle(vector->z);
     return r;
 }
 
-VEC vectorToInt(FVEC *v)
+VEC vectorToInt(FVEC *vector)
 {
     VEC r;
 
-    r.x = (int)v->x;
-    r.y = (int)v->y;
-    r.z = (int)v->z;
+    r.x = (int)vector->x;
+    r.y = (int)vector->y;
+    r.z = (int)vector->z;
     return r;
 }
 
@@ -133,9 +135,9 @@ FVEC vectorToFloats(VEC *v)
     return r;
 }
 
-float fixToFloat(int n)
+float fixToFloat(int number)
 {
-    return n / 65536.0;
+    return number / 65536.0;
 }
 
 float moveBy(float from, float speed, float time)
@@ -143,14 +145,14 @@ float moveBy(float from, float speed, float time)
     return time * speed + from;
 }
 
-/* Follows something, the slower the smaller k is */
-float lag(float to, float from, float k, float time)
+/* Follows something, the slower the smaller the rate is */
+float lag(float to, float from, float rate, float time)
 {
     float part;
 
-    if (k < 0)
+    if (rate < 0)
         error("invalid K in lag");
-    part = time * k;
+    part = time * rate;
     if (part > 1.0)
         part = 1;
     return (to - from) * part + from;
@@ -194,12 +196,12 @@ void uprightEnemy(ENEMY *e)
 }
 
 /* What lies between two places, and how far it is */
-float vectorBetween(VEC *from, VEC *to, FVEC *v)
+float vectorBetween(VEC *from, VEC *to, FVEC *vector)
 {
-    v->x = DELTA(to->x, from->x);
-    v->y = DELTA(to->y, from->y);
-    v->z = DELTA(to->z, from->z);
-    return sqrt(v->x * v->x + v->z * v->z);
+    vector->x = DELTA(to->x, from->x);
+    vector->y = DELTA(to->y, from->y);
+    vector->z = DELTA(to->z, from->z);
+    return sqrt(vector->x * vector->x + vector->z * vector->z);
 }
 
 /* Aims an enemy at a place */
@@ -273,13 +275,13 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Do the player and an enemy fly in the same direction? */
-int fliesAsPlayer(BODY *b)
+int fliesAsPlayer(BODY *body)
 {
     int same;
     float turn, pitch;
 
-    turn = angleDifference(prey.heading * (TURN / 65536), b->heading * (TURN / 65536));
-    pitch = angleDifference(prey.pitch * (TURN / 65536), b->pitch * (TURN / 65536));
+    turn = angleDifference(prey.heading * (TURN / 65536), body->heading * (TURN / 65536));
+    pitch = angleDifference(prey.pitch * (TURN / 65536), body->pitch * (TURN / 65536));
     if (fabs(turn) < PI / 6 && fabs(pitch) < PI / 6)
         same = 1;
     else
@@ -339,111 +341,111 @@ void unusedAngles(float angle)
 }
 
 /* The name of a state, for the developer */
-void describeState(int state, char *s)
+void describeState(int state, char *text)
 {
     switch (state) {
     case ATTACK:
-        strcpy(s, "_ATTACK_");
+        strcpy(text, "_ATTACK_");
         break;
     case RETREAT:
-        strcpy(s, "RETREAT_");
+        strcpy(text, "RETREAT_");
         break;
     case PURSUE:
-        strcpy(s, "_PURSUE_");
+        strcpy(text, "_PURSUE_");
         break;
     case AVOID:
-        strcpy(s, "_AVOID__");
+        strcpy(text, "_AVOID__");
         break;
     case LEAD:
-        strcpy(s, "__LEAD__");
+        strcpy(text, "__LEAD__");
         break;
     case TAIL:
-        strcpy(s, "__TAIL__");
+        strcpy(text, "__TAIL__");
         break;
     case GUARD:
-        strcpy(s, "__GUARD_");
+        strcpy(text, "__GUARD_");
         break;
     case SEEK:
-        strcpy(s, "__SEEK__");
+        strcpy(text, "__SEEK__");
         break;
     case LOOP:
-        strcpy(s, "__LOOP__");
+        strcpy(text, "__LOOP__");
         break;
     case RIGHT:
-        strcpy(s, "__RIGHT_");
+        strcpy(text, "__RIGHT_");
         break;
     case LEFT:
-        strcpy(s, "__LEFT__");
+        strcpy(text, "__LEFT__");
         break;
     case KAMIKAZE:
-        strcpy(s, "KAMIKAZE");
+        strcpy(text, "KAMIKAZE");
         break;
     case FULL:
-        strcpy(s, "__FULL__");
+        strcpy(text, "__FULL__");
         break;
     case LINE_OF_SIGHT:
-        strcpy(s, "__LOS___");
+        strcpy(text, "__LOS___");
         break;
     default:
-        strcpy(s, "********");
+        strcpy(text, "********");
         break;
     }
 }
 
 /* The short name of a logic */
-void describeLogic(int logic, char *s)
+void describeLogic(int logic, char *text)
 {
     switch (logic) {
     case 7:
-        strcpy(s, "AR");
+        strcpy(text, "AR");
         break;
     case 38:
-        strcpy(s, "ARB");
+        strcpy(text, "ARB");
         break;
     case 39:
-        strcpy(s, "ARA");
+        strcpy(text, "ARA");
         break;
     case 43:
-        strcpy(s, "TGX");
+        strcpy(text, "TGX");
         break;
     case 44:
-        strcpy(s, "TGZ");
+        strcpy(text, "TGZ");
         break;
     case 45:
-        strcpy(s, "CG");
+        strcpy(text, "CG");
         break;
     case 49:
-        strcpy(s, "PF");
+        strcpy(text, "PF");
         break;
     case 53:
-        strcpy(s, "T&B");
+        strcpy(text, "T&B");
         break;
     case 54:
-        strcpy(s, "B&R");
+        strcpy(text, "B&R");
         break;
     case 55:
-        strcpy(s, "Miner");
+        strcpy(text, "Miner");
         break;
     case 56:
-        strcpy(s, "B&Z");
+        strcpy(text, "B&Z");
         break;
     case 57:
-        strcpy(s, "Bonzi");
+        strcpy(text, "Bonzi");
         break;
     case 58:
-        strcpy(s, "SG");
+        strcpy(text, "SG");
         break;
     case 59:
-        strcpy(s, "CG2");
+        strcpy(text, "CG2");
         break;
     case 60:
-        strcpy(s, "S&D");
+        strcpy(text, "S&D");
         break;
     case 61:
-        strcpy(s, "SSD");
+        strcpy(text, "SSD");
         break;
     default:
-        sprintf(s, "Logic %d", logic);
+        sprintf(text, "Logic %d", logic);
     }
 }
 
@@ -505,12 +507,12 @@ void hitPreyNear(VEC *at, int range, int damage)
 void keepEnemiesApart(ENEMY *e)
 {
     int i;
-    ENEMY *p;
+    ENEMY *enemy;
 
     for (i = 0; i < enemyCount; i++) {
-        p = &enemies[i];
+        enemy = &enemies[i];
         if (enemies[i].alive)
-            switch (enemyTypes[p->type].logic) {
+            switch (enemyTypes[enemy->type].logic) {
             case 7:
             case 38:
             case 39:
@@ -522,7 +524,8 @@ void keepEnemiesApart(ENEMY *e)
             case 57:
             case 58:
             case 64:
-                if (DISTANCE(e->at.x, p->at.x) <= 0x80000 && DISTANCE(e->at.y, p->at.y) <= 0x80000 && DISTANCE(e->at.z, p->at.z) <= 0x80000) {
+                if (DISTANCE(e->at.x, enemy->at.x) <= 0x80000 && DISTANCE(e->at.y, enemy->at.y) <= 0x80000
+                    && DISTANCE(e->at.z, enemy->at.z) <= 0x80000) {
                     keepApartSide = !keepApartSide;
                     if (keepApartSide)
                         e->push.x += rand() * 8;
@@ -712,13 +715,13 @@ void pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power)
 }
 
 /* Not more than this, in either direction */
-static float clamp(float a, float most)
+static float clamp(float value, float most)
 {
-    if (a > most)
+    if (value > most)
         return most;
-    if (a < -most)
+    if (value < -most)
         return -most;
-    return a;
+    return value;
 }
 
 /* The same with a force that says itself how strong it is */
@@ -1060,39 +1063,39 @@ void tryPursue(ENEMY *e, ENEMYTYPE *t)
 
 void moveEnemyMines(void)
 {
-    MINE *p;
+    MINE *mine;
     int d, n;
 
-    for (p = enemyMines; p < &enemyMines[100]; p++)
-        if (p->used) {
+    for (mine = enemyMines; mine < &enemyMines[100]; mine++)
+        if (mine->used) {
             BODY shape;
 
-            shape.at.x = p->at.x;
-            shape.at.y = p->at.y;
-            shape.at.z = p->at.z;
-            shape.pitch = p->pitch;
+            shape.at.x = mine->at.x;
+            shape.at.y = mine->at.y;
+            shape.at.z = mine->at.z;
+            shape.pitch = mine->pitch;
             shape.bank = 0;
-            shape.heading = p->heading;
+            shape.heading = mine->heading;
             addObjectToWorld(&shape.at, (int)mineModel, mineBox.size);
-            if (isNear(p, ship.at.x, ship.at.y, ship.at.z, &d)) {
-                n = mulDiv(abs(p->distance - d), 65536, p->distance);
+            if (isNear(mine, ship.at.x, ship.at.y, ship.at.z, &d)) {
+                n = mulDiv(abs(mine->distance - d), 65536, mine->distance);
                 if (n < 0x4000)
                     n = 0x4000;
-                hitShip(fixMul(n, p->power));
-                p->used = 0;
+                hitShip(fixMul(n, mine->power));
+                mine->used = 0;
             }
-            if (!p->used)
+            if (!mine->used)
                 newExplosion(&shape.at, 100000, 1, 1);
-            p->time += frameTime;
-            if (p->time > p->lifeTime) {
+            mine->time += frameTime;
+            if (mine->time > mine->lifeTime) {
                 BODY at;
 
-                at.at.x = p->at.x;
-                at.at.y = p->at.y;
-                at.at.z = p->at.z;
+                at.at.x = mine->at.x;
+                at.at.y = mine->at.y;
+                at.at.z = mine->at.z;
                 newExplosion(&at.at, 100000, 1, 1);
-                p->used = 0;
-                p->lifeTime = 0;
+                mine->used = 0;
+                mine->lifeTime = 0;
             }
         }
 }
@@ -1101,53 +1104,53 @@ void moveEnemyMines(void)
 MINE *addEnemyMine(int x, int y, int z, int owner, int range, int power, int lifeTime)
 {
     int i;
-    MINE *p;
+    MINE *mine;
 
     for (i = 0; i < 100; i++)
         if (!enemyMines[i].used)
             break;
     if (i == 100)
         return 0;
-    p = &enemyMines[i];
-    p->at.x = x;
-    p->at.y = y;
-    p->at.z = z;
-    p->used = 1;
-    p->pitch = 0;
-    p->heading = 0;
-    p->owner = owner;
-    p->distance = range;
-    p->power = power;
-    p->lifeTime = lifeTime;
-    p->time = 0;
-    p->awake = 0;
-    return p;
+    mine = &enemyMines[i];
+    mine->at.x = x;
+    mine->at.y = y;
+    mine->at.z = z;
+    mine->used = 1;
+    mine->pitch = 0;
+    mine->heading = 0;
+    mine->owner = owner;
+    mine->distance = range;
+    mine->power = power;
+    mine->lifeTime = lifeTime;
+    mine->time = 0;
+    mine->awake = 0;
+    return mine;
 }
 
 MINE *dropEnemyMine(VEC *at, int range, int power, int lifeTime)
 {
     int i;
-    MINE *p;
+    MINE *mine;
 
     for (i = 0; i < 100; i++)
         if (!enemyMines[i].used)
             break;
     if (i == 100)
         return 0;
-    p = &enemyMines[i];
-    p->used = 1;
-    p->at.x = at->x;
-    p->at.y = at->y;
-    p->at.z = at->z;
-    p->pitch = 0;
-    p->heading = 0;
-    p->owner = 0x10000;
-    p->distance = range;
-    p->power = power;
-    p->lifeTime = lifeTime;
-    p->time = 0;
-    p->awake = 0;
-    return p;
+    mine = &enemyMines[i];
+    mine->used = 1;
+    mine->at.x = at->x;
+    mine->at.y = at->y;
+    mine->at.z = at->z;
+    mine->pitch = 0;
+    mine->heading = 0;
+    mine->owner = 0x10000;
+    mine->distance = range;
+    mine->power = power;
+    mine->lifeTime = lifeTime;
+    mine->time = 0;
+    mine->awake = 0;
+    return mine;
 }
 
 /* "Miner": flies past the player and leaves a mine */
@@ -2033,17 +2036,17 @@ void markCavernBoxes(void)
 
 /* Which way to go from a square of the caverns to the player's: 1, 3, 5 or 7, or 0 if there is none. The field around the
    player is filled from the square on; squares with a mark up to least are closed */
-int findCavernWay(int x, int z, int n, int least)
+int findCavernWay(int x, int z, int order, int least)
 {
     int left, top, i, j, k, changed, startX, across, down, toX, toZ, way, startZ;
 
     if (invisibleTime)
         return 0;
-    n &= 3;
-    startX = seekStartX[n];
-    startZ = seekStartZ[n];
-    across = seekAcross[n];
-    down = seekDown[n];
+    order &= 3;
+    startX = seekStartX[order];
+    startZ = seekStartZ[order];
+    across = seekAcross[order];
+    down = seekDown[order];
     toX = computeGridX(prey.at.x);
     toZ = computeGridZ(prey.at.z);
     if (cavernMarks[toZ][toX] < 2)

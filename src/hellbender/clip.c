@@ -271,23 +271,23 @@ void clampCorners(void)
 }
 
 /* The part of a polygon that is in view, cut at each side in turn */
-void clipPoly(int n, int *list)
+void clipPoly(int count, int *list)
 {
     int i, x, out = 0, outside = -1;
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < count; i++) {
         x = vertices[list[i]].sx;
         if (x & 0x80000000)
             out++;
         outside &= x;
     }
-    if (out == n && outside & 255) {
+    if (out == count && outside & 255) {
         clippedCornerCount = 0;
         return;
     }
     if (out == 0) {
         clippedCornerCount = 0;
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < count; i++) {
             clippedFace[clippedCornerCount] = vertices[list[i]];
             clippedCornerCount++;
         }
@@ -297,7 +297,7 @@ void clipPoly(int n, int *list)
         leftCorners = 0;
         topCorners = 0;
         clippedCornerCount = 0;
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < count; i++) {
             faceToClip[cornersToClip] = vertices[list[i]];
             cornersToClip++;
         }

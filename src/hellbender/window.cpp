@@ -328,12 +328,12 @@ void AppExit(void)
 {
 }
 
-void textMode(char *s)
+void textMode(char *text)
 {
     if (fullScreen)
         toggleFullScreenMode();
     setDisplay(0);
-    MessageBox(window, s, programName, MB_ICONEXCLAMATION);
+    MessageBox(window, text, programName, MB_ICONEXCLAMATION);
 }
 
 void showHighScores(void)

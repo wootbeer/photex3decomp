@@ -145,13 +145,13 @@ void sendToAll(int *packet)
 }
 
 /* What the player has set a key to say */
-char *readMacro(int n)
+char *readMacro(int number)
 {
     char s[20], *p, *q;
     int c;
     FILE *f;
 
-    sprintf(s, "CommbatMacro#%d", n);
+    sprintf(s, "CommbatMacro#%d", number);
     f = fopen("setup.cfg", "rt");
     if (!f)
         error("Cannot open setup.cfg");
@@ -339,63 +339,63 @@ void sendPosition(void)
 void receiveShots(SHOTSPACKET *q)
 {
     int cosB, cosC, cosA, sinC, sinA, sinB;
-    BODY p;
+    BODY body;
 
-    p.at.x = remotes[q->player].at[0];
-    p.at.y = remotes[q->player].at[1];
-    p.at.z = remotes[q->player].at[2];
-    p.pitch = remotes[q->player].at[3];
-    p.bank = remotes[q->player].at[4];
-    p.heading = remotes[q->player].at[5];
-    sinA = sine(p.pitch);
-    cosA = cosine(p.pitch);
-    sinB = sine(p.bank);
-    cosB = cosine(p.bank);
-    sinC = sine(p.heading);
-    cosC = cosine(p.heading);
-    p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
-    p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
-    p.m[2] = fixMul(sinC, cosA);
-    p.m[3] = fixMul(sinB, cosA);
-    p.m[4] = fixMul(cosB, cosA);
-    p.m[5] = -sinA;
-    p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
-    p.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
-    p.m[8] = fixMul(cosC, cosA);
+    body.at.x = remotes[q->player].at[0];
+    body.at.y = remotes[q->player].at[1];
+    body.at.z = remotes[q->player].at[2];
+    body.pitch = remotes[q->player].at[3];
+    body.bank = remotes[q->player].at[4];
+    body.heading = remotes[q->player].at[5];
+    sinA = sine(body.pitch);
+    cosA = cosine(body.pitch);
+    sinB = sine(body.bank);
+    cosB = cosine(body.bank);
+    sinC = sine(body.heading);
+    cosC = cosine(body.heading);
+    body.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+    body.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+    body.m[2] = fixMul(sinC, cosA);
+    body.m[3] = fixMul(sinB, cosA);
+    body.m[4] = fixMul(cosB, cosA);
+    body.m[5] = -sinA;
+    body.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+    body.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
+    body.m[8] = fixMul(cosC, cosA);
     if (q->weapon != 2)
-        netFireStraight(&p, q->power, q->speed, q->player, q->weapon, q->guns, q->wing);
+        netFireStraight(&body, q->power, q->speed, q->player, q->weapon, q->guns, q->wing);
     else
-        netFireSpreads(&p, q->power, q->speed, q->player, q->weapon, q->guns, q->wing);
+        netFireSpreads(&body, q->power, q->speed, q->player, q->weapon, q->guns, q->wing);
 }
 
 /* Another player fires a missile */
 void receiveMissile(MISSILEPACKET *q)
 {
     int cosB, cosC, cosA, sinC, sinA, sinB;
-    BODY p;
+    BODY body;
 
-    p.at.x = q->at.x;
-    p.at.y = q->at.y;
-    p.at.z = q->at.z;
-    p.pitch = q->turn[0];
-    p.bank = q->turn[1];
-    p.heading = q->turn[2];
+    body.at.x = q->at.x;
+    body.at.y = q->at.y;
+    body.at.z = q->at.z;
+    body.pitch = q->turn[0];
+    body.bank = q->turn[1];
+    body.heading = q->turn[2];
     sinA = sine(q->turn[0]);
     cosA = cosine(q->turn[0]);
     sinB = sine(q->turn[1]);
     cosB = cosine(q->turn[1]);
     sinC = sine(q->turn[2]);
     cosC = cosine(q->turn[2]);
-    p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
-    p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
-    p.m[2] = fixMul(sinC, cosA);
-    p.m[3] = fixMul(sinB, cosA);
-    p.m[4] = fixMul(cosB, cosA);
-    p.m[5] = -sinA;
-    p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
-    p.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
-    p.m[8] = fixMul(cosC, cosA);
-    newMissile(&p, q->target, q->power, q->topSpeed, q->owner, q->speed, q->weapon, q->turnRate);
+    body.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+    body.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+    body.m[2] = fixMul(sinC, cosA);
+    body.m[3] = fixMul(sinB, cosA);
+    body.m[4] = fixMul(cosB, cosA);
+    body.m[5] = -sinA;
+    body.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+    body.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
+    body.m[8] = fixMul(cosC, cosA);
+    newMissile(&body, q->target, q->power, q->topSpeed, q->owner, q->speed, q->weapon, q->turnRate);
 }
 
 void receiveMine(MINEPACKET *p)
@@ -426,12 +426,12 @@ void receiveMineGone(NUMBERPACKET *p)
         error("Bad mine exploded packet");
 }
 
-void sendMineGone(int n)
+void sendMineGone(int number)
 {
     NUMBERPACKET p;
 
     p.kind = 18;
-    p.number = n;
+    p.number = number;
     sendToAll(&p);
 }
 
@@ -446,12 +446,12 @@ void receiveMissileGone(NUMBERPACKET *p)
         error("Bad missile exploded packet");
 }
 
-void sendMissileGone(int n)
+void sendMissileGone(int number)
 {
     NUMBERPACKET p;
 
     p.kind = 19;
-    p.number = n;
+    p.number = number;
     sendToAll(&p);
 }
 
@@ -481,12 +481,12 @@ void receiveQuake(QUAKEPACKET *p)
         startBoxQuake(p->n, p->x, p->y, p->z);
 }
 
-void sendQuake(int n, int box, int x, int y, int z)
+void sendQuake(int number, int box, int x, int y, int z)
 {
     QUAKEPACKET p;
 
     p.kind = 23;
-    p.n = n;
+    p.n = number;
     p.box = box;
     p.x = x;
     p.y = y;
@@ -651,14 +651,14 @@ void trackPlayer(void)
 
 void receiveExplosion(NUMBERPACKET *q)
 {
-    BODY p;
+    BODY body;
 
     int n = q->number;
 
-    p.at.x = remotes[n].at[0];
-    p.at.y = remotes[n].at[1];
-    p.at.z = remotes[n].at[2];
-    bigExplosion(&p, remotes[n].box.size);
+    body.at.x = remotes[n].at[0];
+    body.at.y = remotes[n].at[1];
+    body.at.z = remotes[n].at[2];
+    bigExplosion(&body, remotes[n].box.size);
 }
 
 void receiveKill(KILLPACKET *p)
@@ -796,7 +796,7 @@ void receiveRidicule(RIDICULEPACKET *p)
 }
 
 /* Taunts another player, or with Shift sends what the key says */
-void sendRidicule(int n)
+void sendRidicule(int number)
 {
     RIDICULEPACKET ridicule;
     VEC at;
@@ -805,10 +805,10 @@ void sendRidicule(int n)
 
     if (!keys[42] && !keys[54]) {
         ridicule.kind = 14;
-        ridicule.n = n;
+        ridicule.n = number;
         strcpy(ridicule.name, callsign);
         sendToAll(&ridicule);
-        sprintf(s, "Sent Remote Ridicule #%d", n, players[trackedPlayer].name);
+        sprintf(s, "Sent Remote Ridicule #%d", number, players[trackedPlayer].name);
         displayMessage(s, 65536);
         sprintf(s, "taunt%d.wav", ridicule.n);
         at.x = ship.at.x;
@@ -818,7 +818,7 @@ void sendRidicule(int n)
         playSFXPan(s, 4, &at);
         return;
     }
-    p = macros[n];
+    p = macros[number];
     if (strlen(p)) {
         message.kind = 3;
         sprintf(message.text, "%s: \"%s\"", callsign, p);
@@ -866,14 +866,14 @@ void typeMessage(void)
 }
 
 /* Another player flies past */
-void playFlyBy(int n)
+void playFlyBy(int player)
 {
     int which = rand() / 8192;
     VEC at;
 
-    at.x = remotes[n].at[0];
-    at.y = remotes[n].at[1];
-    at.z = remotes[n].at[2];
+    at.x = remotes[player].at[0];
+    at.y = remotes[player].at[1];
+    at.z = remotes[player].at[2];
     switch (which) {
     case 0:
         playSFXPan("flyby56.wav", 3, &at);
@@ -1198,7 +1198,7 @@ void drawRankings(void)
 /* Draws the others; those badly hit smoke every second */
 void addPlayers(void)
 {
-    BODY o;
+    BODY body;
     int smoke, i;
 
     smoke = 0;
@@ -1210,15 +1210,15 @@ void addPlayers(void)
     }
     for (i = 0; i < playerCount; i++)
         if (remotes[i].shield > 0 && !(players[i].flags & 2) && remotes[i].known) {
-            o.at.x = remotes[i].at[0];
-            o.at.y = remotes[i].at[1];
-            o.at.z = remotes[i].at[2];
-            o.pitch = remotes[i].at[3];
-            o.bank = remotes[i].at[4];
-            o.heading = remotes[i].at[5];
-            addObjectToWorld(&o, playerModels[players[i].ship], 65536);
+            body.at.x = remotes[i].at[0];
+            body.at.y = remotes[i].at[1];
+            body.at.z = remotes[i].at[2];
+            body.pitch = remotes[i].at[3];
+            body.bank = remotes[i].at[4];
+            body.heading = remotes[i].at[5];
+            addObjectToWorld(&body, playerModels[players[i].ship], 65536);
             if (remotes[i].shield < 16384 && smoke)
-                newSmoke(&o, remotes[i].box.size);
+                newSmoke(&body, remotes[i].box.size);
         }
 }
 
@@ -1259,29 +1259,29 @@ void sendMissile(TRAIL *m)
 
 void explodeAt(VEC *at, int owner)
 {
-    BODY p;
+    BODY body;
 
-    p.at.x = at->x;
-    p.at.y = at->y;
-    p.at.z = at->z;
-    newExplosion(&p, 60000, 1, 1);
+    body.at.x = at->x;
+    body.at.y = at->y;
+    body.at.z = at->z;
+    newExplosion(&body, 60000, 1, 1);
 }
 
 /* This player hits another one */
-void hitPlayer(int n, int power)
+void hitPlayer(int player, int power)
 {
     HITPACKET p;
-    BODY o;
+    BODY body;
 
     p.kind = 6;
     p.power = power;
     p.from = playerNumber;
-    sendPacket(&p, packetLength(&p), n);
-    o.at.x = remotes[n].at[0];
-    o.at.y = remotes[n].at[1];
-    o.at.z = remotes[n].at[2];
-    newExplosion(&o, 60000, 1, 1);
-    hitPauses[n] = 65536;
+    sendPacket(&p, packetLength(&p), player);
+    body.at.x = remotes[player].at[0];
+    body.at.y = remotes[player].at[1];
+    body.at.z = remotes[player].at[2];
+    newExplosion(&body, 60000, 1, 1);
+    hitPauses[player] = 65536;
 }
 
 /* Does this player's shot hit another one? What cannot be sent at once is saved up */
@@ -1321,15 +1321,15 @@ void damagePlayers(VEC *at, int size, int not, int power)
             hitPlayer(i, power);
 }
 
-void sendPowerUpTaken(int n)
+void sendPowerUpTaken(int number)
 {
     POWERUPPACKET p;
 
     p.kind = 7;
-    p.number = n;
-    p.at.x = powerUps[n].at.x;
-    p.at.y = powerUps[n].at.y;
-    p.at.z = powerUps[n].at.z;
+    p.number = number;
+    p.at.x = powerUps[number].at.x;
+    p.at.y = powerUps[number].at.y;
+    p.at.z = powerUps[number].at.z;
     sendToAll(&p);
 }
 
@@ -1362,12 +1362,12 @@ void sendExplosion(void)
     sendToAll(&p);
 }
 
-void sendEnemyHealth(int n, int health, int power)
+void sendEnemyHealth(int number, int health, int power)
 {
     ENEMYPACKET p;
 
     p.kind = 10;
-    p.enemy = n;
+    p.enemy = number;
     p.power = power;
     p.health = health;
     sendToAll(&p);
@@ -1383,11 +1383,11 @@ void measureFrameTime(void)
     frameClock = now;
 }
 
-void drawTextInMiddle(char *s, int y)
+void drawTextInMiddle(char *text, int y)
 {
-    int x = (screenWidth - textWidth(s)) / 2;
+    int x = (screenWidth - textWidth(text)) / 2;
 
-    drawText(s, x, y);
+    drawText(text, x, y);
 }
 
 /* Waits until all the players are there: false when the game is ended */
@@ -1659,7 +1659,7 @@ void joinNetGame(void)
 /* The chosen ship turns */
 void drawChosenShip(void)
 {
-    BOX b;
+    BOX box;
     int at[4], now;
 
     setWindowSize(29, 27, 290, 124);
@@ -1669,10 +1669,10 @@ void drawChosenShip(void)
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    b = computeModelSize(playerModels[chosenShip]);
+    box = computeModelSize(playerModels[chosenShip]);
     eyeX = 0;
     eyeY = 0;
-    eyeZ = fixMul(-b.size, 0x18000);
+    eyeZ = fixMul(-box.size, 0x18000);
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
@@ -1737,22 +1737,22 @@ void countSuicide(void)
     ownDeaths++;
 }
 
-VEC playerPlace(int n)
+VEC playerPlace(int player)
 {
     VEC at;
 
-    at.x = remotes[n].at[0];
-    at.y = remotes[n].at[1];
-    at.z = remotes[n].at[2];
+    at.x = remotes[player].at[0];
+    at.y = remotes[player].at[1];
+    at.z = remotes[player].at[2];
     return at;
 }
 
-int hitPlayers(VEC *p, int power)
+int hitPlayers(VEC *point, int power)
 {
     VEC at;
 
-    at.x = p->x;
-    at.y = p->y;
-    at.z = p->z;
+    at.x = point->x;
+    at.y = point->y;
+    at.z = point->z;
     return checkPlayerHit(&at, power, playerNumber);
 }

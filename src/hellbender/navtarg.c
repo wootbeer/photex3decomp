@@ -90,7 +90,7 @@ static void drawBlip3D(int x, int y, int z, int hollow)
 }
 
 /* The pilot's name beside the blip, on the big radar */
-void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
+void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int player)
 {
     int up, right, dx, dz;
 
@@ -109,7 +109,7 @@ void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
         up += radarY;
         if (right >= radarX && right <= radarX + radarWidth && up >= radarY && up <= radarY + radarHeight
             && up >= viewTop + 3 && up <= viewBottom - 10 && right >= viewLeft + 3 && right <= viewRight - 3)
-            drawText(players[n].name, right + 6, up);
+            drawText(players[player].name, right + 6, up);
     }
 }
 

@@ -474,7 +474,7 @@ void processNav(void)
     ENEMY *e;
     GOAL *goal;
     VEC at;
-    BODY o;
+    BODY body;
     float x, y, z, away;
     unsigned j, oldest;
     int i, n, boss, target, heading, under, was, all, now, hereX, hereY, hereZ;
@@ -567,10 +567,10 @@ void processNav(void)
                     loadMod(currentLevel.files[8]);
                 startMusic();
             }
-            o.at.x = enemies[boss].at.x;
-            o.at.y = enemies[boss].at.y;
-            o.at.z = enemies[boss].at.z;
-            bigExplosion(&o.at, enemyTypes[enemies[boss].type].hitRadius);
+            body.at.x = enemies[boss].at.x;
+            body.at.y = enemies[boss].at.y;
+            body.at.z = enemies[boss].at.z;
+            bigExplosion(&body.at, enemyTypes[enemies[boss].type].hitRadius);
             sayFile(p->doneSound);
             startGoalQuakes(currentGoal);
             nextGoal();
@@ -845,8 +845,8 @@ void createJumpPointModel(void)
 
 int naviCompOn, naviCompStep, lettersShown, naviCompClock, beepPhase, runningLight;
 extern int developerFlag, deadTime, shipFalling;
-void breakText(char *s, int width, char *to);
-int textWidth(char *s);
+void breakText(char *text, int width, char *to);
+int textWidth(char *text);
 
 /* The window of the NaviComp opens in six steps from its lower edge up. Its places are those of a screen of 640 x 480 */
 void placeNaviComp(int step)
@@ -1087,16 +1087,16 @@ int neededGoalsDone(void)
 }
 
 /* In a game over the network */
-void placeAtRandomGoal(BODY *b)
+void placeAtRandomGoal(BODY *body)
 {
     int n;
 
     srand(getTime());
     n = rand() % 8;
-    b->at.x = goals[n].at.x;
-    b->at.y = goals[n].at.y;
-    b->at.z = goals[n].at.z;
-    b->pitch = goals[n].goal.count;     /* a place to start from has its angles there */
-    b->bank = goals[n].goal.list[0];
-    b->heading = goals[n].goal.list[1];
+    body->at.x = goals[n].at.x;
+    body->at.y = goals[n].at.y;
+    body->at.z = goals[n].at.z;
+    body->pitch = goals[n].goal.count;     /* a place to start from has its angles there */
+    body->bank = goals[n].goal.list[0];
+    body->heading = goals[n].goal.list[1];
 }

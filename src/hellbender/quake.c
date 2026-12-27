@@ -57,15 +57,15 @@ extern unsigned char groundColors[];
 
 #define BOX_OF(q) ((q)->level == 1 ? &groundBoxes[(q)->z][(q)->x] : &cavernBoxes[(q)->z][(q)->x])
 #define PLAY(n) \
-    if (q->sounds[n][0]) \
-        playSFXPan(q->sounds[n], 4, &at);
+    if (quake->sounds[n][0]) \
+        playSFXPan(quake->sounds[n], 4, &at);
 
-void sendQuake(int n, int box, int x, int y, int z);
-void findGroundTexture(BOXQUAKE *q);
-void setSwitch(BOXQUAKE *q, int lit);
-void updateSwitch(BOXQUAKE *q);
-void startBoxQuake(int n, int x, int y, int z);
-void startGroundQuake(int n);
+void sendQuake(int number, int box, int x, int y, int z);
+void findGroundTexture(BOXQUAKE *quake);
+void setSwitch(BOXQUAKE *quake, int lit);
+void updateSwitch(BOXQUAKE *quake);
+void startBoxQuake(int number, int x, int y, int z);
+void startGroundQuake(int number);
 
 GROUNDQUAKE groundQuakes[250];
 BOXQUAKE boxQuakes[250];
@@ -277,14 +277,15 @@ void hitBoxQuake(int z, int x, int y, int weapon)
     squareZ = computeGridZ(z);
     height = y / 256;
     for (i = 0; i < boxQuakeCount; i++) {
-        BOXQUAKE *q = &boxQuakes[i];
+        BOXQUAKE *quake = &boxQuakes[i];
 
         if (height < 0)
             level = 2;
         else
             level = 1;
-        if (q->x == squareX && q->z == squareZ && q->level == level && q->top >= height && q->bottom <= height
-            && q->used && (q->trigger == BY_SHOT && !q->state || q->needsHit) && (q->what < 0 || q->what == weapon)) {
+        if (quake->x == squareX && quake->z == squareZ && quake->level == level && quake->top >= height && quake->bottom <= height
+            && quake->used && (quake->trigger == BY_SHOT && !quake->state || quake->needsHit) && (quake->what < 0
+                || quake->what == weapon)) {
             startBoxQuake(i, x, y, z);
             if (netGame)
                 sendQuake(i, 1, x, y, z);
@@ -304,7 +305,7 @@ void hitGroundQuake(int z, int x, int y, int weapon)
     computeGridX(ship.at.x);
     computeGridZ(ship.at.z);
     for (i = 0; i < groundQuakeCount; i++) {
-        GROUNDQUAKE *q = &groundQuakes[i];
+        GROUNDQUAKE *quake = &groundQuakes[i];
 
         if (height < 0) {
             heightBelow(z, x, y);
@@ -312,27 +313,28 @@ void hitGroundQuake(int z, int x, int y, int weapon)
         } else
             level = 1;
         inside = 0;
-        if (q->x2 >= q->x1 && q->z1 <= q->z2) {
-            if (squareX >= q->x1 && squareX <= q->x2 && squareZ >= q->z1 && squareZ <= q->z2 && q->level == level)
+        if (quake->x2 >= quake->x1 && quake->z1 <= quake->z2) {
+            if (squareX >= quake->x1 && squareX <= quake->x2 && squareZ >= quake->z1 && squareZ <= quake->z2
+                && quake->level == level)
                 inside = 1;
         } else {
             inX = 0;
             inZ = 0;
-            if (q->x2 < q->x1) {
-                if (squareX >= q->x1 || q->x2 >= squareX)
+            if (quake->x2 < quake->x1) {
+                if (squareX >= quake->x1 || quake->x2 >= squareX)
                     inX = 1;
-            } else if (squareX >= q->x1 && squareX <= q->x2)
+            } else if (squareX >= quake->x1 && squareX <= quake->x2)
                 inX = 1;
-            if (q->z2 < q->z1) {
-                if (squareZ >= q->z1 || squareZ <= q->z2)
+            if (quake->z2 < quake->z1) {
+                if (squareZ >= quake->z1 || squareZ <= quake->z2)
                     inZ = 1;
-            } else if (squareZ >= q->z1 && squareZ <= q->z2)
+            } else if (squareZ >= quake->z1 && squareZ <= quake->z2)
                 inZ = 1;
-            if (inX == 1 && inZ == 1 && q->level == level)
+            if (inX == 1 && inZ == 1 && quake->level == level)
                 inside = 1;
         }
-        if (inside == 1 && q->level == level && q->used && q->trigger == BY_SHOT && !q->state
-            && (q->what < 0 || q->what == weapon)) {
+        if (inside == 1 && quake->level == level && quake->used && quake->trigger == BY_SHOT && !quake->state
+            && (quake->what < 0 || quake->what == weapon)) {
             startGroundQuake(i);
             if (netGame)
                 sendQuake(i, 0, x, y, z);
@@ -341,38 +343,38 @@ void hitGroundQuake(int z, int x, int y, int weapon)
     }
 }
 
-void startGroundQuake(int n)
+void startGroundQuake(int number)
 {
-    GROUNDQUAKE *q = &groundQuakes[n];
+    GROUNDQUAKE *quake = &groundQuakes[number];
 
-    q->clock = 0;
-    q->phase = 0;
-    q->state = STARTED;
+    quake->clock = 0;
+    quake->phase = 0;
+    quake->state = STARTED;
 }
 
 /* A box that needs a hit explodes and is gone */
-void startBoxQuake(int n, int x, int y, int z)
+void startBoxQuake(int number, int x, int y, int z)
 {
     BODY at;
     BOXSQUARE *box;
-    BOXQUAKE *q = &boxQuakes[n];
+    BOXQUAKE *quake = &boxQuakes[number];
 
-    if (q->needsHit) {
-        box = BOX_OF(q);
+    if (quake->needsHit) {
+        box = BOX_OF(quake);
         at.at.x = x;
         at.at.y = y;
         at.at.z = z;
         newExplosion(&at.at, 65536, 0, 1);
         box->bottom = 0;
         box->top = 0;
-        q->used = 0;
-        q->state = AT_REST;
-        q->bottom = 0;
-        q->top = 0;
+        quake->used = 0;
+        quake->state = AT_REST;
+        quake->bottom = 0;
+        quake->top = 0;
     } else {
-        q->clock = 0;
-        q->phase = 0;
-        q->state = STARTED;
+        quake->clock = 0;
+        quake->phase = 0;
+        quake->state = STARTED;
     }
 }
 
@@ -387,12 +389,12 @@ void startGoalBoxes(int goal)
     int i;
 
     for (i = 0; i < boxQuakeCount; i++) {
-        BOXQUAKE *q = &boxQuakes[i];
+        BOXQUAKE *quake = &boxQuakes[i];
 
-        if (!q->state && q->trigger == BY_GOAL && q->what == goal) {
-            q->clock = 0;
-            q->phase = 0;
-            q->state = STARTED;
+        if (!quake->state && quake->trigger == BY_GOAL && quake->what == goal) {
+            quake->clock = 0;
+            quake->phase = 0;
+            quake->state = STARTED;
         }
     }
 }
@@ -402,12 +404,12 @@ void startGoalGround(int goal)
     int i;
 
     for (i = 0; i < groundQuakeCount; i++) {
-        GROUNDQUAKE *q = &groundQuakes[i];
+        GROUNDQUAKE *quake = &groundQuakes[i];
 
-        if (!q->state && q->trigger == BY_GOAL && q->what == goal) {
-            q->clock = 0;
-            q->phase = 0;
-            q->state = STARTED;
+        if (!quake->state && quake->trigger == BY_GOAL && quake->what == goal) {
+            quake->clock = 0;
+            quake->phase = 0;
+            quake->state = STARTED;
         }
     }
 }
@@ -428,20 +430,20 @@ BOXQUAKE *startNextBoxes(int z, int x, int level, int id)
     last = 0;
 
     for (i = 0; boxQuakeCount > i; i++) {
-        BOXQUAKE *q = &boxQuakes[i];
+        BOXQUAKE *quake = &boxQuakes[i];
 
-        if (!q->state && q->trigger == BY_BOX) {
-            if (q->what == z && q->whatX == x && q->whatLevel == level) {
-                q->state = STARTED;
-                q->clock = 0;
-                q->phase = 0;
-                last = q;
+        if (!quake->state && quake->trigger == BY_BOX) {
+            if (quake->what == z && quake->whatX == x && quake->whatLevel == level) {
+                quake->state = STARTED;
+                quake->clock = 0;
+                quake->phase = 0;
+                last = quake;
             }
-        } else if (!q->state && q->trigger == BY_QUAKE && q->what == id && id) {
-            q->state = STARTED;
-            q->clock = 0;
-            q->phase = 0;
-            last = q;
+        } else if (!quake->state && quake->trigger == BY_QUAKE && quake->what == id && id) {
+            quake->state = STARTED;
+            quake->clock = 0;
+            quake->phase = 0;
+            last = quake;
         }
     }
     return last;
@@ -455,42 +457,42 @@ void startNextGround(int z, int x, int level, int id)
     last = 0;
 
     for (i = 0; groundQuakeCount > i; i++) {
-        GROUNDQUAKE *q = &groundQuakes[i];
+        GROUNDQUAKE *quake = &groundQuakes[i];
 
-        if (!q->state && q->trigger == BY_BOX) {
-            if (q->what == z && q->whatX == x && q->whatLevel == level) {
-                q->state = STARTED;
-                q->clock = 0;
-                q->phase = 0;
-                last = q;
+        if (!quake->state && quake->trigger == BY_BOX) {
+            if (quake->what == z && quake->whatX == x && quake->whatLevel == level) {
+                quake->state = STARTED;
+                quake->clock = 0;
+                quake->phase = 0;
+                last = quake;
             }
-        } else if (!q->state && q->trigger == BY_QUAKE && q->what == id && id) {
-            q->state = STARTED;
-            q->clock = 0;
-            q->phase = 0;
-            last = q;
+        } else if (!quake->state && quake->trigger == BY_QUAKE && quake->what == id && id) {
+            quake->state = STARTED;
+            quake->clock = 0;
+            quake->phase = 0;
+            last = quake;
         }
     }
 }
 
-int boxStep(BOXQUAKE *q, BOXSQUARE *box)
+int boxStep(BOXQUAKE *quake, BOXSQUARE *box)
 {
     int n = 0, size, way, time, frames, high, low;
 
-    if (q->state == RISING || q->state == SINKING)
-        switch (q->used) {
+    if (quake->state == RISING || quake->state == SINKING)
+        switch (quake->used) {
         case 1:
             high = box->top;
             low = box->bottom;
             size = abs(high - low);
-            high = q->high;
-            low = q->low;
+            high = quake->high;
+            low = quake->low;
             way = high - size - low;
             if (frameTime > 0) {
-                if (q->state == RISING)
-                    time = q->riseTime;
+                if (quake->state == RISING)
+                    time = quake->riseTime;
                 else
-                    time = q->sinkTime;
+                    time = quake->sinkTime;
                 frames = time / frameTime;
                 if (frames == 0)
                     frames = 1;
@@ -503,56 +505,56 @@ int boxStep(BOXQUAKE *q, BOXSQUARE *box)
 }
 
 /* How often it has moved: is this enough? */
-#define IS_DONE (q->repeat != 1 && (q->bothWays && q->phase >= 3 || !q->bothWays))
+#define IS_DONE (quake->repeat != 1 && (quake->bothWays && quake->phase >= 3 || !quake->bothWays))
 #define BOX_DONE \
-    if (q->repeat != 2) { \
-        q->state = AT_REST; \
-        q->phase = 0; \
+    if (quake->repeat != 2) { \
+        quake->state = AT_REST; \
+        quake->phase = 0; \
     } else { \
-        setSwitch(q, 1); \
-        q->used = 0; \
-        q->state = AT_REST; \
+        setSwitch(quake, 1); \
+        quake->used = 0; \
+        quake->state = AT_REST; \
     }
 
-void processBoxQuake(BOXQUAKE *q)
+void processBoxQuake(BOXQUAKE *quake)
 {
     BOXSQUARE *box;
     VEC at;
     BOXQUAKE *next;
     int bottom, top, n, i;
 
-    box = BOX_OF(q);
-    at.x = q->x << 19;
-    at.z = q->z << 19;
+    box = BOX_OF(quake);
+    at.x = quake->x << 19;
+    at.z = quake->z << 19;
     at.y = box->top;
-    switch (q->state) {
+    switch (quake->state) {
     case AT_REST:
-        if (q->repeat == 1 && q->starts) {
-            q->state = STARTED;
-            q->clock = 0;
-            q->phase = 0;
+        if (quake->repeat == 1 && quake->starts) {
+            quake->state = STARTED;
+            quake->clock = 0;
+            quake->phase = 0;
         }
-        q->bottom = box->bottom;
-        q->top = box->top;
-        updateSwitch(q);
+        quake->bottom = box->bottom;
+        quake->top = box->top;
+        updateSwitch(quake);
         break;
     case RISING:
         bottom = box->bottom;
         top = box->top;
-        n = boxStep(q, box);
-        if (!q->low && !q->high || top + n >= q->high) {
+        n = boxStep(quake, box);
+        if (!quake->low && !quake->high || top + n >= quake->high) {
             PLAY(2)
-            n = q->low || q->high ? q->high - top : 0;
-            if (q->highTime > 0) {
-                q->state = HIGH;
-                q->clock = 0;
+            n = quake->low || quake->high ? quake->high - top : 0;
+            if (quake->highTime > 0) {
+                quake->state = HIGH;
+                quake->clock = 0;
             } else {
-                q->phase++;
+                quake->phase++;
                 if (IS_DONE) {
                     BOX_DONE
                 } else
-                    q->state = SINKING;
-                if (q->state == SINKING)
+                    quake->state = SINKING;
+                if (quake->state == SINKING)
                     PLAY(1)
             }
         }
@@ -560,38 +562,38 @@ void processBoxQuake(BOXQUAKE *q)
         bottom += n;
         box->top = top;
         box->bottom = bottom;
-        q->bottom = bottom;
-        q->top = top;
+        quake->bottom = bottom;
+        quake->top = top;
         break;
     case HIGH:
-        q->clock += frameTime;
-        if (q->clock > q->highTime) {
-            q->phase++;
+        quake->clock += frameTime;
+        if (quake->clock > quake->highTime) {
+            quake->phase++;
             if (IS_DONE) {
                 BOX_DONE
             } else
-                q->state = SINKING;
-            if (q->state == SINKING && q->sounds[0][0])
-                playSFXPan(q->sounds[1], 4, &at);
+                quake->state = SINKING;
+            if (quake->state == SINKING && quake->sounds[0][0])
+                playSFXPan(quake->sounds[1], 4, &at);
         }
         break;
     case SINKING:
         bottom = box->bottom;
         top = box->top;
-        n = boxStep(q, box);
-        if (!q->low && !q->high || bottom - n <= q->low) {
+        n = boxStep(quake, box);
+        if (!quake->low && !quake->high || bottom - n <= quake->low) {
             PLAY(3)
-            n = q->low || q->high ? bottom - q->low : 0;
-            if (q->lowTime > 0) {
-                q->state = LOW;
-                q->clock = 0;
+            n = quake->low || quake->high ? bottom - quake->low : 0;
+            if (quake->lowTime > 0) {
+                quake->state = LOW;
+                quake->clock = 0;
             } else {
-                q->phase += 2;
+                quake->phase += 2;
                 if (IS_DONE) {
                     BOX_DONE
                 } else
-                    q->state = RISING;
-                if (q->state == RISING)
+                    quake->state = RISING;
+                if (quake->state == RISING)
                     PLAY(0)
             }
         }
@@ -599,52 +601,52 @@ void processBoxQuake(BOXQUAKE *q)
         bottom -= n;
         box->bottom = bottom;
         box->top = top;
-        q->bottom = bottom;
-        q->top = top;
+        quake->bottom = bottom;
+        quake->top = top;
         break;
     case LOW:
-        q->clock += frameTime;
-        if (q->clock > q->lowTime) {
-            q->phase += 2;
+        quake->clock += frameTime;
+        if (quake->clock > quake->lowTime) {
+            quake->phase += 2;
             if (IS_DONE) {
                 BOX_DONE
             } else
-                q->state = RISING;
-            if (q->state == RISING)
+                quake->state = RISING;
+            if (quake->state == RISING)
                 PLAY(0)
         }
         break;
     case STARTED:
-        q->clock += frameTime;
-        if (q->clock > q->delay || q->trigger == BY_ITSELF) {
-            if (!q->low && !q->high) {
-                q->state = RISING;
+        quake->clock += frameTime;
+        if (quake->clock > quake->delay || quake->trigger == BY_ITSELF) {
+            if (!quake->low && !quake->high) {
+                quake->state = RISING;
                 PLAY(0)
             } else
-                switch (q->down) {
+                switch (quake->down) {
                 case 0:
-                    q->state = RISING;
-                    if (q->high <= box->top) {
-                        q->state = SINKING;
+                    quake->state = RISING;
+                    if (quake->high <= box->top) {
+                        quake->state = SINKING;
                         PLAY(1)
                     } else
                         PLAY(0)
                     break;
                 case 1:
-                    q->state = SINKING;
-                    if (q->low >= box->bottom) {
-                        q->state = RISING;
+                    quake->state = SINKING;
+                    if (quake->low >= box->bottom) {
+                        quake->state = RISING;
                         PLAY(0)
                     } else
                         PLAY(1)
                     break;
                 }
-            next = startNextBoxes(q->z, q->x, q->level, q->id);
-            startNextGround(-1, -1, -1, q->id);
-            if (q->isSwitch && q->watchBox == -1 && next) {
+            next = startNextBoxes(quake->z, quake->x, quake->level, quake->id);
+            startNextGround(-1, -1, -1, quake->id);
+            if (quake->isSwitch && quake->watchBox == -1 && next) {
                 for (i = 0; i < boxQuakeCount; i++)
                     if (&boxQuakes[i] == next) {
-                        q->watchBox = i;
+                        quake->watchBox = i;
                         break;
                     }
                 if (i == boxQuakeCount)
@@ -655,14 +657,14 @@ void processBoxQuake(BOXQUAKE *q)
     }
 }
 
-int groundStep(GROUNDQUAKE *q)
+int groundStep(GROUNDQUAKE *quake)
 {
     int n = 0, way, frames;
 
-    if (q->state == RISING || q->state == SINKING) {
-        way = q->high - q->low;
+    if (quake->state == RISING || quake->state == SINKING) {
+        way = quake->high - quake->low;
         if (frameTime > 0) {
-            frames = q->state == RISING ? q->riseTime : q->sinkTime;
+            frames = quake->state == RISING ? quake->riseTime : quake->sinkTime;
             frames /= frameTime;
             if (!frames)
                 frames = 1;
@@ -673,16 +675,16 @@ int groundStep(GROUNDQUAKE *q)
     return n;
 }
 
-int groundQuakeFrames(GROUNDQUAKE *q)
+int groundQuakeFrames(GROUNDQUAKE *quake)
 {
     int n = 0, frames;
 
-    if (q->state == RISING || q->state == SINKING) {
+    if (quake->state == RISING || quake->state == SINKING) {
         if (frameTime > 0) {
-            if (q->state == RISING)
-                frames = q->riseTime / frameTime;
+            if (quake->state == RISING)
+                frames = quake->riseTime / frameTime;
             else
-                frames = q->sinkTime / frameTime;
+                frames = quake->sinkTime / frameTime;
             if (!frames)
                 frames = 1;
             n = 0;
@@ -693,15 +695,15 @@ int groundQuakeFrames(GROUNDQUAKE *q)
 }
 
 #define GROUND_DONE \
-    if (q->repeat != 2) { \
-        q->state = AT_REST; \
-        q->phase = 0; \
+    if (quake->repeat != 2) { \
+        quake->state = AT_REST; \
+        quake->phase = 0; \
     } else { \
-        q->used = 0; \
-        q->state = AT_REST; \
+        quake->used = 0; \
+        quake->state = AT_REST; \
     }
 #define MOVE_GROUND(op) \
-    switch (q->level) { \
+    switch (quake->level) { \
     case 1: \
         groundSquares[z][x].height op n; \
         break; \
@@ -714,7 +716,7 @@ int groundQuakeFrames(GROUNDQUAKE *q)
     }
 
 /* A square of a quake of the third kind: it starts where the ship is, and each square moves alone */
-void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
+void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
 {
     int shipLevel, shipZ, n, height, shipX, level;
     VEC at;
@@ -725,7 +727,7 @@ void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
     shipX = computeGridX(ship.at.x);
     shipZ = computeGridZ(ship.at.z);
     shipLevel = (ship.at.y <= 0) + 1;
-    switch (q->level) {
+    switch (quake->level) {
     case 1:
         height = groundSquares[z][x].height;
         level = 1;
@@ -739,118 +741,118 @@ void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
         level = 2;
         break;
     }
-    switch (q->state) {
+    switch (quake->state) {
     case AT_REST:
         if (shipX && z == shipZ && level == shipLevel) {
-            switch (q->down) {
+            switch (quake->down) {
             case 0:
-                q->state = RISING;
-                if (q->high <= height) {
-                    q->state = SINKING;
+                quake->state = RISING;
+                if (quake->high <= height) {
+                    quake->state = SINKING;
                     PLAY(1)
                 } else
                     PLAY(0)
                 break;
             case 1:
-                q->state = SINKING;
-                if (q->low >= height) {
-                    q->state = RISING;
+                quake->state = SINKING;
+                if (quake->low >= height) {
+                    quake->state = RISING;
                     PLAY(0)
-                } else if (q->sounds[1][0])
-                    playSFXPan(q->sounds[0], 4, &at);
+                } else if (quake->sounds[1][0])
+                    playSFXPan(quake->sounds[0], 4, &at);
                 break;
             }
-            startNextGround(z, shipX, q->level, q->id);
-            startNextBoxes(-1, -1, -1, q->id);
+            startNextGround(z, shipX, quake->level, quake->id);
+            startNextBoxes(-1, -1, -1, quake->id);
         }
         break;
     case RISING:
-        n = groundStep(q);
-        if (height + n > q->high) {
+        n = groundStep(quake);
+        if (height + n > quake->high) {
             PLAY(2)
-            n = q->high - height;
-            if (q->highTime > 0) {
-                q->state = HIGH;
-                q->clock = 0;
+            n = quake->high - height;
+            if (quake->highTime > 0) {
+                quake->state = HIGH;
+                quake->clock = 0;
             } else {
-                q->phase++;
+                quake->phase++;
                 if (IS_DONE) {
                     GROUND_DONE
                 } else
-                    q->state = SINKING;
-                if (q->state == SINKING)
+                    quake->state = SINKING;
+                if (quake->state == SINKING)
                     PLAY(1)
             }
         }
         MOVE_GROUND(+=)
         break;
     case HIGH:
-        q->clock += frameTime;
-        if (q->clock > q->highTime) {
-            q->phase++;
+        quake->clock += frameTime;
+        if (quake->clock > quake->highTime) {
+            quake->phase++;
             if (IS_DONE) {
                 GROUND_DONE
             } else
-                q->state = SINKING;
-            if (q->state == SINKING)
+                quake->state = SINKING;
+            if (quake->state == SINKING)
                 PLAY(1)
         }
         break;
     case SINKING:
-        n = groundStep(q);
-        if (height - n < q->low) {
+        n = groundStep(quake);
+        if (height - n < quake->low) {
             PLAY(3)
-            n = height - q->low;
-            if (q->lowTime > 0) {
-                q->state = LOW;
-                q->clock = 0;
+            n = height - quake->low;
+            if (quake->lowTime > 0) {
+                quake->state = LOW;
+                quake->clock = 0;
             } else {
-                q->phase += 2;
+                quake->phase += 2;
                 if (IS_DONE) {
                     GROUND_DONE
                 } else
-                    q->state = RISING;
-                if (q->state == RISING)
+                    quake->state = RISING;
+                if (quake->state == RISING)
                     PLAY(0)
             }
         }
         MOVE_GROUND(-=)
         break;
     case LOW:
-        q->clock += frameTime;
-        if (q->clock > q->lowTime) {
-            q->phase += 2;
+        quake->clock += frameTime;
+        if (quake->clock > quake->lowTime) {
+            quake->phase += 2;
             if (IS_DONE) {
                 GROUND_DONE
             } else
-                q->state = RISING;
-            if (q->state == RISING)
+                quake->state = RISING;
+            if (quake->state == RISING)
                 PLAY(0)
         }
         break;
     case STARTED:
-        q->clock += frameTime;
-        if (q->clock > q->delay) {
-            switch (q->down) {
+        quake->clock += frameTime;
+        if (quake->clock > quake->delay) {
+            switch (quake->down) {
             case 0:
-                q->state = RISING;
-                if (q->high <= height) {
-                    q->state = SINKING;
+                quake->state = RISING;
+                if (quake->high <= height) {
+                    quake->state = SINKING;
                     PLAY(1)
                 } else
                     PLAY(0)
                 break;
             case 1:
-                q->state = SINKING;
-                if (q->low >= height) {
-                    q->state = RISING;
+                quake->state = SINKING;
+                if (quake->low >= height) {
+                    quake->state = RISING;
                     PLAY(0)
                 } else
                     PLAY(1)
                 break;
             }
-            startNextGround(z, x, q->level, q->id);
-            startNextBoxes(-1, -1, -1, q->id);
+            startNextGround(z, x, quake->level, quake->id);
+            startNextBoxes(-1, -1, -1, quake->id);
         }
         break;
     }
@@ -861,7 +863,7 @@ void emptyQuake(int x, int y, int z)
 }
 
 /* A square of the first kind: all move together, and only the last one changes the state */
-void moveSquare(GROUNDQUAKE *q, int z, int x, int isLast)
+void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
 {
     VEC at;
     int height, n;
@@ -869,7 +871,7 @@ void moveSquare(GROUNDQUAKE *q, int z, int x, int isLast)
     at.x = x << 19;
     at.z = z << 19;
     at.y = 0;
-    switch (q->level) {
+    switch (quake->level) {
     case 1:
         height = groundSquares[z][x].height;
         break;
@@ -880,36 +882,36 @@ void moveSquare(GROUNDQUAKE *q, int z, int x, int isLast)
         height = cavernSquares[z][x].ceiling;
         break;
     }
-    switch (q->state) {
+    switch (quake->state) {
     case AT_REST:
-        if (q->repeat == 1 && q->starts && isLast) {
-            q->state = STARTED;
-            q->clock = 0;
-            q->phase = 0;
+        if (quake->repeat == 1 && quake->starts && isLast) {
+            quake->state = STARTED;
+            quake->clock = 0;
+            quake->phase = 0;
         }
         break;
     case RISING:
-        n = groundStep(q);
-        if (!q->low && !q->high || height + n > q->high) {
+        n = groundStep(quake);
+        if (!quake->low && !quake->high || height + n > quake->high) {
             PLAY(2)
-            n = q->low || q->high ? q->high - height : 0;
-            if (q->highTime > 0) {
+            n = quake->low || quake->high ? quake->high - height : 0;
+            if (quake->highTime > 0) {
                 if (isLast) {
-                    q->state = HIGH;
-                    q->clock = 0;
+                    quake->state = HIGH;
+                    quake->clock = 0;
                 }
             } else {
-                q->phase++;
-                if (q->repeat != 1) {
-                    if (q->bothWays && q->phase >= 3 || !q->bothWays) {
+                quake->phase++;
+                if (quake->repeat != 1) {
+                    if (quake->bothWays && quake->phase >= 3 || !quake->bothWays) {
                         if (isLast) {
                             GROUND_DONE
                         }
                     } else if (isLast)
-                        q->state = SINKING;
+                        quake->state = SINKING;
                 } else if (isLast)
-                    q->state = SINKING;
-                if (q->state == SINKING)
+                    quake->state = SINKING;
+                if (quake->state == SINKING)
                     PLAY(1)
             }
         }
@@ -917,40 +919,40 @@ void moveSquare(GROUNDQUAKE *q, int z, int x, int isLast)
         break;
     case HIGH:
         if (isLast) {
-            q->clock += frameTime;
-            if (q->clock > q->highTime) {
-                q->phase++;
+            quake->clock += frameTime;
+            if (quake->clock > quake->highTime) {
+                quake->phase++;
                 if (IS_DONE) {
                     GROUND_DONE
                 } else
-                    q->state = SINKING;
-                if (q->state == SINKING && q->sounds[0][0])
-                    playSFXPan(q->sounds[1], 4, &at);
+                    quake->state = SINKING;
+                if (quake->state == SINKING && quake->sounds[0][0])
+                    playSFXPan(quake->sounds[1], 4, &at);
             }
         }
         break;
     case SINKING:
-        n = groundStep(q);
-        if (!q->low && !q->high || height - n < q->low) {
+        n = groundStep(quake);
+        if (!quake->low && !quake->high || height - n < quake->low) {
             PLAY(3)
-            n = q->low || q->high ? height - q->low : 0;
-            if (q->lowTime > 0) {
+            n = quake->low || quake->high ? height - quake->low : 0;
+            if (quake->lowTime > 0) {
                 if (isLast) {
-                    q->state = LOW;
-                    q->clock = 0;
+                    quake->state = LOW;
+                    quake->clock = 0;
                 }
             } else {
-                q->phase += 2;
-                if (q->repeat != 1) {
-                    if (q->bothWays && q->phase >= 3 || !q->bothWays) {
+                quake->phase += 2;
+                if (quake->repeat != 1) {
+                    if (quake->bothWays && quake->phase >= 3 || !quake->bothWays) {
                         if (isLast) {
                             GROUND_DONE
                         }
                     } else if (isLast)
-                        q->state = RISING;
+                        quake->state = RISING;
                 } else if (isLast)
-                    q->state = RISING;
-                if (q->state == RISING)
+                    quake->state = RISING;
+                if (quake->state == RISING)
                     PLAY(0)
             }
         }
@@ -958,71 +960,71 @@ void moveSquare(GROUNDQUAKE *q, int z, int x, int isLast)
         break;
     case LOW:
         if (isLast) {
-            q->clock += frameTime;
-            if (q->clock > q->lowTime) {
-                q->phase += 2;
+            quake->clock += frameTime;
+            if (quake->clock > quake->lowTime) {
+                quake->phase += 2;
                 if (IS_DONE) {
                     GROUND_DONE
                 } else
-                    q->state = RISING;
-                if (q->state == RISING)
+                    quake->state = RISING;
+                if (quake->state == RISING)
                     PLAY(0)
             }
         }
         break;
     case STARTED:
         if (isLast) {
-            q->clock += frameTime;
-            if (q->clock > q->delay || q->trigger == BY_ITSELF) {
-                if (!q->low && !q->high) {
-                    q->state = RISING;
+            quake->clock += frameTime;
+            if (quake->clock > quake->delay || quake->trigger == BY_ITSELF) {
+                if (!quake->low && !quake->high) {
+                    quake->state = RISING;
                     PLAY(0)
                 } else
-                    switch (q->down) {
+                    switch (quake->down) {
                     case 0:
-                        q->state = RISING;
-                        if (q->high <= height) {
-                            q->state = SINKING;
+                        quake->state = RISING;
+                        if (quake->high <= height) {
+                            quake->state = SINKING;
                             PLAY(1)
                         } else
                             PLAY(0)
                         break;
                     case 1:
-                        q->state = SINKING;
-                        if (q->low >= height) {
-                            q->state = RISING;
+                        quake->state = SINKING;
+                        if (quake->low >= height) {
+                            quake->state = RISING;
                             PLAY(0)
                         } else
                             PLAY(1)
                         break;
                     }
-                startNextGround(z, x, q->level, q->id);
-                startNextBoxes(-1, -1, -1, q->id);
+                startNextGround(z, x, quake->level, quake->id);
+                startNextBoxes(-1, -1, -1, quake->id);
             }
         }
         break;
     }
 }
 
-void processGroundQuake(GROUNDQUAKE *q)
+void processGroundQuake(GROUNDQUAKE *quake)
 {
     int x, z, width, depth, squareX, squareZ;
 
-    width = q->x2 - q->x1 & 127;
-    depth = q->z2 - q->z1 & 127;
-    for (z = q->z1; z <= q->z1 + depth; z++) {
+    width = quake->x2 - quake->x1 & 127;
+    depth = quake->z2 - quake->z1 & 127;
+    for (z = quake->z1; z <= quake->z1 + depth; z++) {
         squareZ = z & 127;
-        for (x = q->x1; x <= q->x1 + width; x++) {
+        for (x = quake->x1; x <= quake->x1 + width; x++) {
             squareX = x & 127;
-            switch (q->used) {
+            switch (quake->used) {
             case 1:
-                if (q->z2 == squareZ && q->x2 == squareX)
-                    moveSquare(q, squareZ, squareX, 1);
+                if (quake->z2 == squareZ && quake->x2 == squareX)
+                    moveSquare(quake, squareZ, squareX, 1);
                 else
-                    moveSquare(q, squareZ, squareX, 0);
+                    moveSquare(quake, squareZ, squareX, 0);
                 break;
             case 3:
-                moveSquareAlone(q, squareZ, squareX);
+                moveSquareAlone(quake, squareZ, squareX);
                 break;
             }
         }
@@ -1033,7 +1035,7 @@ void processEarthQuake(void)
 {
     int i;
     GROUNDQUAKE *g;
-    BOXQUAKE *q;
+    BOXQUAKE *quake;
 
     for (i = 0; i < groundQuakeCount; i++) {
         g = &groundQuakes[i];
@@ -1041,32 +1043,32 @@ void processEarthQuake(void)
             processGroundQuake(g);
     }
     for (i = 0; i < boxQuakeCount; i++) {
-        q = &boxQuakes[i];
-        if (q->used)
-            processBoxQuake(q);
+        quake = &boxQuakes[i];
+        if (quake->used)
+            processBoxQuake(quake);
     }
 }
 
 /* Is this place in a quake that moves? */
-int findGroundQuake(int x, int y, int z, int *n)
+int findGroundQuake(int x, int y, int z, int *number)
 {
     int i, found = 0;
 
     for (i = 0; i < groundQuakeCount; i++) {
-        GROUNDQUAKE *q = &groundQuakes[i];
+        GROUNDQUAKE *quake = &groundQuakes[i];
 
-        if (q->used && q->state && q->high << 8 >= y && q->low << 8 <= y
-            && isInside(squareToX(q->x1 - 1 & 127), squareToZ(q->z1 - 1 & 127),
-                squareToX(q->x2 + 1 & 127), squareToZ(q->z2 + 1 & 127), x, z)) {
+        if (quake->used && quake->state && quake->high << 8 >= y && quake->low << 8 <= y
+            && isInside(squareToX(quake->x1 - 1 & 127), squareToZ(quake->z1 - 1 & 127),
+                squareToX(quake->x2 + 1 & 127), squareToZ(quake->z2 + 1 & 127), x, z)) {
             found = 1;
-            *n = i;
+            *number = i;
             break;
         }
     }
     return found;
 }
 
-int findBoxQuake(int x, int y, int z, int *n)
+int findBoxQuake(int x, int y, int z, int *number)
 {
     int i, found = 0, squareX, squareZ;
 
@@ -1076,7 +1078,7 @@ int findBoxQuake(int x, int y, int z, int *n)
             squareZ = computeGridZ(z);
             if (boxQuakes[i].x == squareX && boxQuakes[i].z == squareZ) {
                 found = 1;
-                *n = i;
+                *number = i;
                 break;
             }
         }
@@ -1087,32 +1089,32 @@ void loadSwitchTextures(void)
 {
     struct { int kind, animated; char name[16]; } texture;
     int i;
-    BOXQUAKE *q;
+    BOXQUAKE *quake;
 
     for (i = 0; i < boxQuakeCount; i++) {
-        q = &boxQuakes[i];
-        if (q->litTexture[0]) {
+        quake = &boxQuakes[i];
+        if (quake->litTexture[0]) {
             texture.animated = 0;
-            strcpy(texture.name, q->litTexture);
+            strcpy(texture.name, quake->litTexture);
             setTex((int *)&texture);
         }
-        if (q->darkTexture[0]) {
+        if (quake->darkTexture[0]) {
             texture.animated = 0;
-            strcpy(texture.name, q->darkTexture);
+            strcpy(texture.name, quake->darkTexture);
             setTex((int *)&texture);
         }
     }
 }
 
 /* Has the box left the place where it began? */
-int boxHasMoved(BOXQUAKE *q)
+int boxHasMoved(BOXQUAKE *quake)
 {
-    BOXSQUARE *box = BOX_OF(q);
+    BOXSQUARE *box = BOX_OF(quake);
 
-    if (q->down == 1)
-        return box->top < q->high;
-    if (q->down == 0)
-        return q->low < box->bottom;
+    if (quake->down == 1)
+        return box->top < quake->high;
+    if (quake->down == 0)
+        return quake->low < box->bottom;
     return -1;
 }
 
@@ -1122,35 +1124,35 @@ void placeBoxQuakes(void)
     int i, j;
 
     for (i = 0; i < boxQuakeCount; i++) {
-        BOXQUAKE *q = &boxQuakes[i];
+        BOXQUAKE *quake = &boxQuakes[i];
 
-        switch (q->level) {
+        switch (quake->level) {
         case 1:
-            groundBoxes[q->z][q->x].bottom = q->bottom;
-            groundBoxes[q->z][q->x].top = q->top;
+            groundBoxes[quake->z][quake->x].bottom = quake->bottom;
+            groundBoxes[quake->z][quake->x].top = quake->top;
             break;
         case 2:
-            cavernBoxes[q->z][q->x].bottom = q->bottom;
-            cavernBoxes[q->z][q->x].top = q->top;
+            cavernBoxes[quake->z][quake->x].bottom = quake->bottom;
+            cavernBoxes[quake->z][quake->x].top = quake->top;
             break;
         }
-        q->litNumber = -1;
-        q->darkNumber = -1;
-        findGroundTexture(q);
-        if (q->isSwitch && q->litNumber >= 0)
+        quake->litNumber = -1;
+        quake->darkNumber = -1;
+        findGroundTexture(quake);
+        if (quake->isSwitch && quake->litNumber >= 0)
             for (j = 0; j < 4; j++)
-                switch (q->level) {
+                switch (quake->level) {
                 case 1:
-                    if (q->lit == 1)
-                        groundBoxes[q->z][q->x].textures[j] = q->litNumber;
+                    if (quake->lit == 1)
+                        groundBoxes[quake->z][quake->x].textures[j] = quake->litNumber;
                     else
-                        groundBoxes[q->z][q->x].textures[j] = q->darkNumber;
+                        groundBoxes[quake->z][quake->x].textures[j] = quake->darkNumber;
                     break;
                 case 2:
-                    if (q->lit == 1)
-                        cavernBoxes[q->z][q->x].textures[j] = q->litNumber;
+                    if (quake->lit == 1)
+                        cavernBoxes[quake->z][quake->x].textures[j] = quake->litNumber;
                     else
-                        cavernBoxes[q->z][q->x].textures[j] = q->darkNumber;
+                        cavernBoxes[quake->z][quake->x].textures[j] = quake->darkNumber;
                     break;
                 }
     }
@@ -1174,56 +1176,56 @@ void placeBoxQuakes(void)
         }
 
 /* The numbers of a switch's textures among those of the ground */
-void findGroundTexture(BOXQUAKE *q)
+void findGroundTexture(BOXQUAKE *quake)
 {
     int i;
 
-    if (q->litNumber < 0 && strlen(q->litTexture)) {
-        FIND_TEXTURE(q->litNumber, q->litTexture)
+    if (quake->litNumber < 0 && strlen(quake->litTexture)) {
+        FIND_TEXTURE(quake->litNumber, quake->litTexture)
     }
-    if (q->darkNumber < 0) {
-        FIND_TEXTURE(q->darkNumber, q->darkTexture)
+    if (quake->darkNumber < 0) {
+        FIND_TEXTURE(quake->darkNumber, quake->darkTexture)
     }
 }
 
-void updateSwitch(BOXQUAKE *q)
+void updateSwitch(BOXQUAKE *quake)
 {
     BOXQUAKE *watched;
 
-    if (q->isSwitch && q->watchBox >= 0) {
-        watched = &boxQuakes[q->watchBox];
-        setSwitch(q, boxHasMoved(watched));
+    if (quake->isSwitch && quake->watchBox >= 0) {
+        watched = &boxQuakes[quake->watchBox];
+        setSwitch(quake, boxHasMoved(watched));
     }
 }
 
-void setSwitch(BOXQUAKE *q, int lit)
+void setSwitch(BOXQUAKE *quake, int lit)
 {
     int i;
 
-    if (lit == 1 && q->lit != 1) {
-        q->lit = 1;
-        findGroundTexture(q);
-        if (q->litNumber >= 0)
+    if (lit == 1 && quake->lit != 1) {
+        quake->lit = 1;
+        findGroundTexture(quake);
+        if (quake->litNumber >= 0)
             for (i = 0; i < 4; i++)
-                switch (q->level) {
+                switch (quake->level) {
                 case 1:
-                    groundBoxes[q->z][q->x].textures[i] = q->litNumber;
+                    groundBoxes[quake->z][quake->x].textures[i] = quake->litNumber;
                     break;
                 case 2:
-                    cavernBoxes[q->z][q->x].textures[i] = q->litNumber;
+                    cavernBoxes[quake->z][quake->x].textures[i] = quake->litNumber;
                     break;
                 }
-    } else if (lit == 0 && q->lit) {
-        q->lit = 0;
-        findGroundTexture(q);
-        if (q->darkNumber >= 0)
+    } else if (lit == 0 && quake->lit) {
+        quake->lit = 0;
+        findGroundTexture(quake);
+        if (quake->darkNumber >= 0)
             for (i = 0; i < 4; i++)
-                switch (q->level) {
+                switch (quake->level) {
                 case 1:
-                    groundBoxes[q->z][q->x].textures[i] = q->darkNumber;
+                    groundBoxes[quake->z][quake->x].textures[i] = quake->darkNumber;
                     break;
                 case 2:
-                    cavernBoxes[q->z][q->x].textures[i] = q->darkNumber;
+                    cavernBoxes[quake->z][quake->x].textures[i] = quake->darkNumber;
                     break;
                 }
     }

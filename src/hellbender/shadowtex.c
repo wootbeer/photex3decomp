@@ -3,14 +3,14 @@
 extern int *targetModel;
 
 #define LOAD_TEXTURE(file) \
-    t.id = 0; \
-    strcpy(t.name, file); \
-    setTex(&t);
+    texture.id = 0; \
+    strcpy(texture.name, file); \
+    setTex(&texture);
 
 /* The textures that come with the ship */
 void loadShadowTextures(void)
 {
-    TEXTURENAME t;
+    TEXTURENAME texture;
 
     loadModelTextures(shipModel);
     loadModelTextures(targetModel);

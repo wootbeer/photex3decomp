@@ -49,21 +49,21 @@ int *loadModel(char *name)
     return (int *)p;
 }
 
-void freeModel(int *p)
+void freeModel(int *model)
 {
     int i, *q;
 
-    if (p) {
-        q = p;
-        if (p[0] == 32) {
-            freeModel((int *)p[5]);
+    if (model) {
+        q = model;
+        if (model[0] == 32) {
+            freeModel((int *)model[5]);
             for (i = 0; i < q[2]; i++)
                 freeModel((int *)q[70 + i]);
-            free(p);
-        } else if (p[0] == 38)
-            freeTextModel(p);
+            free(model);
+        } else if (model[0] == 38)
+            freeTextModel(model);
         else
-            free(p);
+            free(model);
     }
 }
 
@@ -158,19 +158,19 @@ BOX computeModelSize(int *model)
 }
 
 /* How long a command of a model is */
-unsigned modelStructSize(int *p)
+unsigned modelStructSize(int *model)
 {
-    switch (p[0]) {
+    switch (model[0]) {
     case 0:
         return 4;
     case 1:
         return 16;
     case 2:
-        return p[2] * 12 + 12;
+        return model[2] * 12 + 12;
     case 3:
-        return p[2] * 4 + 12;
+        return model[2] * 4 + 12;
     case 4:
-        return p[2] * 8 + 12;
+        return model[2] * 8 + 12;
     case 5:
     case 6:
     case 7:
@@ -181,7 +181,7 @@ unsigned modelStructSize(int *p)
     case 26:
     case 27:
     case 33:
-        return p[1] * 4 + 24;
+        return model[1] * 4 + 24;
     case 9:
         return 32;
     case 10:
@@ -197,7 +197,7 @@ unsigned modelStructSize(int *p)
     case 24:
     case 30:
     case 34:
-        return p[1] * 12 + 24;
+        return model[1] * 12 + 24;
     case 16:
         return 20;
     case 18:
@@ -205,13 +205,13 @@ unsigned modelStructSize(int *p)
     case 20:
         return 8;
     case 22:
-        return p[1] * 4 + 8;
+        return model[1] * 4 + 8;
     case 23:
         return 12;
     case 29:
-        return p[2] * 32 + 28;
+        return model[2] * 32 + 28;
     case 31:
-        return p[2] * 4 + 12;
+        return model[2] * 4 + 12;
     case 32:
         return 344;
     case 38:

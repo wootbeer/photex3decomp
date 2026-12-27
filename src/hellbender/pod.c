@@ -13,22 +13,22 @@ int podCount = 0;
 /* A volume: files packed together */
 void mountPod(char *name)
 {
-    VOLUME *v;
+    VOLUME *volume;
     FILE *f;
     int n;
 
     f = fopen(name, "rb");
     if (!f)
         noPodFile();
-    v = &pods[podCount];
+    volume = &pods[podCount];
     podCount++;
     if (podCount >= 16)
         error("Too many .POD files at once!");
-    strcpy(v->name, name);
-    fread(&v->count, 1, 84, f);
-    n = v->count;
-    v->files = malloc(n * sizeof(PODFILE));
-    fread(v->files, n, sizeof(PODFILE), f);
+    strcpy(volume->name, name);
+    fread(&volume->count, 1, 84, f);
+    n = volume->count;
+    volume->files = malloc(n * sizeof(PODFILE));
+    fread(volume->files, n, sizeof(PODFILE), f);
     fclose(f);
 }
 

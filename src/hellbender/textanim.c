@@ -26,7 +26,7 @@ void findAnimatedTextures(void)
 
 void readTextureAnim(char *name)
 {
-    TEXTURENAME t;
+    TEXTURENAME texture;
     int j, i;
     FILE *f = openFile("data", name, "rt");
 
@@ -43,9 +43,9 @@ void readTextureAnim(char *name)
     findAnimatedTextures();
     for (i = 0; i < textureAnimCount; i++)
         for (j = 0; j < textureAnims[i].count; j++) {
-            strcpy(t.name, textureAnims[i].frames[j]);
-            t.id = 0;
-            setTex(&t);
+            strcpy(texture.name, textureAnims[i].frames[j]);
+            texture.id = 0;
+            setTex(&texture);
         }
 }
 
@@ -82,20 +82,20 @@ void restoreTextures(void)
 void animateTextures(void)
 {
     int i, n, all;
-    TEXTUREANIM *t;
+    TEXTUREANIM *anim;
 
     for (i = 0; i < textureAnimCount; i++) {
-        t = &textureAnims[i];
-        n = t->texture;
+        anim = &textureAnims[i];
+        n = anim->texture;
         if (n != -1) {
-            all = t->count * t->time;
-            t->clock += frameTime;
-            if (all <= t->clock)
-                t->clock -= all;
-            all = t->clock / t->time;
-            if (t->count)
-                all %= t->count;
-            strcpy(groundTextures[n].name, t->frames[all]);
+            all = anim->count * anim->time;
+            anim->clock += frameTime;
+            if (all <= anim->clock)
+                anim->clock -= all;
+            all = anim->clock / anim->time;
+            if (anim->count)
+                all %= anim->count;
+            strcpy(groundTextures[n].name, anim->frames[all]);
             groundTextures[n].changed = 0;
         }
     }
@@ -105,15 +105,15 @@ void animateTextures(void)
 void loadAnimatedTextures(void)
 {
     int i, j;
-    TEXTUREANIM *p;
-    TEXTURENAME t;
+    TEXTUREANIM *anim;
+    TEXTURENAME texture;
 
     for (i = 0; i < textureAnimCount; i++) {
-        p = &textureAnims[i];
-        for (j = 0; j < p->count; j++) {
-            t.id = 0;
-            strcpy(t.name, p->frames[j]);
-            setTex(&t);
+        anim = &textureAnims[i];
+        for (j = 0; j < anim->count; j++) {
+            texture.id = 0;
+            strcpy(texture.name, anim->frames[j]);
+            setTex(&texture);
         }
     }
 }

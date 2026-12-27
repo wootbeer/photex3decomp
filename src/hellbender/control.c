@@ -120,9 +120,9 @@ void goToPlanet(int planet)
 }
 
 /* A cheat code was typed */
-void processCheatCodes(int n)
+void processCheatCodes(int cheat)
 {
-    switch (n) {
+    switch (cheat) {
     case 0:                             /* STEROID */
         invincibleCheat = 1 - invincibleCheat;
         if (invincibleCheat) {
@@ -165,7 +165,7 @@ void processCheatCodes(int n)
         displayMessage("Watusi!", 65536);
         break;
     case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:      /* AUNTEM1 to 8 */
-        goToPlanet(n - 8);
+        goToPlanet(cheat - 8);
         waitNoKey();
         break;
     case 17:                            /* WORMIT9 */
@@ -179,7 +179,7 @@ void processCheatCodes(int n)
         giveWeapon(15);
         break;
     default:                            /* URDEAD1 to 0 */
-        giveWeapon(n - 17);
+        giveWeapon(cheat - 17);
     }
 }
 

@@ -419,7 +419,7 @@ void drawColorSky(void)
 /* The stars */
 void drawSkyStars(void)
 {
-    VEC *p;
+    VEC *point;
     int vz;
     int i, x, y, z, vx, vy;
 
@@ -428,11 +428,11 @@ void drawSkyStars(void)
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    p = stars;
+    point = stars;
     for (i = 0; i < 1000; i++) {
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
+        x = point->x - viewX;
+        y = point->y - viewY;
+        z = point->z - viewZ;
         vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
             vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -444,7 +444,7 @@ void drawSkyStars(void)
                 }
             }
         }
-        p++;
+        point++;
     }
 }
 
@@ -452,23 +452,23 @@ void drawSkyStars(void)
 void drawSpace(void)
 {
     int i, x, y, z, vx, vy, vz;
-    VEC *p;
+    VEC *point;
 
     if (ceilingHeight(eyeZ, eyeX, eyeY) < worldTop && heightBelow(eyeZ, eyeX, eyeY) > -0x380000) {
         clearWindow(0);
         relockFrame();
         return;
     }
-    p = stars;
+    point = stars;
     drawSkyStars();
     relockFrame();
     viewX = 0;
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 1000; i++) {
-        x = p->z - viewX;
-        y = -(p->y + viewY);
-        z = p->x - viewZ;
+        x = point->z - viewX;
+        y = -(point->y + viewY);
+        z = point->x - viewZ;
         vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
             vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -480,7 +480,7 @@ void drawSpace(void)
                 }
             }
         }
-        p++;
+        point++;
     }
 }
 
@@ -488,17 +488,17 @@ void drawSpace(void)
 void drawSomeStars(void)
 {
     int i, x, y, z, vx, vy, vz;
-    VEC *p;
+    VEC *point;
 
     relockFrame();
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    p = stars;
+    point = stars;
     for (i = 0; i < 1000; i++) {
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
+        x = point->x - viewX;
+        y = point->y - viewY;
+        z = point->z - viewZ;
         vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
             vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -510,13 +510,13 @@ void drawSomeStars(void)
                 }
             }
         }
-        p++;
+        point++;
     }
 }
 
 void drawAllStars(void)
 {
-    VEC *p;
+    VEC *point;
     int vy, i, x, y, vx, vz, oldX, oldY, oldZ, z;
 
     relockFrame();
@@ -526,11 +526,11 @@ void drawAllStars(void)
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    p = stars;
+    point = stars;
     for (i = 0; i < 2000; i++) {
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
+        x = point->x - viewX;
+        y = point->y - viewY;
+        z = point->z - viewZ;
         vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (vz > 0) {
             vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -542,7 +542,7 @@ void drawAllStars(void)
                 }
             }
         }
-        p++;
+        point++;
     }
     viewX = oldX;
     viewY = oldY;
@@ -772,27 +772,27 @@ void showNormalSky(void)
 }
 
 /* A colour amount / 65536 brighter, but no part of it above 255 and all by as much */
-void brighten(int *r, int *g, int *b, int amount)
+void brighten(int *red, int *green, int *blue, int amount)
 {
     int n, most;
 
     most = amount;
-    if (fixMul(amount + 65536, *r) > 255) {
-        n = mulDiv(255, 65536, *r) - 65536;
+    if (fixMul(amount + 65536, *red) > 255) {
+        n = mulDiv(255, 65536, *red) - 65536;
         if (n < amount)
             most = n;
     }
-    if (fixMul(amount + 65536, *g) > 255) {
-        n = mulDiv(255, 65536, *g) - 65536;
+    if (fixMul(amount + 65536, *green) > 255) {
+        n = mulDiv(255, 65536, *green) - 65536;
         if (n < most)
             most = n;
     }
-    if (fixMul(amount + 65536, *b) > 255) {
-        n = mulDiv(255, 65536, *b) - 65536;
+    if (fixMul(amount + 65536, *blue) > 255) {
+        n = mulDiv(255, 65536, *blue) - 65536;
         if (n < most)
             most = n;
     }
-    *r = fixMul(most + 65536, *r);
-    *g = fixMul(most + 65536, *g);
-    *b = fixMul(most + 65536, *b);
+    *red = fixMul(most + 65536, *red);
+    *green = fixMul(most + 65536, *green);
+    *blue = fixMul(most + 65536, *blue);
 }

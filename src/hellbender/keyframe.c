@@ -9,16 +9,16 @@ typedef struct {
 } KEYFRAMES;
 
 /* The direction a polygon faces */
-void setFaceNormal(VEC *vertices, POLYGON *f)
+void setFaceNormal(VEC *vertices, POLYGON *face)
 {
     float ax, ay, az, bx, by, bz, x, y, z, length, d;
 
-    ax = vertices[f->v[1]].x - vertices[f->v[0]].x;
-    ay = vertices[f->v[1]].y - vertices[f->v[0]].y;
-    az = vertices[f->v[1]].z - vertices[f->v[0]].z;
-    bx = vertices[f->v[2]].x - vertices[f->v[1]].x;
-    by = vertices[f->v[2]].y - vertices[f->v[1]].y;
-    bz = vertices[f->v[2]].z - vertices[f->v[1]].z;
+    ax = vertices[face->v[1]].x - vertices[face->v[0]].x;
+    ay = vertices[face->v[1]].y - vertices[face->v[0]].y;
+    az = vertices[face->v[1]].z - vertices[face->v[0]].z;
+    bx = vertices[face->v[2]].x - vertices[face->v[1]].x;
+    by = vertices[face->v[2]].y - vertices[face->v[1]].y;
+    bz = vertices[face->v[2]].z - vertices[face->v[1]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -28,24 +28,24 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
-    f->distance = d;
+    d = vertices[face->v[0]].x * x + vertices[face->v[0]].y * y + vertices[face->v[0]].z * z;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
+    face->distance = d;
 }
 
 /* The same for one with a texture */
-void setFaceNormalUV(VEC *vertices, POLYGON *f)
+void setFaceNormalUV(VEC *vertices, POLYGON *face)
 {
     float ax, ay, az, bx, by, bz, x, y, z, length, d;
 
-    ax = vertices[f->v[3]].x - vertices[f->v[0]].x;
-    ay = vertices[f->v[3]].y - vertices[f->v[0]].y;
-    az = vertices[f->v[3]].z - vertices[f->v[0]].z;
-    bx = vertices[f->v[6]].x - vertices[f->v[3]].x;
-    by = vertices[f->v[6]].y - vertices[f->v[3]].y;
-    bz = vertices[f->v[6]].z - vertices[f->v[3]].z;
+    ax = vertices[face->v[3]].x - vertices[face->v[0]].x;
+    ay = vertices[face->v[3]].y - vertices[face->v[0]].y;
+    az = vertices[face->v[3]].z - vertices[face->v[0]].z;
+    bx = vertices[face->v[6]].x - vertices[face->v[3]].x;
+    by = vertices[face->v[6]].y - vertices[face->v[3]].y;
+    bz = vertices[face->v[6]].z - vertices[face->v[3]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -55,41 +55,41 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
-    f->distance = d;
+    d = vertices[face->v[0]].x * x + vertices[face->v[0]].y * y + vertices[face->v[0]].z * z;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
+    face->distance = d;
 }
 
 /* Loads the model and its corners at all the moments, all in the same size */
-void loadKeyframes(KEYFRAMES *k)
+void loadKeyframes(KEYFRAMES *animation)
 {
     int i, j, *p, *q, *m, size, scale;
     VEC *v;
 
-    k->model = loadModel(k->names[0]);
-    size = modelStructSize(k->model);
-    p = (int *)((char *)k->model + size);
+    animation->model = loadModel(animation->names[0]);
+    size = modelStructSize(animation->model);
+    p = (int *)((char *)animation->model + size);
     size += modelStructSize(p);
-    for (i = 0; i < k->count; i++)
-        if (!k->frames[i])
-            k->frames[i] = loadPartialModel(k->names[i], size);
-    p = k->model + 2;
-    for (i = 0; i < k->count; i++) {
-        q = k->frames[i] + 2;
+    for (i = 0; i < animation->count; i++)
+        if (!animation->frames[i])
+            animation->frames[i] = loadPartialModel(animation->names[i], size);
+    p = animation->model + 2;
+    for (i = 0; i < animation->count; i++) {
+        q = animation->frames[i] + 2;
         if (q[0] != 2)
             error("Bad key frame");
         if (p[2] != q[2])
             error("Key frame vertex mismatch");
     }
-    m = k->model;
-    for (i = 0; i < k->count; i++)
-        if (m[1] != k->frames[i][1]) {
-            scale = fixDiv(m[1], k->frames[i][1]);
-            q = k->frames[i];
+    m = animation->model;
+    for (i = 0; i < animation->count; i++)
+        if (m[1] != animation->frames[i][1]) {
+            scale = fixDiv(m[1], animation->frames[i][1]);
+            q = animation->frames[i];
             q += 2;
-            v = (VEC *)(k->frames[i] + 5);
+            v = (VEC *)(animation->frames[i] + 5);
             for (j = 0; j < q[2]; j++) {
                 v->x = fixMul(v->x, scale);
                 v->y = fixMul(v->y, scale);
@@ -100,37 +100,37 @@ void loadKeyframes(KEYFRAMES *k)
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
-int *keyFrame(KEYFRAMES *k)
+int *keyFrame(KEYFRAMES *animation)
 {
     VEC *v2, *v, *v3, *v1, *v0, *to;
     float u, u2, u3;
     int *p, c, total, t, n, f, next, after, before, a, b, *q;
     int d;
 
-    if (!k->model)
-        loadKeyframes(k);
-    total = k->count * k->length;
-    t = fixDiv(k->time, k->length);
-    k->time = gameTime % total;
+    if (!animation->model)
+        loadKeyframes(animation);
+    total = animation->count * animation->length;
+    t = fixDiv(animation->time, animation->length);
+    animation->time = gameTime % total;
     n = t >> 16;
     f = t & 65535;
     next = n + 1;
-    if (next >= k->count)
+    if (next >= animation->count)
         next = 0;
     after = next + 1;
-    if (after >= k->count)
+    if (after >= animation->count)
         after = 0;
     before = n - 1;
     if (before < 0)
-        before = k->count - 1;
-    p = k->model + 2;
+        before = animation->count - 1;
+    p = animation->model + 2;
     if (p[0] != 2)
         error("Bad keyframe 1");
-    v1 = (VEC *)(5 + k->frames[n]);
-    v2 = (VEC *)(k->frames[next] + 5);
-    v0 = (VEC *)(k->frames[before] + 5);
-    v3 = (VEC *)(k->frames[after] + 5);
-    to = (VEC *)(k->model + 5);
+    v1 = (VEC *)(5 + animation->frames[n]);
+    v2 = (VEC *)(animation->frames[next] + 5);
+    v0 = (VEC *)(animation->frames[before] + 5);
+    v3 = (VEC *)(animation->frames[after] + 5);
+    to = (VEC *)(animation->model + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;
@@ -152,7 +152,7 @@ int *keyFrame(KEYFRAMES *k)
     if (q[0] != 23)
         error("ZBP not found!");
     q += 3;
-    v = (VEC *)(k->model + 5);
+    v = (VEC *)(animation->model + 5);
     do {
         switch (q[0]) {
         case 24:
@@ -164,6 +164,6 @@ int *keyFrame(KEYFRAMES *k)
         }
         q += modelStructSize(q) / 4;
     } while (q[0]);
-    drawModel(k->model);
-    return (int *)(k + 1);
+    drawModel(animation->model);
+    return (int *)(animation + 1);
 }

@@ -24,13 +24,13 @@ int currentTexture = 0, textureDetail = 65535;
 int textureSize;
 static unsigned char texturePalette[256][3], textureRows[16][256];
 
-int allocCache(CACHE *c, int level, int count)
+int allocCache(CACHE *cache, int level, int count)
 {
-    c->memory = malloc(textureSizes[level] * textureSizes[level] * count + 65536);
-    if (!c->memory)
+    cache->memory = malloc(textureSizes[level] * textureSizes[level] * count + 65536);
+    if (!cache->memory)
         return 0;
-    c->count = count;
-    c->data = (unsigned char *)((int)c->memory + 65536 & 0xffff0000);
+    cache->count = count;
+    cache->data = (unsigned char *)((int)cache->memory + 65536 & 0xffff0000);
     return 1;
 }
 
@@ -76,12 +76,12 @@ void killTexture(void)
 
 /* Reads a square texture, or takes it from memory, and makes it smaller: the first dot of a square for texture 0,
    the mean colour of the square for all others */
-void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned char *palette, int n,
+void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned char *palette, int number,
     unsigned char *from)
 {
     int i, j, x, step, r, g, b, c, y;
 
-    if (n == 0 && newSize == 64 && f) {
+    if (number == 0 && newSize == 64 && f) {
         for (i = 0; i < 64; i++) {
             fread(to, 64, 1, f);
             to += 256;
@@ -105,7 +105,7 @@ void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned c
                 memcpy(textureRows[i], from, size);
                 from += 256;
             }
-        if (n == 0)
+        if (number == 0)
             for (x = 0; x < newSize; x++)
                 to[x] = textureRows[0][x * step];
         else if (textureResolution == 0 && newSize == 32 && !smoothTextures)
@@ -134,7 +134,7 @@ void shrinkTexture(FILE *f, int size, int newSize, unsigned char *to, unsigned c
 }
 
 /* The mean colour of a square of dots */
-int meanColor(unsigned char *p, int size)
+int meanColor(unsigned char *from, int size)
 {
     int x, y;
     unsigned int r, g, b, n;
@@ -144,11 +144,11 @@ int meanColor(unsigned char *p, int size)
     b = 0;
     for (y = 0; y < size; y++) {
         for (x = 0; x < size; x++) {
-            r += currentPalette[p[x]][0];
-            g += currentPalette[p[x]][1];
-            b += currentPalette[p[x]][2];
+            r += currentPalette[from[x]][0];
+            g += currentPalette[from[x]][1];
+            b += currentPalette[from[x]][2];
         }
-        p += 256;
+        from += 256;
     }
     n = size * size;
     r /= n;
@@ -157,8 +157,8 @@ int meanColor(unsigned char *p, int size)
     return colorTable[r >> 3][g >> 3][b >> 3];
 }
 
-/* Puts texture n into the cache of this level, from its file or from memory */
-int storeTexture(char *name, unsigned char *palette, int size, int newSize, int level, int n, unsigned char *from)
+/* Puts a texture into the cache of this level, from its file or from memory */
+int storeTexture(char *name, unsigned char *palette, int size, int newSize, int level, int number, unsigned char *from)
 {
     int x, y, page, count;
     unsigned char *to;
@@ -166,8 +166,8 @@ int storeTexture(char *name, unsigned char *palette, int size, int newSize, int 
     char s[80];
 
     count = 256 / newSize;
-    x = n % count * newSize;
-    y = n / count * newSize;
+    x = number % count * newSize;
+    y = number / count * newSize;
     page = y / 256;
     y &= 255;
     to = caches[level].data + ((page << 8) + y << 8) + x;
@@ -177,13 +177,13 @@ int storeTexture(char *name, unsigned char *palette, int size, int newSize, int 
             sprintf(s, "Unable to open : %s", name);
             error(s);
         }
-        shrinkTexture(f, size, newSize, to, palette, n, 0);
+        shrinkTexture(f, size, newSize, to, palette, number, 0);
         fclose(f);
     } else
-        shrinkTexture(0, size, newSize, to, palette, n, from);
-    textures[n].u[level] = x << 16;
-    textures[n].v[level] = y << 16;
-    textures[n].page[level] = caches[level].data + (page << 16);
+        shrinkTexture(0, size, newSize, to, palette, number, from);
+    textures[number].u[level] = x << 16;
+    textures[number].v[level] = y << 16;
+    textures[number].page[level] = caches[level].data + (page << 16);
     return meanColor(to, newSize);
 }
 
@@ -295,36 +295,36 @@ void useTexture(void)
 }
 
 /* Sets the texture: a command of a model. Its number is kept there, plus one */
-int *setTex(int *p)
+int *setTex(int *command)
 {
     int i;
 
     if (drawingShadow)
-        return p + 6;
-    if (p[1] == -1) {
+        return command + 6;
+    if (command[1] == -1) {
         nextSmall = 0;
-        p[1] = loadTexture((char *)(p + 2)) + 1;
+        command[1] = loadTexture((char *)(command + 2)) + 1;
     }
 again:
-    if (!p[1]) {
+    if (!command[1]) {
         for (i = 0; i < 1024; i++)
-            if (strcmp((char *)(p + 2), textures[i].name) == 0) {
-                p[1] = i + 1;
+            if (strcmp((char *)(command + 2), textures[i].name) == 0) {
+                command[1] = i + 1;
                 break;
             }
-    } else if (strcmp((char *)(p + 2), textures[p[1] - 1].name)) {
-        p[1] = 0;
+    } else if (strcmp((char *)(command + 2), textures[command[1] - 1].name)) {
+        command[1] = 0;
         goto again;
     }
-    if (!p[1])
-        p[1] = loadTexture((char *)(p + 2)) + 1;
-    currentTexture = p[1] - 1;
+    if (!command[1])
+        command[1] = loadTexture((char *)(command + 2)) + 1;
+    currentTexture = command[1] - 1;
     if (briefing || direct3DActive)
         textureDetail = 65535;
     useTexture();
     if (direct3DActive)
-        setTexture3D(p);
-    return p + 6;
+        setTexture3D(command);
+    return command + 6;
 }
 
 /* Several textures are in one page of 256 x 256: textureU and textureV say where */
@@ -385,27 +385,27 @@ void forgetTextures(void)
 }
 
 /* 0 to 65535: which of the sizes of a texture is used. Direct3D always takes the largest */
-void setTextureDetail(int n)
+void setTextureDetail(int detail)
 {
     if (direct3DActive)
-        n = 65535;
-    if (n < 0)
-        n = 0;
-    if (n > 65535)
-        n = 65535;
-    textureDetail = n;
+        detail = 65535;
+    if (detail < 0)
+        detail = 0;
+    if (detail > 65535)
+        detail = 65535;
+    textureDetail = detail;
     useTexture();
 }
 
 /* The texture has been drawn over in its largest size: the others are of no use any more */
-void textureChanged(int *p)
+void textureChanged(int *command)
 {
-    setTex(p);
-    textureChanged3D(p);
+    setTex(command);
+    textureChanged3D(command);
     textures[currentTexture].onlyLevel = textures[currentTexture].level;
 }
 
-void setSmoothTextures(int n)
+void setSmoothTextures(int smooth)
 {
-    smoothTextures = n;
+    smoothTextures = smooth;
 }

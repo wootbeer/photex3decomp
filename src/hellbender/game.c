@@ -29,7 +29,7 @@ SCORE highScores[5];
 static char wrappedText[256];
 
 /* Whether two texts have the same first letters, in any case. Nothing calls it */
-int startsAlike(char *a, char *b, int n)
+int startsAlike(char *a, char *b, int length)
 {
     int i;
 
@@ -37,11 +37,11 @@ int startsAlike(char *a, char *b, int n)
         return 0;
     if (!b)
         return 0;
-    if (strlen(a) < n)
+    if (strlen(a) < length)
         return 0;
-    if (strlen(b) < n)
+    if (strlen(b) < length)
         return 0;
-    for (i = 0; i < n; i++)
+    for (i = 0; i < length; i++)
         if (toupper(b[i]) != toupper(a[i]))
             return 0;
     return 1;
@@ -86,21 +86,21 @@ void emptySoundWave(int time)
 {
 }
 
-void showFloat(int n)
+void showFloat(int value)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / n);
+    sprintf(s, " %f", 65536. / value);
     drawText(s, viewRight - 60, viewBottom - 14);
 }
 
 /* What the makers of the game wanted to see */
-void debugInfo(int n)
+void debugInfo(int time)
 {
     char s[80];
 
     if (developerFlag) {
-        showFloat(n);
+        showFloat(time);
         sprintf(s, "Zoom : %f", 65536.0 / zoom);
         drawText(s, viewRight - 90, viewTop);
         sprintf(s, "Sector : %d,%d", computeGridX(ship.at.x), computeGridZ(ship.at.z));
@@ -117,49 +117,49 @@ void debugInfo(int n)
 }
 
 /* A message for a time: on the cockpit's display if there is one */
-void displayMessage(char *s, int time)
+void displayMessage(char *text, int time)
 {
-    if (!s) {
+    if (!text) {
         messageTime = 0;
         return;
     }
     if (!chaseView && cockpitMode) {
-        showCockpitMessage(s, time);
+        showCockpitMessage(text, time);
         return;
     }
-    if (strlen(s) != strlen(messageText) && messageTime)
+    if (strlen(text) != strlen(messageText) && messageTime)
         redrawCockpit();
     messageTime = time;
-    strcpy(messageText, s);
+    strcpy(messageText, text);
 }
 
-void drawMessage(char *s)
+void drawMessage(char *text)
 {
     int x, y, left, top, right, bottom;
 
-    x = (screenWidth - bigTextWidth(s)) / 2;
+    x = (screenWidth - bigTextWidth(text)) / 2;
     y = viewHeight / 8 + viewHeight / 4 + viewTop;
-    x = (screenWidth - textWidth(s)) / 2;
+    x = (screenWidth - textWidth(text)) / 2;
     left = x - 3;
     top = y - 2;
-    right = x + textWidth(s) + 1;
+    right = x + textWidth(text) + 1;
     bottom = y + 8;
     drawBox(left, top, right, bottom, 4, 8);
-    drawBrightText(s, x, y);
+    drawBrightText(text, x, y);
 }
 
 /* The same for a text of several lines */
-void drawWrappedMessage(char *s)
+void drawWrappedMessage(char *text)
 {
     int x, y, width, height, lines, n, i, left, top, right, bottom;
 
-    n = textWidth(s);
+    n = textWidth(text);
     if (n > 240)
         width = 240;
     else
         width = n;
     wrappedText[0] = 0;
-    breakText(s, width, wrappedText);
+    breakText(text, width, wrappedText);
     lines = 1;
     for (i = 0; i < strlen(wrappedText); i++)
         if (wrappedText[i] == '\n')
@@ -1049,33 +1049,33 @@ void restoreGame(void)
 }
 
 /* Lets the player type a line no wider than width, with prefix before it */
-void editDescription(char *s, int width, int x, int y, char *prefix)
+void editDescription(char *text, int width, int x, int y, char *prefix)
 {
-    int c, w, n;
+    int c, w, length;
     char t[256];
 
-    n = strlen(s);
+    length = strlen(text);
     waitNoKey();
     for (;;) {
-        sprintf(t, "%s%s_   ", prefix, s);
+        sprintf(t, "%s%s_   ", prefix, text);
         drawText(t, x, y);
         flipFrame();
         c = (char)getKey();
         if (c == 13)
             break;
         if (c == 27) {
-            *s = 0;
+            *text = 0;
             break;
         }
-        if ((c == 8) & (n > 0)) {
-            n--;
-            s[n] = 0;
+        if ((c == 8) & (length > 0)) {
+            length--;
+            text[length] = 0;
         }
-        w = textWidth(s);
+        w = textWidth(text);
         if ((c > 31) & (c < 128) & (w < width - 6)) {
-            s[n] = c;
-            n++;
-            s[n] = 0;
+            text[length] = c;
+            length++;
+            text[length] = 0;
         }
     }
     flipFrame();
@@ -1084,15 +1084,15 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
 
 void saveGame(int quick)
 {
-    SAVE s;
+    SAVE save;
     int saved;
 
     if (!saveFileName[0]) {
         startMusic();
         return;
     }
-    sprintf(s.text, "hellbender");
-    saved = writeSave(saveFileName, s);
+    sprintf(save.text, "hellbender");
+    saved = writeSave(saveFileName, save);
     startMusic();
     if (saved) {
         if (frameTime)
@@ -1139,9 +1139,9 @@ void resumeGame(void)
     playMission();
 }
 
-void addColorFlash(int n)
+void addColorFlash(int tint)
 {
-    tintNumber = n;
+    tintNumber = tint;
     tintTime = 8192;
 }
 
@@ -1236,19 +1236,19 @@ void updateHighScoreList(void)
 }
 
 /* Lets the player type a line, for 30 seconds */
-void editLineTimed(char *s, int max, int x, int y, char *question)
+void editLineTimed(char *text, int max, int x, int y, char *question)
 {
     int n, c, last, now, time;
 
     time = 0;
-    *s = 0;
+    *text = 0;
     waitNoKey();
     last = getTime();
     n = 0;
     for (;;) {
         char t[256];
 
-        sprintf(t, "%s%s_    ", question, s);
+        sprintf(t, "%s%s_    ", question, text);
         drawText(t, x, y);
         flipFrame();
         now = getTime();
@@ -1258,7 +1258,7 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
         last = now;
         time += frameTime;
         if (time > 30 << 16) {
-            *s = 0;
+            *text = 0;
             break;
         }
         if (keyPressed())
@@ -1268,17 +1268,17 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
         if (c == 13)
             break;
         if (c == 27) {
-            *s = 0;
+            *text = 0;
             break;
         }
         if ((c == 8) & (n > 0)) {
             n--;
-            s[n] = 0;
+            text[n] = 0;
         }
         if ((c > 31) & (c < 128) & (n < max)) {
-            s[n] = c;
+            text[n] = c;
             n++;
-            s[n] = 0;
+            text[n] = 0;
         }
     }
     flipFrame();

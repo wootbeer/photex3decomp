@@ -92,14 +92,14 @@ void setCameraMatrix(int pitch, int bank, int heading)
     m21 = mulDiv(m21, 65536, zoom);
 }
 
-VEC viewPoint(VEC *p)
+VEC viewPoint(VEC *point)
 {
     VEC v;
     int x, y, z;
 
-    x = p->x - viewX;
-    y = p->y - viewY;
-    z = p->z - viewZ;
+    x = point->x - viewX;
+    y = point->y - viewY;
+    z = point->z - viewZ;
     v.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
     v.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
     v.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
@@ -111,10 +111,10 @@ VEC viewPoint(VEC *p)
 
 /* Puts a point where the camera sees it, as vertex n. Outside the picture its place on the screen is the edges it is
    beyond: 1 right, 2 left, 4 bottom, 8 top, 16 behind the camera */
-void worldToView(int n, VEC *p)
+void worldToView(int number, VEC *point)
 {
-    VERTEX *v = &vertices[n];
-    int x = p->x - viewX, y = p->y - viewY, z = p->z - viewZ;
+    VERTEX *vertex = &vertices[number];
+    int x = point->x - viewX, y = point->y - viewY, z = point->z - viewZ;
     int a, b, c, outside;
 
     a = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
@@ -134,26 +134,26 @@ void worldToView(int n, VEC *p)
         if (-c > b)
             outside |= 8;
         if (!outside) {
-            v->sx = mulDiv(a, scaleX, c) + centerX;
-            v->sy = mulDiv(b, scaleY, c) + centerY;
+            vertex->sx = mulDiv(a, scaleX, c) + centerX;
+            vertex->sy = mulDiv(b, scaleY, c) + centerY;
         } else
-            v->sx = outside | 0x80000000;
+            vertex->sx = outside | 0x80000000;
     } else
-        v->sx = 0x80000010;
-    v->x = a;
-    v->texture[2] = 0xffff;
-    v->y = b;
-    v->z = c;
-    v->fog = 0;
+        vertex->sx = 0x80000010;
+    vertex->x = a;
+    vertex->texture[2] = 0xffff;
+    vertex->y = b;
+    vertex->z = c;
+    vertex->fog = 0;
 }
 
 /* Puts a corner of the model on the screen, or marks it when it is out of view */
-void projectCorner(int n)
+void projectCorner(int number)
 {
     int x, z, y, out;
     VERTEX *v;
 
-    v = &vertices[n];
+    v = &vertices[number];
 
     x = v->x;
     y = v->y;
@@ -177,10 +177,10 @@ void projectCorner(int n)
         v->sx = 0x80000010;
 }
 
-void projectVertex(int i)
+void projectVertex(int number)
 {
-    vertices[i].sx = mulDiv(vertices[i].x, scaleX, vertices[i].z) + centerX;
-    vertices[i].sy = mulDiv(vertices[i].y, scaleY, vertices[i].z) + centerY;
+    vertices[number].sx = mulDiv(vertices[number].x, scaleX, vertices[number].z) + centerX;
+    vertices[number].sy = mulDiv(vertices[number].y, scaleY, vertices[number].z) + centerY;
 }
 
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
@@ -294,37 +294,37 @@ int distance(int x1, int y1, int z1, int x2, int y2, int z2)
     return sqrt(x * x + y * y + z * z);
 }
 
-int fixSqrt(int n)
+int fixSqrt(int number)
 {
     int r;
 
-    if (n < 1)
+    if (number < 1)
         error("sqrt out of domain!");
-    r = n / 200 + 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
+    r = number / 200 + 2;
+    r = (number / r + r) / 2;
+    r = (number / r + r) / 2;
+    r = (number / r + r) / 2;
+    r = (number / r + r) / 2;
+    r = (number / r + r) / 2;
+    r = (number / r + r) / 2;
     return r;
 }
 
-VEC normalizeVector(VEC *p)
+VEC normalizeVector(VEC *point)
 {
     VEC v;
-    int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
+    int n = fixSqrt(point->x * point->x + point->y * point->y + point->z * point->z);
 
-    v.x = mulDiv(p->x, 32767, n) * 2;
-    v.y = mulDiv(p->y, 32767, n) * 2;
-    v.z = mulDiv(p->z, 32767, n) * 2;
+    v.x = mulDiv(point->x, 32767, n) * 2;
+    v.y = mulDiv(point->y, 32767, n) * 2;
+    v.z = mulDiv(point->z, 32767, n) * 2;
     return v;
 }
 
-VEC unitVectorFloat(VEC *p)
+VEC unitVectorFloat(VEC *point)
 {
     VEC v;
-    float x = p->x, y = p->y, z = p->z;
+    float x = point->x, y = point->y, z = point->z;
     float n = sqrt(x * x + y * y + z * z);
 
     x = x / n * 65535.;

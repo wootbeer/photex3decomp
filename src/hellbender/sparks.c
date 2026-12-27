@@ -14,9 +14,9 @@ void addLight(VEC *at, int size, int light);
 void addSparks(VEC *at, VEC *way, int count, int speed, int life, int bright);
 void addTwoColorBall(VEC *at, VEC *way, VEC *speed);
 void addHitBall(VEC *at, VEC *way, int unused);
-void drawBurst(BURST *b);
-void moveSparks(BURST *b);
-int countSparks(BURST *b);
+void drawBurst(BURST *burst);
+void moveSparks(BURST *burst);
+int countSparks(BURST *burst);
 
 /* Over the ground's highest point there is no flame */
 void addShipFlame(int *place, int speed)
@@ -39,18 +39,18 @@ void addShipFlame(int *place, int speed)
     }
 }
 
-void addMissileFlame(FLYER *p, int count)
+void addMissileFlame(FLYER *flyer, int count)
 {
     VEC at, way;
     int sinHeading, cosHeading, sinPitch, cosPitch, x, y, z;
 
-    at.x = p->at.x;
-    at.y = p->at.y;
-    at.z = p->at.z;
-    sinHeading = sine(p->heading);
-    cosHeading = cosine(p->heading);
-    sinPitch = sine(p->pitch);
-    cosPitch = cosine(p->pitch);
+    at.x = flyer->at.x;
+    at.y = flyer->at.y;
+    at.z = flyer->at.z;
+    sinHeading = sine(flyer->heading);
+    cosHeading = cosine(flyer->heading);
+    sinPitch = sine(flyer->pitch);
+    cosPitch = cosine(flyer->pitch);
     x = fixMul(sinHeading, cosPitch);
     y = -sinPitch;
     z = fixMul(cosHeading, cosPitch);
@@ -80,100 +80,101 @@ void addHitSparks(int *shot, int count)
 
 void addSparks(VEC *at, VEC *way, int count, int speed, int life, int bright)
 {
-    BURST *b;
-    SPARK *s;
+    BURST *burst;
+    SPARK *spark;
     int i, much, x, y, z, found;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
         nextBurst = 0;
-    b = &bursts[i];
-    b->unused = 0;
-    b->at.x = at->x;
-    b->at.y = at->y;
-    b->at.z = at->z;
-    b->size = 65536;
-    b->time = 0;
-    b->life = life;
-    b->count = count;
-    if (findGroundQuake(b->at.x, b->at.y, b->at.z, &found) || findBoxQuake(b->at.x, b->at.y, b->at.z, &found))
-        b->hitsGround = 1;
+    burst = &bursts[i];
+    burst->unused = 0;
+    burst->at.x = at->x;
+    burst->at.y = at->y;
+    burst->at.z = at->z;
+    burst->size = 65536;
+    burst->time = 0;
+    burst->life = life;
+    burst->count = count;
+    if (findGroundQuake(burst->at.x, burst->at.y, burst->at.z, &found) || findBoxQuake(burst->at.x, burst->at.y,
+        burst->at.z, &found))
+        burst->hitsGround = 1;
     else
-        b->hitsGround = 0;
-    b->bright = bright;
+        burst->hitsGround = 0;
+    burst->bright = bright;
     for (i = 0; i < count; i++) {
-        s = &b->sparks[i];
-        s->used = 1;
-        s->at.x = b->at.x;
-        s->at.y = b->at.y;
-        s->at.z = b->at.z;
-        s->time = 0;
-        s->life = fixMul(b->life, rand() % 24576 + 8192);
+        spark = &burst->sparks[i];
+        spark->used = 1;
+        spark->at.x = burst->at.x;
+        spark->at.y = burst->at.y;
+        spark->at.z = burst->at.z;
+        spark->time = 0;
+        spark->life = fixMul(burst->life, rand() % 24576 + 8192);
         much = fixMul(rand() % 24576 + 8192, speed);
         x = way->x + rand() % 8192 - 4096;
         y = way->y + rand() % 8192 - 4096;
         z = way->z + rand() % 8192 - 4096;
-        s->speed.x = fixMul(x, much);
-        s->speed.y = fixMul(y, much);
-        s->speed.z = fixMul(z, much);
-        s->color = 7;
+        spark->speed.x = fixMul(x, much);
+        spark->speed.y = fixMul(y, much);
+        spark->speed.z = fixMul(z, much);
+        spark->color = 7;
     }
 }
 
-void addMissileBall(FLYER *p)
+void addMissileBall(FLYER *flyer)
 {
     VEC at, way, speed;
     int sinHeading, cosHeading, sinPitch, cosPitch;
     int x, y, z;
 
-    at.x = p->at.x;
-    at.y = p->at.y;
-    at.z = p->at.z;
-    sinHeading = sine(p->heading);
-    cosHeading = cosine(p->heading);
-    sinPitch = sine(p->pitch);
-    cosPitch = cosine(p->pitch);
+    at.x = flyer->at.x;
+    at.y = flyer->at.y;
+    at.z = flyer->at.z;
+    sinHeading = sine(flyer->heading);
+    cosHeading = cosine(flyer->heading);
+    sinPitch = sine(flyer->pitch);
+    cosPitch = cosine(flyer->pitch);
     x = fixMul(sinHeading, cosPitch);
     y = -sinPitch;
     z = fixMul(cosHeading, cosPitch);
     way.x = -x;
     way.y = -y;
     way.z = -z;
-    speed.x = fixMul(x, p->speed) / 2;
-    speed.y = fixMul(y, p->speed) / 2;
-    speed.z = fixMul(z, p->speed) / 2;
+    speed.x = fixMul(x, flyer->speed) / 2;
+    speed.y = fixMul(y, flyer->speed) / 2;
+    speed.z = fixMul(z, flyer->speed) / 2;
     addTwoColorBall(&at, &way, &speed);
 }
 
 /* A ball of sparks in two colours. The way and the speed that it is given are not used */
 void addTwoColorBall(VEC *at, VEC *way0, VEC *speed0)
 {
-    BURST *b;
-    SPARK *s;
+    BURST *burst;
+    SPARK *spark;
     int i, pitch, heading, much, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
         nextBurst = 0;
-    b = &bursts[i];
-    b->unused = 0;
-    b->at.x = at->x;
-    b->at.y = at->y;
-    b->at.z = at->z;
-    b->time = 0;
-    b->size = 65536;
-    b->life = 131072;
-    b->bright = 1;
-    b->hitsGround = 0;
-    s = b->sparks;
+    burst = &bursts[i];
+    burst->unused = 0;
+    burst->at.x = at->x;
+    burst->at.y = at->y;
+    burst->at.z = at->z;
+    burst->time = 0;
+    burst->size = 65536;
+    burst->life = 131072;
+    burst->bright = 1;
+    burst->hitsGround = 0;
+    spark = burst->sparks;
     for (pitch = -32768; pitch < 32768; pitch += 4096)
         for (heading = 0; heading < 65536; heading += 4096) {
-            s->used = 1;
-            s->time = 0;
-            s->at.x = b->at.x;
-            s->at.y = b->at.y;
-            s->at.z = b->at.z;
-            s->life = fixMul(b->life, rand() % 24576 + 8192);
+            spark->used = 1;
+            spark->time = 0;
+            spark->at.x = burst->at.x;
+            spark->at.y = burst->at.y;
+            spark->at.z = burst->at.z;
+            spark->life = fixMul(burst->life, rand() % 24576 + 8192);
             much = fixMul(rand() % 24576 + 8192, 2000000);
             sinHeading = sine(heading);
             cosPitch = cosine(pitch);
@@ -182,50 +183,50 @@ void addTwoColorBall(VEC *at, VEC *way0, VEC *speed0)
             x = fixMul(sinHeading, cosPitch);
             y = -sinPitch;
             z = fixMul(cosHeading, cosPitch);
-            s->speed.x = fixMul(x, much);
-            s->speed.y = fixMul(y, much);
-            s->speed.z = fixMul(z, much);
+            spark->speed.x = fixMul(x, much);
+            spark->speed.y = fixMul(y, much);
+            spark->speed.z = fixMul(z, much);
             switch (rand() & 1) {
             case 0:
-                s->color = 7;
+                spark->color = 7;
                 break;
             case 1:
-                s->color = 8;
+                spark->color = 8;
                 break;
             }
-            s++;
+            spark++;
         }
-    b->count = 255;
+    burst->count = 255;
 }
 /* The large ball of something that blows up */
 void addBall(VEC *at)
 {
-    BURST *b;
-    SPARK *s;
+    BURST *burst;
+    SPARK *spark;
     int i, pitch, heading, much, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
         nextBurst = 0;
-    b = &bursts[i];
-    b->unused = 0;
-    b->at.x = at->x;
-    b->at.y = at->y;
-    b->at.z = at->z;
-    b->time = 0;
-    b->size = 65536;
-    b->life = 262144;
-    b->bright = 1;
-    b->hitsGround = 0;
-    s = b->sparks;
+    burst = &bursts[i];
+    burst->unused = 0;
+    burst->at.x = at->x;
+    burst->at.y = at->y;
+    burst->at.z = at->z;
+    burst->time = 0;
+    burst->size = 65536;
+    burst->life = 262144;
+    burst->bright = 1;
+    burst->hitsGround = 0;
+    spark = burst->sparks;
     for (pitch = -32768; pitch < 32768; pitch += 4096)
         for (heading = 0; heading < 65536; heading += 4096) {
-            s->used = 1;
-            s->time = 0;
-            s->at.x = b->at.x;
-            s->at.y = b->at.y;
-            s->at.z = b->at.z;
-            s->life = fixMul(b->life, rand() % 24576 + 8192);
+            spark->used = 1;
+            spark->time = 0;
+            spark->at.x = burst->at.x;
+            spark->at.y = burst->at.y;
+            spark->at.z = burst->at.z;
+            spark->life = fixMul(burst->life, rand() % 24576 + 8192);
             much = fixMul(rand() % 24576 + 8192, 2000000);
             sinHeading = sine(heading);
             cosPitch = cosine(pitch);
@@ -234,13 +235,13 @@ void addBall(VEC *at)
             x = fixMul(sinHeading, cosPitch);
             y = -sinPitch;
             z = fixMul(cosHeading, cosPitch);
-            s->speed.x = fixMul(x, much);
-            s->speed.y = fixMul(y, much);
-            s->speed.z = fixMul(z, much);
-            s->color = 7;
-            s++;
+            spark->speed.x = fixMul(x, much);
+            spark->speed.y = fixMul(y, much);
+            spark->speed.z = fixMul(z, much);
+            spark->color = 7;
+            spark++;
         }
-    b->count = 255;
+    burst->count = 255;
 }
 /* Where a line from the old place to the new one hits */
 void addHitBallAt(int *shot, int unused)
@@ -263,32 +264,32 @@ void addHitBallAt(int *shot, int unused)
 /* Half as many sparks, once around */
 void addHitBall(VEC *at, VEC *way0, int unused)
 {
-    BURST *b;
-    SPARK *s;
+    BURST *burst;
+    SPARK *spark;
     int i, pitch, heading, much, sinHeading, cosHeading, sinPitch, cosPitch, x, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
         nextBurst = 0;
-    b = &bursts[i];
-    b->unused = 0;
-    b->at.x = at->x;
-    b->at.y = at->y;
-    b->at.z = at->z;
-    b->time = 0;
-    b->size = 65536;
-    b->life = 196608;
-    b->bright = 1;
-    b->hitsGround = 0;
-    s = b->sparks;
+    burst = &bursts[i];
+    burst->unused = 0;
+    burst->at.x = at->x;
+    burst->at.y = at->y;
+    burst->at.z = at->z;
+    burst->time = 0;
+    burst->size = 65536;
+    burst->life = 196608;
+    burst->bright = 1;
+    burst->hitsGround = 0;
+    spark = burst->sparks;
     for (pitch = -16384; pitch < 16384; pitch += 4096)
         for (heading = 0; heading < 65536; heading += 4096) {
-            s->used = 1;
-            s->time = 0;
-            s->at.x = b->at.x;
-            s->at.y = b->at.y;
-            s->at.z = b->at.z;
-            s->life = fixMul(b->life, rand() % 24576 + 8192);
+            spark->used = 1;
+            spark->time = 0;
+            spark->at.x = burst->at.x;
+            spark->at.y = burst->at.y;
+            spark->at.z = burst->at.z;
+            spark->life = fixMul(burst->life, rand() % 24576 + 8192);
             much = fixMul(rand() % 24576 + 8192, 2000000);
             sinHeading = sine(heading);
             cosPitch = cosine(pitch);
@@ -297,35 +298,35 @@ void addHitBall(VEC *at, VEC *way0, int unused)
             x = fixMul(sinHeading, cosPitch);
             y = -sinPitch;
             z = fixMul(cosHeading, cosPitch);
-            s->speed.x = fixMul(x, much);
-            s->speed.y = fixMul(y, much);
-            s->speed.z = fixMul(z, much);
-            s->color = 7;
-            s++;
+            spark->speed.x = fixMul(x, much);
+            spark->speed.y = fixMul(y, much);
+            spark->speed.z = fixMul(z, much);
+            spark->color = 7;
+            spark++;
         }
-    b->count = 127;
+    burst->count = 127;
 }
 /* The farther in its life, the darker is a spark */
-void drawBurst(BURST *b)
+void drawBurst(BURST *burst)
 {
-    SPARK *s;
+    SPARK *spark;
     int i, dx, dy, dz, x, y, z;
 
-    if (b->life > 0) {
+    if (burst->life > 0) {
         relockFrame();
-        for (i = 0; i < b->count; i++) {
-            s = &b->sparks[i];
-            if (s->used == 1) {
-                dx = ((s->at.x - eyeX) << 6) >> 6;
-                dy = ((s->at.y - eyeY) << 6) >> 6;
-                dz = ((s->at.z - eyeZ) << 6) >> 6;
+        for (i = 0; i < burst->count; i++) {
+            spark = &burst->sparks[i];
+            if (spark->used == 1) {
+                dx = ((spark->at.x - eyeX) << 6) >> 6;
+                dy = ((spark->at.y - eyeY) << 6) >> 6;
+                dz = ((spark->at.z - eyeZ) << 6) >> 6;
                 z = fixMul(dx, m02) + fixMul(dy, m12) + fixMul(dz, m22);
                 if (z > 0) {
                     y = fixMul(dx, m01) + fixMul(dy, m11) + fixMul(dz, m21);
                     if (-z < y && z > y) {
                         x = fixMul(dx, m00) + fixMul(dy, m10) + fixMul(dz, m20);
                         if (-z < x && z > x) {
-                            penColor = shadeColor(s->color, mulDiv(s->life - s->time, 65536, s->life + 1));
+                            penColor = shadeColor(spark->color, mulDiv(spark->life - spark->time, 65536, spark->life + 1));
                             drawSizedDot(x, y, z);
                         }
                     }
@@ -337,48 +338,48 @@ void drawBurst(BURST *b)
 
 void moveBursts(void)
 {
-    BURST *b;
+    BURST *burst;
     VEC at;
     int light;
 
-    for (b = bursts; b < bursts + BURSTS; b++)
-        if (b->life > 0) {
-            at.x = b->at.x;
-            at.y = b->at.y;
-            at.z = b->at.z;
-            b->time += frameTime;
-            if (b->life < b->time)
-                b->life = 0;
+    for (burst = bursts; burst < bursts + BURSTS; burst++)
+        if (burst->life > 0) {
+            at.x = burst->at.x;
+            at.y = burst->at.y;
+            at.z = burst->at.z;
+            burst->time += frameTime;
+            if (burst->life < burst->time)
+                burst->life = 0;
             else {
-                moveSparks(b);
-                light = mulDiv(countSparks(b), 65536, b->count + 1);
-                addDrawing(drawBurst, (int)b, &at, b->size);
-                if (b->bright)
+                moveSparks(burst);
+                light = mulDiv(countSparks(burst), 65536, burst->count + 1);
+                addDrawing(drawBurst, (int)burst, &at, burst->size);
+                if (burst->bright)
                     addLight(&at, 92662, light);
             }
         }
 }
 
 /* They fall, or rather lose an eighth of their upward speed */
-void moveSparks(BURST *b)
+void moveSparks(BURST *burst)
 {
-    SPARK *s;
+    SPARK *spark;
     int i;
 
-    for (i = 0; i < b->count; i++) {
-        s = &b->sparks[i];
-        if (s->used == 1) {
-            s->time += frameTime;
-            if (s->life < s->time)
-                s->used = 0;
+    for (i = 0; i < burst->count; i++) {
+        spark = &burst->sparks[i];
+        if (spark->used == 1) {
+            spark->time += frameTime;
+            if (spark->life < spark->time)
+                spark->used = 0;
             else {
-                s->speed.y -= fixMul(s->speed.y, 8192);
-                s->at.x += fixMul(s->speed.x, frameTime);
-                s->at.y += fixMul(s->speed.y, frameTime);
-                s->at.z += fixMul(s->speed.z, frameTime);
-                if (b->hitsGround && (heightBelow(s->at.z, s->at.x, s->at.y) > s->at.y
-                        || ceilingHeight(s->at.z, s->at.x, s->at.y) < s->at.y))
-                    s->used = 0;
+                spark->speed.y -= fixMul(spark->speed.y, 8192);
+                spark->at.x += fixMul(spark->speed.x, frameTime);
+                spark->at.y += fixMul(spark->speed.y, frameTime);
+                spark->at.z += fixMul(spark->speed.z, frameTime);
+                if (burst->hitsGround && (heightBelow(spark->at.z, spark->at.x, spark->at.y) > spark->at.y
+                        || ceilingHeight(spark->at.z, spark->at.x, spark->at.y) < spark->at.y))
+                    spark->used = 0;
             }
         }
     }
@@ -392,12 +393,12 @@ void clearBursts(void)
         bursts[i].life = 0;
 }
 
-int countSparks(BURST *b)
+int countSparks(BURST *burst)
 {
     int i, count = 0;
 
-    for (i = 0; i < b->count; i++)
-        if (b->sparks[i].used == 1)
+    for (i = 0; i < burst->count; i++)
+        if (burst->sparks[i].used == 1)
             count++;
     return count;
 }

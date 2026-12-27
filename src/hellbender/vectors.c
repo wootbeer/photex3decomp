@@ -32,7 +32,7 @@ FVEC addVectors(FVEC *a, FVEC *b)
 }
 
 /* a times the vector */
-FVEC scaleVector(FVEC *v, float a)
+FVEC scaleVector(FVEC *vector, float a)
 {
     FVEC to;
 
@@ -41,9 +41,9 @@ FVEC scaleVector(FVEC *v, float a)
         to.y = 0;
         to.z = 0;
     } else {
-        to.x = v->x * a;
-        to.y = v->y * a;
-        to.z = v->z * a;
+        to.x = vector->x * a;
+        to.y = vector->y * a;
+        to.z = vector->z * a;
     }
     return to;
 }
@@ -58,20 +58,20 @@ FVEC subtractVectors(FVEC *a, FVEC *b)
     return v;
 }
 
-float vectorLength(FVEC *v)
+float vectorLength(FVEC *vector)
 {
-    return sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    return sqrt(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
 }
 
 /* The same direction with the length 1 */
-FVEC directionOf(FVEC *v)
+FVEC directionOf(FVEC *vector)
 {
     FVEC to;
-    float length = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    float length = sqrt(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
 
-    to.x = v->x / length;
-    to.y = v->y / length;
-    to.z = v->z / length;
+    to.x = vector->x / length;
+    to.y = vector->y / length;
+    to.z = vector->z / length;
     return to;
 }
 
@@ -91,13 +91,13 @@ float dotVectors(FVEC *a, FVEC *b)
 }
 
 /* By a right angle around one of the axes, one way or the other */
-FVEC turnQuarters(int axis, FVEC *v)
+FVEC turnQuarters(int axis, FVEC *vector)
 {
     FVEC from, to;
 
-    from.x = v->x;
-    from.y = v->y;
-    from.z = v->z;
+    from.x = vector->x;
+    from.y = vector->y;
+    from.z = vector->z;
     to = from;
 
     switch (axis) {
@@ -121,44 +121,50 @@ FVEC turnQuarters(int axis, FVEC *v)
 }
 
 /* From the enemy's own directions to the world's */
-FVEC vectorFromEnemy(ENEMY *e, FVEC *v)
+FVEC vectorFromEnemy(ENEMY *e, FVEC *vector)
 {
     FVEC to;
 
-    to.x = e->m[0] * (1 / 65536.0f) * v->x + e->m[1] * (1 / 65536.0f) * v->y + e->m[2] * (1 / 65536.0f) * v->z;
-    to.y = e->m[3] * (1 / 65536.0f) * v->x + e->m[4] * (1 / 65536.0f) * v->y + e->m[5] * (1 / 65536.0f) * v->z;
-    to.z = e->m[6] * (1 / 65536.0f) * v->x + e->m[7] * (1 / 65536.0f) * v->y + e->m[8] * (1 / 65536.0f) * v->z;
+    to.x = e->m[0] * (1 / 65536.0f) * vector->x + e->m[1] * (1 / 65536.0f) * vector->y + e->m[2] * (1 / 65536.0f) * vector->z;
+    to.y = e->m[3] * (1 / 65536.0f) * vector->x + e->m[4] * (1 / 65536.0f) * vector->y + e->m[5] * (1 / 65536.0f) * vector->z;
+    to.z = e->m[6] * (1 / 65536.0f) * vector->x + e->m[7] * (1 / 65536.0f) * vector->y + e->m[8] * (1 / 65536.0f) * vector->z;
     return to;
 }
 
 /* and back */
-FVEC vectorToEnemy(ENEMY *e, FVEC *v)
+FVEC vectorToEnemy(ENEMY *e, FVEC *vector)
 {
     FVEC to;
 
-    to.x = e->m[0] * (1 / 65536.0f) * v->x + e->m[3] * (1 / 65536.0f) * v->y + e->m[6] * (1 / 65536.0f) * v->z;
-    to.y = e->m[1] * (1 / 65536.0f) * v->x + e->m[4] * (1 / 65536.0f) * v->y + e->m[7] * (1 / 65536.0f) * v->z;
-    to.z = e->m[5] * (1 / 65536.0f) * v->y + (e->m[2] * (1 / 65536.0f) * v->x + e->m[8] * (1 / 65536.0f) * v->z);
+    to.x = e->m[0] * (1 / 65536.0f) * vector->x + e->m[3] * (1 / 65536.0f) * vector->y + e->m[6] * (1 / 65536.0f) * vector->z;
+    to.y = e->m[1] * (1 / 65536.0f) * vector->x + e->m[4] * (1 / 65536.0f) * vector->y + e->m[7] * (1 / 65536.0f) * vector->z;
+    to.z = e->m[5] * (1 / 65536.0f) * vector->y + (e->m[2] * (1 / 65536.0f) * vector->x + e->m[8] * (1 / 65536.0f) * vector->z);
     return to;
 }
 
 /* The same for the ship and what is like it */
-FVEC vectorFromBody(BODY *o, FVEC *v)
+FVEC vectorFromBody(BODY *body, FVEC *vector)
 {
     FVEC to;
 
-    to.x = o->m[2] * (1 / 65536.0f) * v->z + o->m[0] * (1 / 65536.0f) * v->x + o->m[1] * (1 / 65536.0f) * v->y;
-    to.y = o->m[5] * (1 / 65536.0f) * v->z + o->m[3] * (1 / 65536.0f) * v->x + o->m[4] * (1 / 65536.0f) * v->y;
-    to.z = o->m[6] * (1 / 65536.0f) * v->x + o->m[7] * (1 / 65536.0f) * v->y + o->m[8] * (1 / 65536.0f) * v->z;
+    to.x = body->m[2] * (1 / 65536.0f) * vector->z + body->m[0] * (1 / 65536.0f) * vector->x + body->m[1]
+        * (1 / 65536.0f) * vector->y;
+    to.y = body->m[5] * (1 / 65536.0f) * vector->z + body->m[3] * (1 / 65536.0f) * vector->x + body->m[4]
+        * (1 / 65536.0f) * vector->y;
+    to.z = body->m[6] * (1 / 65536.0f) * vector->x + body->m[7] * (1 / 65536.0f) * vector->y + body->m[8]
+        * (1 / 65536.0f) * vector->z;
     return to;
 }
 
-FVEC vectorToBody(BODY *o, FVEC *v)
+FVEC vectorToBody(BODY *body, FVEC *vector)
 {
     FVEC to;
 
-    to.x = o->m[0] * (1 / 65536.0f) * v->x + (o->m[3] * (1 / 65536.0f) * v->y + o->m[6] * (1 / 65536.0f) * v->z);
-    to.y = o->m[4] * (1 / 65536.0f) * v->y + (o->m[1] * (1 / 65536.0f) * v->x + o->m[7] * (1 / 65536.0f) * v->z);
-    to.z = o->m[8] * (1 / 65536.0f) * v->z + (o->m[2] * (1 / 65536.0f) * v->x + o->m[5] * (1 / 65536.0f) * v->y);
+    to.x = body->m[0] * (1 / 65536.0f) * vector->x + (body->m[3] * (1 / 65536.0f) * vector->y + body->m[6]
+        * (1 / 65536.0f) * vector->z);
+    to.y = body->m[4] * (1 / 65536.0f) * vector->y + (body->m[1] * (1 / 65536.0f) * vector->x + body->m[7]
+        * (1 / 65536.0f) * vector->z);
+    to.z = body->m[8] * (1 / 65536.0f) * vector->z + (body->m[2] * (1 / 65536.0f) * vector->x + body->m[5]
+        * (1 / 65536.0f) * vector->y);
     return to;
 }

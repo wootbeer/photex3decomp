@@ -38,9 +38,9 @@ typedef struct { int command, first, count; } WIPE;
 typedef struct { int command, color; } COLOR;
 
 extern int spanCount;
-void turnPart(TEXTMODEL *m, int n, int angle), pitchPart(TEXTMODEL *m, int n, int angle);
-int *color(int *p);
-BLAST *newExplosion(VEC *p, int size, int kind, int flags);
+void turnPart(TEXTMODEL *model, int number, int angle), pitchPart(TEXTMODEL *model, int number, int angle);
+int *color(int *command);
+BLAST *newExplosion(VEC *point, int size, int kind, int flags);
 
 char *partLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 int shownFaceCount = 0;
@@ -106,21 +106,21 @@ void matrixAngles(MATRIX *m)
 }
 
 /* The direction and the distance of each face, from its first three corners */
-void setPartNormals(BODYPART *p)
+void setPartNormals(BODYPART *part)
 {
     int i;
     VERTEX *a, *b, *c;
     float ax, ay, az, bx, by, bz, x, y, z, length;
 
-    for (i = 0; i < p->faceCount; i++) {
-        PARTFACE *f = &p->faces[i];
+    for (i = 0; i < part->faceCount; i++) {
+        PARTFACE *f = &part->faces[i];
 
-        b = &p->vertices[f->corners[1].vertex];
-        a = &p->vertices[f->corners[0].vertex];
+        b = &part->vertices[f->corners[1].vertex];
+        a = &part->vertices[f->corners[0].vertex];
         ax = b->x - a->x;
         ay = b->y - a->y;
         az = b->z - a->z;
-        c = &p->vertices[f->corners[2].vertex];
+        c = &part->vertices[f->corners[2].vertex];
         bx = c->x - b->x;
         by = c->y - b->y;
         bz = c->z - b->z;
@@ -170,12 +170,12 @@ void scanForPartial(FILE *f, char *word, char *rest)
 }
 
 /* Each corner of a face gets the place in the texture that the file has for its vertex */
-void setTextureCorners(BODYPART *p)
+void setTextureCorners(BODYPART *part)
 {
     int i, j;
 
-    for (i = 0; i < p->faceCount; i++) {
-        PARTFACE *f = &p->faces[i];
+    for (i = 0; i < part->faceCount; i++) {
+        PARTFACE *f = &part->faces[i];
 
         for (j = 0; j < f->count; j++) {
             f->corners[j].u = textureCorners[f->corners[j].vertex].u;
@@ -185,38 +185,38 @@ void setTextureCorners(BODYPART *p)
 }
 
 /* Faces with the same texture together */
-void sortPartFaces(BODYPART *p)
+void sortPartFaces(BODYPART *part)
 {
     int i, j, material;
     PARTFACE f;
 
-    for (i = 0; i < p->faceCount - 1; i++)
-        for (j = i + 1; j < p->faceCount; j++)
-            if (p->materials[j] < p->materials[i]) {
-                f = p->faces[i];
-                material = p->materials[i];
-                p->materials[i] = p->materials[j];
-                p->faces[i] = p->faces[j];
-                p->materials[j] = material;
-                p->faces[j] = f;
+    for (i = 0; i < part->faceCount - 1; i++)
+        for (j = i + 1; j < part->faceCount; j++)
+            if (part->materials[j] < part->materials[i]) {
+                f = part->faces[i];
+                material = part->materials[i];
+                part->materials[i] = part->materials[j];
+                part->faces[i] = part->faces[j];
+                part->materials[j] = material;
+                part->faces[j] = f;
             }
 }
 
-void sortFaces(TEXTMODEL *m)
+void sortFaces(TEXTMODEL *model)
 {
     int i;
 
-    for (i = 0; i < m->partCount; i++)
-        sortPartFaces(&m->parts[i]);
+    for (i = 0; i < model->partCount; i++)
+        sortPartFaces(&model->parts[i]);
 }
 
 /* So big that the farthest corner has 32767 */
-void scaleTextModel(TEXTMODEL *m)
+void scaleTextModel(TEXTMODEL *model)
 {
     int i, j, most = 0x80000000;
 
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *p = &model->parts[i];
 
         for (j = 0; j < p->vertexCount; j++) {
             if (abs(p->vertices[j].x) > most)
@@ -227,21 +227,21 @@ void scaleTextModel(TEXTMODEL *m)
                 most = abs(p->vertices[j].z);
         }
     }
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *p = &model->parts[i];
 
         for (j = 0; j < p->vertexCount; j++) {
             p->vertices[j].x = mulDiv(p->vertices[j].x, 32767, most);
             p->vertices[j].y = mulDiv(p->vertices[j].y, 32767, most);
             p->vertices[j].z = mulDiv(p->vertices[j].z, 32767, most);
         }
-        for (j = 0; j < m->frameCount; j++) {
+        for (j = 0; j < model->frameCount; j++) {
             p->centers[j].x = mulDiv(p->centers[j].x, 32767, most);
             p->centers[j].y = mulDiv(p->centers[j].y, 32767, most);
             p->centers[j].z = mulDiv(p->centers[j].z, 32767, most);
         }
     }
-    m->magnification = 65536;
+    model->magnification = 65536;
 }
 
 void widenBounds(int *a, int *low, int *high)
@@ -253,13 +253,13 @@ void widenBounds(int *a, int *low, int *high)
 }
 
 /* The box around each part */
-void findBounds(TEXTMODEL *m)
+void findBounds(TEXTMODEL *model)
 {
     int i, j;
     VEC low, high;
 
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
         low.x = 0x7fffffff;
         low.y = 0x7fffffff;
@@ -267,52 +267,52 @@ void findBounds(TEXTMODEL *m)
         high.x = 0x80000000;
         high.y = 0x80000000;
         high.z = 0x80000000;
-        for (j = 0; j < p->vertexCount; j++) {
-            widenBounds(&p->vertices[j].x, &low.x, &high.x);
-            widenBounds(&p->vertices[j].y, &low.y, &high.y);
-            widenBounds(&p->vertices[j].z, &low.z, &high.z);
+        for (j = 0; j < part->vertexCount; j++) {
+            widenBounds(&part->vertices[j].x, &low.x, &high.x);
+            widenBounds(&part->vertices[j].y, &low.y, &high.y);
+            widenBounds(&part->vertices[j].z, &low.z, &high.z);
         }
-        p->low = low;
-        p->high = high;
+        part->low = low;
+        part->high = high;
     }
 }
 
-void emptyTextModel(TEXTMODEL *m)
+void emptyTextModel(TEXTMODEL *model)
 {
     int i;
 
-    if (!m)
+    if (!model)
         error("Null model!");
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
-        free(p->angles);
-        free(p->centers);
-        free(p->vertices);
-        free(p->faces);
-        free(p->materials);
+        free(part->angles);
+        free(part->centers);
+        free(part->vertices);
+        free(part->faces);
+        free(part->materials);
     }
-    memset(m, 0, sizeof(TEXTMODEL));
+    memset(model, 0, sizeof(TEXTMODEL));
 }
 
-void findChildren(TEXTMODEL *m)
+void findChildren(TEXTMODEL *model)
 {
     int i, j;
 
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
-        p->childCount = 0;
-        for (j = 0; j < m->partCount; j++)
-            if (m->parts[j].parent == i) {
-                p->children[p->childCount] = j;
-                p->childCount++;
+        part->childCount = 0;
+        for (j = 0; j < model->partCount; j++)
+            if (model->parts[j].parent == i) {
+                part->children[part->childCount] = j;
+                part->childCount++;
             }
     }
 }
 
 /* Reads a model of 3D Studio: the parts and how they move from KEYFRAME.TXT, the textures from the .ASC file */
-void loadKeyframedAscModel(TEXTMODEL *m)
+void loadKeyframedAscModel(TEXTMODEL *model)
 {
     char s[80], file[80], keyFile[80];
     FILE *f;
@@ -328,16 +328,16 @@ void loadKeyframedAscModel(TEXTMODEL *m)
     f = fopen(keyFile, "rt");
     if (!f)
         error("Unable to open keyframe.txt");
-    emptyTextModel(m);
-    fscanf(f, "%d\n", &m->partCount);
-    if (m->partCount > 64)
+    emptyTextModel(model);
+    fscanf(f, "%d\n", &model->partCount);
+    if (model->partCount > 64)
         error("Too many parts!");
-    for (i = 0; i < m->partCount; i++) {
-        fscanf(f, "%s\n", m->parts[i].name);
-        fscanf(f, "%d\n", &m->parts[i].parent);
+    for (i = 0; i < model->partCount; i++) {
+        fscanf(f, "%s\n", model->parts[i].name);
+        fscanf(f, "%d\n", &model->parts[i].parent);
     }
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *p = &model->parts[i];
         float x, y, z;
 
         fgets(s, 80, f);
@@ -371,29 +371,29 @@ void loadKeyframedAscModel(TEXTMODEL *m)
             p->materials[j] = material;
         }
     }
-    fscanf(f, "%d\n", &m->frameCount);
-    m->frameCount++;
-    for (i = 0; i < m->partCount; i++) {
-        m->parts[i].angles = malloc(m->frameCount * sizeof(VEC));
-        m->parts[i].centers = malloc(m->frameCount * sizeof(VEC));
+    fscanf(f, "%d\n", &model->frameCount);
+    model->frameCount++;
+    for (i = 0; i < model->partCount; i++) {
+        model->parts[i].angles = malloc(model->frameCount * sizeof(VEC));
+        model->parts[i].centers = malloc(model->frameCount * sizeof(VEC));
     }
-    for (j = 0; j < m->frameCount; j++)
-        for (i = 0; i < m->partCount; i++) {
+    for (j = 0; j < model->frameCount; j++)
+        for (i = 0; i < model->partCount; i++) {
             fgets(s, 80, f);
             fscanf(f, "%f %f %f %f\n", &readMatrix.m[0][0], &readMatrix.m[0][1], &readMatrix.m[0][2], &readMatrix.m[0][3]);
             fscanf(f, "%f %f %f %f\n", &readMatrix.m[1][0], &readMatrix.m[1][1], &readMatrix.m[1][2], &readMatrix.m[1][3]);
             fscanf(f, "%f %f %f %f\n", &readMatrix.m[2][0], &readMatrix.m[2][1], &readMatrix.m[2][2], &readMatrix.m[2][3]);
             matrixAngles(&readMatrix);
-            m->parts[i].angles[j].x = readMatrix.turn.x;
-            m->parts[i].angles[j].y = readMatrix.turn.y;
-            m->parts[i].angles[j].z = readMatrix.turn.z;
-            m->parts[i].centers[j].x = readMatrix.at.x;
-            m->parts[i].centers[j].y = readMatrix.at.y;
-            m->parts[i].centers[j].z = readMatrix.at.z;
+            model->parts[i].angles[j].x = readMatrix.turn.x;
+            model->parts[i].angles[j].y = readMatrix.turn.y;
+            model->parts[i].angles[j].z = readMatrix.turn.z;
+            model->parts[i].centers[j].x = readMatrix.at.x;
+            model->parts[i].centers[j].y = readMatrix.at.y;
+            model->parts[i].centers[j].z = readMatrix.at.z;
         }
     fclose(f);
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *p = &model->parts[i];
         float u, v;
 
         if (p->faceCount && p->vertexCount) {
@@ -416,7 +416,7 @@ void loadKeyframedAscModel(TEXTMODEL *m)
             scanFor(f, "list:");
             for (j = 0; j < p->faceCount; j++)
                 if (p->materials[j] != 255) {
-                    char *name = m->materials[p->materials[j]].name;
+                    char *name = model->materials[p->materials[j]].name;
 
                     if (!*name) {
                         sprintf(s, "%d:", j);
@@ -429,20 +429,20 @@ void loadKeyframedAscModel(TEXTMODEL *m)
             fclose(f);
         }
     }
-    scaleTextModel(m);
-    findBounds(m);
-    for (i = 0; i < m->partCount; i++) {
-        setPartNormals(&m->parts[i]);
-        m->parts[i].health = 65535;
+    scaleTextModel(model);
+    findBounds(model);
+    for (i = 0; i < model->partCount; i++) {
+        setPartNormals(&model->parts[i]);
+        model->parts[i].health = 65535;
     }
-    sortFaces(m);
-    while (*m->materials[m->materialCount].name) {
-        m->materialCount++;
-        if (m->materialCount > 64)
+    sortFaces(model);
+    while (*model->materials[model->materialCount].name) {
+        model->materialCount++;
+        if (model->materialCount > 64)
             error("Too many materials!");
     }
-    m->timePerFrame = 0x4000;
-    findChildren(m);
+    model->timePerFrame = 0x4000;
+    findChildren(model);
 }
 
 /* Turned by pitch, bank and heading, moved to x, y, z */
@@ -473,63 +473,63 @@ MATRIX makeMatrix(float pitch, float bank, float heading, float x, float y, floa
 }
 
 /* The corners of a part get the numbers from first on */
-void viewPart(BODYPART *p, TEXTMODEL *m, int first)
+void viewPart(BODYPART *part, TEXTMODEL *model, int first)
 {
     int i;
     VEC v;
 
-    pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, p->at.x, p->at.y, p->at.z);
-    for (i = 0; i < p->vertexCount; i++) {
-        v.x = p->vertices[i].x;
-        v.y = p->vertices[i].y;
-        v.z = p->vertices[i].z;
+    pushTurnedMatrix(part->turn.x, part->turn.y, part->turn.z, part->at.x, part->at.y, part->at.z);
+    for (i = 0; i < part->vertexCount; i++) {
+        v.x = part->vertices[i].x;
+        v.y = part->vertices[i].y;
+        v.z = part->vertices[i].z;
         worldToView(first + i, &v);
     }
     popMatrix();
 }
 
-void drawPart(BODYPART *p, TEXTMODEL *m, int first)
+void drawPart(BODYPART *part, TEXTMODEL *model, int first)
 {
     int i;
     PARTFACE *f;
 
-    pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, p->at.x, p->at.y, p->at.z);
-    for (i = 0; i < p->faceCount; i++)
-        if (faceSeen((int *)&p->faces[i].normal)) {
+    pushTurnedMatrix(part->turn.x, part->turn.y, part->turn.z, part->at.x, part->at.y, part->at.z);
+    for (i = 0; i < part->faceCount; i++)
+        if (faceSeen((int *)&part->faces[i].normal)) {
             f = &shownFaces[shownFaceCount];
             shownFaceCount++;
             if (shownFaceCount >= 500) {
                 popMatrix();
                 return;
             }
-            *f = p->faces[i];
+            *f = part->faces[i];
             f->corners[0].vertex += first;
             f->corners[1].vertex += first;
             f->corners[2].vertex += first;
             f->corners[3].vertex += first;
             if (useZFlag) {
-                if (p->materials[i] == 255) {
+                if (part->materials[i] == 255) {
                     flatShadeFlag = 1;
                     drawDepthFaceUV((int *)f);
                     flatShadeFlag = 0;
                 } else {
-                    setTex((int *)&m->materials[p->materials[i]]);
+                    setTex((int *)&model->materials[part->materials[i]]);
                     drawDepthFaceUV((int *)f);
                 }
-            } else if (p->materials[i] != 255) {
+            } else if (part->materials[i] != 255) {
                 f->command = 24;
-                addFace((int *)f, (int *)&m->materials[p->materials[i]], 0);
+                addFace((int *)f, (int *)&model->materials[part->materials[i]], 0);
             }
         }
     popMatrix();
 }
 
-void drawPartName(BODYPART *p)
+void drawPartName(BODYPART *part)
 {
     VEC v;
     int x, y;
 
-    pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, p->at.x, p->at.y, p->at.z);
+    pushTurnedMatrix(part->turn.x, part->turn.y, part->turn.z, part->at.x, part->at.y, part->at.z);
     v.x = 0;
     v.y = 0;
     v.z = 0;
@@ -537,7 +537,7 @@ void drawPartName(BODYPART *p)
     if (!(vertices[0].sx & 0x80000000)) {
         x = vertices[0].sx / 65536;
         y = vertices[0].sy / 65536;
-        drawText(p->name, x - textWidth(p->name) / 2, y);
+        drawText(part->name, x - textWidth(part->name) / 2, y);
     }
     popMatrix();
 }
@@ -558,31 +558,31 @@ void drawBoxSide(int a, int b, int c, int d)
     flatFace((int *)&f);
 }
 
-void drawPartBox(BODYPART *p)
+void drawPartBox(BODYPART *part)
 {
     VEC v;
     COLOR command;
 
-    pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, p->at.x, p->at.y, p->at.z);
-    v.x = p->high.x;
-    v.y = p->high.y;
-    v.z = p->low.z;
+    pushTurnedMatrix(part->turn.x, part->turn.y, part->turn.z, part->at.x, part->at.y, part->at.z);
+    v.x = part->high.x;
+    v.y = part->high.y;
+    v.z = part->low.z;
     worldToView(0, &v);
-    v.z = p->high.z;
+    v.z = part->high.z;
     worldToView(1, &v);
-    v.x = p->low.x;
+    v.x = part->low.x;
     worldToView(2, &v);
-    v.z = p->low.z;
+    v.z = part->low.z;
     worldToView(3, &v);
-    v.x = p->high.x;
-    v.y = p->low.y;
-    v.z = p->low.z;
+    v.x = part->high.x;
+    v.y = part->low.y;
+    v.z = part->low.z;
     worldToView(4, &v);
-    v.z = p->high.z;
+    v.z = part->high.z;
     worldToView(5, &v);
-    v.x = p->low.x;
+    v.x = part->low.x;
     worldToView(6, &v);
-    v.z = p->low.z;
+    v.z = part->low.z;
     worldToView(7, &v);
     command.color = 0;
     color((int *)&command);
@@ -595,46 +595,46 @@ void drawPartBox(BODYPART *p)
     popMatrix();
 }
 
-void setPartMatrix(BODYPART *p)
+void setPartMatrix(BODYPART *part)
 {
     int sinP, cosP, sinB, cosB, sinH, cosH;
 
-    sinP = sine(p->turn.x);
-    cosP = cosine(p->turn.x);
-    sinB = sine(p->turn.y);
-    cosB = cosine(p->turn.y);
-    sinH = sine(p->turn.z);
-    cosH = cosine(p->turn.z);
-    p->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
-    p->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
-    p->m[2] = fixMul(sinH, cosP);
-    p->m[3] = fixMul(sinB, cosP);
-    p->m[4] = fixMul(cosB, cosP);
-    p->m[5] = -sinP;
-    p->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
-    p->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
-    p->m[8] = fixMul(cosH, cosP);
+    sinP = sine(part->turn.x);
+    cosP = cosine(part->turn.x);
+    sinB = sine(part->turn.y);
+    cosB = cosine(part->turn.y);
+    sinH = sine(part->turn.z);
+    cosH = cosine(part->turn.z);
+    part->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    part->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    part->m[2] = fixMul(sinH, cosP);
+    part->m[3] = fixMul(sinB, cosP);
+    part->m[4] = fixMul(cosB, cosP);
+    part->m[5] = -sinP;
+    part->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    part->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    part->m[8] = fixMul(cosH, cosP);
 }
 
-void setModelMatrix(TEXTMODEL *m)
+void setModelMatrix(TEXTMODEL *model)
 {
     int sinP, cosP, sinB, cosB, sinH, cosH;
 
-    sinP = sine(m->turn.x);
-    cosP = cosine(m->turn.x);
-    sinB = sine(m->turn.y);
-    cosB = cosine(m->turn.y);
-    sinH = sine(m->turn.z);
-    cosH = cosine(m->turn.z);
-    m->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
-    m->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
-    m->m[2] = fixMul(sinH, cosP);
-    m->m[3] = fixMul(sinB, cosP);
-    m->m[4] = fixMul(cosB, cosP);
-    m->m[5] = -sinP;
-    m->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
-    m->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
-    m->m[8] = fixMul(cosH, cosP);
+    sinP = sine(model->turn.x);
+    cosP = cosine(model->turn.x);
+    sinB = sine(model->turn.y);
+    cosB = cosine(model->turn.y);
+    sinH = sine(model->turn.z);
+    cosH = cosine(model->turn.z);
+    model->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    model->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    model->m[2] = fixMul(sinH, cosP);
+    model->m[3] = fixMul(sinB, cosP);
+    model->m[4] = fixMul(cosB, cosP);
+    model->m[5] = -sinP;
+    model->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    model->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    model->m[8] = fixMul(cosH, cosP);
 }
 
 int angleBetween(int a, int b)
@@ -643,24 +643,24 @@ int angleBetween(int a, int b)
 }
 
 /* Once in a frame: the parts are between the places of this moment and those of the next */
-void moveTextModel(TEXTMODEL *m)
+void moveTextModel(TEXTMODEL *model)
 {
     int i, n, next, part, length;
 
-    if (m->lastTime != gameTime) {
-        m->lastTime = gameTime;
-        length = m->frameCount * m->timePerFrame;
-        m->time = gameTime % length;
-        if (m->time >= length)
-            m->time -= length;
-        m->position = mulDiv(m->time, 65536, m->timePerFrame);
-        n = m->position / 65536;
+    if (model->lastTime != gameTime) {
+        model->lastTime = gameTime;
+        length = model->frameCount * model->timePerFrame;
+        model->time = gameTime % length;
+        if (model->time >= length)
+            model->time -= length;
+        model->position = mulDiv(model->time, 65536, model->timePerFrame);
+        n = model->position / 65536;
         next = n + 1;
-        if (next >= m->frameCount)
+        if (next >= model->frameCount)
             next = 0;
-        part = m->position & 0xffff;
-        for (i = 0; i < m->partCount; i++) {
-            BODYPART *p = &m->parts[i];
+        part = model->position & 0xffff;
+        for (i = 0; i < model->partCount; i++) {
+            BODYPART *p = &model->parts[i];
 
             p->turn.x = p->angles[n].x + fixMul(angleBetween(p->angles[next].x, p->angles[n].x), part);
             p->turn.y = p->angles[n].y + fixMul(angleBetween(p->angles[next].y, p->angles[n].y), part);
@@ -670,24 +670,24 @@ void moveTextModel(TEXTMODEL *m)
             p->at.z = p->centers[n].z + fixMul(p->centers[next].z - p->centers[n].z, part);
             setPartMatrix(p);
         }
-        setModelMatrix(m);
+        setModelMatrix(model);
     }
 }
 
-void drawTextModel(TEXTMODEL *m)
+void drawTextModel(TEXTMODEL *model)
 {
     int i, first;
     SCALE scale;
     WIPE all;
 
-    scale.scale = m->magnification;
+    scale.scale = model->magnification;
     resize((int *)&scale);
-    pushTurnedMatrix(m->turn.x, m->turn.y, m->turn.z, m->at.x, m->at.y, m->at.z);
+    pushTurnedMatrix(model->turn.x, model->turn.y, model->turn.z, model->at.x, model->at.y, model->at.z);
     shownFaceCount = 0;
     first = 0;
-    for (i = 0; i < m->partCount; i++) {
-        viewPart(&m->parts[i], m, first);
-        first += m->parts[i].vertexCount;
+    for (i = 0; i < model->partCount; i++) {
+        viewPart(&model->parts[i], model, first);
+        first += model->parts[i].vertexCount;
     }
     if (useZFlag) {
         all.first = 0;
@@ -696,14 +696,14 @@ void drawTextModel(TEXTMODEL *m)
     } else
         forgetFaces();
     first = 0;
-    for (i = 0; i < m->partCount; i++) {
-        if (m->parts[i].health > 0)
-            drawPart(&m->parts[i], m, first);
-        first += m->parts[i].vertexCount;
+    for (i = 0; i < model->partCount; i++) {
+        if (model->parts[i].health > 0)
+            drawPart(&model->parts[i], model, first);
+        first += model->parts[i].vertexCount;
     }
     if (!useZFlag)
         drawAddedFaces();
-    moveTextModel(m);
+    moveTextModel(model);
     popMatrix();
 }
 
@@ -728,16 +728,16 @@ MATRIX joinMatrices(MATRIX *a, MATRIX *b)
 }
 
 /* A pitch of just 90 degrees would lose the heading */
-void avoidUpright(TEXTMODEL *m)
+void avoidUpright(TEXTMODEL *model)
 {
-    if (m->turn.x == 0xc000)
-        m->turn.x = 0xc200;
-    if (m->turn.x == 0x4000)
-        m->turn.x = 0x3e00;
+    if (model->turn.x == 0xc000)
+        model->turn.x = 0xc200;
+    if (model->turn.x == 0x4000)
+        model->turn.x = 0x3e00;
 }
 
 /* The makers' window to look at a model and turn it */
-void viewKeyframedModel(TEXTMODEL *m)
+void viewKeyframedModel(TEXTMODEL *model)
 {
     int spins = 0, x = 0, bank = 0, pitch = 0, part = 0, heading = 0, names = 0;
     int y = 0, z = -0x40000, before, now, keptZoom, i;
@@ -835,27 +835,27 @@ void viewKeyframedModel(TEXTMODEL *m)
         if (keys[48]) {
             keys[48] = 0;
             part++;
-            if (part >= m->partCount)
+            if (part >= model->partCount)
                 part = 0;
         }
         if (part) {
-            pushTurnedMatrix(m->turn.x, m->turn.y, m->turn.z, m->at.x, m->at.y, m->at.z);
-            drawPartBox(&m->parts[part]);
+            pushTurnedMatrix(model->turn.x, model->turn.y, model->turn.z, model->at.x, model->at.y, model->at.z);
+            drawPartBox(&model->parts[part]);
             popMatrix();
         }
-        if (m->frameCount == 1) {
-            turnPart(m, 7, gameTime / 8);
-            pitchPart(m, 8, gameTime / 8);
+        if (model->frameCount == 1) {
+            turnPart(model, 7, gameTime / 8);
+            pitchPart(model, 8, gameTime / 8);
         }
-        drawTextModel(m);
+        drawTextModel(model);
         if (keys[25]) {
             keys[25] = 0;
             names = 1 - names;
         }
         if (names) {
-            pushTurnedMatrix(m->turn.x, m->turn.y, m->turn.z, m->at.x, m->at.y, m->at.z);
-            for (i = 0; i < m->partCount; i++)
-                drawPartName(&m->parts[i]);
+            pushTurnedMatrix(model->turn.x, model->turn.y, model->turn.z, model->at.x, model->at.y, model->at.z);
+            for (i = 0; i < model->partCount; i++)
+                drawPartName(&model->parts[i]);
             popMatrix();
         }
         popMatrix();
@@ -864,10 +864,10 @@ void viewKeyframedModel(TEXTMODEL *m)
             pitch = (pitch + 0x2000) & 0xc000;
             bank = (bank + 0x2000) & 0xc000;
             heading = (heading + 0x2000) & 0xc000;
-            m->turn.x += pitch;
-            m->turn.y += bank;
-            m->turn.z += heading;
-            avoidUpright(m);
+            model->turn.x += pitch;
+            model->turn.y += bank;
+            model->turn.z += heading;
+            avoidUpright(model);
             heading = 0;
             bank = 0;
             pitch = 0;
@@ -886,9 +886,9 @@ void viewKeyframedModel(TEXTMODEL *m)
         drawText(s, viewRight - 60, viewBottom - 7);
         sprintf(s, "SC : %d PC : %d", spanCount, polygonCount);
         drawText(s, viewTop, viewBottom - 7);
-        sprintf(s, "Frame : %d", m->position / 65536);
+        sprintf(s, "Frame : %d", model->position / 65536);
         drawText(s, 0, 0);
-        sprintf(s, "Current part : %s", m->parts[part].name);
+        sprintf(s, "Current part : %s", model->parts[part].name);
         drawText(s, 0, viewBottom - 14);
         spanCount = 0;
         polygonCount = 0;
@@ -912,7 +912,7 @@ void viewKeyframedModel(TEXTMODEL *m)
 }
 
 /* Its middle becomes the middle of all corners */
-void centerModel(TEXTMODEL *m)
+void centerModel(TEXTMODEL *model)
 {
     MATRIX b, a;
     double lowest = FLT_MAX, x, y, z, y1, z1, x1, sumX = 0, sumY = 0, sumZ = 0;
@@ -920,15 +920,16 @@ void centerModel(TEXTMODEL *m)
 
     n = 0;
 
-    a = makeMatrix(m->turn.x, m->turn.y, m->turn.z, 0, 0, 0);
-    for (i = 0; m->partCount > i; i++) {
-        BODYPART *p = &m->parts[i];
+    a = makeMatrix(model->turn.x, model->turn.y, model->turn.z, 0, 0, 0);
+    for (i = 0; model->partCount > i; i++) {
+        BODYPART *part = &model->parts[i];
 
-        b = makeMatrix(p->angles[0].x, p->angles[0].y, p->angles[0].z, p->centers[0].x, p->centers[0].y, p->centers[0].z);
-        for (j = 0; j < p->vertexCount; j++) {
-            x = p->vertices[j].x / 256.0;
-            y = p->vertices[j].y / 256.0;
-            z = p->vertices[j].z / 256.0;
+        b = makeMatrix(part->angles[0].x, part->angles[0].y, part->angles[0].z, part->centers[0].x, part->centers[0].y,
+            part->centers[0].z);
+        for (j = 0; j < part->vertexCount; j++) {
+            x = part->vertices[j].x / 256.0;
+            y = part->vertices[j].y / 256.0;
+            z = part->vertices[j].z / 256.0;
             y1 = b.m[1][0] * x + b.m[1][1] * y + b.m[1][2] * z + b.m[1][3];
             z1 = b.m[2][0] * x + b.m[2][1] * y + b.m[2][2] * z + b.m[2][3];
             x1 = b.m[0][0] * x + b.m[0][1] * y + b.m[0][2] * z + b.m[0][3];
@@ -946,13 +947,13 @@ void centerModel(TEXTMODEL *m)
     sumX /= n;
     sumY /= n;
     sumZ /= n;
-    m->at.y = sumY * -256.0;
-    m->at.x = sumX * -256.0;
-    m->at.z = sumZ * -256.0;
+    model->at.y = sumY * -256.0;
+    model->at.x = sumX * -256.0;
+    model->at.z = sumZ * -256.0;
 }
 
 /* The same, but its lowest corner is on the ground */
-void groundModel(TEXTMODEL *m)
+void groundModel(TEXTMODEL *model)
 {
     MATRIX b, a;
     double lowest, x, y, z, x1, y1, z1, sumX, sumY, sumZ;
@@ -965,15 +966,16 @@ void groundModel(TEXTMODEL *m)
 
     n = 0;
 
-    a = makeMatrix(m->turn.x, m->turn.y, m->turn.z, 0, 0, 0);
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    a = makeMatrix(model->turn.x, model->turn.y, model->turn.z, 0, 0, 0);
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
-        b = makeMatrix(p->angles[0].x, p->angles[0].y, p->angles[0].z, p->centers[0].x, p->centers[0].y, p->centers[0].z);
-        for (j = 0; j < p->vertexCount; j++) {
-            x = p->vertices[j].x / 256.0;
-            y = p->vertices[j].y / 256.0;
-            z = p->vertices[j].z / 256.0;
+        b = makeMatrix(part->angles[0].x, part->angles[0].y, part->angles[0].z, part->centers[0].x, part->centers[0].y,
+            part->centers[0].z);
+        for (j = 0; j < part->vertexCount; j++) {
+            x = part->vertices[j].x / 256.0;
+            y = part->vertices[j].y / 256.0;
+            z = part->vertices[j].z / 256.0;
             x1 = b.m[0][0] * x + b.m[0][1] * y + b.m[0][2] * z + b.m[0][3];
             y1 = b.m[1][0] * x + b.m[1][1] * y + b.m[1][2] * z + b.m[1][3];
             z1 = b.m[2][0] * x + b.m[2][1] * y + b.m[2][2] * z + b.m[2][3];
@@ -990,9 +992,9 @@ void groundModel(TEXTMODEL *m)
     }
     sumX /= n;
     sumZ /= n;
-    m->at.y = lowest * -256.0;
-    m->at.x = sumX * -256.0;
-    m->at.z = sumZ * -256.0;
+    model->at.y = lowest * -256.0;
+    model->at.x = sumX * -256.0;
+    model->at.z = sumZ * -256.0;
 }
 
 /* As scanFor, but the end of the file is no error */
@@ -1008,36 +1010,36 @@ int findWord(FILE *f, char *word)
 }
 
 /* The number of a texture, a new one if the model does not have it */
-int findMaterial(TEXTMODEL *m, char *name)
+int findMaterial(TEXTMODEL *model, char *name)
 {
     int i;
 
-    for (i = 0; i < m->materialCount; i++)
-        if (!strcmp(m->materials[i].name, name))
+    for (i = 0; i < model->materialCount; i++)
+        if (!strcmp(model->materials[i].name, name))
             return i;
-    strcpy(m->materials[m->materialCount].name, name);
-    m->materialCount++;
-    if (m->materialCount > 64)
+    strcpy(model->materials[model->materialCount].name, name);
+    model->materialCount++;
+    if (model->materialCount > 64)
         error("Too many materials!");
-    return m->materialCount - 1;
+    return model->materialCount - 1;
 }
 
-VEC partMiddle(BODYPART *p)
+VEC partMiddle(BODYPART *part)
 {
     double x, y, z;
     int i;
     VEC v;
 
     x = y = z = 0;
-    for (i = 0; i < p->vertexCount; i++) {
-        x += p->vertices[i].x;
-        y += p->vertices[i].y;
-        z += p->vertices[i].z;
+    for (i = 0; i < part->vertexCount; i++) {
+        x += part->vertices[i].x;
+        y += part->vertices[i].y;
+        z += part->vertices[i].z;
     }
-    if (p->vertexCount) {
-        x /= p->vertexCount;
-        y /= p->vertexCount;
-        z /= p->vertexCount;
+    if (part->vertexCount) {
+        x /= part->vertexCount;
+        y /= part->vertexCount;
+        z /= part->vertexCount;
     }
     v.x = x;
     v.y = y;
@@ -1046,12 +1048,12 @@ VEC partMiddle(BODYPART *p)
 }
 
 /* The same without KEYFRAME.TXT: each object of the .ASC file is a part, and nothing moves */
-void loadAscModel(TEXTMODEL *m)
+void loadAscModel(TEXTMODEL *model)
 {
     char file[80], s[80];
     FILE *f;
     int j, i, mapped, n;
-    BODYPART *p;
+    BODYPART *part;
     VEC v;
 
     clearFrame();
@@ -1059,29 +1061,29 @@ void loadAscModel(TEXTMODEL *m)
     if (!strlen(file))
         return;
     f = fopen(file, "rt");
-    emptyTextModel(m);
+    emptyTextModel(model);
     for (;;) {
         n = findWord(f, "object:");
         if (!n)
             break;
-        p = &m->parts[m->partCount];
-        m->partCount++;
-        if (m->partCount > 64)
+        part = &model->parts[model->partCount];
+        model->partCount++;
+        if (model->partCount > 64)
             error("Too many parts!");
         fscanf(f, "%s", s);
         s[strlen(s) - 1] = 0;
-        strcpy(p->name, &s[1]);
+        strcpy(part->name, &s[1]);
         scanFor(f, "Vertices:");
-        fscanf(f, "%d", &p->vertexCount);
-        if (p->vertexCount > 256)
+        fscanf(f, "%d", &part->vertexCount);
+        if (part->vertexCount > 256)
             error("Too many verticies!");
-        p->vertices = malloc(p->vertexCount * sizeof(VERTEX));
+        part->vertices = malloc(part->vertexCount * sizeof(VERTEX));
         scanFor(f, "Faces:");
-        fscanf(f, "%d", &p->faceCount);
-        p->faces = malloc(p->faceCount * sizeof(PARTFACE));
-        p->materials = malloc(p->faceCount * sizeof(int));
-        p->angles = malloc(2 * sizeof(VEC));
-        p->centers = malloc(2 * sizeof(VEC));
+        fscanf(f, "%d", &part->faceCount);
+        part->faces = malloc(part->faceCount * sizeof(PARTFACE));
+        part->materials = malloc(part->faceCount * sizeof(int));
+        part->angles = malloc(2 * sizeof(VEC));
+        part->centers = malloc(2 * sizeof(VEC));
         mapped = 0;
         do {
             if (fscanf(f, "%s", s) != 1)
@@ -1090,13 +1092,13 @@ void loadAscModel(TEXTMODEL *m)
                 mapped = 1;
         } while (memcmp(s, "Vertex", 7));
         scanFor(f, "list:");
-        for (i = 0; i < p->vertexCount; i++) {
+        for (i = 0; i < part->vertexCount; i++) {
             scanForPartial(f, "X", s);
-            p->vertices[i].x = atof(s) * 256.0;
+            part->vertices[i].x = atof(s) * 256.0;
             scanForPartial(f, "Y", s);
-            p->vertices[i].y = atof(s) * 256.0;
+            part->vertices[i].y = atof(s) * 256.0;
             scanForPartial(f, "Z", s);
-            p->vertices[i].z = atof(s) * 256.0;
+            part->vertices[i].z = atof(s) * 256.0;
             if (mapped) {
                 scanForPartial(f, "U", s);
                 textureCorners[i].u = atof(s) * 16777216.0;
@@ -1106,20 +1108,20 @@ void loadAscModel(TEXTMODEL *m)
         }
         scanFor(f, "Face");
         scanFor(f, "list:");
-        for (i = 0; i < p->faceCount; i++) {
+        for (i = 0; i < part->faceCount; i++) {
             scanFor(f, "Face");
             scanForPartial(f, "A", s);
-            p->faces[i].corners[0].vertex = atoi(s);
+            part->faces[i].corners[0].vertex = atoi(s);
             scanForPartial(f, "B", s);
-            p->faces[i].corners[1].vertex = atoi(s);
+            part->faces[i].corners[1].vertex = atoi(s);
             scanForPartial(f, "C", s);
-            p->faces[i].corners[2].vertex = atoi(s);
-            p->faces[i].count = 3;
+            part->faces[i].corners[2].vertex = atoi(s);
+            part->faces[i].count = 3;
             scanForPartial(f, "AB:", s);
             scanForPartial(f, "BC:", s);
             scanForPartial(f, "CA:", s);
             if (mapped) {
-                p->materials[i] = 255;
+                part->materials[i] = 255;
                 for (;;) {
                     if (fscanf(f, "%s", s) != 1)
                         error("Bad parse 2");
@@ -1127,7 +1129,7 @@ void loadAscModel(TEXTMODEL *m)
                     s[8] = 0;
                     if (!memcmp(s, "Material", 9)) {
                         sprintf(&s[n - 1], ".RAW");
-                        p->materials[i] = findMaterial(m, &s[10]);
+                        part->materials[i] = findMaterial(model, &s[10]);
                         break;
                     }
                     if (!memcmp(s, "Smoothin", 9))
@@ -1135,38 +1137,38 @@ void loadAscModel(TEXTMODEL *m)
                 }
             }
         }
-        setTextureCorners(p);
+        setTextureCorners(part);
     }
-    for (i = 0; i < m->partCount; i++) {
-        p = &m->parts[i];
-        p->health = 65535;
-        v = partMiddle(p);
-        for (j = 0; j < p->vertexCount; j++) {
-            p->vertices[j].x -= v.x;
-            p->vertices[j].y -= v.y;
-            p->vertices[j].z -= v.z;
+    for (i = 0; i < model->partCount; i++) {
+        part = &model->parts[i];
+        part->health = 65535;
+        v = partMiddle(part);
+        for (j = 0; j < part->vertexCount; j++) {
+            part->vertices[j].x -= v.x;
+            part->vertices[j].y -= v.y;
+            part->vertices[j].z -= v.z;
         }
-        p->centers[0] = v;
-        p->angles[0].x = 0;
-        p->angles[0].y = 0;
-        p->angles[0].z = 0;
-        p->angles[1].x = 32768;
-        p->angles[1].y = 32768;
-        p->angles[1].z = 32768;
-        p->centers[1] = v;
+        part->centers[0] = v;
+        part->angles[0].x = 0;
+        part->angles[0].y = 0;
+        part->angles[0].z = 0;
+        part->angles[1].x = 32768;
+        part->angles[1].y = 32768;
+        part->angles[1].z = 32768;
+        part->centers[1] = v;
     }
-    m->frameCount = 1;
-    m->parts[0].parent = -1;
-    scaleTextModel(m);
-    findBounds(m);
-    for (i = 0; m->partCount > i; i++)
-        setPartNormals(&m->parts[i]);
-    sortFaces(m);
-    m->timePerFrame = 0;
-    findChildren(m);
+    model->frameCount = 1;
+    model->parts[0].parent = -1;
+    scaleTextModel(model);
+    findBounds(model);
+    for (i = 0; model->partCount > i; i++)
+        setPartNormals(&model->parts[i]);
+    sortFaces(model);
+    model->timePerFrame = 0;
+    findChildren(model);
 }
 
-void editPart(BODYPART *p, TEXTMODEL *m)
+void editPart(BODYPART *part, TEXTMODEL *model)
 {
     char s[80];
     int c, n;
@@ -1174,16 +1176,16 @@ void editPart(BODYPART *p, TEXTMODEL *m)
     do {
         clearFrame();
         drawText("Demented part editor II", 0, 0);
-        sprintf(s, "1. Part Name : %s", p->name);
+        sprintf(s, "1. Part Name : %s", part->name);
         drawText(s, 0, 14);
-        if (p->parent != -1)
-            sprintf(s, "2. Parent : %s", m->parts[p->parent].name);
+        if (part->parent != -1)
+            sprintf(s, "2. Parent : %s", model->parts[part->parent].name);
         else
             sprintf(s, "2. Parent : root");
         drawText(s, 0, 21);
-        sprintf(s, "3. Hit points : %d", p->health);
+        sprintf(s, "3. Hit points : %d", part->health);
         drawText(s, 0, 28);
-        if (p->legFlag)
+        if (part->legFlag)
             sprintf(s, "4. Blow off part : Yes!");
         else
             sprintf(s, "4. Blow off part : No");
@@ -1194,14 +1196,14 @@ void editPart(BODYPART *p, TEXTMODEL *m)
         case '1':
             getString(s, 15, 0, 70, "Enter in new part name : ");
             if (strlen(s))
-                strcpy(p->name, s);
+                strcpy(part->name, s);
             break;
         case '2':
             getString(s, 15, 0, 70, "Enter in parent node, or -1 for root : ");
             if (strlen(s)) {
                 n = atoi(s);
-                if (n >= -1 && n < m->partCount)
-                    p->parent = n;
+                if (n >= -1 && n < model->partCount)
+                    part->parent = n;
             }
             break;
         case '3':
@@ -1209,17 +1211,17 @@ void editPart(BODYPART *p, TEXTMODEL *m)
             if (strlen(s)) {
                 n = atoi(s);
                 if (n >= 1)
-                    p->health = n;
+                    part->health = n;
             }
             break;
         case '4':
-            p->legFlag = 1 - p->legFlag;
+            part->legFlag = 1 - part->legFlag;
             break;
         }
     } while (c != 27);
 }
 
-void partEditor(TEXTMODEL *m)
+void partEditor(TEXTMODEL *model)
 {
     char s[80], parent[80];
     int i, y, c, n;
@@ -1232,19 +1234,19 @@ void partEditor(TEXTMODEL *m)
         drawText("HP", screenWidth / 2, 14);
         drawText("Leg", screenWidth * 3 / 4, 14);
         y = 28;
-        for (i = 0; i < m->partCount; i++) {
-            BODYPART *p = &m->parts[i];
+        for (i = 0; i < model->partCount; i++) {
+            BODYPART *part = &model->parts[i];
 
-            if (p->parent == -1)
+            if (part->parent == -1)
                 sprintf(parent, "Root");
             else
-                sprintf(parent, "%s (%c)", m->parts[p->parent].name, partLetters[p->parent]);
-            sprintf(s, "%c. %s", partLetters[i], p->name);
+                sprintf(parent, "%s (%c)", model->parts[part->parent].name, partLetters[part->parent]);
+            sprintf(s, "%c. %s", partLetters[i], part->name);
             drawText(s, 0, y);
             drawText(parent, screenWidth / 4, y);
-            sprintf(s, "%d", p->health);
+            sprintf(s, "%d", part->health);
             drawText(s, screenWidth / 2, y);
-            if (p->legFlag)
+            if (part->legFlag)
                 sprintf(s, "Yes");
             else
                 sprintf(s, "No");
@@ -1263,7 +1265,7 @@ void partEditor(TEXTMODEL *m)
                 break;
             }
         if (n != -1)
-            editPart(&m->parts[n], m);
+            editPart(&model->parts[n], model);
     } while (c != 27);
 }
 
@@ -1275,55 +1277,56 @@ int areNear(float a, float b, float tolerance)
 }
 
 /* Corners at nearly the same place become one, until there are no more */
-void mergeVertices(BODYPART *p, float tolerance)
+void mergeVertices(BODYPART *part, float tolerance)
 {
     int i, j, k, l, before, used;
     char s[80];
 
     do {
-        before = p->vertexCount;
-        for (i = 0; i < p->vertexCount - 1; i++) {
+        before = part->vertexCount;
+        for (i = 0; i < part->vertexCount - 1; i++) {
             clearFrame();
-            sprintf(s, "Working on vertex : %d of %d", i, p->vertexCount);
+            sprintf(s, "Working on vertex : %d of %d", i, part->vertexCount);
             drawText(s, 0, 0);
             flipFrame();
-            for (j = i + 1; j < p->vertexCount; j++)
-                if (areNear(p->vertices[i].x, p->vertices[j].x, tolerance) && areNear(p->vertices[i].y, p->vertices[j].y, tolerance)
-                    && areNear(p->vertices[i].z, p->vertices[j].z, tolerance))
-                    for (k = 0; k < p->faceCount; k++) {
-                        PARTFACE *f = &p->faces[k];
+            for (j = i + 1; j < part->vertexCount; j++)
+                if (areNear(part->vertices[i].x, part->vertices[j].x, tolerance) && areNear(part->vertices[i].y,
+                    part->vertices[j].y, tolerance)
+                    && areNear(part->vertices[i].z, part->vertices[j].z, tolerance))
+                    for (k = 0; k < part->faceCount; k++) {
+                        PARTFACE *f = &part->faces[k];
 
                         for (l = 0; l < f->count; l++)
                             if (f->corners[l].vertex == j)
                                 f->corners[l].vertex = i;
                     }
         }
-        for (i = 0; i < p->vertexCount; i++) {
+        for (i = 0; i < part->vertexCount; i++) {
             used = -1;
-            for (k = 0; k < p->faceCount; k++) {
-                PARTFACE *f = &p->faces[k];
+            for (k = 0; k < part->faceCount; k++) {
+                PARTFACE *f = &part->faces[k];
 
                 for (l = 0; l < f->count; l++)
                     if (f->corners[l].vertex == i)
                         used = 1;
             }
             if (used == -1) {
-                for (k = 0; k < p->faceCount; k++) {
-                    PARTFACE *f = &p->faces[k];
+                for (k = 0; k < part->faceCount; k++) {
+                    PARTFACE *f = &part->faces[k];
 
                     for (l = 0; l < f->count; l++)
                         if (f->corners[l].vertex > i)
                             f->corners[l].vertex--;
                 }
-                for (k = i; k < p->vertexCount - 1; k++)
-                    p->vertices[k] = p->vertices[k + 1];
-                p->vertexCount--;
+                for (k = i; k < part->vertexCount - 1; k++)
+                    part->vertices[k] = part->vertices[k + 1];
+                part->vertexCount--;
             }
         }
-    } while (p->vertexCount != before);
+    } while (part->vertexCount != before);
 }
 
-void askMergeVertices(TEXTMODEL *m)
+void askMergeVertices(TEXTMODEL *model)
 {
     char s[80];
     float tolerance;
@@ -1334,8 +1337,8 @@ void askMergeVertices(TEXTMODEL *m)
     tolerance = 0.1;
     if (strlen(s))
         tolerance = atof(s);
-    for (i = 0; i < m->partCount; i++)
-        mergeVertices(&m->parts[i], tolerance);
+    for (i = 0; i < model->partCount; i++)
+        mergeVertices(&model->parts[i], tolerance);
 }
 
 int haveSameSide(CORNER *a, CORNER *b)
@@ -1378,26 +1381,26 @@ void exchange(int *a, int *b)
 
 /* Two triangles with a common side become a face with four corners. It takes away the face after the first one, so the
    other must be that */
-void joinTriangles(BODYPART *p, int a, int b)
+void joinTriangles(BODYPART *part, int a, int b)
 {
     int i, j, k, n = 0, vertex[4], v[4], common[2], u[4];
 
     for (i = 0; i < 3; i++)
         for (j = 0; j < 3; j++)
-            if (p->faces[a].corners[i].vertex == p->faces[b].corners[j].vertex) {
-                common[n] = p->faces[a].corners[i].vertex;
+            if (part->faces[a].corners[i].vertex == part->faces[b].corners[j].vertex) {
+                common[n] = part->faces[a].corners[i].vertex;
                 n++;
             }
     for (i = 0; i < 3; i++) {
-        vertex[i] = p->faces[a].corners[i].vertex;
-        u[i] = p->faces[a].corners[i].u;
-        v[i] = p->faces[a].corners[i].v;
+        vertex[i] = part->faces[a].corners[i].vertex;
+        u[i] = part->faces[a].corners[i].u;
+        v[i] = part->faces[a].corners[i].v;
     }
     for (i = 0; i < 3; i++)
-        if (p->faces[b].corners[i].vertex != common[0] && p->faces[b].corners[i].vertex != common[1]) {
-            vertex[3] = p->faces[b].corners[i].vertex;
-            u[3] = p->faces[b].corners[i].u;
-            v[3] = p->faces[b].corners[i].v;
+        if (part->faces[b].corners[i].vertex != common[0] && part->faces[b].corners[i].vertex != common[1]) {
+            vertex[3] = part->faces[b].corners[i].vertex;
+            u[3] = part->faces[b].corners[i].u;
+            v[3] = part->faces[b].corners[i].v;
         }
     for (i = 0; i < 4; i++) {
         j = (i + 1) & 3;
@@ -1409,92 +1412,92 @@ void joinTriangles(BODYPART *p, int a, int b)
             break;
         }
     }
-    p->faces[a].count = 4;
+    part->faces[a].count = 4;
     for (i = 0; i < 4; i++) {
-        p->faces[a].corners[i].vertex = vertex[i];
-        p->faces[a].corners[i].u = u[i];
-        p->faces[a].corners[i].v = v[i];
+        part->faces[a].corners[i].vertex = vertex[i];
+        part->faces[a].corners[i].u = u[i];
+        part->faces[a].corners[i].v = v[i];
     }
-    for (i = a + 1; i < p->faceCount - 1; i++)
-        p->faces[i] = p->faces[i + 1];
-    p->faceCount--;
+    for (i = a + 1; i < part->faceCount - 1; i++)
+        part->faces[i] = part->faces[i + 1];
+    part->faceCount--;
 }
 
-void removeDoubleFaces(BODYPART *p)
+void removeDoubleFaces(BODYPART *part)
 {
     int i, j, k, n;
 
 again:
-    for (i = 0; i < p->faceCount - 1; i++)
-        for (j = i + 1; j < p->faceCount; j++)
-            if (p->faces[j].count == p->faces[i].count) {
+    for (i = 0; i < part->faceCount - 1; i++)
+        for (j = i + 1; j < part->faceCount; j++)
+            if (part->faces[j].count == part->faces[i].count) {
                 n = 0;
-                for (k = 0; k < p->faces[i].count; k++)
-                    if (p->faces[i].corners[k].vertex == p->faces[j].corners[k].vertex)
+                for (k = 0; k < part->faces[i].count; k++)
+                    if (part->faces[i].corners[k].vertex == part->faces[j].corners[k].vertex)
                         n++;
-                if (n == p->faces[i].count) {
-                    for (k = j; k < p->faceCount - 1; k++)
-                        p->faces[k] = p->faces[k + 1];
-                    p->faceCount--;
+                if (n == part->faces[i].count) {
+                    for (k = j; k < part->faceCount - 1; k++)
+                        part->faces[k] = part->faces[k + 1];
+                    part->faceCount--;
                     goto again;
                 }
             }
 }
 
 /* A vertex that a face has twice; with less than three corners there is no face */
-void removeDoubleCorners(BODYPART *p)
+void removeDoubleCorners(BODYPART *part)
 {
     int count;
     int j, n, twice, i, k;
 
 again:
-    for (i = 0; p->faceCount > i; i++) {
-        count = p->faces[i].count;
+    for (i = 0; part->faceCount > i; i++) {
+        count = part->faces[i].count;
         n = count;
         twice = -1;
         for (j = 0; j < n - 1; j++)
             for (k = j + 1; k < n; k++)
-                if (p->faces[i].corners[k].vertex == p->faces[i].corners[j].vertex)
-                    twice = p->faces[i].corners[j].vertex;
+                if (part->faces[i].corners[k].vertex == part->faces[i].corners[j].vertex)
+                    twice = part->faces[i].corners[j].vertex;
         if (twice != -1)
             for (j = 0; j < n; j++)
-                if (p->faces[i].corners[j].vertex == twice) {
+                if (part->faces[i].corners[j].vertex == twice) {
                     for (k = j; k < n - 1; k++)
-                        p->faces[i].corners[k].vertex = p->faces[i].corners[k + 1].vertex;
-                    p->faces[i].count--;
-                    if (p->faces[i].count < 3) {
-                        for (k = i; k < p->faceCount - 1; k++)
-                            p->faces[k] = p->faces[1 + k];
-                        p->faceCount--;
+                        part->faces[i].corners[k].vertex = part->faces[i].corners[k + 1].vertex;
+                    part->faces[i].count--;
+                    if (part->faces[i].count < 3) {
+                        for (k = i; k < part->faceCount - 1; k++)
+                            part->faces[k] = part->faces[1 + k];
+                        part->faceCount--;
                     }
                     goto again;
                 }
     }
 }
 
-void joinPartTriangles(BODYPART *p)
+void joinPartTriangles(BODYPART *part)
 {
     int i, j;
 
-    for (i = 0; i < p->faceCount - 1; i++) {
+    for (i = 0; i < part->faceCount - 1; i++) {
         j = i + 1;
-        if (p->faces[i].count == 3 && p->faces[j].count == 3 && haveSameNormal(&p->faces[i], &p->faces[j])
-            && haveSameSide(p->faces[i].corners, p->faces[j].corners))
-            joinTriangles(p, i, j);
+        if (part->faces[i].count == 3 && part->faces[j].count == 3 && haveSameNormal(&part->faces[i], &part->faces[j])
+            && haveSameSide(part->faces[i].corners, part->faces[j].corners))
+            joinTriangles(part, i, j);
     }
-    removeDoubleFaces(p);
-    removeDoubleCorners(p);
+    removeDoubleFaces(part);
+    removeDoubleCorners(part);
 }
 
-void joinModelTriangles(TEXTMODEL *m)
+void joinModelTriangles(TEXTMODEL *model)
 {
     int i;
 
-    for (i = 0; i < m->partCount; i++)
-        joinPartTriangles(&m->parts[i]);
+    for (i = 0; i < model->partCount; i++)
+        joinPartTriangles(&model->parts[i]);
 }
 
-void writeTextModel(TEXTMODEL *m, char *name)
+void writeTextModel(TEXTMODEL *model, char *name)
 {
     int i, j, k;
     FILE *f;
@@ -1503,208 +1506,211 @@ void writeTextModel(TEXTMODEL *m, char *name)
     if (!f)
         error("Bad save model filename");
     fprintf(f, "frameCount,timePerFrame\n");
-    fprintf(f, "%d,%d\n", m->frameCount, m->timePerFrame);
+    fprintf(f, "%d,%d\n", model->frameCount, model->timePerFrame);
     fprintf(f, "materialCount\n");
-    fprintf(f, "%d\n", m->materialCount);
+    fprintf(f, "%d\n", model->materialCount);
     fprintf(f, "materialList\n");
-    for (i = 0; i < m->materialCount; i++)
-        fprintf(f, "%s\n", m->materials[i].name);
+    for (i = 0; i < model->materialCount; i++)
+        fprintf(f, "%s\n", model->materials[i].name);
     fprintf(f, "angle\n");
-    fprintf(f, "%d,%d,%d\n", m->turn.x, m->turn.y, m->turn.z);
+    fprintf(f, "%d,%d,%d\n", model->turn.x, model->turn.y, model->turn.z);
     fprintf(f, "center\n");
-    fprintf(f, "%d,%d,%d\n", m->at.x, m->at.y, m->at.z);
+    fprintf(f, "%d,%d,%d\n", model->at.x, model->at.y, model->at.z);
     fprintf(f, "magPower\n");
-    fprintf(f, "%d\n", m->magnification);
+    fprintf(f, "%d\n", model->magnification);
     fprintf(f, "partCount\n");
-    fprintf(f, "%d\n", m->partCount);
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    fprintf(f, "%d\n", model->partCount);
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
         fprintf(f, "partName\n");
-        fprintf(f, "%s\n", p->name);
+        fprintf(f, "%s\n", part->name);
         fprintf(f, "pivot\n");
-        fprintf(f, "%d,%d,%d\n", p->pivot.x, p->pivot.y, p->pivot.z);
+        fprintf(f, "%d,%d,%d\n", part->pivot.x, part->pivot.y, part->pivot.z);
         fprintf(f, "angleList\n");
-        for (j = 0; j < m->frameCount; j++)
-            fprintf(f, "%d,%d,%d\n", p->angles[j].x, p->angles[j].y, p->angles[j].z);
+        for (j = 0; j < model->frameCount; j++)
+            fprintf(f, "%d,%d,%d\n", part->angles[j].x, part->angles[j].y, part->angles[j].z);
         fprintf(f, "centerList\n");
-        for (j = 0; j < m->frameCount; j++)
-            fprintf(f, "%d,%d,%d\n", p->centers[j].x, p->centers[j].y, p->centers[j].z);
+        for (j = 0; j < model->frameCount; j++)
+            fprintf(f, "%d,%d,%d\n", part->centers[j].x, part->centers[j].y, part->centers[j].z);
         fprintf(f, "parent,partHP,legFlag\n");
-        fprintf(f, "%d,%d,%d\n", p->parent, p->health, p->legFlag);
+        fprintf(f, "%d,%d,%d\n", part->parent, part->health, part->legFlag);
         fprintf(f, "min\n");
-        fprintf(f, "%d,%d,%d\n", p->low.x, p->low.y, p->low.z);
+        fprintf(f, "%d,%d,%d\n", part->low.x, part->low.y, part->low.z);
         fprintf(f, "max\n");
-        fprintf(f, "%d,%d,%d\n", p->high.x, p->high.y, p->high.z);
+        fprintf(f, "%d,%d,%d\n", part->high.x, part->high.y, part->high.z);
         fprintf(f, "vertexCount,faceCount\n");
-        fprintf(f, "%d,%d\n", p->vertexCount, p->faceCount);
+        fprintf(f, "%d,%d\n", part->vertexCount, part->faceCount);
         fprintf(f, "vertexList\n");
-        for (j = 0; j < p->vertexCount; j++)
-            fprintf(f, "%d,%d,%d\n", p->vertices[j].x, p->vertices[j].y, p->vertices[j].z);
+        for (j = 0; j < part->vertexCount; j++)
+            fprintf(f, "%d,%d,%d\n", part->vertices[j].x, part->vertices[j].y, part->vertices[j].z);
         fprintf(f, "material and faceList\n");
-        for (j = 0; j < p->faceCount; j++) {
-            fprintf(f, "%d\n", p->materials[j]);
-            fprintf(f, "%d,%d,%d,%d,%d", p->faces[j].count, p->faces[j].normal.x, p->faces[j].normal.y, p->faces[j].normal.z,
-                p->faces[j].distance);
-            for (k = 0; k < p->faces[j].count; k++)
-                fprintf(f, ",%d,%d,%d", p->faces[j].corners[k].vertex, p->faces[j].corners[k].u, p->faces[j].corners[k].v);
+        for (j = 0; j < part->faceCount; j++) {
+            fprintf(f, "%d\n", part->materials[j]);
+            fprintf(f, "%d,%d,%d,%d,%d", part->faces[j].count, part->faces[j].normal.x, part->faces[j].normal.y,
+                part->faces[j].normal.z,
+                part->faces[j].distance);
+            for (k = 0; k < part->faces[j].count; k++)
+                fprintf(f, ",%d,%d,%d", part->faces[j].corners[k].vertex, part->faces[j].corners[k].u,
+                    part->faces[j].corners[k].v);
             fprintf(f, "\n");
         }
     }
     fclose(f);
 }
 
-void readTextModel(TEXTMODEL *m, char *name)
+void readTextModel(TEXTMODEL *model, char *name)
 {
     FILE *f;
     int k, j, i;
     char s[80];
 
-    emptyTextModel(m);
+    emptyTextModel(model);
     f = openFile("models", name, "rt");
     if (!f)
         error("Bad load model filename");
     fgets(s, 80, f);
-    fscanf(f, "%d,%d\n", &m->frameCount, &m->timePerFrame);
+    fscanf(f, "%d,%d\n", &model->frameCount, &model->timePerFrame);
     fgets(s, 80, f);
-    fscanf(f, "%d\n", &m->materialCount);
+    fscanf(f, "%d\n", &model->materialCount);
     fgets(s, 80, f);
-    for (i = 0; i < m->materialCount; i++) {
-        fscanf(f, "%s\n", m->materials[i].name);
-        m->materials[i].id = 0;
+    for (i = 0; i < model->materialCount; i++) {
+        fscanf(f, "%s\n", model->materials[i].name);
+        model->materials[i].id = 0;
     }
     fgets(s, 80, f);
-    fscanf(f, "%d,%d,%d\n", &m->turn.x, &m->turn.y, &m->turn.z);
+    fscanf(f, "%d,%d,%d\n", &model->turn.x, &model->turn.y, &model->turn.z);
     fgets(s, 80, f);
-    fscanf(f, "%d,%d,%d\n", &m->at.x, &m->at.y, &m->at.z);
+    fscanf(f, "%d,%d,%d\n", &model->at.x, &model->at.y, &model->at.z);
     fgets(s, 80, f);
-    fscanf(f, "%d\n", &m->magnification);
+    fscanf(f, "%d\n", &model->magnification);
     fgets(s, 80, f);
-    fscanf(f, "%d\n", &m->partCount);
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    fscanf(f, "%d\n", &model->partCount);
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
         fgets(s, 80, f);
-        fscanf(f, "%s\n", p->name);
+        fscanf(f, "%s\n", part->name);
         fgets(s, 80, f);
-        fscanf(f, "%d,%d,%d\n", &p->pivot.x, &p->pivot.y, &p->pivot.z);
-        p->angles = malloc(m->frameCount * sizeof(VEC));
-        p->centers = malloc(m->frameCount * sizeof(VEC));
+        fscanf(f, "%d,%d,%d\n", &part->pivot.x, &part->pivot.y, &part->pivot.z);
+        part->angles = malloc(model->frameCount * sizeof(VEC));
+        part->centers = malloc(model->frameCount * sizeof(VEC));
         fgets(s, 80, f);
-        for (j = 0; j < m->frameCount; j++)
-            fscanf(f, "%d,%d,%d\n", &p->angles[j].x, &p->angles[j].y, &p->angles[j].z);
+        for (j = 0; j < model->frameCount; j++)
+            fscanf(f, "%d,%d,%d\n", &part->angles[j].x, &part->angles[j].y, &part->angles[j].z);
         fgets(s, 80, f);
-        for (j = 0; j < m->frameCount; j++)
-            fscanf(f, "%d,%d,%d\n", &p->centers[j].x, &p->centers[j].y, &p->centers[j].z);
+        for (j = 0; j < model->frameCount; j++)
+            fscanf(f, "%d,%d,%d\n", &part->centers[j].x, &part->centers[j].y, &part->centers[j].z);
         fgets(s, 80, f);
-        fscanf(f, "%d,%d,%d\n", &p->parent, &p->health, &p->legFlag);
+        fscanf(f, "%d,%d,%d\n", &part->parent, &part->health, &part->legFlag);
         fgets(s, 80, f);
-        fscanf(f, "%d,%d,%d\n", &p->low.x, &p->low.y, &p->low.z);
+        fscanf(f, "%d,%d,%d\n", &part->low.x, &part->low.y, &part->low.z);
         fgets(s, 80, f);
-        fscanf(f, "%d,%d,%d\n", &p->high.x, &p->high.y, &p->high.z);
+        fscanf(f, "%d,%d,%d\n", &part->high.x, &part->high.y, &part->high.z);
         fgets(s, 80, f);
-        fscanf(f, "%d,%d\n", &p->vertexCount, &p->faceCount);
-        p->vertices = malloc(p->vertexCount * sizeof(VERTEX));
-        p->faces = malloc(p->faceCount * sizeof(PARTFACE));
-        p->materials = malloc(p->faceCount * sizeof(int));
+        fscanf(f, "%d,%d\n", &part->vertexCount, &part->faceCount);
+        part->vertices = malloc(part->vertexCount * sizeof(VERTEX));
+        part->faces = malloc(part->faceCount * sizeof(PARTFACE));
+        part->materials = malloc(part->faceCount * sizeof(int));
         fgets(s, 80, f);
-        for (j = 0; j < p->vertexCount; j++)
-            fscanf(f, "%d,%d,%d\n", &p->vertices[j].x, &p->vertices[j].y, &p->vertices[j].z);
+        for (j = 0; j < part->vertexCount; j++)
+            fscanf(f, "%d,%d,%d\n", &part->vertices[j].x, &part->vertices[j].y, &part->vertices[j].z);
         fgets(s, 80, f);
-        for (j = 0; j < p->faceCount; j++) {
-            fscanf(f, "%d\n", &p->materials[j]);
-            fscanf(f, "%d,%d,%d,%d,%d", &p->faces[j].count, &p->faces[j].normal.x, &p->faces[j].normal.y,
-                &p->faces[j].normal.z, &p->faces[j].distance);
-            for (k = 0; k < p->faces[j].count; k++) {
-                fscanf(f, ",%d,%d,%d", &p->faces[j].corners[k].vertex, &p->faces[j].corners[k].u, &p->faces[j].corners[k].v);
-                if (p->faces[j].corners[k].u > 0xfa0000)
-                    p->faces[j].corners[k].u = 0xfa0000;
-                if (p->faces[j].corners[k].v > 0xfa0000)
-                    p->faces[j].corners[k].v = 0xfa0000;
-                if (p->faces[j].corners[k].u < 0x50000)
-                    p->faces[j].corners[k].u = 0x50000;
-                if (p->faces[j].corners[k].v < 0x50000)
-                    p->faces[j].corners[k].v = 0x50000;
+        for (j = 0; j < part->faceCount; j++) {
+            fscanf(f, "%d\n", &part->materials[j]);
+            fscanf(f, "%d,%d,%d,%d,%d", &part->faces[j].count, &part->faces[j].normal.x, &part->faces[j].normal.y,
+                &part->faces[j].normal.z, &part->faces[j].distance);
+            for (k = 0; k < part->faces[j].count; k++) {
+                fscanf(f, ",%d,%d,%d", &part->faces[j].corners[k].vertex, &part->faces[j].corners[k].u,
+                    &part->faces[j].corners[k].v);
+                if (part->faces[j].corners[k].u > 0xfa0000)
+                    part->faces[j].corners[k].u = 0xfa0000;
+                if (part->faces[j].corners[k].v > 0xfa0000)
+                    part->faces[j].corners[k].v = 0xfa0000;
+                if (part->faces[j].corners[k].u < 0x50000)
+                    part->faces[j].corners[k].u = 0x50000;
+                if (part->faces[j].corners[k].v < 0x50000)
+                    part->faces[j].corners[k].v = 0x50000;
             }
             fscanf(f, "\n");
         }
     }
     fclose(f);
-    findChildren(m);
+    findChildren(model);
 }
 
 /* A text model is a list of commands with only one: 38 */
 int *loadTextModel(char *name)
 {
-    TEXTMODEL *m;
+    TEXTMODEL *model;
 
-    m = calloc(sizeof(TEXTMODEL), 4);
-    if (!m)
+    model = calloc(sizeof(TEXTMODEL), 4);
+    if (!model)
         error("Out of model struct mem 1");
-    readTextModel(m, name);
-    *(int *)(m + 1) = 0;
-    m->command = 38;
-    return (int *)m;
+    readTextModel(model, name);
+    *(int *)(model + 1) = 0;
+    model->command = 38;
+    return (int *)model;
 }
 
-void freeTextModel(TEXTMODEL *m)
+void freeTextModel(TEXTMODEL *model)
 {
-    if (!m)
+    if (!model)
         error("free model struct null");
-    emptyTextModel(m);
-    free(m);
+    emptyTextModel(model);
+    free(model);
 }
 
-void changeMagnification(TEXTMODEL *m)
+void changeMagnification(TEXTMODEL *model)
 {
     char s[80];
-    BOX b;
+    BOX box;
 
     clearFrame();
-    sprintf(s, "Current magnification : %f", 65536.0 / m->magnification);
+    sprintf(s, "Current magnification : %f", 65536.0 / model->magnification);
     drawText(s, 0, 0);
-    b = measureTextModel(m);
-    sprintf(s, "Current radius : %d", b.size);
+    box = measureTextModel(model);
+    sprintf(s, "Current radius : %d", box.size);
     drawText(s, 0, 7);
     getString(s, 10, 0, 21, "Enter in new magnification : ");
     if (strlen(s))
-        m->magnification = 65536.0 / atof(s);
+        model->magnification = 65536.0 / atof(s);
 }
 
 /* Turns the corners as the parts are turned in the first frame, so that no angles are left */
-void removeKeyFrames(TEXTMODEL *m)
+void removeKeyFrames(TEXTMODEL *model)
 {
     int tmp;
     int j, x, y, i, z;
 
     gameTime = 0;
-    m->frameCount = 1;
-    m->lastTime = -1;
-    moveTextModel(m);
-    for (i = 0; m->partCount > i; i++) {
-        BODYPART *p = &m->parts[i];
+    model->frameCount = 1;
+    model->lastTime = -1;
+    moveTextModel(model);
+    for (i = 0; model->partCount > i; i++) {
+        BODYPART *part = &model->parts[i];
 
-        for (j = 0; j < p->vertexCount; j++) {
+        for (j = 0; j < part->vertexCount; j++) {
             VEC v;
 
-            x = p->vertices[j].x;
-            y = p->vertices[j].y;
-            tmp = p->vertices[j].z;
+            x = part->vertices[j].x;
+            y = part->vertices[j].y;
+            tmp = part->vertices[j].z;
             z = tmp;
-            v.x = fixMul(x, p->m[0]) + fixMul(y, p->m[1]) + fixMul(z, p->m[2]);
-            v.y = fixMul(x, p->m[3]) + fixMul(y, p->m[4]) + fixMul(z, p->m[5]);
-            v.z = fixMul(x, p->m[6]) + fixMul(y, p->m[7]) + fixMul(z, p->m[8]);
-            p->vertices[j].x = v.x;
-            p->vertices[j].y = v.y;
-            p->vertices[j].z = v.z;
+            v.x = fixMul(x, part->m[0]) + fixMul(y, part->m[1]) + fixMul(z, part->m[2]);
+            v.y = fixMul(x, part->m[3]) + fixMul(y, part->m[4]) + fixMul(z, part->m[5]);
+            v.z = fixMul(x, part->m[6]) + fixMul(y, part->m[7]) + fixMul(z, part->m[8]);
+            part->vertices[j].x = v.x;
+            part->vertices[j].y = v.y;
+            part->vertices[j].z = v.z;
         }
-        p->angles[0].x = 0;
-        p->angles[0].y = 0;
-        p->angles[0].z = 0;
+        part->angles[0].x = 0;
+        part->angles[0].y = 0;
+        part->angles[0].z = 0;
     }
-    for (i = 0; i < m->partCount; i++) {
-        setPartNormals(&m->parts[i]);
-        m->parts[i].health = 65535;
+    for (i = 0; i < model->partCount; i++) {
+        setPartNormals(&model->parts[i]);
+        model->parts[i].health = 65535;
     }
 }
 
@@ -1796,14 +1802,14 @@ void bossEditor(void)
 }
 
 /* The command of a list of commands */
-int *drawSmoothModel(TEXTMODEL *m)
+int *drawSmoothModel(TEXTMODEL *model)
 {
-    drawTextModel(m);
-    return (int *)(m + 1);
+    drawTextModel(model);
+    return (int *)(model + 1);
 }
 
 /* The size of the whole model as it stands in the first frame */
-BOX measureTextModel(TEXTMODEL *m)
+BOX measureTextModel(TEXTMODEL *model)
 {
     MATRIX a;
     BOX box;
@@ -1817,21 +1823,22 @@ BOX measureTextModel(TEXTMODEL *m)
     box.high.x = 0x80000000;
     box.high.y = 0x80000000;
     box.high.z = 0x80000000;
-    setModelMatrix(m);
-    for (i = 0; i < m->partCount; i++) {
-        BODYPART *p = &m->parts[i];
+    setModelMatrix(model);
+    for (i = 0; i < model->partCount; i++) {
+        BODYPART *part = &model->parts[i];
 
-        a = makeMatrix(p->angles[0].x, p->angles[0].y, p->angles[0].z, p->centers[0].x, p->centers[0].y, p->centers[0].z);
-        for (j = 0; j < p->vertexCount; j++) {
-            dx = p->vertices[j].x / 256.0;
-            dy = p->vertices[j].y / 256.0;
-            dz = p->vertices[j].z / 256.0;
+        a = makeMatrix(part->angles[0].x, part->angles[0].y, part->angles[0].z, part->centers[0].x, part->centers[0].y,
+            part->centers[0].z);
+        for (j = 0; j < part->vertexCount; j++) {
+            dx = part->vertices[j].x / 256.0;
+            dy = part->vertices[j].y / 256.0;
+            dz = part->vertices[j].z / 256.0;
             x = (a.m[0][0] * dx + a.m[0][1] * dy + a.m[0][2] * dz + a.m[0][3]) * 256.0;
             y = (a.m[1][0] * dx + a.m[1][1] * dy + a.m[1][2] * dz + a.m[1][3]) * 256.0;
             z = (a.m[2][0] * dx + a.m[2][1] * dy + a.m[2][2] * dz + a.m[2][3]) * 256.0;
-            v.x = fixMul(x, m->m[0]) + fixMul(y, m->m[1]) + fixMul(z, m->m[2]) + m->at.x;
-            v.y = fixMul(x, m->m[3]) + fixMul(y, m->m[4]) + fixMul(z, m->m[5]) + m->at.y;
-            v.z = fixMul(x, m->m[6]) + fixMul(y, m->m[7]) + fixMul(z, m->m[8]) + m->at.z;
+            v.x = fixMul(x, model->m[0]) + fixMul(y, model->m[1]) + fixMul(z, model->m[2]) + model->at.x;
+            v.y = fixMul(x, model->m[3]) + fixMul(y, model->m[4]) + fixMul(z, model->m[5]) + model->at.y;
+            v.z = fixMul(x, model->m[6]) + fixMul(y, model->m[7]) + fixMul(z, model->m[8]) + model->at.z;
             if (v.x > box.high.x)
                 box.high.x = v.x;
             if (v.x < box.low.x)
@@ -1860,42 +1867,43 @@ BOX measureTextModel(TEXTMODEL *m)
     box.middle.x = sumX / n;
     box.middle.y = sumY / n;
     box.middle.z = sumZ / n;
-    box.low.x = mulDiv(box.low.x, 65536, m->magnification);
-    box.low.y = mulDiv(box.low.y, 65536, m->magnification);
-    box.low.z = mulDiv(box.low.z, 65536, m->magnification);
-    box.high.x = mulDiv(box.high.x, 65536, m->magnification);
-    box.high.y = mulDiv(box.high.y, 65536, m->magnification);
-    box.high.z = mulDiv(box.high.z, 65536, m->magnification);
-    box.middle.x = mulDiv(box.middle.x, 65536, m->magnification);
-    box.middle.y = mulDiv(box.middle.y, 65536, m->magnification);
-    box.middle.z = mulDiv(box.middle.z, 65536, m->magnification);
-    box.half.x = mulDiv(box.half.x, 65536, m->magnification);
-    box.half.y = mulDiv(box.half.y, 65536, m->magnification);
-    box.half.z = mulDiv(box.half.z, 65536, m->magnification);
-    box.size = mulDiv(box.size, 65536, m->magnification);
+    box.low.x = mulDiv(box.low.x, 65536, model->magnification);
+    box.low.y = mulDiv(box.low.y, 65536, model->magnification);
+    box.low.z = mulDiv(box.low.z, 65536, model->magnification);
+    box.high.x = mulDiv(box.high.x, 65536, model->magnification);
+    box.high.y = mulDiv(box.high.y, 65536, model->magnification);
+    box.high.z = mulDiv(box.high.z, 65536, model->magnification);
+    box.middle.x = mulDiv(box.middle.x, 65536, model->magnification);
+    box.middle.y = mulDiv(box.middle.y, 65536, model->magnification);
+    box.middle.z = mulDiv(box.middle.z, 65536, model->magnification);
+    box.half.x = mulDiv(box.half.x, 65536, model->magnification);
+    box.half.y = mulDiv(box.half.y, 65536, model->magnification);
+    box.half.z = mulDiv(box.half.z, 65536, model->magnification);
+    box.size = mulDiv(box.size, 65536, model->magnification);
     return box;
 }
 
 /* Whether a place of the model is in the box of a part. Above and before are compared with x: a slip of the makers */
-int isInPart(BODYPART *p, VEC *at)
+int isInPart(BODYPART *part, VEC *at)
 {
     int dz, dx;
     VEC v;
     int dy;
 
-    dx = at->x - p->at.x;
-    dy = at->y - p->at.y;
-    dz = at->z - p->at.z;
-    v.x = fixMul(dx, p->m[0]) + fixMul(dy, p->m[3]) + fixMul(dz, p->m[6]);
-    v.y = fixMul(dx, p->m[1]) + fixMul(dy, p->m[4]) + fixMul(dz, p->m[7]);
-    v.z = fixMul(dx, p->m[2]) + fixMul(dy, p->m[5]) + fixMul(dz, p->m[8]);
-    if (p->low.x < v.x && p->high.x > v.x && p->low.y < v.y && p->high.y > v.x && p->low.z < v.z && p->high.z > v.x)
+    dx = at->x - part->at.x;
+    dy = at->y - part->at.y;
+    dz = at->z - part->at.z;
+    v.x = fixMul(dx, part->m[0]) + fixMul(dy, part->m[3]) + fixMul(dz, part->m[6]);
+    v.y = fixMul(dx, part->m[1]) + fixMul(dy, part->m[4]) + fixMul(dz, part->m[7]);
+    v.z = fixMul(dx, part->m[2]) + fixMul(dy, part->m[5]) + fixMul(dz, part->m[8]);
+    if (part->low.x < v.x && part->high.x > v.x && part->low.y < v.y && part->high.y > v.x && part->low.z < v.z
+        && part->high.z > v.x)
         return 1;
     return 0;
 }
 
 /* A part falls off, and all that hang on it */
-void destroyPart(TEXTMODEL *m, BODYPART *p, VEC *at)
+void destroyPart(TEXTMODEL *model, BODYPART *part, VEC *at)
 {
     int i;
     BODY b;
@@ -1905,54 +1913,54 @@ void destroyPart(TEXTMODEL *m, BODYPART *p, VEC *at)
     b.at.y = at->y;
     b.at.z = at->z;
     newExplosion(&b.at, 65536, 1, 1);
-    for (i = 0; i < p->childCount; i++) {
-        c = &m->parts[p->children[i]];
+    for (i = 0; i < part->childCount; i++) {
+        c = &model->parts[part->children[i]];
         if (c->health > 0) {
             c->health = 0;
-            destroyPart(m, c, at);
+            destroyPart(model, c, at);
         }
     }
 }
 
-void damagePart(TEXTMODEL *m, int n, int power, VEC *at)
+void damagePart(TEXTMODEL *model, int number, int power, VEC *at)
 {
-    BODYPART *p;
+    BODYPART *part;
 
-    if (!m->parts[0].legFlag) {
-        m->parts[0].health -= power;
-        if (m->parts[0].health < 0)
-            m->parts[0].health = 0;
+    if (!model->parts[0].legFlag) {
+        model->parts[0].health -= power;
+        if (model->parts[0].health < 0)
+            model->parts[0].health = 0;
     }
-    p = &m->parts[n];
-    if (p->legFlag) {
-        p->health -= power;
-        if (p->health < 0) {
-            p->health = 0;
-            destroyPart(m, p, at);
+    part = &model->parts[number];
+    if (part->legFlag) {
+        part->health -= power;
+        if (part->health < 0) {
+            part->health = 0;
+            destroyPart(model, part, at);
         }
     }
 }
 
 /* The model has the health of the enemy that is worked on */
-void setPartHealth(int *health, TEXTMODEL *m)
+void setPartHealth(int *health, TEXTMODEL *model)
 {
     int i;
 
-    for (i = 0; i < m->partCount; i++)
-        m->parts[i].health = health[i];
+    for (i = 0; i < model->partCount; i++)
+        model->parts[i].health = health[i];
 }
 
 /* Gives the health of the whole */
-int fillPartHealth(int *health, TEXTMODEL *m)
+int fillPartHealth(int *health, TEXTMODEL *model)
 {
     int i, sum = 0;
 
-    for (i = 0; i < m->partCount; i++) {
-        health[i] = m->parts[i].health;
-        sum += m->parts[i].health;
+    for (i = 0; i < model->partCount; i++) {
+        health[i] = model->parts[i].health;
+        sum += model->parts[i].health;
     }
-    if (!m->parts[0].legFlag)
-        sum = m->parts[0].health;
+    if (!model->parts[0].legFlag)
+        sum = model->parts[0].health;
     return sum;
 }
 
@@ -1988,102 +1996,102 @@ int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power)
 }
 
 /* Turns a part and all that hang on it around a place */
-void turnPartAround(TEXTMODEL *m, BODYPART *p, VEC turn, VEC at)
+void turnPartAround(TEXTMODEL *model, BODYPART *part, VEC turn, VEC at)
 {
     int i;
     MATRIX a, b, c;
 
-    a = makeMatrix(p->turn.x, p->turn.y, p->turn.z, p->at.x, p->at.y, p->at.z);
+    a = makeMatrix(part->turn.x, part->turn.y, part->turn.z, part->at.x, part->at.y, part->at.z);
     b = makeMatrix(turn.x, turn.y, turn.z, at.x, at.y, at.z);
     c = joinMatrices(&b, &a);
     matrixAngles(&c);
-    p->turn.x = c.turn.x;
-    p->turn.y = c.turn.y;
-    p->turn.z = c.turn.z;
-    p->at.x = c.at.x;
-    p->at.y = c.at.y;
-    p->at.z = c.at.z;
-    for (i = 0; i < p->childCount; i++)
-        turnPartAround(m, &m->parts[p->children[i]], turn, at);
+    part->turn.x = c.turn.x;
+    part->turn.y = c.turn.y;
+    part->turn.z = c.turn.z;
+    part->at.x = c.at.x;
+    part->at.y = c.at.y;
+    part->at.z = c.at.z;
+    for (i = 0; i < part->childCount; i++)
+        turnPartAround(model, &model->parts[part->children[i]], turn, at);
 }
 
 /* Back to the first frame, with all that hang on it */
-void resetPart(TEXTMODEL *m, BODYPART *p)
+void resetPart(TEXTMODEL *model, BODYPART *part)
 {
     int i;
 
-    p->turn.x = p->angles[0].x;
-    p->turn.y = p->angles[0].y;
-    p->turn.z = p->angles[0].z;
-    p->at.x = p->centers[0].x;
-    p->at.y = p->centers[0].y;
-    p->at.z = p->centers[0].z;
-    for (i = 0; i < p->childCount; i++)
-        resetPart(m, &m->parts[p->children[i]]);
+    part->turn.x = part->angles[0].x;
+    part->turn.y = part->angles[0].y;
+    part->turn.z = part->angles[0].z;
+    part->at.x = part->centers[0].x;
+    part->at.y = part->centers[0].y;
+    part->at.z = part->centers[0].z;
+    for (i = 0; i < part->childCount; i++)
+        resetPart(model, &model->parts[part->children[i]]);
 }
 
 /* Turns a part to the side around its own middle, from where it is in the first frame */
-void turnPart(TEXTMODEL *m, int n, int angle)
+void turnPart(TEXTMODEL *model, int number, int angle)
 {
-    BODYPART *p = &m->parts[n];
+    BODYPART *part = &model->parts[number];
     VEC at, turn;
 
-    resetPart(m, p);
-    at.x = p->at.x;
-    at.y = p->at.y;
-    at.z = p->at.z;
+    resetPart(model, part);
+    at.x = part->at.x;
+    at.y = part->at.y;
+    at.z = part->at.z;
     turn.x = 0;
     turn.y = 0;
     turn.z = angle;
-    turnPartAround(m, p, turn, at);
+    turnPartAround(model, part, turn, at);
 }
 
 /* and up or down, from where it is */
-void pitchPart(TEXTMODEL *m, int n, int angle)
+void pitchPart(TEXTMODEL *model, int number, int angle)
 {
-    BODYPART *p = &m->parts[n];
+    BODYPART *part = &model->parts[number];
     VEC at, turn;
 
-    at.x = p->at.x;
-    at.y = p->at.y;
-    at.z = p->at.z;
+    at.x = part->at.x;
+    at.y = part->at.y;
+    at.z = part->at.z;
     turn.x = angle;
     turn.y = 0;
     turn.z = 0;
-    turnPartAround(m, p, turn, at);
+    turnPartAround(model, part, turn, at);
 }
 
-void loadTextModelTextures(TEXTMODEL *m)
+void loadTextModelTextures(TEXTMODEL *model)
 {
     int i;
 
-    for (i = 0; i < m->materialCount; i++)
-        setTex((int *)&m->materials[i]);
+    for (i = 0; i < model->materialCount; i++)
+        setTex((int *)&model->materials[i]);
 }
 
 /* Where the middle of a part is, for what the enemy shoots; nowhere if it is gone */
-VEC partCorner(TEXTMODEL *m, int n)
+VEC partCorner(TEXTMODEL *model, int number)
 {
     VEC v;
     int x, y, z, y1, x1, z1;
 
-    if (m->partCount <= n) {
+    if (model->partCount <= number) {
         error("Part number out of range");
         v.x = v.y = v.z = 0;
         return v;
     }
-    if (m->parts[0].legFlag && m->parts[n].health <= 0) {
+    if (model->parts[0].legFlag && model->parts[number].health <= 0) {
         v.x = v.y = v.z = 0;
         return v;
     }
-    x = m->parts[n].at.x;
-    y = m->parts[n].at.y;
-    z = m->parts[n].at.z;
-    x1 = fixMul(x, m->m[0]) + fixMul(y, m->m[1]) + fixMul(z, m->m[2]) + m->at.x;
-    y1 = fixMul(x, m->m[3]) + fixMul(y, m->m[4]) + fixMul(z, m->m[5]) + m->at.y;
-    z1 = fixMul(x, m->m[6]) + fixMul(y, m->m[7]) + fixMul(z, m->m[8]) + m->at.z;
-    v.x = mulDiv(x1, 65536, m->magnification);
-    v.y = mulDiv(y1, 65536, m->magnification);
-    v.z = mulDiv(z1, 65536, m->magnification);
+    x = model->parts[number].at.x;
+    y = model->parts[number].at.y;
+    z = model->parts[number].at.z;
+    x1 = fixMul(x, model->m[0]) + fixMul(y, model->m[1]) + fixMul(z, model->m[2]) + model->at.x;
+    y1 = fixMul(x, model->m[3]) + fixMul(y, model->m[4]) + fixMul(z, model->m[5]) + model->at.y;
+    z1 = fixMul(x, model->m[6]) + fixMul(y, model->m[7]) + fixMul(z, model->m[8]) + model->at.z;
+    v.x = mulDiv(x1, 65536, model->magnification);
+    v.y = mulDiv(y1, 65536, model->magnification);
+    v.z = mulDiv(z1, 65536, model->magnification);
     return v;
 }
