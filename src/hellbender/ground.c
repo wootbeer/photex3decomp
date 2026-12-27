@@ -2498,9 +2498,10 @@ void shadeGround(void)
 /* The last place on the way from one point to another that is not in the ground, in 32 steps */
 VEC lastFreePoint(VEC *from, VEC *to)
 {
+    int ceiling;
+    int i;
     int below;
     VEC step, p;
-    int i;
 
     step.x = (to->x - from->x) / 32;
     step.y = (to->y - from->y) / 32;
@@ -2517,7 +2518,8 @@ VEC lastFreePoint(VEC *from, VEC *to)
             p.z -= step.z;
             return p;
         }
-        if (p.y > ceilingHeight(p.z, p.x, p.y)) {
+        ceiling = ceilingHeight(p.z, p.x, p.y);
+        if (p.y > ceiling) {
             p.x -= step.x;
             p.y -= step.y;
             p.z -= step.z;
