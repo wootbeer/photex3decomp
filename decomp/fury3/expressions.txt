@@ -1,0 +1,23 @@
+# Made by expressions.py fury3 -l: address, function, file, how many of its expressions only the program and only ours has.
+# A place to look at, not always an error: some of these are the same at a number that was not tried.
+42a750 setFaceNormalUV, keyframe.c: 1 and 1 of 21
+    program 42a82f  if number 0.0 == sqrt({{#68be7ea8 * #68be7ea8} + {{#54577c33 * #54577c33} + {#66e43812 * #66e43812}}})
+    ours    df  if number 0.0 == sqrt({{#66e43812 * #66e43812} + {{#54577c33 * #54577c33} + {#68be7ea8 * #68be7ea8}}})
+441dd0 processNav, nav.c: 8 and 8 of 77
+    program 4420ab  if 0 == (-P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [(@48f4c0 + 164*[@currentGoal])])
+    program 4420c9  if [(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 1c)] < 1
+    program 4420d2  if 0 == (-[(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 64)] + 12d)
+    program 442164  call explodeBig(&stack, [(580*[(180*P{L{STACK}|STACK|[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 18)] + [@enemyTypes] + 8)])
+    program 4421c4  call _sprintf(@goalText, @'Guardian: %d%%', #9a03c72e)
+    program 442240  if sqrt({#3a3150fb + {(float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4) * (float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4)}}) < number 3932160.0
+    program 44226c  if sqrt({#3a3150fb + {(float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4) * (float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4)}}) < 49700000
+    program 442286  if sqrt({#3a3150fb + {(float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4) * (float) sar((-16*#c73ac984 + 16*[@4ebaf8]), 4)}}) < 4a200000
+    ours    2d6  if 0 == (-P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [(@48f4c0 + 164*[@currentGoal])])
+    ours    2f0  if [(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 1c)] < 1
+    ours    2f9  if 0 == (-[(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 64)] + 12d)
+    ours    38b  call explodeBig(&stack, [(580*[(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 18)] + [@enemyTypes] + 8)])
+    ours    3eb  call _sprintf(@goalText, @'Guardian: %d%%', idiv(low imul(64, [(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 1c)]), [(180*P{[(@48f4c0 + 164*[@currentGoal])]|[L{(@48f4c0 + 164*[@currentGoal] + 18)}]} + [@enemies] + 24)]))
+    ours    467  if sqrt(#42b7f906) < number 3932160.0
+    ours    493  if sqrt(#42b7f906) < 49700000
+    ours    4ad  if sqrt(#42b7f906) < 4a200000
+# 63 functions are not the same at any of 12 numbers; 2 of them differ in what they do or how they get there

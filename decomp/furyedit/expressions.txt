@@ -1,0 +1,29 @@
+# Made by expressions.py furyedit -l: address, function, file, how many of its expressions only the program and only ours has.
+# A place to look at, not always an error: some of these are the same at a number that was not tried.
+439100 placeObjects, ground.c: 0 and 1 of 21
+    ours    b5  L{@objectSquares} := ret(computeGridX;([(L{77a38} + 30)] + [L{77a38}]))
+439e90 drawCeilingSquare, ground.c: 2 and 2 of 40
+    program 439fbc  if 0 == -or(#2ff9ebb0, (-[([@groundHeights] + and(ARG4, ff) + 256*and(ARG8, ff))] + ff))
+    program 43a2e4  if 0 == #2ff9ebb0
+    ours    12c  if 0 == -or(#13a5e0d2, (-[([@groundHeights] + and(ARG4, ff) + 256*and(ARG8, ff))] + ff))
+    ours    452  if 0 == #13a5e0d2
+407220 AppInit, window.c: 10 and 33 of 74
+    program 407236  0 := &stack
+    program 40724d  call [@FindWindowA](@className, 0, [0], @__except_handler3, @5bf008, -1)
+    program 407257  if 0 == -ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1)
+    program 40725a  call [@GetLastActivePopup](ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1))
+    program 407262  if 0 == -ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1))
+    program 407267  call [@BringWindowToTop](P{ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1)|ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1))})
+    program 40726e  call [@IsIconic](P{ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1)|ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1))})
+    program 407276  if 0 == -ret([@IsIconic];P{ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1)|ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [0], @__except_handler3, @5bf008, -1))})
+    program and 2 more
+    ours    16  @_except_list := &stack
+    ours    2d  call [@FindWindowA](@className, 0, [@_except_list], @__except_handler3, @number nan, -1)
+    ours    37  if 0 == -ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1)
+    ours    3a  call [@GetLastActivePopup](ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1))
+    ours    42  if 0 == -ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1))
+    ours    47  call [@BringWindowToTop](P{ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1)|ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1))})
+    ours    4e  call [@IsIconic](P{ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1)|ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1))})
+    ours    56  if 0 == -ret([@IsIconic];P{ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1)|ret([@GetLastActivePopup];ret([@FindWindowA];@className, 0, [@_except_list], @__except_handler3, @number nan, -1))})
+    ours    and 25 more
+# 76 functions are not the same at any of 12 numbers; 3 of them differ in what they do or how they get there

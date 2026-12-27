@@ -565,6 +565,9 @@ def main():
     wanted = {a for a in args if a not in files and a + '.c' not in files}
     names = [a if a in files else a + '.c' for a in args if a not in wanted] or sorted(files)
     looked = found = 0
+    if flat:
+        print('# Made by expressions.py %s -l: address, function, file, how many of its expressions only the program and only ours has.' % photex.game)
+        print('# A place to look at, not always an error: some of these are the same at a number that was not tried.')
     for name in names:
         if wanted and not any(re.search(r'\b%s\(' % w, open(files[name], encoding='latin1').read()) for w in wanted):
             continue
