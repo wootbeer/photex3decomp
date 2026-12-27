@@ -1,0 +1,5 @@
+# Functions of Fury3 whose code goes another way than the program's: found with decomp/tools/meaning.py -s.
+# There are none. Of the 102 functions that are not the same, these could not be followed on every path; as far as they were
+# followed nothing goes elsewhere:
+# AppCommand briefEnemy computeTunnelSectionPoints drawFloorSquare drawKeyframes drawLine3D drawSectionWalls loadTexture
+# processNav recolorTexture selectSaveGameSlot

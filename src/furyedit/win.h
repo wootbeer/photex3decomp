@@ -8,7 +8,7 @@ int AppPaint(HWND hwnd, HDC dc);
 void newWindowSize(HWND hwnd, UINT message, WPARAM how, LPARAM size);
 void drawBitmap(HDC dc, HBITMAP bitmap, int x, int y);
 LRESULT CALLBACK AppWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
-int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show);
+int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command);
 int WINAPI WinMain(HINSTANCE self, HINSTANCE previous, char *command, int show);
 
 /* menu */

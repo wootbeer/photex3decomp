@@ -268,7 +268,7 @@ void processPlayerShip(void)
     }
     if (joystickActive == 1) {
         readJoystick();
-        if (xcenter + joystickDead < joystickX)
+        if (joystickX > xcenter + joystickDead)
             keys[77] = 1;
         else
             keys[77] = 0;
@@ -276,7 +276,7 @@ void processPlayerShip(void)
             keys[75] = 1;
         else
             keys[75] = 0;
-        if (ycenter + joystickDead < joystickY)
+        if (joystickY > ycenter + joystickDead)
             keys[80] = 1;
         else
             keys[80] = 0;
@@ -285,26 +285,28 @@ void processPlayerShip(void)
         else
             keys[72] = 0;
     }
-    if (!briefing && keys[21] && developerFlag) {
-        keys[21] = 0;
-        shipFlies = 1 - shipFlies;
-    }
-    if (keys[38]) {                     /* L: the ship as it was */
-        FILE *f;
+    if (!briefing) {
+        if (keys[21] && developerFlag) {
+            keys[21] = 0;
+            shipFlies = 1 - shipFlies;
+        }
+        if (keys[38]) {                     /* L: the ship as it was */
+            FILE *f;
 
-        keys[38] = 0;
-        f = fopen("mrgl.mod", "rb");
-        fread(&ship, 1, 64, f);
-        fclose(f);
-        setShipMatrix();
-    }
-    if (keys[31]) {                     /* S: keep it */
-        FILE *f;
+            keys[38] = 0;
+            f = fopen("mrgl.mod", "rb");
+            fread(&ship, 1, 64, f);
+            fclose(f);
+            setShipMatrix();
+        }
+        if (keys[31]) {                     /* S: keep it */
+            FILE *f;
 
-        keys[31] = 0;
-        f = fopen("mrgl.mod", "wb");
-        fwrite(&ship, 1, 64, f);
-        fclose(f);
+            keys[31] = 0;
+            f = fopen("mrgl.mod", "wb");
+            fwrite(&ship, 1, 64, f);
+            fclose(f);
+        }
     }
     if (!briefing && !developerFlag) {
         if (keys[26] && !typingMessage) {

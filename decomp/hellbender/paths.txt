@@ -1,0 +1,14 @@
+# Functions of Hellbender's C files whose code goes another way than the program's: found with decomp/tools/meaning.py, then read
+# in the program. Address, function, file, what goes elsewhere.
+
+# The program does something else
+4813e0 playLevel               game.c     481d90: the ship is put back and the music stopped if (netGame && gamePaused); ours asks !netGame
+471df0 processNav              nav.c      4721e4, a dead guardian (case 5): loadMod only if (redbookFlag && !playCdTrack(...)); ours also if redbookFlag is 0
+4882c0 openSoundDevice         sound.c    4883a7: a block without a header is passed over (continue); ours leaves the loop (break)
+4205b0 drawCockpit             cockmdl.c  4205f4: if lookHeading is not 0 after the cockpit's picture, the function ends; ours asks chaseView once more
+                                          and draws if it has been set. lookAround (420a60) has a copy of it
+
+# The same result, but the source had it in another way
+430810 unmountPod              pod.c      43082d: strcmp(name, pods[i].name), ours has the two the other way round
+421610 logicPathDogfight       logic.c    4218b8: calls wrapPoint, ours has it in place (see docs/HELLBENDER.md)
+421d90 logicTransportDisappear logic.c    4220c1: the same

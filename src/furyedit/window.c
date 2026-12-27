@@ -601,16 +601,16 @@ void openDisplayDib(void)
 }
 
 /* Opens the window. Returns 0 if the program is running already or cannot run here */
-int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
+int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
 {
     WNDCLASS wc;
     MEMORYSTATUS memory;
     HWND other, popup;
     DWORD version;
     HDC dc;
-    RECT screen;
+    RECT desktop;
     int hasPalette, colors, x, y;
-    char first;
+    char *screen;
 
     other = FindWindow(className, 0);
     if (other) {
@@ -649,9 +649,9 @@ int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
         exit(0);
     }
     menu = LoadMenu(self, MAKEINTRESOURCE(128));
-    GetWindowRect(GetDesktopWindow(), &screen);
-    x = (screen.right - screen.left) / 2 - 324;
-    y = (screen.bottom - screen.top) / 2 - 223;
+    GetWindowRect(GetDesktopWindow(), &desktop);
+    x = (desktop.right - desktop.left) / 2 - 324;
+    y = (desktop.bottom - desktop.top) / 2 - 223;
     window = CreateWindow(className, programName, WS_OVERLAPPEDWINDOW, x, y, 648, 446, 0, menu, self, 0);
     ShowWindow(window, SW_HIDE);
     memset(&memory, 0, sizeof memory);
@@ -695,7 +695,7 @@ int AppInit(HINSTANCE self, HINSTANCE previous, char *command, int show)
     if (windowsVersion >= 0x400) {
         directScreen = 1;
         __try {
-            first = *(char *)SCREEN;
+            screen = SCREEN;
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             directScreen = 0;
         }
@@ -739,7 +739,7 @@ int WINAPI WinMain(HINSTANCE self, HINSTANCE previous, char *command, int show)
         if (command[i] != '"')
             commandFile[n++] = command[i];
     commandFile[n] = 0;
-    if (!AppInit(self, previous, command, show)) {
+    if (!AppInit(self, previous, show, command)) {
         SetCurrentDirectory(startDirectory);
         DestroyWindow(window);
         return 0;
