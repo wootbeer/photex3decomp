@@ -745,10 +745,20 @@ void aimAt(ENEMY *e, VEC *p)
 
 int nearPoint(VEC *a, VEC *b, int d)
 {
-    if (DISTANCE(b->x, a->x) < d && DISTANCE(b->y, a->y) < d && DISTANCE(b->z, a->z) < d)
-        return 1;
+    int way;
+
+    way = DISTANCE(b->x, a->x);
+    if (way < d) {
+        way = DISTANCE(b->y, a->y);
+        if (way < d) {
+            way = DISTANCE(b->z, a->z);
+            if (way < d)
+                return 1;
+        }
+    }
     return 0;
 }
+
 
 /* Is an enemy as far from the last point as the next one is? */
 int passedPoint(ENEMY *e, COURSE *c)
