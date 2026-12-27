@@ -42,6 +42,15 @@ same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why
 HELLBEND.EXE or from the code of the other two, and `meaning.py [hellbender|fury3|furyedit]` looks for real errors in functions that are not
 the same yet (docs/HELLBENDER.md).
 
+`expressions.py [hellbender|fury3|furyedit] [-v] [-l] [-n N] [FILE ...] [FUNCTION ...]` compares what these functions do as expressions:
+it follows registers, the stack and the floating point unit through the program's code and through ours, and says which stores, calls with their arguments,
+comparisons, switches and results only one of them has. `decomp/GAME/expressions.txt` is its list (`-l`). It sees a wrong operand, a wrong constant or
+border, `<` for `<=`, signed for unsigned, a store too many, arguments that are exchanged, a value read again instead of kept, and how a
+sum of floating point numbers is grouped. It does not see in which order things happen or which way leads to them (`paths.py` follows
+the ways one by one, `meaning.py` looks where jumps go), which variable on the stack a call gets the address of, whether a number is read
+as float or double, nor what a loop does with a variable after its first round. A difference is a place to look at, not an error: of a value that
+comes from one of several places it knows only the places. Only C files.
+
 `python decomp/tools/matchasm.py` assembles `src/*/*.asm` with Microsoft's MASM 6.11 (in `masm`: ML.EXE, ML.ERR, DOSXNT.EXE and
 DOSXNT.386, unpacked with the DECOMP.EXE of its disks) and compares every byte.
 

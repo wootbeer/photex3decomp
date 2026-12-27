@@ -32,7 +32,7 @@ void buildSpans(char *picture, SPANS *spans, int width, int height)
         }
         if (n >= 8) {
             sprintf(s, "Too many spans: %d, scanline %d", n, y);
-            fatalError(s);
+            error(s);
         }
         if (inside == 1) {
             spans[y].end[n] = width - 1;

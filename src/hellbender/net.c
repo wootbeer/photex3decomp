@@ -154,7 +154,7 @@ char *readMacro(int n)
     sprintf(s, "CommbatMacro#%d", n);
     f = fopen("setup.cfg", "rt");
     if (!f)
-        fatalError("Cannot open setup.cfg");
+        error("Cannot open setup.cfg");
     while ((c = getc(f)) != EOF) {
         ungetc(c, f);
         fgets(macroLine, 79, f);
@@ -197,7 +197,7 @@ void loadShipModels(void)
         playerModels[i] = loadModel(playerModelNames[i]);
     p = playerModels[0];
     if (*p != 20)
-        fatalError("Bad ship model!");
+        error("Bad ship model!");
     p[1] /= 4;
     for (i = 0; i < 9; i++)
         remotes[i].box = computeModelSize(playerModels[i]);
@@ -265,7 +265,7 @@ int packetLength(int *packet)
     case 23:
         return sizeof(QUAKEPACKET);
     }
-    fatalError("Bad packet size!");
+    error("Bad packet size!");
     return 4;
 }
 
@@ -423,7 +423,7 @@ void receiveMineGone(NUMBERPACKET *p)
     if (p->number >= 0 && p->number < 100)
         mines[p->number].used = 0;
     else
-        fatalError("Bad mine exploded packet");
+        error("Bad mine exploded packet");
 }
 
 void sendMineGone(int n)
@@ -443,7 +443,7 @@ void receiveMissileGone(NUMBERPACKET *p)
         missiles[p->number].target = -1;
         warnMissileLock();
     } else
-        fatalError("Bad missile exploded packet");
+        error("Bad missile exploded packet");
 }
 
 void sendMissileGone(int n)
@@ -747,8 +747,9 @@ void sendPlayerInfo(void)
         p.flags |= 2;
     else
         p.flags &= ~2;
-    p.dead = 0;
-    if (remotes[playerNumber].shield <= 0)
+    if (remotes[playerNumber].shield > 0)
+        p.dead = 0;
+    else
         p.dead = 1;
     players[playerNumber] = p;
     sendToAll(&p);
@@ -757,7 +758,7 @@ void sendPlayerInfo(void)
 void receivePlayerInfo(PLAYER *p)
 {
     if (!playerNumber && !p->number)
-        fatalError("processPacketPlayer:won't let network tell me my own info");
+        error("processPacketPlayer:won't let network tell me my own info");
     players[p->number] = *p;
     lastHeard[p->number] = getTime();
     if (players[p->number].dead)
@@ -768,9 +769,9 @@ void receivePlayerInfo(PLAYER *p)
 void placeBase(int team)
 {
     if (team != 0 && team != 1)
-        fatalError("Bad base set");
+        error("Bad base set");
     if (playerNumber)
-        fatalError("Non player 1 set position");
+        error("Non player 1 set position");
     rand();
     rand();
 }
@@ -1080,7 +1081,7 @@ void processPacket(void)
                 break;
             default:
                 sprintf(s, "Unknown packet type %d", *packet);
-                fatalError(s);
+                error(s);
                 break;
             }
         }
@@ -1450,7 +1451,7 @@ int waitForPlayers(void)
             bad = i2;
     if (bad != -1) {
         sprintf(s, "Player %d has wrong game version.", bad + 1);
-        fatalError(s);
+        error(s);
     }
     if (keys[keyEndGame])
         return 0;

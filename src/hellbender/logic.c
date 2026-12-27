@@ -90,12 +90,12 @@ void logicFollowGroundPath(ENEMY *e, ENEMYTYPE *t)
     VEC p;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicFollowPath");
+        error("Bad course ID passed to logicFollowPath");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
+        error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
@@ -112,7 +112,7 @@ void logicFollowGroundPath(ENEMY *e, ENEMYTYPE *t)
         followOnGround(e, t, c);
         break;
     default:
-        fatalError("logicFollowGroundPath: unknown logic phase");
+        error("logicFollowGroundPath: unknown logic phase");
     }
     enemyShootsInTime(e, t, 0x200000);
 }
@@ -121,15 +121,14 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
 {
     COURSE *c;
     VEC p;
-    int x, z;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicFollowPathAttitude");
+        error("Bad course ID passed to logicFollowPathAttitude");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
+        error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
@@ -137,13 +136,11 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
         break;
     case 2:
         coursePoint(e, c, &p);
-        x = p.x;
-        z = p.z;
-        e->at.x = x;
+        e->at.x = p.x;
         e->at.y = p.y;
-        e->at.z = z;
+        e->at.z = p.z;
         nextPoint(e, c, &p);
-        e->heading = atan2(DELTA(p.x, x), DELTA(p.z, z)) * 32768.0 / PI;
+        e->heading = atan2(DELTA(p.x, e->at.x), DELTA(p.z, e->at.z)) * 32768.0 / PI;
         if (e->heading > 0x8000)
             e->heading |= 0xffff0000;
         else if (e->heading < -0x8000)
@@ -154,7 +151,7 @@ void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
         followOnSlopes(e, t, c);
         break;
     default:
-        fatalError("logicFollowGroundPath: unknown logic phase");
+        error("logicFollowGroundPath: unknown logic phase");
     }
     enemyShootsInTime(e, t, 0x200000);
 }
@@ -167,12 +164,12 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
     int speed, turn, size;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicFollowPath");
+        error("Bad course ID passed to logicFollowPath");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
+        error("No course points for course");
     size = fixMul(20000, 0x80000);
     switch (e->state) {
     case 0:
@@ -217,7 +214,7 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
         }
         break;
     default:
-        fatalError("logicPathDogfight: unknown logic phase");
+        error("logicPathDogfight: unknown logic phase");
     }
 }
 
@@ -228,12 +225,12 @@ void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
     int speed, turn;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicFollowPath");
+        error("Bad course ID passed to logicFollowPath");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
+        error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
@@ -263,7 +260,7 @@ void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
         }
         break;
     default:
-        fatalError("logicFollowPath: unknown logic phase");
+        error("logicFollowPath: unknown logic phase");
     }
 }
 
@@ -275,12 +272,12 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
     int speed, turn;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicTransportDisappear");
+        error("Bad course ID passed to logicTransportDisappear");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
+        error("No course points for course");
     switch (e->state) {
     case 0:
         e->state = 2;
@@ -315,7 +312,7 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
         followCourse(e, t, c);
         break;
     default:
-        fatalError("logicTransportDisappear: unknown logic phase");
+        error("logicTransportDisappear: unknown logic phase");
     }
 }
 
@@ -327,12 +324,12 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
     int speed, turn, dp, db, most;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicTransportTakeoffLand");
+        error("Bad course ID passed to logicTransportTakeoffLand");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
+        error("No course points for course");
     turn = t->rotationSpeed + e->extraTurn;
     switch (e->state) {
     case 0:
@@ -408,7 +405,7 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
         }
         break;
     default:
-        fatalError("logicTransportTakeoffLand: unknown logic phase");
+        error("logicTransportTakeoffLand: unknown logic phase");
     }
 }
 
@@ -417,17 +414,17 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 {
     COURSE *c;
     VEC p, q;
-    int speed, turn, dp, db, most;
+    int speed, turn, most, dp, db;
 
     if (t->path < 0)
-        fatalError("Bad course ID passed to logicTransportTakeoffLandLeave");
+        error("Bad course ID passed to logicTransportTakeoffLandLeave");
     c = findCourse(t->path);
     if (!c)
-        fatalError("Bad course ID for enemy");
+        error("Bad course ID for enemy");
     if (!c->count)
-        fatalError("No course points for course");
-    speed = t->thrustSpeed + e->extraSpeed;
+        error("No course points for course");
     turn = t->rotationSpeed + e->extraTurn;
+    speed = t->thrustSpeed + e->extraSpeed;
     switch (e->state) {
     case 0:
         e->state = 400;
@@ -439,7 +436,9 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         aimAt(e, &p);
         if (nearPoint(&e->at, &p, 524000))
             e->state = 3;
-        flyEnemy(e, t, t->rotationSpeed + e->extraTurn, t->thrustSpeed + e->extraSpeed, 1);
+        speed = t->thrustSpeed + e->extraSpeed;
+        turn = t->rotationSpeed + e->extraTurn;
+        flyEnemy(e, t, turn, speed, 1);
         break;
     case 3:
         coursePoint(e, c, &p);
@@ -521,7 +520,7 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
         break;
     default:
-        fatalError("logicTransportTakeoffLandLeave: unknown logic phase");
+        error("logicTransportTakeoffLandLeave: unknown logic phase");
     }
 }
 
@@ -572,20 +571,14 @@ void cloakEnemy(ENEMY *e, ENEMYTYPE *t)
 void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *c)
 {
     int speed, turn;
-    VEC p;
+    VEC p, next;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
     coursePoint(e, c, &p);
     steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
-    if (passedPoint(e, c)) {
-        if (e->pathStep == 1)
-            e->pathPoint++;
-        else
-            e->pathPoint--;
-        if (wrapPoint(c, &e->pathPoint) > 0 && !c->periodic)
-            e->pathStep = -e->pathStep;
-    }
+    if (passedPoint(e, c))
+        nextPoint(e, c, &next);
 }
 
 /* The same on the ground, always upright */
@@ -751,8 +744,17 @@ void aimAt(ENEMY *e, VEC *p)
 
 int nearPoint(VEC *a, VEC *b, int d)
 {
-    if (DISTANCE(b->x, a->x) < d && DISTANCE(b->y, a->y) < d && DISTANCE(b->z, a->z) < d)
-        return 1;
+    int way;
+
+    way = DISTANCE(b->x, a->x);
+    if (way < d) {
+        way = DISTANCE(b->y, a->y);
+        if (way < d) {
+            way = DISTANCE(b->z, a->z);
+            if (way < d)
+                return 1;
+        }
+    }
     return 0;
 }
 
@@ -792,11 +794,12 @@ void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(f
 void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
 {
     VEC p1, p2, p3, p0;
-    float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, step, vx, vy, vz;
+    float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, vx, vy, vz;
     double dx, dy, dz;
     float sz, sy, sx;
     int dh;
-    int sinA, cosA, sinB, cosB, sinC, cosC, m[9];
+    int sinA, cosA, sinB, cosB, sinC, cosC, m[9], tmp;
+    float step;
 
     t = e->curveTime;
     p0 = pointAhead(e, c, -1);
@@ -851,7 +854,8 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     sinC = sine(e->heading);
     cosC = cosine(e->heading);
     m[2] = fixMul(sinC, cosA);
-    m[5] = -sinA;
+    tmp = -sinA;
+    m[5] = tmp;
     m[8] = fixMul(cosC, cosA);
     vx = fixMul(speed, m[2]);
     vy = fixMul(speed, m[5]);
@@ -866,11 +870,12 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
         ratio = 0;
     step = frameTime * ratio / 65536.0;
     if (step < 0.0 || step >= 1.0)
-        fatalError("Curve parameter calculation failed");
+        error("Curve parameter calculation failed");
     e->curveTime += step;
 }
 
-/* What the four points of a curve count for how fast it goes, at time t from the second to the third */
+/* What the four points of a curve count for how fast it goes. The curve is at the first point at t = 0, at the second at 1/3,
+   at the third at 2/3 and at the last at 1 */
 void curveSpeeds(float *a, float *b, float *c, float *d, float t)
 {
     *a = t * t * -13.5 + t * 18 - 5.5;
@@ -1036,13 +1041,13 @@ int findWay(int x, int z, int n)
         toX -= wayStepX[way];
         toZ -= wayStepZ[way];
         if (toX < 0)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toZ < 0)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toX > 20)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toZ > 20)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toX == x && toZ == z)
             return way;
     }

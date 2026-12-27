@@ -1,125 +1,104 @@
-# The functions of the C files that are the same at none of the random triples of start numbers tried (docs/HELLBENDER.md): the ones
-# whose source is still to be worked on. 145 were in this list in the round before, 27 of them are the same at some triple now.
-# 118 are left, 41 of them differ in registers or the order of two sides only.
-# What each does was compared as expressions (stores, calls, arguments, comparisons): no difference in meaning is known here.
-# That comparison does not see which variable on the stack is handed over by its address, nor the order of what is done.
-# Address, name, file, least number of instructions that differ, the same apart from registers, bytes too many or too few (the middle
-# of all tries) of the program's, and what differs.
-401c90 drawBurst                      sparks.c      8    4    -1 of 568   a few loads or operands in another order
-404b20 loadEnemyModels                enemy.c       4    0    +0 of 531   only registers or the order of the two sides
-404f60 loadEnemy                      enemy.c      95   12    +1 of 3344  order of loads, or other values kept in registers
-40b7e0 logicFactory                   enemy.c      19   10    +1 of 364   order of loads, or other values kept in registers
-40e700 processPlayerShip              control.c    12    0    +0 of 1637  only registers or the order of the two sides
-4108a0 hitGroundQuake                 quake.c      15   15    -2 of 517   order of loads, or other values kept in registers
-410ec0 processBoxQuake                quake.c      16    2    -1 of 1457  a few loads or operands in another order
-411530 moveSquareAlone                quake.c     132   30   +12 of 1568  a coordinate is in memory in ours, in a register in the program
-412c30 loadGround                     ground.c    182    4    +0 of 2360  a few loads or operands in another order
-415420 drawBox3d                      ground.c    169   53    +0 of 13748 order of loads, or other values kept in registers
-419ba0 drawGroundAndObjects           ground.c      8    2    +0 of 1021  a few loads or operands in another order
-41a2a0 drawCavernAndObjects           ground.c     34    4    +0 of 1102  a few loads or operands in another order
-41ba50 layerAbove                     ground.c      8    0    +0 of 393   only registers or the order of the two sides
-41c5d0 shadeGround                    ground.c    128   28   -10 of 6348  order of loads, or other values kept in registers
-41e9e0 restoreGameState               state.c       2    0    +0 of 152   only registers or the order of the two sides
-41f8b0 loadCockpitPictures            cockmdl.c    12    8    +7 of 822   a few loads or operands in another order
-420080 drawDisplay                    cockmdl.c    26    0    +1 of 1033  only registers or the order of the two sides
-4205b0 drawCockpit                    cockmdl.c     2    0    -4 of 226   only registers or the order of the two sides
-420a60 lookAround                     cockmdl.c     2    0   -15 of 300   only registers or the order of the two sides
-420d00 breakMessage                   cockmdl.c     7    7    -1 of 357   a few loads or operands in another order
-4213a0 logicFollowPathAttitude        logic.c      10    4    -1 of 609   a few loads or operands in another order
-421610 logicPathDogfight              logic.c      50   48   +84 of 1082  calls wrapPoint in the program, in place in ours (see docs/HELLBENDER.md)
-421d90 logicTransportDisappear        logic.c      79   61   +77 of 857   calls wrapPoint in the program, in place in ours (see docs/HELLBENDER.md)
-422790 logicTransportTakeoffLandLeave logic.c      23   13    +0 of 1926  order of loads, or other values kept in registers
-423e60 fitCurve                       logic.c      42   16   -13 of 2070  which of two values in memory is kept in a register between the four places looked up on the course
-425110 joystickCalibrate              joyconf.c    30   10    -2 of 2744  order of loads, or other values kept in registers
-426000 restoreTextures                textanim.c    6    6    -1 of 92    a few loads or operands in another order
-426e90 resetWeapons                   powerup.c     6    6    +1 of 227   a few loads or operands in another order
-427be0 lineHitsEnemy                  collide.c    59   15    +3 of 2021  order of loads, or other values kept in registers
-4290f0 hitCavernEdge                  collide.c     4    2    +0 of 973   a few loads or operands in another order
-4295d0 lineHitsBox                    collide.c     8    8    -1 of 939   a few loads or operands in another order
-429b50 wallBetween                    collide.c    28    8    +0 of 639   a few loads or operands in another order
-429f00 setCameraMatrix                matrix.c    108    4    +2 of 1548  a few loads or operands in another order
-42aa30 pushTurnedMatrix               matrix.c     28    4    -1 of 3436  a few loads or operands in another order
-42bc40 pushMatrixToward               matrix.c     70   22    -1 of 3379  order of loads, or other values kept in registers
-430240 drawObjectShadow               object.c     16    0    +0 of 771   only registers or the order of the two sides
-430810 unmountPod                     pod.c         4    0    +0 of 179   only registers or the order of the two sides
-433380 sendPlayerInfo                 net.c         2    2    +0 of 563   a few loads or operands in another order
-434180 processPacket                  net.c        72   15    -1 of 2536  order of loads, or other values kept in registers
-435a20 damagePlayers                  net.c         2    0    +0 of 558   only registers or the order of the two sides
-436260 waitForPlayers                 net.c        30    0    +0 of 668   only registers or the order of the two sides
-437550 loadKeyframes                  keyframe.c   73    3    +2 of 437   a few loads or operands in another order
-437710 drawKeyframes                  keyframe.c   60    8    +0 of 1039  a few loads or operands in another order
-437f90 fillPolygon                    shadow.c     50    4    +0 of 1025  a few loads or operands in another order
-44c0e0 loadLevelFiles                 level.c       6    6    -5 of 1858  a few loads or operands in another order
-44f000 drawShipStatus                 cockpit.c   195   76    -5 of 1722  the order of loads for the lines and labels
-450500 drawStars                      sky.c         8    3    +0 of 479   a few loads or operands in another order
-451840 loadMod                        mod.c        14    0    +1 of 1191  only registers or the order of the two sides
-451e30 playModRow                     mod.c         6    2    +0 of 1657  a few loads or operands in another order
-452580 placeSounds                    mod.c        34    0    +1 of 2260  only registers or the order of the two sides
-452e60 mixMono                        mod.c         4    2    +0 of 1140  a few loads or operands in another order
-4537f0 mixSurround                    mod.c        24    2    +0 of 1352  a few loads or operands in another order
-456520 turnAll                        render3d.c   15    9    +3 of 204   order of loads, or other values kept in registers
-456ba0 subModel                       render3d.c   70    6    +0 of 3239  a few loads or operands in another order
-458280 drawWaitingFaces               render3d.c   54   20    -1 of 630   order of loads, or other values kept in registers
-458d80 drawCloudFace                  render3d.c    4    0    +2 of 207   only registers or the order of the two sides
-459d50 briefEnemy                     briefing.c    8    4   +11 of 1342  a few loads or operands in another order
-45a9a0 levelDebriefing                briefing.c   12    4    +0 of 1489  a few loads or operands in another order
-45afe0 missionBriefing                briefing.c   14    4    +0 of 1530  a few loads or operands in another order
-45bde0 findJoystickCalls              joyapi.c      8    0    -1 of 406   only registers or the order of the two sides
-45c0f0 buildSpans                     spans.c      46    0   +22 of 247   only registers or the order of the two sides
-45c1f0 drawSpanPicture                spans.c      15    0   +40 of 439   only registers or the order of the two sides
-45c570 drawPictureOverView            spans.c      28    0    +1 of 389   only registers or the order of the two sides
-45cce0 randomTunnel                   tunnel.c     18    2    +5 of 857   a few loads or operands in another order
-460260 drawSectionWalls               tunnel.c     18    0    +0 of 1421  only registers or the order of the two sides
-460e60 hitObstacle                    tunnel.c     61   13   +37 of 1896  order of loads, or other values kept in registers
-463aa0 steerShip                      ship.c       20    0    +0 of 3410  only registers or the order of the two sides
-466070 setPartNormals                 textmodel.c   22   16    -4 of 398   the frame is 4 bytes larger in ours
-466930 loadKeyframedAscModel          textmodel.c  142   14    -1 of 3892  order of loads, or other values kept in registers
-468a50 viewKeyframedModel             textmodel.c   10    0    +0 of 2234  only registers or the order of the two sides
-469310 centerModel                    textmodel.c   53   31    -8 of 1083  the order of the sums of floating point numbers
-469750 groundModel                    textmodel.c   72   28    -8 of 1081  the order of the sums of floating point numbers
-469d80 loadAscModel                   textmodel.c  141   53    +3 of 5148  order of loads, or other values kept in registers
-46c060 joinModelTriangles             textmodel.c   18    0    -1 of 479   only registers or the order of the two sides
-46c6c0 readTextModel                  textmodel.c   56    2    +0 of 1695  a few loads or operands in another order
-46d760 measureTextModel               textmodel.c   79   27    +3 of 2505  order of loads, or other values kept in registers
-46e4f0 hitParts                       textmodel.c   62    8   +19 of 1252  a few loads or operands in another order
-470bd0 loadNav                        nav.c       140    4    -4 of 2069  a few loads or operands in another order
-471df0 processNav                     nav.c       193   24   +10 of 3138  order of loads, or other values kept in registers
-472ae0 markGoal                       nav.c        32    2    -6 of 446   a few loads or operands in another order
-472e00 drawNaviComp                   nav.c        29    7    -3 of 2521  a few loads or operands in another order
-473820 isGoalEnemy                    nav.c        14    2    +4 of 169   a few loads or operands in another order
-473ee0 computeModelSize               model.c      31   11    +0 of 1150  order of loads, or other values kept in registers
-474830 drawRadarName                  navtarg.c    12    4    +0 of 411   a few loads or operands in another order
-474f00 drawRadarBlip                  navtarg.c    10    2    -1 of 497   a few loads or operands in another order
-4754b0 drawGroundMap                  navtarg.c    16    0    -1 of 1269  only registers or the order of the two sides
-475b20 cavernSquareKind               navtarg.c    48    6    -2 of 314   a few loads or operands in another order
-475ef0 drawCavernMap                  navtarg.c    14    0    +1 of 1060  only registers or the order of the two sides
-476780 newLaser                       weapon.c     10    0    +0 of 284   only registers or the order of the two sides
-477d10 burstGuidedMirv                weapon.c      2    2    +0 of 527   a few loads or operands in another order
-478910 missileHitsGround              weapon.c     14    0    +0 of 604   only registers or the order of the two sides
-479670 moveMines                      weapon.c     18    0    +0 of 1248  only registers or the order of the two sides
-47b700 trackTarget                    weapon.c     24    0   -19 of 836   only registers or the order of the two sides
-47bda0 markPlayer                     weapon.c      9    2    +1 of 1321  a few loads or operands in another order
-47d3b0 hitAround                      weapon.c     16    0    +0 of 216   only registers or the order of the two sides
-47ff40 setCamera                      view.c       12    0    -1 of 2861  only registers or the order of the two sides
-4813e0 playLevel                      game.c       85   21    +5 of 4921  order of loads, or other values kept in registers
-483210 playMission                    game.c       46    2    +0 of 684   a few loads or operands in another order
-4844d0 translateMixTable              font.c        2    0    -2 of 108   only registers or the order of the two sides
-484600 initGraphics                   font.c       18    0    -1 of 572   only registers or the order of the two sides
-484920 breakText                      font.c        8    6    -1 of 426   a few loads or operands in another order
-484f00 drawLine                       font.c       55    0    +0 of 377   only registers or the order of the two sides
-485110 loadMixTable                   font.c       10    0    +0 of 858   only registers or the order of the two sides
-485470 makeMixTable                   font.c        2    0    +0 of 416   only registers or the order of the two sides
-485910 setWindowSize                  font.c        4    0    +0 of 236   only registers or the order of the two sides
-4867b0 buildColorMap                  font.c        2    0    +0 of 222   only registers or the order of the two sides
-486bb0 setGameMode                    font.c       22    0    +0 of 301   only registers or the order of the two sides
-487200 clipLine2D                     font.c        8    4    +0 of 816   a few loads or operands in another order
-488fc0 feedWaveOut                    sound.c       4    2    +3 of 351   a few loads or operands in another order
-489840 shrinkTexture                  texture.c     2    0    +0 of 785   only registers or the order of the two sides
-48c800 shotHitsLamp                   light.c      46    0    +0 of 850   only registers or the order of the two sides
-4922a0 aimAhead                       steering.c   65   51    -6 of 519   order of loads, or other values kept in registers
-493480 flySimply                      steering.c   38    0    +0 of 701   only registers or the order of the two sides
-4944c0 steerEnemy                     steering.c   40   16    +4 of 4706  order of loads, or other values kept in registers
-4967b0 attackRetreat                  steering.c   16    2    -2 of 2097  a few loads or operands in another order
-498df0 highestCorner                  steering.c   87   13    -1 of 351   order of loads, or other values kept in registers
-499ec0 runHeadlight                   headlight.c    3    3    +1 of 137   a few loads or operands in another order
-49c9b0 drawSnow                       weather.c    16    8   -13 of 893   a few loads or operands in another order
+# The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 97 were in this list in the round before, 4 of them are the
+# same at some triple now. 93 are left, 33 of them differ in registers or the order of two sides only. In 1 (hitCavernEdge) all
+# instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the order in the source
+# and that of the two declarations do not change it.
+# loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
+# The numbers here are the best and the middle of 64 of the triples.
+# What each does was compared as expressions (expressions.txt) and followed path by path (paths.txt): no difference in meaning is known.
+# The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
+# Address, name, file, least number of instructions that differ, the same apart from registers, bytes too many or too few (most often)
+# of the program's, and what differs.
+401c90 drawBurst                      sparks.c      8    4    -4 of 569   a few loads or operands in another order
+404f60 loadEnemy                      enemy.c      95   12    +1 of 3345  order of loads, or other values kept in registers
+40b7e0 logicFactory                   enemy.c      19   10    +1 of 365   order of loads, or other values kept in registers
+40e700 processPlayerShip              control.c    12    2    +2 of 1638  a few loads or operands in another order
+4108a0 hitGroundQuake                 quake.c      15   15    -2 of 518   order of loads, or other values kept in registers
+412c30 loadGround                     ground.c    192    4    +4 of 2361  a few loads or operands in another order
+415420 drawBox3d                      ground.c    113   55    +0 of 13749 order of loads, or other values kept in registers
+419ba0 drawGroundAndObjects           ground.c     22    2    -1 of 1022  a few loads or operands in another order
+41a2a0 drawCavernAndObjects           ground.c     18    8    +0 of 1103  a few loads or operands in another order
+41ba50 layerAbove                     ground.c      8    0    +0 of 394   only registers or the order of the two sides
+41f8b0 loadCockpitPictures            cockmdl.c    26    8    +7 of 823   a few loads or operands in another order
+420080 drawDisplay                    cockmdl.c    26    2    +0 of 1034  a few loads or operands in another order
+420d00 breakMessage                   cockmdl.c     7    7    -1 of 358   a few loads or operands in another order
+422790 logicTransportTakeoffLandLeave logic.c       6    0    +0 of 1927  only registers or the order of the two sides
+423480 followOnSlopes                 logic.c       2    0    -2 of 1219  only registers or the order of the two sides
+423e60 fitCurve                       logic.c      80    6    -4 of 2071  a few loads or operands in another order
+425110 joystickCalibrate              joyconf.c    30   10    -2 of 2745  order of loads, or other values kept in registers
+426e90 resetWeapons                   powerup.c     6    6    +1 of 228   a few loads or operands in another order
+427be0 lineHitsEnemy                  collide.c    34    8    +0 of 2022  order of loads, or other values kept in registers
+4290f0 hitCavernEdge                  collide.c     4    2    +0 of 974   a few loads or operands in another order
+4295d0 lineHitsBox                    collide.c     8    8    -1 of 940   a few loads or operands in another order
+429b50 wallBetween                    collide.c    28    8    +0 of 640   a few loads or operands in another order
+429f00 setCameraMatrix                matrix.c    108    4    +2 of 1549  a few loads or operands in another order
+42bc40 pushMatrixToward               matrix.c     70   23   -12 of 3380  order of loads, or other values kept in registers
+430240 drawObjectShadow               object.c     16    0    +1 of 772   only registers or the order of the two sides
+434180 processPacket                  net.c        69   15    -2 of 2537  order of loads, or other values kept in registers
+435a20 damagePlayers                  net.c         4    2    +0 of 559   a few loads or operands in another order
+436260 waitForPlayers                 net.c        10    0    -2 of 669   only registers or the order of the two sides
+437550 loadKeyframes                  keyframe.c   73    3    +2 of 438   a few loads or operands in another order
+437710 drawKeyframes                  keyframe.c   60    8    +0 of 1040  a few loads or operands in another order
+437f90 fillPolygon                    shadow.c     50    4    +0 of 1030  a few loads or operands in another order
+44c0e0 loadLevelFiles                 level.c       6    6   -10 of 1859  a few loads or operands in another order
+44f000 drawShipStatus                 cockpit.c   195   76    +8 of 1723  the order of loads for the lines and labels
+451840 loadMod                        mod.c        14    0    +1 of 1192  only registers or the order of the two sides
+452580 placeSounds                    mod.c        34    0    +2 of 2261  only registers or the order of the two sides
+4537f0 mixSurround                    mod.c        24    2    +0 of 1353  a few loads or operands in another order
+456ba0 subModel                       render3d.c   28    4    +0 of 3240  a few loads or operands in another order
+458280 drawWaitingFaces               render3d.c   54   20    -1 of 631   order of loads, or other values kept in registers
+459d50 briefEnemy                     briefing.c    8    4   +11 of 1343  a few loads or operands in another order
+45a9a0 levelDebriefing                briefing.c   12    4    +0 of 1490  a few loads or operands in another order
+45afe0 missionBriefing                briefing.c   14    4    +0 of 1531  a few loads or operands in another order
+45bde0 findJoystickCalls              joyapi.c      8    0    -1 of 407   only registers or the order of the two sides
+45c0f0 buildSpans                     spans.c      46    0    +0 of 248   only registers or the order of the two sides
+45c1f0 drawSpanPicture                spans.c      15    0   +40 of 440   only registers or the order of the two sides
+45c570 drawPictureOverView            spans.c      28    0    +0 of 390   only registers or the order of the two sides
+460e60 hitObstacle                    tunnel.c     76   13   -22 of 1897  order of loads, or other values kept in registers
+463aa0 steerShip                      ship.c       20    0    +0 of 3411  only registers or the order of the two sides
+466070 setPartNormals                 textmodel.c   22   16    -4 of 399   order of loads, or other values kept in registers
+466930 loadKeyframedAscModel          textmodel.c   80   14    +0 of 3893  order of loads, or other values kept in registers
+4686e0 drawTextModel                  textmodel.c   16    0    +0 of 414   only registers or the order of the two sides
+468a50 viewKeyframedModel             textmodel.c   10    0    +1 of 2235  only registers or the order of the two sides
+469310 centerModel                    textmodel.c   53   31    -8 of 1084  the order of the sums of floating point numbers
+469750 groundModel                    textmodel.c   80   28    -8 of 1082  the order of the sums of floating point numbers
+469d80 loadAscModel                   textmodel.c   90   48    +0 of 5149  order of loads, or other values kept in registers
+46bec0 joinPartTriangles              textmodel.c   18    0    -1 of 403   only registers or the order of the two sides
+46c060 joinModelTriangles             textmodel.c   18    0    -1 of 480   only registers or the order of the two sides
+46c6c0 readTextModel                  textmodel.c   62    2    -1 of 1696  a few loads or operands in another order
+46d180 bossEditor                     textmodel.c   22    0    +0 of 1381  only registers or the order of the two sides
+46d760 measureTextModel               textmodel.c   91   33    -3 of 2506  order of loads, or other values kept in registers
+46e4f0 hitParts                       textmodel.c   94   17   +29 of 1253  order of loads, or other values kept in registers
+470bd0 loadNav                        nav.c       140    4    -6 of 2070  a few loads or operands in another order
+471df0 processNav                     nav.c       187   24   +16 of 3139  order of loads, or other values kept in registers
+472ae0 markGoal                       nav.c        34    2    -6 of 447   a few loads or operands in another order
+472e00 drawNaviComp                   nav.c        29    9    +2 of 2522  order of loads, or other values kept in registers
+473820 isGoalEnemy                    nav.c        14    2    +0 of 170   a few loads or operands in another order
+473ee0 computeModelSize               model.c      31   11    +0 of 1151  order of loads, or other values kept in registers
+474f00 drawRadarBlip                  navtarg.c     2    0    +0 of 498   only registers or the order of the two sides
+4754b0 drawGroundMap                  navtarg.c    36    0    -1 of 1270  only registers or the order of the two sides
+475b20 cavernSquareKind               navtarg.c    48    6    -2 of 315   a few loads or operands in another order
+475ef0 drawCavernMap                  navtarg.c    26    0    +0 of 1061  only registers or the order of the two sides
+476780 newLaser                       weapon.c     10    0    +0 of 285   only registers or the order of the two sides
+477d10 burstGuidedMirv                weapon.c      2    2    +0 of 528   a few loads or operands in another order
+478910 missileHitsGround              weapon.c     14    0    +0 of 605   only registers or the order of the two sides
+479670 moveMines                      weapon.c     18    0    +0 of 1249  only registers or the order of the two sides
+47b700 trackTarget                    weapon.c     24    0   -19 of 837   only registers or the order of the two sides
+47d3b0 hitAround                      weapon.c     16    0    +0 of 217   only registers or the order of the two sides
+4813e0 playLevel                      game.c       92   23    +5 of 4922  order of loads, or other values kept in registers
+483210 playMission                    game.c       50    2    +0 of 685   a few loads or operands in another order
+484600 initGraphics                   font.c       18    0    -1 of 573   only registers or the order of the two sides
+484920 breakText                      font.c        8    6    -1 of 427   a few loads or operands in another order
+484f00 drawLine                       font.c       55    0    +0 of 378   only registers or the order of the two sides
+485110 loadMixTable                   font.c        6    0    +0 of 859   only registers or the order of the two sides
+485910 setWindowSize                  font.c        4    0    +0 of 237   only registers or the order of the two sides
+486bb0 setGameMode                    font.c       22    0    +0 of 302   only registers or the order of the two sides
+487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
+488e40 releaseSound                   sound.c       4    2    +2 of 382   a few loads or operands in another order
+48c800 shotHitsLamp                   light.c      46    0    +0 of 851   only registers or the order of the two sides
+493480 flySimply                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
+4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
+4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order
+498df0 highestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
+499ec0 runHeadlight                   headlight.c   12    0    +0 of 138   only registers or the order of the two sides
+49c9b0 drawSnow                       weather.c    29   10   -13 of 894   order of loads, or other values kept in registers

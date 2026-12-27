@@ -1,0 +1,16 @@
+# Made by expressions.py hellbender -l: address, function, file, how many of its expressions only the program and only ours has.
+# A place to look at, not always an error: some of these are the same at a number that was not tried.
+# These four were read against the program and mean the same: two sides of a comparison, and the order of sums of floating point numbers.
+498df0 highestCorner, steering.c: 1 and 1 of 10
+    program 498f4f  return (and(fffffffe, sbb((-movsx([(@cavernBoxes + 2322*[stack + 4*P{L{0}|L{ffffffff}}])]) + movsx([(@6edfc2 + 2322*[stack + 4*P{L{0}|L{ffffffff}}])])) <unsigned 1)) + 1)
+    ours    15e  return (and(fffffffe, sbb((-[(@cavernBoxes + 2322*[stack + 4*P{L{0}|L{ffffffff}}])] + [(@6edfc2 + 2322*[stack + 4*P{L{0}|L{ffffffff}}])]) <unsigned 1)) + 1)
+469310 centerModel, textmodel.c: 1 and 1 of 15
+    program 46967f  if {{out(makeMatrix.0)+88 * {#6d3edb55 + STACK}} + {{out(makeMatrix.0)+92 * {#6d3edb55 + STACK}} + {out(makeMatrix.0)+96 * {#6d3edb55 + STACK}}}} < L{L{e0000000}}
+    ours    365  if {{out(makeMatrix.0)+96 * {#88c5770e + STACK}} + {{out(makeMatrix.0)+88 * {#88c5770e + STACK}} + {out(makeMatrix.0)+92 * {#88c5770e + STACK}}}} < L{L{e0000000}}
+469750 groundModel, textmodel.c: 1 and 1 of 15
+    program 469abf  if {{out(makeMatrix.0)+92 * {#6d3edb55 + STACK}} + {{out(makeMatrix.0)+88 * {#6d3edb55 + STACK}} + {out(makeMatrix.0)+96 * {#6d3edb55 + STACK}}}} < L{L{e0000000}}
+    ours    367  if {{out(makeMatrix.0)+88 * {#6d3edb55 + STACK}} + {{out(makeMatrix.0)+92 * {#6d3edb55 + STACK}} + {out(makeMatrix.0)+96 * {#6d3edb55 + STACK}}}} < L{L{e0000000}}
+487a50 vectorToEnemy, vectors.c: 1 and 1 of 4
+    program 487b48  (ARG4 + 4) := {{number 1.52587890625e-05 * {(float) [(ARG8 + 98)] * [(ARG12 + 4)]}} + {{number 1.52587890625e-05 * {(float) [(ARG8 + 8c)] * [ARG12]}} + {number 1.52587890625e-05 * {(float) [(ARG8 + a4)] * [(ARG12 + 8)]}}}}
+    ours    f8  (ARG4 + 4) := {{number 1.52587890625e-05 * {(float) [(ARG8 + a4)] * [(ARG12 + 8)]}} + {{number 1.52587890625e-05 * {(float) [(ARG8 + 8c)] * [ARG12]}} + {number 1.52587890625e-05 * {(float) [(ARG8 + 98)] * [(ARG12 + 4)]}}}}
+# 197 functions are not the same at any of 12 numbers; 4 of them differ in what they do or how they get there

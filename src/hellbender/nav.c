@@ -30,7 +30,7 @@ void loadNav(char *name)
 
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Unable to open nav file");
+        error("Unable to open nav file");
     fscanf(f, "%d\n", &goalCount);
     for (i = 0; i < goalCount; i++) {
         fscanf(f, "%d\n", &goals[i].kind);
@@ -129,7 +129,7 @@ void loadNav(char *name)
         case 9:
             break;
         default:
-            fatalError("Bad nav type!");
+            error("Bad nav type!");
             break;
         }
         n = fgetc(f);
@@ -154,7 +154,7 @@ void loadNav(char *name)
         if (goals[i].kind == 4 && goals[i + 1].kind != 7) {
             goalCount++;
             if (goalCount >= 50)
-                fatalError("loadNav: not enough navs allocated");
+                error("loadNav: not enough navs allocated");
             for (j = goalCount - 1; j > i + 1; j--)
                 goals[j] = goals[j - 1];
             memset(&goals[i + 1], 0, sizeof(PLACETOGO));
@@ -169,7 +169,7 @@ void loadNav(char *name)
             if (goals[i - 1].kind != 7) {
                 goalCount++;
                 if (goalCount >= 50)
-                    fatalError("loadNav: not enough navs allocated");
+                    error("loadNav: not enough navs allocated");
                 for (j = goalCount - 1; j > i; j--)
                     goals[j] = goals[j - 1];
                 memset(&goals[i], 0, sizeof(PLACETOGO));
@@ -214,7 +214,7 @@ void saveNav(char *name)
 
     f = openFile("data", name, "wt");
     if (!f)
-        fatalError("Unable to open nav file write");
+        error("Unable to open nav file write");
     fprintf(f, "%d\n", goalCount);
     for (i = 0; i < goalCount; i++) {
         fprintf(f, "%d\n", goals[i].kind);
@@ -553,7 +553,7 @@ void processNav(void)
             displayMessage("Guardian Destroyed", 65536);
             if (previousMusic[0]) {
                 strcpy(currentLevel.files[8], previousMusic);
-                if (!redbookFlag || !playCdTrack(currentLevel.cdTrack))
+                if (redbookFlag && !playCdTrack(currentLevel.cdTrack))
                     loadMod(currentLevel.files[8]);
                 startMusic();
             }
@@ -877,7 +877,6 @@ void drawNaviComp(void)
         if (naviCompOn) {
             lettersShown = 0;
             naviCompClock = 0;
-            naviCompStep = -6;
             beepPhase = 0;
             runningLight = 0;
             naviCompStep = -6;

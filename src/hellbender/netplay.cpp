@@ -176,7 +176,7 @@ int readNetPacket()
 /* Sends to one player, or to all if the number is -1. A sum of the bytes goes after them */
 int writeTVPacket(void *data, int size, int to)
 {
-    HRESULT error;
+    HRESULT result;
     char line[80];
     int sum;
 
@@ -185,19 +185,19 @@ int writeTVPacket(void *data, int size, int to)
     memcpy(sentPacket + size, &sum, sizeof sum);
     size += sizeof sum;
     if (to == -1) {
-        error = joinedGame->Send(ownId, 0, DPSEND_TRYONCE, sentPacket, size);
-        if (error != DPERR_INVALIDPLAYER && error < 0) {
-            sprintf(line, "WriteTVPacket: send (all) [%d]", error);
-            reportDirectPlayError(error, line);
+        result = joinedGame->Send(ownId, 0, DPSEND_TRYONCE, sentPacket, size);
+        if (result != DPERR_INVALIDPLAYER && result < 0) {
+            sprintf(line, "WriteTVPacket: send (all) [%d]", result);
+            reportDirectPlayError(result, line);
         }
     } else if (to >= 0 && to < playerCount) {
         if (playerIds[to].id == ownId)
-            fatalError("WriteTVPacket:Send: I won't send a message to myself");
-        error = joinedGame->Send(ownId, playerIds[to].id, DPSEND_GUARANTEE, sentPacket, size);
-        if (error < 0)
-            reportDirectPlayError(error, "WriteTVPacket:Send");
+            error("WriteTVPacket:Send: I won't send a message to myself");
+        result = joinedGame->Send(ownId, playerIds[to].id, DPSEND_GUARANTEE, sentPacket, size);
+        if (result < 0)
+            reportDirectPlayError(result, "WriteTVPacket:Send");
     } else
-        fatalError("WriteTVPacket: parameter destination is out of range");
+        error("WriteTVPacket: parameter destination is out of range");
     return 1;
 }
 

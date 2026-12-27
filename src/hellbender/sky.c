@@ -56,7 +56,7 @@ void loadSky(char *name, char *palette, int height)
         skyKind = SKY;
         f = openFile("art", palette, "rb");
         if (!f)
-            fatalError("Unable to open sky.act");
+            error("Unable to open sky.act");
         fseek(f, 576, 1);
         fread(&currentPalette[240], 48, 1, f);
         fclose(f);
@@ -419,9 +419,9 @@ void drawPlainSky(void)
 /* The stars */
 void drawStars(void)
 {
-    int i, x, y, z, vx, vy;
     VEC *p;
     int vz;
+    int i, x, y, z, vx, vy;
 
     clearWindow(0);
     relockFrame();
@@ -726,7 +726,7 @@ void initBrightSky(void)
     setTextureDetail(65535);
     if (textureSize > 64) {
         sprintf(s, "initBrightSky: sky textures cannot be %dx%d", textureSize, textureSize);
-        fatalError(s);
+        error(s);
     }
     for (y = 0; y < textureSize; y++) {
         from = texturePage + (textureV >> 16 << 8) + (textureU >> 16) + (y << 8);

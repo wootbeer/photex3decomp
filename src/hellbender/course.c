@@ -40,7 +40,7 @@ void readCourse(char *name)
     if (strlen(name)) {
         f = openFile("data", name, "rt");
         if (!f)
-            fatalError("Unable to load course file.");
+            error("Unable to load course file.");
         for (i = 0; i < 20; i++) {
             courses[i].count = 0;
             courses[i].groundCourse = 0;
@@ -71,7 +71,7 @@ void writeCourse(char *name)
     if (strlen(name)) {
         f = openFile("data", name, "wt");
         if (!f)
-            fatalError("Unable to save course to disk.");
+            error("Unable to save course to disk.");
         fprintf(f, "%d\n", courseCount);
         for (i = 0; i < courseCount; i++) {
             fprintf(f, "*********************************************\n");

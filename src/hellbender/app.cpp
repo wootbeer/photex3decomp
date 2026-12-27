@@ -108,9 +108,9 @@ extern "C" void readProductId(void)
 CKeyQueue::CKeyQueue(int count)
 {
     if (count < 5)
-        fatalError("Too few elements");
+        error("Too few elements");
     if (count > 100)
-        fatalError("Too many elements");
+        error("Too many elements");
     size = count;
     items = 0;
     tail = 0;
@@ -126,7 +126,7 @@ void CKeyQueue::allocate()
 {
     items = (int *)malloc(size * sizeof(int));
     if (!items)
-        fatalError("Cannot alloc a queue!");
+        error("Cannot alloc a queue!");
 }
 
 void CKeyQueue::release()

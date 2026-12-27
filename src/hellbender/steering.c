@@ -149,7 +149,7 @@ float lag(float to, float from, float k, float time)
     float part;
 
     if (k < 0)
-        fatalError("invalid K in lag");
+        error("invalid K in lag");
     part = time * k;
     if (part > 1.0)
         part = 1;
@@ -233,7 +233,7 @@ void clearSpeed(ENEMY *e)
 /* Aims the gun at the place where the player will be when the shot gets there */
 void aimAhead(ENEMY *e, ENEMYTYPE *t)
 {
-    float vx, vy, vz, x, y, z, dx, dy, dz, distance, next, closing, time, speed;
+    float x, y, z, vx, vy, vz, distance, next, closing, time, speed;
     float seconds;
     int pitch, heading;
 
@@ -245,19 +245,19 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
     vz = velocity.z;
     z = DELTA((int)(prey.at.z + vz * seconds), e->at.z);
     next = sqrt(x * x + y * y + z * z);
-    dx = DELTA(prey.at.x, e->at.x);
-    dy = DELTA(prey.at.y, e->at.y);
-    dz = DELTA(prey.at.z, e->at.z);
-    distance = sqrt(dx * dx + dy * dy + dz * dz);
+    x = DELTA(prey.at.x, e->at.x);
+    y = DELTA(prey.at.y, e->at.y);
+    z = DELTA(prey.at.z, e->at.z);
+    distance = sqrt(x * x + y * y + z * z);
     closing = (next - distance) / seconds;
     speed = t->fireVelocity;
     if (speed == 0)
         time = 0;
     else
         time = distance / (speed - closing);
-    x = vx * time + dx;
-    y = vy * time + dy;
-    z = vz * time + dz;
+    x += vx * time;
+    y += vy * time;
+    z += vz * time;
     heading = atan2(x, z) * (65536 / TURN);
     pitch = atan2(y, sqrt(x * x + z * z)) * (-65536 / TURN);
     if (pitch > 0x4000) {
@@ -1439,7 +1439,6 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
         to.z = prey.at.z;
         if (speedForward > speed)
             speed = speedForward;
-        turn = 0x8000;
         mode = ON_SPOT;
         turn = 0x8000;
         strength = 1;
@@ -1523,7 +1522,6 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
             e->state = PURSUE;
         break;
     case RETREAT:
-        strength = 1;
         to.x = homeX;
         to.y = e->flyTo.y;
         to.z = homeZ;
@@ -1541,7 +1539,6 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
     case PURSUE:
         to.x = prey.at.x;
         to.y = prey.at.y;
-        strength = 1;
         to.z = prey.at.z;
         strength = 1;
         if (!speed) {
@@ -1841,7 +1838,6 @@ void logicKamikaze(ENEMY *e, ENEMYTYPE *t)
         e->preyDistance = FAR_AWAY;
         e->health = 0x10000;
         e->last = 0x10000;
-        e->speed = t->fireVelocity;
     }
     if (e->state == FALL) {
         fallEnemy(e, t);
@@ -1866,7 +1862,6 @@ void logicKamikaze(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         speed = speedForward;
         mode = ON_SPOT;
-        strength = 1;
         if (t->retreatDistance << 16 > e->preyDistance) {
             mode = AIM_BACKWARDS;
             speed = 0x80000;
@@ -2109,13 +2104,13 @@ int findCavernWay(int x, int z, int n, int least)
         toX -= huntStepX[way];
         toZ -= huntStepZ[way];
         if (toX < 0)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toZ < 0)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toX > 20)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toZ > 20)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toX == x && toZ == z)
             break;
     }

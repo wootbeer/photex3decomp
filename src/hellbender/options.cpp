@@ -311,7 +311,7 @@ extern "C" int CALLBACK dialogChangeKeySetting(HWND dialog, UINT message, WPARAM
                 break;
             }
         if (found == -1)
-            fatalError("Bad key index");
+            error("Bad key index");
         SendMessage(list, CB_SETCURSEL, found, 0);
         newKey = 0;
         return 1;
@@ -1341,7 +1341,7 @@ void CPageControls::OnKeys()
         keyNames[i] = keyNameText + at;
         at += length + 1;
         if (at >= (int)sizeof keyNameText)
-            fatalError("Out of custom key space");
+            error("Out of custom key space");
     }
     dialog = new CKeyDialog;
     dialog->DoModal();

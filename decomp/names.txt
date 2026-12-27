@@ -3424,8 +3424,8 @@ hellbender 4813a0 loadLevelTextures (likely): calls the functions that load the 
 hellbender 482a30 loadMission (sure): the function of fury3 without the page for orders
 hellbender 483200 askNewPilot (guess): only calls askPilot; nothing calls it
 hellbender 4467c0 askDifficulty (sure): the dialog that newGame shows in the place of fury3's askPilot
-hellbender 4466d0 askMission (sure): the dialog with the list of the missions, as in fury3
-hellbender 483b60 restoreGame (sure): the function of fury3
+hellbender 4466d0 mission (sure): the dialog with the list of the missions, as in fury3
+hellbender 483b60 restoreSave (sure): the function of fury3
 hellbender 483d30 resumeGame (sure): the function of fury3
 hellbender 4840a0 saveHighScoreList (likely): empty, at the place of fury3's saveHighScoreList
 hellbender 484300 tintPicture (likely): empty, at the place of fury3's tintPicture

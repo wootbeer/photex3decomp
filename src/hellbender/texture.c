@@ -40,10 +40,10 @@ void initTexture(void)
 
     ok = allocCache(&caches[0], 0, 1024);
     if (!ok)
-        fatalError("No 16x16 mem!");
+        error("No 16x16 mem!");
     ok = allocCache(&caches[1], 1, 1024);
     if (!ok)
-        fatalError("No 32x32 mem!");
+        error("No 32x32 mem!");
     if (textureResolution > 0) {
         ok = allocCache(&caches[2], 2, 1024);
         if (!ok) {
@@ -175,7 +175,7 @@ int storeTexture(char *name, unsigned char *palette, int size, int newSize, int 
         f = openFile("art", name, "rb");
         if (!f) {
             sprintf(s, "Unable to open : %s", name);
-            fatalError(s);
+            error(s);
         }
         shrinkTexture(f, size, newSize, to, palette, n, 0);
         fclose(f);
@@ -204,7 +204,7 @@ int loadTexture(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("hose!");
+        error("hose!");
     sprintf(p, ".act");
     f = openFile("art", s, "rb");
     if (f) {
@@ -235,10 +235,10 @@ int loadTexture(char *name)
         level = 3;
         break;
     default: {
-        char error[256];
+        char message[256];
 
-        sprintf(error, "Bad texture size : %s", name);
-        fatalError(error);
+        sprintf(message, "Bad texture size : %s", name);
+        error(message);
     }
     }
     switch (textureResolution) {

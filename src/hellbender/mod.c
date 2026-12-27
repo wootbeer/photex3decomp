@@ -200,7 +200,7 @@ void loadMod(char *name)
     if (!f) {
         f = fopen(name, "rb");
         if (!f)
-            fatalError("Unable to open MOD file");
+            error("Unable to open MOD file");
     }
     start = ftell(f);
     fread(songTitle, 20, 1, f);

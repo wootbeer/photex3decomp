@@ -52,13 +52,13 @@ static __inline int *complain(int *p)
     char s[80];
 
     sprintf(s, "Old func : %d", *p);
-    fatalError(s);
+    error(s);
     return emptyModel;
 }
 
 int *badOp(int *p)
 {
-    fatalError("Bad MRGL struct");
+    error("Bad MRGL struct");
     return p;
 }
 
@@ -76,7 +76,7 @@ int *setPlace(int *p)
 /* Without depth buffer, a model whose first face is of the kind that uses one is drawn here to its end, sorted */
 int *turnAll(int *p)
 {
-    int i, *q;
+    int i, n, *q;
     VEC *v = (VEC *)(p + 3);
 
     for (i = 0; i < p[2]; i++) {
@@ -86,14 +86,19 @@ int *turnAll(int *p)
     if (!firstVertex)
         waitingCount = 0;
     if (!useZFlag) {
-        q = p + (p[2] * 3 + 3);
-        if (*q == 23)
+        n = p[2] * 3 + 3;
+        q = &p[n];
+        if (p[n] == 23)
             q += modelStructSize(q) / 4;
-        if (*q == 13 && q[modelStructSize(q) / 4] == 24) {
-            drawWaitingFaces(p + (p[2] * 3 + 3));
-            if (!sortFlag)
-                firstVertex += p[2];
-            return emptyModel;
+        if (*q == 13) {
+            q += modelStructSize(q) / 4;
+            if (*q == 24) {
+                n = p[2] * 3 + 3;
+                drawWaitingFaces(&p[n]);
+                if (!sortFlag)
+                    firstVertex += p[2];
+                return emptyModel;
+            }
         }
     }
     p += p[2] * 3 + 3;
@@ -243,8 +248,8 @@ int *drawTextureShadedFace(int *p)
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
 int *subModel(int *p)
 {
-    int sinH, cosP, old00, sinB, cosB, sinP, cosH, old02, old01, old20, old10, old11, old12, old22, old21;
-    int r00, r10, r20, r01, r21, r02, r12, r22, oldX, oldY, r11, oldZ, oldA, oldB, oldC, x, y, z;
+    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
+    int oldX, oldY, oldZ, oldA, oldB, oldC, old00, old01, old02, old10, old11, old12, old20, old21, old22;
 
     oldX = viewX;
     oldY = viewY;
@@ -742,8 +747,9 @@ int *drawCloudFace(int *p)
     int *q = p + 6;
 
     if (faceSeen(p + 2)) {
-        lineFunction = lineSky8;
-        if (screenWidth != 320)
+        if (screenWidth == 320)
+            lineFunction = lineSky8;
+        else
             lineFunction = lineSky16;
         polygonKind3D = 9;
         cornerMode = 3;

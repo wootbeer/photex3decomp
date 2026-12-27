@@ -262,7 +262,7 @@ void drawLaser(SHOT *s)
     model = s->model;
     switch (model) {
     default:
-        fatalError("drawLaser: should not need default case");
+        error("drawLaser: should not need default case");
         break;
     case 0:
     case 1:
@@ -963,7 +963,6 @@ void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
     if (p->clock < 65536)
         rate = fixMul(mulDiv(p->clock, 65536, 65536), p->turnRate);
     else if (p->clock > 0x30000) {
-        rate = 0;
         p->turn[0] = pitch;
         p->turn[2] = heading;
         rate = 0;
@@ -2156,7 +2155,7 @@ void drawTargetingBox3d(int x, int y, int z, int color, int bar, int health, int
             h = size;
             break;
         default:
-            fatalError("drawTargetingBox3d: illegal graphics mode");
+            error("drawTargetingBox3d: illegal graphics mode");
         }
         penColor = 0;
         drawClippedLine(atX - w, atY - h, atX + w, atY - h);
@@ -2235,7 +2234,7 @@ void drawTargetingDiamond3d(int x, int y, int z, int color, int bar, int health,
             h = size;
             break;
         default:
-            fatalError("drawTargetingDiamond3d: illegal graphics mode");
+            error("drawTargetingDiamond3d: illegal graphics mode");
         }
         penColor = 0;
         drawClippedLine(atX, atY - h, atX + w, atY);

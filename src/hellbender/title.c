@@ -12,7 +12,7 @@ void showPicture(char *name)
 
     if (!f) {
         sprintf(s, "Unable to open title: %s", name);
-        fatalError(s);
+        error(s);
     }
     fread(frameBuffer, 320, 200, f);
     fclose(f);
@@ -35,7 +35,7 @@ void showTitle(char *name, int time)
     showPicture(name);
     picture = malloc(64000);
     if (!picture)
-        fatalError("Out of mem!");
+        error("Out of mem!");
     memcpy(picture, frameBuffer, 64000);
     flipFrame();
     end = time + getTime();
@@ -58,7 +58,7 @@ void showEpilogue(void)
     FILE *f = openFile("art", "epil.raw", "rb");
 
     if (!f)
-        fatalError("Unable to open epil.raw");
+        error("Unable to open epil.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     loadPalette("vga.act");
@@ -185,7 +185,7 @@ void loadDataPicture(void)
     sprintf(s, "DATA%d.RAW", screenHeight);
     f = openFile("art", s, "rb");
     if (!f)
-        fatalError("Cannot find data.raw!");
+        error("Cannot find data.raw!");
     for (i = 0; screenHeight > i; i++) {
         p = rows[i];
         fread(p, screenWidth, 1, f);
@@ -289,7 +289,7 @@ void showHelpPage(char *name)
         char s[80];
 
         sprintf(s, "Unable to open help: %s", name);
-        fatalError(s);
+        error(s);
     }
     y = 30;
     for (i = 0; i < 108; i++) {

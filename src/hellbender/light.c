@@ -85,7 +85,7 @@ void countLight(void)
 {
     lightCount++;
     if (lightCount >= 500)
-        fatalError("Too many lights1!");
+        error("Too many lights1!");
 }
 
 void setRoundLight(LIGHT *l, VEC *at, int size, int brightness)
@@ -156,7 +156,6 @@ void addBoxLights(BOXSQUARE *b, int x, int z)
             case 0:
                 at.x = (x << 19) + 0x40000;
                 at.z = z << 19;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 way.z = -65535;
                 at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 break;
@@ -175,7 +174,6 @@ void addBoxLights(BOXSQUARE *b, int x, int z)
             case 3:
                 at.x = x << 19;
                 at.z = (z << 19) + 0x40000;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 way.x = -65535;
                 at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 break;
@@ -418,7 +416,7 @@ void countLamp(void)
 {
     lampCount++;
     if (lampCount > 500)
-        fatalError("Too many light sources!!");
+        error("Too many light sources!!");
 }
 
 /* A lamp of the level, with up to three lights */
@@ -630,7 +628,6 @@ void addLightTextures(void)
                 groundLights[i].offTexture = j;
             }
             if (!strcmp(groundLights[i].brokenName, groundTextures[j].name)) {
-                groundLights[i].brokenTexture = j;
                 hasBroken = 1;
                 groundLights[i].brokenTexture = j;
             }
@@ -641,7 +638,7 @@ void addLightTextures(void)
             groundTextures[groundTextureCount].changed = 0;
             groundTextureCount++;
             if (groundTextureCount >= 1024)
-                fatalError("Too many flippin textures 1");
+                error("Too many flippin textures 1");
         }
         if (!hasOff) {
             groundLights[i].offTexture = groundTextureCount;
@@ -649,7 +646,7 @@ void addLightTextures(void)
             groundTextures[groundTextureCount].changed = 0;
             groundTextureCount++;
             if (groundTextureCount >= 1024)
-                fatalError("Too many flippin textures 2");
+                error("Too many flippin textures 2");
         }
         if (!hasBroken) {
             groundLights[i].brokenTexture = groundTextureCount;
@@ -657,7 +654,7 @@ void addLightTextures(void)
             groundTextures[groundTextureCount].changed = 0;
             groundTextureCount++;
             if (groundTextureCount >= 1024)
-                fatalError("Too many flippin textures 3");
+                error("Too many flippin textures 3");
         }
     }
     for (i = 0; i < groundTextureCount; i++)
@@ -678,7 +675,7 @@ void readGroundLight(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Bad ext ground light");
+        error("Bad ext ground light");
     sprintf(p, ".glt");
     if (!fileSize("data", s)) {
         groundLightCount = 0;
@@ -726,11 +723,11 @@ void writeGroundLight(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Bad ext ground light");
+        error("Bad ext ground light");
     sprintf(p, ".glt");
     f = openFile("data", s, "wt");
     if (!f)
-        fatalError("Unable to write ground light");
+        error("Unable to write ground light");
     fprintf(f, "%d\n", groundLightCount);
     for (i = 0; i < groundLightCount; i++) {
         fprintf(f, "%s\n", groundLights[i].onName);
@@ -763,7 +760,6 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
     at.x = x;
     at.y = y;
     at.z = z;
-    texture = -1;
     hit.distance = 65536;
     hit.hit = 0;
     texture = -1;
@@ -804,7 +800,6 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
                         l->strength--;
                         if (l->strength <= 0) {
                             l->state = 3;
-                            to = groundLights[i].brokenTexture;
                             broke = 1;
                             to = groundLights[i].brokenTexture;
                             if (to < 0)

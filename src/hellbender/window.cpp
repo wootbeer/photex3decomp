@@ -354,7 +354,7 @@ void createBitmap(void)
     char numbers[32], message[256];
     HBITMAP bitmap;
     HDC dc;
-    DWORD error;
+    DWORD lastError;
     unsigned memory;
 
     if (!frameDC) {
@@ -392,12 +392,12 @@ void createBitmap(void)
     else
         bitmap = ((HBITMAP (WINAPI *)(HDC, void *, void **))lpfnWinGCreateBitmap)(frameDC, &frameInfo, &frameBits);
     if (!bitmap) {
-        error = GetLastError();
+        lastError = GetLastError();
         memory = theGame->freeMemory();
         strcpy(message, "Failed to create bitmap!  Out of memory!  Please review README.DOC for more information regarding this problem.");
-        sprintf(numbers, " (error=%d,memfree=%d)", error, memory);
+        sprintf(numbers, " (error=%d,memfree=%d)", lastError, memory);
         strcat(message, numbers);
-        fatalError(message);
+        error(message);
     }
     frameBitmap = bitmap;
     frameInfo.head.biSizeImage = -(int)(frameInfo.head.biWidth * frameInfo.head.biHeight);
@@ -836,7 +836,7 @@ void noPodFile(void)
     char text[256];
 
     loadText(NO_POD_TEXT, text, sizeof text - 1);
-    fatalError(text);
+    error(text);
 }
 
 /* Gives the length of the text, which is `instead` if the registry has none */

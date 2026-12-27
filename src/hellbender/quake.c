@@ -595,10 +595,9 @@ void processBoxQuake(BOXQUAKE *q)
                     PLAY(0)
             }
         }
+        top -= n;
         bottom -= n;
-        top = top - n;
         box->bottom = bottom;
-        q->bottom = bottom;
         box->top = top;
         q->bottom = bottom;
         q->top = top;
@@ -649,7 +648,7 @@ void processBoxQuake(BOXQUAKE *q)
                         break;
                     }
                 if (i == boxQuakeCount)
-                    fatalError("processBoxQuake: no match for watchBox found");
+                    error("processBoxQuake: no match for watchBox found");
             }
         }
         break;
@@ -663,7 +662,8 @@ int groundStep(GROUNDQUAKE *q)
     if (q->state == RISING || q->state == SINKING) {
         way = q->high - q->low;
         if (frameTime > 0) {
-            frames = (q->state == RISING ? q->riseTime : q->sinkTime) / frameTime;
+            frames = q->state == RISING ? q->riseTime : q->sinkTime;
+            frames /= frameTime;
             if (!frames)
                 frames = 1;
             n = way / frames;
@@ -716,11 +716,10 @@ int groundTilt(GROUNDQUAKE *q)
 /* A square of a quake of the third kind: it starts where the ship is, and each square moves alone */
 void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
 {
-    int shipZ, n, height, shipX, level, shipLevel;
+    int shipLevel, shipZ, n, height, shipX, level;
     VEC at;
 
     at.x = x << 19;
-    at.y = 0;
     at.z = z << 19;
     at.y = 0;
     shipX = computeGridX(ship.at.x);
@@ -1171,7 +1170,7 @@ void placeBoxQuakes(void)
             groundTextures[groundTextureCount].changed = 0; \
             groundTextureCount++; \
             if (groundTextureCount >= 1024) \
-                fatalError("Too many flippin textures 1"); \
+                error("Too many flippin textures 1"); \
         }
 
 /* The numbers of a switch's textures among those of the ground */
