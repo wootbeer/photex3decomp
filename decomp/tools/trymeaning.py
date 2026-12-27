@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tries out whether our functions do the same as the program's, for those that are not the same.
-                                                          trymeaning.py [hellbender] [-v] [-s] [-t SECONDS] [-c] [FILE | NAME ...]
+                                                          trymeaning.py [hellbender] [-v] [-s] [-f] [-t SECONDS] [-c] [FILE | NAME ...]
 
 meaning.py compares the two codes without values, and has to leave a function where it doesn't know something. This goes the other
 way: it goes through both codes with the same numbers in memory, and compares what they leave there and what they call. The numbers
@@ -21,6 +21,10 @@ comparison asks for. A branch that was never gone both ways is listed: nothing i
 is "the same in all that was tried, N of M branches both ways", which is much, but not a proof.
 
 A function that is the same (-c) must never differ here. -v: each function, -s: the branches that were not gone both ways.
+-f: then goes on behind those: in both codes the same question of the run gets the other answer, whatever the numbers say, a switch
+gets the same case, a loop ends early, and a pointer to nowhere gets a place. Only runs that came to the end on both sides count. What
+differs then is a place to look at: a code may use what it knows after the question, and where the questions have another order in
+ours the two go different ways.
 """
 import bisect, collections, ctypes, functools, glob, os, random, re, shutil, struct, subprocess, sys, tempfile, time
 
@@ -35,7 +39,7 @@ REGS = {n: i for i, n in enumerate('eax ecx edx ebx esp ebp esi edi'.split())}
 machine = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 machine.detail = True
 MODELS = {'__ftol': 10, '__CIasin': 11, '__CIacos': 12, '__CIatan': 13, '__CIatan2': 14, '__CIpow': 15, '__CIfmod': 16,
-          '_fscanf': 20, '_sscanf': 21, '_sprintf': 22, '_getc': 25, '_fgetc': 25, '_fread': 23, '_fgets': 24, '_toupper': 17, '_tolower': 18}
+          '_fscanf': 20, '_sscanf': 21, '_sprintf': 22, '_getc': 25, '_fgetc': 25, '_fread': 23, '_fgets': 24, '_toupper': 17, '_tolower': 18, '__EH_prolog': 19}
 ENTERED = '_strcpy _strcat _strcmp _strlen _memset _memcpy _strchr _strrchr _strncpy _strncmp _memmove _memcmp _abs __allmul __alldiv'.split()
 # Windows functions that fill in a record: which parameter points to it, and how many numbers it has
 FILLED = {'joyGetPosEx': (1, 13), 'joyGetPos': (1, 4), 'joyGetDevCapsA': (1, 101), 'GetClientRect': (1, 4), 'GetWindowRect': (1, 4), 'GetCursorPos': (0, 2),
@@ -43,6 +47,7 @@ FILLED = {'joyGetPosEx': (1, 13), 'joyGetPos': (1, 4), 'joyGetDevCapsA': (1, 101
           'GetMessageA': (0, 7), 'GetLocalTime': (0, 4), 'QueryPerformanceCounter': (0, 2), 'QueryPerformanceFrequency': (0, 2), 'GetVersionExA': (0, 5),
           'GetObjectA': (2, 6), 'GetDIBits': (4, 10), 'BeginPaint': (1, 16), 'GetTextMetricsA': (1, 14), 'GetTextExtentPoint32A': (3, 2),
           'mciSendCommandA': (3, 4), 'GetPaletteEntries': (3, 16), 'GetSystemPaletteEntries': (3, 16), 'CoCreateGuid': (0, 4)}
+TAKES = {'DirectPlayEnumerate': 8, 'DirectPlayCreate': 12}     # bytes that are taken off the stack, where the code doesn't show it
 NO_NUMBER = meaning.NO_NUMBER
 LIBRARIES = os.environ.get('MSVC41_DIR', '/home/user/vc41')
 STATUS = ['the end', 'more code', 'too long', 'a wild pointer', 'a division', 'too much', 'an odd instruction']
@@ -65,7 +70,7 @@ class Read(ctypes.Structure):
 
 class Ask(ctypes.Structure):
     _fields_ = [('at', u32), ('a', ctypes.c_int32), ('b', ctypes.c_int32), ('x', ctypes.c_double), ('y', ctypes.c_double),
-                ('kind', ctypes.c_uint8), ('taken', ctypes.c_uint8)]
+                ('kind', ctypes.c_uint8), ('taken', ctypes.c_uint8), ('number', u32)]
 
 
 class Event(ctypes.Structure):
@@ -247,6 +252,7 @@ class Pair:
         tables = lambda some, names: min((k for k, n in names.items() if n is None and (k + 4 in names or k - 4 in names)), default=len(some))
         names, _ = meaning.ours(p, o, code, relocs)
         part, others, _ = meaning.theirs(p, a, b, {})
+        self.saved = set()
         self.sides = [(OURS, code[:tables(code, names)]), (a, part[:tables(part, others)])]
         calls = []
         for low, part in self.sides:
@@ -271,7 +277,7 @@ class Pair:
     def own(self, low, part, end):
         """Takes the function's own instructions apart. -> which functions of the program it calls"""
         code, out = list(machine.disasm(part, low)), set()
-        self.count = {} if low == OURS else self.count
+        self.saves(code)
         for k, i in enumerate(code):
             args, outside = (-1, 0, 0), False
             if i.mnemonic == 'jmp' and i.operands[0].type == x86.X86_OP_IMM:
@@ -285,6 +291,16 @@ class Pair:
             self.t.c.add_code(ctypes.byref(self.t.decode(i, 1, args, outside)))
         return {v for v in out if v < 0x5fffffff}
 
+    def saves(self, code):
+        """The registers that a function saves at the start are no parameters of what it calls"""
+        written = set()
+        for i in code[:60]:
+            if i.mnemonic == 'push' and i.op_str in ('ebx', 'esi', 'edi', 'ebp') and i.op_str not in written:
+                self.saved.add(i.address)
+                written.add(i.op_str)
+            elif i.operands and i.operands[0].type == x86.X86_OP_REG and i.mnemonic not in ('push', 'cmp', 'test'):
+                written.add(i.op_str.split(',')[0])
+
     def args(self, code, k):
         """(how many parameters, are they taken off by the function itself?, may it have a "this"?)"""
         i, pushed = code[k], 0
@@ -297,7 +313,7 @@ class Pair:
         for j in reversed(code[max(0, k - 40):k]):
             if j.mnemonic[0] == 'j' or j.mnemonic in ('call', 'ret'):
                 break
-            pushed += j.mnemonic == 'push'
+            pushed += j.mnemonic == 'push' and j.address not in self.saved
             this = this or j.op_str.startswith('ecx, ') and j.mnemonic in ('mov', 'lea')
             table = table or j.op_str.endswith('[ecx]') and j.mnemonic == 'mov'
         if i.operands[0].type == x86.X86_OP_IMM:
@@ -320,6 +336,8 @@ class Pair:
             code.append(i)
             if i.mnemonic in ('ret', 'jmp'):
                 break
+        if at in p.name:
+            self.saves(code)
         for k, i in enumerate(code):
             args = self.args(code, k) if i.mnemonic == 'call' else (-1, 0, 0)
             self.t.c.add_code(ctypes.byref(self.t.decode(i, 0, args, False)))
@@ -376,12 +394,13 @@ class Pair:
         n = c.compare(found, 8, self.shared['result'](self.name), ctypes.byref(rough))
         return states, [(f.kind, f.event, f.n, f.key, f.a, f.b) for f in found[:min(n, 8)]], values, rough.value
 
-    def branches(self):
-        """{(side, address): which ways it went}"""
+    def branches(self, compared=False):
+        """{(side, address): which ways it went}; compared: only in runs that came to the end on both sides, so that all was compared"""
+        at = self.t.c.compared_at if compared else self.t.c.went_at
         out = {}
         for side, (low, part) in enumerate(self.sides):
             for i in self.jumps(side):
-                out[side, i] = self.t.c.went_at(u32(i))
+                out[side, i] = at(u32(i))
         return out
 
     @functools.lru_cache(None)
@@ -389,7 +408,7 @@ class Pair:
         low, part = self.sides[side]
         return [i.address for i in machine.disasm(part, low) if i.mnemonic[0] == 'j' and i.mnemonic != 'jmp']
 
-    def test(self, seconds, rng):
+    def test(self, seconds, rng, force=False):
         c, start = self.t.c, time.time()
         self.found, self.rough, self.unset = collections.OrderedDict(), 0, 0
         self.stops = collections.Counter()
@@ -456,6 +475,61 @@ class Pair:
         ways = self.branches()
         self.open = [k for k, v in ways.items() if v != 3]
         self.all = len(ways)
+        self.ways, self.forced = ways, collections.OrderedDict()
+        self.never = [k for k, v in self.branches(True).items() if v != 3]
+        if force and self.never:
+            self.turn_round(seconds, rng, corpus, limit)
+
+    def turn_round(self, seconds, rng, corpus, limit):
+        """Goes on behind the branches that no numbers led to: the same question of the run gets the other answer in both codes"""
+        c, start = self.t.c, time.time()
+        runs, better, done, self.cases = [(*x, ()) for x in corpus], [], collections.Counter(), {}
+        runs += [(*x, (-n,)) for x in corpus for n in (1, 2, 4)]        # < 0: each jump back of a loop is made so many times at most
+        while time.time() - start < seconds:
+            open_ = {k for k, v in self.branches(True).items() if v != 3}
+            if not open_ and all(all(x) for x in self.cases.values()) and time.time() - start > 1:
+                break
+            seed, values, every, turned = runs[rng.randrange(len(runs))] if rng.random() < .4 or not better else better[-1 - rng.randrange(min(12, len(better)))]
+            self.set_turned(turned)
+            _, _, values, _ = self.both(seed, values, every, limit)
+            side, last = rng.randrange(2), max((k & 0xffffff for k in turned if k >= 0), default=-1)
+            r, first = c.run_of(side).contents, {}
+            for q in r.asks[:min(r.nasks, 6000)]:
+                if q.kind == 3 or q.number <= last:
+                    continue
+                if c.before_table_at(u32(q.at)):
+                    if q.kind == 0 and 0 < q.b < 126 and q.number < 1 << 24:
+                        tried = self.cases.setdefault((side, q.at), [0] * (q.b + 1))
+                        n = tried.index(0) if 0 in tried else rng.randrange(q.b + 1)
+                        if not tried[n] or rng.random() < .3:
+                            first.setdefault((q.at, n + 2), []).append(q.number | n + 1 << 24)
+                elif (side, q.at) in open_:
+                    first.setdefault((q.at, q.taken), []).append(q.number)
+            if not first or len(turned) >= 64:
+                if len(runs) < 400:
+                    runs.append((rng.randrange(1 << 30), {}, every, rng.choice(((), (-1,), (-2,), (-3,), (-8,)))))
+                continue
+            least = min(done[side, k] for k in first)
+            k = rng.choice([k for k in first if done[side, k] <= least + 1])
+            done[side, k] += 1
+            turned += first[k][0] if rng.random() < .7 else rng.choice(first[k]),
+            if k[1] > 1:
+                self.cases[side, k[0]][k[1] - 2] = 1
+            before = self.branches(), self.branches(True)
+            self.set_turned(turned)
+            states, found, values, rough = self.both(seed, values, every, limit)
+            if found and max(states) != 5:
+                key = found[0][0], found[0][3] if found[0][0] != 2 else (found[0][4], found[0][5]), found[0][2]
+                self.forced.setdefault(key, []).append((seed, values, every, found, turned, '%x' % (k[0] if side else k[0] - OURS)))
+            if any(v & ~old[k] for old, now in zip(before, (self.branches(), self.branches(True))) for k, v in now.items()):
+                runs.append((seed, values, every, turned))
+                better.append(runs[-1])
+        self.set_turned(())
+        self.never = [k for k, v in self.branches(True).items() if v != 3]
+
+    def set_turned(self, turned):
+        at = [k for k in turned if k >= 0]                                  # the number of the question, and the case
+        self.t.c.set_turned((u32 * 64)(*at), len(at), -min(turned, default=0) if len(at) < len(turned) else 0)
 
     def ideas(self, q, before, rng, seed, values, every, side, limit):
         """What to change so that a comparison comes out the other way"""
@@ -574,7 +648,7 @@ def shared_things(p, objects, paths_of):
                 takes.setdefault(n.decode(), int(k))
     known, models = {}, {p.at[n]: k for n, k in MODELS.items() if n in p.at}
     for a in p.starts[:-1]:
-        t = meaning.takes_away(p, a)
+        t = meaning.takes_away(p, a) or TAKES.get(p.name.get(a), 0)
         known[a] = models.get(a, 0), t if t else -1
     for n in ENTERED:
         if n in p.at:
@@ -700,7 +774,7 @@ def main():
                 if equal != ('-c' in flags):
                     continue
                 pair = Pair(t, p, o, name, code, relocs, section, a, b, None, shared)
-                pair.test(seconds, random.Random(name))
+                pair.test(seconds, random.Random(name), '-f' in flags)
                 real = [(k, v) for k, v in pair.found.items() if not k[1]]
                 close = [(k, v) for k, v in pair.found.items() if k[1]]
                 states = ', '.join('%s %d' % (STATUS[k], v) for k, v in sorted(pair.states.items()))
@@ -713,9 +787,14 @@ def main():
                         print('        seed %d every %d %s' % (v[0][0], v[0][2], {'%x.%d' % (q[0] * 4 & 0xffffffff, q[1]): '%x' % (w & 0xffffffff) for q, w in v[0][1].items()}))
                 if '-s' in flags and pair.open:
                     print('    stops: ' + ', '.join('%s %s %d' % (STATUS[k], at, v) for (k, at), v in pair.stops.most_common(5)))
-                    ways = pair.branches()
+                    ways = pair.ways
                     print('    not both ways: ' + ' '.join('%x%s' % (at if side else at - OURS + 0, ' (ours)' if not side else '') + {0: ' never', 1: ' not taken', 2: ' taken'}.get(ways[side, at], '')
                           for side, at in pair.open if side)[:900], flush=True)
+                if '-f' in flags:
+                    print('    questions turned round: %d of %d branches both ways and compared to the end, %s; not: %s' % (pair.all - len(pair.never), pair.all,
+                          'DIFFERS' if pair.forced else 'the same', ' '.join('%x' % at for side, at in pair.never if side) or '-'), flush=True)
+                    for k, v in list(pair.forced.items())[:6]:
+                        print('        %dx: %s; the last at %s' % (len(v), '; '.join(shown(p, pair, f) for f in v[0][3][:3]), v[0][5]), flush=True)
                 same, differ = same + (not real), differ + bool(real)
         print('%d functions did the same in all that was tried, %d did not' % (same, differ))
     finally:

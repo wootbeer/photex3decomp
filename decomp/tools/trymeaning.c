@@ -35,7 +35,7 @@ typedef struct { u8 kind, size, reg, high; int8_t base, index; u8 scale, segment
 typedef struct { u32 at, next; uint16_t op; u8 count, cond, rep, pops, whole, own; i32 args; Operand o[3]; } Code;    /* own: of the function looked at */
 typedef struct { u32 key, value, gen; uint16_t epoch; u8 fl, written; u32 segment; } Cell;
 typedef struct { u32 key, version, value, asks; u8 fl; } Read;
-typedef struct { u32 at; i32 a, b; double x, y; u8 kind, taken; } Ask;      /* kind: 0 compare, 1 and, 2 float, 3 table */
+typedef struct { u32 at; i32 a, b; double x, y; u8 kind, taken; u32 number; } Ask;      /* kind: 0 compare, 1 and, 2 float, 3 table */
 enum { INSIDE = 160 };                                                     /* bytes looked at of what a parameter points to in the frame */
 typedef struct { u32 target, args[12], self; i32 count, kind; u32 first; i32 size; i32 sizes[4]; u8 there[4], inside[4][INSIDE]; } Event;
 typedef struct { u32 key, value; u8 fl; } Store;
@@ -67,7 +67,13 @@ int run_size(void) { return sizeof(Run); }
 static u32 r[8]; static real f[8]; static int ftop, fcount;
 static int CF, ZF, SF, OF, PF, DF; static u32 fpu_word;
 static Run *now; static u32 seed; static int every, epoch; static u32 segment;
+static u32 turned[64], questions; static int nturned, loops;                       /* the questions of a run that get the other answer */
 static int fa_kind; static i32 fa, fb; static double fx, fy;               /* the last comparison */
+
+/* which ways this run went, and which ways any two runs that were compared to the end */
+static struct { u32 at[CODES], back[CODES]; u8 way[CODES]; int n; } gone[2]; static u8 compared[CODES]; static int side_now;
+static void note(int i, int way) { if (!gone[side_now].way[i]) gone[side_now].at[gone[side_now].n++] = i; gone[side_now].way[i] |= way; }
+static void clear_gone(int k) { while (gone[k].n) { --gone[k].n; gone[k].way[gone[k].at[gone[k].n]] = 0; gone[k].back[gone[k].at[gone[k].n]] = 0; } }
 
 static u32 hash(u32 a, u32 b, u32 c)
 {
@@ -177,9 +183,15 @@ static u32 where(const Operand *o)
 {
     return (o->segment ? FS : 0) + (o->base >= 0 ? r[o->base] : 0) + (o->index >= 0 ? r[o->index] * o->scale : 0) + o->number;
 }
+/* with questions turned round a pointer may be 0 where no game would use it: it gets a place of its own then, the same in both codes */
+static u32 tame(u32 at)
+{
+    if (nturned || loops) { if (at < 0x10000) return 0x6f000000 + at; if (at >= 0xf0000000) return 0x6f100000 + (at & 0xffffff); }
+    return at;
+}
 static u32 place(const Operand *o, int writes)
 {
-    u32 at = where(o); int q;
+    u32 at = o->segment ? where(o) : tame(where(o)); int q;
     if (at < 0x10000 || at >= 0xf0000000 || writes && (q = region_of(at)) >= 0 && regions[q].kind != 1) {
         bad = 1; now->wild_base = o->base >= 0 ? r[o->base] : 0; now->wild_index = o->index >= 0 ? r[o->index] : 0; now->wild_ea = at;
         return HEAP;
@@ -272,8 +284,18 @@ int add_code(const Code *c)
     code_at[h] = ++ncodes;
     return 1;
 }
+/* the question before a table of jumps, whether the number is in it: that one can't get another answer */
+static int before_table(int i)
+{
+    for (int n = 0; n < 5 && i >= 0; n++, i = code_index(codes[i].next))
+        if (codes[i].op == O_JMP) return codes[i].o[0].kind == MEM && codes[i].o[0].index >= 0;
+        else if (n && codes[i].op == O_JCC) return 0;
+    return 0;
+}
+int before_table_at(u32 at) { return before_table(code_index(at)); }
+int compared_at(u32 at) { int i = code_index(at); return i < 0 ? 0 : compared[i]; }
 int went_at(u32 at) { int i = code_index(at); return i < 0 ? -1 : went[i]; }
-void forget(void) { ncodes = 0; memset(code_at, 0, sizeof code_at); memset(went, 0, sizeof went); memset(known, 0, sizeof known); nregions = 0; }
+void forget(void) { ncodes = 0; memset(code_at, 0, sizeof code_at); memset(went, 0, sizeof went); memset(compared, 0, sizeof compared); clear_gone(0); clear_gone(1); memset(known, 0, sizeof known); nregions = 0; }
 void add_region(u32 low, u32 high, const u8 *data, int kind) { regions[nregions++] = (Region){ low, high, data, kind }; }
 void set_changes(u8 *p, u32 low, u32 n) { changes = p; changes_low = low; changes_size = n; }
 void give(const u32 *p, int n) { ngiven = n > 4096 ? 4096 : n; memcpy(given, p, ngiven * sizeof(Given)); }
@@ -326,6 +348,7 @@ static void model(int how, u32 sp)
             if (fmt[k] == '%' || skip) continue;
             if (n >= stops) break;
             u32 to = rd(p, 4, 0), v = source(n);
+            to = tame(to);
             if (to < 0x10000 || to >= 0xf0000000) { bad = 1; now->wild_base = to; now->wild_index = 0; now->wild_ea = to; return; }
             p += 4;
             if (strchr("dixu", fmt[k])) wr(to, size == 2 ? 2 : 4, v, 0);
@@ -358,6 +381,7 @@ static void model(int how, u32 sp)
             if (c == '%') out[n++] = c;
             else if (c == 's') {
                 char s[300]; int j = 0; u32 t = rd(p, 4, 0); p += 4;
+                t = tame(t);
                 if (t < 0x10000 || t >= 0xf0000000) { bad = 1; now->wild_base = t; now->wild_index = 0; now->wild_ea = t; return; }
                 while (j < 299 && (s[j] = rd(t + j, 1, 0))) j++;
                 s[j] = 0; n += snprintf(out + n, 400, one, s);
@@ -415,7 +439,7 @@ int run(int side, u32 entry, u32 seed_, int every_, u32 limit, u32 ecx, const u3
     if (!cells) cells = calloc(CELLS, sizeof(Cell));
     if (!now->stores) now->stores = malloc(STORES * sizeof(Store));
     if (++gen == 0) { memset(cells, 0, CELLS * sizeof(Cell)); gen = 1; }
-    used = 0; epoch = 0; segment = 0; bad = 0; ftop = fcount = 0; CF = ZF = SF = OF = PF = DF = 0; fpu_word = 0x27f;
+    side_now = side; clear_gone(side); questions = 0; used = 0; epoch = 0; segment = 0; bad = 0; ftop = fcount = 0; CF = ZF = SF = OF = PF = DF = 0; fpu_word = 0x27f;
     now->nreads = now->nasks = now->nevents = now->nstores = now->rounded = now->left = 0; now->unset = 0; now->steps = 0; now->need = 0;
     for (int i = 0; i < 8; i++) r[i] = 0, f[i] = 0;
     r[1] = ecx; r[4] = TOP; r[3] = 0xb0b0b0b0; r[5] = 0xb5b5b5b5; r[6] = 0xb6b6b6b6; r[7] = 0xb7b7b7b7;
@@ -480,11 +504,22 @@ int run(int side, u32 entry, u32 seed_, int every_, u32 limit, u32 ecx, const u3
         case O_CBW: r[0] = r[0] & 0xffff0000 | (u32)(int8_t)r[0] & 0xffff; break;
         case O_XCHG: a = get(&o[0]); b = get(&o[1]); set(&o[0], b); set(&o[1], a); break;
         case O_SET: set(&o[0], holds(c->cond)); break;
-        case O_JCC: k = holds(c->cond); 
+        case O_JCC: k = holds(c->cond);
+            if ((nturned || loops) && before_table(i)) {
+                /* it can't get another answer, but the number can be another: case n of the table is asked for as n + 1 above the lowest 24 bits */
+                for (int t = 0; t < nturned; t++) if ((turned[t] & 0xffffff) == questions && turned[t] >> 24 && i > 0 && (codes[i - 1].op == O_CMP || codes[i - 1].op == O_SUB)) {
+                    set(&codes[i - 1].o[0], (turned[t] >> 24) - 1); k = 0;
+                }
+                questions++; goto asked_it;
+            }
+            for (int t = 0; t < nturned; t++) if (turned[t] == questions) k = !k;
+            questions++;
+            if (k && loops && c->own && (u32)o[0].number <= c->at && ++gone[side_now].back[i] > loops) k = 0;      /* a loop: enough */
+            asked_it:
             if (c->own) {
-                went[i] |= k ? 2 : 1;
+                went[i] |= k ? 2 : 1; note(i, k ? 2 : 1);
                 Ask *q = &now->asks[now->nasks < ASKS ? now->nasks++ : ASKS - 1];
-                q->at = c->at; q->a = fa; q->b = fb; q->x = fx; q->y = fy; q->kind = fa_kind; q->taken = k;
+                q->at = c->at; q->a = fa; q->b = fb; q->x = fx; q->y = fy; q->kind = fa_kind; q->taken = k; q->number = questions - 1;
             }
             if (k) pc = o[0].number;
             break;
@@ -492,7 +527,7 @@ int run(int side, u32 entry, u32 seed_, int every_, u32 limit, u32 ecx, const u3
             if (o[0].kind == IMM && !c->rep) { pc = o[0].number; break; }          /* rep: to another function */
             if (o[0].kind == MEM && o[0].index >= 0 && c->own) {
                 Ask *q = &now->asks[now->nasks < ASKS ? now->nasks++ : ASKS - 1];
-                q->at = c->at; q->a = r[o[0].index]; q->b = 0; q->kind = 3; q->taken = 0; went[i] = 1;
+                q->at = c->at; q->a = r[o[0].index]; q->b = 0; q->kind = 3; q->taken = 0; went[i] = 1; note(i, 1);
             }
             a = get(&o[0]);
             if (c->rep || (k = region_of(a)) < 0 || regions[k].kind != 3) { b = a; goto stub_tail; }
@@ -506,6 +541,11 @@ int run(int side, u32 entry, u32 seed_, int every_, u32 limit, u32 ecx, const u3
             if (bad) break;
             if (b > own_low && b < own_high || b > 0x60000000 && b < 0x61000000) how = 1;  /* a part of the function itself */
             int texts = how == 2; if (how == 2) how = 0, k = -1; else k = region_of(b);
+            if (how == 19) {                                         /* __EH_prolog: makes the frame for exceptions, with a handler in eax */
+                u32 at = r[4]; a = rd(at, 4, 0);
+                wr(at, 4, r[5], 0); r[5] = at; wr(at - 4, 4, -1, 0); wr(at - 8, 4, r[0], 0); wr(at - 12, 4, rd(FS, 4, 0), 0);
+                r[4] = at - 12; wr(FS, 4, r[4], 0); r[0] = a; pc = a; break;
+            }
             if (how >= 10 && how < 20) { model(how, sp); pc = pop(); break; }
             if (takes >= 0) count = takes / 4;
             if (count > 12) count = 12;
@@ -688,6 +728,9 @@ int compare(Found *out, int most, int result, int *rough)
         if (result == 4 && (a->eax ^ b->eax) & 0xffff) FOUND(5, 0, 0, 0, a->eax, b->eax);
         if (result == 2 && a->result != b->result && !(fabs(a->result - b->result) <= 1e-4 * (fabs(a->result) + fabs(b->result)) + 1e-9) && !(isnan(a->result) && isnan(b->result))) FOUND(5, 0, 0, 0, 0, 0);
     }
+    if (whole && !n) for (i = 0; i < 2; i++) for (e = 0; e < gone[i].n; e++) compared[gone[i].at[e]] |= gone[i].way[gone[i].at[e]];
     if (!whole && (a->status == DIVIDE) != (b->status == DIVIDE) && a->status != LIMIT && b->status != LIMIT && a->status != WILD && b->status != WILD) FOUND(6, both, 0, 0, a->status, b->status);
     return n;
 }
+
+void set_turned(u32 *at, int n, int most) { loops = most; nturned = n > 64 ? 64 : n; memcpy(turned, at, nturned * 4); }

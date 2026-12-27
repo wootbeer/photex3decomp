@@ -73,9 +73,12 @@ All are corrected; no other difference in meaning is known now.
 
 `trymeaning.py` goes the other way and tries the functions out: an interpreter goes through both codes with the same made-up numbers in
 memory and compares what they leave there, what they call and with what. No code of the program is run by the machine. Where no
-numbers lead behind a question, `-f` gives the same question of the run the other answer in both codes and goes on. `paths.txt` has the
-state of each function and what is still open. The tool was tested: 568 functions with the same code gave no false alarm; of 80 errors
-put into the source on purpose it found 58 without `-f`, 13 of the other 22 were harmless and most of the rest lay behind questions that no numbers had answered both ways.
+numbers lead behind a question, `-f` gives the same question of the run the other answer in both codes, or the same number to a `switch`, and
+goes on. Of the 397 functions that are not the same, meaning.py followed 328 whole; of the other 69 all but 11 were tried on every branch;
+in those 11 what differs was read by hand. No difference in behaviour is known now. `paths.txt` has the state of each. That is no proof:
+of 80 errors put into right functions on purpose it noticed 64; most of the other 16 change nothing, but 6 were real, 4 of them a
+"<" for a "<=" (`meaning.py` compares those). In 478 functions with the same code turned questions gave no false alarm, the numbers alone 2,
+from a code address left on the stack.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.

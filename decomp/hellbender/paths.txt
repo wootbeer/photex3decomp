@@ -1,13 +1,187 @@
-# Functions of Hellbender's C files whose code goes another way than the program's: found with decomp/tools/meaning.py, then read
-# in the program.
-# There are none left. The seven that were here have been corrected: playLevel (4813e0) puts the ship back and stops the music if
-# netGame && gamePaused, processNav (471df0) loads the music file only if redbookFlag is set and the CD doesn't play, openSoundDevice
-# (4882c0) passes over a block without a header, drawCockpit (4205b0, and its copy in lookAround, 420a60) ends if lookHeading is not
-# 0; unmountPod (430810), logicPathDogfight (421610) and logicTransportDisappear (421d90) had the same result in another wording.
+# Does each function that is not the same yet do the same as the program's? 397 of them, and what is known of each.
+#   whole  decomp/tools/meaning.py followed both codes on every path and found the same calls, constants, tests and stores
+#   tried  it could not (69 functions), but decomp/tools/trymeaning.py has gone every branch both ways with the same numbers in both codes and
+#          compared all that they store, call and hand over, to the end
+#   read   neither, some branches are open: there every instruction that differs was read by hand
+# 328 are whole, 58 more are tried, 11 read. No difference in behaviour is left that we know of, but this is no proof: trying shows
+# only what the numbers met (a "<" for a "<=" shows only if both sides are once equal; meaning.py and expressions.py compare those), and
+# what was read by hand was read by us. A mistake that all of this passes over is still possible in any of them.
 #
-# meaning.py still names these in the C files; each was read against the program and has the same meaning:
-#   same at other start numbers: blowUpEnemy pushEnemy receiveHit markCavernBoxes
-#   where the compiler puts a shared end: fillPolygon logicBackAndRam processNav playLevel
-#   a text's name beside another text: sayFile breakText textWidth drawColoredLetter drawNavCode fireWeapon checkWeaponKeys processPacket
-#   how a comparison, a product or a constant is made: buildSpans drawShipStatus setPartNormals highestCorner
-# 76 of the 399 functions that are not the same could not be followed on every path; as far as they were followed nothing else differs.
+# Not a difference, though it shows in tries: what stands on the stack before anything is put there, which is another thing in ours wherever two
+# variables have each other's places; the last digits of floating point numbers.
+# "all 34, 6 turned": of the 34 branches 28 were gone both ways by numbers alone; to get behind the others the same question got the other
+# answer in both codes (trymeaning.py -f). "30 of 44": 14 were not gone both ways, even so.
+#
+# meaning.py also names CreatePlayer (4aa4b0) and sayFile (454880), which are the same byte for byte: it stops where the first one's handler for
+# exceptions begins, and names a text of the second by the variable beside it.
+# Corrected earlier: playLevel (4813e0) puts the ship back and stops the music if netGame && gamePaused, processNav (471df0) loads the music
+# file only if redbookFlag is set and the CD doesn't play, openSoundDevice (4882c0) passes over a block without a header, drawCockpit
+# (4205b0, and its copy in lookAround, 420a60) ends if lookHeading is not 0.
+#
+# First those that meaning.py could not follow on every path, that it names, or that need a word. Address, file, name, state, branches, and
+# why meaning.py names it or a try differs.
+403470 direct3d    setFirstStates                   whole  all 12, 8 turned     differs in tries: a code address stands where a value never set is read
+4039f0 direct3d    loadDirect3DTexture              whole  all 42, 12 turned    differs in tries: a made-up function pointer into the middle of a function
+403ef0 direct3d    drawFace3D                       tried  all 62               a constant is made in another way
+406330 enemy       spawnEnemies                     tried  all 52, 2 turned
+40cb00 enemy       blowUpEnemy                      tried  all 34               the two sides of a test of floating point numbers have each other's places
+40e600 control     readCheatKeys                    tried  all 26
+40e700 control     processPlayerShip                tried  all 154, 2 turned
+40f7b0 clip        clipPoly                         tried  all 28, 2 turned
+411530 quake       moveSquareAlone                  tried  all 152, 12 turned
+4144b0 ground      drawSquare                       tried  all 62
+419ba0 ground      drawGroundAndObjects             tried  all 92
+41a2a0 ground      drawCavernAndObjects             tried  all 96
+41f8b0 cockmdl     loadCockpitPictures              whole  all 10
+420d00 cockmdl     breakMessage                     tried  all 24, 4 turned
+4220f0 logic       logicTransportTakeoffLand        whole  74 of 78
+423e60 logic       fitCurve                         tried  all 64, 8 turned
+424a90 logic       findWay                          tried  all 70, 4 turned
+425110 joyconf     joystickCalibrate                tried  all 120, 74 turned
+42f710 object      inSight                          tried  all 34
+4328f0 net         receiveHit                       tried  all 12, 2 turned     the compiler puts a shared end or a jump to another place
+434180 net         processPacket                    tried  all 140, 6 turned    names a text or a table's end by the variable that lies beside it
+434c10 net         drawPlayerRankings               tried  all 28, 2 turned
+435a20 net         damagePlayers                    whole  24 of 26
+436260 net         waitForPlayers                   tried  all 34, 4 turned
+4369a0 net         selectPlanet                     tried  all 30
+437550 keyframe    loadKeyframes                    tried  all 26
+437f90 shadow      fillPolygon                      tried  all 88, 4 turned     the compiler puts a shared end or a jump to another place
+439120 app         decodeProductId                  read   30 of 44
+439ce0 app         CTRIApp::prepare                 tried  all 4
+439eb0 app         CTRIApp::setUp                   whole  all 38, 2 turned     differs in tries: only if LoadString writes past the end of its text: two places on the stack have each other's places
+43acd0 app         CTRIApp::showFrame               tried  all 36, 2 turned
+43c280 app         CTRIApp::askOptions              tried  all 30, 2 turned
+43de70 ui          readNumbers                      whole  62 of 64
+43e1b0 ui          readNumbers                      read   64 of 68             a jump to a shared end goes to the copy of it; differs in tries: only with questions turned round, as they have another order
+43ea40 ui          CPicturePalette::nearest         tried  all 22
+43ed90 ui          CPicture::load                   tried  all 80, 52 turned
+440350 ui          CUIDialog::~CUIDialog            tried  all 10
+441560 ui          CUIPictureButton::load           read   44 of 46
+442f30 ui          CUIShapedButton::load            read   64 of 66
+443880 ui          CUISwitch::load                  read   42 of 86             differs in tries: the width is never set if the text ends before its third number, in the program too; what lies there differs
+444870 ui          CUIPicture::load                 tried  all 46, 8 turned
+444eb0 ui          CUIShapedPicture::load           read   64 of 68
+447b70 netdlg      CShipDialog::OnTimer             tried  all 32               differs in tries: a code address left on the stack is copied along
+448250 netdlg      CResultsDialog::OnInitDialog     tried  all 14, 4 turned
+449540 netdlg      CNetGameDialog::OnInitDialog     tried  all 36
+44a160 netdlg      CGatherDialog::OnTimer           whole  36 of 52             compares the bytes of the packet in memory, the program loads them first
+44d800 doc         CTRIDoc::OnResumeGame            read   2 of 26              differs in tries: a code address left on the stack is copied along
+44e5e0 cockpit     drawNavCode                      whole  all 20               names a text or a table's end by the variable that lies beside it
+44f000 cockpit     drawShipStatus                   whole  all 14               a product with the two factors the other way round, or made with lea
+451840 mod         loadMod                          tried  all 62, 8 turned
+451e30 mod         playModRow                       read   124 of 128
+452580 mod         placeSounds                      tried  all 70, 18 turned
+459d50 briefing    briefEnemy                       tried  all 60, 2 turned
+45a9a0 briefing    levelDebriefing                  tried  all 58, 10 turned
+45afe0 briefing    missionBriefing                  tried  all 60, 22 turned
+45c0f0 spans       buildSpans                       whole  all 18, 2 turned     a product with the two factors the other way round, or made with lea
+45c9e0 tunnel      computeTunnelSectionPoints       tried  all 22
+460260 tunnel      drawSectionWalls                 tried  all 56
+466070 textmodel   setPartNormals                   whole  all 6                differs in tries: the program keeps x of an edge as a 32-bit float, ours in a register: more than the last digit only if the two edges are nearly parallel
+466930 textmodel   loadKeyframedAscModel            tried  all 216, 196 turned
+469d80 textmodel   loadAscModel                     tried  all 308, 196 turned
+46b670 textmodel   mergeVertices                    tried  all 56
+46c6c0 textmodel   readTextModel                    whole  all 54, 25 turned
+46cf50 textmodel   removeKeyFrames                  tried  all 12, 2 turned
+46d760 textmodel   measureTextModel                 whole  18 of 20
+46f400 window      createWindowsPalette             whole  32 of 34
+470bd0 nav         loadNav                          tried  all 82, 4 turned
+471770 nav         stepToNextGoal                   tried  all 64
+471df0 nav         processNav                       whole  all 190, 28 turned   the compiler puts a shared end or a jump to another place
+472e00 nav         drawNaviComp                     tried  all 84, 10 turned
+47ab60 weapon      fireSpreads                      whole  all 34, 6 turned     differs in tries: bytes of the packet that nothing sets hold a code address; the last digits of a floating point number
+47b700 weapon      trackTarget                      read   58 of 66
+47d520 weapon      fireWeapon                       whole  all 50, 12 turned    names a text or a table's end by the variable that lies beside it
+47dae0 weapon      checkWeaponKeys                  whole  all 132, 4 turned    names a text or a table's end by the variable that lies beside it
+4813e0 game        playLevel                        read   249 of 266           the program loads and asks demoPlaying and attractMode once more; the same question; differs in tries: only with questions turned round, as the program asks one more
+484920 font        breakText                        whole  all 42, 6 turned     names a text or a table's end by the variable that lies beside it
+485a00 font        textWidth                        whole  all 8, 2 turned      names a text or a table's end by the variable that lies beside it
+485b80 font        drawColoredLetter                whole  all 26               names a text or a table's end by the variable that lies beside it
+486180 font        loadFogTable                     tried  all 12
+487a50 vectors     vectorToEnemy                    whole  all 0                differs in tries: the last digit of a floating point number
+488540 sound       initSound                        tried  all 82, 10 turned
+489840 texture     shrinkTexture                    read   58 of 60
+48bd60 light       placeGroundLights                tried  all 56, 2 turned
+4908f0 options     CPageControls::OnKeys            tried  all 12, 2 turned     differs in tries: a virtual function whose address our object file has not yet; code addresses left on the stack
+4922a0 steering    aimAhead                         whole  all 6, 4 turned      differs in tries: the last digits of a floating point number, which turn the lead round where the closing speed is about 0
+493af0 steering    pushEnemy                        whole  all 42, 12 turned    the two sides of a test of floating point numbers have each other's places
+4944c0 steering    steerEnemy                       tried  all 210, 61 turned
+496060 steering    logicMiner                       tried  all 118, 16 turned
+4967b0 steering    attackRetreat                    tried  all 134, 14 turned
+498190 steering    logicBackAndRam                  tried  all 144, 26 turned   the compiler puts a shared end or a jump to another place
+498df0 steering    highestCorner                    whole  all 10               loads heights with 16 bits and compares them so; the program widens them first
+498f60 steering    markCavernBoxes                  whole  all 12               compares with a 2 that is in a register
+498fd0 steering    findCavernWay                    tried  all 74, 4 turned
+499fb0 title       showPicture                      tried  all 4
+49a8b0 title       showHelp                         tried  all 22, 16 turned
+49b170 netplay     readNetPacket                    whole  all 14, 4 turned     pushes and stores a 0 directly, ours one in a register; differs in tries: a code address left on the stack is copied along
+49b910 netplay     addSession                       tried  all 10
+#
+# The other 300: whole, and tried on every branch as well.
+sparks: addHitBall drawBurst
+direct3d: startDirectDraw chooseAdapter reloadTexture3D
+enemy: freeEnemyModels loadEnemyModels computeEnemySizes loadEnemy moveEnemies moveEnemyTo enemyCorner enemyShoots enemyShootsMissile
+    logicTargeting logicFlying logicGroundDumb logicTargetPitch turnGunTo enemyGunShoots coreBoss cityBoss logicStaticFiring logicCNome
+    volcanoLogic logicAlienBoss logicHelicopter logicStalagmite keepAboveSky logicFactory logicAnubis flyEnemyTo splitEnemy touchesEnemy
+    hitEnemies hitEnemiesWithShip enemyPtrToIndex
+control: processCheatCodes resetCheats
+quake: readQuakes hitBoxQuake hitGroundQuake startNextBoxes findGroundQuake findBoxQuake findGroundTexture updateSwitch
+ground: findGroundColors loadGround drawSquareFace drawBoxFace areNextSquares fogOfVertex drawGroundTile setBoxTexture drawBox3d
+    drawGroundBox drawCavernFloor placeObjects drawSquareObjects drawAllLayers groundObjectsAbove cavernObjectsBelow cavernObjectsAbove
+    findHoles groundHeight cavernFloorNormal layerAbove layerBelow cavernHeight cavernTop heightBelow ceilingHeight shadeGround
+    writeGroundTypes
+state: writeGroundHeights
+cockmdl: drawDisplay drawMessages turnHead
+logic: logicFollowPathAttitude logicFollowPath logicTransportTakeoffLandLeave followOnGround followOnSlopes nextPoint nearestPoint
+    courseDistance nearTrail chaseDecoy findDecoy
+powerup: resetWeapons createPowerUp
+collide: lineHitsEnemy inSameTriangle lineHitsPlane hitCavernEdge lineHitsBox keepBelowCeiling timeWallSearch wallBetween
+matrix: setCameraMatrix projectCorner pushTurnedMatrix distance pushMatrixToward
+object: drawObject addDrawing sortObjects drawObjectShadow
+pod: openPodFile
+net: sendPacket sendToAll sendPosition receiveShots sendMine sendMissileGone sendQuake receivePowerUpTaken receivePlayerNumber
+    sendPlayerInfo sendRidicule checkPlayerFlyBys loseContact checkPlayerHit playNetGame drawNetRadar
+keyframe: drawKeyframes
+app: CTRIApp::addCaption CTRIApp::setResolution CTRIApp::OnIdle CTRIApp::loadMenuBackground CTRIApp::PreTranslateMessage
+ui: copyField readNumbers CPicturePalette::mixWithSystem CPicture::draw CUIDialog::stopTimers CUIEdit::OnCtlColor
+netdlg: checkJoystick CShipButton::DrawItem CMissionDialog::OnInitDialog CTitleDialog::takeSettings CGatherDialog::OnStart
+level: loadLevelFiles
+demo: recordDemo playDemoKeys playDemo processDemo
+cockpit: fillRectangle
+sky: drawSkyTexture drawStars drawAllStars initBrightSky
+mod: noteName mixStereo mixSurround
+speech: makeLouder sayParts
+render3d: lightUp subModel compareDepths drawWaitingFaces drawDepthFaceUV
+briefing: sinkToPlayer
+joyapi: findJoystickCalls
+spans: drawSpanPicture drawPictureOverView
+tunnel: randomTunnel readTunnel saveTunnel drawTunnelSection outsideWalls hitObstacle drawMouthEnd
+ship: steerShip moveEnergyToFuel
+textmodel: setTextureCorners findBounds viewPart moveTextModel drawTextModel joinMatrices viewKeyframedModel centerModel groundModel
+    exchange removeDoubleFaces joinPartTriangles joinModelTriangles writeTextModel bossEditor isInPart damagePart hitParts
+    loadTextModelTextures partCorner
+window: setMode deleteFrame showFilmFrame showFilmLow showFilmDirect
+nav: saveNav markGoal isGoalEnemy
+model: computeModelSize loadTexturesOfModel
+navtarg: drawRadarBlip drawRadar drawGroundMap drawMapGoals cavernSquareKind drawCavernMap
+weapon: newLaser newExplosion newMissile processMissile burstGuidedMirv moveCruiseMissile steerMissile missileHitsGround addBeacon
+    addMine moveMines netFireSpreads markPlayer markEnemy drawTargetingBox3d drawHealthBar drawTargetingDiamond3d hitAround
+    fireAnnihilation selectPrevWeapon moveBombs updateWeaponStuff newFlyingPart bounceFlyingPart newSmoke
+view: setCamera
+game: startsAlike drawSoundWave loadMission loadMenuPicture selectMission playMission editDescription
+font: initShadeRamps initGraphics drawTextInside drawLetterEdge drawBigText drawLine nearestColor loadMixTable makeMixTable
+    drawClippedPoint3D setWindowSize drawColoredText createFogTable createLightTable loadLightTable buildColorMap loadColorMap
+    setGameMode clipLine2D
+vectors: addVectors dotVectors vectorFromEnemy vectorFromBody
+sound: fillBuffer releaseSound feedWaveOut
+texture: meanColor
+light: addDynamicLights lightFrom addGroundLight addLightTextures
+options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu CPageGame::take CPageGame::OnKillActive CPageGraphics::take
+    CPageSound::take CPageControls::take CPageControls::showChoice
+steering: keepApart flySimply keepPlace lowestHeight dropEnemyMine wayPastBox lineIsOpen
+headlight: runHeadlight
+netplay: findPlayer startNamedService
+weather: drawSnow
+mainfrm: CMainFrame::OnActivateApp CMainFrame::WindowProc
+dplayobj: CDirectPlay::Open CDirectPlay::Receive
