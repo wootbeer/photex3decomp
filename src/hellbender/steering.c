@@ -233,7 +233,7 @@ void clearSpeed(ENEMY *e)
 /* Aims the gun at the place where the player will be when the shot gets there */
 void aimAhead(ENEMY *e, ENEMYTYPE *t)
 {
-    float vx, vy, vz, x, y, z, dx, dy, dz, distance, next, closing, time, speed;
+    float x, y, z, vx, vy, vz, distance, next, closing, time, speed;
     float seconds;
     int pitch, heading;
 
@@ -245,19 +245,19 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
     vz = velocity.z;
     z = DELTA((int)(prey.at.z + vz * seconds), e->at.z);
     next = sqrt(x * x + y * y + z * z);
-    dx = DELTA(prey.at.x, e->at.x);
-    dy = DELTA(prey.at.y, e->at.y);
-    dz = DELTA(prey.at.z, e->at.z);
-    distance = sqrt(dx * dx + dy * dy + dz * dz);
+    x = DELTA(prey.at.x, e->at.x);
+    y = DELTA(prey.at.y, e->at.y);
+    z = DELTA(prey.at.z, e->at.z);
+    distance = sqrt(x * x + y * y + z * z);
     closing = (next - distance) / seconds;
     speed = t->fireVelocity;
     if (speed == 0)
         time = 0;
     else
         time = distance / (speed - closing);
-    x = vx * time + dx;
-    y = vy * time + dy;
-    z = vz * time + dz;
+    x += vx * time;
+    y += vy * time;
+    z += vz * time;
     heading = atan2(x, z) * (65536 / TURN);
     pitch = atan2(y, sqrt(x * x + z * z)) * (-65536 / TURN);
     if (pitch > 0x4000) {

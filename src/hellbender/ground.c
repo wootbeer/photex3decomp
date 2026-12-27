@@ -284,13 +284,15 @@ int groundBetween(VEC *from, VEC *to)
 
 int isInShadow(VEC *p)
 {
+    int hit;
     VEC q;
 
     q = *p;
     q.x -= fixMul(0x300000, lightX);
     q.y -= fixMul(0x300000, lightY);
     q.z -= fixMul(0x300000, lightZ);
-    if (groundBetween(p, &q))
+    hit = groundBetween(p, &q);
+    if (hit)
         return 1;
     return 0;
 }

@@ -110,8 +110,9 @@ void killTunnel(void)
 /* Makes up a tunnel */
 void randomTunnel(void)
 {
-    int turn, j, n, y, kind, k, x, i;
+    int turn, n, y, kind, k, x, i;
     int texture;
+    int j;
 
     kind = 0;
     tunnelTextureCount = 8;
@@ -136,9 +137,9 @@ void randomTunnel(void)
     for (i = 1; i < tunnelLength; i++) {
         tunnelSections[i].obstacle = 0;
         tunnelSections[i].obstacleHealth = 65535;
-        tunnelSections[i].ambient = 0x8000;
         tunnelSections[i].rotationSpeed = 0;
         tunnelSections[i].wedge = 0;
+        tunnelSections[i].ambient = 0x8000;
         tunnelSections[i].intensity = 65535;
         tunnelSections[i].flicker = 0;
         tunnelSections[i].lightSide = 0;
