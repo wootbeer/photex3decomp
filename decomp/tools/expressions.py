@@ -211,6 +211,9 @@ class Function:
             return self.change(x, new)
         if x in PART:
             return self.change(PART[x], new if is_number(self.register(PART[x])) else text(new))
+        if 'fs:' in x:          # what is on the stack now is for the exceptions
+            self.state['pushed'] = ()
+            return None
         a = self.address(re.search(r'\[(.*)\]$', x)[1])
         if on_stack(a) is not None:
             return self.change(on_stack(a), new)
@@ -431,7 +434,7 @@ def constant(data, code, at):
 def ours(p, o, code, relocs, section):
     names, known = {}, set()          # known: our texts, and the addresses that have no text of ours
     for at, name, sec, v, more, relative in relocs:
-        if sec < 0:
+        if sec < 0 or name == '__except_list':
             continue
         plain = name[1:] if name[0] == '_' else name
         a = next((p.at[x] for x in (name, plain) if x in p.at), None)
@@ -443,7 +446,7 @@ def ours(p, o, code, relocs, section):
             s = o.sections[sec][0][v + more:].split(b'\0')[0]
             known.add(s)
             names[at] = repr(s)[1:].replace(', ', ',')
-        elif sec in o.sections and re.match(r'\$T|_*real', name):
+        elif sec in o.sections and re.match(r'\$T|_*real', name) and code[at - 2] & 0xf8 == 0xd8:
             names[at] = constant(o.sections[sec][0][v + more:], code, at)
         elif plain.startswith('_imp_'):
             names[at] = plain[6:]
