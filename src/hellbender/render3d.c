@@ -76,7 +76,7 @@ int *setPlace(int *p)
 /* Without depth buffer, a model whose first face is of the kind that uses one is drawn here to its end, sorted */
 int *turnAll(int *p)
 {
-    int i, *q;
+    int i, n, *q;
     VEC *v = (VEC *)(p + 3);
 
     for (i = 0; i < p[2]; i++) {
@@ -86,11 +86,13 @@ int *turnAll(int *p)
     if (!firstVertex)
         waitingCount = 0;
     if (!useZFlag) {
-        q = p + (p[2] * 3 + 3);
-        if (*q == 23)
+        n = p[2] * 3 + 3;
+        q = &p[n];
+        if (p[n] == 23)
             q += modelStructSize(q) / 4;
         if (*q == 13 && q[modelStructSize(q) / 4] == 24) {
-            drawWaitingFaces(p + (p[2] * 3 + 3));
+            n = p[2] * 3 + 3;
+            drawWaitingFaces(&p[n]);
             if (!sortFlag)
                 firstVertex += p[2];
             return emptyModel;
