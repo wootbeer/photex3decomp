@@ -38,9 +38,9 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,914 of the 2,376 functions
-have the same code (315,554 bytes), 1,913 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,738 (262,491 bytes), 1,736 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,933 of the 2,382 functions
+have the same code (327,592 bytes), 1,932 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,750 (269,851 bytes), 1,747 with all addresses. The rest is
 written too, but only nearly the same.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
@@ -194,7 +194,7 @@ are the game's contents: the spoken phrases, the small font and the cockpit's we
 
 | Section | Ours | The program's | |
 |---|---|---|---|
-| `.text` | 957,929 | 958,057 | |
+| `.text` | 958,345 | 958,057 | |
 | `.rdata` | 84,136 | 84,136 | the same but for 7 words of the debug directory (times, sizes, places) |
 | `.data` | 3,634,384 | 3,638,112 | 92,860 of the 92,884 bytes with values the same, in the same order |
 | `.idata` | 12,924 | 12,924 | the same in every byte; needs Visual C++ 2.0's LIB in `vc20` |
