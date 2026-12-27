@@ -20,7 +20,7 @@ void mountPod(char *name)
     printf("Mounting volume : %s\n", name);
     f = fopen(name, "rb");
     if (!f)
-        fatalError("Unable to mount .POD");
+        error("Unable to mount .POD");
     v = &pods[podCount];
     podCount++;
     strcpy(v->name, name);

@@ -508,7 +508,7 @@ void buildCustomPod(void)
         return;
     podList = fopen("level.lst", "wt");
     if (!podList)
-        fatalError("Error while attempting to create custom .POD file.");
+        error("Error while attempting to create custom .POD file.");
     fscanf(f, "%d\n", &count);
     for (i = 0; i < count; i++) {
         fscanf(f, "%s\n", listedLevel);
@@ -933,7 +933,7 @@ void findListTexture(char *name)
             break;
         }
     if (found == -1)
-        fatalError("Invalid texture index (texture not found.)");
+        error("Invalid texture index (texture not found.)");
     currentTexture = found;
 }
 
@@ -1043,7 +1043,7 @@ void saveFlightPath(void)
     if (strlen(name)) {
         f = fopen(name, "wb");
         if (!f)
-            fatalError("Unable to create file!");
+            error("Unable to create file!");
         for (i = 255; i >= 0; i--)
             for (j = 0; j < 256; j++) {
                 c = groundHeights[i * 256 + j] ^ routeMap[i][j];
@@ -4005,7 +4005,7 @@ VEC viewTunnelMap(char *message)
     showTunnels = 1;
     map = malloc(65536);
     if (!map)
-        fatalError("Not enough memory to continue.");
+        error("Not enough memory to continue.");
     memcpy(map, groundHeights, 65536);
     for (i = 0; i < 65536; i++)
         map[i] /= (char)8;

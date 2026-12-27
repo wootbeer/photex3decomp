@@ -91,10 +91,10 @@ void setCamera(void)
         setChaseView();
         break;
     case 3:
-        fatalError("No target view");
+        error("No target view");
         break;
     case 4:
-        fatalError("No missile view");
+        error("No missile view");
         break;
     }
     if (inTunnel != 1 && groundHeight(eyeZ, eyeX) + 4096 > eyeY)

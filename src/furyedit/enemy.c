@@ -53,7 +53,7 @@ int *loadEnemyModel(char *name)
         enemyModelCount++;
         enemyModels[found].model = loadModel(name);
         if (enemyModelCount >= 50)
-            fatalError("Too many models!");
+            error("Too many models!");
         strcpy(enemyModels[found].name, name);
     }
     return enemyModels[found].model;
@@ -160,15 +160,15 @@ void loadEnemy(char *name)
     freeEnemyModels();
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Unable to open enemy description file");
+        error("Unable to open enemy description file");
     fscanf(f, "%d\n", &enemyTypeCount);
     if (enemyTypeCount > 50)
-        fatalError("Too many enemy defs");
+        error("Too many enemy defs");
     for (type = 0; type < enemyTypeCount; type++) {
         int j;
 
         if (fscanf(f, "%d,%d,%d,%d,%d,%d,%s\n", &enemyTypes[type].logic, &enemyTypes[type].unused1c, &enemyTypes[type].hitRadius, &enemyTypes[type].groundX, &enemyTypes[type].groundY, &enemyTypes[type].groundZ, names) != 7)
-            fatalError("Unrecoverable error loading game data.");
+            error("Unrecoverable error loading game data.");
         enemyTypes[type].weaponType = 0;
         fscanf(f, "%d,%d,%d,%d,%d\n", &enemyTypes[type].thrustSpeed, &enemyTypes[type].rotationSpeed, &enemyTypes[type].fireSpeed, &enemyTypes[type].fireStrength, &enemyTypes[type].weaponType);
         fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[type].showOnBriefing, &enemyTypes[type].randomGenerate, &enemyTypes[type].powerUpChance, &enemyTypes[type].powerUpType);
@@ -224,7 +224,7 @@ void loadEnemy(char *name)
         }
         j = strlen(enemyTypes[type].description);
         if (j < 1)
-            fatalError("Hose enemy crlf");
+            error("Hose enemy crlf");
         enemyTypes[type].description[j - 1] = 0;
         for (j = 0; j < strlen(names); j++)
             if ((int)names[j] == ',')
@@ -238,7 +238,7 @@ void loadEnemy(char *name)
     loadEnemyModels();
     fscanf(f, "%d\n", &enemyCount);
     if (enemyCount > 500)
-        fatalError("Too many enemies!");
+        error("Too many enemies!");
     for (i = 0; i < enemyCount; i++) {
         enemies[i].pitch = 0;
         enemies[i].bank = 0;
@@ -274,7 +274,7 @@ void saveEnemy(char *name)
 
     f = openFile("data", name, "wt");
     if (!f)
-        fatalError("Cannot save enemy!");
+        error("Cannot save enemy!");
     fprintf(f, "%d\n", enemyTypeCount);
     for (i = 0; enemyTypeCount > i; i++) {
         fprintf(f, "%d,%d,%d,%d,%d,%d,%s,%s\n", enemyTypes[i].logic, enemyTypes[i].unused1c, enemyTypes[i].hitRadius, enemyTypes[i].groundX, enemyTypes[i].groundY, enemyTypes[i].groundZ, enemyTypes[i].complexName, enemyTypes[i].simpleName);
@@ -314,7 +314,7 @@ void saveEnemyState(void)
     FILE *f = openFile("data", "enemy2.sav", "wt");
 
     if (!f)
-        fatalError("Error saving game data.");
+        error("Error saving game data.");
     for (i = 0; i < enemyCount; i++)
         fprintf(f, "%d\n", enemies[i].state);
     fclose(f);
@@ -326,7 +326,7 @@ void loadEnemyState(void)
     FILE *f = openFile("data", "enemy2.sav", "rt");
 
     if (!f)
-        fatalError("Error loading game data.");
+        error("Error loading game data.");
     for (i = 0; i < enemyCount; i++)
         fscanf(f, "%d\n", &enemies[i].state);
     fclose(f);
@@ -395,7 +395,7 @@ void spawnEnemies(void)
             }
         }
         if (kind == -1)
-            fatalError("Hosed spawner");
+            error("Hosed spawner");
         for (i = 0; i < enemyCount; i++)
             if (enemies[i].type == kind) {
                 from = &enemies[i];
@@ -523,7 +523,7 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
         if (*model == 32)
             model = (int *)model[5];
         else
-            fatalError("Cannot find vertex!");
+            error("Cannot find vertex!");
     }
     p = (VEC *)(model + 5);
     counts = model + 2;
@@ -531,7 +531,7 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int n)
         char s[80];
 
         sprintf(s, "Bad vertex intertial : %s", t->complexName);
-        fatalError(s);
+        error(s);
     }
     v = p[n];
     v.x = mulDiv(v.x, 65536, model[1]);
@@ -583,7 +583,7 @@ void enemyShoots(ENEMY *e, ENEMYTYPE *t)
             e->spread = 0;
         break;
     default:
-        fatalError("Bad spread");
+        error("Bad spread");
     }
     sinA = sine(e->pitch + up);
     cosA = cosine(e->pitch + up);
@@ -1037,7 +1037,7 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
                 up = -0x2000;
                 break;
             default:
-                fatalError("Bad hash");
+                error("Bad hash");
             }
             e->aim.z = e->aim.x + angle & 65535;
             n = t->hitRadius * 4 + groundHeight(e->at.z, e->at.x);
@@ -1490,7 +1490,7 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Comes along the middle of a tunnel */
-void logicTunnelAttack(ENEMY *e, ENEMYTYPE *t)
+void tunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, period;
     float dz, x, y, dx, d;
@@ -1633,7 +1633,7 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
                 angle = 0x2000;
                 break;
             default:
-                fatalError("Bad hash");
+                error("Bad hash");
             }
             heading = e->aim.x + angle & 65535;
             e->aim.z = heading;
@@ -1681,7 +1681,7 @@ void logicFactoryNome(ENEMY *e, ENEMYTYPE *t)
                 if (enemyTypes[i].logic == 19)
                     break;
             if (i == enemyTypeCount)
-                fatalError("Factory with no C-Nomes!");
+                error("Factory with no C-Nomes!");
             enemies[n].at.x = e->at.x;
             enemies[n].at.y = e->at.y;
             enemies[n].at.z = e->at.z;
@@ -1692,7 +1692,7 @@ void logicFactoryNome(ENEMY *e, ENEMYTYPE *t)
                 if (enemies[j].type == i)
                     break;
             if (j == enemyCount)
-                fatalError("No C-Nomes placed in DB!");
+                error("No C-Nomes placed in DB!");
             enemies[n].type = i;
             enemies[n].health = enemies[j].health;
             resetEnemy(&enemies[n], n);
@@ -2173,7 +2173,7 @@ void updateEnemy(ENEMY *e)
         checkEnemyNear(e, t);
         break;
     case 16:
-        logicTunnelAttack(e, t);
+        tunnelAttack(e, t);
         checkEnemyNear(e, t);
         break;
     case 17:
@@ -2285,7 +2285,7 @@ void splitEnemy(ENEMY *e)
             break;
         }
     if (half == -1)
-        fatalError("Unable to find half in list");
+        error("Unable to find half in list");
     enemies[enemyCount] = *e;
     enemies[enemyCount + 1] = *e;
     enemies[enemyCount].health = e->startHealth;
@@ -2530,7 +2530,7 @@ int addEnemy(ENEMY *e)
             o->model = enemyTypes[e->type].simpleModel;
         objectCount++;
         if (objectCount > 256)
-            fatalError("FATAL! Too many objects!");
+            error("FATAL! Too many objects!");
     }
     return 0;
 }

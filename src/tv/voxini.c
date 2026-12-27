@@ -67,7 +67,7 @@ void writeVoxIni(void)
 
     f = fopen("vox.ini", "wt");
     if (!f)
-        fatalError("Unable to open vox.ini");
+        error("Unable to open vox.ini");
     fprintf(f, "musicFlag\n");
     fprintf(f, "%d\n", musicFlag);
     fprintf(f, "soundFlag\n");

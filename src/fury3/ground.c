@@ -59,7 +59,7 @@ void loadGround(char *heights, char *squares, char *name)
 
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Bad ground filename!");
+        error("Bad ground filename!");
     fscanf(f, "%d\n", &groundTextureCount);
     for (i = 0; i < groundTextureCount; i++) {
         fscanf(f, "%s\n", groundTextureTable[i].name);
@@ -70,12 +70,12 @@ void loadGround(char *heights, char *squares, char *name)
     fclose(f);
     f = openFile("data", heights, "rb");
     if (!f)
-        fatalError("Cannot open ground alt file!");
+        error("Cannot open ground alt file!");
     fread(groundHeights, 65536, 1, f);
     fclose(f);
     f = openFile("data", squares, "rb");
     if (!f)
-        fatalError("Cannot open ground clr file!");
+        error("Cannot open ground clr file!");
     fread(groundTextures, 65536, 1, f);
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
@@ -97,7 +97,7 @@ void saveGround(char *heights, char *squares, char *name)
     FILE *f = openFile("data", name, "wt");
 
     if (!f)
-        fatalError("Bad ground filename!");
+        error("Bad ground filename!");
     fprintf(f, "%d\n", groundTextureCount);
     for (i = 0; i < groundTextureCount; i++) {
         fprintf(f, "%s\n", groundTextureTable[i].name);
@@ -106,12 +106,12 @@ void saveGround(char *heights, char *squares, char *name)
     fclose(f);
     f = openFile("data", heights, "wb");
     if (!f)
-        fatalError("Cannot open ground alt file!");
+        error("Cannot open ground alt file!");
     fwrite(groundHeights, 65536, 1, f);
     fclose(f);
     f = openFile("data", squares, "wb");
     if (!f)
-        fatalError("Cannot open ground clr file!");
+        error("Cannot open ground clr file!");
     fwrite(groundTextures, 65536, 1, f);
     fclose(f);
 }

@@ -135,7 +135,7 @@
 4114f0 4116dc   492   1 coreBoss
 411760 411915   437   1 cityBoss
 411990 411b81   497   5 logicStaticFiring
-411c00 411e44   580   1 logicTunnelAttack
+411c00 411e44   580   1 tunnelAttack
 411ee0 411f5e   126   1 logicTakeoff
 411f80 412121   417   1 logicAsteroid
 412190 41236c   476   1 logicCNome
@@ -228,7 +228,7 @@
 
 # 41aeb0 main
 41aeb0 41aeb6     6   1 freeMemorySize
-41aec0 41aeea    42 135 fatalError
+41aec0 41aeea    42 135 error
 41af00 41af95   149  64 openFile
 41afc0 41b144   388   1 gameMain
 41b1b0 41b24d   157   2 shutdownGame
@@ -390,11 +390,11 @@
 426690 42681f   399   2 playMission
 426890 42696d   221   1 newGame
 4269b0 426a71   193   2 playSavedGame
-426ab0 426b17   103   0 askRestoreGame
+426ab0 426b17   103   0 restoreGame
 426b30 426c87   343   1 writeSave
 426ce0 426dd9   249   0 editDescription
 426e20 426eae   142   1 saveGame
-426ee0 426fdd   253   1 restoreGame
+426ee0 426fdd   253   1 restoreSave
 427020 427041    33   0 resumeGame
 427050 427064    20   3 addColorFlash
 427070 4270be    78   1 processScreenFlash
@@ -894,7 +894,7 @@
 44ebc0 44ebee    46   1 showColorWarning
 44ec00 44f195  1429   1 AppCommand
 44f3a0 44f45d   189   0 dialogSelectMission
-44f490 44f4c8    56   1 askMission
+44f490 44f4c8    56   1 mission
 44f4e0 44f63c   348   0 registrationDialog
 44f6a0 44f733   147   1 askPilot
 44f760 44f7ec   140   0 dialogEndGame

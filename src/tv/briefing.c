@@ -115,7 +115,7 @@ int briefEnemy(ENEMY *e)
     waitNoKey();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
-        fatalError("Unable to open brief.raw");
+        error("Unable to open brief.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
@@ -162,7 +162,7 @@ int briefEnemy(ENEMY *e)
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
-            fatalError("Cannot brief a tunnel!");
+            error("Cannot brief a tunnel!");
         if (n < strlen(t->description)) {
             sprintf(s, "%c", t->description[n]);
             drawBrightText(s, x, y);
@@ -290,7 +290,7 @@ void finishMission(void)
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
-            fatalError("Cannot finish tunnel");
+            error("Cannot finish tunnel");
         drawShip();
         drawFrame();
         showFrame();
@@ -343,7 +343,7 @@ void finishMission(void)
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
-            fatalError("Cannot finish tunnel");
+            error("Cannot finish tunnel");
         if (viewHeading < 0x24000)
             drawShip();
         drawFrame();
@@ -419,7 +419,7 @@ void sinkToPlayer(void)
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
-            fatalError("Cannot finish tunnel");
+            error("Cannot finish tunnel");
         drawShip();
         drawFrame();
         showFrame();
@@ -470,13 +470,13 @@ void levelDebriefing(void)
     setMenuMode();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
-        fatalError("Unable to open brief.raw");
+        error("Unable to open brief.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
     f = openFile("data", currentLevel.briefingFile, "rt");
     if (!f)
-        fatalError("Cannot find descr!");
+        error("Cannot find descr!");
     fscanf(f, "%s\n", name);
     fscanf(f, "%s\n", picture);
     if (!strcmp(name, "aliensh.bin"))
@@ -611,13 +611,13 @@ int missionBriefing(void)
     setMenuMode();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
-        fatalError("Unable to open brief.raw");
+        error("Unable to open brief.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
     f = openFile("data", currentLevel.briefingFile, "rt");
     if (!f)
-        fatalError("Cannot find descr!");
+        error("Cannot find descr!");
     size = fileSize("data", currentLevel.briefingFile);
     fscanf(f, "%s\n", name);
     fscanf(f, "%s\n", picture);

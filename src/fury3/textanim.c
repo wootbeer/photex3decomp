@@ -37,7 +37,7 @@ void readTextureAnim(char *name)
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
-        fatalError("Unable to open tanim file");
+        error("Unable to open tanim file");
     fscanf(f, "%d\n", &textureAnimCount);
     for (i = 0; i < textureAnimCount; i++) {
         fscanf(f, "%s\n", textureAnims[i].name);
@@ -55,7 +55,7 @@ void writeTextureAnim(char *name)
     FILE *f = openFile("data", name, "wt");
 
     if (!f)
-        fatalError("Unable to open tanim file");
+        error("Unable to open tanim file");
     fprintf(f, "%d\n", textureAnimCount);
     for (i = 0; i < textureAnimCount; i++) {
         fprintf(f, "%s\n", textureAnims[i].name);

@@ -18,6 +18,8 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
+- `matchwin.py` counts the 892 functions of the source. The program has 658 of them; the other 234 come with Fury3's files and are
+  not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 658.
 - Without fillers, of the 892 functions of the source **441** have the same code (97,786 bytes), 436 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **535**
@@ -176,7 +178,7 @@ below are the first that each of those calls; most then call a second one that s
 | 13 | City Boss (Smart) | 26ac0 logicCityBoss | 411760 logicCityBoss |
 | 14 | Static Firing (Smart) | 26c60 logicStaticFiring | 411990 logicStaticFiring |
 | 15 | Sitting Duck | 25de0 | 4100d0 |
-| 16 | Tunnel Attack | 26e60 logicTunnelAttack | 411c00 logicTunnelAttack |
+| 16 | Tunnel Attack | 26e60 tunnelAttack | 411c00 tunnelAttack |
 | 17 | Takeoff and escape | 27070 logicTakeoff | 411ee0 logicTakeoff |
 | 18 | Falling Astroid | 270e0 logicAsteroid | 411f80 logicAsteroid |
 | 19 | C-Nome | 27250 logicCNome | 412190 logicCNome |

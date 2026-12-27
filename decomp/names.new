@@ -282,15 +282,15 @@ clipLeft leftClip second pass, jumps 65%, and rightClip like it
 # writeIniInt setInt jumps 87%
 # writeSoundSettings saveSettingsSfx jumps 58%
 # From the second pass:
-# fatalError error jumps 84%
-# askMission mission jumps 80%
+fatalError error jumps 84%
+askMission mission jumps 80%
 # cosine cosines jumps 73%
 # logicVolcanoBoss volcanoBossLogic jumps 69%
 # pulseSphereBoss sphereBoss jumps 68%
-# askRestoreGame restoreGame jumps 65%
+askRestoreGame restoreGame jumps 65%; what was restoreGame, not the original's name by its place, is restoreSave now, after writeSave
 # initNav navInit jumps 64%
 # openDisplayDib openDrawDib jumps 64%
 # describeKey describeKeyboard jumps 61%
 # mouseMickeys mouseMickey jumps 58%
-# logicTunnelAttack tunnelAttack jumps 56%
+logicTunnelAttack tunnelAttack jumps 56%
 # drawDebugInfo debugInfo jumps 55%

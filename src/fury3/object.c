@@ -119,7 +119,7 @@ void addObjectToWorld(VEC *at, int model, int size)
         o->kind = 0;
         objectCount++;
         if (objectCount > 256)
-            fatalError("FATAL! Too many objects!");
+            error("FATAL! Too many objects!");
     }
 }
 
@@ -144,7 +144,7 @@ void addDrawing(void (*draw)(), int argument, VEC *at, int size)
         o->argument = argument;
         objectCount++;
         if (objectCount > 256)
-            fatalError("FATAL! Too many objects!");
+            error("FATAL! Too many objects!");
     }
 }
 
@@ -353,7 +353,7 @@ void addShadow(VEC *at, int size, int model)
                 shadowCount++;
                 objectCount++;
                 if (objectCount > 256)
-                    fatalError("FATAL! Too many objects!");
+                    error("FATAL! Too many objects!");
             }
         }
     }

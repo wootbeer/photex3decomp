@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-692 of 794 functions are the same with all addresses, 154,858 bytes. That is with start numbers for each file (below), fillers;
-without them it is 560. Some 784 are the same at one point of the three numbers or more, though not all of a file at the same one.
+691 of 794 functions are the same with all addresses, 154,126 bytes. That is with start numbers for each file (below), fillers;
+without them it is 561. With more fillers, between the functions (`between.txt`), it is 751, 189,574 bytes: see below. Some 784 are the same at one point of the three numbers or more, though not all of a file at the same one.
 Ten are the same at none that was tried: `processNav`, `drawKeyframes`, `drawPlanet`, `drawNavCode`, `logicStaticFiring`, `loadTexture`,
 `subModel`, `pushTurnedMatrix`, `finishMission`, `closeSoundBuffers`. `subModel` is with its locals in another order, the last two with
 other orders of `game.h` or more unused variables; `pushTurnedMatrix` differs in one sum's order; the first six are probably still written wrongly somewhere. The editor's counts are in
@@ -62,13 +62,25 @@ can also hang on how many variables the functions before it have: `groundNormal`
 many with some 7 to 13 more variables before it, in whichever function. `startnumbers.py` tries this as a second number (`47+2` in `numbers.txt`: 47
 declarations, and 2 variables in a function that nothing calls and that leaves no code). It is as much a filler as the first. It stands for
 variables that the original's functions have and ours don't. With one number for each file, the first
-alone gives 668 functions, with the second and the third 692.
+alone gives 668 functions, with the second and the third 691.
 
 A third number, after a second `+`, is one of declarations between the last `#include` and the file's own symbols: they part the
 symbols of the headers from those of the file, which the first number moves together. It is a filler like the others, and stands for
 headers that came after `game.h`, or for globals that the original defined elsewhere. The three act apart from each other. With `startnumbers.py --between` it is tried
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
+
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 751 functions right in one build.
+How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
+
+| Changed | The same at once | Only with fillers | Never |
+|---|---|---|---|
+| what it does (a comparison, a number) | 0 | 0 | 15 |
+| the order of two statements | 2 | 0 | 14 |
+| the order of the operands | 15 | 1 | 0 |
+| the order of the declarations | 11 | 3 | 2 |
+
+So such a match speaks for the statements and their order, but hardly for the order of declarations and operands.
 
 With all three taken at random, a function that is the same at none of some hundred points and always has the same difference is written
 wrongly; one whose difference changes and is small now and then is a matter of these numbers. That showed what was wrong in:
@@ -201,15 +213,17 @@ original's; `names.py FUNCTION NAME...` tests other names. Of our first 792 name
 
 One in 100 names fits by chance, so a hit in a long list of tries proves nothing. Whole groups do. We tried 24,219 names for 767 functions, and
 one computation over all of them learned how many are right and which words the authors used. It finds 178 names with over 90% and 282
-with over 70%; with the table shuffled, three times, 0 and 0 to 1. `decomp/names.new` lists the 204 that we took and 58 that fit
+with over 70%; with the table shuffled, three times, 0 and 0 to 1. `decomp/names.new` lists the 208 that we took and 54 that fit
 but say less than ours. What the authors did:
 
 - a small first letter, and the direction last, `Bot` for bottom: `drawBeamTop`, `drawCrystalLeft`, `drawTwistedBeamBot`
-- no `logic` before the bosses, `coreBoss`, `cityBoss`, `canyonBoss`, and `leftClip`, `rightClip`: from a second pass with the settled names as
+- no `logic` before the bosses, `coreBoss`, `cityBoss`, `canyonBoss`, nor before `tunnelAttack`, and `leftClip`, `rightClip`: from a second pass with the settled names as
   fixed points. Of 5,730 tries for 528 names 26 fit with over 50%; with the places exchanged, three times, none with over 30%
 - `dialogX` for the procedure of a dialog: `dialogAbout`, `dialogGraphicsOptions`, `dialogCalibrateThrotMin`
 - the names of Microsoft's samples for the window: `AppInit`, `AppWndProc`, `AppPaint`, `AppCommand`, `AppExit`
 - `init` and `kill`, `load` and `save`, `new` and `process`: `initTunnel`, `killTunnel`, `saveGround`, `newLaser`, `processLaser`
+- short names: `error`, `mission`, and `restoreGame` for the menu's item. The function that reads the saved game isn't `restoreGame` by its
+  place, so it has a name of ours, `restoreSave`
 - `loadEnemy`, not `loadEnemies`; `SFX` and `Sample` for sounds
 
 Terminal Velocity still links byte for byte with these names, and its 86 pages of addresses to correct are in their order, which depends on names.

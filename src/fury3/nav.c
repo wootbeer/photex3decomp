@@ -29,7 +29,7 @@ void loadNav(char *name)
 
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Unable to open nav file");
+        error("Unable to open nav file");
     fscanf(f, "%d\n", &goalCount);
     for (i = 0; i < goalCount; i++) {
         fscanf(f, "%d\n", &goals[i].kind);
@@ -40,7 +40,7 @@ void loadNav(char *name)
         fgets(goals[i].name, 80, f);
         n = strlen(goals[i].name);
         if (n < 1)
-            fatalError("Hose nav crlf");
+            error("Hose nav crlf");
         goals[i].name[n - 1] = 0;
         switch (goals[i].kind) {
         case 0:
@@ -116,7 +116,7 @@ void saveNav(char *name)
 
     f = openFile("data", name, "wt");
     if (!f)
-        fatalError("Unable to open nav file write");
+        error("Unable to open nav file write");
     fprintf(f, "%d\n", goalCount);
     for (i = 0; i < goalCount; i++) {
         fprintf(f, "%d\n", goals[i].kind);
