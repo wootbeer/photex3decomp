@@ -43,7 +43,6 @@ matrix:viewPoint 242
 render3d:facesCamera 27
 render3d:maskUV 73
 render3d:setVertexColors 1
-video:clearWindow 85
 weapon:newLaser 54
 weapon:throwBomb 4
 filemgr:listLevel 32

@@ -20,15 +20,23 @@ name, and compares with FURYEDIT.EXE:
 
 - `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
   not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
-  `meaning.py furyedit` lists the 124 that are not the same: 535 + 124 = 659. It used to pass over `clearWindow` in `video.c`
-- Without fillers, of the 892 functions of the source **441** have the same code (97,786 bytes), 436 with all addresses. From Fury3's
-  source alone it was 331, 328 with all addresses.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **535**
-  (142,283 bytes), 533 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+  `meaning.py furyedit` lists those that are not the same: 537 + 122 = 659.
+- Without fillers **442** have the same code (97,349 bytes), 437 with all addresses. From Fury3's source alone it was 331 and 328.
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **537**
+  (144,171 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
-- With more fillers between the functions of a few files, `decomp/furyedit/between.txt`: **557** (153,630 bytes), 555 with all addresses. See `python decomp/tools/betweennumbers.py`.
-- Of the 659 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
-  differ in registers and order only, or their wording isn't found: see the end.
+- With more fillers, between the functions, `decomp/furyedit/between.txt`: **608** (180,116 bytes), all with all addresses. It is made by
+  `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says.
+
+The 122 that are not the same with one number for each file, by what they need:
+
+| | | |
+|---|---|---|
+| Fillers between the functions, all in one build | 74 | `between.txt`; three others are lost by it (`setCamera`, `drawLine3D`, `distance`) |
+| Another start number of the file | 19 | found by some 640 tries of all three numbers for each file |
+| Another number, and tried alone in its file | 10 | `logicTargeting`, `translateMixTable`, `playModRow`, `drawRadarBlip`, `drawCompassArrow`, `makeCityBlock`, `computeTunnelSectionPoints`, `groundHeight`, `drawStars`, `drawTunnelExit`. The other functions of the file were only declared, so it isn't shown that the whole file can have it |
+| Another order of `game.h` | 2 | `setWindowSize`, `textureGround`: right with three or four variables declared before the others. The order in `game.h` is a guess of ours |
+| Right at nothing that was tried | 17 | see the end |
 
 Two things make it easier than FURY3.EXE:
 
@@ -52,59 +60,61 @@ exception filter in `AppInit`. The others:
 | texmap | all | | | assembler, every byte the same |
 | model | 2/3 | 3/3 | 2/2 | `loadModel`, `freeModel`, `loadPartialModel` |
 | cockpit | 5/5 |  |  |  |
-| window | 16/18 | 5/7 |  | `openSoundOrFilm`, `showSplash`, `AppWndProc`, `AppExit`, `textMode`, `AppInit`, `closeSplash` |
-| video | 3/4 |  |  |  |
-| enemy | 64/70 | 1/2 |  | `modelCorner`, `logicFactory` |
+| window | 18/18 | 7/7 |  | `openSoundOrFilm`, `showSplash`, `AppWndProc`, `AppExit`, `textMode`, `AppInit`, `closeSplash` |
+| video | 4/4 |  |  |  |
+| enemy | 68/70 | 2/2 |  | `modelCorner`, `logicFactory` |
 | movie | 3/3 | 2/2 |  | `playVideo`, `filmMenu` |
-| joyapi | 2/3 |  |  |  |
-| view | 3/3 | 0/1 |  | `setCockpitView` |
-| weapon | 10/12 |  |  |  |
+| joyapi | 3/3 |  |  |  |
+| view | 3/3 | 1/1 |  | `setCockpitView` |
+| weapon | 12/12 |  |  |  |
 | main | 3/3 | 2/2 | 1/1 | `gameMain`, `shutdownGame` |
 | filemgr |  |  | 15/15 |  |
 | pcx | 2/2 |  |  |  |
 | ini | 3/3 | 1/1 |  | `readIni` |
-| editor |  |  | 48/62 |  |
-| sky | 10/12 |  |  |  |
+| editor |  |  | 61/62 |  |
+| sky | 11/12 |  |  |  |
 | textanim | 3/3 |  |  |  |
 | render3d | 46/48 | 1/1 |  | `drawModel` |
-| title | 6/6 | 4/5 |  | `showLoadingLevel`, `showIntro`, `benchmark`, `fadeInScreen`, `lowMemoryNoMusic` |
-| tunnelnav | 0/1 |  |  |  |
+| title | 6/6 | 5/5 |  | `showLoadingLevel`, `showIntro`, `benchmark`, `fadeInScreen`, `lowMemoryNoMusic` |
+| tunnelnav | 1/1 |  |  |  |
 | shadow | 3/3 |  |  |  |
-| menu | 18/18 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `AppCommand`, `loadMenuBackground`, `playMenuMusic`, `playNextDemo`, `playMenu` |
+| menu | 19/19 | 8/8 | 13/13 | `getSavedFileName`, `askOpenLevel`, `updateMenu`, `AppCommand`, `loadMenuBackground`, `playMenuMusic`, `playNextDemo`, `playMenu` |
 | game | 8/8 | 1/1 |  | `drawMessage` |
-| navtarg | 8/15 | 1/1 |  | `drawSatelliteMap` |
+| navtarg | 14/15 | 1/1 |  | `drawSatelliteMap` |
 | initpow | 1/1 |  |  |  |
-| pod | 3/4 | 1/1 | 2/2 | `initPod` |
-| keyframe | 0/3 |  |  |  |
-| mod | 9/12 |  |  |  |
-| texture | 5/7 |  |  |  |
+| pod | 4/4 | 1/1 | 2/2 | `initPod` |
+| keyframe | 2/3 |  |  |  |
+| mod | 12/12 |  |  |  |
+| texture | 7/7 |  |  |  |
 | state | 3/3 |  |  |  |
 | cockmdl | 2/2 |  |  |  |
 | ship | 13/14 |  |  |  |
-| sound | 15/17 |  |  |  |
+| sound | 16/17 |  |  |  |
 | matrix | 14/15 |  |  |  |
 | path | 1/1 |  |  |  |
-| sfx | 5/7 |  |  |  |
-| tunnel | 53/59 | 1/1 |  | `randomTunnel` |
-| control | 0/1 | 0/1 |  | `processPlayerShip` |
+| sfx | 6/7 |  |  |  |
+| tunnel | 58/59 | 0/1 |  | `randomTunnel` |
+| control | 0/1 | 1/1 |  | `processPlayerShip` |
 | clip | 14/14 |  |  |  |
-| ground | 20/24 | 0/1 | 1/1 | `drawGroundTile` |
+| ground | 24/24 | 1/1 | 1/1 | `drawGroundTile` |
 | nav | 4/4 |  |  |  |
 | level | 8/8 |  |  |  |
-| font | 22/27 | 6/6 |  | `drawText`, `drawLetter`, `drawBrightLetter`, `loadFogTable`, `saveFogTable`, `loadLightTable` |
+| font | 27/27 | 6/6 |  | `drawText`, `drawLetter`, `drawBrightLetter`, `loadFogTable`, `saveFogTable`, `loadLightTable` |
 | timer | 8/8 |  |  |  |
 | powerup | 10/10 |  |  |  |
 | object | 10/11 |  |  |  |
 | net | 8/8 |  |  |  |
 | input | 1/1 | 1/1 | 2/2 | `editLine` |
 | mouse | 6/6 | 1/1 |  | `clearMouseButtons` |
-| fractal |  |  | 2/4 |  |
-| **all** | 453/510 | 39/46 | 86/102 | and 21 in assembler |
+| fractal |  |  | 4/4 |  |
+| **all** | 496/511 | 45/46 | 101/102 | and 21 in assembler |
 
-"Same" is Fury3's source without a change; for those that don't come out the same (50 of the 57 don't in Fury3 either) it is an
-assumption, from the same calls, strings and numbers. Seven do in Fury3 and not here, so they may be worded otherwise in the
-editor: `resetEnemy`, `drawSomeStars`, `drawPlanetMap`, `drawCompassArrow`, `loadMod`, `translateMixTable`, `renderShadow`. "Changed" is a function of Fury3 that the editor has otherwise. The numbers
-are: come out the same with all addresses at one or more of 256 start numbers (docs/FURY3.md) / all.
+"Same" is Fury3's source without a change of what it does; for those that don't come out the same it is an assumption, from the same calls,
+strings and numbers. Eleven are right in Fury3 at some number and in the editor at none, so they may be worded otherwise in the
+editor: `resetEnemy`, `enemyShoots`, `drawSomeStars`, `drawPlanetMap`, `renderShadow`, `subModel`, `wipe`, `computeModelSize`, `loadSample`,
+`moveFreely`, `hitObstacle`. `drawTunnelObjects` has one variable less than Fury3's, as in Hellbender: so it is right in the editor, and not in
+Fury3. "Changed" is a function of Fury3 that the editor has otherwise. The numbers
+are: come out the same with all addresses at one or more of the numbers tried, or another order of `game.h` (docs/FURY3.md) / all.
 
 `/O2` has every function apart for the linker, which leaves out those that nothing calls. So a function of Fury3 that is not in
 the editor may have been in its source all the same, and the copies keep them (joystick set-up, demos, network).
@@ -228,7 +238,7 @@ and compares it with FURYEDIT.EXE:
 |---|---|---|
 | `.bss` | the same | all 355 variables that both name are at their place |
 | `.data` | the same size | all 338 variables at their place; five strings stand elsewhere, which moves 1,705 bytes |
-| `.text` | 64 bytes shorter | the functions that are not the same yet have other sizes and move what follows |
+| `.text` | 32 bytes shorter | 18 functions have another size and move what follows, see below |
 | `.rdata` | 24 bytes shorter | three constants that nothing in the program uses are lacking, see below |
 | `.idata` | the same | the same in every byte: all five libraries are from Visual C++ 2.0 |
 | `.rsrc` | the same, but for the times in it | **taken from your own FURYEDIT.EXE** for the time of the link |
@@ -280,8 +290,22 @@ Some traces are of functions that we don't have, and have not made up:
 The first and the third, and `editLevel`'s string, are all that `.data` differs by.
 
 Beside the imports, only the constants say something of this kind. The strings of a left-out function are seen above; the order of the code
-says nothing, since the linker leaves no trace of what it takes out. The 64 bytes that `.text` is too short are the
-functions that are not the same yet, by files, each rounded up to 16.
+says nothing, since the linker leaves no trace of what it takes out.
+
+The bytes that are lacking
+--------------------------
+`.text`, 32 bytes. Each function is rounded up to 16 bytes. These have another room than in the program, and their sum is the 32:
+
+| | |
+|---|---|
+| Shorter | `textureGround` 48, `hitObstacle` 48; `resetEnemy`, `logicFlyingDumb`, `enemyGunShoots`, `logicTree`, `makeCityBlock`, `drawPlanetMap`, `placeObjects` 16 each |
+| Longer | `pickOnMap` 32, `drawGroundTile` 32; `spawnEnemies`, `drawMapSquare`, `drawSomeStars`, `subModel`, `fillBuffer`, `groundHeight`, `translateLightTable` 16 each |
+
+Twelve of the 18 have the right size at another number, or with fillers between the functions, or `textureGround` with another order of `game.h`.
+The other six are at the end, under those right at nothing tried.
+
+`.rdata`, 24 bytes: 5bf088 (the constant 360), 5bf090 (0 and 720 as floats) and 5bf100 (65536), 8 bytes each. No code in the program
+reads them. They are of the functions above that the linker left out, so we have nothing to correct.
 
 Constants
 ---------
@@ -292,9 +316,19 @@ weapon, editor and title, matrix and tunnel. In Fury3 four are: enemy and weapon
 
 What is open
 ------------
-Of the editor's own functions two come out right at no start number: `pickOnMap` (the program keeps another variable in the registers) and
-`textureGround` (two registers changed for each other in one loop). `removeUnusedTunnelTextures` is right at one of 256 numbers, 220.
-In `filemgr.c`, `fractal.c`, `clip.c` and `pod.c` every function is right: with fillers between some of them all are
-the same at once (`decomp/furyedit/between.txt`). So there the wording is settled, and only symbols are lacking between them. The search did not get
-through `editor.c`. Of the changed functions `AppInit`, `spawnEnemies`, `processPlayerShip`,
-`setWindowSize` and `hitObstacle` are open.
+Seventeen functions came out right at no number, in no place and with no order of `game.h` that was tried:
+
+- Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
+- `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`.
+- `pushTurnedMatrix`: the order in some sums of three terms. `drawKeyframes`: two pairs of registers changed for each other; its
+  calculation is the program's. Both are open in Fury3 too.
+- `randomTunnel`, changed in the editor: registers.
+- `pickOnMap`: the program keeps the left edge of the map in a register for the whole loop, ours another variable, and it needs four bytes less on the stack. This one
+  is probably worded otherwise.
+
+In `filemgr.c`, `fractal.c`, `clip.c`, `pod.c`, `weapon.c`, `powerup.c`, `pcx.c` and `menu.c` every function is right at once with fillers between some of them
+(`decomp/furyedit/between.txt`). So there only symbols are lacking between them.
+
+**Wordings found by trying.** These say what the program does, but how they are written (the order of declarations, a value kept in a variable or
+not) was chosen because it comes out the same: `groundHeight`, `drawTunnelObjects`, `drawGroundTile`, `loadTexture`, `textureGround`, `drawFloorSquare`,
+`drawPlanet`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, and the declarations of `randomTunnel`.

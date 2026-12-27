@@ -19,11 +19,22 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-691 of 794 functions are the same with all addresses, 154,126 bytes. That is with start numbers for each file (below), fillers;
-without them it is 561. With more fillers, between the functions (`between.txt`), it is 751, 189,574 bytes: see below. Some 784 are the same at one point of the three numbers or more, though not all of a file at the same one.
-Ten are the same at none that was tried: `processNav`, `drawKeyframes`, `drawPlanet`, `drawNavCode`, `logicStaticFiring`, `loadTexture`,
-`subModel`, `pushTurnedMatrix`, `finishMission`, `closeSoundBuffers`. `subModel` is with its locals in another order, the last two with
-other orders of `game.h` or more unused variables; `pushTurnedMatrix` differs in one sum's order; the first six are probably still written wrongly somewhere. The editor's counts are in
+691 of 794 functions are the same with all addresses, 154,441 bytes. That is with start numbers for each file (below), fillers;
+without them it is 561. With more fillers, between the functions (`between.txt`), it is 753, 191,994 bytes: see below. 785 are the same at
+one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawRadarBlip` only alone, with the file's other functions declared).
+The other nine:
+
+- `steerShip`, `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
+  before the others. For `steerShip` it is enough that `lowestThrottle` comes before `throttle`. The order in `game.h` is a guess of ours, and the compiler
+  decides some ties by it.
+- `worldToView` has one comparison the other way round (`cmp edx,eax; jle` for `cmp eax,edx; jge`). The same text is right in the editor.
+- `drawStars` is right in the editor, with the same text.
+- `pushTurnedMatrix` differs in the order of some sums of three terms.
+- `drawKeyframes` calculates what the program does; registers differ. The editor's code for the same formula looks different (`- 0.5 * u` where Fury3 has `+ -0.5 * u`), but the
+  compiler makes the one of the other by itself: three ways to write the last line gave the same code.
+- `processNav` keeps one more variable on the stack in the program, so it is probably still worded otherwise somewhere.
+
+The editor's counts are in
 FURYEDIT.md.
 
 The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
@@ -70,7 +81,7 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 751 functions right in one build.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 753 functions right in one build.
 How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
 
 | Changed | The same at once | Only with fillers | Never |
@@ -171,7 +182,7 @@ information; with `/map` or an object file in OMF it silently links without the 
 | | Ours | |
 |---|---|---|
 | The file | 644,608 bytes | 512 shorter, by `.text` |
-| `.text` | 80 bytes shorter | 16 functions have another room than in the program, 16 bytes more or less each, `hitObstacle` 96 less, and move what follows. Of the 16, three are right at none of the numbers tried (`drawKeyframes`, `pushTurnedMatrix`, `processNav`), the others have the right source but not here. The table of jumps has the same 792, in the same order |
+| `.text` | 80 bytes shorter | 11 functions have another room than in the program and move what follows: `hitObstacle` 64 less, `loadEnemy`, `placeObjects`, `groundHeight`, `processNav`, `fillCombo`, `AppCommand` 16 less, `logicFactory`, `drawCeilingSquare`, `drawLetterEdge` 16 more, `pushMatrixToward` 32 more. But for `processNav` all have the right size at another number. The table of jumps has the same 792, in the same order |
 | `.data` | the same | every one of the 40,736 bytes, addresses included |
 | `.bss` | the same | all 382 variables that the code names are at their place |
 | `.rdata` | the same size | 4 of 865 bytes differ, addresses in code that has moved, in two tables of `__try`. Each object file has its floating point numbers there, each once, in the order in which the source first has them (HELLBENDER.md), so all of these have the right size, value and order |
