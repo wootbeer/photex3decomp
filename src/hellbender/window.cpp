@@ -29,7 +29,7 @@ extern "C" {
 extern int brightRed, brightGreen, brightBlue, formShown, resolution, colorBits;
 extern CPicturePalette *formColors;
 extern unsigned char currentPalette[256][3], paletteMap[256], *rows[];
-extern unsigned redStepWide, greenStepWide, blueStepWide, redShiftWide, greenShiftWide, blueShiftWide;
+extern unsigned redStepWide, blueStepWide, greenStepWide, redShiftWide, blueShiftWide, greenShiftWide;
 extern DDSURFACEDESC frontDescription;
 extern char cdRomPath[];
 void feedWaveOut(void);
@@ -738,13 +738,12 @@ void showFilmLow(void)
     int y;
     unsigned char *from = (unsigned char *)filmBits;
     unsigned char *to = SCREEN;
-    int x, rest;
+    int x;
 
     oddFilmFrame = 1 - oddFilmFrame;
     for (y = 0; y < 240; y++) {
-        rest = y % 5;
-        memcpy(to, from, FILM_WIDTH);
-        if (rest == 0) {
+        if (y % 5 == 0) {
+            memcpy(to, from, FILM_WIDTH);
             from += pitch;
             for (x = 0; x < FILM_WIDTH; x++)
                 if (from[x])
@@ -753,6 +752,7 @@ void showFilmLow(void)
             to += FILM_WIDTH;
             y++;
         } else {
+            memcpy(to, from, FILM_WIDTH);
             to += FILM_WIDTH;
             from += pitch;
         }
@@ -763,11 +763,11 @@ void showFilmLow(void)
 void showFilmDirect(void)
 {
     unsigned char *from;
-    unsigned both, c, right;
-    int pitch = filmInfo.head.biWidth;
-    unsigned short color;
-    unsigned *to, *below, left;
     int i, y;
+    int pitch = filmInfo.head.biWidth;
+    unsigned both, c, left, right;
+    unsigned short color;
+    unsigned *to, *below;
 
     from = (unsigned char *)filmBits;
     lockBackBuffer();
@@ -797,8 +797,9 @@ void showFilmDirect(void)
             to = (unsigned *)rows[y];
             below = (unsigned *)rows[y + 1];
             for (i = 0; i < FILM_WIDTH; i++) {
-                c = filmColors[*from++];
-                both = c << 16 | c;
+                c = *from++;
+                color = filmColors[c];
+                both = color << 16 | color;
                 *to++ = both;
                 *below++ = both;
             }

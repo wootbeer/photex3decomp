@@ -103,7 +103,7 @@ void CTRIStatusBar::OnLButtonDown(UINT flags, CPoint point)
         picture.left += i * 20;
         picture.right = picture.left + 16;
         picture.bottom = picture.top + 16;
-        if (PtInRect(&picture, point))
+        if (picture.PtInRect(point))
             pressed(i);
     }
     CControlBar::OnLButtonDown(flags, point);

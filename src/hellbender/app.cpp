@@ -450,9 +450,11 @@ unsigned CTRIApp::freeMemory()
 
 void CTRIApp::waitSeconds(int seconds)
 {
-    unsigned start = timeGetTime();
+    DWORD limit, start;
 
-    while ((timeGetTime() - start) / 1000 < (unsigned)seconds)
+    start = timeGetTime();
+    limit = seconds;
+    while ((timeGetTime() - start) / 1000 < limit)
         ;
 }
 
@@ -868,19 +870,21 @@ void CTRIApp::showFrame()
             SetCursorPos(rect.left + 160, rect.top + 100);
     }
     if (smack && moviePlaying == 1) {
-        if (fullScreen == 1 && directDrawFlag) {
-            showFilmDirect();
-            return;
-        }
-        if (windowsVersion >= 0x400 && fullScreen && winGFlag) {
-            old = frameBuffer;
-            frameBuffer = (unsigned char *)filmBits;
-            if (screenHeight == 400)
-                showFilmTall();
-            else
-                showFilmLow();
-            frameBuffer = old;
-            return;
+        if (fullScreen == 1) {
+            if (directDrawFlag) {
+                showFilmDirect();
+                return;
+            }
+            if (windowsVersion >= 0x400 && fullScreen && winGFlag) {
+                old = frameBuffer;
+                frameBuffer = (unsigned char *)filmBits;
+                if (screenHeight == 400)
+                    showFilmTall();
+                else
+                    showFilmLow();
+                frameBuffer = old;
+                return;
+            }
         }
     }
     if (directDrawFlag)

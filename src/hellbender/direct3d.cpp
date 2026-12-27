@@ -195,12 +195,13 @@ int startDirectDraw(void)
         if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
             frontDescription.dwBackBufferCount = 1;
             if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
-                if (useDirect3D) {
-                    directDraw->RestoreDisplayMode();
-                    return 0;
-                }
-                frontDescription.ddsCaps.dwCaps &= ~DDSCAPS_VIDEOMEMORY;
-                if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
+                if (!useDirect3D) {
+                    frontDescription.ddsCaps.dwCaps &= ~DDSCAPS_VIDEOMEMORY;
+                    if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
+                        directDraw->RestoreDisplayMode();
+                        return 0;
+                    }
+                } else {
                     directDraw->RestoreDisplayMode();
                     return 0;
                 }
@@ -936,8 +937,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
     D3DTRIANGLE *t;
     char *p;
     float farthest;
-    int i, first, fogged, shaded, textured, light, n, c;
-    int u;
+    int first, i, shaded, textured, fogged, light, c, n, u;
 
     if (!direct3DActive)
         return 1;
@@ -950,10 +950,10 @@ int drawFace3D(VERTEX *v, int count, int flags)
     }
     if (alphaTextures) {
         if (maskOn != (flags & FACE_MASK) >> 1) {
+            newTriangles = 1;
             COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
             maskOn = !maskOn;
             STATE(p, RS_BLENDENABLE, maskOn);
-            newTriangles = 1;
         }
     } else if (flags & FACE_MASK) {
         DDCOLORKEY key;
@@ -966,9 +966,9 @@ int drawFace3D(VERTEX *v, int count, int flags)
     for (i = 0; i < count && !fogged; i++)
         fogged = v[i].fog > 0;
     if (fogged != fogOn) {
+        fogOn = !fogOn;
         COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
         STATE(p, RS_FOGENABLE, fogged);
-        fogOn = !fogOn;
         newTriangles = 1;
     }
     shaded = flags & FACE_SHADED;
@@ -1029,7 +1029,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
             to->color = COLOR(c, c, c, 255);
         } else {
             if (shaded)
-                n = (v[i].fog & 0xff0000) >> 16;
+                n = (v[i].texture[0] & 0xff0000) >> 16;
             else
                 n = penColor & 255;
             to->color = COLOR(currentPalette[n][0], currentPalette[n][1], currentPalette[n][2], 255);
@@ -1146,8 +1146,8 @@ void copyToBackBuffer(void)
 {
     DDSURFACEDESC description;
     int i;
-    DWORD mask;
-    int red, blue, green;
+    DWORD mask, shift;
+    int red, green, blue;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -1155,14 +1155,17 @@ void copyToBackBuffer(void)
         fatalError("Could not lock back buffer");
     if (!unlockSurface(backBuffer))
         fatalError("Could not unlock back buffer");
-    for (redShiftWide = 0, mask = description.ddpfPixelFormat.dwRBitMask; !(mask & 1); mask >>= 1)
-        redShiftWide++;
+    for (shift = 0, mask = description.ddpfPixelFormat.dwRBitMask; !(mask & 1); mask >>= 1)
+        shift++;
+    redShiftWide = shift;
     redStepWide = 255 / (description.ddpfPixelFormat.dwRBitMask >> redShiftWide);
-    for (greenShiftWide = 0, mask = description.ddpfPixelFormat.dwGBitMask; !(mask & 1); mask >>= 1)
-        greenShiftWide++;
+    for (shift = 0, mask = description.ddpfPixelFormat.dwGBitMask; !(mask & 1); mask >>= 1)
+        shift++;
+    greenShiftWide = shift;
     greenStepWide = 255 / (description.ddpfPixelFormat.dwGBitMask >> greenShiftWide);
-    for (blueShiftWide = 0, mask = description.ddpfPixelFormat.dwBBitMask; !(mask & 1); mask >>= 1)
-        blueShiftWide++;
+    for (shift = 0, mask = description.ddpfPixelFormat.dwBBitMask; !(mask & 1); mask >>= 1)
+        shift++;
+    blueShiftWide = shift;
     blueStepWide = 255 / (description.ddpfPixelFormat.dwBBitMask >> blueShiftWide);
     for (i = 0; i < 256; i++) {
         red = (unsigned)currentPalette[i][0] / redStepWide;

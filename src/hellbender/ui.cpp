@@ -192,7 +192,7 @@ int CPicturePalette::makeIdentity()
     PALETTEENTRY entries[256];
     int done = 0;
     HWND hwnd = GetActiveWindow();
-    int i, half, size;
+    int i, size;
     HPALETTE old;
     HDC dc = GetDC(hwnd);
 
@@ -209,10 +209,9 @@ int CPicturePalette::makeIdentity()
     RealizePalette(dc);
     SelectPalette(dc, old, FALSE);
     GetSystemPaletteEntries(dc, 0, size, entries);
-    half = reserved / 2;
-    for (i = 0; i < half; i++)
+    for (i = 0; i < reserved / 2; i++)
         entries[i].peFlags = 0;
-    for (; i < size - half; i++)
+    for (; i < size - reserved / 2; i++)
         entries[i].peFlags = PC_NOCOLLAPSE;
     for (; i < size; i++)
         entries[i].peFlags = 0;
@@ -364,7 +363,6 @@ CPicture::~CPicture()
 int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
 {
     unsigned char map[256], *at;
-    CBitmap *old;
     BITMAPFILEHEADER fileHead;
     int colorBytes, bytes;
     BITMAPINFO *info = 0;
@@ -373,11 +371,8 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
     unsigned i;
 
     file = openFile("UI", name, "rb");
-    if (!file) {
-        file = openFile("", name, "rb");
-        if (!file)
-            return 0;
-    }
+    if (!file && !(file = openFile("", name, "rb")))
+        return 0;
     fread(&fileHead, sizeof(fileHead), 1, file);
     fread(&head, sizeof(head), 1, file);
     if (head.biSize != sizeof(head))
@@ -415,18 +410,12 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
         goto bad;
     info->bmiHeader = head;
     fread(info->bmiColors, colorBytes, 1, file);
-    if (!make(info, DIB_RGB_COLORS)) {
-bad:
-        if (info)
-            free(info);
-        if (file)
-            fclose(file);
-        return 0;
-    }
+    if (!make(info, DIB_RGB_COLORS))
+        goto bad;
     fread(bits, bytes, 1, file);
     fclose(file);
     ::GetObject(bitmap.GetSafeHandle(), sizeof(section), &section);
-    if (palette && (how & 10))
+    if (palette && ((how & 2) || (how & 8)))
         palette->make(info);
     if (palette && (how & 8))
         palette->mixWithSystem();
@@ -438,7 +427,8 @@ bad:
             if (palette->colors) {
                 RGBQUAD table[256], had[256];
 
-                old = dc.SelectObject(&bitmap);
+                CBitmap *old = dc.SelectObject(&bitmap);
+
                 for (i = 0; i < palette->colors->palNumEntries; i++) {
                     table[i].rgbRed = palette->colors->palPalEntry[i].peRed;
                     table[i].rgbGreen = palette->colors->palPalEntry[i].peGreen;
@@ -458,7 +448,8 @@ bad:
             PALETTEENTRY entries[256];
             RGBQUAD had[256];
 
-            old = dc.SelectObject(&bitmap);
+            CBitmap *old = dc.SelectObject(&bitmap);
+
             palette->GetPaletteEntries(0, 256, entries);
             for (i = 0; i < 256; i++) {
                 table[i].rgbRed = entries[i].peRed;
@@ -478,6 +469,12 @@ bad:
     if (info)
         free(info);
     return 1;
+bad:
+        if (info)
+            free(info);
+        if (file)
+            fclose(file);
+        return 0;
 }
 
 /* Makes the memory for a picture */
@@ -787,12 +784,14 @@ void CUIDialog::drawBackground(CDC *dc)
 /* The picture takes the colors of the form behind it if there is one, else those of the game */
 void CUIDialog::loadPicture()
 {
+    int size;
+    struct { WORD version, count; PALETTEENTRY entries[256]; } system;
     CDC dc;
 
     dc.CreateCompatibleDC(0);
     if (formColors && dc.GetDeviceCaps(BITSPIXEL) > 8) {
         int count = formColors->colors->palNumEntries;
-        int size = sizeof(LOGPALETTE) + count * sizeof(PALETTEENTRY);
+        size = sizeof(LOGPALETTE) + count * sizeof(PALETTEENTRY);
         LOGPALETTE *made = (LOGPALETTE *)malloc(size);
 
         made->palVersion = 0x300;
@@ -803,13 +802,12 @@ void CUIDialog::loadPicture()
         if (strlen(pictureName))
             picture.load(pictureName, &colors, 4);
     } else {
-        struct { WORD version, count; PALETTEENTRY entries[257]; } system;
-
+        /* A LOGPALETTE has room for one color already, so this copies 4 bytes more than there are */
         system.version = 0x300;
         system.count = 256;
         GetPaletteEntries(palette, 0, 256, system.entries);
-        colors.colors = (LOGPALETTE *)malloc(sizeof system);
-        memcpy(colors.colors, &system, sizeof system);
+        colors.colors = (LOGPALETTE *)malloc(sizeof(LOGPALETTE) + 256 * sizeof(PALETTEENTRY));
+        memcpy(colors.colors, &system, sizeof(LOGPALETTE) + 256 * sizeof(PALETTEENTRY));
         colors.CreatePalette(colors.colors);
         if (strlen(pictureName))
             picture.load(pictureName, &colors, 4);
