@@ -37,6 +37,35 @@ with their variables declared in groups.
 The editor's counts are in
 FURYEDIT.md.
 
+Run beside the original
+-----------------------
+Ours, linked with the fillers of `between.txt`, was run beside the original under Wine 9.0 with a virtual screen, without a network. Both
+get to the menu, and from there into the demo's level by themselves. `decomp/tools/samerun.py` then runs both the same way and
+compares them at every picture (`flipFrame`): the 64,000 bytes of the picture, all enemies, and .data and .bss, which stand at the same
+addresses in both. It explains the ways to play. What was run, with the original and with ours:
+
+| Run | Pictures compared |
+|---|---|
+| the game's three demos and a flight in terran.lvl | 2,773 |
+| each of the 24 levels outside, 2,200 pictures flown by the same keys, before some 20 enemies and into up to 6 tunnels each | 54,340 |
+| 9 levels with briefing and stories and won; one lost; two with the menu's lines and dialogs | 14,919 |
+| three levels in which every kind of enemy gets 41 of the 43 ways to act in turn; two with the codes for cheating | 22,394 |
+
+**No difference** in any picture, any enemy, or how often the clock was asked. In .data and .bss there are three, and none is the
+game's: the number of the sound thread, which Windows gives; the C library's addresses of its own functions, which stand 32 bytes further in
+ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in the original, 45FAF8 in ours; what makes it so is not found).
+
+- By themselves two runs of the original differ after a moment: a picture moves everything by the time since the last one
+  (`timeGetTime`), and `rand` is called for each picture. The game never calls `srand`. With a clock that only counts, the original is the same as
+  itself in everything but the thread's number and Windows' handles.
+- That the test sees something was tried with one number in `steerShip`, C31 instead of C30: the turning speed differs 38 pictures
+  after the level's start, the picture 5 later.
+- With sound (into a device that plays nothing) the original differs from itself in the sound's variables, as they belong to another
+  thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
+- 564 of the 792 functions were called. Of those that no filler makes right in the same build, only `joystickCalibrate` and `randomTunnel`
+  were not, and nothing in the game calls these two. Not run: films, the network, joysticks, saved games, the dialogs of the keys, full screen, the
+  end of the last level.
+
 The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
 without start numbers, and none of those that 2.2 leaves different.
 
