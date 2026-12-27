@@ -1,7 +1,5 @@
 # Fillers, not evidence, by betweennumbers.py, which explains them; they belong to the numbers of numbers.txt
 model:computeModelSize 50
-cockpit:loadCockpit 10
-cockpit:copyCockpitDouble 13
 window:createWindowsPalette 3
 window:WinMain 29
 enemy:computeEnemySizes 73
@@ -37,8 +35,6 @@ navtarg:drawMapGround 69
 navtarg:drawRadarBlips 24
 navtarg:clearRadar 60
 keyframe:setFaceNormalUV 10
-texture:recolorTexture 133
-texture:scaleTextureCorners 1
 matrix:viewPoint 47
 tunnel:wallNormal 21
 tunnel:readTunnel 3
@@ -49,14 +45,6 @@ tunnel:hitObstacle 161
 tunnel:drawMouthSection 222
 tunnel:writeTunnelList 69
 tunnel:drawMouthBarrier 16
-ground:loadCityTextures 231
-ground:loadGround 25
-ground:drawGroundTile 232
-ground:placeObjects 79
-ground:placeObjectsAbove 110
-ground:groundHeight 115
-ground:drawFloorSquare 90
-ground:drawFloorAndObjects 12
 level:writeLevel 29
 font:initShadeRamps 198
 font:translateMixTable 59
@@ -75,3 +63,17 @@ menu:fillCombo 252
 menu:drawDialogBitmap 4
 menu:dialogCustomizeJoystick 156
 menu:getSavedFileName 3
+cockpit:loadCockpit 206
+cockpit:copyCockpitDouble 8
+cockpit:drawNavCode 24
+texture:recolorTexture 133
+texture:loadTexture 22
+texture:setTex 4
+ground:loadCityTextures 231
+ground:loadGround 25
+ground:drawGroundTile 232
+ground:placeObjects 79
+ground:placeObjectsAbove 110
+ground:groundHeight 115
+ground:drawFloorSquare 90
+ground:drawFloorAndObjects 12
