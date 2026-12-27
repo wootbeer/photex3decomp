@@ -24,7 +24,7 @@ extern struct {
     char films[5][40];
     int skyHeight;
     char courseFile[40], groundLightFile[40];
-    int unknown3C4, cdTrack;
+    int secondFogColor, cdTrack;
 } currentLevel;
 extern int answerGiven;
 extern int

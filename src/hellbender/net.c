@@ -9,12 +9,12 @@ typedef struct { int kind, number; VEC at; } POWERUPPACKET;
 typedef struct { int kind, player, by; } KILLPACKET;
 typedef struct { int kind, enemy, health, power; } ENEMYPACKET;
 typedef struct { int kind, number; } NUMBERPACKET;
-typedef struct { int kind, n; char name[20]; } RIDICULEPACKET;
+typedef struct { int kind, number; char name[20]; } RIDICULEPACKET;
 typedef struct { int kind; VEC at; int turn[3], target, power, topSpeed, owner, speed, weapon, turnRate; } MISSILEPACKET;
 typedef struct { int kind; VEC at; int owner, distance, power, lifeTime; } MINEPACKET;
 typedef struct { int kind, on; VEC at; } CLOAKPACKET;
 typedef struct { int kind, id, number; } PLAYERPACKET;
-typedef struct { int kind, n, box, x, y, z; } QUAKEPACKET;
+typedef struct { int kind, number, box, x, y, z; } QUAKEPACKET;
 
 typedef struct { int used; VEC at; int pitch, heading, distance, owner, power, lifeTime, time, awake; } MINE;
 typedef struct { int kind; double m[9]; } TEN;
@@ -269,61 +269,61 @@ int packetLength(int *packet)
     return 4;
 }
 
-void receiveMessage(MESSAGEPACKET *p)
+void receiveMessage(MESSAGEPACKET *packet)
 {
-    displayMessage(p->text, 5 << 16);
-    strcpy(lastMessage, p->text);
+    displayMessage(packet->text, 5 << 16);
+    strcpy(lastMessage, packet->text);
 }
 
 extern volatile int packetFrom;
 
 /* Where another player is */
-void receivePosition(POSITIONPACKET *p)
+void receivePosition(POSITIONPACKET *packet)
 {
     int n = packetFrom;
 
-    remotes[n].at[0] = p->at.x;
-    remotes[n].at[1] = p->at.y;
-    remotes[n].at[2] = p->at.z;
-    remotes[n].at[3] = p->pitch;
-    remotes[n].at[4] = p->bank;
-    remotes[n].at[5] = p->heading;
-    remotes[n].speed[0] = p->velocity.x;
-    remotes[n].speed[1] = p->velocity.y;
-    remotes[n].speed[2] = p->velocity.z;
-    remotes[n].speed[3] = p->turnSpeedPitch;
-    remotes[n].speed[4] = p->turnSpeedBank;
-    remotes[n].speed[5] = p->turnSpeedHeading;
-    remotes[n].shield = p->shield;
-    remotes[n].shieldTime = p->shieldTime;
+    remotes[n].at[0] = packet->at.x;
+    remotes[n].at[1] = packet->at.y;
+    remotes[n].at[2] = packet->at.z;
+    remotes[n].at[3] = packet->pitch;
+    remotes[n].at[4] = packet->bank;
+    remotes[n].at[5] = packet->heading;
+    remotes[n].speed[0] = packet->velocity.x;
+    remotes[n].speed[1] = packet->velocity.y;
+    remotes[n].speed[2] = packet->velocity.z;
+    remotes[n].speed[3] = packet->turnSpeedPitch;
+    remotes[n].speed[4] = packet->turnSpeedBank;
+    remotes[n].speed[5] = packet->turnSpeedHeading;
+    remotes[n].shield = packet->shield;
+    remotes[n].shieldTime = packet->shieldTime;
     remotes[n].known = 1;
 }
 
 /* Tells the others where this player is, eight times a second */
 void sendPosition(void)
 {
-    POSITIONPACKET p;
+    POSITIONPACKET packet;
 
     if (netGame) {
         positionClock += frameTime;
         if (positionClock >= 0x2000) {
             positionClock -= 0x2000;
-            p.kind = 1;
-            p.at.x = ship.at.x;
-            p.at.y = ship.at.y;
-            p.at.z = ship.at.z;
-            p.pitch = ship.pitch;
-            p.bank = ship.bank;
-            p.heading = ship.heading;
-            p.velocity.x = velocity.x;
-            p.velocity.y = velocity.y;
-            p.velocity.z = velocity.z;
-            p.turnSpeedPitch = turnSpeedPitch;
-            p.turnSpeedBank = turnSpeedBank;
-            p.turnSpeedHeading = turnSpeedHeading;
-            p.shield = shield;
-            p.shieldTime = shieldTime;
-            sendToAll(&p);
+            packet.kind = 1;
+            packet.at.x = ship.at.x;
+            packet.at.y = ship.at.y;
+            packet.at.z = ship.at.z;
+            packet.pitch = ship.pitch;
+            packet.bank = ship.bank;
+            packet.heading = ship.heading;
+            packet.velocity.x = velocity.x;
+            packet.velocity.y = velocity.y;
+            packet.velocity.z = velocity.z;
+            packet.turnSpeedPitch = turnSpeedPitch;
+            packet.turnSpeedBank = turnSpeedBank;
+            packet.turnSpeedHeading = turnSpeedHeading;
+            packet.shield = shield;
+            packet.shieldTime = shieldTime;
+            sendToAll(&packet);
             remotes[playerNumber].at[0] = ship.at.x;
             remotes[playerNumber].at[1] = ship.at.y;
             remotes[playerNumber].at[2] = ship.at.z;
@@ -336,17 +336,17 @@ void sendPosition(void)
 }
 
 /* Another player fires the guns: from where that player is now */
-void receiveShots(SHOTSPACKET *q)
+void receiveShots(SHOTSPACKET *packet)
 {
     int cosB, cosC, cosA, sinC, sinA, sinB;
     BODY body;
 
-    body.at.x = remotes[q->player].at[0];
-    body.at.y = remotes[q->player].at[1];
-    body.at.z = remotes[q->player].at[2];
-    body.pitch = remotes[q->player].at[3];
-    body.bank = remotes[q->player].at[4];
-    body.heading = remotes[q->player].at[5];
+    body.at.x = remotes[packet->player].at[0];
+    body.at.y = remotes[packet->player].at[1];
+    body.at.z = remotes[packet->player].at[2];
+    body.pitch = remotes[packet->player].at[3];
+    body.bank = remotes[packet->player].at[4];
+    body.heading = remotes[packet->player].at[5];
     sinA = sine(body.pitch);
     cosA = cosine(body.pitch);
     sinB = sine(body.bank);
@@ -362,30 +362,30 @@ void receiveShots(SHOTSPACKET *q)
     body.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
     body.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
     body.m[8] = fixMul(cosC, cosA);
-    if (q->weapon != 2)
-        netFireStraight(&body, q->power, q->speed, q->player, q->weapon, q->guns, q->wing);
+    if (packet->weapon != 2)
+        netFireStraight(&body, packet->power, packet->speed, packet->player, packet->weapon, packet->guns, packet->wing);
     else
-        netFireSpreads(&body, q->power, q->speed, q->player, q->weapon, q->guns, q->wing);
+        netFireSpreads(&body, packet->power, packet->speed, packet->player, packet->weapon, packet->guns, packet->wing);
 }
 
 /* Another player fires a missile */
-void receiveMissile(MISSILEPACKET *q)
+void receiveMissile(MISSILEPACKET *packet)
 {
     int cosB, cosC, cosA, sinC, sinA, sinB;
     BODY body;
 
-    body.at.x = q->at.x;
-    body.at.y = q->at.y;
-    body.at.z = q->at.z;
-    body.pitch = q->turn[0];
-    body.bank = q->turn[1];
-    body.heading = q->turn[2];
-    sinA = sine(q->turn[0]);
-    cosA = cosine(q->turn[0]);
-    sinB = sine(q->turn[1]);
-    cosB = cosine(q->turn[1]);
-    sinC = sine(q->turn[2]);
-    cosC = cosine(q->turn[2]);
+    body.at.x = packet->at.x;
+    body.at.y = packet->at.y;
+    body.at.z = packet->at.z;
+    body.pitch = packet->turn[0];
+    body.bank = packet->turn[1];
+    body.heading = packet->turn[2];
+    sinA = sine(packet->turn[0]);
+    cosA = cosine(packet->turn[0]);
+    sinB = sine(packet->turn[1]);
+    cosB = cosine(packet->turn[1]);
+    sinC = sine(packet->turn[2]);
+    cosC = cosine(packet->turn[2]);
     body.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
     body.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
     body.m[2] = fixMul(sinC, cosA);
@@ -395,52 +395,52 @@ void receiveMissile(MISSILEPACKET *q)
     body.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
     body.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
     body.m[8] = fixMul(cosC, cosA);
-    newMissile(&body, q->target, q->power, q->topSpeed, q->owner, q->speed, q->weapon, q->turnRate);
+    newMissile(&body, packet->target, packet->power, packet->topSpeed, packet->owner, packet->speed, packet->weapon, packet->turnRate);
 }
 
-void receiveMine(MINEPACKET *p)
+void receiveMine(MINEPACKET *packet)
 {
-    addMine(p->at.x, p->at.y, p->at.z, p->owner, p->distance, p->power, p->lifeTime);
+    addMine(packet->at.x, packet->at.y, packet->at.z, packet->owner, packet->distance, packet->power, packet->lifeTime);
 }
 
 void sendMine(MINE *m)
 {
-    MINEPACKET p;
+    MINEPACKET packet;
 
-    p.kind = 17;
-    p.at.x = m->at.x;
-    p.at.y = m->at.y;
-    p.at.z = m->at.z;
-    p.owner = m->owner;
-    p.distance = m->distance;
-    p.power = m->power;
-    p.lifeTime = m->lifeTime;
-    sendToAll(&p);
+    packet.kind = 17;
+    packet.at.x = m->at.x;
+    packet.at.y = m->at.y;
+    packet.at.z = m->at.z;
+    packet.owner = m->owner;
+    packet.distance = m->distance;
+    packet.power = m->power;
+    packet.lifeTime = m->lifeTime;
+    sendToAll(&packet);
 }
 
-void receiveMineGone(NUMBERPACKET *p)
+void receiveMineGone(NUMBERPACKET *packet)
 {
-    if (p->number >= 0 && p->number < 100)
-        mines[p->number].used = 0;
+    if (packet->number >= 0 && packet->number < 100)
+        mines[packet->number].used = 0;
     else
         error("Bad mine exploded packet");
 }
 
 void sendMineGone(int number)
 {
-    NUMBERPACKET p;
+    NUMBERPACKET packet;
 
-    p.kind = 18;
-    p.number = number;
-    sendToAll(&p);
+    packet.kind = 18;
+    packet.number = number;
+    sendToAll(&packet);
 }
 
-void receiveMissileGone(NUMBERPACKET *p)
+void receiveMissileGone(NUMBERPACKET *packet)
 {
-    if (p->number >= 0 && p->number < 16) {
-        missiles[p->number].speed = 0;
-        missiles[p->number].lifeTime = 0;
-        missiles[p->number].target = -1;
+    if (packet->number >= 0 && packet->number < 16) {
+        missiles[packet->number].speed = 0;
+        missiles[packet->number].lifeTime = 0;
+        missiles[packet->number].target = -1;
         warnMissileLock();
     } else
         error("Bad missile exploded packet");
@@ -448,50 +448,50 @@ void receiveMissileGone(NUMBERPACKET *p)
 
 void sendMissileGone(int number)
 {
-    NUMBERPACKET p;
+    NUMBERPACKET packet;
 
-    p.kind = 19;
-    p.number = number;
-    sendToAll(&p);
+    packet.kind = 19;
+    packet.number = number;
+    sendToAll(&packet);
 }
 
-void receiveCloak(CLOAKPACKET *p)
+void receiveCloak(CLOAKPACKET *packet)
 {
-    if (p->on)
-        playSFXPan(weaponTypes[29].sound, 4, &p->at);
+    if (packet->on)
+        playSFXPan(weaponTypes[29].sound, 4, &packet->at);
     else
-        playSFXPan("uncloak2.wav", 4, &p->at);
+        playSFXPan("uncloak2.wav", 4, &packet->at);
 }
 
 void sendCloak(int on, VEC *at)
 {
-    CLOAKPACKET p;
+    CLOAKPACKET packet;
 
-    p.kind = 20;
-    p.on = on;
-    p.at = *at;
-    sendToAll(&p);
+    packet.kind = 20;
+    packet.on = on;
+    packet.at = *at;
+    sendToAll(&packet);
 }
 
-void receiveQuake(QUAKEPACKET *p)
+void receiveQuake(QUAKEPACKET *packet)
 {
-    if (!p->box)
-        startGroundQuake(p->n);
+    if (!packet->box)
+        startGroundQuake(packet->number);
     else
-        startBoxQuake(p->n, p->x, p->y, p->z);
+        startBoxQuake(packet->number, packet->x, packet->y, packet->z);
 }
 
 void sendQuake(int number, int box, int x, int y, int z)
 {
-    QUAKEPACKET p;
+    QUAKEPACKET packet;
 
-    p.kind = 23;
-    p.n = number;
-    p.box = box;
-    p.x = x;
-    p.y = y;
-    p.z = z;
-    sendToAll(&p);
+    packet.kind = 23;
+    packet.number = number;
+    packet.box = box;
+    packet.x = x;
+    packet.y = y;
+    packet.z = z;
+    sendToAll(&packet);
 }
 
 /* Terminal Velocity moves the others here between two packets. Here it is empty, but the program
@@ -504,42 +504,42 @@ int n;
 /* The one who shot this player hears of it */
 void sendKilledBy(int player)
 {
-    KILLPACKET p;
+    KILLPACKET packet;
     char s[80];
 
-    p.kind = 9;
-    p.player = player;
-    p.by = playerNumber;
-    sendPacket(&p, packetLength(&p), player);
+    packet.kind = 9;
+    packet.player = player;
+    packet.by = playerNumber;
+    sendPacket(&packet, packetLength(&packet), player);
     sprintf(s, "Killed by %s", players[player].name);
     displayMessage(s, 131072);
     ownDeaths++;
     players[playerNumber].deaths++;
 }
 
-void receiveHit(HITPACKET *p)
+void receiveHit(HITPACKET *packet)
 {
     int before = shield;
     char s[80];
 
-    hitShip(p->power);
+    hitShip(packet->power);
     if (before > 0 && shield <= 0) {
-        if (playerNumber == p->from) {
+        if (playerNumber == packet->from) {
             sprintf(s, "You killed yourself");
             displayMessage(s, 131072);
             ownDeaths++;
             players[playerNumber].deaths++;
         } else
-            sendKilledBy(p->from);
+            sendKilledBy(packet->from);
     }
 }
 
-void receivePowerUpTaken(POWERUPPACKET *p)
+void receivePowerUpTaken(POWERUPPACKET *packet)
 {
     int i, found = -1;
 
     for (i = 0; i < powerUpCount; i++)
-        if (powerUps[i].at.x == p->at.x && powerUps[i].at.y == p->at.y && powerUps[i].at.z == p->at.z) {
+        if (powerUps[i].at.x == packet->at.x && powerUps[i].at.y == packet->at.y && powerUps[i].at.z == packet->at.z) {
             found = i;
             break;
         }
@@ -552,41 +552,41 @@ void receivePowerUpTaken(POWERUPPACKET *p)
 /* Gives every player a number */
 void sendPlayerNumbers(void)
 {
-    PLAYERPACKET p;
+    PLAYERPACKET packet;
     int i;
 
     for (i = 0; i < playerCount; i++) {
         playerIds[i].number = i;
-        p.kind = 15;
-        p.number = i;
-        p.id = playerIds[i].id;
-        sendToAll(&p);
+        packet.kind = 15;
+        packet.number = i;
+        packet.id = playerIds[i].id;
+        sendToAll(&packet);
     }
 }
 
 /* A player's number has changed: the two change places in the list */
-void receivePlayerNumber(PLAYERPACKET *p)
+void receivePlayerNumber(PLAYERPACKET *packet)
 {
     PLAYER t, *a, *b;
     int id;
     int i;
 
-    id = p->id;
+    id = packet->id;
     if (id == ownId) {
-        if (playerNumber != p->number) {
+        if (playerNumber != packet->number) {
             a = &players[playerNumber];
-            b = &players[p->number];
+            b = &players[packet->number];
             t = *a;
             *a = *b;
             *b = t;
-            playerNumber = p->number;
+            playerNumber = packet->number;
         }
     } else {
-        a = &players[p->number];
+        a = &players[packet->number];
         b = 0;
-        if (a->number != p->id) {
+        if (a->number != packet->id) {
             for (i = 0; i < playerCount; i++)
-                if (players[i].number == p->id) {
+                if (players[i].number == packet->id) {
                     b = &players[i];
                     break;
                 }
@@ -649,11 +649,11 @@ void trackPlayer(void)
     displayMessage(s, 131072);
 }
 
-void receiveExplosion(NUMBERPACKET *q)
+void receiveExplosion(NUMBERPACKET *packet)
 {
     BODY body;
 
-    int n = q->number;
+    int n = packet->number;
 
     body.at.x = remotes[n].at[0];
     body.at.y = remotes[n].at[1];
@@ -661,29 +661,29 @@ void receiveExplosion(NUMBERPACKET *q)
     bigExplosion(&body, remotes[n].box.size);
 }
 
-void receiveKill(KILLPACKET *p)
+void receiveKill(KILLPACKET *packet)
 {
     char s[80];
 
     ownKills++;
     players[playerNumber].kills++;
-    sprintf(s, "Killed %s", players[p->by].name);
+    sprintf(s, "Killed %s", players[packet->by].name);
     displayMessage(s, 131072);
 }
 
-void receiveEnemyHealth(ENEMYPACKET *p)
+void receiveEnemyHealth(ENEMYPACKET *packet)
 {
-    ENEMY *e = &enemies[p->enemy];
+    ENEMY *e = &enemies[packet->enemy];
     ENEMYTYPE *t = &enemyTypes[e->type];
     VEC at;
 
-    e->health = p->health - p->power;
+    e->health = packet->health - packet->power;
     if (e->health <= 0)
         blowUpEnemy(e, t);
     else {
-        at.x = enemies[p->enemy].at.x;
-        at.y = enemies[p->enemy].at.y;
-        at.z = enemies[p->enemy].at.z;
+        at.x = enemies[packet->enemy].at.x;
+        at.y = enemies[packet->enemy].at.y;
+        at.z = enemies[packet->enemy].at.z;
         explodeSmall(&at, 65536);
         throwEnemyPart(&at, e, t);
     }
@@ -691,11 +691,11 @@ void receiveEnemyHealth(ENEMYPACKET *p)
 
 void sendAnswer(NUMBERPACKET *from)
 {
-    NUMBERPACKET p;
+    NUMBERPACKET packet;
 
-    p.kind = 12;
-    p.number = playerNumber;
-    sendToAll(&p);
+    packet.kind = 12;
+    packet.number = playerNumber;
+    sendToAll(&packet);
 }
 
 void endOfSendAnswer(void *packet)
@@ -780,18 +780,18 @@ void updateBases(void)
 {
 }
 
-void receiveRidicule(RIDICULEPACKET *p)
+void receiveRidicule(RIDICULEPACKET *packet)
 {
     char s[40];
     VEC at;
 
-    sprintf(s, "taunt%d.wav", p->n);
+    sprintf(s, "taunt%d.wav", packet->number);
     at.x = ship.at.x;
     at.y = ship.at.y;
     at.z = ship.at.z;
     playSFXPan(s, 2, &at);
     playSFXPan(s, 4, &at);
-    sprintf(s, "Remote Ridicule from %s", p->name);
+    sprintf(s, "Remote Ridicule from %s", packet->name);
     displayMessage(s, 0x50000);
 }
 
@@ -805,12 +805,12 @@ void sendRidicule(int number)
 
     if (!keys[42] && !keys[54]) {
         ridicule.kind = 14;
-        ridicule.n = number;
+        ridicule.number = number;
         strcpy(ridicule.name, callsign);
         sendToAll(&ridicule);
         sprintf(s, "Sent Remote Ridicule #%d", number, players[trackedPlayer].name);
         displayMessage(s, 65536);
-        sprintf(s, "taunt%d.wav", ridicule.n);
+        sprintf(s, "taunt%d.wav", ridicule.number);
         at.x = ship.at.x;
         at.y = ship.at.y;
         at.z = ship.at.z;
@@ -1224,37 +1224,37 @@ void addPlayers(void)
 
 void sendShots(int player, int weapon, int power, int guns, int wing, int speed)
 {
-    SHOTSPACKET p;
+    SHOTSPACKET packet;
 
-    p.kind = 2;
-    p.weapon = weapon;
-    p.power = power;
-    p.speed = speed;
-    p.player = player;
-    p.guns = guns;
-    p.wing = wing;
-    sendToAll(&p);
+    packet.kind = 2;
+    packet.weapon = weapon;
+    packet.power = power;
+    packet.speed = speed;
+    packet.player = player;
+    packet.guns = guns;
+    packet.wing = wing;
+    sendToAll(&packet);
 }
 
 void sendMissile(TRAIL *m)
 {
-    MISSILEPACKET p;
+    MISSILEPACKET packet;
 
-    p.kind = 15;
-    p.at.x = m->at.x;
-    p.at.y = m->at.y;
-    p.at.z = m->at.z;
-    p.turn[0] = m->turn[0];
-    p.turn[1] = m->turn[1];
-    p.turn[2] = m->turn[2];
-    p.target = m->target;
-    p.power = m->power;
-    p.topSpeed = m->topSpeed;
-    p.owner = m->owner;
-    p.speed = m->speed;
-    p.weapon = m->weapon;
-    p.turnRate = m->turnRate;
-    sendToAll(&p);
+    packet.kind = 15;
+    packet.at.x = m->at.x;
+    packet.at.y = m->at.y;
+    packet.at.z = m->at.z;
+    packet.turn[0] = m->turn[0];
+    packet.turn[1] = m->turn[1];
+    packet.turn[2] = m->turn[2];
+    packet.target = m->target;
+    packet.power = m->power;
+    packet.topSpeed = m->topSpeed;
+    packet.owner = m->owner;
+    packet.speed = m->speed;
+    packet.weapon = m->weapon;
+    packet.turnRate = m->turnRate;
+    sendToAll(&packet);
 }
 
 void explodeAt(VEC *at, int owner)
@@ -1270,13 +1270,13 @@ void explodeAt(VEC *at, int owner)
 /* This player hits another one */
 void hitPlayer(int player, int power)
 {
-    HITPACKET p;
+    HITPACKET packet;
     BODY body;
 
-    p.kind = 6;
-    p.power = power;
-    p.from = playerNumber;
-    sendPacket(&p, packetLength(&p), player);
+    packet.kind = 6;
+    packet.power = power;
+    packet.from = playerNumber;
+    sendPacket(&packet, packetLength(&packet), player);
     body.at.x = remotes[player].at[0];
     body.at.y = remotes[player].at[1];
     body.at.z = remotes[player].at[2];
@@ -1323,14 +1323,14 @@ void damagePlayers(VEC *at, int size, int not, int power)
 
 void sendPowerUpTaken(int number)
 {
-    POWERUPPACKET p;
+    POWERUPPACKET packet;
 
-    p.kind = 7;
-    p.number = number;
-    p.at.x = powerUps[number].at.x;
-    p.at.y = powerUps[number].at.y;
-    p.at.z = powerUps[number].at.z;
-    sendToAll(&p);
+    packet.kind = 7;
+    packet.number = number;
+    packet.at.x = powerUps[number].at.x;
+    packet.at.y = powerUps[number].at.y;
+    packet.at.z = powerUps[number].at.z;
+    sendToAll(&packet);
 }
 
 /* At first each player begins at the goal with its number, after that at any */
@@ -1355,22 +1355,22 @@ void placeNetPlayer(void)
 
 void sendExplosion(void)
 {
-    NUMBERPACKET p;
+    NUMBERPACKET packet;
 
-    p.kind = 8;
-    p.number = playerNumber;
-    sendToAll(&p);
+    packet.kind = 8;
+    packet.number = playerNumber;
+    sendToAll(&packet);
 }
 
 void sendEnemyHealth(int number, int health, int power)
 {
-    ENEMYPACKET p;
+    ENEMYPACKET packet;
 
-    p.kind = 10;
-    p.enemy = number;
-    p.power = power;
-    p.health = health;
-    sendToAll(&p);
+    packet.kind = 10;
+    packet.enemy = number;
+    packet.power = power;
+    packet.health = health;
+    sendToAll(&packet);
 }
 
 void measureFrameTime(void)

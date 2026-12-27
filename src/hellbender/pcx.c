@@ -4,7 +4,7 @@ typedef struct {
     char maker, version, encoding, bits;
     short left, top, right, bottom, dpiX, dpiY;
     unsigned char colors[48];
-    char unknown, planes;
+    char reserved, planes;
     short lineSize, paletteKind, width, height;
     char filler[54];
 } PCX;

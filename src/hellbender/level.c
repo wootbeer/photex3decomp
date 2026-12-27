@@ -59,12 +59,12 @@ void readLevel(char *name, LEVEL *level)
         fscanf(f, "%d\n", &level->skyHeight);
         fscanf(f, "%s\n", level->courseFile);
         fscanf(f, "%s\n", level->groundLightFile);
-        fscanf(f, "%d\n", &level->unknown3C4);
+        fscanf(f, "%d\n", &level->secondFogColor);
     } else {
         level->skyHeight = 255;
         level->courseFile[0] = 0;
         level->groundLightFile[0] = 0;
-        level->unknown3C4 = level->fogColor;
+        level->secondFogColor = level->fogColor;
     }
     c = getc(f);
     ungetc(c, f);
@@ -252,7 +252,7 @@ void writeLevel(char *name, LEVEL *level)
     fprintf(f, "%d\n", level->skyHeight);
     fprintf(f, "%s\n", level->courseFile);
     fprintf(f, "%s\n", level->groundLightFile);
-    fprintf(f, "%d\n", level->unknown3C4);
+    fprintf(f, "%d\n", level->secondFogColor);
     fprintf(f, "@Redbook Audio Track\n");
     fprintf(f, "%d\n", level->cdTrack);
     fprintf(f, "=New Cinematic Info\n");

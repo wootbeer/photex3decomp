@@ -89,13 +89,13 @@ void loadNav(char *name)
             ungetc(n, f);
             if (n == '!') {
                 fgets(s, 256, f);
-                fscanf(f, "%d\n", &goals[i].goal.count2);
-                for (n = 0; n < goals[i].goal.count2; n++)
-                    fscanf(f, "%d\n", &goals[i].goal.list2[n]);
+                fscanf(f, "%d\n", &goals[i].goal.guardCount);
+                for (n = 0; n < goals[i].goal.guardCount; n++)
+                    fscanf(f, "%d\n", &goals[i].goal.guards[n]);
             } else {
-                goals[i].goal.count2 = 0;
-                for (n = 0; n < goals[i].goal.count2; n++)
-                    goals[i].goal.list2[n] = 0;
+                goals[i].goal.guardCount = 0;
+                for (n = 0; n < goals[i].goal.guardCount; n++)
+                    goals[i].goal.guards[n] = 0;
             }
             goals[i].at.x = enemies[n].at.x;
             goals[i].at.y = enemies[n].at.y;
@@ -255,9 +255,9 @@ void saveNav(char *name)
             fprintf(f, "%s\n", (char *)goals[i].goal.list);
             fprintf(f, ";place4\n");
             fprintf(f, "!NewH\n");
-            fprintf(f, "%d\n", goals[i].goal.count2);
-            for (j = 0; j < goals[i].goal.count2; j++)
-                fprintf(f, "%d\n", goals[i].goal.list2[j]);
+            fprintf(f, "%d\n", goals[i].goal.guardCount);
+            for (j = 0; j < goals[i].goal.guardCount; j++)
+                fprintf(f, "%d\n", goals[i].goal.guards[j]);
             break;
         case 6:
             fprintf(f, "%d,%d,%d\n", goals[i].goal.count, goals[i].goal.list[0], goals[i].goal.list[1]);
@@ -550,12 +550,12 @@ void processNav(void)
     case 5:
         n = 0;
         goal = &goals[currentGoal].goal;
-        for (i = 0; i < goal->count2; i++)
-            if (enemies[goal->list2[i]].health > 0) {
+        for (i = 0; i < goal->guardCount; i++)
+            if (enemies[goal->guards[i]].health > 0) {
                 n++;
-                boss = goal->list2[i];
+                boss = goal->guards[i];
             }
-        if (goal->count2 == 0 || n == 0)
+        if (goal->guardCount == 0 || n == 0)
             boss = goal->count;
         else
             enemies[goal->count].health = enemies[goal->count].startHealth;
@@ -830,7 +830,7 @@ void markGoal(void)
 /* The way to a jump point */
 void createJumpPointModel(void)
 {
-    struct { VEC at, turn; int unknown[10]; } o;
+    struct { VEC at, turn; int model, m[9]; } o;
 
     if (goals[currentGoal].kind == 3) {
         o.at.x = goals[currentGoal].at.x;

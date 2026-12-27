@@ -804,9 +804,9 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     lights[2] = groundCornerLight(x - cameraX + 1, z - cameraZ + 1);
     lights[3] = groundCornerLight(x - cameraX, z - cameraZ + 1);
     {
-        int unknown;            /* a guess: something is handed over that nobody sets or reads */
+        int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, groundSquares[z][x].texture, 0, lights, &unknown);
+        drawSquare(x, z, a, b, c, d, groundSquares[z][x].texture, 0, lights, &unused);
     }
 }
 
@@ -1480,9 +1480,9 @@ void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
     lights[2] = floorCornerLight(x - cameraX + 1, z - cameraZ + 1);
     lights[3] = floorCornerLight(x - cameraX, z - cameraZ + 1);
     {
-        int unknown;            /* a guess: something is handed over that nobody sets or reads */
+        int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].floorTexture, 0, lights, &unknown);
+        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].floorTexture, 0, lights, &unused);
     }
 }
 
@@ -1549,9 +1549,9 @@ void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
     lights[2] = ceilingCornerLight(x - cameraX + 1, z - cameraZ + 1);
     lights[3] = ceilingCornerLight(x - cameraX, z - cameraZ + 1);
     {
-        int unknown;            /* a guess: something is handed over that nobody sets or reads */
+        int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].ceilingTexture, 1, lights, &unknown);
+        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].ceilingTexture, 1, lights, &unused);
     }
 }
 

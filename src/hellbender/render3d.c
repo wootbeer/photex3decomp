@@ -6,7 +6,7 @@ extern int faceLight;
 extern void (*lineFunction)();
 
 /* A face that waits to be drawn, the far ones first: the texture and the colour command before it, how far it is */
-typedef struct { int *face, *texture, *color; int depth, first, a, b, c; } WAITING;
+typedef struct { int *face, *texture, *color; int depth, first, viewA, viewB, viewC; } WAITING;
 
 int waitingCount;
 WAITING *waitingFaces[500];
@@ -509,9 +509,9 @@ void setFaceDepth(int *command)
             z = vertices[command[6 + i * 3] + firstVertex].z;
     waitingList[waitingCount].depth = z;
     waitingList[waitingCount].first = firstVertex;
-    waitingList[waitingCount].a = viewA;
-    waitingList[waitingCount].b = viewB;
-    waitingList[waitingCount].c = viewC;
+    waitingList[waitingCount].viewA = viewA;
+    waitingList[waitingCount].viewB = viewB;
+    waitingList[waitingCount].viewC = viewC;
 }
 
 int compareDepths(WAITING **a, WAITING **b)
@@ -580,9 +580,9 @@ void drawWaitingFaces(int *command)
                 last = waitingFaces[i]->texture;
             }
             firstVertex = waitingFaces[i]->first;
-            viewA = waitingFaces[i]->a;
-            viewB = waitingFaces[i]->b;
-            viewC = waitingFaces[i]->c;
+            viewA = waitingFaces[i]->viewA;
+            viewB = waitingFaces[i]->viewB;
+            viewC = waitingFaces[i]->viewC;
             drawWaitingFace(waitingFaces[i]->face);
         }
     } else

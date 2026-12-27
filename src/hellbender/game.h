@@ -100,14 +100,15 @@ typedef struct {
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40];
     int skyHeight;
     char courseFile[40], groundLightFile[40];
-    int unknown3C4;                         /* the fog's colour if the file does not have it */
+    int secondFogColor;                     /* a guess: nothing reads it; the fog's color if the file does not have it */
     int cdTrack;
     char startScene[40], deathScene[40];
     int weather, cloudSpeedX, cloudSpeedZ, lightningLast, lightningLeast;       /* the last two: how long until the next one, by chance */
 } LEVEL;
 
-/* The list of a kind 0 begins where the name of the goal's music is */
-typedef struct { int count, list[4], count2, list2[11]; } GOAL;
+/* The list of a kind 0 begins where the name of the goal's music is. The guards protect a boss: while one
+   of them lives, the boss gets its health back */
+typedef struct { int count, list[4], guardCount, guards[11]; } GOAL;
 typedef struct {
     VEC at;
     int kind;
@@ -271,7 +272,7 @@ extern SECTION tunnelSections[];
 /* collide */
 /* What a line hits first: which way it looks, where, how far along the line in 65536ths; layer: 0 the ground, 1 a box on
    it, 2 the floor of a cavern, 3 its ceiling, 4 a box in it or its edge, 64 an enemy */
-typedef struct { int hit; VEC normal, at; int distance, layer, side, half, x, z, unknown; } HIT;
+typedef struct { int hit; VEC normal, at; int distance, layer, side, half, x, z, unused; } HIT;
 
 /* clip */
 extern int clippedCornerCount;

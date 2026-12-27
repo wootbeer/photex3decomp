@@ -88,7 +88,7 @@ are parts of the C++ functions before them, cut off by the compiler's cleaning u
 
 Written is not proven. What is a guess:
 
-- Three dead variables, all called `unknown` and handed to `drawSquare` (ground.c), are there only because the compiler then does what
+- Three dead variables, all called `unused` and handed to `drawSquare` (ground.c), are there only because the compiler then does what
   the program shows. The same holds for the call of `emptySoundWave` in game.c: with any one statement more in `drawFrameOfLevel`
   the program's `playLevel` calls that function rather than having it in place; which statement it was is not known. Each has a comment.
 - `unusedGround1` to `3` (ground.c) and `unusedNet` (net.c) stand for rooms among the variables without a value that nothing refers to.

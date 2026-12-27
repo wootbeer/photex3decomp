@@ -1040,7 +1040,7 @@ void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
 /* Its gun shoots */
 void fireSecondaryWeapon(ENEMY *e, ENEMYTYPE *t)
 {
-    struct { VEC at, turn; int unknown18, m[9]; } p;
+    struct { VEC at, turn; int model, m[9]; } p;
     int sinA, cosA, sinB, cosB, sinC, cosC;
 
     e->shotClock += frameTime;

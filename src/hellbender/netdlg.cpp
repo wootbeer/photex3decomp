@@ -562,7 +562,7 @@ void CShipDialog::OnTimer(UINT id)
                 wsprintf(line, "  %s", shipNames[players[i].counts[NET_SHIP]]);
                 list.AddString(line);
             } else if (players[i].number >= 0) {
-                if (players[i].unknown5)
+                if (players[i].gone)
                     wsprintf(line, "  Out of game", shipNames[players[i].counts[NET_SHIP]]);
                 else
                     wsprintf(line, "  %s", shipNames[players[i].counts[NET_SHIP]]);

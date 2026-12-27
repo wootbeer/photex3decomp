@@ -12,7 +12,7 @@ typedef struct {
     char name[20], callsign[20];
     int number;
     int counts[8]; /* the points of the results are 2 * counts[2] - counts[3] */
-    int unknown2[5], unknown3, unknown4, unknown5;
+    int unknown2[5], unknown3, unknown4, gone;
 } NETPLAYER;
 typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
 

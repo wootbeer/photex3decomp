@@ -1,8 +1,8 @@
 /* Bursts of sparks: from the ship's engines, from hits and from things that blow up */
 #include "game.h"
 
-/* An enemy or a thing that flies: only what is used here */
-typedef struct { int unknown[2], speed, unknown2[3]; VEC at; int pitch, bank, heading; } FLYER;
+/* A missile: what TRAIL in game.h begins with */
+typedef struct { int power, lifeTime, speed, owner, target, weapon; VEC at; int pitch, bank, heading; } FLYER;
 
 BURST bursts[BURSTS];
 int nextBurst = 0;

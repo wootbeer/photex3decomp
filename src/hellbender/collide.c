@@ -529,7 +529,7 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
             hit->z = z;
             hit->hit = 1;
             hit->layer = 4;
-            hit->unknown = 0;
+            hit->unused = 0;
         }
         break;
     }
@@ -662,7 +662,7 @@ int lineHitsBox(VEC *from, VEC *to, VEC *low, VEC *high, HIT *hit)
     hit->distance = part[n];
     hit->at = p;
     hit->hit = 1;
-    hit->unknown = 0;
+    hit->unused = 0;
     return 1;
 }
 

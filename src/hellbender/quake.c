@@ -14,8 +14,8 @@ typedef struct {
     int id;
     int x1, z1, x2, z2;
     int level;                          /* 1: the ground, 2: the floor of the cavern, 3: its ceiling */
-    int what, whatX;                    /* the weapon, the goal, the quake or the square that starts it */
-    unsigned char whatLevel;
+    int triggerValue, triggerX;          /* the weapon, the goal, the quake or the square that starts it */
+    unsigned char triggerLevel;
     int delay;
     unsigned char down;                 /* sinks first */
     int riseTime, highTime, sinkTime, lowTime;
@@ -33,8 +33,8 @@ typedef struct {
     int id;
     int x, z;
     unsigned char level;                /* 1: the ground, 2: a cavern */
-    int what, whatX;
-    unsigned char whatLevel;
+    int triggerValue, triggerX;
+    unsigned char triggerLevel;
     int delay;
     unsigned char down;
     int riseTime, highTime, sinkTime, lowTime;
@@ -124,7 +124,7 @@ void loadEarthQuake(char *file)
             fscanf(f, "%d\n", &q->used);
             fscanf(f, "%d,%d\n", &q->high, &q->low);
             fscanf(f, "%d,%d,%d,%d,%d\n", &q->x1, &q->z1, &q->x2, &q->z2, &q->level);
-            fscanf(f, "%d,%d,%d,%d\n", &q->what, &q->whatX, &q->whatLevel, &q->delay);
+            fscanf(f, "%d,%d,%d,%d\n", &q->triggerValue, &q->triggerX, &q->triggerLevel, &q->delay);
             fscanf(f, "%d,%d,%d,%d,%d\n", &q->down, &q->riseTime, &q->highTime, &q->sinkTime, &q->lowTime);
             fscanf(f, "%d,%d,%d,%d\n", &repeat, &starts, &bothWays, &trigger);
             READ_NAME(q->sounds[0])
@@ -159,7 +159,7 @@ void loadEarthQuake(char *file)
             fscanf(f, "%d\n", &q->used);
             fscanf(f, "%d,%d\n", &q->high, &q->low);
             fscanf(f, "%d,%d,%d\n", &q->z, &q->x, &q->level);
-            fscanf(f, "%d,%d,%d,%d\n", &q->what, &q->whatX, &q->whatLevel, &q->delay);
+            fscanf(f, "%d,%d,%d,%d\n", &q->triggerValue, &q->triggerX, &q->triggerLevel, &q->delay);
             fscanf(f, "%d,%d,%d,%d,%d\n", &q->down, &q->riseTime, &q->highTime, &q->sinkTime, &q->lowTime);
             fscanf(f, "%d,%d,%d,%d,%d\n", &repeat, &starts, &needsHit, &bothWays, &trigger);
             READ_NAME(q->sounds[0])
@@ -177,8 +177,8 @@ void loadEarthQuake(char *file)
             q->trigger = trigger;
             q->id = 0;
             if (q->trigger != BY_BOX) {
-                q->whatX = 0;
-                q->whatLevel = 0;
+                q->triggerX = 0;
+                q->triggerLevel = 0;
             }
             c = getc(f);
             if (c == '!') {
@@ -229,7 +229,7 @@ void saveEarthQuake(char *file)
             fprintf(f, "%d\n", q->used);
             fprintf(f, "%d,%d\n", q->high, q->low);
             fprintf(f, "%d,%d,%d,%d,%d\n", q->x1, q->z1, q->x2, q->z2, q->level);
-            fprintf(f, "%d,%d,%d,%d\n", q->what, q->whatX, q->whatLevel, q->delay);
+            fprintf(f, "%d,%d,%d,%d\n", q->triggerValue, q->triggerX, q->triggerLevel, q->delay);
             fprintf(f, "%d,%d,%d,%d,%d\n", q->down, q->riseTime, q->highTime, q->sinkTime, q->lowTime);
             fprintf(f, "%d,%d,%d,%d\n", q->repeat, q->starts, q->bothWays, q->trigger);
             WRITE_NAME(q->sounds[0])
@@ -249,7 +249,7 @@ void saveEarthQuake(char *file)
             fprintf(f, "%d\n", q->used);
             fprintf(f, "%d,%d\n", q->high, q->low);
             fprintf(f, "%d,%d,%d\n", q->z, q->x, q->level);
-            fprintf(f, "%d,%d,%d,%d\n", q->what, q->whatX, q->whatLevel, q->delay);
+            fprintf(f, "%d,%d,%d,%d\n", q->triggerValue, q->triggerX, q->triggerLevel, q->delay);
             fprintf(f, "%d,%d,%d,%d,%d\n", q->down, q->riseTime, q->highTime, q->sinkTime, q->lowTime);
             fprintf(f, "%d,%d,%d,%d,%d\n", q->repeat, q->starts, q->needsHit, q->bothWays, q->trigger);
             WRITE_NAME(q->sounds[0])
@@ -284,8 +284,8 @@ void hitBoxQuake(int z, int x, int y, int weapon)
         else
             level = 1;
         if (quake->x == squareX && quake->z == squareZ && quake->level == level && quake->top >= height && quake->bottom <= height
-            && quake->used && (quake->trigger == BY_SHOT && !quake->state || quake->needsHit) && (quake->what < 0
-                || quake->what == weapon)) {
+            && quake->used && (quake->trigger == BY_SHOT && !quake->state || quake->needsHit) && (quake->triggerValue < 0
+                || quake->triggerValue == weapon)) {
             startBoxQuake(i, x, y, z);
             if (netGame)
                 sendQuake(i, 1, x, y, z);
@@ -334,7 +334,7 @@ void hitGroundQuake(int z, int x, int y, int weapon)
                 inside = 1;
         }
         if (inside == 1 && quake->level == level && quake->used && quake->trigger == BY_SHOT && !quake->state
-            && (quake->what < 0 || quake->what == weapon)) {
+            && (quake->triggerValue < 0 || quake->triggerValue == weapon)) {
             startGroundQuake(i);
             if (netGame)
                 sendQuake(i, 0, x, y, z);
@@ -391,7 +391,7 @@ void startGoalBoxes(int goal)
     for (i = 0; i < boxQuakeCount; i++) {
         BOXQUAKE *quake = &boxQuakes[i];
 
-        if (!quake->state && quake->trigger == BY_GOAL && quake->what == goal) {
+        if (!quake->state && quake->trigger == BY_GOAL && quake->triggerValue == goal) {
             quake->clock = 0;
             quake->phase = 0;
             quake->state = STARTED;
@@ -406,7 +406,7 @@ void startGoalGround(int goal)
     for (i = 0; i < groundQuakeCount; i++) {
         GROUNDQUAKE *quake = &groundQuakes[i];
 
-        if (!quake->state && quake->trigger == BY_GOAL && quake->what == goal) {
+        if (!quake->state && quake->trigger == BY_GOAL && quake->triggerValue == goal) {
             quake->clock = 0;
             quake->phase = 0;
             quake->state = STARTED;
@@ -433,13 +433,13 @@ BOXQUAKE *startNextBoxes(int z, int x, int level, int id)
         BOXQUAKE *quake = &boxQuakes[i];
 
         if (!quake->state && quake->trigger == BY_BOX) {
-            if (quake->what == z && quake->whatX == x && quake->whatLevel == level) {
+            if (quake->triggerValue == z && quake->triggerX == x && quake->triggerLevel == level) {
                 quake->state = STARTED;
                 quake->clock = 0;
                 quake->phase = 0;
                 last = quake;
             }
-        } else if (!quake->state && quake->trigger == BY_QUAKE && quake->what == id && id) {
+        } else if (!quake->state && quake->trigger == BY_QUAKE && quake->triggerValue == id && id) {
             quake->state = STARTED;
             quake->clock = 0;
             quake->phase = 0;
@@ -460,13 +460,13 @@ void startNextGround(int z, int x, int level, int id)
         GROUNDQUAKE *quake = &groundQuakes[i];
 
         if (!quake->state && quake->trigger == BY_BOX) {
-            if (quake->what == z && quake->whatX == x && quake->whatLevel == level) {
+            if (quake->triggerValue == z && quake->triggerX == x && quake->triggerLevel == level) {
                 quake->state = STARTED;
                 quake->clock = 0;
                 quake->phase = 0;
                 last = quake;
             }
-        } else if (!quake->state && quake->trigger == BY_QUAKE && quake->what == id && id) {
+        } else if (!quake->state && quake->trigger == BY_QUAKE && quake->triggerValue == id && id) {
             quake->state = STARTED;
             quake->clock = 0;
             quake->phase = 0;
