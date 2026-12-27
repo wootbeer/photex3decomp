@@ -197,8 +197,7 @@ void steerShip(void)
         speedRight = 0;
         speedUp = 0;
         turnPitch = 0;
-        turnBank = 0;
-        turnHeading = 0;
+        turnBank = turnHeading = 0;
     } else {
         heading = fixMul(0x2492, rightHeld) - fixMul(0x2492, leftHeld);
         pitch = fixMul(0x2492, upHeld) - fixMul(0x2492, downHeld);

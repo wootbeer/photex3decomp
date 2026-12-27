@@ -978,7 +978,7 @@ void resetWayTry(void)
    player is filled from the square on. Nothing calls it */
 int findWay(int x, int z, int n)
 {
-    int toZ, left, top, j, down, toX, changed, startX, way, across, startZ, i;
+    int toZ, top, j, down, toX, changed, startX, way, across, startZ, i, left;
 
     n &= 3;
     startX = wayStartX[n];
