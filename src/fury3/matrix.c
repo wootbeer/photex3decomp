@@ -94,9 +94,13 @@ VEC viewPoint(VEC *p)
 /* Puts a point where the camera sees it, as vertex n */
 void worldToView(int n, VEC *p)
 {
-    VERTEX *v = &vertices[n];
-    int x = p->x - viewX, y = p->y - viewY, z = p->z - viewZ;
+    int x, y, z;
+    VERTEX *v;
 
+    v = &vertices[n];
+    x = p->x - viewX;
+    y = p->y - viewY;
+    z = p->z - viewZ;
     v->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
     v->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
     v->z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
@@ -119,7 +123,7 @@ void projectVertex(int i)
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
 void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
-    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
+    int sinP, cosP, sinB, cosB, sinH, cosH, x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;

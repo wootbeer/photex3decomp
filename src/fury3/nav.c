@@ -193,7 +193,7 @@ void processNav(void)
     int n;
     BODY o;
     PLACETOGO *p;
-    int boss;
+    int boss, living;
     float fz;
     GOAL *goal;
     int heading;
@@ -250,12 +250,14 @@ void processNav(void)
         for (i = 0; i < goal->count2; i++)
             if (enemies[goal->list2[i]].health > 0) {
                 n++;
-                boss = goal->list2[i];
+                living = goal->list2[i];
             }
         if (goal->count2 == 0 || n == 0)
             boss = goal->count;
-        else
+        else {
             enemies[goal->count].health = enemies[goal->count].startHealth;
+            boss = living;
+        }
         if (goal->count == boss && (enemies[boss].health <= 0 || enemies[boss].state == 301)) {
             displayMessage("Guardian Destroyed", 65536);
             if (previousMusic[0]) {
