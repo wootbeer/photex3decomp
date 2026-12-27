@@ -52,13 +52,13 @@ static __inline int *complain(int *p)
     char s[80];
 
     sprintf(s, "Old func : %d", *p);
-    fatalError(s);
+    error(s);
     return emptyModel;
 }
 
 int *badOp(int *p)
 {
-    fatalError("Bad MRGL struct");
+    error("Bad MRGL struct");
     return p;
 }
 

@@ -102,7 +102,7 @@
 409a50 409c2d   477   1 coreBoss
 409c30 409dda   426   1 cityBoss
 409de0 409fc6   486   8 logicStaticFiring
-409fd0 40a22d   605   1 logicTunnelAttack
+409fd0 40a22d   605   1 tunnelAttack
 40a230 40a2b3   131   1 logicTakeoff
 40a2c0 40a50d   589   1 logicAsteroid
 40a510 40a6e7   471   1 logicCNome
@@ -1502,7 +1502,7 @@
 4466ba 4466c2     8   1 sub_4466ba
 
 # 4466d0 netdlg
-4466d0 446785   181   1 askMission
+4466d0 446785   181   1 mission
 446785 44678d     8   0 sub_446785
 44678d 446795     8   0 sub_44678d
 446795 4467a0    11   0 sub_446795
@@ -2596,7 +2596,7 @@
 4739b0 473a10    96   1 placeAtRandomGoal
 473a10 473a16     6   - freeMemorySize
 473a20 473a21     1   - emptyMemory
-473a30 473a75    69 360 fatalError
+473a30 473a75    69 360 error
 473a80 473b12   146  94 openFile
 473b20 473c55   309   1 gameMain
 473c60 473d02   162   1 shutdownGame
@@ -2766,10 +2766,10 @@
 483210 4834bd   685   3 playMission
 4834c0 48366c   428   1 newGame
 483670 483731   193   1 playSavedGame
-483740 483864   292   - askRestoreGame
+483740 483864   292   - restoreGame
 483870 48395d   237   - editDescription
 483960 483b54   500   - saveGame
-483b60 483d2c   460   - restoreGame
+483b60 483d2c   460   - restoreSave
 483d30 483d51    33   - resumeGame
 483d60 483d74    20   2 addColorFlash
 483d80 483dce    78   - processScreenFlash

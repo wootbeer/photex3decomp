@@ -149,7 +149,7 @@ float lag(float to, float from, float k, float time)
     float part;
 
     if (k < 0)
-        fatalError("invalid K in lag");
+        error("invalid K in lag");
     part = time * k;
     if (part > 1.0)
         part = 1;
@@ -2104,13 +2104,13 @@ int findCavernWay(int x, int z, int n, int least)
         toX -= huntStepX[way];
         toZ -= huntStepZ[way];
         if (toX < 0)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toZ < 0)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toX > 20)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toZ > 20)
-            fatalError("Out of it 1!");
+            error("Out of it 1!");
         if (toX == x && toZ == z)
             break;
     }

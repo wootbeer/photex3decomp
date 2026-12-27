@@ -150,7 +150,7 @@ void scanFor(FILE *f, char *word)
         got = fscanf(f, "%s", s);
         if (got != 1) {
             sprintf(t, "Hit end looking for : %s", word);
-            fatalError(t);
+            error(t);
         }
     } while (strcmp(word, s));
 }
@@ -164,7 +164,7 @@ void scanForPartial(FILE *f, char *word, char *rest)
     do {
         if (fscanf(f, "%s", s) != 1) {
             sprintf(t, "Hit end looking for partial : %s", word);
-            fatalError(t);
+            error(t);
         }
         s[n] = 0;
     } while (strcmp(word, s));
@@ -284,7 +284,7 @@ void emptyTextModel(TEXTMODEL *m)
     int i;
 
     if (!m)
-        fatalError("Null model!");
+        error("Null model!");
     for (i = 0; i < m->partCount; i++) {
         BODYPART *p = &m->parts[i];
 
@@ -329,11 +329,11 @@ void loadKeyframedAscModel(TEXTMODEL *m)
         return;
     f = fopen(keyFile, "rt");
     if (!f)
-        fatalError("Unable to open keyframe.txt");
+        error("Unable to open keyframe.txt");
     emptyTextModel(m);
     fscanf(f, "%d\n", &m->partCount);
     if (m->partCount > 64)
-        fatalError("Too many parts!");
+        error("Too many parts!");
     for (i = 0; i < m->partCount; i++) {
         fscanf(f, "%s\n", m->parts[i].name);
         fscanf(f, "%d\n", &m->parts[i].parent);
@@ -349,7 +349,7 @@ void loadKeyframedAscModel(TEXTMODEL *m)
         p->pivot.z = z * 256.0;
         fscanf(f, "%d\n", &p->vertexCount);
         if (p->vertexCount > 256)
-            fatalError("Too many verticies!");
+            error("Too many verticies!");
         p->vertices = malloc(p->vertexCount * sizeof(VERTEX));
         for (j = 0; j < p->vertexCount; j++) {
             float x, y, z, u, v;
@@ -441,7 +441,7 @@ void loadKeyframedAscModel(TEXTMODEL *m)
     while (*m->materials[m->materialCount].name) {
         m->materialCount++;
         if (m->materialCount > 64)
-            fatalError("Too many materials!");
+            error("Too many materials!");
     }
     m->timePerFrame = 0x4000;
     findChildren(m);
@@ -1020,7 +1020,7 @@ int findMaterial(TEXTMODEL *m, char *name)
     strcpy(m->materials[m->materialCount].name, name);
     m->materialCount++;
     if (m->materialCount > 64)
-        fatalError("Too many materials!");
+        error("Too many materials!");
     return m->materialCount - 1;
 }
 
@@ -1069,14 +1069,14 @@ void loadAscModel(TEXTMODEL *m)
         p = &m->parts[m->partCount];
         m->partCount++;
         if (m->partCount > 64)
-            fatalError("Too many parts!");
+            error("Too many parts!");
         fscanf(f, "%s", s);
         s[strlen(s) - 1] = 0;
         strcpy(p->name, &s[1]);
         scanFor(f, "Vertices:");
         fscanf(f, "%d", &p->vertexCount);
         if (p->vertexCount > 256)
-            fatalError("Too many verticies!");
+            error("Too many verticies!");
         p->vertices = malloc(p->vertexCount * sizeof(VERTEX));
         scanFor(f, "Faces:");
         fscanf(f, "%d", &p->faceCount);
@@ -1087,7 +1087,7 @@ void loadAscModel(TEXTMODEL *m)
         mapped = 0;
         do {
             if (fscanf(f, "%s", s) != 1)
-                fatalError("Bad parse 1");
+                error("Bad parse 1");
             if (!memcmp(s, "Mapped", 7))
                 mapped = 1;
         } while (memcmp(s, "Vertex", 7));
@@ -1124,7 +1124,7 @@ void loadAscModel(TEXTMODEL *m)
                 p->materials[i] = 255;
                 for (;;) {
                     if (fscanf(f, "%s", s) != 1)
-                        fatalError("Bad parse 2");
+                        error("Bad parse 2");
                     n = strlen(s);
                     s[8] = 0;
                     if (!memcmp(s, "Material", 9)) {
@@ -1503,7 +1503,7 @@ void writeTextModel(TEXTMODEL *m, char *name)
 
     f = openFile("models", name, "wt");
     if (!f)
-        fatalError("Bad save model filename");
+        error("Bad save model filename");
     fprintf(f, "frameCount,timePerFrame\n");
     fprintf(f, "%d,%d\n", m->frameCount, m->timePerFrame);
     fprintf(f, "materialCount\n");
@@ -1565,7 +1565,7 @@ void readTextModel(TEXTMODEL *m, char *name)
     emptyTextModel(m);
     f = openFile("models", name, "rt");
     if (!f)
-        fatalError("Bad load model filename");
+        error("Bad load model filename");
     fgets(s, 80, f);
     fscanf(f, "%d,%d\n", &m->frameCount, &m->timePerFrame);
     fgets(s, 80, f);
@@ -1642,7 +1642,7 @@ int *loadTextModel(char *name)
 
     m = calloc(sizeof(TEXTMODEL), 4);
     if (!m)
-        fatalError("Out of model struct mem 1");
+        error("Out of model struct mem 1");
     readTextModel(m, name);
     *(int *)(m + 1) = 0;
     m->command = 38;
@@ -1652,7 +1652,7 @@ int *loadTextModel(char *name)
 void freeTextModel(TEXTMODEL *m)
 {
     if (!m)
-        fatalError("free model struct null");
+        error("free model struct null");
     emptyTextModel(m);
     free(m);
 }
@@ -2070,7 +2070,7 @@ VEC partCorner(TEXTMODEL *m, int n)
     int x, y, z, y1, x1, z1;
 
     if (m->partCount <= n) {
-        fatalError("Part number out of range");
+        error("Part number out of range");
         v.x = v.y = v.z = 0;
         return v;
     }

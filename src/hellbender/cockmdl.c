@@ -104,7 +104,7 @@ void initCockpit(void)
             knobPicture = malloc(40);
         }
         if (!cockpitPicture)
-            fatalError("No room for cockpit");
+            error("No room for cockpit");
     }
     loadCockpitPictures();
     clearCockpitMessages();
@@ -392,7 +392,7 @@ void lookToSide(void)
                 sprintf(s, "ckpt%dl.raw", gamePIXY);
                 break;
             default:
-                fatalError("Bad vview!");
+                error("Bad vview!");
                 break;
             }
             loadSpanPicture(s, gamePIXX, gamePIXY, cockpitSpans, cockpitPicture);
@@ -500,7 +500,7 @@ void drawWeaponIcon(void)
         n = weaponBefore;
     n = weaponIcons[n];
     if (n < 0 || n >= 12)
-        fatalError("drawWeaponIcon: bad selected weapon");
+        error("drawWeaponIcon: bad selected weapon");
     fillRectangle(iconLeft + 1, iconTop + 1, iconLeft + iconWidth - 2, iconTop + iconHeight - 2, 0);
     t.id = 0;
     sprintf(t.name, "%s.raw", iconNames[n]);

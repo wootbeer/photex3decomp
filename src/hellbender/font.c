@@ -148,26 +148,26 @@ void initGraphics(void)
     screenWidth = 0;
     screenHeight = 0;
     if (!allocDepthBuffer(320, 200))
-        fatalError("No room for frame buffer.  Please run SETUP");
+        error("No room for frame buffer.  Please run SETUP");
     if (!setScreenSize(320, 200))
-        fatalError("VRAM hose!");
+        error("VRAM hose!");
     initShadeRamps();
     setWindowSize(0, 0, screenWidth, screenHeight);
     loadPalette("vga.act");
     loadMixTable("vga.act");
     f = openFile("startup", "font.ndx", "rb");
     if (!f)
-        fatalError("Unable to open font.ndx");
+        error("Unable to open font.ndx");
     for (i = 32; i < 128; i++)
         fscanf(f, "%d\n", &bigWidths[i]);
     fclose(f);
     n = fileSize("startup", "font.bin");
     bigFont = malloc(n);
     if (!bigFont)
-        fatalError("Unable to malloc font memory");
+        error("Unable to malloc font memory");
     f = openFile("startup", "font.bin", "rb");
     if (!f)
-        fatalError("Unable to open font.bin");
+        error("Unable to open font.bin");
     fread(bigFont, n, 1, f);
     fclose(f);
     at = 0;
@@ -467,7 +467,7 @@ void loadMixTable(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("hose!");
+        error("hose!");
     sprintf(p, ".mix");
     f = openFile("fog", s, "rb");
     if (f) {
@@ -500,7 +500,7 @@ void loadMixTable(char *name)
             }
         f = openFile("fog", s, "wb");
         if (!f)
-            fatalError("Unable to create mix file");
+            error("Unable to create mix file");
         fwrite(mixedColors, 256, 256, f);
         fclose(f);
         translateMixTable();
@@ -543,7 +543,7 @@ void loadPalette(char *name)
     FILE *f = openFile("art", name, "rb");
 
     if (!f)
-        fatalError("Unable to open VGA palette");
+        error("Unable to open VGA palette");
     fread(currentPalette, 768, 1, f);
     fclose(f);
 }
@@ -847,7 +847,7 @@ void loadFogTable(char *name)
         fread(fogTableNear[1], 256, 16, f);
         fclose(f);
     } else
-        fatalError("Unable to read fog table.");
+        error("Unable to read fog table.");
     for (i = 0; i < 256; i++) {
         fogTableNear[0][i] = fogTableNear[1][i];
         fogTableNear[16][i] = currentLevel.fogColor;
@@ -862,7 +862,7 @@ void saveFogTable(char *name)
     FILE *f = openFile("fog", name, "wb");
 
     if (!f)
-        fatalError("Unable to write fog tab");
+        error("Unable to write fog tab");
     fwrite(fogTableNear[1], 256, 16, f);
     fclose(f);
 }
@@ -932,7 +932,7 @@ void saveLightTable(char *name)
     FILE *f = openFile("fog", name, "wb");
 
     if (!f)
-        fatalError("Unable to write light tab");
+        error("Unable to write light tab");
     fwrite(&lightTable[256], 256, 16, f);
     fclose(f);
 }
@@ -972,18 +972,18 @@ void loadColorMap(char *name)
 
     palette = malloc(768);
     if (!palette)
-        fatalError("Cannot malloc 768");
+        error("Cannot malloc 768");
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("hose!");
+        error("hose!");
     sprintf(p, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
         buildColorMap();
         f = openFile("fog", s, "wb");
         if (!f)
-            fatalError("Unable to write quick map!");
+            error("Unable to write quick map!");
         fwrite(colorTable, 1, 32768, f);
         fclose(f);
     } else {
@@ -992,7 +992,7 @@ void loadColorMap(char *name)
     }
     f = openFile("art", "vga.act", "rb");
     if (!f)
-        fatalError("vga.act hose");
+        error("vga.act hose");
     fread(palette, 1, 768, f);
     fclose(f);
     n = 0;
@@ -1019,7 +1019,7 @@ void setGameMode(void)
     int width, height, left, top, right, bottom;
 
     if (!setScreenSize(gamePIXX, gamePIXY))
-        fatalError("FB frag 1");
+        error("FB frag 1");
     setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
     stopDrawing();
     if (boomZoom == 0xf000) {
@@ -1048,7 +1048,7 @@ void setMenuMode(void)
     startMenuColors();
     colorBits = 8;
     if (!setScreenSize(320, 200))
-        fatalError("FB frag 2");
+        error("FB frag 2");
     setWindowSize(0, 0, 319, 199);
     stopDrawing();
     startMenuDrawing();
@@ -1107,7 +1107,7 @@ void drawSizedDot(int x, int y, int z)
             break;
         }
         default:
-            fatalError("draw320x200SizeDot: unknown graphics option");
+            error("draw320x200SizeDot: unknown graphics option");
             break;
         }
     }
@@ -1161,7 +1161,7 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
         }
     }
     if (n == 8)
-        fatalError("2d line clipping exceeded max iterations");
+        error("2d line clipping exceeded max iterations");
     if (seen)
         drawLine(x1, y1, x2, y2);
 }

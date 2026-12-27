@@ -42,7 +42,7 @@ int briefEnemy(ENEMY *e)
     waitNoKey();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
-        fatalError("Unable to open brief.raw");
+        error("Unable to open brief.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
@@ -88,7 +88,7 @@ int briefEnemy(ENEMY *e)
         if (inTunnel != 1)
             drawGround();
         else
-            fatalError("Cannot brief a tunnel!");
+            error("Cannot brief a tunnel!");
         if (n < strlen(t->description)) {
             char s[80];
 
@@ -235,7 +235,7 @@ void finishMission(void)
         if (inTunnel != 1)
             drawGround();
         else
-            fatalError("Cannot finish tunnel");
+            error("Cannot finish tunnel");
         drawFrame();
         unlockFrame();
         showFrame();
@@ -294,7 +294,7 @@ void finishMission(void)
         if (inTunnel != 1)
             drawGround();
         else
-            fatalError("Cannot finish tunnel");
+            error("Cannot finish tunnel");
         drawFrame();
         unlockFrame();
         showFrame();
@@ -377,7 +377,7 @@ void sinkToPlayer(void)
         if (inTunnel != 1)
             drawGround();
         else
-            fatalError("Cannot finish tunnel");
+            error("Cannot finish tunnel");
         drawFrame();
         unlockFrame();
         showFrame();
@@ -434,7 +434,7 @@ void levelDebriefing(void)
     setMenuMode();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
-        fatalError("Unable to open brief.raw");
+        error("Unable to open brief.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
@@ -443,7 +443,7 @@ void levelDebriefing(void)
         memcpy(picture, frameBuffer, 64000);
     f = openFile("data", currentLevel.briefingFile, "rt");
     if (!f)
-        fatalError("Cannot find descr!");
+        error("Cannot find descr!");
     fscanf(f, "%s\n", name);
     fscanf(f, "%s\n", texture);
     if (!strcmp(name, "aliensh.bin"))
@@ -590,7 +590,7 @@ int missionBriefing(void)
     setMenuMode();
     f = openFile("art", "brief.raw", "rb");
     if (!f)
-        fatalError("Unable to open brief.raw");
+        error("Unable to open brief.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     recolorPicture();
@@ -599,7 +599,7 @@ int missionBriefing(void)
         memcpy(picture, frameBuffer, 64000);
     f = openFile("data", currentLevel.briefingFile, "rt");
     if (!f)
-        fatalError("Cannot find descr!");
+        error("Cannot find descr!");
     size = fileSize("data", currentLevel.briefingFile);
     fscanf(f, "%s\n", name);
     fscanf(f, "%s\n", texture);

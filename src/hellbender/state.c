@@ -61,7 +61,7 @@ void registerState(void *data, int size)
     states[stateCount].size = size;
     stateCount = stateCount + 1;
     if (stateCount >= 96)
-        fatalError("Need more states!");
+        error("Need more states!");
 }
 
 /* Everything that a saved game keeps */
@@ -188,7 +188,7 @@ void restoreGameState(FILE *f)
     }
     readGroundHeights(f);
     if (failed)
-        fatalError("Fatal error: corrupt save game file");
+        error("Fatal error: corrupt save game file");
     setShipMatrix();
     if (!redbookFlag || !cdAudioPlaying)
         loadMod(currentLevel.files[8]);

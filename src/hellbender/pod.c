@@ -23,7 +23,7 @@ void mountPod(char *name)
     v = &pods[podCount];
     podCount++;
     if (podCount >= 16)
-        fatalError("Too many .POD files at once!");
+        error("Too many .POD files at once!");
     strcpy(v->name, name);
     fread(&v->count, 1, 84, f);
     n = v->count;
@@ -95,7 +95,7 @@ FILE *openPodFile(char *name, char *mode)
             char s[256];
 
             sprintf(s, "Unable to open POD file : %s", pods[j].name);
-            fatalError(s);
+            error(s);
         }
         fseek(f, found, 0);
     }

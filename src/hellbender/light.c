@@ -85,7 +85,7 @@ void countLight(void)
 {
     lightCount++;
     if (lightCount >= 500)
-        fatalError("Too many lights1!");
+        error("Too many lights1!");
 }
 
 void setRoundLight(LIGHT *l, VEC *at, int size, int brightness)
@@ -416,7 +416,7 @@ void countLamp(void)
 {
     lampCount++;
     if (lampCount > 500)
-        fatalError("Too many light sources!!");
+        error("Too many light sources!!");
 }
 
 /* A lamp of the level, with up to three lights */
@@ -638,7 +638,7 @@ void addLightTextures(void)
             groundTextures[groundTextureCount].changed = 0;
             groundTextureCount++;
             if (groundTextureCount >= 1024)
-                fatalError("Too many flippin textures 1");
+                error("Too many flippin textures 1");
         }
         if (!hasOff) {
             groundLights[i].offTexture = groundTextureCount;
@@ -646,7 +646,7 @@ void addLightTextures(void)
             groundTextures[groundTextureCount].changed = 0;
             groundTextureCount++;
             if (groundTextureCount >= 1024)
-                fatalError("Too many flippin textures 2");
+                error("Too many flippin textures 2");
         }
         if (!hasBroken) {
             groundLights[i].brokenTexture = groundTextureCount;
@@ -654,7 +654,7 @@ void addLightTextures(void)
             groundTextures[groundTextureCount].changed = 0;
             groundTextureCount++;
             if (groundTextureCount >= 1024)
-                fatalError("Too many flippin textures 3");
+                error("Too many flippin textures 3");
         }
     }
     for (i = 0; i < groundTextureCount; i++)
@@ -675,7 +675,7 @@ void readGroundLight(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Bad ext ground light");
+        error("Bad ext ground light");
     sprintf(p, ".glt");
     if (!fileSize("data", s)) {
         groundLightCount = 0;
@@ -723,11 +723,11 @@ void writeGroundLight(char *name)
     strcpy(s, name);
     p = strchr(s, '.');
     if (!p)
-        fatalError("Bad ext ground light");
+        error("Bad ext ground light");
     sprintf(p, ".glt");
     f = openFile("data", s, "wt");
     if (!f)
-        fatalError("Unable to write ground light");
+        error("Unable to write ground light");
     fprintf(f, "%d\n", groundLightCount);
     for (i = 0; i < groundLightCount; i++) {
         fprintf(f, "%s\n", groundLights[i].onName);

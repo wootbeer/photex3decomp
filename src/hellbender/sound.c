@@ -32,16 +32,16 @@ void openSoundBuffers(void)
     for (i = 0; i < BLOCKS; i++) {
         waveBufferHandles[i] = GlobalAlloc(GMEM_MOVEABLE | GMEM_SHARE, 0x4000);
         if (!waveBufferHandles[i])
-            fatalError("GlobalAlloc1 fail!");
+            error("GlobalAlloc1 fail!");
         waveBuffers[i] = GlobalLock(waveBufferHandles[i]);
         if (!waveBuffers[i])
-            fatalError("sndBuffer allocation failed!");
+            error("sndBuffer allocation failed!");
         waveHeaderHandles[i] = GlobalAlloc(GMEM_MOVEABLE | GMEM_SHARE, sizeof(WAVEHDR));
         if (!waveHeaderHandles[i])
-            fatalError("GlobalAlloc2 fail!");
+            error("GlobalAlloc2 fail!");
         waveHeaders[i] = GlobalLock(waveHeaderHandles[i]);
         if (!waveHeaders)
-            fatalError("pwaveHeader allocation failed!");
+            error("pwaveHeader allocation failed!");
     }
 }
 

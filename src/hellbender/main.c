@@ -14,7 +14,7 @@ void emptyMemory(void)
 {
 }
 
-void fatalError(char *format, ...)
+void error(char *format, ...)
 {
     if (timerStarted)
         waitNoKey();

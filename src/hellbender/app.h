@@ -509,7 +509,7 @@ void setPressedKey(int key);
 void setScanCode(int key);
 char typedKey(unsigned char key);
 void playSavedGame(char *name);
-void fatalError(char *format, ...);
+void error(char *format, ...);
 void waitIdle(void);
 void waitNoKey(void);
 void readIni(void);

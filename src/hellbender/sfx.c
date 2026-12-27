@@ -44,7 +44,7 @@ int loadSample(char *name)
     tmp = head.size;
     if (tmp <= 0 || head.size > sizeof format) {
         sprintf(s, "Bad wave length : %d in %s", head.size, name);
-        fatalError(s);
+        error(s);
     }
     fread(&format, 1, head.size, f);
     format.bits &= 0xffff;

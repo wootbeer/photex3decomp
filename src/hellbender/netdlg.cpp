@@ -70,7 +70,7 @@ char netLevelName[40];
 char endPacket1[5], endPacket2[5], chatText[256], playerTexts[8][41], levelFiles[8][80];
 }
 
-extern "C" int askMission()
+extern "C" int mission()
 {
     CMissionDialog dialog(0);
 

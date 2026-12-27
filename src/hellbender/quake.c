@@ -648,7 +648,7 @@ void processBoxQuake(BOXQUAKE *q)
                         break;
                     }
                 if (i == boxQuakeCount)
-                    fatalError("processBoxQuake: no match for watchBox found");
+                    error("processBoxQuake: no match for watchBox found");
             }
         }
         break;
@@ -1170,7 +1170,7 @@ void placeBoxQuakes(void)
             groundTextures[groundTextureCount].changed = 0; \
             groundTextureCount++; \
             if (groundTextureCount >= 1024) \
-                fatalError("Too many flippin textures 1"); \
+                error("Too many flippin textures 1"); \
         }
 
 /* The numbers of a switch's textures among those of the ground */

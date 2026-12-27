@@ -235,13 +235,13 @@ void drawRadarBlip(int x, int y, int z, int sinTurn, int cosTurn)
     right += radarX + radarWidth / 2;
     up += radarY + radarHeight / 2;
     if (radarX > right)
-        fatalError("Doh!");
+        error("Doh!");
     if (right > radarX + radarWidth)
-        fatalError("Doh2!");
+        error("Doh2!");
     if (up < radarY)
-        fatalError("Doh3!");
+        error("Doh3!");
     if (up > radarY + radarHeight)
-        fatalError("Doh4!");
+        error("Doh4!");
     if (ship.at.y > y)
         drawBlip(right, up, 1);
     else

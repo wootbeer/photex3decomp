@@ -332,7 +332,7 @@ void sayPhrase(int n, int value)
     SFXVOICE *v;
 
     if (n < 0 || n >= 300)
-        fatalError("Bad phrase!");
+        error("Bad phrase!");
     speechBusy = 0;
     if (findVoice(0, 32) >= 0)
         speechBusy = 1;

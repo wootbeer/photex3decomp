@@ -157,7 +157,7 @@ int flipDirect3D(void)
 {
     if (frontBuffer && !frameLocked)
         if (frontBuffer->Flip(0, DDFLIP_WAIT))
-            fatalError("Toggle failed: Could not flip");
+            error("Toggle failed: Could not flip");
     return 1;
 }
 
@@ -247,7 +247,7 @@ void stopDirectDraw(void)
 {
     useZFlag = 1;
     if (frameLocked && !unlockBack())
-        fatalError("Cannot unlock back buffer");
+        error("Cannot unlock back buffer");
     releaseScreen();
     directDraw->RestoreDisplayMode();
     directDraw->SetCooperativeLevel(mainWindow, DDSCL_NORMAL);
@@ -260,7 +260,7 @@ void stopDirectDraw(void)
 int lockBackBuffer(void)
 {
     if (!lockBack())
-        fatalError("Cannot lock back buffer");
+        error("Cannot lock back buffer");
     if (useDirect3D)
  colorBits = 16;
  else
@@ -275,7 +275,7 @@ void unlockBackBuffer(void)
     if (useDirect3D)
         endFrame3D();
     if (!unlockBack())
-        fatalError("Cannot unlock back buffer");
+        error("Cannot unlock back buffer");
     colorBits = 8;
 }
 
@@ -438,7 +438,7 @@ void lockExecuteBuffer(void)
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
     if (commandBuffer->Lock(&description))
-        fatalError("Cannot lock execute buffer");
+        error("Cannot lock execute buffer");
     base = (char *)description.lpData;
     cornerData = base;
     p = base + commandStart;
@@ -754,9 +754,9 @@ int setFirstStates(void)
 void executeFaces(void)
 {
     if (!unlockBack())
-        fatalError("Cannot unlock back buffer");
+        error("Cannot unlock back buffer");
     if (commandBuffer->Unlock())
-        fatalError("Cannot unlock execute buffer");
+        error("Cannot unlock execute buffer");
     cornerCommand->dwCount = cornersUsed;
     memset(&executeData, 0, sizeof executeData);
     executeData.dwSize = sizeof executeData;
@@ -764,15 +764,15 @@ void executeFaces(void)
     executeData.dwInstructionOffset = firstCommand - cornerData;
     executeData.dwInstructionLength = nextCommand - firstCommand;
     if (commandBuffer->SetExecuteData(&executeData))
-        fatalError("Cannot set execute data");
+        error("Cannot set execute data");
     if (device->BeginScene())
-        fatalError("Bad begin scene");
+        error("Bad begin scene");
     if (device->Execute(commandBuffer, viewport, D3DEXECUTE_UNCLIPPED))
-        fatalError("Bad execute");
+        error("Bad execute");
     if (device->EndScene())
-        fatalError("Bad end scene");
+        error("Bad end scene");
     if (frameLocked && !lockBack())
-        fatalError("Cannot lock back buffer");
+        error("Cannot lock back buffer");
     lockExecuteBuffer();
 }
 
@@ -821,7 +821,7 @@ int loadDirect3DTexture(void)
         surface = loadSurface;
     copyTexels();
     if (!lockSurface(surface, &description))
-        fatalError("Texture load failed: Could not lock texture buffer");
+        error("Texture load failed: Could not lock texture buffer");
     to = (unsigned short *)description.lpSurface;
     if (alphaTextures) {
         for (y = 0; y < textureSize; y++)
@@ -847,7 +847,7 @@ int loadDirect3DTexture(void)
                 *to++ = color;
             }
     if (!unlockSurface(surface))
-        fatalError("Texture load failed: Texture buffer unlock failed");
+        error("Texture load failed: Texture buffer unlock failed");
     if (!alphaTextures) {
         DDCOLORKEY key;
 
@@ -858,11 +858,11 @@ int loadDirect3DTexture(void)
     }
     if (!loadDirectly) {
         if (frameLocked && !unlockBack())
-            fatalError("Texture load failed: Cannot unlock back buffer");
+            error("Texture load failed: Cannot unlock back buffer");
         if (textures3D[texture3D]->Load(loadTexture3D))
-            fatalError("Texture load failed: Load failed");
+            error("Texture load failed: Load failed");
         if (frameLocked && !lockBack())
-            fatalError("Texture load failed: Cannot lock back buffer");
+            error("Texture load failed: Cannot lock back buffer");
     }
     return 1;
 }
@@ -1152,9 +1152,9 @@ void copyToBackBuffer(void)
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
     if (!lockSurface(backBuffer, &description))
-        fatalError("Could not lock back buffer");
+        error("Could not lock back buffer");
     if (!unlockSurface(backBuffer))
-        fatalError("Could not unlock back buffer");
+        error("Could not unlock back buffer");
     for (shift = 0, mask = description.ddpfPixelFormat.dwRBitMask; !(mask & 1); mask >>= 1)
         shift++;
     redShiftWide = shift;

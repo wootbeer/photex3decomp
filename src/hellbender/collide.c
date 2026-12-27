@@ -318,7 +318,7 @@ VEC groundTriangleMidpoint(int squareX, int squareZ, int half, int layer)
     else if (layer == 2)
         v.y = cavernHeight(z, x);
     else
-        fatalError("groundTriangleMidpoint: bad value passed for parameter layer");
+        error("groundTriangleMidpoint: bad value passed for parameter layer");
     v.x = x;
     v.z = z;
     return v;
@@ -337,7 +337,7 @@ void groundTriangleInt(VEC *from, VEC *to, int x, int z, int layer, int half, HI
     else if (layer == 2)
         normal = cavernFloorNormal(middle.z, middle.x);
     else
-        fatalError("groundTriangleInt: illegal layer passed");
+        error("groundTriangleInt: illegal layer passed");
     d = lineHitsPlane(from, to, &middle, &normal, &at);
     if (d < 0 || !isInTriangle(x, z, half, &at))
         d = 65536;
@@ -363,7 +363,7 @@ int heightAtGrid(int x, int z, int layer)
         return cavernSquares[z][x].ceiling << 8;
     if (layer == 2)
         return cavernSquares[z][x].floor << 8;
-    fatalError("heightAtGrid: bad value passed for parameter layer");
+    error("heightAtGrid: bad value passed for parameter layer");
     return -1;
 }
 
@@ -546,7 +546,7 @@ void intersectingBoxSurface(VEC *from, VEC *to, int x, int z, int layer, HIT *hi
         low.y = cavernBoxes[z][x].bottom << 8;
         high.y = cavernBoxes[z][x].top << 8;
     } else
-        fatalError("intersectingBoxSurface: bad layer passed");
+        error("intersectingBoxSurface: bad layer passed");
     if (low.y != high.y) {
         low.x = squareToX(x);
         low.z = squareToZ(z);

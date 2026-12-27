@@ -77,7 +77,7 @@ void loadGround(char *heights, char *squares, char *name)
         return;
     f = openFile("data", name, "rt");
     if (!f)
-        fatalError("Bad ground filename!");
+        error("Bad ground filename!");
     fscanf(f, "%d\n", &groundTextureCount);
     fileTextureCount = groundTextureCount;
     for (i = 0; i < groundTextureCount; i++) {
@@ -89,7 +89,7 @@ void loadGround(char *heights, char *squares, char *name)
     fclose(f);
     f = openFile("data", heights, "rb");
     if (!f)
-        fatalError("Cannot open ground alt file!");
+        error("Cannot open ground alt file!");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             groundSquares[z][x].height = getc(f) << 7;
@@ -97,7 +97,7 @@ void loadGround(char *heights, char *squares, char *name)
     size = fileSize("data", squares);
     f = openFile("data", squares, "rb");
     if (!f)
-        fatalError("Cannot open ground clr file!");
+        error("Cannot open ground clr file!");
     if (size == 128 * 128) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -119,14 +119,14 @@ void loadGround(char *heights, char *squares, char *name)
     strcpy(base, heights);
     p = strchr(base, '.');
     if (!p)
-        fatalError("Cannot find extention in altitude file");
+        error("Cannot find extention in altitude file");
     *p = 0;
     sprintf(file, "%s.ra0", base);
     f = openFile("data", file, "rb");
     if (!f)
         return;
     if (!f)                             /* can't be: only the text of it is left in the program */
-        fatalError("Unable to read ground box layer 0");
+        error("Unable to read ground box layer 0");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             groundBoxes[z][x].bottom = getc(f) << 7;
@@ -134,7 +134,7 @@ void loadGround(char *heights, char *squares, char *name)
     sprintf(file, "%s.ra1", base);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read ground box layer 1");
+        error("Unable to read ground box layer 1");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             groundBoxes[z][x].top = getc(f) << 7;
@@ -143,7 +143,7 @@ void loadGround(char *heights, char *squares, char *name)
     size = fileSize("data", file);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read ground box texture");
+        error("Unable to read ground box texture");
     if (size == 128 * 128 * 6) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -158,7 +158,7 @@ void loadGround(char *heights, char *squares, char *name)
     sprintf(file, "%s.ra2", base);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read chamber ground layer");
+        error("Unable to read chamber ground layer");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             cavernSquares[z][x].floor = getc(f) - 255 << 7;
@@ -166,7 +166,7 @@ void loadGround(char *heights, char *squares, char *name)
     sprintf(file, "%s.ra3", base);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read chamber ceiling layer");
+        error("Unable to read chamber ceiling layer");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             cavernSquares[z][x].ceiling = getc(f) - 255 << 7;
@@ -175,7 +175,7 @@ void loadGround(char *heights, char *squares, char *name)
     size = fileSize("data", file);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read chamber texture");
+        error("Unable to read chamber texture");
     if (size == 128 * 128 * 2) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -190,7 +190,7 @@ void loadGround(char *heights, char *squares, char *name)
     sprintf(file, "%s.ra4", base);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read ground box layer 0");
+        error("Unable to read ground box layer 0");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             cavernBoxes[z][x].bottom = getc(f) - 255 << 7;
@@ -198,7 +198,7 @@ void loadGround(char *heights, char *squares, char *name)
     sprintf(file, "%s.ra5", base);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read ground box layer 1");
+        error("Unable to read ground box layer 1");
     for (z = 0; z < 128; z++)
         for (x = 0; x < 128; x++)
             cavernBoxes[z][x].top = getc(f) - 255 << 7;
@@ -207,7 +207,7 @@ void loadGround(char *heights, char *squares, char *name)
     size = fileSize("data", file);
     f = openFile("data", file, "rb");
     if (!f)
-        fatalError("Unable to read ground box texture");
+        error("Unable to read ground box texture");
     if (size == 128 * 128 * 6) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -560,7 +560,7 @@ void clipBelowSky(BIGFACE *f, int *heights, int sky)
         }
     }
     if (n > 8)
-        fatalError("Sky clip overflow!");
+        error("Sky clip overflow!");
     f->count = n;
     for (i = 0; i < n; i++)
         f->v[i] = i + 16;
@@ -601,7 +601,7 @@ void clipAboveSky(BIGFACE *f, int *heights, int sky)
         }
     }
     if (n > 8)
-        fatalError("Sky clip overflow!");
+        error("Sky clip overflow!");
     f->count = n;
     for (i = 0; i < n; i++)
         f->v[i] = i + 16;
@@ -2559,7 +2559,7 @@ void writeGroundTypes(void)
     strcpy(p, ".tty");
     f = openFile("data", name, "wt");
     if (!f)
-        fatalError("Unable to save ground type list");
+        error("Unable to save ground type list");
     fprintf(f, "%d\n", groundTypeCount);
     for (i = 0; i < groundTypeCount; i++)
         fprintf(f, "%s,%d\n", groundTypes[i].name, groundTypes[i].kind);
