@@ -320,7 +320,7 @@ int playLevel(char *name)
             }
             if (keys[0x3d]) {
                 keys[0x3d] = 0;
-                restoreGame(0);
+                restoreSave(0);
             }
         }
         drawTimedMessage();
@@ -556,7 +556,7 @@ char *loadMenuPicture(void)
 
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
-            fatalError("Missing savesc");
+            error("Missing savesc");
         fread(p, 320, 200, f);
         fclose(f);
         if (!plainPalette) {
@@ -699,16 +699,16 @@ int selectMission(void)
         missionCount = count;
         missionNumber = 0;
         if (count < 1)
-            fatalError("Bad mission file");
+            error("Bad mission file");
         if (count > 16)
-            fatalError("Too many missions!");
+            error("Too many missions!");
         for (j = 0; j < count; j++)
             fscanf(f, "%s\n", missionFiles[j]);
         fclose(f);
         for (j = 0; j < count; j++) {
             g = fopen(missionFiles[j], "rt");
             if (!g)
-                fatalError("Unable to find mission");
+                error("Unable to find mission");
             fscanf(g, "%d\n", &n);
             fgets(missionTitles[j], 79, g);
             fclose(g);
@@ -720,7 +720,7 @@ int selectMission(void)
             missionTitles[i][n - 1] = 0;
         missionChoices[i] = missionTitles[i];
     }
-    chosen = askMission(count, missionChoices);
+    chosen = mission(count, missionChoices);
     if (chosen == -1)
         i = 27;
     if (chosen == -1)
@@ -830,7 +830,7 @@ void playSavedGame(char *name)
     }
 }
 
-void askRestoreGame(void)
+void restoreGame(void)
 {
     char s[80];
     int n;
@@ -930,7 +930,7 @@ void saveGame(int quick)
     waitNoKey();
 }
 
-void restoreGame(int quick)
+void restoreSave(int quick)
 {
     SAVE s;
     FILE *f;

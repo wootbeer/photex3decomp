@@ -331,7 +331,7 @@ tv 2db10 loadMenuPicture (sure): reads art\savesc.raw, the picture behind the me
 tv 2e060 selectMission (sure): title "Select Mission"; manual p.6 "Select Mission"; REPLACES loadMissionList
 tv 2e640 newGame (sure): manual "New Game": selects mission, difficulty, login, plays; REPLACES newLevel (that is the editor's menu item)
 tv 2e740 playSavedGame (sure): opens a save, takes over its mission, level, pilot and plays
-tv 2e800 askRestoreGame (sure): "Select Restore Game" from the menu; REPLACES deleteSave, it deletes nothing
+tv 2e800 restoreGame (sure): "Select Restore Game" from the menu; REPLACES deleteSave, it deletes nothing
 tv 2e870 writeSave (sure): writes a save's header and the registered variables
 tv 2e950 editDescription (sure): lets the player type the "Description" of a saved game; REPLACES editSaveName
 tv 2ed30 resumeGame (sure): sets the resume flag, starts the music again and goes on with playMission
@@ -1461,7 +1461,7 @@ fury3 424d70 finishScore (sure): adds the level's score, checkHighScore, the wor
 fury3 425860 setMissionLevels (sure): names of the levels of a mission that comes with the game: terran.lvl ...
 fury3 426b30 writeSave (sure): as tv 2e870: "Unable to save game."; matched by order in the file and callers, size 432 (tv 224)
 fury3 426e20 saveGame (sure): as tv 2ea60: "Game is saved"; matched by order in the file and callers, size 192 (tv 352)
-fury3 426ee0 restoreGame (sure): as tv 2ebc0; matched by order in the file and callers, size 320 (tv 368)
+fury3 426ee0 restoreSave (sure): as tv 2ebc0; matched by order in the file and callers, size 320 (tv 368)
 fury3 427020 resumeGame (sure): as tv 2ed30; matched by order in the file and callers, size 48 (tv 32)
 fury3 427070 processScreenFlash (sure): as tv 2ee10; matched by order in the file and callers, size 112 (tv 96)
 fury3 427460 saveHighScoreList (sure): as tv 2efb0: "Unable to write score file."; matched by order in the file and callers, size 144 (tv 96)
@@ -1614,7 +1614,7 @@ fury3 44e540 updateMenu (sure): EnableMenuItem, CheckMenuItem for every command
 fury3 44eb80 showQuickHelp (sure): dialog 139 'Quick Help'
 fury3 44ebc0 showColorWarning (sure): dialog 154: "...if you run Fury3 in 256 colors"
 fury3 44f3a0 dialogSelectMission (sure): dialog 145 'Select Mission'
-fury3 44f490 askMission (sure): shows dialog 145
+fury3 44f490 mission (sure): shows dialog 145
 fury3 44f4e0 registrationDialog (sure): dialog 141 'Pilot Registration'
 fury3 44f6a0 askPilot (sure): shows dialog 141
 fury3 44f760 dialogEndGame (sure): dialog 143 "End game?"

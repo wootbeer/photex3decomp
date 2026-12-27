@@ -179,7 +179,7 @@ below are the first that each of those calls; most then call a second one that s
 | 13 | City Boss (Smart) | 26ac0 logicCityBoss | 411760 logicCityBoss |
 | 14 | Static Firing (Smart) | 26c60 logicStaticFiring | 411990 logicStaticFiring |
 | 15 | Sitting Duck | 25de0 | 4100d0 |
-| 16 | Tunnel Attack | 26e60 logicTunnelAttack | 411c00 logicTunnelAttack |
+| 16 | Tunnel Attack | 26e60 tunnelAttack | 411c00 tunnelAttack |
 | 17 | Takeoff and escape | 27070 logicTakeoff | 411ee0 logicTakeoff |
 | 18 | Falling Astroid | 270e0 logicAsteroid | 411f80 logicAsteroid |
 | 19 | C-Nome | 27250 logicCNome | 412190 logicCNome |

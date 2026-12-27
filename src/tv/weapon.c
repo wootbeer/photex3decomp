@@ -1314,7 +1314,7 @@ void nextWeapon(void)
         if (weaponUsable[currentWeapon])
             return;
     } while (n < 23);
-    fatalError("Weapon hose");
+    error("Weapon hose");
 }
 
 /* The keys that choose weapons and shoot */

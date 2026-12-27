@@ -100,7 +100,7 @@
 4114f0 40c050  160  161 coreBoss
 411760 40c240  142  142 cityBoss
 411990 40c400  160  161 logicStaticFiring
-411c00 40c600  176  177 logicTunnelAttack
+411c00 40c600  176  177 tunnelAttack
 411ee0 40c850   34   34 logicTakeoff
 411f80 40c8d0  114  114 logicAsteroid
 412190 40ca80  143  143 logicCNome
@@ -158,7 +158,7 @@
 41aa60 4106a0   16   16 explodeSmall
 41ad60 4106e0   71   71 explodeBig
 41aeb0 4107d0    2    2 freeMemorySize
-41aec0 4107e0   11   11 fatalError
+41aec0 4107e0   11   11 error
 41af00 4108b0   59   59 openFile
 41afc0 410950   78   78 gameMain
 41b1b0 410ae0   33   33 shutdownGame

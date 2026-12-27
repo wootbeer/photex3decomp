@@ -15,7 +15,7 @@ int freeMemorySize(void)
     return 6 * 1024 * 1024;
 }
 
-void fatalError(char *format, ...)
+void error(char *format, ...)
 {
     waitNoKey();
     textMode(format);

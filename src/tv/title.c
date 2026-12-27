@@ -76,7 +76,7 @@ void showPicture(char *name)
 
     if (!f) {
         sprintf(s, "Unable to open title: %s", name);
-        fatalError(s);
+        error(s);
     }
     fread(frameBuffer, 320, 200, f);
     fclose(f);
@@ -114,7 +114,7 @@ void showEpilogue(void)
     FILE *f = openFile("art", "epil.raw", "rb");
 
     if (!f)
-        fatalError("Unable to open epil.raw");
+        error("Unable to open epil.raw");
     fread(frameBuffer, screenWidth, screenHeight, f);
     fclose(f);
     loadPalette("vga.act");
@@ -242,7 +242,7 @@ void showCredits(void)
         return;
     f = openFile("art", "vel2.raw", "rb");
     if (!f)
-        fatalError("Unable to load credits");
+        error("Unable to load credits");
     fread(picture, 320, 200, f);
     fclose(f);
     loadColorMap("vga.map");
@@ -374,7 +374,7 @@ void rollTextFile(char *name)
         return;
     pictureFile = openFile("art", "vel2.raw", "rb");
     if (!pictureFile)
-        fatalError("Unable to load credits");
+        error("Unable to load credits");
     fread(picture, 320, 200, pictureFile);
     fclose(pictureFile);
     for (i = 0; i < 64000; i++)
@@ -623,7 +623,7 @@ void showHelpPage(char *name)
 
     if (!f) {
         sprintf(s, "Unable to open help: %s", name);
-        fatalError(s);
+        error(s);
     }
     y = 30;
     for (i = 0; i < 108; i++) {
@@ -681,15 +681,15 @@ int fadeInScreen(char *raw, char *act, int time)
 
     palette = malloc(768);
     if (!palette)
-        fatalError("SPL hose");
+        error("SPL hose");
     f = openFile("art", raw, "rb");
     if (!f)
-        fatalError("fade in raw missing");
+        error("fade in raw missing");
     fread(frameBuffer, 320, 200, f);
     fclose(f);
     f = openFile("art", act, "rb");
     if (!f)
-        fatalError("Publish.act missing");
+        error("Publish.act missing");
     fread(palette, 256, 3, f);
     fclose(f);
     waitNoKey();

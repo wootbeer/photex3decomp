@@ -20,12 +20,12 @@ int *loadModel(char *name)
     size = fileSize("models", name);
     if (!size) {
         sprintf(s, "Unable to get lnth of: %s", name);
-        fatalError(s);
+        error(s);
     }
     f = openFile("models", name, "rb");
     if (!f) {
         sprintf(s, "Unable to open model: %s", name);
-        fatalError(s);
+        error(s);
     }
     p = malloc(size);
     if (!p) {
@@ -33,15 +33,15 @@ int *loadModel(char *name)
         p = malloc(size);
         if (!p) {
             sprintf(s, "Your computer is out of memory.   If you are using Windows for Workgroups 3.11, see README for information on creating a swap file.", name);
-            fatalError(s);
+            error(s);
         }
     }
     n = fread(p, 1, size, f);
     if (n != size)
-        fatalError("Model read hose");
+        error("Model read hose");
     fclose(f);
     if (*p != 20 && *p != 32)
-        fatalError("Bad model!");
+        error("Bad model!");
     return (int *)p;
 }
 
@@ -87,13 +87,13 @@ BOX computeModelSize(int *model)
     p = model + 2;
     v = (VEC *)(model + 5);
     if (model[0] != 20)
-        fatalError("Unable to read magnify!");
+        error("Unable to read magnify!");
     scale = 0x7fffffff / model[1] * 2;
     if (p[0] != 2) {
         char s[80];
 
         sprintf(s, "Unable to read verticies in model!");
-        fatalError(s);
+        error(s);
     }
     maxZ = 0x80000000;
     maxY = 0x80000000;
@@ -207,7 +207,7 @@ unsigned modelStructSize(int *p)
     case 32:
         return 344;
     default:
-        fatalError("Bad MRGL type");
+        error("Bad MRGL type");
         return 4;
     }
 }
@@ -241,7 +241,7 @@ int *loadPartialModel(char *name, int size)
 
     if (!f) {
         sprintf(s, "Unable to open model: %s", name);
-        fatalError(s);
+        error(s);
     }
     p = malloc(size + 4);
     if (!p) {
@@ -249,14 +249,14 @@ int *loadPartialModel(char *name, int size)
         p = malloc(size + 4);
         if (!p) {
             sprintf(s, "Out of partial model mem : %s", name);
-            fatalError(s);
+            error(s);
         }
     }
     if (size != fread(p, 1, size, f))
-        fatalError("Model read hose");
+        error("Model read hose");
     fclose(f);
     if (*p != 20 && *p != 32)
-        fatalError("Bad model!");
+        error("Bad model!");
     *(int *)(p + size) = 0;
     return (int *)p;
 }

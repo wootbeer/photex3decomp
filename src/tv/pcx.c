@@ -55,7 +55,7 @@ void writePcx(char *name)
     }
     f = fopen(name, "wb");
     if (!f)
-        fatalError("Cannot write .PCX");
+        error("Cannot write .PCX");
     fwrite(&h, 1, 128, f);
     for (i = 0; i < screenHeight; i++) {
         writePcxLine(i, f);

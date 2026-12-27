@@ -37,7 +37,7 @@ void freeTextures(void)
 
 int *badOp(int *p)
 {
-    fatalError("Bad MRGL struct");
+    error("Bad MRGL struct");
     return p;
 }
 
@@ -761,10 +761,10 @@ void drawModel(int *p)
     if (windowsVersion < 0x350)
         waitIdle();
     if (!p)
-        fatalError("Bad pointer!");
+        error("Bad pointer!");
     while (n = *p) {
         if (n < 0 || n > 34)
-            fatalError("Bad code!");
+            error("Bad code!");
         p = modelCommands[n](p);
     }
     if (windowsVersion < 0x350)

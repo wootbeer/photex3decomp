@@ -65,7 +65,7 @@ void loadPowerUp(char *name)
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
-        fatalError("Unable to load powerUp");
+        error("Unable to load powerUp");
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
@@ -83,7 +83,7 @@ void savePowerUp(char *name)
     FILE *f = openFile("data", name, "wt");
 
     if (!f)
-        fatalError("Unable to save powerUp");
+        error("Unable to save powerUp");
     fprintf(f, "%d\n", powerUpCount);
     for (i = 0; i < powerUpCount; i++)
         fprintf(f, "%d,%d,%d,%d\n", powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, powerUps[i].kind);

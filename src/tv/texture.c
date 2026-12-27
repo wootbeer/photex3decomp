@@ -39,12 +39,12 @@ void initTexture(void)
     while ((smallCacheMemory = malloc((smallCacheSize << 12) + 65536)) == 0) {
         smallCacheSize /= 2;
         if (smallCacheSize < 128)
-            fatalError("No memory for texture maps!");
+            error("No memory for texture maps!");
     }
     if (!videoStarted)
         printf("Texture cache size : %d\n", smallCacheSize);
     if (!smallCacheMemory)
-        fatalError("Out of memory for texture maps!");
+        error("Out of memory for texture maps!");
     smallCache = (unsigned char *)((int)smallCacheMemory + 65536 & 0xffff0000);
     largeCacheSize = 0;
     if (textureResolution && bigMemory) {
@@ -98,7 +98,7 @@ void recolorTexture(char *name, PICTURE *t)
         strcpy(s, name);
         p = strchr(s, '.');
         if (!p)
-            fatalError("hose!");
+            error("hose!");
         sprintf(p, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
@@ -136,7 +136,7 @@ int loadTexture(char *name)
     f = openFile("art", name, "rb");
     if (!f) {
         sprintf(s, "Unable to load texture : %s", name);
-        fatalError(s);
+        error(s);
     }
     if (size == 4096) {
         n = nextSmall;

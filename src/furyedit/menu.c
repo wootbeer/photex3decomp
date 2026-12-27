@@ -1085,7 +1085,7 @@ BOOL CALLBACK dialogChangeKeySetting(HWND dialog, UINT message, WPARAM wParam, L
                 break;
             }
         if (chosen == -1)
-            fatalError("Bad key index");
+            error("Bad key index");
         SendMessage(combo, CB_SETCURSEL, chosen, 0);
         newKey = 0;
         return TRUE;
@@ -2059,7 +2059,7 @@ BOOL CALLBACK dialogSelectMission(HWND dialog, UINT message, WPARAM wParam, LPAR
     return FALSE;
 }
 
-int askMission(int count, char *missions[])
+int mission(int count, char *missions[])
 {
     choiceCount = count;
     choiceList = missions;

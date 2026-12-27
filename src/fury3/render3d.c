@@ -37,7 +37,7 @@ void freeTextures(void)
 
 int *badOp(int *p)
 {
-    fatalError("Bad MRGL struct");
+    error("Bad MRGL struct");
     return p;
 }
 
