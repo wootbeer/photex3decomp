@@ -22,7 +22,7 @@ is wrong, and between which functions the original may have had other symbols th
 passed over; some need the names of the headers at another place in the table too, and those move only with the file's own number.
 A match that took such a search says less about the wording than one at the file's own number: docs/FURY3.md has a test of how much.
 --wide N: for a function that none of these makes right N more tries, with up to 1,023 declarations and 31 variables.
---own N: when functions were passed over, N own numbers at random, and the search again from up to four at which some of those
+--own N: when functions were passed over, N own numbers at random, and the search again from up to two at which some of those
 are right.
 --out: where the fillers are written instead of between.txt, one file for each process that runs.
 --lock: a file to hold while the compiler runs.
@@ -249,7 +249,7 @@ def main():
         source = [p for p in (os.path.join(photex.ROOT, 'src', g, file) for g in reversed(matchwin.FOLDERS[photex.game])) if os.path.exists(p)][0]
         start, between, order, good, passed, first = search(program, source, matchwin.start_numbers().get(file, (0, 0, 0)), own, int(given['--wide']))
         if passed and int(given['--own']):                  # other own numbers, at which those are right
-            for can, t in others(program, source, passed, int(given['--own']))[:4]:
+            for can, t in others(program, source, passed, int(given['--own']))[:2]:
                 now = search(program, source, t, False, int(given['--wide']))
                 if len(now[3] & set(now[2])) > len(good & set(order)):
                     start, between, order, good, passed, _ = now
