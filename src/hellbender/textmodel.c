@@ -1144,9 +1144,9 @@ void loadAscModel(TEXTMODEL *m)
         p->health = 65535;
         v = partMiddle(p);
         for (j = 0; j < p->vertexCount; j++) {
+            p->vertices[j].x -= v.x;
             p->vertices[j].y -= v.y;
             p->vertices[j].z -= v.z;
-            p->vertices[j].x -= v.x;
         }
         p->centers[0] = v;
         p->angles[0].x = 0;
