@@ -6,8 +6,8 @@ void runHeadlight(void)
     int used;
 
     if (keys[keyHeadlight] && !typingMessage) {
-        lightsOn = !lightsOn;
         keys[keyHeadlight] = 0;
+        lightsOn = !lightsOn;
     }
     if (lightsOn) {
         used = -fixMul(128, frameTime);
