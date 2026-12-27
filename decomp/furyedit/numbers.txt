@@ -12,7 +12,7 @@ demo         0    0 of   9,   0 at 0; the same at all
 editor       38+2   39 of  62,  27 at 0; 36 at 9 42 111
 enemy          74   51 of  76,  43 at 0; the same at 74
 filemgr     20+28   11 of  15,   6 at 0; 10 at 18 155
-font           69   21 of  42,  18 at 0; the same at 69
+font           69   22 of  42,  18 at 0; the same at 69
 fractal         1    3 of   4,   2 at 0; the same at 1 18 35 52 69 87 104 121 138 155 157 172 174 189 191 206 223 225
 game           32    9 of  32,   8 at 0; the same at 32-33 50 66-67 83-85 100-102 117-119 135-136 152-153 169-170 187 203-204 220-222 238 255
 globals      0    0 of   1,   0 at 0; the same at all

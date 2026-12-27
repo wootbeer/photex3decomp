@@ -2175,11 +2175,11 @@ void drawTextureTile(int x, int z)
 void textureGround(void)
 {
     char s[80];
-    int count, left, x, blend;
     char base[80];
-    int right, i, here;
-    char question[80];
+    int x, count, left, blend;
+    int here, i, right;
     int below, above, n, level, edges, z, transitions, altitudes[10];
+    char question[80];
 
     clearFrame();
     editLine(s, 1, 0, 0, "Create fractal landscape (Y/N)? ");

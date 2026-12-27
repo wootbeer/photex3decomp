@@ -31,6 +31,7 @@
 13cb0 43c680 drawBigText
 13d00 43c6e0 bigTextWidth
 13d40 43c720 drawLine
+13e00 43c7e0 nearestColor
 13ea0 43c880 loadMixTable
 146d0 43cee0 loadPalette
 14720 43cf30 drawLetter
@@ -360,6 +361,7 @@
 41690 420730 writeTextureAnim
 42fa0 407980 clearFrame
 42fc4 4079e0 clearZbuffer
+42fe5 4078e0 clearWindow
 4303f 407a30 clearDepthRectangle
 49880 429330 mountPod
 49940 4293e0 initPod

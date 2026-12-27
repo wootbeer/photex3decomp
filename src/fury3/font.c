@@ -305,9 +305,11 @@ void drawLine(int x1, int y1, int x2, int y2)
 /* The colour of the palette nearest to this one */
 int nearestColor(int r, int g, int b, int from, int to)
 {
-    int i, dr, dg, db, d, best, min = 9999999;
+    int i, best, min = 9999999;
 
     for (i = from; i <= to; i++) {
+        int dr, dg, db, d;
+
         dr = abs(r - currentPalette[i][0]);
         dg = abs(g - currentPalette[i][1]);
         db = abs(b - currentPalette[i][2]);
@@ -699,11 +701,8 @@ void drawClearText(char *s, int x, int y)
 /* Sixteen steps of every colour towards one of them */
 void createFogTable(int color)
 {
-    float toR, dr, r, toG, g;
-    int j;
-    float b, toB, dg;
-    int i;
-    float db;
+    float r, g, b, dr, dg, db, toR, toG, toB;
+    int i, j;
 
     toR = currentPalette[color][0];
     toG = currentPalette[color][1];

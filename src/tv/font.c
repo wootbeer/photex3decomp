@@ -285,9 +285,11 @@ void drawLine(int x1, int y1, int x2, int y2)
 /* The colour of the palette nearest to this one */
 int nearestColor(int r, int g, int b, int from, int to)
 {
-    int i, dr, dg, db, d, best, min = 9999999;
+    int i, best, min = 9999999;
 
     for (i = from; i <= to; i++) {
+        int dr, dg, db, d;
+
         dr = abs(r - currentPalette[i][0]);
         dg = abs(g - currentPalette[i][1]);
         db = abs(b - currentPalette[i][2]);

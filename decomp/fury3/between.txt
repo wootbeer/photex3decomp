@@ -46,14 +46,6 @@ tunnel:drawMouthSection 222
 tunnel:writeTunnelList 69
 tunnel:drawMouthBarrier 16
 level:writeLevel 29
-font:initShadeRamps 198
-font:translateMixTable 59
-font:nearestColor 61
-font:loadMixTable 163
-font:drawLetter 253
-font:drawBrightText 230
-font:createFogTable 61
-font:buildColorMap 3
 object:addShadow 23
 briefing:briefEnemy 1
 briefing:levelDebriefing 255
@@ -77,3 +69,10 @@ ground:placeObjectsAbove 110
 ground:groundHeight 115
 ground:drawFloorSquare 90
 ground:drawFloorAndObjects 12
+font:initShadeRamps 232
+font:translateMixTable 25
+font:drawLetterEdge 115
+font:drawLine 110
+font:drawLetter 29
+font:drawBrightText 6
+font:drawColoredText 2
