@@ -85,16 +85,16 @@ void drawPowerUp(int *p)
     popMatrix();
 }
 
-void upgradeWeapon(int n)
+void powerUpWeapon(int kind)
 {
-    if (weapons[n].ammo) {
-        weapons[n].guns *= 2;
-        weapons[n].ammo += 100;
-        if (weapons[n].guns > 4)
-            weapons[n].guns = 4;
+    if (weapons[kind].ammo) {
+        weapons[kind].guns *= 2;
+        weapons[kind].ammo += 100;
+        if (weapons[kind].guns > 4)
+            weapons[kind].guns = 4;
     } else {
-        weapons[n].guns = 1;
-        weapons[n].ammo = -1;
+        weapons[kind].guns = 1;
+        weapons[kind].ammo = -1;
     }
 }
 
@@ -102,11 +102,11 @@ int takePowerUp(POWERUP *p)
 {
     switch ((unsigned)p->kind) {
     case 0:
-        upgradeWeapon(3);
+        powerUpWeapon(3);
         showTaken("Rapid-Fire Lasers! (3)");
         break;
     case 1:
-        upgradeWeapon(1);
+        powerUpWeapon(1);
         showTaken("ServoKinetic Lasers! (1)");
         break;
     case 2:

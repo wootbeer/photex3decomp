@@ -11,7 +11,7 @@ unsigned char colorTable[32][32][32];
 extern int clearColor, svgaFlag, viewHeight, viewWidth, viewBottom, viewTop, viewRight, viewLeft, penColor;
 int allocFrameBuffer();
 void createLightTable();
-void placeRadar();
+void computeMapSize();
 int fileSize();
 void loadPalette();
 void finishLightTables();
@@ -41,7 +41,7 @@ unsigned char fogTableNear[256];
 int *depthBuffer;
 void *bigFont;
 void drawClippedPoint3D(), clearRow(), drawBrightText(), drawColoredText(), drawClearText(), createFogTable(),
-    loadFogTable(), loadLightTable(), buildColorMap(), loadColorMap(), setGameMode(), setMenuMode();
+    loadFogTable(), loadLightTable(), createQuickColorMap(), loadQuickColorMap(), setGameMode(), setMenuMode();
 int drawBigLetter(), bigTextWidth(), nearestColor(), textWidth(), drawBrightLetter(), drawColoredLetter(),
     drawClearLetter();
 
@@ -217,12 +217,12 @@ int drawBigLetter(int c, int x, int y, int shift)
     return i;
 }
 
-void drawBigText(unsigned char *s, int x, int y, int c)
+void drawBigText(unsigned char *s, int x, int y, int shift)
 {
     int i, n = strlen(s);
 
     for (i = 0; i < n; i++)
-        x += drawBigLetter(*s++, x, y, c);
+        x += drawBigLetter(*s++, x, y, shift);
 }
 
 int bigTextWidth(unsigned char *s)
@@ -814,7 +814,7 @@ int setScreenSize(int w, int h)
     return 1;
 }
 
-void buildColorMap(void)
+void createQuickColorMap(void)
 {
     int r, g, b;
 
@@ -825,7 +825,7 @@ void buildColorMap(void)
 }
 
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
-void loadColorMap(char *name)
+void loadQuickColorMap(char *name)
 {
     char s[80], *p;
     unsigned char *palette;
@@ -843,7 +843,7 @@ void loadColorMap(char *name)
     sprintf(p, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
-        buildColorMap();
+        createQuickColorMap();
         f = openFile("fog", s, "wb");
         if (!f)
             error("Unable to write quick map!");
@@ -915,5 +915,5 @@ void resizeWindow(void)
     right = gamePIXX - left;
     top = (gamePIXY - height) / 2;
     setWindowSize(left, top, right, gamePIXY - top);
-    placeRadar();
+    computeMapSize();
 }

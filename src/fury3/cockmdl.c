@@ -10,7 +10,7 @@ void loadCockpitModels(void)
     simpleCockpitModel = loadModel("cocksimp.bin");
 }
 
-void freeCockpitModels(void)
+void closeModelsCockpit(void)
 {
     freeModel(cockpitModel);
     cockpitModel = 0;
@@ -29,7 +29,7 @@ void showCockpitText(int x, int y)
     drawBrightText(s, x, y);
 }
 
-void freeSfx(void)
+void closeCockpit(void)
 {
 }
 

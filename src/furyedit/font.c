@@ -108,7 +108,7 @@ int allocDepthBuffer(int width, int height)
 void initGraphics(void)
 {
     FILE *f;
-    int at, i, n;
+    int i, n, at;
 
     screenWidth = 0;
     screenHeight = 0;
@@ -166,11 +166,8 @@ void drawText(char *s, int left, int y)
 /* The black edge of a big letter */
 void drawLetterEdge(int c, int x, int y)
 {
-    unsigned char *b;
-    int width;
-    unsigned char *p;
-    int j;
-    unsigned char *d, pixel, color;
+    unsigned char *b, *p, *d, pixel, color;
+    int width, j;
 
     if (y >= 1 && y + 24 < screenHeight && x >= 1 && x + 23 < screenWidth) {
         color = lightTable[0];
@@ -239,12 +236,12 @@ int drawBigLetter(int c, int x, int y, int shift)
     return i;
 }
 
-void drawBigText(char *s, int x, int y, int c)
+void drawBigText(char *s, int x, int y, int shift)
 {
     int i, n = strlen(s);
 
     for (i = 0; i < n; i++)
-        x += drawBigLetter(s[i], x, y, c);
+        x += drawBigLetter(s[i], x, y, shift);
 }
 
 int bigTextWidth(char *s)
@@ -380,9 +377,8 @@ void loadMixTable(char *name)
 void loadLevelMixTable(char *name)
 {
     FILE *f;
-    char s[80];
+    char s[80], *p;
     int r, g, b, r1, g1, b1, r2, g2, b2, i, j;
-    char *p;
 
     if (!plainPalette) {
         for (i = 0; i < 256; i++)
@@ -834,7 +830,7 @@ int setScreenSize(int w, int h)
     return 1;
 }
 
-void buildColorMap(void)
+void createQuickColorMap(void)
 {
     int r, g, b, n;             /* n: a guess, something more was declared here */
 
@@ -845,7 +841,7 @@ void buildColorMap(void)
 }
 
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
-void loadColorMap(char *name)
+void loadQuickColorMap(char *name)
 {
     char *p;
     unsigned char *palette;
@@ -863,7 +859,7 @@ void loadColorMap(char *name)
     sprintf(p, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
-        buildColorMap();
+        createQuickColorMap();
         f = openFile("fog", s, "wb");
         if (!f)
             error("Unable to write quick map!");
@@ -922,5 +918,5 @@ void resizeWindow(void)
     right = gamePIXX - left;
     top = (gamePIXY - height) / 2;
     setWindowSize(left, top, right, gamePIXY - top);
-    placeRadar();
+    computeMapSize();
 }

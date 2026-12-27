@@ -5,7 +5,7 @@ extern int cockpitMode, lookPitch, lookHeading, joystickButtons;
 extern unsigned char keys[128];
 void drawNavCode(void);
 
-void freeSfx(void)
+void closeCockpit(void)
 {
 }
 

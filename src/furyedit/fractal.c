@@ -109,19 +109,19 @@ void makeFractalGround(int width, int depth, int x0, int z0)
     char s[40];
     int x, z, times, i;     /* one that nothing uses, or the registers are others */
 
-    editLine(s, 5, 65, 85, "Seed (0-32767): ");
+    getString(s, 5, 65, 85, "Seed (0-32767): ");
     if (!strlen(s))
         return;
     srand(atoi(s));
-    editLine(s, 3, 65, 92, "Corner Alt (0-255): ");
+    getString(s, 3, 65, 92, "Corner Alt (0-255): ");
     if (!strlen(s))
         return;
     corner = atof(s);
-    editLine(s, 3, 65, 99, "Center Alt (0-255): ");
+    getString(s, 3, 65, 99, "Center Alt (0-255): ");
     if (!strlen(s))
         return;
     center = atof(s);
-    editLine(s, 3, 65, 106, "Smoothing (0-255): ");
+    getString(s, 3, 65, 106, "Smoothing (0-255): ");
     if (!strlen(s))
         return;
     times = atoi(s);

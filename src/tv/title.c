@@ -15,7 +15,7 @@ int bigTextWidth();
 void drawBrightText();
 void drawClearText();
 void loadLightTable();
-void loadColorMap();
+void loadQuickColorMap();
 void killMod();
 char textLines[40][60];
 void startMusic();
@@ -97,14 +97,14 @@ void showTitle(char *name, int time)
     showPicture(name);
     flipFrame();
     end = time + getTime();
-    clearKeyBuffer();
+    initKeyBuffer();
     while (getTime() < end) {
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             break;
         waitIdle();
     }
-    clearKeyBuffer();
+    initKeyBuffer();
     waitNoKey();
 }
 
@@ -121,10 +121,10 @@ void showEpilogue(void)
     setPalette();
     flipFrame();
     end = getTime() + 0x21c0000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         ;
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 void showGameOverPicture(void)
@@ -137,10 +137,10 @@ void showGameOverPicture(void)
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
     end = getTime() + 0x240000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         ;
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 void showWinner(void)
@@ -153,10 +153,10 @@ void showWinner(void)
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
     end = getTime() + 0x240000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         ;
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 /* Is the mission to be flown again? No, after a minute */
@@ -176,7 +176,7 @@ int askRetryMission(void)
         now = getTime();
         frameTime = (now - last) / 18;
         last = now;
-        if (keyWaiting()) {
+        if (keyPressed()) {
             c = toupper(getKey() & 255);
             if (c == 'Y')
                 return 1;
@@ -198,10 +198,10 @@ void showLevelComplete(void)
     drawBigText(s, (screenWidth - bigTextWidth(s)) / 2, (screenHeight - 23) / 2, 3);
     flipFrame();
     end = getTime() + 0x240000;
-    clearKeyBuffer();
-    while (getTime() < end && !keyWaiting())
+    initKeyBuffer();
+    while (getTime() < end && !keyPressed())
         waitIdle();
-    clearKeyBuffer();
+    initKeyBuffer();
 }
 
 void showMissionComplete(void)
@@ -217,7 +217,7 @@ void showMissionComplete(void)
     flipFrame();
     end = getTime() + 0x240000;
     while (getTime() < end)
-        clearKeyBuffer();
+        initKeyBuffer();
     startMusic();
     playVideo("", "endg.tvi");
     stopMusic();
@@ -245,7 +245,7 @@ void showCredits(void)
         error("Unable to load credits");
     fread(picture, 320, 200, f);
     fclose(f);
-    loadColorMap("vga.map");
+    loadQuickColorMap("vga.map");
     matchPalette(picture);
     clearFrame();
     time = getTime();
@@ -281,7 +281,7 @@ void showCredits(void)
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         time = i;
-        if (keyWaiting())
+        if (keyPressed())
             getKey();
         if (keys[1] || top < -864)
             break;
@@ -311,7 +311,7 @@ void waitSeconds(int seconds)
         flipFrame();
         now = getTime() / 18;
         waitIdle();
-        if (keyWaiting())
+        if (keyPressed())
             break;
     } while (now < end);
 }
@@ -341,7 +341,7 @@ void waitSecondsOrKey(int seconds)
         flipFrame();
         waitIdle();
         now = getTime() / 18;
-        if (keyWaiting())
+        if (keyPressed())
             break;
     } while (now < end);
 }
@@ -401,7 +401,7 @@ void rollTextFile(char *name)
         if (frameTime > 0x4000)
             frameTime = 0x4000;
         time = now;
-        if (keyWaiting())
+        if (keyPressed())
             getKey();
         if (keys[1] || keys[28] || -(textLineCount * 8) > top)
             break;
@@ -590,7 +590,7 @@ void playIntroMovie(void)
         flipFrame();
         now = getTime() / 18;
         waitIdle();
-        if (keyWaiting())
+        if (keyPressed())
             break;
     } while (now < end);
     playVideo("", "depa.tvi");
@@ -698,7 +698,7 @@ int fadeInScreen(char *raw, char *act, int time)
             currentPalette[j] = palette[j] * i / 15;
         setPalette();
         waitSeconds(4369);
-        if (keyWaiting())
+        if (keyPressed())
             break;
     }
     waitSeconds(time);
@@ -707,7 +707,7 @@ int fadeInScreen(char *raw, char *act, int time)
             currentPalette[j] = palette[j] * i / 15;
         setPalette();
         waitSeconds(4369);
-        if (keyWaiting())
+        if (keyPressed())
             break;
     }
     free(palette);

@@ -72,7 +72,7 @@ void findJoystickCalls(void)
     joystickDead = (xcenter + ycenter) / 4;
 }
 
-void freeNotebookStick(void)
+void killStick(void)
 {
 }
 

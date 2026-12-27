@@ -12,7 +12,7 @@ void drawPlayerBlips();
 void drawRadarBlips();
 void drawNavCode(void);
 void endOfRadar();
-void popMatrix(), drawPixel(), setPlace(), drawModel(), setCameraMatrix(), pushTurnedMatrix(), clearRadar();
+void popMatrix(), drawPixel(), setPlace(), drawModel(), setCameraMatrix(), pushTurnedMatrix(), clearMapWindow();
 extern int zoom, lookPitch, lookHeading, joystickButtons;
 extern unsigned char keys[128];
 
@@ -28,7 +28,7 @@ int unusedRadarPlaces[6] = { 0, 20, -20, 20, -20, -20 };
 int powerUpBlipColor = 96, powerUpBlipStep = 1;
 
 /* A small diamond, for a target */
-void drawBlip(int x, int y, int hollow)
+void drawMapBlip(int x, int y, int hollow)
 {
     unsigned char *p, color = lightTable[penColor & 255], black = lightTable[0];
 
@@ -70,7 +70,7 @@ void drawBlip3D(int x, int y, int z, int hollow)
         sx >>= 16;
         sy >>= 16;
         if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
-            drawBlip(sx, sy, hollow);
+            drawMapBlip(sx, sy, hollow);
     }
 }
 
@@ -85,7 +85,7 @@ void killMap(void)
 }
 
 /* Where the map is on the screen, and how large */
-void placeRadar(void)
+void computeMapSize(void)
 {
     if (!longRangeRadar) {
         radarX = 254;
@@ -108,7 +108,7 @@ void placeRadar(void)
     }
 }
 
-void drawRadar(void)
+void displayMap(void)
 {
     int n;
 
@@ -118,26 +118,26 @@ void drawRadar(void)
         if (!longRangeRadar) {
             n = goalBearing;
             drawCompassArrow(n);
-            placeRadar();
+            computeMapSize();
             drawRadarBlips();
             return;
         }
     }
-    placeRadar();
+    computeMapSize();
     drawRadarBlips();
     n = goalBearing;
     drawCompassArrow(n);
 }
 
 /* A target on the map: hollow when it is higher than the player */
-void drawRadarBlip(int x, int y, int z, int s, int c)
+void drawMapDot(int x, int y, int z, int sinH, int cosH)
 {
     int dx, dz, px, pz;
 
     dx = (x << 4) - (ship.x << 4) >> 4;
     dz = (z << 4) - (ship.z << 4) >> 4;
-    px = fixMul(dx, c) - fixMul(dz, s);
-    pz = fixMul(dx, s) + fixMul(dz, c);
+    px = fixMul(dx, cosH) - fixMul(dz, sinH);
+    pz = fixMul(dx, sinH) + fixMul(dz, cosH);
     px /= 4096;
     pz = -pz / 4096;
     if (longRangeRadar) {
@@ -158,9 +158,9 @@ void drawRadarBlip(int x, int y, int z, int s, int c)
                 return;
         }
         if (y < ship.y)
-            drawBlip(px, pz, 1);
+            drawMapBlip(px, pz, 1);
         else
-            drawBlip(px, pz, 0);
+            drawMapBlip(px, pz, 0);
     }
 }
 
@@ -195,13 +195,13 @@ void drawRadarBlips(void)
                     penColor = 63;
                     break;
                 }
-                drawRadarBlip(p->at.x, p->at.y, p->at.z, s, c);
+                drawMapDot(p->at.x, p->at.y, p->at.z, s, c);
             }
         }
     }
     for (i = 0; i < tunnelCount; i++) {
         penColor = 155;
-        drawRadarBlip(tunnelFiles[i].at.x, tunnelFiles[i].at.y, tunnelFiles[i].at.z, s, c);
+        drawMapDot(tunnelFiles[i].at.x, tunnelFiles[i].at.y, tunnelFiles[i].at.z, s, c);
     }
     powerUpBlipColor += powerUpBlipStep;
     if (powerUpBlipColor > 127) {
@@ -215,13 +215,13 @@ void drawRadarBlips(void)
     for (i = 0; i < powerUpCount; i++) {
         penColor = powerUpBlipColor;
         if (!(powerUps[i].flags & 0x80000000))
-            drawRadarBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
+            drawMapDot(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
     }
     if (netGame)
         drawPlayerBlips(s, c);
 }
 
-void clearRadar(int color)
+void clearMapWindow(int color)
 {
     int i;
     unsigned char *p;
@@ -259,9 +259,9 @@ void drawCompassArrow(int angle)
     }
     if (!cockpitMode) {
         if (longRangeRadar)
-            clearRadar(36);
+            clearMapWindow(36);
         else
-            clearRadar(44);
+            clearMapWindow(44);
     }
     scaleX = (radarWidth << 16) / 2;
     scaleY = (-radarHeight << 16) / 2;

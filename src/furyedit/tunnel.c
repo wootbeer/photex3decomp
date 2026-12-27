@@ -373,7 +373,7 @@ void drawDoorway(SECTION *s)
     p.x = -p.x;
     worldToView(7, &p);
     scale.scale = 1;
-    setColor(&scale);
+    color(&scale);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -402,7 +402,7 @@ void drawDoorway(SECTION *s)
 }
 
 /* The rim between two sections of different sizes */
-void drawRim(SECTION *s, int n)
+void drawRim(SECTION *s, int section)
 {
     int i;
     FACE face;
@@ -410,19 +410,19 @@ void drawRim(SECTION *s, int n)
     SCALE scale;
 
     for (i = 0; i < 4; i++) {
-        p.x = s[n].corners[i].x;
-        p.y = s[n].corners[i].y;
+        p.x = s[section].corners[i].x;
+        p.y = s[section].corners[i].y;
         p.z = 0;
         worldToView(i, &p);
     }
     for (i = 0; i < 4; i++) {
-        p.x = fixMul(s[n].corners[i].x, 0x14000);
-        p.y = fixMul(s[n].corners[i].y, 0x14000);
+        p.x = fixMul(s[section].corners[i].x, 0x14000);
+        p.y = fixMul(s[section].corners[i].y, 0x14000);
         p.z = 0;
         worldToView(4 + i, &p);
     }
     scale.scale = 1;
-    setColor(&scale);
+    color(&scale);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -1791,9 +1791,9 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
     }
 }
 
-void drawTunnelObjects(int n)
+void drawTunnelObjects(int section)
 {
-    int i, from = n << 20, to = (n + 1) << 20;
+    int i, from = section << 20, to = (section + 1) << 20;
 
     for (i = 0; i < objectCount; i++)
         if (objects[i].at.z + objects[i].low.z > from && objects[i].at.z + objects[i].low.z <= to)
@@ -1801,30 +1801,30 @@ void drawTunnelObjects(int n)
 }
 
 /* Draws a section of a tunnel */
-void drawTunnelSection(int n)
+void drawTunnelSection(int section)
 {
     int at[4];
     SCALE scale;
 
-    if (n < 0 || n > 127)
+    if (section < 0 || section > 127)
         error("Bad tunnel draw");
-    at[1] = tunnelSections[n].x << 8;
-    at[2] = tunnelSections[n].y << 8;
-    at[3] = n << 20;
+    at[1] = tunnelSections[section].x << 8;
+    at[2] = tunnelSections[section].y << 8;
+    at[3] = section << 20;
     setPlace(at);
     scale.scale = 256;
     resize(&scale);
-    if (tunnelSections[n].obstacle != 2)
-        drawSectionWalls(&tunnelSections[n], n, tunnelTextureList);
-    if (n > 0 && tunnelSections[n].sideCount == tunnelSections[n - 1].sideCount && tunnelSections[n].startAngle1 != tunnelSections[n - 1].endAngle1
-        && tunnelSections[n].sideCount == 4 && tunnelSections[n - 1].sideCount == 4)
-        drawRim(tunnelSections, n);
-    drawTunnelObjects(n);
-    if (tunnelSections[n].obstacle) {
+    if (tunnelSections[section].obstacle != 2)
+        drawSectionWalls(&tunnelSections[section], section, tunnelTextureList);
+    if (section > 0 && tunnelSections[section].sideCount == tunnelSections[section - 1].sideCount && tunnelSections[section].startAngle1 != tunnelSections[section - 1].endAngle1
+        && tunnelSections[section].sideCount == 4 && tunnelSections[section - 1].sideCount == 4)
+        drawRim(tunnelSections, section);
+    drawTunnelObjects(section);
+    if (tunnelSections[section].obstacle) {
         setPlace(at);
         resize(&scale);
-        setTex(&tunnelTextureList[tunnelSections[n].obstacleTexture]);
-        drawObstruction(&tunnelSections[n]);
+        setTex(&tunnelTextureList[tunnelSections[section].obstacleTexture]);
+        drawObstruction(&tunnelSections[section]);
     }
 }
 
@@ -1870,7 +1870,7 @@ VEC outsideWalls(VEC *p)
     return out;
 }
 
-void drawFarEnd(int n)
+void drawFarEnd(int section)
 {
     int i;
     SCALE scale;
@@ -1879,17 +1879,17 @@ void drawFarEnd(int n)
     int face[22];
     SECTION *p;
 
-    at[1] = tunnelSections[n].x << 8;
-    at[2] = tunnelSections[n].y << 8;
-    at[3] = n << 20;
+    at[1] = tunnelSections[section].x << 8;
+    at[2] = tunnelSections[section].y << 8;
+    at[3] = section << 20;
     setPlace(at);
     a.scale = 256;
     resize(&a);
-    p = &tunnelSections[n];
+    p = &tunnelSections[section];
     for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    setColor(&scale);
+    color(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
@@ -2251,16 +2251,16 @@ int touchesTunnel(VEC *p, int damage)
 }
 
 /* Draws the end of a tunnel */
-void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
+void drawMouthEnd(SECTION *sections, int section, GROUNDTEXTURE *textures)
 {
     int i, face[22];
     SCALE scale;
-    SECTION *p = &sections[n];
+    SECTION *p = &sections[section];
 
     for (i = 0; i < p->sideCount; i++)
         worldToView(100 + i, &p->outer[i]);
     scale.scale = 14;
-    setColor(&scale);
+    color(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
@@ -2271,19 +2271,19 @@ void drawMouthEnd(SECTION *sections, int n, GROUNDTEXTURE *textures)
     flatFace(face);
 }
 
-void drawMouthSection(SECTION *p, int n, GROUNDTEXTURE *textures)
+void drawMouthSection(SECTION *p, int section, GROUNDTEXTURE *textures)
 {
     SECTION *a, *b;
 
-    if (n < 0 || n > 127)
+    if (section < 0 || section > 127)
         error("Bad tunnel draw");
-    if (p[n].obstacle != 2)
-        drawSectionWalls(&p[n], n, textures);
-    if (n > 0) {
-        if (p[n].sideCount == p[n - 1].sideCount && p[n].startAngle1 != p[n - 1].endAngle1 && p[n].sideCount == 4 && p[n - 1].sideCount == 4)
-            drawRim(p, n);
+    if (p[section].obstacle != 2)
+        drawSectionWalls(&p[section], section, textures);
+    if (section > 0) {
+        if (p[section].sideCount == p[section - 1].sideCount && p[section].startAngle1 != p[section - 1].endAngle1 && p[section].sideCount == 4 && p[section - 1].sideCount == 4)
+            drawRim(p, section);
     }
-    b = &p[n];
+    b = &p[section];
     if (b->obstacle) {
         setTex(&textures[b->obstacleTexture]);
         drawObstruction(b);
@@ -2329,21 +2329,21 @@ void drawTunnelMouth(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
 }
 
 /* The number of a texture of the tunnel among those that are loaded */
-int findTunnelTexture(int n)
+int findTunnelTexture(int texture)
 {
     int i, found;
 
-    if (n < 0 || n >= tunnelTextureCount)
+    if (texture < 0 || texture >= tunnelTextureCount)
         error("Bad texture index");
     found = -1;
     for (i = 0; i < mouthTextureCount; i++)
-        if (!strcmp(mouthTextures[i].name, tunnelTextureList[n].name)) {
+        if (!strcmp(mouthTextures[i].name, tunnelTextureList[texture].name)) {
             found = i;
             break;
         }
     if (found == -1) {
         found = mouthTextureCount;
-        strcpy(mouthTextures[found].name, tunnelTextureList[n].name);
+        strcpy(mouthTextures[found].name, tunnelTextureList[texture].name);
         mouthTextures[found].changed = 0;
         setTex(&mouthTextures[found]);
         mouthTextureCount++;

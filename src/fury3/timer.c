@@ -21,7 +21,7 @@ int getTime(void)
     return timeGetTime() * (65536 / 1000.0 * 18);
 }
 
-int clearKeyBuffer(void)
+int initKeyBuffer(void)
 {
     pressedKey = 0;
     return 0;
@@ -38,7 +38,7 @@ int getKey(void)
     return key;
 }
 
-int keyWaiting(void)
+int keyPressed(void)
 {
     return pressedKey != 0;
 }
@@ -48,12 +48,12 @@ unsigned char getKeyScan(void)
     return scanCode;
 }
 
-void setPressedKey(int key)
+void bufferKey(int key)
 {
     pressedKey = key;
 }
 
-void setScanCode(int code)
+void bufferScan(int code)
 {
     scanCode = code;
 }

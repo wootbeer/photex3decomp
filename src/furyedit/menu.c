@@ -249,7 +249,7 @@ int getComboItem(HWND combo)
     return SendMessage(combo, CB_GETCURSEL, 0, 0);
 }
 
-void fillList(HWND list, int chosen, int count, char *items[], int number)
+void initListBox(HWND list, int chosen, int count, char *items[], int number)
 {
     int i, place;
 
@@ -267,7 +267,7 @@ void replaceListItem(HWND list, int item, char *s)
     SendMessage(list, LB_SETCURSEL, item, 0);
 }
 
-int getListItem(HWND list)
+int readListBoxItem(HWND list)
 {
     return SendMessage(list, LB_GETCURSEL, 0, 0);
 }
@@ -302,7 +302,7 @@ void paintDialogBitmap(HWND dialog, HBITMAP bitmap, int x, int y)
     EndPaint(dialog, &paint);
 }
 
-UINT CALLBACK fileDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+UINT CALLBACK centerDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_INITDIALOG) {
         centerDialog(dialog);
@@ -316,7 +316,7 @@ UINT CALLBACK fileDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARAM lP
     return 0;
 }
 
-UINT CALLBACK explorerDialogHook(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+UINT CALLBACK centerDialogHook95(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message != EXPLORER_NOTIFY)
         return 0;
@@ -368,9 +368,9 @@ void askOpenLevel(void)
     o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
     o.lpstrDefExt = "lvl";
     if (windowsVersion < 0x400)
-        o.lpfnHook = fileDialogHook;
+        o.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = explorerDialogHook;
+        o.lpfnHook = centerDialogHook95;
         o.Flags |= EXPLORER_STYLE;
     }
     strcpy(oldFileName, openFileName);
@@ -399,9 +399,9 @@ int askSaveFile(void)
     o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
     o.lpstrDefExt = "fff";
     if (windowsVersion < 0x400)
-        o.lpfnHook = fileDialogHook;
+        o.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = explorerDialogHook;
+        o.lpfnHook = centerDialogHook95;
         o.Flags |= EXPLORER_STYLE;
     }
     getSavedFileName(&o);
@@ -488,9 +488,9 @@ int askNewLevel(void)
     o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
     o.lpstrDefExt = "lvl";
     if (windowsVersion < 0x400)
-        o.lpfnHook = fileDialogHook;
+        o.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = explorerDialogHook;
+        o.lpfnHook = centerDialogHook95;
         o.Flags |= EXPLORER_STYLE;
     }
     getSavedFileName(&o);
@@ -769,7 +769,7 @@ void newLevel(void)
         strcpy(from, openFileName);
         break;
     case 3:
-        editLine(s, 3, 0, 0, "Enter base altitude (0-255)");
+        getString(s, 3, 0, 0, "Enter base altitude (0-255)");
         if (!strlen(s))
             return;
         altitude = atoi(s);
@@ -817,7 +817,7 @@ BOOL CALLBACK dialogQuickHelp(HWND dialog, UINT message, WPARAM wParam, LPARAM l
     return FALSE;
 }
 
-BOOL CALLBACK warningDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogColorWarning(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -1133,7 +1133,7 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
         newRollLeftKey = rollLeftKey;
         newRollRightKey = rollRightKey;
         describeKey();
-        fillList(list, 0, 10, keyList, 30000);
+        initListBox(list, 0, 10, keyList, 30000);
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -1161,7 +1161,7 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
             EndDialog(dialog, 0);
             return TRUE;
         case CHANGE_BUTTON:
-            i = getListItem(list);
+            i = readListBoxItem(list);
             if (i >= 0 && i < 10) {
                 changedKey = i;
                 newKey = *newKeys[i];
@@ -1268,7 +1268,7 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
         newButtonThrottleUp = buttonThrottleUp;
         newButtonThrottleDown = buttonThrottleDown;
         describeButton();
-        fillList(list, 0, count, buttonList, 30001);
+        initListBox(list, 0, count, buttonList, 30001);
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -1290,7 +1290,7 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
             EndDialog(dialog, 0);
             return TRUE;
         case CHANGE_BUTTON:
-            i = getListItem(list);
+            i = readListBoxItem(list);
             if (i >= 0 && i < count) {
                 changedButton = i;
                 DialogBox(instance, MAKEINTRESOURCE(BUTTON_DIALOG), dialog, changeButtonDialog);
@@ -1476,7 +1476,7 @@ int calibrateWindowsJoystick(HWND dialog)
             show = GetProcAddress(library, "ShowJoyCPL");
             if (show) {
                 ((void (WINAPI *)(HWND))show)(0);
-                freeNotebookStick();
+                killStick();
                 findJoystickCalls();
                 return 1;
             }
@@ -1536,7 +1536,7 @@ BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPA
         fillCombo(combo, joystickActive, count, controls, 30000);
         CheckDlgButton(dialog, LEVEL_CHECK, autoLevel);
         settingsChanged = 0;
-        freeNotebookStick();
+        killStick();
         findJoystickCalls();
         SetFocus(GetDlgItem(dialog, IDOK));
         return TRUE;
@@ -1546,7 +1546,7 @@ BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPA
             joystickActive = getComboItem(combo);
             autoLevel = IsDlgButtonChecked(dialog, LEVEL_CHECK);
             if (windowsVersion >= 0x400) {
-                freeNotebookStick();
+                killStick();
                 findJoystickCalls();
             }
             if (joystickActive >= 3) {
@@ -1603,7 +1603,7 @@ BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPA
     return FALSE;
 }
 
-BOOL CALLBACK highScoresDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogHighScore(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     char s[256];
 
@@ -1871,18 +1871,18 @@ void updateMenu(void)
     }
 }
 
-void showQuickHelp(void)
+void showDialogQuickHelp(void)
 {
     if (fullScreen)
         toggleFullScreenMode();
     DialogBox(instance, MAKEINTRESOURCE(QUICK_HELP_DIALOG), window, dialogQuickHelp);
 }
 
-void showColorWarning(void)
+void showDialogColorWarning(void)
 {
     if (fullScreen)
         toggleFullScreenMode();
-    DialogBox(instance, MAKEINTRESOURCE(COLORS_DIALOG), window, warningDialog);
+    DialogBox(instance, MAKEINTRESOURCE(COLORS_DIALOG), window, dialogColorWarning);
 }
 
 /* Does what a line of the menu says. The tools are told by toolCommand, or by the key that does the same */
@@ -1913,7 +1913,7 @@ long AppCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
         WinHelp(window, helpFile, HELP_HELPONHELP, 0);
         break;
     case MENU_QUICK_HELP:
-        showQuickHelp();
+        showDialogQuickHelp();
         break;
     case MENU_STRATEGY:
         WinHelp(window, helpFile, HELP_CONTEXT, HELP_STRATEGY);
@@ -2228,10 +2228,10 @@ int askRetry(void)
 void showHighScores(void)
 {
     stopDisplayDib();
-    DialogBox(instance, MAKEINTRESOURCE(SCORES_DIALOG), window, highScoresDialog);
+    DialogBox(instance, MAKEINTRESOURCE(SCORES_DIALOG), window, dialogHighScore);
 }
 
-BOOL CALLBACK pauseDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK dialogPaused(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
     case WM_INITDIALOG:
@@ -2252,7 +2252,7 @@ BOOL CALLBACK pauseDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lPara
 void pauseGame(void)
 {
     stopMusic();
-    DialogBox(instance, MAKEINTRESOURCE(PAUSE_DIALOG), window, pauseDialog);
+    DialogBox(instance, MAKEINTRESOURCE(PAUSE_DIALOG), window, dialogPaused);
     waitNoKey();
     startMusic();
 }
@@ -2260,7 +2260,7 @@ void pauseGame(void)
 void checkColorWarning(void)
 {
     if (!showColorWarningFlag && manyColors)
-        showColorWarning();
+        showDialogColorWarning();
     if (!manyColors)
         showColorWarningFlag = 0;
 }
@@ -2291,7 +2291,7 @@ void freeMenuBackground(void)
     }
 }
 
-void playMenuMusic(void)
+void loadMenuMusic(void)
 {
     endBusy();
 }
@@ -2309,7 +2309,7 @@ void playMenu(void)
     time = 0;
     menuChoice = NOTHING;
     loadMenuBackground();
-    playMenuMusic();
+    loadMenuMusic();
     showQuickHelpFlag = 0;
     last = getTime();
     while (!quitFlag) {
@@ -2338,7 +2338,7 @@ void playMenu(void)
             filmMenu();
             loadMenuBackground();
         }
-        if (keyWaiting()) {
+        if (keyPressed()) {
             idleTime = 0;
             waitNoKey();
         }
@@ -2378,7 +2378,7 @@ void playMenu(void)
                 stopMusic();
                 playNextDemo();
                 loadMenuBackground();
-                playMenuMusic();
+                loadMenuMusic();
                 waitNoKey();
             }
         }

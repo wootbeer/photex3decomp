@@ -117,20 +117,20 @@ void moveShipIntoTunnel(void)
 }
 
 /* Flies into a tunnel: what is outside is kept in a file */
-void enterTunnel(int n)
+void enterTunnel(int tunnel)
 {
     LEVEL level;
 
-    tunnelNumber = n;
+    tunnelNumber = tunnel;
     inTunnel = 1;
     tunnelVisits++;
-    tunnelsFound[n] = 1;
+    tunnelsFound[tunnel] = 1;
     moveShipIntoTunnel();
     outsideLevel = currentLevel;
     strcpy(outsideLevel.files[6], "enemy.sav");
     saveEnemy("enemy.sav");
     saveEnemyState();
-    readLevel(tunnelFiles[n].name, &level);
+    readLevel(tunnelFiles[tunnel].name, &level);
     readTunnel(level.files[0], level.files[3], 0);
     loadEnemy(level.files[6]);
     loadPowerUp(level.files[12]);
@@ -138,18 +138,18 @@ void enterTunnel(int n)
     resetControls();
     resetObject();
     enterTunnelGoal(tunnelFiles[tunnelNumber].name);
-    ceilingFlag = tunnelFiles[n].ceiling;
+    ceilingFlag = tunnelFiles[tunnel].ceiling;
 }
 
 /* Whether the player flies against the slope a tunnel's mouth is in, and not along it */
-int facesTunnel(int n)
+int facesTunnel(int tunnel)
 {
     VEC at, slope, move;
     int d;
 
-    at.x = tunnelFiles[n].at.x;
-    at.y = tunnelFiles[n].at.y;
-    at.z = tunnelFiles[n].at.z;
+    at.x = tunnelFiles[tunnel].at.x;
+    at.y = tunnelFiles[tunnel].at.y;
+    at.z = tunnelFiles[tunnel].at.z;
     slope = groundNormal(at.z, at.x);
     move = unitVectorFloat(&velocity);
     d = fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z);

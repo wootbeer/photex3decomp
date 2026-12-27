@@ -12,10 +12,11 @@ void killModel(void)
 
 int *loadModel(char *name)
 {
-    char s[80];
-    int size, n;
+    int n;
     char *p;
     FILE *f;
+    char s[80];
+    int size;
 
     size = fileSize("models", name);
     if (!size) {

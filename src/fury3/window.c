@@ -504,8 +504,8 @@ LRESULT CALLBACK AppWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_KEYDOWN:
         n = (lParam & 0x7f0000) >> 16;
         keys[n] = 1;
-        setPressedKey(wParam);
-        setScanCode(n);
+        bufferKey(wParam);
+        bufferScan(n);
         break;
     case WM_KEYUP:
         keys[(lParam & 0x7f0000) >> 16] = 0;
@@ -586,7 +586,7 @@ void textMode(char *s)
     MessageBox(window, s, programName, MB_ICONEXCLAMATION);
 }
 
-void openDisplayDib(void)
+void initDispDib(void)
 {
     displayDib = DisplayDibWindowCreate(window, instance);
 }
@@ -701,7 +701,7 @@ int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
     }
     if (window) {
         if (windowsVersion != 0x350)
-            openDisplayDib();
+            initDispDib();
         showSplash();
         return 1;
     }

@@ -11,7 +11,7 @@ int triangleY[3] = { 20, -20, -20 };
 int shipMarkColor = 96, shipMarkStep = 1, powerUpBlipColor = 96, powerUpBlipStep = 1;
 
 /* A small diamond, for a target */
-void drawBlip(int x, int y, int hollow)
+void drawMapBlip(int x, int y, int hollow)
 {
     char color = lightTable[penColor & 255], black = lightTable[0];
     unsigned char *p;
@@ -52,18 +52,18 @@ void drawBlip3D(int x, int y, int z, int hollow)
         sx >>= 16;
         sy >>= 16;
         if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
-            drawBlip(sx, sy, hollow);
+            drawMapBlip(sx, sy, hollow);
     }
 }
 
 /* The planet that turns in the cockpit */
-void loadShellModel(void)
+void initPlanetMap(void)
 {
     shellModel = loadModel("shell.bin");
     shellBox = computeModelSize(shellModel);
 }
 
-void freeShellModel(void)
+void killPlanetMap(void)
 {
     freeModel(shellModel);
 }
@@ -96,7 +96,7 @@ void drawPlanetMap(void)
     }
 }
 
-void drawPlanet(void)
+void displayMapBackground(void)
 {
     CAMERA at;
     int y, oldEyeX, oldEyeY, oldEyeZ, oldZoom, oldScaleX, oldScaleY, oldCenterX, oldCenterY;
@@ -333,7 +333,7 @@ void drawMapModels(int color)
             x = vertices[0].sx >> 16;
             y = vertices[0].sy >> 16;
             if (screenWidth - 5 >= x && x >= 5 && y >= 5 && screenHeight - 5 >= y)
-                drawBlip(x, y, 0);
+                drawMapBlip(x, y, 0);
         }
     }
     for (i = 0; i < powerUpCount; i++)
@@ -351,7 +351,7 @@ void drawMapModels(int color)
                 x = vertices[0].sx >> 16;
                 y = vertices[0].sy >> 16;
                 if (screenWidth - 5 >= x && x >= 5 && y >= 5 && screenHeight - 5 >= y)
-                    drawBlip(x, y, 0);
+                    drawMapBlip(x, y, 0);
             }
         }
     scaleX = oldScaleX;
@@ -419,7 +419,7 @@ void drawSatelliteMap(void)
             width = textWidth(s);
             x = (screenWidth - width) / 2;
             y = screenHeight / 2 + 49;
-            fillRectangle(x, y, width + x, y + 6, 8);
+            solidBox(x, y, width + x, y + 6, 8);
             drawBrightText(s, x, y);
         }
         if (back)
@@ -457,17 +457,17 @@ void drawSatelliteMap(void)
 void initMap(void)
 {
     compassModel = loadModel("navtarg.bin");
-    loadShellModel();
+    initPlanetMap();
 }
 
 void killMap(void)
 {
     freeModel(compassModel);
-    freeShellModel();
+    killPlanetMap();
 }
 
 /* Where the map is on the screen, and how large */
-void placeRadar(void)
+void computeMapSize(void)
 {
     if (!longRangeRadar) {
         radarX = 274;
@@ -490,7 +490,7 @@ void placeRadar(void)
     }
 }
 
-void drawRadar(void)
+void displayMap(void)
 {
     if (attractMode)
         longRangeRadar = 0;
@@ -501,35 +501,35 @@ void drawRadar(void)
     if (cockpitMode == 2)
         return;
     if (!longRangeRadar) {
-        placeRadar();
-        drawPlanet();
+        computeMapSize();
+        displayMapBackground();
         if (!cockpitMode || chaseView) {
             drawCompassOnly(goalBearing);
-            placeRadar();
+            computeMapSize();
             drawRadarBlips();
         }
         if (cockpitMode == 1 && !chaseView) {
-            placeRadar();
+            computeMapSize();
             drawRadarBlips();
         }
     } else {
-        placeRadar();
-        drawPlanet();
-        placeRadar();
+        computeMapSize();
+        displayMapBackground();
+        computeMapSize();
         drawRadarBlips();
         drawCompassOnly(goalBearing);
     }
 }
 
 /* A target on the map: hollow when it is higher than the player */
-void drawRadarBlip(int x, int y, int z, int s, int c)
+void drawMapDot(int x, int y, int z, int sinH, int cosH)
 {
     int dx, dz, px, pz;
 
     dx = (x << 4) - (ship.at.x << 4) >> 4;
     dz = (z << 4) - (ship.at.z << 4) >> 4;
-    px = fixMul(dx, c) - fixMul(dz, s);
-    pz = fixMul(dx, s) + fixMul(dz, c);
+    px = fixMul(dx, cosH) - fixMul(dz, sinH);
+    pz = fixMul(dx, sinH) + fixMul(dz, cosH);
     px /= 4096;
     pz = -pz / 4096;
     if (longRangeRadar) {
@@ -550,9 +550,9 @@ void drawRadarBlip(int x, int y, int z, int s, int c)
                 return;
         }
         if (y < ship.at.y)
-            drawBlip(px, pz, 1);
+            drawMapBlip(px, pz, 1);
         else
-            drawBlip(px, pz, 0);
+            drawMapBlip(px, pz, 0);
     }
 }
 
@@ -569,7 +569,7 @@ void drawRadarBlips(void)
     c = cosine(cameraHeading);
     for (i = 0; i < tunnelCount; i++) {
         penColor = 155;
-        drawRadarBlip(tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z, s, c);
+        drawMapDot(tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z, s, c);
     }
     if (!cockpitMode || chaseView) {
     penColor = 151;
@@ -594,7 +594,7 @@ void drawRadarBlips(void)
                     penColor = 63;
                     break;
                 }
-                drawRadarBlip(p->at.x, p->at.y, p->at.z, s, c);
+                drawMapDot(p->at.x, p->at.y, p->at.z, s, c);
             }
         }
     }
@@ -611,13 +611,13 @@ void drawRadarBlips(void)
     for (i = 0; i < powerUpCount; i++) {
         penColor = powerUpBlipColor;
         if (!(powerUps[i].kind & 0x80000000))
-            drawRadarBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
+            drawMapDot(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
     }
     if (netGame)
         drawPlayerBlips(s, c);
 }
 
-void clearRadar(int color)
+void clearMapWindow(int color)
 {
     int i;
     unsigned char *p;

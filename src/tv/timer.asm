@@ -275,8 +275,8 @@ L13787:
         pop     ds
         iretd
 
-        public  clearKeyBuffer
-clearKeyBuffer:
+        public  initKeyBuffer
+initKeyBuffer:
         push    esi
         push    edi
 L13794:
@@ -308,8 +308,8 @@ getKeyScan:
         and     eax, 0ffh
         ret
 
-        public  keyWaiting
-keyWaiting:
+        public  keyPressed
+keyPressed:
         push    esi
         push    edi
         mov     ah, 1

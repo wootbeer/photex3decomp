@@ -27,13 +27,13 @@ void freeWeapons();
 void initObjects();
 int initVideo();
 void freeSoundDriver();
-int findNotebookStick();
-int freeNotebookStick();
+int initStick();
+int killStick();
 void initEnemy();
 void freeEnemyModels();
 void initSFX();
 void killSFX();
-void freeSfx();
+void closeCockpit();
 void killMap();
 void killMouse();
 void showTitle();
@@ -181,11 +181,11 @@ int main(int argc, char **argv)
     }
     videoStarted = 1;
     initVideo();
-    findNotebookStick();
+    initStick();
     setPalette();
     startTimer();
     initStars();
-    freeSfx();
+    closeCockpit();
     initTunnel();
     initNav();
     initShip();
@@ -211,7 +211,7 @@ void shutdownGame(void)
     killMatrix();
     stopTimer();
     textMode();
-    freeNotebookStick();
+    killStick();
     freeFont();
     initObjects();
     freeStars();
@@ -221,7 +221,7 @@ void shutdownGame(void)
     freeSoundDriver();
     killSFX();
     freeEnemyModels();
-    freeSfx();
+    closeCockpit();
     killMap();
     killMouse();
     killNetGame();

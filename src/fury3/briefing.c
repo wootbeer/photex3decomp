@@ -1,7 +1,7 @@
 #include "game.h"
 
 int loginTime;
-void initQuakes();
+void processEarthQuake();
 
 int loginAngle = 0;
 
@@ -73,12 +73,12 @@ int briefEnemy(ENEMY *e)
         cameraBank = 0;
         cameraPitch = atan2(eyeY - e->at.y, size) / PI * 32768.0;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickNow();
         briefing = 1;
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         briefing = 0;
         animateTextures();
@@ -172,7 +172,7 @@ int briefEnemy(ENEMY *e)
     return 1;
 }
 
-void showMissionBriefing(void)
+void levelBriefing(void)
 {
     int i, j, done, shift;
 
@@ -237,11 +237,11 @@ void finishMission(void)
         setShipMatrix();
         throttle = 65535;
         setCamera();
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickNow();
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         animateTextures();
         createJumpPointModel();
@@ -303,11 +303,11 @@ void finishMission(void)
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         if (viewHeading > 0x22000)
             cameraHeading += frameTime / 4;
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickNow();
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         animateTextures();
         drawSky();
@@ -364,7 +364,7 @@ end:
 /* A level starts: the camera sinks from high above to the ship */
 void sinkToPlayer(void)
 {
-    int keptB, before, now, keptA;
+    int before, keptA, keptB, now;
 
     if (!cinemaFlag || inTunnel == 1)
         return;
@@ -389,12 +389,12 @@ void sinkToPlayer(void)
         if (ship.at.y + 65536 > eyeY)
             break;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickNow();
         briefing = 1;
         updateWeaponStuff();
         moveEnemies();
-        initQuakes();
+        processEarthQuake();
         processPowerUp();
         briefing = 0;
         animateTextures();
@@ -452,10 +452,11 @@ void levelDebriefing(void)
     char name[20];
     int before;
     BOX b;
-    int y, angle, n;
+    int y, angle;
     FILE *f;
     int *model;
     unsigned char clear;
+    int n;
 
     int now, time = 0, i;
 
@@ -737,7 +738,7 @@ int missionBriefing(void)
                     frameBuffer[i] = picture[i];
         }
         flipFrame();
-        clearKeyBuffer();
+        initKeyBuffer();
         readJoystickNow();
         now = getTime();
         frameTime = (now - before) / 18;
@@ -791,7 +792,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
         if (draw)
             draw();
         flipFrame();
-        if (keyWaiting())
+        if (keyPressed())
             c = (char)getKey();
         else
             c = 0;

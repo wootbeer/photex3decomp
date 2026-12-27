@@ -3,8 +3,8 @@
 
 extern int windowsFlag, svgaFlag, freeMemory;
 void readVoxIni();
-int findNotebookStick();
-void freeSfx();
+int initStick();
+void closeCockpit();
 void runMenus();
 void writeVoxIni();
 
@@ -108,7 +108,7 @@ void shutdownGame(void)
     killMatrix();
     stopTimer();
     quitWindow();
-    freeNotebookStick();
+    killStick();
     freeFont();
     freeObjects();
     freeStars();
@@ -118,7 +118,7 @@ void shutdownGame(void)
     freeSoundDriver();
     killSFX();
     killEnemy();
-    freeCockpitModels();
+    closeModelsCockpit();
     killMap();
     killMouse();
     killNetGame();

@@ -243,14 +243,14 @@ VEC pickOnMap(char *message, int atShip, int legend)
 {
     VEC at;
     char s[40];
-    int x0, z0, size, columns, lines, x, z, mapX, mapZ, marks, info, showLegend, flash, now, time, blinkTime;
+    int x0, z0, size, columns, lines, x, z, mapX, mapZ, jumpZ, jumpX, marks, info, showLegend, flash, now, time, blinkTime;
 
     info = 1;
     flash = 0;
     waitNoKey();
     size = 8;
     showLegend = legend;
-    time = blinkTime = getTime();
+    blinkTime = time = getTime();
     marks = 0;
     clearMouseButtons();
     if (atShip) {
@@ -262,28 +262,27 @@ VEC pickOnMap(char *message, int atShip, int legend)
         waitIdle();
         columns = screenWidth / size;
         lines = screenHeight / size;
-        clearKeyBuffer();
+        initKeyBuffer();
         readMouse();
         clearFrame();
         drawTextureMap(x0, z0, size, marks);
         if (flash > 0) {
-            int i, n, middleX, middleY, left, right, top, bottom;
+            int i, dx, dy, right, bottom;   /* the frame's other corner is jumpX, jumpZ: two variables for both, as in the program */
 
             for (i = 0; i < 4; i++) {
-                n = flash + i;
-                if (n > 32)
+                if (flash + i > 32)
                     break;
-                middleX = screenWidth / 2;
-                middleY = screenHeight / 2;
-                left = middleX - middleX / 32 * n;
-                right = middleX + middleX / 32 * n;
-                top = middleY - middleY / 32 * n;
-                bottom = middleY + middleY / 32 * n;
+                dx = screenWidth / 2 / 32 * (flash + i);
+                dy = screenHeight / 2 / 32 * (flash + i);
+                jumpX = screenWidth / 2 - dx;
+                right = screenWidth / 2 + dx;
+                jumpZ = screenHeight / 2 - dy;
+                bottom = screenHeight / 2 + dy;
                 penColor = nearestColor(255, 0, 0, 0, 255);
-                drawLine(left, top, right, top);
-                drawLine(right, top, right, bottom);
-                drawLine(right, bottom, left, bottom);
-                drawLine(left, bottom, left, top);
+                drawLine(jumpX, jumpZ, right, jumpZ);
+                drawLine(right, jumpZ, right, bottom);
+                drawLine(right, bottom, jumpX, bottom);
+                drawLine(jumpX, bottom, jumpX, jumpZ);
             }
             flash--;
         }
@@ -291,7 +290,9 @@ VEC pickOnMap(char *message, int atShip, int legend)
             drawBox(1, 1, 318, 22, 0, shadesLight[5]);
             sprintf(s, "Upper Left (X,Z): %d,%d", x0, z0);
             drawText(s, 5, 9);
-            sprintf(s, "Lower Right (X,Z): %d,%d", x0 + columns & 255, z0 + lines & 255);
+            mapX = x0 + columns & 255;
+            mapZ = z0 + lines & 255;
+            sprintf(s, "Lower Right (X,Z): %d,%d", mapX, mapZ);
             drawText(s, 5, 16);
             sprintf(s, "View: %d x %d", columns, lines);
             drawText(s, screenWidth - 90, 2);
@@ -310,7 +311,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
         x = x0 + mouseX / size & 255;
         z = z0 + lines - mouseY / size - 1 & 255;
         if (columns * size < mouseX || lines * size < mouseY || mouseY <= 23)
-            x = z = -1;
+            z = x = -1;
         if (strlen(message)) {
             drawBox(78, 78, 242, 104, 0, shadesLight[6]);
             drawBox(80, 80, 240, 102, 0, shadesLight[6]);
@@ -318,7 +319,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
             drawBrightText("Press any key...", 85, 94);
             flipFrame();
             waitNoKey();
-            while (!keyWaiting())
+            while (!keyPressed())
                 waitIdle();
             waitNoKey();
             clearMouseButtons();
@@ -376,11 +377,9 @@ VEC pickOnMap(char *message, int atShip, int legend)
             showLegend = 1 - showLegend;
         }
         if (keys[36]) {                 /* J */
-            int jumpX, jumpZ;
-
             keys[36] = 0;
             drawBox(95, 98, 225, 112, 0, nearestColor(255, 255, 255, 0, 255));
-            editLine(s, 7, 105, 103, "Jump to (x,z): ");
+            getString(s, 7, 105, 103, "Jump to (x,z): ");
             if (strlen(s)) {
                 sscanf(s, "%d,%d", &jumpX, &jumpZ);
                 if (jumpX >= 0 && jumpX < 256 && jumpZ >= 0 && jumpZ < 256) {
@@ -398,7 +397,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
         at.x = (x << 24) + 0x800000 >> 4;
         at.z = (z << 24) + 0x800000 >> 4;
     } else
-        at.x = at.z = 0;
+        at.z = at.x = 0;
     at.y = groundHeight(at.z, at.x);
     return at;
 }
@@ -527,7 +526,7 @@ void buildCustomPod(void)
     }
     fclose(podList);
     fclose(f);
-    editLine(name, 12, 0, 0, "Enter new .POD file name");
+    getString(name, 12, 0, 0, "Enter new .POD file name");
     if (!strrchr(name, '.'))
         strcat(name, ".pod");
     if (!strstr(name, ".pod")) {
@@ -541,7 +540,7 @@ void buildCustomPod(void)
     strcat(base, ".vox");
     missionTitle[0] = 0;
     while (!strlen(missionTitle)) {
-        editLine(missionTitle, 40, 0, 0, "Enter name of your mission");
+        getString(missionTitle, 40, 0, 0, "Enter name of your mission");
         if (!strlen(missionTitle))
             MessageBox(window, "You must enter in a mission name.", programName, 0);
     }
@@ -1039,7 +1038,7 @@ void saveFlightPath(void)
     int i, j, c;
 
     clearFrame();
-    editLine(name, 60, 0, 0, "Enter Flight Path Filename to save: ");
+    getString(name, 60, 0, 0, "Enter Flight Path Filename to save: ");
     if (strlen(name)) {
         f = fopen(name, "wb");
         if (!f)
@@ -1218,7 +1217,7 @@ void enemyEditor(void)
     do {
         waitIdle();
         clearFrame();
-        clearKeyBuffer();
+        initKeyBuffer();
         t = &enemyTypes[currentEnemyType];
         sprintf(s, "B. Hit radius : %d", t->hitRadius);
         drawText(s, 0, 0);
@@ -1288,7 +1287,7 @@ void enemyEditor(void)
         if (keys[48]) {                 /* B */
             keys[48] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter new radius: ");
+            getString(s, 10, 0, 0, "Enter new radius: ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n > 0)
@@ -1298,7 +1297,7 @@ void enemyEditor(void)
         if (keys[46]) {                 /* C */
             keys[46] = 0;
             clearFrame();
-            editLine(s, 40, 0, 0, "Enter new centroid: ");
+            getString(s, 40, 0, 0, "Enter new centroid: ");
             if (strlen(s))
                 sscanf(s, "%d,%d,%d", &t->groundX, &t->groundY, &t->groundZ);
         }
@@ -1370,7 +1369,7 @@ void enemyEditor(void)
         if (keys[49]) {                 /* N */
             keys[49] = 0;
             clearFrame();
-            editLine(s, 1, 0, 0, "Create new enemy (Y/N)? ");
+            getString(s, 1, 0, 0, "Create new enemy (Y/N)? ");
             if (toupper(s[0]) == 'Y') {
                 currentEnemyType = enemyTypeCount;
                 enemyTypeCount++;
@@ -1390,7 +1389,7 @@ void enemyEditor(void)
         if (keys[34]) {                 /* G */
             keys[34] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter new thrust speed: ");
+            getString(s, 10, 0, 0, "Enter new thrust speed: ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n > 0)
@@ -1400,7 +1399,7 @@ void enemyEditor(void)
         if (keys[35]) {                 /* H */
             keys[35] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter new rotation speed: ");
+            getString(s, 10, 0, 0, "Enter new rotation speed: ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n > 0)
@@ -1410,7 +1409,7 @@ void enemyEditor(void)
         if (keys[36]) {                 /* J */
             keys[36] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter new fire speed: ");
+            getString(s, 10, 0, 0, "Enter new fire speed: ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n > 0)
@@ -1420,7 +1419,7 @@ void enemyEditor(void)
         if (keys[37]) {                 /* K */
             keys[37] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter new fire strength: ");
+            getString(s, 10, 0, 0, "Enter new fire strength: ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n > 0)
@@ -1435,7 +1434,7 @@ void enemyEditor(void)
             enemyTypes[currentEnemyType].weaponType = n;
         }
         key = -1;
-        if (keyWaiting())
+        if (keyPressed())
             key = toupper((char)getKey());
         switch (key) {
         case 'M':
@@ -1443,7 +1442,7 @@ void enemyEditor(void)
             break;
         case 'O':
             clearFrame();
-            editLine(s, 10, 0, 0, "Powerup probability: ");
+            getString(s, 10, 0, 0, "Powerup probability: ");
             if (strlen(s)) {
                 n = atoi(s);
                 if (n >= 0 && n <= 100)
@@ -1457,7 +1456,7 @@ void enemyEditor(void)
             break;
         case 'Q':
             clearFrame();
-            editLine(s, 158, 0, 0, "Description: ");
+            getString(s, 158, 0, 0, "Description: ");
             if (strlen(s))
                 strcpy(t->description, s);
             break;
@@ -1466,13 +1465,13 @@ void enemyEditor(void)
             break;
         case 'S':
             clearFrame();
-            editLine(s, 10, 0, 0, "New attack distance: ");
+            getString(s, 10, 0, 0, "New attack distance: ");
             if (strlen(s))
                 t->attackDistance = atoi(s);
             break;
         case 'T':
             clearFrame();
-            editLine(s, 10, 0, 0, "New retreat distance: ");
+            getString(s, 10, 0, 0, "New retreat distance: ");
             if (strlen(s))
                 t->retreatDistance = atoi(s);
             break;
@@ -1491,23 +1490,23 @@ void enemyEditor(void)
             break;
         case 'X':
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter secondary weapon distance: ");
+            getString(s, 10, 0, 0, "Enter secondary weapon distance: ");
             if (strlen(s))
                 t->secondWeaponDistance = atoi(s);
             break;
         case 'Y':
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter in fire velocity: ");
+            getString(s, 10, 0, 0, "Enter in fire velocity: ");
             if (strlen(s))
                 t->fireVelocity = atoi(s);
             break;
         case 'Z':
             clearFrame();
-            editLine(t->fireSound, 20, 0, 0, ".WAV file for fire sound, enter for none: ");
+            getString(t->fireSound, 20, 0, 0, ".WAV file for fire sound, enter for none: ");
             break;
         case '0':
             clearFrame();
-            editLine(t->yellSound, 20, 0, 0, ".WAV file for yell, enter for none: ");
+            getString(t->yellSound, 20, 0, 0, ".WAV file for yell, enter for none: ");
             break;
         }
         if (keys[1]) {
@@ -1638,10 +1637,10 @@ int askJumpToNav(void)
         sprintf(s, "Nav %d : Sector %d,%d : %s", i + 1, computeGridX(goals[i].at.x), computeGridZ(goals[i].at.z), line);
         drawText(s, 0, 14 + i * 7);
     }
-    editLine(line, 3, 0, 126, "Enter nav point to jump to ('G' to specify coords)");
+    getString(line, 3, 0, 126, "Enter nav point to jump to ('G' to specify coords)");
     if (toupper(line[0]) == 'G') {
         clearFrame();
-        editLine(line, 20, 0, 0, "Enter in coordinate pair (x,z): ");
+        getString(line, 20, 0, 0, "Enter in coordinate pair (x,z): ");
         if (!strlen(line))
             return -1;
         sscanf(line, "%d,%d", &x, &z);
@@ -1748,7 +1747,7 @@ void placeEnemies(void)
             editY = 0;
             editZ = enemyTypes[currentEnemyType].hitRadius * 4;
         }
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -1781,7 +1780,7 @@ void placeEnemies(void)
         node.model = (int)enemyTypes[currentEnemyType].complexModel - (int)&node;
         subModel((int *)&node);
         cockpitMode = 0;
-        drawRadar();
+        displayMap();
         chaseView = 0;
         drawShip();
         drawEnemyPreview();
@@ -1895,7 +1894,7 @@ void editLevel(void)
             p++;
         strcpy(listedLevel, p);
     } else
-        editLine(listedLevel, 39, 0, 0, "Enter level name to edit: ");
+        getString(listedLevel, 39, 0, 0, "Enter level name to edit: ");
     if (strlen(listedLevel)) {
         if (!strchr(listedLevel, '.'))
             sprintf(listedLevel + strlen(listedLevel), ".lvl");
@@ -2052,7 +2051,7 @@ void editLevel(void)
                 case 'K':
                     if (inTunnel != 1) {
                         clearFrame();
-                        editLine(s, 5, 0, 0, "Enter new fog color: ");
+                        getString(s, 5, 0, 0, "Enter new fog color: ");
                         if (strlen(s))
                             currentLevel.fogColor = atoi(s);
                     }
@@ -2065,7 +2064,7 @@ void editLevel(void)
                     break;
                 case 'O':
                     clearFrame();
-                    editLine(s, 5, 0, 0, "Enter new ambient light: ");
+                    getString(s, 5, 0, 0, "Enter new ambient light: ");
                     if (strlen(s)) {
                         currentLevel.ambientLight = atoi(s);
                         setAmbientLight(currentLevel.ambientLight);
@@ -2073,14 +2072,14 @@ void editLevel(void)
                     break;
                 case 'P':
                     clearFrame();
-                    editLine(s, 25, 0, 0, "Enter new boss light vector: ");
+                    getString(s, 25, 0, 0, "Enter new boss light vector: ");
                     if (strlen(s))
                         sscanf(s, "%d,%d,%d", &currentLevel.bossLightVector.x, &currentLevel.bossLightVector.y,
                             &currentLevel.bossLightVector.z);
                     break;
                 case 'Q':
                     clearFrame();
-                    editLine(s, 5, 0, 0, "Enter new boss ambient light  ");
+                    getString(s, 5, 0, 0, "Enter new boss ambient light  ");
                     if (strlen(s)) {
                         currentLevel.bossAmbientLight = atoi(s);
                         setAmbientLight(currentLevel.bossAmbientLight);
@@ -2109,7 +2108,7 @@ void editLevel(void)
                 if (value) {
                     sprintf(s, "Old value : %s", value);
                     drawText(s, 0, 126);
-                    editLine(s, 39, 0, 133, "Enter new value: ");
+                    getString(s, 39, 0, 133, "Enter new value: ");
                     if (strlen(s))
                         strcpy(value, s);
                 }
@@ -2182,27 +2181,27 @@ void textureGround(void)
     char question[80];
 
     clearFrame();
-    editLine(s, 1, 0, 0, "Create fractal landscape (Y/N)? ");
+    getString(s, 1, 0, 0, "Create fractal landscape (Y/N)? ");
     if (toupper(s[0]) != 'Y')
         return;
-    editLine(s, 1, 0, 7, "Number of transitions: ");
+    getString(s, 1, 0, 7, "Number of transitions: ");
     if (!strlen(s))
         return;
     transitions = atoi(s);
     if (transitions < 2 || transitions > 9)
         return;
-    editLine(s, 2, 0, 14, "Blending factor: ");
+    getString(s, 2, 0, 14, "Blending factor: ");
     if (!strlen(s))
         return;
     blend = atoi(s);
     if (blend < 0)
         return;
-    editLine(base, 6, 0, 21, "Enter in base texture name: ");
+    getString(base, 6, 0, 21, "Enter in base texture name: ");
     if (!strlen(base))
         return;
     for (i = 0; i < transitions - 1; i++) {
         sprintf(question, "Enter in transition altitude #%d (0-255): ", i + 1);
-        editLine(s, 3, 0, 35 + i * 7, question);
+        getString(s, 3, 0, 35 + i * 7, question);
         if (!strlen(s))
             return;
         n = atoi(s);
@@ -2319,7 +2318,7 @@ void texturePlacementEditor(void)
         viewA = 0;
         viewB = -65535;
         viewC = 0;
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         clearFrame();
         clearObjects();
@@ -2463,7 +2462,7 @@ void groundAltitudeEditor(void)
             editView = 2;
             setEditView();
         }
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -2511,7 +2510,7 @@ void groundAltitudeEditor(void)
         }
         if (keys[57]) {                 /* space */
             keys[57] = 0;
-            editLine(s, 4, 0, screenHeight / 2, "Enter altitude: ");
+            getString(s, 4, 0, screenHeight / 2, "Enter altitude: ");
             if (strlen(s))
                 for (i = x - radius; i <= x + radius; i++)
                     for (j = z - radius; j <= z + radius; j++)
@@ -2526,7 +2525,7 @@ void groundAltitudeEditor(void)
         if (keys[19]) {                 /* R */
             keys[19] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter lowest altitude: ");
+            getString(s, 10, 0, 0, "Enter lowest altitude: ");
             if (strlen(s)) {
                 j = atoi(s);
                 for (i = 0; i < 65536; i++)
@@ -2598,7 +2597,7 @@ void createTunnelShape(int from)
     finish = 0x12000;
     clearFrame();
     waitNoKey();
-    editLine(s, 79, 0, 0, "Number of standard cells: ");
+    getString(s, 79, 0, 0, "Number of standard cells: ");
     if (!strlen(s))
         return;
     n = atoi(s);
@@ -2607,25 +2606,25 @@ void createTunnelShape(int from)
     end = n + from;
     if (end > 90)
         end = 90;
-    editLine(s, 4, 0, 14, "X-Size (512 small, 1024 med, 1536 large): ");
+    getString(s, 4, 0, 14, "X-Size (512 small, 1024 med, 1536 large): ");
     if (!strlen(s))
         return;
     width = atoi(s);
     if (width < 256 || width > 3200)
         return;
-    editLine(s, 4, 0, 28, "Y-Size (512 small, 1024 med, 1536 large): ");
+    getString(s, 4, 0, 28, "Y-Size (512 small, 1024 med, 1536 large): ");
     if (!strlen(s))
         return;
     height = atoi(s);
     if (height < 256 || height > 3200)
         return;
-    editLine(s, 4, 0, 42, "Waviness (1-8): ");
+    getString(s, 4, 0, 42, "Waviness (1-8): ");
     if (!strlen(s))
         return;
     waviness = atoi(s);
     if (waviness < 1 || waviness > 4)
         return;
-    editLine(s, 1, 0, 56, "Set texture to current (Y/N)? ");
+    getString(s, 1, 0, 56, "Set texture to current (Y/N)? ");
     setTexture = toupper(s[0]);
     drawText("A. Twisty", 0, 14);
     drawText("B. Square", 0, 21);
@@ -2797,7 +2796,7 @@ void tunnelSegmentEditor(void)
     n = 0;
     briefing = 4;
     time = getTime();
-    clearKeyBuffer();
+    initKeyBuffer();
     do {
         waitIdle();
         cockpitMode = 0;
@@ -2858,7 +2857,7 @@ void tunnelSegmentEditor(void)
         time = now;
         gameTime += frameTime;
         key = 0;
-        if (keyWaiting()) {
+        if (keyPressed()) {
             key = toupper((char)getKey());
             switch (key) {
             case 4:                     /* Ctrl and D */
@@ -2887,7 +2886,7 @@ void tunnelSegmentEditor(void)
                 break;
             case 'G':
                 clearFrame();
-                editLine(s, 3, 0, 0, "Goto which tunnel section: ");
+                getString(s, 3, 0, 0, "Goto which tunnel section: ");
                 if (strlen(s)) {
                     i = atoi(s);
                     if (i >= 0 && i < tunnelLength)
@@ -3010,7 +3009,7 @@ void tunnelSegmentEditor(void)
             }
             if (key == 'N') {
                 clearFrame();
-                editLine(s, 3, 0, 0, "Number of sections: ");
+                getString(s, 3, 0, 0, "Number of sections: ");
                 if (strlen(s)) {
                     count = atoi(s);
                     if (count > 5 && count <= 90)
@@ -3022,14 +3021,14 @@ void tunnelSegmentEditor(void)
             if (key == 'R' && !keys[42]) {
                 clearFrame();
                 waitNoKey();
-                editLine(s, 1, 0, 0, "Random tunnel (Y/N)? ");
+                getString(s, 1, 0, 0, "Random tunnel (Y/N)? ");
                 if (toupper(s[0]) == 'Y')
                     randomTunnel();
             }
             if (key == 'R' && keys[42]) {
                 clearFrame();
                 waitNoKey();
-                editLine(s, 10, 0, 0, "Rotation speed (deg/sec): ");
+                getString(s, 10, 0, 0, "Rotation speed (deg/sec): ");
                 if (strlen(s))
                     tunnelSections[n].rotationSpeed = atof(s) * (65536.0 / 360.0);
             }
@@ -3133,7 +3132,7 @@ int editEnemies(int canDelete)
         viewA = 0;
         viewB = -65535;
         viewC = 0;
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -3144,7 +3143,7 @@ int editEnemies(int canDelete)
         else
             drawTunnel();
         cockpitMode = 0;
-        drawRadar();
+        displayMap();
         chaseView = 0;
         drawShip();
         sprintf(s, "Current enemy : %d", n);
@@ -3235,7 +3234,7 @@ int editEnemies(int canDelete)
         if (keys[31]) {                 /* S */
             keys[31] = 0;
             clearFrame();
-            editLine(s, 10, 0, 0, "Enter new strength: ");
+            getString(s, 10, 0, 0, "Enter new strength: ");
             if (strlen(s)) {
                 strength = atoi(s);
                 if (strength >= 0)
@@ -3295,7 +3294,7 @@ int editNavPoint(void)
         sprintf(goals[goalCount].name, "Put descr here");
         if (kind == 0) {
             clearFrame();
-            editLine(s, 2, 0, 0, "Enter number of targets: ");
+            getString(s, 2, 0, 0, "Enter number of targets: ");
             if (!strlen(s))
                 return 0;
             count = atoi(s);
@@ -3303,7 +3302,7 @@ int editNavPoint(void)
                 return 0;
             goals[goalCount].goal.count = count;
             for (i = 0; i < count; i++) {
-                editLine(s, 3, 0, 0, "Enter in object number: ");
+                getString(s, 3, 0, 0, "Enter in object number: ");
                 if (!strlen(s))
                     return 0;
                 n = atoi(s);
@@ -3314,7 +3313,7 @@ int editNavPoint(void)
         }
         if (kind == 1) {
             clearFrame();
-            editLine(s, 13, 0, 0, "Enter in tunnel level name: ");
+            getString(s, 13, 0, 0, "Enter in tunnel level name: ");
             if (!strlen(s))
                 return 0;
             if (!strchr(s, '.'))
@@ -3333,22 +3332,22 @@ int editNavPoint(void)
         }
         if (kind == 5) {
             clearFrame();
-            editLine(s, 3, 0, 0, "Enter enemy number of the boss: ");
+            getString(s, 3, 0, 0, "Enter enemy number of the boss: ");
             if (!strlen(s))
                 return 0;
             goals[goalCount].goal.count = atoi(s);
-            editLine(s, 20, 0, 7, "Enter in background music .MOD file: ");
+            getString(s, 20, 0, 7, "Enter in background music .MOD file: ");
             if (!strlen(s))
                 return 0;
             strcpy((char *)goals[goalCount].goal.list, s);
-            editLine(s, 20, 0, 14, "Enter # of secondary targets: ");
+            getString(s, 20, 0, 14, "Enter # of secondary targets: ");
             if (strlen(s)) {
                 count = atoi(s);
                 if (count < 0 || count > 8)
                     return 0;
                 goals[goalCount].goal.count2 = count;
                 for (i = 0; i < count; i++) {
-                    editLine(s, 20, 0, 21 + i * 7, "Enter target #: ");
+                    getString(s, 20, 0, 21 + i * 7, "Enter target #: ");
                     if (!strlen(s))
                         return 0;
                     goals[goalCount].goal.list2[i] = atoi(s);
@@ -3359,7 +3358,7 @@ int editNavPoint(void)
             float pitch, bank, heading;
 
             clearFrame();
-            editLine(s, 40, 0, 0, "Enter in starting pitch,bank,heading in degrees: ");
+            getString(s, 40, 0, 0, "Enter in starting pitch,bank,heading in degrees: ");
             if (!strlen(s))
                 return 0;
             if (sscanf(s, "%f,%f,%f", &pitch, &bank, &heading) != 3)
@@ -3380,7 +3379,7 @@ void deleteNavPoint(void)
     int i, n;
 
     clearFrame();
-    editLine(s, 3, 0, 0, "Enter nav point to delete: ");
+    getString(s, 3, 0, 0, "Enter nav point to delete: ");
     if (strlen(s)) {
         n = atoi(s) - 1;
         if (n >= 0 && n < goalCount) {
@@ -3397,7 +3396,7 @@ void moveNavPoint(void)
     VEC at;
     int n;
 
-    editLine(s, 3, 0, 0, "Enter nav point to move:");
+    getString(s, 3, 0, 0, "Enter nav point to move:");
     if (strlen(s)) {
         n = atoi(s) - 1;
         if (n >= 0 && n < goalCount) {
@@ -3419,7 +3418,7 @@ void insertNavPoint(void)
         char s[80];
 
         clearFrame();
-        editLine(s, 3, 0, 0, "Enter nav point number: ");
+        getString(s, 3, 0, 0, "Enter nav point number: ");
         if (!strlen(s))
             return;
         n = atoi(s) - 1;
@@ -3459,11 +3458,11 @@ void switchCheckpointToTarget(void)
     int n, target;
 
     clearFrame();
-    editLine(s, 3, 0, 0, "Switch nav point number: ");
+    getString(s, 3, 0, 0, "Switch nav point number: ");
     if (strlen(s)) {
         n = atoi(s) - 1;
         if (n >= 0 && n < goalCount && goals[n].kind == 2) {
-            editLine(s, 3, 0, 7, "Enter target number: ");
+            getString(s, 3, 0, 7, "Enter target number: ");
             if (strlen(s)) {
                 target = atoi(s);
                 if (target >= 0 && target < enemyCount) {
@@ -3500,7 +3499,7 @@ void tuneNavPoint(void)
         viewB = -65535;
         viewC = 0;
         setEditView();
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -3526,7 +3525,7 @@ void tuneNavPoint(void)
         drawLine3D(vertices[0], vertices[1]);
         drawLine3D(vertices[2], vertices[3]);
         cockpitMode = 0;
-        drawRadar();
+        displayMap();
         chaseView = 0;
         drawShip();
         sprintf(s, "X: %d Y: %d Z: %d A: %d", ship.at.x, ship.at.y, ship.at.z, groundHeight(ship.at.z, ship.at.x));
@@ -3710,7 +3709,7 @@ void placePowerUps(void)
             editY = 0;
             editZ = size * 2;
         }
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -3734,7 +3733,7 @@ void placePowerUps(void)
         p.size = size;
         drawPowerUp((int *)&p);
         cockpitMode = 0;
-        drawRadar();
+        displayMap();
         chaseView = 0;
         drawShip();
         sprintf(s, "Powerup type : %s", powerUpNames[newPowerUpKind]);
@@ -3821,7 +3820,7 @@ void editPowerUps(void)
             ship.at.y = powerUps[n].at.y;
             ship.at.z = powerUps[n].at.z - powerUps[n].size * 2;
         }
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -3832,7 +3831,7 @@ void editPowerUps(void)
         else
             drawTunnel();
         cockpitMode = 0;
-        drawRadar();
+        displayMap();
         chaseView = 0;
         drawShip();
         sprintf(s, "Current Powerup : %s", powerUpNames[powerUps[n].kind]);
@@ -3922,25 +3921,25 @@ void textureAnimEditor(void)
         key = toupper((char)getKey());
         switch (key) {
         case 'A':
-            editLine(s, 20, 0, 140, "Enter in base name: ");
+            getString(s, 20, 0, 140, "Enter in base name: ");
             if (strlen(s))
                 strcpy(t->name, s);
             break;
         case 'B':
-            editLine(s, 10, 0, 140, "Enter in frame count: ");
+            getString(s, 10, 0, 140, "Enter in frame count: ");
             count = atoi(s);
             if (count > 1 && count < 9)
                 t->count = count;
             break;
         case 'C':
-            editLine(s, 10, 0, 140, "Enter in time in seconds: ");
+            getString(s, 10, 0, 140, "Enter in time in seconds: ");
             seconds = atof(s);
             if (seconds >= 0.1 && seconds <= 10.0)
                 t->time = seconds * 65536.0f;
             break;
         case 'N':
             clearFrame();
-            editLine(s, 1, 0, 0, "Add new record? (Y/N)");
+            getString(s, 1, 0, 0, "Add new record? (Y/N)");
             if (toupper(s[0]) == 'Y') {
                 n = textureAnimCount;
                 textureAnimCount++;
@@ -3951,7 +3950,7 @@ void textureAnimEditor(void)
             break;
         case 'D':
             clearFrame();
-            editLine(s, 1, 0, 0, "Delete Record? (Y/N)");
+            getString(s, 1, 0, 0, "Delete Record? (Y/N)");
             if (toupper(s[0]) == 'Y') {
                 for (i = n; i < textureAnimCount - 1; i++)
                     textureAnims[i] = textureAnims[i + 1];
@@ -3975,7 +3974,7 @@ void textureAnimEditor(void)
         }
         if (key >= '1' && key <= '8') {
             sprintf(question, "Enter in texture %c : ", key);
-            editLine(s, 20, 0, 140, question);
+            getString(s, 20, 0, 140, question);
             if (strlen(s))
                 strcpy(t->frames[key - '1'], s);
         }
@@ -3988,7 +3987,7 @@ void textureAnimEditor(void)
         }
     } while (key != 27);
     clearFrame();
-    editLine(s, 1, 0, 0, "Save changes (Y/N)?");
+    getString(s, 1, 0, 0, "Save changes (Y/N)?");
     if (toupper(s[0]) == 'Y')
         writeTextureAnim(currentLevel.files[13]);
 }
@@ -4081,7 +4080,7 @@ void createTunnel(void)
     TUNNEL tunnel;
 
     clearFrame();
-    editLine(s, 20, 0, 0, "Enter new tunnel name (8 chars. max)");
+    getString(s, 20, 0, 0, "Enter new tunnel name (8 chars. max)");
     if (!strlen(s))
         return;
     p = strrchr(s, '.');
@@ -4113,7 +4112,7 @@ void deleteTunnel(void)
 
     if (tunnelCount < 1)
         return;
-    editLine(s, 10, 0, 0, "Enter tunnel # to delete: ");
+    getString(s, 10, 0, 0, "Enter tunnel # to delete: ");
     if (strlen(s)) {
         n = atoi(s) - 1;
         if (n >= 0 && n < tunnelCount) {
@@ -4132,13 +4131,13 @@ void moveTunnel(void)
     VEC v;
     int n, end, x, y, z, time, now;
 
-    editLine(s, 10, 0, 0, "Move which tunnel: ");
+    getString(s, 10, 0, 0, "Move which tunnel: ");
     if (!strlen(s))
         return;
     n = atoi(s) - 1;
     if (n < 0 || n >= tunnelCount)
         return;
-    editLine(s, 10, 0, 7, "Enter (1) for Entrance or (2) for Exit");
+    getString(s, 10, 0, 7, "Enter (1) for Entrance or (2) for Exit");
     if (!strlen(s))
         return;
     if (s[0] == '1')
@@ -4162,7 +4161,7 @@ void moveTunnel(void)
         viewB = -65535;
         viewC = 0;
         setEditView();
-        clearKeyBuffer();
+        initKeyBuffer();
         setCamera();
         drawSky();
         clearObjects();
@@ -4188,7 +4187,7 @@ void moveTunnel(void)
         drawLine3D(vertices[0], vertices[1]);
         drawLine3D(vertices[2], vertices[3]);
         cockpitMode = 0;
-        drawRadar();
+        displayMap();
         chaseView = 0;
         drawShip();
         sprintf(s, "X: %d Y: %d Z: %d A: %d", ship.at.x, ship.at.y, ship.at.z, groundHeight(ship.at.z, ship.at.x));
@@ -4243,7 +4242,7 @@ void editTunnelAttributes(void)
     TUNNEL *t;
     int n, key;
 
-    editLine(s, 10, 0, 0, "Edit attributes of which tunnel: ");
+    getString(s, 10, 0, 0, "Edit attributes of which tunnel: ");
     if (!strlen(s))
         return;
     n = atoi(s) - 1;
@@ -4267,7 +4266,7 @@ void editTunnelAttributes(void)
         key = toupper((char)getKey());
         switch (key) {
         case '2':
-            editLine(s, 16, 0, 140, "Entrance open texture: ");
+            getString(s, 16, 0, 140, "Entrance open texture: ");
             if (strlen(s))
                 if (fileExists("art", s))
                     strcpy(t->startOpenTexture, s);
@@ -4275,7 +4274,7 @@ void editTunnelAttributes(void)
                     MessageBox(window, "Invalid texture name (texture not found.)", programName, 0);
             break;
         case '4':
-            editLine(s, 16, 0, 140, "Exit open texture: ");
+            getString(s, 16, 0, 140, "Exit open texture: ");
             if (strlen(s))
                 if (fileExists("art", s))
                     strcpy(t->finishOpenTexture, s);
@@ -4453,7 +4452,7 @@ void makeRandomCity(void)
     int i, x, z;
 
     clearFrame();
-    editLine(s, 1, 0, 0, "Make a random city (Y/N)? ");
+    getString(s, 1, 0, 0, "Make a random city (Y/N)? ");
     if (toupper(s[0]) != 'Y')
         return;
     groundTextureCount = 38;
