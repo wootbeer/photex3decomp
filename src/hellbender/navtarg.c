@@ -90,21 +90,21 @@ void drawBlip3D(int x, int y, int z, int hollow)
 /* The pilot's name beside the blip, on the big radar */
 void drawRadarName(int x, int y, int z, int sinTurn, int cosTurn, int n)
 {
-    int up, right;
+    int up, right, dx, dz;
 
     if (bigRadar) {
-        x -= ship.at.x;
-        x = x << 6 >> 6;
-        z -= ship.at.z;
-        z = z << 6 >> 6;
-        right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
-        up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
+        dx = DELTA(x, ship.at.x);
+        dz = DELTA(z, ship.at.z);
+        right = fixMul(dx, cosTurn) - fixMul(dz, sinTurn);
+        up = fixMul(dx, sinTurn) + fixMul(dz, cosTurn);
         right = right / 2048;
         up = up / 2048;
         right = right / 4 * radarWidth / 2048;
         up = -(up / 4 * radarHeight / 2048);
-        right += radarX + radarWidth / 2;
-        up += radarY + radarHeight / 2;
+        right += radarWidth / 2;
+        up += radarHeight / 2;
+        right += radarX;
+        up += radarY;
         if (right >= radarX && right <= radarX + radarWidth && up >= radarY && up <= radarY + radarHeight
             && up >= viewTop + 3 && up <= viewBottom - 10 && right >= viewLeft + 3 && right <= viewRight - 3)
             drawText(players[n].name, right + 6, up);
@@ -218,14 +218,12 @@ void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
 /* The same on the round one */
 void drawRadarBlip(int x, int y, int z, int sinTurn, int cosTurn)
 {
-    int right, up;
+    int right, up, dx, dz;
 
-    x -= ship.at.x;
-    x = x << 6 >> 6;
-    z -= ship.at.z;
-    z = z << 6 >> 6;
-    right = fixMul(x, cosTurn) - fixMul(z, sinTurn);
-    up = fixMul(x, sinTurn) + fixMul(z, cosTurn);
+    dx = DELTA(x, ship.at.x);
+    dz = DELTA(z, ship.at.z);
+    right = fixMul(dx, cosTurn) - fixMul(dz, sinTurn);
+    up = fixMul(dx, sinTurn) + fixMul(dz, cosTurn);
     right = right / 2048;
     up = -(up / 2048);
     if (right > 1023 || right < -1023 || up > 1023 || up < -1023)
@@ -236,7 +234,7 @@ void drawRadarBlip(int x, int y, int z, int sinTurn, int cosTurn)
     up = up * radarHeight / 2048;
     right += radarX + radarWidth / 2;
     up += radarY + radarHeight / 2;
-    if (right < radarX)
+    if (radarX > right)
         fatalError("Doh!");
     if (right > radarX + radarWidth)
         fatalError("Doh2!");
