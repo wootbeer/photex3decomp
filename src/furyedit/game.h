@@ -163,16 +163,16 @@ extern int gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, ySti
     cameraHeading, throttleMin, cameraPitch, eyeX, eyeY, eyeZ, hasSky, totalAir, viewLeft, viewRight, viewTop,
     viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
     faceColor, greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,
-    viewHeading, chaseView, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar,
+    viewHeading, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar, chaseView,
     musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, skyTextureFlag, cockpitMode, briefing,
     inTunnel, perspectiveFlag, lookPitch, lookHeading, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
     textureResolution, deadTime, invisibleTime, invincibleTime, difficulty, ceilingFlag, attractMode, quitFlag,
     notebookStickFlag, screenWidth, screenHeight, flipVideo, briefingFlag, cinemaFlag, showDemoFlag, finishing,
     drawingShadow, airShadowFlag, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,
-    throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, buttonThrottleDown, gameTime, boomZoom,
-    invincibleCheat, hoverCheat, levelRunning, showSoundFlag, burnCheat, showFrameRate, videoStarted, autoLevel,
-    mouseControl, partsFlag, mouseFlip, mouseLeftButton, mouseRightButton, mouseMotion, mouseSenseX, mouseSenseY,
-    flatModels, showQuickHelpFlag, bigMemory, showColorWarningFlag, physicalMemory;
+    throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, buttonThrottleDown, gameTime,
+    boomZoom, invincibleCheat, hoverCheat, levelRunning, showSoundFlag, burnCheat, showFrameRate, videoStarted,
+    autoLevel, mouseControl, partsFlag, mouseFlip, mouseLeftButton, mouseRightButton, mouseMotion, mouseSenseX,
+    mouseSenseY, flatModels, showQuickHelpFlag, bigMemory, showColorWarningFlag, physicalMemory;
 extern unsigned char currentPalette[256][3], *frameBuffer, *texturePage;
 extern char keys[128], cdRomPath[], missionFile[], gamePodName[], startupPodName[];
 extern BODY ship;

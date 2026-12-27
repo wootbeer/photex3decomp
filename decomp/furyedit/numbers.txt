@@ -6,14 +6,14 @@ briefing     0    0 of  17,   0 at 0; the same at all
 clip          248   13 of  14,   8 at 0; the same at 248
 cockmdl      0    2 of   5,   2 at 0; the same at all
 cockpit     83    5 of  12,   1 at 0; the same at 83-84 117-119 151-152
-control         0    0 of   4,   0 at 0; the same at all
+control        30    1 of   4,   0 at 0; the same at 30 64 219 253
 demo         0    0 of   9,   0 at 0; the same at all
 editor       38+2   39 of  62,  27 at 0; 36 at 9 42 111
 enemy       40+16   51 of  76,  43 at 0; 50 at 74
 filemgr     20+28   11 of  15,   6 at 0; 10 at 18 155
 font           69   21 of  42,  18 at 0; the same at 69
 fractal         1    3 of   4,   2 at 0; the same at 1 18 35 52 69 87 104 121 138 155 157 172 174 189 191 206 223 225
-game        32    9 of  32,   8 at 0; the same at 32-33 50 66-67 83-85 100-102 117-119 135-136 152-153 169-170 187 203-204 220-222 238 255
+game           32    9 of  32,   8 at 0; the same at 32-33 50 66-67 83-85 100-102 117-119 135-136 152-153 169-170 187 203-204 220-222 238 255
 globals      0    0 of   1,   0 at 0; the same at all
 ground         46   16 of  27,  14 at 0; the same at 46 82 116
 ini          0    4 of   4,   4 at 0; the same at all
@@ -32,7 +32,7 @@ model          20    7 of   8,   5 at 0; the same at 20-21 55-56 89-90 123-124 1
 mouse        0    7 of   7,   7 at 0; the same at all
 movie        3    5 of   8,   4 at 0; the same at 3 35 67 99 131 163 195 227
 nav            20    4 of   9,   3 at 0; the same at 20-24 53-56 88 116 148-150 180-184 212-216 244-248
-navtarg     27    9 of  20,   8 at 0; the same at 27-28 59-60 91-92 124 155 188 219-220 251-252
+navtarg    144+16   12 of  20,   9 at 0; 11 at 162
 net          0    8 of  17,   8 at 0; the same at all
 object     175    9 of  12,   7 at 0; the same at 175 209
 path         0    1 of   1,   1 at 0; the same at 0-19 21-51 53-83 85-115 117-147 149-179 181-211 213-243 245-255
@@ -55,4 +55,4 @@ tunnelnav    0    0 of  10,   0 at 0; the same at all
 video        0    3 of   4,   3 at 0; the same at 0 34-35 51-52 69 86-87 103-104 121 155 172 189 223
 view           84    3 of   4,   1 at 0; the same at 84 101 118 136 153 170
 weapon         16   11 of  41,   9 at 0; the same at 16 39 70-71 103-105 135 137 173 206-208 238 240-241
-window        209   22 of  31,  19 at 0; the same at 209-210
+window        141   23 of  31,  21 at 0; the same at 141-142 209-210

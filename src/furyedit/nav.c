@@ -190,16 +190,16 @@ void nextGoal(void)
 /* What to do next, how away and in which direction it is */
 void processNav(void)
 {
-    float fx;
+    int i, target;
+    float fx, away;
     int n;
     BODY o;
-    float away;
     PLACETOGO *p;
-    VEC at;
-    int boss, target;
+    int boss;
     float fz;
     GOAL *goal;
-    int i, heading;
+    int heading;
+    VEC at;
 
     if (weapons[currentWeapon].ammo == -1)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
@@ -230,8 +230,8 @@ void processNav(void)
     }
     switch (p->kind) {
     case 0:
-        target = -1;
         goal = &goals[currentGoal].goal;
+        target = -1;
         for (i = 0; i < goal->count; i++)
             if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
                 target = goal->list[i];
@@ -247,8 +247,8 @@ void processNav(void)
         }
         break;
     case 5:
-        n = 0;
         goal = &goals[currentGoal].goal;
+        n = 0;
         for (i = 0; i < goal->count2; i++)
             if (enemies[goal->list2[i]].health > 0) {
                 n++;

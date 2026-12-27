@@ -4,6 +4,7 @@
 10250 42bf40 recolorTexture
 107a0 42c3c0 setTex
 10880 42c4f0 scaleTextureCorners
+110e0 437320 processPlayerShip
 115e0 42c880 anglesToMatrix
 116d0 42c960 matrixMult
 11810 42cab0 initShip
@@ -215,6 +216,7 @@
 29ef0 428990 killMap
 29f00 4289b0 placeRadar
 2a040 428ad0 drawRadar
+2a240 428d50 drawRadarBlips
 2a7a0 429220 drawCompassOnly
 2a8f0 43ef00 initMouse
 2aa70 43ef10 killMouse
