@@ -37,7 +37,7 @@ void unmountPod(char *name)
     int n, i;
 
     for (i = 0; i < podCount; i++)
-        if (strcmp(pods[i].name, name) == 0)
+        if (strcmp(name, pods[i].name) == 0)
             break;
     if (i != podCount) {
         free(pods[i].files);

@@ -177,12 +177,15 @@ int saveGameState(HANDLE f)
 
 void restoreGameState(FILE *f)
 {
-    int i, failed;
+    int i, failed, n;
 
     failed = 0;
     for (i = 0; i < stateCount; i++)
-        if (fread(states[i].data, 1, states[i].size, f) != states[i].size)
+        {
+        n = fread(states[i].data, 1, states[i].size, f);
+        if (n != states[i].size)
             failed = 2;
+    }
     readGroundHeights(f);
     if (failed)
         fatalError("Fatal error: corrupt save game file");

@@ -747,8 +747,9 @@ void sendPlayerInfo(void)
         p.flags |= 2;
     else
         p.flags &= ~2;
-    p.dead = 0;
-    if (remotes[playerNumber].shield <= 0)
+    if (remotes[playerNumber].shield > 0)
+        p.dead = 0;
+    else
         p.dead = 1;
     players[playerNumber] = p;
     sendToAll(&p);

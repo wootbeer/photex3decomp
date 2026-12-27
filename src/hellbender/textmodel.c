@@ -1972,7 +1972,8 @@ int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power)
     v.x = fixMul(x, m[0]) + fixMul(y, m[3]) + fixMul(z, m[6]);
     v.y = fixMul(x, m[1]) + fixMul(y, m[4]) + fixMul(z, m[7]);
     v.z = fixMul(x, m[2]) + fixMul(y, m[5]) + fixMul(z, m[8]);
-    x = v.x - model->at.x;
+    x = v.x;
+    x -= model->at.x;
     y = v.y - model->at.y;
     z = v.z - model->at.z;
     v.x = fixMul(x, model->m[0]) + fixMul(y, model->m[3]) + fixMul(z, model->m[6]);
