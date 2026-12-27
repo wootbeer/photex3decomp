@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Looks for real errors in the functions that are not the same yet.   meaning.py [hellbender|fury3|furyedit] [-s] [FILE ...]
+"""Looks for real errors in the functions that are not the same yet.   meaning.py [hellbender|fury3|furyedit] [-s] [-c] [FILE ...]
 
 Most of what differs in such a function is only the choice of registers. This leaves registers and order out and compares what
 a function does: the functions that it calls, its constants, the borders of its comparisons and whether they are signed, the tests
@@ -8,19 +8,26 @@ of floating point numbers (a minimum for a maximum), multiplications, divisions,
 It also says where a jump, or a case of a switch, goes to another place than ours: two checks one inside the other compile to the
 same instructions as two checks one after the other, only the jump is longer.
 
+And it follows both codes at the same time, from question to question (paths.py). "from ADDRESS" says what the program does between
+that place and the next branch, and what ours does there: the calls with their arguments, what is stored where, what is asked. A
+constant, an offset or a call on the wrong path shows there. A name with ? is a value that is not known. What a function without a
+result returns is only what is left in eax.
+
 What it prints is a place to look at, not a proof: the compiler may share the end of two calls, or put a small function in place.
 A function without a line here may still be wrong, for example in the order of its operands.  -s: also the names of variables.
+-c: also follows the functions that are the same, where nothing may be told apart.
 """
 import bisect, collections, difflib, glob, os, re, shutil, struct, sys, tempfile
 
 import capstone
 
-import linkhell, linkwin, matchwin, photex
+import linkhell, linkwin, matchwin, paths, photex
 
 GAMES = 'hellbender', 'fury3', 'furyedit'
 UNSIGNED, SIGNED = {'jb', 'jae', 'ja', 'jbe'}, {'jl', 'jge', 'jg', 'jle'}
 CLEANS_UP = re.compile(rb'\x8b[\x4d\x8d]|\x8d[\x4d\x8d]|\x8b\x45.\x50|\xb8....\xe9|\x8b\x65', re.S)
 machine = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+NO_NUMBER = collections.namedtuple('Instruction', 'mnemonic op_str')('mov', '')
 
 
 def end(p, a):
@@ -155,6 +162,106 @@ def elsewhere(have, there, base):
     return out
 
 
+def takes_away(p, a, known={}):
+    """How many bytes of parameters a function of the program takes from the stack itself, None if it doesn't end here"""
+    if a not in known:
+        known[a] = None
+        for i in machine.disasm(p.code[a - p.base:a - p.base + 20000], a):
+            if i.mnemonic == 'ret':
+                known[a] = int(i.op_str or '0', 0)
+                break
+    return known[a]
+
+
+def follow(p, o, code, relocs, section, a, b, imports):
+    """What is different on the way through our function and the program's at a, see paths.py: [(address, program's, ours)]"""
+    slots = {n: v for v, n in p.exe.imports.items()}
+    names, _ = ours(p, o, code, relocs)
+
+    def import_of(at):
+        n = p.exe.imports.get(at)
+        return n and (n, imports.get(n))
+
+    def constant(at, size):
+        if at[1]:
+            return at[1][0][0][1] if len(at[1]) == 1 and at[1][0][0][0] == 'constant' else None
+        start, data = p.exe.sections['.rdata'][:2]
+        k = at[0] - start
+        return data[k:k + size] if 0 <= k <= len(data) - size and at[0] not in p.name else None
+
+    def whole(name):
+        return name == '%x' % p.at.get('__ftol', 0)
+
+    # ours
+    places, entries, who = {}, {}, {}
+    for k, n, sec, value, add, relative in relocs:
+        name = re.sub('^sub_', '', linkhell.plain(n))
+        if relative:
+            v = p.at.get(name) or p.at.get(n)               # the C library's have their _ in symbols.txt
+            who[k] = ('%x' % v if v else None, takes_away(p, v) if v else None)
+            continue
+        if sec < 0:
+            continue
+        if n.startswith('__imp_'):
+            bare = n[len('__imp__'):].split('@')[0]
+            v = slots.get(bare)
+            places[k] = paths.plain(v + add) if v else paths.UNKNOWN
+        elif sec == section and names.get(k, '') is None:
+            places[k], entries[k] = (value + add, ((paths.CODE, 1),)), value + add
+        elif name in p.at or n in p.at:
+            places[k] = paths.plain((p.at.get(name) or p.at[n]) + add)
+        elif sec in o.sections and re.match(r'\$SG|\$T|_*real|\?\?_C@', n):
+            some = o.sections[sec][0][value + add:][:200]
+            words = what_is(some, NO_NUMBER) if n[:3] in ('$SG', '??_') else None
+            # An empty text may be any place that has a 0
+            places[k] = paths.thing('constant', words or some[:8]) if words or n[:3] not in ('$SG', '??_') else paths.UNKNOWN
+        else:
+            places[k] = paths.UNKNOWN
+        if not places[k][1] and places[k][0] in p.exe.imports:
+            who[k] = import_of(places[k][0])
+    # the same table as shape's
+    tables = sorted(k for k, n in names.items() if n is None and (k + 4 in names or k - 4 in names))
+    one = paths.Side(code, places, {k: v for k, v in entries.items() if tables and k >= tables[0]}, tables,
+                     lambda k: (import_of(k[1]) if isinstance(k, tuple) else who.get(k)) or (None, None),
+                     who.__contains__, constant, whole)
+    # the program's
+    part, others, _ = theirs(p, a, b, {})
+    there, its = {}, {}
+    for k, n in others.items():
+        v = p.exe.fixups[k + a]
+        v = p.jumps.get(v, v)
+        there[k] = (v - a, ((paths.CODE, 1),)) if n is None else paths.plain(v)
+        if n is not None and v not in p.exe.imports and v not in p.name:
+            try:
+                words = what_is(p.exe.read(v, 200), NO_NUMBER) if p.exe.sections['.data'][0] <= v else None
+            except (KeyError, ValueError, StopIteration, IndexError):
+                words = None
+            if words and len(words) > 7:
+                there[k] = paths.thing('constant', words, v)
+    for i in machine.disasm(part, a):
+        if i.mnemonic in ('call', 'jmp') and i.op_str.startswith('0x'):
+            v = int(i.op_str, 16)
+            v = p.jumps.get(v, v)
+            its[i.address - a + 1] = ('itself', None) if a < v < b else ('%x' % v if v in p.name else None, takes_away(p, v))
+    more = sorted(k for k, n in others.items() if n is None and (k + 4 in others or k - 4 in others))
+    two = paths.Side(part, there, {k: p.exe.fixups[k + a] - a for k in more}, more,
+                     lambda k: (import_of(k[1]) if isinstance(k, tuple) else its.get(k)
+                                or k in there and not there[k][1] and import_of(there[k][0])) or (None, None),
+                     lambda k: its.get(k, ('itself',))[0] != 'itself', constant, whole)
+    # blocks that look the same
+    x, y = shape(code, 0, names)[0], shape(part, a, others)[0]
+    starts = [{i[2] for i in z if i[2] is not None} | {k[0] for j, k in zip(z, z[1:]) if j[2] is not None} for z in (x, y)]
+    seeds = [(x[i + k][0], y[j + k][0]) for i, j, n in difflib.SequenceMatcher(
+        None, [z[1] for z in x], [z[1] for z in y], autojunk=False).get_matching_blocks() if n > 3 for k in range(n)
+        if x[i + k][0] in starts[0] and y[j + k][0] in starts[1]]
+
+    def shown(v):
+        if isinstance(v, str):
+            v = int(v, 16) if re.match('[0-9a-f]{6}$', v) else v
+        return v if isinstance(v, str) else p.exe.imports.get(v) or p.name.get(v)
+    return [(a + y, its, own) for y, its, own in paths.compare(one, two, shown, seeds)]
+
+
 def compile_files(work, p):
     """{name: path of its object file}"""
     if photex.game == 'hellbender':
@@ -195,21 +302,27 @@ def main():
     photex.game = args.pop(0) if args and args[0] in GAMES else 'hellbender'
     p, work = matchwin.Program(), tempfile.mkdtemp()
     called = {a: n for n, a in p.at.items()}
-    p.named = set(called)
+    p.name, p.named = called, set(called)
     p.jumps = linkwin.thunks(p.exe) if photex.game == 'fury3' else {}        # linked incrementally: calls go to a table of jumps
     mine = {line.split()[1] for line in open(photex.here('objects.txt')) if line[0] not in '# \n'} | {'globals'}
-    looked = found = 0
+    looked = found = wrong = 0
     try:
-        for n, path in compile_files(work, p).items():
+        objects = {n: matchwin.Object(open(path, 'rb').read()) for n, path in compile_files(work, p).items()}
+        takes = {m[1]: int(m[2]) for o in objects.values() for s in o.symbols.values()
+                 for m in [re.match(r'__imp__(\w+)@(\d+)$', s[0])] if m}             # what the functions of Windows take away
+        for n, o in objects.items():
             if args and n not in args or n not in mine or n in ('video', 'joystick', 'texmap'):
                 continue
-            o = matchwin.Object(open(path, 'rb').read())
             for name, code, relocs, section in o.functions():
                 a = p.at.get(name)
                 if a is None:
                     continue
                 code, b = code.rstrip(b'\x90\xcc'), end(p, a)
-                if len(code) == b - a and p.compare(a, code, relocs, o, section) is not None:
+                words = p.compare(a, code, relocs, o, section) if len(code) == b - a else None
+                if words is not None:
+                    if '-c' in sys.argv and not any(w[2] for w in words) and follow(p, o, code, relocs, section, a, b, takes):
+                        wrong += 1
+                        print('%x %-10s %s is the same, but not on the way through' % (a, n, name))
                     continue
                 looked += 1
                 values = {x[0]: o.sections[x[2]][0][x[3] + x[4]:][:200] for x in relocs
@@ -226,14 +339,21 @@ def main():
                 (one, tables), (two, more) = shape(code, 0, names), shape(part, a, others)
                 jumps = elsewhere((one, {k: v for k, v in cases.items() if tables and k >= tables[0]}),
                                   (two, {k: p.exe.fixups[k + a] - a for k in more}), a)
-                if any(lines) or jumps:
+                way = follow(p, o, code, relocs, section, a, b, takes)
+                if any(lines) or jumps or way:
                     found += 1
                     print('%x %-10s %s\n    only ours:          %s\n    only the program\'s: %s' % (a, n, name, *lines))
                     if jumps:
                         print('    ' + '; '.join(jumps[:12]) + (' and %d more' % (len(jumps) - 12) if len(jumps) > 12 else ''))
+                    for at, its, own in way[:8]:
+                        print('    from %x the program: %s\n                    ours: %s' % (at, its[:300], own[:300]))
+                    if len(way) > 8:
+                        print('    and %d more places' % (len(way) - 8))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print('%d functions are not the same; %d of them differ in more than registers and order' % (looked, found))
+    if '-c' in sys.argv:
+        print('%d functions that are the same are told apart: each is an error of paths.py' % wrong)
 
 
 if __name__ == '__main__':
