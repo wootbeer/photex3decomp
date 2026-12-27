@@ -25,10 +25,10 @@ level:writeLevel 29
 object:addShadow 23
 sound:startWaveOut 17
 sound:feedWaveOut 9
-menu:fillCombo 252
-menu:drawDialogBitmap 4
-menu:dialogCustomizeJoystick 156
-menu:getSavedFileName 3
+menu 236+22+19
+menu:drawDialogBitmap 5
+menu:dialogCustomizeJoystick 122
+menu:getSavedFileName 5
 cockpit:loadCockpit 206
 cockpit:copyCockpitDouble 8
 cockpit:drawNavCode 24
