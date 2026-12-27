@@ -6,8 +6,8 @@
 # 0; unmountPod (430810), logicPathDogfight (421610) and logicTransportDisappear (421d90) had the same result in another wording.
 #
 # meaning.py still names these in the C files; each was read against the program and has the same meaning:
-#   same at other start numbers: blowUpEnemy pushEnemy receiveHit markCavernBoxes highestCorner
+#   same at other start numbers: blowUpEnemy pushEnemy receiveHit markCavernBoxes
 #   where the compiler puts a shared end: fillPolygon logicBackAndRam processNav playLevel
 #   a text's name beside another text: sayFile breakText textWidth drawColoredLetter drawNavCode fireWeapon checkWeaponKeys processPacket
-#   how a comparison, a product or a constant is made: buildSpans drawShipStatus setPartNormals
+#   how a comparison, a product or a constant is made: buildSpans drawShipStatus setPartNormals highestCorner
 # 76 of the 399 functions that are not the same could not be followed on every path; as far as they were followed nothing else differs.

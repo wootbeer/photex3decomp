@@ -1,6 +1,6 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 118 were in this list in the round before, 40 of them are the
-# same at some triple now, 6 came to it. 84 are left, 31 of them differ in registers or the order of two sides only.
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 118 were in this list in the round before, 27 of them are the
+# same at some triple now, 6 came to it. 97 are left, 36 of them differ in registers or the order of two sides only.
 # The numbers here are the best and the middle of 64 of the triples.
 # What each does was compared as expressions (expressions.txt) and followed path by path (paths.txt): no difference in meaning is known.
 # The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
@@ -12,6 +12,11 @@
 40e700 processPlayerShip              control.c    12    2    +2 of 1638  a few loads or operands in another order
 4108a0 hitGroundQuake                 quake.c      15   15    -2 of 518   order of loads, or other values kept in registers
 410ec0 processBoxQuake                quake.c       2    2    -1 of 1458  a few loads or operands in another order
+412c30 loadGround                     ground.c    192    4    +4 of 2361  a few loads or operands in another order
+415420 drawBox3d                      ground.c    113   55    +0 of 13749 order of loads, or other values kept in registers
+419ba0 drawGroundAndObjects           ground.c     22    2    -1 of 1022  a few loads or operands in another order
+41a2a0 drawCavernAndObjects           ground.c     18    8    +0 of 1103  a few loads or operands in another order
+41ba50 layerAbove                     ground.c      8    0    +0 of 394   only registers or the order of the two sides
 41f8b0 loadCockpitPictures            cockmdl.c    26    8    +7 of 823   a few loads or operands in another order
 420080 drawDisplay                    cockmdl.c    26    2    +0 of 1034  a few loads or operands in another order
 420d00 breakMessage                   cockmdl.c     7    7    -1 of 358   a few loads or operands in another order
@@ -69,6 +74,10 @@
 472e00 drawNaviComp                   nav.c        29    9    +2 of 2522  order of loads, or other values kept in registers
 473820 isGoalEnemy                    nav.c        14    2    +0 of 170   a few loads or operands in another order
 473ee0 computeModelSize               model.c      31   11    +0 of 1151  order of loads, or other values kept in registers
+474f00 drawRadarBlip                  navtarg.c     2    0    +0 of 498   only registers or the order of the two sides
+4754b0 drawGroundMap                  navtarg.c    36    0    -1 of 1270  only registers or the order of the two sides
+475b20 cavernSquareKind               navtarg.c    48    6    -2 of 315   a few loads or operands in another order
+475ef0 drawCavernMap                  navtarg.c    26    0    +0 of 1061  only registers or the order of the two sides
 476780 newLaser                       weapon.c     10    0    +0 of 285   only registers or the order of the two sides
 477d10 burstGuidedMirv                weapon.c      2    2    +0 of 528   a few loads or operands in another order
 478910 missileHitsGround              weapon.c     14    0    +0 of 605   only registers or the order of the two sides
@@ -88,5 +97,9 @@
 487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
 488e40 releaseSound                   sound.c       4    2    +2 of 382   a few loads or operands in another order
 48c800 shotHitsLamp                   light.c      46    0    +0 of 851   only registers or the order of the two sides
+493480 flySimply                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
+4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
+4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order
+498df0 highestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
 499ec0 runHeadlight                   headlight.c   12    0    +0 of 138   only registers or the order of the two sides
 49c9b0 drawSnow                       weather.c    29   10   -13 of 894   order of loads, or other values kept in registers

@@ -38,9 +38,9 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,951 of the 2,382 functions
-have the same code (335,965 bytes), 1,949 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,767 (277,605 bytes), 1,765 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,967 of the 2,382 functions
+have the same code (342,597 bytes), 1,966 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,762 (275,579 bytes), 1,760 with all addresses. The rest is
 written too, but only nearly the same.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
@@ -50,18 +50,23 @@ does the order of declarations.
 not exist.
 
 There are three such numbers, and they work apart: the symbols before the file (repeating after 256), the symbols between
-`game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold the first and the third.
+`game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
-random triples, but at none without the second number. Trying random triples tells the two cases apart. With all 256 first numbers, 320 random
-pairs and 64 to 400 random triples for each C file, 145 of 1,352 functions were never the same; after another round of work on them
-it is 118. `never.txt` lists them, with what differs. 41 of them differ in registers and the order of two sides only.
+random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
+tried for each C file. Of the 1,351 functions there with an address of their own 97 were the same at none (118 the round before, 145
+before that). `never.txt` lists them, with what differs. 36 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
 swapped, `steerShip` did not stop the bank when a mission is finished, `findJoystickCalls` took the number of buttons for the most
 buttons, `drawSectionWalls` forgot the second triangle's distance, `readCourse` kept one number for another, `drawShipStatus` drew a line
-to 250 instead of 50, and `giveWeapon` gave nothing for number 10. No other difference is known now; the comparison does not see which
-variable on the stack is handed over by its address.
+to 250 instead of 50, and `giveWeapon` gave nothing for number 10. The comparison
+(`expressions.py`, list in `expressions.txt`) does not see which variable on the stack is handed over by its address.
+
+`meaning.py` follows the jumps path by path (list in `paths.txt`), and found what the first can't see: `playLevel` asked for no network game
+where the program asks for one when the pause ends, `processNav` loaded the music file though the CD's music is off, `openSoundDevice`
+stopped at a block without a header instead of passing over it, and `drawCockpit` and `lookAround` drew on after a look to the side.
+All are corrected; no other difference in meaning is known now.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
@@ -81,11 +86,12 @@ Written is not proven. What is a guess:
   steering.c and textmodel.c were not tried, the compiler stops with an internal error there.
 - `processPacket` calls `movePlayers` although only a `ret` is left of it. The compiler does so if the function has a parameter in the old
   style that the call leaves out, so ours has one: a guess.
-- `logicPathDogfight` and `logicTransportDisappear` call `wrapPoint`, the other functions have it in place. How much the compiler puts in
-  place has two limits: one for the size of the small function (`wrapPoint` is only about five short statements below it), and one for how
-  much goes into one caller, in which very small functions do not count. With two or three more calls of `nearPoint` whose answer
-  nobody wants the first has the program's size and calls, with exactly five the second. So something more stood there that left no code.
-  What it was is not known, and such calls are not in the source; it costs 160 bytes of `.text`.
+- Local variables that only name a value: `next` in `followCourse`, `way` in `nearPoint`, `hit` in `isInShadow`, `n` in `restoreGameState`,
+  `got` in `scanFor`, `from` in `translateMixTable` and `makeMixTable`. They follow from the code the compiler makes, in the function
+  itself or where it is put in place; their names are ours. With the first two `logicPathDogfight` and `logicTransportDisappear` call
+  `wrapPoint` as the program does.
+- `fillBuffer` declares `left` before `n`: so it and `feedWaveOut` are the same at some number, but no longer `releaseSound`, which was the
+  same with the two the other way round. No order was found that suits all three.
 - A statement without effect (`p.kind = 0`) as the last case, 14, of `giveWeapon`: the table of the `switch` has an entry of its own for it.
 - Functions of which only a `ret` is left (`emptyGround1`, `emptyRadar1`, `emptyTitle1` and so on): their places and the bytes of their
   parameters are proven, names and types are not. The values handed to `emptySoundWave` and `allocDepthBuffer` are guesses too.
@@ -106,6 +112,13 @@ What made functions the same, beside the usual:
 
 - Arrays, structs and other variables in memory lie on the stack in the order of how often they are used, divided by their size, the least used
   first. Neither their names nor the order of declaration count.
+- In a small function that is put in place, an answer named before it is asked: `hit = groundBetween(...); if (hit)`, not
+  `if (groundBetween(...))` (`shadeGround`, `loadAscModel`, `restoreGameState`).
+- An inner loop's value from the outer one with a name of its own (`from = paletteUnmap[i]`), a difference with a name of its own instead
+  of a parameter that is changed (`drawRadarName`), and one set of variables used again for the difference now and later (`aimAhead`).
+- Separate tests with an early `return` rather than one long condition (`drawCockpit`), `if`/`else` rather than a value that is overwritten
+  (`drawCloudFace`), a time chosen first and divided in a second step (`moveSquareAlone`).
+- The natural order, `x`, `y`, `z`, and of the declarations as they are used, comes nearer than a scrambled one (`subModel`, `loadAscModel`).
 - Variables of floating point: the order in which they are declared goes with the order in which they get their values (`drawCurve`).
 - `square & 127` and the like as variables of the inner block for each row and column, and a small function for each corner's light
   (`drawCavernFloor`, `drawCavernCeiling`, `drawGroundTile`).
@@ -194,7 +207,7 @@ are the game's contents: the spoken phrases, the small font and the cockpit's we
 
 | Section | Ours | The program's | |
 |---|---|---|---|
-| `.text` | 958,377 | 958,057 | |
+| `.text` | 958,233 | 958,057 | |
 | `.rdata` | 84,136 | 84,136 | the same but for 7 words of the debug directory (times, sizes, places) |
 | `.data` | 3,634,592 | 3,638,112 | 92,860 of the 92,884 bytes with values the same, in the same order |
 | `.idata` | 12,924 | 12,924 | the same in every byte; needs Visual C++ 2.0's LIB in `vc20` |
