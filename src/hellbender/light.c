@@ -610,9 +610,10 @@ void placeGroundLights(void)
 /* The numbers of the lamps' textures; those that the level does not have are added */
 void addLightTextures(void)
 {
-    int j, hasOn, hasOff, hasBroken, i;
+    int i;
 
     for (i = 0; i < groundLightCount; i++) {
+        int j, hasOn, hasOff, hasBroken;
         for (j = 0; j < strlen(groundLights[i].onName); j++)
             groundLights[i].onName[j] = toupper(groundLights[i].onName[j]);
         hasBroken = 0;

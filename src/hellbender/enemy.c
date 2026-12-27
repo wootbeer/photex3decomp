@@ -964,14 +964,12 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 
 void logicFlying(ENEMY *e, ENEMYTYPE *t)
 {
-    float x, z, d;
-    int period;
-    int speed, side;
-    float y;
 
     if (e->state == 600)
         fallEnemy(e, t);
     else {
+        float x, z, d, y;
+        int period, speed, side;
         int turn;
 
         speed = t->thrustSpeed + e->extraSpeed;

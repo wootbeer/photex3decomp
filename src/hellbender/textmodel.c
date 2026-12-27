@@ -109,10 +109,10 @@ void matrixAngles(MATRIX *m)
 void setPartNormals(BODYPART *part)
 {
     int i;
-    VERTEX *a, *b, *c;
-    float ax, ay, az, bx, by, bz, x, y, z, length;
 
     for (i = 0; i < part->faceCount; i++) {
+        VERTEX *a, *b, *c;
+        float ax, ay, az, bx, by, bz, x, y, z, length;
         PARTFACE *f = &part->faces[i];
 
         b = &part->vertices[f->corners[1].vertex];

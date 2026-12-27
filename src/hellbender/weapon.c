@@ -757,10 +757,11 @@ TRAIL *newMissile(BODY *from, int target, int power, int topSpeed, int owner, in
 /* The guided missiles fly, in four small steps */
 void processMissile(void)
 {
-    TRAIL *missile;
-    int i, j, heading, pitch;
+    int i, heading, pitch;
 
     for (i = 0; i < 16; i++) {
+        TRAIL *missile;
+        int j;
         missile = &missiles[i];
         if (missile->speed)
             for (j = 0; j < 4; j++) {
@@ -2792,7 +2793,6 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
 /* What was thrown */
 void processFireBall(void)
 {
-    BOMB *bomb;
     VEC at;
     int time;
     BODY place;
@@ -2800,6 +2800,7 @@ void processFireBall(void)
 
     time = frameTime;
     for (i = 0; i < 64; i++) {
+        BOMB *bomb;
         bomb = &bombs[i];
         if (bomb->speed) {
             int j;

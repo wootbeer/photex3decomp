@@ -85,14 +85,12 @@ void makeLouder(unsigned char *data, int size)
 
 void loadSpeech(char *name)
 {
-    int tmp;
-    int i, n;
-    FILE *f;
     struct { char wave[8]; int size; } head;
     struct { int id, size; } riff, data;
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[8]; } format;
 
     if (commentaryFlag && name && *name) {
+        FILE *f;
         f = openFile("sound", name, "rb");
         if (f) {
             fread(&riff, 1, 8, f);
@@ -101,8 +99,10 @@ void loadSpeech(char *name)
             format.bits &= 0xffff;
             fread(&data, 1, 8, f);
             if (speechLength + data.size < SPEECH_SIZE) {
+                int tmp, i;
                 fread(&speechData[speechLength], data.size, 1, f);
                 for (i = 0; i < data.size; i++) {
+                    int n;
                     n = speechData[speechLength + i] * 2 - 256;
                     if (n > 127)
                         n = 127;
