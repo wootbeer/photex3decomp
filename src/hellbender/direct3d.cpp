@@ -937,8 +937,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
     D3DTRIANGLE *t;
     char *p;
     float farthest;
-    int i, first, fogged, shaded, textured, light, n, c;
-    int u;
+    int first, i, shaded, textured, fogged, light, c, n, u;
 
     if (!direct3DActive)
         return 1;
@@ -951,10 +950,10 @@ int drawFace3D(VERTEX *v, int count, int flags)
     }
     if (alphaTextures) {
         if (maskOn != (flags & FACE_MASK) >> 1) {
+            newTriangles = 1;
             COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
             maskOn = !maskOn;
             STATE(p, RS_BLENDENABLE, maskOn);
-            newTriangles = 1;
         }
     } else if (flags & FACE_MASK) {
         DDCOLORKEY key;
@@ -967,9 +966,9 @@ int drawFace3D(VERTEX *v, int count, int flags)
     for (i = 0; i < count && !fogged; i++)
         fogged = v[i].fog > 0;
     if (fogged != fogOn) {
+        fogOn = !fogOn;
         COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
         STATE(p, RS_FOGENABLE, fogged);
-        fogOn = !fogOn;
         newTriangles = 1;
     }
     shaded = flags & FACE_SHADED;
@@ -1030,7 +1029,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
             to->color = COLOR(c, c, c, 255);
         } else {
             if (shaded)
-                n = (v[i].fog & 0xff0000) >> 16;
+                n = (v[i].texture[0] & 0xff0000) >> 16;
             else
                 n = penColor & 255;
             to->color = COLOR(currentPalette[n][0], currentPalette[n][1], currentPalette[n][2], 255);
