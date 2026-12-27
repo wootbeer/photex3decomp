@@ -1,0 +1,320 @@
+#include "game.h"
+#include "double.h"
+int *compassModel;
+/* declared by address */
+extern unsigned char lightTable[4096];
+extern unsigned char *rows[];
+extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, netGame, goalBearing, viewBottom, viewTop,
+    viewRight, viewLeft, penColor, cameraHeading, enemyCount;
+void drawCompassArrow(int angle);
+void freeModel();
+void drawPlayerBlips();
+void drawRadarBlips();
+void drawNavCode(void);
+void endOfRadar();
+void popMatrix(), drawPixel(), setPlace(), drawModel(), setCameraMatrix(), pushTurnedMatrix(), clearRadar();
+extern int zoom, lookPitch, lookHeading, joystickButtons;
+extern unsigned char keys[128];
+
+typedef struct { VEC at; int pitch, bank, heading, type, health, logicState[17], state, logicTimers[7], alive, matrixAndGun[11]; } ENEMY;
+extern ENEMY *enemies;
+typedef struct { int startOfType[3], logic, restOfType[141]; } TYPE;
+extern TYPE *enemyTypes;
+extern struct { char name[48]; VEC at; int unknown[1472]; } tunnelFiles[10];
+extern struct { VEC at; int flags, unknown[2]; } powerUps[];
+
+int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
+int unusedRadarPlaces[6] = { 0, 20, -20, 20, -20, -20 };
+int powerUpBlipColor = 96, powerUpBlipStep = 1;
+
+/* A small diamond, for a target */
+void drawBlip(int x, int y, int hollow)
+{
+    unsigned char *p, color = lightTable[penColor & 255], black = lightTable[0];
+
+    if (!hollow)
+        rows[y - 2][x] = black;
+    p = rows[y - 1] + x;
+    *--p = black;
+    if (!hollow)
+        p[1] = color;
+    else
+        p[1] = black;
+    p[2] = black;
+    p = rows[y] + x;
+    p -= 2;
+    p[0] = black;
+    p[1] = color;
+    p[2] = color;
+    p[3] = color;
+    p[4] = black;
+    p = rows[y + 1];
+    p += x;
+    *--p = black;
+    if (!hollow)
+        p[1] = color;
+    else
+        p[1] = black;
+    p[2] = black;
+    if (!hollow)
+        rows[y + 2][x] = black;
+}
+
+void drawBlip3D(int x, int y, int z, int hollow)
+{
+    int sx, sy;
+
+    if (x <= z && x >= -z && y <= z && y >= -z) {
+        sx = centerX + mulDiv(x, scaleX, z);
+        sy = centerY + mulDiv(y, scaleY, z);
+        sx >>= 16;
+        sy >>= 16;
+        if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
+            drawBlip(sx, sy, hollow);
+    }
+}
+
+void initMap(void)
+{
+    compassModel = loadModel("navtarg.bin");
+}
+
+void killMap(void)
+{
+    freeModel(compassModel);
+}
+
+/* Where the map is on the screen, and how large */
+void placeRadar(void)
+{
+    if (!longRangeRadar) {
+        radarX = 254;
+        radarY = 7;
+        radarWidth = 57;
+        radarHeight = 47;
+        if (screenWidth != 320) {
+            radarX = 508;
+            radarWidth = 114;
+        }
+    } else {
+        radarWidth = fixMul(screenWidth * 256 / 320, boomZoom);
+        radarHeight = fixMul(screenHeight * 192 / 200, boomZoom);
+        radarX = (screenWidth - radarWidth) / 2;
+        radarY = (screenHeight - radarHeight) / 2;
+    }
+    if (cockpitMode && !longRangeRadar) {
+        radarX -= screenWidth - viewRight;
+        radarY += viewTop;
+    }
+}
+
+void drawRadar(void)
+{
+    int n;
+
+    if (cockpitMode != 1) {
+        if (cockpitMode == 2)
+            return;
+        if (!longRangeRadar) {
+            n = goalBearing;
+            drawCompassArrow(n);
+            placeRadar();
+            drawRadarBlips();
+            return;
+        }
+    }
+    placeRadar();
+    drawRadarBlips();
+    n = goalBearing;
+    drawCompassArrow(n);
+}
+
+/* A target on the map: hollow when it is higher than the player */
+void drawRadarBlip(int x, int y, int z, int s, int c)
+{
+    int dx, dz, px, pz;
+
+    dx = (x << 4) - (ship.x << 4) >> 4;
+    dz = (z << 4) - (ship.z << 4) >> 4;
+    px = fixMul(dx, c) - fixMul(dz, s);
+    pz = fixMul(dx, s) + fixMul(dz, c);
+    px /= 4096;
+    pz = -pz / 4096;
+    if (longRangeRadar) {
+        px /= 4;
+        pz /= 4;
+    }
+    px = radarX + radarWidth * px / 2048 + radarWidth / 2;
+    pz = radarY + radarHeight * pz / 2048 + radarHeight / 2;
+    if (px >= radarX && px <= radarX + radarWidth && pz >= radarY && pz <= radarY + radarHeight) {
+        if (longRangeRadar) {
+            if (pz < viewTop + 3)
+                return;
+            if (pz > viewBottom - 3)
+                return;
+            if (px < viewLeft + 3)
+                return;
+            if (px > viewRight - 3)
+                return;
+        }
+        if (y < ship.y)
+            drawBlip(px, pz, 1);
+        else
+            drawBlip(px, pz, 0);
+    }
+}
+
+/* The map of what is near the ship: enemies, tunnels and power-ups, which blink */
+void drawRadarBlips(void)
+{
+    int i, s, c;
+    ENEMY *p;
+    TYPE *t;
+
+    if (inTunnel == 1)
+        return;
+    s = sine(cameraHeading);
+    c = cosine(cameraHeading);
+    penColor = 151;
+    for (i = 0; i < enemyCount; i++) {
+        p = &enemies[i];
+        if ((longRangeRadar || p->alive) && p->health > 0 && p->state != 301) {
+            t = &enemyTypes[p->type];
+            if (t->logic != 18 && t->logic != 33) {
+                switch ((unsigned)t->logic) {
+                case 2:
+                case 4:
+                case 7:
+                case 8:
+                case 16:
+                case 38:
+                case 39:
+                    penColor = 148;
+                    break;
+                default:
+                    penColor = 63;
+                    break;
+                }
+                drawRadarBlip(p->at.x, p->at.y, p->at.z, s, c);
+            }
+        }
+    }
+    for (i = 0; i < tunnelCount; i++) {
+        penColor = 155;
+        drawRadarBlip(tunnelFiles[i].at.x, tunnelFiles[i].at.y, tunnelFiles[i].at.z, s, c);
+    }
+    powerUpBlipColor += powerUpBlipStep;
+    if (powerUpBlipColor > 127) {
+        powerUpBlipColor = 126;
+        powerUpBlipStep = -1;
+    }
+    if (powerUpBlipColor < 96) {
+        powerUpBlipColor = 97;
+        powerUpBlipStep = 1;
+    }
+    for (i = 0; i < powerUpCount; i++) {
+        penColor = powerUpBlipColor;
+        if (!(powerUps[i].flags & 0x80000000))
+            drawRadarBlip(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
+    }
+    if (netGame)
+        drawPlayerBlips(s, c);
+}
+
+void clearRadar(int color)
+{
+    int i;
+    unsigned char *p;
+
+    for (i = 0; i < radarHeight; i++) {
+        p = rows[radarY + i] + radarX;
+        memset(p, lightTable[color], radarWidth);
+    }
+}
+
+/* The arrow of the compass, turned by the angle */
+void drawCompassArrow(int angle)
+{
+    int oldX, oldY, at[4], oldZ, oldCenterX, oldScaleX, y, oldScaleY, oldCenterY, x, oldZoom;
+
+    oldX = eyeX;
+    oldY = eyeY;
+    oldZ = eyeZ;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
+    radarX = 254;
+    radarY = 7;
+    radarWidth = 57;
+    radarHeight = 47;
+    if (screenWidth != 320) {
+        radarX = 508;
+        radarWidth = 114;
+    }
+    if (cockpitMode) {
+        radarX -= screenWidth - viewRight;
+        radarY += viewTop;
+    }
+    if (!cockpitMode) {
+        if (longRangeRadar)
+            clearRadar(36);
+        else
+            clearRadar(44);
+    }
+    scaleX = (radarWidth << 16) / 2;
+    scaleY = (-radarHeight << 16) / 2;
+    centerX = radarWidth / 2 + radarX << 16;
+    centerY = radarHeight / 2 + radarY << 16;
+    zoom = 65536;
+    viewA = 0;
+    viewB = 0;
+    viewC = 65535;
+    setCameraMatrix(0, 0, 0);
+    pushTurnedMatrix(0, 0x8000 - angle, 0, 0, 0, 0);
+    eyeX = 0;
+    eyeY = 0;
+    eyeZ = -0xc000;
+    at[1] = 0;
+    at[2] = 0;
+    at[3] = 0;
+    setPlace(at);
+    drawModel(compassModel);
+    popMatrix();
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
+    eyeX = oldX;
+    eyeY = oldY;
+    eyeZ = oldZ;
+    angle &= 65535;
+    if (angle > 0x7800 && angle < 0x8800) {
+        x = radarX + radarWidth / 2;
+        y = radarY + 1;
+        penColor = 138;
+        drawPixel(x, y);
+        drawPixel(x - 2, y);
+        drawPixel(x - 1, y);
+        drawPixel(x + 1, y);
+        drawPixel(x + 2, y);
+        y++;
+        drawPixel(x - 1, y);
+        drawPixel(x, y);
+        drawPixel(x + 1, y);
+        y++;
+        drawPixel(x, y);
+    }
+}
+
+void drawCompassOnly(int n)
+{
+    drawCompassArrow(n);
+    endOfRadar();
+}
+
+void endOfRadar(void)
+{
+}
