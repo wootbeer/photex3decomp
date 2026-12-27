@@ -155,7 +155,6 @@ void projectCorner(int n)
 
     v = &vertices[n];
 
-    z = v->z;
     x = v->x;
     y = v->y;
     z = v->z;
@@ -347,8 +346,8 @@ int lengthOfVector(VEC *v)
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
 void pushMatrixToward(int dirX, int dirY, int dirZ)
 {
-    int pitch, heading;
-    int x, y, sinB, z, r11, r01, r02, r21, r00, r10, r12, r20, cosH, sinP, cosB, sinH, cosP, r22;
+    int heading, pitch;
+    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
@@ -365,7 +364,6 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     s20[matrixDepth] = m20;
     s21[matrixDepth] = m21;
     s22[matrixDepth] = m22;
-    z = viewZ;
     x = viewX;
     y = viewY;
     z = viewZ;
@@ -373,7 +371,6 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     pitch = -atan2(dirY, dirZ) / 3.1415926535 * 32768.0;
     sinP = sine(pitch);
     cosP = cosine(pitch);
-    sinH = sine(heading);
     sinB = sine(0);
     cosB = cosine(0);
     sinH = sine(heading);
@@ -383,8 +380,7 @@ void pushMatrixToward(int dirX, int dirY, int dirZ)
     r02 = fixMul(sinH, cosP);
     r10 = fixMul(sinB, cosP);
     r11 = fixMul(cosB, cosP);
-    r12 = sinP;
-    r12 = -r12;
+    r12 = -sinP;
     r20 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     r21 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     r22 = fixMul(cosH, cosP);

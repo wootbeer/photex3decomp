@@ -1439,7 +1439,6 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
         to.z = prey.at.z;
         if (speedForward > speed)
             speed = speedForward;
-        turn = 0x8000;
         mode = ON_SPOT;
         turn = 0x8000;
         strength = 1;
@@ -1523,7 +1522,6 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
             e->state = PURSUE;
         break;
     case RETREAT:
-        strength = 1;
         to.x = homeX;
         to.y = e->flyTo.y;
         to.z = homeZ;
@@ -1541,7 +1539,6 @@ void logicGuard(ENEMY *e, ENEMYTYPE *t)
     case PURSUE:
         to.x = prey.at.x;
         to.y = prey.at.y;
-        strength = 1;
         to.z = prey.at.z;
         strength = 1;
         if (!speed) {
@@ -1841,7 +1838,6 @@ void logicKamikaze(ENEMY *e, ENEMYTYPE *t)
         e->preyDistance = FAR_AWAY;
         e->health = 0x10000;
         e->last = 0x10000;
-        e->speed = t->fireVelocity;
     }
     if (e->state == FALL) {
         fallEnemy(e, t);
@@ -1866,7 +1862,6 @@ void logicKamikaze(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         speed = speedForward;
         mode = ON_SPOT;
-        strength = 1;
         if (t->retreatDistance << 16 > e->preyDistance) {
             mode = AIM_BACKWARDS;
             speed = 0x80000;

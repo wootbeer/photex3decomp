@@ -1969,7 +1969,6 @@ int groundHeight(unsigned z, unsigned x)
             ha = groundSquares[z0][x0].height << 8;
             hb = groundSquares[z0][x0 + 1 & 127].height << 8;
             hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-            slopeZ = hc - hb;
             slopeX = hb - ha;
             slopeZ = hc - hb;
             return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);

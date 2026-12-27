@@ -188,7 +188,6 @@ void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
         hit->at.x = WRAP(e->at.x + fixMul(e->m[0], dx) + fixMul(e->m[1], dy) + fixMul(e->m[2], dz));
         hit->at.y = WRAP(e->at.y + fixMul(e->m[3], dx) + fixMul(e->m[4], dy) + fixMul(e->m[5], dz));
         hit->at.z = WRAP(e->at.z + fixMul(e->m[6], dx) + fixMul(e->m[7], dy) + fixMul(e->m[8], dz));
-        dy = hit->normal.y;
         dx = hit->normal.x;
         dy = hit->normal.y;
         dz = hit->normal.z;

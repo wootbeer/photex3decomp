@@ -963,7 +963,6 @@ void moveCruiseMissile(TRAIL *p, int heading, int pitch, int n)
     if (p->clock < 65536)
         rate = fixMul(mulDiv(p->clock, 65536, 65536), p->turnRate);
     else if (p->clock > 0x30000) {
-        rate = 0;
         p->turn[0] = pitch;
         p->turn[2] = heading;
         rate = 0;

@@ -156,7 +156,6 @@ void addBoxLights(BOXSQUARE *b, int x, int z)
             case 0:
                 at.x = (x << 19) + 0x40000;
                 at.z = z << 19;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 way.z = -65535;
                 at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 break;
@@ -175,7 +174,6 @@ void addBoxLights(BOXSQUARE *b, int x, int z)
             case 3:
                 at.x = x << 19;
                 at.z = (z << 19) + 0x40000;
-                at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 way.x = -65535;
                 at.y = b->bottom + (b->top - b->bottom) / 2 << 8;
                 break;
@@ -630,7 +628,6 @@ void addLightTextures(void)
                 groundLights[i].offTexture = j;
             }
             if (!strcmp(groundLights[i].brokenName, groundTextures[j].name)) {
-                groundLights[i].brokenTexture = j;
                 hasBroken = 1;
                 groundLights[i].brokenTexture = j;
             }
@@ -763,7 +760,6 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
     at.x = x;
     at.y = y;
     at.z = z;
-    texture = -1;
     hit.distance = 65536;
     hit.hit = 0;
     texture = -1;
@@ -804,7 +800,6 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
                         l->strength--;
                         if (l->strength <= 0) {
                             l->state = 3;
-                            to = groundLights[i].brokenTexture;
                             broke = 1;
                             to = groundLights[i].brokenTexture;
                             if (to < 0)

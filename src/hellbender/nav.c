@@ -877,7 +877,6 @@ void drawNaviComp(void)
         if (naviCompOn) {
             lettersShown = 0;
             naviCompClock = 0;
-            naviCompStep = -6;
             beepPhase = 0;
             runningLight = 0;
             naviCompStep = -6;

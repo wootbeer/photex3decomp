@@ -598,7 +598,6 @@ void processBoxQuake(BOXQUAKE *q)
         bottom -= n;
         top = top - n;
         box->bottom = bottom;
-        q->bottom = bottom;
         box->top = top;
         q->bottom = bottom;
         q->top = top;
@@ -721,7 +720,6 @@ void moveSquareAlone(GROUNDQUAKE *q, int z, int x)
     VEC at;
 
     at.x = x << 19;
-    at.y = 0;
     at.z = z << 19;
     at.y = 0;
     shipX = computeGridX(ship.at.x);

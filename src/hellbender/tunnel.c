@@ -47,7 +47,6 @@ void computeTunnelSectionPoints(SECTION *s)
     int tmp;
     int i, j, first, angle, step, c, d, x, y;
 
-    first = s->startAngle1;
     angle = 0;
     step = (s->endAngle1 - s->startAngle1) / (s->sideCount - s->wedge);
     first = s->startAngle1;
