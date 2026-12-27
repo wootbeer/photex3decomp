@@ -813,7 +813,8 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
             break;
         }
     if (to >= 0) {
-        to = (to & 0xfff) + high;
+        to &= 0xfff;
+        to += high;
         switch (layer) {
         case 0:
             groundSquares[squareZ][squareX].texture = to;

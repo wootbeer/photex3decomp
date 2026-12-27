@@ -47,6 +47,7 @@ void loadCockpitPictures(void)
 {
     char s[80];
     int i;
+    char *p;
 
     sprintf(s, "ckpt%d.raw", gamePIXY);
     loadSpanPicture(s, gamePIXX, gamePIXY, cockpitSpans, cockpitPicture);
@@ -69,10 +70,11 @@ void loadCockpitPictures(void)
     horizonLeft = gamePIXX * 507 / 640;
     horizonTop = gamePIXY * 6 / 480;
     grabPicture(horizonPicture, cockpitPicture, horizonLeft, horizonTop, horizonWidth, horizonHeight);
+    p = horizonPicture;
     for (i = 0; i < horizonWidth * horizonHeight; i++)
-        if (horizonPicture[i] == (char)lightTable[1])
-            horizonPicture[i] = 0;
-    buildSpans(horizonPicture, horizonSpans, horizonWidth, horizonHeight);
+        if (p[i] == (char)lightTable[1])
+            p[i] = 0;
+    buildSpans(p, horizonSpans, horizonWidth, horizonHeight);
     knobWidth = gamePIXX * 12 / 640;
     knobHeight = gamePIXY * 17 / 480;
     knobLeft = gamePIXX * 542 / 640;

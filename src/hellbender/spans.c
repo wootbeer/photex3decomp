@@ -51,14 +51,15 @@ void drawSpanPicture(unsigned char *picture, SPANS *spans, int left, int top, in
         if (colorBits == 8) {
             for (y = 0; y < height; y++) {
                 unsigned char *p = rows[top + y] + left;
+                unsigned char *from = picture + y * width;
 
                 if (!spans)
-                    memcpy(p, picture + y * width, width);
+                    memcpy(p, from, width);
                 else
                     for (i = 0; i < spans[y].count; i++) {
                         int start = spans[y].start[i];
 
-                        memcpy(p + start, picture + y * width + start, spans[y].end[i] - start);
+                        memcpy(p + start, from + start, spans[y].end[i] - start);
                     }
             }
         } else {
