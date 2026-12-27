@@ -870,7 +870,8 @@ void fitCurve(ENEMY *e, COURSE *c, int speed, int lean)
     e->curveTime += step;
 }
 
-/* What the four points of a curve count for how fast it goes, at time t from the second to the third */
+/* What the four points of a curve count for how fast it goes. The curve is at the first point at t = 0, at the second at 1/3,
+   at the third at 2/3 and at the last at 1 */
 void curveSpeeds(float *a, float *b, float *c, float *d, float t)
 {
     *a = t * t * -13.5 + t * 18 - 5.5;

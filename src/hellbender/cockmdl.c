@@ -299,7 +299,9 @@ void drawCockpit(void)
             cockpitRedraws--;
         } else
             drawPictureOverView(cockpitPicture, cockpitSpans);
-        if (!lookHeading && cockpitHandFlag == 1)
+        if (lookHeading)
+            return;
+        if (cockpitHandFlag == 1)
             drawSpanPicture(handPictures[handShown], 0, handLeft, handTop, handWidth, handHeight);
     }
     if (chaseView || !lookHeading && !lookPitch) {

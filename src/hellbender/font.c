@@ -91,9 +91,12 @@ void translateMixTable(void)
 {
     int i, j, k;
 
-    for (i = 0; i < 256; i++)
+    for (i = 0; i < 256; i++) {
+        int from = paletteUnmap[i];
+
         for (j = 0; j < 256; j++)
-            mixedCopy[i * 256 + j] = paletteMap[mixedColors[paletteUnmap[i] * 256 + j]];
+            mixedCopy[i * 256 + j] = paletteMap[mixedColors[from * 256 + j]];
+    }
     memcpy(mixedColors, mixedCopy, 65536);
     for (k = 0; k < 256; k++)
         mixedColors[k * 256] = k;

@@ -742,8 +742,9 @@ int *drawCloudFace(int *p)
     int *q = p + 6;
 
     if (faceSeen(p + 2)) {
-        lineFunction = lineSky8;
-        if (screenWidth != 320)
+        if (screenWidth == 320)
+            lineFunction = lineSky8;
+        else
             lineFunction = lineSky16;
         polygonKind3D = 9;
         cornerMode = 3;

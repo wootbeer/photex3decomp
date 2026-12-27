@@ -282,7 +282,7 @@ void freeSoundDriver(void)
 
 void fillBuffer(char *to)
 {
-    int done = 0, n, left;
+    int done = 0, left, n;
 
     do {
         if (mixPosition >= mixBufferFilled) {
