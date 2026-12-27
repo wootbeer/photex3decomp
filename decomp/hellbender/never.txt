@@ -1,12 +1,17 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 97 were in this list in the round before, 4 of them are the
-# same at some triple now. 93 are left, 33 of them differ in registers or the order of two sides only. In 1 (hitCavernEdge) all
-# instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the order in the source
-# and that of the two declarations do not change it.
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 93 are left, as in the round before: shotHitsLamp has gone (right
+# at 415 of 1,148 now), lightFrom has come. 34 of them differ in registers or the order of two sides only.
+# In 1 (hitCavernEdge) all instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the
+# order in the source and that of the two declarations do not change it.
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
 # The numbers here are the best and the middle of 64 of the triples.
-# What each does was compared as expressions (expressions.txt) and followed path by path (paths.txt): no difference in meaning is known.
-# The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
+# What each does was compared as expressions (expressions.txt), followed path by path and tried out (paths.txt): no difference in
+# meaning is known. The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
+# Another measure is how many instructions are left over if registers, places on the stack, addresses and the order are all left out.
+# At some of 120 triples it is 0 for most, so only registers and order remain. It never is for lineHitsBox isGoalEnemy cavernSquareKind
+# wallBetween logicFactory hitGroundQuake drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
+# Machine-made rewordings of all of them (sums in another order or in two steps, tests nested, a statement in another place; 20 to 180
+# for each) gave no other one that is right.
 # Address, name, file, least number of instructions that differ, the same apart from registers, bytes too many or too few (most often)
 # of the program's, and what differs.
 401c90 drawBurst                      sparks.c      8    4    -4 of 569   a few loads or operands in another order
@@ -19,7 +24,7 @@
 419ba0 drawGroundAndObjects           ground.c     22    2    -1 of 1022  a few loads or operands in another order
 41a2a0 drawCavernAndObjects           ground.c     18    8    +0 of 1103  a few loads or operands in another order
 41ba50 layerAbove                     ground.c      8    0    +0 of 394   only registers or the order of the two sides
-41f8b0 loadCockpitPictures            cockmdl.c    26    8    +7 of 823   a few loads or operands in another order
+41f8b0 loadCockpitPictures            cockmdl.c    12    6    +1 of 823   a few loads or operands in another order
 420080 drawDisplay                    cockmdl.c    26    2    +0 of 1034  a few loads or operands in another order
 420d00 breakMessage                   cockmdl.c     7    7    -1 of 358   a few loads or operands in another order
 422790 logicTransportTakeoffLandLeave logic.c       6    0    +0 of 1927  only registers or the order of the two sides
@@ -37,7 +42,7 @@
 434180 processPacket                  net.c        69   15    -2 of 2537  order of loads, or other values kept in registers
 435a20 damagePlayers                  net.c         4    2    +0 of 559   a few loads or operands in another order
 436260 waitForPlayers                 net.c        10    0    -2 of 669   only registers or the order of the two sides
-437550 loadKeyframes                  keyframe.c   73    3    +2 of 438   a few loads or operands in another order
+437550 loadKeyframes                  keyframe.c   66    0    +0 of 438   only registers or the order of the two sides
 437710 drawKeyframes                  keyframe.c   60    8    +0 of 1040  a few loads or operands in another order
 437f90 fillPolygon                    shadow.c     50    4    +0 of 1030  a few loads or operands in another order
 44c0e0 loadLevelFiles                 level.c       6    6   -10 of 1859  a few loads or operands in another order
@@ -52,7 +57,7 @@
 45afe0 missionBriefing                briefing.c   14    4    +0 of 1531  a few loads or operands in another order
 45bde0 findJoystickCalls              joyapi.c      8    0    -1 of 407   only registers or the order of the two sides
 45c0f0 buildSpans                     spans.c      46    0    +0 of 248   only registers or the order of the two sides
-45c1f0 drawSpanPicture                spans.c      15    0   +40 of 440   only registers or the order of the two sides
+45c1f0 drawSpanPicture                spans.c      13    0    -1 of 440   only registers or the order of the two sides
 45c570 drawPictureOverView            spans.c      28    0    +0 of 390   only registers or the order of the two sides
 460e60 hitObstacle                    tunnel.c     76   13   -22 of 1897  order of loads, or other values kept in registers
 463aa0 steerShip                      ship.c       20    0    +0 of 3411  only registers or the order of the two sides
@@ -95,7 +100,7 @@
 486bb0 setGameMode                    font.c       22    0    +0 of 302   only registers or the order of the two sides
 487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
 488e40 releaseSound                   sound.c       4    2    +2 of 382   a few loads or operands in another order
-48c800 shotHitsLamp                   light.c      46    0    +0 of 851   only registers or the order of the two sides
+48b1e0 lightFrom                      light.c       4    0    +0 of 283   only registers or the order of the two sides; right at some triples only as long as lampTexture is __inline
 493480 flySimply                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
 4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
 4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order

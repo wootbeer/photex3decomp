@@ -32,19 +32,19 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 - Whether `/Zi` or `/Z7` was given is open: it changes no code.
 - The program was linked with `/debug /debugtype:cv`: it still has a debug directory with the path of its `.pdb` file, and with it a list
   of the frames of 3,799 functions (FPO): the bytes of locals and parameters, and the registers saved. `python decomp/tools/frames.py`
-  compares ours with it. Of 2,125 functions 2,100 have the same frame. A wrong one means a real error: a parameter or a local too
+  compares ours with it. Of 2,129 functions 2,106 have the same frame. A wrong one means a real error: a parameter or a local too
   many or missing. The count of parameters agrees everywhere now, with those that nothing reads. FURY3.EXE has no such list.
 
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,970 of the 2,382 functions
-have the same code (346,499 bytes), 1,968 with all addresses.
-Without the start numbers of `numbers.txt` it is 1,763 (276,013 bytes), 1,761 with all addresses. The rest is
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,968 of the 2,378 functions
+have the same code (345,081 bytes), 1,966 with all addresses.
+Without the start numbers of `numbers.txt` it is 1,764 (276,697 bytes), 1,762 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,028 (373,614 bytes), 2,026 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,072 (392,168 bytes), 2,071 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: nine files (weapon, ground, logic, render3d, font, navtarg, collide, net, quake) have none.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 292 functions that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -56,8 +56,8 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the 1,351 functions there with an address of their own 93 were the same at none (97 the round before, 118
-before that). `never.txt` lists them, with what differs. 33 of them differ in registers and the order of two sides only.
+tried for each C file. Of the functions there with an address of their own 93 were the same at none (97 two rounds before, 118
+before that). `never.txt` lists them, with what differs. 34 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -70,6 +70,12 @@ to 250 instead of 50, and `giveWeapon` gave nothing for number 10. The compariso
 where the program asks for one when the pause ends, `processNav` loaded the music file though the CD's music is off, `openSoundDevice`
 stopped at a block without a header instead of passing over it, and `drawCockpit` and `lookAround` drew on after a look to the side.
 All are corrected; no other difference in meaning is known now.
+
+`trymeaning.py` goes the other way and tries the functions out: an interpreter goes through both codes with the same made-up numbers in
+memory and compares what they leave there, what they call and with what. No code of the program is run by the machine. Where no
+numbers lead behind a question, `-f` gives the same question of the run the other answer in both codes and goes on. `paths.txt` has the
+state of each function and what is still open. The tool was tested: 568 functions with the same code gave no false alarm; of 80 errors
+put into the source on purpose it found 58 without `-f`, 13 of the other 22 were harmless and most of the rest lay behind questions that no numbers had answered both ways.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
@@ -90,7 +96,7 @@ Written is not proven. What is a guess:
 - `processPacket` calls `movePlayers` although only a `ret` is left of it. The compiler does so if the function has a parameter in the old
   style that the call leaves out, so ours has one: a guess.
 - Local variables that only name a value: `next` in `followCourse`, `way` in `nearPoint`, `hit` in `isInShadow`, `n` in `restoreGameState`,
-  `got` in `scanFor`, `from` in `translateMixTable`. They follow from the code the compiler makes, in the function
+  `from` in `translateMixTable` and `drawSpanPicture`, `p` in `loadCockpitPictures`. They follow from the code the compiler makes, in the function
   itself or where it is put in place; their names are ours. With the first two `logicPathDogfight` and `logicTransportDisappear` call
   `wrapPoint` as the program does.
 - `fillBuffer` declares `left` before `n`: so it and `feedWaveOut` are the same at some number, but no longer `releaseSound`, which was the
@@ -114,6 +120,9 @@ listed functions were looked at for bytes that are no filler. All gaps in the ga
 
 What made functions the same, beside the usual:
 
+- A step of its own for a value that is worked on twice: `to &= 0xfff; to += high;` and not one sum (`shotHitsLamp`, the same at 415 of 1,148
+  triples and at none before). An address with a name where a loop uses it again (`drawSpanPicture`, `loadKeyframes`,
+  `loadCockpitPictures`): these three now differ in registers and order only.
 - Arrays, structs and other variables in memory lie on the stack in the order of how often they are used, divided by their size, the least used
   first. Neither their names nor the order of declaration count.
 - In a small function that is put in place, an answer named before it is asked: `hit = groundBetween(...); if (hit)`, not
@@ -216,11 +225,21 @@ are the game's contents: the spoken phrases, the small font and the cockpit's we
 
 | Section | Ours | The program's | |
 |---|---|---|---|
-| `.text` | 958,233 | 958,057 | |
-| `.rdata` | 84,136 | 84,136 | the same but for 7 words of the debug directory (times, sizes, places) |
-| `.data` | 3,634,592 | 3,638,112 | 92,860 of the 92,884 bytes with values the same, in the same order |
+| `.text` | 957,849 | 958,057 | see below |
+| `.rdata` | 84,136 | 84,136 | the same but for 8 words of the debug directory (times, sizes, places) |
+| `.data` | 3,634,592 | 3,638,112 | 92,864 of the 92,884 bytes with values the same, in the same order |
 | `.idata` | 12,924 | 12,924 | the same in every byte; needs Visual C++ 2.0's LIB in `vc20` |
 | `.rsrc` | 368,920 | 368,920 | taken from the program |
+
+`.text` was 192 bytes longer than the program's. The reason was not the length of the functions that differ, but functions that the program
+doesn't have: three small ones for the light of a corner in ground.c, `clamp` in steering.c and `drawBlip3D` in navtarg.c were put in place
+everywhere, but as they were not `static`, a copy stayed behind. They are `static` now. The other way round, the program has a `lampTexture`
+of its own that nothing calls (48bd10), so it is no `__inline` function. (That `drawBlip3D` was there at all is a guess.)
+What is left are the functions that are not the same: 48 bytes too few `drawShipStatus`; 32 too few `CGatherDialog::OnTimer`
+`findCavernWay`; 16 too few `CTRIApp::showFrame` `CTRIApp::askOptions` `lineHitsEnemy` `wallBetween` `processPlayerShip` `drawFace3D`
+`followOnSlopes` `courseDistance` `findWay` `markGoal` `sendPosition` `logicBackAndRam` `wayPastBox` `isInPart` `hitObstacle`
+`CUISwitch::load` `steerMissile` `fireSpreads` `trackTarget`; 16 too many `briefEnemy` `inSameTriangle` `lineHitsPlane` `processNav`
+`cavernSquareKind` `subModel` `feedWaveOut` `buildSpans` `measureTextModel` `CPicture::draw` `addMine` `createWindowsPalette`.
 
 (An address counts as the same wherever it points.) What is left in `.data` are an empty text in
 `readTextureAnim`, two in powerup.c and the order of the C library's; behind them, rooms between the common variables that nothing refers to.
