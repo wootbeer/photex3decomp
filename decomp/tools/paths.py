@@ -359,7 +359,7 @@ class Side:
             return
         if in_frame(at):
             if len(at[1]) > 1:
-                s.stack.clear()
+                s.stack = {k: v for k, v in s.stack.items() if k[0] > 0}    # an array of ours, not the parameters
                 return
             for p, n in list(s.stack):
                 if p < at[0] + size and at[0] < p + n:
@@ -791,8 +791,10 @@ class Side:
             if in_frame(v):
                 s.escaped.add(v[0])
         for p, n in list(s.stack):
-            if (p, n)[0] < r['esp'][0] or any(e <= p < e + 0x400 for e in s.escaped):
+            if p < r['esp'][0] or any(e <= p < e + 0x400 and e < 0 for e in s.escaped if p < 0):
                 del s.stack[p, n]
+            elif p > 0 and any(0 < e <= p for e in s.escaped):
+                s.stack[p, n] = UNKNOWN             # a parameter that had been written: not what it was at the start
         r['eax'], r['ecx'], r['edx'] = thing('result', name or '?', s.results[name], tuple(args)), UNKNOWN, UNKNOWN
         s.results[name] += 1
         s.stored.clear()
