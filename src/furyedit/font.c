@@ -108,7 +108,7 @@ int allocDepthBuffer(int width, int height)
 void initGraphics(void)
 {
     FILE *f;
-    int i, n, at;
+    int at, i, n;
 
     screenWidth = 0;
     screenHeight = 0;
@@ -543,7 +543,7 @@ void clearRow(int y)
 /* The part of the screen the world is seen in */
 void setWindowSize(int left, int top, int right, int bottom)
 {
-    int width, height, x, y;
+    int width, height, y, x;
 
     if (left < 0)
         left = 0;

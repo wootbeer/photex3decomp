@@ -127,7 +127,7 @@ void killTunnel(void)
 /* Makes up a tunnel */
 void randomTunnel(void)
 {
-    int k, kind, n, turn, y, j, x, i, texture;
+    int j, i, n, texture, y, turn, kind, k, x;
 
     turn = 0;
     kind = 0;
@@ -1793,13 +1793,11 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
 
 void drawTunnelObjects(int n)
 {
-    int i, from = n << 20, z, to = (n + 1) << 20;
+    int i, from = n << 20, to = (n + 1) << 20;
 
-    for (i = 0; i < objectCount; i++) {
-        z = objects[i].at.z + objects[i].low.z;
-        if (z > from && z <= to)
+    for (i = 0; i < objectCount; i++)
+        if (objects[i].at.z + objects[i].low.z > from && objects[i].at.z + objects[i].low.z <= to)
             drawObject(&objects[i]);
-    }
 }
 
 /* Draws a section of a tunnel */
@@ -1919,8 +1917,8 @@ void drawTunnel(void)
         found = 0;
         for (i = to; i > from; i--)
             if (tunnelSections[i].obstacle == 2) {
-                found = 1;
                 to = i;
+                found = 1;
             }
         if (!found)
             drawFarEnd(to);
@@ -1968,10 +1966,12 @@ int length2d(float x, float y)
 /* How far what blocks the tunnel pushes something back */
 VEC hitObstacle(VEC *p, int damage)
 {
-    VEC at;
-    BODY v;
-    int n, x, y, z, along, side, dx, dy, t, a, r, d, sinA, cosA;
+    int n, x, y, z;
     SECTION *s;
+    int along, dx, dy, t, a, d, sinA;
+    BODY v;
+    int side, cosA, r;
+    VEC at;
 
     n = p->z / 0x100000;
     if (n >= tunnelLength) {

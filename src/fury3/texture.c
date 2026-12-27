@@ -110,8 +110,8 @@ void recolorTexture(char *name, PICTURE *t)
    Sixteen small ones share 64K. */
 int loadTexture(char *name)
 {
-    int y, g, size;
-    int b, i, r, j, row;
+    int g, size, y;
+    int b, row, r, j, i;
     FILE *f;
     int n;
     unsigned char *p;
@@ -162,7 +162,7 @@ int loadTexture(char *name)
                 for (j = 0; j < 4; j++)
                     for (i = 0; i < 4; i++) {
                         int c = textureRows[x * 4 + i + j * 256] * 3;
-                        
+
                         r += currentPalette[0][c];
                         g += currentPalette[0][c + 1];
                         b += currentPalette[0][c + 2];

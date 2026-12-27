@@ -158,12 +158,12 @@
 22c60 407ab0 initEnemy
 22c70 407ad0 freeEnemyModels
 22cc0 407b10 loadEnemyModel
-22df0 407c40 computeEnemySizes
 238c0 408690 saveEnemy
 23d70 408a10 countTarget
 23de0 408aa0 resetSpawner
 243f0 408fc0 moveEnemyTo
 24540 409180 modelCorner
+245e0 4092b0 enemyCorner
 24c30 409c80 flyEnemy
 24e50 409f10 enemyExplosion
 24f80 40a030 fallEnemy
@@ -174,11 +174,10 @@
 25e40 40b070 checkEnemyFlyBy
 25f10 40b160 pulseSphereBoss
 26000 40b230 logicRuin
-26030 40b260 logicTargetHeading
+262d0 40b510 turnGunTo
 26ac0 40c240 cityBoss
 27070 40c850 logicTakeoff
 270e0 40c8d0 logicAsteroid
-27470 40cc70 logicFactoryNome
 27700 40ce70 logicVolcanoBoss
 278a0 40cf00 logicMissile
 27980 40cfe0 logicBob
@@ -188,7 +187,6 @@
 27da0 40d3f0 logicArcticBoss
 27df0 40d430 logicHelicopter
 27f30 40d570 setEnemyMatrix
-280a0 40d830 logicTree
 280e0 40d880 logicCeilingStatic
 28100 40d8a0 logicBobAndAttack
 28130 40d8d0 logicForwardDrive
@@ -196,6 +194,7 @@
 282a0 40da70 keepBelowSky
 282d0 40da90 keepAboveSky
 28300 40dab0 bobAboveSky
+28330 40dad0 logicFactory
 28520 40dc60 logicAnubis
 28610 40dca0 updateEnemy
 28b60 40e1a0 splitEnemy
@@ -204,6 +203,7 @@
 28e50 40e4c0 blowUpEnemy
 28fe0 40e5b0 throwEnemyPart
 290d0 40e630 touchesEnemy
+29290 40e790 hitEnemies
 29370 40e870 addEnemy
 294d0 430e00 findSample
 296f0 431030 initSFX
@@ -331,6 +331,7 @@
 3cad0 4398c0 ceilingHeight
 3d560 43a3a0 drawFloorAndObjects
 3d5a0 43a3e0 drawCeilingAndObjects
+3d5e0 43a420 drawGroundWithCeiling
 3e3b0 43ab70 groundNormal
 3e5f0 43ae40 getGridSquare
 3e670 423c10 addEdge

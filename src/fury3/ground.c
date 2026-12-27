@@ -459,7 +459,7 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned z, unsigned x)
 {
-    int x0, z0, fx, fz, ha, hb, hc, hd, slopeX, slopeZ, oddX, oddZ, fromRight, h;
+    int x0, z0, fx, fz, hc, hb, hd, slopeX, ha, slopeZ, oddX, oddZ, fromRight, h;
 
     fx = (x & 0xfffff) >> 4;
     fz = (z & 0xfffff) >> 4;

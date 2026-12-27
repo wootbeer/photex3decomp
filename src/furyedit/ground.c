@@ -223,12 +223,12 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
     VEC p;
-    int at[4], scale[2];
-    int dx, dz, a, b, c, d, i;
+    int scale[2], at[4];
+    int i, c, dz, a, b, d, dx;
 
     at[1] = x << 20;
-    at[2] = 0;
     at[3] = z << 20;
+    at[2] = 0;
     setPlace(at);
     dx = x - cameraX;
     dz = z - cameraZ;
@@ -511,44 +511,49 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned z, unsigned x)
 {
-    int x0, z0, ha, hb, hc, hd, fx, fz, slopeX, slopeZ;
+    int x0, z0, fx, fz, hc, hb, hd, slopeX, ha, slopeZ, oddX, oddZ, fromRight, h;
 
     fx = (x & 0xfffff) >> 4;
     fz = (z & 0xfffff) >> 4;
     x0 = x >> 20 & 255;
     z0 = z >> 20 & 255;
-    if ((x0 & 1) == (z0 & 1)) {
+    oddX = x0 & 1;
+    oddZ = z0 & 1;
+    if (oddX == oddZ) {
         if (fx > fz) {
             ha = groundHeights[(z0 << 8) + x0] << 15;
             hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
             hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
             slopeX = hb - ha;
             slopeZ = hc - hb;
-            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+            h = ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        } else {
+            ha = groundHeights[(z0 << 8) + x0] << 15;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = hc - hd;
+            slopeZ = hd - ha;
+            h = ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
         }
-        ha = groundHeights[(z0 << 8) + x0] << 15;
-        hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-        hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-        slopeX = hc - hd;
-        slopeZ = hd - ha;
-        return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
     } else {
-        fx = 65536 - fx;
-        if (fx > fz) {
+        fromRight = 65536 - fx;
+        if (fromRight > fz) {
             ha = groundHeights[(z0 << 8) + x0] << 15;
             hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
             hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
             slopeX = ha - hb;
             slopeZ = hd - ha;
-            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+            h = hb + fixMul(slopeX, fromRight) + fixMul(slopeZ, fz);
+        } else {
+            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = hd - hc;
+            slopeZ = hc - hb;
+            h = hb + fixMul(slopeX, fromRight) + fixMul(slopeZ, fz);
         }
-        hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
-        hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-        hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-        slopeX = hd - hc;
-        slopeZ = hc - hb;
-        return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
     }
+    return h;
 }
 
 int ceilingHeight(int z, int x)
@@ -559,10 +564,11 @@ int ceilingHeight(int z, int x)
 /* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
 void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 {
+    int a, scale[2], tile;
     FACE face;
+    int i, b;
     VEC p;
-    int at[4], scale[2];
-    int a, b, c, d, dx, dz, i, tile;
+    int d, c, dx, dz, at[4];
 
     at[1] = x << 20;
     at[2] = 0;

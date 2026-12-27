@@ -200,8 +200,8 @@ void drawTextCentered(char *s, int x, int y, int width)
    the seconds that something found lasts */
 void drawNavCode(void)
 {
-    int y, n, x, i;
     char s[80];
+    int n, x, y, i;
 
     if (cockpitMode != 2) {
         int x, z;
@@ -284,8 +284,8 @@ void drawNavCode(void)
         width = textWidth("Guardian");
         fillRectangle(x - 1, y, x + width, y + 8, 8);
         drawBrightText("Guardian", x, y);
-        x += width + 2;
         from = 0x680000;
+        x += width + 2;
         to = 23 * n + from;
         length = fixMul(viewRight - x - 4, n);
         if (x + length > viewRight - 4)

@@ -1445,23 +1445,26 @@ void cityBoss(ENEMY *e, ENEMYTYPE *t)
 /* Stays where it is; only the gun turns */
 void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC from;
-    int speed, turn, period;
     float x, y, z, d, time;
+    int speed, period, atX, atZ, atY, turn;
+    VEC from;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
     period = t->fireSpeed;
-    e->gunAt.x = e->target.x = e->at.x;
-    e->gunAt.y = e->target.y = e->at.y;
-    e->gunAt.z = e->target.z = e->at.z;
     e->aim.y = 0;
+    atX = e->at.x;
+    atY = e->at.y;
+    atZ = e->at.z;
+    e->gunAt.x = e->target.x = atX;
+    e->gunAt.y = e->target.y = atY;
+    e->gunAt.z = e->target.z = atZ;
     if (t->gunCount)
         from = enemyCorner(e, t, t->gunCorners);
     else {
-        from.x = e->at.x;
-        from.y = e->at.y;
-        from.z = e->at.z;
+        from.x = atX;
+        from.y = atY;
+        from.z = atZ;
     }
     x = DELTA(ship.at.x, from.x);
     y = DELTA(ship.at.y, from.y);

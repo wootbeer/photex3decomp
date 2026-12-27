@@ -17,10 +17,11 @@ int developerStep = 0;
 /* Moves the ship freely, by the keys and without the laws of flight: for the developers */
 void moveFreely(void)
 {
-    float s;
     int forwardX, forwardZ;
+    float s;
+    int rightX, speed, y;
     float c;
-    int rightZ, rightX, speed, y;
+    int rightZ;
 
     speed = 8;
     if (keys[42] || keys[54])
