@@ -18,15 +18,16 @@ The compiler
 `python decomp/tools/matchwin.py furyedit` compiles `src/fury3` with the files of `src/furyedit` in place of those of the same
 name, and compares with FURYEDIT.EXE:
 
-- `matchwin.py` counts the 892 functions of the source. The program has 658 of them; the other 234 come with Fury3's files and are
-  not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 658.
+- `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
+  not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
+  `meaning.py furyedit` lists the 124 that are not the same: 535 + 124 = 659. It used to pass over `clearWindow` in `video.c`
 - Without fillers, of the 892 functions of the source **441** have the same code (97,786 bytes), 436 with all addresses. From Fury3's
   source alone it was 331, 328 with all addresses.
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **535**
   (142,283 bytes), 533 with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - With more fillers between the functions of a few files, `decomp/furyedit/between.txt`: **557** (153,630 bytes), 555 with all addresses. See `python decomp/tools/betweennumbers.py`.
-- Of the 658 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
+- Of the 659 functions in C that the program has, 578 were (before the link corrected some files) the same with all addresses at one start number or more. The other 80
   differ in registers and order only, or their wording isn't found: see the end.
 
 Two things make it easier than FURY3.EXE:

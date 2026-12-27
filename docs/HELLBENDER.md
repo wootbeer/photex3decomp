@@ -39,7 +39,12 @@ The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
 `src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,951 of the 2,382 functions
-have the same code (335,965 bytes), 1,949 with all addresses.
+have the same code (335,965 bytes), 1,949 with all addresses. The program has 2,362 of them, and `meaning.py` lists the 411 that are
+not the same. The other 20 of the source have no known place in the program: `drawBlip3D`, `clamp`, `groundCornerLight`,
+`floorCornerLight`, `ceilingCornerLight`, and 15 pieces without a name (`$E303` and so on) that set up the C++ files' own objects at
+the start, in app, childwnd, direct3d, doc, mainfrm, options, statusbar, triview and ui. (`meaning.py` said 415 before: it took
+`CreatePlayer`, `fileSize`, `loadSpeech` and `sayFile` for different, though they are the same. So 1,951 + 415 counted four twice, and
+only 16 seemed to be lacking.)
 Without the start numbers of `numbers.txt` it is 1,767 (277,605 bytes), 1,765 with all addresses. The rest is
 written too, but only nearly the same.
 

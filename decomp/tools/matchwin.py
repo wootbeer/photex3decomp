@@ -311,7 +311,7 @@ def main():
     photex.game = args.pop(0) if args and args[0] in OPTIONS else 'fury3'
     p, work, only = Program(), tempfile.mkdtemp(), args
     before = start_numbers()
-    spans, sources = [], []
+    spans, sources, lacking = [], [], []
     good, found, bad, total, size, where = {}, {}, {}, 0, 0, collections.defaultdict(lambda: collections.defaultdict(list))
     twins, once = set(), set()
     try:
@@ -360,6 +360,7 @@ def main():
                             continue
                         if at[0] in found:          # two of ours give the same code: which one is it?
                             twins.add(at[0])
+                            lacking.append('%s %s' % (file, name))
                             continue
                         a = at[0]
                         other = [n for n, v in p.at.items() if v == a]
@@ -367,6 +368,8 @@ def main():
                             bad[name] = file, a, ['has the name ' + other[0]]
                             continue
                 if there is None:
+                    if a is None or not p.base <= a < p.base + len(p.code):
+                        lacking.append('%s %s' % (file, name))
                     continue
                 found[a] = name
                 spans.append((a, a + len(c)))
@@ -425,6 +428,8 @@ def main():
                 print(line)
     print('%d of %d files compile; of their %d functions %d have the same code as in %s (%d bytes), %d with all addresses' % (
         len(objects), len(files), total, len(found), p.exe.name, size, len(good)))
+    print('%d of %d functions that the program has; %d more in the source are not in it%s' % (
+        len(found), total - len(lacking), len(lacking), ', or not known there: ' + '; '.join(sorted(lacking)) if '-v' in sys.argv and lacking else ''))
     if photex.game == 'hellbender' and not only:
         covered(p, spans, sources)
 

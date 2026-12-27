@@ -276,6 +276,7 @@ def follow(p, o, code, relocs, section, a, b, imports):
 def compile_files(work, p):
     """{name: path of its object file}"""
     if photex.game == 'hellbender':
+        linkhell.complete = lambda here, program: None        # what only the link needs moves some functions
         return linkhell.compile_files(work, p)
     later, out = set(), {}
     for folder in reversed(matchwin.FOLDERS[photex.game]):
@@ -324,14 +325,15 @@ def main():
         takes = {m[1]: int(m[2]) for path in paths_of.values() for s in linkhell.symbols(path)
                  for m in [re.match(r'__imp__(\w+)@(\d+)$', s[0])] if m}             # what the functions of Windows take away
         for n, o in objects.items():
-            if args and n not in args or n not in mine or n in ('video', 'joystick', 'texmap'):
+            if args and n not in args or n not in mine:
                 continue
             for name, code, relocs, section in o.functions():
                 a = p.at.get(name)
                 if a is None:
                     continue
                 code, b = code.rstrip(b'\x90\xcc'), end(p, a)
-                words = p.compare(a, code, relocs, o, section) if len(code) == b - a else None
+                words = p.compare(a, code, relocs, o, section) if p.ends(a, len(code)) else None
+                b = a + len(code) if words is not None else b
                 if words is not None:
                     if '-c' in sys.argv and not any(w[2] for w in words) and follow(p, o, code, relocs, section, a, b, takes)[0]:
                         wrong += 1
