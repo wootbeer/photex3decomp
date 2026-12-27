@@ -196,7 +196,7 @@ void openSoundDevice(void)
     }
     for (i = 0; i < BLOCKS; i++) {
         if (!waveHeaders[i])
-            break;
+            continue;
         memset(waveHeaders[i], 0, sizeof(WAVEHDR));
         waveHeaders[i]->lpData = waveBuffers[i];
         waveHeaders[i]->dwUser = i;

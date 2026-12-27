@@ -553,7 +553,7 @@ void processNav(void)
             displayMessage("Guardian Destroyed", 65536);
             if (previousMusic[0]) {
                 strcpy(currentLevel.files[8], previousMusic);
-                if (!redbookFlag || !playCdTrack(currentLevel.cdTrack))
+                if (redbookFlag && !playCdTrack(currentLevel.cdTrack))
                     loadMod(currentLevel.files[8]);
                 startMusic();
             }

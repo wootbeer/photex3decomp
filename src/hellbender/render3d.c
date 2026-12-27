@@ -243,8 +243,8 @@ int *drawTextureShadedFace(int *p)
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
 int *subModel(int *p)
 {
-    int sinH, cosP, old00, sinB, cosB, sinP, cosH, old02, old01, old20, old10, old11, old12, old22, old21;
-    int r00, r10, r20, r01, r21, r02, r12, r22, oldX, oldY, r11, oldZ, oldA, oldB, oldC, x, y, z;
+    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
+    int oldX, oldY, oldZ, oldA, oldB, oldC, old00, old01, old02, old10, old11, old12, old20, old21, old22;
 
     oldX = viewX;
     oldY = viewY;

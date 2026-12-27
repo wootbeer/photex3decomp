@@ -485,7 +485,7 @@ int playLevel(char *name)
         gameTime += frameTime;
         before = ship;
         processPlayerShip();
-        if (!netGame && gamePaused) {
+        if (netGame && gamePaused) {
             ship = before;
             stopMusic();
         }
