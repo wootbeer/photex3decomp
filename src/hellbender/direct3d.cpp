@@ -195,12 +195,13 @@ int startDirectDraw(void)
         if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
             frontDescription.dwBackBufferCount = 1;
             if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
-                if (useDirect3D) {
-                    directDraw->RestoreDisplayMode();
-                    return 0;
-                }
-                frontDescription.ddsCaps.dwCaps &= ~DDSCAPS_VIDEOMEMORY;
-                if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
+                if (!useDirect3D) {
+                    frontDescription.ddsCaps.dwCaps &= ~DDSCAPS_VIDEOMEMORY;
+                    if (directDraw->CreateSurface(&frontDescription, &frontBuffer, 0)) {
+                        directDraw->RestoreDisplayMode();
+                        return 0;
+                    }
+                } else {
                     directDraw->RestoreDisplayMode();
                     return 0;
                 }

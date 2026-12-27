@@ -947,8 +947,9 @@ BOOL CPageSound::OnInitDialog()
     box->SetCurSel(stereoFlag);
     box = (CComboBox *)GetDlgItem(6811);
     box->EnableWindow(stereoBoard != 0);
-    blocks = 2;
-    if (!stereoFlag)
+    if (stereoFlag)
+        blocks = 2;
+    else
         blocks = 1;
     theGame->fillCombo(this, 6811, bufferSizeNames, 16, -1, (stereoBufferSize - 1024) / 256);
     theGame->fillCombo(this, 6809, bufferCountNames, 8, -1, waveBlocks - 1);

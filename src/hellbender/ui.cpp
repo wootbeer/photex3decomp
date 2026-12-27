@@ -192,7 +192,7 @@ int CPicturePalette::makeIdentity()
     PALETTEENTRY entries[256];
     int done = 0;
     HWND hwnd = GetActiveWindow();
-    int i, half, size;
+    int i, size;
     HPALETTE old;
     HDC dc = GetDC(hwnd);
 
@@ -209,10 +209,9 @@ int CPicturePalette::makeIdentity()
     RealizePalette(dc);
     SelectPalette(dc, old, FALSE);
     GetSystemPaletteEntries(dc, 0, size, entries);
-    half = reserved / 2;
-    for (i = 0; i < half; i++)
+    for (i = 0; i < reserved / 2; i++)
         entries[i].peFlags = 0;
-    for (; i < size - half; i++)
+    for (; i < size - reserved / 2; i++)
         entries[i].peFlags = PC_NOCOLLAPSE;
     for (; i < size; i++)
         entries[i].peFlags = 0;

@@ -539,7 +539,7 @@ END_MESSAGE_MAP()
 void CShipDialog::OnTimer(UINT id)
 {
     char line[72];
-    int ready, different, i;
+    int i, different, ready;
 
     if (id == TIMER_SHIPS) {
         processPacket();
@@ -573,26 +573,25 @@ void CShipDialog::OnTimer(UINT id)
                 list.AddString(line);
             }
         }
-        if (ready >= playerCount) {
-            different = -1;
-            for (i = 1; i < playerCount; i++)
-                if (players[0].counts[NET_VERSION] != players[i].counts[NET_VERSION])
-                    different = i;
-            if (different != -1) {
-                CString text;
+        if (ready < playerCount)
+            return;
+        different = -1;
+        for (i = 1; i < playerCount; i++)
+            if (players[0].counts[NET_VERSION] != players[i].counts[NET_VERSION])
+                different = i;
+        if (different != -1) {
+            CString text;
 
-                KillTimer(TIMER_SHIPS);
-                KillTimer(TIMER_DRAW);
-                text.LoadString(3002);
-                ::MessageBox(::window, text, programName, MB_ICONEXCLAMATION);
-                OnCancel();
-                return;
-            }
             KillTimer(TIMER_SHIPS);
             KillTimer(TIMER_DRAW);
-            EndDialog(1);
+            text.LoadString(3002);
+            ::MessageBox(::window, text, programName, MB_ICONEXCLAMATION);
+            OnCancel();
+            return;
         }
-        return;
+        KillTimer(TIMER_SHIPS);
+        KillTimer(TIMER_DRAW);
+        EndDialog(1);
     }
     if (id == TIMER_DRAW && ship.turning)
         ship.InvalidateRect(0, FALSE);
@@ -1117,7 +1116,7 @@ void CNetGameDialog::OnBack()
 void CNetGameDialog::OnStart()
 {
     CString unused;
-    int which;
+    int which, failed;
 
     pilot.GetWindowText(callsign, 11);
     if (!strlen(callsign))
@@ -1130,9 +1129,14 @@ void CNetGameDialog::OnStart()
             strncpy(sessions[which].szSessionName, netAddress, 32);
         } else
             sessions[which].dwFlags = DPOPEN_OPENSESSION;
-        if (!joinedGame->Open(&sessions[which]))
+        if (!joinedGame->Open(&sessions[which])) {
             session = sessions[which];
-        else {
+            createOwnPlayer(&ownId, callsign, netGameName);
+            addNetPlayer(ownId, callsign, netGameName);
+            strncpy(netLevelName, session.szSessionName, 32);
+            KillTimer(TIMER_SESSIONS);
+            EndDialog(1);
+        } else {
             ::MessageBox(::window, "Connection failed", programName, MB_ICONEXCLAMATION);
             return;
         }
@@ -1159,8 +1163,10 @@ void CNetGameDialog::OnStart()
             strncpy(netLevelName, session.szSessionName, 32);
             KillTimer(TIMER_SESSIONS);
             EndDialog(1);
-        } else
+        } else {
             ::MessageBox(::window, "Connection failed", programName, MB_ICONEXCLAMATION);
+            return;
+        }
     }
 }
 
