@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-691 of 794 functions are the same with all addresses, 154,441 bytes. That is with start numbers for each file (below), fillers;
-without them it is 561. With more fillers, between the functions (`between.txt`), it is 753, 191,994 bytes: see below. 788 are the same at
+692 of 794 functions are the same with all addresses, 159,429 bytes. That is with start numbers for each file (below), fillers;
+without them it is 560. With more fillers, between the functions (`between.txt`), it is 756, 195,351 bytes: see below; there 32 of the 51 files with C are completely right. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
 
@@ -73,7 +73,7 @@ can also hang on how many variables the functions before it have: `groundNormal`
 many with some 7 to 13 more variables before it, in whichever function. `startnumbers.py` tries this as a second number (`47+2` in `numbers.txt`: 47
 declarations, and 2 variables in a function that nothing calls and that leaves no code). It is as much a filler as the first. It stands for
 variables that the original's functions have and ours don't. With one number for each file, the first
-alone gives 668 functions, with the second and the third 691.
+alone gives 668 functions, with the second and the third 692.
 
 A third number, after a second `+`, is one of declarations between the last `#include` and the file's own symbols: they part the
 symbols of the headers from those of the file, which the first number moves together. It is a filler like the others, and stands for
@@ -81,7 +81,7 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 753 functions right in one build.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 756 functions right in one build.
 How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
 
 | Changed | The same at once | Only with fillers | Never |
@@ -165,6 +165,11 @@ What the code shows:
   the light 0 through `lineMaskedPerspective`; the lines with 32 pixels between two divisions are gone.
 - Where the object files begin doesn't show in the code, but the data shows it; see below.
 
+**Orders of declarations.** For the functions that were right too rarely, a fixed set of natural orders was tried (by first use, by name, by type, counters first or last, like
+names together), in Fury3 and in the editor, and one was taken where it is right more often in both together: in `coreBoss`, `respawnEnemy`, `logicCNome`, `logicAttackRetreat`, `tunnelAttack`,
+`enemyGunShoots`, `turnGunTo`, `logicTargeting`, `loadModel`, `drawLetterEdge`, `initGraphics`, `loadLevelMixTable`, `placeObjects`, `sinkToPlayer` and `levelDebriefing`. They are wordings
+found by trying. Without fillers one function less is right then, with a number for each file one more.
+
 The files and the link
 ----------------------
 `decomp/fury3/objects.txt` has the object files in their order, and for each border if it is proven or guessed. What
@@ -183,6 +188,10 @@ A file without data of its own has no such proof; there the division is Terminal
 
 `python decomp/tools/linkwin.py` links `src/fury3` with LINK 2.55 (`/subsystem:windows /incremental:yes`, no debug
 information; with `/map` or an object file in OMF it silently links without the room) and compares the program with FURY3.EXE:
+
+With `python decomp/tools/betweennumbers.py --with linkwin fury3` `.text` is 32 bytes longer. Eight functions have another room there: `enemyShoots`, `logicFlyingDumb`, `drawMapModels`,
+`steerShip` and `drawCeilingSquare` 16 more, `AppWndProc`, `logicFactoryNome` and `randomTunnel` 16 less. All 267 variables of `.data` and all 382 of `.bss` are at their place, and the imports, too.
+The table is of the link with one number for each file. Since it was made these numbers have changed, and `.text` is 112 bytes shorter with them, by other functions:
 
 | | Ours | |
 |---|---|---|
