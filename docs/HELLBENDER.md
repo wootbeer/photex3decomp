@@ -136,8 +136,43 @@ is left on the stack while the enemy turns away.
 As a test of the test the original beside itself was the same, and with one weapon's speed 1 higher in ours the shots, the enemies' lights and the
 picture differed from the second level's 7th picture on.
 
-**Not tried:** Direct3D (Wine has none here), the network, a joystick, steering by the mouse and music from a CD. 1,077 of the 2,413 functions of
-the game's part were called in some run; `decomp/hellbender/notcalled.txt` lists the other 1,336 with the reasons. No level has a tunnel or a
+**The game with others** was run too, with two players (`netrun.py`, which tells how): the original twice, beside ours twice, and ours as the
+host with the original as the guest and the other way round. Hellbender has DirectPlay in itself, and offers a connection for each service whose
+DLL is in its folder `system`: "WinSock TCP" and "WinSock IPX" (`DPWSOCK.DLL`), "Modem" (`DPSERIAL.DLL`), "Internet (TCP/IP)" (`DPSOCKET.DLL`), and
+what `dpspinfo.txt` names. The game's own DLLs load under Wine 9, but two programs on one machine do not come together, tried by a small program of
+our own with nothing but the loopback device:
+
+| Service | What happens |
+|---|---|
+| WinSock TCP | the guest finds the game, but both want UDP port 5750, so opening it fails: it needs two addresses |
+| WinSock IPX | there is no IPX: opening fails |
+| Modem | offers "Dial a New Number", and opening fails without a modem |
+| Internet | the host opens a game; the guest is asked for the address in a dialog; not tried further |
+
+So a service of ours, `netrun.c`, stands in their place, and hands the messages on in a file that both have mapped. It writes down each, so what
+is sent can be compared byte by byte. Wine's own DirectPlay has no part in it.
+
+| Way | Pictures, both players | |
+|---|---|---|
+| a fight on each of the three net levels, the guest leaves, then the host | 660, 1,460 and 3,060 | lasers, missiles, mines, quakes, taunts, typed messages, ranks, deaths, scores |
+| the host leaves, on two levels | 557 each | ours with the original |
+| one thing of every kind to take, put there by the test, and the cloak | 1,180 and 980 | packets that no such level sends came from the test |
+| calls that fail with 13 errors in turn; the guest's session is lost | 1,143 | "The network connection was lost" |
+| from a lobby (`/H`, `/J:`), by the variables they set | 180 | |
+| the dialogs of an earlier version, whose lines the menu has no more | 177 | |
+| every dialog of the net, with Back, Cancel, double clicks, all ships, no name, no game, a host who goes | 134 looks at the display | |
+
+In all of them ours and the original sent the same, in the same order, but for bytes that no source sets: 4 in packet 1, 4 in packet 21, bits in
+packet 2, and what is behind the end of the texts in 3 and 14. The variables, the pictures, the settings and, in the dialogs, every point of the display (with
+the ships of `CShipButton::DrawItem`) were the same too, but for what is said below, a handle and those bytes of the stack in `sentPacket`. **No
+correction was needed.** As a test of the test the original beside itself was the same; `shield` 1 higher was seen at that picture, and `ownKills` 1
+higher in the packet with the score and in the results. There is no time limit in the program.
+
+The original has a mistake here, and so has ours: `sendRidicule` puts the name and the sentence into 44 letters. With a name of nine or more
+the sixth taunt with words, "Would you like training wheels?", writes over the return address, and the program ends.
+
+**Not tried:** Direct3D (Wine has none here), a real network, more than two players, a joystick, steering by the mouse and music from a CD. 1,275 of the 2,413 functions of
+the game's part were called in some run; `decomp/hellbender/notcalled.txt` lists the other 1,138 with the reasons. No level has a tunnel or a
 text for its story (`morbos.txt` was put in), and `demo3` names a level that is not there: both programs say "Unable to read level".
 
 Small functions as `static`, `__inline`, a macro or written out in place were tried in 29 C files and, the free functions, in 8 C++

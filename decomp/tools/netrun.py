@@ -803,6 +803,8 @@ class Run:
                     f.write('1\n{0123456789abcdefFEDCBA9876543210}\nFrom the file\n.\\system\\dpwsock.dll\n')
             hellrun.debugger(os.path.join(folder, n))
         nets = self.nets = [Net(os.path.join(folder, 'net%s' % n)) for n in '12']
+        # as in hellrun.py: those of the original that ours has no name for, for --called
+        others = [n for n, a in self.symbols.items() if 0x401000 <= a < 0x4aba10 and n not in self.theirs]
         steps = make_scripts(self.given['pictures'], self.given['level'])[self.given['script']]
         for n, who in enumerate((self.given['first'], self.given['second'])):
             for m in range(2):
@@ -814,7 +816,7 @@ class Run:
                     'WINEPREFIX': os.path.join(folder, 'wine%d' % (k + 1)), 'DISPLAY': ':%d' % (DISPLAY + k),
                     'HELLNET': 'Z:' + nets[n].path.replace('/', '\\'), 'HELLSEAT': str(m + 1)})
                 self.seats.append(Seat(p, m + 1, nets[n], steps[m]))
-                p.begin(self.functions, hellrun.PICTURE + ['playLevel', 'error', hellrun.NO_TITLE, *hellrun.LEFTOVERS, *DIALOGS])
+                p.begin(self.functions + (others if (n, who[m]) == (0, 'o') else []), hellrun.PICTURE + ['playLevel', 'error', hellrun.NO_TITLE, *hellrun.LEFTOVERS, *DIALOGS])
                 p.write(p.names['feedWaveOut'], b'\xc3')
                 p.write(p.clock + 32, b'\x8b\x44\x24\x08\xc2\x10\x00')      # mov eax,[esp+8]; ret 16
                 self.seats[-1].begin(self.given['script'])
@@ -888,7 +890,7 @@ class Run:
         for m, c in enumerate(self.comparisons):
             for n, (where, times, what, _) in c.found.items():
                 print('seat %d differs' % (m + 1), n, 'from', where, 'in', times, what)
-            print('seat %d only called in one:' % (m + 1), sorted(self.seats[m].p.seen ^ self.seats[m + 2].p.seen))
+            print('seat %d only called in one:' % (m + 1), sorted((self.seats[m].p.seen ^ self.seats[m + 2].p.seen) & {*self.functions}))
             hellrun.files(os.path.join(self.folder, '1', str(m + 1)), os.path.join(self.folder, '2', str(m + 1)))
         path = self.given['called']
         if path:                                        # the functions called in any run so far, as hellrun.py's
