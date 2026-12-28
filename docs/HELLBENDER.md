@@ -158,8 +158,8 @@ Written is not proven. What is a guess:
   `from` in `translateMixTable` and `drawSpanPicture`, `p` in `loadCockpitPictures`. They follow from the code the compiler makes, in the function
   itself or where it is put in place; their names are ours. With the first two `logicPathDogfight` and `logicTransportDisappear` call
   `wrapCoursePoint` as the program does.
-- `fillBuffer` declares `left` before `n`: so it and `feedWaveOut` are the same at some number, but no longer `releaseSound`, which was the
-  same with the two the other way round. No order was found that suits all three.
+- `fillBuffer` declares `n` before `left`: so it is the same at 41 of 192 triples, `startWaveOut` at 34 and `releaseSound` at 1, but `feedWaveOut`,
+  which has the same lines, at none. The other way round it is 5, 8, 0 and 1. No order was found that suits all four.
 - A statement without effect (`p.kind = 0`) as the last case, 14, of `giveWeapon`: the table of the `switch` has an entry of its own for it.
 - Functions of which only a `ret` is left (`emptyGround1`, `emptyRadar1`, `emptyTitle1` and so on): their places and the bytes of their
   parameters are proven, names and types are not. The values handed to `emptySoundWave` and `allocDepthBuffer` are guesses too.
