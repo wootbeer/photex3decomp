@@ -172,7 +172,7 @@ void waitSeconds(int seconds)
 }
 
 /* Fury3 shows them; here nothing does */
-char *planetNames[9] = { "Morbos", "Eyrie", "Iowah", "Kreash", "Chimera", "Asteroid", "Snow City", "Shiva", 0 };
+char *storyPlanets[9] = { "Morbos", "Eyrie", "Iowah", "Kreash", "Chimera", "Asteroid", "Snow City", "Shiva", 0 };
 
 /* The picture that is shown while a level is loaded, for the height of the screen */
 void loadDataPicture(void)
