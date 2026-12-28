@@ -127,8 +127,8 @@ int briefEnemy(ENEMY *e)
         frameTime = (now - before) / 18;
         if (frameTime > 0x4000)
             frameTime = 0x4000;
-        before = now;
         gameTime += frameTime;
+        before = now;
         if (keys[1])
             break;
         if (keys[28])
