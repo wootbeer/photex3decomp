@@ -6,8 +6,8 @@
 #define WRAP(n) ((n) << 6 >> 6)
 
 HIT shipHit;
-extern ENEMY *liveEnemies[];
-extern int liveEnemyCount;
+extern ENEMY *activeEnemies[];
+extern int activeEnemyCount;
 
 /* Moves a point out of the walls, its eight corners one after the other, at most ten times. In vain: back to where it was */
 int keepOutOfWalls(VEC *point, VEC *from)
@@ -63,16 +63,16 @@ void moveCornerOut(VEC *from, VEC *to, int dx, int dy, int dz, HIT *hit)
 /* Back along the way the wall looks, and a little more */
 void moveToSurface(VEC *from, VEC *to, HIT *hit)
 {
-    int dx, dy, dz, d;
+    int dx, dy, dz, depth;
 
     dx = DELTA(to->x, hit->at.x);
     dy = to->y - hit->at.y;
     dz = DELTA(to->z, hit->at.z);
-    d = -(fixMul(dx, hit->normal.x) + fixMul(dy, hit->normal.y) + fixMul(dz, hit->normal.z));
-    d = fixMul(d, 66536);
-    to->x += fixMul(d, hit->normal.x);
-    to->y += fixMul(d, hit->normal.y);
-    to->z += fixMul(d, hit->normal.z);
+    depth = -(fixMul(dx, hit->normal.x) + fixMul(dy, hit->normal.y) + fixMul(dz, hit->normal.z));
+    depth = fixMul(depth, 66536);
+    to->x += fixMul(depth, hit->normal.x);
+    to->y += fixMul(depth, hit->normal.y);
+    to->z += fixMul(depth, hit->normal.z);
 }
 
 void moveOut(VEC *from, VEC *to, HIT *hit)
@@ -142,10 +142,10 @@ void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
     ENEMY *e;
     ENEMYTYPE *t;
 
-    for (i = 0; i < liveEnemyCount; i++) {
-        e = liveEnemies[i];
+    for (i = 0; i < activeEnemyCount; i++) {
+        e = activeEnemies[i];
         t = &enemyTypes[e->type];
-        if (e->alive && (t->logic == 0 || t->logic == 9))
+        if (e->active && (t->logic == 0 || t->logic == 9))
             lineHitsEnemy(from, to, e, t, hit);
     }
 }
@@ -155,7 +155,7 @@ void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
 {
     BOX box;
     int x1, z1, x2, z2, dx, dy, dz;
-    VEC a, b;
+    VEC start, end;
 
     if (e->state == 301)
         box = *(BOX *)t->simpleBox;
@@ -170,16 +170,16 @@ void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
     dx = DELTA(from->x, e->at.x);
     dy = DELTA(from->y, e->at.y);
     dz = DELTA(from->z, e->at.z);
-    a.x = fixMul(e->m[0], dx) + fixMul(e->m[3], dy) + fixMul(e->m[6], dz);
-    a.y = fixMul(e->m[1], dx) + fixMul(e->m[4], dy) + fixMul(e->m[7], dz);
-    a.z = fixMul(e->m[2], dx) + fixMul(e->m[5], dy) + fixMul(e->m[8], dz);
+    start.x = fixMul(e->m[0], dx) + fixMul(e->m[3], dy) + fixMul(e->m[6], dz);
+    start.y = fixMul(e->m[1], dx) + fixMul(e->m[4], dy) + fixMul(e->m[7], dz);
+    start.z = fixMul(e->m[2], dx) + fixMul(e->m[5], dy) + fixMul(e->m[8], dz);
     dx = DELTA(to->x, e->at.x);
     dy = DELTA(to->y, e->at.y);
     dz = DELTA(to->z, e->at.z);
-    b.x = fixMul(e->m[0], dx) + fixMul(e->m[3], dy) + fixMul(e->m[6], dz);
-    b.y = fixMul(e->m[1], dx) + fixMul(e->m[4], dy) + fixMul(e->m[7], dz);
-    b.z = fixMul(e->m[2], dx) + fixMul(e->m[5], dy) + fixMul(e->m[8], dz);
-    if (lineHitsBox(&a, &b, &box.low, &box.high, hit)) {
+    end.x = fixMul(e->m[0], dx) + fixMul(e->m[3], dy) + fixMul(e->m[6], dz);
+    end.y = fixMul(e->m[1], dx) + fixMul(e->m[4], dy) + fixMul(e->m[7], dz);
+    end.z = fixMul(e->m[2], dx) + fixMul(e->m[5], dy) + fixMul(e->m[8], dz);
+    if (lineHitsBox(&start, &end, &box.low, &box.high, hit)) {
         hit->hit = 1;
         hit->layer = 64;
         dx = hit->at.x;
@@ -327,7 +327,7 @@ VEC groundTriangleMidpoint(int squareX, int squareZ, int half, int layer)
 void groundTriangleInt(VEC *from, VEC *to, int x, int z, int layer, int half, HIT *hit)
 {
     VEC middle, normal, at;
-    int d;
+    int along;
 
     middle = groundTriangleMidpoint(x, z, half, layer);
     if (layer == 0)
@@ -338,11 +338,11 @@ void groundTriangleInt(VEC *from, VEC *to, int x, int z, int layer, int half, HI
         normal = cavernFloorNormal(middle.z, middle.x);
     else
         error("groundTriangleInt: illegal layer passed");
-    d = lineHitsPlane(from, to, &middle, &normal, &at);
-    if (d < 0 || !isInTriangle(x, z, half, &at))
-        d = 65536;
-    if (d < hit->distance) {
-        hit->distance = d;
+    along = lineHitsPlane(from, to, &middle, &normal, &at);
+    if (along < 0 || !isInTriangle(x, z, half, &at))
+        along = 65536;
+    if (along < hit->distance) {
+        hit->distance = along;
         hit->normal = normal;
         hit->at = at;
         hit->x = x;
@@ -669,17 +669,17 @@ int lineHitsBox(VEC *from, VEC *to, VEC *low, VEC *high, HIT *hit)
 /* Between a floor that rises and a ceiling that sinks. With the cheat it is the other way round than one would think */
 void checkCrushed(VEC *point)
 {
-    int n, h;
+    int n, height;
 
     n = 0;
-    h = ceilingHeight(point->z, point->x, point->y - 65536);
-    if (point->y + 65536 > h) {
-        point->y = h - 65536;
+    height = ceilingHeight(point->z, point->x, point->y - 65536);
+    if (point->y + 65536 > height) {
+        point->y = height - 65536;
         n = 1;
     }
-    h = heightBelow(point->z, point->x, point->y + 65536);
-    if (point->y - 65536 < h) {
-        point->y = h + 65536;
+    height = heightBelow(point->z, point->x, point->y + 65536);
+    if (point->y - 65536 < height) {
+        point->y = height + 65536;
         n++;
     }
     if (n > 1 && shield > 0) {
@@ -693,11 +693,11 @@ void checkCrushed(VEC *point)
 
 int keepBelowCeiling(VEC *point, int dx, int dy, int dz)
 {
-    int h;
+    int height;
 
-    h = ceilingHeight(point->z + dz, point->x + dx, point->y - dy);
-    if (point->y + dy > h) {
-        point->y = h - dy;
+    height = ceilingHeight(point->z + dz, point->x + dx, point->y - dy);
+    if (point->y + dy > height) {
+        point->y = height - dy;
         return 1;
     }
     return 0;

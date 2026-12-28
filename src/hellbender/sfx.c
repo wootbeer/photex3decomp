@@ -269,29 +269,29 @@ void startAmbientSounds(void)
 {
     int i, n;
     VEC at;
-    AMBIENTSOUND *a;
+    AMBIENTSOUND *sound;
     SFXVOICE *voice;
 
     for (i = 0; i < ambientSoundCount; i++) {
-        a = &ambientSounds[i];
-        at.x = a->at.x;
-        at.y = a->at.y;
-        at.z = a->at.z;
-        n = playSFXPan(a->name, 4, &at);
+        sound = &ambientSounds[i];
+        at.x = sound->at.x;
+        at.y = sound->at.y;
+        at.z = sound->at.z;
+        n = playSFXPan(sound->name, 4, &at);
         if (n >= 0) {
             voice = &sfxVoices[n];
-            voice->volume = fixMul(a->volume, soundVolume);
-            voice->volumes[0] = fixMul(a->volume / 2, soundVolume);
-            voice->volumes[1] = fixMul(a->volume / 2, soundVolume);
-            if (a->loopEnd == 0) {
+            voice->volume = fixMul(sound->volume, soundVolume);
+            voice->volumes[0] = fixMul(sound->volume / 2, soundVolume);
+            voice->volumes[1] = fixMul(sound->volume / 2, soundVolume);
+            if (sound->loopEnd == 0) {
                 voice->loopStart = 1;
                 voice->loopEnd = voice->size << 8;
             } else {
-                if (a->loopStart > 0)
-                    voice->loopStart = a->loopStart << 8;
+                if (sound->loopStart > 0)
+                    voice->loopStart = sound->loopStart << 8;
                 else
                     voice->loopStart = 1;
-                voice->loopEnd = (a->loopEnd - a->loopStart) << 8;
+                voice->loopEnd = (sound->loopEnd - sound->loopStart) << 8;
             }
         }
     }

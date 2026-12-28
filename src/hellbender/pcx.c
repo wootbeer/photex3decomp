@@ -26,32 +26,32 @@ void writePcxLine(int row, FILE *f)
 /* Writes the screen to a file; one of 640 x 240 gets every line twice */
 void writePcx(char *name)
 {
-    PCX h;
+    PCX head;
     int i;
     FILE *f;
 
-    memset(&h, 0, sizeof h);
-    h.maker = 10;
-    h.version = 5;
-    h.encoding = 1;
-    h.bits = 8;
-    h.left = 0;
-    h.top = 0;
-    h.right = screenWidth - 1;
-    h.bottom = screenHeight - 1;
-    h.planes = 1;
-    h.lineSize = screenWidth;
-    h.paletteKind = 1;
-    h.width = screenWidth;
-    h.height = screenHeight;
+    memset(&head, 0, sizeof head);
+    head.maker = 10;
+    head.version = 5;
+    head.encoding = 1;
+    head.bits = 8;
+    head.left = 0;
+    head.top = 0;
+    head.right = screenWidth - 1;
+    head.bottom = screenHeight - 1;
+    head.planes = 1;
+    head.lineSize = screenWidth;
+    head.paletteKind = 1;
+    head.width = screenWidth;
+    head.height = screenHeight;
     if (screenWidth == 640 && screenHeight == 240) {
-        h.height = screenHeight * 2;
-        h.bottom = screenHeight * 2 - 1;
+        head.height = screenHeight * 2;
+        head.bottom = screenHeight * 2 - 1;
     }
     f = fopen(name, "wb");
     if (!f)
         error("Cannot write .PCX");
-    fwrite(&h, 1, 128, f);
+    fwrite(&head, 1, 128, f);
     for (i = 0; i < screenHeight; i++) {
         writePcxLine(i, f);
         if (screenWidth == 640 && screenHeight == 240)

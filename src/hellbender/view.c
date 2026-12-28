@@ -52,7 +52,7 @@ void setOutsideView(void)
 /* The camera behind the player, turned as the ship is; in a tunnel it is kept inside the walls */
 void setChaseView(void)
 {
-    VEC d, p;
+    VEC outside, p;
 
     eyeX = ship.at.x - fixMul(ship.m[2], viewDistance / 2);
     eyeY = ship.at.y - fixMul(ship.m[5], viewDistance / 2) + fixMul(ship.m[4], viewDistance / 2);
@@ -67,31 +67,31 @@ void setChaseView(void)
         p.x = eyeX - 47000;
         p.y = eyeY - 47000;
         p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
+        outside = outsideWalls(&p);
+        eyeX += outside.x;
+        eyeY += outside.y;
+        eyeZ += outside.z;
         p.x = eyeX + 47000;
         p.y = eyeY - 47000;
         p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
+        outside = outsideWalls(&p);
+        eyeX += outside.x;
+        eyeY += outside.y;
+        eyeZ += outside.z;
         p.x = eyeX + 47000;
         p.y = eyeY + 47000;
         p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
+        outside = outsideWalls(&p);
+        eyeX += outside.x;
+        eyeY += outside.y;
+        eyeZ += outside.z;
         p.x = eyeX - 47000;
         p.y = eyeY + 47000;
         p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
+        outside = outsideWalls(&p);
+        eyeX += outside.x;
+        eyeY += outside.y;
+        eyeZ += outside.z;
     }
 }
 

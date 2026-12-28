@@ -175,11 +175,11 @@ int turnBetween(int a, int b)
 
 float angleDifference(float a, float b)
 {
-    float d;
+    float difference;
 
-    d = normalAngle(a) - normalAngle(b);
-    NORMALIZE(d);
-    return d;
+    difference = normalAngle(a) - normalAngle(b);
+    NORMALIZE(difference);
+    return difference;
 }
 
 /* An enemy that flies on its back is turned round instead */
@@ -511,7 +511,7 @@ void keepEnemiesApart(ENEMY *e)
 
     for (i = 0; i < enemyCount; i++) {
         enemy = &enemies[i];
-        if (enemies[i].alive)
+        if (enemies[i].active)
             switch (enemyTypes[enemy->type].logic) {
             case 7:
             case 38:
@@ -590,7 +590,7 @@ void flyInFormation(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
 /* Goes to a place that is fixed to the player's ship. Returns 1 when it is there */
 int keepFormation(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
 {
-    FVEC v, d;
+    FVEC v, way;
     VEC p;
     int turn, speed, there;
 
@@ -600,10 +600,10 @@ int keepFormation(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
     p.x += prey.at.x;
     p.y += prey.at.y;
     p.z += prey.at.z;
-    d.x = DELTA(p.x, e->at.x);
-    d.z = DELTA(p.z, e->at.z);
-    *range = sqrt(d.x * d.x + d.z * d.z);
-    e->aim.z = atan2(d.x, d.z) * 32768.0 / PI;
+    way.x = DELTA(p.x, e->at.x);
+    way.z = DELTA(p.z, e->at.z);
+    *range = sqrt(way.x * way.x + way.z * way.z);
+    e->aim.z = atan2(way.x, way.z) * 32768.0 / PI;
     e->aim.x = -atan2(DELTA(p.y, e->at.y), *range) * 32768.0 / PI;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
@@ -693,17 +693,17 @@ void clearPush(ENEMY *e)
 /* Something hits an enemy at arm from its middle: it is pushed and turns */
 void pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power)
 {
-    FVEC f, v, a, most, twist;
+    FVEC f, v, lever, most, twist;
     float size;
 
-    a = vectorToFloats(arm);
-    a = scaleVector(&a, 1.0f / 67108864);
+    lever = vectorToFloats(arm);
+    lever = scaleVector(&lever, 1.0f / 67108864);
     size = power;
     f = vectorToFloats(way);
     f = directionOf(&f);
     f = scaleVector(&f, size);
     v = scaleVector(&f, PI / 65536);
-    twist = crossVectors(&v, &a);
+    twist = crossVectors(&v, &lever);
     e->push = vectorToInt(&f);
     twist = scaleVector(&twist, 32768.0 / PI);
     most = directionOf(&twist);
@@ -727,18 +727,18 @@ static float clamp(float value, float most)
 /* The same with a force that says itself how strong it is */
 void pushEnemyWithForce(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
 {
-    FVEC v, a, f, twist, most;
+    FVEC v, lever, f, twist, most;
     float size, power;
 
-    a = vectorToFloats(arm);
-    a = scaleVector(&a, 1.0f / 65536);
+    lever = vectorToFloats(arm);
+    lever = scaleVector(&lever, 1.0f / 65536);
     f = vectorToFloats(way);
     size = vectorLength(&f);
     power = clamp(size, 65536) * 32;
     f = directionOf(&f);
     f = scaleVector(&f, power);
     v = scaleVector(&f, PI / 65536 / 32);
-    twist = crossVectors(&v, &a);
+    twist = crossVectors(&v, &lever);
     e->push = vectorToInt(&f);
     twist = scaleVector(&twist, 32768.0 / PI);
     most = directionOf(&twist);
@@ -790,7 +790,7 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     VEC ahead;
     FVEC change, acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
     float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, high, low, y;
-    int near2, how, height;
+    int closeBy, how, height;
 
     step = fixToFloat(frameTime);
     power = 524288;
@@ -856,10 +856,10 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
         s = v.x / r;
     }
     if (r < 65536 || going.z < 65536 || e->state == AVOID && range < 524288)
-        near2 = 1;
+        closeBy = 1;
     else
-        near2 = 0;
-    how = near2 ? 1 : 2;
+        closeBy = 0;
+    how = closeBy ? 1 : 2;
     if (how == 1) {
         wishBank = 0;
         wishHeading = angleOfVector(d.x, d.z);
@@ -974,11 +974,11 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
 /* How far away something must be if an enemy that turns so fast is not to touch it */
 int turnDistance(ENEMY *e, ENEMYTYPE *t, int turn)
 {
-    float r, d;
+    float r, away;
 
     r = fabs(e->velocity.z / (turn * RADIANS));
-    d = r + t->hitRadius + 131072.0f;
-    return sqrt(d * d - r * r);
+    away = r + t->hitRadius + 131072.0f;
+    return sqrt(away * away - r * r);
 }
 
 int isTooClose(ENEMY *e, ENEMYTYPE *t, int turn)
@@ -1064,7 +1064,7 @@ void tryPursue(ENEMY *e, ENEMYTYPE *t)
 void moveEnemyMines(void)
 {
     MINE *mine;
-    int d, n;
+    int away, n;
 
     for (mine = enemyMines; mine < &enemyMines[100]; mine++)
         if (mine->used) {
@@ -1077,8 +1077,8 @@ void moveEnemyMines(void)
             shape.bank = 0;
             shape.heading = mine->heading;
             addObjectToWorld(&shape.at, (int)mineModel, mineBox.size);
-            if (isNear(mine, ship.at.x, ship.at.y, ship.at.z, &d)) {
-                n = mulDiv(abs(mine->distance - d), 65536, mine->distance);
+            if (isNear(mine, ship.at.x, ship.at.y, ship.at.z, &away)) {
+                n = mulDiv(abs(mine->distance - away), 65536, mine->distance);
                 if (n < 0x4000)
                     n = 0x4000;
                 hitShip(fixMul(n, mine->power));
@@ -1475,7 +1475,7 @@ void tryBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
 void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, mode, homeX, homeZ, changed, range, meets;
-    double d;
+    double fromHome;
     VEC to;
     float z, x, strength;
 
@@ -1503,8 +1503,8 @@ void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
     x = DELTA(homeX, e->at.x);
     homeZ = e->flyTo.z;
     z = DELTA(homeZ, e->at.z);
-    d = sqrt(x * x + z * z);
-    if (range < d)
+    fromHome = sqrt(x * x + z * z);
+    if (range < fromHome)
         speed = 0;
     if (e->state == ATTACK && speed && isTooClose(e, t, turn))
         e->state = AVOID;
@@ -1531,8 +1531,8 @@ void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
         to.z = homeZ;
         strength = 1;
         mode = TO;
-        speed = d;
-        if (d < 524288)
+        speed = fromHome;
+        if (fromHome < 524288)
             e->state = GUARD;
         break;
     case AVOID:
@@ -1598,7 +1598,7 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
     VEC to;
     int homeX, homeZ, range, speed, turn, mode, changed = 0, meets;
     float strength = 1, x, z;
-    double d;
+    double fromHome;
 
     if (e->state == FALL) {
         fallEnemy(e, t);
@@ -1632,8 +1632,8 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
     x = DELTA(homeX, e->at.x);
     homeZ = e->flyTo.z;
     z = DELTA(homeZ, e->at.z);
-    d = sqrt(x * x + z * z);
-    if (range < d)
+    fromHome = sqrt(x * x + z * z);
+    if (range < fromHome)
         speed = 0;
     if (e->state == ATTACK && speed && isTooClose(e, t, turn))
         e->state = AVOID;
@@ -1660,8 +1660,8 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
         to.z = homeZ;
         strength = 1;
         mode = TO;
-        speed = d;
-        if (d < 524288)
+        speed = fromHome;
+        if (fromHome < 524288)
             e->state = GUARD;
         break;
     case AVOID:
@@ -1969,7 +1969,7 @@ int roomPastBox(int x, int z)
 /* The corner of a square with the most room between the floor and the ceiling. Nothing calls it */
 int roomiestCorner(int *x, int *z)
 {
-    int n, i, d, most = 0, same = 0, ceilings[4], floors[4], xs[4], zs[4];
+    int n, i, room, most = 0, same = 0, ceilings[4], floors[4], xs[4], zs[4];
 
     xs[0] = *x & 127;
     zs[0] = *z & 127;
@@ -1989,12 +1989,12 @@ int roomiestCorner(int *x, int *z)
     ceilings[3] = cavernSquares[zs[3]][xs[3]].ceiling;
     n = -1;
     for (i = 0; i < 4; i++) {
-        d = ceilings[i] - floors[i];
-        if (d > most) {
-            most = d;
+        room = ceilings[i] - floors[i];
+        if (room > most) {
+            most = room;
             n = i;
         }
-        if (d == most)
+        if (room == most)
             same++;
     }
     if (n < 0)
@@ -2004,8 +2004,8 @@ int roomiestCorner(int *x, int *z)
     if (same == 4)
         return -2;
     i = cavernBoxes[*z][*x].bottom;
-    d = cavernBoxes[*z][*x].top;
-    return d - i ? 1 : -1;
+    room = cavernBoxes[*z][*x].top;
+    return room - i ? 1 : -1;
 }
 
 void resetSeekTry(void)
@@ -2135,15 +2135,15 @@ void fireAtPrey(ENEMY *e, ENEMYTYPE *t)
 /* Does an enemy look at a place, up to 5 degrees? */
 int facesPlace(ENEMY *e, VEC *to)
 {
-    FVEC d;
+    FVEC way;
     float heading, pitch, range, dp;
 
-    d.x = DELTA(to->x, e->at.x);
-    d.y = DELTA(to->y, e->at.y);
-    d.z = DELTA(to->z, e->at.z);
-    range = sqrt(d.x * d.x + d.z * d.z);
-    heading = angleOfVector(d.x, d.z);
-    pitch = -angleOfVector(d.y, range);
+    way.x = DELTA(to->x, e->at.x);
+    way.y = DELTA(to->y, e->at.y);
+    way.z = DELTA(to->z, e->at.z);
+    range = sqrt(way.x * way.x + way.z * way.z);
+    heading = angleOfVector(way.x, way.z);
+    pitch = -angleOfVector(way.y, range);
     heading = angleDifference(heading, e->heading * RADIANS);
     dp = pitch - e->pitch * RADIANS;
     if (fabs(heading) < PI / 36 && fabs(dp) < PI / 36)
@@ -2231,7 +2231,7 @@ int seesThroughCavern(ENEMY *e)
 void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
-    int d, x, z, way, floor, ceiling, speed = 0;
+    int away, x, z, way, floor, ceiling, speed = 0;
     int *closest = &e->last, *wait = &e->speed, *lastShield = &e->pathStep;
 
     to.x = prey.at.x;
@@ -2250,15 +2250,15 @@ void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
         e->state = FULL;
         steerEnemy(e, t, 0, 32768, 1, &to, TO);
     } else {
-        d = distance(e->at.x, e->at.y, e->at.z, prey.at.x + (seekOffsetX[seekTry] << 19), prey.at.y, prey.at.z + (seekOffsetZ[seekTry] << 19));
-        if (d < 0x40000) {
+        away = distance(e->at.x, e->at.y, e->at.z, prey.at.x + (seekOffsetX[seekTry] << 19), prey.at.y, prey.at.z + (seekOffsetZ[seekTry] << 19));
+        if (away < 0x40000) {
             to.x = e->at.x;
             to.y = e->at.y;
             to.z = e->at.z;
             damageEnemy(e, t, 0x10000, 1000, to);
             hitPreyNear(&to, 0x80000, 0x8000);
         }
-        if (*closest > d) {
+        if (*closest > away) {
             e->state = LINE_OF_SIGHT;
             e->velocity.x = 0;
             e->velocity.y = 0;

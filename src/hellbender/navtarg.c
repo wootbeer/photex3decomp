@@ -262,7 +262,7 @@ void displayMap(void)
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
-        if (!mapOn && !e->alive)
+        if (!mapOn && !e->active)
             continue;
         if (e->health <= 0)
             continue;

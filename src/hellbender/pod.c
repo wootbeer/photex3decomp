@@ -127,7 +127,7 @@ int podFileLength(char *name)
 /* Puts the names of all files with this ending into a list, each in size characters. Returns how many */
 int listPodFiles(char *ending, char *list, int most, int size)
 {
-    int i, j, k, n, count, m;
+    int i, j, k, n, count, length;
     char s[12];
 
     count = 0;
@@ -136,8 +136,8 @@ int listPodFiles(char *ending, char *list, int most, int size)
         ending[i] = toupper(ending[i]);
     for (j = 0; j < podCount; j++)
         for (k = 0; k < pods[j].count; k++) {
-            m = strlen(pods[j].files[k].name);
-            strcpy(s, pods[j].files[k].name + m - n);
+            length = strlen(pods[j].files[k].name);
+            strcpy(s, pods[j].files[k].name + length - n);
             if (strcmp(s, ending) == 0) {
                 count++;
                 if (count <= most)

@@ -1,10 +1,10 @@
 /* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
-int targetsLeft, levelEnemyCount, liveEnemyCount;
+int targetsLeft, levelEnemyCount, activeEnemyCount;
 
 struct { char name[16]; int *model; } enemyModels[100];
-ENEMY *liveEnemies[500];
+ENEMY *activeEnemies[500];
 
 int enemyCount, enemyTypeCount;
 char enemyList[202000];
@@ -519,13 +519,13 @@ void moveEnemies(void)
     BODY body;
 
     targetsLeft = 0;
-    liveEnemyCount = 0;
+    activeEnemyCount = 0;
     resetWayTry();
     resetSeekTry();
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
         t = enemyTypes + e->type;
-        e->alive = 0;
+        e->active = 0;
         if (e->health > 0) {
             if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
                 continue;
@@ -535,15 +535,15 @@ void moveEnemies(void)
             if (!hit) {
                 updateEnemy(e);
                 countTarget(e);
-                e->alive = 1;
-                liveEnemies[liveEnemyCount] = e;
-                liveEnemyCount++;
+                e->active = 1;
+                activeEnemies[activeEnemyCount] = e;
+                activeEnemyCount++;
             } else if (hit != 1 && e->state == 600)
                 e->health = 0;
         }
     }
     for (i = 0; i < enemyCount; i++)
-        if (enemies[i].alive) {
+        if (enemies[i].active) {
             t = &enemyTypes[enemies[i].type];
             switch (t->logic) {
             case 2:
@@ -782,7 +782,7 @@ void enemyShootsInTime(ENEMY *e, ENEMYTYPE *t, int distance)
 void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
-    float x, y, z, d, time;
+    float x, y, z, flat, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -799,9 +799,9 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
     x += velocity.x * time;
     y += velocity.y * time;
     z += velocity.z * time;
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -817,13 +817,13 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 /* Flies on, turning a little to where it wants to go; not into the ground */
 void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
 {
-    int x, dh, sinA, cosC, d;
-    VEC o;
+    int x, dh, sinA, cosC, flat;
+    VEC old;
     int sinB, z, dp, dy, ground, cosA, cosB, y, sinC;
 
-    o.x = e->at.x;
-    o.y = e->at.y;
-    o.z = e->at.z;
+    old.x = e->at.x;
+    old.y = e->at.y;
+    old.z = e->at.z;
     turn = fixMul(turn, frameTime);
     speed = fixMul(speed, frameTime);
     sinA = sine(e->pitch);
@@ -855,9 +855,9 @@ void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
     ground = ceilingHeight(e->at.z, e->at.x, e->at.y) - t->modelRadius;
     if (e->at.y > ground)
         e->at.y = ground;
-    dy = DELTA(e->at.y, o.y);
-    d = distance(e->at.x, o.x, 0, 0, e->at.z, o.z);
-    e->spin.x = -(int)(atan2(dy, d) / PI * 32768.0);
+    dy = DELTA(e->at.y, old.y);
+    flat = distance(e->at.x, old.x, 0, 0, e->at.z, old.z);
+    e->spin.x = -(int)(atan2(dy, flat) / PI * 32768.0);
 }
 
 void enemyExplosion(ENEMY *e, ENEMYTYPE *t)
@@ -886,7 +886,7 @@ void enemyExplosion(ENEMY *e, ENEMYTYPE *t)
 void fallEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     BODY body;
-    int speed, sinA, cosA, sinB, cosB, sinC, cosC, x, y, z, d;
+    int speed, sinA, cosA, sinB, cosB, sinC, cosC, x, y, z, step;
 
     speed = t->thrustSpeed + e->extraSpeed;
     e->pitch += frameTime / 4;
@@ -902,10 +902,10 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
     x = fixMul(sinC, cosA);
     y = -sinA;
     z = fixMul(cosC, cosA);
-    d = fixMul(speed, frameTime);
-    e->at.x += fixMul(d, x);
-    e->at.y += fixMul(d, y);
-    e->at.z += fixMul(d, z);
+    step = fixMul(speed, frameTime);
+    e->at.x += fixMul(step, x);
+    e->at.y += fixMul(step, y);
+    e->at.z += fixMul(step, z);
     y = heightBelow(e->at.z, e->at.x, e->at.y);
     if (y > e->at.y) {
         e->health = 0;
@@ -924,7 +924,7 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
 void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 {
     int period, side, speed;
-    float d, y, z;
+    float flat, y, z;
     int turn;
     float x;
 
@@ -941,10 +941,10 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
         x = DELTA(prey.at.x, e->at.x);
         y = DELTA(prey.at.y, e->at.y);
         z = DELTA(prey.at.z, e->at.z);
-        d = sqrt(x * x + z * z);
-        if (d < 5242880.0f) {
+        flat = sqrt(x * x + z * z);
+        if (flat < 5242880.0f) {
             e->aim.z = atan2(x, z) / PI * 32768.0;
-            e->aim.x = -atan2(y, d) / PI * 32768.0;
+            e->aim.x = -atan2(y, flat) / PI * 32768.0;
             if (e->aim.x > 0x4000) {
                 e->aim.x = 0x8000 - e->aim.x;
                 e->aim.z += 0x8000;
@@ -957,7 +957,7 @@ void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
             e->target.y = prey.at.y;
             e->target.z = prey.at.z;
             flyEnemy(e, t, turn, speed, side);
-            enemyShootsInTime(e, t, d);
+            enemyShootsInTime(e, t, flat);
         }
     }
 }
@@ -968,7 +968,7 @@ void logicFlying(ENEMY *e, ENEMYTYPE *t)
     if (e->state == 600)
         fallEnemy(e, t);
     else {
-        float x, z, d, y;
+        float x, z, flat, y;
         int period, speed, side;
         int turn;
 
@@ -982,10 +982,10 @@ void logicFlying(ENEMY *e, ENEMYTYPE *t)
         x = DELTA(prey.at.x, e->at.x);
         y = DELTA(prey.at.y, e->at.y);
         z = DELTA(prey.at.z, e->at.z);
-        d = sqrt(x * x + z * z);
-        if (d < 5242880.0f) {
+        flat = sqrt(x * x + z * z);
+        if (flat < 5242880.0f) {
             e->aim.z = atan2(x, z) / PI * 32768.0;
-            e->aim.x = -atan2(y, d) / PI * 32768.0;
+            e->aim.x = -atan2(y, flat) / PI * 32768.0;
             if (e->aim.x > 0x4000) {
                 e->aim.x = 0x8000 - e->aim.x;
                 e->aim.z += 0x8000;
@@ -995,7 +995,7 @@ void logicFlying(ENEMY *e, ENEMYTYPE *t)
                 e->aim.z += 0x8000;
             }
             flyEnemy(e, t, turn, speed, side);
-            enemyShootsInTime(e, t, d);
+            enemyShootsInTime(e, t, flat);
         }
     }
 }
@@ -1003,7 +1003,7 @@ void logicFlying(ENEMY *e, ENEMYTYPE *t)
 /* Turns its gun to where the player will be */
 void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
 {
-    float x, y, z, d, time;
+    float x, y, z, flat, time;
     int heading, pitch, turn, dh, dp;
 
     x = DELTA(prey.at.x, e->at.x);
@@ -1013,9 +1013,9 @@ void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
     x += velocity.x * time;
     y += velocity.y * time;
     z += velocity.z * time;
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     heading = atan2(x, z) / PI * 32768.0;
-    pitch = -atan2(y, d) / PI * 32768.0;
+    pitch = -atan2(y, flat) / PI * 32768.0;
     if (pitch > 0x4000) {
         pitch = 0x8000 - pitch;
         heading += 0x8000;
@@ -1076,7 +1076,7 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 
 void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
 {
-    float d, dx, dy, dz, q;
+    float flat, dx, dy, dz, square;
     int speed, turn, period;
 
     speed = t->thrustSpeed + e->extraSpeed;
@@ -1089,10 +1089,10 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
     dx = DELTA(prey.at.x, e->at.x);
     dy = DELTA(prey.at.y, e->at.y);
     dz = DELTA(prey.at.z, e->at.z);
-    q = dx * dx + dz * dz;
-    d = sqrt(q);
+    square = dx * dx + dz * dz;
+    flat = sqrt(square);
     e->aim.z = atan2(dx, dz) / PI * 32768.0;
-    e->aim.x = -atan2(dy, d) / PI * 32768.0;
+    e->aim.x = -atan2(dy, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1102,7 +1102,7 @@ void logicGroundDumb(ENEMY *e, ENEMYTYPE *t)
         e->aim.z += 0x8000;
     }
     moveEnemyTo(e, speed, turn);
-    enemyShootsInTime(e, t, d);
+    enemyShootsInTime(e, t, flat);
 }
 
 void logicSpinForDrill(ENEMY *e, ENEMYTYPE *t)
@@ -1112,13 +1112,13 @@ void logicSpinForDrill(ENEMY *e, ENEMYTYPE *t)
 
 void checkEnemyNear(ENEMY *e, ENEMYTYPE *t)
 {
-    int n, d;
+    int n, away;
 
     e->distance = distance(eyeX, eyeY, eyeZ, e->at.x, e->at.y, e->at.z);
-    d = e->distance;
-    if (d) {
+    away = e->distance;
+    if (away) {
         n = t->hitRadius << 8;
-        n /= d;
+        n /= away;
     } else
         n = 0;
     if (n < 16)
@@ -1196,7 +1196,7 @@ void logicRuin(ENEMY *e, ENEMYTYPE *t)
 /* Only turns left and right */
 void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
 {
-    float d, time, x, y, z, q;
+    float away, time, x, y, z, square;
     int period, speed, turn;
 
     speed = t->thrustSpeed + e->extraSpeed;
@@ -1209,9 +1209,9 @@ void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
     x = DELTA(prey.at.x, e->at.x);
     y = DELTA(prey.at.y, e->at.y);
     z = DELTA(prey.at.z, e->at.z);
-    q = x * x + y * y + z * z;
-    d = sqrt(q);
-    time = d / t->fireVelocity;
+    square = x * x + y * y + z * z;
+    away = sqrt(square);
+    time = away / t->fireVelocity;
     x += velocity.x * time;
     z += velocity.z * time;
     e->aim.z = atan2(x, z) / PI * 32768.0;
@@ -1224,7 +1224,7 @@ void logicTargetHeading(ENEMY *e, ENEMYTYPE *t)
 void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
-    float x, y, z, d, time;
+    float x, y, z, flat, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1241,9 +1241,9 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
     x += velocity.x * time;
     y += velocity.y * time;
     z += velocity.z * time;
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = 0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1361,7 +1361,7 @@ void coreBoss(ENEMY *e, ENEMYTYPE *t)
     int turn;
     float x, y;
     int period;
-    float d;
+    float flat;
     int speed;
     float time;
 
@@ -1379,9 +1379,9 @@ void coreBoss(ENEMY *e, ENEMYTYPE *t)
     x += velocity.x * time;
     y += velocity.y * time;
     z += time * velocity.z;
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1402,7 +1402,7 @@ void coreBoss(ENEMY *e, ENEMYTYPE *t)
 void cityBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
-    float x, y, z, d, time;
+    float x, y, z, flat, time;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1418,9 +1418,9 @@ void cityBoss(ENEMY *e, ENEMYTYPE *t)
     x += velocity.x * time;
     y += velocity.y * time;
     z += velocity.z * time;
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1437,7 +1437,7 @@ void cityBoss(ENEMY *e, ENEMYTYPE *t)
 void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 {
     VEC from;
-    float x, y, d, z, time;
+    float x, y, flat, z, time;
     int speed, turn, period;
 
     speed = t->thrustSpeed + e->extraSpeed;
@@ -1461,9 +1461,9 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
     x += velocity.x * time;
     y += velocity.y * time;
     z += velocity.z * time;
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1479,17 +1479,17 @@ void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 /* Comes along the middle of a tunnel */
 void tunnelAttack(ENEMY *e, ENEMYTYPE *t)
 {
-    float dx, dz, x, y, d;
+    float dx, dz, x, y, flat;
     int speed, period, z;
-    VEC a, b;
+    VEC middle, nextMiddle;
     SECTION *section;
 
     speed = t->thrustSpeed + e->extraSpeed;
     period = t->fireSpeed;
     dx = DELTA(prey.at.x, e->at.x);
     dz = DELTA(prey.at.z, e->at.z);
-    d = sqrt(dx * dx + dz * dz);
-    if (d < 5242880.0f) {
+    flat = sqrt(dx * dx + dz * dz);
+    if (flat < 5242880.0f) {
         int n;
 
         n = e->at.z / 0x100000;
@@ -1497,20 +1497,20 @@ void tunnelAttack(ENEMY *e, ENEMYTYPE *t)
         x = section->x - section->x2;
         y = section->y - section->y2;
         e->heading = atan2(x, -4096.0) / PI * 32768.0;
-        e->pitch = -atan2(y, d) / PI * 32768.0;
+        e->pitch = -atan2(y, flat) / PI * 32768.0;
         e->bank = 0;
-        a = sectionMiddle(section);
+        middle = sectionMiddle(section);
         if (n >= tunnelLength - 1)
-            b = a;
+            nextMiddle = middle;
         else
-            b = sectionMiddle(section + 1);
+            nextMiddle = sectionMiddle(section + 1);
         z = e->at.z - (n << 20);
-        e->at.x = a.x + mulDiv(b.x - a.x, z, 0x100000);
-        e->at.y = a.y + mulDiv(b.y - a.y, z, 0x100000);
+        e->at.x = middle.x + mulDiv(nextMiddle.x - middle.x, z, 0x100000);
+        e->at.y = middle.y + mulDiv(nextMiddle.y - middle.y, z, 0x100000);
         e->at.z -= fixMul(speed, frameTime);
         if (e->at.z <= 0)
             e->health = 0;
-        enemyShootsInTime(e, t, d);
+        enemyShootsInTime(e, t, flat);
     }
 }
 
@@ -1564,7 +1564,7 @@ void logicAsteroid(ENEMY *e, ENEMYTYPE *t)
 
 void logicCNome(ENEMY *e, ENEMYTYPE *t)
 {
-    float d;
+    float flat;
     int side;
     float dx;
     int away, z, angle, speed;
@@ -1582,8 +1582,8 @@ void logicCNome(ENEMY *e, ENEMYTYPE *t)
     z = prey.at.z + prey.m[8] * 8;
     dx = DELTA(x, e->at.x);
     dz = DELTA(z, e->at.z);
-    d = sqrt(dx * dx + dz * dz);
-    if (d < 5242880.0f) {
+    flat = sqrt(dx * dx + dz * dz);
+    if (flat < 5242880.0f) {
         away = distance(e->at.x, e->at.y, e->at.z, prey.at.x, prey.at.y, prey.at.z);
         if (away > 0x200000)
             e->state = 200;
@@ -1783,7 +1783,7 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
 void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn, period;
-    float dx, dy, dz, d;
+    float dx, dy, dz, flat;
 
     if (!e->state)
         e->state = 100;
@@ -1802,9 +1802,9 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
     dx = DELTA(prey.at.x, e->at.x);
     dy = DELTA(prey.at.y, e->at.y);
     dz = DELTA(prey.at.z, e->at.z);
-    d = sqrt(dx * dx + dz * dz);
+    flat = sqrt(dx * dx + dz * dz);
     e->aim.z = atan2(dx, dz) / PI * 32768.0;
-    e->aim.x = -atan2(dy, d) / PI * 32768.0;
+    e->aim.x = -atan2(dy, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1823,7 +1823,7 @@ void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
 void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
 {
     int speed, turn;
-    float x, y, z, d;
+    float x, y, z, flat;
 
     e->showComplex = 1;
     speed = t->thrustSpeed + e->extraSpeed;
@@ -1835,9 +1835,9 @@ void logicLavaMan(ENEMY *e, ENEMYTYPE *t)
     x = DELTA(prey.at.x, e->at.x);
     y = DELTA(prey.at.y, e->at.y);
     z = DELTA(prey.at.z, e->at.z);
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -1972,14 +1972,14 @@ void logicBobAttack(ENEMY *e, ENEMYTYPE *t)
 
 void logicForwardDrive(ENEMY *e, ENEMYTYPE *t)
 {
-    int d;
+    int step;
 
     e->pitch = 0;
     e->bank = 0;
     setEnemyMatrix(e);
-    d = fixMul(frameTime, t->thrustSpeed);
-    e->at.x += fixMul(d, e->m[2]);
-    e->at.z += fixMul(d, e->m[8]);
+    step = fixMul(frameTime, t->thrustSpeed);
+    e->at.x += fixMul(step, e->m[2]);
+    e->at.z += fixMul(step, e->m[8]);
     e->at.y = t->groundY + groundHeight(e->at.z, e->at.x);
 }
 
@@ -2090,7 +2090,7 @@ void logicAnubis(ENEMY *e, ENEMYTYPE *t)
 void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to)
 {
     int side, speed, turn;
-    float x, y, z, d;
+    float x, y, z, flat;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -2101,9 +2101,9 @@ void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to)
     x = DELTA(to->x, e->at.x);
     y = DELTA(to->y, e->at.y);
     z = DELTA(to->z, e->at.z);
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     e->aim.z = atan2(x, z) / PI * 32768.0;
-    e->aim.x = -atan2(y, d) / PI * 32768.0;
+    e->aim.x = -atan2(y, flat) / PI * 32768.0;
     if (e->aim.x > 0x4000) {
         e->aim.x = 0x8000 - e->aim.x;
         e->aim.z += 0x8000;
@@ -2666,9 +2666,9 @@ int hitEnemies(VEC *at, int power, int weapon)
     ENEMYTYPE *t;
     int i, hits = 0;
 
-    for (i = 0; i < liveEnemyCount; i++) {
-        e = liveEnemies[i];
-        if (e->health > 0 && e->alive) {
+    for (i = 0; i < activeEnemyCount; i++) {
+        e = activeEnemies[i];
+        if (e->health > 0 && e->active) {
             t = &enemyTypes[e->type];
             if (touchesEnemy(e, t, at, power)) {
                 hits = 1;
@@ -2690,9 +2690,9 @@ int hitEnemiesWithShip(VEC *at, int power, int damage)
     VEC p;
     int i, hits = 0;
 
-    for (i = 0; i < liveEnemyCount; i++) {
-        e = liveEnemies[i];
-        if (e->health > 0 && e->alive) {
+    for (i = 0; i < activeEnemyCount; i++) {
+        e = activeEnemies[i];
+        if (e->health > 0 && e->active) {
             t = &enemyTypes[e->type];
             if (t->logic != 0 && t->logic != 9) {
                 p.x = at->x;
@@ -2968,10 +2968,10 @@ void describeEnemyLogic(void)
     char s[80];
     ENEMY *e;
 
-    for (i = 0; i < liveEnemyCount; i++) {
+    for (i = 0; i < activeEnemyCount; i++) {
         ENEMYTYPE *t;
 
-        e = liveEnemies[i];
+        e = activeEnemies[i];
         t = &enemyTypes[e->type];
         sprintf(s, "Logic : %d,  X: %x,  Y: %x,  Z: %x", t->logic, e->at.x, e->at.y, e->at.z);
         drawText(s, 0, debugTextY);

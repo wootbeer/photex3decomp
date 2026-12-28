@@ -328,17 +328,17 @@ void raiseDepth(void)
 /* Draws the shadow of a model, seen from above */
 void renderShadow(SHADOW *shadow)
 {
-    int x, y, z, sx, sy, cx, cy, d;
+    int oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
     CAMERA camera;
 
-    x = eyeX;
-    y = eyeY;
-    z = eyeZ;
-    sx = scaleX;
-    sy = scaleY;
-    cx = centerX;
-    cy = centerY;
-    d = zoom;
+    oldEyeX = eyeX;
+    oldEyeY = eyeY;
+    oldEyeZ = eyeZ;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
     pushMatrix();
     scaleX = 0x1f0000;
     scaleY = -0x1f0000;
@@ -362,14 +362,14 @@ void renderShadow(SHADOW *shadow)
         drawModel(shadow->model);
     drawingShadow = 0;
     popMatrix();
-    scaleX = sx;
-    scaleY = sy;
-    centerX = cx;
-    centerY = cy;
-    zoom = d;
-    eyeX = x;
-    eyeY = y;
-    eyeZ = z;
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
+    eyeX = oldEyeX;
+    eyeY = oldEyeY;
+    eyeZ = oldEyeZ;
     popMatrix();
 }
 
@@ -507,7 +507,7 @@ void drawObjectShadow(SHADOW *shadow)
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
 void addShadow(VEC *at, int size, int model)
 {
-    int i, h, d;
+    int i, height, drop;
     VEC p;
     OBJECT *object;
 
@@ -519,15 +519,15 @@ void addShadow(VEC *at, int size, int model)
             p.x += viewA;
             p.y += viewB;
             p.z += viewC;
-            h = heightBelow(p.z, p.x, p.y);
-            if (h > p.y)
+            height = heightBelow(p.z, p.x, p.y);
+            if (height > p.y)
                 break;
         }
         if (i <= 255) {
-            d = h - p.y;
-            p.x -= fixMul(viewA, d);
-            p.y -= fixMul(viewB, d);
-            p.z -= fixMul(viewC, d);
+            drop = height - p.y;
+            p.x -= fixMul(viewA, drop);
+            p.y -= fixMul(viewB, drop);
+            p.z -= fixMul(viewC, drop);
             if (isObjectVisible(p.x, p.y, p.z, size) == 1) {
                 object = &objects[objectCount];
                 object->at.x = p.x;

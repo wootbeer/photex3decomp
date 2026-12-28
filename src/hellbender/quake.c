@@ -118,31 +118,31 @@ void loadEarthQuake(char *file)
         fgets(s, 80, f);
         fscanf(f, "%d\n", &groundQuakeCount);
         for (i = 0; i < groundQuakeCount; i++) {
-            GROUNDQUAKE *q = &groundQuakes[i];
+            GROUNDQUAKE *quake = &groundQuakes[i];
 
             fgets(s, 80, f);
-            fscanf(f, "%d\n", &q->used);
-            fscanf(f, "%d,%d\n", &q->high, &q->low);
-            fscanf(f, "%d,%d,%d,%d,%d\n", &q->x1, &q->z1, &q->x2, &q->z2, &q->level);
-            fscanf(f, "%d,%d,%d,%d\n", &q->triggerValue, &q->triggerX, &q->triggerLevel, &q->delay);
-            fscanf(f, "%d,%d,%d,%d,%d\n", &q->down, &q->riseTime, &q->highTime, &q->sinkTime, &q->lowTime);
+            fscanf(f, "%d\n", &quake->used);
+            fscanf(f, "%d,%d\n", &quake->high, &quake->low);
+            fscanf(f, "%d,%d,%d,%d,%d\n", &quake->x1, &quake->z1, &quake->x2, &quake->z2, &quake->level);
+            fscanf(f, "%d,%d,%d,%d\n", &quake->triggerValue, &quake->triggerX, &quake->triggerLevel, &quake->delay);
+            fscanf(f, "%d,%d,%d,%d,%d\n", &quake->down, &quake->riseTime, &quake->highTime, &quake->sinkTime, &quake->lowTime);
             fscanf(f, "%d,%d,%d,%d\n", &repeat, &starts, &bothWays, &trigger);
-            READ_NAME(q->sounds[0])
-            READ_NAME(q->sounds[1])
-            READ_NAME(q->sounds[2])
-            READ_NAME(q->sounds[3])
-            READ_NAME(q->sounds[4])
-            q->state = AT_REST;
-            q->clock = 0;
-            q->phase = 0;
-            q->repeat = repeat;
-            q->starts = starts ? 1 : 0;
-            q->bothWays = bothWays ? 1 : 0;
-            q->trigger = trigger;
+            READ_NAME(quake->sounds[0])
+            READ_NAME(quake->sounds[1])
+            READ_NAME(quake->sounds[2])
+            READ_NAME(quake->sounds[3])
+            READ_NAME(quake->sounds[4])
+            quake->state = AT_REST;
+            quake->clock = 0;
+            quake->phase = 0;
+            quake->repeat = repeat;
+            quake->starts = starts ? 1 : 0;
+            quake->bothWays = bothWays ? 1 : 0;
+            quake->trigger = trigger;
             c = getc(f);
             if (c == '!') {
                 fgets(s, 80, f);
-                fscanf(f, "%d\n", &q->id);
+                fscanf(f, "%d\n", &quake->id);
             } else
                 ungetc(c, f);
         }
@@ -153,55 +153,55 @@ void loadEarthQuake(char *file)
         if (boxQuakeCount < 0)
             boxQuakeCount = 0;
         for (i = 0; i < boxQuakeCount; i++) {
-            BOXQUAKE *q = &boxQuakes[i];
+            BOXQUAKE *quake = &boxQuakes[i];
 
             fgets(s, 80, f);
-            fscanf(f, "%d\n", &q->used);
-            fscanf(f, "%d,%d\n", &q->high, &q->low);
-            fscanf(f, "%d,%d,%d\n", &q->z, &q->x, &q->level);
-            fscanf(f, "%d,%d,%d,%d\n", &q->triggerValue, &q->triggerX, &q->triggerLevel, &q->delay);
-            fscanf(f, "%d,%d,%d,%d,%d\n", &q->down, &q->riseTime, &q->highTime, &q->sinkTime, &q->lowTime);
+            fscanf(f, "%d\n", &quake->used);
+            fscanf(f, "%d,%d\n", &quake->high, &quake->low);
+            fscanf(f, "%d,%d,%d\n", &quake->z, &quake->x, &quake->level);
+            fscanf(f, "%d,%d,%d,%d\n", &quake->triggerValue, &quake->triggerX, &quake->triggerLevel, &quake->delay);
+            fscanf(f, "%d,%d,%d,%d,%d\n", &quake->down, &quake->riseTime, &quake->highTime, &quake->sinkTime, &quake->lowTime);
             fscanf(f, "%d,%d,%d,%d,%d\n", &repeat, &starts, &needsHit, &bothWays, &trigger);
-            READ_NAME(q->sounds[0])
-            READ_NAME(q->sounds[1])
-            READ_NAME(q->sounds[2])
-            READ_NAME(q->sounds[3])
-            READ_NAME(q->sounds[4])
-            q->state = AT_REST;
-            q->clock = 0;
-            q->phase = 0;
-            q->repeat = repeat;
-            q->starts = starts ? 1 : 0;
-            q->needsHit = needsHit ? 1 : 0;
-            q->bothWays = bothWays ? 1 : 0;
-            q->trigger = trigger;
-            q->id = 0;
-            if (q->trigger != BY_BOX) {
-                q->triggerX = 0;
-                q->triggerLevel = 0;
+            READ_NAME(quake->sounds[0])
+            READ_NAME(quake->sounds[1])
+            READ_NAME(quake->sounds[2])
+            READ_NAME(quake->sounds[3])
+            READ_NAME(quake->sounds[4])
+            quake->state = AT_REST;
+            quake->clock = 0;
+            quake->phase = 0;
+            quake->repeat = repeat;
+            quake->starts = starts ? 1 : 0;
+            quake->needsHit = needsHit ? 1 : 0;
+            quake->bothWays = bothWays ? 1 : 0;
+            quake->trigger = trigger;
+            quake->id = 0;
+            if (quake->trigger != BY_BOX) {
+                quake->triggerX = 0;
+                quake->triggerLevel = 0;
             }
             c = getc(f);
             if (c == '!') {
                 fgets(s, 80, f);
-                fscanf(f, "%d\n", &q->id);
+                fscanf(f, "%d\n", &quake->id);
             } else
                 ungetc(c, f);
             c = getc(f);
             if (c == '@') {
                 fgets(s, 80, f);
-                fscanf(f, "%d\n", &q->isSwitch);
-                READ_NAME(q->litTexture)
-                READ_NAME(q->darkTexture)
+                fscanf(f, "%d\n", &quake->isSwitch);
+                READ_NAME(quake->litTexture)
+                READ_NAME(quake->darkTexture)
             } else {
                 ungetc(c, f);
-                q->isSwitch = 0;
-                q->litTexture[0] = 0;
-                q->darkTexture[0] = 0;
+                quake->isSwitch = 0;
+                quake->litTexture[0] = 0;
+                quake->darkTexture[0] = 0;
             }
-            q->litNumber = -1;
-            q->watchBox = -1;
-            q->lit = -1;
-            q->darkNumber = -1;
+            quake->litNumber = -1;
+            quake->watchBox = -1;
+            quake->lit = -1;
+            quake->darkNumber = -1;
         }
         fclose(f);
     }
@@ -223,46 +223,46 @@ void saveEarthQuake(char *file)
         fprintf(f, "-------- Ground Quake Count -------\n");
         fprintf(f, "%d\n", groundQuakeCount);
         for (i = 0; i < groundQuakeCount; i++) {
-            GROUNDQUAKE *q = &groundQuakes[i];
+            GROUNDQUAKE *quake = &groundQuakes[i];
 
             fprintf(f, "------- Ground Quake Entry %d-------\n", i + 1);
-            fprintf(f, "%d\n", q->used);
-            fprintf(f, "%d,%d\n", q->high, q->low);
-            fprintf(f, "%d,%d,%d,%d,%d\n", q->x1, q->z1, q->x2, q->z2, q->level);
-            fprintf(f, "%d,%d,%d,%d\n", q->triggerValue, q->triggerX, q->triggerLevel, q->delay);
-            fprintf(f, "%d,%d,%d,%d,%d\n", q->down, q->riseTime, q->highTime, q->sinkTime, q->lowTime);
-            fprintf(f, "%d,%d,%d,%d\n", q->repeat, q->starts, q->bothWays, q->trigger);
-            WRITE_NAME(q->sounds[0])
-            WRITE_NAME(q->sounds[1])
-            WRITE_NAME(q->sounds[2])
-            WRITE_NAME(q->sounds[3])
-            WRITE_NAME(q->sounds[4])
+            fprintf(f, "%d\n", quake->used);
+            fprintf(f, "%d,%d\n", quake->high, quake->low);
+            fprintf(f, "%d,%d,%d,%d,%d\n", quake->x1, quake->z1, quake->x2, quake->z2, quake->level);
+            fprintf(f, "%d,%d,%d,%d\n", quake->triggerValue, quake->triggerX, quake->triggerLevel, quake->delay);
+            fprintf(f, "%d,%d,%d,%d,%d\n", quake->down, quake->riseTime, quake->highTime, quake->sinkTime, quake->lowTime);
+            fprintf(f, "%d,%d,%d,%d\n", quake->repeat, quake->starts, quake->bothWays, quake->trigger);
+            WRITE_NAME(quake->sounds[0])
+            WRITE_NAME(quake->sounds[1])
+            WRITE_NAME(quake->sounds[2])
+            WRITE_NAME(quake->sounds[3])
+            WRITE_NAME(quake->sounds[4])
             fprintf(f, "!--Additional quake info--\n");
-            fprintf(f, "%d\n", q->id);
+            fprintf(f, "%d\n", quake->id);
         }
         fprintf(f, "-------- Box Quake Count --------\n");
         fprintf(f, "%d\n", boxQuakeCount);
         for (i = 0; i < boxQuakeCount; i++) {
-            BOXQUAKE *q = &boxQuakes[i];
+            BOXQUAKE *quake = &boxQuakes[i];
 
             fprintf(f, "-------- Box Quake Entry %d --------\n", i + 1);
-            fprintf(f, "%d\n", q->used);
-            fprintf(f, "%d,%d\n", q->high, q->low);
-            fprintf(f, "%d,%d,%d\n", q->z, q->x, q->level);
-            fprintf(f, "%d,%d,%d,%d\n", q->triggerValue, q->triggerX, q->triggerLevel, q->delay);
-            fprintf(f, "%d,%d,%d,%d,%d\n", q->down, q->riseTime, q->highTime, q->sinkTime, q->lowTime);
-            fprintf(f, "%d,%d,%d,%d,%d\n", q->repeat, q->starts, q->needsHit, q->bothWays, q->trigger);
-            WRITE_NAME(q->sounds[0])
-            WRITE_NAME(q->sounds[1])
-            WRITE_NAME(q->sounds[2])
-            WRITE_NAME(q->sounds[3])
-            WRITE_NAME(q->sounds[4])
+            fprintf(f, "%d\n", quake->used);
+            fprintf(f, "%d,%d\n", quake->high, quake->low);
+            fprintf(f, "%d,%d,%d\n", quake->z, quake->x, quake->level);
+            fprintf(f, "%d,%d,%d,%d\n", quake->triggerValue, quake->triggerX, quake->triggerLevel, quake->delay);
+            fprintf(f, "%d,%d,%d,%d,%d\n", quake->down, quake->riseTime, quake->highTime, quake->sinkTime, quake->lowTime);
+            fprintf(f, "%d,%d,%d,%d,%d\n", quake->repeat, quake->starts, quake->needsHit, quake->bothWays, quake->trigger);
+            WRITE_NAME(quake->sounds[0])
+            WRITE_NAME(quake->sounds[1])
+            WRITE_NAME(quake->sounds[2])
+            WRITE_NAME(quake->sounds[3])
+            WRITE_NAME(quake->sounds[4])
             fprintf(f, "!--Additional quake info--\n");
-            fprintf(f, "%d\n", q->id);
+            fprintf(f, "%d\n", quake->id);
             fprintf(f, "@--Box quake switch info--\n");
-            fprintf(f, "%d\n", q->isSwitch);
-            WRITE_NAME(q->litTexture)
-            WRITE_NAME(q->darkTexture)
+            fprintf(f, "%d\n", quake->isSwitch);
+            WRITE_NAME(quake->litTexture)
+            WRITE_NAME(quake->darkTexture)
         }
         fclose(f);
     }

@@ -225,7 +225,7 @@ void readTunnel(char *name, char *textures, int unused)
 {
     int j, i;
     SECTION *section;
-    FILE *g;
+    FILE *list;
     FILE *f;
 
     f = openFile("data", name, "rt");
@@ -258,17 +258,17 @@ void readTunnel(char *name, char *textures, int unused)
     fclose(f);
     if (tunnelLength < 89)
         tunnelSections[tunnelLength] = tunnelSections[tunnelLength - 1];
-    g = openFile("data", textures, "rt");
-    if (!g)
+    list = openFile("data", textures, "rt");
+    if (!list)
         error("Unable to open tunnel texture");
-    fscanf(g, "%d\n", &tunnelTextureCount);
+    fscanf(list, "%d\n", &tunnelTextureCount);
     for (i = 0; i < tunnelTextureCount; i++) {
         tunnelTextureList[i].changed = 0;
-        fscanf(g, "%s\n", tunnelTextureList[i].name);
+        fscanf(list, "%s\n", tunnelTextureList[i].name);
         for (j = 0; j < strlen(tunnelTextureList[i].name); j++)
             tunnelTextureList[i].name[j] = toupper(tunnelTextureList[i].name[j]);
     }
-    fclose(g);
+    fclose(list);
 }
 
 void saveTunnel(char *name, char *textures)
@@ -1323,16 +1323,16 @@ void drawFan(SECTION *section)
 /* Jaws that close from above and below */
 void drawJawsTopBot(SECTION *section)
 {
-    int a, x, y, z;
+    int opened, x, y, z;
     SCALE scale;
 
     clearZbuffer();
     section->phase += frameTime / 4;
-    a = section->phase & 65535;
-    if (a > 32768)
-        a = 65536 - a;
+    opened = section->phase & 65535;
+    if (opened > 32768)
+        opened = 65536 - opened;
     y = section->radiusY1;
-    section->open = fixMul(a * 2, y);
+    section->open = fixMul(opened * 2, y);
     y = section->radiusY1 << 8;
     scale.scale = 0x7fffffff / y * 2;
     x = viewX;
@@ -1359,16 +1359,16 @@ void drawJawsTopBot(SECTION *section)
 /* The two jaws of a door */
 void drawJawsLeftRight(SECTION *section)
 {
-    int a, x, y, z;
+    int opened, x, y, z;
     SCALE scale;
 
     clearZbuffer();
     section->phase += frameTime / 4;
-    a = section->phase & 65535;
-    if (a > 32768)
-        a = 65536 - a;
+    opened = section->phase & 65535;
+    if (opened > 32768)
+        opened = 65536 - opened;
     x = section->radiusX1;
-    section->open = fixMul(a * 2, x);
+    section->open = fixMul(opened * 2, x);
     x = section->radiusX1 << 8;
     scale.scale = 0x7fffffff / x * 2;
     x = viewX;
@@ -1827,7 +1827,7 @@ VEC outsideWalls(VEC *point)
 {
     SECTION *section;
     int e, nz, y;
-    int n, d, x, i;
+    int n, outside, x, i;
     VEC out;
     int nx, z;
 
@@ -1852,9 +1852,9 @@ VEC outsideWalls(VEC *point)
             ny = section->normal[i].y;
             nz = section->normal[i].z;
             edge = section->distance[i];
-            d = x * nx + y * ny + z * nz;
-            if (edge > d) {
-                e = edge - d;
+            outside = x * nx + y * ny + z * nz;
+            if (edge > outside) {
+                e = edge - outside;
                 out.x += fixMul(e, nx) / 256;
                 out.y += fixMul(e, ny) / 256;
                 out.z += fixMul(e, nz) / 256;
@@ -1868,7 +1868,7 @@ void drawFarEnd(int number)
 {
     int i;
     SCALE scale;
-    SCALE a;
+    SCALE big;
     int at[4];
     int face[22];
     SECTION *section;
@@ -1877,8 +1877,8 @@ void drawFarEnd(int number)
     at[2] = tunnelSections[number].y << 8;
     at[3] = number << 20;
     setPlace(at);
-    a.scale = 256;
-    resize(&a);
+    big.scale = 256;
+    resize(&big);
     section = &tunnelSections[number];
     for (i = 0; i < section->sideCount; i++)
         worldToView(100 + i, &section->outer[i]);
@@ -2141,14 +2141,14 @@ VEC hitObstacle(VEC *point, int damage)
 
 VEC tunnelCollision(VEC *point, int damage)
 {
-    VEC b, a;
+    VEC byWalls, byObstacle;
 
-    a = hitObstacle(point, damage);
-    b = outsideWalls(point);
-    b.x += a.x;
-    b.y += a.y;
-    b.z += a.z;
-    return b;
+    byObstacle = hitObstacle(point, damage);
+    byWalls = outsideWalls(point);
+    byWalls.x += byObstacle.x;
+    byWalls.y += byObstacle.y;
+    byWalls.z += byObstacle.z;
+    return byWalls;
 }
 
 /* Keeps the player's ship inside the tunnel */
@@ -2291,7 +2291,7 @@ void drawTunnelMouth(VEC *point, SECTION *sections, GROUNDTEXTURE *textures)
     CAMERA camera;
     SCALE scale;
     VEC v;
-    int i, d, heading, pitch;
+    int i, away, heading, pitch;
     float length;
 
     v = groundNormal(point->z, point->x);
@@ -2302,21 +2302,21 @@ void drawTunnelMouth(VEC *point, SECTION *sections, GROUNDTEXTURE *textures)
     heading = atan2(v.x, v.z) / PI * 32768.0;
     pitch = -atan2(v.y, length) / PI * 32768.0;
     for (i = 4; i >= 0; i--) {
-        d = i << 20;
-        if (d == 0)
+        away = i << 20;
+        if (away == 0)
             exactTexture = 1;
         else
             exactTexture = 0;
-        camera.at.x = point->x + fixMul(v.x, d);
-        camera.at.y = point->y + fixMul(v.y, d);
-        camera.at.z = point->z + fixMul(v.z, d);
+        camera.at.x = point->x + fixMul(v.x, away);
+        camera.at.y = point->y + fixMul(v.y, away);
+        camera.at.z = point->z + fixMul(v.z, away);
         setPlace(&camera);
         scale.scale = 256;
         resize(&scale);
         pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
         viewX += sections->x - sections[i].x;
         viewY += sections->y - sections[i].y;
-        if (d == 0x400000)
+        if (away == 0x400000)
             drawMouthEnd(sections, i, textures);
         drawMouthSection(sections, i, textures);
         popMatrix();

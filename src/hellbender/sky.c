@@ -72,15 +72,15 @@ void loadSky(char *name, char *palette, int height)
 /* How much of a place in the sky disappears in the haze */
 int skyFog(int x, int y, int z)
 {
-    int d;
+    int away;
 
-    d = distance(x, y, z, eyeX, eyeY, eyeZ);
-    if (d < 0x1000000)
+    away = distance(x, y, z, eyeX, eyeY, eyeZ);
+    if (away < 0x1000000)
         return 0;
-    d -= 0x1000000;
-    if (d > 0x1000000)
-        d = 0x1000000;
-    return mulDiv(d, 65535, 0x1000000);
+    away -= 0x1000000;
+    if (away > 0x1000000)
+        away = 0x1000000;
+    return mulDiv(away, 65535, 0x1000000);
 }
 
 void setSkyFog(int x, int z)

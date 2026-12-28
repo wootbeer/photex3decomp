@@ -877,7 +877,7 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
 int selectMission(void)
 {
     int chosen;
-    FILE *g;
+    FILE *file;
     int j, count, n, i;
     FILE *f;
 
@@ -905,12 +905,12 @@ int selectMission(void)
             fscanf(f, "%s\n", missionFiles[j]);
         fclose(f);
         for (j = 0; j < count; j++) {
-            g = fopen(missionFiles[j], "rt");
-            if (!g)
+            file = fopen(missionFiles[j], "rt");
+            if (!file)
                 error("Unable to find mission");
-            fscanf(g, "%d\n", &n);
-            fgets(missionTitles[j], 79, g);
-            fclose(g);
+            fscanf(file, "%d\n", &n);
+            fgets(missionTitles[j], 79, file);
+            fclose(file);
         }
     }
     for (i = 0; i < count; i++) {
@@ -1018,7 +1018,7 @@ void newGame(void)
 
 void playSavedGame(char *name)
 {
-    struct { char player[20], name[40], mission[40]; int level, unknown[2]; } head;
+    struct { char player[20], name[40], mission[40]; int level, kind, next; } head;
     FILE *f = fopen(name, "rb");
 
     if (f) {

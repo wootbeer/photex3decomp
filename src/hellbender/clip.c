@@ -103,32 +103,32 @@ void botClip(VERTEX *a, VERTEX *b, VERTEX *to)
 void rightClipEdge(void)
 {
     int i, j, sides;
-    VERTEX *a, *b;
+    VERTEX *corner, *nextCorner;
 
     for (i = 0; i < cornersToClip; i++) {
         j = i + 1;
         if (j == cornersToClip)
             j = 0;
-        a = &faceToClip[i];
-        b = &faceToClip[j];
+        corner = &faceToClip[i];
+        nextCorner = &faceToClip[j];
         sides = 0;
-        if (a->x >= a->z)
+        if (corner->x >= corner->z)
             sides = 1;
-        if (b->x >= b->z)
+        if (nextCorner->x >= nextCorner->z)
             sides |= 2;
         switch (sides) {
         case 0:
-            faceClippedRight[rightCorners] = *a;
+            faceClippedRight[rightCorners] = *corner;
             rightCorners++;
             break;
         case 1:
-            rightClip(b, a, &faceClippedRight[rightCorners]);
+            rightClip(nextCorner, corner, &faceClippedRight[rightCorners]);
             rightCorners++;
             break;
         case 2:
-            faceClippedRight[rightCorners] = *a;
+            faceClippedRight[rightCorners] = *corner;
             rightCorners++;
-            rightClip(a, b, &faceClippedRight[rightCorners]);
+            rightClip(corner, nextCorner, &faceClippedRight[rightCorners]);
             rightCorners++;
             break;
         case 3:
@@ -140,32 +140,32 @@ void rightClipEdge(void)
 void leftClipEdge(void)
 {
     int i, j, sides;
-    VERTEX *a, *b;
+    VERTEX *corner, *nextCorner;
 
     for (i = 0; i < rightCorners; i++) {
         j = i + 1;
         if (j == rightCorners)
             j = 0;
-        a = &faceClippedRight[i];
-        b = &faceClippedRight[j];
+        corner = &faceClippedRight[i];
+        nextCorner = &faceClippedRight[j];
         sides = 0;
-        if (-a->z >= a->x)
+        if (-corner->z >= corner->x)
             sides = 1;
-        if (-b->z >= b->x)
+        if (-nextCorner->z >= nextCorner->x)
             sides |= 2;
         switch (sides) {
         case 0:
-            faceClippedLeft[leftCorners] = *a;
+            faceClippedLeft[leftCorners] = *corner;
             leftCorners++;
             break;
         case 1:
-            leftClip(b, a, &faceClippedLeft[leftCorners]);
+            leftClip(nextCorner, corner, &faceClippedLeft[leftCorners]);
             leftCorners++;
             break;
         case 2:
-            faceClippedLeft[leftCorners] = *a;
+            faceClippedLeft[leftCorners] = *corner;
             leftCorners++;
-            leftClip(a, b, &faceClippedLeft[leftCorners]);
+            leftClip(corner, nextCorner, &faceClippedLeft[leftCorners]);
             leftCorners++;
             break;
         case 3:
@@ -177,32 +177,32 @@ void leftClipEdge(void)
 void topClipEdge(void)
 {
     int i, j, sides;
-    VERTEX *a, *b;
+    VERTEX *corner, *nextCorner;
 
     for (i = 0; i < leftCorners; i++) {
         j = i + 1;
         if (j == leftCorners)
             j = 0;
-        a = &faceClippedLeft[i];
-        b = &faceClippedLeft[j];
+        corner = &faceClippedLeft[i];
+        nextCorner = &faceClippedLeft[j];
         sides = 0;
-        if (a->y >= a->z)
+        if (corner->y >= corner->z)
             sides = 1;
-        if (b->y >= b->z)
+        if (nextCorner->y >= nextCorner->z)
             sides |= 2;
         switch (sides) {
         case 0:
-            faceClippedTop[topCorners] = *a;
+            faceClippedTop[topCorners] = *corner;
             topCorners++;
             break;
         case 1:
-            topClip(b, a, &faceClippedTop[topCorners]);
+            topClip(nextCorner, corner, &faceClippedTop[topCorners]);
             topCorners++;
             break;
         case 2:
-            faceClippedTop[topCorners] = *a;
+            faceClippedTop[topCorners] = *corner;
             topCorners++;
-            topClip(a, b, &faceClippedTop[topCorners]);
+            topClip(corner, nextCorner, &faceClippedTop[topCorners]);
             topCorners++;
             break;
         case 3:
@@ -214,32 +214,32 @@ void topClipEdge(void)
 void botClipEdge(void)
 {
     int i, j, sides;
-    VERTEX *a, *b;
+    VERTEX *corner, *nextCorner;
 
     for (i = 0; i < topCorners; i++) {
         j = i + 1;
         if (j == topCorners)
             j = 0;
-        a = &faceClippedTop[i];
-        b = &faceClippedTop[j];
+        corner = &faceClippedTop[i];
+        nextCorner = &faceClippedTop[j];
         sides = 0;
-        if (-a->z >= a->y)
+        if (-corner->z >= corner->y)
             sides = 1;
-        if (-b->z >= b->y)
+        if (-nextCorner->z >= nextCorner->y)
             sides |= 2;
         switch (sides) {
         case 0:
-            clippedFace[clippedCornerCount] = *a;
+            clippedFace[clippedCornerCount] = *corner;
             clippedCornerCount++;
             break;
         case 1:
-            botClip(b, a, &clippedFace[clippedCornerCount]);
+            botClip(nextCorner, corner, &clippedFace[clippedCornerCount]);
             clippedCornerCount++;
             break;
         case 2:
-            clippedFace[clippedCornerCount] = *a;
+            clippedFace[clippedCornerCount] = *corner;
             clippedCornerCount++;
-            botClip(a, b, &clippedFace[clippedCornerCount]);
+            botClip(corner, nextCorner, &clippedFace[clippedCornerCount]);
             clippedCornerCount++;
             break;
         case 3:
