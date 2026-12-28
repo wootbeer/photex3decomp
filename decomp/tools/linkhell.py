@@ -300,6 +300,7 @@ def link(verbose, keep, everything):
             part[n] = size / max(1, text[i + 1] - text[i])
             if everything or part[n] >= WHOLE or n in ASSEMBLER or os.path.exists(objects[n][:-4] + '.cpp'):
                 real.append(n)
+        linkwin.check_twice([objects[n] for n in real], program)
         # where the real ones' variables are in the program
         spots = {n: collections.defaultdict(list) for n in real}
         defined, strays = {}, []

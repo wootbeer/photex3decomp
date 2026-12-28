@@ -266,6 +266,52 @@ def addresses(exe, objects):
     return at, functions, clash
 
 
+def check_twice(objects, program):
+    """Stops if one name of ours stands for two variables of the program
+
+    Two files may both define a variable without a value, and the linker says nothing: it makes one of them, as long as the
+    longer. So a name given to two variables by mistake shows only when the program runs. Here it is an error if the lengths
+    differ, or if functions that are the same as the program's have different addresses there. Where neither is so because
+    nothing the same uses the variable, that cannot be seen. It is an error, too, if a variable is longer than the room to the next that ours define.
+    objects: the paths of the object files that are linked.
+    """
+    made, seen = collections.defaultdict(list), collections.defaultdict(dict)
+    for path in objects:
+        o, file = matchwin.Object(open(path, 'rb').read()), os.path.splitext(os.path.basename(path))[0]
+        ends = collections.defaultdict(set)
+        for _, value, section, _, _ in o.symbols.values():
+            if section > 0:
+                ends[section].add(value)
+        for name, value, section, kind, storage in o.symbols.values():
+            if storage != 2 or kind == 0x20 or name.startswith(('??', '__real', '__imp_')):
+                continue
+            if section == 0 and value:
+                made[name].append((file, value, False))
+            elif 0 < section < matchwin.OTHER:        # with a value: as long as there is room to the next
+                made[name].append((file, min([v for v in ends[section] if v > value] + [len(o.sections[section][0])]) - value, True))
+        for name, code, relocs, section in o.functions():
+            at = program.at.get(name, program.at.get(name[1:]))
+            for symbol, there, _ in at is not None and program.compare(at, code, relocs, o, section) or ():
+                seen[symbol].setdefault(there, set()).add(file)
+    wrong, twice, places = [], 0, sorted({program.at.get(n, program.at.get(n[1:], 0)) for n in made})
+    for name, some in sorted(made.items()):
+        at = program.at.get(name, program.at.get(name[1:]))
+        room = min(places[bisect.bisect(places, at):][:1] or [1 << 32]) - at if at else 1 << 32
+        wrong += ['%s: %d bytes in %s, but %d bytes after its address is the next' % (name, n, f, room) for f, n, v in some if not v and n > room]
+        if len(some) < 2:
+            continue
+        twice += 1
+        plain, valued = {n for _, n, v in some if not v}, [n for _, n, v in some if v]
+        if len(plain) > 1 or valued and plain and max(plain) > max(valued):
+            wrong.append('%s: %s' % (name, ', '.join('%d bytes%s in %s' % (n, ' at most' if v else '', f) for f, n, v in some)))
+        found = seen.get(name) or seen.get(name[1:]) or {}
+        if len(found) > 1:
+            wrong.append('%s: %s' % (name, ', '.join('%x in %s' % (a, ' '.join(sorted(f))) for a, f in sorted(found.items()))))
+    if wrong:
+        sys.exit('One name for two variables of the program?\n   ' + '\n   '.join(wrong))
+    print('variables that two files define: %d, none of them two in the program as far as can be seen' % twice)
+
+
 def main():
     args = sys.argv[1:]
     if 'hellbender' in args:
@@ -298,6 +344,7 @@ def main():
         missing = [os.path.basename(f) for f in objects if not os.path.exists(f)]
         if missing:
             sys.exit('not compiled: %s\n%s' % (' '.join(missing), said))
+        check_twice(objects, program)
         turned = [n for n, f in zip(order, objects) if in_order(f, program.at)]
         # the linker gets copies with other names
         os.mkdir(work + '/plain')
@@ -406,6 +453,7 @@ def link_editor(verbose, keep):
         missing = [n for n in order if not os.path.exists(os.path.join(work, n + '.obj'))]
         if missing:
             sys.exit('not compiled: %s\n%s' % (' '.join(missing), said))
+        check_twice([os.path.join(work, n + '.obj') for n in order], program)
         turned = [n for n in order if in_order(os.path.join(work, n + '.obj'), program.at)]
         with open(work + '/EDITOR.RES', 'wb') as f:
             f.write(res.as_file(program.exe))
