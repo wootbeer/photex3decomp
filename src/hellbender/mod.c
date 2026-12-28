@@ -186,7 +186,7 @@ void readModSample(FILE *f, SAMPLE *sample)
 void loadMod(char *name)
 {
     FILE *f;
-    int i, start, size;
+    int i, start, size, n;
     char mark[5] = { 0, 0, 0, 0, 0 };
 
     strcpy(modName, name);
@@ -245,16 +245,16 @@ void loadMod(char *name)
         }
         fread(modPatterns[i], size, 1, f);
     }
-    for (i = 0; i < instrumentsUsed; i++)
-        if (instruments[i].length > 0) {
-            modSamples[i] = malloc(instruments[i].length);
-            if (!modSamples[i]) {
+    for (n = 0; n < instrumentsUsed; n++)
+        if (instruments[n].length > 0) {
+            modSamples[n] = malloc(instruments[n].length);
+            if (!modSamples[n]) {
                 killMod();
                 lowMemoryNoMusic();
                 fclose(f);
                 return;
             }
-            fread(modSamples[i], instruments[i].length, 1, f);
+            fread(modSamples[n], instruments[n].length, 1, f);
         }
     fclose(f);
 }
