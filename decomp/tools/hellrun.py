@@ -2,11 +2,12 @@
 """Runs the original HELLBEND.EXE and ours side by side in the same way, and compares them at every picture.
 
     python decomp/tools/betweennumbers.py --with linkwin hellbender --all OURS.EXE      (it writes OURS.EXE.map too)
-    python decomp/tools/hellrun.py OURS.EXE FOLDER [--pictures N] [--again] [--digits] [--wrong NAME[+PLACE]] [WAY:LEVEL ...]
+    python decomp/tools/hellrun.py OURS.EXE FOLDER [--pictures N] [--again] [--digits] [--sound] [--films]
+                                    [--wrong NAME[+PLACE]] [--set NAME=VALUE] [--called LIST] [WAY:LEVEL ...]
 
 FOLDER is one outside the repository. In its folders 1 and 2 there must be a copy of your game each: SMACKW32.DLL and
 System with GAME.POD and STARTUP.POD of the CD. The program and the settings are put there: drawn in software, 320 by 200,
-in a window, no sound, no films. Under Linux it needs Wine and a display (Xvfb will do). Best is a prefix and a display for
+in a window, no sound, no films (but see below). Under Linux it needs Wine and a display (Xvfb will do). Best is a prefix and a display for
 each, as the game stands still between levels while another window is in front: WINEPREFIX, DISPLAY and for the second
 WINEPREFIX2, DISPLAY2, with names of the same length, or the addresses that Windows gives differ.
 
@@ -29,11 +30,26 @@ starts from it at each level. The keys and all else that the player does are wri
     c   f, and the codes for cheating, and in the second half the keys that only the makers had
     l   f, and every kind of enemy gets another of the ways to act every 100 pictures
     d   nobody touches anything
+    s   with the story: films, texts, the flight down to the ship, and the level is won. Enter ends each, but on every third
+        level all is seen to its end. No level has a text, so morbos.txt stands in
+    v   the game is kept in Data/savedN.hel after 60 of each 200 pictures, and 100 later gone back to
+    o   every 60 pictures the options, page after page, with other settings, the default ones and Cancel
+    r   the flight is recorded as the demo test.dmo
+    p   p:test, p:demo1: that demo is played, from the title. The way before it goes back to the title
+
+A level is one's name with or without .lvl, or - for the one that the game itself has next. At the end the program is closed, so
+that it writes its settings, and all files of the two folders are compared.
+--sound: with music and sounds (and a device; under Linux ALSA's null will do: pcm.!default { type null } in .asoundrc). The blocks
+are then not mixed when Windows has played one, but one at each picture, so that the mixed sound can be compared too. --set gives
+another setting of HELLBEND.INI, as preferredDisplay=2 for 640 by 480 or autoFullScreen=1. --films plays the films, 1.5 seconds of
+each. --called adds the functions that were called to a list in a file.
 
 Differences that are none of the source (docs/HELLBENDER.md): where the folder is, windows' numbers and addresses of Windows;
 shownFaces and shipMatrix+4, which hold what was on the stack (for
 logicBoomAndZoom, which flies by it, both get zeros there); filterFlag+1c and wayOffsetZ+5f8, where another variable
 without a name follows. The original's drawCavernMap reads before its map: those points of the picture are left out.
+With --sound, waveHeaders, waveBuffers and soundBuffer are addresses of Windows. A saved game's head has six numbers in it that were
+on the stack: behind the ends of its three texts, up to +5c.
 Sometimes Wine 9 dies before the first picture, with the original too: then again.
 """
 import bisect
@@ -57,8 +73,12 @@ PICTURE = ['flipFrame', 'showFrame']         # the second has the first in itsel
 DIGITS = 'vectorToEnemy', 'vectorFromEnemy', 'vectorFromBody'      # each fills a vector of three floats
 LEFTOVERS = 'logicBoomAndZoom',         # steers by what is left on the stack, an address too, when the enemy turns away
 NO_TITLE = '?deleteTitle@CTRIApp@@UAEXXZ'     # after a game: Wine 9 dies when the title's colors are deleted, so it stays
+SCENES = 'typeText', 'finishMission', 'sinkToPlayer', 'playVideo'      # what is shown between the levels, till processDemo is called again
+NAMES_FOR = {'saveDemo': 'test.dmo', 'loadDemo': None}                  # they get these names; None: what stands behind the way
 LEVELS = 'morbos morbos2 morbos3 float float2 iowah iowah2 iowah3 kreash kreash2 kreash3 jurasic jurasic2 jurasic3 ' \
          'roid roid2 roid3 roid4 hoth hoth2 hoth3 ship ship2 netlvl1 netlvl2 netlvl3'.split()
+STORIES = {'typeMissionStory': 804, 'typeEndStory': 844}   # where the text's name is in the level; all levels have null, so one is given
+NAME = 40
 ENEMY, KIND = struct.calcsize('8i2i3i3i3i3i3i9i9i2i3i32i2ifiiii3i3ii3i3ii'), 664
 TUNNEL, GOAL = 48 + 24 + 64 + 10 * 584 + 12, 256         # the sizes of the game's own structures
 MENU = [32825, 32826, 32824, 32827, 32828, 32829, 32780, 32817, 57664, 32775, 32775, 32776]     # lines that open no file
@@ -83,7 +103,7 @@ class Program:
     """One of the two, held by hellrun.c"""
 
     def __init__(self, title, folder, exe, names, wine):
-        self.title, self.names, self.seen, self.errors = title, names, set(), []
+        self.title, self.names, self.seen, self.stopped, self.errors = title, names, set(), set(), []
         image = pe.PE(exe)
         self.clock_slot = next(a for a, n in image.imports.items() if n == 'timeGetTime')
         self.at_name = {}
@@ -197,20 +217,49 @@ class Digits:
                         print('more than the last digits:', name, u, v)
 
 
-class Player:
-    digits = None
+def options(turn):
+    """What is done with the options' pages, one list each time the program waits. Pages 0 to 3: game, picture, sound, control"""
+    def tick(n):
+        return 's %x f5 0 0' % n
 
+    def pick(n, v):                                 # a line of a combo box
+        return 's %x 14e %x 0' % (n, v)
+    page = ['s 0 465 %x 0' % k for k in range(4)]
+    return [
+        [[page[0], tick(6600), tick(6601)], ['d 1']],
+        [[page[1]], [pick(6701, 0), pick(6703, 0), pick(6707, 1), pick(6709, 2), tick(6712)], ['d 1']],
+        [[page[2]], [tick(6807), tick(6802), pick(6804, 0)], ['d 1']],
+        [[page[3]], [tick(6904), tick(6906)], ['d 1']],
+        [[page[1]], ['d 3021'], [page[3]], ['d 3021'], [page[0]], ['d 3021'], ['d 1']],      # the default values
+        [[page[1]], [tick(6713), pick(6701, 2), pick(6703, 1)], [page[0], tick(6600)], ['d 2']]][turn]      # Cancel
+
+
+class Player:
     """What the player does. Both programs get one that is the same"""
+    digits, films, sound, wrong = None, False, False, None
 
     def __init__(self, program, levels, limit):
         self.p, self.levels, self.limit, self.level, self.n, self.pictures = program, levels, limit, -1, 0, 0
+        self.scene, self.scene_n, self.script, self.closing, self.scenes, self.mixed, self.sounds = None, 0, [], 0, {}, False, []
+
+    def way(self, k=0):
+        return self.levels[self.level + k].split(':')[0] if self.level + k < len(self.levels) else ''
 
     def stop(self):
         """After an answer of the program; True at a picture"""
         p, what = self.p, self.p.result
-        if what[0] == 'quiet':                      # the title waits, or some box
-            if self.level < 0:
-                p.send('d 1776')                    # New Game: 6006
+        if what[0] == 'quiet' and self.closing:
+            self.closing += 1
+            p.send('k' if self.closing > 8 else 'm 10 0 0')
+        elif what[0] == 'quiet' and self.scene == 'playVideo':      # a film has no pictures of the game's: Escape after a while
+            p.write(p.names['keys'] + 1, b'\1')
+        elif what[0] == 'quiet':                    # the title waits, or some box
+            if self.script:
+                for one in self.script.pop(0):
+                    p.send(one)
+            elif self.level < 0 or self.way(1) == 'p' and p.get('levelRunning') == 0:
+                p.put('appActive', 1)
+                p.send('d 1779' if self.way(1) == 'p' else 'd 1776')      # Demo: 6009; New Game: 6006
             else:                                   # between levels it waits until its window is the one in front
                 p.put('appActive', 1)
                 p.send('d 1')                       # and a dialog of the menu for OK
@@ -222,10 +271,30 @@ class Player:
         elif what[0] == 'stop':
             at = int(what[1], 16)
             name = p.at_name.get(at)
+            p.stopped.add(name)
             if self.digits:
                 self.digits.stop(p, at, int(what[2], 16))
             if name in LEFTOVERS:
                 p.write(int(what[2], 16) - 512, bytes(512))
+            if name in STORIES and self.way() == 's':
+                p.write(p.names['currentLevel'] + STORIES[name], b'morbos.txt\0')
+            if name in SCENES:
+                self.scene, self.scene_n = name, 0
+                self.scenes[name] = self.scenes.get(name, 0) + 1
+                if name == 'playVideo' and not self.films:
+                    p.send('j %x 4' % p.value(int(what[2], 16)))
+            elif name == 'processDemo':
+                self.scene = None
+                self.mixed = self.sound and not self.mixed
+                if self.mixed:
+                    self.mix(at)
+            elif name in NAMES_FOR:
+                p.write(p.clock + 256, (NAMES_FOR[name] or self.levels[self.level + 1].split(':')[1] + '.dmo').encode() + b'\0')
+                p.set_value(int(what[2], 16) + 4, p.clock + 256)
+            elif name == 'playSFXPan':
+                esp = int(what[2], 16)
+                name_at, channel, at_place = struct.unpack('<3I', p.read(esp + 4, 12))
+                self.sounds.append((p.read(name_at, 20).split(b'\0')[0], channel, p.read(at_place, 12), p.get('soundVolume')))
             if name == 'playLevel':
                 self.next_level(int(what[2], 16))
             elif name == 'error':
@@ -239,30 +308,62 @@ class Player:
                 return True
         return False
 
+    def mix(self, back):
+        """fillBuffer(waveBuffers[0]), and then again to where the program stands"""
+        p = self.p
+        if p.get('waveOutOpened') and p.get('waveBuffers'):
+            code = p.clock + 512
+            p.write(code, b'\x60\x68' + struct.pack('<I', p.get('waveBuffers')) + b'\xb8' + struct.pack('<I', p.names['fillBuffer']) +
+                    b'\xff\xd0\x83\xc4\x04\x61\x68' + struct.pack('<I', back) + b'\xc3')
+            p.send('j %x 0' % code)
+        else:
+            self.mixed = False
+
     def next_level(self, esp):
         self.level += 1
         self.n = 0
         self.dice = Dice(777 + self.level)
-        if self.level >= len(self.levels):
-            self.p.send('k')
+        if self.level >= len(self.levels):          # the end: the settings are written then
+            self.closing = 1
+            self.p.put('quitFlag', 1)
+            self.p.send('m 10 0 0')
             return
-        name = self.levels[self.level].split(':')[1]
+        if self.level == 0 and self.wrong:          # a number that the level does not set again
+            name, _, k = self.wrong.partition('+')
+            at = self.p.names[name] + int(k or '0', 16)
+            self.p.set_value(at, self.p.value(at) + 1)
+        way, name = self.levels[self.level].split(':')
+        self.p.set_value(self.p.clock, 1000000 * (self.level + 1))
+        if way == 'p':
+            return
         if name != '-':
             self.p.write(self.p.value(esp + 4), name.encode() + b'.lvl\0')
-        self.p.set_value(self.p.clock, 1000000 * (self.level + 1))
-        for n in ('attractMode', 'demoPlaying', 'levelNumber', 'resumeFlag'):
+            self.p.put('levelNumber', 0)
+        if way == 'v':                              # going back loads the level of this number
+            names = [self.p.read(self.p.names['levelNames'] + NAME * k, NAME).split(b'\0')[0].lower() for k in range(self.p.get('levelCount'))]
+            self.p.put('levelNumber', names.index(name.encode() + b'.lvl'))
+        for n in ('attractMode', 'demoPlaying', 'resumeFlag'):
             self.p.put(n, 0)
+        self.p.put('cinemaFlag', int(way == 's'))
+        self.p.put('demoRecording', int(way == 'r'))
+        if way == 'r':                              # nothing in the game sets it for a new one
+            self.p.write(self.p.names['demoLevel'], name.encode() + b'.lvl\0')
 
     def picture(self):
         """After the comparison"""
         p = self.p
         self.pictures += 1
         p.set_value(p.clock, p.value(p.clock) + 25 + self.pictures * 7919 % 60)
-        if self.level < 0 or p.get('levelRunning') != 1:
+        if self.closing or self.level < 0 or p.get('levelRunning') != 1:
+            return
+        way = self.way()
+        if self.scene:                              # Enter ends it after a while; every third is seen to its end
+            self.scene_n += 1
+            if self.scene_n == 200 and self.level % 3:
+                p.write(p.names['keys'] + 28, b'\1')
             return
         self.n += 1
-        way = self.levels[self.level].split(':')[0]
-        if way != 'd':
+        if way not in 'dp':
             self.play(way)
         elif self.n >= self.limit:
             p.write(p.names['keys'] + 1, b'\1')
@@ -276,11 +377,12 @@ class Player:
         if n >= self.limit:
             p.write(p.names['keys'], bytes(keys))
             p.put('developerFlag', 0)
-            if way == 'b' and n < self.limit + 300:
+            if way in 'bs' and n < self.limit + 300:
                 p.put('levelFinished', 1)
             elif way != 'x' or n >= self.limit + 1500:
                 p.put('attractMode', 1)
-                p.write(p.names['keys'] + 0x3b, b'\1')   # the key F1: on to the next level
+                # the key F1: on to the next level; Escape: back to the title, where the demo is
+                p.write(p.names['keys'] + (1 if self.way(1) == 'p' else 0x3b), b'\1')
             return
         if way != 'x':
             p.put('shield', 65535)
@@ -311,6 +413,15 @@ class Player:
         p.write(p.names['keys'], bytes(keys))
         if way == 'm' and n % 40 == 30:
             p.send('m 111 %x 0' % MENU[n // 40 % len(MENU)])
+        if way == 'o' and n % 60 == 30:
+            p.send('m 111 8008 0')                  # the options
+            self.script = options(n // 60 % 6)
+        if way == 'v' and n % 200 == 60:            # F2 keeps the game, F3 goes back to it
+            p.write(p.names['saveFileName'], b'data\\saved%d.hel\0' % self.level)
+            p.write(p.names['resumeFileName'], b'data\\saved%d.hel\0' % self.level)
+            p.write(p.names['keys'] + 60, b'\x63')
+        if way == 'v' and n % 200 == 160:
+            p.write(p.names['keys'] + 61, b'\x63')
         if way == 'c' and n % 9 < 7:
             code = n // 9 % 31                      # the codes for cheating, without those that end the level
             if code != 2 and not 9 <= code <= 16:
@@ -488,11 +599,29 @@ def debugger(folder):
         shutil.copy(os.path.join(folder, 'hellrun.exe'), os.path.join(folder, k))
 
 
+def files(a, b):
+    """Tells which files of the two folders are not the same, but for the programs"""
+    found = [{os.path.relpath(os.path.join(at, n), f) for at, _, names in os.walk(f) for n in names} for f in (a, b)]
+    for n in sorted(found[0] | found[1]):
+        if n.lower().endswith('.exe'):
+            continue
+        if n not in found[0] or n not in found[1]:
+            print('file only in one:', n)
+            continue
+        with open(os.path.join(a, n), 'rb') as f, open(os.path.join(b, n), 'rb') as g:
+            x, y = f.read(), g.read()
+        if x != y:
+            at = [k for k in range(0, min(len(x), len(y)) - 3, 4) if x[k:k + 4] != y[k:k + 4]]
+            print('file differs: %s, %d and %d bytes, %d numbers' % (n, len(x), len(y), len(at)),
+                  *('+%x: %s, %s' % (k, x[k:k + 4][::-1].hex(), y[k:k + 4][::-1].hex()) for k in at[:6]))
+
+
 def prepare(folder, exe):
     """A copy of the game with exe"""
     source = os.path.dirname(photex.exe_path())
     if not os.path.isfile(os.path.join(folder, 'SMACKW32.DLL')):
         sys.exit('%s needs SMACKW32.DLL and System/GAME.POD, System/STARTUP.POD of the game' % folder)
+    os.makedirs(os.path.join(folder, 'demo'), exist_ok=True)      # where a recorded demo goes
     shutil.copy(exe, os.path.join(folder, 'HELLBEND.EXE'))
     with open(os.path.join(source, 'system', 'HELLBEND.INI'), newline='') as f:
         lines = f.read().splitlines()
@@ -513,10 +642,22 @@ def main():
         k = args.index('--wrong')
         wrong = args[k + 1]
         del args[k:k + 2]
-    digits = '--digits' in args
-    args = [a for a in args if a not in ('--again', '--digits')]
+    given = {}
+    for option in ('--set', '--called'):
+        while option in args:
+            k = args.index(option)
+            given.setdefault(option, []).append(args[k + 1])
+            del args[k:k + 2]
+    SETTINGS.update(v.split('=', 1) for v in given.get('--set', []))
+    digits, Player.films, Player.sound = ('--' + n in args for n in ('digits', 'films', 'sound'))
+    args = [a for a in args if a not in ('--again', '--digits', '--films', '--sound')]
+    if Player.sound:
+        SETTINGS.update(soundFlag='1', musicFlag='1')
     ours, folder = args[0], os.path.abspath(args[1])
-    levels = args[2:] or ['f:' + n for n in LEVELS]
+    levels = [n[:-4] if n.endswith('.lvl') else n for n in map(str.lower, args[2:])] or ['f:' + n for n in LEVELS]
+    for n in levels:
+        if not re.fullmatch(r'[fxbmcldsrvop]:[\w-]+', n) or n[0] != 'p' and n[2:] not in LEVELS + ['-']:
+            sys.exit('no such way or level: ' + n)
     photex.game = 'hellbender'
     symbols = {n: a for a, n in photex.table('symbols.txt').items()}
     theirs, places = (dict(symbols), set(symbols.values())) if again else map_names(ours + '.map')
@@ -549,14 +690,17 @@ def main():
         programs.append(Program(title, where, exe, names, wine))
     a, b = programs
     players = [Player(p, levels, limit) for p in programs]
+    players[1].wrong = wrong
+    stops = PICTURE + ['playLevel', 'processDemo', 'error', NO_TITLE, *LEFTOVERS, *SCENES, *STORIES, *NAMES_FOR] + list(DIGITS if digits else ())
+    if Player.sound:
+        stops.append('playSFXPan')
+        functions.remove('feedWaveOut')
     for p in programs:
-        p.begin(functions, PICTURE + ['playLevel', 'error', NO_TITLE, *LEFTOVERS] + list(DIGITS if digits else ()))
+        p.begin(functions, stops)
+        if Player.sound:
+            p.write(p.names['feedWaveOut'], b'\xc3')
     if digits:
         Player.digits = Digits()
-    if wrong:                                       # a number that the level does not set again
-        name, _, k = wrong.partition('+')
-        at = b.names[name] + int(k or '0', 16)
-        b.set_value(at, b.value(at) + 1)
     comparison = Comparison(a, b, variables, sizes)
     try:
         while True:
@@ -583,9 +727,21 @@ def main():
         print(p.title, p.result, 'levels %d, pictures %d, functions %d' % (w.level, w.pictures, len(p.seen)), 'errors', p.errors[:10])
     if digits:
         print('last digits set right %d times, more than those %d times, of %d calls' % (Player.digits.count, Player.digits.other, Player.digits.calls))
+    print('scenes', *(w.scenes for w in players))
+    if Player.sound:
+        u, v = (w.sounds for w in players)
+        print('sounds asked for: %d and %d, %s, %d names, %d with a place' % (len(u), len(v), 'the same' if u == v else 'NOT THE SAME', len({x[0] for x in u}),
+                                                                             sum(x[2] != b'\xff' * 12 for x in u)))
+    for path in given.get('--called', []):          # the functions called in any run so far
+        old = set(open(path).read().split()) if os.path.exists(path) else set()
+        with open(path, 'w') as f:
+            f.write('\n'.join(sorted(old | a.seen | {n for n in stops if n in a.stopped})) + '\n')
+    files(os.path.join(folder, '1'), os.path.join(folder, '2'))
     print('only called in one:', sorted(a.seen ^ b.seen))
     for n, (where, count, what, _) in comparison.found.items():
         print('differs', n, 'from', where, 'in', count, what)
+    if min(w.level for w in players) < len(levels) - 1 or any(p.errors for p in programs):
+        sys.exit('NOT PLAYED TO THE END: %d of %d levels' % (min(w.level for w in players), len(levels)))
 
 
 if __name__ == '__main__':
