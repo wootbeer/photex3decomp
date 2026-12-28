@@ -204,7 +204,7 @@ extern SCORE highScores[5];
 
 /* globals */
 extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKeys[], energy, superWeaponPieces, gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, yStickMin, joystickThrottle, totalGreen,
-    joystickX, joystickY, *shipModel, xcenter, frameTime, groundKills, ycenter, scaleX, scaleY, airKills, netGame,
+    joystickX, joystickY, netGame, *shipModel, xcenter, frameTime, groundKills, ycenter, scaleX, scaleY, airKills,
     fireButton, throttleUpButton, weaponButton, throttleDownButton, totalGround, m00, m01, m02, m10, m11, m12, m20,
     m21, m22, textureU, centerX, centerY, xStickMax, viewA, viewB, viewC, textureV, viewWidth, throttleMax, xStickMin, cameraBank,
     cameraHeading, throttleMin, cameraPitch, eyeX, eyeY, eyeZ, totalAir, viewLeft, viewRight, viewTop,
