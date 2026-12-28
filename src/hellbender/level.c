@@ -158,18 +158,18 @@ void loadLevelFiles(void)
     initSFX();
     setLightVector(currentLevel.lightVector.x, currentLevel.lightVector.y, currentLevel.lightVector.z);
     setAmbientLight(currentLevel.ambientLight);
-    inTunnel = currentLevel.kind;
+    levelKind = currentLevel.kind;
     startLoadingBar();
     loadPalette(currentLevel.files[2]);
     showLoadingBar();
     loadQuickColorMap(currentLevel.files[2]);
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         showLoadingBar();
         readTunnel(currentLevel.files[0], currentLevel.files[3], 0);
         showLoadingBar();
         moveShipToTunnelStart();
     }
-    if (inTunnel == 4) {
+    if (levelKind == 4) {
         showLoadingBar();
         loadSky(currentLevel.files[4], currentLevel.files[5], currentLevel.skyHeight);
         showLoadingBar();
@@ -199,7 +199,7 @@ void loadLevelFiles(void)
     loadPowerUp(currentLevel.files[12]);
     showLoadingBar();
     readTextureAnim(currentLevel.files[13]);
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         showLoadingBar();
         loadNav(currentLevel.files[7]);
         showLoadingBar();

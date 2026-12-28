@@ -8,7 +8,7 @@ int
     mouseY = 0, mouseButtons = 0, musicFlag = 1, soundFlag = 1, muteFlag = 0, stereoFlag = 0, redbookFlag = 1,
     advancedSoundOptions = 0, musicVolume = 0x10000, soundVolume = 0x10000, unreadEnd = 0, levelFinished = 0,
     allGoalsDone = 0, skyTextureFlag = 1, cockpitMode = 2, chosenCockpitMode = 2, briefing = 0, showModFlag = 0,
-    inTunnel = 0, viewShift = 4, perspectiveFlag = 0, lookPitch = 0, lookBank = 0, lookHeading = 0,
+    levelKind = 0, viewShift = 4, perspectiveFlag = 0, lookPitch = 0, lookBank = 0, lookHeading = 0,
     tunnelLength = 128, clearColor = 0, gamePIXX = 320, gamePIXY = 200, localBusVideo = 1, aspectRatio = 0,
     textureResolution = 0, deadTime = 0, invisibleTime = 0, invincibleTime = 0, lightsOn = 0, difficulty = 1,
     ceilingFlag = 0, attractMode = 0, quitFlag = 0, notebookStickFlag = 0, windowsFlag = 0, screenWidth = 320,

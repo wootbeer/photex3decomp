@@ -1,7 +1,7 @@
 #include "game.h"
 #include "double.h"
 /* declared by address */
-extern int inTunnel, lightZ, lightY, lightX, shieldTime;
+extern int levelKind, lightZ, lightY, lightX, shieldTime;
 void loadEnemy();
 void loadMod();
 void loadNav();
@@ -95,14 +95,14 @@ void loadLevelFiles(void)
     lightX = currentLevel.lightVector.x;
     lightY = currentLevel.lightVector.y;
     lightZ = currentLevel.lightVector.z;
-    inTunnel = currentLevel.kind;
+    levelKind = currentLevel.kind;
     loadPalette(currentLevel.files[2]);
     loadQuickColorMap(currentLevel.files[2]);
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         readTunnel(currentLevel.files[0], currentLevel.files[3], 0);
         moveShipToTunnelStart();
     }
-    if (inTunnel == 4) {
+    if (levelKind == 4) {
         loadSky(currentLevel.files[4], currentLevel.files[5]);
         loadGround(currentLevel.files[0], currentLevel.files[1], currentLevel.files[3]);
         setPalette();
@@ -115,7 +115,7 @@ void loadLevelFiles(void)
     loadPowerUp(currentLevel.files[12]);
     setAmbientLight(currentLevel.ambientLight);
     readTextureAnim(currentLevel.files[13]);
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         loadNav(currentLevel.files[7]);
         loadTunnelList(currentLevel.files[14]);
     }

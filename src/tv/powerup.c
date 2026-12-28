@@ -4,7 +4,7 @@ int powerUpCount;
 #pragma function(labs)
 
 /* declared by address */
-extern int briefing, inTunnel, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
+extern int briefing, levelKind, invisibleTime, invincibleTime, netGame, shield, cameraHeading, cameraPitch, currentWeapon;
 void popMatrix();
 int setPlace();
 void drawModel();
@@ -71,7 +71,7 @@ void loadPowerUp(char *name)
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
         b = computeModelSize(powerUpModels[powerUps[i].kind]);
         powerUps[i].size = b.size;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
     }
     fclose(f);
@@ -260,7 +260,7 @@ void createPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].kind = kind;
         b = computeModelSize(powerUpModels[kind]);
         powerUps[powerUpCount].size = b.size;
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             y = b.size * 2 + groundHeight(at->z, at->x);
             if (y > at->y)
                 powerUps[powerUpCount].at.y = y;

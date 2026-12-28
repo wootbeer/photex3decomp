@@ -2425,7 +2425,7 @@
 5125d4 cockpitMode
 5125dc briefing
 5125e0 showModFlag
-5125e4 inTunnel
+5125e4 levelKind
 5125e8 viewShift
 5125f0 lookPitch
 5125f8 lookHeading
@@ -2534,8 +2534,8 @@
 666c80 demoLevel
 667490 playerModels
 667940 typedMessage
-667978 macros
-667b40 planetNames
+6679a0 macros
+667b40 netLevelNames
 667de0 chosenShipTime
 667df0 flyBys
 667f50 netLevelNumber

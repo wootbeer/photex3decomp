@@ -4,7 +4,7 @@ int cheatPossible[28];
 /* declared by address */
 extern VEC velocity;
 extern int throttle, deadTime, speedRight, speedUp, speedForward, turnPitch, turnBank, turnHeading, rollRightHeld,
-    leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld, shipPitch, shipBank, shipHeading, inTunnel, playerCount, shield,
+    leftHeld, rollLeftHeld, rightHeld, upHeld, downHeld, shipPitch, shipBank, shipHeading, levelKind, playerCount, shield,
     invincibleCheat, hoverCheat, showSoundFlag, burnCheat, showFrameRate, levelFinished, levelNumber, shipFlies, developerFlag,
     crossHairFlag, typingMessage, joystickX, joystickY, joystickDead, briefing, zoom, cockpitMode, netGame, chaseView,
     viewHeading, viewPitch, longRangeRadar, songAt, songRow;
@@ -96,7 +96,7 @@ void moveFreely(void)
         shipPitch = 0x3fff;
     shipHeading &= 0xffff;
     shipBank &= 0xffff;
-    if (inTunnel == 1)
+    if (levelKind == 1)
         keepShipInTunnel();
     else {
         y = groundHeight(ship.z, ship.x) + 0x1000;

@@ -285,7 +285,7 @@ void loadEnemy(char *name)
         enemies[i].pathPoint = 0;
         enemies[i].cloaked = 0;
         enemies[i].cloakTime = 0;
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (enemies[i].at.y < 0) {
                 y = cavernHeight(enemies[i].at.z, enemies[i].at.x);
                 if (enemies[i].at.y < y)
@@ -437,7 +437,7 @@ void respawnEnemy(void)
 
     from = 0;
 
-    if (inTunnel == 1 || ceilingFlag)
+    if (levelKind == 1 || ceilingFlag)
         return;
     switch (difficulty) {
     case 0:
@@ -867,7 +867,7 @@ void enemyExplosion(ENEMY *e, ENEMYTYPE *t)
     body.at.x = e->at.x + t->middle.x;
     body.at.y = e->at.y + t->middle.y;
     body.at.z = e->at.z + t->middle.z;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         newExplosion(&body, t->hitRadius, 1, 1);
         airKills++;
     } else if (t->logic == 33) {

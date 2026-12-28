@@ -2893,7 +2893,7 @@ void bounceFlyingPart(PART *part)
     int y;
     VEC at, v;
 
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         if (ceilingHeight(part->at.z, part->at.x, part->at.y) < eyeY && ceilingHeight(part->at.z, part->at.x,
             part->at.y) > part->at.y) {
             part->time = 0;

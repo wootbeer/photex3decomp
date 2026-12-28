@@ -28,7 +28,7 @@ extern ENEMY *enemies;
 extern struct { int unknown[2], size, unknown0c[142]; } *enemyTypes;
 extern struct { int have, guns; } weapons[24];
 extern struct { int unknown[2], x, y, unknown10[141]; } tunnelSections[];
-extern int currentWeapon, inTunnel, tunnelLength, developerFlag, levelFinished, penColor, goalBearing;
+extern int currentWeapon, levelKind, tunnelLength, developerFlag, levelFinished, penColor, goalBearing;
 extern char keys[128];
 extern char *weaponNames[];
 void bigExplosion();
@@ -247,7 +247,7 @@ void processNav(void)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
     else
         sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].have);
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         goalDistance = tunnelLength * 16 - ship.z / 65536;
         strcpy(goalText, "Exit Tunnel");
         goalBearing = -shipHeading + 0x8000;

@@ -136,6 +136,8 @@ void traceLine(VEC *from, VEC *to, int layers, HIT *hit)
         lineHitsEnemies(from, to, hit);
 }
 
+static int floors[4];
+
 void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
 {
     int i;
@@ -453,7 +455,7 @@ int lineHitsPlane(VEC *from, VEC *to, VEC *middle, VEC *normal, VEC *at)
     return part;
 }
 
-static int floors[4], ceilings[4];
+static int ceilings[4];
 
 /* Where the cavern ends, on two or three corners of a square floor and ceiling meet: a wall */
 void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
@@ -474,7 +476,9 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
         if (floors[i] == ceilings[i])
             n++;
     switch (n) {
-    case 2:
+    case 2: {
+        int i;
+
         low.y = floors[0];
         high.y = ceilings[0];
         for (i = 1; i < 4; i++) {
@@ -511,7 +515,10 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
             hit->hit = 1;
         }
         break;
-    case 3:
+    }
+    case 3: {
+        int i;
+
         low.y = floors[0];
         high.y = ceilings[0];
         for (i = 1; i < 4; i++) {
@@ -532,6 +539,7 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
             hit->unused = 0;
         }
         break;
+    }
     }
 }
 
@@ -566,7 +574,7 @@ int unusedPlace1 = 0, unusedPlace2 = 0;
 
 /* The sides of a box for x, y and z, first the high one, and which way they look */
 static int sides[3][2] = {{2, 3}, {4, 5}, {1, 0}};
-static VEC sideNormals[6] = {
+static int sideNormals[6][3] = {
     {0, 0, -65535}, {0, 0, 65535}, {65535, 0, 0}, {-65535, 0, 0}, {0, 65535, 0}, {0, -65535, 0}
 };
 
@@ -637,28 +645,28 @@ int lineHitsBox(VEC *from, VEC *to, VEC *low, VEC *high, HIT *hit)
     if (n == 0)
         p.x = plane.x;
     else {
-        p.x = from->x + (int)(way.x * (part[n] / 65536.0));
+        p.x = from->x + (int)(part[n] * (way.x / 65536.0));
         if (p.x - low->x << 6 < 0 || p.x - high->x << 6 > 0)
             return 0;
     }
     if (n == 1)
         p.y = plane.y;
     else {
-        p.y = from->y + (int)(way.y * (part[n] / 65536.0));
+        p.y = from->y + (int)(part[n] * (way.y / 65536.0));
         if (p.y < low->y || p.y > high->y)
             return 0;
     }
     if (n == 2)
         p.z = plane.z;
     else {
-        p.z = from->z + (int)(way.z * (part[n] / 65536.0));
+        p.z = from->z + (int)(part[n] * (way.z / 65536.0));
         if (p.z - low->z << 6 < 0 || p.z - high->z << 6 > 0)
             return 0;
     }
     hit->side = sides[n][side[n]];
-    hit->normal.x = sideNormals[hit->side].x;
-    hit->normal.y = sideNormals[hit->side].y;
-    hit->normal.z = sideNormals[hit->side].z;
+    hit->normal.x = sideNormals[hit->side][0];
+    hit->normal.y = sideNormals[hit->side][1];
+    hit->normal.z = sideNormals[hit->side][2];
     hit->distance = part[n];
     hit->at = p;
     hit->hit = 1;
@@ -770,12 +778,16 @@ int wallBetween(VEC *to, VEC *from, int step)
 
 int isInWall(int x, int y, int z)
 {
+    int height;
+
     x = WRAP(x);
     y = WRAP(y);
     z = WRAP(z);
-    if (y >= ceilingHeight(z, x, y))
+    height = ceilingHeight(z, x, y);
+    if (y >= height)
         return 1;
-    if (y <= heightBelow(z, x, y))
+    height = heightBelow(z, x, y);
+    if (y <= height)
         return 1;
     return 0;
 }

@@ -464,7 +464,7 @@ class Player:
         count = p.get('enemyCount')
         if way == 'l' and n % 100 == 50:
             self.change_enemies(n // 100)
-        if p.get('inTunnel') == 1:
+        if p.get('levelKind') == 1:
             self.tunnel_time += 1
             if self.tunnel_time == 200:             # to its end
                 p.put('ship', (p.get('tunnelLength') - 4) << 20, 0, 0, 0, at=8)

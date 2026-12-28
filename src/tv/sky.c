@@ -3,7 +3,7 @@
 /* declared by address */
 extern unsigned char lightTable[4096];
 extern unsigned char *rows[];
-extern int objectCount, inTunnel, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
+extern int objectCount, levelKind, ceilingFlag, hasSky, viewBottom, viewTop, viewRight, viewLeft, faceColor, penColor, cameraHeading;
 void popMatrix();
 int setTex();
 void drawLine();
@@ -507,7 +507,7 @@ void drawSkyTexture(void)
 
 void drawSky(void)
 {
-    if (inTunnel != 1 && !ceilingFlag) {
+    if (levelKind != 1 && !ceilingFlag) {
         if (hasSky) {
             if (skyHeight - cloudThickness > eyeY) {
                 if (skyTextureFlag)

@@ -33,9 +33,13 @@ same at one or more of 32 starts of the symbols' numbers (docs/FURY3.md says why
 
 `python decomp/tools/linkwin.py` links Fury3 with Visual C++ 2.2's linker and compares the whole program with FURY3.EXE;
 `linkwin.py furyedit` and `linkwin.py hellbender` do the same with the other two (docs/FURYEDIT.md, docs/HELLBENDER.md).
+All of these and `link.py` stop if one name of ours stands for two variables of the program: two files that define it with different lengths or
+where the program has different addresses, one name at two addresses in `symbols.txt`, a variable without room at its address. The linkers say nothing to that,
+and the program then goes wrong only when it runs.
 `classtables.py` compares the message maps and tables of virtual functions of Hellbender's classes.
 `startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
 `betweennumbers.py` finds fillers between the functions of a file too, `decomp/GAME/between.txt`, and runs the other tools with them (`--with`);
+`twins.py` lists the functions of never.txt whose twin is right in another game; `hlp.py` prints the games' help files, for names;
 `constants.py` tests the borders of the files by their floating point numbers;
 `names.py` says how likely each of Fury3's function names is the original's, and tests others.
 `varnames.py` does that for Hellbender's variables. `frames.py [hellbender|fury3|furyedit]` compares the frames of the functions, with the list in

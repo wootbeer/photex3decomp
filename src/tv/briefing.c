@@ -45,7 +45,7 @@ void drawLoginShip(void);
 /* what subModel draws; the model's address counts from here */
 typedef struct { int command, model, pitch, bank, heading; VEC at; } NODE;
 typedef struct { void *data; int changed; char name[16]; } TEXTURE;
-extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, inTunnel, ceilingFlag,
+extern int tunnelCount, viewPitch, viewHeading, chaseView, crossHairFlag, throttle, briefing, levelKind, ceilingFlag,
     quitFlag, finishing, gameTime, skyHeight, shipPitch, shipBank, airKills, greenKills, groundKills, hasSky, fireButton,
     shieldTime, shield, cameraBank, cameraHeading, cameraPitch, tunnelsFound[];
 #include "level.h"
@@ -158,7 +158,7 @@ int briefEnemy(ENEMY *e)
         briefing = 0;
         animateTextures();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
@@ -244,7 +244,7 @@ void finishMission(void)
     VEC at;
     int kept, sounded = 0, started = 0, now;
 
-    if (!cinemaFlag || inTunnel == 1)
+    if (!cinemaFlag || levelKind == 1)
         return;
     before = getTime();
     viewPitch = 0;
@@ -286,7 +286,7 @@ void finishMission(void)
         animateTextures();
         createJumpPointModel();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
@@ -339,7 +339,7 @@ void finishMission(void)
         processPowerUp();
         animateTextures();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
@@ -382,7 +382,7 @@ void sinkToPlayer(void)
 {
     int keptB, before, now, keptA;
 
-    if (!cinemaFlag || inTunnel == 1)
+    if (!cinemaFlag || levelKind == 1)
         return;
     before = getTime();
     eyeX = ship.x;
@@ -415,7 +415,7 @@ void sinkToPlayer(void)
         briefing = 0;
         animateTextures();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
