@@ -160,7 +160,7 @@ typedef struct { int time; VEC at; int model; } PUFF;
 typedef struct { int time; VEC at, speed; int gravity; VEC turn, spin; int unused38, model; } PART;
 
 /* window */
-extern int fullScreen, windowsVersion, splashClosed, directScreen, manyColors, windowChanged;
+extern int windowsVersion, splashClosed, directScreen, manyColors, windowChanged;
 extern char commandFile[], programDirectory[], helpFile[], programName[];
 
 /* enemy */
@@ -176,6 +176,8 @@ extern int hatUp, hatLeft, hatRight, hatDown;
 extern int lastCameraPitch, lastCameraBank, lastCameraHeading;
 extern VEC lastEye;
 extern char *weaponNames[];
+
+extern int fullScreen;                      /* window */
 
 /* weapon */
 extern BOMB bombs[64];
@@ -204,18 +206,18 @@ extern SCORE highScores[5];
 extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKeys[], energy, superWeaponPieces, gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, yStickMin, joystickThrottle, totalGreen,
     joystickX, joystickY, *shipModel, xcenter, frameTime, groundKills, ycenter, scaleX, scaleY, airKills, netGame,
     fireButton, throttleUpButton, weaponButton, throttleDownButton, totalGround, m00, m01, m02, m10, m11, m12, m20,
-    m21, m22, textureU, centerX, centerY, xStickMax, viewA, viewB, viewC, throttleMax, xStickMin, cameraBank,
+    m21, m22, textureU, centerX, centerY, xStickMax, viewA, viewB, viewC, textureV, viewWidth, throttleMax, xStickMin, cameraBank,
     cameraHeading, throttleMin, cameraPitch, eyeX, eyeY, eyeZ, totalAir, viewLeft, viewRight, viewTop,
-    viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
+    viewBottom, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
     greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,
     viewHeading, chaseView, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar,
     musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, lookPitch, lookHeading, skyTextureFlag, cockpitMode, briefing,
     levelKind, perspectiveFlag, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
     textureResolution, deadTime, invisibleTime, invincibleTime, difficulty, ceilingFlag, attractMode, quitFlag,
     notebookStickFlag, screenWidth, screenHeight, flipVideo, briefingFlag, cinemaFlag, showDemoFlag, finishing,
-    drawingShadow, airShadowFlag, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,
+    drawingShadow, airShadowFlag, weaponKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,
     throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, gameTime, buttonThrottleDown, boomZoom,
-    invincibleCheat, hoverCheat, levelRunning, showSoundFlag, burnCheat, showFrameRate, videoStarted, autoLevel,
+    invincibleCheat, hoverCheat, fireKey, leftKey, levelRunning, showSoundFlag, burnCheat, showFrameRate, videoStarted, autoLevel,
     mouseControl, partsFlag, mouseFlip, mouseLeftButton, mouseRightButton, mouseMotion, mouseSenseX, mouseSenseY,
     flatModels, showQuickHelpFlag, bigMemory, showColorWarningFlag, physicalMemory;
 /* more of the settings in the ini file */
@@ -586,8 +588,8 @@ void leavePowerUp(ENEMY *e);
 void blowUpEnemy(ENEMY *e, ENEMYTYPE *t);
 void throwEnemyPart(VEC *at, ENEMY *e, ENEMYTYPE *t);
 VEC enemyPlayer(ENEMY *e);
-extern ENEMY *lastHitEnemy;
 extern ENEMYTYPE *lastHitType;
+extern ENEMY *lastHitEnemy;
 extern int missionLost, friendlyKills;
 int touchesParts(ENEMY *e, ENEMYTYPE *t, VEC *at, int power);
 int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power);
