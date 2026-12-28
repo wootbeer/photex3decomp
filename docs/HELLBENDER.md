@@ -133,8 +133,22 @@ right at 57 of 72 triples instead of 3, `processFireBall` at 39 instead of 2, `a
 and `logicFlying` at 5 instead of none; these are written so now. A variable that several blocks use, each for
 itself, can be declared in each of them: that brings `newExplosion` from 3 to 82 of 96 and `brighten` from 4 to 35. `blocks.py` tries all this, for
 the three games. In 25 others it makes it worse, so there they stand at the top. The other one
-with too little room is `processNav`, 4 bytes: the program keeps `oldest` on the stack while it counts the beacons, ours has a register for it.
-Which wording does that is open (12 tried).
+with too little room was `processNav`, 4 bytes: with the number of goals in a variable of its own, `unsigned count`, it has the right room. It is
+still not the same.
+
+Other things that count (nav, spans, keyframe, textmodel, font, window, options):
+- A group of cases can have braces and variables of its own: `markGoal` is right at 1 of 10 triples that way, at none before.
+- `for (i = 0, n = goal->count; i < n; i++)`, the end in a variable: `isGoalEnemy`. A row in a pointer, `row[x]`: `buildSpans`.
+- One variable for the same thing three times in place of three: `createWindowsPalette` with one `color`. The opposite in `initGraphics`: its last
+  loop needed casts to `unsigned`, and has a counter of its own without them now.
+- Variables that are set to a constant at the start are set in the order in which the source has them, whatever the numbers: so
+  `viewKeyframedModel` shows the order of its declarations.
+- Where a function has another one in place, the symbols *between the two definitions* count as well, not only those before both. `breakText` has
+  `textWidth` and `drawLetter` in place. With fillers by chance before the function, behind it and before those that it has in place, these are
+  right as they are written: `breakText` (21 of 96), `damagePlayers` (5), `drawTextModel` (2 of 64), and of the C++ ones `CUIPicture::load` (7 of 96)
+  and `readNumbers` with a `RECT` (1 of 96). `never.txt` and `nevercpp.txt` have them no more.
+- `CUIDialog::OnTake` and `OnLeave` never existed: at their places the program has the compiler's own jumps to the virtual `OnOK` and `OnCancel`,
+  and MFC's table of `CDialog` (4f1c28) uses the same two. The tables of the dialogs name `OnOK` and `OnCancel` now.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.

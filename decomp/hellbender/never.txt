@@ -1,9 +1,11 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 88 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 78 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
+# isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel and initGraphics are right with other wordings;
+# breakText, damagePlayers and drawTextModel as they are, with fillers also between a function and those that it has in place.
 # lightFrom is right at 22 of 96 when a function with two variables that nothing calls stands *behind* it: nothing in it is wrong. The
 # same was tried for the others here in the C files but textmodel, font, net, mod, nav, spans, keyframe and window: 0 of 48 for each.
-# 30 of them differ in registers or the order of two sides only.
+# 24 of them differ in registers or the order of two sides only.
 # In 1 (hitCavernEdge) all instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the
 # order in the source and that of the two declarations do not change it.
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
@@ -11,7 +13,7 @@
 # What each does was compared as expressions (expressions.txt), followed path by path and tried out (paths.txt): no difference in
 # meaning is known. The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
 # Another measure is how many instructions are left over if registers, places on the stack, addresses and the order are all left out.
-# At some of 120 triples it is 0 for most, so only registers and order remain. It never is for lineHitsBox isGoalEnemy cavernSquareKind
+# At some of 120 triples it is 0 for most, so only registers and order remain. It never is for lineHitsBox cavernSquareKind
 # wallBetween logicFactory hitGroundQuake drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
 # Machine-made rewordings of all of them (sums in another order or in two steps, tests nested, a statement in another place; 20 to 180
 # for each) gave no other one that is right.
@@ -69,7 +71,7 @@
 46d760 measureTextModel               textmodel.c   91   33    -3 of 2506  order of loads, or other values kept in registers
 46e4f0 hitParts                       textmodel.c   94   17   +29 of 1253  order of loads, or other values kept in registers
 470bd0 loadNav                        nav.c       140    4    -6 of 2070  a few loads or operands in another order
-471df0 processNav                     nav.c       187   24   +16 of 3139  order of loads, or other values kept in registers
+471df0 processNav                     nav.c        67    4    +4 of 3139  order of loads, or other values kept in registers
 472e00 drawNaviComp                   nav.c        29    9    +2 of 2522  order of loads, or other values kept in registers
 473ee0 computeModelSize               model.c      31   11    +0 of 1151  order of loads, or other values kept in registers
 4754b0 drawGroundMap                  navtarg.c    36    0    -1 of 1270  only registers or the order of the two sides
@@ -83,7 +85,6 @@
 47d3b0 hitAround                      weapon.c     16    0    +0 of 217   only registers or the order of the two sides
 4813e0 playLevel                      game.c       92   23    +5 of 4922  order of loads, or other values kept in registers
 483210 playMission                    game.c       50    2    +0 of 685   a few loads or operands in another order
-484600 initGraphics                   font.c       18    0    -1 of 573   only registers or the order of the two sides
 484f00 drawLine                       font.c       55    0    +0 of 378   only registers or the order of the two sides
 485110 loadMixTable                   font.c        6    0    +0 of 859   only registers or the order of the two sides
 485910 setWindowSize                  font.c        4    0    +0 of 237   only registers or the order of the two sides

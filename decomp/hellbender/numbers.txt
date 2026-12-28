@@ -23,7 +23,7 @@ dplay.cpp      31   35 of  35,  32 at 0; the same at 31 65 253
 dplaydll.cpp     31    5 of   5,   1 at 0; the same at 31-32 65-66 82-83 99-100 116-117 151 168 202-203 237 254-255
 dplayobj.cpp     97   32 of  34,  30 at 0; the same at 97
 enemy        84+5   60 of  94,  51 at 0; 57 at 91 158
-font        68+21   26 of  49,  22 at 0; 25 without a second number
+font         54+2   26 of  49,  21 at 0; 25 at 61 107 227
 game       104+16   29 of  37,  25 at 0; 28 at 69 104
 ground         14   45 of  79,  39 at 0; the same at 14
 headlight       0    1 of   2,   1 at 0; the same at all

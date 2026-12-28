@@ -31,6 +31,7 @@
 137b5 46f290 getKeyScan
 137c1 46f260 keyPressed
 137d2 46f360 waitIdle
+138a0 484600 initGraphics
 13a80 484840 freeFont
 13aa0 484b80 drawText
 13c10 484c90 drawBigLetter
@@ -46,6 +47,7 @@
 14ff0 4862a0 saveFogTable
 15280 486700 saveLightTable
 152d0 486750 setScreenSize
+153f0 486890 loadQuickColorMap
 15650 486ce0 setMenuMode
 156a0 486d60 resizeWindow
 15770 456470 init3d
