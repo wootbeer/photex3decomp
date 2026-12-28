@@ -1346,12 +1346,9 @@ int haveSameSide(CORNER *a, CORNER *b)
     int i, j, n = 0;
 
     for (i = 0; i < 3; i++)
-        for (j = 0; j < 3; j++) {
-            CORNER *p = &a[i], *q = &b[j];
-
-            if (p->vertex == q->vertex)
+        for (j = 0; j < 3; j++)
+            if (a[i].vertex == b[j].vertex)
                 n++;
-        }
     return n == 2;
 }
 

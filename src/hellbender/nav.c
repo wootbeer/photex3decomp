@@ -524,8 +524,8 @@ void processNav(void)
     }
     switch (p->kind) {
     case 0:
-        target = -1;
         goal = &goals[currentGoal].goal;
+        target = -1;
         for (i = 0; i < goal->count; i++)
             if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
                 target = goal->list[i];
@@ -548,8 +548,8 @@ void processNav(void)
         at.z = p->at.z;
         break;
     case 5:
-        n = 0;
         goal = &goals[currentGoal].goal;
+        n = 0;
         for (i = 0; i < goal->guardCount; i++)
             if (enemies[goal->guards[i]].health > 0) {
                 n++;

@@ -5,7 +5,7 @@
 
 extern "C" {
 extern char helpFileName[256], webPageLocation[256], netAddress[256], netGameName[], startFilmName[];
-extern int cockpitMode, chosenCockpitMode, chaseView, cockpitLabels, cinemaFlag, keyCockpitLabel, playerCount;
+extern int chaseView, cockpitMode, chosenCockpitMode, cockpitLabels, cinemaFlag, keyCockpitLabel, playerCount;
 extern int fromTitle, saveAfterGame, lobbyKind, netGame, demoRecording;
 extern NETPLAYER players[8];
 /* By this DirectPlay knows the game */

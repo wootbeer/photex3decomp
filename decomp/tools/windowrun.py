@@ -12,6 +12,10 @@ netrun.py, but there are two programs only, each on a display of its own. "--sec
 the second when the title has come, which must be seen. --shots writes a picture of each display compared to FOLDER/shots,
 --words prints what the program asked Windows for and what the functions called returned.
 
+A program that waits is only known after a second and a half, so scripts with many looks take long: stick95 a quarter of an hour. The stages are
+printed as they come. When a program does not come to rest for LONGEST seconds, the two are not at the same place or one does not close at
+the end, that is said and the tool returns an error. SIGTERM ends it with all that it started.
+
 What Windows would do outside of the game is caught in HOOKS: the program's import leads to a place where it stops, what it wants is
 noted and compared, and it gets an answer from here. So there is a joystick (joyGetNumDevs, joyGetDevCaps, joyGetPos, joyGetPosEx), a CD with
 twelve tracks (mciSendCommand), help and a web browser that open nothing (WinHelp, ShellExecute), and with a "95" at the end of the script's name
@@ -28,7 +32,9 @@ import re
 import shutil
 import signal
 import struct
+import subprocess
 import sys
+import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +46,7 @@ from hellrun import ENEMY, KIND, Comparison, Program  # noqa: E402
 from netrun import go, screen, waits, write_png  # noqa: E402
 
 DISPLAY = 94                                         # and the one after it
+LONGEST = 300                                        # seconds from one stop to the next
 EMPTY, WINDOWS95 = '?message2029@CTRIApp@@UAEXXZ', 0xc0000004
 DIALOGS = {**netrun.DIALOGS, **{'?OnInitDialog@C%sDialog@@UAEHXZ' % n: n for n in ('Mission', 'Difficulty', 'Credits', 'Joystick', 'Key')}}
 TRACKS = 12
@@ -62,6 +69,7 @@ class Hand(netrun.Seat):
         self.said, self.hooks, self.calls, self.wanted, self.result, self.windows95, self.used = [], {}, [], False, None, windows95, 0
         self.stick, self.caught, self.cd_errors = [32768, 32768, 32768, 32768, 0, 0xffff], {}, []
         self.level_name, self.goes_on = None, False
+        self.late, self.last = False, None
         self.silent = nothing_returned()
         super().__init__(program, 0, None, steps)
 
@@ -165,10 +173,25 @@ class Hand(netrun.Seat):
 
     # calls
     def run(self):
+        """On to the next picture, the end of a call or until it waits for a message. When that takes LONGEST it is ended"""
+        watch = threading.Timer(LONGEST, self.too_late)
+        watch.start()
+        try:
+            return self.on()
+        finally:
+            watch.cancel()
+
+    def too_late(self):
+        self.late = True
+        self.p.process.kill()
+
+    def on(self):
         p = self.p
         empty = p.names[EMPTY]
         while True:
             what = p.go()
+            if self.late:
+                sys.exit('%s did not come to rest in %d seconds, stage %s, last at %s' % (p.title, LONGEST, self.stage, self.last))
             if what[0] in ('end', 'quiet'):
                 self.ended = what[0] == 'end'
                 return what[0]
@@ -180,6 +203,7 @@ class Hand(netrun.Seat):
             at, esp = int(what[1], 16), int(what[2], 16)
             name = p.at_name.get(at)
             p.stopped.add(name)
+            self.last = self.hooks[at][0] if at in self.hooks else name
             if at in self.hooks:
                 self.caught_at(at, esp)
             elif at == empty:
@@ -1172,7 +1196,7 @@ class Run:
     def __init__(self, ours, folder, given):
         self.ours, self.folder, self.given = ours, folder, given
         self.symbols, self.theirs, self.functions, self.variables, self.sizes = netrun.names_of(ours)
-        self.called, self.wronged = set(), False
+        self.called, self.wronged, self.wrong_end = set(), False, []
 
     def prepare(self):
         folder = self.folder
@@ -1208,8 +1232,11 @@ class Run:
                 p.write(p.names['copyTall'], b'\xc3')
             s.begin(exe)
         self.comparison = Comparison(self.hands[0].p, self.hands[1].p, self.variables, self.sizes)
+        stage = None
         while self.step():
-            pass
+            if self.hands[0].stage != stage:            # some scripts take a quarter of an hour
+                stage = self.hands[0].stage
+                print('   -> %s, step %d' % (stage, self.hands[0].step), flush=True)
 
     def step(self):
         a, b = self.hands
@@ -1274,6 +1301,9 @@ class Run:
 
     def tell(self):
         a, b = self.hands
+        for s in a, b:
+            if s.p.result[0] != 'end' or 'does not end' in s.p.errors or s.late:
+                self.wrong_end.append('%s: the %s program did not close, stage %s' % (self.script, s.p.title, s.stage))
         print(self.script + ':', ', '.join('%s %s %d' % (*k, v) for k, v in self.count.items()) + '; displays %d, not the same %d' % (self.screens, self.other))
         for s in self.hands:
             print('  ', s.p.title, s.p.result, s.stage, 'functions %d' % len(s.p.seen), 'errors', s.p.errors[:6])
@@ -1298,16 +1328,19 @@ def main():
     args = [a for a in args if a not in ('--shots', '--words')]
     photex.game = 'hellbender'
     run = Run(args[0], os.path.abspath(args[1]), given)
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit('ended'))
+    signal.signal(signal.SIGTERM, signal.default_int_handler)               # no script goes on after that
     displays = netrun.start_displays(run.folder, DISPLAY, 2)
     try:
         run.prepare()
         for script in args[2:]:
+            before = len(run.wrong_end)
             for _ in range(3):                          # Wine 9 sometimes dies at its start
+                del run.wrong_end[before:]
                 try:
                     run.play(script)
                 except SystemExit as e:
                     print('   STOPPED:', e)
+                    run.wrong_end.append('%s: %s' % (script, e))
                 run.tell()
                 for s in run.hands:
                     try:
@@ -1318,8 +1351,13 @@ def main():
                 if any(s.stage != 'start' for s in run.hands):
                     break
     finally:
+        for k in 1, 2:                                  # Wine's own processes of these two folders, dispdib's too
+            if os.name != 'nt':
+                subprocess.run(['wineserver', '-k'], env={**os.environ, 'WINEPREFIX': os.path.join(run.folder, 'wine%d' % k)}, stderr=subprocess.DEVNULL)
         for d in displays:
             d.terminate()
+    if run.wrong_end:
+        sys.exit('\n'.join(run.wrong_end))
 
 
 if __name__ == '__main__':

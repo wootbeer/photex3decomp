@@ -38,13 +38,14 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,985 of the 2,378 functions
-have the same code (355,445 bytes), 1,983 with all addresses. The program has 2,363 of them, so 378 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,998 of the 2,378 functions
+have the same code (355,836 bytes), 1,996 with all addresses. The program has 2,363 of them, so 365 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,759 (275,328 bytes), 1,756 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,764 (277,754 bytes), 1,762 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,094 (404,231 bytes), 2,093 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,093 (400,090 bytes), 2,092 with all addresses
+(2,107 before the last change of `textmodel.c`, for which these fillers were not searched again). That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 271 functions with an address that are not the same there either.
 
@@ -171,7 +172,8 @@ higher in the packet with the score and in the results. There is no time limit i
 The original has a mistake here, and so has ours: `sendRidicule` puts the name and the sentence into 44 letters. With a name of nine or more
 the sixth taunt with words, "Would you like training wheels?", writes over the return address, and the program ends.
 
-**Windows, mouse, menu, joystick, CD** and what nothing calls were done with `windowrun.py`, which tells how. What the game asks Windows for outside
+**Windows, mouse, menu, joystick, CD** and what nothing calls were done with `windowrun.py`, which tells how. It ends with an error if something
+differs, if a program does not close, or if one does not come to rest in five minutes; `stick95` takes a quarter of an hour. What the game asks Windows for outside
 of itself is caught and compared, and gets an answer from the test: a joystick with throttle and rudder, a CD with twelve tracks, and help and a
 web browser that open nothing. It can also say it is Windows 95 (names with "95"), where the game goes other ways than under NT, which Wine is. A
 function that nothing calls is called by the test in both programs with the same numbers, and what it returns and changes is compared.
@@ -190,12 +192,13 @@ Nothing differed that comes from the source, and **no correction was needed**: e
 variables but for those named above, handles, and places that Windows gives. `displayMode` was another for a single step: always in the program that
 runs first, whichever it is, so that is the time the switch takes. Without the file on the CD both end with the same message, and a briefing about an
 enemy of `jurasic3` that has nothing to draw divides by zero in both at the same place. As a test of the test the original beside itself was the same,
-and `shield` and `soundVolume` 1 higher were seen at once. Two things of Wine 9 had to be led past: it goes on using the freed colours of a palette
+and `shield` and `soundVolume` 1 higher were seen at once. One look of `menu`, the fifteenth, sometimes has 12 points different; the original beside
+itself has that now and then too, so it is the time and not the source. Two things of Wine 9 had to be led past: it goes on using the freed colours of a palette
 made empty, which gives random colours, and it has no ports of the VGA, so `copyTall` was left out as Windows 95.
 
 **Where our source could still be wrong unnoticed** was then looked at directly: functions that no run had called and that are not the same, neither in the
 plain build nor with fillers. There were 78. All did the same in both codes: 73 on every branch both ways, five with some branches read
-instead; 49 of them in the game too (`decomp/hellbender/unsure.txt` lists each). And 178 functions that ran are not the same either, so a branch that no run takes could hide an error: 155
+instead; 49 of them in the game too (`decomp/hellbender/unsure.txt` lists the 70 that are not the same yet). And 178 functions that ran are not the same either, so a branch that no run takes could hide an error: 155
 did the same on every branch, in the other 23 what was left open was read. No difference in behaviour was found.
 
 **Not tried:** Direct3D (Wine has none here), a real network, more than two players, a real joystick or its port, a real CD, and Windows itself. 1,481 of the
@@ -209,7 +212,7 @@ files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three 
 
 **The places of `game.h`'s variables count, relative to each other.** For a function only those that it, or one it has in place, names itself:
 of 17,520 moves of such a variable 477 made a wrong function right, of 63,267 moves of others 34. What counts is the distance of two
-of them in the table, and it repeats after 32. It was tried for all C files but textmodel, font, net, mod, nav, spans, keyframe and window, at 256 random sets
+of them in the table, and it repeats after 32. It was tried for all C files but textmodel, font, net, mod, nav, spans, keyframe and window (more of those below), at 256 random sets
 of distances. Few functions depend on it: about 20 are right much more often then, and `runHeadlight`, never right at 1,150 start numbers, at 105 of
 the 256. For each of these every variable was moved by 1 to 16 places, at 8 numbers, and the smallest move that helps was checked over all C files
 at 24 numbers. These are taken over; no file has a function that is right clearly less often for it:
@@ -225,6 +228,45 @@ Without any filler 6 functions more (1,759 for 1,753) are the same by that and n
 One move more has good reasons and is **not** taken over: `skyHeight` 6 places up, before `missiles`, helps `clipAtSky` (2, 20), `clipBoxAtSky` (12, 21),
 `drawRain` and `drawLightning` (14, 23), but without fillers `logicAttackAndLeave` falls out; that one is right at 16 to 20 of 48
 numbers wherever `skyHeight` stands. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
+
+**The same in the C++ files.** Every name that one of them uses, in the headers and the file itself, was set at random distances, 500 times, and for every
+function the distance of each two of its names was compared with being right. For most functions it does not count: they are right as often with random distances
+as with random start numbers alone. For ten it decides nearly alone, and sharply: one step more and a function that was always right never is. Besides the distance
+of two names of ours there is that to the names of MFC, which stand before `app.h` in the precompiled header. Four functions asked for a place 13 to 22,
+11 to 27, 17 to 26 and 9 to 19 further back for `useDirect3D`, `smackBuffer`, `wasWindow` and `displayMode`, and two for `gamePIXX` 6 to 18 further back.
+The two lines with `soundFlag` and `gamePIXX`, 17 names, put before the three with `levelRunning` give all of that but `smackBuffer`.
+
+| Move | Right before and after, of 256 numbers |
+| --- | --- |
+| `app.h`: `attractMode` before `levelRunning` | `OnResumeGame` 0, 256 |
+| `hellapp.cpp`: `chaseView` before `cockpitMode` | `OnUpdateCockpit1` 12, 248 |
+| `netgame.h`: `playersWanted` before `listedPlayers` | `OnTimer` of `CWaitingDialog` 1, 235 |
+| `app.h`: `soundFlag` to `unusedNet` before `attractMode` | `OnFullScreen` 99, 240; `startDirectDraw` 60, 198; `updateFilm` 71, 207; `OnKillActive` of `CPageGame` 27, 63 |
+| `app.h`: `resolution` before `wideScreen` | `setResolution` 76, 133 |
+| `options.cpp`: `xStickMin` before `joystickActive` | `rangeDialog` 15, 116 |
+
+An average number makes 988.1 of the C++ files' functions right now, 982.8 before; the largest losses are `OnPaint` of `CDisplayWnd` (29, 15) and `setDisplay` (103, 87).
+The last two moves are the weakest. Moves of names that a function does not name changed next to nothing. As above this shows distances modulo 32
+only: other moves do as well, and it is a guess that these are the original's. 33 other sets of system headers before `app.h` were tried too: the one with `afxdb.h` gives
+`smackBuffer`, `useDirect3D` and `displayMode` their places as well, but nothing in the program uses a database, and in sum none was better by more than chance.
+
+In textmodel, font, net, mod, nav, spans and keyframe the places of **their own** globals and types do not count: at 768 random sets of distances 129.9 functions
+are right on average, at 384 without them 130.0, and of 502 pairs of names none stands out more than chance allows.
+
+**The number of variables in a small function counts for the ones after it.** `haveSameSide` had two pointers in its inner loop. Without them, with
+`a[i].vertex == b[j].vertex`, `joinPartTriangles`, which has it in place, is right at 132 of 384 random numbers, `damagePart` at 205 and `bossEditor` at 35;
+with the pointers at none of these, and the first and the last at none of the 1,150 before either. `haveSameSide` itself was right at 33 of them and is at none now, whichever way its variables stand. One of the two
+holds something that is not found yet; the shorter wording was taken, as it makes 0.9 functions more right on average.
+In `processNav` `goal` is set before `target` and `n` now, which takes away 5 differences at every number.
+
+**A difference that is the same at every number means that the wording is wrong**, one that changes with the numbers that a tie falls the other way. The
+functions that are never right were compared with the program at 24 or 32 numbers for that. Something of the program's code is missing at every number in: `askOptions`,
+`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`, `drawFace3D`, `readNetPacket`,
+`OnTimer` of `CGatherDialog`, `OnContextMenu`, `load` of `CUISwitch` and `CUIShapedPicture`; `keyFrame`, `processPacket`, `mixProLogic`, `processNav`, `clipLine2D`,
+`centerModel`, `groundModel` and `joinModelTriangles` (one instruction). Only ties are left in `OnKeys`, `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `showFilmDirect`;
+`loadMod`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `loadMixTable`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel` and `hitParts`.
+Tried for the first kind without success: `OnContextMenu` in 12 more forms, `loadMenuBackground` in 10, the five pointers of `keyFrame` in all 120 orders and its
+loop with indices, `clipLine2D` in 6.
 
 The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
 the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some

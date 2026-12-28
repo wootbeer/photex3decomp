@@ -12,8 +12,8 @@ extern int cinemaFlag, showDemoFlag, airShadowFlag, perspectiveFlag, partsFlag, 
 extern int commentaryFlag, advancedSoundOptions, redbookFlag, stereoFlag, stereoBoard, stereoBufferSize, waveBlocks;
 extern int soundBoardCount, preferredSoundDevice, soundVolume, musicVolume;
 extern char soundBoardNames[][256], helpFileName[];
-extern int joystickX, joystickY, joystickButtons, joystickThrottle, joystickActive, joystickButtonCount, hasRudder, rudderActive;
-extern int xcenter, ycenter, xStickMin, xStickMax, yStickMin, yStickMax, throttleMax, throttleMin;
+extern int joystickX, joystickY, joystickButtons, joystickThrottle, xStickMin, joystickActive, joystickButtonCount, hasRudder, rudderActive;
+extern int xcenter, ycenter, xStickMax, yStickMin, yStickMax, throttleMax, throttleMin;
 extern int autoLevel, useJoystickDeadZone, joystickDeadZonePercent;
 extern int buttonFunction0[BUTTONS];
 /* The same as in game.h, as far as the pages need it */

@@ -3,7 +3,7 @@
 # ones isn't known. Any of the numbers at the end of the line does as well. The number after a + is one of variables in
 # a function that nothing calls, before the file's first: a filler too, for variables that ours has not. The one after a
 # second + is one of declarations between the headers and the file's own symbols: a filler as well.
-app.cpp        45  163 of 175, 155 at 0; the same at 45 78 113 143 177
+app.cpp    149+22  166 of 175, 156 at 0; 164 at 45
 briefing        6   19 of  22,  18 at 0; the same at 6-9 40-41 131 163-165 195-199 229-233
 caption.cpp      0   11 of  11,  11 at 0; the same at 0-29 31-61 63-93 95-125 127-157 159-189 191-221 223-253 255
 cd             16   11 of  11,   9 at 0; the same at 16 33 43-44 59-61 75-77 119 136 153 170
@@ -15,9 +15,9 @@ collide 83+26+123   22 of  30,  20 at 0; 21 at 13 103 235
 control        39    3 of   7,   1 at 0; the same at 39 73 103 135-137 169
 course        121   10 of  10,   8 at 0; the same at 121
 crc             0    2 of   2,   2 at 0; the same at 0-8 10 28-42 60 62-74 92-94 96-106 124-128 130-138 156-162 164-170 188-196 198-202 220-231 233-234 252-255
-direct3d.cpp    184   33 of  41,  28 at 0; the same at 184
+direct3d.cpp    184   34 of  41,  29 at 0; the same at 184
 dllmain         0    2 of   2,   2 at 0; the same at all
-doc.cpp         0   30 of  32,  30 at 0; the same at all
+doc.cpp         0   31 of  32,  31 at 0; the same at all
 doctempl.cpp      0   10 of  10,  10 at 0; the same at 0-13 15-30 32-47 49-64 66-81 83-98 100-115 117-132 134-150 152-167 169-184 186-202 204-219 221-236 238-253 255
 dplay.cpp      31   35 of  35,  32 at 0; the same at 31 65 253
 dplaydll.cpp     31    5 of   5,   1 at 0; the same at 31-32 65-66 82-83 99-100 116-117 151 168 202-203 237 254-255
@@ -27,7 +27,7 @@ font         54+2   26 of  49,  21 at 0; 25 at 61 107 227
 game       104+16   29 of  37,  25 at 0; 28 at 69 104
 ground         14   45 of  79,  39 at 0; the same at 14
 headlight       0    1 of   2,   1 at 0; the same at all
-hellapp.cpp     27   73 of  75,  72 at 0; the same at 27-28 59-60 91-92 123-124 155-156 187-188 219-220 251-252
+hellapp.cpp      0   73 of  75,  73 at 0; the same at 0-27 29-59 61-91 93-123 125-155 157-187 189-219 221-251 253-255
 ini             0    4 of   4,   4 at 0; the same at 0-1 8-9 12-15 20-21 24-25 28-33 40-41 44-47 52-53 56-57 60-65 72-73 76-79 84-85 88-89 92-97 104-105 108-111 116-117 120-121 124-129 136-137 140-143 148-149 152-153 156-161 168-169 172-175 180-181 184-185 188-193 200-201 204-207 212-213 216-217 220-225 232-233 236-239 244-245 248-249 252-255
 input           1    4 of   4,   3 at 0; the same at 1-2 18 35-36 53 69-70 86-87 103-104 120-121 137-138 154-155 172 190 207 224 241
 joyapi          0    3 of   4,   3 at 0; the same at all
@@ -45,10 +45,10 @@ movie           4    8 of   8,   7 at 0; the same at 4-16 36-48 68-80 100-112 13
 nav        235+20   14 of  20,  10 at 0; 12 at 12 29 63 97 132 166 201 218 235 252
 navtarg        24   24 of  31,  20 at 0; the same at 24
 net        124+9+116   65 of  87,  56 at 0; 60 at 27 58 90 92 124
-netdlg.cpp     10  138 of 146, 135 at 0; the same at 10 42 74 77 110 138 170 234
-netplay.cpp     15   12 of  16,  11 at 0; the same at 15 17 21-23 29-31 47 49 53-55 57-58 63 81 85-87 89-92 117-119 121-126 143 149-151 153-159 168 175 177 185-191 201-202 207 209 218-223 239 241 245-247 252-255
+netdlg.cpp 98+8+157  140 of 146, 136 at 0; 139 at 110
+netplay.cpp    4+6   14 of  16,  11 at 0; 12 at 15 17 21-23 29-31 47 49 53-55 57-58 63 81 85-87 89-92 117-119 121-126 143 149-151 153-159 168 175 177 185-191 201-202 207 209 218-223 239 241 245-247 252-255
 object     183+18   14 of  19,  11 at 0; 13 at 31
-options.cpp     26  114 of 130, 108 at 0; the same at 26 89 184 217-218 249-250
+options.cpp  26+18  118 of 130, 110 at 0; 117 at 26
 pcx        124+23    2 of   2,   1 at 0; 1 at 0-5 7 9-13 15-29 32-45 49-61 66-73 75-77 83-98 101-105 107-110 112-115 118-132 135-137 139-142 144-149 153-166 171-176 178-184 187-193 199 204-211 215-218 221-228 231 233-235 238-245 247-253 255
 pod           167    6 of   7,   3 at 0; the same at 167-169 201-203 236
 podlist         0    2 of   2,   2 at 0; the same at 0-4 7-20 22 24-36 38-39 41-52 54-56 58-68 70-73 75-84 86-90 92-100 102-107 109-116 118-124 126-132 134-141 143-148 150-158 160-164 166-175 177-180 182-184 186-193 195-197 199-210 212-213 215-227 229 231-244 247-255
@@ -69,15 +69,15 @@ statusbar.cpp      0   26 of  27,  26 at 0; the same at 0-3 32-35 64-67 96-99 12
 steering       60   61 of  78,  58 at 0; the same at 60 247
 switch3d        0   10 of  10,  10 at 0; the same at all
 textanim    52+17    6 of   6,   3 at 0; 5 at 2-3 35-36 226
-textmodel  186+14   40 of  67,  29 at 0; 39 at 170-171 202
+textmodel  205+0+223   40 of  67,  29 at 0; 39 at 204-205
 texture         0   12 of  14,  12 at 0; the same at 0-1 33 224-225
 timer           0    9 of   9,   9 at 0; the same at 0-4 6-14 23-38 40-46 55 57-72 74-78 87-89 91-106 108-110 119-124 126-141 151-158 160-174 183-192 194-206 215-226 228-238 247-255
 title        8+13   25 of  27,  21 at 0; 24 at 165 199 231-233
-triview.cpp     99   39 of  40,  36 at 0; the same at 99 133 167 235
+triview.cpp      6   38 of  40,  36 at 0; the same at 6 74 99 133 167 235
 tunnel         55   52 of  61,  47 at 0; the same at 55
 ui.cpp         65  174 of 192, 169 at 0; the same at 65 129
 vectors        13    9 of  14,   7 at 0; the same at 13 126 178 195 202 219 253
 view           90    8 of   9,   7 at 0; the same at 90 122-124 156-158 191-192 225
 weapon     120+0+33   58 of  84
 weather        12   13 of  14,   9 at 0; the same at 12-13 23-26 44-47 57-58 76-82 108-116 142-148 176-180 183-184 211-212 215-218 236 247-250
-window.cpp    201   50 of  56,  46 at 0; the same at 201 219 251
+window.cpp  155+6   53 of  56,  47 at 0; 50 at 59 91 155 201 219 251
