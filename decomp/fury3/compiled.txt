@@ -34,7 +34,6 @@
 137b5 446ea0 getKeyScan
 137c1 446e90 keyPressed
 137d2 409d30 waitIdle
-138a0 4433a0 initGraphics
 13a80 4435a0 freeFont
 13aa0 4435c0 drawText
 13cb0 443830 drawBigText
@@ -47,6 +46,7 @@
 147e0 444390 drawPixel
 14810 4443c0 drawPoint3D
 148e0 4444a0 clearRow
+14910 4444e0 setWindowSize
 14a30 444610 textWidth
 14a80 444680 drawBrightLetter
 14b30 444730 drawColoredLetter
@@ -144,7 +144,6 @@
 1b3d0 418fa0 isMissileTarget
 1b400 418fe0 findMissileTarget
 1b490 419090 fireMissile
-1b600 4191d0 fireSmartBomb
 1b6d0 419270 fireWeapon
 1ba60 419780 findPlayerWeapon
 1bab0 4197d0 checkWeaponKeys
@@ -219,9 +218,9 @@
 22c60 40bd90 initEnemy
 22c70 40bdb0 freeEnemyModels
 22cc0 40be00 loadEnemyModel
+22d90 40bf10 loadEnemyModels
 22f20 40c140 resetEnemy
 23c90 40d0b0 saveEnemyState
-23d00 40d140 loadEnemyState
 23d70 40d1d0 countTarget
 23de0 40d280 resetSpawner
 243f0 40d8e0 moveEnemyTo
@@ -260,6 +259,8 @@
 28300 413710 bobAboveSky
 28520 413930 logicAnubis
 28610 413970 updateEnemy
+28b60 413fb0 splitEnemy
+28d20 414280 dropToLegs
 28d90 4142d0 leavePowerUp
 28e50 4143a0 blowUpEnemy
 28fe0 4144d0 throwEnemyPart
@@ -282,6 +283,7 @@
 29ef0 428c20 killMap
 29f00 428c40 computeMapSize
 2a040 428db0 displayMap
+2a240 4290d0 drawRadarBlips
 2a460 429380 clearMapWindow
 2a7a0 429740 drawCompassOnly
 2a7b0 429760 endOfRadar
@@ -508,7 +510,6 @@
 49a40 42a250 openPodFile
 49b40 42a400 podFileLength
 49c40 446ee0 recolorPicture
-4a130 447610 levelBriefing
 4a690 447ca0 sinkToPlayer
 4a8f0 447f90 levelDebriefing
 4ae60 4486c0 rollBriefingText

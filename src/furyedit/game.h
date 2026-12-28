@@ -58,7 +58,7 @@ typedef struct {
     VEC spin, target, aim;
     VEC gunAt;
     VEC gunTurn;
-    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, alive;
+    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, active;
     int m[9];
     int spread, shotClock;
 } ENEMY;
@@ -75,6 +75,7 @@ typedef struct {
     VEC low, high;
 } OBJECT;
 
+/* The kind of a level, also levelKind: 1 a tunnel, 4 the ground */
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
 
 /* The list of a kind 0 begins where the name of the goal's music is */
@@ -161,11 +162,11 @@ extern int gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, ySti
     fireButton, throttleUpButton, weaponButton, throttleDownButton, totalGround, m00, m01, m02, m10, m11, m12, m20,
     m21, m22, textureU, centerX, centerY, xStickMax, viewA, viewB, viewC, throttleMax, xStickMin, cameraBank,
     cameraHeading, throttleMin, cameraPitch, eyeX, eyeY, eyeZ, hasSky, totalAir, viewLeft, viewRight, viewTop,
-    viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
+    viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, lowestThrottle, shield, joystickButtons,
     faceColor, greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,
     viewHeading, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar, chaseView,
     musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, skyTextureFlag, cockpitMode, briefing,
-    inTunnel, perspectiveFlag, lookPitch, lookHeading, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
+    levelKind, perspectiveFlag, lookPitch, lookHeading, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
     textureResolution, deadTime, invisibleTime, invincibleTime, difficulty, ceilingFlag, attractMode, quitFlag,
     notebookStickFlag, screenWidth, screenHeight, flipVideo, briefingFlag, cinemaFlag, showDemoFlag, finishing,
     drawingShadow, airShadowFlag, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,

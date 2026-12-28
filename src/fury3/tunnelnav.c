@@ -75,7 +75,7 @@ void enterTunnel(int tunnel)
     LEVEL level;
 
     tunnelNumber = tunnel;
-    inTunnel = 1;
+    levelKind = 1;
     tunnelsFound[tunnel] = 1;
     tunnelVisits++;
     moveShipIntoTunnel();
@@ -193,7 +193,7 @@ void leaveTunnel(void)
 {
     int target = currentGoal;
 
-    inTunnel = 4;
+    levelKind = 4;
     currentLevel = outsideLevel;
     loadEnemy("enemy.sav");
     loadEnemyState();
@@ -219,7 +219,7 @@ void checkTunnelEnd(void)
 
 void checkTunnelStuff(void)
 {
-    if (inTunnel == 1)
+    if (levelKind == 1)
         checkTunnelEnd();
     else
         checkTunnelMouths();

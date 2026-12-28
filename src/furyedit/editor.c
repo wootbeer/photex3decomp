@@ -896,7 +896,7 @@ int addTexture(void)
     GROUNDTEXTURE *table;
     int *count, i;
 
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         table = groundTextureTable;
         count = &groundTextureCount;
     } else {
@@ -1711,7 +1711,7 @@ void placeEnemies(void)
     SetMenu(window, newMenu);
     DestroyMenu(menu);
     menu = newMenu;
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         ship.at.x = 0;
         ship.at.y = skyHeight - 4096;
         ship.at.z = 0;
@@ -1737,7 +1737,7 @@ void placeEnemies(void)
         crossHairFlag = 0;
         viewA = 0;
         viewC = 0;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             setEditView();
         else {
             ship.pitch = 0;
@@ -1753,7 +1753,7 @@ void placeEnemies(void)
         clearObjects();
         moveEnemies();
         processPowerUp();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             drawTunnel();
@@ -1763,14 +1763,14 @@ void placeEnemies(void)
         drawText(s, 0, screenHeight - 21);
         camera.at.x = ship.at.x;
         camera.at.z = ship.at.z;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             camera.at.y = groundHeight(camera.at.z, camera.at.x);
         else
             camera.at.y = ship.at.y;
         setPlace((int *)&camera);
         node.pitch = 0;
         node.bank = 0;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             node.heading = ship.heading;
         else
             node.heading = turn;
@@ -1820,7 +1820,7 @@ void placeEnemies(void)
             keys[57] = 0;
             x = ship.at.x;
             z = ship.at.z;
-            if (inTunnel != 1)
+            if (levelKind != 1)
                 y = groundHeight(z, x);
             else
                 y = ship.at.y;
@@ -1832,7 +1832,7 @@ void placeEnemies(void)
             enemies[enemyCount].at.z = z;
             enemies[enemyCount].pitch = 0;
             enemies[enemyCount].bank = 0;
-            if (inTunnel != 1)
+            if (levelKind != 1)
                 enemies[enemyCount].heading = ship.heading;
             else
                 enemies[enemyCount].heading = turn;
@@ -1972,21 +1972,21 @@ void editLevel(void)
                     menuChoice = 3;
                     break;
                 case '3':
-                    if (inTunnel == 4) {
+                    if (levelKind == 4) {
                         menuChoice = 4;
                         texturePlacementEditor();
                         menuChoice = 3;
                     }
                     break;
                 case '4':
-                    if (inTunnel == 4) {
+                    if (levelKind == 4) {
                         menuChoice = 4;
                         groundAltitudeEditor();
                         menuChoice = 3;
                     }
                     break;
                 case '5':
-                    if (inTunnel == 1) {
+                    if (levelKind == 1) {
                         menuChoice = 4;
                         tunnelSegmentEditor();
                         menuChoice = 3;
@@ -1998,7 +1998,7 @@ void editLevel(void)
                     menuChoice = 3;
                     break;
                 case '7':
-                    if (inTunnel != 1) {
+                    if (levelKind != 1) {
                         menuChoice = 4;
                         navEditor();
                         menuChoice = 3;
@@ -2027,29 +2027,29 @@ void editLevel(void)
                     value = currentLevel.files[2];
                     break;
                 case 'E':
-                    if (inTunnel != 1)
+                    if (levelKind != 1)
                         value = currentLevel.files[3];
                     break;
                 case 'F':
-                    if (inTunnel != 1)
+                    if (levelKind != 1)
                         value = currentLevel.files[4];
                     break;
                 case 'G':
-                    if (inTunnel != 1)
+                    if (levelKind != 1)
                         value = currentLevel.files[5];
                     break;
                 case 'H':
                     value = currentLevel.files[6];
                     break;
                 case 'I':
-                    if (inTunnel != 1)
+                    if (levelKind != 1)
                         value = currentLevel.files[7];
                     break;
                 case 'J':
                     value = currentLevel.files[8];
                     break;
                 case 'K':
-                    if (inTunnel != 1) {
+                    if (levelKind != 1) {
                         clearFrame();
                         getString(s, 5, 0, 0, "Enter new fog color: ");
                         if (strlen(s))
@@ -2086,7 +2086,7 @@ void editLevel(void)
                     }
                     break;
                 case 'R':
-                    if (inTunnel != 1) {
+                    if (levelKind != 1) {
                         menuChoice = 4;
                         tunnelEditor();
                         menuChoice = 3;
@@ -2096,7 +2096,7 @@ void editLevel(void)
                     saveFlightPath();
                     break;
                 case 'T':
-                    if (inTunnel != 1)
+                    if (levelKind != 1)
                         emptyTunnelTool();
                     break;
                 }
@@ -2324,7 +2324,7 @@ void texturePlacementEditor(void)
         clearObjects();
         moveEnemies();
         processPowerUp();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             drawTunnel();
@@ -2468,7 +2468,7 @@ void groundAltitudeEditor(void)
         clearObjects();
         moveEnemies();
         processPowerUp();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             drawTunnel();
@@ -3070,7 +3070,7 @@ void tunnelSegmentEditor(void)
 /* Goes to enemy n */
 void viewEnemy(int n)
 {
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         ship.at.x = enemies[n].at.x;
         ship.at.z = enemies[n].at.z;
         ship.at.y = enemies[n].at.y;
@@ -3094,7 +3094,7 @@ void moveEnemyToView(int n)
     ENEMYTYPE *t;
 
     t = &enemyTypes[enemies[n].type];
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         enemies[n].at.x = ship.at.x + t->groundX;
         enemies[n].at.z = ship.at.z + t->groundZ;
         enemies[n].at.y = groundHeight(ship.at.z, ship.at.x) + t->groundY;
@@ -3138,7 +3138,7 @@ int editEnemies(int canDelete)
         clearObjects();
         moveEnemies();
         processPowerUp();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             drawTunnel();
@@ -3671,7 +3671,7 @@ void placePowerUps(void)
     briefing = 1;
     size = -1;
     newPowerUpKind = 0;
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         ship.at.x = 0;
         ship.at.y = skyHeight - 4096;
         ship.at.z = 0;
@@ -3700,7 +3700,7 @@ void placePowerUps(void)
             box = computeModelSize(powerUpModels[newPowerUpKind]);
             size = box.size;
         }
-        if (inTunnel != 1)
+        if (levelKind != 1)
             setEditView();
         else {
             ship.pitch = 0;
@@ -3716,7 +3716,7 @@ void placePowerUps(void)
         clearObjects();
         moveEnemies();
         processPowerUp();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             drawTunnel();
@@ -3726,7 +3726,7 @@ void placePowerUps(void)
         drawText(s, 0, screenHeight - 7);
         p.at.x = ship.at.x;
         p.at.z = ship.at.z;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             p.at.y = groundHeight(p.at.z, p.at.x);
         else
             p.at.y = ship.at.y;
@@ -3749,7 +3749,7 @@ void placePowerUps(void)
             keys[57] = 0;
             x = ship.at.x;
             z = ship.at.z;
-            if (inTunnel != 1)
+            if (levelKind != 1)
                 y = groundHeight(z, x);
             else
                 y = ship.at.y;
@@ -3809,7 +3809,7 @@ void editPowerUps(void)
         viewA = 0;
         viewB = -65535;
         viewC = 0;
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             ship.at.x = powerUps[n].at.x;
             ship.at.z = powerUps[n].at.z;
             setEditView();
@@ -3827,7 +3827,7 @@ void editPowerUps(void)
         clearObjects();
         moveEnemies();
         processPowerUp();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             drawTunnel();

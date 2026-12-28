@@ -1031,9 +1031,9 @@
 593800 shots
 599c00 currentWeapon
 599c10 partModels
-599c40 liveEnemies
+599c40 activeEnemies
 59a410 enemyCount
-59a414 liveEnemyCount
+59a414 activeEnemyCount
 59a420 enemyModels
 5b07a0 targetsLeft
 5b07a4 levelEnemyCount
@@ -1057,7 +1057,7 @@
 5c6748 viewHeading
 5c674c chaseView
 5c6754 developerFlag
-5c67ac inTunnel
+5c67ac levelKind
 5c67b0 viewShift
 5c67d0 gamePIXX
 5c67d4 gamePIXY

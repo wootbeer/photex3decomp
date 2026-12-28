@@ -19,12 +19,12 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-693 of 794 functions are the same with all addresses, 160,433 bytes. That is with start numbers for each file (below), fillers;
-without them it is 560. With more fillers, between the functions (`between.txt`), it is 770, 209,886 bytes: see below; there 34 of the 51 files with C are completely right. 788 are the same at
+694 of 794 functions are the same with all addresses, 161,118 bytes. That is with start numbers for each file (below), fillers;
+without them it is 560. With more fillers, between the functions (`between.txt`), it is 774, 215,976 bytes: see below; there 35 of the 51 files with C are completely right. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
 
-- `steerShip`, `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
+- `steerShip` (right with the fillers since its order was changed), `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
   before the others. For `steerShip` it is enough that `lowestThrottle` comes before `throttle`. The order in `game.h` is a guess of ours, and the compiler
   decides some ties by it.
 - `pushTurnedMatrix` has two registers exchanged in one sum, in the editor too. No order of its variables changes that.
@@ -66,7 +66,8 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
   C30, and -3FFF for -4000 twice, one of them perhaps in code that did not run) went unnoticed. So the test says much for what was played, not for each branch.
 - With sound (into a device that plays nothing) the original differs from itself in the sound's variables, as they belong to another
   thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
-- The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference.
+- The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference. With the 774 only `city.lvl`, 851 pictures: no difference in pictures, enemies and files. In .bss a piece of the C library
+  at 45fa00 differs from picture 121 on, though the original against itself has it the same; it is where the library's functions for sines and the like keep values. The build of the 770 has it too.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
   were not, and nothing in the game calls these two.
 - Run later, with the 770: a new game from the menu, saved with F2 and loaded with F3 while it runs, and the same file loaded from the menu;
@@ -94,7 +95,7 @@ source: the compiler's choice between equal ways changes with what else is in th
 What decides between equal ways (`cmp a,b` or `cmp b,a`, the order of a sum, which register) is where the compiler's records
 of the symbols lie in its memory, so how many symbols came before. Tested with small files, and the model fits without an error:
 
-- A symbol takes 60 bytes. Between equal ways the order is that of `(address >> 6) & 15`, equals: the later symbol first.
+- A symbol takes 60 bytes, but only at its first declaration: a name declared a second time takes none. Between equal ways the order is that of `(address >> 6) & 15`, equals: the later symbol first.
   So it nearly repeats after 17 symbols, and really only after **256**. (Before, 32 was taken for the period, and a function that
   is right at none of 32 numbers for wrong: 18 more are right at one of 256.) The records come in blocks of 256; at each
   new block it moves back by one record. About 151 symbols are the compiler's own.
@@ -115,7 +116,7 @@ can also hang on how many variables the functions before it have: `groundNormal`
 many with some 7 to 13 more variables before it, in whichever function. `startnumbers.py` tries this as a second number (`47+2` in `numbers.txt`: 47
 declarations, and 2 variables in a function that nothing calls and that leaves no code). It is as much a filler as the first. It stands for
 variables that the original's functions have and ours don't. With one number for each file, the first
-alone gave 668 functions, with the second and the third 692 (693 since `logicAttackRetreat` has variables in its blocks).
+alone gave 668 functions, with the second and the third 692 (693 since `logicAttackRetreat` has variables in its blocks, 694 since three moves in the headers, below).
 
 A third number, after a second `+`, is one of declarations between the last `#include` and the file's own symbols: they part the
 symbols of the headers from those of the file, which the first number moves together. It is a filler like the others, and stands for
@@ -123,12 +124,14 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 770 functions right in one build.
-The last 14 came by its `--look` and `--climb`, which search far more: thousands of fillers for a file, and whole sets of them at once. So these 14 say
-less than the others that their source is right. The 24 that are wrong there: `finishMission`, `copyCockpit`, `resetEnemy`, `respawnEnemy`,
-`fireSecondaryWeapon`, `logicFactoryNome`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`, `groundHeight`, `joystickCalibrate`, `keyFrame`,
-`pushTurnedMatrix`, `drawMapModels`, `clearMapWindow`, `drawCompassArrow`, `drawLine3D`, `steerShip`, `closeSoundBuffers`, `randomTunnel`, `drawTunnelExit`,
-`setCamera` and `createBitmap`. Some of them are right with other fillers, which make others wrong.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 774 functions right in one build.
+Of these 14 came by its `--look` and `--climb`, which search far more: thousands of fillers for a file, and whole sets of them at once. So these 14 say
+less than the others that their source is right. What a function sees is the sum of all declarations before it, modulo 256, so `--totals` tries all 256 sums for each wrong
+function while those behind keep theirs. That needs no chance, and it says for sure that no sum does (with the variables before it as they are). With it and the new order of the headers `respawnEnemy`, `fireSecondaryWeapon`, `logicFactoryNome`,
+`drawMapModels`, `clearMapWindow`, `drawCompassArrow` and `steerShip` became right, and `loadEnemyModels`, `displayMapBackground` and `drawMapDot` wrong.
+The 20 that are wrong now: `finishMission`, `copyCockpit`, `loadEnemyModels`, `resetEnemy`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`,
+`groundHeight`, `joystickCalibrate`, `keyFrame`, `pushTurnedMatrix`, `displayMapBackground`, `drawMapDot`, `drawLine3D`, `closeSoundBuffers`, `randomTunnel`,
+`drawTunnelExit`, `setCamera` and `createBitmap`. Some of them are right with other fillers, which make others wrong.
 How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
 
 | Changed | The same at once | Only with fillers | Never |
@@ -152,7 +155,7 @@ wrongly; one whose difference changes and is small now and then is a matter of t
 - `drawMapModels`: a counter for each of its three loops.
 
 The order of `game.h` counts too. Of the globals that a function names, the places relative to each other decide, and ours is a guess:
-the variables' order in the program is that of a hash, not of a header. Tested by moving one variable alone: the code changes and
+the variables' order in the program is that of a hash, not of a header. See "What the functions ask of the order" below. Tested by moving one variable alone: the code changes and
 repeats after 32 places. Most pairs of variables have no effect in either order: of 2,103 pairs tried, 32 make a function right more often and 75
 less often. Those that help are taken over where no other function lost by it: `viewRight` after `viewBottom` (`drawFrame` is right only so), `levelCount`
 before `levelNumber` (`playMission`), `joystickActive` before the joystick's place. It is still a guess. With other orders `finishMission` and `closeSoundBuffers` come out the same,
@@ -164,6 +167,43 @@ variables stand in another order. A header's order that suits all functions isn'
 files: ours has 556 functions the same on average, with the order of Terminal Velocity's names 555, Hellbender's 558, by file and first use
 555 to 557, by the alphabet 550 to 552. One order differs from number to number by more than that, so none is better. Swapping names until more
 fit would only be another filler.
+
+**What the functions ask of the order.** Which of two globals comes first between equal ways is `(address >> 6) & 15` of their records, so it hangs on the
+distance between their declarations and on the file's start, and nearly repeats after 17. An order asked for by one file is therefore
+only one up to a turn of the circle, and two files, or the two programs, can't contradict each other by asking for opposite pairs. Only two functions of one file can.
+
+Each file was compiled with 192 random orders of all variables, alike for all its functions. Of the functions that are right at 12 or more of them none (683 in Fury3, 563 in the editor) has a pair
+that always stands one way round: they say nothing about the order. Only functions that are seldom right do. For these, right orders were looked for, and in each the two variables of a pair were exchanged and nothing else;
+as a control, two others that the function does not need:
+
+| Function | Pairs that have to stand so, right after the exchange | Control |
+|---|---|---|
+| `steerShip`, Fury3 | `lowestThrottle` before `throttle` 0 of 190, `joystickY` before `throttle` 6, before `ycenter` 3 of 192 | 71 to 74 |
+| `steerShip`, editor | the same three: 2, 4 of 174, 0 | 88 |
+| `setWindowSize`, Fury3 | `centerX` before `scaleX` 0, `centerY` before `scaleY` 0 | 106 |
+| `setWindowSize`, editor | the same two: 3 of 10, 0 | 103 |
+| `respawnEnemy`, Fury3 | `enemyCount` and `spawnType` before `enemyTypeCount` 0, `levelEnemyCount` before `enemyCount` 0 | 115 |
+| `logicFactoryNome`, Fury3 | `enemyCount` before `enemyTypeCount` 0, before `enemies` 4 | 61 |
+| `logicFactory`, Fury3 | `levelEnemyCount` before `enemyCount` 0 | 35 |
+| `drawMapModels`, Fury3 | `enemyCount` before `enemyTypes` 1, before `powerUpCount` 0; `tunnelCount` before `powerUpCount` 0 | 62 |
+
+The two programs ask for the same in `steerShip` and `setWindowSize`. In the editor's `respawnEnemy` the pair is mostly the other way round, which is another turn of the circle.
+Three moves in the headers follow, judged by the mean of 24 random start numbers alike for all files, without fillers: `centerX` and `centerY` before `scaleX` (in `matrix.h`, which `game.h` includes first, so moving
+their second declaration in `game.h` does nothing), `lowestThrottle` before `shield`, and `enemyCount` in the place of `showQuickHelpFlag`, 564.00 to 564.62.
+(There it is declared behind `enemyTypeCount`, but far enough that it counts as before it, by the turn.) The gain is that of `setWindowSize` (0 to 4 of 24) and
+`fireSmartBomb` (8 to 15). It is small, and other places do as well, so the places are no finding, only the pairs. At number 0 the count stays at 560. With these, the start numbers bring 694 (693), and the fillers between functions 774 (770).
+In the editor the first two change nothing in the mean (444.46), and `enemyCount` moved loses five functions with the fillers, so there it stays where it was.
+The places that help Hellbender (`gameTime`, `lookPitch` and `lookHeading`; docs/HELLBENDER.md) do not help here: 563.88 and 563.79, and in the editor 444.46 and 444.33.
+
+No order suits everything, as some functions of one file are right only at starts that have none in common, whatever else is before them (starts modulo 17, 48 or 64 fillers each):
+
+- `font.c`: `initGraphics` 0 to 7, `drawLetterEdge` 0 to 2 and 11 to 16, `drawBigLetter` 3, `setWindowSize` 5 to 11. Starts 1, 3, 5 and 7 give 40 of 42, none more.
+- `enemy.c` with the old order: `resetEnemy` 3 to 6, `logicFactoryNome` 6 and 7, `logicFactory` 11, `respawnEnemy` 13 to 16, 0 and 1.
+- `tunnel.c`: `randomTunnel` 4 to 13, `drawTunnel` 0, 1 and 14 to 16. `game.c`: `drawMessage` 11 to 15, `playLevel` 2 to 6.
+
+So either the order of these variables is still wrong too, or something between the functions is missing, or they are worded differently. Which one, this does not tell. `keyFrame` and `groundHeight` name one global each, so no order can
+help them. `keyFrame`, `createBitmap`, `pushTurnedMatrix`, `closeSoundBuffers` and `joystickCalibrate` came right at none of up to 1,600 orders tried this time, each with the file's other functions left empty,
+though the last two did before with other orders (above). That way is not the same as in the whole file. In `logicFactory` the pair is not sure: in one right order found another way the records lay otherwise. The orders of the prototypes and of the structs were not looked into.
 
 A header for each module instead of one `game.h` does no better. Each at 17 start numbers alike for all files, functions the same on average: `game.h` as it is
 561; one header in the order of the definitions 558; the variables in the program's order 556; a header for each module, every file with all of them 565, with only those it needs 563 or 560,
@@ -241,8 +281,7 @@ A file without data of its own has no such proof; there the division is Terminal
 `python decomp/tools/linkwin.py` links `src/fury3` with LINK 2.55 (`/subsystem:windows /incremental:yes`, no debug
 information; with `/map` or an object file in OMF it silently links without the room) and compares the program with FURY3.EXE:
 
-With `python decomp/tools/betweennumbers.py --with linkwin fury3` `.text` is 32 bytes longer. Eight functions have another room there: `enemyShoots`, `logicFlyingDumb`, `drawMapModels`,
-`steerShip` and `drawCeilingSquare` 16 more, `AppWndProc`, `logicFactoryNome` and `randomTunnel` 16 less. All 267 variables of `.data` and all 382 of `.bss` are at their place, and the imports, too.
+With `python decomp/tools/betweennumbers.py --with linkwin fury3` `.text` has the same length, and all functions are at their place. All 267 variables of `.data` and all 382 of `.bss` are at their place, and the imports, too.
 The table is of the link with one number for each file. Since it was made these numbers have changed, and `.text` is 112 bytes shorter with them, by other functions:
 
 | | Ours | |

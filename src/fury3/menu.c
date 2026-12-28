@@ -1571,7 +1571,7 @@ long AppCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
     case MENU_SAVE:
         if (longRangeRadar)
             longRangeRadar = 0;
-        if (inTunnel == 1) {
+        if (levelKind == 1) {
             keys[60] = 1;
             break;
         }
@@ -1585,7 +1585,7 @@ long AppCommand(HWND owner, UINT message, WPARAM wParam, LPARAM lParam)
     case MENU_SAVE_AS:
         if (longRangeRadar)
             longRangeRadar = 0;
-        if (inTunnel == 1) {
+        if (levelKind == 1) {
             keys[60] = 1;
             break;
         }

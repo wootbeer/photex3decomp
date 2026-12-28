@@ -87,7 +87,7 @@ void moveFreely(void)
         ship.pitch = 0x3fff;
     ship.heading &= 0xffff;
     ship.bank &= 0xffff;
-    if (inTunnel == 1)
+    if (levelKind == 1)
         keepShipInTunnel();
     else {
         y = groundHeight(ship.at.z, ship.at.x) + 0x1000;

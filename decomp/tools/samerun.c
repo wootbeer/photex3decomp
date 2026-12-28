@@ -123,7 +123,7 @@ void writeText(unsigned at, char *s)
 #else
 KNOWN(attractMode) KNOWN(demoPlaying) KNOWN(levelFinished) KNOWN(shield) KNOWN(window) KNOWN(cheatCodes)
 KNOWN(pressedKey) KNOWN(developerFlag) KNOWN(enemyTypeCount) KNOWN(enemyTypes) KNOWN(enemies) KNOWN(enemyCount) KNOWN(tunnelCount)
-KNOWN(tunnelFiles) KNOWN(inTunnel) KNOWN(tunnelLength) KNOWN(invincibleTime) KNOWN(ship) KNOWN(levelRunning) KNOWN(frameBuffer)
+KNOWN(tunnelFiles) KNOWN(levelKind) KNOWN(tunnelLength) KNOWN(invincibleTime) KNOWN(ship) KNOWN(levelRunning) KNOWN(frameBuffer)
 KNOWN(frameTime) KNOWN(lastBriefing) KNOWN(menuChoice) KNOWN(missionNumber) KNOWN(missionCount) KNOWN(levelNumber) KNOWN(levelCount) KNOWN(totalAir) KNOWN(windowsVersion)
 KNOWN(saveFileName) KNOWN(openFileName)
 
@@ -240,7 +240,7 @@ void play(char way)
     if (way == 'l' && n % 100 == 50)
         changeEnemies(n / 100);
     count = get(V(enemyCount));
-    if (get(V(inTunnel)) == 1) {
+    if (get(V(levelKind)) == 1) {
         if (++tunnelTime == 200) {                   /* to its end */
             set(V(ship) + AT_Z, (get(V(tunnelLength)) - 4) << 20);
             set(V(ship) + HEADING, 0);

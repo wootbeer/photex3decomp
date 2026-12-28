@@ -25,9 +25,10 @@ name, and compares with FURYEDIT.EXE:
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **545**
   with all addresses (149,558 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
-- With more fillers, between the functions, `decomp/furyedit/between.txt`: **620** (198,048 bytes), all with all addresses; 31 of the 49 files with C are completely right then. It is made by
+- With more fillers, between the functions, `decomp/furyedit/between.txt`: **626** (204,253 bytes), all with all addresses; 32 of the 49 files with C are completely right then. It is made by
   `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says. The last six before `renderShadow` came only by its
-  `--look` and `--climb`, which search far more, so they say less than the others that their source is right.
+  `--look` and `--climb`, which search far more, so they say less than the others that their source is right. The last six of all (`steerShip`,
+  `editEnemies`, `initGraphics`, `groundHeight`, `logicFlying`, `logicGroundDumb`) came by `--totals`, `steerShip` by the headers' order too.
 
 The 115 that were not the same with one number for each file, by what they needed (`renderShadow` came later, see the end):
 
@@ -349,7 +350,8 @@ What is open
 Sixteen functions, now fifteen, came out right at no number, in no place and with no order of `game.h` that was tried:
 
 - Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
-- `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`.
+- `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`. Since `lowestThrottle` comes before `shield`, `steerShip` is right in both with fillers. What the functions of
+  both programs ask of that order, and what not, is in docs/FURY3.md.
 - `pushTurnedMatrix`: the order in some sums of three terms. `keyFrame`: `n` and `before` have each other's register; its
   calculation is the program's, with the formula of a Catmull-Rom curve as one writes it. Both are open in Fury3 too.
 - `randomTunnel`, changed in the editor: registers.

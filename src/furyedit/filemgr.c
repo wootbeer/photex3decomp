@@ -168,7 +168,7 @@ void listLevel(void)
         if (enemyTypes[i].yellSound[0])
             fprintf(podList, "SOUND\\%s\n", enemyTypes[i].yellSound);
     }
-    if (inTunnel != 1)
+    if (levelKind != 1)
         for (i = 0; i < groundTextureCount; i++)
             listTexture(groundTextureTable[i].name);
     else

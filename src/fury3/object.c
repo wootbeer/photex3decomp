@@ -28,7 +28,7 @@ void drawObject(OBJECT *o)
 {
     int at[4], part[8];
 
-    if (ceilingFlag || inTunnel == 1 || eyeY >= skyHeight || skyHeight >= o->at.y || !hasSky) {
+    if (ceilingFlag || levelKind == 1 || eyeY >= skyHeight || skyHeight >= o->at.y || !hasSky) {
         switch (o->kind) {
         case 0:
             at[1] = o->at.x;
@@ -64,7 +64,7 @@ int isObjectVisible(int x, int y, int z, int size)
     int at[4];
     VEC p, v;               /* p is not used, but there is room for it */
 
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         int x1 = computeGridX(x), z1 = computeGridZ(z);
         signed char dx = x1 - cameraColumn, dz = z1 - cameraRow;
 
@@ -306,7 +306,7 @@ void addShadow(VEC *at, int size, int model)
     VEC p;
     OBJECT *o;
 
-    if (airShadowFlag && inTunnel != 1 && shadowCount < 64) {
+    if (airShadowFlag && levelKind != 1 && shadowCount < 64) {
         p.x = at->x;
         p.y = at->y;
         p.z = at->z;

@@ -1293,7 +1293,7 @@
 53e730 crossHairFlag
 53e734 throttle
 53e768 levelFinished
-53e77c inTunnel
+53e77c levelKind
 53e780 viewShift
 53e794 tunnelLength
 53e798 clearColor
@@ -1432,8 +1432,8 @@
 50adf0 starTones
 53d84c cloudThickness
 53c6d8 spawnType
-514f74 liveEnemyCount
-5147a0 liveEnemies
+514f74 activeEnemyCount
+5147a0 activeEnemies
 53c6e0 enemySpreadPitch
 53c6f8 enemySpreadHeading
 44a5c0 sendEnemyHealth
