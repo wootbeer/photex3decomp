@@ -1,7 +1,9 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 89 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 88 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
-# 31 of them differ in registers or the order of two sides only.
+# lightFrom is right at 22 of 96 when a function with two variables that nothing calls stands *behind* it: nothing in it is wrong. The
+# same was tried for the others here in the C files but textmodel, font, net, mod, nav, spans, keyframe and window: 0 of 48 for each.
+# 30 of them differ in registers or the order of two sides only.
 # In 1 (hitCavernEdge) all instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the
 # order in the source and that of the two declarations do not change it.
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
@@ -97,7 +99,6 @@
 486bb0 setGameMode                    font.c       22    0    +0 of 302   only registers or the order of the two sides
 487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
 488e40 releaseSound                   sound.c       4    2    +2 of 382   a few loads or operands in another order
-48b1e0 lightFrom                      light.c       4    0    +0 of 283   only registers or the order of the two sides; right at some triples only as long as lampTexture is __inline
 493480 flyInFormation                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
 4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
 4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order
