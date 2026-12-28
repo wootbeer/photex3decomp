@@ -1351,6 +1351,7 @@
 5c16bc winmm # fury3 53cb54, by the same code
 5c16b8 joyGetPosition # fury3 53cb50, by the same code
 44a014 joystickFlags # fury3 45f018, by the same code
+44a018 unusedMenu0
 5c16b0 hasHat # fury3 53cb48, by the same code
 5c675c joystickDead # fury3 53e72c, by the same code
 523420 pilotName # fury3 502170, by the same code

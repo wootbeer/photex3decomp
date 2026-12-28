@@ -45,7 +45,7 @@ enum { PLAY_DIALOG = 185, PODS_DIALOG, SPECIAL_BUTTON = 1071, CUSTOM_BUTTON, ORI
 static char unusedMenu0[256], saveDirectory[256], productOwner[256], productCompany[256], productId[256];
 static char unusedMenu1[256], unusedMenu2[256], chosenFileName[256], oldFileName[256];
 /* The room of something that the program no longer uses; it is of this file or of one of the next, up to level.c */
-static char unusedMenu4[17008];
+static char unusedMenu4[17000];
 char dataDirectory[256];
 unsigned char *groundHeights, *groundTextures;
 char keyLines[10][40], buttonLines[4][40];

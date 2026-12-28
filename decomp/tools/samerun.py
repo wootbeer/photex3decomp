@@ -20,6 +20,10 @@ picture. The menu starts a demo after a while; it puts the wanted level in the p
     x   without the full shield, until the ship is lost
     m   f, and the lines of the menu, with its dialogs
     c   f, and the codes for cheating, and in the second half the keys that only the makers had
+    s   a new game from the menu, f, with the game saved (one.fff) and loaded again
+    r   one.fff, that s left, from the menu, then f
+    v   a new game whose first level counts as the last of all, and is won
+    k   f, with the dialogs that set the keys: each key another one, saved, and all put back; and the line Full Screen
     l   f, and every kind of enemy gets another of the ways to act every 100 pictures
 
 Compared are: how often the clock was asked, the picture (64,000 bytes), all enemies, and .data and .bss in pieces of 512
@@ -28,6 +32,8 @@ thread and at times of the window, its bitmaps and so on, which Windows gives, a
 functions, which stand somewhere else in ours; three variables of the library stand 4 bytes further. With sound on, the sound's variables
 differ in the original too: that thread runs beside the game. It is off here.
 """
+import glob
+import hashlib
 import os
 import shutil
 import struct
@@ -78,8 +84,28 @@ def write_list(path, exe, original, names, parts):
         f.writelines('%s part %x %x\n' % (kind, *part) for kind, part in zip('bd', parts))
 
 
-def run(folder, name, exe, count):
+def compile_debugger(folder, *more):
+    here = os.path.dirname(os.path.abspath(__file__))
+    for f in ('samerun.c', 'editplay.h'):
+        shutil.copy(os.path.join(here, f), folder)
+    vc = os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22')))
+    there = vc if os.name == 'nt' else 'Z:' + vc.replace('/', '\\')
+    # with the display already here: without one Wine's desktop would start without it, and stay so for the game
+    env = dict(environment(), INCLUDE=there + '\\INCLUDE', LIB=there + '\\LIB')
+    env['PATH' if os.name == 'nt' else 'WINEPATH'] = there + '\\BIN' + (';' + env['PATH'] if os.name == 'nt' else '')
+    subprocess.run(WINE + [os.path.join(vc, 'BIN', 'CL.EXE'), '/nologo', '/O2', '/W3', '/Fesamerun.exe', *more, 'samerun.c', 'user32.lib'],
+                   cwd=folder, env=env, check=True)
+
+
+def start(folder, program, functions, name, count):
     """The pictures' numbers, and what the run says of itself"""
+    subprocess.run(WINE + [os.path.join(folder, 'samerun.exe'), program, functions, 'LEVELS.TXT', name, str(count)],
+                   cwd=folder, env=environment(), stderr=subprocess.DEVNULL, check=True)
+    with open(os.path.join(folder, name + '.bin'), 'rb') as f, open(os.path.join(folder, name + '.txt')) as g:
+        return f.read(), g.read().splitlines()
+
+
+def run(folder, name, exe, count):
     shutil.copy(exe, folder + '/FURY3.EXE')
     ini = os.path.join(folder, 'SYSTEM', 'FURY3.INI')
     with open(os.path.join(os.path.dirname(photex.exe_path()), 'SYSTEM', 'FURY3.INI'), newline='') as f:
@@ -88,10 +114,17 @@ def run(folder, name, exe, count):
         for line in lines:
             key = line.partition('=')[0]
             f.write((key + '=' + SETTINGS[key] if key in SETTINGS else line) + '\n')
-    subprocess.run(WINE + [os.path.join(folder, 'SAMERUN.EXE'), 'FURY3.EXE', name + '.lst', 'LEVELS.TXT',
-                           name, str(count)], cwd=folder, env=environment(),
-                   stderr=subprocess.DEVNULL, check=True)
-    return open(os.path.join(folder, name + '.bin'), 'rb').read(), open(os.path.join(folder, name + '.txt')).read().splitlines()
+    return start(folder, 'FURY3.EXE', name + '.lst', name, count)
+
+
+def files(folder):
+    out = {}
+    for path in glob.glob(folder + '/**', recursive=True):
+        if os.path.isfile(path) and not os.path.islink(path):
+            with open(path, 'rb') as f:
+                data = f.read()
+            out[os.path.relpath(path, folder).lower()] = len(data), hashlib.sha1(data).hexdigest()
+    return out
 
 
 def compare(a, b, parts, names):
@@ -128,13 +161,7 @@ def main():
     source = os.path.dirname(photex.exe_path())
     if not os.path.isdir(folder + '/SYSTEM'):
         shutil.copytree(os.path.join(source, 'SYSTEM'), folder + '/SYSTEM')
-    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'samerun.c'), folder)
-    vc = os.path.realpath(os.environ.get('VC_DIR', os.path.join(photex.ROOT, 'vc22')))
-    there = vc if os.name == 'nt' else 'Z:' + vc.replace('/', '\\')
-    # with the display already here: without one Wine's desktop would start without it, and stay so for the game
-    env = dict(environment(), INCLUDE=there + '\\INCLUDE', LIB=there + '\\LIB')
-    env['PATH' if os.name == 'nt' else 'WINEPATH'] = there + '\\BIN' + (';' + env['PATH'] if os.name == 'nt' else '')
-    subprocess.run(WINE + [os.path.join(vc, 'BIN', 'CL.EXE'), '/nologo', '/O2', '/W3', 'samerun.c', 'user32.lib'], cwd=folder, env=env, check=True)
+    compile_debugger(folder)
     with open(folder + '/LEVELS.TXT', 'w') as f:
         f.writelines(level.replace(':', ' ') + '\n' for level in levels)
     original, other = pe.PE(photex.exe_path()), pe.PE(ours)
@@ -142,18 +169,27 @@ def main():
     sections = {s[0]: s[1:3] for s in linkwin.sections(photex.exe_path())}
     parts = [(0x400000 + sections[n][1], sections[n][0]) for n in ('.bss', '.data')]
     runs = [('original', photex.exe_path(), original)] + ([('again', photex.exe_path(), original)] if again else []) + [('ours', ours, other)]
-    first = None
+    first, mine = None, ('samerun.', 'editplay.', 'levels.txt', 'original.', 'again.', 'ours.', 'fury3.exe')
+    before = {f for f in files(folder) if not f.startswith(mine)}
     for name, path, exe in runs:
         write_list(os.path.join(folder, name + '.lst'), exe, original, names, parts)
         numbers, report = run(folder, name, path, given)
+        wrote = {f: h for f, h in files(folder).items() if not f.startswith(mine)}
+        for path in glob.glob(folder + '/**', recursive=True):      # so that the next one begins as this one did
+            f = os.path.relpath(path, folder).lower()
+            if f in wrote and f not in before:
+                os.makedirs(folder + '/' + name + '.files', exist_ok=True)
+                shutil.move(path, folder + '/' + name + '.files/' + f.replace('/', '_'))
         print('%s: %d pictures, %d functions called; %s' % (
             name, len(numbers) // (4 * (8 + sum((size + UNIT - 1) // UNIT for _, size in parts))), sum(r.startswith('first') for r in report),
             '; '.join(r for r in report if r.startswith(('end', 'error', 'it stands')))))
         if first is None:
-            first = numbers
+            first, theirs = numbers, wrote
             continue
         for what, (at, level, count) in compare(first, numbers, parts, names).items():
             print('   differs from picture %d (level %s) on, in %d: %s' % (at, levels[level] if 0 <= level < len(levels) else '-', count, what))
+        for f in sorted(set(theirs) | set(wrote)):
+            print('   file %s: %s' % (f, 'the same' if theirs.get(f) == wrote.get(f) else 'differs')) if f not in before or theirs.get(f) != wrote.get(f) else None
 
 
 if __name__ == '__main__':

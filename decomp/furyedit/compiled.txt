@@ -132,6 +132,7 @@
 1e4c0 43e320 clearObjects
 1e500 43e360 isObjectVisible
 1e720 43e4a0 addDrawing
+1e7d0 43e530 sortObjects
 1ea80 43e7b0 drawObjectShadow
 1edd0 43ea80 addShadow
 1f0c1 4070f0 textMode
