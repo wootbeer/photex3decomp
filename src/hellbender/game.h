@@ -180,15 +180,13 @@ extern char *weaponNames[];
 /* weapon */
 extern BOMB bombs[64];
 extern PUFF puffs[8];
+extern int skyHeight;               /* sky */
 extern TRAIL missiles[16];
 extern GUNS weapons[32];
 extern BLAST explosions[16];
 extern SHOT shots[256];
 extern PART parts[32];
 extern int currentWeapon;
-
-/* sky */
-extern int skyHeight;
 
 /* render3d */
 extern int ambientLight, modelFog, useZFlag;
