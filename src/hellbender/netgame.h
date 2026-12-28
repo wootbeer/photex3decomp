@@ -64,7 +64,7 @@ extern PLAYERID playerIds[8];
 extern GUID gameGuid;
 extern DPID ownId;
 extern int sendInfoFlag;
-extern int serviceCount, sessionCount, stopSearch, netState, listedPlayers, playersWanted, joiningGame;
+extern int serviceCount, sessionCount, stopSearch, netState, playersWanted, listedPlayers, joiningGame;
 extern int packetFrom, receivedLength, packetBad;
 extern char *receivedData, sentPacket[];
 extern HANDLE netEvent;

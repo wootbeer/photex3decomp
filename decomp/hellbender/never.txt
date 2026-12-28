@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 66 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 65 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -63,10 +63,9 @@
 469310 centerModel                    textmodel.c   53   31    -8 of 1084  the order of the sums of floating point numbers
 469750 groundModel                    textmodel.c   80   28    -8 of 1082  the order of the sums of floating point numbers
 469d80 loadAscModel                   textmodel.c   90   48    +0 of 5149  order of loads, or other values kept in registers
-46bec0 joinPartTriangles              textmodel.c   18    0    -1 of 403   only registers or the order of the two sides
+46b980 haveSameSide                   textmodel.c   30    2   +11 of 64     another order of registers, one more value kept on the stack; right at 33 of 384 with two pointers in its loop, where the ones that have it are not
 46c060 joinModelTriangles             textmodel.c   18    0    -1 of 480   only registers or the order of the two sides
 46c6c0 readTextModel                  textmodel.c   62    2    -1 of 1696  a few loads or operands in another order
-46d180 bossEditor                     textmodel.c   22    0    +0 of 1381  only registers or the order of the two sides
 46e4f0 hitParts                       textmodel.c   94   17   +29 of 1253  order of loads, or other values kept in registers
 470bd0 loadNav                        nav.c       140    4    -6 of 2070  a few loads or operands in another order
 471df0 processNav                     nav.c        67    4    +4 of 3139  order of loads, or other values kept in registers
