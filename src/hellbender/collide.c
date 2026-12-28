@@ -136,6 +136,8 @@ void traceLine(VEC *from, VEC *to, int layers, HIT *hit)
         lineHitsEnemies(from, to, hit);
 }
 
+static int floors[4];
+
 void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
 {
     int i;
@@ -453,7 +455,7 @@ int lineHitsPlane(VEC *from, VEC *to, VEC *middle, VEC *normal, VEC *at)
     return part;
 }
 
-static int floors[4], ceilings[4];
+static int ceilings[4];
 
 /* Where the cavern ends, on two or three corners of a square floor and ceiling meet: a wall */
 void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
@@ -474,7 +476,9 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
         if (floors[i] == ceilings[i])
             n++;
     switch (n) {
-    case 2:
+    case 2: {
+        int i;
+
         low.y = floors[0];
         high.y = ceilings[0];
         for (i = 1; i < 4; i++) {
@@ -511,7 +515,10 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
             hit->hit = 1;
         }
         break;
-    case 3:
+    }
+    case 3: {
+        int i;
+
         low.y = floors[0];
         high.y = ceilings[0];
         for (i = 1; i < 4; i++) {
@@ -532,6 +539,7 @@ void hitCavernEdge(VEC *from, VEC *to, int x, int z, HIT *hit)
             hit->unused = 0;
         }
         break;
+    }
     }
 }
 
