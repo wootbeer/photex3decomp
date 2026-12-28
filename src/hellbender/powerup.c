@@ -336,10 +336,10 @@ void resetWeapons(int all)
     if (all) {
         for (i = 0; i < 32; i++)
             weapons[i].ammo = 0;
-        currentWeapon = 23;
-        weapons[23].ammo = -1;
-        weapons[1].ammo = -1;
         if (netGame) {
+            currentWeapon = 23;
+            weapons[23].ammo = -1;
+            weapons[1].ammo = -1;
             weapons[22].ammo = 0x7fff;
             weapons[28].ammo = 10;
             weapons[19].ammo = playerCount;
@@ -349,6 +349,9 @@ void resetWeapons(int all)
             fuel = 0x4000;
             shieldPower = 0x4000;
         } else {
+            currentWeapon = 23;
+            weapons[23].ammo = -1;
+            weapons[1].ammo = -1;
             weapons[18].ammo = 20;
             weapons[24].ammo = 2;
             weapons[19].ammo = 5;

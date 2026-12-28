@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 273, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 272, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 sparks: drawBurst*
@@ -14,7 +14,6 @@ cockmdl: loadCockpitPictures* drawDisplay* breakMessage*
 logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followGroundCourse followCourseAttitude
     nextCoursePoint aimAtPoint+ fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseDecoy findDecoy
 joyconf: joystickCalibrate*
-powerup: resetWeapons*
 collide: lineHitsEnemy* hitCavernEdge* lineHitsBox* keepBelowCeiling timeWallSearch wallBetween*
 matrix: setCameraMatrix* projectCorner pushTurnedMatrix distance pushMatrixToward*
 object: isObjectVisible sortObjects drawObjectShadow*

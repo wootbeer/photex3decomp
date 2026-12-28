@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 75 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 74 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel and initGraphics are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -36,7 +36,6 @@
 422790 logicTransportTakeoffLandLeave logic.c       6    0    +0 of 1927  only registers or the order of the two sides
 423e60 fitCurve                       logic.c      80    6    -4 of 2071  a few loads or operands in another order
 425110 joystickCalibrate              joyconf.c    30   10    -2 of 2745  order of loads, or other values kept in registers
-426e90 resetWeapons                   powerup.c     6    6    +1 of 228   a few loads or operands in another order
 427be0 lineHitsEnemy                  collide.c    34    8    +0 of 2022  order of loads, or other values kept in registers
 4290f0 hitCavernEdge                  collide.c     4    2    +0 of 974   a few loads or operands in another order
 4295d0 lineHitsBox                    collide.c     8    8    -1 of 940   a few loads or operands in another order
