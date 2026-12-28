@@ -1,0 +1,94 @@
+# The functions in which our source could be wrong without anybody noticing, before they were tried one by one: no run of the
+# game had called them (they stood in notcalled.txt), and their code is not the program's, neither at the numbers of
+# numbers.txt nor with the fillers of between.txt. 78 of them. All do the same as the program's in all that was tried; no
+# correction was needed.
+#
+# Branches: how many trymeaning.py has gone both ways with the same made-up numbers in both codes, 40 seconds each, and then
+# as long again with questions turned round (-f). "game": windowrun.py has called it too, or done what makes the game call it,
+# in both programs with the same numbers, enemies, courses and squares of three levels, and compared all variables, what it
+# returns and the picture: 49.
+#
+# The other place where nobody would notice is a branch that no run takes in a function that runs, but is not the same either:
+# 178 functions. All were tried in the same way, 12 seconds each and 12 more: 155 on every branch both ways. In the other 23
+# the open branches and the alarms were read by hand, now or for paths.txt, which says what most of them are; some are tests
+# that can't turn out otherwise, as the kind of a packet that was just set. No difference in behaviour was found.
+#
+# file      name                             branches   game  read
+app         CTRIApp::addCaption              2 of 2     game
+app         decodeProductId                  30 of 44   -     read: two places on the stack changed over
+briefing    briefEnemy                       60 of 60   game
+briefing    levelDebriefing                  58 of 58   game
+briefing    missionBriefing                  60 of 60   game
+cockmdl     drawMessages                     4 of 4     game
+collide     keepBelowCeiling                 2 of 2     game
+collide     timeWallSearch                   2 of 2     game
+collide     wallBetween                      20 of 20   game
+demo        playDemoKeys                     6 of 6     -
+direct3d    drawFace3D                       62 of 62   -
+direct3d    loadDirect3DTexture              42 of 42   -     read too: the three parts of a colour in another order
+direct3d    reloadTexture3D                  34 of 34   -
+direct3d    setFirstStates                   12 of 12   -     an alarm by a pointer into the stack; read: the fog's colours in another order
+direct3d    startDirectDraw                  34 of 34   game
+enemy       enemyGunShoots                   10 of 10   game
+enemy       flyEnemyTo                       4 of 4     game
+enemy       loadEnemyModels                  40 of 40   game
+enemy       logicAnubis                      2 of 2     -
+enemy       logicCNome                       18 of 18   game
+enemy       logicFactory                     20 of 20   game
+enemy       splitEnemy                       16 of 16   game
+enemy       volcanoLogic                     2 of 2     game
+font        createFogTable                   12 of 12   game
+font        createLightTable                 14 of 14   game
+ground      cavernObjectsBelow               12 of 12   game
+ground      drawAllLayers                    14 of 14   game
+ground      drawSquareObjects                8 of 8     game
+ground      groundObjectsAbove               12 of 12   game
+ground      shadeGround                      40 of 40   game
+ground      writeGroundTypes                 6 of 6     game
+joyconf     joystickCalibrate                120 of 120 game
+logic       distanceToCourse                 6 of 6     game
+logic       findTrail                        8 of 8     game
+logic       findWay                          70 of 70   game
+logic       fitCurve                         64 of 64   game
+logic       followCourseAttitude             24 of 24   game
+logic       logicFollowPath                  48 of 48   game
+logic       nearestCoursePoint               6 of 6     game
+logic       nextCoursePoint                  16 of 16   game
+matrix      pushMatrixToward                 2 of 2     game
+net         loseContact                      14 of 14   -
+net         receivePlayerNumber              12 of 12   -
+net         selectPlanet                     30 of 30   -
+net         waitForPlayers                   34 of 34   -
+netdlg      CMissionDialog::OnInitDialog     4 of 4     game
+netdlg      checkJoystick                    14 of 14   -
+object      drawObjectShadow                 22 of 22   -
+options     CPageControls::OnCalibrate       12 of 12   game
+options     CTRIProperties::OnContextMenu    2 of 2     game
+options     dialogChangeKeySetting           22 of 22   game
+options     rangeDialog                      22 of 22   game
+quake       updateSwitch                     10 of 10   -
+steering    flyInFormation                   18 of 18   game
+steering    lineIsOpen                       22 of 22   game
+steering    roomiestCorner                   10 of 10   game
+textmodel   bossEditor                       40 of 40   -
+textmodel   centerModel                      10 of 10   -
+textmodel   groundModel                      10 of 10   -
+textmodel   joinModelTriangles               26 of 26   -
+textmodel   joinPartTriangles                22 of 22   -
+textmodel   loadAscModel                     302 of 308 -     read: the others are in a strcmp put in place
+textmodel   loadKeyframedAscModel            212 of 216 -     read: the others are in a strcmp put in place
+textmodel   partEditor                       18 of 18   -
+textmodel   removeKeyFrames                  12 of 12   -
+tunnel      drawMouthEnd                     8 of 8     -
+tunnel      hitObstacle                      72 of 72   -
+tunnel      outsideWalls                     10 of 10   -
+tunnel      readTunnel                       24 of 24   -
+ui          CUIEdit::OnCtlColor              2 of 2     game
+ui          CUIPicture::load                 46 of 46   game
+ui          CUIPictureButton::load           42 of 46   game  read: the sides of comparisons, registers
+ui          CUIShapedPicture::load           60 of 68   game  read: the sides of comparisons, registers
+ui          CUIDialog::stopTimers            4 of 4     game
+weapon      selectPrevWeapon                 8 of 8     game
+window      displayDibProc                   8 of 8     -
+window      setDisplay                       2 of 2     game
+window      showFilmDirect                   12 of 12   -

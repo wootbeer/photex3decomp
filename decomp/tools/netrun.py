@@ -689,12 +689,12 @@ def guest_dialogs(s):
     yield from go(s, 2)
 
 
-def start_displays(folder):
+def start_displays(folder, first=DISPLAY, count=4):
     out = []
-    for k in range(4):
+    for k in range(count):
         d = os.path.join(folder, 'fb%d' % (k + 1))
         os.makedirs(d, exist_ok=True)
-        out.append(subprocess.Popen(['Xvfb', ':%d' % (DISPLAY + k), '-screen', '0', '1024x768x24', '-nolisten', 'tcp', '-fbdir', d],
+        out.append(subprocess.Popen(['Xvfb', ':%d' % (first + k), '-screen', '0', '1024x768x24', '-nolisten', 'tcp', '-fbdir', d],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     time.sleep(2)
     return out
