@@ -789,10 +789,8 @@ void processNav(void)
 /* The square around what the goal is about */
 void markGoal(void)
 {
-    GOAL *goal;
     int target, i;
-    ENEMY *e;
-    ENEMYTYPE *t;
+    GOAL *goal;
 
     switch (goals[currentGoal].kind) {
     case 0:
@@ -804,21 +802,32 @@ void markGoal(void)
                 break;
             }
         if (target != -1) {
+            ENEMY *e;
+            ENEMYTYPE *t;
+
             e = &enemies[target];
             t = &enemyTypes[e->type];
             markEnemy(e, t, 143, 1, 20);
         }
         break;
-    case 12:
+    case 12: {
+        ENEMY *e;
+        ENEMYTYPE *t;
+
         e = &enemies[goals[currentGoal].goal.count];
         t = &enemyTypes[e->type];
         markEnemy(e, t, shadeColor(2, 0x6000) & 255, 1, 20);
         break;
-    case 14:
+    }
+    case 14: {
+        ENEMY *e;
+        ENEMYTYPE *t;
+
         e = &enemies[goals[currentGoal].goal.count];
         t = &enemyTypes[e->type];
         markEnemy(e, t, 143, 1, 20);
         break;
+    }
     case 15:
         if (currentGoal < playerCount && !(players[currentGoal].flags & 2) && goalDistance <= 100
             && remotes[currentGoal].shield > 0)
@@ -1033,14 +1042,14 @@ void sayDoneSound(PLACETOGO *goal)
 int isGoalEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     GOAL *goal;
-    int found, i;
+    int found, i, n;
 
     enemyPtrToIndex(e);
     switch (goals[currentGoal].kind) {
     case 0:
         found = 0;
         goal = &goals[currentGoal].goal;
-        for (i = 0; i < goal->count; i++)
+        for (i = 0, n = goal->count; i < n; i++)
             if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
                 found = 1;
                 break;
