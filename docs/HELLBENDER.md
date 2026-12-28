@@ -171,9 +171,37 @@ higher in the packet with the score and in the results. There is no time limit i
 The original has a mistake here, and so has ours: `sendRidicule` puts the name and the sentence into 44 letters. With a name of nine or more
 the sixth taunt with words, "Would you like training wheels?", writes over the return address, and the program ends.
 
-**Not tried:** Direct3D (Wine has none here), a real network, more than two players, a joystick, steering by the mouse and music from a CD. 1,275 of the 2,413 functions of
-the game's part were called in some run; `decomp/hellbender/notcalled.txt` lists the other 1,138 with the reasons. No level has a tunnel or a
-text for its story (`morbos.txt` was put in), and `demo3` names a level that is not there: both programs say "Unable to read level".
+**Windows, mouse, menu, joystick, CD** and what nothing calls were done with `windowrun.py`, which tells how. What the game asks Windows for outside
+of itself is caught and compared, and gets an answer from the test: a joystick with throttle and rudder, a CD with twelve tracks, and help and a
+web browser that open nothing. It can also say it is Windows 95 (names with "95"), where the game goes other ways than under NT, which Wine is. A
+function that nothing calls is called by the test in both programs with the same numbers, and what it returns and changes is compared.
+
+| Script | Called by the test | Pictures | Looks at the display |
+|---|---|---|---|
+| `menu`, `windows`, `dialogs`, `controls`, `keys`: every line of the menu, clicks, messages, buttons, keys; the first four as Windows 95 too | 1,548 | 14 | 372 |
+| `options`: every page and button of the settings | 24 | | 67 |
+| `stick95`: the settings with five kinds of joystick, a flight with it, measuring it | 78 | 537 | 294 |
+| `cd`, `film`, `missing`: tracks and errors of the CD, a film, files that are not there | 393 | 2,056 | 13 |
+| `level`, `level95`: clicks, menu and full screen in a level, the codes that end it, the end of the game | 8 | 1,394 | 62 |
+| `enter0` to `enter6`, `start`, `demo`, `restore`, `quit`: every way out of the title | | 164 | 136 |
+| `calls-morbos`, `calls-iowah2`, `calls-jurasic3`: functions that nothing calls or no level needs, with the level's enemies, courses and squares | 7,755 | 204 | 9 |
+
+Nothing differed that comes from the source, and **no correction was needed**: every look at the display was the same in every point, and so were all
+variables but for those named above, handles, and places that Windows gives. `displayMode` was another for a single step: always in the program that
+runs first, whichever it is, so that is the time the switch takes. Without the file on the CD both end with the same message, and a briefing about an
+enemy of `jurasic3` that has nothing to draw divides by zero in both at the same place. As a test of the test the original beside itself was the same,
+and `shield` and `soundVolume` 1 higher were seen at once. Two things of Wine 9 had to be led past: it goes on using the freed colours of a palette
+made empty, which gives random colours, and it has no ports of the VGA, so `copyTall` was left out as Windows 95.
+
+**Where our source could still be wrong unnoticed** was then looked at directly: functions that no run had called and that are not the same, neither in the
+plain build nor with fillers. There were 78. All did the same in both codes: 73 on every branch both ways, five with some branches read
+instead; 49 of them in the game too (`decomp/hellbender/unsure.txt` lists each). And 178 functions that ran are not the same either, so a branch that no run takes could hide an error: 155
+did the same on every branch, in the other 23 what was left open was read. No difference in behaviour was found.
+
+**Not tried:** Direct3D (Wine has none here), a real network, more than two players, a real joystick or its port, a real CD, and Windows itself. 1,481 of the
+2,413 functions of the game's part were called in some run, 91 of them only or also by the test itself; `decomp/hellbender/notcalled.txt` lists the
+other 932 with the reasons. No level has a tunnel or a text for its story (`morbos.txt` was put in), and `demo3` names a level that is not there: both
+programs say "Unable to read level".
 
 Small functions as `static`, `__inline`, a macro or written out in place were tried in 29 C files and, the free functions, in 8 C++
 files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three `fixMul` as functions. None makes one of the functions of
