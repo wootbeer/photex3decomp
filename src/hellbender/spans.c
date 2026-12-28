@@ -13,18 +13,17 @@ void buildSpans(char *picture, SPANS *spans, int width, int height)
     int x, y, n, inside;
 
     for (y = 0; y < height; y++) {
+        char *row = picture + y * width;
+
         n = 0;
         inside = 0;
         for (x = 0; x < width; x++) {
-            char c;
-
-            c = picture[y * width + x];
             if (!inside) {
-                if (c) {
+                if (row[x]) {
                     inside = 1;
                     spans[y].start[n] = x;
                 }
-            } else if (!c) {
+            } else if (!row[x]) {
                 inside = 0;
                 spans[y].end[n] = x - 1;
                 n++;

@@ -13,7 +13,7 @@ extern int commentaryFlag, advancedSoundOptions, redbookFlag, stereoFlag, stereo
 extern int soundBoardCount, preferredSoundDevice, soundVolume, musicVolume;
 extern char soundBoardNames[][256], helpFileName[];
 extern int joystickX, joystickY, joystickButtons, joystickThrottle, joystickActive, joystickButtonCount, hasRudder, rudderActive;
-extern int xcenter, ycenter, xStickMin, xStickMax, yStickMin, yStickMax, throttleMin, throttleMax;
+extern int xcenter, ycenter, xStickMin, xStickMax, yStickMin, yStickMax, throttleMax, throttleMin;
 extern int autoLevel, useJoystickDeadZone, joystickDeadZonePercent;
 extern int buttonFunction0[BUTTONS];
 /* The same as in game.h, as far as the pages need it */
@@ -783,11 +783,13 @@ void CPageGame::OnVideos()
 /* Takes what the page shows. Returns if a setting has changed */
 int CPageGame::take()
 {
-    int changes = 0;
+    int value, changes = 0;
 
-    if (changeSetting(&cinemaFlag, theGame->isChecked(this, 6600)))
+    value = theGame->isChecked(this, 6600);
+    if (changeSetting(&cinemaFlag, value))
         changes++;
-    if (changeSetting(&showDemoFlag, theGame->isChecked(this, 6601)))
+    value = theGame->isChecked(this, 6601);
+    if (changeSetting(&showDemoFlag, value))
         changes++;
     return changes != 0;
 }
@@ -1182,15 +1184,19 @@ BOOL CPageControls::OnInitDialog()
 
 int CPageControls::take()
 {
-    int changes = 0;
+    int value, changes = 0;
 
-    if (changeSetting(&joystickActive, theGame->getComboItem(this, 6900)))
+    value = theGame->getComboItem(this, 6900);
+    if (changeSetting(&joystickActive, value))
         changes++;
-    if (changeSetting(&autoLevel, theGame->isChecked(this, 6904)))
+    value = theGame->isChecked(this, 6904);
+    if (changeSetting(&autoLevel, value))
         changes++;
-    if (changeSetting(&rudderActive, theGame->isChecked(this, 6905)))
+    value = theGame->isChecked(this, 6905);
+    if (changeSetting(&rudderActive, value))
         changes++;
-    if (changeSetting(&useJoystickDeadZone, theGame->isChecked(this, 6906)))
+    value = theGame->isChecked(this, 6906);
+    if (changeSetting(&useJoystickDeadZone, value))
         changes++;
     joystickDeadZonePercent = zone.GetPos();
     if (windowsVersion >= 0x400) {
