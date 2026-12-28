@@ -137,7 +137,7 @@ mod: noteName readModSample tunePeriod stopGameSounds stopSong
 speech: loadPhrasePart sayMinutes
 render3d: facesCamera setFaceLight setFaceDepth
 statusbar: CTRIStatusBar::Create
-ship: blowUpShip addToStore addShieldPower
+ship: blowUpShip addToStore addShieldEnergy
 textmodel: emptyTextModel findChildren viewPart angleBetween exchange damagePart
 window: handleMessages brightened setResolution deleteBitmap askQuit
 nav: playerIsAlive countBeacons placeNaviComp

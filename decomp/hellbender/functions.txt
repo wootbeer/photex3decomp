@@ -2416,12 +2416,12 @@
 4657c0 4657c5     5   0 drawShipNow
 4657d0 4658ca   250   4 addShipDrawing
 4658d0 465903    51   - addToStore
-465910 46597e   110   6 addFuel
-465980 4659ee   110   - addShieldPower
-4659f0 465a5e   110   5 addEnergy
+465910 46597e   110   6 addWeaponEnergy
+465980 4659ee   110   - addShieldEnergy
+4659f0 465a5e   110   5 addShipEnergy
 465a60 465a61     1   - emptyEnergy
 465a70 465b97   295   1 moveEnergyToShields
-465ba0 465cc7   295   1 moveEnergyToFuel
+465ba0 465cc7   295   1 moveEnergyToWeapon
 
 # 465cd0 shadowtex
 465cd0 465dff   303   5 loadShadowTextures

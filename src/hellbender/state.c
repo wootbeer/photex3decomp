@@ -114,9 +114,9 @@ void initSaveGame(void)
     registerState(beacons, 4800);
     registerState(mines, 4800);
     registerState(bursts, 802000);
-    registerState(&fuel, 4);
-    registerState(&energy, 4);
-    registerState(&shieldPower, 4);
+    registerState(&weaponEnergy, 4);
+    registerState(&shipEnergy, 4);
+    registerState(&shieldEnergy, 4);
     registerState(&spareEnergy, 4);
     registerState(&trackedEnemy, 4);
     registerState(&superWeaponPieces, 4);

@@ -4,7 +4,7 @@ pod:podFileLength 204
 state:writeGroundHeights 239
 state:saveGroundHeights 242
 powerup:createPowerUp 226
-ship:moveEnergyToFuel 45
+ship:moveEnergyToWeapon 45
 clip:clipPoly 77
 sparks:addHitBall 28
 speech:sayParts 14

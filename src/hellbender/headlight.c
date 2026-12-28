@@ -11,8 +11,8 @@ void runHeadlight(void)
     }
     if (lightsOn) {
         used = -fixMul(128, frameTime);
-        if (-(used * 4) < energy)
-            addEnergy(used);
+        if (-(used * 4) < shipEnergy)
+            addShipEnergy(used);
         else
             lightsOn = 0;
     }

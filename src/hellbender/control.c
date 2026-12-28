@@ -313,7 +313,7 @@ void processPlayerShip(void)
     if (!briefing && !typingMessage) {
         if (keys[keyTransferWeapon]) {
             keys[keyTransferWeapon] = 0;
-            moveEnergyToFuel();
+            moveEnergyToWeapon();
         }
         if (keys[keyTransferShields]) {
             keys[keyTransferShields] = 0;

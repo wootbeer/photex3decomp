@@ -12,7 +12,7 @@ void drawShipStatus(void), warnMissileLock(void), stopMissileLockSound(void);
 
 char goalCode[80];
 
-/* goal, ammunition, distance, unused, weapon, unused; the bars: speed, shield, afterburner, fuel, energy, shield power */
+/* goal, ammunition, distance, unused, weapon, unused; the bars: speed, shield, afterburner, and the energy of the weapons, the ship and the shields */
 PLACE statusPlaces[12] = {
     {312, 3, 80, 17}, {140, 36, 110, 17}, {312, 24, 80, 17}, {514, 96, 88, 17}, {140, 13, 110, 17}, {310, 7, 70, 17},
     {50, 373, 14, 50}, {21, 373, 14, 50}, {79, 373, 14, 50}, {547, 373, 14, 50}, {576, 373, 14, 50}, {605, 373, 14, 50}
@@ -329,9 +329,9 @@ void drawNavCode(void)
     drawStatusBar(throttle, 6, 97, 14);
     drawStatusBar(shield, 7, 129, 14);
     drawStatusBar(weapons[22].ammo, 8, 33, 30);
-    drawStatusBar(fuel, 9, 145, 10);
-    drawStatusBar(energy, 10, 161, 14);
-    drawStatusBar(shieldPower, 11, 177, 14);
+    drawStatusBar(weaponEnergy, 9, 145, 10);
+    drawStatusBar(shipEnergy, 10, 161, 14);
+    drawStatusBar(shieldEnergy, 11, 177, 14);
     if (goals[currentGoal].kind == 5) {
         int width, length, from, to;
 

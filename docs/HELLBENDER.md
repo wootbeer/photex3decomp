@@ -495,7 +495,7 @@ files in their order, and for each border whether it is proven that way or taken
 
 What the source showed
 ----------------------
-- The ship has three stores: energy, one that fills the afterburner, one that makes hits weaker. Two keys move energy.
+- The ship has three stores, which the instruments' labels name: ship energy, weapon energy (it fills the afterburner too) and shield energy, which makes hits weaker. Two keys move ship energy into the others.
 - The cheat codes are stored enciphered; each letter is moved on by its place plus the number of the code. STEROID,
   MAXMEUP, IMSTUCK, FRAMEIT, IMPUMPD, AUNTEM1 to 8, URDEAD1 to 0, URAGONR and TOTLPWR do something; STPNSHP, SSMOKIN,
   SCOPEIT, URDUSTD, WORMIT9 and FREDJL5 are taken and ignored. Typing PICANTE turns on the developers' keys.

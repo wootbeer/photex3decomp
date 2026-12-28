@@ -480,7 +480,7 @@ def take(s, pictures):
             s.p.put('ship', *at)
             if 0 < s.p.get('shield'):
                 s.p.put('shield', 40000)                # or it has enough of all
-            s.p.put('energy', 20000)
+            s.p.put('shipEnergy', 20000)
         s.key('keyCloak', n % 40 // 20)
         if n % 50 == 25 and s.p.get('powerUpCount'):
             other = 2 - s.seat                          # DirectPlay's places count from 0
