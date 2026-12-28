@@ -100,18 +100,18 @@ void loadLevelFiles(void)
     lightX = currentLevel.lightVector.x;
     lightY = currentLevel.lightVector.y;
     lightZ = currentLevel.lightVector.z;
-    inTunnel = currentLevel.kind;
+    levelKind = currentLevel.kind;
     startLoadingBar();
     loadPalette(currentLevel.files[2]);
     showLoadingBar();
     loadQuickColorMap(currentLevel.files[2]);
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         showLoadingBar();
         readTunnel(currentLevel.files[0], currentLevel.files[3], 0);
         showLoadingBar();
         moveShipToTunnelStart();
     }
-    if (inTunnel == 4) {
+    if (levelKind == 4) {
         showLoadingBar();
         loadSky(currentLevel.files[4], currentLevel.files[5]);
         showLoadingBar();
@@ -135,7 +135,7 @@ void loadLevelFiles(void)
     setAmbientLight(currentLevel.ambientLight);
     showLoadingBar();
     readTextureAnim(currentLevel.files[13]);
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         showLoadingBar();
         loadNav(currentLevel.files[7]);
         showLoadingBar();

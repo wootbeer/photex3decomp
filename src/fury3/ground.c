@@ -429,7 +429,7 @@ void drawGround(void)
     else {
         x = computeGridX(eyeX);
         z = computeGridZ(eyeZ);
-        if (inTunnel != 1)
+        if (levelKind != 1)
             addTunnel(x, z);
         placeObjects(x, z);
         for (n = 5; n > 0; n--) {
@@ -839,7 +839,7 @@ void drawGroundWithCeiling(void)
             drawCeilingSquare(x + n, z, x, z);
         }
         drawCeilingSquare(x, z, x, z);
-        if (inTunnel != 1)
+        if (levelKind != 1)
             addTunnel(x, z);
         for (n = 7; n > 0; n--) {
             drawFloorAndObjects(x + n, z + n, x, z);
@@ -863,7 +863,7 @@ void drawGroundWithCeiling(void)
         }
         drawFloorAndObjects(x, z, x, z);
     } else {
-        if (inTunnel != 1)
+        if (levelKind != 1)
             addTunnel(x, z);
         placeObjectsAbove(x, z);
         for (n = 7; n > 0; n--) {

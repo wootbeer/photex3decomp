@@ -6,7 +6,7 @@ int zoom = 0x10000, shipFlies = 0, viewDistance = 0x20000, viewPitch = 0, viewBa
     unusedView = 0, developerFlag = 0, joystickActive = 0, joystickDead = 100, crossHairFlag = 1, throttle = 0,
     unreadShip = 0, longRangeRadar = 0, mouseFound = 0, mouseX = 0, mouseY = 0, mouseButtons = 0, musicFlag = 1,
     soundFlag = 1, stereoFlag = 0, musicVolume = 0x10000, soundVolume = 0x10000, unreadEnd = 0, levelFinished = 0,
-    skyTextureFlag = 1, cockpitMode = 0, briefing = 0, showModFlag = 0, inTunnel = 0, viewShift = 4, unusedEditor = 64, perspectiveFlag = 0,
+    skyTextureFlag = 1, cockpitMode = 0, briefing = 0, showModFlag = 0, levelKind = 0, viewShift = 4, unusedEditor = 64, perspectiveFlag = 0,
     lookPitch = 0, lookBank = 0, lookHeading = 0, tunnelLength = 128, clearColor = 0, gamePIXX = 320, gamePIXY = 200,
     localBusVideo = 1, aspectRatio = 0, textureResolution = 1, deadTime = 0, invisibleTime = 0, invincibleTime = 0,
     difficulty = 1, ceilingFlag = 0, attractMode = 0, quitFlag = 0, notebookStickFlag = 0, windowsFlag = 0,

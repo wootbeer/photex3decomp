@@ -263,7 +263,7 @@ void processLaser(void)
                         s->speed = 0;
                         continue;
                     }
-                    if (inTunnel == 1 && touchesTunnel(&at, s->power)) {
+                    if (levelKind == 1 && touchesTunnel(&at, s->power)) {
                         s->speed = 0;
                         explodeSmall(&at, 65536);
                         continue;
@@ -273,7 +273,7 @@ void processLaser(void)
                         s->speed = 0;
                         continue;
                     }
-                    if (inTunnel == 1 && touchesTunnel(&at, s->power)) {
+                    if (levelKind == 1 && touchesTunnel(&at, s->power)) {
                         s->speed = 0;
                         if (s->model == 17) {
                             BODY p;
@@ -290,7 +290,7 @@ void processLaser(void)
                 x = s->at.x += fixMul(speed, fixMul(s->m[2], frameTime / 8));
                 y = s->at.y += fixMul(speed, fixMul(s->m[5], frameTime / 8));
                 z = s->at.z += fixMul(speed, fixMul(s->m[8], frameTime / 8));
-                if (inTunnel != 1) {
+                if (levelKind != 1) {
                     if (groundHeight(z, x) > y) {
                         s->speed = 0;
                         if (s->model == 17) {
@@ -697,7 +697,7 @@ void processMissile(void)
                         p->used = 0;
                         continue;
                     }
-                    if (inTunnel == 1 && touchesTunnel(&at, p->power)) {
+                    if (levelKind == 1 && touchesTunnel(&at, p->power)) {
                         p->used = 0;
                         o.at.x = at.x;
                         o.at.y = at.y;
@@ -710,7 +710,7 @@ void processMissile(void)
                         p->used = 0;
                         continue;
                     }
-                    if (inTunnel == 1 && touchesTunnel(&at, p->power)) {
+                    if (levelKind == 1 && touchesTunnel(&at, p->power)) {
                         p->used = 0;
                         o.at.x = at.x;
                         o.at.y = at.y;
@@ -765,7 +765,7 @@ void processMissile(void)
                 p->at.x = x;
                 p->at.y = y;
                 p->at.z = z;
-                if (inTunnel != 1) {
+                if (levelKind != 1) {
                     if (groundHeight(z, x) > y) {
                         p->used = 0;
                         o.at.x = at.x;
@@ -1078,7 +1078,7 @@ int findMissileTarget(void)
     n = lastMissileTarget;
     for (i = 0; i < enemyCount; i++) {
         p = enemies + n;
-        if (p->alive && p->state != 301 && isObjectVisible(p->at.x, p->at.y, p->at.z, 0)) {
+        if (p->active && p->state != 301 && isObjectVisible(p->at.x, p->at.y, p->at.z, 0)) {
             found = n;
             break;
         }
@@ -1129,7 +1129,7 @@ void fireSmartBomb(void)
 
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];
-        if (p->alive) {
+        if (p->active) {
             at = enemyPlayer(p);
             hitEnemies(&at, 65536);
         }
@@ -1481,7 +1481,7 @@ void bounceFlyingPart(PART *p)
     int y;
     VEC at, v;
 
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         if (eyeY > skyHeight && skyHeight > p->at.y) {
             p->time = 0;
             return;

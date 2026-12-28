@@ -1,7 +1,7 @@
 /* What is done with F!Zone's editor in samerun.c. editrun.py says which files are opened, and how */
 
 KNOWN(window) KNOWN(pressedKey) KNOWN(menuChoice) KNOWN(toolCommand) KNOWN(closeLevel) KNOWN(openFileName)
-KNOWN(saveFileName) KNOWN(selectedModel) KNOWN(inTunnel) KNOWN(mouseX) KNOWN(mouseY) KNOWN(mouseQueueEnd) KNOWN(groundHeights)
+KNOWN(saveFileName) KNOWN(selectedModel) KNOWN(levelKind) KNOWN(mouseX) KNOWN(mouseY) KNOWN(mouseQueueEnd) KNOWN(groundHeights)
 KNOWN(groundTextures) KNOWN(enemies) KNOWN(enemyCount) KNOWN(levelRunning) KNOWN(frameBuffer) KNOWN(frameTime)
 
 int tool, inTool, calls, keysAsked, onTitle;
@@ -124,7 +124,7 @@ void edit(char way)
 {
     static char *characters = "1234567890 +-VGNRCBMAEFLIUWXYZ\r";
     static int often[] = { 57, 26, 27, 64, 34, 59, 60, 46, 19, 78, 74, 33, 34, 35, 36, 20 };
-    int i, where = get(V(menuChoice)), tunnelLevel = get(V(inTunnel)) == 1;
+    int i, where = get(V(menuChoice)), tunnelLevel = get(V(levelKind)) == 1;
 
     calls = 0;
     for (i = 0; i < 128; i++)

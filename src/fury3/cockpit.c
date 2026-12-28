@@ -235,7 +235,7 @@ void drawNavCode(void)
         centerTextBox(s, 223, 2, 39);
         x = computeGridX(ship.at.x);
         z = computeGridX(ship.at.z);
-        if (inTunnel != 1 && !ceilingFlag)
+        if (levelKind != 1 && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else
             sprintf(s, "??,??");

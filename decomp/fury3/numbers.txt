@@ -3,14 +3,14 @@
 # ones isn't known. Any of the numbers at the end of the line does as well. The number after a + is one of variables in
 # a function that nothing calls, before the file's first: a filler too, for variables that ours has not. The one after a
 # second + is one of declarations between the headers and the file's own symbols: a filler as well.
-briefing        6   15 of  17,  10 at 0; the same at 6
+briefing        6   14 of  17,  10 at 0; the same at 6 41
 clip           33   14 of  14,  12 at 0; the same at 33-34
 cockmdl         0    5 of   5,   5 at 0; the same at 0-25 27-57 59-89 91-121 123-153 155-185 187-217 219-249 251-255
 cockpit    135+30    9 of  12,   6 at 0; 8 at 49-50 82 135 167 201 235
 control     254+6    4 of   4,   2 at 0; 3 at 7 29-31 63-64 76 93 253-254
 demo          118    9 of   9,   5 at 0; the same at 118 150
-enemy          56   51 of  76,  43 at 0; the same at 56
-font        98+26   33 of  42,  25 at 0; 32 at 126
+enemy      3+14+37   53 of  76,  43 at 0; 50 at 56
+font       112+12   33 of  42,  25 at 0; 32 at 126
 game       57+3+175   28 of  32,  21 at 0; 25 at 237 249 254
 globals         0    1 of   1,   1 at 0; the same at all
 ground       47+2   18 of  26,  13 at 0; 17 at 51 85-86 102 118-119 182 188 221
@@ -30,7 +30,7 @@ model         200    8 of   8,   6 at 0; the same at 200
 mouse           0    7 of   7,   7 at 0; the same at all
 movie          27    8 of   8,   7 at 0; the same at 27-31 59-63 91-95 123-127 155-159 187-191 219-223 251-255
 nav          19+8    8 of   9,   7 at 0; 7 at 0-5 34-39 68-74 102-108 110 124-125 136-144 156-159 170-173 188-193 204-205 222-227
-navtarg        97   14 of  20,  10 at 0; the same at 97 130
+navtarg    62+0+35   15 of  20,  10 at 0; 14 at 62 97 130
 net             0   17 of  17,  17 at 0; the same at all
 object       12+4   11 of  12,   9 at 0; 10 at 3-4 18 21 27 35 38 52 55 61 69 86 95 112 120 192 209 226-227 243-244
 path            0    1 of   1,   1 at 0; the same at 0-19 21-51 53-83 85-115 117-147 149-179 181-211 213-243 245-255
@@ -40,7 +40,7 @@ powerup        20   11 of  11,   8 at 0; the same at 20-23 54-55 115-116 147-150
 render3d      156   46 of  49,  44 at 0; the same at 156-158 189-190
 sfx         129+6    8 of   8,   6 at 0; 7 at 137
 shadow        111    3 of   3,   1 at 0; the same at 111
-ship           22   18 of  19,  14 at 0; the same at 22 56 91 125 159 176 210 245
+ship           22   18 of  19,  14 at 0; the same at 22 25 56 59 91 125 159 176 210 245 248
 sky        19+0+137   12 of  14,   9 at 0; 11 at 121 155-156 241
 sound       137+2   21 of  23,  16 at 0; 20 at 15 39-40 43 47 71-72 102-104 107-108 136 139-140 143 168 171-172 175 203-204 207 236 239
 state          39    5 of   5,   3 at 0; the same at 39-40 71-74 104-106 138

@@ -457,7 +457,7 @@ void drawSkyObjects(void)
 
 void drawSky(void)
 {
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         if (!ceilingFlag) {
             if (hasSky) {
                 if (skyHeight - cloudThickness > eyeY) {

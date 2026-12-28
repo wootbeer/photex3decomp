@@ -203,7 +203,7 @@ void processNav(void)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
     else
         sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].ammo);
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         strcpy(goalText, "Exit Tunnel");
         goalDistance = tunnelLength * 16 - ship.at.z / 65536;
         goalBearing = -ship.heading + 0x8000;

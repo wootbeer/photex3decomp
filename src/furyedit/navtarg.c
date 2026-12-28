@@ -101,7 +101,7 @@ void displayMapBackground(void)
     CAMERA at;
     int y, oldEyeX, oldEyeY, oldEyeZ, oldZoom, oldScaleX, oldScaleY, oldCenterX, oldCenterY;
 
-    if (inTunnel == 1 || ceilingFlag)
+    if (levelKind == 1 || ceilingFlag)
         return;
     oldEyeX = eyeX;
     oldEyeY = eyeY;
@@ -183,7 +183,7 @@ void drawMapGround(void)
 {
     int oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
 
-    if (inTunnel == 1 || ceilingFlag)
+    if (levelKind == 1 || ceilingFlag)
         return;
     oldEyeX = eyeX;
     oldEyeY = eyeY;
@@ -237,7 +237,7 @@ void drawMapModels(int color)
     int oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
     CAMERA at;
 
-    if (inTunnel == 1 || ceilingFlag)
+    if (levelKind == 1 || ceilingFlag)
         return;
     oldEyeX = eyeX;
     oldEyeY = eyeY;
@@ -392,12 +392,12 @@ void drawSatelliteMap(void)
     y = screenHeight / 2 - 7;
     drawText(s, x, y);
     flipFrame();
-    if (inTunnel != 1 && !ceilingFlag)
+    if (levelKind != 1 && !ceilingFlag)
         drawMapGround();
     else
         clearFrame();
     for (;;) {
-        if (inTunnel == 1 || ceilingFlag) {
+        if (levelKind == 1 || ceilingFlag) {
             sprintf(s, "Satellite Communication Unavailable.");
             x = (screenWidth - textWidth(s)) / 2;
             y = screenHeight / 2 - 7;
@@ -563,7 +563,7 @@ void drawRadarBlips(void)
     ENEMY *p;
     ENEMYTYPE *t;
 
-    if (inTunnel == 1)
+    if (levelKind == 1)
         return;
     s = sine(cameraHeading);
     c = cosine(cameraHeading);
@@ -575,7 +575,7 @@ void drawRadarBlips(void)
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];
-        if ((longRangeRadar || p->alive) && p->health > 0 && p->state != 301) {
+        if ((longRangeRadar || p->active) && p->health > 0 && p->state != 301) {
             t = &enemyTypes[p->type];
             if (t->logic != 18 && t->logic != 33) {
                 switch ((unsigned)t->logic) {

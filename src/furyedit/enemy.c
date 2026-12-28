@@ -3,10 +3,10 @@
 /* wcc386 /4s /oatx /oe=20 /fpi87 /fp3 /zq */
 #include "game.h"
 
-int targetsLeft, levelEnemyCount, liveEnemyCount;
+int targetsLeft, levelEnemyCount, activeEnemyCount;
 
 struct { char name[16]; int *model; } enemyModels[50];
-ENEMY *liveEnemies[500];
+ENEMY *activeEnemies[500];
 
 int enemyCount, enemyTypeCount;
 char enemyList[90000];
@@ -247,7 +247,7 @@ void loadEnemy(char *name)
             &enemies[i].at.z, &enemies[i].pitch, &enemies[i].bank, &enemies[i].heading);
         enemies[i].at.x = enemies[i].at.x << 4 >> 4;
         enemies[i].at.z = enemies[i].at.z << 4 >> 4;
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             y = groundHeight(enemies[i].at.z, enemies[i].at.x);
             enemies[i].at.y = y;
         }
@@ -357,7 +357,7 @@ void respawnEnemy(void)
     int kind, i, n, angle;
 
     from = 0;
-    if (inTunnel == 1 || ceilingFlag)
+    if (levelKind == 1 || ceilingFlag)
         return;
     switch (difficulty) {
     case 0:
@@ -438,11 +438,11 @@ void moveEnemies(void)
     ENEMYTYPE *t;
 
     targetsLeft = 0;
-    liveEnemyCount = 0;
+    activeEnemyCount = 0;
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
         t = enemyTypes + e->type;
-        e->alive = 0;
+        e->active = 0;
         if (e->health > 0) {
             if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
                 continue;
@@ -452,9 +452,9 @@ void moveEnemies(void)
             if (!hit) {
                 updateEnemy(e);
                 countTarget(e);
-                e->alive = 1;
-                liveEnemies[liveEnemyCount] = e;
-                liveEnemyCount++;
+                e->active = 1;
+                activeEnemies[activeEnemyCount] = e;
+                activeEnemyCount++;
             } else if (hit != 1 && e->state == 600)
                 e->health = 0;
         }
@@ -462,7 +462,7 @@ void moveEnemies(void)
     if (!briefing)
         respawnEnemy();
     for (i = 0; i < enemyCount; i++)
-        if (enemies[i].alive) {
+        if (enemies[i].active) {
             t = &enemyTypes[enemies[i].type];
             switch (t->logic) {
             case 2:
@@ -716,7 +716,7 @@ void enemyExplosion(ENEMY *e, ENEMYTYPE *t)
     o.at.x = e->at.x + t->middle.x;
     o.at.y = e->at.y + t->middle.y;
     o.at.z = e->at.z + t->middle.z;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         newExplosion(&o, t->hitRadius, 1, 1);
         airKills++;
         return;
@@ -2473,11 +2473,11 @@ int hitEnemies(VEC *at, int power)
 {
     int i, hits = 0;
 
-    for (i = 0; i < liveEnemyCount; i++) {
+    for (i = 0; i < activeEnemyCount; i++) {
         ENEMY *e;
 
-        e = liveEnemies[i];
-        if (e->health > 0 && e->alive) {
+        e = activeEnemies[i];
+        if (e->health > 0 && e->active) {
             ENEMYTYPE *t;
 
             t = &enemyTypes[e->type];

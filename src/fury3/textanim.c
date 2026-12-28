@@ -13,7 +13,7 @@ void findAnimatedTextures(void)
     GROUNDTEXTURE *p;
     int j, found, *count;
 
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         p = tunnelTextureList;
         count = &tunnelTextureCount;
     } else {
@@ -72,7 +72,7 @@ void restoreTextures(void)
     int i, n;
     GROUNDTEXTURE *p;
 
-    if (inTunnel == 1)
+    if (levelKind == 1)
         p = tunnelTextureList;
     else
         p = groundTextureTable;
@@ -88,7 +88,7 @@ void animateTextures(void)
     int i;
     GROUNDTEXTURE *p;
 
-    if (inTunnel == 1)
+    if (levelKind == 1)
         p = tunnelTextureList;
     else
         p = groundTextureTable;

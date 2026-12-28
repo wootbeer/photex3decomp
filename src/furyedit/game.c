@@ -264,7 +264,7 @@ int playLevel(char *name)
         drawSky();
         if (!netGame)
             drawShipShadow();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (!ceilingFlag) {
                 if (hasSky) {
                     if (eyeY < skyHeight)
@@ -314,7 +314,7 @@ int playLevel(char *name)
             }
             if (keys[0x3c]) {
                 keys[0x3c] = 0;
-                if (inTunnel != 1)
+                if (levelKind != 1)
                     saveGame(0);
                 else
                     displayMessage("Cannot save in tunnel!", 0x20000);

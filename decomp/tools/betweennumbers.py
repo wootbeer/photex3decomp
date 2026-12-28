@@ -3,6 +3,7 @@
 
     python decomp/tools/betweennumbers.py GAME [--start] [--wide N] [--own N] [--lock FILE] [--out FILE] FILE.c...
     python decomp/tools/betweennumbers.py GAME --look N [--climb ROUNDS] FILE.c...
+    python decomp/tools/betweennumbers.py GAME --totals FILE.c...
     python decomp/tools/betweennumbers.py --with matchwin|linkwin|meaning ARGUMENTS OF THAT TOOL
 
 One start number (startnumbers.py) is often not enough for a whole file: some function of ours has more or fewer symbols
@@ -31,6 +32,9 @@ fillers before it would do, and puts these in together. From there on it climbs.
 --climb ROUNDS: from the fillers that are there, or those of --look: in each round 64 changes by chance near the functions that are
 not right yet, and the best stays. A filler changes functions before it at times too, so one after the other is not enough.
 It searches a lot, so what it finds says still less.
+--totals: from the fillers that are there, without chance: what a function sees is the sum of the declarations before it, modulo 256. So for one
+wrong function after the other all 256 sums are tried, and those behind it keep theirs. If that costs others, the same is done for
+up to three of them, and it is kept only if in the end more are right. If no sum does, 384 more by chance, with variables.
 --out: where the fillers are written instead of between.txt, one file for each process that runs.
 --lock: a file to hold while the compiler runs.
 """
@@ -308,6 +312,66 @@ def climb(program, path, start, between, rounds):
     return start, line(best[0][0]), best[0][1], order
 
 
+def totals(program, path, start, between):
+    """What climb gives, from all sums of the fillers before each wrong function"""
+    with open(path) as f:
+        heads = heads_of(f.read())
+    todo, more, sums, have = sorted(heads, key=heads.get), collections.defaultdict(lambda: (0, 0)), {}, (0, 0)
+    for h, a, m in between:
+        more[h] = more[h][0] + a, more[h][1] + m
+    whole = {h: a // 256 * 256 for h, (a, _) in more.items()}         # more than 256 in one place: they stay
+    for h in todo:
+        have = sums[h] = (have[0] + more[h][0]) % 256, have[1] + more[h][1]
+
+    def line(some):
+        out, now = [], (0, 0)
+        for h in todo:
+            a, m = (some[h][0] - now[0]) % 256 + whole.get(h, 0), max(0, some[h][1] - now[1])
+            if a or m:
+                out.append((h, a, m))
+            now = some[h]
+        return tuple(out)
+
+    def right(some):
+        found, names = scan(program, path, [(*start, line(t)) for t in some], LOCK)
+        head = there(program, names, heads)
+        order[:] = sorted(head.values(), key=heads.get)
+        return [{head[f] for f in g if f in head} for g in found]
+
+    def tries(some, h, keep):
+        """(how many are right, sums, the right ones), the most first, of those at which h and keep are"""
+        ways = [{**some, h: (a, some[h][1])} for a in range(256)]
+        found = [(len(g), t, g) for t, g in zip(ways, right(ways)) if h in g and keep in g]
+        if not found:
+            dice, ways = random.Random(h), []
+            for _ in range(384):                    # the variables cannot be taken back: all behind have as many more
+                a, m = dice.randrange(256), dice.randrange(1, 33)
+                ways.append({**some, **{x: (some[x][0], some[x][1] + m) for x in todo[todo.index(h):]}})
+                ways[-1][h] = a, some[h][1] + m
+            found = [(len(g), t, g) for t, g in zip(ways, right(ways)) if h in g and keep in g]
+        return sorted(found, key=lambda x: -x[0])
+
+    order = []
+    good, = right([sums])
+    for h in list(order):
+        found = tries(sums, h, h) if h not in good else []
+        if not found:
+            continue
+        (n, some, now), seen = found[0], {h}
+        for _ in range(3):
+            lost = [x for x in order if x in good and x not in now and x not in seen]
+            if n > len(good) or not lost:
+                break
+            seen.add(lost[0])
+            found = tries(some, lost[0], h)
+            if found and found[0][0] > n:
+                n, some, now = found[0]
+        if n > len(good):
+            sums, good = some, now
+            print('    %s: %d of %d' % (h, n, len(order)), file=sys.stderr, flush=True)
+    return start, line(sums), good, order
+
+
 def plus(numbers):
     """7, 7+4 or 7+4+30"""
     numbers = list(numbers)
@@ -346,18 +410,18 @@ def main():
             given[name] = args[k + 1]
             del args[k:k + 2]
     LOCK = given['--lock']
-    own = '--start' in args
-    args = [a for a in args if a != '--start']
+    own, sums = '--start' in args, '--totals' in args
+    args = [a for a in args if a not in ('--start', '--totals')]
     photex.game = args.pop(0)
     program, path = matchwin.Program(), given['--out'] or photex.here('between.txt')
     for file in args:
         source = [p for p in (os.path.join(photex.ROOT, 'src', g, file) for g in reversed(matchwin.FOLDERS[photex.game])) if os.path.exists(p)][0]
-        if int(given['--look']) or given['--climb']:
+        if sums or int(given['--look']) or given['--climb']:
             starts = look(program, source, int(given['--look'])) if int(given['--look']) else [
                 ((*{**plain_numbers(), **read()[1]}.get(file, ()), 0, 0, 0)[:3], read()[0].get(file, []))]
             best = None
             for start, between in starts:
-                now = climb(program, source, start, between, int(given['--climb'] or 20))
+                now = totals(program, source, start, between) if sums else climb(program, source, start, between, int(given['--climb'] or 20))
                 best = now if best is None or len(now[2]) > len(best[2]) else best
                 if len(best[2]) == len(best[3]):
                     break

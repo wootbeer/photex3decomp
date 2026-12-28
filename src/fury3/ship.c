@@ -328,7 +328,7 @@ void steerShip(void)
     ship.at.x += dx;
     ship.at.y += dy;
     ship.at.z += dz;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         turned = ship.heading << 16 >> 16;
         if (ship.pitch < -10000)
             ship.pitch = -10000;
@@ -458,7 +458,7 @@ void flyShip(void)
     if (shieldTime < 0)
         shieldTime = 0;
     steerShip();
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         y = groundHeight(ship.at.z, ship.at.x);
         if (ceilingFlag && y == 0x7f8000) {     /* the ground meets the ceiling: turn back */
             ship.heading = ship.heading + 0x8000 & 0xffff;
@@ -510,7 +510,7 @@ void flyShip(void)
     ship.at.x = ship.at.x << 4 >> 4;
     ship.at.y = ship.at.y << 4 >> 4;
     ship.at.z = ship.at.z << 4 >> 4;
-    if (inTunnel == 1 && keepShipInTunnel() && !shieldTime) {
+    if (levelKind == 1 && keepShipInTunnel() && !shieldTime) {
         playSFX("scrape.wav");
         hitShip(0x800);
     }
@@ -691,7 +691,7 @@ void hitShip(int damage)
                 shield = 0;
                 deadTime = 0;
                 height = ship.at.y - groundHeight(ship.at.z, ship.at.x);
-                if (inTunnel != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
+                if (levelKind != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
                     shipFalling = 1;
                     return;
                 }

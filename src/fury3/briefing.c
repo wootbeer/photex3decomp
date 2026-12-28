@@ -83,7 +83,7 @@ int briefEnemy(ENEMY *e)
         briefing = 0;
         animateTextures();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (!ceilingFlag) {
                 if (hasSky) {
                     if (eyeY < skyHeight)
@@ -204,7 +204,7 @@ void finishMission(void)
     VEC at;
     int kept, sounded = 0, started = 0, now;
 
-    if (!cinemaFlag || inTunnel == 1)
+    if (!cinemaFlag || levelKind == 1)
         return;
     before = getTime();
     viewPitch = 0;
@@ -246,7 +246,7 @@ void finishMission(void)
         animateTextures();
         createJumpPointModel();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (!ceilingFlag) {
                 if (hasSky) {
                     if (eyeY < skyHeight)
@@ -311,7 +311,7 @@ void finishMission(void)
         processPowerUp();
         animateTextures();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (!ceilingFlag) {
                 if (hasSky) {
                     if (eyeY < skyHeight)
@@ -366,7 +366,7 @@ void sinkToPlayer(void)
 {
     int before, keptA, keptB, now;
 
-    if (!cinemaFlag || inTunnel == 1)
+    if (!cinemaFlag || levelKind == 1)
         return;
     before = getTime();
     keptA = crossHairFlag;
@@ -399,7 +399,7 @@ void sinkToPlayer(void)
         briefing = 0;
         animateTextures();
         drawSky();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (!ceilingFlag) {
                 if (hasSky) {
                     if (eyeY < skyHeight)
