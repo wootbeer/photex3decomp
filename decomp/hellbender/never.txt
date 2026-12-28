@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 72 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 66 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -10,15 +10,18 @@
 # lightFrom is right at 22 of 96 when a function with two variables that nothing calls stands *behind* it: nothing in it is wrong. The
 # same was tried for the others here in the C files but textmodel, font, net, mod, nav, spans, keyframe and window: 0 of 48 for each.
 # 23 of them differ in registers or the order of two sides only.
-# In 1 (hitCavernEdge) all instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the
-# order in the source and that of the two declarations do not change it.
+# lineHitsBox (part[n] * (way / 65536.0), and sideNormals a table of ints), briefEnemy (gameTime before the time of the last picture) and
+# hitCavernEdge (an i of its own in both cases, floors declared further from ceilings) have other wordings; newLaser and burstGuidedMirv
+# went with the place of netGame. steerShip is right as it is written at 1 of 640 random sets of distances, with one of 256 numbers.
+# The others but those of textmodel, font, net, mod, nav, spans and keyframe were tried at such distances too, the variables of game.h and the file's own at random ones, at 112 to 752 sets: none is right. Nearest
+# are drawObjectShadow (4 instructions, two sums the other way round), missionBriefing (one sum), feedWaveOut (one comparison) and loadLevelFiles (5).
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
 # The numbers here are the best and the middle of 64 of the triples.
 # What each does was compared as expressions (expressions.txt), followed path by path and tried out (paths.txt): no difference in
 # meaning is known. The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
 # Another measure is how many instructions are left over if registers, places on the stack, addresses and the order are all left out.
-# At some of 120 triples it is 0 for most, so only registers and order remain. It never is for lineHitsBox cavernSquareKind
-# wallBetween logicFactory hitGroundQuake drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
+# At some of 120 triples it is 0 for most, so only registers and order remain. It never is for cavernSquareKind
+# logicFactory hitGroundQuake drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
 # Machine-made rewordings of all of them (sums in another order or in two steps, tests nested, a statement in another place; 20 to 180
 # for each) gave no other one that is right.
 # Address, name, file, least number of instructions that differ, the same apart from registers, bytes too many or too few (most often)
@@ -38,9 +41,7 @@
 423e60 fitCurve                       logic.c      80    6    -4 of 2071  a few loads or operands in another order
 425110 joystickCalibrate              joyconf.c    30   10    -2 of 2745  order of loads, or other values kept in registers
 427be0 lineHitsEnemy                  collide.c    34    8    +0 of 2022  order of loads, or other values kept in registers
-4290f0 hitCavernEdge                  collide.c     4    2    +0 of 974   a few loads or operands in another order
-4295d0 lineHitsBox                    collide.c     8    8    -1 of 940   a few loads or operands in another order
-429b50 wallBetween                    collide.c    28    8    +0 of 640   a few loads or operands in another order
+429b50 wallBetween                    collide.c    16    0    +0 of 640   only registers or the order of the two sides
 429f00 setCameraMatrix                matrix.c    108    4    +2 of 1549  a few loads or operands in another order
 42bc40 pushMatrixToward               matrix.c     70   23   -12 of 3380  order of loads, or other values kept in registers
 430240 drawObjectShadow               object.c     16    0    +1 of 772   only registers or the order of the two sides
@@ -54,12 +55,10 @@
 4537f0 mixProLogic                    mod.c        24    2    +0 of 1353  a few loads or operands in another order
 456ba0 subModel                       render3d.c   28    4    +0 of 3240  a few loads or operands in another order
 458280 drawWaitingFaces               render3d.c   54   20    -1 of 631   order of loads, or other values kept in registers
-459d50 briefEnemy                     briefing.c    8    4   +11 of 1343  a few loads or operands in another order
 45afe0 missionBriefing                briefing.c   14    4    +0 of 1531  a few loads or operands in another order
 45bde0 findJoystickCalls              joyapi.c      8    0    -1 of 407   only registers or the order of the two sides
 45c1f0 drawSpanPicture                spans.c      13    0    -1 of 440   only registers or the order of the two sides
 460e60 hitObstacle                    tunnel.c     76   13   -22 of 1897  order of loads, or other values kept in registers
-463aa0 steerShip                      ship.c       20    0    +0 of 3411  only registers or the order of the two sides
 466930 loadKeyframedAscModel          textmodel.c   80   14    +0 of 3893  order of loads, or other values kept in registers
 469310 centerModel                    textmodel.c   53   31    -8 of 1084  the order of the sums of floating point numbers
 469750 groundModel                    textmodel.c   80   28    -8 of 1082  the order of the sums of floating point numbers
@@ -76,8 +75,6 @@
 4754b0 drawGroundMap                  navtarg.c    36    0    -1 of 1270  only registers or the order of the two sides
 475b20 cavernSquareKind               navtarg.c    48    6    -2 of 315   a few loads or operands in another order
 475ef0 drawCavernMap                  navtarg.c    26    0    +0 of 1061  only registers or the order of the two sides
-476780 newLaser                       weapon.c     10    0    +0 of 285   only registers or the order of the two sides
-477d10 burstGuidedMirv                weapon.c      2    2    +0 of 528   a few loads or operands in another order
 478910 missileHitsGround              weapon.c     14    0    +0 of 605   only registers or the order of the two sides
 479670 moveMines                      weapon.c     18    0    +0 of 1249  only registers or the order of the two sides
 47b700 trackTarget                    weapon.c     24    0   -19 of 837   only registers or the order of the two sides

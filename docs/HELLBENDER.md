@@ -58,8 +58,8 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 88 were the same at none (93 a round before, 118
-at first). `never.txt` lists them, with what differs. 30 of them differ in registers and the order of two sides only.
+tried for each C file. Of the functions there with an address of their own 66 are the same at none (118
+at first). `never.txt` lists them, with what differs. 23 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -193,10 +193,28 @@ at 24 numbers. These are taken over; no file has a function that is right clearl
 | `lookPitch` and `lookHeading` before `skyTextureFlag` | `drawCockpit` 3, 24; `lookAround` 3, 24 |
 | `keyViewRight` before `keyViewLeft` | with the one above `turnHead` 3, 17 |
 
-Without any filler 6 functions more (1,759 for 1,753) are the same by that and none less. Two other variables, moved for comparison, changed nothing or one function.
-One move more has good reasons and is **not** taken over: `skyHeight` 6 places up, before `missiles`, helps `clipAtSky` (2, 20), `clipBoxAtSky` (12, 21),
-`drawRain` and `drawLightning` (14, 23), but without fillers `logicAttackAndLeave` falls out; that one is right at 16 to 20 of 48
-numbers wherever `skyHeight` stands. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
+Without any filler 6 functions more (1,759 for 1,753) were the same by that and none less.
+Then a set of moves was looked for together: 512 random sets of distances for each C file, the windows of distances that each function wants (they show for
+22 of 317 functions; with the results shuffled for 3), and the moves that serve most of them, checked again over all C files at 24 numbers:
+
+| Move | Right before and after, of 24 numbers |
+| --- | --- |
+| `skyHeight` before `missiles` | `clipAtSky` 2, 20; `clipBoxAtSky` 12, 21; `drawRain` and `drawLightning` 14, 23 |
+| `textureV` and `viewWidth` behind `viewC` | `scaleTextureCorners` 12, 21 |
+| `fireKey` and `leftKey` behind `hoverCheat` | `typeText` 7, 20 |
+| `fullScreen` behind `weaponNames` | `playVideo` 4, 19 |
+| `lastHitType` before `lastHitEnemy` | `processLaser` 1, 8 |
+| `netGame` before `shipModel` | of 256 numbers `newLaser` 0, 9 and `burstGuidedMirv` 0, 22 |
+
+A move is judged by the average over many numbers, not by the count at number 0. Moves of `lookHeading`, `playerNumber` and the eye's place were
+tried and cost as much as they bring. The same was done with **each file's own variables**: only 8 of 267 functions depend on their distances (none in the
+shuffled results), 6 of these have the right one, `drawWeaponIcon`'s are `static` and stand in the order of their addresses, and `placeNaviComp` would like
+`naviCompX` 14 or more places behind `naviCompHeight`. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
+
+**Random distances show what is worded wrong.** At the distances of the source a function of `never.txt` differs in many places; at the best of some hundred random
+sets only the real differences are left, and those that are there at every set are not a matter of order. So `lineHitsBox` came out (`part[n] * (way.x / 65536.0)`,
+and `sideNormals` a table of ints as `sides` is), `briefEnemy` (two statements in `missionBriefing`'s order) and `hitCavernEdge` (an `i` of its own in both
+cases; `floors` 8, 9 or 24 variables from `ceilings`). `steerShip` is right as it is written at 1 of 640 sets.
 
 The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
 the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some
