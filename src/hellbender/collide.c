@@ -778,12 +778,16 @@ int wallBetween(VEC *to, VEC *from, int step)
 
 int isInWall(int x, int y, int z)
 {
+    int height;
+
     x = WRAP(x);
     y = WRAP(y);
     z = WRAP(z);
-    if (y >= ceilingHeight(z, x, y))
+    height = ceilingHeight(z, x, y);
+    if (y >= height)
         return 1;
-    if (y <= heightBelow(z, x, y))
+    height = heightBelow(z, x, y);
+    if (y <= height)
         return 1;
     return 0;
 }
