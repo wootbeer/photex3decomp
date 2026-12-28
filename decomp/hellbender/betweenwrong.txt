@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 277, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 273, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 sparks: drawBurst*
@@ -6,11 +6,11 @@ direct3d: startDirectDraw chooseAdapter* setFirstStates loadDirect3DTexture relo
 enemy: loadEnemyModels loadEnemy* enemyCorner enemyShoots enemyShootsMissile logicTargeting logicTargetHeading+
     enemyGunShoots cityBoss logicStaticFiring tunnelAttack+ logicCNome volcanoBossLogic+ volcanoLogic logicHelicopter
     logicFactory* logicAnubis flyEnemyTo splitEnemy blowUpEnemy touchesEnemy hitEnemiesWithShip enemyPtrToIndex
-control: readCheatKeys processPlayerShip*
+control: readCheatKeys processPlayerShip
 quake: hitGroundQuake* moveSquareAlone findGroundQuake findBoxQuake findGroundTexture updateSwitch
 ground: loadGround* drawSquare drawBox3d* drawSquareObjects drawAllLayers groundObjectsAbove drawGroundAndObjects*
     cavernObjectsBelow drawCavernAndObjects* groundHeight layerAbove* cavernTop ceilingHeight shadeGround writeGroundTypes
-cockmdl: loadCockpitPictures* drawDisplay* drawMessages turnHead breakMessage*
+cockmdl: loadCockpitPictures* drawDisplay* breakMessage*
 logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followGroundCourse followCourseAttitude
     nextCoursePoint aimAtPoint+ fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseDecoy findDecoy
 joyconf: joystickCalibrate*
@@ -37,7 +37,7 @@ cockpit: drawShipStatus*
 sky: drawSkyStars initBrightSky+ brighten+
 mod: loadMod* playModRow placeSounds* mixProLogic*
 render3d: subModel* drawWaitingFaces* drawLine3D+
-briefing: briefEnemy* sinkToPlayer levelDebriefing* missionBriefing*
+briefing: briefEnemy* levelDebriefing missionBriefing*
 joyapi: findJoystickCalls*
 spans: drawSpanPicture*
 tunnel: readTunnel outsideWalls hitObstacle* drawMouthEnd findTunnelTexture+ swapNumbers+
@@ -61,7 +61,6 @@ options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu* CPage
     CPageSound::take CPageControls::take* CPageControls::OnCalibrate CPageControls::OnKeys*
 steering: flyInFormation* pushEnemy steerEnemy* attackRetreat* roomPastBox roomiestCorner* markCavernBoxes findCavernWay
     lineIsOpen seesThroughCavern+
-headlight: runHeadlight*
 title: showInstructions+ fadeInScreen+
 netplay: findPlayer readNetPacket* addSession startNamedService
 weather: drawSnow*

@@ -211,12 +211,12 @@ extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKe
     viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
     greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,
     viewHeading, chaseView, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar,
-    musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, skyTextureFlag, cockpitMode, briefing,
-    inTunnel, perspectiveFlag, lookPitch, lookHeading, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
+    musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, lookPitch, lookHeading, skyTextureFlag, cockpitMode, briefing,
+    inTunnel, perspectiveFlag, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
     textureResolution, deadTime, invisibleTime, invincibleTime, difficulty, ceilingFlag, attractMode, quitFlag,
     notebookStickFlag, screenWidth, screenHeight, flipVideo, briefingFlag, cinemaFlag, showDemoFlag, finishing,
     drawingShadow, airShadowFlag, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,
-    throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, buttonThrottleDown, gameTime, boomZoom,
+    throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, gameTime, buttonThrottleDown, boomZoom,
     invincibleCheat, hoverCheat, levelRunning, showSoundFlag, burnCheat, showFrameRate, videoStarted, autoLevel,
     mouseControl, partsFlag, mouseFlip, mouseLeftButton, mouseRightButton, mouseMotion, mouseSenseX, mouseSenseY,
     flatModels, showQuickHelpFlag, bigMemory, showColorWarningFlag, physicalMemory;
@@ -226,11 +226,11 @@ extern int muteFlag, redbookFlag, advancedSoundOptions, autoFullScreen, preferre
     preferredSoundDevice, rudderActive, rudderMin, rudderMax, rcenter, buttonFunction0, buttonFunction1,
     buttonFunction2, buttonFunction3, buttonFunction4, buttonFunction5, buttonFunction6, buttonFunction7,
     useJoystickDeadZone, joystickDeadZonePercent, commentaryFlag, cockpitHandFlag, keyCloak, keyMissileLock,
-    keyBeacon, keyHeadlight, keyNaviComp, keyNavChoose, keyMap, keyMapZoomIn, keyMapZoomOut, keyTransferWeapon,
+    keyBeacon, keyNaviComp, keyHeadlight, keyNavChoose, keyMap, keyMapZoomIn, keyMapZoomOut, keyTransferWeapon,
     keyTransferShields, keyCrosshair, keyVulcanCannon, keyDispersionCannon, keySKL, keyRFL20, keyDOM,
     keyCruiseMissile, keyViperMissile, keyClusterMissile, keyMIRVMissile, keyGuidedMIRV, keyMine, keySelectPrevWeapon,
     keySelectNextWeapon, keyChangeViews, keyInstrument, keyMultiTalk, keyMultiTaunt1, keyMultiTaunt2, keyMultiTaunt3,
-    keyMultiTaunt4, keyMultiTaunt5, keyMultiTaunt6, keyMultiTaunt7, keyEndGame, keyViewLeft, keyViewRight,
+    keyMultiTaunt4, keyMultiTaunt5, keyMultiTaunt6, keyMultiTaunt7, keyEndGame, keyViewRight, keyViewLeft,
     keyViewForward, keyViewBack, keyCockpitLabel;
 extern char callsign[], webPageLocation[], helpFileName[], macros[11][40];
 extern unsigned char currentPalette[256][3], *frameBuffer, *texturePage;

@@ -38,15 +38,15 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,979 of the 2,378 functions
-have the same code (352,505 bytes), 1,977 with all addresses. The program has 2,363 of them, so 384 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,983 of the 2,378 functions
+have the same code (354,095 bytes), 1,981 with all addresses. The program has 2,363 of them, so 380 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,753 (271,947 bytes), 1,750 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,759 (275,052 bytes), 1,756 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,087 (401,409 bytes), 2,086 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,091 (402,999 bytes), 2,090 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 287 functions that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 273 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -143,6 +143,25 @@ text for its story (`morbos.txt` was put in), and `demo3` names a level that is 
 Small functions as `static`, `__inline`, a macro or written out in place were tried in 29 C files and, the free functions, in 8 C++
 files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three `fixMul` as functions. None makes one of the functions of
 `never.txt` or `nevercpp.txt` right that isn't without it at enough start numbers.
+
+**The places of `game.h`'s variables count, relative to each other.** For a function only those that it, or one it has in place, names itself:
+of 17,520 moves of such a variable 477 made a wrong function right, of 63,267 moves of others 34. What counts is the distance of two
+of them in the table, and it repeats after 32. It was tried for all C files but textmodel, font, net, mod, nav, spans, keyframe and window, at 256 random sets
+of distances. Few functions depend on it: about 20 are right much more often then, and `runHeadlight`, never right at 1,150 start numbers, at 105 of
+the 256. For each of these every variable was moved by 1 to 16 places, at 8 numbers, and the smallest move that helps was checked over all C files
+at 24 numbers. These are taken over; no file has a function that is right clearly less often for it:
+
+| Move | Right before and after, of 24 numbers |
+| --- | --- |
+| `keyHeadlight` behind `keyNaviComp` | `runHeadlight` 0, 23 |
+| `gameTime` before `buttonThrottleDown` | `sinkToPlayer` 0, 17 |
+| `lookPitch` and `lookHeading` before `skyTextureFlag` | `drawCockpit` 3, 24; `lookAround` 3, 24 |
+| `keyViewRight` before `keyViewLeft` | with the one above `turnHead` 3, 17 |
+
+Without any filler 6 functions more are the same by that and none less. Two other variables, moved for comparison, changed nothing or one function.
+One move more has good reasons and is **not** taken over: `skyHeight` 6 places up, before `missiles`, helps `clipAtSky` (2, 20), `clipBoxAtSky` (12, 21),
+`drawRain` and `drawLightning` (14, 23), but without fillers `logicAttackAndLeave` falls out; that one is right at 16 to 20 of 48
+numbers wherever `skyHeight` stands. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
 
 The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
 the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some

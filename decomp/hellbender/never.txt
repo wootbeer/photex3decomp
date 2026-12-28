@@ -1,11 +1,13 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 78 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 75 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel and initGraphics are right with other wordings;
+# runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
+# they are right 105, 2 and 2 times as they are written; no other function here ever was.
 # breakText, damagePlayers and drawTextModel as they are, with fillers also between a function and those that it has in place.
 # lightFrom is right at 22 of 96 when a function with two variables that nothing calls stands *behind* it: nothing in it is wrong. The
 # same was tried for the others here in the C files but textmodel, font, net, mod, nav, spans, keyframe and window: 0 of 48 for each.
-# 24 of them differ in registers or the order of two sides only.
+# 23 of them differ in registers or the order of two sides only.
 # In 1 (hitCavernEdge) all instructions agree at some triple, but floors and ceilings have each other's places in one comparison; the
 # order in the source and that of the two declarations do not change it.
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
@@ -22,7 +24,6 @@
 401c90 drawBurst                      sparks.c      8    4    -4 of 569   a few loads or operands in another order
 404f60 loadEnemy                      enemy.c      95   12    +1 of 3345  order of loads, or other values kept in registers
 40b7e0 logicFactory                   enemy.c      19   10    +1 of 365   order of loads, or other values kept in registers
-40e700 processPlayerShip              control.c    12    2    +2 of 1638  a few loads or operands in another order
 4108a0 hitGroundQuake                 quake.c      15   15    -2 of 518   order of loads, or other values kept in registers
 412c30 loadGround                     ground.c    192    4    +4 of 2361  a few loads or operands in another order
 415420 drawBox3d                      ground.c    113   55    +0 of 13749 order of loads, or other values kept in registers
@@ -54,7 +55,6 @@
 456ba0 subModel                       render3d.c   28    4    +0 of 3240  a few loads or operands in another order
 458280 drawWaitingFaces               render3d.c   54   20    -1 of 631   order of loads, or other values kept in registers
 459d50 briefEnemy                     briefing.c    8    4   +11 of 1343  a few loads or operands in another order
-45a9a0 levelDebriefing                briefing.c   12    4    +0 of 1490  a few loads or operands in another order
 45afe0 missionBriefing                briefing.c   14    4    +0 of 1531  a few loads or operands in another order
 45bde0 findJoystickCalls              joyapi.c      8    0    -1 of 407   only registers or the order of the two sides
 45c1f0 drawSpanPicture                spans.c      13    0    -1 of 440   only registers or the order of the two sides
@@ -95,5 +95,4 @@
 4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
 4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order
 498df0 roomiestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
-499ec0 runHeadlight                   headlight.c   12    0    +0 of 138   only registers or the order of the two sides
 49c9b0 drawSnow                       weather.c    29   10   -13 of 894   order of loads, or other values kept in registers
