@@ -52,7 +52,7 @@ void loadPowerUp(char *name)
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
         box = computeModelSize(powerUpModels[powerUps[i].kind]);
         powerUps[i].size = box.size;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + heightBelow(powerUps[i].at.z, powerUps[i].at.x, powerUps[i].at.y);
     }
     fclose(f);

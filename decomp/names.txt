@@ -664,7 +664,7 @@ tv 64d34 levelFinished (sure): ends playLevel with the debriefing
 tv 64d3c cockpitMode (sure): manual: C "Cockpit display on/off"
 tv 64d40 briefing (likely): set while the world is drawn for a briefing: no fog, nothing picked up
 tv 64d44 showModFlag (sure): prints the song's rows
-tv 64d48 inTunnel (likely): 1 in a tunnel ("Cannot save in tunnel!")
+tv 64d48 levelKind (sure): the level's kind is put there when it is loaded; 4 on the ground, 1 in a tunnel ("Cannot save in tunnel!")
 tv 64d54 lookPitch (sure): added to the ship's pitch in the cockpit view
 tv 64d58 lookBank (sure): its code
 tv 64d5c lookHeading (sure): its code
@@ -1009,12 +1009,12 @@ tv bd3ac mixBufferFilled (sure): its code
 tv bd3b0 soundBuffer (sure): the one the card plays
 tv bd3b4 mixBufferMemory (sure): its code
 tv bd3c4 enemyModels (sure): its code
-tv bd7ac liveEnemies (sure): its code
+tv bd7ac activeEnemies (sure): in each frame those with health that addEnemy finds near; as hellbender 781070
 tv bdf7c enemyTypeList (sure): what enemyTypes points to: 50 of 580 bytes; loadEnemy stops at more
 tv c50c4 enemyList (likely): 90000 bytes: 500 of 180
 tv db054 targetsLeft (sure): those that have to be destroyed
 tv db058 levelEnemyCount (sure): before any were added
-tv db05c liveEnemyCount (sure): its code
+tv db05c activeEnemyCount (sure): how many activeEnemies has
 tv db060 enemyCount (sure): its code
 tv db064 enemyTypeCount (sure): its code
 tv db074 sounds (sure): the last eight
@@ -1220,7 +1220,7 @@ ENEMY in nav.c logicPlaces (sure): spin, target, aim, home, homeTurn of enemy.c
 ENEMY in nav.c restOfEnemy (sure): clock and what follows in enemy.c
 ENEMY in navtarg.c logicState (sure): isNear to homeTurn of enemy.c
 ENEMY in navtarg.c logicTimers (sure): clock to unknown80 of enemy.c
-ENEMY in navtarg.c alive (sure): as in enemy.c
+ENEMY in navtarg.c active (sure): as in enemy.c
 ENEMY in navtarg.c matrixAndGun (sure): m, spread, shotClock of enemy.c
 ENEMY in briefing.c turn (sure): pitch, bank, heading
 ENEMY in briefing.c restOfEnemy (sure): health and what follows in enemy.c
@@ -2602,7 +2602,7 @@ hellbender 5125d4 cockpitMode (likely): used in the same places as fury3 53e770
 hellbender 5125d8 chosenCockpitMode (likely): cockpitMode as the player chose it
 hellbender 5125dc briefing (likely): used in the same places as fury3 53e774
 hellbender 5125e0 showModFlag (likely): used in the same places as fury3 53e778
-hellbender 5125e4 inTunnel (likely): used in the same places as fury3 53e77c
+hellbender 5125e4 levelKind (sure): the level's kind is put there when it is loaded, 4 on the ground, 1 in a tunnel; as tv 64d48
 hellbender 5125e8 viewShift (likely): used in the same places as fury3 53e780
 hellbender 5125f0 lookPitch (likely): used in the same places as fury3 53e788
 hellbender 5125f8 lookHeading (likely): used in the same places as fury3 53e790
@@ -2848,7 +2848,7 @@ hellbender 667110 players (likely): used in the same places as tv 1139d4
 hellbender 667490 playerModels (likely): used in the same places as tv 113ddc
 hellbender 667940 typedMessage (likely): used in the same places as tv 1138f4
 hellbender 667978 macros (likely): used in the same places as tv 113e6c
-hellbender 667b40 planetNames (likely): used in the same places as fury3 53dafc
+hellbender 667b40 netLevelNames (sure): the net levels to choose from: "Battledrome", "Power Pill", or the lines of a file; Fury3 has planetNames in its place
 hellbender 667de0 chosenShipTime (likely): used in the same places as tv 11437c
 hellbender 667df0 flyBys (likely): used in the same places as tv 113994
 hellbender 667ec0 callsign (likely): the player's name in a net game

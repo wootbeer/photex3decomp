@@ -19,7 +19,7 @@ extern int formShown, listedPlayers, shipTaken;
 extern char *shipNames[];
 extern CPicturePalette *formColors;
 extern char *missionChoices[], callsign[], netGameName[], netAddress[], levelFileName[];
-extern char planetNames[8][80];
+extern char netLevelNames[8][80];
 extern int zoom, lightX, lightY, lightZ, viewA, viewB, viewC, eyeX, eyeY, eyeZ;
 extern int *playerModels[], chosenShip, chosenShipAngle, chosenShipTime;
 extern int viewStretched, windowWidth, windowHeight;
@@ -1043,21 +1043,21 @@ BOOL CNetGameDialog::OnInitDialog()
     file = fopen("netlvl.ini", "rt");
     if (!file) {
         count = 3;
-        sprintf(planetNames[0], "Box Forest");
+        sprintf(netLevelNames[0], "Box Forest");
         strcpy(levelFiles[0], "netlvl1.lvl");
-        sprintf(planetNames[1], "Close Quarters");
+        sprintf(netLevelNames[1], "Close Quarters");
         strcpy(levelFiles[1], "netlvl2.lvl");
-        sprintf(planetNames[2], "Pariah");
+        sprintf(netLevelNames[2], "Pariah");
         strcpy(levelFiles[2], "netlvl3.lvl");
     } else {
         fscanf(file, "%d\n", &count);
         if (count > 8)
             count = 8;
         for (i = 0; i < count; i++) {
-            fgets(planetNames[i], 79, file);
-            length = strlen(planetNames[i]);
+            fgets(netLevelNames[i], 79, file);
+            length = strlen(netLevelNames[i]);
             if (length > 0)
-                planetNames[i][length - 1] = 0;
+                netLevelNames[i][length - 1] = 0;
             fgets(levelFiles[i], 79, file);
             length = strlen(levelFiles[i]);
             if (length > 0)
@@ -1066,7 +1066,7 @@ BOOL CNetGameDialog::OnInitDialog()
         fclose(file);
     }
     for (i = 0; i < count; i++)
-        levels.AddString(planetNames[i]);
+        levels.AddString(netLevelNames[i]);
     levels.SetCurSel(chosenLevel);
     gameName.SetWindowText(netLevelName);
     gameName.LimitText(32);

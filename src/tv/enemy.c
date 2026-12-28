@@ -5,7 +5,7 @@ int enemyTypeCount;
 
 /* declared by address */
 extern VEC velocity;
-extern int objectCount, currentGoal, briefing, inTunnel, tunnelLength, ceilingFlag, skyHeight, shipHeading, shipForwardX,
+extern int objectCount, currentGoal, briefing, levelKind, tunnelLength, ceilingFlag, skyHeight, shipHeading, shipForwardX,
     shipForwardY, shipForwardZ, netGame, airKills, greenKills, groundKills, cameraHeading;
 int playSFXPan();
 int newLaser();
@@ -49,7 +49,7 @@ typedef struct {
     VEC spin, target, aim;
     VEC gunAt;
     VEC gunTurn;
-    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, alive;
+    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, active;
     int m[9];
     int spread, shotClock;
 } ENEMY;
@@ -80,8 +80,8 @@ int enemySpreadPitch[5] = { 0, -2048, 0, 2048, 0 };
 int enemySpreadHeading[5] = { 0, 0, -2048, 0, 2048 };
 void initEnemy(), loadEnemyModels(), computeEnemySizes(), resetEnemy(), loadEnemy(), saveEnemy(), saveEnemyState(),
     loadEnemyState(), countTarget(), resetSpawner(), respawnEnemy(), moveEnemies(), moveEnemyTo(), enemyShoots();
-ENEMY *liveEnemies[500];
-int levelEnemyCount, liveEnemyCount;
+ENEMY *activeEnemies[500];
+int levelEnemyCount, activeEnemyCount;
 void logicTargeting(), flyEnemy(), enemyExplosion(), fallEnemy(), logicFlyingDumb(), logicFlying(), aimSecondGun(),
     fireSecondaryWeapon(), logicAttackRetreat(), logicGroundDumb(), logicSpinForDrill(), checkEnemyNear(), checkEnemyFlyBy(),
     sphereBoss(), logicRuin(), logicTargetHeading(), logicTargetPitch(), turnGunTo(), enemyGunShoots(), coreBoss(),
@@ -314,7 +314,7 @@ void loadEnemy(char *name)
             &enemies[i].at.z, &enemies[i].pitch, &enemies[i].bank, &enemies[i].heading);
         enemies[i].at.x = enemies[i].at.x << 4 >> 4;
         enemies[i].at.z = enemies[i].at.z << 4 >> 4;
-        if (inTunnel != 1)
+        if (levelKind != 1)
             enemies[i].at.y = groundHeight(enemies[i].at.z, enemies[i].at.x);
         if (difficulty == 2)
             enemies[i].health = enemies[i].health * 3 / 2;
@@ -424,7 +424,7 @@ void respawnEnemy(void)
     ENEMY *from = 0;
     int i, n, kind, angle, z, away;
 
-    if (inTunnel == 1 || ceilingFlag)
+    if (levelKind == 1 || ceilingFlag)
         return;
     switch (difficulty) {
     case 0:
@@ -507,11 +507,11 @@ void moveEnemies(void)
     ENEMYTYPE *t;
 
     targetsLeft = 0;
-    liveEnemyCount = 0;
+    activeEnemyCount = 0;
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
         t = enemyTypes + e->type;
-        e->alive = 0;
+        e->active = 0;
         if (e->health > 0) {
             if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
                 continue;
@@ -522,9 +522,9 @@ void moveEnemies(void)
                 updateEnemy(e);
                 t = &enemyTypes[e->type];
                 countTarget(e);
-                e->alive = 1;
-                liveEnemies[liveEnemyCount] = e;
-                liveEnemyCount++;
+                e->active = 1;
+                activeEnemies[activeEnemyCount] = e;
+                activeEnemyCount++;
             } else if (hit != 1 && e->state == 600)
                 e->health = 0;
         }
@@ -532,7 +532,7 @@ void moveEnemies(void)
     if (!briefing)
         respawnEnemy();
     for (i = 0; i < enemyCount; i++)
-        if (enemies[i].alive) {
+        if (enemies[i].active) {
             t = &enemyTypes[enemies[i].type];
             switch (t->logic) {
             case 2:
@@ -779,7 +779,7 @@ void enemyExplosion(ENEMY *e, ENEMYTYPE *t)
     o.at.x = e->at.x + t->middle.x;
     o.at.y = e->at.y + t->middle.y;
     o.at.z = e->at.z + t->middle.z;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         newExplosion(&o, t->hitRadius, 1, 1);
         airKills++;
         return;
@@ -2530,9 +2530,9 @@ int hitEnemies(VEC *at, int power)
     ENEMY *e;
     ENEMYTYPE *t;
 
-    for (i = 0; i < liveEnemyCount; i++) {
-        e = liveEnemies[i];
-        if (e->health > 0 && e->alive) {
+    for (i = 0; i < activeEnemyCount; i++) {
+        e = activeEnemies[i];
+        if (e->health > 0 && e->active) {
             t = &enemyTypes[e->type];
             if (touchesEnemy(e, t, at)) {
                 if (netGame)

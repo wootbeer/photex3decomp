@@ -2,7 +2,7 @@
 int stateCount;
 /* declared by address */
 extern int currentGoal, powerUpCount, viewDistance, viewPitch, viewBank, viewHeading, chaseView, throttle, cockpitMode,
-    inTunnel, deadTime, ceilingFlag, invincibleCheat, shipBlink, airKills, totalGreen, totalAir;
+    levelKind, deadTime, ceilingFlag, invincibleCheat, shipBlink, airKills, totalGreen, totalAir;
 struct { void *data; int size; } states[64];
 extern int totalGround, greenKills, groundKills, shield, shipFalling, currentWeapon, enemyCount, levelNumber;
 void loadMod();
@@ -61,7 +61,7 @@ void initSaveGame(void)
     registerState(&ceilingFlag, 4);
     registerState(&currentLevel, sizeof currentLevel);
     registerState(previousMusic, sizeof previousMusic);
-    registerState(&inTunnel, 4);
+    registerState(&levelKind, 4);
     registerState(&totalAir, 4);
     registerState(&totalGround, 4);
     registerState(&totalGreen, 4);

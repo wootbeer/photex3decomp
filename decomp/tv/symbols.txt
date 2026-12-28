@@ -1168,7 +1168,7 @@ adfd0 cosTable
 64d3c cockpitMode
 64d40 briefing
 64d44 showModFlag
-64d48 inTunnel
+64d48 levelKind
 64d54 lookPitch
 64d58 lookBank
 64d5c lookHeading
@@ -1499,12 +1499,12 @@ bd3ac mixBufferFilled
 bd3b0 soundBuffer
 bd3b4 mixBufferMemory
 bd3c4 enemyModels
-bd7ac liveEnemies
+bd7ac activeEnemies
 bdf7c enemyTypeList
 c50c4 enemyList
 db054 targetsLeft
 db058 levelEnemyCount
-db05c liveEnemyCount
+db05c activeEnemyCount
 db060 enemyCount
 db064 enemyTypeCount
 db074 sounds

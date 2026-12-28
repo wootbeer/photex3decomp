@@ -38,7 +38,7 @@ int textWidth();
 void waitNoKey();
 void playMission();
 void tintPicture();
-extern int viewDistance, viewPitch, viewBank, viewHeading, inTunnel, deadTime, ceilingFlag, attractMode, quitFlag,
+extern int viewDistance, viewPitch, viewBank, viewHeading, levelKind, deadTime, ceilingFlag, attractMode, quitFlag,
     gameTime, gameRunning, levelRunning, showSoundFlag, showFrameRate, skyHeight, demoPlaying, playerNumber, tunnelVisits,
     hasSky;
 #include "level.h"
@@ -319,7 +319,7 @@ int playLevel(char *name)
         drawSky();
         if (!netGame)
             drawShipShadow();
-        if (inTunnel != 1) {
+        if (levelKind != 1) {
             if (ceilingFlag || !hasSky || eyeY < skyHeight)
                 drawGround();
         } else
@@ -414,7 +414,7 @@ int playLevel(char *name)
             }
             if (keys[0x40]) {
                 keys[0x40] = 0;
-                if (inTunnel == 1)
+                if (levelKind == 1)
                     displayMessage("Cannot save in tunnel!", 0x20000);
                 else {
                     sprintf(s, "Quick Save (Y/N)");
@@ -439,7 +439,7 @@ int playLevel(char *name)
             }
             if (keys[0x3c]) {
                 keys[0x3c] = 0;
-                if (inTunnel != 1)
+                if (levelKind != 1)
                     saveGame(0);
                 else
                     displayMessage("Cannot save in tunnel!", 0x20000);

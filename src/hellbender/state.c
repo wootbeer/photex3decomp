@@ -96,7 +96,7 @@ void initSaveGame(void)
     registerState(&ceilingFlag, 4);
     registerState(&currentLevel, 1072);
     registerState(previousMusic, 20);
-    registerState(&inTunnel, 4);
+    registerState(&levelKind, 4);
     registerState(&totalAir, 4);
     registerState(&totalGround, 4);
     registerState(&totalGreen, 4);

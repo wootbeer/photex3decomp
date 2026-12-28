@@ -502,7 +502,7 @@ void flyShip(void)
     ship.at.z = ship.at.z << 6 >> 6;
     if (chaseView)
         addShipFlame(&ship, speedForward);
-    if (inTunnel == 1 && keepShipInTunnel() && !shieldTime) {
+    if (levelKind == 1 && keepShipInTunnel() && !shieldTime) {
         playSFX("scrape.wav");
         hitShip(0x800);
     }
@@ -682,7 +682,7 @@ void hitShip(int damage)
                 shield = 0;
                 deadTime = 0;
                 height = ship.at.y - heightBelow(ship.at.z, ship.at.x, ship.at.y);
-                if (inTunnel != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
+                if (levelKind != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
                     shipFalling = 1;
                     return;
                 }

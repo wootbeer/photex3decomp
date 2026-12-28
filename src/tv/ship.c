@@ -4,7 +4,7 @@ int downHeld;
 
 /* declared by address */
 extern VEC velocity;
-extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, inTunnel, lookPitch, lookHeading, deadTime,
+extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, levelKind, lookPitch, lookHeading, deadTime,
     invisibleTime, invincibleTime, skyHeight, playerCount, shipPitch, shipBank, shipHeading;
 extern int shipForwardX, shipForwardY, shipForwardZ, netGame;
 int unusedShip3[2], rightHeld, shipFalling, upHeld;
@@ -373,7 +373,7 @@ void steerShip(void)
     ship.x += dx;
     ship.y += dy;
     ship.z += dz;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         turned = shipHeading << 16 >> 16;
         if (shipPitch < -10000)
             shipPitch = -10000;
@@ -518,7 +518,7 @@ void flyShip(void)
     if (shieldTime < 0)
         shieldTime = 0;
     steerShip();
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         y = groundHeight(ship.z, ship.x);
         if (ceilingFlag && y == 0x7f8000) {     /* the ground meets the ceiling: turn back */
             shipHeading = shipHeading + 0x8000 & 0xffff;
@@ -571,7 +571,7 @@ void flyShip(void)
     height = ship.y << 4 >> 4;
     ship.y = height;
     ship.z = ship.z << 4 >> 4;
-    if (inTunnel == 1 && keepShipInTunnel() && !shieldTime) {
+    if (levelKind == 1 && keepShipInTunnel() && !shieldTime) {
         playSFX("scrape.wav");
         hitShip(0x800);
     }
@@ -754,7 +754,7 @@ void hitShip(int damage)
                 shield = 0;
                 deadTime = 0;
                 height = ship.y - groundHeight(ship.z, ship.x);
-                if (inTunnel != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
+                if (levelKind != 1 && rand() > 16384 && height < skyHeight / 2 && !netGame) {
                     shipFalling = 1;
                     return;
                 }

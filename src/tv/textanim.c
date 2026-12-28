@@ -7,7 +7,7 @@ TEXTUREANIM textureAnims[64];
 int textureAnimCount, unusedAnim[35];
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 extern GROUNDTEXTURE tunnelTextureList[], groundTextureTable[];
-extern int tunnelTextureCount, groundTextureCount, inTunnel;
+extern int tunnelTextureCount, groundTextureCount, levelKind;
 
 /* Finds the texture each of them changes */
 void findAnimatedTextures(void)
@@ -16,7 +16,7 @@ void findAnimatedTextures(void)
     GROUNDTEXTURE *p;
     int j, found, *count;
 
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         p = tunnelTextureList;
         count = &tunnelTextureCount;
     } else {
@@ -75,7 +75,7 @@ void restoreTextures(void)
     int i, n;
     GROUNDTEXTURE *p;
 
-    if (inTunnel == 1)
+    if (levelKind == 1)
         p = tunnelTextureList;
     else
         p = groundTextureTable;
@@ -92,7 +92,7 @@ void animateTextures(void)
     GROUNDTEXTURE *p;
     TEXTUREANIM *t;
 
-    if (inTunnel == 1)
+    if (levelKind == 1)
         p = tunnelTextureList;
     else
         p = groundTextureTable;

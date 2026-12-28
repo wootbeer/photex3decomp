@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* declared by address */
-extern int viewDistance, viewPitch, viewHeading, chaseView, inTunnel, lookPitch, lookBank, lookHeading, shipPitch, shipBank, shipHeading, shipForwardX,
+extern int viewDistance, viewPitch, viewHeading, chaseView, levelKind, lookPitch, lookBank, lookHeading, shipPitch, shipBank, shipHeading, shipForwardX,
     shipUpY, shipForwardY, shipForwardZ, lightZ, lightY, lightX, cameraBank, cameraHeading, cameraPitch;
 void setCameraMatrix();
 int groundHeight();
@@ -48,7 +48,7 @@ void setChaseView(void)
     cameraPitch = shipPitch;
     cameraBank = shipBank;
     cameraHeading = shipHeading;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         p.x = eyeX - 47000;
         p.y = eyeY - 47000;
         p.z = eyeZ;
@@ -105,9 +105,9 @@ void setCamera(void)
         error("No missile view");
         break;
     }
-    if (inTunnel != 1 && groundHeight(eyeZ, eyeX) + 4096 > eyeY)
+    if (levelKind != 1 && groundHeight(eyeZ, eyeX) + 4096 > eyeY)
         eyeY = groundHeight(eyeZ, eyeX) + 4096;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         p.x = eyeX;
         p.y = eyeY;
         p.z = eyeZ;

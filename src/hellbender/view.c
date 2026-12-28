@@ -63,7 +63,7 @@ void setChaseView(void)
     cameraPitch = ship.pitch;
     cameraBank = ship.bank;
     cameraHeading = ship.heading;
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         p.x = eyeX - 47000;
         p.y = eyeY - 47000;
         p.z = eyeZ;
@@ -132,7 +132,7 @@ void setCamera(void)
         error("No missile view");
         break;
     }
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         VEC p;
 
         p.x = eyeX;

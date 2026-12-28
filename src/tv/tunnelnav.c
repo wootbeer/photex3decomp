@@ -27,7 +27,7 @@ void leaveTunnelGoal();
 void enterTunnelGoal();
 
 typedef struct { char name[28]; int counts[2]; } NAMES;
-extern int shipPitch, shipBank, shipHeading, inTunnel, currentGoal, lightZ, lightY, lightX, tunnelLength;
+extern int shipPitch, shipBank, shipHeading, levelKind, currentGoal, lightZ, lightY, lightX, tunnelLength;
 VEC turnToTunnelAxes(VEC *, VEC *);
 
 void moveShipIntoTunnel(), enterTunnel(), checkTunnelMouths(), moveShipOutOfTunnel();
@@ -122,7 +122,7 @@ void enterTunnel(int tunnel)
     LEVEL level;
 
     tunnelNumber = tunnel;
-    inTunnel = 1;
+    levelKind = 1;
     tunnelVisits++;
     tunnelsFound[tunnel] = 1;
     moveShipIntoTunnel();
@@ -239,7 +239,7 @@ void leaveTunnel(void)
 {
     int target = currentGoal;
 
-    inTunnel = 4;
+    levelKind = 4;
     currentLevel = outsideLevel;
     loadEnemy("enemy.sav");
     loadEnemyState();
@@ -265,7 +265,7 @@ void checkTunnelEnd(void)
 
 void checkTunnelStuff(void)
 {
-    if (inTunnel == 1) {
+    if (levelKind == 1) {
         if (ship.z / 0x100000 >= tunnelLength) {
             leaveTunnel();
             leaveTunnelGoal();

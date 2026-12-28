@@ -19,7 +19,7 @@ extern char keys[128], goalText[], *weaponNames[], *weaponCodes[];
 extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
 extern struct { int ammo, guns; } weapons[24];
-extern int cockpitMode, goalDistance, inTunnel, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight,
+extern int cockpitMode, goalDistance, levelKind, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight,
     viewBottom, invincibleTime, invisibleTime;
 int squareNumber();
 void copyCockpitDouble(void);
@@ -220,7 +220,7 @@ void drawNavCode(void)
         centerTextBox(s, 41, 16, 30);
         x = squareNumber(ship.x);
         z = squareNumber(ship.z);
-        if (1 != inTunnel && !ceilingFlag)
+        if (1 != levelKind && !ceilingFlag)
             sprintf(s, "%3d,%3d", x, z);
         else
             sprintf(s, "??,??");

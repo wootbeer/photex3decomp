@@ -37,7 +37,7 @@ void *addMine();
 
 char macroLine[80];
 int *playerModels[9];
-char planetNames[8][80];
+char netLevelNames[8][80];
 int hitPauses[8], savedHits[8], ownKills, ownDeaths, netLevelNumber, bytesSent, bytesReceived;
 char netLevelPlaying[40], lastMessage[80], typedMessage[56], macros[11][40];
 struct { int distance, isNear; } flyBys[8];
@@ -1525,18 +1525,18 @@ int selectPlanet(void)
     f = fopen("furynet.ini", "rt");
     if (!f) {
         count = 8;
-        sprintf(planetNames[0], "iowah");
-        sprintf(planetNames[1], "Battledrome");
-        sprintf(planetNames[2], "King of the Mountain");
-        sprintf(planetNames[3], "Devil's Forge");
-        sprintf(planetNames[4], "Power Pill");
-        sprintf(planetNames[5], "Towers of Babel");
+        sprintf(netLevelNames[0], "iowah");
+        sprintf(netLevelNames[1], "Battledrome");
+        sprintf(netLevelNames[2], "King of the Mountain");
+        sprintf(netLevelNames[3], "Devil's Forge");
+        sprintf(netLevelNames[4], "Power Pill");
+        sprintf(netLevelNames[5], "Towers of Babel");
     } else {
         fscanf(f, "%d\n", &count);
         if (count > 8)
             count = 8;
         for (i = 0; i < count; i++)
-            fgets(planetNames[i], 79, f);
+            fgets(netLevelNames[i], 79, f);
         fclose(f);
     }
     waitNoKey();
@@ -1549,7 +1549,7 @@ int selectPlanet(void)
         drawText(title, (screenWidth - width) / 2, 35);
         y = 49;
         for (i = 0; i < count; i++) {
-            sprintf(s, "%s", planetNames[i]);
+            sprintf(s, "%s", netLevelNames[i]);
             width = textWidth(s);
             if (i == chosen)
                 drawBrightText(s, (screenWidth - width) / 2, y);

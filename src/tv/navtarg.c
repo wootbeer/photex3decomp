@@ -4,7 +4,7 @@ int *compassModel;
 /* declared by address */
 extern unsigned char lightTable[4096];
 extern unsigned char *rows[];
-extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, inTunnel, netGame, goalBearing, viewBottom, viewTop,
+extern int tunnelCount, powerUpCount, longRangeRadar, cockpitMode, levelKind, netGame, goalBearing, viewBottom, viewTop,
     viewRight, viewLeft, penColor, cameraHeading, enemyCount;
 void drawCompassArrow(int angle);
 void freeModel();
@@ -16,7 +16,7 @@ void popMatrix(), drawPixel(), setPlace(), drawModel(), setCameraMatrix(), pushT
 extern int zoom, lookPitch, lookHeading, joystickButtons;
 extern unsigned char keys[128];
 
-typedef struct { VEC at; int pitch, bank, heading, type, health, logicState[17], state, logicTimers[7], alive, matrixAndGun[11]; } ENEMY;
+typedef struct { VEC at; int pitch, bank, heading, type, health, logicState[17], state, logicTimers[7], active, matrixAndGun[11]; } ENEMY;
 extern ENEMY *enemies;
 typedef struct { int startOfType[3], logic, restOfType[141]; } TYPE;
 extern TYPE *enemyTypes;
@@ -171,14 +171,14 @@ void drawRadarBlips(void)
     ENEMY *p;
     TYPE *t;
 
-    if (inTunnel == 1)
+    if (levelKind == 1)
         return;
     s = sine(cameraHeading);
     c = cosine(cameraHeading);
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
         p = &enemies[i];
-        if ((longRangeRadar || p->alive) && p->health > 0 && p->state != 301) {
+        if ((longRangeRadar || p->active) && p->health > 0 && p->state != 301) {
             t = &enemyTypes[p->type];
             if (t->logic != 18 && t->logic != 33) {
                 switch ((unsigned)t->logic) {

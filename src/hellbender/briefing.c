@@ -85,7 +85,7 @@ int briefEnemy(ENEMY *e)
         processPowerUp();
         briefing = 0;
         animateTextures();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             error("Cannot brief a tunnel!");
@@ -181,7 +181,7 @@ void finishMission(void)
     VEC at;
     int kept, sounded = 0, started = 0, now, x, y, z;
 
-    if (!cinemaFlag || inTunnel == 1)
+    if (!cinemaFlag || levelKind == 1)
         return;
     before = getTime();
     viewPitch = 0;
@@ -232,7 +232,7 @@ void finishMission(void)
         clearFrame();
         createJumpPointModel();
         addShipDrawing();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             error("Cannot finish tunnel");
@@ -291,7 +291,7 @@ void finishMission(void)
         clearFrame();
         if (viewHeading < 0x24000)
             addShipDrawing();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             error("Cannot finish tunnel");
@@ -334,7 +334,7 @@ void sinkToPlayer(void)
 {
     int keptB, before, now, keptA, x, z, heading, y;
 
-    if (!cinemaFlag || inTunnel == 1)
+    if (!cinemaFlag || levelKind == 1)
         return;
     before = getTime();
     keptA = crossHairFlag;
@@ -374,7 +374,7 @@ void sinkToPlayer(void)
         lockFrame();
         clearFrame();
         addShipDrawing();
-        if (inTunnel != 1)
+        if (levelKind != 1)
             drawGround();
         else
             error("Cannot finish tunnel");

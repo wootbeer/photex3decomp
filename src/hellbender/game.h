@@ -212,7 +212,7 @@ extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKe
     greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,
     viewHeading, chaseView, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar,
     musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, lookPitch, lookHeading, skyTextureFlag, cockpitMode, briefing,
-    inTunnel, perspectiveFlag, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
+    levelKind, perspectiveFlag, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
     textureResolution, deadTime, invisibleTime, invincibleTime, difficulty, ceilingFlag, attractMode, quitFlag,
     notebookStickFlag, screenWidth, screenHeight, flipVideo, briefingFlag, cinemaFlag, showDemoFlag, finishing,
     drawingShadow, airShadowFlag, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,

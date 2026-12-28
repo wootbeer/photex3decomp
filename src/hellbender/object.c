@@ -102,7 +102,7 @@ int isObjectVisible(int x, int y, int z, int size)
         return 2;
     if (eyeY > 0 && y < 0 && (!cavernHolesSeen || !groundHolesSeen))
         return 2;
-    if (inTunnel != 1) {
+    if (levelKind != 1) {
         dx = DELTA(x, eyeX);
         dz = DELTA(z, eyeZ);
         if (abs(dx) > 0x500000)
@@ -511,7 +511,7 @@ void addShadow(VEC *at, int size, int model)
     VEC p;
     OBJECT *object;
 
-    if (airShadowFlag && inTunnel != 1 && shadowCount < 64) {
+    if (airShadowFlag && levelKind != 1 && shadowCount < 64) {
         p.x = at->x;
         p.y = at->y;
         p.z = at->z;
