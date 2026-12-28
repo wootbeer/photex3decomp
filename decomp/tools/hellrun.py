@@ -476,7 +476,7 @@ class Player:
 
 class Comparison:
     def __init__(self, a, b, names, sizes):
-        self.a, self.b, self.found = a, b, {}
+        self.a, self.b, self.found, self.heap = a, b, {}, 0x1000000
         self.names, self.sizes = names, sizes           # [name], {name: size}
         self.back = sorted((b.names[n], n) for n in b.names if n in a.names)
         self.starts = [x for x, _ in self.back]
@@ -546,8 +546,8 @@ class Comparison:
                 p, q = int.from_bytes(u[k:k + 4], 'little'), int.from_bytes(v[k:k + 4], 'little')
                 if self.same(p, q):
                     continue
-                moved = 0x2000000 <= min(p, q) and max(p, q) < 0x6000000 and abs(p - q) < 0x1000 and p & 3 == q & 3
-                name = n + ' (heap)' if moved else n
+                moved = self.heap <= min(p, q) and max(p, q) < 0x6000000 and p & 3 == q & 3
+                name = n + (' (heap)' if abs(p - q) < 0x1000 else ' (heap, far)') if moved else n
                 if name in self.found:
                     self.found[name][1] += self.found[name][3] != where
                     self.found[name][3] = where
