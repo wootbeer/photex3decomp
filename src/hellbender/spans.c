@@ -140,16 +140,14 @@ void drawFullPicture(unsigned char *picture, SPANS *spans)
 /* Only the lines of the view: the others do not change */
 void drawPictureOverView(unsigned char *picture, SPANS *spans)
 {
-    int i, y;
+    int i, y, start, n;
 
     if (colorBits == 8) {
         for (y = viewTop; y <= viewBottom; y++) {
             unsigned char *p = rows[y], *from = picture + y * gamePIXX;
 
             for (i = 0; i < spans[y].count; i++) {
-                int start = spans[y].start[i];
-
-                memcpy(p + start, from + start, spans[y].end[i] - start);
+                memcpy(p + spans[y].start[i], from + spans[y].start[i], spans[y].end[i] - spans[y].start[i]);
             }
         }
     } else {
@@ -158,9 +156,13 @@ void drawPictureOverView(unsigned char *picture, SPANS *spans)
             unsigned char *from = picture + y * gamePIXX;
 
             for (i = 0; i < spans[y].count; i++) {
-                int start = spans[y].start[i], n = spans[y].end[i] - start;
-                unsigned char *q = from + start;
-                unsigned short *to = p + start;
+                unsigned char *q;
+                unsigned short *to;
+
+                start = spans[y].start[i];
+                n = spans[y].end[i] - start;
+                q = from + start;
+                to = p + start;
 
                 while (n > 0) {
                     *to++ = wideColorsMapped[*q++];
