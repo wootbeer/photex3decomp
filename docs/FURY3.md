@@ -20,7 +20,7 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
 692 of 794 functions are the same with all addresses, 159,429 bytes. That is with start numbers for each file (below), fillers;
-without them it is 560. With more fillers, between the functions (`between.txt`), it is 756, 195,351 bytes: see below; there 32 of the 51 files with C are completely right. 788 are the same at
+without them it is 560. With more fillers, between the functions (`between.txt`), it is 770, 209,886 bytes: see below; there 34 of the 51 files with C are completely right. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
 
@@ -57,12 +57,14 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
 
 - By themselves two runs of the original differ after a moment: a picture moves everything by the time since the last one
   (`timeGetTime`), and `rand` is called for each picture. The game never calls `srand`. With a clock that only counts, the original is the same as
-  itself in everything but the thread's number and Windows' handles.
+  itself in everything but the thread's number and Windows' handles, and at times, for the first 50 pictures, a piece of .bss with the
+  window's state (`active`, `windowChanged` and their neighbours).
 - That the test sees something was tried with one number in `steerShip`, C31 instead of C30: the turning speed differs 38 pictures
   after the level's start, the picture 5 later.
 - With sound (into a device that plays nothing) the original differs from itself in the sound's variables, as they belong to another
   thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
-- 564 of the 792 functions were called. Of those that no filler makes right in the same build, only `joystickCalibrate` and `randomTunnel`
+- The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference.
+- 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
   were not, and nothing in the game calls these two. Not run: films, the network, joysticks, saved games, the dialogs of the keys, full screen, the
   end of the last level.
 
@@ -110,7 +112,12 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 756 functions right in one build.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 770 functions right in one build.
+The last 14 came by its `--look` and `--climb`, which search far more: thousands of fillers for a file, and whole sets of them at once. So these 14 say
+less than the others that their source is right. The 24 that are wrong there: `finishMission`, `copyCockpit`, `resetEnemy`, `respawnEnemy`,
+`fireSecondaryWeapon`, `logicFactoryNome`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`, `groundHeight`, `joystickCalibrate`, `keyFrame`,
+`pushTurnedMatrix`, `drawMapModels`, `clearMapWindow`, `drawCompassArrow`, `drawLine3D`, `steerShip`, `closeSoundBuffers`, `randomTunnel`, `drawTunnelExit`,
+`setCamera` and `createBitmap`. Some of them are right with other fillers, which make others wrong.
 How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
 
 | Changed | The same at once | Only with fillers | Never |

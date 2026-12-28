@@ -25,7 +25,7 @@ name, and compares with FURYEDIT.EXE:
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **544**
   (148,188 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
-- With more fillers, between the functions, `decomp/furyedit/between.txt`: **613** (189,960 bytes), all with all addresses; 29 of the 49 files with C are completely right then. It is made by
+- With more fillers, between the functions, `decomp/furyedit/between.txt`: **619** (197,675 bytes), all with all addresses; 30 of the 49 files with C are completely right then. It is made by
   `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says.
 
 The 115 that are not the same with one number for each file, by what they need:
