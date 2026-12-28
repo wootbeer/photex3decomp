@@ -67,7 +67,8 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
 - With sound (into a device that plays nothing) the original differs from itself in the sound's variables, as they belong to another
   thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
 - The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference. With the 774 only `city.lvl`, 851 pictures: no difference in pictures, enemies and files. In .bss a piece of the C library
-  at 45fa00 differs from picture 121 on, though the original against itself has it the same; it is where the library's functions for sines and the like keep values. The build of the 770 has it too.
+  at 45fa00 differs from picture 121 on, though the original against itself has it the same. The build of the 770 has it too. It is the C library's own: the last result of `atan`, `atan2`, `asin` or `acos` (8 bytes, 45faf8) and a flag (45fb00).
+  Ours has the same values 4 bytes further on. By the code only the library's own functions read them (`__cintrindisp1`, `__cintrindisp2`, `__ctrandisp2`), nothing of the game.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
   were not, and nothing in the game calls these two.
 - Run later, with the 770: a new game from the menu, saved with F2 and loaded with F3 while it runs, and the same file loaded from the menu;
@@ -101,8 +102,8 @@ of the symbols lie in its memory, so how many symbols came before. Tested with s
   new block it moves back by one record. About 151 symbols are the compiler's own.
 - What counts: a variable, `extern`, array or `static` 1; a prototype 1, and 1 for each parameter that has a name; a `struct` tag 1,
   its members 0; a `typedef` 1, so `typedef struct { } T` 2; an `enum` 1, and 1 for each constant; a string 1 the first time, a macro 0.
-  A function 3, and 1 for each parameter and local, in whatever block; a `static` in a function 2; an `if` 1, a `for` 3, a `goto` or label 1, a
-  `switch` with one `case` about 5; a call of a function not declared 1. Lengths of names and types don't matter.
+  A function 1, and 1 more without a prototype before it, and 1 for each parameter and local, in whatever block; a `static` in a function 2; an `if` 1, an `else` 1, `||` 1,
+  `for`, `while` and `do` 3 each, a label 1, a `switch` with one group of cases 5 and 1 for each further group. `&&`, `?:`, `break`, `return`, a second use of a string 0. A call of a function not declared 1, the first time. Lengths of names and types don't matter.
 
 So a function with the right source can come out the same or not by the number of declarations above it.
 `matchwin.py --numbers` compiles everything 32 times, with 0 to 31 declarations more before each file, and counts the functions
@@ -132,6 +133,20 @@ function while those behind keep theirs. That needs no chance, and it says for s
 The 20 that are wrong now: `finishMission`, `copyCockpit`, `loadEnemyModels`, `resetEnemy`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`,
 `groundHeight`, `joystickCalibrate`, `keyFrame`, `pushTurnedMatrix`, `displayMapBackground`, `drawMapDot`, `drawLine3D`, `closeSoundBuffers`, `randomTunnel`,
 `drawTunnelExit`, `setCamera` and `createBitmap`. Some of them are right with other fillers, which make others wrong.
+Only `keyFrame` and `pushTurnedMatrix` were right at no number and with no order of `game.h`, in the editor neither, so their wording may still differ from the original's. The other 18 have been right at some number,
+or with another order. In nearly all of the 20 the instructions are the same as the original's but for registers, order and places on the stack.
+
+What stands between the functions
+---------------------------------
+Several functions of one file ask for numbers that contradict each other, so ours has other symbols between them than the original. This was looked for in the wording, and not found:
+
+- For each function the 256 sums at which it is right were counted in 24 files. No weights for the kinds of symbols (-6 to 6 each) bring the functions of a file together better than numbers at random between them do.
+- Functions that TV or Hellbender has at a place and Fury3 lacks (the linker may have left them out): 144, each with its count of symbols put in at its place. They save no fillers; the same count elsewhere, or another count there, does as well.
+- One or two symbols more or fewer where a wording with the same code would give them (nested `if`s for `&&`, an `else`): no better than at places where none does.
+- Trial wordings, not taken: an `else` before the block in `outsideWalls`; nested `if`s in `drawBrightText`; one order of the declarations for `drawSkyStars`, `drawSomeStars` and `drawAllStars`, which are copies.
+  With one order all three are right at one sum for 17 of 35 orders, with an order of its own for each in 40 of 100 cases, so that is no evidence. One order for eleven functions of `enemy.c` brings no more together either.
+
+`betweennumbers.py --fewest` finds the fewest fillers for the same functions, without chance: 129 lines in place of 145 for the 774 (it was run for 7 files here).
 How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
 
 | Changed | The same at once | Only with fillers | Never |

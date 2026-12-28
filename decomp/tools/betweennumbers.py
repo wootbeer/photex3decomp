@@ -4,6 +4,7 @@
     python decomp/tools/betweennumbers.py GAME [--start] [--wide N] [--own N] [--lock FILE] [--out FILE] FILE.c...
     python decomp/tools/betweennumbers.py GAME --look N [--climb ROUNDS] FILE.c...
     python decomp/tools/betweennumbers.py GAME --totals FILE.c...
+    python decomp/tools/betweennumbers.py GAME --fewest N FILE.c...
     python decomp/tools/betweennumbers.py --with matchwin|linkwin|meaning ARGUMENTS OF THAT TOOL
 
 One start number (startnumbers.py) is often not enough for a whole file: some function of ours has more or fewer symbols
@@ -35,6 +36,10 @@ It searches a lot, so what it finds says still less.
 --totals: from the fillers that are there, without chance: what a function sees is the sum of the declarations before it, modulo 256. So for one
 wrong function after the other all 256 sums are tried, and those behind it keep theirs. If that costs others, the same is done for
 up to three of them, and it is kept only if in the end more are right. If no sum does, 384 more by chance, with variables.
+--fewest N: the same functions with as few lines as possible, without chance. All 256 sums before the first function say at which each
+is right. From the first function on one sum is kept as long as some sum suits all since the last filler; no other way needs fewer.
+That is done at the file's own number that is there and at N others at random. It is kept if no fewer functions are right than now,
+and then more right or fewer lines.
 --out: where the fillers are written instead of between.txt, one file for each process that runs.
 --lock: a file to hold while the compiler runs.
 """
@@ -372,6 +377,72 @@ def totals(program, path, start, between):
     return start, line(sums), good, order
 
 
+def fewest(program, path, start, between, count):
+    """(own number, fillers, the right functions, the order): no fewer right than now, with the fewest fillers"""
+    with open(path) as f:
+        heads = heads_of(f.read())
+    first, dice = min(heads, key=heads.get), random.Random(count)
+
+    def right(tries):
+        found, names = scan(program, path, tries, LOCK)
+        head = there(program, names, heads)
+        return [{head[f] for f in g if f in head} for g in found], sorted(head.values(), key=heads.get)
+
+    plain = (*plain_numbers().get(os.path.basename(path), ()), 0, 0, 0)[:3]
+    (now,), order = right([(*start, tuple(between))])
+    best = len(now), -len(between) - (start != plain), start, tuple(between), now
+    print('    now %d of %d, %d lines' % (best[0], len(order), -best[1]), file=sys.stderr, flush=True)
+    for own in [start] + [plain] * (start != plain and count > 0) + [(dice.randrange(256), dice.randrange(32), dice.randrange(256)) for _ in range(count)]:
+        found, order = right([(*own, ((first, t, 0),)) for t in range(256)])
+        sums = {h: {t for t in range(256) if h in found[t]} for h in order}
+        pieces = [(first, {0})]
+        for h in order:
+            if sums[h]:
+                both = pieces[-1][1] & sums[h]
+                pieces[-1:] = [(pieces[-1][0], both)] if both else [pieces[-1], (h, sums[h])]
+        tries = []
+        for _ in range(64):                                 # what is right behind all of them is so as a rule behind one of them too
+            line, last = [], 0
+            for h, some in pieces:
+                t = dice.choice(sorted(some))
+                if t != last:
+                    line.append((h, (t - last) % 256, 0))
+                last = t
+            tries.append((*own, tuple(line)))
+        can = [(len(good), -len(t[3]), own, t[3], good) for good, t in zip(right(tries)[0], tries)]
+        most = max(can, key=lambda x: x[:2])
+        if most[0] < sum(map(bool, sums.values())):         # here and there the place of a filler counts too
+            _, _, _, line, good = most
+            for h in [h for h in order if sums[h] and h not in good][:4]:
+                sums_, at, total = [], heads[h], 0
+                for f, t, _ in line:                        # the sums as they are, for all but this one
+                    total += t
+                    sums_.append((f, total))
+                behind = [x for x in order if heads[x] > at][:1]
+                old = next((t for f, t in reversed(sums_) if heads[f] <= at), 0)
+                ways = []
+                for t in range(256):
+                    all_ = dict(sums_)
+                    all_[h] = t
+                    if behind:
+                        all_.setdefault(behind[0], old)
+                    new, last = [], 0
+                    for f in sorted(all_, key=heads.get):
+                        if (all_[f] - last) % 256:
+                            new.append((f, (all_[f] - last) % 256, 0))
+                        last = all_[f]
+                    ways.append((*own, tuple(new)))
+                can += [(len(g), -len(t[3]), own, t[3], g) for g, t in zip(right(ways)[0], ways)]
+                _, _, _, line, good = max(can, key=lambda x: x[:2])
+        for new in can:
+            new = new[0], new[1] - (own != plain), *new[2:]
+            if new[0] >= len(now) and new[:2] > best[:2]:
+                best = new
+        print('    %s: %d somewhere, %d pieces; best %d, %d lines' % (
+            plus(own), sum(map(bool, sums.values())), len(pieces), best[0], -best[1]), file=sys.stderr, flush=True)
+    return best[2], best[3], best[4], order
+
+
 def plus(numbers):
     """7, 7+4 or 7+4+30"""
     numbers = list(numbers)
@@ -403,7 +474,7 @@ def main():
         sys.argv[:3] = [tool.__file__]
         return tool.main()
     matchwin.compile_all = plain_compile                    # the search puts its fillers in itself
-    args, given = sys.argv[1:], {'--lock': None, '--wide': 0, '--own': 0, '--out': None, '--look': 0, '--climb': None}
+    args, given = sys.argv[1:], {'--lock': None, '--wide': 0, '--own': 0, '--out': None, '--look': 0, '--climb': None, '--fewest': None}
     for name in given:
         if name in args:
             k = args.index(name)
@@ -416,6 +487,13 @@ def main():
     program, path = matchwin.Program(), given['--out'] or photex.here('between.txt')
     for file in args:
         source = [p for p in (os.path.join(photex.ROOT, 'src', g, file) for g in reversed(matchwin.FOLDERS[photex.game])) if os.path.exists(p)][0]
+        if given['--fewest']:
+            start, between, good, order = fewest(
+                program, source, (*start_numbers().get(file, ()), 0, 0, 0)[:3], read()[0].get(file, []), int(given['--fewest']))
+            write(path, file, start, between)
+            print('%s: %d of %d, %d fillers; not: %s' % (
+                file, len(good), len(order), len(between), ' '.join(h for h in order if h not in good)), flush=True)
+            continue
         if sums or int(given['--look']) or given['--climb']:
             starts = look(program, source, int(given['--look'])) if int(given['--look']) else [
                 ((*{**plain_numbers(), **read()[1]}.get(file, ()), 0, 0, 0)[:3], read()[0].get(file, []))]
