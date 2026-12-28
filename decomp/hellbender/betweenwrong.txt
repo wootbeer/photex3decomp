@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 291, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 287, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 sparks: drawBurst*
@@ -34,7 +34,7 @@ level: loadLevelFiles*
 demo: recordDemo playDemoKeys playDemo processDemo
 doc: CTRIDoc::OnResumeGame
 cockpit: drawShipStatus*
-sky: drawSkyTexture drawSkyStars drawAllStars initBrightSky
+sky: drawSkyStars initBrightSky+ brighten+
 mod: loadMod* playModRow placeSounds* mixProLogic*
 render3d: subModel* drawWaitingFaces* drawLine3D+
 briefing: briefEnemy* sinkToPlayer levelDebriefing* missionBriefing*
@@ -49,9 +49,9 @@ window: createWindowsPalette* setMode deleteFrame showFilmFrame showFilmLow show
 nav: loadNav* stepToNextGoal processNav* markGoal* drawNaviComp* isGoalEnemy*
 model: computeModelSize* loadTexturesOfModel
 navtarg: drawMapDot displayMap drawGroundMap* cavernSquareKind* drawCavernMap*
-weapon: newLaser* newExplosion newMissile burstGuidedMirv* moveCruiseMissile steerMissile missileHitsGround* moveMines*
-    fireSpreads trackTarget* drawTargetingBox3d drawHealthBar drawTargetingDiamond3d hitAround* fireWeapon checkWeaponKeys
-    updateWeaponStuff newFlyingPart bounceFlyingPart processFlyingPart+
+weapon: newLaser* burstGuidedMirv* aimMissile missileHitsGround* moveMines* fireSpreads trackTarget* markPlayer
+    drawTargetingBox3d drawHealthBar drawTargetingDiamond3d hitAround* fireWeapon checkWeaponKeys selectPrevWeapon
+    updateWeaponStuff processFlyingPart
 view: setCamera
 game: drawScope playLevel* playMission*
 font: initShadeRamps initGraphics* drawLine* loadMixTable* setWindowSize* textWidth drawColoredText createFogTable
