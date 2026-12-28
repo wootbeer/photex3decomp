@@ -2,15 +2,16 @@
 """Tries the variables of the functions in the blocks that use them, instead of at the function's top.
 
     python decomp/tools/blocks.py fury3|furyedit|hellbender [-n N] [--each FUNCTION] FILE.c...
-    python decomp/tools/blocks.py GAME --write FILE.c FUNCTION[=inner|outer][:NAME,NAME...]...
+    python decomp/tools/blocks.py GAME --write FILE.c FUNCTION[=inner|outer|each][:NAME,NAME...]...
 
 Where a variable is declared does not change what a function does, but Visual C++ 2.2 and 4.1 then choose other registers
 and another room on the stack: variables in blocks that are never alive together can share it. A function that no filler
 brings to the program's code may lack only that. For every function with variables that only one block uses, the file is
-compiled three ways, each with the same N lots of fillers by chance (96 if -n does not say it), and the list shows with
+compiled four ways, each with the same N lots of fillers by chance (96 if -n does not say it), and the list shows with
 how many of them the function is the program's in every byte:
 
     now     as the source is
+    each    variables that several blocks use, but nothing outside of them, in each of those blocks by itself
     inner   each such variable in the smallest block around all its uses
     outer   in the largest one below the function's top
 
@@ -95,8 +96,9 @@ def declarations(function):
 MACROS = {}                 # of the file: what each stands for
 
 
-def movable(function):
-    """{variable: (smallest, largest block around all its uses)}, a block is where its brackets stand"""
+def movable(function, several=False):
+    """{variable: ([smallest], [largest block around all its uses])}, a block is where its brackets stand. several: those
+    that lie in more than one block, with the largest that keep these apart"""
     lines, top = declarations(function)
     text, open_, blocks, out = blank(function), [], [], {}
     for i in range(top, len(text)):
@@ -110,20 +112,31 @@ def movable(function):
         uses = [m.start() for m in re.compile(r'(?<![\w.])(?<!->)(?:%s)\b' % '|'.join([name] + hidden)).finditer(text, top)]
         if not uses:
             continue
-        around = [b for b in blocks if b[0] < uses[0] and uses[-1] < b[1] and not re.search(r'switch \([^\n]*\)\s*$|=\s*$', text[:b[0]])]
-        if around and ('[' in declared or re.compile(r'%s\s*=(?!=)' % name).match(text, uses[0])):
-            out[name] = max(around), min(around)
+        fit = [b for b in blocks if not re.search(r'switch \([^\n]*\)\s*$|=\s*$', text[:b[0]])]
+        begins = lambda at: '[' in declared or re.compile(r'%s\s*=(?!=)' % name).match(text, at)
+        around = [b for b in fit if b[0] < uses[0] and uses[-1] < b[1]]
+        if not several:
+            if around and begins(uses[0]):
+                out[name] = [max(around)], [min(around)]
+            continue
+        inside = max(around, default=(0, len(text)))
+        own = {}
+        for at in uses:
+            own.setdefault(min((b for b in fit if inside[0] < b[0] < at < b[1]), default=None), at)
+        if None not in own and len(own) > 1 and all(map(begins, own.values())):
+            out[name] = list(own), list(own)
     return out
 
 
-def moved(function, outer, names=None):
+def moved(function, how, names=None):
     """The function with its variables (or those of names) in their blocks; None if there are none"""
-    where, (lines, _) = movable(function), declarations(function)
+    where, (lines, _), outer = movable(function, how == 'each'), declarations(function), how == 'outer'
     into, edits = collections.defaultdict(lambda: collections.defaultdict(list)), []
     for start, end, kind, declared in lines:
         go = [d for d in declared if plain(d) in where and (names is None or plain(d) in names)]
         for d in go:
-            into[where[plain(d)][outer][0]][kind].append(d)
+            for block in where[plain(d)][outer]:
+                into[block[0]][kind].append(d)
         if go:
             stay = [d for d in declared if d not in go]
             edits.append((start, end, '    %s %s;\n' % (kind, ', '.join(stay)) if stay else ''))
@@ -185,7 +198,7 @@ def write(path, wanted):
         one, _, names = one.partition(':')
         name, _, how = one.partition('=')
         old = [m[0] for m in FUNCTION.finditer(text) if name_of(m[0]) == name]
-        new = moved(old[0], how == 'outer', names.split(',') if names else None) if len(old) == 1 else None
+        new = moved(old[0], how or 'inner', names.split(',') if names else None) if len(old) == 1 else None
         if new is None:
             sys.exit('nothing to move in ' + name)
         text = text.replace(old[0], new)
@@ -215,26 +228,31 @@ def main():
             b = next(b for b in functions if name_of(b) == each)
             texts, what = [text], ['now']
             for v, (inner, outer) in movable(b).items():
-                for k in (0, 1)[:1 + (inner != outer)]:
-                    texts.append(text.replace(b, moved(b, k, [v])))
-                    what.append(v + (' outer' if k else ' inner'))
+                for how in ('inner', 'outer')[:1 + (inner != outer)]:
+                    texts.append(text.replace(b, moved(b, how, [v])))
+                    what.append(v + ' ' + how)
+            for v in movable(b, True):
+                texts.append(text.replace(b, moved(b, 'each', [v])))
+                what.append(v + ' each')
             for w, r in zip(what, rates(program, path, texts, count)):
                 print('  %-28s %s of %d' % (w, r and r[each], count))
             continue
-        texts, some = [text, text, text], []
+        ways = 'inner', 'outer', 'each'
+        texts, some = [text] * 4, set()
         for b in functions:
-            if moved(b, False):
-                some.append(name_of(b))
-                for k in (0, 1):
-                    texts[1 + k] = texts[1 + k].replace(b, moved(b, k))
+            for k, how in enumerate(ways, 1):
+                new = moved(b, how)
+                if new:
+                    some.add(name_of(b))
+                    texts[k] = texts[k].replace(b, new)
         print('%s: %d functions with such variables' % (name, len(some)), flush=True)
         if some:
-            now, inner, outer = rates(program, path, texts, count)
+            out = rates(program, path, texts, count)
             for n in map(name_of, functions):
-                r = [c and c[n] for c in (now, inner, outer)]
+                r = [c and c[n] for c in out]
                 far = max((abs(x - r[0]) for x in r[1:] if x is not None), default=0)
                 if far > count / 12 or not r[0] and far:
-                    print('  %s %-28s now %d, inner %s, outer %s%s' % (
+                    print('  %s %-28s now %d, inner %s, outer %s, each %s%s' % (
                         '  ' if r[0] else '!!', n, *r, '' if n in some else '   (moves nothing itself)'), flush=True)
 
 

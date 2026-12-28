@@ -2,7 +2,7 @@
 """Runs the original HELLBEND.EXE and ours side by side in the same way, and compares them at every picture.
 
     python decomp/tools/betweennumbers.py --with linkwin hellbender --all OURS.EXE      (it writes OURS.EXE.map too)
-    python decomp/tools/hellrun.py OURS.EXE FOLDER [--pictures N] [--again] [--wrong NAME[+PLACE]] [WAY:LEVEL ...]
+    python decomp/tools/hellrun.py OURS.EXE FOLDER [--pictures N] [--again] [--digits] [--wrong NAME[+PLACE]] [WAY:LEVEL ...]
 
 FOLDER is one outside the repository. In its folders 1 and 2 there must be a copy of your game each: SMACKW32.DLL and
 System with GAME.POD and STARTUP.POD of the CD. The program and the settings are put there: drawn in software, 320 by 200,
@@ -11,6 +11,8 @@ each, as the game stands still between levels while another window is in front: 
 WINEPREFIX2, DISPLAY2, with names of the same length, or the addresses that Windows gives differ.
 
 --again runs the original as both, a test of the test; --wrong adds 1 to a variable of ours, which must be seen.
+--digits gives ours the original's results of the functions in DIGITS, which add floating point numbers in another order
+(docs/HELLBENDER.md), as long as only their last digits differ: what then still differs has another reason.
 
 samerun.py does the same for Fury3, one after the other. Here ours has its variables at other addresses, so both run at
 once: hellrun.c, a small debugger, holds each at every picture, and this program reads all variables from both and compares
@@ -29,7 +31,8 @@ starts from it at each level. The keys and all else that the player does are wri
     d   nobody touches anything
 
 Differences that are none of the source (docs/HELLBENDER.md): where the folder is, windows' numbers and addresses of Windows;
-shownFaces and shipMatrix+4, which hold what was on the stack; filterFlag+1c and wayOffsetZ+5f8, where another variable
+shownFaces and shipMatrix+4, which hold what was on the stack (for
+logicBoomAndZoom, which flies by it, both get zeros there); filterFlag+1c and wayOffsetZ+5f8, where another variable
 without a name follows. The original's drawCavernMap reads before its map: those points of the picture are left out.
 Sometimes Wine 9 dies before the first picture, with the original too: then again.
 """
@@ -51,6 +54,9 @@ SETTINGS = {'musicFlag': '0', 'soundFlag': '0', 'autoFullScreen': '0', 'preferre
             'CDROMPath': 'System\\Story', 'startupPodName': 'System\\Startup.POD', 'gamePodName': 'System\\Game.POD',
             'showQuickHelpFlag': '0', 'cinemaFlag': '0', 'helpFileName': 'HELLBEND.HLP'}
 PICTURE = ['flipFrame', 'showFrame']         # the second has the first in itself, not as a call
+DIGITS = 'vectorToEnemy', 'vectorFromEnemy', 'vectorFromBody'      # each fills a vector of three floats
+LEFTOVERS = 'logicBoomAndZoom',         # steers by what is left on the stack, an address too, when the enemy turns away
+NO_TITLE = '?deleteTitle@CTRIApp@@UAEXXZ'     # after a game: Wine 9 dies when the title's colors are deleted, so it stays
 LEVELS = 'morbos morbos2 morbos3 float float2 iowah iowah2 iowah3 kreash kreash2 kreash3 jurasic jurasic2 jurasic3 ' \
          'roid roid2 roid3 roid4 hoth hoth2 hoth3 ship ship2 netlvl1 netlvl2 netlvl3'.split()
 ENEMY, KIND = struct.calcsize('8i2i3i3i3i3i3i9i9i2i3i32i2ifiiii3i3ii3i3ii'), 664
@@ -155,7 +161,45 @@ class Dice:
         return self.n >> 16 & 0x7fff
 
 
+class Digits:
+    """The results of DIGITS, from the original to ours"""
+
+    def __init__(self):
+        self.waiting, self.results, self.ends, self.count, self.other, self.calls = {}, [], {}, 0, 0, 0
+
+    def stop(self, p, at, esp):
+        name = p.at_name.get(at)
+        if name in DIGITS:
+            back, to = struct.unpack('<2I', p.read(esp, 8))
+            self.waiting[p.title] = name, to, back
+            if (p.title, back) not in self.ends:
+                self.ends[p.title, back] = 1
+                p.send('b %x' % back)
+        elif self.waiting.get(p.title, (0, 0, 0))[2] == at:
+            name, to, _ = self.waiting.pop(p.title)
+            got = p.read(to, 12)
+            if p.title == 'original':
+                self.results.append((name, got))
+                return
+            self.calls += 1
+            first, right = self.results.pop(0) if self.results else ('nothing', got)
+            if first != name:
+                print('other calls:', first, name)
+            elif got != right:
+                u, v = struct.unpack('<3f', right), struct.unpack('<3f', got)
+                most = max(map(abs, u + v))
+                if all(abs(x - y) <= most * 1e-6 for x, y in zip(u, v)):
+                    self.count += 1
+                    p.write(to, right)
+                else:
+                    self.other += 1
+                    if self.other < 10:
+                        print('more than the last digits:', name, u, v)
+
+
 class Player:
+    digits = None
+
     """What the player does. Both programs get one that is the same"""
 
     def __init__(self, program, levels, limit):
@@ -170,6 +214,7 @@ class Player:
             else:                                   # between levels it waits until its window is the one in front
                 p.put('appActive', 1)
                 p.send('d 1')                       # and a dialog of the menu for OK
+                p.send('m 111 8003 0')              # or it is the title after a game: a new one
         elif what[0] == 'error':
             p.errors.append((what[1], what[2], self.pictures))
             if len(p.errors) > 40:
@@ -177,11 +222,19 @@ class Player:
         elif what[0] == 'stop':
             at = int(what[1], 16)
             name = p.at_name.get(at)
+            if self.digits:
+                self.digits.stop(p, at, int(what[2], 16))
+            if name in LEFTOVERS:
+                p.write(int(what[2], 16) - 512, bytes(512))
             if name == 'playLevel':
                 self.next_level(int(what[2], 16))
             elif name == 'error':
                 text = p.read(p.value(int(what[2], 16) + 4), 80).split(b'\0')[0].decode('latin1')
                 p.errors.append((text, self.level, self.n))
+            elif name == NO_TITLE and self.level >= 0:
+                p.put('titleShown', 0)
+                p.put('pictureShown', 0)
+                p.send('j %x 4' % p.value(int(what[2], 16)))
             elif name in PICTURE:
                 return True
         return False
@@ -296,8 +349,8 @@ class Player:
         for i in range(p.get('enemyTypeCount')):
             at = p.get('enemyTypes') + KIND * i
             way = (turn + 7 * i) % 65
-            if way in (9, 19, 21, 41, 42, *range(46, 53), 62):
-                way = 0                             # those need a model or others of their own, or a course
+            if way in (9, 16, 19, 21, 41, 42, 44, *range(46, 53), 62):
+                way = 0                             # those need a model or others of their own, a tunnel or a course
             p.set_value(at + 12, way)
             for k in (100, 104, 108):               # the speeds: it divides by them
                 if not p.value(at + k):
@@ -454,7 +507,8 @@ def main():
         k = args.index('--wrong')
         wrong = args[k + 1]
         del args[k:k + 2]
-    args = [a for a in args if a != '--again']
+    digits = '--digits' in args
+    args = [a for a in args if a not in ('--again', '--digits')]
     ours, folder = args[0], os.path.abspath(args[1])
     levels = args[2:] or ['f:' + n for n in LEVELS]
     photex.game = 'hellbender'
@@ -490,7 +544,9 @@ def main():
     a, b = programs
     players = [Player(p, levels, limit) for p in programs]
     for p in programs:
-        p.begin(functions, PICTURE + ['playLevel', 'error'])
+        p.begin(functions, PICTURE + ['playLevel', 'error', NO_TITLE, *LEFTOVERS] + list(DIGITS if digits else ()))
+    if digits:
+        Player.digits = Digits()
     if wrong:                                       # a number that the level does not set again
         name, _, k = wrong.partition('+')
         at = b.names[name] + int(k or '0', 16)
@@ -519,6 +575,8 @@ def main():
                 pass
     for p, w in zip(programs, players):
         print(p.title, p.result, 'levels %d, pictures %d, functions %d' % (w.level, w.pictures, len(p.seen)), 'errors', p.errors[:10])
+    if digits:
+        print('last digits set right %d times, more than those %d times, of %d calls' % (Player.digits.count, Player.digits.other, Player.digits.calls))
     print('only called in one:', sorted(a.seen ^ b.seen))
     for n, (where, count, what) in comparison.found.items():
         print('differs', n, 'from', where, 'in', count, what)
