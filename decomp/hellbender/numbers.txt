@@ -60,7 +60,7 @@ shadow     64+30+91    6 of   7,   4 at 0; 5 at 30 64 98 187 253
 shadowtex       0    3 of   3,   3 at 0; the same at all
 ship            1   26 of  28,  24 at 0; the same at 1
 sky        12         17 of  21,  11 at 0
-sound      144+3+184   21 of  25,  15 at 0; 18 at 8 40 179
+sound      144+0+47    22 of  25
 spans       181+4    6 of   8,   2 at 0; 5 at 27 216 250
 sparks         29   12 of  14,  10 at 0; the same at 29-31 61-63 93-95 125-127 157-159 189-191 221-223 253-255
 speech         10   11 of  12,   8 at 0; the same at 10 27-28 165 198-200 216 232 234 250-251

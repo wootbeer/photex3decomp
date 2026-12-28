@@ -166,6 +166,7 @@
 21870 453d40 mixSound
 218b0 453dd0 stopVoices
 22130 488a10 freeSoundDriver
+22140 488c20 fillBuffer
 22790 489150 stopMusic
 227f0 489120 setMixSpeed
 22840 4891f0 restartSound

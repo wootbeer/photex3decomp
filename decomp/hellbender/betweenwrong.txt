@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 278, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 277, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 sparks: drawBurst*
@@ -55,7 +55,7 @@ view: setCamera
 game: drawScope playLevel* playMission*
 font: drawLine* loadMixTable* setWindowSize* textWidth createFogTable loadFogTable createLightTable loadQuickColorMap+
     setGameMode* drawSizedDot clipLine2D*
-sound: initSound releaseSound* feedWaveOut endOfStartMusic+
+sound: initSound releaseSound feedWaveOut*
 light: addDynamicLights addGroundLight
 options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu* CPageGame::OnKillActive CPageGraphics::take
     CPageSound::take CPageControls::take* CPageControls::OnCalibrate CPageControls::OnKeys*

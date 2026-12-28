@@ -38,13 +38,13 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,978 of the 2,378 functions
-have the same code (352,359 bytes), 1,976 with all addresses. The program has 2,363 of them, so 385 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,979 of the 2,378 functions
+have the same code (352,505 bytes), 1,977 with all addresses. The program has 2,363 of them, so 384 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 Without the start numbers of `numbers.txt` it is 1,753 (271,947 bytes), 1,750 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,086 (401,056 bytes), 2,085 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,087 (401,409 bytes), 2,086 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 287 functions that are not the same there either.
 
@@ -96,7 +96,7 @@ Each of them is right at some start number, so it is the compiler that chooses t
 they work out can differ from the program's in a build where they are not the same.
 
 Our program was also run beside the original (`hellrun.py`, which tells how). Both start under Wine 9, drawing in software at 320 by 200,
-without sound, films and network. They get the same clock and the same keys, and are held at every picture. All variables are compared by name,
+without the network. They get the same clock and the same keys, and are held at every picture. All variables are compared by name,
 1,291 of them with 3.6 million bytes, and the picture and all enemies. All 26 levels were played:
 
 | Way | Pictures | Functions called |
@@ -107,6 +107,20 @@ without sound, films and network. They get the same clock and the same keys, and
 | the cheats' codes and the developers' keys | 14,269 | 787 |
 | without the full shield, until the ship is lost, and again | 45,265 | 764 |
 | to the end of each level | 7,289 | 741 |
+| with the story: texts, the flight down to the ship, what comes after a level | 16,738 | 726 |
+| at 320 by 400 and at 640 by 480 | 5,564 each | |
+| flown with sound and music | 8,164 | |
+| saving a game and going back to it, 23 levels | 10,872 | 826 |
+
+These on some levels only: saving by the menu, and going back from the title; four demos recorded, and played with the game's `demo1` (8,550
+pictures); the options' pages with other settings, the default ones and Cancel (3 levels); full screen (3); six films, 1.5 seconds of each;
+without the depth buffer (8); without the sky's picture, perspective and with coarse textures; the makers' flags; the mouse switched
+on, but not moved.
+
+The files that the two write were compared too. The settings and the demos are the same byte by byte. A saved game differs in six numbers
+of its head (seven once): what was on the stack behind the ends of its texts. The registry is not written to. Of the sound the names, channels,
+places and volumes of all that is asked for are the same (6,799 in 26 levels), and so is what `fillBuffer` mixes, in mono, stereo and ProLogic.
+For that one block is mixed at each picture, not when Windows has played one, so when `feedWaveOut` is called was not compared.
 
 At the end nothing differed that comes from the source. Two things did on the way:
 
@@ -116,10 +130,15 @@ At the end nothing differed that comes from the source. Two things did on the wa
 - In our linked program variables of some files lay on top of others: a fault of `linkwin.py`, not of the source.
 
 What still differs: the folder's name, the numbers and addresses Windows gives, and what nobody has set. `shownFaces` and `shipMatrix` keep some of
-what was on the stack. The original has two mistakes of that kind. `logicBoomAndZoom` steers by what is left on the stack while the enemy turns away.
+what was on the stack. The original has three mistakes of that kind. `logicBoomAndZoom` and `logicCavernGuard` steer by what
+is left on the stack while the enemy turns away.
 `drawCavernMap` reads before the start of `cavernMap` near its edge. The test puts zeros there or leaves those points out.
 As a test of the test the original beside itself was the same, and with one weapon's speed 1 higher in ours the shots, the enemies' lights and the
-picture differed from the second level's 7th picture on. **Not tried:** Direct3D (Wine has none here), sound, films, briefings, the network and other sizes of the picture.
+picture differed from the second level's 7th picture on.
+
+**Not tried:** Direct3D (Wine has none here), the network, a joystick, steering by the mouse and music from a CD. 1,077 of the 2,413 functions of
+the game's part were called in some run; `decomp/hellbender/notcalled.txt` lists the other 1,336 with the reasons. No level has a tunnel or a
+text for its story (`morbos.txt` was put in), and `demo3` names a level that is not there: both programs say "Unable to read level".
 
 Small functions as `static`, `__inline`, a macro or written out in place were tried in 29 C files and, the free functions, in 8 C++
 files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three `fixMul` as functions. None makes one of the functions of
@@ -172,8 +191,8 @@ Written is not proven. What is a guess:
   `from` in `translateMixTable` and `drawSpanPicture`, `p` in `loadCockpitPictures`. They follow from the code the compiler makes, in the function
   itself or where it is put in place; their names are ours. With the first two `logicPathDogfight` and `logicTransportDisappear` call
   `wrapCoursePoint` as the program does.
-- `fillBuffer` declares `left` before `n`: so it and `feedWaveOut` are the same at some number, but no longer `releaseSound`, which was the
-  same with the two the other way round. No order was found that suits all three.
+- `fillBuffer` declares `n` before `left`: so it is the same at 41 of 192 triples, `startWaveOut` at 34 and `releaseSound` at 1, but `feedWaveOut`,
+  which has the same lines, at none. The other way round it is 5, 8, 0 and 1. No order was found that suits all four.
 - A statement without effect (`p.kind = 0`) as the last case, 14, of `giveWeapon`: the table of the `switch` has an entry of its own for it.
 - Functions of which only a `ret` is left (`emptyGround1`, `emptyRadar1`, `emptyTitle1` and so on): their places and the bytes of their
   parameters are proven, names and types are not. The values handed to `emptySoundWave` and `allocDepthBuffer` are guesses too.

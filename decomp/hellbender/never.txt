@@ -90,7 +90,7 @@
 485910 setWindowSize                  font.c        4    0    +0 of 237   only registers or the order of the two sides
 486bb0 setGameMode                    font.c       22    0    +0 of 302   only registers or the order of the two sides
 487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
-488e40 releaseSound                   sound.c       4    2    +2 of 382   a few loads or operands in another order
+488fc0 feedWaveOut                    sound.c       4    2    +3 of 351   a few loads or operands in another order; right at 1 of 192 with left before n in fillBuffer
 493480 flyInFormation                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
 4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
 4967b0 attackRetreat                  steering.c   16    2    -2 of 2098  a few loads or operands in another order

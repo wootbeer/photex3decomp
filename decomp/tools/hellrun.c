@@ -5,6 +5,7 @@
    r AT SIZE        SIZE bytes of its memory           w AT BYTES       the bytes in hexadecimal go there
    j AT N           on from AT, N bytes off the stack  a                4096 bytes of new memory: its address
    m MESSAGE W L    the message to its window          d ID             the button ID of the dialog in front
+   s ID MESSAGE W L the message to the control ID of the dialog in front, however deep; ID 0: to the dialog itself
    c                on, until something happens. Answer: "stop AT ESP", "error CODE AT", "quiet" (for a while nothing), "end CODE"
    k                ends it
    What the answer to r is has no line around it; all others are lines. */
@@ -57,10 +58,21 @@ BOOL CALLBACK findWindow(HWND window, LPARAM found)
 
     GetWindowThreadProcessId(window, &id);
     GetClassName(window, name, sizeof name);
-    if (id == programId && IsWindowVisible(window) && !strcmp(name, "#32770"))
-        ((HWND *)found)[0] = window;
+    if (id == programId && IsWindowVisible(window) && !strcmp(name, "#32770")) {
+        if (!((HWND *)found)[0] && IsWindowEnabled(window))      /* from the front to the back */
+            ((HWND *)found)[0] = window;
+    }
     else if (id == programId && GetMenu(window))
         ((HWND *)found)[1] = window;
+    return TRUE;
+}
+
+int wantedId;
+
+BOOL CALLBACK findControl(HWND window, LPARAM found)
+{
+    if (GetDlgCtrlID(window) == wantedId && IsWindowVisible(window))
+        *(HWND *)found = window;
     return TRUE;
 }
 
@@ -122,6 +134,18 @@ int serve(void)
             if (line[0] == 'd')
                 PostMessage(found[0], WM_COMMAND, v, (LPARAM)GetDlgItem(found[0], v));
             else
+                PostMessage(found[1], v, a, b);
+            break;
+        case 's':
+            found[0] = found[1] = 0;
+            EnumWindows(findWindow, (LPARAM)found);
+            sscanf(line + 1, "%x %x %x %x", &wantedId, &v, &a, &b);
+            found[1] = 0;
+            if (wantedId)
+                EnumChildWindows(found[0], findControl, (LPARAM)&found[1]);
+            else
+                found[1] = found[0];
+            if (found[0] && found[1])
                 PostMessage(found[1], v, a, b);
             break;
         case 'c':

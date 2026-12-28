@@ -23,7 +23,6 @@ control:uncodeCheats 161
 mod:noteName 53
 mod:findFreeVoice 69
 mod:mixStereo 152
-sound:fillBuffer 221
 object:drawObject 245
 object:addDrawing 38
 object:renderShadow 229
