@@ -4,8 +4,8 @@
 typedef struct { int groundCourse, count, periodic; VEC points[150]; } COURSE;
 
 extern unsigned char cavernMarks[128][128];
-extern int liveEnemyCount;
-extern ENEMY *liveEnemies[];
+extern int activeEnemyCount;
+extern ENEMY *activeEnemies[];
 COURSE *findCourse(int number);
 void addBall(VEC *at);
 int distance(), enemyPtrToIndex(), findMissileAt(), playSFXPan(), heightBelow(), computeGridX(), computeGridZ();
@@ -46,7 +46,7 @@ static VEC lastTrailPoint;
 /* Attacks for half a minute, then leaves for the sky */
 void logicAttackAndLeave(ENEMY *e, ENEMYTYPE *t)
 {
-    VEC p, q;
+    VEC p, ball;
 
     switch (e->state) {
     case 0:
@@ -72,10 +72,10 @@ void logicAttackAndLeave(ENEMY *e, ENEMYTYPE *t)
         p.y = skyHeight;
         p.z = e->at.z;
         if (isNearPoint(&e->at, &p, 200000)) {
-            q.x = e->at.x;
-            q.y = e->at.y;
-            q.z = e->at.z;
-            addBall(&q);
+            ball.x = e->at.x;
+            ball.y = e->at.y;
+            ball.z = e->at.z;
+            addBall(&ball);
             e->health = 0;
         }
         aimAtPoint(e, &p);
@@ -300,13 +300,13 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
     case 3:
         coursePoint(e, course, &p);
         if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
-            VEC q;
+            VEC ball;
 
             e->health = 0;
-            q.x = e->at.x;
-            q.y = e->at.y;
-            q.z = e->at.z;
-            addBall(&q);
+            ball.x = e->at.x;
+            ball.y = e->at.y;
+            ball.z = e->at.z;
+            addBall(&ball);
             sayFile(t->escapeSound);
         }
         followCourse(e, t, course);
@@ -413,7 +413,7 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
 void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 {
     COURSE *course;
-    VEC p, q;
+    VEC p, ball;
     int speed, turn, most, dp, db;
 
     if (t->path < 0)
@@ -509,10 +509,10 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
         p.y = skyHeight;
         p.z = e->at.z;
         if (isNearPoint(&e->at, &p, 524000)) {
-            q.x = e->at.x;
-            q.y = e->at.y;
-            q.z = e->at.z;
-            addBall(&q);
+            ball.x = e->at.x;
+            ball.y = e->at.y;
+            ball.z = e->at.z;
+            addBall(&ball);
             e->health = 0;
             missionLost = 1;
             sayFile(t->escapeSound);
@@ -584,7 +584,7 @@ void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 /* The same on the ground, always upright */
 void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 {
-    int speed, turn, d;
+    int speed, turn, difference;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
     VEC p;
 
@@ -607,12 +607,12 @@ void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
     cosC = cosine(e->heading);
     aheadX = fixMul(sinC, cosA);
     aheadZ = fixMul(cosC, cosA);
-    d = (e->aim.z << 16) - (e->heading << 16) >> 16;
-    if (d > 0x8000)
-        d |= 0xffff0000;
-    else if (d < -0x8000)
-        d &= 0xffff;
-    e->heading = e->heading + fixMul(d, turn) & 0xffff;
+    difference = (e->aim.z << 16) - (e->heading << 16) >> 16;
+    if (difference > 0x8000)
+        difference |= 0xffff0000;
+    else if (difference < -0x8000)
+        difference &= 0xffff;
+    e->heading = e->heading + fixMul(difference, turn) & 0xffff;
     e->at.x += fixMul(speed, aheadX);
     e->at.y = heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY;
     e->at.z += fixMul(speed, aheadZ);
@@ -798,7 +798,7 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     double dx, dy, dz;
     float sz, sy, sx;
     int dh;
-    int sinA, cosA, sinB, cosB, sinC, cosC, m[9], tmp;
+    int sinA, cosA, sinB, cosB, sinC, cosC, m[9], minusSinA;
     float step;
 
     t = e->curveTime;
@@ -854,8 +854,8 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     sinC = sine(e->heading);
     cosC = cosine(e->heading);
     m[2] = fixMul(sinC, cosA);
-    tmp = -sinA;
-    m[5] = tmp;
+    minusSinA = -sinA;
+    m[5] = minusSinA;
     m[8] = fixMul(cosC, cosA);
     vx = fixMul(speed, m[2]);
     vy = fixMul(speed, m[5]);
@@ -895,12 +895,12 @@ void curvePlaces(float *a, float *b, float *c, float *d, float t)
 
 int nearestCoursePoint(ENEMY *e, COURSE *course)
 {
-    int i, d, least = 0x40000000, nearest;
+    int i, away, least = 0x40000000, nearest;
 
     for (i = 0; i < course->count; i++) {
-        d = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
-        if (d < least) {
-            least = d;
+        away = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
+        if (away < least) {
+            least = away;
             nearest = i;
         }
     }
@@ -909,12 +909,12 @@ int nearestCoursePoint(ENEMY *e, COURSE *course)
 
 int distanceToCourse(ENEMY *e, COURSE *course)
 {
-    int i, d, least = 0x40000000;
+    int i, away, least = 0x40000000;
 
     for (i = 0; i < course->count; i++) {
-        d = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
-        if (d < least)
-            least = d;
+        away = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
+        if (away < least)
+            least = away;
     }
     return least;
 }
@@ -955,18 +955,18 @@ void leaveTrail(VEC *point)
 }
 
 /* Is an enemy near that trail? Then it follows it */
-int findTrail(ENEMY *e, int d)
+int findTrail(ENEMY *e, int within)
 {
     VEC *point;
-    int i, n, least = 0x40000000;
+    int i, away, least = 0x40000000;
 
     for (i = 0; i < trail.count; i++) {
         point = &trail.points[i];
-        n = distance(e->at.x, e->at.y, e->at.z, point->x, point->y, point->z);
-        if (n < least)
-            least = n;
+        away = distance(e->at.x, e->at.y, e->at.z, point->x, point->y, point->z);
+        if (away < least)
+            least = away;
     }
-    if (least < d) {
+    if (least < within) {
         e->pathPoint = i;
         e->state = 4;
         return 1;
@@ -1070,8 +1070,8 @@ void chaseDecoy(void)
     ENEMY *e;
     ENEMYTYPE *t;
 
-    for (i = 0; i < liveEnemyCount; i++) {
-        e = liveEnemies[i];
+    for (i = 0; i < activeEnemyCount; i++) {
+        e = activeEnemies[i];
         t = &enemyTypes[e->type];
         if (t->logic == 50 && t->friendly) {
             prey.at.x = e->at.x;
@@ -1098,14 +1098,14 @@ int findDecoy(ENEMY **e, ENEMYTYPE **t)
 {
     int i;
     ENEMY *enemy;
-    ENEMYTYPE *q;
+    ENEMYTYPE *type;
 
-    for (i = 0; i < liveEnemyCount; i++) {
-        enemy = liveEnemies[i];
-        q = &enemyTypes[enemy->type];
-        if (q->logic == 50 && q->friendly) {
+    for (i = 0; i < activeEnemyCount; i++) {
+        enemy = activeEnemies[i];
+        type = &enemyTypes[enemy->type];
+        if (type->logic == 50 && type->friendly) {
             *e = enemy;
-            *t = q;
+            *t = type;
             return 1;
         }
     }

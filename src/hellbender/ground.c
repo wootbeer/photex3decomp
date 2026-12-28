@@ -252,25 +252,25 @@ void initGround(int x, int z, int unused)
 /* Is the ground or a ceiling between two points? */
 int groundBetween(VEC *from, VEC *to)
 {
-    VEC d;
+    VEC way;
     int i, n, x, y, z, ceiling;
 
     x = from->x;
     y = from->y;
     z = from->z;
-    d.y = 0;
-    d.x = to->x - x;
-    d.z = to->z - z;
-    n = lengthOfVector(&d) / 65536;
+    way.y = 0;
+    way.x = to->x - x;
+    way.z = to->z - z;
+    n = lengthOfVector(&way) / 65536;
     if (!n)
         return 0;
-    d.x = d.x / n;
-    d.y = (to->y - y) / n;
-    d.z = d.z / n;
+    way.x = way.x / n;
+    way.y = (to->y - y) / n;
+    way.z = way.z / n;
     for (i = 0; i < n - 1; i++) {
-        x += d.x;
-        y += d.y;
-        z += d.z;
+        x += way.x;
+        y += way.y;
+        z += way.z;
         ceiling = ceilingHeight(z, x, y);
         if (ceiling == worldTop)
             ceiling = 0x7fffffff;
@@ -285,13 +285,13 @@ int groundBetween(VEC *from, VEC *to)
 int isInShadow(VEC *point)
 {
     int hit;
-    VEC q;
+    VEC sun;
 
-    q = *point;
-    q.x -= fixMul(0x300000, lightX);
-    q.y -= fixMul(0x300000, lightY);
-    q.z -= fixMul(0x300000, lightZ);
-    hit = groundBetween(point, &q);
+    sun = *point;
+    sun.x -= fixMul(0x300000, lightX);
+    sun.y -= fixMul(0x300000, lightY);
+    sun.z -= fixMul(0x300000, lightZ);
+    hit = groundBetween(point, &sun);
     if (hit)
         return 1;
     return 0;
@@ -461,12 +461,12 @@ void setSquareTexture(int texture)
 int areNextSquares(int a, int b)
 {
     int x1 = a & 255, z1 = a >> 8 & 255, x2 = b & 255, z2 = b >> 8 & 255;
-    char d;
+    char apart;
 
-    d = (char)x1 - (char)x2 << 1 >> 1;
-    if (abs(d) < 2) {
-        d = (char)z1 - (char)z2 << 1 >> 1;
-        if (abs(d) < 2)
+    apart = (char)x1 - (char)x2 << 1 >> 1;
+    if (abs(apart) < 2) {
+        apart = (char)z1 - (char)z2 << 1 >> 1;
+        if (abs(apart) < 2)
             return 1;
     }
     return 0;
@@ -527,7 +527,7 @@ void cutEdge(int heightA, int heightB, int height, int a, int b, int to)
 /* What of a face is below the clouds */
 void clipBelowSky(BIGFACE *face, int *heights, int sky)
 {
-    int j, i, kind, a, b, n;
+    int j, i, kind, corner, nextCorner, n;
 
     n = 0;
     sky = skyHeight / 256;
@@ -535,26 +535,26 @@ void clipBelowSky(BIGFACE *face, int *heights, int sky)
         j = i + 1;
         if (face->count == j)
             j = 0;
-        a = face->v[i];
-        b = face->v[j];
+        corner = face->v[i];
+        nextCorner = face->v[j];
         kind = 0;
-        if (heights[a] > sky)
+        if (heights[corner] > sky)
             kind = 1;
-        if (heights[b] > sky)
+        if (heights[nextCorner] > sky)
             kind |= 2;
         switch (kind) {
         case 0:
-            vertices[n + 16] = vertices[a];
+            vertices[n + 16] = vertices[corner];
             n++;
             break;
         case 1:
-            cutEdge(heights[a], heights[b], sky, a, b, n + 16);
+            cutEdge(heights[corner], heights[nextCorner], sky, corner, nextCorner, n + 16);
             n++;
             break;
         case 2:
-            vertices[n + 16] = vertices[a];
+            vertices[n + 16] = vertices[corner];
             n++;
-            cutEdge(heights[b], heights[a], sky, b, a, n + 16);
+            cutEdge(heights[nextCorner], heights[corner], sky, nextCorner, corner, n + 16);
             n++;
             break;
         }
@@ -569,33 +569,33 @@ void clipBelowSky(BIGFACE *face, int *heights, int sky)
 /* What of a face is above the clouds */
 void clipAboveSky(BIGFACE *face, int *heights, int sky)
 {
-    int i, j, n, a, b, kind;
+    int i, j, n, corner, nextCorner, kind;
 
     n = 0;
     for (i = 0; i < face->count; i++) {
         j = i + 1;
         if (face->count == j)
             j = 0;
-        a = face->v[i];
-        b = face->v[j];
+        corner = face->v[i];
+        nextCorner = face->v[j];
         kind = 0;
-        if (heights[a] < sky)
+        if (heights[corner] < sky)
             kind = 1;
-        if (heights[b] < sky)
+        if (heights[nextCorner] < sky)
             kind |= 2;
         switch (kind) {
         case 0:
-            vertices[n + 16] = vertices[a];
+            vertices[n + 16] = vertices[corner];
             n++;
             break;
         case 1:
-            cutEdge(heights[a], heights[b], sky, a, b, n + 16);
+            cutEdge(heights[corner], heights[nextCorner], sky, corner, nextCorner, n + 16);
             n++;
             break;
         case 2:
-            vertices[n + 16] = vertices[a];
+            vertices[n + 16] = vertices[corner];
             n++;
-            cutEdge(heights[b], heights[a], sky, b, a, n + 16);
+            cutEdge(heights[nextCorner], heights[corner], sky, nextCorner, corner, n + 16);
             n++;
             break;
         }
@@ -1571,7 +1571,7 @@ void drawCavernBox(int x, int z, int cameraX, int cameraZ)
 /* The square to draw each object with: the camera's own, or the side of it that is nearer (farther if it is above) */
 void placeObjects(int x, int z)
 {
-    int a, i, x1, z1, x2, z2, b;
+    int toFirst, i, x1, z1, x2, z2, toSecond;
     OBJECT *object;
 
     sortObjects();
@@ -1584,14 +1584,14 @@ void placeObjects(int x, int z)
         if (x1 > x && x > x2 || x < x2 && x1 < x || !x)
             objectSquares[i].x = x;
         else {
-            a = abs(x1 - x);
-            b = abs(x2 - x);
+            toFirst = abs(x1 - x);
+            toSecond = abs(x2 - x);
             if (object->at.y + object->low.y < eyeY) {
-                if (a < b)
+                if (toFirst < toSecond)
                     objectSquares[i].x = x1;
                 else
                     objectSquares[i].x = x2;
-            } else if (a > b)
+            } else if (toFirst > toSecond)
                 objectSquares[i].x = x1;
             else
                 objectSquares[i].x = x2;
@@ -1599,14 +1599,14 @@ void placeObjects(int x, int z)
         if (z1 > z && z > z2 || z < z2 && z1 < z || !z)
             objectSquares[i].z = z;
         else {
-            a = abs(z1 - z);
-            b = abs(z2 - z);
+            toFirst = abs(z1 - z);
+            toSecond = abs(z2 - z);
             if (object->at.y + object->low.y < eyeY) {
-                if (a < b)
+                if (toFirst < toSecond)
                     objectSquares[i].z = z1;
                 else
                     objectSquares[i].z = z2;
-            } else if (a > b)
+            } else if (toFirst > toSecond)
                 objectSquares[i].z = z1;
             else
                 objectSquares[i].z = z2;
@@ -1709,7 +1709,7 @@ void drawGroundAndObjects(int x, int z, int cameraX, int cameraZ)
 /* The ground around the camera, from far to near: the squares at a distance of ten, then nine ... */
 void drawGroundRings(int x, int z)
 {
-    int m, n;
+    int ring, n;
 
     setLightVector(currentLevel.lightVector.x, currentLevel.lightVector.y, currentLevel.lightVector.z);
     setAmbientLight(currentLevel.ambientLight);
@@ -1719,15 +1719,15 @@ void drawGroundRings(int x, int z)
         drawGroundAndObjects(x - n, z + n, x, z);
         drawGroundAndObjects(x - n, z - n, x, z);
         drawGroundAndObjects(x + n, z - n, x, z);
-        for (m = n - 1; m > 0; m--) {
-            drawGroundAndObjects(x - m, z + n, x, z);
-            drawGroundAndObjects(x + m, z + n, x, z);
-            drawGroundAndObjects(x - m, z - n, x, z);
-            drawGroundAndObjects(x + m, z - n, x, z);
-            drawGroundAndObjects(x - n, z + m, x, z);
-            drawGroundAndObjects(x + n, z + m, x, z);
-            drawGroundAndObjects(x - n, z - m, x, z);
-            drawGroundAndObjects(x + n, z - m, x, z);
+        for (ring = n - 1; ring > 0; ring--) {
+            drawGroundAndObjects(x - ring, z + n, x, z);
+            drawGroundAndObjects(x + ring, z + n, x, z);
+            drawGroundAndObjects(x - ring, z - n, x, z);
+            drawGroundAndObjects(x + ring, z - n, x, z);
+            drawGroundAndObjects(x - n, z + ring, x, z);
+            drawGroundAndObjects(x + n, z + ring, x, z);
+            drawGroundAndObjects(x - n, z - ring, x, z);
+            drawGroundAndObjects(x + n, z - ring, x, z);
         }
         drawGroundAndObjects(x, z + n, x, z);
         drawGroundAndObjects(x, z - n, x, z);
@@ -1819,7 +1819,7 @@ void drawCavernAndObjects(int x, int z, int cameraX, int cameraZ)
 /* The cavern around the camera; its light is the one of the end boss */
 void drawCavernRings(int x, int z)
 {
-    int m, n;
+    int ring, n;
 
     setLightVector(currentLevel.bossLightVector.x, currentLevel.bossLightVector.y, currentLevel.bossLightVector.z);
     setAmbientLight(currentLevel.bossAmbientLight);
@@ -1829,15 +1829,15 @@ void drawCavernRings(int x, int z)
         drawCavernAndObjects(x - n, z + n, x, z);
         drawCavernAndObjects(x - n, z - n, x, z);
         drawCavernAndObjects(x + n, z - n, x, z);
-        for (m = n - 1; m > 0; m--) {
-            drawCavernAndObjects(x - m, z + n, x, z);
-            drawCavernAndObjects(x + m, z + n, x, z);
-            drawCavernAndObjects(x - m, z - n, x, z);
-            drawCavernAndObjects(x + m, z - n, x, z);
-            drawCavernAndObjects(x - n, z + m, x, z);
-            drawCavernAndObjects(x + n, z + m, x, z);
-            drawCavernAndObjects(x - n, z - m, x, z);
-            drawCavernAndObjects(x + n, z - m, x, z);
+        for (ring = n - 1; ring > 0; ring--) {
+            drawCavernAndObjects(x - ring, z + n, x, z);
+            drawCavernAndObjects(x + ring, z + n, x, z);
+            drawCavernAndObjects(x - ring, z - n, x, z);
+            drawCavernAndObjects(x + ring, z - n, x, z);
+            drawCavernAndObjects(x - n, z + ring, x, z);
+            drawCavernAndObjects(x + n, z + ring, x, z);
+            drawCavernAndObjects(x - n, z - ring, x, z);
+            drawCavernAndObjects(x + n, z - ring, x, z);
         }
         drawCavernAndObjects(x, z + n, x, z);
         drawCavernAndObjects(x, z - n, x, z);
@@ -1909,7 +1909,7 @@ void findHoles(void)
 /* Everything around the camera: first the side of the ground where it is not, if there is a hole to see it through */
 void drawGround(void)
 {
-    int x, n, z, m;
+    int x, n, z, ring;
 
     x = computeGridX(eyeX);
     z = computeGridZ(eyeZ);
@@ -1930,15 +1930,15 @@ void drawGround(void)
             drawAllLayers(x - n, z + n, x, z);
             drawAllLayers(x - n, z - n, x, z);
             drawAllLayers(x + n, z - n, x, z);
-            for (m = n - 1; m > 0; m--) {
-                drawAllLayers(x - m, z + n, x, z);
-                drawAllLayers(x + m, z + n, x, z);
-                drawAllLayers(x - m, z - n, x, z);
-                drawAllLayers(x + m, z - n, x, z);
-                drawAllLayers(x - n, z + m, x, z);
-                drawAllLayers(x + n, z + m, x, z);
-                drawAllLayers(x - n, z - m, x, z);
-                drawAllLayers(x + n, z - m, x, z);
+            for (ring = n - 1; ring > 0; ring--) {
+                drawAllLayers(x - ring, z + n, x, z);
+                drawAllLayers(x + ring, z + n, x, z);
+                drawAllLayers(x - ring, z - n, x, z);
+                drawAllLayers(x + ring, z - n, x, z);
+                drawAllLayers(x - n, z + ring, x, z);
+                drawAllLayers(x + n, z + ring, x, z);
+                drawAllLayers(x - n, z - ring, x, z);
+                drawAllLayers(x + n, z - ring, x, z);
             }
             drawAllLayers(x, z + n, x, z);
             drawAllLayers(x, z - n, x, z);
@@ -2184,19 +2184,19 @@ int computeGridZ(unsigned z)
    below the floor. On the edge of two squares the one with the higher box counts */
 int layerAbove(unsigned z, unsigned x, int y)
 {
-    int x0, z0, h, layer;
+    int x0, z0, height, layer;
 
     x0 = (x & 0x3f80000) >> 19;
     z0 = (z & 0x3f80000) >> 19;
-    h = y / 256;
+    height = y / 256;
     if (y < 0) {
         if (x0 << 19 == x && cavernBoxes[z0][x0].top < cavernBoxes[z0][x0 - 1 & 127].top)
             x0 = x0 - 1 & 127;
         if (z0 << 19 == z && cavernBoxes[z0][x0].top < cavernBoxes[z0 - 1 & 127][x0].top)
             z0 = z0 - 1 & 127;
         layer = 2;
-        if (cavernSquares[z0][x0].floor < h) {
-            if (cavernBoxes[z0][x0].bottom > h && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
+        if (cavernSquares[z0][x0].floor < height) {
+            if (cavernBoxes[z0][x0].bottom > height && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
                 return 4;
             return 3;
         }
@@ -2206,7 +2206,7 @@ int layerAbove(unsigned z, unsigned x, int y)
         if (z0 << 19 == z && groundBoxes[z0][x0].top < groundBoxes[z0 - 1 & 127][x0].top)
             z0 = z0 - 1 & 127;
         layer = -1;
-        if (groundBoxes[z0][x0].bottom > h && groundBoxes[z0][x0].top != groundBoxes[z0][x0].bottom)
+        if (groundBoxes[z0][x0].bottom > height && groundBoxes[z0][x0].top != groundBoxes[z0][x0].bottom)
             layer = 1;
     }
     return layer;
@@ -2221,19 +2221,19 @@ int layerAt(unsigned z, unsigned x, int y)
    the ground has a hole here */
 int layerBelow(unsigned z, unsigned x, int y)
 {
-    int layer, h, x0, z0;
+    int layer, height, x0, z0;
 
     x0 = (x & 0x3f80000) >> 19;
     z0 = (z & 0x3f80000) >> 19;
-    h = y / 256;
+    height = y / 256;
     if (y < 0) {
         if (x0 << 19 == x && cavernBoxes[z0][x0].top < cavernBoxes[z0][x0 - 1 & 127].top)
             x0 = x0 - 1 & 127;
         if (z0 << 19 == z && cavernBoxes[z0][x0].top < cavernBoxes[z0 - 1 & 127][x0].top)
             z0 = z0 - 1 & 127;
-        if (cavernBoxes[z0][x0].bottom < h && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
+        if (cavernBoxes[z0][x0].bottom < height && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
             return 4;
-        if (cavernSquares[z0][x0].floor < h)
+        if (cavernSquares[z0][x0].floor < height)
             layer = 3;
         else
             layer = 2;
@@ -2243,7 +2243,7 @@ int layerBelow(unsigned z, unsigned x, int y)
         x0 = x0 - 1 & 127;
     if (z0 << 19 == z && groundBoxes[z0][x0].top < groundBoxes[z0 - 1 & 127][x0].top)
         z0 = z0 - 1 & 127;
-    if (groundBoxes[z0][x0].bottom < h && groundBoxes[z0][x0].top != groundBoxes[z0][x0].bottom)
+    if (groundBoxes[z0][x0].bottom < height && groundBoxes[z0][x0].top != groundBoxes[z0][x0].bottom)
         return 1;
     if (groundHeight(z, x))
         return 0;
@@ -2339,17 +2339,17 @@ int cavernTop(unsigned z, unsigned x)
 /* How high the thing below a point is */
 int heightBelow(unsigned z, unsigned x, int y)
 {
-    int x0, z0, h;
+    int x0, z0, height;
 
     x0 = (x & 0x3f80000) >> 19;
     z0 = (z & 0x3f80000) >> 19;
-    h = y / 256;
+    height = y / 256;
     if (y < 0) {
         if (x0 << 19 == x && cavernBoxes[z0][x0].top < cavernBoxes[z0][x0 - 1 & 127].top)
             x0 = x0 - 1 & 127;
         if (z0 << 19 == z && cavernBoxes[z0][x0].top < cavernBoxes[z0 - 1 & 127][x0].top)
             z0 = z0 - 1 & 127;
-        if (cavernBoxes[z0][x0].bottom < h && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
+        if (cavernBoxes[z0][x0].bottom < height && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
             return cavernBoxes[z0][x0].top << 8;
         return cavernHeight(z, x);
     }
@@ -2357,12 +2357,12 @@ int heightBelow(unsigned z, unsigned x, int y)
         x0 = x0 - 1 & 127;
     if (z0 << 19 == z && groundBoxes[z0][x0].top < groundBoxes[z0 - 1 & 127][x0].top)
         z0 = z0 - 1 & 127;
-    if (groundBoxes[z0][x0].bottom < h && groundBoxes[z0][x0].top != groundBoxes[z0][x0].bottom)
+    if (groundBoxes[z0][x0].bottom < height && groundBoxes[z0][x0].top != groundBoxes[z0][x0].bottom)
         return groundBoxes[z0][x0].top << 8;
-    h = groundHeight(z, x);
-    if (!h)
-        h = cavernHeight(z, x);
-    return h;
+    height = groundHeight(z, x);
+    if (!height)
+        height = cavernHeight(z, x);
+    return height;
 }
 
 int heightBelowPoint(VEC *point)
@@ -2404,16 +2404,16 @@ int heightAbovePoint(VEC *point)
    the same way. The names are ours */
 int squaresApartX(char a, char b)
 {
-    char d = a - b << 1 >> 1;
+    char apart = a - b << 1 >> 1;
 
-    return d;
+    return apart;
 }
 
 int squaresApartZ(char a, char b)
 {
-    char d = a - b << 1 >> 1;
+    char apart = a - b << 1 >> 1;
 
-    return d;
+    return apart;
 }
 
 /* The light of every corner by the way the ground looks there, and what is in the shadow: for each box a bit for each of
@@ -2533,13 +2533,13 @@ VEC lastFreePoint(VEC *from, VEC *to)
 
 VEC keepOutOfGround(VEC *from, VEC *to)
 {
-    int h;
+    int height;
 
-    h = heightBelow(to->z, to->x, to->y);
-    if (h > to->y)
+    height = heightBelow(to->z, to->x, to->y);
+    if (height > to->y)
         return lastFreePoint(from, to);
-    h = ceilingHeight(to->z, to->x, to->y);
-    if (to->y > h)
+    height = ceilingHeight(to->z, to->x, to->y);
+    if (to->y > height)
         return lastFreePoint(from, to);
     return *to;
 }

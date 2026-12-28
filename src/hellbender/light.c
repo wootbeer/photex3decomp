@@ -294,20 +294,20 @@ void addDynamicLights(void)
 int lightIsHidden(VEC *from, VEC *to)
 {
     int dx, dy, dz;
-    VEC a, b;
+    VEC start, end;
 
     dx = DELTA(to->x, from->x);
     dy = DELTA(to->y, from->y);
     dz = DELTA(to->z, from->z);
-    a = *from;
-    b = *to;
-    a.x += dx / 16;
-    a.y += dy / 16;
-    a.z += dz / 16;
-    b.x -= dx / 16;
-    b.y -= dy / 16;
-    b.z -= dz / 16;
-    return groundBetween(&a, &b);
+    start = *from;
+    end = *to;
+    start.x += dx / 16;
+    start.y += dy / 16;
+    start.z += dz / 16;
+    end.x -= dx / 16;
+    end.y -= dy / 16;
+    end.z -= dz / 16;
+    return groundBetween(&start, &end);
 }
 
 /* How much a light gives at a place, "way" from it */
@@ -373,7 +373,7 @@ void sortLights(void)
 int groundLightAt(VEC *at)
 {
     int x, z, i, light;
-    VEC d;
+    VEC way;
     LIGHT **p;
 
     x = computeGridX(at->x) - lightGridX & 127;
@@ -391,17 +391,17 @@ int groundLightAt(VEC *at)
         return 0;
     light = 0;
     for (i = 0; i < 10; i++) {
-        LIGHT *l = p[i];
+        LIGHT *source = p[i];
 
-        if (!l)
+        if (!source)
             break;
-        d.x = DELTA(at->x, l->at.x);
-        if (abs(d.x) < l->size) {
-            d.y = DELTA(at->y, l->at.y);
-            if (abs(d.y) < l->size) {
-                d.z = DELTA(at->z, l->at.z);
-                if (abs(d.z) < l->size)
-                    light += lightFrom(at, &d, l);
+        way.x = DELTA(at->x, source->at.x);
+        if (abs(way.x) < source->size) {
+            way.y = DELTA(at->y, source->at.y);
+            if (abs(way.y) < source->size) {
+                way.z = DELTA(at->z, source->at.z);
+                if (abs(way.z) < source->size)
+                    light += lightFrom(at, &way, source);
             }
         }
     }

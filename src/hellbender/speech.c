@@ -99,7 +99,7 @@ void loadSpeech(char *name)
             format.bits &= 0xffff;
             fread(&data, 1, 8, f);
             if (speechLength + data.size < SPEECH_SIZE) {
-                int tmp, i;
+                int bytes, i;
                 fread(&speechData[speechLength], data.size, 1, f);
                 for (i = 0; i < data.size; i++) {
                     int n;
@@ -111,8 +111,8 @@ void loadSpeech(char *name)
                     n += 128;
                     speechData[speechLength + i] = n;
                 }
-                tmp = data.size;
-                speechLength += tmp;
+                bytes = data.size;
+                speechLength += bytes;
             }
             fclose(f);
         }

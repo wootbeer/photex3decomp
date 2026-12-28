@@ -2559,7 +2559,7 @@
 78184c targetsLeft
 781850 enemyTypeCount
 781860 enemyModels
-7b3540 liveEnemyCount
+7b3540 activeEnemyCount
 59d360 vertices
 42a9a0 projectVertex
 42bb80 unitVectorFloat
@@ -3010,7 +3010,7 @@
 40d960 drawEnemyParts
 46e460 setPartHealth
 407770 enemyShootsInTime
-781070 liveEnemies
+781070 activeEnemies
 40ce70 touchesEnemy
 40ce00 touchesParts
 40d2b0 damageEnemy

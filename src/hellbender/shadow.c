@@ -97,12 +97,12 @@ void computeZbuffer(VERTEX *vertex, int count)
 /* For a texture in perspective: u, v and 1 for each corner, divided by its depth. The nearest keeps them as they are */
 void divideByNearest(VERTEX *vertex, int count)
 {
-    int tmp;
+    int depth;
     int i, i2, nearest = 0x7fffffff;
 
     for (i = 0; i < count; i++) {
-        tmp = vertex[i].z;
-        if (nearest > tmp)
+        depth = vertex[i].z;
+        if (nearest > depth)
             nearest = vertex[i].z;
     }
     for (i2 = 0; i2 < count; i2++) {
@@ -117,12 +117,12 @@ void divideByNearest(VERTEX *vertex, int count)
 /* The same with the depth itself, for the depth buffer */
 void divideByDepth(VERTEX *vertex, int count)
 {
-    int tmp;
+    int depth;
     int i, z;
 
     for (i = 0; i < count; i++) {
-        tmp = vertex[i].z;
-        z = tmp;
+        depth = vertex[i].z;
+        z = depth;
         if (z > 256)
             z = 0x7fffffff / (z >> 8);
         else
@@ -151,7 +151,7 @@ void turnLights(VERTEX *vertex, int count)
 void fillPolygon(VERTEX *vertex, int count)
 {
     VERTEX *p;
-    EDGE *l, *r;
+    EDGE *left, *right;
     int i, y, next;
 
     polygonCount++;
@@ -192,38 +192,38 @@ void fillPolygon(VERTEX *vertex, int count)
             next = 0;
         addEdge(&vertex[i], &vertex[next]);
     }
-    l = findEdge(firstScanline, 0);
-    if (!l)
+    left = findEdge(firstScanline, 0);
+    if (!left)
         return;
-    r = findEdge(firstScanline, l);
-    if (!r)
+    right = findEdge(firstScanline, left);
+    if (!right)
         return;
     y = firstScanline;
     for (;; y++) {
-        if (y >= l->bottom) {
-            l->top = -1;
-            l = findEdge(y, r);
-            if (!l)
+        if (y >= left->bottom) {
+            left->top = -1;
+            left = findEdge(y, right);
+            if (!left)
                 return;
         }
-        if (y >= r->bottom) {
-            r->top = -1;
-            r = findEdge(y, l);
-            if (!r)
+        if (y >= right->bottom) {
+            right->top = -1;
+            right = findEdge(y, left);
+            if (!right)
                 return;
         }
-        drawSpan(y, l, r);
-        l->x += l->stepX;
-        l->u += l->stepU;
-        l->v += l->stepV;
-        l->light += l->stepLight;
-        l->depth += l->stepDepth;
-        l->fog += l->stepFog;
-        r->x += r->stepX;
-        r->u += r->stepU;
-        r->v += r->stepV;
-        r->light += r->stepLight;
-        r->depth += r->stepDepth;
-        r->fog += r->stepFog;
+        drawSpan(y, left, right);
+        left->x += left->stepX;
+        left->u += left->stepU;
+        left->v += left->stepV;
+        left->light += left->stepLight;
+        left->depth += left->stepDepth;
+        left->fog += left->stepFog;
+        right->x += right->stepX;
+        right->u += right->stepU;
+        right->v += right->stepV;
+        right->light += right->stepLight;
+        right->depth += right->stepDepth;
+        right->fog += right->stepFog;
     }
 }

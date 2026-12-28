@@ -75,7 +75,7 @@ typedef struct {
     VEC spin, target, aim;
     VEC gunAt;
     VEC gunTurn;
-    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, alive;
+    int state, clock, turn, time, extraSpeed, extraTurn, distance, hash, active;
     int m[9];
     int spread, shotClock;
     VEC flyTo;
@@ -211,12 +211,12 @@ extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKe
     viewBottom, textureV, viewWidth, viewHeight, tunnelVisits, goalBearing, shield, lowestThrottle, joystickButtons,
     greenKills, lightX, lightY, lightZ, squareDistance, zoom, shipFlies, viewDistance, viewPitch, viewBank,
     viewHeading, chaseView, developerFlag, joystickActive, joystickDead, crossHairFlag, throttle, longRangeRadar,
-    musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, skyTextureFlag, cockpitMode, briefing,
-    inTunnel, perspectiveFlag, lookPitch, lookHeading, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
+    musicFlag, soundFlag, stereoFlag, musicVolume, soundVolume, levelFinished, lookPitch, lookHeading, skyTextureFlag, cockpitMode, briefing,
+    inTunnel, perspectiveFlag, tunnelLength, gamePIXX, gamePIXY, localBusVideo, aspectRatio,
     textureResolution, deadTime, invisibleTime, invincibleTime, difficulty, ceilingFlag, attractMode, quitFlag,
     notebookStickFlag, screenWidth, screenHeight, flipVideo, briefingFlag, cinemaFlag, showDemoFlag, finishing,
     drawingShadow, airShadowFlag, weaponKey, fireKey, leftKey, rightKey, upKey, downKey, rollLeftKey, rollRightKey,
-    throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, buttonThrottleDown, gameTime, boomZoom,
+    throttleUpKey, throttleDownKey, buttonFire, buttonWeapon, buttonThrottleUp, gameTime, buttonThrottleDown, boomZoom,
     invincibleCheat, hoverCheat, levelRunning, showSoundFlag, burnCheat, showFrameRate, videoStarted, autoLevel,
     mouseControl, partsFlag, mouseFlip, mouseLeftButton, mouseRightButton, mouseMotion, mouseSenseX, mouseSenseY,
     flatModels, showQuickHelpFlag, bigMemory, showColorWarningFlag, physicalMemory;
@@ -226,11 +226,11 @@ extern int muteFlag, redbookFlag, advancedSoundOptions, autoFullScreen, preferre
     preferredSoundDevice, rudderActive, rudderMin, rudderMax, rcenter, buttonFunction0, buttonFunction1,
     buttonFunction2, buttonFunction3, buttonFunction4, buttonFunction5, buttonFunction6, buttonFunction7,
     useJoystickDeadZone, joystickDeadZonePercent, commentaryFlag, cockpitHandFlag, keyCloak, keyMissileLock,
-    keyBeacon, keyHeadlight, keyNaviComp, keyNavChoose, keyMap, keyMapZoomIn, keyMapZoomOut, keyTransferWeapon,
+    keyBeacon, keyNaviComp, keyHeadlight, keyNavChoose, keyMap, keyMapZoomIn, keyMapZoomOut, keyTransferWeapon,
     keyTransferShields, keyCrosshair, keyVulcanCannon, keyDispersionCannon, keySKL, keyRFL20, keyDOM,
     keyCruiseMissile, keyViperMissile, keyClusterMissile, keyMIRVMissile, keyGuidedMIRV, keyMine, keySelectPrevWeapon,
     keySelectNextWeapon, keyChangeViews, keyInstrument, keyMultiTalk, keyMultiTaunt1, keyMultiTaunt2, keyMultiTaunt3,
-    keyMultiTaunt4, keyMultiTaunt5, keyMultiTaunt6, keyMultiTaunt7, keyEndGame, keyViewLeft, keyViewRight,
+    keyMultiTaunt4, keyMultiTaunt5, keyMultiTaunt6, keyMultiTaunt7, keyEndGame, keyViewRight, keyViewLeft,
     keyViewForward, keyViewBack, keyCockpitLabel;
 extern char callsign[], webPageLocation[], helpFileName[], macros[11][40];
 extern unsigned char currentPalette[256][3], *frameBuffer, *texturePage;
@@ -331,9 +331,9 @@ void stepToLastGoal(void);
 int playerIsAlive(void);
 int countBeacons(void);
 void markGoal(void);
-void markEnemy(ENEMY *e, ENEMYTYPE *t, int color, int corners, int size);
-void markPlayer(int player, int color, int a, int b, int c, int d);
-int playCdTrack(int n);
+void markEnemy(ENEMY *e, ENEMYTYPE *t, int color, int bar, int size);
+void markPlayer(int player, int color, int bar, int size, int box, int withName);
+int playCdTrack(int track);
 
 /* level */
 extern LEVEL currentLevel;
@@ -350,7 +350,7 @@ void setFogColor(int color);
 void stopDrawing(void);
 void startGameDrawing(void);
 void startMenuDrawing(void);
-void drawTextWrapped(char *text, int x, int y, int right, int bottom);
+void drawTextWrapped(char *text, int left, int y, int right, int bottom);
 void drawClippedLine(int x1, int y1, int x2, int y2);
 
 /* powerup */
@@ -448,7 +448,7 @@ void showInstructions(void);
 void fadeInScreen(char *raw, char *act, int time);
 
 /* speech */
-void sayPhrase(int phrase, int wait);
+void sayPhrase(int phrase, int value);
 
 /* model */
 void initModel(void);
@@ -601,7 +601,7 @@ int isGroundKill(int logic);
 int isFlyingLogic(int logic);
 void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to);
 void seekAndDestroy(), logicCavernGuard(), explodeMissile(), killTunnelGuard(), aimAhead(), logicTunnelGuard(), logicCaveGuard();
-void steerEnemy(ENEMY *e, ENEMYTYPE *t, float a, float b, float c, VEC *at, int d);
+void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode);
 int isGoalEnemy(), findDecoy();
 void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicSurfaceGuard(), logicBackAndRam(), logicKamikaze(), logicSeekAndDestroy(), logicSurfaceSeekAndDestroy(), logicPathFollow();
 int hitEnemies(VEC *at, int power, int weapon);
@@ -638,9 +638,9 @@ TRAIL *newMissile();
 void processMissile(void);
 int tunnelShotLight(int section);
 int allShotLight(VEC *at);
-void fireStraight(int kind, int speed, int model);
-void newPlayerLaser(int kind, int speed, int model);
-void fireSpreads(int kind, int speed, int model);
+void fireStraight(int kind, int speed, int power);
+void newPlayerLaser(int kind, int speed, int power);
+void fireSpreads(int kind, int speed, int power);
 int isMissileTarget(int model);
 int findMissileTarget(void);
 void fireMissile(int target, int power, int speed, int weapon, int turnRate);
@@ -714,7 +714,7 @@ int facesCamera(int *command);
 int faceSeen(int *command);
 void setFaceLight(int *command);
 void setLightVector(int x, int y, int z);
-int groundLightAt(VEC *p);
+int groundLightAt(VEC *at);
 void setAmbientLight(int light);
 int getAmbientLight(void);
 int lightAt(int x, int y, int z);
@@ -735,7 +735,7 @@ int *drawFogTextureShadedFace(int *command);
 int *drawFogShadedFace(int *command);
 int *drawPerspectiveShadedFace(int *command);
 int *drawDepthOnlyFace(int *command);
-int *drawSmoothModel(TEXTMODEL *p);
+int *drawSmoothModel(TEXTMODEL *model);
 int *subModel(int *command);
 int *color(int *command);
 int *doModel(int *command);
@@ -799,7 +799,7 @@ void turnLights(VERTEX *vertex, int count);
 
 /* direct3d */
 extern int direct3DActive;
-void drawPolygon3D(VERTEX *v, int n, int kind);
+void drawPolygon3D(VERTEX *corners, int count, int flags);
 
 /* game */
 void drawScope(void);
@@ -843,7 +843,7 @@ extern int radarX, radarY, radarWidth, radarHeight, mapRange, cavernOpen;
 extern unsigned short wideColors[256];
 void drawNetRadar(void);
 int isGroundLogic(int logic);
-void drawTextInside(char *text, int x1, int y1, int x2, int y2, int color);
+void drawTextInside(char *text, int left, int y, int right, int bottom, int color);
 void drawOutline(int x1, int y1, int x2, int y2, int color);
 void setEye(int x, int y, int z);
 void setCameraTurn(int pitch, int bank, int heading);
@@ -1146,7 +1146,7 @@ void translateFogTable(void);
 int allocDepthBuffer(int width, int height);
 void initGraphics(void);
 void freeFont(void);
-void drawText(char *text, int left, int y);
+void drawText(char *text, int x, int y);
 void drawLetterEdge(int letter, int x, int y);
 int drawBigLetter(int letter, int x, int y, int shift);
 void drawBigText(char *text, int x, int y, int shift);
@@ -1167,7 +1167,7 @@ void clearRow(int y);
 void setWindowSize(int left, int top, int right, int bottom);
 int textWidth(char *text);
 int drawBrightLetter(int letter, int x, int y);
-int drawColoredLetter(int c, int x, int y);
+int drawColoredLetter(int letter, int x, int y);
 int drawClearLetter(int letter, int x, int y);
 void drawBrightText(char *text, int x, int y);
 void drawColoredText(char *text, int x, int y, int color);
@@ -1232,7 +1232,7 @@ void levelDebriefing(void);
 void rollBriefingText(void);
 void insertCallSign(char *text);
 int missionBriefing(void);
-int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw)());
+int editLineAnimated(char *text, int max, int x, int y, char *question, void (*draw)());
 void drawLoginShip(void);
 void matchPalette(unsigned char *to);
 void typeText(char *name, char *picture, int noFade);
@@ -1280,7 +1280,7 @@ void sendLaserFire(int *p);
 void sendPowerUpTaken(int number);
 void placeNetPlayer(void);
 void sendExplosion(void);
-void sendEnemyHealth(int a, int b, int c);
+void sendEnemyHealth(int number, int health, int power);
 int checkPlayerHit(void);
 void drawPlayerBlips(int a, int b);
 void countSuicide(void);

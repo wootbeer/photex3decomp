@@ -22,7 +22,7 @@ int countSparks(BURST *burst);
 void addShipFlame(int *place, int speed)
 {
     VEC at, way;
-    int count, much;
+    int count, sparkSpeed;
 
     at.x = place[0] - place[9] / 2;
     at.y = place[1] - place[12] / 2;
@@ -32,10 +32,10 @@ void addShipFlame(int *place, int speed)
         way.y = -place[12];
         way.z = -place[15];
         count = fixMul(30, mulDiv(speed, 65536, 600000));
-        much = speed * 5;
-        if (much > 600000)
-            much = 600000;
-        addSparks(&at, &way, count, much, 32768, 0);
+        sparkSpeed = speed * 5;
+        if (sparkSpeed > 600000)
+            sparkSpeed = 600000;
+        addSparks(&at, &way, count, sparkSpeed, 32768, 0);
     }
 }
 
@@ -82,7 +82,7 @@ void addSparks(VEC *at, VEC *way, int count, int speed, int life, int bright)
 {
     BURST *burst;
     SPARK *spark;
-    int i, much, x, y, z, found;
+    int i, sparkSpeed, x, y, z, found;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
@@ -110,13 +110,13 @@ void addSparks(VEC *at, VEC *way, int count, int speed, int life, int bright)
         spark->at.z = burst->at.z;
         spark->time = 0;
         spark->life = fixMul(burst->life, rand() % 24576 + 8192);
-        much = fixMul(rand() % 24576 + 8192, speed);
+        sparkSpeed = fixMul(rand() % 24576 + 8192, speed);
         x = way->x + rand() % 8192 - 4096;
         y = way->y + rand() % 8192 - 4096;
         z = way->z + rand() % 8192 - 4096;
-        spark->speed.x = fixMul(x, much);
-        spark->speed.y = fixMul(y, much);
-        spark->speed.z = fixMul(z, much);
+        spark->speed.x = fixMul(x, sparkSpeed);
+        spark->speed.y = fixMul(y, sparkSpeed);
+        spark->speed.z = fixMul(z, sparkSpeed);
         spark->color = 7;
     }
 }
@@ -151,7 +151,7 @@ void addTwoColorBall(VEC *at, VEC *way0, VEC *speed0)
 {
     BURST *burst;
     SPARK *spark;
-    int i, pitch, heading, much, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
+    int i, pitch, heading, sparkSpeed, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
@@ -175,7 +175,7 @@ void addTwoColorBall(VEC *at, VEC *way0, VEC *speed0)
             spark->at.y = burst->at.y;
             spark->at.z = burst->at.z;
             spark->life = fixMul(burst->life, rand() % 24576 + 8192);
-            much = fixMul(rand() % 24576 + 8192, 2000000);
+            sparkSpeed = fixMul(rand() % 24576 + 8192, 2000000);
             sinHeading = sine(heading);
             cosPitch = cosine(pitch);
             sinPitch = sine(pitch);
@@ -183,9 +183,9 @@ void addTwoColorBall(VEC *at, VEC *way0, VEC *speed0)
             x = fixMul(sinHeading, cosPitch);
             y = -sinPitch;
             z = fixMul(cosHeading, cosPitch);
-            spark->speed.x = fixMul(x, much);
-            spark->speed.y = fixMul(y, much);
-            spark->speed.z = fixMul(z, much);
+            spark->speed.x = fixMul(x, sparkSpeed);
+            spark->speed.y = fixMul(y, sparkSpeed);
+            spark->speed.z = fixMul(z, sparkSpeed);
             switch (rand() & 1) {
             case 0:
                 spark->color = 7;
@@ -203,7 +203,7 @@ void addBall(VEC *at)
 {
     BURST *burst;
     SPARK *spark;
-    int i, pitch, heading, much, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
+    int i, pitch, heading, sparkSpeed, sinHeading, sinPitch, cosPitch, x, cosHeading, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
@@ -227,7 +227,7 @@ void addBall(VEC *at)
             spark->at.y = burst->at.y;
             spark->at.z = burst->at.z;
             spark->life = fixMul(burst->life, rand() % 24576 + 8192);
-            much = fixMul(rand() % 24576 + 8192, 2000000);
+            sparkSpeed = fixMul(rand() % 24576 + 8192, 2000000);
             sinHeading = sine(heading);
             cosPitch = cosine(pitch);
             sinPitch = sine(pitch);
@@ -235,26 +235,26 @@ void addBall(VEC *at)
             x = fixMul(sinHeading, cosPitch);
             y = -sinPitch;
             z = fixMul(cosHeading, cosPitch);
-            spark->speed.x = fixMul(x, much);
-            spark->speed.y = fixMul(y, much);
-            spark->speed.z = fixMul(z, much);
+            spark->speed.x = fixMul(x, sparkSpeed);
+            spark->speed.y = fixMul(y, sparkSpeed);
+            spark->speed.z = fixMul(z, sparkSpeed);
             spark->color = 7;
             spark++;
         }
     burst->count = 255;
 }
 /* Where a line from the old place to the new one hits */
-void addHitBallAt(int *shot, int unused)
+void addHitBallAt(TRAIL *missile, int unused)
 {
     VEC to, from;
     HIT hit;
 
-    to.x = shot[6];
-    to.y = shot[7];
-    to.z = shot[8];
-    from.x = shot[19];
-    from.y = shot[20];
-    from.z = shot[21];
+    to.x = missile->at.x;
+    to.y = missile->at.y;
+    to.z = missile->at.z;
+    from.x = missile->last.x;
+    from.y = missile->last.y;
+    from.z = missile->last.z;
     clearHit(&hit);
     traceLine(&from, &to, 251, &hit);
     if (hit.hit == 1)
@@ -266,7 +266,7 @@ void addHitBall(VEC *at, VEC *way0, int unused)
 {
     BURST *burst;
     SPARK *spark;
-    int i, pitch, heading, much, sinHeading, cosHeading, sinPitch, cosPitch, x, y, z;
+    int i, pitch, heading, sparkSpeed, sinHeading, cosHeading, sinPitch, cosPitch, x, y, z;
 
     i = nextBurst++;
     if (nextBurst >= BURSTS)
@@ -290,7 +290,7 @@ void addHitBall(VEC *at, VEC *way0, int unused)
             spark->at.y = burst->at.y;
             spark->at.z = burst->at.z;
             spark->life = fixMul(burst->life, rand() % 24576 + 8192);
-            much = fixMul(rand() % 24576 + 8192, 2000000);
+            sparkSpeed = fixMul(rand() % 24576 + 8192, 2000000);
             sinHeading = sine(heading);
             cosPitch = cosine(pitch);
             sinPitch = sine(pitch);
@@ -298,9 +298,9 @@ void addHitBall(VEC *at, VEC *way0, int unused)
             x = fixMul(sinHeading, cosPitch);
             y = -sinPitch;
             z = fixMul(cosHeading, cosPitch);
-            spark->speed.x = fixMul(x, much);
-            spark->speed.y = fixMul(y, much);
-            spark->speed.z = fixMul(z, much);
+            spark->speed.x = fixMul(x, sparkSpeed);
+            spark->speed.y = fixMul(y, sparkSpeed);
+            spark->speed.z = fixMul(z, sparkSpeed);
             spark->color = 7;
             spark++;
         }

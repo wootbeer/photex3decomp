@@ -4,12 +4,12 @@
 # a function that nothing calls, before the file's first: a filler too, for variables that ours has not. The one after a
 # second + is one of declarations between the headers and the file's own symbols: a filler as well.
 app.cpp        45  163 of 175, 155 at 0; the same at 45 78 113 143 177
-briefing        6   18 of  22,  16 at 0; the same at 6-9 40-41 131 163-165 195-199 229-233
+briefing        6   19 of  22,  18 at 0; the same at 6-9 40-41 131 163-165 195-199 229-233
 caption.cpp      0   11 of  11,  11 at 0; the same at 0-29 31-61 63-93 95-125 127-157 159-189 191-221 223-253 255
 cd             16   11 of  11,   9 at 0; the same at 16 33 43-44 59-61 75-77 119 136 153 170
 childwnd.cpp      0   20 of  21,  20 at 0; the same at 0-4 6-36 38-68 70-100 102-132 134-164 166-196 198-228 230-255
 clip           40   10 of  11,   7 at 0; the same at 40-42 72-76 104 106-110 136 138 140-142 170 174
-cockmdl         6   16 of  21,  14 at 0; the same at 6-7 163-164 195-198 229-231
+cockmdl      24+4   19 of  21,  15 at 0; 17 at 2 6-9 24-25 33 40-43 57 65-67 72 74-77 99 109-112 129 141 143-144 152-153 161-164 185 195-198 225 229-232 248-249
 cockpit        15   19 of  22,  17 at 0; the same at 15 101 239
 collide 83+26+123   22 of  30,  20 at 0; 21 at 13 103 235
 control        39    3 of   7,   1 at 0; the same at 39 73 103 135-137 169

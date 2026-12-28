@@ -38,6 +38,7 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
+<<<<<<< HEAD
 `src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,979 of the 2,378 functions
 have the same code (353,269 bytes), 1,977 with all addresses. The program has 2,363 of them, so 384 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
@@ -45,8 +46,17 @@ known place in the program.
 Without the start numbers of `numbers.txt` it is 1,754 (272,822 bytes), 1,751 with all addresses. The rest is
 written too, but only nearly the same.
 With more fillers, between the functions (`between.txt`), it is 2,088 (402,055 bytes), 2,087 with all addresses. That is a count of its
+=======
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,985 of the 2,378 functions
+have the same code (354,681 bytes), 1,983 with all addresses. The program has 2,363 of them, so 378 are not the same yet. The
+other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
+known place in the program.
+Without the start numbers of `numbers.txt` it is 1,758 (274,453 bytes), 1,755 with all addresses. The rest is
+written too, but only nearly the same.
+With more fillers, between the functions (`between.txt`), it is 2,093 (403,585 bytes), 2,092 with all addresses. That is a count of its
+>>>>>>> d297a456537f7814601ed20034f8ac56e93d596e
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 287 functions that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 271 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -179,6 +189,25 @@ Small functions as `static`, `__inline`, a macro or written out in place were tr
 files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three `fixMul` as functions. None makes one of the functions of
 `never.txt` or `nevercpp.txt` right that isn't without it at enough start numbers.
 
+**The places of `game.h`'s variables count, relative to each other.** For a function only those that it, or one it has in place, names itself:
+of 17,520 moves of such a variable 477 made a wrong function right, of 63,267 moves of others 34. What counts is the distance of two
+of them in the table, and it repeats after 32. It was tried for all C files but textmodel, font, net, mod, nav, spans, keyframe and window, at 256 random sets
+of distances. Few functions depend on it: about 20 are right much more often then, and `runHeadlight`, never right at 1,150 start numbers, at 105 of
+the 256. For each of these every variable was moved by 1 to 16 places, at 8 numbers, and the smallest move that helps was checked over all C files
+at 24 numbers. These are taken over; no file has a function that is right clearly less often for it:
+
+| Move | Right before and after, of 24 numbers |
+| --- | --- |
+| `keyHeadlight` behind `keyNaviComp` | `runHeadlight` 0, 23 |
+| `gameTime` before `buttonThrottleDown` | `sinkToPlayer` 0, 17 |
+| `lookPitch` and `lookHeading` before `skyTextureFlag` | `drawCockpit` 3, 24; `lookAround` 3, 24 |
+| `keyViewRight` before `keyViewLeft` | with the one above `turnHead` 3, 17 |
+
+Without any filler 6 functions more (1,759 for 1,753) are the same by that and none less. Two other variables, moved for comparison, changed nothing or one function.
+One move more has good reasons and is **not** taken over: `skyHeight` 6 places up, before `missiles`, helps `clipAtSky` (2, 20), `clipBoxAtSky` (12, 21),
+`drawRain` and `drawLightning` (14, 23), but without fillers `logicAttackAndLeave` falls out; that one is right at 16 to 20 of 48
+numbers wherever `skyHeight` stands. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
+
 The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
 the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some
 triples (2 of 72, none of about 1,150 before). So **the block a variable is declared in counts**, not only the order. All variables that only
@@ -266,6 +295,12 @@ listed functions were looked at for bytes that are no filler. All gaps in the ga
 
 What made functions the same, beside the usual:
 
+- What both branches of an `if` do, written in each of them and not before it: the compiler puts it between the test and the jump (`resetWeapons`).
+- **How another function of the file is written.** `memset(messageLines, ...)` in `clearCockpitMessages` takes the array's address, and after that every
+  write through a pointer may change it, in `breakMessage` too. A loop gives `clearCockpitMessages` the same code without that. `breakMessage` also
+  needs `ctype.h` before `game.h`: the order of `__mb_cur_max`, which `stdlib.h` declares too, and `_pctype`. With both it is right at 4 of 48 numbers, before at
+  none of 512. At number 0 the new order costs `drawMessages`, `turnHead` and `lookToSide`, which are right at others.
+
 - A step of its own for a value that is worked on twice: `to &= 0xfff; to += high;` and not one sum (`shotHitsLamp`, the same at 415 of 1,148
   triples and at none before). An address with a name where a loop uses it again (`drawSpanPicture`, `loadKeyframes`,
   `loadCockpitPictures`): these three now differ in registers and order only.
@@ -303,7 +338,7 @@ What made functions the same, beside the usual:
   place shows in the order of loads and in structs that are copied once more.
 - One vector used twice (`offset = vectorFromBody(&prey, &offset)`), and declared for the whole function: variables of an inner block
   share their place on the stack with others, those of the function don't. The size of the stack frame shows both.
-- `enemies[i].alive` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepEnemiesApart`).
+- `enemies[i].active` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepEnemiesApart`).
 - One variable for the result instead of many `return`s (`getDogfightPosition`): the function by itself is the same either way, but not where
   it is put in place (`logicPursue`, `logicBoomAndZoom`).
 - `goto` to a common end is not needed: the compiler joins equal ends itself, and does it as in the program only then (`fireWeapon`).

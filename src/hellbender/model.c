@@ -51,14 +51,14 @@ int *loadModel(char *name)
 
 void freeModel(int *model)
 {
-    int i, *q;
+    int i, *words;
 
     if (model) {
-        q = model;
+        words = model;
         if (model[0] == 32) {
             freeModel((int *)model[5]);
-            for (i = 0; i < q[2]; i++)
-                freeModel((int *)q[70 + i]);
+            for (i = 0; i < words[2]; i++)
+                freeModel((int *)words[70 + i]);
             free(model);
         } else if (model[0] == 38)
             freeTextModel(model);
@@ -76,7 +76,7 @@ BOX computeModelSize(int *model)
     int maxX, i;
     BOX box;
     float halfY;
-    int *m;
+    int *other;
     float y;
     VEC *v;
     float halfX;
@@ -85,9 +85,9 @@ BOX computeModelSize(int *model)
     int minX, minY;
 
     if (model[0] == 32) {
-        m = loadModel((char *)(model + 6));
-        box = computeModelSize(m);
-        freeModel(m);
+        other = loadModel((char *)(model + 6));
+        box = computeModelSize(other);
+        freeModel(other);
         return box;
     }
     if (model[0] == 38)

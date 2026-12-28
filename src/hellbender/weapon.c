@@ -10,8 +10,8 @@ typedef struct { int time; VEC at; int model; } FLASH;
 enum { SERVO_LASER = 1, DISPERSION_CANNON, RAPID_LASER, ENEMY_MISSILE = 17, DEAD_ON, VIPER, AFTERBURNER = 22, VALKYRIE,
        CRUISE_MISSILE, CLUSTER_MISSILE, MIRV, GUIDED_MIRV, FLOATING_MINE, CLOAK, SUPER_WEAPON };
 
-extern int debugTextY, speedForward, infoClock, liveEnemyCount;
-extern ENEMY *liveEnemies[];
+extern int debugTextY, speedForward, infoClock, activeEnemyCount;
+extern ENEMY *activeEnemies[];
 VEC playerPlace(int player);
 MINE *layMine(int owner, int distance, int power, int lifeTime), *addMine(int x, int y, int z, int owner, int distance, int power, int lifeTime);
 void burstMirv(TRAIL *missile), burstGuidedMirv(TRAIL *missile), superWeaponHits(TRAIL *missile),
@@ -685,14 +685,14 @@ void drawExplosion(BLAST *blast)
 /* The explosions go on, and throw less and less light */
 void processExplosion(void)
 {
-    int tmp;
+    int next;
     BLAST *blast;
     VEC at;
     int i, light;
 
     for (i = 0; i < 16; i++) {
-        tmp = &explosions[i];
-        blast = tmp;
+        next = &explosions[i];
+        blast = next;
         if (blast->end > 0) {
             at.x = blast->at.x;
             at.y = blast->at.y;
@@ -867,12 +867,12 @@ void burstGuidedMirv(TRAIL *missile)
         if (netGame)
             count = playerCount;
         else
-            count = liveEnemyCount;
+            count = activeEnemyCount;
         for (i = 0; i < count; i++) {
             if (!netGame) {
                 n = nextMirvTarget;
                 for (j = 0; enemyCount > j; j++) {
-                    if (enemies[n].alive && enemies[n].state != 301)
+                    if (enemies[n].active && enemies[n].state != 301)
                         break;
                     n++;
                     if (n >= enemyCount)
@@ -1231,7 +1231,7 @@ void addBeacon(VEC *from, VEC *to, int end, int begins, int size)
 /* Three long faces between the two places, thinner and thinner */
 void drawBeacon(BEACON *beacon)
 {
-    int tmp;
+    int apart;
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
@@ -1240,8 +1240,8 @@ void drawBeacon(BEACON *beacon)
 
     if (beacon->end > 0) {
         n = mulDiv(beacon->end - beacon->time, 65536, beacon->end);
-        tmp = distance(beacon->from.x, beacon->from.y, beacon->from.z, beacon->to.x, beacon->to.y, beacon->to.z);
-        length = fixMul(tmp, 66191);
+        apart = distance(beacon->from.x, beacon->from.y, beacon->from.z, beacon->to.x, beacon->to.y, beacon->to.z);
+        length = fixMul(apart, 66191);
         camera.at.x = beacon->from.x;
         camera.at.y = beacon->from.y;
         camera.at.z = beacon->from.z;
@@ -1405,7 +1405,7 @@ MINE *addMine(int x, int y, int z, int owner, int distance, int power, int lifeT
 void moveMines(void)
 {
     int z;
-    int i, j, d, n;
+    int i, j, away, n;
     MINE *mine;
     BODY shape;
 
@@ -1423,12 +1423,12 @@ void moveMines(void)
             if (mine->awake) {
                 mine->pitch += fixMul(0x4000, frameTime);
                 mine->heading += fixMul(0x2000, frameTime);
-            } else if (!isNear(mine, ship.at.x, ship.at.y, ship.at.z, &d))
+            } else if (!isNear(mine, ship.at.x, ship.at.y, ship.at.z, &away))
                 mine->awake = 1;
-            if (mine->awake && isNear(mine, ship.at.x, ship.at.y, ship.at.z, &d)) {
+            if (mine->awake && isNear(mine, ship.at.x, ship.at.y, ship.at.z, &away)) {
                 VEC at;
 
-                n = mulDiv(abs(mine->distance - d), 65536, mine->distance);
+                n = mulDiv(abs(mine->distance - away), 65536, mine->distance);
                 if (n < 0x4000)
                     n = 0x4000;
                 n = fixMul(n, mine->power);
@@ -1449,14 +1449,14 @@ void moveMines(void)
                     hitShip(n);
                 mine->used = 0;
             }
-            for (j = 0; j < liveEnemyCount; j++) {
-                ENEMY *e = liveEnemies[j];
+            for (j = 0; j < activeEnemyCount; j++) {
+                ENEMY *e = activeEnemies[j];
                 ENEMYTYPE *t = &enemyTypes[e->type];
 
-                if (isNear(mine, e->at.x, e->at.y, e->at.z, &d)) {
+                if (isNear(mine, e->at.x, e->at.y, e->at.z, &away)) {
                     VEC at;
 
-                    n = mulDiv(abs(mine->distance - d), 65536, mine->distance);
+                    n = mulDiv(abs(mine->distance - away), 65536, mine->distance);
                     if (n < 0x4000)
                         n = 0x4000;
                     at.x = e->at.x;
@@ -1483,11 +1483,11 @@ void moveMines(void)
     }
 }
 
-int isNear(MINE *mine, int x, int y, int z, int *d)
+int isNear(MINE *mine, int x, int y, int z, int *away)
 {
     if (DISTANCE(mine->at.x, x) < mine->distance && DISTANCE(mine->at.y, y) < mine->distance
         && DISTANCE(mine->at.z, z) < mine->distance) {
-        *d = distance(mine->at.x, mine->at.y, mine->at.z, x, y, z);
+        *away = distance(mine->at.x, mine->at.y, mine->at.z, x, y, z);
         return 1;
     }
     return 0;
@@ -1562,18 +1562,18 @@ void findPlayerWeapon(void)
 void fireStraight(int kind, int speed, int power)
 {
     BODY shot;
-    int d, guns;
+    int step, guns;
 
     COPY_BODY(shot, ship);
-    d = fixMul(speed, frameTime);
+    step = fixMul(speed, frameTime);
     if (!chaseView) {
-        shot.at.x -= fixMul(d, ship.m[2]);
-        shot.at.y -= fixMul(d, ship.m[5]);
-        shot.at.z -= fixMul(d, ship.m[8]);
+        shot.at.x -= fixMul(step, ship.m[2]);
+        shot.at.y -= fixMul(step, ship.m[5]);
+        shot.at.z -= fixMul(step, ship.m[8]);
     } else {
-        shot.at.x -= fixMul(d / 2, ship.m[2]);
-        shot.at.y -= fixMul(d / 2, ship.m[5]);
-        shot.at.z -= fixMul(d / 2, ship.m[8]);
+        shot.at.x -= fixMul(step / 2, ship.m[2]);
+        shot.at.y -= fixMul(step / 2, ship.m[5]);
+        shot.at.z -= fixMul(step / 2, ship.m[8]);
     }
     if (kind != VALKYRIE) {
         shot.at.x += ship.m[2] / 2;
@@ -1632,9 +1632,9 @@ void fireStraight(int kind, int speed, int power)
 /* Another player's guns do the same */
 void netFireStraight(BODY *body, int power, int speed, int owner, int kind, int guns, int wing)
 {
-    int d;
+    int step;
 
-    d = fixMul(speed, frameTime);       /* the program computes it too, and doesn't use it */
+    step = fixMul(speed, frameTime);       /* the program computes it too, and doesn't use it */
     if (kind != VALKYRIE) {
         body->at.x += body->m[2] / 2;
         body->at.y += body->m[5] / 2;
@@ -1686,18 +1686,18 @@ void netFireStraight(BODY *body, int power, int speed, int owner, int kind, int 
 void newPlayerLaser(int kind, int speed, int power)
 {
     BODY shot;
-    int d, guns;
+    int step, guns;
 
     COPY_BODY(shot, ship);
-    d = fixMul(speed, frameTime);
+    step = fixMul(speed, frameTime);
     if (!chaseView) {
-        shot.at.x -= fixMul(d, ship.m[2]);
-        shot.at.y -= fixMul(d, ship.m[5]);
-        shot.at.z -= fixMul(d, ship.m[8]);
+        shot.at.x -= fixMul(step, ship.m[2]);
+        shot.at.y -= fixMul(step, ship.m[5]);
+        shot.at.z -= fixMul(step, ship.m[8]);
     } else {
-        shot.at.x -= fixMul(d / 2, ship.m[2]);
-        shot.at.y -= fixMul(d / 2, ship.m[5]);
-        shot.at.z -= fixMul(d / 2, ship.m[8]);
+        shot.at.x -= fixMul(step / 2, ship.m[2]);
+        shot.at.y -= fixMul(step / 2, ship.m[5]);
+        shot.at.z -= fixMul(step / 2, ship.m[8]);
     }
     shot.at.x += ship.m[2] / 2;
     shot.at.y += ship.m[5] / 2;
@@ -1935,7 +1935,7 @@ int findMissileTarget(void)
 
     for (i = 0; i < enemyCount; i++) {
         enemy = enemies + n;
-        if (enemy->alive && enemy->state != 301 && isObjectVisible(enemy->at.x, enemy->at.y, enemy->at.z, 0)) {
+        if (enemy->active && enemy->state != 301 && isObjectVisible(enemy->at.x, enemy->at.y, enemy->at.z, 0)) {
             found = n;
             break;
         }
@@ -2013,15 +2013,15 @@ int nextTarget(int weapon)
 void nearestPlayer(void)
 {
     int i, found = -1;
-    float d, nearest = 1 << 26;
+    float away, nearest = 1 << 26;
 
     for (i = 0; i < playerCount; i++)
         if (i != playerNumber) {
             trackedEnemy = i;
             if (canTarget(currentWeapon)) {
-                d = distance(ship.at.x, ship.at.y, ship.at.z, remotes[i].at[0], remotes[i].at[1], remotes[i].at[2]);
-                if (d < nearest) {
-                    nearest = d;
+                away = distance(ship.at.x, ship.at.y, ship.at.z, remotes[i].at[0], remotes[i].at[1], remotes[i].at[2]);
+                if (away < nearest) {
+                    nearest = away;
                     found = i;
                 }
             }
@@ -2047,7 +2047,7 @@ int canTarget(int weapon)
         if (!netGame) {
             e = &enemies[trackedEnemy];
             t = &enemyTypes[e->type];
-            if (e->alive && !e->cloaked && !t->friendly && e->state != 301 && e->state != 600 && t->logic != 33
+            if (e->active && !e->cloaked && !t->friendly && e->state != 301 && e->state != 600 && t->logic != 33
                 && isObjectVisible(e->at.x, e->at.y, e->at.z, 0) == 1)
                 switch (weapon) {
                 case VIPER:
@@ -2114,7 +2114,7 @@ void markEnemy(ENEMY *e, ENEMYTYPE *t, int color, int bar, int size)
     int atX, atY, atZ;
     VEC middle;
 
-    if (e->alive && !e->cloaked) {
+    if (e->active && !e->cloaked) {
         middle.x = t->middle.x;
         middle.y = t->middle.y;
         middle.z = t->middle.z;
@@ -2132,7 +2132,7 @@ void drawTargetingBox3d(int x, int y, int z, int color, int bar, int health, int
 {
     CAMERA camera;
     VEC p;
-    int atX, atY, w, h;
+    int atX, atY, width, height;
 
     camera.at.x = x;
     camera.at.y = y;
@@ -2147,43 +2147,43 @@ void drawTargetingBox3d(int x, int y, int z, int color, int bar, int health, int
         atY = centerY + mulDiv(p.y, scaleY, p.z) >> 16;
         switch (screenHeight) {
         case 200:
-            w = size / 2;
-            h = size / 2;
+            width = size / 2;
+            height = size / 2;
             break;
         case 400:
-            w = size / 2;
-            h = size;
+            width = size / 2;
+            height = size;
             break;
         case 480:
-            w = size;
-            h = size;
+            width = size;
+            height = size;
             break;
         default:
             error("drawTargetingBox3d: illegal graphics mode");
         }
         penColor = 0;
-        drawClippedLine(atX - w, atY - h, atX + w, atY - h);
-        drawClippedLine(atX - w, atY + h, atX + w, atY + h);
-        drawClippedLine(atX - w, atY - h, atX - w, atY + h);
-        drawClippedLine(atX + w, atY - h, atX + w, atY + h);
+        drawClippedLine(atX - width, atY - height, atX + width, atY - height);
+        drawClippedLine(atX - width, atY + height, atX + width, atY + height);
+        drawClippedLine(atX - width, atY - height, atX - width, atY + height);
+        drawClippedLine(atX + width, atY - height, atX + width, atY + height);
         penColor = color;
-        drawClippedLine(atX - w + 1, atY - h + 1, atX + w - 1, atY - h + 1);
-        drawClippedLine(atX - w + 1, atY + h - 1, atX + w - 1, atY + h - 1);
-        drawClippedLine(atX - w + 1, atY - h + 1, atX - w + 1, atY + h - 1);
-        drawClippedLine(atX + w - 1, atY - h + 1, atX + w - 1, atY + h - 1);
+        drawClippedLine(atX - width + 1, atY - height + 1, atX + width - 1, atY - height + 1);
+        drawClippedLine(atX - width + 1, atY + height - 1, atX + width - 1, atY + height - 1);
+        drawClippedLine(atX - width + 1, atY - height + 1, atX - width + 1, atY + height - 1);
+        drawClippedLine(atX + width - 1, atY - height + 1, atX + width - 1, atY + height - 1);
         penColor = 0;
-        drawClippedLine(atX - w + 2, atY - h + 2, atX + w - 2, atY - h + 2);
-        drawClippedLine(atX - w + 2, atY + h - 2, atX + w - 2, atY + h - 2);
-        drawClippedLine(atX - w + 2, atY - h + 2, atX - w + 2, atY + h - 2);
-        drawClippedLine(atX + w - 2, atY - h + 2, atX + w - 2, atY + h - 2);
+        drawClippedLine(atX - width + 2, atY - height + 2, atX + width - 2, atY - height + 2);
+        drawClippedLine(atX - width + 2, atY + height - 2, atX + width - 2, atY + height - 2);
+        drawClippedLine(atX - width + 2, atY - height + 2, atX - width + 2, atY + height - 2);
+        drawClippedLine(atX + width - 2, atY - height + 2, atX + width - 2, atY + height - 2);
         if (withName && netGame && currentGoal >= 0 && currentGoal < playerCount) {
             x = atX - textWidth(players[currentGoal].name) / 2;
-            y = atY - h - 10;
+            y = atY - height - 10;
             if (x > viewLeft + 3 && x < viewRight - 3 && y > viewTop + 3 && y < viewBottom - 10)
                 drawBrightText(players[currentGoal].name, x, y);
         }
         if (bar)
-            drawHealthBar(atX - w, atY + h + 2, w * 2, health, full);
+            drawHealthBar(atX - width, atY + height + 2, width * 2, health, full);
     }
 }
 
@@ -2211,7 +2211,7 @@ void drawTargetingDiamond3d(int x, int y, int z, int color, int bar, int health,
 {
     CAMERA camera;
     VEC p;
-    int atX, atY, w, h;
+    int atX, atY, width, height;
 
     camera.at.x = x;
     camera.at.y = y;
@@ -2226,43 +2226,43 @@ void drawTargetingDiamond3d(int x, int y, int z, int color, int bar, int health,
         atY = centerY + mulDiv(p.y, scaleY, p.z) >> 16;
         switch (screenHeight) {
         case 200:
-            w = size / 2;
-            h = size / 2;
+            width = size / 2;
+            height = size / 2;
             break;
         case 400:
-            w = size / 2;
-            h = size;
+            width = size / 2;
+            height = size;
             break;
         case 480:
-            w = size;
-            h = size;
+            width = size;
+            height = size;
             break;
         default:
             error("drawTargetingDiamond3d: illegal graphics mode");
         }
         penColor = 0;
-        drawClippedLine(atX, atY - h, atX + w, atY);
-        drawClippedLine(atX, atY - h, atX - w, atY);
-        drawClippedLine(atX, atY + h, atX + w, atY);
-        drawClippedLine(atX, atY + h, atX - w, atY);
+        drawClippedLine(atX, atY - height, atX + width, atY);
+        drawClippedLine(atX, atY - height, atX - width, atY);
+        drawClippedLine(atX, atY + height, atX + width, atY);
+        drawClippedLine(atX, atY + height, atX - width, atY);
         penColor = color;
-        drawClippedLine(atX, atY - h + 1, atX + w - 1, atY);
-        drawClippedLine(atX, atY - h + 1, atX - w + 1, atY);
-        drawClippedLine(atX, atY + h - 1, atX + w - 1, atY);
-        drawClippedLine(atX, atY + h - 1, atX - w + 1, atY);
+        drawClippedLine(atX, atY - height + 1, atX + width - 1, atY);
+        drawClippedLine(atX, atY - height + 1, atX - width + 1, atY);
+        drawClippedLine(atX, atY + height - 1, atX + width - 1, atY);
+        drawClippedLine(atX, atY + height - 1, atX - width + 1, atY);
         penColor = color;
-        drawClippedLine(atX, atY - h + 2, atX + w - 2, atY);
-        drawClippedLine(atX, atY - h + 2, atX - w + 2, atY);
-        drawClippedLine(atX, atY + h - 2, atX + w - 2, atY);
-        drawClippedLine(atX, atY + h - 2, atX - w + 2, atY);
+        drawClippedLine(atX, atY - height + 2, atX + width - 2, atY);
+        drawClippedLine(atX, atY - height + 2, atX - width + 2, atY);
+        drawClippedLine(atX, atY + height - 2, atX + width - 2, atY);
+        drawClippedLine(atX, atY + height - 2, atX - width + 2, atY);
         if (withName && netGame && currentGoal >= 0 && currentGoal < playerCount) {
             x = atX - textWidth(players[currentGoal].name) / 2;
-            y = atY - h - 10;
+            y = atY - height - 10;
             if (x > viewLeft + 3 && x < viewRight - 3 && y > viewTop + 3 && y < viewBottom - 10)
                 drawBrightText(players[currentGoal].name, x, y);
         }
         if (bar)
-            drawHealthBar(atX - w, atY + h + 2, w * 2, health, full);
+            drawHealthBar(atX - width, atY + height + 2, width * 2, health, full);
     }
 }
 
@@ -2288,10 +2288,10 @@ void drawTargetDiamond(int x, int y, int width, int height, int color)
 void fireMissile(int target, int power, int speed, int weapon, int turnRate)
 {
     BODY body;
-    int d;
+    int step;
 
     body = ship;
-    d = fixMul(0x200000, frameTime);
+    step = fixMul(0x200000, frameTime);
     body.at.x += ship.m[2] / 2;
     body.at.y += ship.m[5] / 2;
     body.at.z += ship.m[8] / 2;
@@ -2401,7 +2401,7 @@ void hitAround(VEC *at, int distance, int power, int weapon)
 
     for (i = 0; i < enemyCount; i++) {
         e = &enemies[i];
-        if (e->alive && DISTANCE(at->x, e->at.x) <= distance && DISTANCE(at->y, e->at.y) <= distance
+        if (e->active && DISTANCE(at->x, e->at.x) <= distance && DISTANCE(at->y, e->at.y) <= distance
             && DISTANCE(at->z, e->at.z) <= distance) {
             t = &enemyTypes[e->type];
             place.x = e->at.x;
@@ -2421,7 +2421,7 @@ void fireSmartBomb(void)
 
     for (i = 0; i < enemyCount; i++) {
         enemy = &enemies[i];
-        if (enemy->alive) {
+        if (enemy->active) {
             at = enemyPlayer(enemy);
             hitEnemies(&at, 65536, 1000);
         }
@@ -2748,7 +2748,7 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     int i;
     BOMB *bomb;
     int s;
-    float z, x, d, t, y;
+    float z, x, flat, t, y;
     int n;
     float y2;
     int c;
@@ -2765,9 +2765,9 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     x = n * (1 / 256.0);
     n = to->z - from->z;
     z = n * (1 / 256.0);
-    d = sqrt(x * x + z * z);
+    flat = sqrt(x * x + z * z);
     v = speed * (1 / 256.0);
-    t = d / v;
+    t = flat / v;
     bomb->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);

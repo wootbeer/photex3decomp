@@ -2477,7 +2477,7 @@ hellbender 4ac810 _putc (sure): Visual C++ 4.1's library, by its code
 hellbender 4c07d0 _mkdir (likely): used in the same places as fury3 45c08a
 hellbender 500748 enemyTypes (likely): used in the same places as fury3 53c6c8
 hellbender 50074c enemies (likely): used in the same places as fury3 53c6cc
-hellbender 500750 enemyModelCount (likely): used in the same places as fury3 53c6d0
+hellbender 500750 enemyModelCount (sure): used in the same places as fury3 53c6d0; in a run: 25 to 46, another at each level
 hellbender 50075c spawnType (likely): used in the same places as fury3 53c6d8
 hellbender 500760 enemySpreadPitch (likely): used in the same places as fury3 53c6e0
 hellbender 500778 enemySpreadHeading (likely): used in the same places as fury3 53c6f8
@@ -2529,8 +2529,8 @@ hellbender 50c8d4 usePort (likely): used in the same places as fury3 53cb4c
 hellbender 50c8d8 joyGetPosition (likely): used in the same places as fury3 53cb50
 hellbender 50c8dc winmm (likely): used in the same places as fury3 53cb54
 hellbender 50cc64 quietTime (sure): time without a hit until the afterburner's fuel comes back
-hellbender 50cc6c shipBlink (likely): used in the same places as fury3 53f1b4
-hellbender 50cc70 crossWave (likely): used in the same places as fury3 53f1b8
+hellbender 50cc6c shipBlink (sure): used in the same places as fury3 53f1b4; in a run: changes only while shieldTime runs (602 changes, none else)
+hellbender 50cc70 crossWave (sure): used in the same places as fury3 53f1b8; in a run: goes to and fro between 32 and 63, by 1 at each picture
 hellbender 50cc74 crossWaveStep (likely): used in the same places as fury3 53f1bc
 hellbender 50d700 plainTimer (sure): timer without the performance counter
 hellbender 50d704 keysOut (sure): place in keyQueue
@@ -2548,19 +2548,19 @@ hellbender 50d7c4 oldBitmap (likely): used in the same places as fury3 53c104
 hellbender 50d7d0 logicalPalette (likely): used in the same places as fury3 53b8f0
 hellbender 50dbdc systemPalette (likely): used in the same places as fury3 53bcfc
 hellbender 50e4d4 timerStarted (sure): its code
-hellbender 50e68c radarX (likely): used in the same places as fury3 53e490
-hellbender 50e690 radarY (likely): used in the same places as fury3 53e494
-hellbender 50e694 radarWidth (likely): used in the same places as fury3 53e498
-hellbender 50e698 radarHeight (likely): used in the same places as fury3 53e49c
+hellbender 50e68c radarX (sure): used in the same places as fury3 53e490; in a run: 253, with radarY 2, radarWidth 50 and radarHeight 42 from the first picture of a level on
+hellbender 50e690 radarY (sure): used in the same places as fury3 53e494; in a run: see radarX
+hellbender 50e694 radarWidth (sure): used in the same places as fury3 53e498; in a run: see radarX
+hellbender 50e698 radarHeight (sure): used in the same places as fury3 53e49c; in a run: see radarX
 hellbender 50e69c mapRange (sure): keys "Map Zoom In" and "Out": 32 to 128
-hellbender 50e6a0 powerUpBlipColor (likely): used in the same places as fury3 53e4c4
-hellbender 50e6a4 powerUpBlipStep (likely): used in the same places as fury3 53e4c8
+hellbender 50e6a0 powerUpBlipColor (sure): used in the same places as fury3 53e4c4; in a run: goes to and fro between 96 and 127, by 1 at each picture
+hellbender 50e6a4 powerUpBlipStep (sure): used in the same places as fury3 53e4c8; in a run: 1 and -1, turns where powerUpBlipColor is at 96 and 127
 hellbender 50e700 weaponNames (likely): used in the same places as fury3 53cba0
 hellbender 50f008 partModelNames (likely): used in the same places as fury3 53ce00
-hellbender 50f034 otherWing (likely): used in the same places as fury3 53ce18
+hellbender 50f034 otherWing (sure): used in the same places as fury3 53ce18; in a run: 0 and 1 by turns; that shots turn it is from the code
 hellbender 50f038 spreadPlace (likely): used in the same places as fury3 53ce1c
 hellbender 50f070 spreadSide (likely): used in the same places as fury3 53ce50
-hellbender 50f088 missileWing (likely): used in the same places as fury3 53ce68
+hellbender 50f088 missileWing (sure): used in the same places as fury3 53ce68; in a run: 0 and 1 by turns; that missiles turn it is from the code
 hellbender 50f090 nextPart (likely): used in the same places as fury3 53ce6c
 hellbender 50f530 smallFont (likely): used in the same places as fury3 53f9a0
 hellbender 50f594 messageTime (likely): used in the same places as fury3 53dea0
@@ -2580,7 +2580,7 @@ hellbender 5112e8 currentTexture (sure): its code
 hellbender 5112ec textureDetail (sure): its code
 hellbender 5114f8 keyOrder (likely): used in the same places as fury3 542428
 hellbender 511f98 pictureShown (sure): picture is on the screen
-hellbender 512550 zoom (likely): used in the same places as fury3 53e704
+hellbender 512550 zoom (sure): used in the same places as fury3 53e704; in a run: 49152 at 4,960 of 5,188 pictures with the cockpit, 65536 at all 310 without instruments
 hellbender 512554 shipFlies (likely): used in the same places as fury3 53e708
 hellbender 512558 viewDistance (likely): used in the same places as fury3 53e70c
 hellbender 51255c viewPitch (likely): used in the same places as fury3 53e710
@@ -2613,13 +2613,13 @@ hellbender 512624 lightsOn (likely): the ship's lamps: addShipDrawing adds the l
 hellbender 51262c ceilingFlag (likely): used in the same places as fury3 53e7c0
 hellbender 512660 finishing (likely): used in the same places as fury3 53e7ec
 hellbender 512664 drawingShadow (likely): used in the same places as fury3 53e7f0
-hellbender 512688 gameTime (likely): used in the same places as fury3 53e83c
+hellbender 512688 gameTime (sure): used in the same places as fury3 53e83c; in a run: grows by frameTime at each picture (5,351 of 5,379)
 hellbender 51268c netFlag (likely): used in the same places as fury3 53e840
-hellbender 51269c musicStarted (likely): used in the same places as fury3 53e850
+hellbender 51269c musicStarted (sure): used in the same places as fury3 53e850; in a run: 1 while a level with music is played, 0 before
 hellbender 5126a0 invincibleCheat (likely): used in the same places as fury3 53e854
 hellbender 5126a4 hoverCheat (likely): used in the same places as fury3 53e858
 hellbender 5126a8 unusedCheat (likely): used in the same places as fury3 53e85c
-hellbender 5126ac levelRunning (likely): used in the same places as fury3 53e860
+hellbender 5126ac levelRunning (sure): used in the same places as fury3 53e860; in a run: 1 while a level is played, 2 before
 hellbender 5126b0 showSoundFlag (likely): used in the same places as fury3 53e864
 hellbender 5126b4 burnCheat (likely): used in the same places as fury3 53e868
 hellbender 5126b8 showFrameRate (likely): used in the same places as fury3 53e86c
@@ -2699,7 +2699,7 @@ hellbender 59d1f8 lightZ (likely): used in the same places as fury3 4ebccc
 hellbender 59d200 webPageLocation (sure): address of the web page
 hellbender 59d360 vertices (likely): used in the same places as fury3 4ebd30
 hellbender 5b32f0 gamePodName (likely): used in the same places as fury3 4ebc50
-hellbender 5b3348 groundKills (likely): used in the same places as fury3 4eb9d4
+hellbender 5b3348 groundKills (sure): used in the same places as fury3 4eb9d4; in a run: goes up by one at a time (0 to 4), and back to 0 at a new level; which kills are on the ground is from the code
 hellbender 5b3650 scaleX (likely): used in the same places as fury3 4ebae0
 hellbender 5b3654 scaleY (likely): used in the same places as fury3 4ebae4
 hellbender 5b3658 centerX (likely): used in the same places as fury3 4ebb9c
@@ -2709,14 +2709,14 @@ hellbender 5b3664 totalAir (likely): used in the same places as fury3 4ebbec
 hellbender 5b3668 worldTop (sure): 0x1000000: nothing is higher
 hellbender 5b366c joystickY (likely): used in the same places as fury3 4eb624
 hellbender 5b3670 greenKills (likely): used in the same places as fury3 4ebcbc
-hellbender 5b36a4 shieldTime (likely): used in the same places as fury3 4eb608
-hellbender 5b37c0 cameraBank (likely): used in the same places as fury3 4ebbbc
+hellbender 5b36a4 shieldTime (sure): used in the same places as fury3 4eb608; in a run: 65536 after each hit, and then back to 0
+hellbender 5b37c0 cameraBank (sure): used in the same places as fury3 4ebbbc; in a run: the ship's, at 5,331 of 5,379 pictures; its two neighbours alike
 hellbender 5b37e4 freeMemory (likely): used in the same places as fury3 4eb930
 hellbender 5b37e8 textureU (likely): used in the same places as fury3 4ebb98
 hellbender 5b3810 turnSpeedPitch (likely): used in the same places as fury3 4eb9c0
 hellbender 5b3814 turnSpeedBank (likely): used in the same places as fury3 4eb9c4
 hellbender 5b3818 turnSpeedHeading (likely): used in the same places as fury3 4eb9c8
-hellbender 5b3870 viewHeight (likely): used in the same places as fury3 4ebc4c
+hellbender 5b3870 viewHeight (sure): used in the same places as fury3 4ebc4c; in a run: 121 at 5,108 of 5,188 pictures with the cockpit, 200 at all 310 without instruments
 hellbender 5b3874 viewWidth (likely): used in the same places as fury3 4ebc1c
 hellbender 5b3888 flatColor (sure): colour of a face without a texture
 hellbender 5b39bc totalGround (likely): used in the same places as fury3 4ebb44
@@ -2724,7 +2724,7 @@ hellbender 5b39f0 totalGreen (likely): used in the same places as fury3 4eb61c
 hellbender 5b3a00 velocity (likely): used in the same places as fury3 4ebc10
 hellbender 5b3a0c textureV (likely): used in the same places as fury3 4ebc00
 hellbender 5b3a14 lowestThrottle (likely): used in the same places as fury3 4ebcac
-hellbender 5b3a1c airKills (likely): used in the same places as fury3 4ebae8
+hellbender 5b3a1c airKills (sure): used in the same places as fury3 4ebae8; in a run: goes up by one at a time (0 to 6), and back to 0 at a new level; which kills are in the air is from the code
 hellbender 5bc7c0 lightnings (sure): five of 40 bytes: startLightning, runLightning
 hellbender 5c13a0 lamps (sure): 500 of 80 bytes: a light, state, clock, type, square, layer, side, strength; made by placeGroundLights
 hellbender 5cafe0 lampCount (sure): count of lamps
@@ -2791,15 +2791,15 @@ hellbender 6283bc currentGoal (likely): used in the same places as fury3 48f3e8
 hellbender 6283c0 goalDistance (likely): used in the same places as fury3 48f454
 hellbender 6283d0 keyQueue (sure): 32 keys
 hellbender 62d5e0 shipMatrix (likely): used in the same places as fury3 4dbdb0
-hellbender 62d630 shipFalling (likely): used in the same places as fury3 4dbdd8
+hellbender 62d630 shipFalling (sure): used in the same places as fury3 4dbdd8; in a run: 1 from the picture on where the shield is gone (20 of 20) until the ship is new
 hellbender 62d634 superWeaponPieces (sure): a bit for each piece
 hellbender 62d63c energy (sure): "25% Energy Boost"
 hellbender 62d650 mouseKeys (sure): steerShip: which key a button of the mouse is
 hellbender 62d678 fuel (likely): see addFuel
 hellbender 62d680 lastTextureText (sure): name of the texture for messages
-hellbender 62d6d4 shipStepZ (likely): how far the ship moved in this frame; the snow and rain use it
-hellbender 62d6d8 shipStepX (likely): as 62d6d4
-hellbender 62d6dc shipStepY (likely): as 62d6d4
+hellbender 62d6d4 shipStepZ (sure): how far the ship moved in this frame; the snow and rain use it; in a run: the same in z
+hellbender 62d6d8 shipStepX (sure): as 62d6d4; in a run: what the ship moves by in x at a picture (5,304 of 5,379; else the test had moved it)
+hellbender 62d6dc shipStepY (sure): as 62d6d4; in a run: the same in y
 hellbender 62d6e0 shieldPower (likely): see addShieldPower
 hellbender 62d6e4 spareEnergy (guess): stands behind shieldPower, is filled with 0x8000 as energy, fuel and shieldPower and is saved with the game, and nothing reads it
 hellbender 62d6f0 irisModel (likely): used in the same places as fury3 4bd538
@@ -2828,8 +2828,8 @@ hellbender 6548b4 songAt (likely): used in the same places as fury3 4e3138
 hellbender 6548c0 instruments (likely): used in the same places as fury3 4e2c60
 hellbender 654d98 patternCount (likely): used in the same places as fury3 4e313c
 hellbender 654da0 modSamples (likely): used in the same places as fury3 4eb150
-hellbender 654e1c songLength (likely): used in the same places as fury3 4eb1cc
-hellbender 654e20 modTick (likely): used in the same places as fury3 4eb140
+hellbender 654e1c songLength (sure): used in the same places as fury3 4eb1cc; in a run: 8 to 28, another at each level
+hellbender 654e20 modTick (sure): used in the same places as fury3 4eb140; in a run: runs from 0 to ticksPerRow - 1, over and over
 hellbender 654e24 mixedSounds (sure): its code
 hellbender 654e28 instrumentsUsed (likely): used in the same places as fury3 4e2958
 hellbender 654e30 voices (likely): used in the same places as fury3 4e2960
@@ -2841,7 +2841,7 @@ hellbender 65bc04 skyV (sure): place in the sky's texture
 hellbender 65bc10 skyTexture (sure): texture's kind, number and name
 hellbender 666c80 demoLevel (likely): used in the same places as fury3 4908e0
 hellbender 6670e4 cdDevice (sure): MCI's device
-hellbender 6670f4 polygonCount (likely): used in the same places as fury3 502420
+hellbender 6670f4 polygonCount (sure): used in the same places as fury3 502420; in a run: only grows, by 113 at the middle picture
 hellbender 6670fc cornerMode (likely): how clipping puts u and v together
 hellbender 667100 polygonKind3D (likely): kind of polygon for Direct3D
 hellbender 667110 players (likely): used in the same places as tv 1139d4
@@ -2859,10 +2859,10 @@ hellbender 66f1f8 pixelShape (sure): width to height of a pixel
 hellbender 66fc30 shipHit (sure): what the ship touched
 hellbender 671990 powerUpModels (likely): used in the same places as fury3 4729e0
 hellbender 671e40 textureAnims (likely): used in the same places as fury3 502800
-hellbender 674640 textureAnimCount (likely): used in the same places as fury3 505000
+hellbender 674640 textureAnimCount (sure): used in the same places as fury3 505000; in a run: 11 to 25, another at each level
 hellbender 674d80 sounds (likely): used in the same places as fury3 4db030
 hellbender 675680 ambientSounds (sure): see AMBIENTSOUND
-hellbender 675c80 nextSound (likely): used in the same places as fury3 4db028
+hellbender 675c80 nextSound (sure): used in the same places as fury3 4db028; in a run: goes up as sounds start, from 0 to 15 and round again
 hellbender 675c84 stateCount (likely): used in the same places as fury3 460224
 hellbender 675c90 states (likely): used in the same places as fury3 460230
 hellbender 675f90 cavernHoles (sure): findHoles: holes in the ground near the camera, for the cavern's drawing
@@ -2878,7 +2878,7 @@ hellbender 73bcc0 groundSquares (sure): loadGround: height, texture and shades o
 hellbender 753cc0 cavernHolesSeen (sure): findHoles
 hellbender 753cd0 groundTextures (likely): used in the same places as fury3 4bbc70
 hellbender 759cd0 textureTypes (sure): number of the ground type to each texture
-hellbender 75acd4 groundTextureCount (likely): used in the same places as fury3 4bbb60
+hellbender 75acd4 groundTextureCount (sure): used in the same places as fury3 4bbb60; in a run: 205 to 274, another at each level
 hellbender 75acd8 fogEnd (sure): fogOfVertex; was wrongly groundTextures
 hellbender 75ace0 groundColors (likely): used in the same places as fury3 4bbb70
 hellbender 75b0e0 groundQuakes (sure): "Ground Quake Count"
@@ -2896,14 +2896,14 @@ hellbender 7707e0 rightCorners (likely): used in the same places as fury3 4bd0b0
 hellbender 7707f0 faceClippedTop (likely): used in the same places as fury3 4bc8b0
 hellbender 770c70 leftCorners (likely): used in the same places as fury3 4bc8a0
 hellbender 770c80 cheatPossible (likely): used in the same places as fury3 4bd4c0
-hellbender 781070 liveEnemies (likely): used in the same places as fury3 5147a0
+hellbender 781070 activeEnemies (sure): as fury3 5147a0 (there liveEnemies); in a run the enemies that addEnemy finds within 10 squares, far from all with health left
 hellbender 781840 lastHitEnemy (likely): the enemy that was hit last, for the text
 hellbender 781844 lastHitType (likely): its type
-hellbender 78184c targetsLeft (likely): used in the same places as fury3 52b300
+hellbender 78184c targetsLeft (sure): used in the same places as fury3 52b300; in a run: 0 to 22, never more than activeEnemyCount; goes up and down as targets come near and go, mostly without a kill, so it counts the near ones
 hellbender 781850 enemyTypeCount (likely): used in the same places as fury3 532458
 hellbender 781860 enemyModels (likely): used in the same places as fury3 514f80
 hellbender 782030 enemyList (likely): used in the same places as fury3 515370
-hellbender 7b3540 liveEnemyCount (likely): used in the same places as fury3 514f74
+hellbender 7b3540 activeEnemyCount (sure): how many activeEnemies has; as fury3 514f74 (there liveEnemyCount)
 furyedit 43db00 getKey (sure): the same as Fury3's: waits until a key is pressed and gives it
 furyedit 43eed0 getString (sure): Fury3's of that name with the same arguments; here a dialog (175, "User Input Needed") does the asking
 furyedit 5922b0 podList (sure): the file level.lst, in which the File Manager lists what belongs into a .POD
