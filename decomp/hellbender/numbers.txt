@@ -69,7 +69,7 @@ statusbar.cpp      0   26 of  27,  26 at 0; the same at 0-3 32-35 64-67 96-99 12
 steering       60   61 of  78,  58 at 0; the same at 60 247
 switch3d        0   10 of  10,  10 at 0; the same at all
 textanim    52+17    6 of   6,   3 at 0; 5 at 2-3 35-36 226
-textmodel  173+27   40 of  67,  29 at 0; 39 at 170-171 202
+textmodel  186+14   40 of  67,  29 at 0; 39 at 170-171 202
 texture         0   12 of  14,  12 at 0; the same at 0-1 33 224-225
 timer           0    9 of   9,   9 at 0; the same at 0-4 6-14 23-38 40-46 55 57-72 74-78 87-89 91-106 108-110 119-124 126-141 151-158 160-174 183-192 194-206 215-226 228-238 247-255
 title        8+13   25 of  27,  21 at 0; 24 at 165 199 231-233
