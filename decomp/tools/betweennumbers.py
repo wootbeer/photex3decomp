@@ -2,6 +2,7 @@
 """Finds fillers between the functions of a file, so that all of its functions that are right at any start number are right at once.
 
     python decomp/tools/betweennumbers.py GAME [--start] [--wide N] [--own N] [--lock FILE] [--out FILE] FILE.c...
+    python decomp/tools/betweennumbers.py GAME --look N [--climb ROUNDS] FILE.c...
     python decomp/tools/betweennumbers.py --with matchwin|linkwin|meaning ARGUMENTS OF THAT TOOL
 
 One start number (startnumbers.py) is often not enough for a whole file: some function of ours has more or fewer symbols
@@ -24,6 +25,12 @@ A match that took such a search says less about the wording than one at the file
 --wide N: for a function that none of these makes right N more tries, with up to 1,023 declarations and 31 variables.
 --own N: when functions were passed over, N own numbers at random, and the search again from up to two at which some of those
 are right.
+--look N: another way, quicker for whole files. Of N own numbers at random it looks at which functions are right at some of 32
+numbers of declarations after the headers. For the four with the most it tries all 256, which says for each function at once which
+fillers before it would do, and puts these in together. From there on it climbs.
+--climb ROUNDS: from the fillers that are there, or those of --look: in each round 64 changes by chance near the functions that are
+not right yet, and the best stays. A filler changes functions before it at times too, so one after the other is not enough.
+It searches a lot, so what it finds says still less.
 --out: where the fillers are written instead of between.txt, one file for each process that runs.
 --lock: a file to hold while the compiler runs.
 """
@@ -219,12 +226,109 @@ def others(program, path, passed, count):
     return sorted(out.items(), key=lambda x: -len(x[0]))
 
 
+def there(program, names, heads):
+    """{function: its name in the text} of those that the program has, in the text's order"""
+    out, many = {}, {}
+    for f in names:
+        many[simple(f)] = many.get(simple(f), 0) + 1
+        h = '%s/%d' % (simple(f), many[simple(f)]) if many[simple(f)] > 1 else simple(f)
+        a = program.at.get(f)
+        if h in heads and a is not None and program.base <= a < program.base + len(program.code):
+            out[f] = h
+    return dict(sorted(out.items(), key=lambda x: heads[x[1]]))
+
+
+def look(program, path, count):
+    """[(the own numbers, fillers)], the most promising first"""
+    dice, out = random.Random(os.path.basename(path)), []
+    with open(path) as f:
+        heads = heads_of(f.read())
+    for _ in range(count):
+        k, m, first = dice.randrange(256), dice.randrange(32), dice.randrange(8)
+        found = scan(program, path, [(k, m, b, ()) for b in range(first, 256, 8)], LOCK)[0]
+        out.append((len(set().union(*found)), k, m))
+    for _, k, m in sorted(out, reverse=True)[:4]:
+        found, names = scan(program, path, [(k, m, b, ()) for b in range(256)], LOCK)
+        head = there(program, names, heads)
+        can = [(head[f], {b for b in range(256) if f in found[b]}) for f in head]
+        can = [(h, some) for h, some in can if some]
+
+        def row(b, i):
+            n = 0
+            while i + n < len(can) and b in can[i + n][1]:
+                n += 1
+            return n
+        start = now = max(range(256), key=lambda b: (row(b, 0), -b))
+        i, between = row(now, 0), []
+        while i < len(can):
+            new = max(range(256), key=lambda b: (row(b, i), -((b - now) % 256)))
+            between.append((can[i][0], (new - now) % 256, 0))
+            now, i = new, i + row(new, i)
+        yield (k, m, start), between
+
+
+def climb(program, path, start, between, rounds):
+    """(own numbers, fillers, the right functions, all functions) after so many rounds"""
+    dice, now = random.Random(os.path.basename(path)), {}
+    with open(path) as f:
+        heads = heads_of(f.read())
+    for h, a, m in between:
+        now[h] = now.get(h, (0, 0))[0] + a, now.get(h, (0, 0))[1] + m
+
+    def line(some):
+        return tuple((h, *some[h]) for h in sorted(some, key=heads.get) if some[h] != (0, 0))
+    (good,), names = scan(program, path, [(*start, line(now))], LOCK)
+    head = there(program, names, heads)
+    order, best = list(head.values()), [(now, {head[f] for f in good if f in head})]
+    for turn in range(rounds):
+        if len(best[0][1]) == len(order):
+            break
+        tries = []
+        for _ in range(startnumbers.AT_ONCE):
+            some, right = dice.choice(best)
+            some, i = dict(some), order.index(dice.choice([h for h in order if h not in right]))
+            for _ in range(dice.choice((1, 1, 2, 3))):
+                j = min(max(0, i + dice.choice((-2, -1, 0, 0, 0, 1, 1, 2))), len(order) - 1)
+                a, m = some.get(order[j], (0, 0))
+                x = dice.randrange(256)
+                some[order[j]] = (a + x) % 256, m if dice.random() < .8 else dice.choice((0, 1, 2, 3, 5, 8, 13))
+                if j + 1 < len(order) and dice.random() < .6:       # and as much less behind it
+                    j = min(len(order) - 1, j + dice.choice((1, 1, 2, 3)))
+                    a, m = some.get(order[j], (0, 0))
+                    some[order[j]] = (a - x) % 256, m
+            tries.append(some)
+        found = [{head[f] for f in g if f in head} for g in scan(program, path, [(*start, line(t)) for t in tries], LOCK)[0]]
+        top, old = max(map(len, found)), len(best[0][1])
+        new = [(t, g) for t, g in zip(tries, found) if len(g) == top]
+        if top > old:
+            best = new[:8]
+            print('    round %d: %d of %d' % (turn, top, len(order)), file=sys.stderr, flush=True)
+        elif top == old:
+            best = (new + best)[:12]
+    return start, line(best[0][0]), best[0][1], order
+
+
 def plus(numbers):
     """7, 7+4 or 7+4+30"""
     numbers = list(numbers)
     while len(numbers) > 1 and not numbers[-1]:
         numbers.pop()
     return '+'.join(map(str, numbers))
+
+
+def write(path, file, start, between):
+    """The file's lines in between.txt anew"""
+    name = file[:-2] if file.endswith('.c') else file
+    lines = ['# Fillers, not evidence, by betweennumbers.py, which explains them; they belong to the numbers of numbers.txt\n']
+    if os.path.exists(path):
+        with open(path) as f:
+            lines = [line for line in f if line.split()[0].partition(':')[0] != name]
+    if start != plain_numbers().get(file, (0, 0, 0)):
+        lines.append('%s %s\n' % (name, plus(start)))
+    lines += ['%s:%s %s\n' % (name, f, plus((a, b))) for f, a, b in between]
+    with open(path, 'w', newline='\n') as f:
+        f.writelines(lines)
+    return name
 
 
 def main():
@@ -235,7 +339,7 @@ def main():
         sys.argv[:3] = [tool.__file__]
         return tool.main()
     matchwin.compile_all = plain_compile                    # the search puts its fillers in itself
-    args, given = sys.argv[1:], {'--lock': None, '--wide': 0, '--own': 0, '--out': None}
+    args, given = sys.argv[1:], {'--lock': None, '--wide': 0, '--own': 0, '--out': None, '--look': 0, '--climb': None}
     for name in given:
         if name in args:
             k = args.index(name)
@@ -248,6 +352,19 @@ def main():
     program, path = matchwin.Program(), given['--out'] or photex.here('between.txt')
     for file in args:
         source = [p for p in (os.path.join(photex.ROOT, 'src', g, file) for g in reversed(matchwin.FOLDERS[photex.game])) if os.path.exists(p)][0]
+        if int(given['--look']) or given['--climb']:
+            starts = look(program, source, int(given['--look'])) if int(given['--look']) else [
+                ((*{**plain_numbers(), **read()[1]}.get(file, ()), 0, 0, 0)[:3], read()[0].get(file, []))]
+            best = None
+            for start, between in starts:
+                now = climb(program, source, start, between, int(given['--climb'] or 20))
+                best = now if best is None or len(now[2]) > len(best[2]) else best
+                if len(best[2]) == len(best[3]):
+                    break
+            start, between, good, order = best
+            write(path, file, start, between)
+            print('%s: %d of %d; not: %s' % (file, len(good), len(order), ' '.join(h for h in order if h not in good)), flush=True)
+            continue
         start, between, order, good, passed, first = search(program, source, matchwin.start_numbers().get(file, (0, 0, 0)), own, int(given['--wide']))
         if passed and int(given['--own']):                  # other own numbers, at which those are right
             for can, t in others(program, source, passed, int(given['--own']))[:2]:
@@ -256,16 +373,7 @@ def main():
                     start, between, order, good, passed, _ = now
                 if not passed:
                     break
-        name = file[:-2] if file.endswith('.c') else file
-        lines = ['# Fillers, not evidence, by betweennumbers.py, which explains them; they belong to the numbers of numbers.txt\n']
-        if os.path.exists(path):
-            with open(path) as f:
-                lines = [line for line in f if line.split()[0].partition(':')[0] != name]
-        if start != plain_numbers().get(file, (0, 0, 0)):
-            lines.append('%s %s\n' % (name, plus(start)))
-        lines += ['%s:%s %s\n' % (name, f, plus((a, b))) for f, a, b in between]
-        with open(path, 'w', newline='\n') as f:
-            f.writelines(lines)
+        name = write(path, file, start, between)
         print('%s: %d of %d, %d without these fillers%s' % (
             name, len(good & set(order)), len(order), first, '; not: ' + ' '.join(map(simple, passed)) if passed else ''), flush=True)
 

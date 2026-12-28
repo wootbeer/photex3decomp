@@ -20,7 +20,7 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
 692 of 794 functions are the same with all addresses, 159,429 bytes. That is with start numbers for each file (below), fillers;
-without them it is 560. With more fillers, between the functions (`between.txt`), it is 756, 195,351 bytes: see below; there 32 of the 51 files with C are completely right. 788 are the same at
+without them it is 560. With more fillers, between the functions (`between.txt`), it is 770, 209,886 bytes: see below; there 34 of the 51 files with C are completely right. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
 
@@ -36,6 +36,40 @@ with their variables declared in groups.
 
 The editor's counts are in
 FURYEDIT.md.
+
+Run beside the original
+-----------------------
+Ours, linked with the fillers of `between.txt`, was run beside the original under Wine 9.0 with a virtual screen, without a network. Both
+get to the menu, and from there into the demo's level by themselves. `decomp/tools/samerun.py` then runs both the same way and
+compares them at every picture (`flipFrame`): the 64,000 bytes of the picture, all enemies, and .data and .bss, which stand at the same
+addresses in both. It explains the ways to play. What was run, with the original and with ours:
+
+| Run | Pictures compared |
+|---|---|
+| the game's three demos and a flight in terran.lvl | 2,773 |
+| each of the 24 levels outside, 2,200 pictures flown by the same keys, before some 20 enemies and into up to 6 tunnels each | 54,340 |
+| 9 levels with briefing and stories and won; one lost; two with the menu's lines and dialogs | 14,919 |
+| three levels in which every kind of enemy gets 41 of the 43 ways to act in turn; two with the codes for cheating | 22,394 |
+
+**No difference** in any picture, any enemy, or how often the clock was asked. In .data and .bss there are three, and none is the
+game's: the number of the sound thread, which Windows gives; the C library's addresses of its own functions, which stand 32 bytes further in
+ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in the original, 45FAF8 in ours; what makes it so is not found).
+
+- By themselves two runs of the original differ after a moment: a picture moves everything by the time since the last one
+  (`timeGetTime`), and `rand` is called for each picture. The game never calls `srand`. With a clock that only counts, the original is the same as
+  itself in everything but the thread's number and Windows' handles, and at times, for the first 50 pictures, a piece of .bss with the
+  window's state (`active`, `windowChanged` and their neighbours).
+- That the test sees something was tried with one number in `steerShip`, C31 instead of C30: the turning speed differs 38 pictures
+  after the level's start, the picture 5 later.
+  Done a second time from a build of its own: C31 in both places where the turn is set shows in the picture after 58 pictures of `city.lvl`, in
+  the enemies after 60. But a limit that is off by one is not seen when nothing comes to stand just there: three comparisons (C31 for
+  C30, and -3FFF for -4000 twice, one of them perhaps in code that did not run) went unnoticed. So the test says much for what was played, not for each branch.
+- With sound (into a device that plays nothing) the original differs from itself in the sound's variables, as they belong to another
+  thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
+- The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference.
+- 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
+  were not, and nothing in the game calls these two. Not run: films, the network, joysticks, saved games, the dialogs of the keys, full screen, the
+  end of the last level.
 
 The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
 without start numbers, and none of those that 2.2 leaves different.
@@ -81,7 +115,12 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 756 functions right in one build.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 770 functions right in one build.
+The last 14 came by its `--look` and `--climb`, which search far more: thousands of fillers for a file, and whole sets of them at once. So these 14 say
+less than the others that their source is right. The 24 that are wrong there: `finishMission`, `copyCockpit`, `resetEnemy`, `respawnEnemy`,
+`fireSecondaryWeapon`, `logicFactoryNome`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`, `groundHeight`, `joystickCalibrate`, `keyFrame`,
+`pushTurnedMatrix`, `drawMapModels`, `clearMapWindow`, `drawCompassArrow`, `drawLine3D`, `steerShip`, `closeSoundBuffers`, `randomTunnel`, `drawTunnelExit`,
+`setCamera` and `createBitmap`. Some of them are right with other fillers, which make others wrong.
 How much such a match says was tested on functions that are the same, each changed in one place and put through the same search:
 
 | Changed | The same at once | Only with fillers | Never |
