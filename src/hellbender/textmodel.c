@@ -956,7 +956,7 @@ void centerModel(TEXTMODEL *model)
 void groundModel(TEXTMODEL *model)
 {
     MATRIX b, a;
-    double lowest, x, y, z, x1, y1, z1, sumX, sumY, sumZ;
+    double lowest, x, y, z, y1, z1, x1, sumX, sumY, sumZ;
     int i, j, n;
 
     lowest = FLT_MAX;
@@ -976,9 +976,9 @@ void groundModel(TEXTMODEL *model)
             x = part->vertices[j].x / 256.0;
             y = part->vertices[j].y / 256.0;
             z = part->vertices[j].z / 256.0;
-            x1 = b.m[0][0] * x + b.m[0][1] * y + b.m[0][2] * z + b.m[0][3];
             y1 = b.m[1][0] * x + b.m[1][1] * y + b.m[1][2] * z + b.m[1][3];
             z1 = b.m[2][0] * x + b.m[2][1] * y + b.m[2][2] * z + b.m[2][3];
+            x1 = b.m[0][0] * x + b.m[0][1] * y + b.m[0][2] * z + b.m[0][3];
             x = a.m[0][0] * x1 + a.m[0][1] * y1 + a.m[0][2] * z1;
             y = a.m[1][0] * x1 + a.m[1][1] * y1 + a.m[1][2] * z1;
             z = a.m[2][0] * x1 + a.m[2][1] * y1 + a.m[2][2] * z1;
@@ -1813,8 +1813,7 @@ BOX measureTextModel(TEXTMODEL *model)
 {
     MATRIX a;
     BOX box;
-    int i, j, x, y, z, n = 0, sumX = 0, sumY = 0, sumZ = 0;
-    VEC v;
+    int i, j, n, sumX, sumY, sumZ;
     double dx, dy, dz;
 
     box.low.x = 0x7fffffff;
@@ -1823,6 +1822,7 @@ BOX measureTextModel(TEXTMODEL *model)
     box.high.x = 0x80000000;
     box.high.y = 0x80000000;
     box.high.z = 0x80000000;
+    sumX = sumY = sumZ = n = 0;
     setModelMatrix(model);
     for (i = 0; i < model->partCount; i++) {
         BODYPART *part = &model->parts[i];
@@ -1830,6 +1830,9 @@ BOX measureTextModel(TEXTMODEL *model)
         a = makeMatrix(part->angles[0].x, part->angles[0].y, part->angles[0].z, part->centers[0].x, part->centers[0].y,
             part->centers[0].z);
         for (j = 0; j < part->vertexCount; j++) {
+            int x, y, z;
+            VEC v;
+
             dx = part->vertices[j].x / 256.0;
             dy = part->vertices[j].y / 256.0;
             dz = part->vertices[j].z / 256.0;
