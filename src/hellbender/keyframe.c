@@ -65,8 +65,7 @@ void setFaceNormalUV(VEC *vertices, POLYGON *face)
 /* Loads the model and its corners at all the moments, all in the same size */
 void loadKeyframes(KEYFRAMES *animation)
 {
-    int i, j, *p, *q, *m, size, scale;
-    VEC *v;
+    int i, *p, *m, size;
 
     animation->model = loadModel(animation->names[0]);
     size = modelStructSize(animation->model);
@@ -77,6 +76,7 @@ void loadKeyframes(KEYFRAMES *animation)
             animation->frames[i] = loadPartialModel(animation->names[i], size);
     p = animation->model + 2;
     for (i = 0; i < animation->count; i++) {
+        int *q;
         q = animation->frames[i] + 2;
         if (q[0] != 2)
             error("Bad key frame");
@@ -86,6 +86,9 @@ void loadKeyframes(KEYFRAMES *animation)
     m = animation->model;
     for (i = 0; i < animation->count; i++)
         if (m[1] != animation->frames[i][1]) {
+            int *q, j, scale;
+            VEC *v;
+
             scale = fixDiv(m[1], animation->frames[i][1]);
             q = animation->frames[i];
             q += 2;
