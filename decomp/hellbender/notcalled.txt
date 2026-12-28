@@ -1,17 +1,18 @@
-# The functions of the program that were never called while it was played by hellrun.py (docs/HELLBENDER.md), 1336 of 2413. They come from
-# the original; ours called the same ones. For these the code itself, expressions.txt and paths.txt are all there is
-# to say that ours do the same. By reason, then by file, in the order of the program. That something calls a function was looked up
-# in the source.
+# The functions of the program that were never called while it was played by hellrun.py and, with another player, by netrun.py
+# (docs/HELLBENDER.md), 1138 of 2413. They come from the original; ours called the same ones. For these the code itself,
+# expressions.txt and paths.txt are all there is to say that ours do the same. By reason, then by file, in the order of the
+# program. That something calls a function was looked up in the source.
 
-# Nothing calls them, or only others of these: left over from the makers' tools, from Terminal Velocity and Fury3, or for trying
-# out: 297
+# Nothing calls them, or only others of these: left over from the makers' tools, from Terminal Velocity and Fury3, or for
+# trying out: 340
 sparks: addHitBallAt addHitBall
-enemy: saveEnemy saveEnemyState loadEnemyState respawnEnemy aimSecondGun enemyGunShoots volcanoLogic flyEnemyTo describeEnemyLogic
+enemy: saveEnemy saveEnemyState loadEnemyState respawnEnemy aimSecondGun enemyGunShoots volcanoLogic flyEnemyTo
+    describeEnemyLogic
 control: uncodeCheats
 quake: killEarthQuake saveEarthQuake groundQuakeFrames emptyQuake
 ground: emptyGround1 emptyGround2 initGround areNextSquares clipBoxAtSky drawGroundAlone drawObjectsAlone getGridSquare
-    heightBelowPoint heightAbovePoint squaresApartX squaresApartZ lastFreePoint keepOutOfGround forgetGroundTypes writeGroundTypes
-    groundTypeBelow
+    heightBelowPoint heightAbovePoint squaresApartX squaresApartZ lastFreePoint keepOutOfGround forgetGroundTypes
+    writeGroundTypes groundTypeBelow
 state: writeGroundHeights
 sfx: emptySfx playSoundThen startAmbientSounds stopAmbientSounds
 input: showTextFile emptyTool
@@ -32,17 +33,19 @@ sky: fillSky
 speech: startCountdown makeLouder
 render3d: drawFogFace drawFlatFogFace drawLitFaceAny drawPerspectiveFaceAny drawFogMaskedFace drawMaskedPerspectiveFace
     drawPerspectiveShadedFace drawDepthOnlyFace
-briefing: recolorPicture briefEnemy levelDebriefing rollBriefingText insertCallSign missionBriefing editLineAnimated drawLoginShip
+briefing: recolorPicture briefEnemy levelDebriefing rollBriefingText insertCallSign missionBriefing editLineAnimated
+    drawLoginShip
 joyapi: readJoystickBits
 spans: drawPicturePart
 podlist: endOfPodList
 ship: rotateShip setShipTurn emptyEnergy
 shadowtex: initShadows freeShadows
-textmodel: matrixAngles setPartNormals scanFor scanForPartial setTextureCorners sortPartFaces sortFaces scaleTextModel widenBounds
-    findBounds loadKeyframedAscModel drawPartName drawBoxSide drawPartBox joinMatrices avoidUpright viewKeyframedModel centerModel
-    groundModel findWord findMaterial partMiddle loadAscModel editPart partEditor areNear mergeVertices askMergeVertices
-    haveSameSide haveSameNormal joinTriangles removeDoubleFaces removeDoubleCorners joinPartTriangles joinModelTriangles
-    writeTextModel changeMagnification removeKeyFrames bossEditor turnPartAround resetPart turnPart pitchPart
+textmodel: matrixAngles setPartNormals scanFor scanForPartial setTextureCorners sortPartFaces sortFaces scaleTextModel
+    widenBounds findBounds loadKeyframedAscModel drawPartName drawBoxSide drawPartBox joinMatrices avoidUpright
+    viewKeyframedModel centerModel groundModel findWord findMaterial partMiddle loadAscModel editPart partEditor areNear
+    mergeVertices askMergeVertices haveSameSide haveSameNormal joinTriangles removeDoubleFaces removeDoubleCorners
+    joinPartTriangles joinModelTriangles writeTextModel changeMagnification removeKeyFrames bossEditor turnPartAround resetPart
+    turnPart pitchPart
 window: drawAllCaptions clearUnusedFlag setUnusedFlag fileExists setMode AppExit callV66 showLoadingWindow closeLoadingWindow
     callV72 callV73 callV74 callV76 isNetGame
 nav: saveNav sayDoneSound
@@ -72,70 +75,46 @@ course: clearCourses writeCourse sameCourse drawCurve noCurve
 movie: initAVI killAVI moveMovie filmMenu
 joystick: readPortButtons
 texmap: clearDepthRectangle lineLitMaskedFine linePerspective32 lineFog32 lineSky32 lineDepth lineDepthShaded jumpToLine
+net: openNet closeNet readMacro sendPlayerNumbers receivePlayerNumber measureWayToPlayer trackPlayer endOfSendAnswer emptyNet
+    placeBase updateBases explodeAt countSuicide drawTextInMiddle waitForPlayers selectPlanet playDogfight checkTeams
+    playTeamDogfight emptyDogfight joinNetGame drawChosenShip
+netdlg: turnShipUp turnShipDown turnShipLeft turnShipRight bankShipLeft bankShipRight zoomShipOut zoomShipIn resetShip
+    setTurnsUp setTurnsDown setTurnsLeft setTurnsRight setBanksLeft setBanksRight setZoomsOut setZoomsIn switchTurning
+netplay: findNumber
+dplay: isInNetGame
+dplayobj: forgetDirectPlay
 
-# The network: DirectPlay, its dialogs and the game with others: 287
-net: openNet netStart closeNet netEnd nextPacket nextLobbyPacket writePacket sendPacket sendToAll readMacro packetLength
-    receiveMessage receivePosition sendPosition receiveShots receiveMissile receiveMine sendMine receiveMineGone sendMineGone
-    receiveMissileGone sendMissileGone receiveCloak sendCloak receiveQuake sendQuake movePlayers sendKilledBy receiveHit
-    receivePowerUpTaken sendPlayerNumbers receivePlayerNumber measureWayToPlayer trackPlayer receiveExplosion receiveKill
-    receiveEnemyHealth sendAnswer endOfSendAnswer emptyNet sendInfoInTime sendPlayerInfo receivePlayerInfo placeBase updateBases
-    receiveRidicule sendRidicule typeMessage playFlyBy checkPlayerFlyBys loseContact processPacket swapInts drawPlayerRankings
-    drawTeamRanking drawBaseRanking drawRankings addPlayers sendShots sendMissile explodeAt hitPlayer checkPlayerHit damagePlayers
-    sendPowerUpTaken placeNetPlayer sendExplosion sendEnemyHealth measureFrameTime drawTextInMiddle waitForPlayers playNetGame
-    selectPlanet playDogfight checkTeams playTeamDogfight emptyDogfight joinNetGame drawChosenShip drawNetRadar countSuicide
-    playerPlace hitPlayers
-app: CTRIApp::clearPlayers CTRIApp::leftNetGame CTRIApp::removePlayer CTRIApp::v88 CTRIApp::sessionLost CTRIApp::OnHostGame
-    CTRIApp::OnUpdateHostGame CTRIApp::OnJoinGame CTRIApp::OnUpdateJoinGame CTRIApp::hostGame CTRIApp::joinGame CTRIApp::askHosted
-    CTRIApp::askPlayer CTRIApp::askJoined CTRIApp::askTerms CTRIApp::acceptPlayer CTRIApp::addPlayer CTRIApp::playNet
-netdlg: mission listPlayers turnShipUp turnShipDown turnShipLeft turnShipRight bankShipLeft bankShipRight zoomShipOut zoomShipIn
-    resetShip setTurnsUp setTurnsDown setTurnsLeft setTurnsRight setBanksLeft setBanksRight setZoomsOut setZoomsIn switchTurning
-    CShipButton::DrawItem CMissionDialog::DoDataExchange CMissionDialog::OnCancel CMissionDialog::OnOK
-    CMissionDialog::OnInitDialog CWaitingDialog::DoDataExchange CWaitingDialog::OnInitDialog CWaitingDialog::OnCancel
-    CWaitingDialog::OnTimer CPilotDialog::DoDataExchange CPilotDialog::OnInitDialog CPilotDialog::OnOK CShipDialog::DoDataExchange
-    CShipDialog::OnTimer CShipDialog::OnInitDialog CShipDialog::OnTake CShipDialog::OnShip1 CShipDialog::OnShip2
-    CShipDialog::OnShip3 CShipDialog::OnShip4 CShipDialog::OnShip5 CShipDialog::OnShip6 CShipDialog::OnShip7 CShipDialog::OnShip8
-    CShipDialog::OnCancel CResultsDialog::DoDataExchange CResultsDialog::OnInitDialog CTitleDialog::OnDemo CTitleDialog::OnRestore
-    CTitleDialog::OnMultiplayer CTitleDialog::OnCancel CTitleDialog::OnMenu CTitleDialog::OnOK CDifficultyDialog::OnTake
-    CDifficultyDialog::OnCancel CNetGameDialog::DoDataExchange CNetGameDialog::OnJoin CNetGameDialog::OnHost
-    CNetGameDialog::OnInitDialog CNetGameDialog::OnBack CNetGameDialog::OnStart CNetGameDialog::OnCancel CNetGameDialog::OnTimer
-    CNetGameDialog::OnOpen CGatherDialog::DoDataExchange CGatherDialog::OnInitDialog CGatherDialog::OnTimer CGatherDialog::OnBack
-    CGatherDialog::OnCancel CGatherDialog::OnStart CGatherDialog::OnCommand CServiceDialog::DoDataExchange CServiceDialog::OnOpen
-    CServiceDialog::OnCancel CServiceDialog::OnTake CServiceDialog::OnInitDialog CServiceDialog::OnChoose
-    CLogoDialog::DoDataExchange CLogoDialog::OnOK CCreditsDialog::DoDataExchange CCreditsDialog::OnInitDialog ??_9@$BMM@AE
-sky: drawAllStars
-hellapp: CHellbenderApp::playNetGame CHellbenderApp::hostGame CHellbenderApp::OnUpdateNetGame CHellbenderApp::addPlayer
-    CHellbenderApp::clearPlayers CHellbenderApp::askTerms CHellbenderApp::playNet CHellbenderApp::askHosted
-    CHellbenderApp::askJoined CHellbenderApp::OnNetGame CHellbenderApp::acceptPlayer
-briefing: emptyMatchPalette
-nav: setNetGoals
-main: placeAtRandomGoal
-navtarg: drawRadarName drawBigBlip
-weapon: netFireStraight netFireSpreads markPlayer
-crc: checksum
-netplay: startNet stopNet startService leaveNet findPlayer findNumber readNetPacket writeTVPacket reportDirectPlayError
-    createOwnPlayer addNetPlayer addService addSession startNamedService tcpService joinLobby
-dplay: CJoinDialog::DoDataExchange CJoinDialog::OnOpen CJoinDialog::OnOK CJoinDialog::OnChoose CJoinDialog::OnInitDialog
-    CHostDialog::DoDataExchange CHostDialog::OnInitDialog CHostDialog::OnOK CHostDialog::OnChoose CHostDialog::OnOpen
-    CSessionDialog::DoDataExchange CSessionDialog::OnInitDialog CSessionDialog::OnChoose CSessionDialog::OnOK
-    CSessionDialog::OnOpen CSessionDialog::OnTimer isInNetGame
-dplaydll: DirectPlayCreate hexDigit textToGuid guidToText DirectPlayEnumerate
-dllmain: startDirectPlayLibrary stopDirectPlayLibrary
-dplayobj: CDirectPlay::Initialize forgetDirectPlay CDirectPlay::releaseAll createDirectPlay CDirectPlay::QueryInterface
-    CDirectPlay::AddRef CDirectPlay::Release CDirectPlay::GetCaps CDirectPlay::Open CDirectPlay::CreatePlayer
-    CDirectPlay::DestroyPlayer CDirectPlay::Close CDirectPlay::GetPlayerName CDirectPlay::EnumGroupPlayers
-    CDirectPlay::loadPlayers CDirectPlay::loadSessions CDirectPlay::EnumGroups CDirectPlay::EnumPlayers CDirectPlay::EnumSessions
-    CDirectPlay::Send CDirectPlay::Receive CDirectPlay::AddPlayerToGroup CDirectPlay::CreateGroup
-    CDirectPlay::DeletePlayerFromGroup CDirectPlay::DestroyGroup CDirectPlay::GetMessageCount CDirectPlay::GetPlayerCaps
-    CDirectPlay::SaveSession CDirectPlay::EnableNewPlayers CDirectPlay::SetPlayerName SmackBufferBlit SmackBufferFocused
-    SmackClose SmackBufferClose SmackNextFrame SmackDoFrame SmackColorRemap SmackBufferNewPalette SmackBufferSetPalette
-    SmackToBuffer SmackWait SmackBufferOpen SmackOpen
+# The network, which netrun.py plays with two players: what is left. The net levels have no enemies whose health could be
+# sent, netGame is never 3 (drawBaseRanking), acceptPlayer always says no, so nobody is added by addPlayer, hostGame of
+# CHellbenderApp does not ask askHosted, nobody pressed Cancel while waiting in the old dialogs, and the game asks nothing of
+# these calls of its DirectPlay: 29
+net: drawBaseRanking sendEnemyHealth
+netdlg: CWaitingDialog::OnCancel
+hellapp: CHellbenderApp::addPlayer CHellbenderApp::askHosted
+dplay: CHostDialog::DoDataExchange CHostDialog::OnInitDialog CHostDialog::OnOK CHostDialog::OnChoose CHostDialog::OnOpen
+dplaydll: guidToText
+dplayobj: CDirectPlay::Initialize CDirectPlay::releaseAll CDirectPlay::QueryInterface CDirectPlay::AddRef CDirectPlay::GetCaps
+    CDirectPlay::GetPlayerName CDirectPlay::EnumGroupPlayers CDirectPlay::loadPlayers CDirectPlay::loadSessions
+    CDirectPlay::EnumGroups CDirectPlay::AddPlayerToGroup CDirectPlay::CreateGroup CDirectPlay::DeletePlayerFromGroup
+    CDirectPlay::DestroyGroup CDirectPlay::GetMessageCount CDirectPlay::GetPlayerCaps CDirectPlay::SaveSession
+    CDirectPlay::SetPlayerName
 
-# The compiler has put them in place where they are called, and the copy that stands by itself is called by nobody. What they do
-# has run or not, without a trace in this list: 216
+# Buttons of the other dialogs, and the choice of a mission, which stands with the network's dialogs in the program: 15
+netdlg: mission CMissionDialog::DoDataExchange CMissionDialog::OnCancel CMissionDialog::OnOK CMissionDialog::OnInitDialog
+    CTitleDialog::OnDemo CTitleDialog::OnRestore CTitleDialog::OnCancel CTitleDialog::OnOK CDifficultyDialog::OnTake
+    CDifficultyDialog::OnCancel CLogoDialog::DoDataExchange CLogoDialog::OnOK CCreditsDialog::DoDataExchange
+    CCreditsDialog::OnInitDialog
+
+# The jumps into SMACKW32.DLL, for the films. Why the runs with --films have not noted them was not looked into: 13
+dplayobj: SmackBufferBlit SmackBufferFocused SmackClose SmackBufferClose SmackNextFrame SmackDoFrame SmackColorRemap
+    SmackBufferNewPalette SmackBufferSetPalette SmackToBuffer SmackWait SmackBufferOpen SmackOpen
+
+# The compiler has put them in place where they are called, and the copy that stands by itself is called by nobody. What they
+# do has run or not, without a trace in this list: 237
 sparks: countSparks
 enemy: freeEnemyModels loadEnemyModel loadEnemyModels countTarget logicAttackRetreat logicSpinForDrill checkEnemyNear logicRuin
-    logicArcticBoss logicTree logicCeilingStatic logicBobAttack stayBelowSky stayAboveSky bobAboveSky logicAnubis logicTunnelGuard
-    logicCaveGuard dropToLegs leavePowerUp touchesParts isGroundKill
+    logicArcticBoss logicTree logicCeilingStatic logicBobAttack stayBelowSky stayAboveSky bobAboveSky logicAnubis
+    logicTunnelGuard logicCaveGuard dropToLegs leavePowerUp touchesParts isGroundKill
 control: goToPlanet
 quake: startGoalBoxes startGoalGround groundStep boxHasMoved updateSwitch
 ground: isInShadow swapTwo setFaceDetail clipAtSky shadeBoxCorner groundObjectsAbove groundObjectsBelow cavernObjectsBelow
@@ -148,14 +127,15 @@ textanim: findAnimatedTextures
 powerup: checkSuperWeapon
 collide: lineHitsEnemies
 ini: readIniInt
-net: forgetPlayers clearPlayers
+net: forgetPlayers clearPlayers nextPacket sendPacket receiveMessage receiveMine receiveMineGone receiveMissileGone receiveCloak
+    receiveQuake sendKilledBy receivePowerUpTaken receiveExplosion receiveKill receiveEnemyHealth sendAnswer sendInfoInTime
+    receivePlayerInfo receiveRidicule playFlyBy loseContact swapInts drawTeamRanking drawRankings hitPlayer
 shadow: findEdge computeZbuffer divideByDepth turnLights
 triview: resetWindow readProductId
 app: CKeyQueue::allocate CKeyQueue::release CKeyQueue::add CKeyQueue::clearKeys CTRIApp::waitSeconds CTRIApp::makeSquares
     CTRIApp::findDisplayWindow CTRIApp::drawCaptions CTRIApp::readListBoxItem CTRIApp::nameCheats CTRIApp::dumpViewSize
-ui: readNumbers CPicturePalette::countEntries CPicturePalette::makeIdentity CPicturePalette::isNotCore
-    CPicturePalette::countColors CPicture::fill CPicture::drawMasked CPicture::drawShape CPicture::draw CPicture::show
-    CPicture::unusedColor
+ui: CPicturePalette::countEntries CPicturePalette::makeIdentity CPicturePalette::isNotCore CPicturePalette::countColors
+    CPicture::fill CPicture::drawMasked CPicture::drawShape CPicture::show CPicture::unusedColor
 doctempl: CTRIDocTemplate::setView CTRIDocTemplate::getDocument
 netdlg: checkJoystick CShipButton::setTurning CShipButton::isTurning
 level: startLoadingBar finishLoadingBar
@@ -171,8 +151,8 @@ textmodel: emptyTextModel findChildren viewPart angleBetween exchange damagePart
 window: handleMessages brightened setResolution deleteBitmap askQuit
 nav: playerIsAlive countBeacons placeNaviComp
 navtarg: setRadarPlace setBigRadarPlace setMapPlace drawMapGoals
-weapon: superWeaponHits burstMissile layMine findPlayerWeapon nextTarget nearestPlayer wrapTurn selectNextWeapon selectPrevWeapon
-    processSmoke processSpark gunCount toggleCloak
+weapon: superWeaponHits burstMissile layMine findPlayerWeapon nextTarget nearestPlayer wrapTurn selectNextWeapon
+    selectPrevWeapon processSmoke processSpark gunCount toggleCloak
 view: setCockpitView setOutsideView
 game: emptySoundWave showFloat drawMessage drawTimedMessage initViewMode loadLevelTextures loadMission restoreGame saveGame
     restoreSave processScreenFlash saveHighScoreList
@@ -190,62 +170,53 @@ title: waitSeconds
 mainfrm: CMainFrame::splitMenuText
 
 # Made by the compiler or by the MFC's headers: constructors and destructors that are put in place elsewhere, and what classes
-# have by themselves: 183
+# have by themselves: 149
 triview: CTRIView::CTRIView CTRIView::~CTRIView CDisplayWnd::CDisplayWnd CDisplayWnd::~CDisplayWnd CDisplayWnd::GetMessageMap
     CDisplayWnd::(delete) CObject::(delete) CObject::Serialize CObject::delete CObject::AssertValid CObject::Dump
     CGdiObject::(delete) CBitmap::(delete) CWnd::BeginModalState CWnd::EndModalState CButton::(delete)
 app: CKeyQueue::CKeyQueue CKeyQueue::~CKeyQueue CTRIThread::CTRIThread CTRIApp::GetMessageMap CAboutDialog::CAboutDialog
     CKeyQueue::(delete) CTRIThread::(delete) CTRIApp::(delete) CAboutDialog::(delete) CHostDialog::~CHostDialog
-    CJoinDialog::~CJoinDialog CSessionDialog::~CSessionDialog CCreditsDialog::~CCreditsDialog CTRICommandLine::(delete)
-    CStatic::(delete)
-ui: CUIDialog::CreateObject CUIDialog::CUIDialog CUIDialog::GetMessageMap CUIFormView::CreateObject CUIFormView::GetRuntimeClass
+    CCreditsDialog::~CCreditsDialog CTRICommandLine::(delete) CStatic::(delete)
+ui: CUIDialog::CreateObject CUIDialog::GetMessageMap CUIFormView::CreateObject CUIFormView::GetRuntimeClass
     CUIFormView::CUIFormView CUIFormView::~CUIFormView CUIFormView::GetMessageMap CUIPictureButton::CUIPictureButton
     CUIPictureButton::GetMessageMap CUIListBox::CUIListBox CUIListBox::~CUIListBox CUIListBox::GetMessageMap CUIEdit::CUIEdit
-    CUIEdit::~CUIEdit CUIEdit::GetMessageMap CUISwitch::CUISwitch CUISwitch::GetMessageMap CUIRadioButton::CUIRadioButton
-    CUIRadioButton::~CUIRadioButton CUIRadioButton::GetMessageMap CUIPicture::CUIPicture CUIPicture::~CUIPicture
-    CUIPicture::GetMessageMap CUIShapedPicture::CUIShapedPicture CUIShapedPicture::~CUIShapedPicture
+    CUIEdit::~CUIEdit CUIEdit::GetMessageMap CUISwitch::CUISwitch CUISwitch::GetMessageMap CUIPicture::CUIPicture
+    CUIPicture::~CUIPicture CUIPicture::GetMessageMap CUIShapedPicture::CUIShapedPicture CUIShapedPicture::~CUIShapedPicture
     CUIShapedPicture::GetMessageMap CUIFilm::CUIFilm CUIFilm::~CUIFilm CUIFilm::GetMessageMap CPicturePalette::(delete)
     CUIDialog::(delete) CUIFormView::(delete) CFormView::~CFormView CUIPictureButton::(delete) CUIText::(delete)
     CUIComboBox::(delete) CUIListBox::(delete) CUIShapedButton::(delete) CUIEdit::(delete) CUISwitch::(delete)
-    CUIRadioButton::(delete) CUICheckBox::(delete) CUIPicture::(delete) CUIShapedPicture::(delete) CPen::(delete) CBrush::(delete)
-    CUIFilm::(delete) CPalette::(delete) CListBox::(delete) CComboBox::(delete) CEdit::(delete)
-netdlg: CShipButton::CShipButton CMissionDialog::CMissionDialog CMissionDialog::GetMessageMap CWaitingDialog::CWaitingDialog
-    CWaitingDialog::GetMessageMap CPilotDialog::CPilotDialog CPilotDialog::GetMessageMap CShipDialog::CShipDialog
-    CShipDialog::GetMessageMap CResultsDialog::CResultsDialog CResultsDialog::GetMessageMap CDifficultyDialog::CDifficultyDialog
-    CNetGameDialog::CNetGameDialog CNetGameDialog::GetMessageMap CGatherDialog::CGatherDialog CGatherDialog::GetMessageMap
-    CServiceDialog::CServiceDialog CServiceDialog::GetMessageMap CLogoDialog::CLogoDialog CLogoDialog::GetMessageMap
-    CCreditsDialog::CCreditsDialog CCreditsDialog::GetMessageMap CMissionDialog::~CMissionDialog CShipButton::(delete)
-    CMissionDialog::(delete) CWaitingDialog::(delete) CPilotDialog::(delete) CShipButton::~CShipButton CShipDialog::(delete)
-    CResultsDialog::(delete) CTitleDialog::(delete) CDifficultyDialog::(delete) CNetGameDialog::(delete) CGatherDialog::(delete)
-    CServiceDialog::(delete) CLogoDialog::(delete) CCreditsDialog::(delete)
+    CUIRadioButton::(delete) CUICheckBox::(delete) CUIPicture::(delete) CUIShapedPicture::(delete) CPen::(delete)
+    CBrush::(delete) CUIFilm::(delete) CPalette::(delete) CListBox::(delete) CComboBox::(delete) CEdit::(delete)
+netdlg: CShipButton::CShipButton CMissionDialog::CMissionDialog CMissionDialog::GetMessageMap
+    CDifficultyDialog::CDifficultyDialog CLogoDialog::CLogoDialog CLogoDialog::GetMessageMap CCreditsDialog::CCreditsDialog
+    CCreditsDialog::GetMessageMap CMissionDialog::~CMissionDialog CShipButton::(delete) CMissionDialog::(delete)
+    CWaitingDialog::(delete) CPilotDialog::(delete) CShipDialog::(delete) CResultsDialog::(delete) CTitleDialog::(delete)
+    CDifficultyDialog::(delete) CNetGameDialog::(delete) CGatherDialog::(delete) CServiceDialog::(delete) CLogoDialog::(delete)
+    CCreditsDialog::(delete)
 doc: CTRIDoc::CTRIDoc CTRIDoc::~CTRIDoc CDocument::SetModifiedFlag
 hellapp: CHellbenderApp::CHellbenderApp CHellbenderApp::~CHellbenderApp CHellCommandLine::CHellCommandLine
-    CHellbenderApp::(delete) CServiceDialog::~CServiceDialog CNetGameDialog::~CNetGameDialog CGatherDialog::~CGatherDialog
-    CShipDialog::~CShipDialog CPilotDialog::~CPilotDialog CResultsDialog::~CResultsDialog CWaitingDialog::~CWaitingDialog
-    CHellCommandLine::(delete)
+    CHellbenderApp::(delete) CHellCommandLine::(delete)
 caption: CCaption::CCaption CCaption::(delete)
 statusbar: CTRIStatusBar::CreateObject CTRIStatusBar::GetRuntimeClass CTRIStatusBar::CTRIStatusBar CTRIStatusBar::~CTRIStatusBar
     CTRIStatusBar::GetMessageMap CTRIStatusBar::(delete)
 childwnd: CTRIWnd::GetRuntimeClass CTRIWnd::CTRIWnd CTRIWnd::~CTRIWnd
 options: CPageGame::CreateObject CPageGame::~CPageGame CPageGraphics::CreateObject CPageGraphics::~CPageGraphics
     CPageSound::CreateObject CPageControls::CreateObject CPageControls::~CPageControls CTRIProperties::GetRuntimeClass
-    CTRIProperties::CTRIProperties CTRIProperties::~CTRIProperties CJoystickDialog::CJoystickDialog CJoystickDialog::GetMessageMap
-    CKeyDialog::CKeyDialog CJoystickDialog::(delete) CSliderCtrl::(delete)
-dplay: CJoinDialog::CJoinDialog CJoinDialog::GetMessageMap CHostDialog::CHostDialog CHostDialog::GetMessageMap
-    CSessionDialog::CSessionDialog CSessionDialog::GetMessageMap CJoinDialog::(delete) CHostDialog::(delete)
-    CSessionDialog::(delete)
+    CTRIProperties::CTRIProperties CTRIProperties::~CTRIProperties CJoystickDialog::CJoystickDialog
+    CJoystickDialog::GetMessageMap CKeyDialog::CKeyDialog CJoystickDialog::(delete) CSliderCtrl::(delete)
+dplay: CHostDialog::CHostDialog CHostDialog::GetMessageMap CJoinDialog::(delete) CHostDialog::(delete) CSessionDialog::(delete)
 mainfrm: CMainFrame::GetRuntimeClass CMainFrame::~CMainFrame CMenu::(delete) CMenu::~CMenu
-dplayobj: CDirectPlay::new CDirectPlay::delete CDirectPlay::CDirectPlay CDirectPlay::~CDirectPlay
+dplayobj: CDirectPlay::new CDirectPlay::delete
 
 # Tunnels: no level has one. Nothing but forgetTunnels sets tunnelCount: 60
 tunnel: wallNormal computeTunnelSectionPoints randomTunnel readTunnel saveTunnel sectionMiddle moveShipToTunnelStart drawDoorway
     drawRim drawClosedDoor drawBeamTop drawBeamBot drawBeamRight drawBeamLeft drawHalfBeamTop drawHalfBeamBot drawHalfBeamRight
     drawHalfBeamLeft drawRotatingHalfBeam drawRotatingQuarterBeam drawSlideDoor slideDoorRight slideDoorLeft slideDoorTop
     slideDoorBottom drawFan drawJawsTopBot drawJawsLeftRight drawTwistedBeamTop drawTwistedBeamBot drawTwistedBeamLeft
-    drawTwistedBeamRight drawElectricField drawCrystalTop drawCrystalBot drawCrystalLeft drawCrystalRight drawIris drawObstruction
-    drawSectionWalls drawTunnelObjects drawTunnelSection outsideWalls drawFarEnd drawTunnel length2d hitObstacle tunnelCollision
-    keepShipInTunnel touchesTunnel drawMouthEnd drawMouthSection drawTunnelMouth findTunnelTexture swapNumbers writeTunnelList
-    drawMouthBarrier emptyMouth
+    drawTwistedBeamRight drawElectricField drawCrystalTop drawCrystalBot drawCrystalLeft drawCrystalRight drawIris
+    drawObstruction drawSectionWalls drawTunnelObjects drawTunnelSection outsideWalls drawFarEnd drawTunnel length2d hitObstacle
+    tunnelCollision keepShipInTunnel touchesTunnel drawMouthEnd drawMouthSection drawTunnelMouth findTunnelTexture swapNumbers
+    writeTunnelList drawMouthBarrier emptyMouth
 weapon: tunnelShotLight
 view: drawTunnelExit
 
@@ -256,11 +227,12 @@ direct3d: flipDirect3D startDirectDraw stopDirectDraw lockBackBuffer unlockBackB
     endColors3D drawFace3D clearBack fillBack nothing3D setScreenPalette copyToBackBuffer setScreenColors
 switch3d: setTexture3D drawPolygon3D clearFrame3D fillWindow3D flipFrame3D callNothing3D
 
-# What somebody does with the window, the mouse or the menu that hellrun does not: clicks, help, printing, changing the palette,
-# the web page, the lines of the menu for the codes that end the level, a file opened by its name, quitting by the menu: 88
-triview: CTRIView::openDisplay CTRIView::getDisplay CTRIView::OnPreparePrinting CTRIView::OnBeginPrinting CTRIView::OnEndPrinting
-    CTRIView::OnLButtonDown CTRIView::OnRButtonDown CTRIView::OnPaletteChanged CTRIView::OnQueryNewPalette
-    CDisplayWnd::OnEraseBkgnd CDisplayWnd::OnPaint CDisplayWnd::DrawItem decodeProductId
+# What somebody does with the window, the mouse or the menu that hellrun does not: clicks, help, printing, changing the
+# palette, the web page, the lines of the menu for the codes that end the level, a file opened by its name, quitting by the
+# menu: 88
+triview: CTRIView::openDisplay CTRIView::getDisplay CTRIView::OnPreparePrinting CTRIView::OnBeginPrinting
+    CTRIView::OnEndPrinting CTRIView::OnLButtonDown CTRIView::OnRButtonDown CTRIView::OnPaletteChanged
+    CTRIView::OnQueryNewPalette CDisplayWnd::OnEraseBkgnd CDisplayWnd::OnPaint CDisplayWnd::DrawItem decodeProductId
 app: CTRIApp::beforeClose CTRIApp::OnUpdateHighScores CTRIApp::OnHighScores CTRIApp::OnExit CTRIApp::isFullScreen
     CTRIApp::message2029 CTRIApp::OnCheat9 CTRIApp::OnCheat10 CTRIApp::OnCheat11 CTRIApp::OnCheat12 CTRIApp::OnCheat13
     CTRIApp::OnCheat14 CTRIApp::OnCheat15 CTRIApp::OnCheat16 CTRIApp::OnCheat2 CTRIApp::OnUpdateExit CTRIApp::viewClosed
@@ -282,15 +254,15 @@ mainfrm: CMainFrame::OnWindowNew CMainFrame::OnLButtonDown CMainFrame::OnRButton
 movie: closeMovie playMovie
 
 # Parts of the windows that no form of the game without the network uses, or not in this way: status bar, captions, lists,
-# pictures: 52
+# pictures: 50
 ui: findChar CPicture::drawMasked CUIFormView::v67 CUIFormView::DoDataExchange CUIFormView::OnInitialUpdate
     CUIFormView::OnEraseBkgnd CUIFormView::drawBackground CUIFormView::loadPicture CUIFormView::addFont CUIFormView::getFont
     CUIFormView::stopTimers CUIFormView::v73 CUIFormView::v74 CUIFormView::v75 CUIPictureButton::load CUIComboBox::MeasureItem
     CUIComboBox::CompareItem CUIComboBox::setReadOnly CUIListBox::set CUIListBox::DrawItem CUIListBox::MeasureItem
-    CUIListBox::CompareItem CUIListBox::OnEraseBkgnd CUIListBox::CtlColor CUIEdit::set CUIEdit::OnCtlColor CUIEdit::OnContextMenu
-    CUISwitch::OnClicked CUIRadioButton::OnClicked CUICheckBox::OnClicked CUIPicture::load CUIPicture::DrawItem
-    CUIShapedPicture::load CUIEdit::WindowProc CUIListBox::WindowProc CUIPicture::WindowProc CUIRadioButton::WindowProc
-    CUIPictureButton::WindowProc CUISwitch::WindowProc CUIShapedPicture::WindowProc CUIFilm::DrawItem CUIFilm::OnEraseBkgnd
+    CUIListBox::CompareItem CUIListBox::OnEraseBkgnd CUIListBox::CtlColor CUIEdit::set CUIEdit::OnCtlColor
+    CUIEdit::OnContextMenu CUISwitch::OnClicked CUICheckBox::OnClicked CUIPicture::load CUIPicture::DrawItem
+    CUIShapedPicture::load CUIEdit::WindowProc CUIListBox::WindowProc CUIPicture::WindowProc CUIPictureButton::WindowProc
+    CUISwitch::WindowProc CUIShapedPicture::WindowProc CUIFilm::DrawItem CUIFilm::OnEraseBkgnd
 caption: CCaption::set CCaption::getValue CCaption::setValue CCaption::draw
 statusbar: CTRIStatusBar::OnUpdateCmdUI CTRIStatusBar::CalcFixedLayout CTRIStatusBar::drawPictures CTRIStatusBar::DoPaint
     CTRIStatusBar::pressed CTRIStatusBar::OnLButtonDown
@@ -298,13 +270,15 @@ statusbar: CTRIStatusBar::OnUpdateCmdUI CTRIStatusBar::CalcFixedLayout CTRIStatu
 # A kind of face that no model or tunnel wall of the game has, or that only Direct3D and the unused drawing functions use: 24
 render3d: badType lightUp litFace drawTextureShadedFace doModel oldCommand maskUV persp drawDepthPerspectiveFaceUV
     drawDepthPerspectiveFace displayZbufferFace oldFace oldPairs drawLitFaceUV2
-texmap: lineLitMasked lineMaskedPerspective lineFog16 lineFogMasked lineFogFlat lineDepthPerspective lineShadow lineTextureShaded
-    linePerspectiveShaded16 lineDepthOnly
+texmap: lineLitMasked lineMaskedPerspective lineFog16 lineFogMasked lineFogFlat lineDepthPerspective lineShadow
+    lineTextureShaded linePerspectiveShaded16 lineDepthOnly
 
-# The general versions of what CHellbenderApp has its own of, or parts of the command line: 19
+# The general versions of what CHellbenderApp has its own of, or parts of the command line: 27
 app: CTRIApp::readCommandLine CTRIApp::beforeExit CTRIApp::addCaption CTRIApp::v66 CTRIApp::OnAppAbout CTRIApp::askQuit
     CTRIApp::playVideo CTRIApp::playFirstDemo CTRIApp::v76 CTRIApp::v77 CTRIApp::v73 CTRIApp::v72 CTRIApp::v74 CTRIApp::v75
-    CTRIApp::v78 CTRIApp::useCommandLine CTRIApp::start CTRICommandLine::ParseParam CTRIApp::closeHelp
+    CTRIApp::v78 CTRIApp::useCommandLine CTRIApp::start CTRICommandLine::ParseParam CTRIApp::closeHelp CTRIApp::v88
+    CTRIApp::hostGame CTRIApp::askHosted CTRIApp::askJoined CTRIApp::askTerms CTRIApp::acceptPlayer CTRIApp::addPlayer
+    CTRIApp::playNet
 
 # There is no joystick: 15
 joyapi: readJoystick
@@ -313,8 +287,8 @@ options: setDefaultButtons changeButtonDialog CJoystickDialog::DoDataExchange CP
     CJoystickDialog::OnOK CJoystickDialog::OnCancel writeButtonLines CJoystickDialog::OnInitDialog CJoystickDialog::OnTimer
 joystick: readJoystickPort
 
-# What no enemy (or quake) of the levels does, or needs a model, course or tunnel of its own, so that way l leaves it out: 12
-enemy: tunnelAttack logicCNome logicFactoryNome logicFactory splitEnemy throwEnemyPart
+# What no enemy (or quake) of the levels does, or needs a model, course or tunnel of its own, so that way l leaves it out: 11
+enemy: tunnelAttack logicCNome logicFactoryNome logicFactory splitEnemy
 quake: startGroundQuake
 logic: logicFollowPathAttitude logicPathDogfight logicFollowPath followCourseAttitude
 already: logicPathFollow
@@ -326,11 +300,10 @@ keyframe: setFaceNormal
 sky: skyFog setSkyFog drawSkySquares
 weapon: drawBillowExplosion drawSpark
 
-# Keys: hellrun writes them into the memory, not as messages, and not every one of them: 9
+# Keys: hellrun writes them into the memory, not as messages, and not every one of them: 7
 input: getString
-app: CTRIApp::isTypedKey
 demo: recordDemoKey
-timer: getKeyScan bufferKey bufferScan
+timer: getKeyScan bufferKey
 window: typedKey
 nav: stepToLastGoal
 title: screenShot
@@ -353,9 +326,8 @@ video: copyTall showFilmTall
 # No CD drive with music: 4
 cd: playCdTrack isCdTrack startCdTrack restartCdTrack
 
-# No mine was laid, no part of a model shot off altogether: 2
+# No mine was laid, no part of a model shot off altogether: 1
 textmodel: destroyPart
-weapon: addMine
 
 # Only when the whole game has been won with a new high score: 1
 window: getWordsOfWisdom
