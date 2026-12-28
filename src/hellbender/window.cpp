@@ -138,7 +138,7 @@ int brightened(unsigned char value, int bright)
 void createWindowsPalette(void)
 {
     HDC dc;
-    int last, i, blue, green, red, n;
+    int i;
 
     dc = GetDC(0);
     GetSystemPaletteEntries(dc, 0, 10, logicalPalette.entries);
@@ -170,20 +170,21 @@ void createWindowsPalette(void)
                 frameInfo.colors[i].rgbReserved = 0;
             }
         } else {
-            last = -1;
+            int last = -1, n, color;
+
             for (i = 0; i < 256; i++) {
                 n = paletteMap[i];
                 if (n != last) {
                     last = n;
-                    red = brightened(currentPalette[i][0], brightRed);
-                    logicalPalette.entries[n].peRed = red;
-                    frameInfo.colors[n].rgbRed = red;
-                    green = brightened(currentPalette[i][1], brightGreen);
-                    logicalPalette.entries[n].peGreen = green;
-                    frameInfo.colors[n].rgbGreen = green;
-                    blue = brightened(currentPalette[i][2], brightBlue);
-                    logicalPalette.entries[n].peBlue = blue;
-                    frameInfo.colors[n].rgbBlue = blue;
+                    color = brightened(currentPalette[i][0], brightRed);
+                    logicalPalette.entries[n].peRed = color;
+                    frameInfo.colors[n].rgbRed = color;
+                    color = brightened(currentPalette[i][1], brightGreen);
+                    logicalPalette.entries[n].peGreen = color;
+                    frameInfo.colors[n].rgbGreen = color;
+                    color = brightened(currentPalette[i][2], brightBlue);
+                    logicalPalette.entries[n].peBlue = color;
+                    frameInfo.colors[n].rgbBlue = color;
                     frameInfo.colors[n].rgbReserved = 0;
                 }
             }
