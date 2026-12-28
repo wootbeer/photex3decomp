@@ -43,7 +43,7 @@ BOMB bombs[64];
 int *shotModels[32];
 GUNS weapons[32];
 MINE mines[100];
-int *partModels[4];
+int *partModels[6];                     /* 4 of them; newFlyingPart can also choose the empty fifth */
 BLAST explosions[16];
 int currentWeapon;
 
@@ -429,7 +429,6 @@ void playExplosionSound(VEC *at)
 BLAST *newExplosion(VEC *point, int size, int kind, int flags)
 {
     int i;
-    int n;
     int quiet;
     int slot;
     VEC at;
@@ -450,6 +449,7 @@ BLAST *newExplosion(VEC *point, int size, int kind, int flags)
     explosions[slot].at.x = point->x;
     explosions[slot].at.z = point->z;
     if (kind == 0 || kind == 3) {
+        int n;
         explosions[slot].at.y = heightBelow(point->z, point->x, point->y);
         explosions[slot].size = size * 2;
         n = rand() * 8 / RAND_MAX + 2;
@@ -459,6 +459,7 @@ BLAST *newExplosion(VEC *point, int size, int kind, int flags)
             for (i = 0; i < n; i++)
                 newFlyingPart(point, 0);
     } else {
+        int n;
         explosions[slot].at.y = point->y;
         explosions[slot].size = size;
         n = rand() * 8 / RAND_MAX + 2;
