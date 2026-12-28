@@ -1,12 +1,13 @@
 # Made by startnumbers.py: fillers, not evidence. File, how many declarations that nothing uses go before it: the number at
 # which most of its functions are the same. The original had other headers, so other symbols came before; which
 # ones isn't known. Any of the numbers at the end of the line does as well. The number after a + is one of variables in
-# a function that nothing calls, before the file's first: a filler too, for variables that ours has not.
-app.cpp        39  163 of 175, 159 at 0; the same at 39 72 107 137 171
+# a function that nothing calls, before the file's first: a filler too, for variables that ours has not. The one after a
+# second + is one of declarations between the headers and the file's own symbols: a filler as well.
+app.cpp        45  163 of 175, 155 at 0; the same at 45 78 113 143 177
 briefing        6   18 of  22,  16 at 0; the same at 6-9 40-41 131 163-165 195-199 229-233
-caption.cpp      0   11 of  11,  11 at 0; the same at 0-23 25-55 57-87 89-119 121-151 153-183 185-215 217-247 249-255
+caption.cpp      0   11 of  11,  11 at 0; the same at 0-29 31-61 63-93 95-125 127-157 159-189 191-221 223-253 255
 cd             16   11 of  11,   9 at 0; the same at 16 33 43-44 59-61 75-77 119 136 153 170
-childwnd.cpp      0   20 of  21,  20 at 0; the same at 0-30 32-62 64-94 96-126 128-158 160-190 192-222 224-254
+childwnd.cpp      0   20 of  21,  20 at 0; the same at 0-4 6-36 38-68 70-100 102-132 134-164 166-196 198-228 230-255
 clip           40   10 of  11,   7 at 0; the same at 40-42 72-76 104 106-110 136 138 140-142 170 174
 cockmdl         6   16 of  21,  14 at 0; the same at 6-7 163-164 195-198 229-231
 cockpit        15   19 of  22,  17 at 0; the same at 15 101 239
@@ -14,11 +15,11 @@ collide 83+26+123   22 of  30,  20 at 0; 21 at 13 103 235
 control        39    3 of   7,   1 at 0; the same at 39 73 103 135-137 169
 course        121   10 of  10,   8 at 0; the same at 121
 crc             0    2 of   2,   2 at 0; the same at 0-8 10 28-42 60 62-74 92-94 96-106 124-128 130-138 156-162 164-170 188-196 198-202 220-231 233-234 252-255
-direct3d.cpp    178   33 of  41,  29 at 0; the same at 178
+direct3d.cpp    184   33 of  41,  28 at 0; the same at 184
 dllmain         0    2 of   2,   2 at 0; the same at all
 doc.cpp         0   30 of  32,  30 at 0; the same at all
-doctempl.cpp      0   10 of  10,  10 at 0; the same at 0-7 9-24 26-41 43-58 60-75 77-92 94-109 111-126 128-144 146-161 163-178 180-196 198-213 215-230 232-247 249-255
-dplay.cpp      25   35 of  35,  32 at 0; the same at 25 59 247
+doctempl.cpp      0   10 of  10,  10 at 0; the same at 0-13 15-30 32-47 49-64 66-81 83-98 100-115 117-132 134-150 152-167 169-184 186-202 204-219 221-236 238-253 255
+dplay.cpp      31   35 of  35,  32 at 0; the same at 31 65 253
 dplaydll.cpp     31    5 of   5,   1 at 0; the same at 31-32 65-66 82-83 99-100 116-117 151 168 202-203 237 254-255
 dplayobj.cpp     97   32 of  34,  30 at 0; the same at 97
 enemy        84+5   60 of  94,  51 at 0; 57 at 91 158
@@ -26,28 +27,28 @@ font        68+21   26 of  49,  22 at 0; 25 without a second number
 game       104+16   29 of  37,  25 at 0; 28 at 69 104
 ground         14   45 of  79,  39 at 0; the same at 14
 headlight       0    1 of   2,   1 at 0; the same at all
-hellapp.cpp     21   73 of  75,  72 at 0; the same at 21-22 53-54 85-86 117-118 149-150 181-182 213-214 245-246
+hellapp.cpp     27   73 of  75,  72 at 0; the same at 27-28 59-60 91-92 123-124 155-156 187-188 219-220 251-252
 ini             0    4 of   4,   4 at 0; the same at 0-1 8-9 12-15 20-21 24-25 28-33 40-41 44-47 52-53 56-57 60-65 72-73 76-79 84-85 88-89 92-97 104-105 108-111 116-117 120-121 124-129 136-137 140-143 148-149 152-153 156-161 168-169 172-175 180-181 184-185 188-193 200-201 204-207 212-213 216-217 220-225 232-233 236-239 244-245 248-249 252-255
 input           1    4 of   4,   3 at 0; the same at 1-2 18 35-36 53 69-70 86-87 103-104 120-121 137-138 154-155 172 190 207 224 241
 joyapi          0    3 of   4,   3 at 0; the same at all
 joyconf        11    4 of   5,   3 at 0; the same at 11-18 43 45-50 75-77 79-82 107-111 113-114 139-146 171-178 203-210 235-242
-keyframe       10    2 of   4,   0 at 0; the same at 10 27 44 96 113 130 147 164 182 199 216 233 250
+keyframe       10    3 of   4,   0 at 0; the same at 10
 level           2    7 of   8,   6 at 0; the same at 2-10 19-28 36-42 53-62 70-74 78-79 87-96 104-106 110-113 121-130 142-147 156-164 174-181 190-198 208-216 225-233 242-250
 light      41+6+1   27 of  31,  18 at 0; 24 at 82
 logic      2+0+176   19 of  33,  15 at 0; 18 at 7 96 178 196 199 213 230-231
 main            0    6 of   6,   6 at 0; the same at all
-mainfrm.cpp     66   55 of  58,  52 at 0; the same at 66
+mainfrm.cpp     72   55 of  58,  53 at 0; the same at 72
 matrix        147   17 of  22,  14 at 0; the same at 147
 mod        146+21   11 of  17,  10 at 0; 10 at 0-2 4-11 15-17 29-30 32-37 39-43 47 49 61-64 66-71 73-75 79-81 93-99 101-105 107 111-113 125-133 135-139 143-145 158-167 169-171 175-177 189-190 192-201 203 207 209 221-224 226-235 239-241 250 254-255
 model           8    7 of   9,   5 at 0; the same at 8-10 16 23-30 40-42 48-50 54 57-62 74 80-82 88 91-94 105 112-114 118-119 122 125-126 136 144-146 150-154 168-170 176-178 182-188 200-202 208 214-222 232-234 242 246-254
 movie           4    8 of   8,   7 at 0; the same at 4-16 36-48 68-80 100-112 132-144 164-176 196-208 228-240
-nav         12+26   13 of  20,  10 at 0; 12 at 12 235
+nav        235+20   14 of  20,  10 at 0; 12 at 12 29 63 97 132 166 201 218 235 252
 navtarg        24   24 of  31,  20 at 0; the same at 24
 net        124+9+116   65 of  87,  56 at 0; 60 at 27 58 90 92 124
-netdlg.cpp     71  137 of 146, 135 at 0; the same at 71 103-105 137 169
-netplay.cpp      9   12 of  16,  11 at 0; the same at 9 11 15-17 23-25 41 43 47-49 51-52 57 75 79-81 83-86 111-113 115-120 137 143-145 147-153 162 169 171 179-185 195-196 201 203 212-217 233 235 239-241 246-249
+netdlg.cpp     77  137 of 146, 133 at 0; the same at 77
+netplay.cpp     15   12 of  16,  11 at 0; the same at 15 17 21-23 29-31 47 49 53-55 57-58 63 81 85-87 89-92 117-119 121-126 143 149-151 153-159 168 175 177 185-191 201-202 207 209 218-223 239 241 245-247 252-255
 object     183+18   14 of  19,  11 at 0; 13 at 31
-options.cpp     20  115 of 130, 113 at 0; the same at 20 52 83-85 117 212 244
+options.cpp     26  114 of 130, 108 at 0; the same at 26 89 184 217-218 249-250
 pcx        124+23    2 of   2,   1 at 0; 1 at 0-5 7 9-13 15-29 32-45 49-61 66-73 75-77 83-98 101-105 107-110 112-115 118-132 135-137 139-142 144-149 153-166 171-176 178-184 187-193 199 204-211 215-218 221-228 231 233-235 238-245 247-253 255
 pod           167    6 of   7,   3 at 0; the same at 167-169 201-203 236
 podlist         0    2 of   2,   2 at 0; the same at 0-4 7-20 22 24-36 38-39 41-52 54-56 58-68 70-73 75-84 86-90 92-100 102-107 109-116 118-124 126-132 134-141 143-148 150-158 160-164 166-175 177-180 182-184 186-193 195-197 199-210 212-213 215-227 229 231-244 247-255
@@ -60,11 +61,11 @@ shadowtex       0    3 of   3,   3 at 0; the same at all
 ship            1   26 of  28,  24 at 0; the same at 1
 sky        12         17 of  21,  11 at 0
 sound      144+3+184   21 of  25,  15 at 0; 18 at 8 40 179
-spans      130+21    5 of   8,   2 at 0; 4 at 26 61 215 249
+spans       181+4    6 of   8,   2 at 0; 5 at 27 216 250
 sparks         29   12 of  14,  10 at 0; the same at 29-31 61-63 93-95 125-127 157-159 189-191 221-223 253-255
 speech         10   11 of  12,   8 at 0; the same at 10 27-28 165 198-200 216 232 234 250-251
 state       135+8    8 of   9,   6 at 0; 7 at 16-18 206 239-240
-statusbar.cpp     26   26 of  27,  25 at 0; the same at 26-29 58-61 90-93 122-125 154-157 186-189 218-221 250-253
+statusbar.cpp      0   26 of  27,  26 at 0; the same at 0-3 32-35 64-67 96-99 128-131 160-163 192-195 224-227
 steering       60   61 of  78,  58 at 0; the same at 60 247
 switch3d        0   10 of  10,  10 at 0; the same at all
 textanim    52+17    6 of   6,   3 at 0; 5 at 2-3 35-36 226
@@ -72,11 +73,11 @@ textmodel  173+27   40 of  67,  29 at 0; 39 at 170-171 202
 texture         0   12 of  14,  12 at 0; the same at 0-1 33 224-225
 timer           0    9 of   9,   9 at 0; the same at 0-4 6-14 23-38 40-46 55 57-72 74-78 87-89 91-106 108-110 119-124 126-141 151-158 160-174 183-192 194-206 215-226 228-238 247-255
 title        8+13   25 of  27,  21 at 0; 24 at 165 199 231-233
-triview.cpp     93   39 of  40,  37 at 0; the same at 93 127 161 229
+triview.cpp     99   39 of  40,  36 at 0; the same at 99 133 167 235
 tunnel         55   52 of  61,  47 at 0; the same at 55
-ui.cpp         59  174 of 192, 171 at 0; the same at 59 123
+ui.cpp         65  174 of 192, 169 at 0; the same at 65 129
 vectors        13    9 of  14,   7 at 0; the same at 13 126 178 195 202 219 253
 view           90    8 of   9,   7 at 0; the same at 90 122-124 156-158 191-192 225
 weapon     120+0+33   58 of  84
 weather        12   13 of  14,   9 at 0; the same at 12-13 23-26 44-47 57-58 76-82 108-116 142-148 176-180 183-184 211-212 215-218 236 247-250
-window.cpp     15   50 of  56,  47 at 0; the same at 15 251
+window.cpp    201   50 of  56,  46 at 0; the same at 201 219 251
