@@ -23,7 +23,7 @@ Instead of timeGetTime both have a clock that counts one more at each call and s
 starts from it at each level. The keys and all else that the player does are written into the game's memory:
 
     f   flown by keys from a list of random numbers that is the same each time, with all weapons; every 90 pictures before
-        another enemy, every 350 into the next tunnel and, 90 later, to the place of the current task. The shield stays full
+        another enemy, every 350 into the next tunnel (no level has one) and, 90 later, to the current task. The shield stays full
     x   without the full shield, until the ship is lost
     b   at its end the level is won, with what comes after that
     m   f, and lines of the menu, with the options' dialog
@@ -44,13 +44,11 @@ that it writes its settings, and all files of the two folders are compared.
 --sound: with music and sounds (and a device; under Linux ALSA's null will do: pcm.!default { type null } in .asoundrc). The blocks
 are then not mixed when Windows has played one, but one at each picture, so that the mixed sound can be compared too. --set gives
 another setting of HELLBEND.INI, as preferredDisplay=2 for 640 by 480 or autoFullScreen=1, --put another value to a variable of both
-at every level's second picture, as mouseControl=1. --films plays the films, 1.5 seconds of
-each. --called adds the functions that were called to a list in a file.
+at every level's second picture, as useZFlag=0. --films plays the films, 1.5 seconds of each. --called adds the functions that were called to a list in a file.
 
 Differences that are none of the source (docs/HELLBENDER.md): where the folder is, windows' numbers and addresses of Windows;
-shownFaces and shipMatrix+4, which hold what was on the stack (for
-logicBoomAndZoom and logicCavernGuard, which fly by it, both get zeros there); filterFlag+1c and wayOffsetZ+5f8, where another variable
-without a name follows. The original's drawCavernMap reads before its map: those points of the picture are left out.
+shownFaces and shipMatrix+4, which hold what was on the stack (for logicBoomAndZoom and logicCavernGuard, which fly by it, both
+get zeros there); filterFlag+1c and wayOffsetZ+5f8, where another variable without a name follows. The original's drawCavernMap reads before its map: those points of the picture are left out.
 With --sound, waveHeaders, waveBuffers and soundBuffer are addresses of Windows. A saved game's head has six numbers in it that were
 on the stack: behind the ends of its three texts, up to +5c.
 Sometimes Wine 9 dies before the first picture, with the original too: then again.
