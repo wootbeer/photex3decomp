@@ -352,6 +352,8 @@ class Player:
             if way in (9, 16, 19, 21, 41, 42, 44, *range(46, 53), 62):
                 way = 0                             # those need a model or others of their own, a tunnel or a course
             p.set_value(at + 12, way)
+            if not 0 <= p.value(at + 220) <= 17:    # what it shoots must be something that drawLaser knows
+                p.set_value(at + 220, 0)
             for k in (100, 104, 108):               # the speeds: it divides by them
                 if not p.value(at + k):
                     p.set_value(at + k, 0x8000 if k == 108 else 0x50000)
@@ -426,18 +428,22 @@ class Comparison:
         return bytes(v)
 
     def look(self, n, u, v, where):
-        if n in self.found and self.found[n][1] > 200:
-            self.found[n][1] += 1
-            return
+        """Notes the first number that differs. An address on the heap that only lies elsewhere is noted by itself, so that
+        it doesn't hide what comes behind it"""
         for k in range(0, len(u), 4):
             if u[k:k + 4] != v[k:k + 4]:
                 p, q = int.from_bytes(u[k:k + 4], 'little'), int.from_bytes(v[k:k + 4], 'little')
-                if not self.same(p, q):
-                    if n in self.found:
-                        self.found[n][1] += 1
-                    else:
-                        self.found[n] = [where, 1, '+%x: %x, %x' % (k, p, q)]
-                        print('  ', n, where, self.found[n][2], flush=True)
+                if self.same(p, q):
+                    continue
+                moved = 0x2000000 <= min(p, q) and max(p, q) < 0x6000000 and abs(p - q) < 0x1000 and p & 3 == q & 3
+                name = n + ' (heap)' if moved else n
+                if name in self.found:
+                    self.found[name][1] += self.found[name][3] != where
+                    self.found[name][3] = where
+                else:
+                    self.found[name] = [where, 1, '+%x: %x, %x' % (k, p, q), where]
+                    print('  ', name, where, self.found[name][2], flush=True)
+                if not moved:
                     return
 
 
@@ -578,7 +584,7 @@ def main():
     if digits:
         print('last digits set right %d times, more than those %d times, of %d calls' % (Player.digits.count, Player.digits.other, Player.digits.calls))
     print('only called in one:', sorted(a.seen ^ b.seen))
-    for n, (where, count, what) in comparison.found.items():
+    for n, (where, count, what, _) in comparison.found.items():
         print('differs', n, 'from', where, 'in', count, what)
 
 

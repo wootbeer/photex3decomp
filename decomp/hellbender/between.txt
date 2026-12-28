@@ -170,3 +170,5 @@ textmodel:damagePart 44
 textmodel:setPartHealth 25
 light:placeGroundLights 157
 nav:saveNav 87
+sky 343+19+76
+sky:drawSpace 18
