@@ -2847,7 +2847,7 @@ hellbender 667100 polygonKind3D (likely): kind of polygon for Direct3D
 hellbender 667110 players (likely): used in the same places as tv 1139d4
 hellbender 667490 playerModels (likely): used in the same places as tv 113ddc
 hellbender 667940 typedMessage (likely): used in the same places as tv 1138f4
-hellbender 667978 macros (likely): used in the same places as tv 113e6c
+hellbender 6679a0 macros (sure): the ten sentences for F-keys, message1 to message10 of the file with the options; as tv 113e6c, 10 of 40 bytes to the next variable
 hellbender 667b40 netLevelNames (sure): the net levels to choose from: "Battledrome", "Power Pill", or the lines of a file; Fury3 has planetNames in its place
 hellbender 667de0 chosenShipTime (likely): used in the same places as tv 11437c
 hellbender 667df0 flyBys (likely): used in the same places as tv 113994

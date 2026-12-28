@@ -39,7 +39,7 @@ char macroLine[80];
 int *playerModels[9];
 char netLevelNames[8][80];
 int hitPauses[8], savedHits[8], ownKills, ownDeaths, netLevelNumber, bytesSent, bytesReceived;
-char netLevelPlaying[40], lastMessage[80], typedMessage[56], macros[11][40];
+char netLevelPlaying[40], lastMessage[80], typedMessage[56], macros[10][40];
 struct { int distance, isNear; } flyBys[8];
 struct { int id, number; } playerIds[8];
 REMOTE remotes[9];
@@ -818,7 +818,7 @@ void sendRidicule(int number)
         playSFXPan(s, 4, &at);
         return;
     }
-    p = macros[number];
+    p = macros[number - 1];
     if (strlen(p)) {
         message.kind = 3;
         sprintf(message.text, "%s: \"%s\"", callsign, p);

@@ -230,7 +230,7 @@ extern int muteFlag, redbookFlag, advancedSoundOptions, autoFullScreen, preferre
     keySelectNextWeapon, keyChangeViews, keyInstrument, keyMultiTalk, keyMultiTaunt1, keyMultiTaunt2, keyMultiTaunt3,
     keyMultiTaunt4, keyMultiTaunt5, keyMultiTaunt6, keyMultiTaunt7, keyEndGame, keyViewRight, keyViewLeft,
     keyViewForward, keyViewBack, keyCockpitLabel;
-extern char callsign[], webPageLocation[], helpFileName[], macros[11][40];
+extern char callsign[], webPageLocation[], helpFileName[], macros[10][40];
 extern unsigned char currentPalette[256][3], *frameBuffer, *texturePage;
 extern char keys[256], cdRomPath[], missionFile[], gamePodName[], startupPodName[];
 extern BODY ship;
