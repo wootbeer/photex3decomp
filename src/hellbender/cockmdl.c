@@ -1,6 +1,6 @@
+#include <ctype.h>
 #include "game.h"
 #include <string.h>
-#include <ctype.h>
 
 /* The cockpit: a picture with holes, the player's hand on the stick, the horizon and the display of the weapon or of
    messages. Places are for a screen of 640 by 480 */
@@ -119,7 +119,8 @@ void clearCockpitMessages(void)
     for (i = 0; i < 8; i++)
         displayLines[i][0] = 0;
     if (!netGame) {
-        memset(messageLines, 0, sizeof(messageLines));
+        for (i = 0; i < 20; i++)
+            messageLines[i] = 0;
         messageLineCount = 0;
     }
     displayTime = 0x140000;
