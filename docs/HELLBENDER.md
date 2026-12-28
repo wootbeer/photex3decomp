@@ -39,12 +39,12 @@ The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
 `src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,979 of the 2,378 functions
-have the same code (352,505 bytes), 1,977 with all addresses. The program has 2,363 of them, so 384 are not the same yet. The
+have the same code (353,269 bytes), 1,977 with all addresses. The program has 2,363 of them, so 384 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,753 (271,947 bytes), 1,750 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,754 (272,822 bytes), 1,751 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,087 (401,409 bytes), 2,086 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,088 (402,055 bytes), 2,087 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 287 functions that are not the same there either.
 
@@ -166,8 +166,27 @@ Other things that count (nav, spans, keyframe, textmodel, font, window, options)
   `textWidth` and `drawLetter` in place. With fillers by chance before the function, behind it and before those that it has in place, these are
   right as they are written: `breakText` (21 of 96), `damagePlayers` (5), `drawTextModel` (2 of 64), and of the C++ ones `CUIPicture::load` (7 of 96)
   and `readNumbers` with a `RECT` (1 of 96). `never.txt` and `nevercpp.txt` have them no more.
+- A value that the program stores or loads only *behind* a test that has nothing to do with it stands at the head of both branches in the source:
+  the compiler takes it out of them, but not over the test. Where it stands before the `if` in the source, it comes before the test. So
+  `CShipButton::DrawItem` sets the window's size in each branch, and is right at 5 of 8 triples instead of none.
+- `sumX = sumY = sumZ = n = 0` behind the six limits, and `x`, `y`, `z` and `v` of the loop's own: `measureTextModel`, at 1 of 64 triples; the best had
+  been 59 instructions off. `centerModel` and `groundModel` turn a corner in the same order, the second row, the third, the first: of the 36 orders
+  of both turns this is the nearest in each of the two by itself. They are not the same yet.
+- `haveSameSide` is right only with a variable for the corner or its number, and `joinPartTriangles`, which has it in place, only without one (each: 0 of 300
+  triples with the other wording). Some 60 wordings were tried; the one that does for both is not found.
 - `CUIDialog::OnTake` and `OnLeave` never existed: at their places the program has the compiler's own jumps to the virtual `OnOK` and `OnCancel`,
   and MFC's table of `CDialog` (4f1c28) uses the same two. The tables of the dialogs name `OnOK` and `OnCancel` now.
+
+**What the C++ files' numbers say about their common headers.** Each of the 15 files with `stdafx.h` was compiled with 0 to 255 declarations behind
+the header. Whatever is put into `stdafx.h`, `ui.h` or the class headers only moves that number (tried with `ui.cpp`): an `enum` with the dialog's number in 17 classes, as the
+wizard writes it, gives the very same code as 34 declarations, five prototypes with two parameters as 15, five more member functions as 5. (Only another header of
+Windows, `mmsystem.h`, does a little more.) So the 256 numbers stand for nearly all headers that could have been, and if only something common were lacking,
+one number would be good for all files. There is none: at the best one, 149, 93 of the functions that depend on the number are right; if the files'
+lists are turned against each other by chance, the best number has 96 in the middle (98% of the chance turns are as good). Not for the files with `stdafx.h`
+alone either, nor for only the first one, two, three or five such functions of each file, which have the least before them. The same measure would have
+found a common number in 96% of the cases if it held for only 30% of these functions, in 58% at 20%. So most of them are off by something in their own files:
+within a file the functions do not agree on a number either, but for `ui.cpp`, where numbers one above a multiple of 32 are the best (p = 0.02, one of 11
+files looked at, so weak). Nothing in the headers can be proven this way for now, and nothing was put into them.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.

@@ -374,12 +374,15 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
             StretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, 320, 200, SRCCOPY);
         }
     } else {
-        windowHeight = shownHeight;
-        windowWidth = shownWidth;
-        if (!viewStretched)
+        if (!viewStretched) {
+            windowWidth = shownWidth;
+            windowHeight = shownHeight;
             lpfnWinGBitBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0);
-        else
+        } else {
+            windowWidth = shownWidth;
+            windowHeight = shownHeight;
             lpfnWinGStretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, 320, 200);
+        }
     }
     dc->SelectPalette(before, FALSE);
     setScreenSize(width, height);

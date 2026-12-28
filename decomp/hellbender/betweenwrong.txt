@@ -28,8 +28,8 @@ app: decodeProductId CTRIApp::prepare CTRIApp::setUp* CTRIApp::addCaption CTRIAp
 ui: copyField readNumbers* readNumbers readNumbers CPicturePalette::mixWithSystem CPicturePalette::nearest CPicture::load*
     CPicture::draw* ??1CUIDialog@@UAE@XZ CUIDialog::stopTimers CUIPictureButton::load CUIShapedButton::load* CUIEdit::OnCtlColor
     CUISwitch::load* CUIPicture::load CUIShapedPicture::load*
-netdlg: checkJoystick CShipButton::DrawItem* CMissionDialog::OnInitDialog CResultsDialog::OnInitDialog
-    CTitleDialog::takeSettings CNetGameDialog::OnInitDialog CGatherDialog::OnTimer* CGatherDialog::OnStart
+netdlg: checkJoystick CMissionDialog::OnInitDialog CWaitingDialog::OnTimer CResultsDialog::OnInitDialog
+    CTitleDialog::takeSettings CNetGameDialog::OnInitDialog CGatherDialog::OnTimer* CServiceDialog::OnInitDialog
 level: loadLevelFiles*
 demo: recordDemo playDemoKeys playDemo processDemo
 doc: CTRIDoc::OnResumeGame
@@ -42,8 +42,8 @@ joyapi: findJoystickCalls*
 spans: drawSpanPicture*
 tunnel: readTunnel outsideWalls hitObstacle* drawMouthEnd findTunnelTexture+ swapNumbers+
 ship: steerShip*
-textmodel: loadKeyframedAscModel* centerModel* groundModel* loadAscModel* partEditor joinPartTriangles* joinModelTriangles*
-    readTextModel* removeKeyFrames bossEditor* measureTextModel* isInPart damagePart hitParts* loadTextModelTextures
+textmodel: loadKeyframedAscModel* drawTextModel centerModel* groundModel* loadAscModel* partEditor joinPartTriangles* joinModelTriangles*
+    readTextModel* removeKeyFrames bossEditor* measureTextModel isInPart hitParts*
 window: createWindowsPalette setDisplay deleteFrame showFilmFrame showFilmDirect* displayDibProc
 nav: loadNav* stepToNextGoal processNav* markGoal drawNaviComp*
 model: computeModelSize* loadTexturesOfModel

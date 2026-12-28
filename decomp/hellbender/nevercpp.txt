@@ -1,17 +1,19 @@
 # The functions of Hellbender's C++ files that no start number makes right. They were compiled with some 200 to 300 sets of
 # start number, names before our own headers and variables inside, chosen at random. A function that was right once is not here,
-# so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 22 of 1,086 functions.
+# so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 21 of 1,086 functions.
 # The declarations in up to 24 other orders were tried for 16 of them, load@CUISwitch among them, at 12 start numbers each: none was right.
 # 17 of them were also given to a program that makes rewordings by itself (sums, tests, order of statements; docs/HELLBENDER.md): none was right.
 # With fillers by chance also behind a function and before those that it has in place, load@CUIPicture (7 of 96) and readNumbers (RECT) (1 of 96)
-# are right as they are written, so they are not here any more. createWindowsPalette is right with one variable for the color.
+# are right as they are written, so they are not here any more. createWindowsPalette is right with one variable for the color,
+# DrawItem@CShipButton with the size of the window set in each of its two branches: a store behind a test that has nothing to do with it.
+# In WindowProc, OnActivateApp and reloadTexture3D a load stands behind such a test too, but 20, 13 and 16 more wordings did not give it.
 # There is no common cause for the small ones: the comparisons with the sides changed follow the symbols' numbers, whichever way the source has them.
 # Address, name, how many instructions differ at best, bytes of ours and of the program, what differs.
 
 # The program does something more or in another order
 43c280 askOptions@CTRIApp              5   704/711   the program loads preferredDisplay again behind makeFrame and never uses it: a later use was removed. A second "if" that compares it and sets a local gives the load, but in eax and not ecx (44 such wordings tried)
 43acd0 showFrame@CTRIApp               9   392/401   directDrawFlag and windowsVersion have each other's registers; the program loads the first before it compares fullScreen, and once more on the path without a film
-4029a0 chooseAdapter                   2   212/214   behind lstrlen(name) an "inc eax" that nothing uses, in both branches (28 wordings of a length that is worked out and not used tried)
+4029a0 chooseAdapter                   2   212/214   behind lstrlen(name) an "inc eax" that nothing uses, in both branches (70 wordings of a length that is worked out and not used tried, functions in place among them)
 49e140 OnActivateApp@CMainFrame        3   436/435   ours loads appActive before it stores filledScreen, the program after (9 wordings, other processor options and "volatile" tried)
 49b170 readNetPacket                  33   579/591   the program writes three zeros without a register and loads receivedData again behind the switch; its default case lies before the others. The tables of the switch are the same but for the places. Not the reason: a volatile receivedData, the order of the cases, optimize pragmas
 44a160 OnTimer@CGatherDialog          47   956/986   the program loads receivedData again for nearly each byte and each byte into dl; ours compares in memory. It clears ebx before the loop for nothing. Neither volatile nor an optimize pragma does it
@@ -26,7 +28,6 @@
 439eb0 setUp@CTRIApp                   7   1008/1008 the position for GetNextView lies 4 bytes lower; frameInfo's first store before captions'
 403d20 reloadTexture3D                 3   316/316   where the parameter is loaded; 8 wordings and other processor options tried
 49ecf0 WindowProc@CMainFrame           2   286/286   ours loads wParam before it tests levelRunning, the program after (9 wordings, other processor options and "volatile" tried)
-446e90 DrawItem@CShipButton            8   875/875   one store and one test in the other order
 4908f0 OnKeys@CPageControls           11   521/521   keyNames' pointer and i << 16 have each other's registers
 490200 take@CPageControls              4   396/396   two comparisons the other way round; 3 now with the value in a variable. changeSetting in 17 forms, 10 ways to call it: the sides of its comparison follow the numbers. take@CPageGame is right at 22 of 96 with that variable, 1 of 24 without
 43ed90 load@CPicture                  18   1332/1332 one comparison the other way round, two pointers of a loop in each other's registers; nearer (17) with the counter and the pointer declared in each of the two blocks, not taken over
