@@ -574,7 +574,7 @@ int unusedPlace1 = 0, unusedPlace2 = 0;
 
 /* The sides of a box for x, y and z, first the high one, and which way they look */
 static int sides[3][2] = {{2, 3}, {4, 5}, {1, 0}};
-static VEC sideNormals[6] = {
+static int sideNormals[6][3] = {
     {0, 0, -65535}, {0, 0, 65535}, {65535, 0, 0}, {-65535, 0, 0}, {0, 65535, 0}, {0, -65535, 0}
 };
 
@@ -645,28 +645,28 @@ int lineHitsBox(VEC *from, VEC *to, VEC *low, VEC *high, HIT *hit)
     if (n == 0)
         p.x = plane.x;
     else {
-        p.x = from->x + (int)(way.x * (part[n] / 65536.0));
+        p.x = from->x + (int)(part[n] * (way.x / 65536.0));
         if (p.x - low->x << 6 < 0 || p.x - high->x << 6 > 0)
             return 0;
     }
     if (n == 1)
         p.y = plane.y;
     else {
-        p.y = from->y + (int)(way.y * (part[n] / 65536.0));
+        p.y = from->y + (int)(part[n] * (way.y / 65536.0));
         if (p.y < low->y || p.y > high->y)
             return 0;
     }
     if (n == 2)
         p.z = plane.z;
     else {
-        p.z = from->z + (int)(way.z * (part[n] / 65536.0));
+        p.z = from->z + (int)(part[n] * (way.z / 65536.0));
         if (p.z - low->z << 6 < 0 || p.z - high->z << 6 > 0)
             return 0;
     }
     hit->side = sides[n][side[n]];
-    hit->normal.x = sideNormals[hit->side].x;
-    hit->normal.y = sideNormals[hit->side].y;
-    hit->normal.z = sideNormals[hit->side].z;
+    hit->normal.x = sideNormals[hit->side][0];
+    hit->normal.y = sideNormals[hit->side][1];
+    hit->normal.z = sideNormals[hit->side][2];
     hit->distance = part[n];
     hit->at = p;
     hit->hit = 1;
