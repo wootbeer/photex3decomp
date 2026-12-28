@@ -3412,7 +3412,7 @@ void moveNavPoint(void)
 /* The new point is made at the end, then the others move up for it */
 void insertNavPoint(void)
 {
-    int n, i, count;
+    int n, count;
 
     {
         char s[80];
@@ -3426,6 +3426,7 @@ void insertNavPoint(void)
     if (n >= 0 && n < goalCount) {
         count = goalCount;
         if (editNavPoint()) {
+            int i;
             PLACETOGO second;
 
             if (goals[count].kind == 1) {

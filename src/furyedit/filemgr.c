@@ -525,7 +525,7 @@ void catalogPod(void)
     PODENTRY e;
     PODHEADER h;
     FILE *f;
-    int i, y;
+    int y;
 
     y = 0;
     clearFrame();
@@ -533,6 +533,8 @@ void catalogPod(void)
     getString(s, 20, 0, 0, "Enter .POD file : ");
     f = fopen(s, "rb");
     if (f) {
+        int i;
+
         fread(&h, 1, sizeof(h), f);
         clearFrame();
         for (i = 0; i < h.count; i++) {

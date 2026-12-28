@@ -5,13 +5,20 @@
    LIST      "f NAME ADDRESS" for the functions, "v NAME ADDRESS" for the variables
    LEVELS    "WAY LEVEL" in each line, LEVEL is a file's name or - for the one of the demo
    PICTURES  so many of each level
-   STOP      at this picture the whole memory goes into STOP.bin, and that is the end */
+   STOP      at this picture the whole memory goes into STOP.bin, and that is the end
+
+   With EDITOR it is for F!Zone's FURYEDIT.EXE and belongs to editrun.py; what is done with it stands in editplay.h */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { FLIP, PLAY, KEY, SCORES, WISDOM };           /* the functions that it stops at every time, in this order in LIST */
+/* The functions that it stops at every time, in this order in LIST */
+#ifdef EDITOR
+enum { FLIP, KEY, PRESSED, CREATE, OPEN, NEW, SAVE, ASK, MODEL, COUNT, SPECIAL = OPEN };
+#else
+enum { FLIP, PLAY, KEY, SCORES, WISDOM, COUNT, SPECIAL = SCORES };
+#endif
 enum { UNIT = 512, ENEMY = 180, TYPE = 580, TUNNEL = 5948 };   /* sizes of the game's own structures */
 enum { AT_X = 0, AT_Y = 4, AT_Z = 8, PITCH = 12, BANK = 16, HEADING = 20 };
 
@@ -20,6 +27,8 @@ struct { char name[40]; unsigned at; } variables[2000];
 struct { char way, name[40]; } levels[200];
 int functionCount, variableCount, levelCount, level = -1;
 struct { unsigned at, size; } parts[2];              /* .bss and .data */
+struct { unsigned at, size; } masks[2000];           /* what is not compared */
+int maskCount;
 HANDLE program, threads[64];
 DWORD threadIds[64];
 int threadCount;
@@ -72,11 +81,6 @@ unsigned find(char *name)
 /* Looks a name up once */
 #define V(name) (known_##name ? known_##name : (known_##name = find(#name)))
 #define KNOWN(name) static unsigned known_##name;
-KNOWN(keys) KNOWN(attractMode) KNOWN(demoPlaying) KNOWN(levelFinished) KNOWN(shield) KNOWN(window) KNOWN(cheatCodes)
-KNOWN(pressedKey) KNOWN(developerFlag) KNOWN(enemyTypeCount) KNOWN(enemyTypes) KNOWN(enemies) KNOWN(enemyCount) KNOWN(tunnelCount)
-KNOWN(tunnelFiles) KNOWN(inTunnel) KNOWN(tunnelLength) KNOWN(invincibleTime) KNOWN(ship) KNOWN(levelRunning) KNOWN(frameBuffer)
-KNOWN(frameTime) KNOWN(lastBriefing)
-
 unsigned roll(void)
 {
     dice = dice * 1103515245 + 12345;
@@ -100,10 +104,28 @@ void read(unsigned at, int size)
     ReadProcessMemory(program, (void *)at, memory, size, &n);
 }
 
+KNOWN(keys)
+
 void press(int key)
 {
     setByte(V(keys) + key, 1);
 }
+
+void writeText(unsigned at, char *s)
+{
+    DWORD n;
+
+    WriteProcessMemory(program, (void *)at, s, strlen(s) + 1, &n);
+}
+
+#ifdef EDITOR
+#include "editplay.h"
+#else
+KNOWN(attractMode) KNOWN(demoPlaying) KNOWN(levelFinished) KNOWN(shield) KNOWN(window) KNOWN(cheatCodes)
+KNOWN(pressedKey) KNOWN(developerFlag) KNOWN(enemyTypeCount) KNOWN(enemyTypes) KNOWN(enemies) KNOWN(enemyCount) KNOWN(tunnelCount)
+KNOWN(tunnelFiles) KNOWN(inTunnel) KNOWN(tunnelLength) KNOWN(invincibleTime) KNOWN(ship) KNOWN(levelRunning) KNOWN(frameBuffer)
+KNOWN(frameTime) KNOWN(lastBriefing) KNOWN(menuChoice) KNOWN(missionNumber) KNOWN(missionCount) KNOWN(levelNumber) KNOWN(levelCount) KNOWN(totalAir) KNOWN(windowsVersion)
+KNOWN(saveFileName) KNOWN(openFileName)
 
 void place(int x, int y, int z)
 {
@@ -158,7 +180,7 @@ void play(char way)
     if (n >= limit) {
         if (n % 5 == 0)
             press(15);
-        if (way == 'b' && n < limit + 300)
+        if ((way == 'b' || way == 'v') && n < limit + 300)
             set(V(levelFinished), 1);
         else if (way != 'x' || n >= limit + 1500)
             set(V(attractMode), 1);
@@ -196,6 +218,25 @@ void play(char way)
         if (n == limit / 2)
             set(V(developerFlag), 1);
     }
+    if (way == 's' && n == limit / 3) {              /* F2 saves, F3 loads what was saved */
+        writeText(V(saveFileName), "one.fff");
+        press(60);
+    }
+    if (way == 's' && n == limit * 2 / 3) {
+        writeText(V(openFileName), "one.fff");
+        press(61);
+    }
+    if (way == 'v' && n == 20) {                     /* as if this were the last level of the last mission */
+        set(V(missionNumber), get(V(missionCount)) - 1);
+        set(V(levelNumber), get(V(levelCount)) - 1);
+        set(V(totalAir), 100000);                    /* so it comes into the list of high scores */
+    }
+    if (way == 'k' && n % 200 == 30)
+        PostMessage((HWND)get(V(window)), WM_COMMAND, 40016, 0);
+    if (way == 'k' && (n % 200 == 130 || n % 200 == 180)) {     /* full screen, and back; on NT the game does not do it */
+        set(V(windowsVersion), 0x400);
+        PostMessage((HWND)get(V(window)), WM_COMMAND, 40005, 0);
+    }
     if (way == 'l' && n % 100 == 50)
         changeEnemies(n / 100);
     count = get(V(enemyCount));
@@ -224,12 +265,14 @@ void play(char way)
     }
 }
 
+#endif
+
 /* At each picture */
 void picture(void)
 {
     int i, j, running = get(V(levelRunning)), calls = get(clockAt), head[8], count = get(V(enemyCount)) * ENEMY;
     unsigned h;
-    char way = level < 0 ? 'd' : levels[level].way;
+    char way = level < 0 ? 'd' : level < levelCount ? levels[level].way : 'd';
     FILE *f;
 
     head[0] = pictures;
@@ -241,11 +284,17 @@ void picture(void)
     head[5] = number(memory, 64000);
     read(get(V(enemies)), count);
     head[6] = number(memory, count);
+#ifdef EDITOR
+    head[6] ^= ground();
+#endif
     head[7] = get(V(frameTime));
     fwrite(head, 4, 8, numbers);
     f = pictures == stop ? fopen("STOP.bin", "wb") : 0;
     for (i = 0; i < 2; i++) {
         read(parts[i].at, parts[i].size);
+        for (j = 0; j < maskCount; j++)
+            if (masks[j].at >= parts[i].at && masks[j].at < parts[i].at + parts[i].size)
+                memset(memory + masks[j].at - parts[i].at, 0, masks[j].size);
         for (j = 0; j < (int)parts[i].size; j += UNIT) {
             h = number(memory + j, UNIT);
             fwrite(&h, 4, 1, numbers);
@@ -258,6 +307,9 @@ void picture(void)
         TerminateProcess(program, 0);
     }
     pictures++;
+#ifdef EDITOR
+    edit(way);
+#else
     if (running == 1) {
         inLevel++;
         play(way);
@@ -266,9 +318,85 @@ void picture(void)
             press(28);
             set(V(pressedKey), 13);
         }
-    } else if (!running)
+    } else if (!running) {
         inLevel = 0;
+        way = level + 1 < levelCount ? levels[level + 1].way : 0;       /* these begin at the title screen, not from a demo */
+        if (strchr("svr", way) && way && !get(V(menuChoice))) {
+            set(V(attractMode), 0);
+            if (way == 'r')
+                writeText(V(openFileName), "one.fff");
+            set(V(menuChoice), way == 'r' ? 2 : 1);
+        }
+    }
+#endif
     set(clockAt, calls + 25 + pictures * 7919 % 60);
+}
+
+#ifndef EDITOR
+/* A dialog waits. OK; but in way k first every key gets another place, and then all are put back. A dialog can be slow: so what
+   is sent there is sent once only, and only after the program did what came before */
+int askWindow(HWND w, UINT message)
+{
+    DWORD answer = 0xfffffffe;
+
+    SendMessageTimeout(w, message, 0, 0, SMTO_ABORTIFHUNG, 100, &answer);
+    return answer;
+}
+
+void sendOnce(HWND dialog, int command)
+{
+    static HWND last;
+    static int lastCommand, waited;
+
+    if (dialog == last && command == lastCommand && ++waited < 100)
+        return;
+    last = dialog;
+    lastCommand = command;
+    waited = 0;
+    PostMessage(dialog, WM_COMMAND, command, 0);
+}
+
+void answerDialog(HWND dialog)
+{
+    static int keyLine;
+    static HWND changed;
+    HWND list = GetDlgItem(dialog, 1013), combo = GetDlgItem(dialog, 1017);
+
+    if (level < 0 || level >= levelCount || levels[level].way != 'k') {
+        PostMessage(dialog, WM_COMMAND, IDOK, 0);
+        return;
+    }
+    if (GetDlgItem(dialog, 1008) && GetDlgItem(dialog, 1009) && keyLine < 12)       /* the controls: to the keyboard's */
+        sendOnce(dialog, 1008);
+    else if (list && GetDlgItem(dialog, 1015)) {
+        if (keyLine < 10) {
+            if (askWindow(list, LB_GETCURSEL) != keyLine)
+                PostMessage(list, LB_SETCURSEL, keyLine, 0);
+            else
+                sendOnce(dialog, 3);
+        } else if (keyLine == 10) {              /* saved, and the dialog opened again */
+            changed = dialog;
+            keyLine++;
+            sendOnce(dialog, IDOK);
+        } else if (dialog != changed)
+            sendOnce(dialog, keyLine == 11 ? 1015 : IDOK);
+    } else if (combo && GetDlgItem(dialog, 1016)) {
+        if (dialog != changed) {
+            if (askWindow(combo, CB_GETCURSEL) != (keyLine * 7 + 5) % 59)
+                PostMessage(combo, CB_SETCURSEL, (keyLine * 7 + 5) % 59, 0);
+            else {
+                changed = dialog;
+                keyLine++;
+                sendOnce(dialog, IDOK);
+            }
+        }
+    } else {
+        if (keyLine == 11 && dialog != changed) {    /* the question whether all are to be put back */
+            changed = dialog;
+            keyLine++;
+        }
+        sendOnce(dialog, IDOK);
+    }
 }
 
 /* The next level, instead of the demo's */
@@ -295,6 +423,17 @@ void nextLevel(CONTEXT *c)
     fflush(report);
 }
 
+/* What is done at a function that it stops at every time; 1: the function itself is not run */
+int special(int i, CONTEXT *c)
+{
+    if (i == PLAY)
+        nextLevel(c);
+    if (i == KEY && !get(V(pressedKey)))
+        set(V(pressedKey), 'N');
+    return i == WISDOM || (i == SCORES && levels[level < 0 ? 0 : level].way != 'm');      /* dialogs: not shown */
+}
+#endif
+
 void readLists(char **argv)
 {
     char line[200], kind, name[40];
@@ -309,6 +448,9 @@ void readLists(char **argv)
             } else if (kind == 'v') {
                 strcpy(variables[variableCount].name, name);
                 variables[variableCount++].at = at;
+            } else if (kind == 'm') {
+                masks[maskCount].at = at;
+                masks[maskCount++].size = size;
             } else {
                 parts[kind == 'd'].at = at;
                 parts[kind == 'd'].size = size;
@@ -340,6 +482,18 @@ void begin(void)
         functions[i].first = getByte(functions[i].at);
         setByte(functions[i].at, 0xcc);
     }
+}
+
+/* The dialog that can be used now, not one that waits for another */
+BOOL CALLBACK findDialog(HWND w, LPARAM found)
+{
+    char name[20];
+
+    GetClassName(w, name, 20);
+    if (strcmp(name, "#32770") || !IsWindowVisible(w) || !IsWindowEnabled(w))
+        return TRUE;
+    *(HWND *)found = w;
+    return FALSE;
 }
 
 int main(int argc, char **argv)
@@ -374,9 +528,10 @@ int main(int argc, char **argv)
     program = process.hProcess;
     for (;;) {
         for (i = 0; i < 1200 && !WaitForDebugEvent(&event, 500); i++) {
-            dialog = FindWindow("#32770", 0);        /* nothing happens: it waits for somebody to press OK */
+            dialog = 0;                              /* nothing happens: it waits for somebody to press OK */
+            EnumWindows(findDialog, (LPARAM)&dialog);
             if (dialog)
-                PostMessage(dialog, WM_COMMAND, IDOK, 0);
+                answerDialog(dialog);
         }
         if (i == 1200) {
             fprintf(report, "it stands still\n");
@@ -422,28 +577,29 @@ int main(int argc, char **argv)
                         TerminateProcess(program, 1);
                     break;
                 }
-                c.ContextFlags = CONTEXT_CONTROL;
+                c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
                 GetThreadContext(thread, &c);
                 c.Eip = at;
                 setByte(at, functions[i].first);
                 if (!functions[i].seen++)
                     fprintf(report, "first %s picture %d\n", functions[i].name, pictures);
-                if (i == KEY && !get(V(pressedKey)))
-                    set(V(pressedKey), 'N');
-                if (i == WISDOM || (i == SCORES && levels[level < 0 ? 0 : level].way != 'm')) {   /* dialogs: not shown */
+                if (!strcmp(functions[i].name, "error")) {
+                    read(get(c.Esp + 4), 200);
+                    memory[200] = 0;
+                    fprintf(report, "error said: %s\n", memory);
+                }
+                if (i < COUNT && special(i, &c)) {
                     c.Eip = get(c.Esp);
                     c.Esp += 4;
                     setByte(at, 0xcc);
                 }
-                if (i == PLAY)
-                    nextLevel(&c);
                 if (i == FLIP)
                     picture();
-                if (i <= KEY) {                      /* one instruction, and then the stop is there again */
+                if (i < SPECIAL) {                   /* one instruction, and then the stop is there again */
                     c.EFlags |= 0x100;
                     again = i;
                 }
-                c.ContextFlags = CONTEXT_CONTROL;
+                c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
                 SetThreadContext(thread, &c);
             }
         }

@@ -9,9 +9,9 @@ cockmdl      0    2 of   5,   2 at 0; the same at all
 cockpit     83    5 of  12,   1 at 0; the same at 83-84 117-119 151-152
 control        30    1 of   4,   0 at 0; the same at 30 64 219 253
 demo         0    0 of   9,   0 at 0; the same at all
-editor     22+22+223   41 of  62,  28 at 0; 36 at 44-45 109
+editor     22+22+223   41 of  62,  28 at 0; 36 at 44-45 73 109
 enemy      159+0+104   53 of  76,  45 at 0; 52 at 6 74 125 159
-filemgr     20+28   11 of  15,   6 at 0; 10 at 18 155
+filemgr     70+10   11 of  15,   6 at 0; 10 at 18 82-83 117 155
 font           69   22 of  42,  18 at 0; the same at 69
 fractal         1    3 of   4,   2 at 0; the same at 1 18 35 52 69 87 104 121 138 155 157 172 174 189 191 206 223 225
 game           32    9 of  32,   8 at 0; the same at 32-33 50 66-67 83-85 100-102 117-119 135-136 152-153 169-170 187 203-204 220-222 238 255
@@ -35,7 +35,7 @@ movie        3    5 of   8,   4 at 0; the same at 3 35 67 99 131 163 195 227
 nav            20    4 of   9,   3 at 0; the same at 20-24 53-56 88 116 148-150 180-184 212-216 244-248
 navtarg    144+16   12 of  20,   9 at 0; 11 at 162
 net          0    8 of  17,   8 at 0; the same at all
-object     175    9 of  12,   7 at 0; the same at 175 209
+object      165+6   10 of  12,   7 at 0; 9 at 175 209
 path         0    1 of   1,   1 at 0; the same at 0-19 21-51 53-83 85-115 117-147 149-179 181-211 213-243 245-255
 pcx          6    2 of   2,   1 at 0; the same at 6 22 33 35-42 50 55 71 87 247
 pod             0    6 of   7,   6 at 0; the same at 0-1 35-37 68-71 102-103 105-106 138-139 224-225

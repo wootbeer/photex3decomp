@@ -950,7 +950,7 @@ void fireSecondaryWeapon(ENEMY *e, ENEMYTYPE *t)
 /* Attacks, turns away, and attacks again */
 void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
 {
-    int side, away, x, angle, speed, turn, z, y, up, period, n;
+    int side, away, x, speed, turn, z, y, period;
     float dx, dz, dy, d;
 
     if (!e->state)
@@ -974,6 +974,8 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
     dz = DELTA(z, e->at.z);
     d = sqrt(dx * dx + dz * dz);
     if (d < 5242880.0f) {
+        int n;
+
         away = distance(e->at.x, e->at.y, e->at.z, ship.at.x, ship.at.y, ship.at.z);
         if (e->state == 201 && away > t->attackDistance << 16)
             e->state = 200;
@@ -1020,6 +1022,8 @@ void logicAttackRetreat(ENEMY *e, ENEMYTYPE *t)
             e->aim.z += 0x8000;
         }
         if (e->state != 200) {
+            int angle, up;
+
             switch (e->hash) {
             case 0:
                 angle = 0x4000;

@@ -19,7 +19,7 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-692 of 794 functions are the same with all addresses, 159,429 bytes. That is with start numbers for each file (below), fillers;
+693 of 794 functions are the same with all addresses, 160,433 bytes. That is with start numbers for each file (below), fillers;
 without them it is 560. With more fillers, between the functions (`between.txt`), it is 770, 209,886 bytes: see below; there 34 of the 51 files with C are completely right. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
@@ -68,8 +68,16 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
   thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
 - The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
-  were not, and nothing in the game calls these two. Not run: films, the network, joysticks, saved games, the dialogs of the keys, full screen, the
-  end of the last level.
+  were not, and nothing in the game calls these two.
+- Run later, with the 770: a new game from the menu, saved with F2 and loaded with F3 while it runs, and the same file loaded from the menu;
+  the dialogs of the keys, each key another one, saved, and all put back to the defaults; the line Full Screen and back; and the end of the last level with
+  the text of victory and the list of high scores. 4,541 pictures, the original twice and ours: no difference, and the saved game, `ENEMY.SAV`, `ENEMY2.SAV`,
+  `SCORE.DAT` and FURY3.INI are the same byte for byte. Seven other ways to play again, 8,462 pictures: no difference.
+  Four things were helped along. The file names of the saved game are written into the game's variables, so Windows' dialogs for files were not opened. For the end the first level is
+  given the number of the last. The score is set to one that comes into the list. For full screen the game is told that it
+  is on Windows 95, as it does nothing on NT, for which it takes Wine; there is no DISPDIB window under Wine, so its switches were run, but nothing was seen of it.
+- In these runs one more piece of .bss differs at times, with the original against itself too: probably Windows' numbers of open files, in the C library.
+- Not run: films, the network, joysticks.
 
 The compiler is 2.2's, and not the 2.0 that the three libraries below come from: with the second pass of 2.0 (`C2.EXE`) 534 are the same
 without start numbers, and none of those that 2.2 leaves different.
@@ -107,7 +115,7 @@ can also hang on how many variables the functions before it have: `groundNormal`
 many with some 7 to 13 more variables before it, in whichever function. `startnumbers.py` tries this as a second number (`47+2` in `numbers.txt`: 47
 declarations, and 2 variables in a function that nothing calls and that leaves no code). It is as much a filler as the first. It stands for
 variables that the original's functions have and ours don't. With one number for each file, the first
-alone gives 668 functions, with the second and the third 692.
+alone gave 668 functions, with the second and the third 692 (693 since `logicAttackRetreat` has variables in its blocks).
 
 A third number, after a second `+`, is one of declarations between the last `#include` and the file's own symbols: they part the
 symbols of the headers from those of the file, which the first number moves together. It is a filler like the others, and stands for
@@ -166,7 +174,7 @@ which is less than one start number differs from the next, so `game.h` stays, an
 1 in 100; with it, often 1 in 3. But variables that nothing uses can raise it too, even in `drawObstruction`, which has none, so what counts
 is a variable with a use. Found this way:
 
-- Loops have counters of their own, and blocks variables of their own: `createWindowsPalette`, `loadEnemy`, `dialogCustomizeKeyboard`,
+- Loops have counters of their own, and blocks variables of their own: `logicAttackRetreat` (2 of 192 before, 22 now; in the editor 32 and 41), `createWindowsPalette`, `loadEnemy`, `dialogCustomizeKeyboard`,
   `dialogCustomizeJoystick`, `drawSectionWalls`.
 - A value has a name: `tmp` in `wallNormal` and `computeTunnelSectionPoints`, as in Hellbender (27 of 120 numbers with it, 0 without),
   `z` in `drawTunnelObjects`, `p = name` in `openPodFile`.
@@ -183,6 +191,11 @@ functions are right at one number. A variable that holds what we had written int
 Loops that fill or copy become `rep stos` and `rep movs` by themselves, so such code doesn't show a `memset`. The order of
 the locals, and in which block they stand, changes the code; so do `a[i]` or a pointer that runs along, one variable used
 twice or two, `x = 0; if (c) x = 1;` or `if (c) x = 1; else x = 0;`.
+
+All functions that are not the same with one number for each file, 102 here and 115 in the editor, were tried with their variables in the blocks that use them.
+Most do not change, or are right less often: `copyCockpitDouble` and `loadMission` at none instead of 24 of 96. Others are better in one of the
+two programs and worse in the other (`logicFlying`, `drawMapSquares`), and were left. Only `logicAttackRetreat` here and `insertNavPoint` and `catalogPod` in the
+editor were changed. None of the functions that are wrong with all fillers comes out right so.
 
 A difference in registers alone can still be a wrong source. Three functions of the maps lacked `case 26`, which only the table after the
 code shows, and `selectSaveGameSlot` had its list 16 lines too high, which looked like `sub edi` for `lea ebx`. So first compare

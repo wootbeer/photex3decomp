@@ -176,9 +176,8 @@ void sortObjects(void)
 /* Draws the shadow of a model, seen from above */
 void renderShadow(SHADOW *p)
 {
-    int sx, sy;
     CAMERA camera;
-    int y, x, cy, cx, z, d;
+    int sx, sy, cx, cy, d, x, y, z;
 
     x = eyeX;
     y = eyeY;

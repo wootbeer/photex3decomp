@@ -20,15 +20,16 @@ name, and compares with FURYEDIT.EXE:
 
 - `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
   not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
-  `meaning.py furyedit` lists those that are not the same: 544 + 115 = 659.
+  `meaning.py furyedit` lists those that are not the same: 545 + 114 = 659.
 - Without fillers **445** have the same code (99,691 bytes), 440 with all addresses. From Fury3's source alone it was 331 and 328.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **544**
-  (148,188 bytes), all with all addresses. These numbers are fillers, not evidence: they stand for symbols of headers that we
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **545**
+  with all addresses (149,558 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
-- With more fillers, between the functions, `decomp/furyedit/between.txt`: **619** (197,675 bytes), all with all addresses; 30 of the 49 files with C are completely right then. It is made by
-  `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says.
+- With more fillers, between the functions, `decomp/furyedit/between.txt`: **620** (198,048 bytes), all with all addresses; 31 of the 49 files with C are completely right then. It is made by
+  `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says. The last six before `renderShadow` came only by its
+  `--look` and `--climb`, which search far more, so they say less than the others that their source is right.
 
-The 115 that are not the same with one number for each file, by what they need:
+The 115 that were not the same with one number for each file, by what they needed (`renderShadow` came later, see the end):
 
 | | | |
 |---|---|---|
@@ -109,7 +110,7 @@ exception filter in `AppInit`. The others:
 | **all** | 496/511 | 45/46 | 102/102 | and 21 in assembler |
 
 "Same" is Fury3's source without a change of what it does; for those that don't come out the same it is an assumption, from the same calls,
-strings and numbers. Eleven are right in Fury3 at some number and in the editor at none, so they may be worded otherwise in the
+strings and numbers. Eleven were right in Fury3 at some number and in the editor at none (`renderShadow` is no longer one of them), so they may be worded otherwise in the
 editor: `resetEnemy`, `enemyShoots`, `drawSomeStars`, `drawPlanetMap`, `renderShadow`, `subModel`, `wipe`, `computeModelSize`, `loadSample`,
 `moveFreely`, `hitObstacle`. `drawTunnelObjects` has one variable less than Fury3's, as in Hellbender: so it is right in the editor, and not in
 Fury3. "Changed" is a function of Fury3 that the editor has otherwise. The numbers
@@ -256,8 +257,38 @@ What the places showed, all corrected in the source:
 - The menu still has the variables and lists of Fury3's dialogs for the keys; only functions that nothing calls use them (see below).
 - At first the editor makes room for 128 small textures, and `svgaFlag` and the finer textures are on.
 - `respawnEnemy` does without the message if there is nothing to copy.
-- Unused, `unused...`: 17,008 bytes of static variables in menu.c or a file behind it, 13 masks in ground.c, 16 bytes in nav.c, and single ints.
-  Which file has the 17,008 bytes is not known.
+- Unused, `unused...`: 17,000 bytes of static variables in menu.c or a file behind it, 13 masks in ground.c, 16 bytes in nav.c, and single ints.
+  Which file has the 17,000 bytes is not known. They were 17,008, which put `saveDirectory`, the three `product...` names, `chosenFileName` and `oldFileName` 256 bytes too low and `loadingSteps` 8 too high.
+  The table above did not show it, since the linker's map has no static variables; the run beside the original did.
+
+Run beside the original
+-----------------------
+`python decomp/tools/editrun.py OURS.EXE FOLDER e:city.lvl` runs FURYEDIT.EXE and ours the same way, as `samerun.py` does for the game (FURY3.md), and compares every
+picture, the enemies, the ground's heights and squares, .data and .bss, which functions were called, and every file that is written. It opens a level, starts each tool that the level has, gives it keys, letters, mouse
+clicks and answers by chance (the same in both), saves its work, and closes and saves the level.
+
+| Run, with the fillers for 620 functions | Pictures compared |
+|---|---|
+| 11 levels outside with their nine tools: ground, squares, enemies, power-ups, navigation points, tunnels | 10,960 |
+| 5 tunnels with their tools | 3,690 |
+| three new levels, and a pod of one's own | 5,782 |
+| the seven lines of the file manager | 4,120 |
+| both ways to start Fury3, About and Help | 88 |
+
+**No difference** in any picture, enemy or height, and all files are the same byte for byte, 9 to 85 for each run. The first run did show one: variables of menu.c stood 256 bytes too low
+in ours (see "What the places showed"), which changed nothing that was seen. In .data and .bss now differ:
+
+- what Windows gives: handles of the window, the thread's number, and at times those of open files. So they do with the original against itself.
+- in `objects` the address of the function that draws a power-up, as `.text` is shorter in ours (looked up word for word in one of the tunnels only).
+
+Of the original two faults were seen, both the same in ours. `createTunnel` never sets the height of a new tunnel's two ends, so what is left on the stack goes into the .TDF: the original does not even write the same file
+twice. For the comparison the stack is cleared before it in both. And placing enemies in a new level that has no kinds of enemies yet ends the editor with "Bad MRGL type".
+
+How much the test sees: with 2 instead of 1 as the step in which the ground rises, the heights differ in `city.lvl` as soon as the key is pressed, and the picture one later. But the size of the brush up to 4 instead of
+5 was not seen, since the key was not pressed often enough. 463 of the 687 functions were called. Of the 39 that are wrong ten were not: `drawFloorSquare`, `enemyShoots`, `fillBuffer`, `loadSample`, `logicFlying`, `logicFlyingDumb`,
+`logicGroundDumb`, `playModRow`, `respawnEnemy` and `steerShip`. Not run: sound, joystick, `textureAnimEditor`, which no line of the menu
+starts, and the dialogs for files, whose answers are given to the program. The editor has no game of its own: "Play" writes POD.INI and MISSION.INI
+and starts FURY3.EXE, which was not there in the runs, so only the two files were compared.
 
 The strings of a function stand in `.data` from its last to its first. So `buildTextureList` has its good case first, and the last case of
 `enemyEditor` is '0'. "Level not found!" in
@@ -315,7 +346,7 @@ weapon, editor and title, matrix and tunnel. In Fury3 four are: enemy and weapon
 
 What is open
 ------------
-Sixteen functions came out right at no number, in no place and with no order of `game.h` that was tried:
+Sixteen functions, now fifteen, came out right at no number, in no place and with no order of `game.h` that was tried:
 
 - Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
 - `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`.
@@ -323,13 +354,18 @@ Sixteen functions came out right at no number, in no place and with no order of 
   calculation is the program's, with the formula of a Catmull-Rom curve as one writes it. Both are open in Fury3 too.
 - `randomTunnel`, changed in the editor: registers.
 
+`renderShadow` was one of the eleven. With `camera` declared first, and the variables that keep the scale, the centre and the eye in this order, it is right at some numbers in the editor, few of them (1 of 64),
+and in Fury3 at a few more than before (49 of 64, 46 before). That is weak evidence: a trial wording.
+
 `pickOnMap` was the seventeenth. The program keeps the left edge of the map in a register, and two variables of the frame that shrinks around a place on the stack, at the
 same addresses as the two numbers that `sscanf` reads for the jump. So they are the same variables, and a variable whose address is taken stays out of the registers. With this, and `flash + i`
 written out each time, it is right at half of the numbers tried.
+
+`insertNavPoint` and `catalogPod` have the counter of their loop in the block that uses it: right at 66 of 192 numbers instead of 11, and 44 instead of 18.
 
 In `filemgr.c`, `fractal.c`, `clip.c`, `pod.c`, `weapon.c`, `powerup.c`, `pcx.c` and `menu.c` every function is right at once with fillers between some of them
 (`decomp/furyedit/between.txt`). So there only symbols are lacking between them.
 
 **Wordings found by trying.** These say what the program does, but how they are written (the order of declarations, a value kept in a variable or
 not) was chosen because it comes out the same: `groundHeight`, `drawTunnelObjects`, `drawGroundTile`, `loadTexture`, `textureGround`, `drawFloorSquare`,
-`displayMapBackground`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, `keyFrame`, `pickOnMap`, and the declarations of `randomTunnel` and of those listed in FURY3.md.
+`displayMapBackground`, `moveFreely`, `logicStaticFiring`, `drawTunnel`, `hitObstacle`, `setWindowSize`, `initGraphics`, `keyFrame`, `pickOnMap`, `renderShadow`, and the declarations of `randomTunnel` and of those listed in FURY3.md.

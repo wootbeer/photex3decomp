@@ -231,6 +231,7 @@
 24f80 40ed10 fallEnemy
 25110 40ef50 logicFlyingDumb
 252d0 40f170 logicFlying
+25810 40f9d0 logicAttackRetreat
 25db0 410080 logicSpinForDrill
 25de0 4100d0 checkEnemyNear
 25e40 410150 checkEnemyFlyBy
