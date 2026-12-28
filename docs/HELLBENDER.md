@@ -38,13 +38,13 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,973 of the 2,378 functions
-have the same code (348,365 bytes), 1,971 with all addresses. The program has 2,363 of them, so 390 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,978 of the 2,378 functions
+have the same code (352,359 bytes), 1,976 with all addresses. The program has 2,363 of them, so 385 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,764 (276,232 bytes), 1,762 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,753 (271,947 bytes), 1,750 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,077 (396,344 bytes), 2,076 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,086 (401,056 bytes), 2,085 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 287 functions that are not the same there either.
 
@@ -133,8 +133,22 @@ right at 57 of 72 triples instead of 3, `processFireBall` at 39 instead of 2, `a
 and `logicFlying` at 5 instead of none; these are written so now. A variable that several blocks use, each for
 itself, can be declared in each of them: that brings `newExplosion` from 3 to 82 of 96 and `brighten` from 4 to 35. `blocks.py` tries all this, for
 the three games. In 25 others it makes it worse, so there they stand at the top. The other one
-with too little room is `processNav`, 4 bytes: the program keeps `oldest` on the stack while it counts the beacons, ours has a register for it.
-Which wording does that is open (12 tried).
+with too little room was `processNav`, 4 bytes: with the number of goals in a variable of its own, `unsigned count`, it has the right room. It is
+still not the same.
+
+Other things that count (nav, spans, keyframe, textmodel, font, window, options):
+- A group of cases can have braces and variables of its own: `markGoal` is right at 1 of 10 triples that way, at none before.
+- `for (i = 0, n = goal->count; i < n; i++)`, the end in a variable: `isGoalEnemy`. A row in a pointer, `row[x]`: `buildSpans`.
+- One variable for the same thing three times in place of three: `createWindowsPalette` with one `color`. The opposite in `initGraphics`: its last
+  loop needed casts to `unsigned`, and has a counter of its own without them now.
+- Variables that are set to a constant at the start are set in the order in which the source has them, whatever the numbers: so
+  `viewKeyframedModel` shows the order of its declarations.
+- Where a function has another one in place, the symbols *between the two definitions* count as well, not only those before both. `breakText` has
+  `textWidth` and `drawLetter` in place. With fillers by chance before the function, behind it and before those that it has in place, these are
+  right as they are written: `breakText` (21 of 96), `damagePlayers` (5), `drawTextModel` (2 of 64), and of the C++ ones `CUIPicture::load` (7 of 96)
+  and `readNumbers` with a `RECT` (1 of 96). `never.txt` and `nevercpp.txt` have them no more.
+- `CUIDialog::OnTake` and `OnLeave` never existed: at their places the program has the compiler's own jumps to the virtual `OnOK` and `OnCancel`,
+  and MFC's table of `CDialog` (4f1c28) uses the same two. The tables of the dialogs name `OnOK` and `OnCancel` now.
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.

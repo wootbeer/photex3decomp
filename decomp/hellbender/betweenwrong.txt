@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 287, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 278, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 sparks: drawBurst*
@@ -19,16 +19,16 @@ collide: lineHitsEnemy* hitCavernEdge* lineHitsBox* keepBelowCeiling timeWallSea
 matrix: setCameraMatrix* projectCorner pushTurnedMatrix distance pushMatrixToward*
 object: isObjectVisible sortObjects drawObjectShadow*
 net: sendToAll sendPosition sendMine sendCloak+ sendQuake receiveHit sendPlayerNumbers+ receivePlayerNumber sendAnswer+
-    checkPlayerFlyBys loseContact processPacket* drawPlayerRankings sendShots+ hitPlayer+ checkPlayerHit damagePlayers*
+    checkPlayerFlyBys loseContact processPacket* drawPlayerRankings sendShots+ hitPlayer+ checkPlayerHit damagePlayers
     sendPowerUpTaken+ sendEnemyHealth+ waitForPlayers selectPlanet drawNetRadar
-keyframe: loadKeyframes* keyFrame*
+keyframe: keyFrame*
 shadow: fillPolygon*
 app: decodeProductId CTRIApp::prepare CTRIApp::setUp* CTRIApp::addCaption CTRIApp::setResolution CTRIApp::showFrame*
     CTRIApp::OnIdle CTRIApp::loadMenuBackground* CTRIApp::PreTranslateMessage CTRIApp::askOptions*
-ui: copyField readNumbers* readNumbers readNumbers* CPicturePalette::mixWithSystem CPicturePalette::nearest CPicture::load*
-    CPicture::draw* ??1CUIDialog@@UAE@XZ CUIDialog::stopTimers CUIPictureButton::load CUIShapedButton::load*
-    CUIEdit::OnCtlColor CUISwitch::load* CUIPicture::load* CUIShapedPicture::load*
-netdlg: checkJoystick CShipButton::DrawItem* CMissionDialog::OnInitDialog CShipDialog::OnTimer CResultsDialog::OnInitDialog
+ui: copyField readNumbers* readNumbers readNumbers CPicturePalette::mixWithSystem CPicturePalette::nearest CPicture::load*
+    CPicture::draw* ??1CUIDialog@@UAE@XZ CUIDialog::stopTimers CUIPictureButton::load CUIShapedButton::load* CUIEdit::OnCtlColor
+    CUISwitch::load* CUIPicture::load CUIShapedPicture::load*
+netdlg: checkJoystick CShipButton::DrawItem* CMissionDialog::OnInitDialog CResultsDialog::OnInitDialog
     CTitleDialog::takeSettings CNetGameDialog::OnInitDialog CGatherDialog::OnTimer* CGatherDialog::OnStart
 level: loadLevelFiles*
 demo: recordDemo playDemoKeys playDemo processDemo
@@ -39,14 +39,13 @@ mod: loadMod* playModRow placeSounds* mixProLogic*
 render3d: subModel* drawWaitingFaces* drawLine3D+
 briefing: briefEnemy* sinkToPlayer levelDebriefing* missionBriefing*
 joyapi: findJoystickCalls*
-spans: buildSpans* drawSpanPicture* drawPictureOverView*
+spans: drawSpanPicture*
 tunnel: readTunnel outsideWalls hitObstacle* drawMouthEnd findTunnelTexture+ swapNumbers+
 ship: steerShip*
-textmodel: loadKeyframedAscModel* viewKeyframedModel* centerModel* groundModel* loadAscModel* joinPartTriangles*
-    joinModelTriangles* readTextModel* removeKeyFrames bossEditor* measureTextModel* isInPart damagePart hitParts*
-    loadTextModelTextures
-window: createWindowsPalette* setMode deleteFrame showFilmFrame showFilmLow showFilmDirect*
-nav: loadNav* stepToNextGoal processNav* markGoal* drawNaviComp* isGoalEnemy*
+textmodel: loadKeyframedAscModel* centerModel* groundModel* loadAscModel* partEditor joinPartTriangles* joinModelTriangles*
+    readTextModel* removeKeyFrames bossEditor* measureTextModel* isInPart damagePart hitParts* loadTextModelTextures
+window: createWindowsPalette setDisplay deleteFrame showFilmFrame showFilmDirect* displayDibProc
+nav: loadNav* stepToNextGoal processNav* markGoal drawNaviComp*
 model: computeModelSize* loadTexturesOfModel
 navtarg: drawMapDot displayMap drawGroundMap* cavernSquareKind* drawCavernMap*
 weapon: newLaser* burstGuidedMirv* aimMissile missileHitsGround* moveMines* fireSpreads trackTarget* markPlayer
@@ -54,12 +53,12 @@ weapon: newLaser* burstGuidedMirv* aimMissile missileHitsGround* moveMines* fire
     updateWeaponStuff processFlyingPart
 view: setCamera
 game: drawScope playLevel* playMission*
-font: initShadeRamps initGraphics* drawLine* loadMixTable* setWindowSize* textWidth drawColoredText createFogTable
-    loadFogTable loadLightTable loadQuickColorMap setGameMode* drawSizedDot+ clipLine2D*
+font: drawLine* loadMixTable* setWindowSize* textWidth createFogTable loadFogTable createLightTable loadQuickColorMap+
+    setGameMode* drawSizedDot clipLine2D*
 sound: initSound releaseSound* feedWaveOut endOfStartMusic+
 light: addDynamicLights addGroundLight
-options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu* CPageGame::take CPageGame::OnKillActive
-    CPageGraphics::take CPageSound::take CPageControls::take* CPageControls::showChoice CPageControls::OnKeys*
+options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu* CPageGame::OnKillActive CPageGraphics::take
+    CPageSound::take CPageControls::take* CPageControls::OnCalibrate CPageControls::OnKeys*
 steering: flyInFormation* pushEnemy steerEnemy* attackRetreat* roomPastBox roomiestCorner* markCavernBoxes findCavernWay
     lineIsOpen seesThroughCavern+
 headlight: runHeadlight*

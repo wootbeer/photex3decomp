@@ -1816,7 +1816,7 @@
 44b47d 44b488    11   1 sub_44b47d
 44b488 44b492    10   0 sub_44b488
 44b492 44b49a     8   1 sub_44b492
-44b4a0 44b4a8     8   0 ?OnLeave@CUIDialog@@QAEXXZ
+44b4a0 44b4a8     8   0 ??_9@$BMM@AE
 
 # 44b4b0 cd
 44b4b0 44b4f0    64   1 openCdAudio
@@ -3205,7 +3205,7 @@
 491a40 491a90    80   0 ??_GCKeyDialog@@UAEPAXI@Z
 491a90 491a9a    10   0 sub_491a90
 491a9a 491aa2     8   1 sub_491a9a
-491ab0 491ab8     8   0 ?OnTake@CUIDialog@@QAEXXZ
+491ab0 491ab8     8   0 ??_9@$BMI@AE
 491ac0 491adf    31   0 ??_GCSliderCtrl@@UAEPAXI@Z
 
 # 491ae0 steering

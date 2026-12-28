@@ -5444,8 +5444,8 @@
 4ed4e0 ?_messageEntries@CLogoDialog@@0PBUAFX_MSGMAP_ENTRY@@B
 4ed4f8 ?messageMap@CCreditsDialog@@1UAFX_MSGMAP@@B
 4ed500 ?_messageEntries@CCreditsDialog@@0PBUAFX_MSGMAP_ENTRY@@B
-44b4a0 ?OnLeave@CUIDialog@@QAEXXZ
-491ab0 ?OnTake@CUIDialog@@QAEXXZ
+44b4a0 ??_9@$BMM@AE
+491ab0 ??_9@$BMI@AE
 49b910 addSession
 49b870 addService
 44ac40 ??1CDifficultyDialog@@UAE@XZ

@@ -32,8 +32,6 @@ public:
     virtual void addFont(char *name, int height);
     virtual CFont *getFont(int number);
     virtual void stopTimers();
-    afx_msg void OnTake() { OnOK(); }
-    afx_msg void OnLeave() { OnCancel(); }
 
 protected:
     afx_msg void OnDestroy();

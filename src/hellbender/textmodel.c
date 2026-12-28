@@ -739,8 +739,8 @@ void avoidUpright(TEXTMODEL *model)
 /* The makers' window to look at a model and turn it */
 void viewKeyframedModel(TEXTMODEL *model)
 {
-    int spins = 0, x = 0, bank = 0, pitch = 0, part = 0, heading = 0, names = 0;
-    int y = 0, z = -0x40000, before, now, keptZoom, i;
+    int spins = 0, names = 0, part = 0, pitch = 0, bank = 0, heading = 0, x = 0, y = 0, z = -0x40000;
+    int before, now, keptZoom, i;
     char s[80];
     CAMERA at;
 

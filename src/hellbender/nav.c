@@ -476,7 +476,7 @@ void processNav(void)
     VEC at;
     BODY body;
     float x, y, z, away;
-    unsigned j, oldest;
+    unsigned j, count, oldest;
     int i, n, boss, target, heading, under, was, all, now, hereX, hereY, hereZ;
 
     if (weapons[currentWeapon].ammo == -1)
@@ -497,10 +497,10 @@ void processNav(void)
     }
     if (keys[keyBeacon] && !typingMessage) {
         keys[keyBeacon] = 0;
-        n = goalCount;
+        n = count = goalCount;
         oldest = 0xffffffff;
         if (countBeacons() >= 10)
-            for (j = 0; j < goalCount; j++)
+            for (j = 0; j < count; j++)
                 if (goals[j].kind == 11 && goals[j].goal.count < oldest) {
                     oldest = goals[j].goal.count;
                     n = j;
@@ -756,8 +756,10 @@ void processNav(void)
         break;
     }
     if (goals[currentGoal].time) {
-        was = goals[currentGoal].time;
-        goals[currentGoal].time -= frameTime;
+        int *time = &goals[currentGoal].time;
+
+        was = *time;
+        *time -= frameTime;
         if (was > 20 << 16 && goals[currentGoal].time <= 20 << 16)
             sayFile("20-sec.wav");
         else if (was > 10 << 16 && goals[currentGoal].time <= 10 << 16)
@@ -789,10 +791,8 @@ void processNav(void)
 /* The square around what the goal is about */
 void markGoal(void)
 {
-    GOAL *goal;
     int target, i;
-    ENEMY *e;
-    ENEMYTYPE *t;
+    GOAL *goal;
 
     switch (goals[currentGoal].kind) {
     case 0:
@@ -804,21 +804,32 @@ void markGoal(void)
                 break;
             }
         if (target != -1) {
+            ENEMY *e;
+            ENEMYTYPE *t;
+
             e = &enemies[target];
             t = &enemyTypes[e->type];
             markEnemy(e, t, 143, 1, 20);
         }
         break;
-    case 12:
+    case 12: {
+        ENEMY *e;
+        ENEMYTYPE *t;
+
         e = &enemies[goals[currentGoal].goal.count];
         t = &enemyTypes[e->type];
         markEnemy(e, t, shadeColor(2, 0x6000) & 255, 1, 20);
         break;
-    case 14:
+    }
+    case 14: {
+        ENEMY *e;
+        ENEMYTYPE *t;
+
         e = &enemies[goals[currentGoal].goal.count];
         t = &enemyTypes[e->type];
         markEnemy(e, t, 143, 1, 20);
         break;
+    }
     case 15:
         if (currentGoal < playerCount && !(players[currentGoal].flags & 2) && goalDistance <= 100
             && remotes[currentGoal].shield > 0)
@@ -1033,14 +1044,14 @@ void sayDoneSound(PLACETOGO *goal)
 int isGoalEnemy(ENEMY *e, ENEMYTYPE *t)
 {
     GOAL *goal;
-    int found, i;
+    int found, i, n;
 
     enemyPtrToIndex(e);
     switch (goals[currentGoal].kind) {
     case 0:
         found = 0;
         goal = &goals[currentGoal].goal;
-        for (i = 0; i < goal->count; i++)
+        for (i = 0, n = goal->count; i < n; i++)
             if (enemies[goal->list[i]].health > 0 && enemies[goal->list[i]].state != 301) {
                 found = 1;
                 break;

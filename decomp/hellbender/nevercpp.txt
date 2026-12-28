@@ -1,35 +1,35 @@
 # The functions of Hellbender's C++ files that no start number makes right. They were compiled with some 200 to 300 sets of
 # start number, names before our own headers and variables inside, chosen at random. A function that was right once is not here,
-# so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 25 of 1,086 functions.
+# so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 22 of 1,086 functions.
 # The declarations in up to 24 other orders were tried for 16 of them, load@CUISwitch among them, at 12 start numbers each: none was right.
 # 17 of them were also given to a program that makes rewordings by itself (sums, tests, order of statements; docs/HELLBENDER.md): none was right.
+# With fillers by chance also behind a function and before those that it has in place, load@CUIPicture (7 of 96) and readNumbers (RECT) (1 of 96)
+# are right as they are written, so they are not here any more. createWindowsPalette is right with one variable for the color.
+# There is no common cause for the small ones: the comparisons with the sides changed follow the symbols' numbers, whichever way the source has them.
 # Address, name, how many instructions differ at best, bytes of ours and of the program, what differs.
 
 # The program does something more or in another order
 43c280 askOptions@CTRIApp              5   704/711   the program loads preferredDisplay again behind makeFrame and never uses it: a later use was removed. A second "if" that compares it and sets a local gives the load, but in eax and not ecx (44 such wordings tried)
 43acd0 showFrame@CTRIApp               9   392/401   directDrawFlag and windowsVersion have each other's registers; the program loads the first before it compares fullScreen, and once more on the path without a film
 4029a0 chooseAdapter                   2   212/214   behind lstrlen(name) an "inc eax" that nothing uses, in both branches (28 wordings of a length that is worked out and not used tried)
-49e140 OnActivateApp@CMainFrame        3   436/435   ours loads appActive before it stores filledScreen, the program after (9 wordings tried)
+49e140 OnActivateApp@CMainFrame        3   436/435   ours loads appActive before it stores filledScreen, the program after (9 wordings, other processor options and "volatile" tried)
 49b170 readNetPacket                  33   579/591   the program writes three zeros without a register and loads receivedData again behind the switch; its default case lies before the others. The tables of the switch are the same but for the places. Not the reason: a volatile receivedData, the order of the cases, optimize pragmas
 44a160 OnTimer@CGatherDialog          47   956/986   the program loads receivedData again for nearly each byte and each byte into dl; ours compares in memory. It clears ebx before the loop for nothing. Neither volatile nor an optimize pragma does it
-48eab0 OnContextMenu@CTRIProperties    5   104/97    the two last numbers for WinHelp are cleared from eax, ours through a pointer
+48eab0 OnContextMenu@CTRIProperties    5   104/97    the two last numbers for WinHelp are cleared from eax, ours through a pointer; 20 forms of the four numbers tried
 43f810 draw@CPicture (8 numbers)      11   236/234   "to" is in edi, ours in ecx, so the pitch is there and to->bits is added from memory
 443880 load@CUISwitch                 56   1803/1811 the width stays in memory, ours has it in esi; "this" and that width have each other's places
-46f400 createWindowsPalette           55   820/812   brightRed and brightGreen are in esi and edi and the color in ebx, ours has brightBlue in a register
-470830 showFilmDirect                 11   336/336   in the last loop "below" is in ebp and the count in eax, ours the other way round
-403ef0 drawFace3D                    114   1161/1159 the same steps. cornersUsed, texture3D and v are in edx, edi and ecx, ours in ecx, edx and edi; v is loaded late, ours before the loop for the fog. In the palette's color the program joins 255 << 24 to green, ours to red: the order in the macro doesn't change it
+470830 showFilmDirect                 11   336/336   in the last loop "below" is in ebp and the count in eax, ours the other way round; which of the three colors is taken first follows the numbers, not the source (18 orders give the same)
+403ef0 drawFace3D                    114   1161/1159 the same steps. cornersUsed, texture3D and v are in edx, edi and ecx, ours in ecx, edx and edi; v is loaded late, ours before the loop for the fog. In the palette's color the program joins 255 << 24 to green, ours to red: the order in the macro doesn't change it; 15 more wordings tried, pointers and variables of the loops' own
 
 # Only a register, a place or the order of two instructions
 43b220 loadMenuBackground@CTRIApp      8   294/294   the part that frees the picture after an error lies in the middle, ours at the end
 439eb0 setUp@CTRIApp                   7   1008/1008 the position for GetNextView lies 4 bytes lower; frameInfo's first store before captions'
-403d20 reloadTexture3D                 3   316/316   where the parameter is loaded
-49ecf0 WindowProc@CMainFrame           2   286/286   ours loads wParam before it tests levelRunning, the program after (2 wordings tried)
+403d20 reloadTexture3D                 3   316/316   where the parameter is loaded; 8 wordings and other processor options tried
+49ecf0 WindowProc@CMainFrame           2   286/286   ours loads wParam before it tests levelRunning, the program after (9 wordings, other processor options and "volatile" tried)
 446e90 DrawItem@CShipButton            8   875/875   one store and one test in the other order
 4908f0 OnKeys@CPageControls           11   521/521   keyNames' pointer and i << 16 have each other's registers
-490200 take@CPageControls              4   396/396   two comparisons the other way round
-43ed90 load@CPicture                  18   1332/1332 one comparison the other way round, two pointers of a loop in each other's registers
-444870 load@CUIPicture                 1   1012/1012 the order in one "lea"
+490200 take@CPageControls              4   396/396   two comparisons the other way round; 3 now with the value in a variable. changeSetting in 17 forms, 10 ways to call it: the sides of its comparison follow the numbers. take@CPageGame is right at 22 of 96 with that variable, 1 of 24 without
+43ed90 load@CPicture                  18   1332/1332 one comparison the other way round, two pointers of a loop in each other's registers; nearer (17) with the counter and the pointer declared in each of the two blocks, not taken over
 442f30 load@CUIShapedButton           11   1292/1292 comparisons the other way round, the order in two products
 444eb0 load@CUIShapedPicture          18   1618/1618 the same, and the registers of the last loop
-43db60 readNumbers (POINT)             1   778/778   one comparison the other way round
-43e1b0 readNumbers (RECT)              4   964/964   two comparisons the other way round, the order in two "lea"
+43db60 readNumbers (POINT)             1   778/778   one comparison the other way round; copyField in 8 forms: it follows the numbers

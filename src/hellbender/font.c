@@ -141,8 +141,8 @@ int allocDepthBuffer(int width, int height)
 /* The frame buffer, the palette and the large letters */
 void initGraphics(void)
 {
-    int n, at;
-    int i;
+    int i, n, at;
+    unsigned j;
     FILE *f;
 
     screenWidth = 0;
@@ -176,8 +176,8 @@ void initGraphics(void)
         at += bigWidths[i] * 23;
     }
     reciprocals[0] = 0xffffffff;
-    for (i = 1; (unsigned)i < 1024; i++)
-        reciprocals[i] = 0xffffffff / (unsigned)i;
+    for (j = 1; j < 1024; j++)
+        reciprocals[j] = 0xffffffff / j;
 }
 
 void freeFont(void)
