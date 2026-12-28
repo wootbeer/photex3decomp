@@ -1070,16 +1070,20 @@ void steerMissile(TRAIL *missile, int heading, int pitch)
 int missileHitsGround(TRAIL *missile)
 {
     BODY body;
+    int x, z, y;
 
     if (heightBelow(missile->at.z, missile->at.x, missile->at.y) <= missile->at.y && ceilingHeight(missile->at.z,
         missile->at.x, missile->at.y) >= missile->at.y)
         return 0;
     burstMissile(missile);
-    body.at.x = missile->at.x;
-    body.at.y = missile->at.y;
-    body.at.z = missile->at.z;
+    x = missile->at.x;
+    y = missile->at.y;
+    z = missile->at.z;
+    body.at.x = x;
+    body.at.y = y;
+    body.at.z = z;
     missile->speed = 0;
-    if (shotHitsLamp(missile->at.z, missile->at.x, missile->at.y, missile->last.z, missile->last.x, missile->last.y))
+    if (shotHitsLamp(z, x, y, missile->last.z, missile->last.x, missile->last.y))
         newExplosion(&body.at, 65536, 1, 1);
     else {
         newExplosion(&body.at, 65536, 1, 1);
@@ -2395,7 +2399,7 @@ void wrapTurn(int *pitch, int *heading)
 void hitAround(VEC *at, int distance, int power, int weapon)
 {
     ENEMY *e;
-    int i;
+    int i, x, y, z;
     ENEMYTYPE *t;
     VEC place;
 
@@ -2404,9 +2408,12 @@ void hitAround(VEC *at, int distance, int power, int weapon)
         if (e->active && DISTANCE(at->x, e->at.x) <= distance && DISTANCE(at->y, e->at.y) <= distance
             && DISTANCE(at->z, e->at.z) <= distance) {
             t = &enemyTypes[e->type];
-            place.x = e->at.x;
-            place.y = e->at.y;
-            place.z = e->at.z;
+            x = e->at.x;
+            y = e->at.y;
+            z = e->at.z;
+            place.x = x;
+            place.y = y;
+            place.z = z;
             damageEnemy(e, t, power, weapon, place);
         }
     }
