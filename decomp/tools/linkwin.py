@@ -271,8 +271,8 @@ def check_twice(objects, program):
 
     Two files may both define a variable without a value, and the linker says nothing: it makes one of them, as long as the
     longer. So a name given to two variables by mistake shows only when the program runs. Here it is an error if the lengths
-    differ, or if functions that are the same as the program's have different addresses there. Where neither is so because
-    nothing the same uses the variable, that cannot be seen. It is an error, too, if a variable is longer than the room to the next that ours define.
+    differ, if functions that are the same as the program's have different addresses there, or if symbols.txt has the name at two
+    addresses. Where none is so, because nothing the same uses the variable, that cannot be seen. It is an error, too, if a variable is longer than the room to the next that ours define.
     objects: the paths of the object files that are linked.
     """
     made, seen = collections.defaultdict(list), collections.defaultdict(dict)
@@ -293,11 +293,17 @@ def check_twice(objects, program):
             at = program.at.get(name, program.at.get(name[1:]))
             for symbol, there, _ in at is not None and program.compare(at, code, relocs, o, section) or ():
                 seen[symbol].setdefault(there, set()).add(file)
+    where = collections.defaultdict(set)
+    for a, name in photex.table('symbols.txt').items():
+        where[name].add(a)
     wrong, twice, places = [], 0, sorted({program.at.get(n, program.at.get(n[1:], 0)) for n in made})
     for name, some in sorted(made.items()):
         at = program.at.get(name, program.at.get(name[1:]))
         room = min(places[bisect.bisect(places, at):][:1] or [1 << 32]) - at if at else 1 << 32
         wrong += ['%s: %d bytes in %s, but %d bytes after its address is the next' % (name, n, f, room) for f, n, v in some if not v and n > room]
+        listed = where[name] | where[name[1:]]
+        if len(listed) > 1:
+            wrong.append('%s: in symbols.txt at %s' % (name, ', '.join('%x' % a for a in sorted(listed))))
         if len(some) < 2:
             continue
         twice += 1

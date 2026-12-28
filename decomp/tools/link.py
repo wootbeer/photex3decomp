@@ -453,6 +453,17 @@ def compare(ours, program):
         print('THE SAME, byte for byte')
 
 
+def check_twice(modules):
+    """Stops if two files define one name: Watcom gives each variable of a file its own place, so the program has two of it"""
+    made = collections.defaultdict(list)
+    for file, m in sorted(modules.items()):
+        for name in m.publics:
+            made[name].append(file)
+    twice = ['%s in %s' % (n, ' '.join(f)) for n, f in sorted(made.items()) if len(f) > 1]
+    if twice:
+        raise SystemExit('One name for two variables or functions:\n   ' + '\n   '.join(twice))
+
+
 def main():
     folder = os.path.join(photex.ROOT, 'src', 'tv')
     sources = sorted(glob.glob(os.path.join(folder, '*.c')))
@@ -471,6 +482,7 @@ def main():
             raise SystemExit('%s: %s' % (p, said))
         modules[os.path.basename(p)[:-4]] = m
         assembled.add(os.path.basename(p)[:-4])
+    check_twice(modules)
     program = Program(modules, assembled)
     objects = {f: [program.stand_in(f)] for f in program.files}
     names = [os.path.splitext(os.path.basename(p))[0] for p in sys.argv[1:] if p != '--whole']
