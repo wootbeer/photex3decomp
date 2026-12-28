@@ -356,6 +356,10 @@ Sixteen functions, now fifteen, came out right at no number, in no place and wit
   calculation is the program's, with the formula of a Catmull-Rom curve as one writes it. Both are open in Fury3 too.
 - `randomTunnel`, changed in the editor: registers.
 
+Of the 33 that are wrong with the fillers these three, `pushTurnedMatrix`, `keyFrame` and `randomTunnel`, may have another wording in the original. The other 30 were right in Fury3 with the same source,
+or at some number here.
+`betweennumbers.py --fewest` brought the lines of `between.txt` from 144 to 129 for the same 626 functions.
+
 `renderShadow` was one of the eleven. With `camera` declared first, and the variables that keep the scale, the centre and the eye in this order, it is right at some numbers in the editor, few of them (1 of 64),
 and in Fury3 at a few more than before (49 of 64, 46 before). That is weak evidence: a trial wording.
 
