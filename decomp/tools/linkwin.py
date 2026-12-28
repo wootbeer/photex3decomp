@@ -10,6 +10,7 @@ matchwin.py and matchasm.py need. The object files are linked in the order of de
 is a picture and not in the source: it is taken from your own FURY3.EXE, only for the time of the link; and so are the
 resources.
 """
+import bisect
 import collections
 import glob
 import os
@@ -107,7 +108,7 @@ def in_order(path, at):
         return s.rstrip(b'\0').decode()[1:]
     header = 20 + int.from_bytes(d[16:18], 'little')
     bss = [i + 1 for i in range(sections) if d[header + 40 * i:][:5] == b'.bss\0']
-    slots, static, i = [], {}, 0
+    slots, static, starts, i = [], {}, set(), 0
     while i < count:
         s = d[start + 18 * i:][:18]
         n = name(i) if s[:4] == bytes(4) else ''             # a C++ name in full, else without what the compiler adds
@@ -116,8 +117,15 @@ def in_order(path, at):
             slots.append(i)
         if n in at and int.from_bytes(s[12:14], 'little') in bss:
             static[i] = at[n]
+        if int.from_bytes(s[12:14], 'little') in bss:         # also those that have no name in the program
+            starts.add(int.from_bytes(s[8:12], 'little'))
         i += 1 + s[17]
     moved = False
+    if static:                                                # how long each is now, up to the next
+        first = {i: int.from_bytes(d[start + 18 * i + 8:][:4], 'little') for i in static}
+        section = header + 40 * (int.from_bytes(d[start + 18 * min(static) + 12:][:2], 'little') - 1)
+        after = sorted(starts) + [int.from_bytes(d[section + 16:][:4], 'little')]
+        sizes = {i: after[bisect.bisect(after, v)] - v if v < after[-1] else 4 for i, v in first.items()}
     if static and not os.path.exists(path[:-4] + '.c'):       # C++: all variables of the file lie there
         base = min(static.values())
         for i, a in static.items():
@@ -132,6 +140,11 @@ def in_order(path, at):
             value = (a - base).to_bytes(4, 'little')
             moved |= d[start + 18 * i + 8:][:4] != value
             d[start + 18 * i + 8:start + 18 * i + 12] = value
+    if moved:                                                 # the program has gaps between them: the section must be as long
+        end = max(int.from_bytes(d[start + 18 * i + 8:][:4], 'little') + size for i, size in sizes.items())
+        end = min([end] + [v - base for v in at.values() if v > max(static.values())])      # not into the program's next one
+        if end > after[-1]:
+            d[section + 16:section + 20] = end.to_bytes(4, 'little')
     places = slots
     wanted = sorted(places, key=lambda i: -at[name(i)])
     if wanted == places and not moved:

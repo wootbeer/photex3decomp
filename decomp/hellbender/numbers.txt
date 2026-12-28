@@ -58,7 +58,7 @@ sfx           109   13 of  13,   7 at 0; the same at 109 143
 shadow     64+30+91    6 of   7,   4 at 0; 5 at 30 64 98 187 253
 shadowtex       0    3 of   3,   3 at 0; the same at all
 ship            1   26 of  28,  24 at 0; the same at 1
-sky        111+22   17 of  21,  11 at 0; 15 at 14-15 101 135 237-238
+sky        12         17 of  21,  11 at 0
 sound      144+3+184   21 of  25,  15 at 0; 18 at 8 40 179
 spans      130+21    5 of   8,   2 at 0; 4 at 26 61 215 249
 sparks         29   12 of  14,  10 at 0; the same at 29-31 61-63 93-95 125-127 157-159 189-191 221-223 253-255
@@ -77,6 +77,6 @@ tunnel         55   52 of  61,  47 at 0; the same at 55
 ui.cpp         59  174 of 192, 171 at 0; the same at 59 123
 vectors        13    9 of  14,   7 at 0; the same at 13 126 178 195 202 219 253
 view           90    8 of   9,   7 at 0; the same at 90 122-124 156-158 191-192 225
-weapon     119+28+73   55 of  84,  48 at 0; 54 at 154
+weapon     120+0+33   58 of  84
 weather        12   13 of  14,   9 at 0; the same at 12-13 23-26 44-47 57-58 76-82 108-116 142-148 176-180 183-184 211-212 215-218 236 247-250
 window.cpp     15   50 of  56,  47 at 0; the same at 15 251

@@ -774,20 +774,23 @@ void showNormalSky(void)
 /* A colour amount / 65536 brighter, but no part of it above 255 and all by as much */
 void brighten(int *red, int *green, int *blue, int amount)
 {
-    int n, most;
+    int most;
 
     most = amount;
     if (fixMul(amount + 65536, *red) > 255) {
+        int n;
         n = mulDiv(255, 65536, *red) - 65536;
         if (n < amount)
             most = n;
     }
     if (fixMul(amount + 65536, *green) > 255) {
+        int n;
         n = mulDiv(255, 65536, *green) - 65536;
         if (n < most)
             most = n;
     }
     if (fixMul(amount + 65536, *blue) > 255) {
+        int n;
         n = mulDiv(255, 65536, *blue) - 65536;
         if (n < most)
             most = n;

@@ -38,15 +38,15 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,971 of the 2,378 functions
-have the same code (346,291 bytes), 1,969 with all addresses. The program has 2,363 of them, so 392 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,973 of the 2,378 functions
+have the same code (348,365 bytes), 1,971 with all addresses. The program has 2,363 of them, so 390 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,764 (276,697 bytes), 1,762 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,764 (276,232 bytes), 1,762 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,073 (393,006 bytes), 2,072 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,077 (396,344 bytes), 2,076 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 291 functions that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 287 functions that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -58,8 +58,8 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 89 were the same at none (93 a round before, 118
-at first). `never.txt` lists them, with what differs. 31 of them differ in registers and the order of two sides only.
+tried for each C file. Of the functions there with an address of their own 88 were the same at none (93 a round before, 118
+at first). `never.txt` lists them, with what differs. 30 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -95,6 +95,32 @@ add in another: `logicTargeting`, `coreBoss`, `cityBoss`, `sortObjects`, `joinMa
 Each of them is right at some start number, so it is the compiler that chooses the order, by the symbols' numbers. The last digit of what
 they work out can differ from the program's in a build where they are not the same.
 
+Our program was also run beside the original (`hellrun.py`, which tells how). Both start under Wine 9, drawing in software at 320 by 200,
+without sound, films and network. They get the same clock and the same keys, and are held at every picture. All variables are compared by name,
+1,291 of them with 3.6 million bytes, and the picture and all enemies. All 26 levels were played:
+
+| Way | Pictures | Functions called |
+|---|---|---|
+| flown with random keys and all weapons, 1,000 pictures a level | 26,364 | 754 |
+| every kind of enemy with 50 ways to act in turn | 13,364 | 768 |
+| the menu and the options' dialog | 13,364 | 805 |
+| the cheats' codes and the developers' keys | 14,269 | 787 |
+| without the full shield, until the ship is lost, and again | 45,265 | 764 |
+| to the end of each level | 7,289 | 741 |
+
+At the end nothing differed that comes from the source. Two things did on the way:
+
+- `newFlyingPart` chooses one of 4 models by `rand() * 4 / RAND_MAX`, which is 4 if `rand` gives its highest number. The program then reads an
+  empty place behind them and draws nothing. Our `partModels` had only 4 places, and the little ship of the map was drawn instead. It has 6 now:
+  that is the room the program keeps, and `partModelNames` has as many.
+- In our linked program variables of some files lay on top of others: a fault of `linkwin.py`, not of the source.
+
+What still differs: the folder's name, the numbers and addresses Windows gives, and what nobody has set. `shownFaces` and `shipMatrix` keep some of
+what was on the stack. The original has two mistakes of that kind. `logicBoomAndZoom` steers by what is left on the stack while the enemy turns away.
+`drawCavernMap` reads before the start of `cavernMap` near its edge. The test puts zeros there or leaves those points out.
+As a test of the test the original beside itself was the same, and with one weapon's speed 1 higher in ours the shots, the enemies' lights and the
+picture differed from the second level's 7th picture on. **Not tried:** Direct3D (Wine has none here), sound, films, briefings, the network and other sizes of the picture.
+
 Small functions as `static`, `__inline`, a macro or written out in place were tried in 29 C files and, the free functions, in 8 C++
 files, and the macros `DELTA`, `DISTANCE`, `WRAP` and `SLOPE` and sums of three `fixMul` as functions. None makes one of the functions of
 `never.txt` or `nevercpp.txt` right that isn't without it at enough start numbers.
@@ -104,9 +130,11 @@ the program at each of 24 triples. One was `setPartNormals`: with its variables 
 triples (2 of 72, none of about 1,150 before). So **the block a variable is declared in counts**, not only the order. All variables that only
 one inner block uses were moved there by a program, file by file, and one by one in the functions of `never.txt`. That makes `processMissile`
 right at 57 of 72 triples instead of 3, `processFireBall` at 39 instead of 2, `addLightTextures` at 9 instead of 1, `loadSpeech` at 10 instead of 3
-and `logicFlying` at 5 instead of none; these are written so now. In 25 others it makes it worse, so there they stand at the top. The other one
+and `logicFlying` at 5 instead of none; these are written so now. A variable that several blocks use, each for
+itself, can be declared in each of them: that brings `newExplosion` from 3 to 82 of 96 and `brighten` from 4 to 35. `blocks.py` tries all this, for
+the three games. In 25 others it makes it worse, so there they stand at the top. The other one
 with too little room is `processNav`, 4 bytes: the program keeps `oldest` on the stack while it counts the beacons, ours has a register for it.
-Which wording does that is open (13 tried).
+Which wording does that is open (12 tried).
 
 Everything before `texmap.asm` (49ffb0) has a source now, except some empty functions. The other `sub_` pieces in `functions.txt`
 are parts of the C++ functions before them, cut off by the compiler's cleaning up after exceptions.
