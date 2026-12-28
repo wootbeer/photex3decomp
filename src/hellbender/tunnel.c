@@ -15,12 +15,12 @@ SECTION tunnelSections[90];
 /* The direction a wall faces */
 VEC wallNormal(VEC *a, VEC *b, VEC *c)
 {
-    int tmp;
+    int dx;
     float ax, ay, az, bx, by, bz, x, y, z, length;
     VEC out;
 
-    tmp = b->x - a->x;
-    ax = tmp;
+    dx = b->x - a->x;
+    ax = dx;
     ay = b->y - a->y;
     az = b->z - a->z;
     bx = c->x - b->x;
@@ -44,7 +44,7 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 /* Works out the shape of a section */
 void computeTunnelSectionPoints(SECTION *section)
 {
-    int tmp;
+    int sideAngle;
     int i, j, first, angle, step, c, d, x, y;
 
     angle = 0;
@@ -61,8 +61,8 @@ void computeTunnelSectionPoints(SECTION *section)
         angle += step;
     }
     angle = 0;
-    tmp = (section->endAngle2 - section->startAngle2) / (section->sideCount - section->wedge);
-    step = tmp;
+    sideAngle = (section->endAngle2 - section->startAngle2) / (section->sideCount - section->wedge);
+    step = sideAngle;
     first = section->startAngle2;
     for (i = 0; i < section->sideCount - section->wedge; i++) {
         d = sine(angle + first);

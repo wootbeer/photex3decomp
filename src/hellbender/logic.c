@@ -798,7 +798,7 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     double dx, dy, dz;
     float sz, sy, sx;
     int dh;
-    int sinA, cosA, sinB, cosB, sinC, cosC, m[9], tmp;
+    int sinA, cosA, sinB, cosB, sinC, cosC, m[9], minusSinA;
     float step;
 
     t = e->curveTime;
@@ -854,8 +854,8 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     sinC = sine(e->heading);
     cosC = cosine(e->heading);
     m[2] = fixMul(sinC, cosA);
-    tmp = -sinA;
-    m[5] = tmp;
+    minusSinA = -sinA;
+    m[5] = minusSinA;
     m[8] = fixMul(cosC, cosA);
     vx = fixMul(speed, m[2]);
     vy = fixMul(speed, m[5]);

@@ -431,7 +431,7 @@ void resetSpawner(void)
 /* Brings new enemies near the player */
 void respawnEnemy(void)
 {
-    int tmp;
+    int height;
     ENEMY *from;
     int i, i2, angle, n, kind;
 
@@ -498,8 +498,8 @@ void respawnEnemy(void)
         }
         enemies[n] = *from;
         resetEnemy(&enemies[n], n);
-        tmp = groundHeight(prey.at.z, prey.at.x) + fixMul(skyHeight, rand() * 2);
-        enemies[n].at.y = tmp;
+        height = groundHeight(prey.at.z, prey.at.x) + fixMul(skyHeight, rand() * 2);
+        enemies[n].at.y = height;
         if (rand() > 0x2000)
             angle = prey.heading + (rand() - 0x4000) / 2;
         else

@@ -230,7 +230,7 @@ void closeSoundDevice(void)
 
 void initSound(void)
 {
-    int tmp;
+    int failed;
     int i;
 
     soundBoardCount = waveOutGetNumDevs();
@@ -252,8 +252,8 @@ void initSound(void)
         getSoundDeviceInfo();
         strcpy(soundBoardNames[i], soundBoardName);
     }
-    tmp = waveOutGetDevCaps(preferredSoundDevice, &waveCaps, sizeof waveCaps);
-    if (tmp) {
+    failed = waveOutGetDevCaps(preferredSoundDevice, &waveCaps, sizeof waveCaps);
+    if (failed) {
         showSoundMessage("Unable to read device caps");
         return;
     }

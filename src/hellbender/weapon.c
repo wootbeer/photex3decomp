@@ -685,14 +685,14 @@ void drawExplosion(BLAST *blast)
 /* The explosions go on, and throw less and less light */
 void processExplosion(void)
 {
-    int tmp;
+    int next;
     BLAST *blast;
     VEC at;
     int i, light;
 
     for (i = 0; i < 16; i++) {
-        tmp = &explosions[i];
-        blast = tmp;
+        next = &explosions[i];
+        blast = next;
         if (blast->end > 0) {
             at.x = blast->at.x;
             at.y = blast->at.y;
@@ -1231,7 +1231,7 @@ void addBeacon(VEC *from, VEC *to, int end, int begins, int size)
 /* Three long faces between the two places, thinner and thinner */
 void drawBeacon(BEACON *beacon)
 {
-    int tmp;
+    int apart;
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
@@ -1240,8 +1240,8 @@ void drawBeacon(BEACON *beacon)
 
     if (beacon->end > 0) {
         n = mulDiv(beacon->end - beacon->time, 65536, beacon->end);
-        tmp = distance(beacon->from.x, beacon->from.y, beacon->from.z, beacon->to.x, beacon->to.y, beacon->to.z);
-        length = fixMul(tmp, 66191);
+        apart = distance(beacon->from.x, beacon->from.y, beacon->from.z, beacon->to.x, beacon->to.y, beacon->to.z);
+        length = fixMul(apart, 66191);
         camera.at.x = beacon->from.x;
         camera.at.y = beacon->from.y;
         camera.at.z = beacon->from.z;

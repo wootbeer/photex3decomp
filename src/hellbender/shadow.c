@@ -97,12 +97,12 @@ void computeZbuffer(VERTEX *vertex, int count)
 /* For a texture in perspective: u, v and 1 for each corner, divided by its depth. The nearest keeps them as they are */
 void divideByNearest(VERTEX *vertex, int count)
 {
-    int tmp;
+    int depth;
     int i, i2, nearest = 0x7fffffff;
 
     for (i = 0; i < count; i++) {
-        tmp = vertex[i].z;
-        if (nearest > tmp)
+        depth = vertex[i].z;
+        if (nearest > depth)
             nearest = vertex[i].z;
     }
     for (i2 = 0; i2 < count; i2++) {
@@ -117,12 +117,12 @@ void divideByNearest(VERTEX *vertex, int count)
 /* The same with the depth itself, for the depth buffer */
 void divideByDepth(VERTEX *vertex, int count)
 {
-    int tmp;
+    int depth;
     int i, z;
 
     for (i = 0; i < count; i++) {
-        tmp = vertex[i].z;
-        z = tmp;
+        depth = vertex[i].z;
+        z = depth;
         if (z > 256)
             z = 0x7fffffff / (z >> 8);
         else

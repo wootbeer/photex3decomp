@@ -249,7 +249,7 @@ What made functions the same, beside the usual:
   place shows in the order of loads and in structs that are copied once more.
 - One vector used twice (`offset = vectorFromBody(&prey, &offset)`), and declared for the whole function: variables of an inner block
   share their place on the stack with others, those of the function don't. The size of the stack frame shows both.
-- `enemies[i].alive` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepEnemiesApart`).
+- `enemies[i].active` beside a pointer to the same enemy: two running addresses, of which one is thrown away late (`keepEnemiesApart`).
 - One variable for the result instead of many `return`s (`getDogfightPosition`): the function by itself is the same either way, but not where
   it is put in place (`logicPursue`, `logicBoomAndZoom`).
 - `goto` to a common end is not needed: the compiler joins equal ends itself, and does it as in the program only then (`fireWeapon`).
