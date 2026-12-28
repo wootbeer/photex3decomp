@@ -38,15 +38,15 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,985 of the 2,378 functions
-have the same code (355,445 bytes), 1,983 with all addresses. The program has 2,363 of them, so 378 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,992 of the 2,378 functions
+have the same code (355,922 bytes), 1,991 with all addresses. The program has 2,363 of them, so 371 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,759 (275,328 bytes), 1,756 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,757 (272,772 bytes), 1,754 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,094 (404,231 bytes), 2,093 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,095 (401,942 bytes), 2,093 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 271 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 270 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
