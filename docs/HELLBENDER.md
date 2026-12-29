@@ -43,11 +43,11 @@ have the same code (340,154 bytes), 1,960 with all addresses. The program has 2,
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,798 (293,661 bytes), 1,795 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,797 (293,828 bytes), 1,794 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,001 (355,284 bytes), 1,999 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 1,999 (354,540 bytes), 1,997 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 364 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 366 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -330,7 +330,7 @@ Where text was left, two things helped:
   with the seconds, the width, the right side and the bottom in four variables, where ours had put them all in `n` and `i`; `fireSpreads`, `drawGroundMap` and `drawObjectShadow` (its variables in the blocks that use them) are only nearer.
 - **Brackets in sums of floats**: `a + (b + c)`, as `vectorToBody` had them already, makes `vectorFromBody` right at 26 of 96 (2 of 32 before).
 
-`logicTargeting` has its floats as `x, z, y, flat, time` (11 of 40, before 1), `logicAnubis` the frame in a variable (3 of 24, before none), `sendRidicule` its two halves as `if` and `else` (2 of 48, before none). All this was **found by trying**.
+`logicTargeting` has its floats as `x, z, y, flat, time` (11 of 40, before 1), `logicAnubis` the frame in a variable (3 of 24, before none), `sendRidicule` its two halves as `if` and `else` (3 of 96, before none); turned round it is right as often, but then the texts stand in another order in the data than in the program's: a run beside the original showed it after `blipStep`. All this was **found by trying**.
 Not taken over although nearer in itself: two variables more in `flyInFormation` (3 of 48), because `getDogfightPosition` behind it is right at every number with ours and at none with them; and the blocks of `processBoxQuake`, which was better at one set of numbers and worse at another.
 `findJoystickCalls` is `initStick` now, TV's name; `startGoalBoxes`, `startGoalGround`, `startNextBoxes`, `startNextGround`, `boxStep` and `groundStep` say that they are about quakes (`startGoalBoxQuakes` and so on), and `findGroundTexture` is `findSwitchTextures`.
 `loadCockpitModels` stays declared in `game.h`, though Hellbender has no such function: without the line 51 functions fewer are the same.

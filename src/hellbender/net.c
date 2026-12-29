@@ -805,16 +805,7 @@ void sendRidicule(int number)
     MESSAGEPACKET message;
     char s[80], *macro;
 
-    if (keys[42] || keys[54]) {
-        macro = macros[number - 1];
-        if (strlen(macro)) {
-            message.kind = 3;
-            sprintf(message.text, "%s: \"%s\"", callsign, macro);
-            sendToAll(&message);
-            sprintf(s, "Sent: %s", macro);
-            displayMessage(s, 65536);
-        }
-    } else {
+    if (!keys[42] && !keys[54]) {
         ridicule.kind = 14;
         ridicule.number = number;
         strcpy(ridicule.name, callsign);
@@ -827,6 +818,15 @@ void sendRidicule(int number)
         at.z = ship.at.z;
         playSFXPan(s, 2, &at);
         playSFXPan(s, 4, &at);
+    } else {
+        macro = macros[number - 1];
+        if (strlen(macro)) {
+            message.kind = 3;
+            sprintf(message.text, "%s: \"%s\"", callsign, macro);
+            sendToAll(&message);
+            sprintf(s, "Sent: %s", macro);
+            displayMessage(s, 65536);
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 364, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 366, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 direct3d: chooseAdapter* setFirstStates loadDirect3DTexture reloadTexture3D* drawFace3D* copyToBackBuffer
@@ -23,10 +23,10 @@ collide: moveToSurface traceLine lineHitsEnemy* isHole isInTriangle lineHitsPlan
     keepBelowCeiling wallBetween* isInWall+
 matrix: setCameraMatrix worldToView projectCorner pushTurnedMatrix distance unitVectorFloat lengthOfVector pushMatrixToward*
 object: drawObject isObjectVisible sortObjects drawObjectShadow*
-net: sendPosition receiveShots+ receiveMissile sendMine sendCloak sendQuake+ receiveHit sendPlayerNumbers
+net: sendPosition receiveShots+ receiveMissile sendMine sendCloak sendQuake+ sendKilledBy+ receiveHit sendPlayerNumbers
     receivePlayerNumber trackPlayer sendPlayerInfo sendRidicule typeMessage checkPlayerFlyBys loseContact processPacket*
-    drawPlayerRankings sendShots sendMissile hitPlayer+ checkPlayerHit damagePlayers sendPowerUpTaken+ sendExplosion
-    sendEnemyHealth waitForPlayers playNetGame selectPlanet joinNetGame drawNetRadar
+    drawPlayerRankings addPlayers sendShots sendMissile hitPlayer+ checkPlayerHit damagePlayers sendPowerUpTaken+
+    sendExplosion sendEnemyHealth waitForPlayers playNetGame selectPlanet joinNetGame drawNetRadar
 keyframe: keyFrame
 shadow: fillPolygon*
 app: CTRIApp::prepare CTRIApp::setUp* CTRIApp::setDisplay CTRIApp::showFrame* CTRIApp::loadMenuBackground* CTRIApp::askOptions*
