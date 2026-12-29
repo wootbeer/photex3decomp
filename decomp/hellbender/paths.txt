@@ -39,7 +39,7 @@
 41f8b0 cockmdl     loadCockpitPictures              whole  all 10
 420d00 cockmdl     breakMessage                     tried  all 24, 4 turned
 4220f0 logic       logicTransportTakeoffLand        whole  74 of 78
-423e60 logic       fitCurve                         tried  all 64, 8 turned
+423e60 logic       fitCurve                         tried  all 64, 8 turned   differs in tries: last digits, which of the sums' products comes first goes by the number; at the best of 48 numbers the arithmetic is the program's but for the two sides of 3 products
 424a90 logic       findWay                          tried  all 70, 4 turned
 425110 joyconf     joystickCalibrate                tried  all 120, 74 turned
 42f710 object      isObjectVisible                          tried  all 34
@@ -82,7 +82,7 @@
 45c0f0 spans       buildSpans                       whole  all 18, 2 turned     a product with the two factors the other way round, or made with lea
 45c9e0 tunnel      computeTunnelSectionPoints       tried  all 22
 460260 tunnel      drawSectionWalls                 tried  all 56
-466070 textmodel   setPartNormals                   whole  all 6                differs in tries: the program keeps x of an edge as a 32-bit float, ours in a register: more than the last digit only if the two edges are nearly parallel
+466070 textmodel   setPartNormals                   whole  all 6                differs in tries: the program keeps x of an edge as a 32-bit float, ours in a register: more than the last digit only if the two edges are nearly parallel; right at 1 of 48 numbers as it is written, so it is the number, not the wording
 466930 textmodel   loadKeyframedAscModel            tried  all 216, 196 turned
 469d80 textmodel   loadAscModel                     tried  all 308, 196 turned
 46b670 textmodel   mergeVertices                    tried  all 56
@@ -108,7 +108,7 @@
 489840 texture     shrinkTexture                    read   58 of 60
 48bd60 light       placeGroundLights                tried  all 56, 2 turned
 4908f0 options     CPageControls::OnCustomizeKeyboard tried  all 12, 2 turned     differs in tries: a virtual function whose address our object file has not yet; code addresses left on the stack
-4922a0 steering    aimAhead                         whole  all 6, 4 turned      differs in tries: the last digits of a floating point number, which turn the lead round where the closing speed is about 0
+4922a0 steering    aimAhead                         whole  all 6, 4 turned      differs in tries: the last digits of a floating point number, which turn the lead round where the closing speed is about 0; right at 11 of 24 numbers as it is written
 493af0 steering    pushEnemy                        whole  all 42, 12 turned    the two sides of a test of floating point numbers have each other's places
 4944c0 steering    steerEnemy                       tried  all 210, 61 turned
 496060 steering    logicMiner                       tried  all 118, 16 turned
@@ -123,6 +123,8 @@
 49b910 netplay     addSession                       tried  all 10
 #
 # The other 300: whole, and tried on every branch as well.
+# drawCloudsBelow (450d10, not in the table) differs in tries only by a "parameter" of popMatrix, which has none: what is seen is esi and edi saved in the
+# other order, with the numbers they have at the start. It is right at 12 of 24 numbers.
 sparks: addHitBall drawBurst
 direct3d: startDirectDraw chooseAdapter reloadTexture3D
 enemy: freeEnemyModels loadEnemyModels computeEnemySizes loadEnemy moveEnemies moveEnemyTo enemyCorner enemyShoots enemyShootsMissile
