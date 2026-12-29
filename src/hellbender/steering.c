@@ -541,7 +541,7 @@ void keepEnemiesApart(ENEMY *e)
 void flyInFormation(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
 {
     VEC last;
-    int dp, step, dh, d, y;
+    int dp, dh, d, y;
     int sinA, aheadX, cosA, sinB, cosB, sinC, cosC, aheadY, aheadZ;
 
     last.x = e->at.x;
@@ -575,10 +575,10 @@ void flyInFormation(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
     if (e->state != 202)
         e->bank = -(fixMul(dh, e->last) / 2);
     e->heading = e->heading + fixMul(dh, e->last) & 0xffff;
-    step = e->speed = fixMul(e->speed, frameTime);
-    e->at.x += fixMul(step, aheadX);
-    e->at.y += fixMul(step, aheadY);
-    e->at.z += fixMul(step, aheadZ);
+    e->speed = fixMul(e->speed, frameTime);
+    e->at.x += fixMul(e->speed, aheadX);
+    e->at.y += fixMul(e->speed, aheadY);
+    e->at.z += fixMul(e->speed, aheadZ);
     y = heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius;
     if (e->at.y < y)
         e->at.y = y;

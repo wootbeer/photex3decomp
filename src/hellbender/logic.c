@@ -624,7 +624,7 @@ void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *course)
 {
     int step;
-    int speed, turn, dp, db, dh, dx, dz, before, behind, right, left, sideX, sideZ;
+    int speed, turn, dp, dh, db, dx, dz, before, behind, right, left, sideX, sideZ;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
     VEC p;
 

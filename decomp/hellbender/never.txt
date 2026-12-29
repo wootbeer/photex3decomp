@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 46 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 45 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -27,6 +27,8 @@
 # for each) gave no other one that is right.
 # cavernSquareKind went with its bottom read before its top and floors declared last (3 of 128). hitObstacle and steerEnemy have all of the program's instructions
 # at one set only, with the section's middle in two variables and with one variable less.
+# flyInFormation went with e->speed read again instead of a copy in a variable of its own (3 of 48 numbers).
+# lightFrom is right at 6 of 48 numbers by itself with the edge of the lamp's cone in a variable, before at none.
 # The table, measured at 128 random sets of distances: address, name, file; instructions that differ at the nearest set, and those of them that do so apart from registers;
 # how many the function has; the same with registers, sides and places on the stack left out (so 0 is only a tie of registers or sides); at how many sets of the 128
 # there is no instruction missing or extra when the order is left out as well; and what is left. Where that is "never" and WORDING stands behind it, the source is
@@ -74,7 +76,6 @@
 485910 setWindowSize                  font.c         4   0    87    0      127  registers or sides only
 486bb0 setGameMode                    font.c        33  11    96    0       44  registers or sides only
 488fc0 feedWaveOut                    sound.c        4   2   103    0      128  registers or sides only; right at 1 of 192 with left before n in fillBuffer
-493480 flyInFormation                 steering.c    38   0   216    0      128  registers or sides only
 4944c0 steerEnemy                     steering.c    20   8  1214    4        1  registers, sides and the order of 4 instructions
 498df0 roomiestCorner                 steering.c    13  11   118   11    never  WORDING: the last comparison, with 32 bits in the program (sub, cmp 1), with 16 in ours
 49c9b0 drawSnow                       weather.c     16   8   258    0        6  registers or sides only

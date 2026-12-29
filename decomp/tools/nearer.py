@@ -12,7 +12,7 @@ Compared are the source as it is, a control with one variable more that nothing 
   --base COMMIT    the folder's files as they are in that commit, headers too: is what I have changed since nearer?
   --try OLD NEW    the function with one text in the place of another. OLD must be there in every game; may be repeated
   --rules [ROUNDS] what can be written by rule: a call, an argument, a bracket or half a sum in a variable, a statement in two,
-                   the operands of a sum turned, neighbours exchanged, a declaration moved. The four best are tried again with
+                   the operands of a sum turned, neighbours exchanged, a declaration moved, a variable taken out. The four best are tried again with
                    other start numbers, the best is kept for the next round
   --orders N       the source as it is, at N random orders of the variables that its headers declare `extern` in lists, each at a
                    start number of its own. Right at some of them means: the wording is right, and only the headers' order is not the
@@ -336,6 +336,28 @@ def calls(line):
             yield m.start(), k, list(zip(borders, [b - 1 for b in borders[1:]] + [k - 1]))
 
 
+def without(v, lines):
+    """The lines with what the variable is set to in the places where it is read; None if it is not set just once, by `v = e;` or
+    `v = place = e;`, or if something in e is set again before the last of them"""
+    word = re.compile(r'(?<![\w.>])%s\b' % v)
+    uses = [i for i, x in enumerate(lines) if word.search(x)]
+    m = re.match(r'\s*%s = (?:([\w.>\[\]-]+) = )?([^=]*);$' % v, lines[uses[0]]) if uses else None
+    if not m or len(uses) < 2 or re.match(r'(}?\s*else|if|for|while)\b.*[^{;]$|else$', lines[uses[0] - 1].strip()):
+        return None
+    at, e, reads = uses[0], m[1] or m[2], '\n'.join(lines[uses[0] + 1:uses[-1] + 1])
+    if re.search(r'&%s\b|(?<![\w.>])%s( [-+*/|&^]?= | <<= | >>= |\+\+|--)' % (v, v), reads):
+        return None
+    if '"' in e or re.search(r'\w\(', e) and len(uses) + len(word.findall(reads)) > 3:
+        return None
+    for name in re.findall(r'[A-Za-z_][\w.>\[\]-]*', e):
+        if re.search(r'(?<![\w.>])%s( [-+*/|&^]?= | <<= | >>= |\+\+|--)' % re.escape(name), reads):
+            return None
+    simple = re.fullmatch(r'[\w.>\[\]-]+', e)
+    out = [word.sub(lambda _: e if simple else '(%s)' % e, x) if i > at else x for i, x in enumerate(lines)]
+    out[at] = lines[at].replace('%s = ' % v, '', 1)
+    return out if m[1] else out[:at] + out[at + 1:]
+
+
 def by_rule(body, integers, new):
     """{name: body}. integers: the functions with an int as result; new: the name for a new variable"""
     lines, top = body.split('\n'), 0
@@ -400,6 +422,15 @@ def by_rule(body, integers, new):
         if p and q and p[1] == q[1] and not under(i) and '(' not in p[3] + q[3] and p[2] not in q[3] and q[2] not in p[3] and p[2] != q[2]:
             out['exchanged: ' + rest[i].strip()] = '\n'.join(head + rest[:i] + [rest[i + 1], rest[i]] + rest[i + 2:])
     names = [(DECLARATION.match(d)[1], v) for d in head for v in commas(DECLARATION.match(d)[2])]
+    for t, v in names:
+        body = without(v, rest) if re.fullmatch(r'\w+', v) else None
+        if body:
+            joined = []
+            for d in head:
+                m = DECLARATION.match(d)
+                left = [x for x in commas(m[2]) if x != v]
+                joined += ['    %s %s;' % (m[1], ', '.join(left))] if left else []
+            out['without %s' % v] = '\n'.join(joined + body)
     dice = random.Random(new)
     if len(names) > 1 and not any('=' in v for _, v in names):
         for _ in range(25):

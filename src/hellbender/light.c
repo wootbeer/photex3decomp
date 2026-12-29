@@ -313,7 +313,7 @@ int lightIsHidden(VEC *from, VEC *to)
 /* How much a light gives at a place, "way" from it */
 int lightFrom(VEC *at, VEC *way, LIGHT *light)
 {
-    int z, r, n, dot, x;
+    int z, r, n, dot, x, edge;
 
     x = computeGridX(at->x);
     z = computeGridZ(at->z);
@@ -324,7 +324,8 @@ int lightFrom(VEC *at, VEC *way, LIGHT *light)
         break;
     case 2:
         dot = fixMul(light->way.x, way->x) + fixMul(light->way.y, way->y) + fixMul(light->way.z, way->z);
-        if (fixMul(r, light->cosAngle) < dot)
+        edge = fixMul(r, light->cosAngle);
+        if (edge < dot)
             n = light->brightness;
         else
             n = 0;

@@ -220,12 +220,13 @@ void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
 /* The same on the round one */
 void drawMapDot(int x, int y, int z, int sinTurn, int cosTurn)
 {
-    int right, up, dx, dz;
+    int right, up, dx, dz, t;
 
     dx = DELTA(x, ship.at.x);
     dz = DELTA(z, ship.at.z);
     right = fixMul(dx, cosTurn) - fixMul(dz, sinTurn);
-    up = fixMul(dx, sinTurn) + fixMul(dz, cosTurn);
+    t = fixMul(dx, sinTurn);
+    up = t + fixMul(dz, cosTurn);
     right = right / 2048;
     up = -(up / 2048);
     if (right > 1023 || right < -1023 || up > 1023 || up < -1023)
