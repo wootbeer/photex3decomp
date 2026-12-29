@@ -45,11 +45,11 @@ typedef struct {
     char sections[5752];
     int hasExit, ceiling; } TUNNEL;
 extern TUNNEL tunnelFiles[];
-extern struct { VEC at; int kind, unknown10[37]; } goals[];
+extern struct { VEC at; int kind, restOfGoal[37]; } goals[];
 
 VEC groundNormal(int, int), unitVectorFloat(VEC *);
 
-typedef struct { int unknown[2], x, y, unknown2[141]; } SECTION;
+typedef struct { int x, y, x2, y2, restOfSection[141]; } SECTION;
 extern SECTION tunnelSections[];
 
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
@@ -162,7 +162,7 @@ int facesTunnel(int tunnel)
 void checkTunnelMouths(void)
 {
     VEC to, at;
-    MOUTH *m;
+    MOUTH *opening;
     int i;
     VEC offset;
 
@@ -172,7 +172,7 @@ void checkTunnelMouths(void)
     at.y = ship.y;
     at.z = ship.z;
     for (i = 0; i < tunnelCount; i++) {
-        m = &tunnelFiles[i].mouth;
+        opening = &tunnelFiles[i].mouth;
         to.x = tunnelFiles[i].at.x;
         to.y = tunnelFiles[i].at.y;
         to.z = tunnelFiles[i].at.z;
@@ -180,7 +180,7 @@ void checkTunnelMouths(void)
         offset.x /= 256;
         offset.y /= 256;
         offset.z /= 256;
-        if (0 >= offset.z && offset.z > -256 && abs(offset.x) < fixMul(m->radiusX1, 46333) && abs(offset.y) < fixMul(m->radiusY1, 46333)) {
+        if (0 >= offset.z && offset.z > -256 && abs(offset.x) < fixMul(opening->radiusX1, 46333) && abs(offset.y) < fixMul(opening->radiusY1, 46333)) {
             if (facesTunnel(i))
                 enterTunnel(i);
             break;
@@ -223,8 +223,8 @@ void moveShipOutOfTunnel(void)
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
     section = &tunnelSections[tunnelLength - 1];
-    offset.x = (section->x << 8) - ship.x;
-    offset.y = (section->y << 8) - ship.y;
+    offset.x = (section->x2 << 8) - ship.x;
+    offset.y = (section->y2 << 8) - ship.y;
     offset.z = (tunnelLength << 20) - ship.z;
     ship.x = mouth.x - fixMul(offset.x, m0) - fixMul(offset.y, m1) - fixMul(offset.z, m2);
     ship.y = mouth.y - fixMul(offset.x, m3) - fixMul(offset.y, m4) - fixMul(offset.z, m5);
@@ -308,8 +308,8 @@ void drawTunnelExit(void)
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
     section = &tunnelSections[tunnelLength - 1];
-    offset.x = (section->x << 8) - ship.x;
-    offset.y = (section->y << 8) - ship.y;
+    offset.x = (section->x2 << 8) - ship.x;
+    offset.y = (section->y2 << 8) - ship.y;
     offset.z = (tunnelLength << 20) - ship.z;
     oldX = eyeX;
     oldY = eyeY;

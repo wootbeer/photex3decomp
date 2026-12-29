@@ -91,34 +91,34 @@ int selectSaveGameSlot(), selectMission(), selectDifficulty();
 /* Draws the sound that is playing, between three lines */
 void drawScope(void)
 {
-    int sample, n, i, y, last, at;
-    unsigned char *p;
+    int sample, n, i, y, last, sampleAt;
+    unsigned char *samples;
     int step;
 
     if (soundPhase == 2)
-        at = soundBufferHalf;
+        sampleAt = soundBufferHalf;
     else
-        at = 0;
+        sampleAt = 0;
     step = (soundBufferHalf << 8) / viewWidth;
     penColor = 56;
     drawLine(0, screenHeight / 2 - 64, screenWidth - 1, screenHeight / 2 - 64);
     drawLine(0, screenHeight / 2, screenWidth - 1, screenHeight / 2);
     drawLine(0, screenHeight / 2 + 64, screenWidth - 1, screenHeight / 2 + 64);
-    at <<= 8;
+    sampleAt <<= 8;
     penColor = 63;
     for (i = 0; i < viewWidth; i++) {
-        n = at / 256;
+        n = sampleAt / 256;
         n &= 0xfffe;
-        p = soundBuffer + n;
-        n = p[0];
-        sample = p[1];
+        samples = soundBuffer + n;
+        n = samples[0];
+        sample = samples[1];
         n -= 128;
         sample -= 128;
         y = (sample + n) / 4 + screenHeight / 2;
         if (i)
             drawLine(viewLeft + i - 1, last, viewLeft + i, y);
         last = y;
-        at += step;
+        sampleAt += step;
     }
 }
 
@@ -131,11 +131,11 @@ void emptySoundWave(void)
 {
 }
 
-void showFloat(int value)
+void showFloat(int divisor)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / value);
+    sprintf(s, " %f", 65536. / divisor);
     drawText(s, viewRight - 80, viewBottom - 16);
 }
 
@@ -543,7 +543,7 @@ int playLevel(char *name)
 void loadMission(char *name)
 {
     int i;
-    void *p;
+    void *picture;
     FILE *f = fopen(name, "rt");
 
     if (!f)
@@ -556,13 +556,13 @@ void loadMission(char *name)
         fclose(f);
     }
     if (levelCount == 0) {
-        p = loadMenuPicture();
-        if (p)
-            memcpy(frameBuffer, p, 64000);
+        picture = loadMenuPicture();
+        if (picture)
+            memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        if (p)
-            free(p);
+        if (picture)
+            free(picture);
         waitNoKey();
         drawText("This level is not included in the shareware", 32, 56);
         drawText("version.  Press any key for information on", 32, 64);
@@ -576,31 +576,31 @@ void loadMission(char *name)
 /* The picture behind the menus */
 unsigned char *loadMenuPicture(void)
 {
-    unsigned char *p = malloc(64000);
+    unsigned char *picture = malloc(64000);
     int i;
     unsigned c;
     FILE *f;
 
-    if (p) {
+    if (picture) {
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
             error("Missing savesc");
-        fread(p, 320, 200, f);
+        fread(picture, 320, 200, f);
         fclose(f);
         if (!plainPalette) {
             for (i = 0; i < 64000; i++) {
-                c = p[i];
+                c = picture[i];
                 c = colorMap[c];
-                p[i] = lightTable[c];
+                picture[i] = lightTable[c];
             }
         } else {
             for (i = 0; i < 64000; i++) {
-                c = p[i];
-                p[i] = lightTable[c];
+                c = picture[i];
+                picture[i] = lightTable[c];
             }
         }
     }
-    return p;
+    return picture;
 }
 
 char missionTitles[16][80];
@@ -710,7 +710,7 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
 /* Lets the player choose an episode: 0 if none */
 int selectMission(void)
 {
-    int dummy, j, y, x, i, chosen, key, count;
+    int ignored, j, y, x, i, chosen, key, count;
     char *picture, s[40];
     FILE *f, *g;
 
@@ -744,7 +744,7 @@ int selectMission(void)
             g = fopen(missionFiles[j], "rt");
             if (!g)
                 error("Unable to find mission");
-            fscanf(g, "%d\n", &dummy);
+            fscanf(g, "%d\n", &ignored);
             fgets(missionTitles[j], 79, g);
             fclose(g);
         }
@@ -987,7 +987,7 @@ void writeSave(char *name, SAVE save)
 /* Lets the player type a line no wider than width, with prefix before it */
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
-    int c, w, n;
+    int c, textEnd, n;
     char shown[256];
 
     n = strlen(s);
@@ -1007,8 +1007,8 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
             n--;
             s[n] = 0;
         }
-        w = textWidth(s);
-        if ((c > 31) & (c < 128) & (w < width - 8)) {
+        textEnd = textWidth(s);
+        if ((c > 31) & (c < 128) & (textEnd < width - 8)) {
             s[n] = c;
             n++;
             s[n] = 0;
@@ -1108,9 +1108,9 @@ void addColorFlash(int tint)
 void processScreenFlash(void)
 {
     if (tintNumber != -1) {
-        int p = tintColors[tintNumber];
+        int tint = tintColors[tintNumber];
 
-        tintPicture(frameBuffer, p);
+        tintPicture(frameBuffer, tint);
         tintTime -= frameTime;
         if (tintTime < 0) {
             tintTime = 0;
@@ -1194,16 +1194,16 @@ void updateHighScoreList(void)
 void showScores(void)
 {
     char s[80];
-    void *p;
+    void *picture;
     int i, x, y;
 
-    p = loadMenuPicture();
+    picture = loadMenuPicture();
     waitNoKey();
     loadHighScoreList();
-    if (!p)
+    if (!picture)
         clearFrame();
     else
-        memcpy(frameBuffer, p, 64000);
+        memcpy(frameBuffer, picture, 64000);
     sprintf(s, "Top Aces");
     x = (320 - textWidth(s)) / 2;
     drawText(s, x, 32);
@@ -1250,8 +1250,8 @@ void showScores(void)
     flipFrame();
     waitNoKey();
     waitSecondsOrKey(0x1e0000);
-    if (p)
-        free(p);
+    if (picture)
+        free(picture);
 }
 
 /* Lets the player type a line, for 30 seconds */
@@ -1307,16 +1307,16 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
 void enterHighScore(void)
 {
     char s[80];
-    void *p;
+    void *picture;
     int x;
 
     if (newHighScore) {
         newHighScore = 0;
-        p = loadMenuPicture();
-        if (!p)
+        picture = loadMenuPicture();
+        if (!picture)
             clearFrame();
         else
-            memcpy(frameBuffer, p, 64000);
+            memcpy(frameBuffer, picture, 64000);
         sprintf(s, "You have the high score.");
         x = (320 - textWidth(s)) / 2;
         drawText(s, x, 48);
@@ -1327,8 +1327,8 @@ void enterHighScore(void)
         if (strlen(wordsOfWisdom) == 0)
             sprintf(wordsOfWisdom, "Order the game today!");
         saveHighScoreList();
-        if (p)
-            free(p);
+        if (picture)
+            free(picture);
     }
 }
 
@@ -1340,27 +1340,27 @@ void askClear(void)
 /* A picture in shades of one colour */
 void tintPicture(void *picture, int color)
 {
-    int r, g, i, b, v, n;
-    unsigned char t[256], *p;
+    int r, g, i, b, brightness, n;
+    unsigned char tinted[256], *pixels;
 
     for (i = 0; i < 256; i++) {
         r = currentPalette[i][0];
         g = currentPalette[i][1];
         b = currentPalette[i][2];
-        v = r * r + g * g + b * b;
-        if (v > 0) {
-            v = fixSqrt(v);
-            if (v > 255)
-                v = 255;
+        brightness = r * r + g * g + b * b;
+        if (brightness > 0) {
+            brightness = fixSqrt(brightness);
+            if (brightness > 255)
+                brightness = 255;
         } else
-            v = 0;
-        r = currentPalette[color][0] * v / 256;
-        g = currentPalette[color][1] * v / 256;
-        b = currentPalette[color][2] * v / 256;
-        t[i] = lightTable[colorTable[(r / 16 << 10) + (g / 16 << 5) + b / 16]];
+            brightness = 0;
+        r = currentPalette[color][0] * brightness / 256;
+        g = currentPalette[color][1] * brightness / 256;
+        b = currentPalette[color][2] * brightness / 256;
+        tinted[i] = lightTable[colorTable[(r / 16 << 10) + (g / 16 << 5) + b / 16]];
     }
     n = screenWidth * screenHeight;
-    p = picture;
+    pixels = picture;
     for (i = 0; i < n; i++)
-        p[i] = t[p[i]];
+        pixels[i] = tinted[pixels[i]];
 }

@@ -13,20 +13,20 @@ TUNNEL tunnelFiles[10];
 SECTION tunnelSections[90];
 
 /* The direction a wall faces */
-VEC wallNormal(VEC *a, VEC *b, VEC *c)
+VEC wallNormal(VEC *cornerA, VEC *cornerB, VEC *cornerC)
 {
-    int tmp;
+    int edgeX;
     float x, ax, ay, az, by, bz, bx;
     VEC out;
     float z, length, y;
 
-    tmp = b->x - a->x;
-    ax = tmp;
-    ay = b->y - a->y;
-    az = b->z - a->z;
-    bx = c->x - b->x;
-    by = c->y - b->y;
-    bz = c->z - b->z;
+    edgeX = cornerB->x - cornerA->x;
+    ax = edgeX;
+    ay = cornerB->y - cornerA->y;
+    az = cornerB->z - cornerA->z;
+    bx = cornerC->x - cornerB->x;
+    by = cornerC->y - cornerB->y;
+    bz = cornerC->z - cornerB->z;
     x = ay * bz - by * az;
     y = bx * az - bz * ax;
     z = ax * by - ay * bx;
@@ -45,7 +45,7 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 /* Works out the shape of a section */
 void computeTunnelSectionPoints(SECTION *section)
 {
-    int tmp, i, angle, first, cosA, x, y, step, j, sinA;
+    int outerStep, i, angle, first, cosA, x, y, step, j, sinA;
 
     first = section->startAngle1;
     angle = 0;
@@ -62,8 +62,8 @@ void computeTunnelSectionPoints(SECTION *section)
         angle += step;
     }
     angle = 0;
-    tmp = (section->endAngle2 - section->startAngle2) / (section->sideCount - section->wedge);
-    step = tmp;
+    outerStep = (section->endAngle2 - section->startAngle2) / (section->sideCount - section->wedge);
+    step = outerStep;
     first = section->startAngle2;
     for (i = 0; i < section->sideCount - section->wedge; i++) {
         sinA = sine(angle + first);
@@ -1882,7 +1882,7 @@ void drawFarEnd(int number)
 {
     int i;
     SCALE scale;
-    SCALE a;
+    SCALE size;
     int at[4];
     int face[22];
     SECTION *section;
@@ -1891,8 +1891,8 @@ void drawFarEnd(int number)
     at[2] = tunnelSections[number].y << 8;
     at[3] = number << 20;
     setPlace(at);
-    a.scale = 256;
-    resize(&a);
+    size.scale = 256;
+    resize(&size);
     section = &tunnelSections[number];
     for (i = 0; i < section->sideCount; i++)
         worldToView(100 + i, &section->outer[i]);
@@ -1977,7 +1977,7 @@ VEC hitObstacle(VEC *place, int damage)
 {
     int n, x, y, z;
     SECTION *section;
-    int along, dx, dy, t, a, distance, sinA;
+    int along, dx, dy, limit, across, distance, sinA;
     BODY body;
     int side, cosA, r;
     VEC at;
@@ -2025,24 +2025,24 @@ VEC hitObstacle(VEC *place, int damage)
                 at.x = section->x << 8;
             break;
         case 8:
-            t = (section->x - section->open + section->radiusX1) << 8;
-            if (t > at.x)
-                at.x = t;
+            limit = (section->x - section->open + section->radiusX1) << 8;
+            if (limit > at.x)
+                at.x = limit;
             break;
         case 9:
-            t = (section->x + section->open - section->radiusX1) << 8;
-            if (t < at.x)
-                at.x = t;
+            limit = (section->x + section->open - section->radiusX1) << 8;
+            if (limit < at.x)
+                at.x = limit;
             break;
         case 10:
-            t = (section->y - section->open + section->radiusY1) << 8;
-            if (t > at.y)
-                at.y = t;
+            limit = (section->y - section->open + section->radiusY1) << 8;
+            if (limit > at.y)
+                at.y = limit;
             break;
         case 11:
-            t = (section->y + section->open - section->radiusY1) << 8;
-            if (t < at.y)
-                at.y = t;
+            limit = (section->y + section->open - section->radiusY1) << 8;
+            if (limit < at.y)
+                at.y = limit;
             break;
         case 12:
             if (dy < 0)
@@ -2069,34 +2069,34 @@ VEC hitObstacle(VEC *place, int damage)
             sinA = sine(-section->phase);
             cosA = cosine(-section->phase);
             side = -dx;
-            a = fixMul(cosA, side) - fixMul(sinA, -dy);
+            across = fixMul(cosA, side) - fixMul(sinA, -dy);
             along = fixMul(sinA, side) + fixMul(cosA, -dy);
-            if (a >= 0 && a < section->radiusX1 / 16 * 256)
-                a = section->radiusX1 / 16 * 256;
-            if (a < 0 && a > -section->radiusX1 / 16 * 256)
-                a = -section->radiusX1 / 16 * 256;
+            if (across >= 0 && across < section->radiusX1 / 16 * 256)
+                across = section->radiusX1 / 16 * 256;
+            if (across < 0 && across > -section->radiusX1 / 16 * 256)
+                across = -section->radiusX1 / 16 * 256;
             sinA = sine(section->phase);
             cosA = cosine(section->phase);
-            t = (section->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
-            r = (section->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
-            at.x = t;
+            limit = (section->x << 8) + (fixMul(cosA, across) - fixMul(sinA, along));
+            r = (section->y << 8) + (fixMul(sinA, across) + fixMul(cosA, along));
+            at.x = limit;
             at.y = r;
             break;
         case 19:
-            t = (section->y - section->open) << 8;
-            if (t > at.y)
-                at.y = t;
-            t = (section->y + section->open) << 8;
-            if (t < at.y)
-                at.y = t;
+            limit = (section->y - section->open) << 8;
+            if (limit > at.y)
+                at.y = limit;
+            limit = (section->y + section->open) << 8;
+            if (limit < at.y)
+                at.y = limit;
             break;
         case 20:
-            t = (section->x - section->open) << 8;
-            if (t > at.x)
-                at.x = t;
-            t = (section->x + section->open) << 8;
-            if (t < at.x)
-                at.x = t;
+            limit = (section->x - section->open) << 8;
+            if (limit > at.x)
+                at.x = limit;
+            limit = (section->x + section->open) << 8;
+            if (limit < at.x)
+                at.x = limit;
             break;
         case 21:
             if (-section->radiusY1 / 8 * 256 > dy)
@@ -2138,10 +2138,10 @@ VEC hitObstacle(VEC *place, int damage)
             break;
         case 30:
             distance = length2d(dx, dy);
-            a = section->phase & 0xffff;
-            if (a > 0x8000)
-                a = 0x10000 - a;
-            r = fixMul(section->radiusX1 << 8, a);
+            across = section->phase & 0xffff;
+            if (across > 0x8000)
+                across = 0x10000 - across;
+            r = fixMul(section->radiusX1 << 8, across);
             if (r < distance) {
                 at.x = (section->x << 8) - mulDiv(dx, r, distance);
                 at.y = (section->y << 8) - mulDiv(dy, r, distance);
@@ -2280,27 +2280,27 @@ void drawMouthEnd(SECTION *sections, int number, GROUNDTEXTURE *textures)
     flatFace(face);
 }
 
-void drawMouthSection(SECTION *p, int section, GROUNDTEXTURE *textures)
+void drawMouthSection(SECTION *sections, int section, GROUNDTEXTURE *textures)
 {
-    SECTION *a, *b;
+    SECTION *a, *drawn;
 
     if (section < 0 || section > 127)
         error("Bad tunnel draw");
-    if (p[section].obstacle != 2)
-        drawSectionWalls(&p[section], section, textures);
+    if (sections[section].obstacle != 2)
+        drawSectionWalls(&sections[section], section, textures);
     if (section > 0) {
-        if (p[section].sideCount == p[section - 1].sideCount && p[section].startAngle1 != p[section - 1].endAngle1 && p[section].sideCount == 4 && p[section - 1].sideCount == 4)
-            drawRim(p, section);
+        if (sections[section].sideCount == sections[section - 1].sideCount && sections[section].startAngle1 != sections[section - 1].endAngle1 && sections[section].sideCount == 4 && sections[section - 1].sideCount == 4)
+            drawRim(sections, section);
     }
-    b = &p[section];
-    if (b->obstacle) {
-        setTex(&textures[b->obstacleTexture]);
-        drawObstruction(b);
+    drawn = &sections[section];
+    if (drawn->obstacle) {
+        setTex(&textures[drawn->obstacleTexture]);
+        drawObstruction(drawn);
     }
 }
 
 /* The mouth of a tunnel in the ground */
-void drawTunnelMouth(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
+void drawTunnelMouth(VEC *mouth, SECTION *sections, GROUNDTEXTURE *textures)
 {
     CAMERA camera;
     SCALE scale;
@@ -2308,7 +2308,7 @@ void drawTunnelMouth(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
     int i, depth, heading, pitch;
     float length;
 
-    normal = groundNormal(p->z, p->x);
+    normal = groundNormal(mouth->z, mouth->x);
     normal.x = -normal.x;
     normal.y = -normal.y;
     normal.z = -normal.z;
@@ -2321,9 +2321,9 @@ void drawTunnelMouth(VEC *p, SECTION *sections, GROUNDTEXTURE *textures)
             exactTexture = 1;
         else
             exactTexture = 0;
-        camera.at.x = p->x + fixMul(normal.x, depth);
-        camera.at.y = p->y + fixMul(normal.y, depth);
-        camera.at.z = p->z + fixMul(normal.z, depth);
+        camera.at.x = mouth->x + fixMul(normal.x, depth);
+        camera.at.y = mouth->y + fixMul(normal.y, depth);
+        camera.at.z = mouth->z + fixMul(normal.z, depth);
         setPlace(&camera);
         scale.scale = 256;
         resize(&scale);
@@ -2364,10 +2364,10 @@ int findTunnelTexture(int texture)
 
 void swapNumbers(int *a, int *b)
 {
-    int t = *a;
+    int old = *a;
 
     *a = *b;
-    *b = t;
+    *b = old;
 }
 
 /* The list of tunnels of a mission, and how the first and last five sections of each look from outside */
@@ -2461,7 +2461,7 @@ void writeTunnelList(char *name)
     fclose(f);
 }
 
-void drawMouthBarrier(VEC *p, SECTION *section)
+void drawMouthBarrier(VEC *mouth, SECTION *section)
 {
     int heading, pitch;
     VEC normal;
@@ -2469,16 +2469,16 @@ void drawMouthBarrier(VEC *p, SECTION *section)
     float length;
     SCALE scale;
 
-    normal = groundNormal(p->z, p->x);
+    normal = groundNormal(mouth->z, mouth->x);
     normal.x = -normal.x;
     normal.y = -normal.y;
     normal.z = -normal.z;
     length = sqrt((float)normal.x * (float)normal.x + (float)normal.z * (float)normal.z);
     heading = atan2(normal.x, normal.z) / PI * 32768.0;
     pitch = -atan2(normal.y, length) / PI * 32768.0;
-    camera.at.x = p->x;
-    camera.at.y = p->y;
-    camera.at.z = p->z;
+    camera.at.x = mouth->x;
+    camera.at.y = mouth->y;
+    camera.at.z = mouth->z;
     setPlace(&camera);
     scale.scale = 256;
     resize(&scale);

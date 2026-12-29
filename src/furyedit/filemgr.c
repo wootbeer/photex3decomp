@@ -88,14 +88,14 @@ void listTexture(char *name)
 }
 
 /* The textures of a model, or the models of an animated one and theirs */
-void listModel(int *p)
+void listModel(int *command)
 {
     int i, *model;
     char *name;
 
-    if (p[0] == 32) {
-        for (i = 0; i < p[2]; i++) {
-            name = (char *)(p + 6 + i * 4);
+    if (command[0] == 32) {
+        for (i = 0; i < command[2]; i++) {
+            name = (char *)(command + 6 + i * 4);
             model = loadModel(name);
             fprintf(podList, "MODELS\\%s\n", name);
             listModel(model);
@@ -103,17 +103,17 @@ void listModel(int *p)
         }
         return;
     }
-    while (p[0]) {
-        if (p[0] == 13)
-            listTexture((char *)(p + 2));
-        if (p[0] == 29) {
-            name = (char *)(p + 7);
-            for (i = 0; i < p[2]; i++) {
+    while (command[0]) {
+        if (command[0] == 13)
+            listTexture((char *)(command + 2));
+        if (command[0] == 29) {
+            name = (char *)(command + 7);
+            for (i = 0; i < command[2]; i++) {
                 listTexture(name);
                 name += 32;
             }
         }
-        p += modelStructSize(p) / 4;
+        command += modelStructSize(command) / 4;
     }
 }
 
@@ -182,19 +182,19 @@ void listLevel(void)
 /* A name that is there already, with another palette or not, doesn't come twice */
 void addToPodList(char *name)
 {
-    char s[80], old[80], *p;
+    char s[80], before[80], *comma;
     int i;
 
     strcpy(s, name);
-    p = strchr(s, ',');
-    if (p)
-        *p = 0;
+    comma = strchr(s, ',');
+    if (comma)
+        *comma = 0;
     for (i = 0; i < podNameCount; i++) {
-        strcpy(old, podNames[i]);
-        p = strchr(old, ',');
-        if (p)
-            *p = 0;
-        if (strcmp(s, old) == 0)
+        strcpy(before, podNames[i]);
+        comma = strchr(before, ',');
+        if (comma)
+            *comma = 0;
+        if (strcmp(s, before) == 0)
             return;
     }
     strcpy(podNames[podNameCount], name);
@@ -249,10 +249,10 @@ int writeIntoPod(char *name, FILE *to)
 void buildPod(char *name, char *title, int smallTextures)
 {
     char s[80];
-    PODHEADER h;
+    PODHEADER header;
     FILE *f;
     int i, j, n;
-    FILE *list;
+    FILE *listFile;
     int offset, size;
 
     if (smallTextures == 'Y') {
@@ -267,18 +267,18 @@ void buildPod(char *name, char *title, int smallTextures)
         initTexture();
     }
     podNameCount = 0;
-    list = fopen("level.lst", "rt");
-    if (!list)
+    listFile = fopen("level.lst", "rt");
+    if (!listFile)
         error("Error while attempting to create .POD file.");
     do {
-        n = fscanf(list, "%s\n", s);
+        n = fscanf(listFile, "%s\n", s);
         if (n != -1) {
             for (i = 0; i < strlen(s); i++)
                 s[i] = toupper(s[i]);
             addToPodList(s);
         }
     } while (n != -1);
-    fclose(list);
+    fclose(listFile);
     for (i = 0; i < podNameCount - 1; i++)
         for (j = i + 1; j < podNameCount; j++)
             if (strcmp(podNames[i], podNames[j]) > 0) {
@@ -286,29 +286,29 @@ void buildPod(char *name, char *title, int smallTextures)
                 strcpy(podNames[i], podNames[j]);
                 strcpy(podNames[j], s);
             }
-    list = fopen("mark.bat", "wt");
-    if (!list)
+    listFile = fopen("mark.bat", "wt");
+    if (!listFile)
         error("Error while attempting to create .POD file.");
     for (i = 0; i < podNameCount; i++)
-        fprintf(list, "copy /y \\vox\\vox\\test\\%s %s\n", podNames[i], podNames[i]);
-    fclose(list);
-    memset(&h, 0, sizeof(h));
+        fprintf(listFile, "copy /y \\vox\\vox\\test\\%s %s\n", podNames[i], podNames[i]);
+    fclose(listFile);
+    memset(&header, 0, sizeof(header));
     memset(podEntries, 0, sizeof(podEntries));
     f = fopen(name, "wb");
     if (f) {
-        h.count = podNameCount;
-        strcpy(h.title, title);
-        fwrite(&h, 1, sizeof(h), f);
+        header.count = podNameCount;
+        strcpy(header.title, title);
+        fwrite(&header, 1, sizeof(header), f);
         for (i = 0; i < podNameCount; i++) {
-            char *p;
+            char *comma;
 
             strcpy(podEntries[i].name, podNames[i]);
-            p = strchr(podEntries[i].name, ',');
-            if (p)
-                *p = 0;
+            comma = strchr(podEntries[i].name, ',');
+            if (comma)
+                *comma = 0;
         }
         fwrite(podEntries, podNameCount, sizeof(PODENTRY), f);
-        offset = podNameCount * sizeof(PODENTRY) + sizeof(h);
+        offset = podNameCount * sizeof(PODENTRY) + sizeof(header);
         for (i = 0; i < podNameCount; i++) {
             clearFrame();
             drawText(podNames[i], 0, 0);
@@ -322,7 +322,7 @@ void buildPod(char *name, char *title, int smallTextures)
         f = fopen(name, "rb+");
         if (!f)
             error("Error while attempting to create .POD file.");
-        fwrite(&h, 1, sizeof(h), f);
+        fwrite(&header, 1, sizeof(header), f);
         fwrite(podEntries, podNameCount, sizeof(PODENTRY), f);
         fclose(f);
     }
@@ -410,9 +410,9 @@ void extractPod(void)
     char levelsOnly[12], path[80];
     FILE *f;
     int i;
-    PODHEADER h;
+    PODHEADER header;
     char directory[20];
-    PODENTRY e;
+    PODENTRY entry;
     char s[80];
     int place, y;
 
@@ -432,7 +432,7 @@ void extractPod(void)
         if (!f)
             return;
     }
-    fread(&h, 1, sizeof(h), f);
+    fread(&header, 1, sizeof(header), f);
     y = 0;
     mkdir("art");
     mkdir("data");
@@ -445,13 +445,13 @@ void extractPod(void)
     mkdir("sound");
     mkdir("startup");
     clearFrame();
-    for (i = 0; i < h.count; i++) {
-        fread(&e, 1, sizeof(e), f);
-        sprintf(s, "%s", e.name);
+    for (i = 0; i < header.count; i++) {
+        fread(&entry, 1, sizeof(entry), f);
+        sprintf(s, "%s", entry.name);
         drawText(s, 0, y);
-        sprintf(s, "%d", e.size);
+        sprintf(s, "%d", entry.size);
         drawText(s, screenWidth / 2, y);
-        sprintf(s, "%d", e.offset);
+        sprintf(s, "%d", entry.offset);
         drawText(s, screenWidth / 2 + screenWidth / 4, y);
         y += 7;
         flipFrame();
@@ -461,18 +461,18 @@ void extractPod(void)
             y = 0;
             clearFrame();
         }
-        for (j = 0; e.name[j] != '\\'; j++)
-            directory[j] = toupper(e.name[j]);
+        for (j = 0; entry.name[j] != '\\'; j++)
+            directory[j] = toupper(entry.name[j]);
         directory[j] = 0;
         if (levelsOnly[0] != 'Y' || strcmp(directory, "LEVELS") == 0 || strcmp(directory, "DATA") == 0 || strcmp(directory, "MODELS") == 0) {
             place = ftell(f);
-            fseek(f, e.offset, SEEK_SET);
-            to = fopen(e.name, "wb");
+            fseek(f, entry.offset, SEEK_SET);
+            to = fopen(entry.name, "wb");
             if (!to) {
-                sprintf(s, "Unable to extract file: %s.", e.name);
+                sprintf(s, "Unable to extract file: %s.", entry.name);
                 error(s);
             }
-            for (j = 0; j < e.size; j++)
+            for (j = 0; j < entry.size; j++)
                 putc(getc(f), to);
             fclose(to);
             fseek(f, place, SEEK_SET);
@@ -522,8 +522,8 @@ void moveStartupIntoPod(void)
 void catalogPod(void)
 {
     char s[80];
-    PODENTRY e;
-    PODHEADER h;
+    PODENTRY entry;
+    PODHEADER header;
     FILE *f;
     int y;
 
@@ -535,15 +535,15 @@ void catalogPod(void)
     if (f) {
         int i;
 
-        fread(&h, 1, sizeof(h), f);
+        fread(&header, 1, sizeof(header), f);
         clearFrame();
-        for (i = 0; i < h.count; i++) {
-            fread(&e, 1, sizeof(e), f);
-            sprintf(s, "%s", e.name);
+        for (i = 0; i < header.count; i++) {
+            fread(&entry, 1, sizeof(entry), f);
+            sprintf(s, "%s", entry.name);
             drawText(s, 0, y);
-            sprintf(s, "%d", e.size);
+            sprintf(s, "%d", entry.size);
             drawText(s, screenWidth / 2, y);
-            sprintf(s, "%d", e.offset);
+            sprintf(s, "%d", entry.offset);
             drawText(s, screenWidth / 2 + screenWidth / 4, y);
             y += 7;
             if (y >= screenHeight - 14) {

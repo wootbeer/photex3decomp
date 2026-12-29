@@ -71,24 +71,24 @@ void killPlanetMap(void)
 void drawPlanetMap(void)
 {
     TEXTURENAME texture;
-    int u, v, x, z, i, j;
-    unsigned char *p;
+    int pageX, pageY, x, z, i, j;
+    unsigned char *pixel;
 
     texture.id = 0;
     strcpy(texture.name, "mplanet.raw");
     setTex(&texture);
-    u = textureU / 65536;
-    v = textureV / 65536;
+    pageX = textureU / 65536;
+    pageY = textureV / 65536;
     z = computeGridZ(ship.at.z) - 32 & 255;
     for (i = 0; i < 64; i++) {
-        p = texturePage + (v << 8) + u;
+        pixel = texturePage + (pageY << 8) + pageX;
         x = computeGridX(ship.at.x) - 32 & 255;
         for (j = 64; j > 0; j--) {
-            *p = groundColors[groundTextures[(z << 8) + x]];
+            *pixel = groundColors[groundTextures[(z << 8) + x]];
             x = x + 1 & 255;
-            p++;
+            pixel++;
         }
-        v++;
+        pageY++;
         z = z + 1 & 255;
     }
 }
@@ -520,13 +520,13 @@ void displayMap(void)
 /* A target on the map: hollow when it is higher than the player */
 void drawMapDot(int x, int y, int z, int sinH, int cosH)
 {
-    int dx, dz, t, mapX, mapY;
+    int dx, dz, turnedX, mapX, mapY;
 
     dx = (x << 4) - (ship.at.x << 4) >> 4;
     dz = (z << 4) - (ship.at.z << 4) >> 4;
     mapX = fixMul(dx, cosH) - fixMul(dz, sinH);
-    t = fixMul(dx, sinH);
-    mapY = t + fixMul(dz, cosH);
+    turnedX = fixMul(dx, sinH);
+    mapY = turnedX + fixMul(dz, cosH);
     mapX /= 4096;
     mapY = -mapY / 4096;
     if (longRangeRadar) {

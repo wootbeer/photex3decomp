@@ -16,7 +16,7 @@ int textWidth();
 void freeCockpit();
 extern unsigned char *frameBuffer;
 extern char keys[128], goalText[], *weaponNames[], *weaponCodes[];
-extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
+extern struct { VEC at; int kind, name[20], count, restOfGoal[16]; } goals[];
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
 extern struct { int ammo, guns; } weapons[24];
 extern int cockpitMode, goalDistance, levelKind, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight,
@@ -278,7 +278,7 @@ void drawNavCode(void)
     if (goals[currentGoal].kind == GOAL_BOSS) {
         int y, n, length, width, to, from;
 
-        i = goals[currentGoal].target;
+        i = goals[currentGoal].count;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
         x = viewLeft;
         y = viewBottom - 12;

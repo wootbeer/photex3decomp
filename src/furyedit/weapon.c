@@ -97,7 +97,7 @@ void freeWeapons(void)
 void loadTexturesExplosion(void)
 {
     int i;
-    GROUNDTEXTURE t;
+    GROUNDTEXTURE texture;
 
     for (i = 0; i < 256; i++)
         shots[i].speed = 0;
@@ -106,20 +106,20 @@ void loadTexturesExplosion(void)
     for (i = 0; i < 16; i++)
         explosions[i].kind = 0;
     for (i = 0; i < 16; i++) {
-        t.changed = 0;
-        sprintf(t.name, "blast%d.raw", i + 1);
-        setTex(&t);
-        t.changed = 0;
-        sprintf(t.name, "bigex%d.raw", i + 1);
-        setTex(&t);
-        t.changed = 0;
-        sprintf(t.name, "billow%d.raw", i + 1);
-        setTex(&t);
+        texture.changed = 0;
+        sprintf(texture.name, "blast%d.raw", i + 1);
+        setTex(&texture);
+        texture.changed = 0;
+        sprintf(texture.name, "bigex%d.raw", i + 1);
+        setTex(&texture);
+        texture.changed = 0;
+        sprintf(texture.name, "billow%d.raw", i + 1);
+        setTex(&texture);
     }
     for (i = 0; i < 4; i++) {
-        t.changed = 0;
-        sprintf(t.name, "puff%d.raw", i + 1);
-        setTex(&t);
+        texture.changed = 0;
+        sprintf(texture.name, "puff%d.raw", i + 1);
+        setTex(&texture);
     }
     if (partsFlag)
         for (i = 0; i < 4; i++)
@@ -355,7 +355,7 @@ void playExplosionSound(VEC *at)
 
 /* Starts an explosion: kind 0 and 3 on the ground, 1 in the air, 2 the same and not as fast.
    flags: 1 parts fly away, 2 no sound, and faster */
-BLAST *newExplosion(VEC *p, int size, int kind, int flags)
+BLAST *newExplosion(VEC *place, int size, int kind, int flags)
 {
     int i;
     int n;
@@ -376,34 +376,34 @@ BLAST *newExplosion(VEC *p, int size, int kind, int flags)
         kind = 1;
         explosions[slot].speed = rand() + 0x4000;
     }
-    explosions[slot].at.x = p->x;
-    explosions[slot].at.z = p->z;
+    explosions[slot].at.x = place->x;
+    explosions[slot].at.z = place->z;
     if (kind == 0 || kind == 3) {
-        explosions[slot].at.y = groundHeight(p->z, p->x);
+        explosions[slot].at.y = groundHeight(place->z, place->x);
         explosions[slot].size = size * 2;
         n = rand() * 8 / RAND_MAX + 2;
         if (partsFlag == 2)
             n += n;
         if (flags)
             for (i = 0; i < n; i++)
-                newFlyingPart(p, 0);
+                newFlyingPart(place, 0);
     } else {
-        explosions[slot].at.y = p->y;
+        explosions[slot].at.y = place->y;
         explosions[slot].size = size;
         n = rand() * 8 / RAND_MAX + 2;
         if (partsFlag == 2)
             n += n;
         if (flags)
             for (i = 0; i < n; i++)
-                newFlyingPart(p, 1);
+                newFlyingPart(place, 1);
     }
     explosions[slot].end = 0x20000;
     explosions[slot].time = 0;
     explosions[slot].kind = kind;
     if (!quiet) {
-        at.x = p->x;
-        at.y = p->y;
-        at.z = p->z;
+        at.x = place->x;
+        at.y = place->y;
+        at.z = place->z;
         playExplosionSound(&at);
     } else
         explosions[slot].speed *= 2;
@@ -814,14 +814,14 @@ void processMissile(void)
 int tunnelShotLight(int section)
 {
     SHOT *shot;
-    SHOT *p;
+    SHOT *lit;
     BLAST *blast;
     int from = section << 20, i, light = 0, to = (section + 1) << 20;
 
     for (i = 0; i < 256; i++) {
         shot = &shots[i];
-        p = shot;
-        if (p->speed && p->at.z > from && p->at.z < to)
+        lit = shot;
+        if (lit->speed && lit->at.z > from && lit->at.z < to)
             light += 4096;
     }
     for (i = 0; i < 16; i++) {
@@ -1333,7 +1333,7 @@ void checkWeaponKeys(void)
 /* Throws something so that it comes down at a place */
 BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
 {
-    float speedY, v;
+    float speedY, flat;
     int i;
     BOMB *bomb;
     int sinH;
@@ -1355,14 +1355,14 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     n = to->z - from->z;
     z = n * (1 / 256.0);
     distance = sqrt(x * x + z * z);
-    v = speed * (1 / 256.0);
-    time = distance / v;
+    flat = speed * (1 / 256.0);
+    time = distance / flat;
     bomb->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     speedY = (y2 - -4096.0f * time * time * 0.5 - y) / time;
     bomb->gravity = -0x100000;
-    bomb->vx = v * 256.0;
+    bomb->vx = flat * 256.0;
     bomb->vz = bomb->vx;
     sinH = sine(bomb->heading);
     cosH = cosine(bomb->heading);
@@ -1477,8 +1477,8 @@ void newFlyingPart(VEC *at, unsigned kind)
 /* It bounces on the ground, or in a tunnel on the walls */
 void bounceFlyingPart(PART *part)
 {
-    int d2, hit, d;
-    VEC normal, r;
+    int into2, hit, into;
+    VEC normal, bounced;
     int y;
     VEC at, speed;
 
@@ -1497,14 +1497,14 @@ void bounceFlyingPart(PART *part)
             speed.y = -speed.y;
             speed.z = part->speed.z;
             speed.z = -speed.z;
-            d = fixMul(normal.x, speed.x) + fixMul(normal.y, speed.y) + fixMul(normal.z, speed.z);
-            d *= 2;
-            r.x = fixMul(d, normal.x) - speed.x;
-            r.y = fixMul(d, normal.y) - speed.y;
-            r.z = fixMul(d, normal.z) - speed.z;
-            part->speed.x = r.x;
-            part->speed.y = r.y;
-            part->speed.z = r.z;
+            into = fixMul(normal.x, speed.x) + fixMul(normal.y, speed.y) + fixMul(normal.z, speed.z);
+            into *= 2;
+            bounced.x = fixMul(into, normal.x) - speed.x;
+            bounced.y = fixMul(into, normal.y) - speed.y;
+            bounced.z = fixMul(into, normal.z) - speed.z;
+            part->speed.x = bounced.x;
+            part->speed.y = bounced.y;
+            part->speed.z = bounced.z;
         }
     } else {
         at.x = part->at.x;
@@ -1523,14 +1523,14 @@ void bounceFlyingPart(PART *part)
             speed.y = -speed.y;
             speed.z = part->speed.z;
             speed.z = -speed.z;
-            d2 = fixMul(normal.x, speed.x) + fixMul(normal.y, speed.y) + fixMul(normal.z, speed.z);
-            d2 *= 2;
-            r.x = fixMul(d2, normal.x) - speed.x;
-            r.y = fixMul(d2, normal.y) - speed.y;
-            r.z = fixMul(d2, normal.z) - speed.z;
-            part->speed.x = r.x;
-            part->speed.y = r.y;
-            part->speed.z = r.z;
+            into2 = fixMul(normal.x, speed.x) + fixMul(normal.y, speed.y) + fixMul(normal.z, speed.z);
+            into2 *= 2;
+            bounced.x = fixMul(into2, normal.x) - speed.x;
+            bounced.y = fixMul(into2, normal.y) - speed.y;
+            bounced.z = fixMul(into2, normal.z) - speed.z;
+            part->speed.x = bounced.x;
+            part->speed.y = bounced.y;
+            part->speed.z = bounced.z;
         }
     }
 }

@@ -24,12 +24,12 @@ void sendSync(), waitForSync(), syncWithFirst(), dropPackets(), syncPlayers();
 /* The number of the word on the command line */
 signed char findArgument(char *name)
 {
-    char *p, separators[3] = { '\\', '-', '/' };
+    char *word, separators[3] = { '\\', '-', '/' };
     signed char i;
 
     for (i = 1; i < _argc; i++) {
-        p = strtok(_argv[i], separators);
-        if (p && !stricmp(name, p))
+        word = strtok(_argv[i], separators);
+        if (word && !stricmp(name, word))
             return i;
     }
     return 0;
@@ -95,42 +95,42 @@ int sendPacket(void *packet, unsigned size, int to)
 
 /* The players find each other before a game: the first waits until all others have sent 1, and answers with 2.
    Nothing calls this any more. */
-int receiveSync(int *value)
+int receiveSync(int *stage)
 {
     if (receivePacket() && !packetBad && ((int *)receivedData)[0] == 0x12345678) {
-        *value = ((int *)receivedData)[1];
+        *stage = ((int *)receivedData)[1];
         return 1;
     }
     return 0;
 }
 
-void sendSync(int value, int to)
+void sendSync(int stage, int to)
 {
     int packet[2], size = sizeof packet;
 
     packet[0] = 0x12345678;
-    packet[1] = value;
+    packet[1] = stage;
     sendPacket(packet, size, to);
 }
 
 void waitForSync(int from)
 {
-    int value;
+    int stage;
 
     do {
-        while (!receiveSync(&value))
+        while (!receiveSync(&stage))
             ;
-    } while (value != 1 || packetFrom != from);
+    } while (stage != 1 || packetFrom != from);
 }
 
 void syncWithFirst(void)
 {
-    int value, answered = 0;
+    int stage, answered = 0;
     unsigned now, last = -1;
 
     clock();
     do {
-        if (receiveSync(&value) == 1 && packetFrom == 0 && value == 2)
+        if (receiveSync(&stage) == 1 && packetFrom == 0 && stage == 2)
             answered = 1;
         now = clock() / CLOCKS_PER_SEC;
         if (now != last) {

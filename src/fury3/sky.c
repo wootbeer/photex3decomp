@@ -224,28 +224,28 @@ void drawColorSky(void)
 /* The stars */
 void drawSkyStars(void)
 {
-    int vx, vy, vz, x, y, z, i;
-    VEC *p;
+    int screenX, screenY, depth, x, y, z, i;
+    VEC *star;
     unsigned char *to;
 
     clearWindow(0);
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    p = stars;
-    for (i = 0; i < 1000; i++, p++) {
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
-                    vx = centerX + mulDiv(vx, scaleX, vz);
-                    vy = centerY + mulDiv(vy, scaleY, vz);
-                    to = rows[vy / 65536] + vx / 65536;
+    star = stars;
+    for (i = 0; i < 1000; i++, star++) {
+        x = star->x - viewX;
+        y = star->y - viewY;
+        z = star->z - viewZ;
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
+                    screenX = centerX + mulDiv(screenX, scaleX, depth);
+                    screenY = centerY + mulDiv(screenY, scaleY, depth);
+                    to = rows[screenY / 65536] + screenX / 65536;
                     *to = lightTable[starTones[i]];
                 }
             }
@@ -256,27 +256,27 @@ void drawSkyStars(void)
 /* The stars, some of them */
 void drawSomeStars(void)
 {
-    int i, x, y, z, vx, vy, vz;
+    int i, x, y, z, screenX, screenY, depth;
     unsigned char *to;
-    VEC *p;
+    VEC *star;
 
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    p = stars;
-    for (i = 0; i < 1000; i++, p++) {
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
-                    vx = centerX + mulDiv(vx, scaleX, vz);
-                    vy = centerY + mulDiv(vy, scaleY, vz);
-                    to = rows[vy / 65536] + vx / 65536;
+    star = stars;
+    for (i = 0; i < 1000; i++, star++) {
+        x = star->x - viewX;
+        y = star->y - viewY;
+        z = star->z - viewZ;
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
+                    screenX = centerX + mulDiv(screenX, scaleX, depth);
+                    screenY = centerY + mulDiv(screenY, scaleY, depth);
+                    to = rows[screenY / 65536] + screenX / 65536;
                     *to = lightTable[starTones[i]];
                 }
             }
@@ -286,9 +286,9 @@ void drawSomeStars(void)
 
 void drawAllStars(void)
 {
-    int vy, vz, i, x, y, z, vx, oldX, oldY, oldZ;
+    int screenY, depth, i, x, y, z, screenX, oldX, oldY, oldZ;
     unsigned char *to;
-    VEC *p;
+    VEC *star;
 
     oldX = viewX;
     oldY = viewY;
@@ -296,20 +296,20 @@ void drawAllStars(void)
     viewX = 0;
     viewY = 0;
     viewZ = 0;
-    p = stars;
-    for (i = 0; i < 2000; i++, p++) {
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
-                    vx = centerX + mulDiv(vx, scaleX, vz);
-                    vy = centerY + mulDiv(vy, scaleY, vz);
-                    to = rows[vy / 65536] + vx / 65536;
+    star = stars;
+    for (i = 0; i < 2000; i++, star++) {
+        x = star->x - viewX;
+        y = star->y - viewY;
+        z = star->z - viewZ;
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
+                    screenX = centerX + mulDiv(screenX, scaleX, depth);
+                    screenY = centerY + mulDiv(screenY, scaleY, depth);
+                    to = rows[screenY / 65536] + screenX / 65536;
                     *to = lightTable[starTones[i]];
                 }
             }

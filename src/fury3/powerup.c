@@ -72,16 +72,16 @@ void savePowerUp(char *name)
     fclose(f);
 }
 
-void drawPowerUp(int *p)
+void drawPowerUp(int *place)
 {
     int at[4];
 
-    at[1] = p[0];
-    at[2] = p[1];
-    at[3] = p[2];
+    at[1] = place[0];
+    at[2] = place[1];
+    at[3] = place[2];
     setPlace(at);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    drawModel(powerUpModels[p[3]]);
+    drawModel(powerUpModels[place[3]]);
     popMatrix();
 }
 

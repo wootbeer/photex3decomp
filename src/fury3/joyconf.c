@@ -22,12 +22,12 @@ void showJoystickValues(void)
 
 void joystickCalibrate(void)
 {
-    void *p;
+    void *picture;
     int y;
 
-    p = loadMenuPicture();
-    if (p)
-        memcpy(frameBuffer, p, 64000);
+    picture = loadMenuPicture();
+    if (picture)
+        memcpy(frameBuffer, picture, 64000);
     else
         clearFrame();
     waitNoKey();
@@ -150,8 +150,8 @@ void joystickCalibrate(void)
     }
     initKeyBuffer();
     writeIni();
-    if (p)
-        free(p);
+    if (picture)
+        free(picture);
 }
 
 /* What the joystick's buttons do. Before Windows 95 a joystick with more than two axes tells one button at a time */

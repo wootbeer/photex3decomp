@@ -151,9 +151,9 @@ void resetEnemy(ENEMY *enemy, int n)
 /* What kinds of enemies there are, and where each one is */
 void loadEnemy(char *name)
 {
-    int dummy;
+    int ignored;
     char s[160];
-    int i, m, k;
+    int i, slot, k;
     char names[80];
     int type, n, c, y;  /* n: a guess, something more was declared here */
     FILE *f;
@@ -192,7 +192,7 @@ void loadEnemy(char *name)
         ungetc(c, f);
         if (c == '!') {
             fgets(s, 79, f);
-            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[type].attackDistance, &enemyTypes[type].retreatDistance, &enemyTypes[type].isBoss, &dummy);
+            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[type].attackDistance, &enemyTypes[type].retreatDistance, &enemyTypes[type].isBoss, &ignored);
         } else {
             enemyTypes[type].attackDistance = 32;
             enemyTypes[type].retreatDistance = 16;
@@ -261,9 +261,9 @@ void loadEnemy(char *name)
     computeEnemySizes();
     for (k = 0; k < enemyCount; k++)
         resetEnemy(&enemies[k], k);
-    for (m = 0; m < enemyTypeCount; m++) {
-        drawModelSimple(enemyTypes[m].complexModel);
-        drawModelSimple(enemyTypes[m].simpleModel);
+    for (slot = 0; slot < enemyTypeCount; slot++) {
+        drawModelSimple(enemyTypes[slot].complexModel);
+        drawModelSimple(enemyTypes[slot].simpleModel);
     }
     resetSpawner();
 }
@@ -488,9 +488,9 @@ void moveEnemies(void)
 /* Moves an enemy to where it wants to be, and turns it */
 void moveEnemyTo(ENEMY *enemy, int speed, int turn)
 {
-    int dy, dz, pitchDelta, bankDelta, headingDelta, dx, t, s;
+    int dy, dz, pitchDelta, bankDelta, headingDelta, dx, turned, s;
 
-    t = fixMul(frameTime, turn);
+    turned = fixMul(frameTime, turn);
     s = fixMul(frameTime, speed);
     enemy->target.x = enemy->target.x << 4 >> 4;
     enemy->target.z = enemy->target.z << 4 >> 4;
@@ -509,9 +509,9 @@ void moveEnemyTo(ENEMY *enemy, int speed, int turn)
     enemy->at.x = fixMul(dx, s) + enemy->at.x << 4 >> 4;
     enemy->at.y = fixMul(dy, s) + enemy->at.y << 4 >> 4;
     enemy->at.z = fixMul(dz, s) + enemy->at.z << 4 >> 4;
-    enemy->pitch += fixMul(pitchDelta, t);
-    enemy->bank = fixMul(bankDelta, t) + enemy->bank & 65535;
-    enemy->heading = fixMul(headingDelta, t) + enemy->heading & 65535;
+    enemy->pitch += fixMul(pitchDelta, turned);
+    enemy->bank = fixMul(bankDelta, turned) + enemy->bank & 65535;
+    enemy->heading = fixMul(headingDelta, turned) + enemy->heading & 65535;
 }
 
 /* A corner of the model */
@@ -553,13 +553,13 @@ VEC enemyCorner(ENEMY *enemy, ENEMYTYPE *type, int corner)
 void enemyShoots(ENEMY *enemy, ENEMYTYPE *type)
 {
     BODY shot;
-    int up, cosB, cosA, cosC, side, kind, sinA, sinC;
+    int spread, cosB, cosA, cosC, side, kind, sinA, sinC;
     VEC gun, at;
     int sinB;
 
     if (invisibleTime > 0)
         return;
-    up = enemySpreadPitch[enemy->spread];
+    spread = enemySpreadPitch[enemy->spread];
     side = enemySpreadHeading[enemy->spread];
     kind = type->fireSpread;
     switch (kind) {
@@ -579,8 +579,8 @@ void enemyShoots(ENEMY *enemy, ENEMYTYPE *type)
     default:
         error("Bad spread");
     }
-    sinA = sine(enemy->pitch + up);
-    cosA = cosine(enemy->pitch + up);
+    sinA = sine(enemy->pitch + spread);
+    cosA = cosine(enemy->pitch + spread);
     sinB = sine(enemy->bank);
     cosB = cosine(enemy->bank);
     sinC = sine(enemy->heading + side);
@@ -1015,33 +1015,33 @@ void logicAttackRetreat(ENEMY *enemy, ENEMYTYPE *type)
             enemy->aim.z += 0x8000;
         }
         if (enemy->state != 200) {
-            int angle, up;
+            int angle, spread;
 
             switch (enemy->hash) {
             case 0:
                 angle = 0x4000;
-                up = 0x1000;
+                spread = 0x1000;
                 break;
             case 1:
                 angle = 0x8000;
-                up = 0x2000;
+                spread = 0x2000;
                 break;
             case 2:
                 angle = 0xc000;
-                up = -0x1000;
+                spread = -0x1000;
                 break;
             case 3:
                 angle = 0;
-                up = -0x2000;
+                spread = -0x2000;
                 break;
             default:
                 error("Bad hash");
             }
             enemy->aim.z = enemy->aim.x + angle & 65535;
             n = type->hitRadius * 4 + groundHeight(enemy->at.z, enemy->at.x);
-            if (n > ship.at.y && up > 0)
-                up -= 0x3000;
-            enemy->aim.x += up;
+            if (n > ship.at.y && spread > 0)
+                spread -= 0x3000;
+            enemy->aim.x += spread;
         }
         flyEnemy(enemy, type, turn, speed, side);
         if (enemy->state == 200) {
@@ -1485,7 +1485,7 @@ void logicStaticFiring(ENEMY *enemy, ENEMYTYPE *type)
 /* Comes along the middle of a tunnel */
 void tunnelAttack(ENEMY *enemy, ENEMYTYPE *type)
 {
-    VEC a, b;
+    VEC middle, b;
     float distance, dx, dz;
     SECTION *section;
     int period, speed;
@@ -1507,14 +1507,14 @@ void tunnelAttack(ENEMY *enemy, ENEMYTYPE *type)
         enemy->heading = atan2(x, -4096.0) / PI * 32768.0;
         enemy->pitch = -atan2(y, distance) / PI * 32768.0;
         enemy->bank = 0;
-        a = sectionMiddle(section);
+        middle = sectionMiddle(section);
         if (n >= tunnelLength - 1)
-            b = a;
+            b = middle;
         else
             b = sectionMiddle(section + 1);
         z = enemy->at.z - (n << 20);
-        enemy->at.x = a.x + mulDiv(b.x - a.x, z, 0x100000);
-        enemy->at.y = a.y + mulDiv(b.y - a.y, z, 0x100000);
+        enemy->at.x = middle.x + mulDiv(b.x - middle.x, z, 0x100000);
+        enemy->at.y = middle.y + mulDiv(b.y - middle.y, z, 0x100000);
         enemy->at.z -= fixMul(speed, frameTime);
         if (enemy->at.z <= 0)
             enemy->health = 0;
@@ -1719,11 +1719,11 @@ void volcanoLogic(ENEMY *enemy, ENEMYTYPE *type)
 {
     int away, angle, sinA;
     VEC at, to;
-    int size, item, period, cosA;
+    int size, kind, period, cosA;
 
     size = type->thrustSpeed + enemy->extraSpeed;
     period = type->fireSpeed;
-    item = type->fireStrength;
+    kind = type->fireStrength;
     enemy->clock += frameTime;
     if (enemy->clock > period) {
         at.x = enemy->at.x;
@@ -1738,7 +1738,7 @@ void volcanoLogic(ENEMY *enemy, ENEMYTYPE *type)
         to.z = fixMul(angle, sinA);
         to.y = groundHeight(to.z, to.x);
         enemy->clock -= period;
-        newFireBall(&at, &to, item, 1, size * 2);
+        newFireBall(&at, &to, kind, 1, size * 2);
     }
 }
 

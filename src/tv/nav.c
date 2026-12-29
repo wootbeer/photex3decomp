@@ -25,9 +25,9 @@ typedef struct { VEC at; int pitch, bank, heading, type, health, showComplex, st
 BOX jumpPointBox;
 int *jumpPointModel;
 extern ENEMY *enemies;
-extern struct { int unknown[2], size, unknown0c[142]; } *enemyTypes;
-extern struct { int have, guns; } weapons[24];
-extern struct { int unknown[2], x, y, unknown10[141]; } tunnelSections[];
+extern struct { int models[2], hitRadius, restOfType[142]; } *enemyTypes;
+extern struct { int ammo, guns; } weapons[24];
+extern struct { int x, y, x2, y2, restOfSection[141]; } tunnelSections[];
 extern int currentWeapon, levelKind, tunnelLength, developerFlag, levelFinished, penColor, goalBearing;
 extern char keys[128];
 extern char *weaponNames[];
@@ -35,8 +35,10 @@ void bigExplosion();
 void initNav(), freeNav(), loadNav(), saveNav(), nextGoal(), processNav(), leaveTunnelGoal(),
     enterTunnelGoal(), createJumpPointModel();
 
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } BODY;
+
 /* What follows the name of a place depends on its kind */
-struct PLACE { VEC at; int kind; char name[80]; GOAL goal; } goals[32];
+struct PLACETOGO { VEC at; int kind; char name[80]; GOAL goal; } goals[32];
 int goalCount;
 
 void initNav(void)
@@ -146,7 +148,7 @@ void saveNav(char *name)
 {
     FILE *f;
     int i, j, ground;
-    struct PLACE *p;
+    struct PLACETOGO *place;
 
     f = openFile("data", name, "wt");
     if (!f)
@@ -158,7 +160,7 @@ void saveNav(char *name)
         ground = groundHeight(goals[i].at.z, goals[i].at.x);
         if (ground > goals[i].at.y)
             goals[i].at.y = ground;
-        p = &goals[i];
+        place = &goals[i];
         fprintf(f, "%s\n", goals[i].name);
         switch (goals[i].kind) {
         case GOAL_TARGET:
@@ -167,7 +169,7 @@ void saveNav(char *name)
                 fprintf(f, "%d\n", goals[i].goal.list[j]);
             break;
         case GOAL_TUNNEL:
-            fprintf(f, "%s\n", (char *)&p->goal.count);
+            fprintf(f, "%s\n", (char *)&place->goal.count);
             fprintf(f, ";place1\n");
             break;
         case GOAL_EXIT:
@@ -176,7 +178,7 @@ void saveNav(char *name)
             break;
         case GOAL_BOSS:
             fprintf(f, "%d\n", goals[i].goal.count);
-            fprintf(f, "%s\n", (char *)p->goal.list);
+            fprintf(f, "%s\n", (char *)place->goal.list);
             fprintf(f, ";place4\n");
             fprintf(f, "!NewH\n");
             fprintf(f, "%d\n", goals[i].goal.guardCount);
@@ -228,7 +230,7 @@ void processNav(void)
     int offset;
     int base;
     ENEMY *enemy;
-    float fy;
+    float awayY;
     int d;
     GOAL *goal;
     float awayX;
@@ -239,38 +241,38 @@ void processNav(void)
     float away;
     int i;
     int k;
-    struct { VEC at, turn; int unknown[10]; } o;
-    GOAL *goal2;
-    struct PLACE *p;
+    BODY body;
+    GOAL *lastGoal;
+    struct PLACETOGO *place;
 
-    if (weapons[currentWeapon].have == -1)
+    if (weapons[currentWeapon].ammo == -1)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
     else
-        sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].have);
+        sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].ammo);
     if (levelKind == 1) {
         goalDistance = tunnelLength * 16 - ship.z / 65536;
         strcpy(goalText, "Exit Tunnel");
         goalBearing = -shipHeading + 0x8000;
         if (keys[49] && developerFlag) {
             keys[49] = 0;
-            ship.x = tunnelSections[tunnelLength - 1].x << 8;
-            ship.y = tunnelSections[tunnelLength - 1].y << 8;
+            ship.x = tunnelSections[tunnelLength - 1].x2 << 8;
+            ship.y = tunnelSections[tunnelLength - 1].y2 << 8;
             ship.z = tunnelLength << 20;
         }
         return;
     }
-    p = &goals[currentGoal];
+    place = &goals[currentGoal];
     if (keys[49] && developerFlag) {
-        ship.x = p->at.x;
-        ship.y = p->at.y;
+        ship.x = place->at.x;
+        ship.y = place->at.y;
         keys[49] = 0;
-        ship.z = p->at.z;
-        if (p->kind == GOAL_TARGET || p->kind == GOAL_BOSS) {
+        ship.z = place->at.z;
+        if (place->kind == GOAL_TARGET || place->kind == GOAL_BOSS) {
             nextGoal();
-            p = &goals[currentGoal];
+            place = &goals[currentGoal];
         }
     }
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         k = -1;
         goal = &goals[currentGoal].goal;
@@ -296,27 +298,27 @@ void processNav(void)
         break;
     case GOAL_BOSS:
         d = 0;
-        goal2 = &goals[currentGoal].goal;
-        for (k = 0; k < goal2->guardCount; k++)
-            if (enemies[goal2->guards[k]].health > 0) {
+        lastGoal = &goals[currentGoal].goal;
+        for (k = 0; k < lastGoal->guardCount; k++)
+            if (enemies[lastGoal->guards[k]].health > 0) {
                 d++;
-                i = goal2->guards[k];
+                i = lastGoal->guards[k];
             }
-        if (goal2->guardCount == 0 || d == 0)
-            i = goal2->count;
+        if (lastGoal->guardCount == 0 || d == 0)
+            i = lastGoal->count;
         else
-            enemies[goal2->count].health = enemies[goal2->count].startHealth;
-        if (goal2->count == i && (enemies[i].health <= 0 || enemies[i].state == 301)) {
+            enemies[lastGoal->count].health = enemies[lastGoal->count].startHealth;
+        if (lastGoal->count == i && (enemies[i].health <= 0 || enemies[i].state == 301)) {
             nextGoal();
             displayMessage("Boss Destroyed", 65536);
             if (previousMusic[0]) {
                 loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
             }
-            o.at.x = enemies[i].at.x;
-            o.at.y = enemies[i].at.y;
-            o.at.z = enemies[i].at.z;
-            bigExplosion(&o.at, enemyTypes[enemies[i].type].size);
+            body.at.x = enemies[i].at.x;
+            body.at.y = enemies[i].at.y;
+            body.at.z = enemies[i].at.z;
+            bigExplosion(&body.at, enemyTypes[enemies[i].type].hitRadius);
         } else {
             e = &enemies[i];
             at.x = e->at.x;
@@ -327,19 +329,19 @@ void processNav(void)
         break;
     case GOAL_TUNNEL:
     default:
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.y = place->at.y;
+        at.z = place->at.z;
         break;
     }
     awayX = k = DELTA(ship.x, at.x);
     d = DELTA(ship.y, at.y);
-    fy = d;
+    awayY = d;
     d = DELTA(ship.z, at.z);
     awayZ = d;
     heading = atan2(k, awayZ) * 32768.0 / PI;
-    if (p->kind == GOAL_TUNNEL)
-        away = sqrt(awayX * awayX + fy * fy + awayZ * awayZ);
+    if (place->kind == GOAL_TUNNEL)
+        away = sqrt(awayX * awayX + awayY * awayY + awayZ * awayZ);
     else
         away = sqrt(awayX * awayX + awayZ * awayZ);
     penColor = 16;
@@ -347,15 +349,15 @@ void processNav(void)
         penColor = 31;
     k = heading - shipHeading & 65535;
     goalBearing = k;
-    if (p->kind == GOAL_JUMP_ZONE && away < 15 * 65536)
+    if (place->kind == GOAL_JUMP_ZONE && away < 15 * 65536)
         levelFinished = 1;
-    if (p->kind == GOAL_CHECKPOINT && away < 40 * 65536) {
+    if (place->kind == GOAL_CHECKPOINT && away < 40 * 65536) {
         nextGoal();
         displayMessage("Checkpoint", 65536);
     }
     if (currentGoal >= goalCount)
         levelFinished = 1;
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         sprintf(goalText, "Destroy target");
         break;
@@ -397,15 +399,15 @@ void enterTunnelGoal(char *name)
 /* The way to a jump point */
 void createJumpPointModel(void)
 {
-    struct { VEC at, turn; int unknown[10]; } body;
+    BODY body;
 
     if (goals[currentGoal].kind == GOAL_JUMP_ZONE) {
         body.at.x = goals[currentGoal].at.x;
         body.at.z = goals[currentGoal].at.z;
         body.at.y = groundHeight(body.at.z, body.at.x);
-        body.turn.x = 0;
-        body.turn.y = 0;
-        body.turn.z = 0;
+        body.pitch = 0;
+        body.bank = 0;
+        body.heading = 0;
         addObjectToWorld(&body.at, jumpPointModel, jumpPointBox.size);
     }
 }

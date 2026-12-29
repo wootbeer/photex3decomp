@@ -31,7 +31,7 @@ int briefEnemy(ENEMY *enemy)
 {
     unsigned char *picture, clear;
     FILE *f;
-    char s[80], *p, *q;
+    char s[80], *word, *space;
     ENEMYTYPE *type;
 
     int x, y, before, now, size, angle = 0, cosA, sinA, length, i;
@@ -100,12 +100,12 @@ int briefEnemy(ENEMY *enemy)
             drawBrightText(s, x, y);
             x += textWidth(s);
             if ((int)type->description[n] == ' ') {
-                p = type->description + n + 1;
-                q = strchr(p, ' ');
-                if (q)
-                    length = q - p;
+                word = type->description + n + 1;
+                space = strchr(word, ' ');
+                if (space)
+                    length = space - word;
                 else
-                    length = strlen(p);
+                    length = strlen(word);
                 if (length * 7 + x > screenWidth - 48) {
                     x = 48;
                     y += 8;
@@ -447,7 +447,7 @@ void levelDebriefing(void)
 {
     char texture[20], s[80];
     unsigned char *picture;
-    TEXTURENAME t;
+    TEXTURENAME background;
     int oldZoom;
     char name[20];
     int before;
@@ -535,9 +535,9 @@ void levelDebriefing(void)
         at[3] = 0;
         setPlace(at);
         if (strcmp(texture, "null.raw")) {
-            strcpy(t.name, texture);
-            t.id = 0;
-            setTex(&t);
+            strcpy(background.name, texture);
+            background.id = 0;
+            setTex(&background);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -615,7 +615,7 @@ int missionBriefing(void)
     int before, size;
     unsigned char clear;
     int *loaded, now;
-    char *p, s[80];
+    char *line, s[80];
     int angle;
     NODE node;
     int *model, done, oldZoom;
@@ -678,16 +678,16 @@ int missionBriefing(void)
                     lines = 0;
                     x = 48;
                     y = 172;
-                    p = fgets(s, 80, f);
+                    line = fgets(s, 80, f);
                     size = size - strlen(s);
                     if (size <= 0)
-                        p = 0;
+                        line = 0;
                     if ((int)s[0] == '.') {
-                        p = 0;
+                        line = 0;
                         size = 0;
                     }
                     insertCallSign(s);
-                    if (p)
+                    if (line)
                         drawBrightText(s, x, y);
                     else
                         done = 1;
@@ -716,11 +716,11 @@ int missionBriefing(void)
         at[3] = 0;
         setPlace(at);
         if (strcmp(texture, "null.raw")) {
-            TEXTURENAME t;
+            TEXTURENAME background;
 
-            strcpy(t.name, texture);
-            t.id = 0;
-            setTex(&t);
+            strcpy(background.name, texture);
+            background.id = 0;
+            setTex(&background);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;

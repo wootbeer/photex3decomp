@@ -16,15 +16,15 @@ void addEdge(VERTEX *a, VERTEX *b)
     int top, bottom, height, f;
     SHADOW *shadow;
     int i;
-    VERTEX *t;
+    VERTEX *swap;
 
     top = a->sy >> 16;
     bottom = b->sy >> 16;
     if (top != bottom) {
         if (a->sy > b->sy) {
-            t = a;
+            swap = a;
             a = b;
-            b = t;
+            b = swap;
             i = top;
             top = bottom;
             bottom = i;
@@ -69,15 +69,15 @@ SHADOW *findEdge(int n, SHADOW *not)
 void fillPolygon(VERTEX *corners, int count)
 {
     int i, y;
-    VERTEX *p;
+    VERTEX *corner;
     SHADOW *shadow, *r;
 
     polygonCount++;
-    p = corners;
-    for (i = 0; i < count; i++, p++)
-        if (p->sx == -1) {
-            p->sx = mulDiv(p->x, scaleX, p->z) + centerX;
-            p->sy = mulDiv(p->y, scaleY, p->z) + centerY;
+    corner = corners;
+    for (i = 0; i < count; i++, corner++)
+        if (corner->sx == -1) {
+            corner->sx = mulDiv(corner->x, scaleX, corner->z) + centerX;
+            corner->sy = mulDiv(corner->y, scaleY, corner->z) + centerY;
         }
     firstScanline = screenHeight;
     lastScanline = 0;

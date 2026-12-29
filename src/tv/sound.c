@@ -183,7 +183,7 @@ char *mixBuffer;
 void loadSoundDriver(void)
 {
     char s[80];
-    int i, found = 9;
+    int i, driver = 9;
     FILE *f = fopen("soundrv.com", "rb");
 
     fseek(f, 12, 0);
@@ -191,18 +191,18 @@ void loadSoundDriver(void)
     fclose(f);
     for (i = 0; 10 > i; i++)
         if (strcmp(s, soundCardNames[i]) == 0) {
-            found = i;
+            driver = i;
             break;
         }
     printf("DIGPAK : %s\n", s);
-    printf("TVOS has determined card to be : %s\n", soundCardNames[found]);
-    if (found == 2) {
+    printf("TVOS has determined card to be : %s\n", soundCardNames[driver]);
+    if (driver == 2) {
         soundFlag = 0;
         musicFlag = 0;
     }
-    maxStereoSpeed = stereoSpeeds[found];
-    soundCard = found;
-    maxMonoSpeed = monoSpeeds[found];
+    maxStereoSpeed = stereoSpeeds[driver];
+    soundCard = driver;
+    maxMonoSpeed = monoSpeeds[driver];
 }
 
 /* Starts the sound */
@@ -269,7 +269,7 @@ void freeSoundDriver(void)
 /* Fills a buffer with the music, row after row */
 void fillBuffer(char *to)
 {
-    int n, room, done = 0;
+    int n, room, written = 0;
 
     do {
         if (mixPosition >= mixBufferFilled) {
@@ -277,14 +277,14 @@ void fillBuffer(char *to)
             mixPosition = 0;
             mixBufferFilled = mixSound(mixBuffer);
         }
-        room = soundBufferHalf - done;
+        room = soundBufferHalf - written;
         n = mixBufferFilled - mixPosition;
         if (room < n)
             n = room;
-        memcpy(to + done, mixBuffer + mixPosition, n);
-        done += n;
+        memcpy(to + written, mixBuffer + mixPosition, n);
+        written += n;
         mixPosition += n;
-    } while (done < soundBufferHalf);
+    } while (written < soundBufferHalf);
 }
 
 /* Keeps the sound card's buffer filled, half after half */

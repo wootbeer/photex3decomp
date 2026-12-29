@@ -18,10 +18,10 @@ extern unsigned char keys[128];
 
 typedef struct { VEC at; int pitch, bank, heading, type, health, logicState[17], state, logicTimers[7], active, matrixAndGun[11]; } ENEMY;
 extern ENEMY *enemies;
-typedef struct { int startOfType[3], logic, restOfType[141]; } TYPE;
-extern TYPE *enemyTypes;
-extern struct { char name[48]; VEC at; int unknown[1472]; } tunnelFiles[10];
-extern struct { VEC at; int flags, unknown[2]; } powerUps[];
+typedef struct { int startOfType[3], logic, restOfType[141]; } ENEMYTYPE;
+extern ENEMYTYPE *enemyTypes;
+extern struct { char name[48]; VEC at; int restOfTunnel[1472]; } tunnelFiles[10];
+extern struct { VEC at; int kind, size, time; } powerUps[];
 
 int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
 int unusedRadarPlaces[6] = { 0, 20, -20, 20, -20, -20 };
@@ -169,7 +169,7 @@ void drawRadarBlips(void)
 {
     int i, sinH, cosH;
     ENEMY *enemy;
-    TYPE *t;
+    ENEMYTYPE *type;
 
     if (levelKind == 1)
         return;
@@ -179,9 +179,9 @@ void drawRadarBlips(void)
     for (i = 0; i < enemyCount; i++) {
         enemy = &enemies[i];
         if ((longRangeRadar || enemy->active) && enemy->health > 0 && enemy->state != 301) {
-            t = &enemyTypes[enemy->type];
-            if (t->logic != 18 && t->logic != 33) {
-                switch ((unsigned)t->logic) {
+            type = &enemyTypes[enemy->type];
+            if (type->logic != 18 && type->logic != 33) {
+                switch ((unsigned)type->logic) {
                 case 2:
                 case 4:
                 case 7:
@@ -214,7 +214,7 @@ void drawRadarBlips(void)
     }
     for (i = 0; i < powerUpCount; i++) {
         penColor = powerUpBlipColor;
-        if (!(powerUps[i].flags & 0x80000000))
+        if (!(powerUps[i].kind & 0x80000000))
             drawMapDot(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, sinH, cosH);
     }
     if (netGame)

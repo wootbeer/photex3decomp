@@ -28,7 +28,7 @@ int *powerUpModels[100];
 typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
 MODELBOX computeModelSize(int *);
 
-typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } BODY;
 
 char *powerUpModelNames[12] = {
     "powerlas.bin", "powerpla.bin", "powerant.bin", "powermis.bin", "powergmi.bin", "powersup.bin", "powershe.bin",
@@ -90,16 +90,16 @@ void savePowerUp(char *name)
     fclose(f);
 }
 
-void drawPowerUp(int *p)
+void drawPowerUp(int *place)
 {
     int at[4];
 
-    at[1] = p[0];
-    at[2] = p[1];
-    at[3] = p[2];
+    at[1] = place[0];
+    at[2] = place[1];
+    at[3] = place[2];
     setPlace(at);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    drawModel(powerUpModels[p[3]]);
+    drawModel(powerUpModels[place[3]]);
     popMatrix();
 }
 
@@ -197,7 +197,7 @@ int takePowerUp(POWERUP *powerUp)
 /* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
 void processPowerUp(void)
 {
-    PLACE place;
+    BODY place;
     VEC at;
     POWERUP *powerUp;
     int i, took;

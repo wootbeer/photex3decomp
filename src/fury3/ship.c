@@ -182,7 +182,7 @@ void steerShip(void)
     VEC mouse;
     TEN turn;
     VEC angles;
-    int heading, pitch, x, y, t, a, b, c, dx, dy, dz, level, tilt, turned, n;
+    int heading, pitch, x, y, roll, pitched, banked, headed, dx, dy, dz, level, tilt, turned, n;
 
     if (!frameTime)
         return;
@@ -252,19 +252,19 @@ void steerShip(void)
             level = 65536 - fixMul(level, level);
             tilt = ship.bank << 16 >> 16;
             if (tilt > -0x4000 && tilt < 0x4000) {
-                t = mulDiv(tilt, 0x2492, frameTime);
-                if (t > 0xc30)
-                    t = 0xc30;
-                if (t < -0xc30)
-                    t = -0xc30;
-                turnBank -= fixMul(t, level);
+                roll = mulDiv(tilt, 0x2492, frameTime);
+                if (roll > 0xc30)
+                    roll = 0xc30;
+                if (roll < -0xc30)
+                    roll = -0xc30;
+                turnBank -= fixMul(roll, level);
             } else {
-                t = mulDiv(ship.bank - 0x8000, 0x2492, frameTime);
-                if (t > 0xc30)
-                    t = 0xc30;
-                if (t < -0xc30)
-                    t = -0xc30;
-                turnBank -= fixMul(t, level);
+                roll = mulDiv(ship.bank - 0x8000, 0x2492, frameTime);
+                if (roll > 0xc30)
+                    roll = 0xc30;
+                if (roll < -0xc30)
+                    roll = -0xc30;
+                turnBank -= fixMul(roll, level);
             }
         }
         if (joystickActive < 3) {
@@ -307,10 +307,10 @@ void steerShip(void)
     turnSpeedPitch = turnPitch;
     turnSpeedBank = turnBank;
     turnSpeedHeading = turnHeading;
-    a = fixMul(turnPitch, frameTime);
-    b = fixMul(turnBank, frameTime);
-    c = fixMul(turnHeading, frameTime);
-    turn = anglesToMatrix(a, b, c);
+    pitched = fixMul(turnPitch, frameTime);
+    banked = fixMul(turnBank, frameTime);
+    headed = fixMul(turnHeading, frameTime);
+    turn = anglesToMatrix(pitched, banked, headed);
     turn.kind = shipMatrix.kind;
     shipMatrix = matrixMult(shipMatrix, turn);
     shipMatrix.kind = turn.kind;
@@ -357,7 +357,7 @@ void blowUpShip(void)
 /* The ship that was hit falls, until it is on the ground */
 void crashShip(void)
 {
-    int d, y;
+    int moved, y;
 
     velocity.x = 0;
     velocity.y = 0;
@@ -368,10 +368,10 @@ void crashShip(void)
     ship.bank += frameTime / 4;
     viewPitch = ship.pitch;
     setObjectMatrix(&ship);
-    d = fixMul(500000, frameTime);
-    ship.at.x += fixMul(d, ship.m[2]);
-    ship.at.y += fixMul(d, ship.m[5]);
-    ship.at.z += fixMul(d, ship.m[8]);
+    moved = fixMul(500000, frameTime);
+    ship.at.x += fixMul(moved, ship.m[2]);
+    ship.at.y += fixMul(moved, ship.m[5]);
+    ship.at.z += fixMul(moved, ship.m[8]);
     y = groundHeight(ship.at.z, ship.at.x) + 65536;
     if (y > ship.at.y) {
         ship.at.y = y;
@@ -674,7 +674,7 @@ void drawShip(void)
 void hitShip(int damage)
 {
     VEC at;
-    int height, a, b, c;
+    int height, headingPush, pitchPush, bankPush;
 
     if (!invincibleTime) {
         addColorFlash(0);
@@ -703,12 +703,12 @@ void hitShip(int damage)
                     sendExplosion();
             }
             shieldTime = 65536;
-            a = rand() * 2 - 32768;
-            b = rand() * 2 - 32768;
-            c = rand() * 2 - 32768;
-            turnPitch += mulDiv(b, 8192, frameTime + 1);
-            turnBank += mulDiv(c, 8192, frameTime + 1);
-            turnHeading += mulDiv(a, 8192, frameTime + 1);
+            headingPush = rand() * 2 - 32768;
+            pitchPush = rand() * 2 - 32768;
+            bankPush = rand() * 2 - 32768;
+            turnPitch += mulDiv(pitchPush, 8192, frameTime + 1);
+            turnBank += mulDiv(bankPush, 8192, frameTime + 1);
+            turnHeading += mulDiv(headingPush, 8192, frameTime + 1);
         }
     }
 }
@@ -730,9 +730,9 @@ int shipHitBy(VEC *at, int hit)
 }
 
 /* Turns the ship */
-void rotateShip(int a, int b, int c)
+void rotateShip(int pitch, int bank, int heading)
 {
-    TEN turn = anglesToMatrix(a, b, c);
+    TEN turn = anglesToMatrix(pitch, bank, heading);
     int first = shipMatrix.kind;
 
     shipMatrix = matrixMult(shipMatrix, turn);

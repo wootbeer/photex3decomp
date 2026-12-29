@@ -62,13 +62,12 @@ typedef struct { int x, y, x2, y2, restOfSection[141]; } SECTION;
 extern SECTION tunnelSections[];
 VEC sectionMiddle(SECTION *);
 
-typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
-typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } AIMED;
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } BODY;
 typedef struct { int limits[13]; } BOX;
 BOX computeModelSize(int *);
 ENEMYTYPE enemyTypeList[50];
 int enemyCount;
-extern struct { VEC at; int kind, unknown[37]; } goals[];
+extern struct { VEC at; int kind, restOfGoal[37]; } goals[];
 
 void addShadow();
 void updateEnemy(ENEMY *e);
@@ -220,7 +219,7 @@ void resetEnemy(ENEMY *enemy, int n)
 void loadEnemy(char *name)
 {
     char s[160], names[80];
-    int dummy, i, j, c;
+    int ignored, i, j, c;
     FILE *f;
 
     freeEnemyModels();
@@ -258,7 +257,7 @@ void loadEnemy(char *name)
         ungetc(c, f);
         if (c == '!') {
             fgets(s, 79, f);
-            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].attackDistance, &enemyTypes[i].retreatDistance, &enemyTypes[i].isBoss, &dummy);
+            fscanf(f, "%d,%d,%d,%d\n", &enemyTypes[i].attackDistance, &enemyTypes[i].retreatDistance, &enemyTypes[i].isBoss, &ignored);
         } else {
             enemyTypes[i].attackDistance = 32;
             enemyTypes[i].retreatDistance = 16;
@@ -503,7 +502,7 @@ void moveEnemies(void)
 {
     ENEMY *enemy;
     int hit, i;
-    PLACE o;
+    BODY body;
     ENEMYTYPE *type;
 
     targetsLeft = 0;
@@ -543,13 +542,13 @@ void moveEnemies(void)
             case 18:
             case 38:
             case 39:
-                o.at.x = enemies[i].at.x;
-                o.at.y = enemies[i].at.y;
-                o.at.z = enemies[i].at.z;
-                o.turnAndMatrix[0] = enemies[i].pitch;
-                o.turnAndMatrix[1] = enemies[i].bank;
-                o.turnAndMatrix[2] = enemies[i].heading;
-                addShadow(&o, type->hitRadius, type->complexModel);
+                body.at.x = enemies[i].at.x;
+                body.at.y = enemies[i].at.y;
+                body.at.z = enemies[i].at.z;
+                body.pitch = enemies[i].pitch;
+                body.bank = enemies[i].bank;
+                body.heading = enemies[i].heading;
+                addShadow(&body, type->hitRadius, type->complexModel);
             }
         }
 }
@@ -557,9 +556,9 @@ void moveEnemies(void)
 /* Moves an enemy to where it wants to be, and turns it */
 void moveEnemyTo(ENEMY *enemy, int speed, int turn)
 {
-    int dx, dy, dz, pitchDelta, bankDelta, headingDelta, t, s;
+    int dx, dy, dz, pitchDelta, bankDelta, headingDelta, turned, s;
 
-    t = fixMul(frameTime, turn);
+    turned = fixMul(frameTime, turn);
     s = fixMul(frameTime, speed);
     enemy->target.x = enemy->target.x << 4 >> 4;
     enemy->target.z = enemy->target.z << 4 >> 4;
@@ -578,9 +577,9 @@ void moveEnemyTo(ENEMY *enemy, int speed, int turn)
     enemy->at.x = fixMul(dx, s) + enemy->at.x << 4 >> 4;
     enemy->at.y = fixMul(dy, s) + enemy->at.y << 4 >> 4;
     enemy->at.z = fixMul(dz, s) + enemy->at.z << 4 >> 4;
-    enemy->pitch += fixMul(pitchDelta, t);
-    enemy->bank = fixMul(bankDelta, t) + enemy->bank & 65535;
-    enemy->heading = fixMul(headingDelta, t) + enemy->heading & 65535;
+    enemy->pitch += fixMul(pitchDelta, turned);
+    enemy->bank = fixMul(bankDelta, turned) + enemy->bank & 65535;
+    enemy->heading = fixMul(headingDelta, turned) + enemy->heading & 65535;
 }
 
 /* A corner of the model */
@@ -621,14 +620,14 @@ VEC enemyCorner(ENEMY *enemy, ENEMYTYPE *type, int corner)
 /* An enemy shoots */
 void enemyShoots(ENEMY *enemy, ENEMYTYPE *type)
 {
-    AIMED shot;
-    int up, cosB;
+    BODY shot;
+    int spread, cosB;
     VEC gun;
     int cosA, cosC, side, kind, sinA, sinC;
     VEC at;
     int sinB;
 
-    up = enemySpreadPitch[enemy->spread];
+    spread = enemySpreadPitch[enemy->spread];
     side = enemySpreadHeading[enemy->spread];
     kind = type->fireSpread;
     switch (kind) {
@@ -648,8 +647,8 @@ void enemyShoots(ENEMY *enemy, ENEMYTYPE *type)
     default:
         error("Bad spread");
     }
-    sinA = sine(enemy->pitch + up);
-    cosA = cosine(enemy->pitch + up);
+    sinA = sine(enemy->pitch + spread);
+    cosA = cosine(enemy->pitch + spread);
     sinB = sine(enemy->bank);
     cosB = cosine(enemy->bank);
     sinC = sine(enemy->heading + side);
@@ -774,13 +773,13 @@ void flyEnemy(ENEMY *enemy, ENEMYTYPE *type, int turn, int speed, int side)
 /* It blows up, and is counted */
 void enemyExplosion(ENEMY *enemy, ENEMYTYPE *type)
 {
-    struct { VEC at; int unknown[13]; } o;
+    BODY body;
 
-    o.at.x = enemy->at.x + type->middle.x;
-    o.at.y = enemy->at.y + type->middle.y;
-    o.at.z = enemy->at.z + type->middle.z;
+    body.at.x = enemy->at.x + type->middle.x;
+    body.at.y = enemy->at.y + type->middle.y;
+    body.at.z = enemy->at.z + type->middle.z;
     if (levelKind == 1) {
-        newExplosion(&o, type->hitRadius, 1, 1);
+        newExplosion(&body, type->hitRadius, 1, 1);
         airKills++;
         return;
     }
@@ -796,15 +795,15 @@ void enemyExplosion(ENEMY *enemy, ENEMYTYPE *type)
     case 19:
     case 20:
     case 21:
-        newExplosion(&o, type->hitRadius, 0, 1);
+        newExplosion(&body, type->hitRadius, 0, 1);
         groundKills++;
         return;
     case 33:
-        newExplosion(&o, type->hitRadius / 2, 3, 0);
+        newExplosion(&body, type->hitRadius / 2, 3, 0);
         greenKills++;
         return;
     default:
-        newExplosion(&o, type->hitRadius, 1, 1);
+        newExplosion(&body, type->hitRadius, 1, 1);
         airKills++;
     }
 }
@@ -812,7 +811,7 @@ void enemyExplosion(ENEMY *enemy, ENEMYTYPE *type)
 /* It was hit and falls */
 void fallEnemy(ENEMY *enemy, ENEMYTYPE *type)
 {
-    struct { VEC at; int unknown[13]; } o;
+    BODY body;
     int speed, sinA, cosA, sinB, cosB, sinC, cosC, x, y, z, moved;
 
     speed = type->thrustSpeed + enemy->extraSpeed;
@@ -840,10 +839,10 @@ void fallEnemy(ENEMY *enemy, ENEMYTYPE *type)
     enemy->clock += frameTime * 2;
     if (enemy->clock > 65536) {
         enemy->clock -= 65536;
-        o.at.x = enemy->at.x;
-        o.at.y = enemy->at.y;
-        o.at.z = enemy->at.z;
-        newSmoke(&o, type->hitRadius / 2);
+        body.at.x = enemy->at.x;
+        body.at.y = enemy->at.y;
+        body.at.z = enemy->at.z;
+        newSmoke(&body, type->hitRadius / 2);
     }
 }
 
@@ -974,7 +973,7 @@ void aimSecondGun(ENEMY *enemy, ENEMYTYPE *type)
 /* Its gun shoots */
 void fireSecondaryWeapon(ENEMY *enemy, ENEMYTYPE *type)
 {
-    struct { VEC at, turn; int unknown18, m[9]; } body;
+    BODY body;
     int sinA, cosA, sinB, cosB, sinC, cosC;
 
     enemy->shotClock += frameTime;
@@ -998,9 +997,9 @@ void fireSecondaryWeapon(ENEMY *enemy, ENEMYTYPE *type)
         body.at.x = enemy->at.x;
         body.at.y = enemy->at.y;
         body.at.z = enemy->at.z;
-        body.turn.x = enemy->gunTurn.x;
-        body.turn.y = 0;
-        body.turn.z = enemy->gunTurn.z;
+        body.pitch = enemy->gunTurn.x;
+        body.bank = 0;
+        body.heading = enemy->gunTurn.z;
         newLaser(&body, type->fireStrength, type->fireVelocity, 1, type->secondWeapon);
     }
 }
@@ -1013,7 +1012,7 @@ void logicAttackRetreat(ENEMY *enemy, ENEMYTYPE *type)
     float dz;
     int x, angle;
     float dy;
-    int speed, turn, z, y, n, up, period;
+    int speed, turn, z, y, n, spread, period;
     float range;
 
     if (!enemy->state)
@@ -1089,28 +1088,28 @@ void logicAttackRetreat(ENEMY *enemy, ENEMYTYPE *type)
             switch (enemy->hash) {
             case 0:
                 angle = 0x4000;
-                up = 0x1000;
+                spread = 0x1000;
                 break;
             case 1:
                 angle = 0x8000;
-                up = 0x2000;
+                spread = 0x2000;
                 break;
             case 2:
                 angle = 0xc000;
-                up = -0x1000;
+                spread = -0x1000;
                 break;
             case 3:
                 angle = 0;
-                up = -0x2000;
+                spread = -0x2000;
                 break;
             default:
                 error("Bad hash");
             }
             enemy->aim.z = enemy->aim.x + angle & 65535;
             n = type->hitRadius * 4 + groundHeight(enemy->at.z, enemy->at.x);
-            if (n > ship.y && up > 0)
-                up -= 0x3000;
-            enemy->aim.x += up;
+            if (n > ship.y && spread > 0)
+                spread -= 0x3000;
+            enemy->aim.x += spread;
         }
         flyEnemy(enemy, type, turn, speed, side);
         if (enemy->state == 200) {
@@ -1189,7 +1188,7 @@ void checkEnemyNear(ENEMY *enemy, ENEMYTYPE *type)
 /* The noise of one that comes past */
 void checkEnemyFlyBy(ENEMY *enemy, ENEMYTYPE *type)
 {
-    int v412;
+    int enemyZ;
     int n, before = enemy->distance;
     VEC at;
 
@@ -1200,8 +1199,8 @@ void checkEnemyFlyBy(ENEMY *enemy, ENEMYTYPE *type)
             n = rand() / 8192;
             at.x = enemy->at.x;
             at.y = enemy->at.y;
-            v412 = enemy->at.z;
-            at.z = v412;
+            enemyZ = enemy->at.z;
+            at.z = enemyZ;
             switch (n) {
             case 0:
                 playSFXPan("flyby56.wav", 3, &at);
@@ -1358,7 +1357,7 @@ void enemyGunShoots(ENEMY *enemy, ENEMYTYPE *type)
     VEC at;
     int sinC;
     int sinA, cosA, sinB;
-    AIMED shot, body;
+    BODY shot, body;
     int cosC;
     VEC gun;
 
@@ -1554,7 +1553,7 @@ void tunnelAttack(ENEMY *enemy, ENEMYTYPE *type)
     float dz, x;
     int n, period;
     float dx, y;
-    VEC b, a;
+    VEC b, middle;
     int z;
     float distance;
     SECTION *section;
@@ -1572,14 +1571,14 @@ void tunnelAttack(ENEMY *enemy, ENEMYTYPE *type)
         enemy->heading = atan2(x, -4096.0) / PI * 32768.0;
         enemy->pitch = -atan2(y, distance) / PI * 32768.0;
         enemy->bank = 0;
-        a = sectionMiddle(section);
+        middle = sectionMiddle(section);
         if (n >= tunnelLength - 1)
-            b = a;
+            b = middle;
         else
             b = sectionMiddle(section + 1);
         z = enemy->at.z - (n << 20);
-        enemy->at.x = a.x + mulDiv(b.x - a.x, z, 0x100000);
-        enemy->at.y = a.y + mulDiv(b.y - a.y, z, 0x100000);
+        enemy->at.x = middle.x + mulDiv(b.x - middle.x, z, 0x100000);
+        enemy->at.y = middle.y + mulDiv(b.y - middle.y, z, 0x100000);
         enemy->at.z -= fixMul(speed, frameTime);
         if (enemy->at.z <= 0)
             enemy->health = 0;
@@ -1608,7 +1607,7 @@ void logicTakeoff(ENEMY *enemy)
 void logicAsteroid(ENEMY *enemy, ENEMYTYPE *type)
 {
     int y, health;
-    struct { VEC at; int unknown[13]; } o;
+    BODY body;
     VEC at;
 
     y = groundHeight(enemy->at.z, enemy->at.x) + type->modelRadius;
@@ -1624,10 +1623,10 @@ void logicAsteroid(ENEMY *enemy, ENEMYTYPE *type)
     enemy->bank += fixMul(0x4000, frameTime);
     if (y >= enemy->at.y) {
         enemy->state = 0;
-        o.at.x = enemy->at.x + type->middle.x;
-        o.at.y = type->middle.y + y;
-        o.at.z = enemy->at.z + type->middle.z;
-        newExplosion(&o, type->hitRadius, 0, 0);
+        body.at.x = enemy->at.x + type->middle.x;
+        body.at.y = type->middle.y + y;
+        body.at.z = enemy->at.z + type->middle.z;
+        newExplosion(&body, type->hitRadius, 0, 0);
     }
     at.x = enemy->at.x;
     at.y = enemy->at.y;
@@ -1712,7 +1711,7 @@ void logicCNome(ENEMY *enemy, ENEMYTYPE *type)
 /* Makes a new C-Nome when the last one has gone */
 void logicFactoryNome(ENEMY *enemy, ENEMYTYPE *type)
 {
-    PLACE o;
+    BODY body;
     int i, j, n;
 
     enemy->time += frameTime / 4;
@@ -1753,10 +1752,10 @@ void logicFactoryNome(ENEMY *enemy, ENEMYTYPE *type)
             enemies[n].type = i;
             enemies[n].health = enemies[j].health;
             resetEnemy(&enemies[n], n);
-            o.at.x = enemy->at.x;
-            o.at.y = enemy->at.y;
-            o.at.z = enemy->at.z;
-            newSmoke(&o, enemyTypes[i].hitRadius);
+            body.at.x = enemy->at.x;
+            body.at.y = enemy->at.y;
+            body.at.z = enemy->at.z;
+            newSmoke(&body, enemyTypes[i].hitRadius);
         }
     }
 }
@@ -1785,12 +1784,12 @@ void volcanoBossLogic(ENEMY *enemy, ENEMYTYPE *type)
 
 void volcanoLogic(ENEMY *enemy, ENEMYTYPE *type)
 {
-    int size, angle, cosA, period, sinA, item, away;
+    int size, angle, cosA, period, sinA, kind, away;
     VEC at, to;
 
     size = type->thrustSpeed + enemy->extraSpeed;
     period = type->fireSpeed;
-    item = type->fireStrength;
+    kind = type->fireStrength;
     enemy->clock += frameTime;
     if (enemy->clock > period) {
         at.x = enemy->at.x;
@@ -1805,14 +1804,14 @@ void volcanoLogic(ENEMY *enemy, ENEMYTYPE *type)
         to.z = fixMul(angle, sinA);
         to.y = groundHeight(to.z, to.x);
         enemy->clock -= period;
-        newFireBall(&at, &to, item, 1, size * 2);
+        newFireBall(&at, &to, kind, 1, size * 2);
     }
 }
 
 void logicMissile(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC at;
-    struct { VEC at; int unknown[13]; } p;
+    BODY body;
 
     if (!enemy->state && rand() < 511U) {
         enemy->state = 700;
@@ -1826,10 +1825,10 @@ void logicMissile(ENEMY *enemy, ENEMYTYPE *type)
         if (enemy->at.y > skyHeight * 2) {
             enemy->state = 0;
             enemy->at.y = groundHeight(enemy->at.z, enemy->at.x);
-            p.at.x = enemy->at.x + type->middle.x;
-            p.at.y = enemy->at.y + type->middle.y;
-            p.at.z = enemy->at.z + type->middle.z;
-            newSmoke(&p, type->hitRadius);
+            body.at.x = enemy->at.x + type->middle.x;
+            body.at.y = enemy->at.y + type->middle.y;
+            body.at.z = enemy->at.z + type->middle.z;
+            newSmoke(&body, type->hitRadius);
         }
     }
 }
@@ -2049,7 +2048,7 @@ void logicForwardDrive(ENEMY *enemy, ENEMYTYPE *type)
 void logicStalagmite(ENEMY *enemy, ENEMYTYPE *type)
 {
     int y, isNear;
-    struct { VEC at; int unknown[13]; } o;
+    BODY body;
     VEC at;
 
     y = groundHeight(enemy->at.z, enemy->at.x) + type->modelRadius;
@@ -2062,10 +2061,10 @@ void logicStalagmite(ENEMY *enemy, ENEMYTYPE *type)
     enemy->at.y -= fixMul(32 << 16, frameTime);
     if (y >= enemy->at.y) {
         enemy->state = 0;
-        o.at.x = enemy->at.x + type->middle.x;
-        o.at.y = type->middle.y + y;
-        o.at.z = enemy->at.z + type->middle.z;
-        newExplosion(&o, type->hitRadius, 0, 0);
+        body.at.x = enemy->at.x + type->middle.x;
+        body.at.y = type->middle.y + y;
+        body.at.z = enemy->at.z + type->middle.z;
+        newExplosion(&body, type->hitRadius, 0, 0);
     }
     at.x = enemy->at.x;
     at.y = enemy->at.y;
@@ -2100,7 +2099,7 @@ void bobAboveSky(ENEMY *enemy, ENEMYTYPE *type)
 /* Makes another enemy of a kind from time to time */
 void logicFactory(ENEMY *enemy, ENEMYTYPE *type)
 {
-    PLACE o;
+    BODY body;
     ENEMY *from;
     int i, n, kind;
 
@@ -2134,10 +2133,10 @@ void logicFactory(ENEMY *enemy, ENEMYTYPE *type)
         enemies[n].at.x = enemy->at.x;
         enemies[n].at.z = enemy->at.z;
         enemies[n].health = enemies[n].startHealth;
-        o.at.x = enemies[n].at.x;
-        o.at.y = enemies[n].at.y;
-        o.at.z = enemies[n].at.z;
-        newSmoke(&o, enemyTypes[type->thrustSpeed].hitRadius);
+        body.at.x = enemies[n].at.x;
+        body.at.y = enemies[n].at.y;
+        body.at.z = enemies[n].at.z;
+        newSmoke(&body, enemyTypes[type->thrustSpeed].hitRadius);
     }
 }
 
@@ -2458,20 +2457,20 @@ void blowUpEnemy(ENEMY *enemy, ENEMYTYPE *type)
 
 void throwEnemyPart(VEC *at, ENEMY *enemy, ENEMYTYPE *type)
 {
-    struct { VEC at; int unknown[13]; } p;
+    BODY body;
 
     if (type->logic != 33 && (partsFlag == 2 || rand() <= 8192)) {
-        p.at.x = at->x;
-        p.at.y = at->y;
-        p.at.z = at->z;
+        body.at.x = at->x;
+        body.at.y = at->y;
+        body.at.z = at->z;
         switch (type->logic) {
         case 2:
         case 4:
         case 7:
-            newFlyingPart(&p, 1);
+            newFlyingPart(&body, 1);
             break;
         default:
-            newFlyingPart(&p, 0);
+            newFlyingPart(&body, 0);
             break;
         }
     }

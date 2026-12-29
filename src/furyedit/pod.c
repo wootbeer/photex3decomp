@@ -89,15 +89,15 @@ void killPod(void)
 /* Opens a file inside a volume */
 FILE *openPodFile(char *name, char *mode)
 {
-    char *p;
+    char *letters;
     int found;
     FILE *f;
     int j;
     int i;
 
-    p = name;
-    for (i = 0; i < strlen(p); i++)
-        p[i] = toupper(p[i]);
+    letters = name;
+    for (i = 0; i < strlen(letters); i++)
+        letters[i] = toupper(letters[i]);
     found = -1;
     for (j = 0; j < podCount; j++) {
         for (i = 0; i < pods[j].count; i++)
@@ -149,7 +149,7 @@ int podFileLength(char *name)
 int nextPodFile(char *name, char *directory, char *extension, unsigned *place)
 {
     int i, pod, file, found, n;
-    char ending[12], folder[20], whole[32], *p;
+    char ending[12], folder[20], whole[32], *part;
 
     found = 0;
     for (i = 0; i < strlen(directory); i++)
@@ -161,24 +161,24 @@ int nextPodFile(char *name, char *directory, char *extension, unsigned *place)
     for (; pod < podCount; pod++) {
         for (i = file; i < pods[pod].count; i++) {
             strcpy(whole, pods[pod].files[i].name);
-            p = strchr(whole, '\\');
-            if (p) {
-                n = p - whole;
+            part = strchr(whole, '\\');
+            if (part) {
+                n = part - whole;
                 strncpy(folder, whole, n);
                 folder[n] = 0;
             } else
                 folder[0] = 0;
-            p = strrchr(whole, '.');
-            if (p)
-                strcpy(ending, p + 1);
+            part = strrchr(whole, '.');
+            if (part)
+                strcpy(ending, part + 1);
             else
                 ending[0] = 0;
             if (!strcmp(folder, directory) && !strcmp(ending, extension)) {
                 found = 1;
                 *place = (pod << 16) + i + 1;
-                p = strchr(whole, '\\');
-                if (p)
-                    strcpy(name, p + 1);
+                part = strchr(whole, '\\');
+                if (part)
+                    strcpy(name, part + 1);
                 else
                     strcpy(name, whole);
                 break;

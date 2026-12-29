@@ -22,17 +22,17 @@ void killMatrix(void)
 int sine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
-    int a = sinTable[i], b = sinTable[i + 1];
+    int before = sinTable[i], after = sinTable[i + 1];
 
-    return a + (b - a) * f / 256;
+    return before + (after - before) * f / 256;
 }
 
 int cosine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
-    int a = cosTable[i], b = cosTable[i + 1];
+    int before = cosTable[i], after = cosTable[i + 1];
 
-    return a + (b - a) * f / 256;
+    return before + (after - before) * f / 256;
 }
 
 /* The matrix of the camera's angles, with the screen's proportions */
@@ -74,14 +74,14 @@ void setCameraMatrix(int pitch, int bank, int heading)
     m22 = fixMul(m22, zoom);
 }
 
-VEC viewPoint(VEC *p)
+VEC viewPoint(VEC *from)
 {
     VEC seen;
     int x, y, z;
 
-    x = p->x - viewX;
-    y = p->y - viewY;
-    z = p->z - viewZ;
+    x = from->x - viewX;
+    y = from->y - viewY;
+    z = from->z - viewZ;
     seen.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
     seen.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
     seen.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
@@ -92,15 +92,15 @@ VEC viewPoint(VEC *p)
 }
 
 /* Puts a point where the camera sees it, as vertex n */
-void worldToView(int n, VEC *p)
+void worldToView(int n, VEC *from)
 {
     int x, y, z;
     VERTEX *vertex;
 
     vertex = &vertices[n];
-    x = p->x - viewX;
-    y = p->y - viewY;
-    z = p->z - viewZ;
+    x = from->x - viewX;
+    y = from->y - viewY;
+    z = from->z - viewZ;
     vertex->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
     vertex->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
     vertex->z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
@@ -247,21 +247,21 @@ int fixSqrt(int n)
     return r;
 }
 
-VEC normalizeVector(VEC *p)
+VEC normalizeVector(VEC *from)
 {
     VEC unit;
-    int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
+    int n = fixSqrt(from->x * from->x + from->y * from->y + from->z * from->z);
 
-    unit.x = mulDiv(p->x, 32767, n) * 2;
-    unit.y = mulDiv(p->y, 32767, n) * 2;
-    unit.z = mulDiv(p->z, 32767, n) * 2;
+    unit.x = mulDiv(from->x, 32767, n) * 2;
+    unit.y = mulDiv(from->y, 32767, n) * 2;
+    unit.z = mulDiv(from->z, 32767, n) * 2;
     return unit;
 }
 
-VEC unitVectorFloat(VEC *p)
+VEC unitVectorFloat(VEC *from)
 {
     VEC unit;
-    float x = p->x, y = p->y, z = p->z;
+    float x = from->x, y = from->y, z = from->z;
     float n = sqrt(x * x + y * y + z * z);
 
     x = x / n * 65535.;

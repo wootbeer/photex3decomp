@@ -53,9 +53,9 @@ void bufferKey(int key)
     pressedKey = key;
 }
 
-void bufferScan(int code)
+void bufferScan(int scan)
 {
-    scanCode = code;
+    scanCode = scan;
 }
 
 int readJoystickNow(void)

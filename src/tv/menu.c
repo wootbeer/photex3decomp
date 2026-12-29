@@ -58,7 +58,7 @@ extern char *frameBuffer;
 
 extern unsigned char mixedColors[];
 
-extern struct { char name[20]; int size, unknown[4]; } instruments[];
+extern struct { char name[20]; int length, finetune, volume, loop, loopLength; } instruments[];
 extern void *modSamples[];
 char *loadMenuPicture(void);
 
@@ -165,43 +165,43 @@ void customizeKeyboard(void)
 }
 
 /* A box with a frame, which makes darker or lighter what is under it */
-void drawShadedBox(int x, int y, int w, int h, int light, int color)
+void drawShadedBox(int x, int y, int width, int height, int light, int color)
 {
     unsigned char *pixel;
-    int i, j, c;
+    int i, j, shade;
 
-    for (j = 0; j <= h; j++) {
+    for (j = 0; j <= height; j++) {
         pixel = rows[y + j] + x;
-        for (i = 0; i <= w; i++) {
+        for (i = 0; i <= width; i++) {
             *pixel = mixedColors[(light << 8) + *pixel];
             pixel++;
         }
     }
     if (menuTitle) {
         for (i = 0; i < 25; i++)
-            memset(rows[y + i] + x, 100, w + 1);
-        c = lightTable[color];
+            memset(rows[y + i] + x, 100, width + 1);
+        shade = lightTable[color];
         i = y + 25;
         pixel = rows[i] + x;
-        memset(pixel, c, w + 1);
+        memset(pixel, shade, width + 1);
     }
-    c = lightTable[color];
-    memset(rows[y - 1] + x - 1, c, w + 2);
-    pixel = rows[y + h + 1];
-    memset(pixel + x - 1, c, w + 2);
-    for (j = -1; j <= h + 1; j++) {
+    shade = lightTable[color];
+    memset(rows[y - 1] + x - 1, shade, width + 2);
+    pixel = rows[y + height + 1];
+    memset(pixel + x - 1, shade, width + 2);
+    for (j = -1; j <= height + 1; j++) {
         pixel = rows[y + j];
-        pixel[x - 1] = c;
-        pixel[x + w + 1] = c;
+        pixel[x - 1] = shade;
+        pixel[x + width + 1] = shade;
     }
 }
 
 /* The items and the title of a menu in a box. The keys only move the choice. */
 void drawMenu(void)
 {
-    int w, t, x, light, y;
+    int width, itemWidth, x, light, y;
     char s[80];
-    int n, h, i, row, j;
+    int n, height, i, row, j;
 
     if (keyPressed())
         menuIdleLimit = 0x1e0000;
@@ -211,21 +211,21 @@ void drawMenu(void)
         n = menuItemCount + 1;
     else
         n = menuItemCount;
-    w = 0x80000000;
+    width = 0x80000000;
     for (i = 0; i < menuItemCount; i++) {
-        t = bigTextWidth(menuItems[i]);
-        if (t > w)
-            w = t;
+        itemWidth = bigTextWidth(menuItems[i]);
+        if (itemWidth > width)
+            width = itemWidth;
     }
     if (menuTitle) {
-        t = bigTextWidth(menuTitle);
-        if (t > w)
-            w = t;
+        itemWidth = bigTextWidth(menuTitle);
+        if (itemWidth > width)
+            width = itemWidth;
     }
-    h = n * 23;
-    x = (screenWidth - w) / 2;
-    y = (screenHeight - h) / 2;
-    drawShadedBox(x - 2, y - 6, w + 4, h + 6, 8, 16);
+    height = n * 23;
+    x = (screenWidth - width) / 2;
+    y = (screenHeight - height) / 2;
+    drawShadedBox(x - 2, y - 6, width + 4, height + 6, 8, 16);
     row = y;
     if (menuTitle) {
         x = (screenWidth - bigTextWidth(menuTitle)) / 2;
@@ -271,9 +271,9 @@ void showScoresAndCredits(void)
 /* Each page draws itself and returns what the player chose to do, if it isn't another page */
 FUNCTION mainMenu(void)
 {
-    FUNCTION f;
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     menuTitle = "Main Menu";
     menuItemCount = 6;
     menuItems[0] = "Play Game";
@@ -301,18 +301,18 @@ FUNCTION mainMenu(void)
             loadMenuBackground("title.raw");
             break;
         case 2:
-            f = showInstructions;
+            next = showInstructions;
             menuPage = 1;
             menuChoice = 2;
             break;
         case 3:
-            f = showScoresAndCredits;
+            next = showScoresAndCredits;
             menuPage = 1;
             menuChoice = 3;
             loadMenuBackground("title.raw");
             break;
         case 4:
-            f = showOrderInfo;
+            next = showOrderInfo;
             menuPage = 1;
             menuChoice = 4;
             break;
@@ -326,38 +326,38 @@ FUNCTION mainMenu(void)
         menuPage = 6;
         menuChoice = 0;
     }
-    return f;
+    return next;
 }
 
 /* Options */
 FUNCTION optionsMenu(void)
 {
-    char a[40], b[40], c[40], d[40], e[40], g[40];
-    FUNCTION f;
+    char soundLine[40], graphicsLine[40], controlLine[40], briefingLine[40], cinemaLine[40], demoLine[40];
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     menuTitle = "Options Menu";
-    sprintf(a, "Sound Options");
-    sprintf(b, "Graphics Options");
-    sprintf(c, "Control Options");
+    sprintf(soundLine, "Sound Options");
+    sprintf(graphicsLine, "Graphics Options");
+    sprintf(controlLine, "Control Options");
     if (briefingFlag)
-        sprintf(d, "Level Briefings: On");
+        sprintf(briefingLine, "Level Briefings: On");
     else
-        sprintf(d, "Level Briefings: Off");
+        sprintf(briefingLine, "Level Briefings: Off");
     if (cinemaFlag)
-        sprintf(e, "Cinemas: On");
+        sprintf(cinemaLine, "Cinemas: On");
     else
-        sprintf(e, "Cinemas: Off");
+        sprintf(cinemaLine, "Cinemas: Off");
     if (showDemoFlag)
-        sprintf(g, "Demos: On");
+        sprintf(demoLine, "Demos: On");
     else
-        sprintf(g, "Demos: Off");
-    menuItems[0] = a;
-    menuItems[1] = b;
-    menuItems[2] = c;
-    menuItems[3] = d;
-    menuItems[4] = e;
-    menuItems[5] = g;
+        sprintf(demoLine, "Demos: Off");
+    menuItems[0] = soundLine;
+    menuItems[1] = graphicsLine;
+    menuItems[2] = controlLine;
+    menuItems[3] = briefingLine;
+    menuItems[4] = cinemaLine;
+    menuItems[5] = demoLine;
     menuItemCount = 6;
     drawMenu();
     if (keys[28]) {
@@ -396,7 +396,7 @@ FUNCTION optionsMenu(void)
         menuChoice = 0;
         loadMenuBackground("title.raw");
     }
-    return f;
+    return next;
 }
 
 /* Not a higher frequency than the sound card can do */
@@ -412,39 +412,39 @@ void limitMixSpeed(void)
 /* Sound */
 FUNCTION soundOptionsMenu(void)
 {
-    char a[40], b[40], c[40], d[40], e[40], g[40];
-    FUNCTION f;
+    char soundLine[40], musicLine[40], mixSpeedLine[40], stereoLine[40], soundVolumeLine[40], musicVolumeLine[40];
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     menuTitle = "Sound Options";
     if (soundFlag)
-        sprintf(a, "Sound F/X: On");
+        sprintf(soundLine, "Sound F/X: On");
     else
-        sprintf(a, "Sound F/X: Off");
+        sprintf(soundLine, "Sound F/X: Off");
     if (musicFlag)
-        sprintf(b, "Music : On");
+        sprintf(musicLine, "Music : On");
     else
-        sprintf(b, "Music : Off");
-    sprintf(c, "Music Freq : %d", mixSpeed);
+        sprintf(musicLine, "Music : Off");
+    sprintf(mixSpeedLine, "Music Freq : %d", mixSpeed);
     switch ((unsigned)stereoFlag) {
     case 0:
-        sprintf(d, "Playback : Mono");
+        sprintf(stereoLine, "Playback : Mono");
         break;
     case 1:
-        sprintf(d, "Playback : Stereo");
+        sprintf(stereoLine, "Playback : Stereo");
         break;
     case 2:
-        sprintf(d, "Playback : Surround");
+        sprintf(stereoLine, "Playback : Surround");
         break;
     }
-    sprintf(e, "Sound Volume : %d%%", fixMul(soundVolume, 100));
-    sprintf(g, "Music Volume : %d%%", fixMul(musicVolume, 100));
-    menuItems[0] = a;
-    menuItems[1] = b;
-    menuItems[2] = c;
-    menuItems[3] = d;
-    menuItems[4] = e;
-    menuItems[5] = g;
+    sprintf(soundVolumeLine, "Sound Volume : %d%%", fixMul(soundVolume, 100));
+    sprintf(musicVolumeLine, "Music Volume : %d%%", fixMul(musicVolume, 100));
+    menuItems[0] = soundLine;
+    menuItems[1] = musicLine;
+    menuItems[2] = mixSpeedLine;
+    menuItems[3] = stereoLine;
+    menuItems[4] = soundVolumeLine;
+    menuItems[5] = musicVolumeLine;
     menuItemCount = 6;
     drawMenu();
     if (keys[28]) {
@@ -513,7 +513,7 @@ FUNCTION soundOptionsMenu(void)
         menuChoice = 0;
         loadMenuBackground("title.raw");
     }
-    return f;
+    return next;
 }
 
 void showNoSvgaMemory(void)
@@ -550,58 +550,58 @@ void showNoTextureMemory(void)
 /* Graphics */
 FUNCTION graphicsOptionsMenu(void)
 {
-    char a[40], b[40], c[40], d[40], e[40], g[40];
-    FUNCTION f;
+    char skyLine[40], perspectiveLine[40], shadowLine[40], textureLine[40], resolutionLine[40], partsLine[40];
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     menuTitle = "Graphics Options";
     if (skyTextureFlag)
-        sprintf(a, "Sky Texture : On");
+        sprintf(skyLine, "Sky Texture : On");
     else
-        sprintf(a, "Sky Texture : Off");
+        sprintf(skyLine, "Sky Texture : Off");
     if (perspectiveFlag)
-        sprintf(b, "Image Quality : Pentium");
+        sprintf(perspectiveLine, "Image Quality : Pentium");
     else
-        sprintf(b, "Image Quality : 486");
+        sprintf(perspectiveLine, "Image Quality : 486");
     switch ((unsigned)airShadowFlag) {
     case 0:
-        sprintf(c, "Shadows : Off");
+        sprintf(shadowLine, "Shadows : Off");
         break;
     case 1:
-        sprintf(c, "Shadows : 486");
+        sprintf(shadowLine, "Shadows : 486");
         break;
     case 2:
-        sprintf(c, "Shadows : Pentium");
+        sprintf(shadowLine, "Shadows : Pentium");
         break;
     }
     if (textureResolution)
-        sprintf(d, "Texture : High Detail");
+        sprintf(textureLine, "Texture : High Detail");
     else
-        sprintf(d, "Texture : Low Detail");
+        sprintf(textureLine, "Texture : Low Detail");
     if (gamePIXX == 320)
-        sprintf(e, "Resolution: VGA");
+        sprintf(resolutionLine, "Resolution: VGA");
     else {
-        sprintf(e, "Res: SVGA (Pentium)");
+        sprintf(resolutionLine, "Res: SVGA (Pentium)");
         gamePIXX = 640;
         gamePIXY = 240;
     }
     switch ((unsigned)partsFlag) {
     case 0:
-        sprintf(g, "Debris : Off");
+        sprintf(partsLine, "Debris : Off");
         break;
     case 1:
-        sprintf(g, "Debris : Normal");
+        sprintf(partsLine, "Debris : Normal");
         break;
     case 2:
-        sprintf(g, "Debris : Overkill");
+        sprintf(partsLine, "Debris : Overkill");
         break;
     }
-    menuItems[0] = a;
-    menuItems[1] = b;
-    menuItems[2] = c;
-    menuItems[3] = d;
-    menuItems[4] = e;
-    menuItems[5] = g;
+    menuItems[0] = skyLine;
+    menuItems[1] = perspectiveLine;
+    menuItems[2] = shadowLine;
+    menuItems[3] = textureLine;
+    menuItems[4] = resolutionLine;
+    menuItems[5] = partsLine;
     menuItemCount = 6;
     drawMenu();
     if (keys[28]) {
@@ -659,51 +659,51 @@ FUNCTION graphicsOptionsMenu(void)
         menuChoice = 0;
         loadMenuBackground("title.raw");
     }
-    return f;
+    return next;
 }
 
 /* Controls */
 FUNCTION controlOptionsMenu(void)
 {
-    char a[40], b[40], c[40], d[40], e[40], g[40];
-    FUNCTION f;
+    char controlLine[40], calibrateLine[40], keyboardLine[40], joystickLine[40], mouseLine[40], autoLevelLine[40];
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     menuTitle = "Control Options";
     if (mouseControl)
-        sprintf(a, "Control : Mouse");
+        sprintf(controlLine, "Control : Mouse");
     else
         switch (joystickActive) {
         case 0:
-            sprintf(a, "Control : Keyboard");
+            sprintf(controlLine, "Control : Keyboard");
             break;
         case 1:
-            sprintf(a, "Control : Gamepad");
+            sprintf(controlLine, "Control : Gamepad");
             break;
         case 2:
-            sprintf(a, "Control : Joystick");
+            sprintf(controlLine, "Control : Joystick");
             break;
         case 3:
-            sprintf(a, "Control : Joy/Throt");
+            sprintf(controlLine, "Control : Joy/Throt");
             break;
         case 4:
-            sprintf(a, "Control : CH Flight Pro");
+            sprintf(controlLine, "Control : CH Flight Pro");
             break;
         }
-    sprintf(b, "Calibrate");
-    sprintf(c, "Customize Keyboard");
-    sprintf(d, "Customize Joystick");
-    sprintf(e, "Customize Mouse");
+    sprintf(calibrateLine, "Calibrate");
+    sprintf(keyboardLine, "Customize Keyboard");
+    sprintf(joystickLine, "Customize Joystick");
+    sprintf(mouseLine, "Customize Mouse");
     if (autoLevel)
-        sprintf(g, "Auto Leveling : On");
+        sprintf(autoLevelLine, "Auto Leveling : On");
     else
-        sprintf(g, "Auto Leveling : Off");
-    menuItems[0] = a;
-    menuItems[1] = b;
-    menuItems[2] = c;
-    menuItems[3] = d;
-    menuItems[4] = e;
-    menuItems[5] = g;
+        sprintf(autoLevelLine, "Auto Leveling : Off");
+    menuItems[0] = controlLine;
+    menuItems[1] = calibrateLine;
+    menuItems[2] = keyboardLine;
+    menuItems[3] = joystickLine;
+    menuItems[4] = mouseLine;
+    menuItems[5] = autoLevelLine;
     menuItemCount = 6;
     drawMenu();
     if (keys[28]) {
@@ -722,13 +722,13 @@ FUNCTION controlOptionsMenu(void)
             break;
         case 1:
             if (joystickActive)
-                f = joystickCalibrate;
+                next = joystickCalibrate;
             break;
         case 2:
-            f = customizeKeyboard;
+            next = customizeKeyboard;
             break;
         case 3:
-            f = customizeButtons;
+            next = customizeButtons;
             break;
         case 4:
             menuPage = 8;
@@ -745,22 +745,22 @@ FUNCTION controlOptionsMenu(void)
         menuChoice = 0;
         loadMenuBackground("title.raw");
     }
-    return f;
+    return next;
 }
 
 /* Quit? */
 FUNCTION quitMenu(void)
 {
-    char a[40], b[40];
-    FUNCTION f;
+    char noLine[40], yesLine[40];
+    FUNCTION next;
 
-    f = 0;
-    sprintf(a, "No");
-    sprintf(b, "Yes");
+    next = 0;
+    sprintf(noLine, "No");
+    sprintf(yesLine, "Yes");
     menuTitle = "Quit Game";
     menuItemCount = 2;
-    menuItems[0] = a;
-    menuItems[1] = b;
+    menuItems[0] = noLine;
+    menuItems[1] = yesLine;
     drawMenu();
     if (keys[28]) {
         keys[28] = 0;
@@ -777,16 +777,16 @@ FUNCTION quitMenu(void)
             break;
         }
     }
-    return f;
+    return next;
 }
 
 /* Play */
 FUNCTION playMenu(void)
 {
-    char a[40], b[40], c[40];
-    FUNCTION f;
+    char firstLine[40], secondLine[40], thirdLine[40];
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     if (netFlag && playerNumber) {
         menuPage = 1;
         menuChoice = 0;
@@ -795,20 +795,20 @@ FUNCTION playMenu(void)
     menuTitle = "Play Game";
     if (!netFlag) {
         menuItemCount = (gameRunning != 0) + 2;
-        sprintf(a, "New Game");
-        sprintf(b, "Restore Game");
-        sprintf(c, "Resume Game");
-        menuItems[0] = a;
-        menuItems[1] = b;
-        menuItems[2] = c;
+        sprintf(firstLine, "New Game");
+        sprintf(secondLine, "Restore Game");
+        sprintf(thirdLine, "Resume Game");
+        menuItems[0] = firstLine;
+        menuItems[1] = secondLine;
+        menuItems[2] = thirdLine;
     } else {
         menuItemCount = 2;
         if (menuChoice < 0 || menuChoice >= 2)
             menuChoice = 0;
-        sprintf(a, "Dogfight");
-        sprintf(b, "Team Dogfight");
-        menuItems[0] = a;
-        menuItems[1] = b;
+        sprintf(firstLine, "Dogfight");
+        sprintf(secondLine, "Team Dogfight");
+        menuItems[0] = firstLine;
+        menuItems[1] = secondLine;
     }
     drawMenu();
     if (keys[28]) {
@@ -817,23 +817,23 @@ FUNCTION playMenu(void)
         switch ((unsigned)menuChoice) {
         case 0:
             if (netFlag)
-                f = playDogfight;
+                next = playDogfight;
             else
-                f = newGame;
+                next = newGame;
             menuPage = 1;
             menuChoice = 0;
             break;
         case 1:
             if (netFlag)
-                f = playTeamDogfight;
+                next = playTeamDogfight;
             else
-                f = restoreGame;
+                next = restoreGame;
             menuPage = 1;
             menuChoice = 0;
             break;
         case 2:
             if (!netFlag)
-                f = resumeGame;
+                next = resumeGame;
             menuPage = 1;
             menuChoice = 0;
             break;
@@ -845,35 +845,35 @@ FUNCTION playMenu(void)
         menuChoice = 0;
         loadMenuBackground("title.raw");
     }
-    return f;
+    return next;
 }
 
 /* Mouse */
 FUNCTION mouseOptionsMenu(void)
 {
-    char a[40], b[40], c[40], d[40], e[40], g[40];
-    FUNCTION f;
+    char flipLine[40], senseXLine[40], senseYLine[40], motionLine[40], leftButtonLine[40], rightButtonLine[40];
+    FUNCTION next;
 
-    f = 0;
+    next = 0;
     menuTitle = "Mouse Options";
     if (mouseFlip)
-        sprintf(a, "Y-Axis : Flipped");
+        sprintf(flipLine, "Y-Axis : Flipped");
     else
-        sprintf(a, "Y-Axis : Normal");
-    sprintf(b, "Mouse X sens : %d", mouseSenseX);
-    sprintf(c, "Mouse Y sens : %d", mouseSenseY);
+        sprintf(flipLine, "Y-Axis : Normal");
+    sprintf(senseXLine, "Mouse X sens : %d", mouseSenseX);
+    sprintf(senseYLine, "Mouse Y sens : %d", mouseSenseY);
     if (mouseMotion)
-        sprintf(d, "Motion : Relative");
+        sprintf(motionLine, "Motion : Relative");
     else
-        sprintf(d, "Motion : Absolute");
-    sprintf(e, "L button : %s", mouseActionNames[mouseLeftButton]);
-    sprintf(g, "R button : %s", mouseActionNames[mouseRightButton]);
-    menuItems[0] = a;
-    menuItems[1] = b;
-    menuItems[2] = c;
-    menuItems[3] = d;
-    menuItems[4] = e;
-    menuItems[5] = g;
+        sprintf(motionLine, "Motion : Absolute");
+    sprintf(leftButtonLine, "L button : %s", mouseActionNames[mouseLeftButton]);
+    sprintf(rightButtonLine, "R button : %s", mouseActionNames[mouseRightButton]);
+    menuItems[0] = flipLine;
+    menuItems[1] = senseXLine;
+    menuItems[2] = senseYLine;
+    menuItems[3] = motionLine;
+    menuItems[4] = leftButtonLine;
+    menuItems[5] = rightButtonLine;
     menuItemCount = 6;
     drawMenu();
     if (keys[28]) {
@@ -916,7 +916,7 @@ FUNCTION mouseOptionsMenu(void)
         menuChoice = 0;
         loadMenuBackground("title.raw");
     }
-    return f;
+    return next;
 }
 
 FUNCTION runMenuPage(void)
@@ -1156,7 +1156,7 @@ void testSamples(void)
             voices[4].used = modSamples[n];
             voices[4].rate = 428;
             voices[4].volume = 63;
-            voices[4].size = instruments[n].size;
+            voices[4].size = instruments[n].length;
             do {
                 initKeyBuffer();
                 n = 0;                      /* n: a key is down */

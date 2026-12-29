@@ -30,12 +30,12 @@ SCORE highScores[5];
 /* Draws the sound that is playing, between three lines */
 void drawScope(void)
 {
-    int sample, n, y, last, at, step;
+    int sample, n, y, last, sampleAt, step;
 
     if (soundFlag || musicFlag) {
         int i, k;
 
-        at = 0;
+        sampleAt = 0;
         penColor = 56;
         step = (soundBufferSize << 8) / viewWidth;
         drawLine(0, screenHeight / 2 - 64, screenWidth - 1, screenHeight / 2 - 64);
@@ -43,7 +43,7 @@ void drawScope(void)
         drawLine(0, screenHeight / 2 + 64, screenWidth - 1, screenHeight / 2 + 64);
         penColor = 63;
         for (i = 0; i < viewWidth; i++) {
-            k = at / 256 & 0xfffe;
+            k = sampleAt / 256 & 0xfffe;
             n = soundBuffer[k];
             sample = soundBuffer[k + 1];
             n -= 128;
@@ -52,7 +52,7 @@ void drawScope(void)
             if (i)
                 drawLine(viewLeft + i - 1, last, viewLeft + i, y);
             last = y;
-            at += step;
+            sampleAt += step;
         }
     }
 }
@@ -62,11 +62,11 @@ void emptySoundWave(void)
 {
 }
 
-void showFloat(int value)
+void showFloat(int divisor)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / value);
+    sprintf(s, " %f", 65536. / divisor);
     drawText(s, viewRight - 80, viewBottom - 16);
 }
 
@@ -517,7 +517,7 @@ void setMissionLevels(void)
 void loadMission(char *name)
 {
     int i;
-    void *p;
+    void *picture;
     FILE *f = fopen(name, "rt");
 
     if (!f)
@@ -530,13 +530,13 @@ void loadMission(char *name)
         fclose(f);
     }
     if (levelCount == 0) {
-        p = loadMenuPicture();
-        if (p)
-            memcpy(frameBuffer, p, 64000);
+        picture = loadMenuPicture();
+        if (picture)
+            memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        if (p)
-            free(p);
+        if (picture)
+            free(picture);
         waitNoKey();
         drawText("This level is not included in the shareware", 32, 56);
         drawText("version.  Press any key for information on", 32, 64);
@@ -549,26 +549,26 @@ void loadMission(char *name)
 
 char *loadMenuPicture(void)
 {
-    char *p = malloc(64000);
+    char *picture = malloc(64000);
 
-    if (p) {
+    if (picture) {
         int i;
         FILE *f;
 
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
             error("Missing savesc");
-        fread(p, 320, 200, f);
+        fread(picture, 320, 200, f);
         fclose(f);
         if (!plainPalette) {
             for (i = 0; i < 64000; i++)
-                p[i] = lightTable[colorMap[p[i]]];
+                picture[i] = lightTable[colorMap[picture[i]]];
         } else {
             for (i = 0; i < 64000; i++)
-                p[i] = lightTable[p[i]];
+                picture[i] = lightTable[picture[i]];
         }
     }
-    return p;
+    return picture;
 }
 
 /* Lets the player choose one of eight saved games: -1 if none */
@@ -879,7 +879,7 @@ int writeSave(char *name, SAVE save)
 /* Lets the player type a line no wider than width, with prefix before it */
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
-    int c, w, n;
+    int c, textEnd, n;
     char shown[256];
 
     n = strlen(s);
@@ -899,8 +899,8 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
             n--;
             s[n] = 0;
         }
-        w = textWidth(s);
-        if ((c > 31) & (c < 128) & (w < width - 8)) {
+        textEnd = textWidth(s);
+        if ((c > 31) & (c < 128) & (textEnd < width - 8)) {
             s[n] = c;
             n++;
             s[n] = 0;

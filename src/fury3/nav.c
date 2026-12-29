@@ -192,7 +192,7 @@ void processNav(void)
     float awayX, away;
     int n;
     BODY body;
-    PLACETOGO *p;
+    PLACETOGO *place;
     int boss, living;
     float awayZ;
     GOAL *goal;
@@ -215,18 +215,18 @@ void processNav(void)
         }
         return;
     }
-    p = &goals[currentGoal];
+    place = &goals[currentGoal];
     if (keys[49] && developerFlag) {
         keys[49] = 0;
-        ship.at.x = p->at.x;
-        ship.at.y = p->at.y;
-        ship.at.z = p->at.z;
-        if (p->kind == GOAL_TARGET || p->kind == GOAL_BOSS) {
+        ship.at.x = place->at.x;
+        ship.at.y = place->at.y;
+        ship.at.z = place->at.z;
+        if (place->kind == GOAL_TARGET || place->kind == GOAL_BOSS) {
             nextGoal();
-            p = &goals[currentGoal];
+            place = &goals[currentGoal];
         }
     }
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         goal = &goals[currentGoal].goal;
         target = -1;
@@ -276,12 +276,12 @@ void processNav(void)
         }
         break;
     case GOAL_TUNNEL:
-        at.x = p->at.x;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.z = place->at.z;
         break;
     default:
-        at.x = p->at.x;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.z = place->at.z;
         break;
     }
     awayX = DELTA(ship.at.x, at.x);
@@ -292,15 +292,15 @@ void processNav(void)
     if (away < 60 * 65536)
         penColor = 31;
     goalBearing = heading - ship.heading & 65535;
-    if (p->kind == GOAL_JUMP_ZONE && away < 15 * 65536)
+    if (place->kind == GOAL_JUMP_ZONE && away < 15 * 65536)
         levelFinished = 1;
-    if (p->kind == GOAL_CHECKPOINT && away < 40 * 65536) {
+    if (place->kind == GOAL_CHECKPOINT && away < 40 * 65536) {
         displayMessage("Checkpoint", 65536);
         nextGoal();
     }
     if (currentGoal >= goalCount)
         levelFinished = 1;
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         sprintf(goalText, "Destroy Target");
         break;

@@ -52,7 +52,7 @@ int rollRightHeld;
 #define PI 3.1415926535
 #endif
 
-typedef struct { VEC at; int pitch, bank, heading, model; int m[9]; } TURNED;
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } BODY;
 
 typedef struct { int command; VEC at; } CAMERA;
 /* A command that draws another model, turned: its address is relative to the command */
@@ -201,21 +201,21 @@ VEC matrixToAngle(TEN *matrix)
 }
 
 /* The matrix of an object's angles */
-void setObjectMatrix(TURNED *o)
+void setObjectMatrix(BODY *body)
 {
-    int sinP = sine(o->pitch), cosP = cosine(o->pitch);
-    int sinB = sine(o->bank), cosB = cosine(o->bank);
-    int sinH = sine(o->heading), cosH = cosine(o->heading);
+    int sinP = sine(body->pitch), cosP = cosine(body->pitch);
+    int sinB = sine(body->bank), cosB = cosine(body->bank);
+    int sinH = sine(body->heading), cosH = cosine(body->heading);
 
-    o->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
-    o->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
-    o->m[2] = fixMul(sinH, cosP);
-    o->m[3] = fixMul(sinB, cosP);
-    o->m[4] = fixMul(cosB, cosP);
-    o->m[5] = -sinP;
-    o->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
-    o->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
-    o->m[8] = fixMul(cosH, cosP);
+    body->m[0] = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
+    body->m[1] = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
+    body->m[2] = fixMul(sinH, cosP);
+    body->m[3] = fixMul(sinB, cosP);
+    body->m[4] = fixMul(cosB, cosP);
+    body->m[5] = -sinP;
+    body->m[6] = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
+    body->m[7] = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
+    body->m[8] = fixMul(cosH, cosP);
 }
 
 /* Turns and moves the ship by the keys, the mouse and the joystick */
@@ -225,7 +225,7 @@ void steerShip(void)
     VEC mouse;
     TEN turn;
     VEC angles;
-    int heading, pitch, x, y, t, a, b, c, dx, dy, dz, level, tilt, turned, n;
+    int heading, pitch, x, y, roll, pitched, banked, headed, dx, dy, dz, level, tilt, turned, n;
 
     if (!frameTime)
         return;
@@ -297,19 +297,19 @@ void steerShip(void)
             level = 65536 - fixMul(level, level);
             tilt = shipBank << 16 >> 16;
             if (tilt > -0x4000 && tilt < 0x4000) {
-                t = mulDiv(tilt, 0x2492, frameTime);
-                if (t > 0xc30)
-                    t = 0xc30;
-                if (t < -0xc30)
-                    t = -0xc30;
-                turnBank -= fixMul(t, level);
+                roll = mulDiv(tilt, 0x2492, frameTime);
+                if (roll > 0xc30)
+                    roll = 0xc30;
+                if (roll < -0xc30)
+                    roll = -0xc30;
+                turnBank -= fixMul(roll, level);
             } else {
-                t = mulDiv(shipBank - 0x8000, 0x2492, frameTime);
-                if (t > 0xc30)
-                    t = 0xc30;
-                if (t < -0xc30)
-                    t = -0xc30;
-                turnBank -= fixMul(t, level);
+                roll = mulDiv(shipBank - 0x8000, 0x2492, frameTime);
+                if (roll > 0xc30)
+                    roll = 0xc30;
+                if (roll < -0xc30)
+                    roll = -0xc30;
+                turnBank -= fixMul(roll, level);
             }
         }
         if (joystickActive < 3) {
@@ -352,10 +352,10 @@ void steerShip(void)
     turnSpeedPitch = turnPitch;
     turnSpeedBank = turnBank;
     turnSpeedHeading = turnHeading;
-    a = fixMul(turnPitch, frameTime);
-    b = fixMul(turnBank, frameTime);
-    c = fixMul(turnHeading, frameTime);
-    turn = anglesToMatrix(a, b, c);
+    pitched = fixMul(turnPitch, frameTime);
+    banked = fixMul(turnBank, frameTime);
+    headed = fixMul(turnHeading, frameTime);
+    turn = anglesToMatrix(pitched, banked, headed);
     turn.kind = shipMatrix.kind;
     shipMatrix = matrixMult(shipMatrix, turn);
     shipMatrix.kind = turn.kind;
@@ -402,7 +402,7 @@ void blowUpShip(void)
 /* The ship that was hit falls, until it is on the ground */
 void crashShip(void)
 {
-    int d, y;
+    int moved, y;
 
     velocity.x = 0;
     velocity.y = 0;
@@ -413,10 +413,10 @@ void crashShip(void)
     shipBank += frameTime / 4;
     viewPitch = shipPitch;
     setObjectMatrix(&ship);
-    d = fixMul(500000, frameTime);
-    ship.x += fixMul(d, shipForwardX);
-    ship.y += fixMul(d, shipForwardY);
-    ship.z += fixMul(d, shipForwardZ);
+    moved = fixMul(500000, frameTime);
+    ship.x += fixMul(moved, shipForwardX);
+    ship.y += fixMul(moved, shipForwardY);
+    ship.z += fixMul(moved, shipForwardZ);
     y = groundHeight(ship.z, ship.x) + 65536;
     if (y > ship.y) {
         ship.y = y;
@@ -677,7 +677,7 @@ void drawShipShield(void)
 void drawShip(void)
 {
     CAMERA camera;
-    PIECE m;
+    PIECE node;
 
     if (deadTime > 65536)
         return;
@@ -706,28 +706,28 @@ void drawShip(void)
             drawModel(targetModel);
             popMatrix();
         } else {
-            m.offset = (char *)targetModel - (char *)&m;
-            m.pitch = shipPitch;
-            m.bank = shipBank;
-            m.heading = shipHeading;
-            m.x = 0;
-            m.y = 0;
-            m.z = 0;
-            subModel(&m);
+            node.offset = (char *)targetModel - (char *)&node;
+            node.pitch = shipPitch;
+            node.bank = shipBank;
+            node.heading = shipHeading;
+            node.x = 0;
+            node.y = 0;
+            node.z = 0;
+            subModel(&node);
         }
     }
     if (shieldTime)
         shipBlink = 1 - shipBlink;
     if (playerCount <= 1) {
         if (chaseView && (!shieldTime || !shipBlink)) {
-            m.offset = (char *)shipModel - (char *)&m;
-            m.pitch = shipPitch;
-            m.bank = shipBank;
-            m.heading = shipHeading;
-            m.x = 0;
-            m.y = 0;
-            m.z = 0;
-            subModel(&m);
+            node.offset = (char *)shipModel - (char *)&node;
+            node.pitch = shipPitch;
+            node.bank = shipBank;
+            node.heading = shipHeading;
+            node.x = 0;
+            node.y = 0;
+            node.z = 0;
+            subModel(&node);
         }
         drawShipShield();
     }
@@ -737,7 +737,7 @@ void drawShip(void)
 void hitShip(int damage)
 {
     VEC at;
-    int height, a, b, c;
+    int height, headingPush, pitchPush, bankPush;
 
     if (!invincibleTime && !invisibleTime) {
         addColorFlash(0);
@@ -767,12 +767,12 @@ void hitShip(int damage)
                     sendExplosion();
             }
             shieldTime = 65536;
-            a = rand() * 2 - 32768;
-            b = rand() * 2 - 32768;
-            c = rand() * 2 - 32768;
-            turnPitch += mulDiv(b, 8192, frameTime + 1);
-            turnBank += mulDiv(c, 8192, frameTime + 1);
-            turnHeading += mulDiv(a, 8192, frameTime + 1);
+            headingPush = rand() * 2 - 32768;
+            pitchPush = rand() * 2 - 32768;
+            bankPush = rand() * 2 - 32768;
+            turnPitch += mulDiv(pitchPush, 8192, frameTime + 1);
+            turnBank += mulDiv(bankPush, 8192, frameTime + 1);
+            turnHeading += mulDiv(headingPush, 8192, frameTime + 1);
         }
     }
 }
@@ -794,9 +794,9 @@ int shipHitBy(VEC *at, int hit)
 }
 
 /* Turns the ship */
-void rotateShip(int a, int b, int c)
+void rotateShip(int pitch, int bank, int heading)
 {
-    TEN turn = anglesToMatrix(a, b, c);
+    TEN turn = anglesToMatrix(pitch, bank, heading);
     int first = shipMatrix.kind;
 
     shipMatrix = matrixMult(shipMatrix, turn);

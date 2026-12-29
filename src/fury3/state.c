@@ -6,9 +6,9 @@ struct { void *data; int size; } states[64];
 char unusedState[2496];
 extern char enemyList[90000];
 
-void registerState(void *data, int size)
+void registerState(void *start, int size)
 {
-    states[stateCount].data = data;
+    states[stateCount].data = start;
     states[stateCount].size = size;
     stateCount++;
     if (64 <= stateCount)

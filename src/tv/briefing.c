@@ -30,8 +30,8 @@ extern unsigned char *frameBuffer, colorMap[256], currentPalette[768], colorTabl
 extern char cdRomPath[];
 extern char callSign[];
 
-typedef struct { int startOfType[38], modelRadius, boxesAndWeapon[17], showOnBriefing, powerUpData[3]; char description[340]; } TYPE;
-extern TYPE *enemyTypes;
+typedef struct { int startOfType[38], modelRadius, boxesAndWeapon[17], showOnBriefing, powerUpData[3]; char description[340]; } ENEMYTYPE;
+extern ENEMYTYPE *enemyTypes;
 typedef struct { VEC at; int turn[3], type, restOfEnemy[38]; } ENEMY;
 extern ENEMY *enemies;
 
@@ -82,15 +82,15 @@ int loginAngle = 0;
 
 void recolorPicture(void)
 {
-    int v791;
+    int mapped;
     int i;
     unsigned c;
 
     if (!plainPalette) {
         for (i = 0; i < 64000; i++) {
             c = frameBuffer[i];
-            v791 = colorMap[c];
-            c = v791;
+            mapped = colorMap[c];
+            c = mapped;
             frameBuffer[i] = lightTable[c];
         }
     } else {
@@ -105,12 +105,12 @@ void recolorPicture(void)
 int briefEnemy(ENEMY *enemy)
 {
     /* wording found by trying; the original's is not known */
-    int value;
-    char s[80], *p, *q;
+    int amount;
+    char s[80], *word, *space;
     int x, y, before, now, size, angle = 0, cosA, sinA, length;
     FILE *f;
     unsigned n = 0;
-    TYPE *t;
+    ENEMYTYPE *t;
 
     waitNoKey();
     f = openFile("art", "brief.raw", "rb");
@@ -131,10 +131,10 @@ int briefEnemy(ENEMY *enemy)
         setWindowSize(80, 22, 239, 99);
         clearObjects();
         t = &enemyTypes[enemy->type];
-        value = t->modelRadius * 2;
-        size = value;
-        value = frameTime / 4;
-        angle += value;
+        amount = t->modelRadius * 2;
+        size = amount;
+        amount = frameTime / 4;
+        angle += amount;
         cosA = cosine(angle);
         sinA = sine(angle);
         eyeX = fixMul(size, cosA) + enemy->at.x;
@@ -142,8 +142,8 @@ int briefEnemy(ENEMY *enemy)
         eyeY = groundHeight(eyeZ, eyeX);
         if (eyeY < enemy->at.y)
             eyeY = enemy->at.y;
-        value = size / 2;
-        eyeY += value;
+        amount = size / 2;
+        eyeY += amount;
         cameraHeading = -angle + 0xc000;
         cameraBank = 0;
         cameraPitch = atan2(eyeY - enemy->at.y, size) / PI * 32768.0;
@@ -169,13 +169,13 @@ int briefEnemy(ENEMY *enemy)
             x += textWidth(s);
             n++;
             if ((int)t->description[n] == ' ') {
-                value = (int)(t->description + n + 1);
-                p = (char *)value;
-                q = strchr(p, ' ');
-                if (q)
-                    length = q - p;
+                amount = (int)(t->description + n + 1);
+                word = (char *)amount;
+                space = strchr(word, ' ');
+                if (space)
+                    length = space - word;
                 else
-                    length = strlen(p);
+                    length = strlen(word);
                 if (length * 7 + x > screenWidth - 62) {
                     x = 62;
                     y += 8;
@@ -593,7 +593,7 @@ void insertCallSign(char *s)
 int missionBriefing(void)
 {
     int before, size, *loaded, now;
-    char *p, s[80];
+    char *line, s[80];
     int angle;
     NODE node;
     int *model, done, oldZoom;
@@ -653,16 +653,16 @@ int missionBriefing(void)
                     lines = 0;
                     x = 62;
                     y = 172;
-                    p = fgets(s, 80, f);
+                    line = fgets(s, 80, f);
                     size = size - strlen(s);
                     if (size <= 0)
-                        p = 0;
+                        line = 0;
                     if ((int)s[0] == '.') {
-                        p = 0;
+                        line = 0;
                         size = 0;
                     }
                     insertCallSign(s);
-                    if (p)
+                    if (line)
                         drawBrightText(s, x, y);
                     else
                         done = 1;

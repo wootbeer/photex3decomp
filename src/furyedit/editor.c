@@ -59,7 +59,7 @@ int newPowerUpKind = 0;
 
 BOOL CALLBACK selectModelDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND list = GetDlgItem(dialog, LIST);
+    HWND listBox = GetDlgItem(dialog, LIST);
     char name[32];
     unsigned place;
     int chosen;
@@ -69,13 +69,13 @@ BOOL CALLBACK selectModelDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM
         centerDialog(dialog);
         place = 0;
         while (nextPodFile(name, "MODELS", "BIN", &place))
-            SendMessage(list, LB_ADDSTRING, 0, (LPARAM)name);
+            SendMessage(listBox, LB_ADDSTRING, 0, (LPARAM)name);
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case IDOK:
-            chosen = SendMessage(list, LB_GETCURSEL, 0, 0);
-            SendMessage(list, LB_GETTEXT, chosen, (LPARAM)selectedModel);
+            chosen = SendMessage(listBox, LB_GETCURSEL, 0, 0);
+            SendMessage(listBox, LB_GETTEXT, chosen, (LPARAM)selectedModel);
             EndDialog(dialog, 1);
             return TRUE;
         case IDCANCEL:
@@ -96,19 +96,19 @@ void drawMapSquare(int x, int y, int size)
 {
     int x2 = x + size, y2 = y + size, from;
     unsigned char *to;
-    int step = 0x400000 / size, u, n, v = textureV;
+    int step = 0x400000 / size, textureX, n, textureY = textureV;
 
     for (; y < y2; y++) {
         n = x2 - x;
         to = rows[y] + x;
-        u = textureU;
-        from = (v & ~0xff00) >> 8;
+        textureX = textureU;
+        from = (textureY & ~0xff00) >> 8;
         do {
-            *to++ = lightTable[((char *)texturePage)[(u >> 16) + from]];
-            u += step;
+            *to++ = lightTable[((char *)texturePage)[(textureX >> 16) + from]];
+            textureX += step;
             n--;
         } while (n > 0);
-        v += step;
+        textureY += step;
     }
 }
 
@@ -243,9 +243,9 @@ VEC pickOnMap(char *message, int atShip, int legend)
 {
     VEC at;
     char s[40];
-    int x0, z0, size, columns, lines, x, z, mapX, mapZ, jumpZ, jumpX, marks, info, showLegend, flash, now, time, blinkTime;
+    int x0, z0, size, columns, lines, x, z, mapX, mapZ, jumpZ, jumpX, marks, infoShown, showLegend, flash, now, time, blinkTime;
 
-    info = 1;
+    infoShown = 1;
     flash = 0;
     waitNoKey();
     size = 8;
@@ -286,7 +286,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
             }
             flash--;
         }
-        if (info) {
+        if (infoShown) {
             drawBox(1, 1, 318, 22, 0, shadesLight[5]);
             sprintf(s, "Upper Left (X,Z): %d,%d", x0, z0);
             drawText(s, 5, 9);
@@ -370,7 +370,7 @@ VEC pickOnMap(char *message, int atShip, int legend)
         }
         if (keys[23]) {                 /* I */
             keys[23] = 0;
-            info = 1 - info;
+            infoShown = 1 - infoShown;
         }
         if (keys[38]) {                 /* L */
             keys[38] = 0;
@@ -442,7 +442,7 @@ void copyTerrain(char *from, char *to)
 /* The levels on planets, to choose from; the chosen ones into podtemp.lst */
 BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND list = GetDlgItem(dialog, LIST);
+    HWND listBox = GetDlgItem(dialog, LIST);
     struct _finddata_t file;
     int items[32], kind, i, item, count, planet;
     char name[32];
@@ -464,13 +464,13 @@ BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPA
                         planet = 1;
                 }
                 if (planet)
-                    SendMessage(list, LB_ADDSTRING, 0, (LPARAM)file.name);
+                    SendMessage(listBox, LB_ADDSTRING, 0, (LPARAM)file.name);
             } while (!_findnext(find, &file));
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case IDOK:
-            count = SendMessage(list, LB_GETSELITEMS, 32, (LPARAM)items);
+            count = SendMessage(listBox, LB_GETSELITEMS, 32, (LPARAM)items);
             f = fopen("podtemp.lst", "wt");
             if (!f) {
                 EndDialog(dialog, 2);
@@ -479,7 +479,7 @@ BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPA
             fprintf(f, "%d\n", count);
             for (i = 0; i < count; i++) {
                 item = items[i];
-                SendMessage(list, LB_GETTEXT, item, (LPARAM)name);
+                SendMessage(listBox, LB_GETTEXT, item, (LPARAM)name);
                 fprintf(f, "%s\n", name);
             }
             fclose(f);
@@ -496,7 +496,7 @@ BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPA
 /* Packs levels and all they need into a .POD in the folder custom, and writes the .VOX that lists them */
 void buildCustomPod(void)
 {
-    char base[256], path[256], name[256], title[32], *p;
+    char base[256], path[256], name[256], title[32], *lineEnd;
     FILE *f, *out;
     int count, i, j;
 
@@ -511,9 +511,9 @@ void buildCustomPod(void)
     fscanf(f, "%d\n", &count);
     for (i = 0; i < count; i++) {
         fscanf(f, "%s\n", listedLevel);
-        p = strchr(listedLevel, '\n');
-        if (p)
-            *p = 0;
+        lineEnd = strchr(listedLevel, '\n');
+        if (lineEnd)
+            *lineEnd = 0;
         loadLevel(listedLevel);
         listLevel();
         for (j = 0; j < tunnelCount; j++) {
@@ -534,9 +534,9 @@ void buildCustomPod(void)
         return;
     }
     strcpy(base, name);
-    p = strchr(base, '.');
-    if (p)
-        *p = 0;
+    lineEnd = strchr(base, '.');
+    if (lineEnd)
+        *lineEnd = 0;
     strcat(base, ".vox");
     missionTitle[0] = 0;
     while (!strlen(missionTitle)) {
@@ -561,9 +561,9 @@ void buildCustomPod(void)
         fscanf(f, "%d\n", &count);
         for (i = 0; i < count; i++) {
             fscanf(f, "%s\n", listedLevel);
-            p = strchr(listedLevel, '\n');
-            if (p)
-                *p = 0;
+            lineEnd = strchr(listedLevel, '\n');
+            if (lineEnd)
+                *lineEnd = 0;
             fprintf(out, "%d,%d,%s\n", 1, i + 1, listedLevel);
         }
         fclose(f);
@@ -577,18 +577,18 @@ void buildCustomPod(void)
 /* The files of a new level; kind 4: a planet, else a tunnel */
 void createLevelFiles(char *name, int kind)
 {
-    char file[32], path[32], base[32], *p;
+    char file[32], path[32], base[32], *part;
     FILE *f;
     int i, j;
 
-    p = strrchr(name, '\\');
-    if (p)
-        strcpy(base, p + 1);
+    part = strrchr(name, '\\');
+    if (part)
+        strcpy(base, part + 1);
     else
         strcpy(base, name);
-    p = strchr(base, '.');
-    if (p)
-        *p = 0;
+    part = strchr(base, '.');
+    if (part)
+        *part = 0;
     strcpy(file, base);
     strcat(file, ".lvl");
     sprintf(path, "levels\\%s", file);
@@ -893,14 +893,14 @@ void drawCurrentTexture(void)
 /* The current texture's number in the level's own list, where it is added if it's new */
 int addTexture(void)
 {
-    GROUNDTEXTURE *table;
+    GROUNDTEXTURE *textures;
     int *count, i;
 
     if (levelKind != 1) {
-        table = groundTextureTable;
+        textures = groundTextureTable;
         count = &groundTextureCount;
     } else {
-        table = tunnelTextureList;
+        textures = tunnelTextureList;
         count = &tunnelTextureCount;
     }
     if (*count >= 256) {
@@ -911,10 +911,10 @@ int addTexture(void)
         return 0;
     }
     for (i = 0; i < *count; i++)
-        if (!strcmp(textureList[currentTexture], table[i].name))
+        if (!strcmp(textureList[currentTexture], textures[i].name))
             return i;
-    strcpy(table[*count].name, textureList[currentTexture]);
-    table[*count].changed = 0;
+    strcpy(textures[*count].name, textureList[currentTexture]);
+    textures[*count].changed = 0;
     return (*count)++;
 }
 
@@ -1074,19 +1074,19 @@ BOOL CALLBACK addEnemyDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lP
 /* Gives the chosen template's number, from 1 on; 0: cancelled */
 BOOL CALLBACK selectEnemyTemplateDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND list = GetDlgItem(dialog, LIST);
+    HWND listBox = GetDlgItem(dialog, LIST);
     int i;
 
     switch (message) {
     case WM_INITDIALOG:
         centerDialog(dialog);
         for (i = 0; i < 5; i++)
-            SendMessage(list, LB_ADDSTRING, 0, (LPARAM)enemyTemplateNames[i]);
+            SendMessage(listBox, LB_ADDSTRING, 0, (LPARAM)enemyTemplateNames[i]);
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case IDOK:
-            EndDialog(dialog, SendMessage(list, LB_GETCURSEL, 0, 0) + 1);
+            EndDialog(dialog, SendMessage(listBox, LB_GETCURSEL, 0, 0) + 1);
             return TRUE;
         case IDCANCEL:
             EndDialog(dialog, 0);
@@ -1875,7 +1875,7 @@ void placeEnemies(void)
    A digit starts a tool, a letter changes something that the .LVL file says */
 void editLevel(void)
 {
-    char s[80], *p, *value;
+    char s[80], *fileName, *setting;
     FILE *f;
     int key;
 
@@ -1887,12 +1887,12 @@ void editLevel(void)
     waitNoKey();
     clearFrame();
     if (strlen(openFileName)) {
-        p = strrchr(openFileName, '\\');
-        if (!p)
-            p = openFileName;
+        fileName = strrchr(openFileName, '\\');
+        if (!fileName)
+            fileName = openFileName;
         else
-            p++;
-        strcpy(listedLevel, p);
+            fileName++;
+        strcpy(listedLevel, fileName);
     } else
         getString(listedLevel, 39, 0, 0, "Enter level name to edit: ");
     if (strlen(listedLevel)) {
@@ -1905,7 +1905,7 @@ void editLevel(void)
             loadLevel(listedLevel);
             briefing = 0;
             do {
-                value = 0;
+                setting = 0;
                 waitIdle();
                 editX = 0;
                 editY = 0;
@@ -2015,38 +2015,38 @@ void editLevel(void)
                     menuChoice = 3;
                     break;
                 case 'A':
-                    value = currentLevel.briefingFile;
+                    setting = currentLevel.briefingFile;
                     break;
                 case 'B':
-                    value = currentLevel.files[0];
+                    setting = currentLevel.files[0];
                     break;
                 case 'C':
-                    value = currentLevel.files[1];
+                    setting = currentLevel.files[1];
                     break;
                 case 'D':
-                    value = currentLevel.files[2];
+                    setting = currentLevel.files[2];
                     break;
                 case 'E':
                     if (levelKind != 1)
-                        value = currentLevel.files[3];
+                        setting = currentLevel.files[3];
                     break;
                 case 'F':
                     if (levelKind != 1)
-                        value = currentLevel.files[4];
+                        setting = currentLevel.files[4];
                     break;
                 case 'G':
                     if (levelKind != 1)
-                        value = currentLevel.files[5];
+                        setting = currentLevel.files[5];
                     break;
                 case 'H':
-                    value = currentLevel.files[6];
+                    setting = currentLevel.files[6];
                     break;
                 case 'I':
                     if (levelKind != 1)
-                        value = currentLevel.files[7];
+                        setting = currentLevel.files[7];
                     break;
                 case 'J':
-                    value = currentLevel.files[8];
+                    setting = currentLevel.files[8];
                     break;
                 case 'K':
                     if (levelKind != 1) {
@@ -2057,10 +2057,10 @@ void editLevel(void)
                     }
                     break;
                 case 'M':
-                    value = currentLevel.files[11];
+                    setting = currentLevel.files[11];
                     break;
                 case 'N':
-                    value = currentLevel.files[13];
+                    setting = currentLevel.files[13];
                     break;
                 case 'O':
                     clearFrame();
@@ -2105,12 +2105,12 @@ void editLevel(void)
                     key = 27;
                 } else
                     key = 0;
-                if (value) {
-                    sprintf(s, "Old value : %s", value);
+                if (setting) {
+                    sprintf(s, "Old value : %s", setting);
                     drawText(s, 0, 126);
                     getString(s, 39, 0, 133, "Enter new value: ");
                     if (strlen(s))
-                        strcpy(value, s);
+                        strcpy(setting, s);
                 }
                 if (key == 27)
                     saveLevel(listedLevel);
@@ -2129,7 +2129,7 @@ void editLevel(void)
 void drawTextureTile(int x, int z)
 {
     CAMERA camera;
-    VEC v;
+    VEC corner;
     SCALE scale;
     int height, height1, height2, height3;
 
@@ -2145,22 +2145,22 @@ void drawTextureTile(int x, int z)
     height1 = groundHeights[z * 256 + (x + 1 & 255)];
     height2 = groundHeights[(z + 1 & 255) * 256 + (x + 1 & 255)];
     height3 = groundHeights[(z + 1 & 255) * 256 + x];
-    v.x = 0;
-    v.y = (height << 15) / 4;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = 0x40000;
-    v.y = (height1 << 15) / 4;
-    v.z = 0;
-    worldToView(1, &v);
-    v.x = 0x40000;
-    v.y = (height2 << 15) / 4;
-    v.z = 0x40000;
-    worldToView(2, &v);
-    v.x = 0;
-    v.y = (height3 << 15) / 4;
-    v.z = 0x40000;
-    worldToView(3, &v);
+    corner.x = 0;
+    corner.y = (height << 15) / 4;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = 0x40000;
+    corner.y = (height1 << 15) / 4;
+    corner.z = 0;
+    worldToView(1, &corner);
+    corner.x = 0x40000;
+    corner.y = (height2 << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(2, &corner);
+    corner.x = 0;
+    corner.y = (height3 << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(3, &corner);
     penColor = outlineColor;
     outlineColor = 31 - outlineColor;
     drawLine3D(vertices[0], vertices[1]);
@@ -2176,7 +2176,7 @@ void textureGround(void)
     char s[80];
     char base[80];
     int x, count, left, blend;
-    int here, i, right;
+    int kind, i, right;
     int below, above, n, level, edges, z, transitions, altitudes[10];
     char question[80];
 
@@ -2254,18 +2254,18 @@ void textureGround(void)
     for (z = 0; z < 256; z++)
         for (x = 0; x < 256; x++) {
             edges = groundTextures[z * 256 + x];
-            here = edges >> 4;
+            kind = edges >> 4;
             right = groundTextures[z * 256 + (x + 1 & 255)] >> 4;
             above = groundTextures[(z + 1 & 255) * 256 + x] >> 4;
             below = groundTextures[(z - 1 & 255) * 256 + x] >> 4;
             left = groundTextures[z * 256 + (x - 1 & 255)] >> 4;
-            if (left > here)
+            if (left > kind)
                 edges |= 2;
-            if (right > here)
+            if (right > kind)
                 edges |= 1;
-            if (above > here)
+            if (above > kind)
                 edges |= 4;
-            if (below > here)
+            if (below > kind)
                 edges |= 8;
             groundTextures[z * 256 + x] = edges;
         }
@@ -2394,7 +2394,7 @@ void texturePlacementEditor(void)
 void drawAltitudeCorner(int x, int z)
 {
     CAMERA camera;
-    VEC v;
+    VEC corner;
     SCALE scale;
     int height;
 
@@ -2407,26 +2407,26 @@ void drawAltitudeCorner(int x, int z)
     scale.scale = 0x4000;
     resize((int *)&scale);
     height = (groundHeights[z * 256 + x] << 15) / 4;
-    v.x = 0;
-    v.y = height;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = 0x20000;
-    v.y = height;
-    v.z = 0;
-    worldToView(1, &v);
-    v.x = -0x20000;
-    v.y = height;
-    v.z = 0;
-    worldToView(2, &v);
-    v.x = 0;
-    v.y = height;
-    v.z = 0x20000;
-    worldToView(3, &v);
-    v.x = 0;
-    v.y = height;
-    v.z = -0x20000;
-    worldToView(4, &v);
+    corner.x = 0;
+    corner.y = height;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = 0x20000;
+    corner.y = height;
+    corner.z = 0;
+    worldToView(1, &corner);
+    corner.x = -0x20000;
+    corner.y = height;
+    corner.z = 0;
+    worldToView(2, &corner);
+    corner.x = 0;
+    corner.y = height;
+    corner.z = 0x20000;
+    worldToView(3, &corner);
+    corner.x = 0;
+    corner.y = height;
+    corner.z = -0x20000;
+    worldToView(4, &corner);
     penColor = outlineColor;
     outlineColor = 31 - outlineColor;
     drawLine3D(vertices[0], vertices[1]);
@@ -2789,9 +2789,9 @@ void createTunnelShape(int from)
 void tunnelSegmentEditor(void)
 {
     char s[80];
-    int n, side, info, time, now, key, i, count, from;
+    int n, side, infoShown, time, now, key, i, count, from;
 
-    info = 1;
+    infoShown = 1;
     side = 0;
     n = 0;
     briefing = 4;
@@ -2819,7 +2819,7 @@ void tunnelSegmentEditor(void)
         setCamera();
         drawTunnel();
         drawCurrentTexture();
-        if (info) {
+        if (infoShown) {
             sprintf(s, "Section %d of %d", n + 1, tunnelLength);
             drawText(s, 0, 0);
             sprintf(s, "Number of sides : %d", tunnelSections[n].sideCount);
@@ -2849,7 +2849,7 @@ void tunnelSegmentEditor(void)
         }
         if (keys[15]) {                     /* Tab */
             keys[15] = 0;
-            info = 1 - info;
+            infoShown = 1 - infoShown;
         }
         flipFrame();
         now = getTime();
@@ -3481,7 +3481,7 @@ void tuneNavPoint(void)
 {
     char s[80];
     CAMERA camera;
-    VEC v;
+    VEC step;
     int n, x, y, z, time, now, i;
 
     n = 0;
@@ -3511,17 +3511,17 @@ void tuneNavPoint(void)
         camera.at.z = ship.at.z;
         camera.at.y = groundHeight(camera.at.z, camera.at.x);
         setPlace((int *)&camera);
-        v.x = 0x40000;
-        v.y = 0;
-        v.z = 0;
-        worldToView(0, &v);
-        v.x = -v.x;
-        worldToView(1, &v);
-        v.x = 0;
-        v.z = 0x40000;
-        worldToView(2, &v);
-        v.z = -v.z;
-        worldToView(3, &v);
+        step.x = 0x40000;
+        step.y = 0;
+        step.z = 0;
+        worldToView(0, &step);
+        step.x = -step.x;
+        worldToView(1, &step);
+        step.x = 0;
+        step.z = 0x40000;
+        worldToView(2, &step);
+        step.z = -step.z;
+        worldToView(3, &step);
         penColor = 31;
         drawLine3D(vertices[0], vertices[1]);
         drawLine3D(vertices[2], vertices[3]);
@@ -3569,7 +3569,7 @@ void tuneNavPoint(void)
 /* The list of the navigation points; what a digit does is in the menu */
 void navEditor(void)
 {
-    char s[80], what[80];
+    char s[80], task[80];
     VEC at;
     int i, key, answer, x, z;
     HMENU newMenu;
@@ -3591,30 +3591,30 @@ void navEditor(void)
                 sprintf(goals[i].name, "No description");
             switch (goals[i].kind) {
             case GOAL_TARGET:
-                sprintf(what, "Strike %d target(s)", goals[i].goal.count);
+                sprintf(task, "Strike %d target(s)", goals[i].goal.count);
                 break;
             case GOAL_TUNNEL:
-                sprintf(what, "Tunnel entrance : ", (char *)&goals[i].goal);
+                sprintf(task, "Tunnel entrance : ", (char *)&goals[i].goal);
                 break;
             case GOAL_CHECKPOINT:
-                sprintf(what, "Check point");
+                sprintf(task, "Check point");
                 break;
             case GOAL_JUMP_ZONE:
-                sprintf(what, "Jump zone");
+                sprintf(task, "Jump zone");
                 break;
             case GOAL_EXIT:
-                sprintf(what, "Tunnel exit");
+                sprintf(task, "Tunnel exit");
                 break;
             case GOAL_BOSS:
-                sprintf(what, "Boss, Enemy # : %d", goals[i].goal.count);
+                sprintf(task, "Boss, Enemy # : %d", goals[i].goal.count);
                 break;
             case GOAL_START:
-                sprintf(what, "Start");
+                sprintf(task, "Start");
                 break;
             }
             x = computeGridX(goals[i].at.x);
             z = computeGridZ(goals[i].at.z);
-            sprintf(s, "Nav %d : Sector %d,%d : %s", i + 1, x, z, what);
+            sprintf(s, "Nav %d : Sector %d,%d : %s", i + 1, x, z, task);
             drawText(s, 0, 14 + i * 7);
         }
         flipFrame();
@@ -3664,7 +3664,7 @@ void navEditor(void)
 void placePowerUps(void)
 {
     char s[80];
-    POWERUP p;
+    POWERUP powerUp;
     BOX box;
     int i, size, time, now, x, y, z, answer;
 
@@ -3724,15 +3724,15 @@ void placePowerUps(void)
         z = computeGridZ(ship.at.z);
         sprintf(s, "XP : %d, ZP : %d", x, z);
         drawText(s, 0, screenHeight - 7);
-        p.at.x = ship.at.x;
-        p.at.z = ship.at.z;
+        powerUp.at.x = ship.at.x;
+        powerUp.at.z = ship.at.z;
         if (levelKind != 1)
-            p.at.y = groundHeight(p.at.z, p.at.x);
+            powerUp.at.y = groundHeight(powerUp.at.z, powerUp.at.x);
         else
-            p.at.y = ship.at.y;
-        p.kind = newPowerUpKind;
-        p.size = size;
-        drawPowerUp((int *)&p);
+            powerUp.at.y = ship.at.y;
+        powerUp.kind = newPowerUpKind;
+        powerUp.size = size;
+        drawPowerUp((int *)&powerUp);
         cockpitMode = 0;
         displayMap();
         chaseView = 0;
@@ -3893,7 +3893,7 @@ void editPowerUps(void)
 void textureAnimEditor(void)
 {
     char s[80], question[80];
-    TEXTUREANIM *t;
+    TEXTUREANIM *anim;
     float seconds;
     int n, i, key, answer, count;
 
@@ -3906,15 +3906,15 @@ void textureAnimEditor(void)
         else {
             sprintf(s, "Texture animation %d of %d", n + 1, textureAnimCount);
             drawText(s, 0, 0);
-            t = &textureAnims[n];
-            sprintf(s, "A. Base name : %s", t->name);
+            anim = &textureAnims[n];
+            sprintf(s, "A. Base name : %s", anim->name);
             drawText(s, 0, 14);
-            sprintf(s, "B. Number of frames : %d", t->count);
+            sprintf(s, "B. Number of frames : %d", anim->count);
             drawText(s, 0, 21);
-            sprintf(s, "C. Time per frame : %f", t->time / 65536.0);
+            sprintf(s, "C. Time per frame : %f", anim->time / 65536.0);
             drawText(s, 0, 28);
-            for (i = 0; i < t->count; i++) {
-                sprintf(s, "%c. Frame %d : %s", i + '1', i, t->frames[i]);
+            for (i = 0; i < anim->count; i++) {
+                sprintf(s, "%c. Frame %d : %s", i + '1', i, anim->frames[i]);
                 drawText(s, 0, 35 + i * 7);
             }
         }
@@ -3924,19 +3924,19 @@ void textureAnimEditor(void)
         case 'A':
             getString(s, 20, 0, 140, "Enter in base name: ");
             if (strlen(s))
-                strcpy(t->name, s);
+                strcpy(anim->name, s);
             break;
         case 'B':
             getString(s, 10, 0, 140, "Enter in frame count: ");
             count = atoi(s);
             if (count > 1 && count < 9)
-                t->count = count;
+                anim->count = count;
             break;
         case 'C':
             getString(s, 10, 0, 140, "Enter in time in seconds: ");
             seconds = atof(s);
             if (seconds >= 0.1 && seconds <= 10.0)
-                t->time = seconds * 65536.0f;
+                anim->time = seconds * 65536.0f;
             break;
         case 'N':
             clearFrame();
@@ -3977,7 +3977,7 @@ void textureAnimEditor(void)
             sprintf(question, "Enter in texture %c : ", key);
             getString(s, 20, 0, 140, question);
             if (strlen(s))
-                strcpy(t->frames[key - '1'], s);
+                strcpy(anim->frames[key - '1'], s);
         }
         if (key == 27) {
             answer = askSaveChanges();
@@ -4076,7 +4076,7 @@ VEC viewTunnelMap(char *message)
 /* Asks for a new tunnel's name and ends, and makes its files */
 void createTunnel(void)
 {
-    char s[80], *p;
+    char s[80], *part;
     VEC at;
     TUNNEL tunnel;
 
@@ -4084,9 +4084,9 @@ void createTunnel(void)
     getString(s, 20, 0, 0, "Enter new tunnel name (8 chars. max)");
     if (!strlen(s))
         return;
-    p = strrchr(s, '.');
-    if (p)
-        *p = 0;
+    part = strrchr(s, '.');
+    if (part)
+        *part = 0;
     strcat(s, ".lvl");
     strcpy(tunnel.name, s);
     at = pickOnMap("Choose tunnel entrance", 0, 0);
@@ -4129,7 +4129,7 @@ void moveTunnel(void)
 {
     char s[80];
     CAMERA camera;
-    VEC v;
+    VEC step;
     int n, end, x, y, z, time, now;
 
     getString(s, 10, 0, 0, "Move which tunnel: ");
@@ -4173,17 +4173,17 @@ void moveTunnel(void)
         camera.at.z = ship.at.z;
         camera.at.y = groundHeight(camera.at.z, camera.at.x);
         setPlace((int *)&camera);
-        v.x = 0x40000;
-        v.y = 0;
-        v.z = 0;
-        worldToView(0, &v);
-        v.x = -v.x;
-        worldToView(1, &v);
-        v.x = 0;
-        v.z = 0x40000;
-        worldToView(2, &v);
-        v.z = -v.z;
-        worldToView(3, &v);
+        step.x = 0x40000;
+        step.y = 0;
+        step.z = 0;
+        worldToView(0, &step);
+        step.x = -step.x;
+        worldToView(1, &step);
+        step.x = 0;
+        step.z = 0x40000;
+        worldToView(2, &step);
+        step.z = -step.z;
+        worldToView(3, &step);
         penColor = 31;
         drawLine3D(vertices[0], vertices[1]);
         drawLine3D(vertices[2], vertices[3]);

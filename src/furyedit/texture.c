@@ -116,7 +116,7 @@ int loadTexture(char *name)
     int b, row, r, j, i;
     FILE *f;
     int n;
-    unsigned char *p;
+    unsigned char *to;
     int x;
 
     size = fileSize("art", name);
@@ -129,10 +129,10 @@ int loadTexture(char *name)
     }
     if (size == 4096) {
         n = nextSmall;
-        p = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
+        to = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
         for (row = 0; row < 64; row++) {
-            fread(p, 1, 64, f);
-            p += 256;
+            fread(to, 1, 64, f);
+            to += 256;
         }
         nextSmall++;
         if (nextSmall >= smallCacheSize)
@@ -143,18 +143,18 @@ int loadTexture(char *name)
         textures[n].part = 1;
     } else if (largeCacheMemory) {
         n = nextLarge + smallCacheSize;
-        p = largeCache + (nextLarge << 16);
-        fread(p, 256, 256, f);
+        to = largeCache + (nextLarge << 16);
+        fread(to, 256, 256, f);
         nextLarge++;
         if (nextLarge >= largeCacheSize)
             nextLarge = 0;
-        textures[n].data = p;
+        textures[n].data = to;
         textures[n].u = 0;
         textures[n].v = 0;
         textures[n].part = 0;
     } else {
         n = nextSmall;
-        p = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
+        to = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
         for (y = 0; y < 64; y++) {
             fread(textureRows, 256, 4, f);
             for (x = 0; x < 64; x++) {
@@ -163,15 +163,15 @@ int loadTexture(char *name)
                 r = 0;
                 for (j = 0; j < 4; j++)
                     for (i = 0; i < 4; i++) {
-                        int c = textureRows[x * 4 + i + j * 256] * 3;
+                        int pixel = textureRows[x * 4 + i + j * 256] * 3;
 
-                        r += currentPalette[0][c];
-                        g += currentPalette[0][c + 1];
-                        b += currentPalette[0][c + 2];
+                        r += currentPalette[0][pixel];
+                        g += currentPalette[0][pixel + 1];
+                        b += currentPalette[0][pixel + 2];
                     }
-                p[x] = colorTable[r / 128][g / 128][b / 128];
+                to[x] = colorTable[r / 128][g / 128][b / 128];
             }
-            p += 256;
+            to += 256;
         }
         nextSmall++;
         if (nextSmall >= smallCacheSize)
@@ -227,14 +227,14 @@ again:
 void scaleTextureCorners(void)
 {
     int i;
-    VERTEX *p;
+    VERTEX *corner;
 
     if (smallTexture) {
-        p = clippedFace;
+        corner = clippedFace;
         for (i = 0; i < clippedCornerCount; i++) {
-            p->texture[0] = p->texture[0] / 4 + textureU;
-            p->texture[1] = p->texture[1] / 4 + textureV;
-            p++;
+            corner->texture[0] = corner->texture[0] / 4 + textureU;
+            corner->texture[1] = corner->texture[1] / 4 + textureV;
+            corner++;
         }
     }
 }

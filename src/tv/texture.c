@@ -90,7 +90,7 @@ void killTexture(void)
 void recolorTexture(char *name, PICTURE *picture)
 {
     char s[80], *extension;
-    unsigned char *to, *q;
+    unsigned char *to, *pixel;
     int i, j, x, y;
     FILE *f;
 
@@ -108,8 +108,8 @@ void recolorTexture(char *name, PICTURE *picture)
                 y = picture->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
-                        q = &to[(i + y) * 256 + j + x];
-                        *q = colorMap[*q];
+                        pixel = &to[(i + y) * 256 + j + x];
+                        *pixel = colorMap[*pixel];
                     }
             } else
                 for (i = 0; i < 65536; i++)
@@ -129,7 +129,7 @@ int loadTexture(char *name)
     char s[80];
     FILE *f;
     int n;
-    unsigned char *p;
+    unsigned char *to;
     int x;
 
     size = fileSize("art", name);
@@ -140,10 +140,10 @@ int loadTexture(char *name)
     }
     if (size == 4096) {
         n = nextSmall;
-        p = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
+        to = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
         for (row = 0; row < 64; row++) {
-            fread(p, 1, 64, f);
-            p += 256;
+            fread(to, 1, 64, f);
+            to += 256;
         }
         nextSmall++;
         if (nextSmall >= smallCacheSize)
@@ -154,21 +154,21 @@ int loadTexture(char *name)
         textures[n].v = (n >> 2 & 3) << 22;
     } else if (largeCacheMemory) {
         n = nextLarge + smallCacheSize;
-        p = largeCache + (nextLarge << 16);
-        fread(p, 256, 256, f);
+        to = largeCache + (nextLarge << 16);
+        fread(to, 256, 256, f);
         nextLarge++;
         if (nextLarge >= largeCacheSize)
             nextLarge = 0;
-        textures[n].data = p;
+        textures[n].data = to;
         textures[n].u = 0;
         textures[n].v = 0;
         textures[n].part = 0;
     } else {
         n = nextSmall;
-        p = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
+        to = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
         for (y = 0; y < 64; y++) {
             fread(textureRows, 256, 4, f);
-            q = p;
+            q = to;
             for (x = 0; x < 64; x++) {
                 b = 0;
                 g = 0;
@@ -181,7 +181,7 @@ int loadTexture(char *name)
                     }
                 *q++ = colorTable[r / 128][g / 128][b / 128];
             }
-            p += 256;
+            to += 256;
         }
         nextSmall++;
         if (nextSmall >= smallCacheSize)
@@ -230,13 +230,13 @@ again:
 void scaleTextureCorners(void)
 {
     int i;
-    VERTEX *p;
+    VERTEX *corner;
 
     if (smallTexture) {
-        p = clippedFace;
-        for (i = 0; i < clippedCornerCount; i++, p++) {
-            p->texture[0] = p->texture[0] / 4 + textureU;
-            p->texture[1] = p->texture[1] / 4 + textureV;
+        corner = clippedFace;
+        for (i = 0; i < clippedCornerCount; i++, corner++) {
+            corner->texture[0] = corner->texture[0] / 4 + textureU;
+            corner->texture[1] = corner->texture[1] / 4 + textureV;
         }
     }
 }

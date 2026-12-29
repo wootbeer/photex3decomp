@@ -23,8 +23,8 @@ void initModel(void)
 int *loadModel(char *name)
 {
     char s[80];
-    int size, c;
-    char *p;
+    int size, byte;
+    char *model;
     FILE *f;
 
     size = fileSize("models", name);
@@ -37,36 +37,36 @@ int *loadModel(char *name)
         sprintf(s, "Unable to open model: %s", name);
         error(s);
     }
-    p = malloc(size);
-    if (!p) {
+    model = malloc(size);
+    if (!model) {
         lowMemoryNoMusic();
-        p = malloc(size);
-        if (!p) {
+        model = malloc(size);
+        if (!model) {
             sprintf(s, "Out of model mem : %s", name);
             error(s);
         }
     }
-    if (fread(p, 1, size, f) != size)
+    if (fread(model, 1, size, f) != size)
         error("Model read hose");
     fclose(f);
-    c = *(unsigned char *)p;
-    if (c != 20 && c != 32)
+    byte = *(unsigned char *)model;
+    if (byte != 20 && byte != 32)
         error("Bad model!");
-    return (int *)p;
+    return (int *)model;
 }
 
-void freeModel(int *p)
+void freeModel(int *model)
 {
-    int i, *q;
+    int i, *command;
 
-    if (p) {
-        q = p;
-        if (p[0] == 32) {
-            freeModel((int *)p[5]);
-            for (i = 0; i < q[2]; i++)
-                freeModel((int *)q[70 + i]);
+    if (model) {
+        command = model;
+        if (model[0] == 32) {
+            freeModel((int *)model[5]);
+            for (i = 0; i < command[2]; i++)
+                freeModel((int *)command[70 + i]);
         }
-        free(p);
+        free(model);
     }
 }
 
@@ -80,7 +80,7 @@ BOX computeModelSize(int *model)
     int maxX, *c, i;
     BOX box;
     float halfY;
-    int *m;
+    int *part;
     float y;
     VEC *corner;
     float halfX;
@@ -90,9 +90,9 @@ BOX computeModelSize(int *model)
 
     c = model;
     if (model[0] == 32) {
-        m = loadModel((char *)(model + 6));
-        box = computeModelSize(m);
-        freeModel(m);
+        part = loadModel((char *)(model + 6));
+        box = computeModelSize(part);
+        freeModel(part);
         return box;
     }
     command = model + 2;
@@ -239,30 +239,30 @@ void drawModelSimple(int *model)
 /* The first bytes of a model: enough to show it */
 int *loadPartialModel(char *name, int size)
 {
-    char *p;
+    char *model;
     char s[80];
-    int c;
+    int byte;
     FILE *f = openFile("models", name, "rb");
 
     if (!f) {
         sprintf(s, "Unable to open model: %s", name);
         error(s);
     }
-    p = malloc(size + 4);
-    if (!p) {
+    model = malloc(size + 4);
+    if (!model) {
         lowMemoryNoMusic();
-        p = malloc(size + 4);
-        if (!p) {
+        model = malloc(size + 4);
+        if (!model) {
             sprintf(s, "Out of partial model mem : %s", name);
             error(s);
         }
     }
-    if (fread(p, 1, size, f) != size)
+    if (fread(model, 1, size, f) != size)
         error("Model read hose");
     fclose(f);
-    c = *(unsigned char *)p;
-    if (c != 20 && c != 32)
+    byte = *(unsigned char *)model;
+    if (byte != 20 && byte != 32)
         error("Bad model!");
-    *(int *)(p + size) = 0;
-    return (int *)p;
+    *(int *)(model + size) = 0;
+    return (int *)model;
 }

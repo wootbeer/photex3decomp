@@ -485,7 +485,7 @@ int mixStereo(unsigned char *to)
 {
     int count;
     unsigned c;
-    int i, left, right, a, b;
+    int i, left, right, leftVoices, rightVoices;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
@@ -493,16 +493,16 @@ int mixStereo(unsigned char *to)
         left = 0;
         right = 0;
         if (musicFlag) {
-            a = 0;
-            b = 0;
-            MUSIC(a, 0)
-            MUSIC(b, 1)
-            MUSIC(a, 2)
-            MUSIC(b, 3)
-            MUSIC(a, 4)
-            MUSIC(b, 5)
-            left += b / 2 + a;
-            right += a / 2 + b;
+            leftVoices = 0;
+            rightVoices = 0;
+            MUSIC(leftVoices, 0)
+            MUSIC(rightVoices, 1)
+            MUSIC(leftVoices, 2)
+            MUSIC(rightVoices, 3)
+            MUSIC(leftVoices, 4)
+            MUSIC(rightVoices, 5)
+            left += rightVoices / 2 + leftVoices;
+            right += leftVoices / 2 + rightVoices;
         }
 #define SOUND(v) \
         if (voices[v].used) { \
@@ -531,7 +531,7 @@ int mixStereo(unsigned char *to)
 /* The same with surround: what comes from behind is added on the left and taken away on the right */
 int mixProLogic(unsigned char *to)
 {
-    int count, i, left, right, behind, a, b;
+    int count, i, left, right, behind, leftVoices, rightVoices;
     unsigned c;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
@@ -541,16 +541,16 @@ int mixProLogic(unsigned char *to)
         right = 0;
         behind = 0;
         if (musicFlag) {
-            a = 0;
-            b = 0;
-            MUSIC(a, 0)
-            MUSIC(b, 1)
-            MUSIC(a, 2)
-            MUSIC(b, 3)
-            MUSIC(a, 4)
-            MUSIC(b, 5)
-            left += b / 2 + a;
-            right += a / 2 + b;
+            leftVoices = 0;
+            rightVoices = 0;
+            MUSIC(leftVoices, 0)
+            MUSIC(rightVoices, 1)
+            MUSIC(leftVoices, 2)
+            MUSIC(rightVoices, 3)
+            MUSIC(leftVoices, 4)
+            MUSIC(rightVoices, 5)
+            left += rightVoices / 2 + leftVoices;
+            right += leftVoices / 2 + rightVoices;
         }
 #define SOUND(v) \
         if (voices[v].used) { \

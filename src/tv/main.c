@@ -65,11 +65,11 @@ extern char missionFile[];
 int checkMemory(void)
 {
     int n = 65536;
-    void *p;
+    void *block;
 
     printf("Sizing available memory...");
-    while ((p = malloc(n)) != 0) {
-        free(p);
+    while ((block = malloc(n)) != 0) {
+        free(block);
         n += 65536;
     }
     printf("%d bytes free\n", n);

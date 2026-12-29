@@ -25,7 +25,7 @@ int loadSample(char *name)
     int n;
     struct { char wave[8]; int size; } head;
     int i;
-    struct { int id, size; } riff, data;
+    struct { int id, size; } riff, chunk;
     struct { short tag, channels; int rate, bytes; short align, bits, extra; char more[10]; } format;
     FILE *f;
 
@@ -42,29 +42,29 @@ int loadSample(char *name)
     fread(&head, 1, 12, f);
     fread(&format, 1, head.size, f);
     format.extra = 0;
-    fread(&data, 1, 8, f);
+    fread(&chunk, 1, 8, f);
     n = nextSound;
     if (sounds[n].data) {
         freeSample(sounds[n].data);
         sounds[n].data = 0;
     }
     strcpy(sounds[n].name, name);
-    sounds[n].data = malloc(data.size);
+    sounds[n].data = malloc(chunk.size);
     if (!sounds[n].data) {
         for (i = 0; i < 8; i++)
             if (sounds[i].data) {
                 freeSample(sounds[i].data);
                 sounds[i].data = 0;
             }
-        sounds[n].data = malloc(data.size);
+        sounds[n].data = malloc(chunk.size);
         if (!sounds[n].data) {
             fclose(f);
             return -1;
         }
     }
-    fread(sounds[n].data, data.size, 1, f);
+    fread(sounds[n].data, chunk.size, 1, f);
     fclose(f);
-    sounds[n].size = data.size;
+    sounds[n].size = chunk.size;
     sounds[n].rate = format.rate;
     nextSound = nextSound + 1 & 7;
     return n;
@@ -108,14 +108,14 @@ void playSFX(char *name)
     }
 }
 
-void freeSample(void *data)
+void freeSample(void *samples)
 {
     int i;
 
     for (i = 8; i < 12; i++)
-        if (voices[i].used == data)
+        if (voices[i].used == samples)
             voices[i].used = 0;
-    free(data);
+    free(samples);
 }
 
 /* Plays a sound that comes from a place, on one of four channels: louder left or right, in front or behind */
@@ -196,12 +196,12 @@ int playSFXPan(char *name, int channel, VEC *at)
     return voice;
 }
 
-void playSFXRepeat(void *data, int size, int rate)
+void playSFXRepeat(void *samples, int size, int rate)
 {
     int volume, i;
 
     for (i = 8; i < 12; i++) {
-        voices[i].used = data;
+        voices[i].used = samples;
         voices[i].rate = rate;
         voices[i].size = size;
         voices[i].at = 0;

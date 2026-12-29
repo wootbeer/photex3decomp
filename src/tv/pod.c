@@ -36,8 +36,8 @@ void initPod(void)
     char s[80];
     int i, n;
     FILE *f;
-    DIR *d;
-    struct dirent *e;
+    DIR *directory;
+    struct dirent *entry;
 
     printf("Mounting .POD volumes...\n");
     podCount = 0;
@@ -50,11 +50,11 @@ void initPod(void)
         }
         fclose(f);
     } else {
-        d = opendir("*.pod");
-        if (d) {
-            while ((e = readdir(d)) != 0)
-                mountPod(e->d_name);
-            closedir(d);
+        directory = opendir("*.pod");
+        if (directory) {
+            while ((entry = readdir(directory)) != 0)
+                mountPod(entry->d_name);
+            closedir(directory);
         }
     }
 }

@@ -371,7 +371,7 @@ int hasFocus(void)
 
 void drawBitmap(HDC dc, HBITMAP bitmap, int x, int y)
 {
-    BITMAP info;
+    BITMAP picture;
     HDC memory;
     POINT size, origin;
     HBITMAP oldBitmap;
@@ -379,9 +379,9 @@ void drawBitmap(HDC dc, HBITMAP bitmap, int x, int y)
     memory = CreateCompatibleDC(dc);
     oldBitmap = SelectObject(memory, bitmap);
     SetMapMode(memory, GetMapMode(dc));
-    GetObject(bitmap, sizeof info, &info);
-    size.x = info.bmWidth;
-    size.y = info.bmHeight;
+    GetObject(bitmap, sizeof picture, &picture);
+    size.x = picture.bmWidth;
+    size.y = picture.bmHeight;
     DPtoLP(dc, &size, 1);
     origin.x = 0;
     origin.y = 0;
@@ -594,23 +594,23 @@ void initDispDib(void)
 /* Opens the window. Returns 0 if the program is running already or cannot run here */
 int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
 {
-    WNDCLASS wc;
+    WNDCLASS windowClass;
     MEMORYSTATUS memory;
-    HWND other, popup;
+    HWND running, popup;
     DWORD version;
     HDC dc;
     int hasPalette, colors;
     char *screen;
 
-    other = FindWindow(className, 0);
-    if (other) {
-        popup = GetLastActivePopup(other);
+    running = FindWindow(className, 0);
+    if (running) {
+        popup = GetLastActivePopup(running);
         if (popup)
-            other = popup;
-        BringWindowToTop(other);
-        if (IsIconic(other))
-            ShowWindow(other, SW_RESTORE);
-        SetForegroundWindow(other);
+            running = popup;
+        BringWindowToTop(running);
+        if (IsIconic(running))
+            ShowWindow(running, SW_RESTORE);
+        SetForegroundWindow(running);
         return 0;
     }
     instance = self;
@@ -620,19 +620,19 @@ int AppInit(HINSTANCE self, HINSTANCE previous, int show, char *command)
     else
         windowsVersion = (version & 255) << 8;
     if (!previous) {
-        wc.hCursor = LoadCursor(0, IDC_ARROW);
-        arrowCursor = wc.hCursor;
-        wc.hIcon = LoadIcon(self, MAKEINTRESOURCE(128));
-        icon = wc.hIcon;
-        wc.lpszMenuName = 0;
-        wc.lpszClassName = className;
-        wc.hbrBackground = GetStockObject(BLACK_BRUSH);
-        wc.hInstance = self;
-        wc.cbWndExtra = 0;
-        wc.cbClsExtra = 0;
-        wc.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-        wc.lpfnWndProc = AppWndProc;
-        if (!RegisterClass(&wc))
+        windowClass.hCursor = LoadCursor(0, IDC_ARROW);
+        arrowCursor = windowClass.hCursor;
+        windowClass.hIcon = LoadIcon(self, MAKEINTRESOURCE(128));
+        icon = windowClass.hIcon;
+        windowClass.lpszMenuName = 0;
+        windowClass.lpszClassName = className;
+        windowClass.hbrBackground = GetStockObject(BLACK_BRUSH);
+        windowClass.hInstance = self;
+        windowClass.cbWndExtra = 0;
+        windowClass.cbClsExtra = 0;
+        windowClass.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
+        windowClass.lpfnWndProc = AppWndProc;
+        if (!RegisterClass(&windowClass))
             return 0;
     } else {
         error("This is Win32.  Should never get here");
