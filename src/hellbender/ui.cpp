@@ -362,13 +362,12 @@ CPicture::~CPicture()
    to the palette */
 int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
 {
-    unsigned char map[256], *at;
+    unsigned char map[256];
     BITMAPFILEHEADER fileHead;
     int colorBytes, bytes;
     BITMAPINFO *info = 0;
     BITMAPINFOHEADER head;
     FILE *file;
-    unsigned i;
 
     file = openFile("UI", name, "rb");
     if (!file && !(file = openFile("", name, "rb")))
@@ -426,6 +425,8 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
         if (dc.GetDeviceCaps(BITSPIXEL) > 8) {
             if (palette->colors) {
                 RGBQUAD table[256], had[256];
+                unsigned char *at;
+                unsigned i, j;
 
                 CBitmap *old = dc.SelectObject(&bitmap);
 
@@ -436,8 +437,8 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
                     table[i].rgbReserved = 0;
                 }
                 GetDIBColorTable(dc.m_hDC, 0, 256, had);
-                for (i = 0; i < 256; i++)
-                    map[i] = palette->nearest(RGB(had[i].rgbRed, had[i].rgbGreen, had[i].rgbBlue));
+                for (j = 0; j < 256; j++)
+                    map[j] = palette->nearest(RGB(had[j].rgbRed, had[j].rgbGreen, had[j].rgbBlue));
                 for (at = bits; at < bits + bytes; at++)
                     *at = map[*at];
                 SetDIBColorTable(dc.m_hDC, 0, 256, table);
@@ -447,6 +448,8 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
             RGBQUAD table[256];
             PALETTEENTRY entries[256];
             RGBQUAD had[256];
+            unsigned char *at;
+            unsigned i, j;
 
             CBitmap *old = dc.SelectObject(&bitmap);
 
@@ -458,8 +461,8 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
                 table[i].rgbReserved = 0;
             }
             GetDIBColorTable(dc.m_hDC, 0, 256, had);
-            for (i = 0; i < 256; i++)
-                map[i] = palette->nearest(RGB(had[i].rgbRed, had[i].rgbGreen, had[i].rgbBlue));
+            for (j = 0; j < 256; j++)
+                map[j] = palette->nearest(RGB(had[j].rgbRed, had[j].rgbGreen, had[j].rgbBlue));
             for (at = bits; at < bits + bytes; at++)
                 *at = map[*at];
             SetDIBColorTable(dc.m_hDC, 0, 256, table);

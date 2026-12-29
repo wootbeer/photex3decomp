@@ -279,7 +279,7 @@ def show(result, around=4):
 def function_text(text, function):
     """The text of a function's definition, up to its closing brace. NAME#2 is the second of several under one name"""
     function, _, which = function.partition('#')
-    found = re.findall(r'(?ms)^[A-Za-z][^\n;{}]*\b' + re.escape(function) + r'\([^;{}]*\)[^;{}\n]*\n\{\n.*?^\}\n', text)
+    found = re.findall(r'(?ms)^(?:[A-Za-z][^\n;{}]*\b)?' + re.escape(function) + r'\([^;{}]*\)[^;{}\n]*\n\{\n.*?^\}\n', text)
     if which and 0 < int(which) <= len(found):
         return found[int(which) - 1]
     if len(found) != 1:
