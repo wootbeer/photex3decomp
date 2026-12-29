@@ -520,12 +520,13 @@ void displayMap(void)
 /* A target on the map: hollow when it is higher than the player */
 void drawMapDot(int x, int y, int z, int sinH, int cosH)
 {
-    int dx, dz, px, pz;
+    int dx, dz, t, px, pz;
 
     dx = (x << 4) - (ship.at.x << 4) >> 4;
     dz = (z << 4) - (ship.at.z << 4) >> 4;
     px = fixMul(dx, cosH) - fixMul(dz, sinH);
-    pz = fixMul(dx, sinH) + fixMul(dz, cosH);
+    t = fixMul(dx, sinH);
+    pz = t + fixMul(dz, cosH);
     px /= 4096;
     pz = -pz / 4096;
     if (longRangeRadar) {

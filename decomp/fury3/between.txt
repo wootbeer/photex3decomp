@@ -85,8 +85,8 @@ navtarg 102+6+61
 navtarg:drawBlip3D 41
 navtarg:drawPlanetMap 23
 navtarg:drawMapModels 124
-navtarg:drawRadarBlips 25
-navtarg:drawNavTarget 155
+navtarg:drawRadarBlips 24
+navtarg:drawNavTarget 156
 matrix 3+3+21
 matrix:distance 159
 matrix:pushMatrixToward 47

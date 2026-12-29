@@ -35,7 +35,7 @@ The 115 that were not the same with one number for each file, by what they neede
 | | | |
 |---|---|---|
 | Fillers between the functions, all in one build | 69 | `between.txt` |
-| Another start number of the file, or that and tried alone in it | 28 | found by some 640 tries of all three numbers for each file. Alone: `logicTargeting`, `translateMixTable`, `playModRow`, `drawMapDot`, `drawCompassArrow`, `makeCityBlock`, `computeTunnelSectionPoints`, `groundHeight`, `drawSkyStars`, `drawTunnelExit`. The other functions of the file were only declared, so it isn't shown that the whole file can have it |
+| Another start number of the file, or that and tried alone in it | 28 | found by some 640 tries of all three numbers for each file. Alone: `logicTargeting`, `translateMixTable`, `playModRow`, `drawMapDot` (since then in the whole file too), `drawCompassArrow`, `makeCityBlock`, `computeTunnelSectionPoints`, `groundHeight`, `drawSkyStars`, `drawTunnelExit`. The other functions of the file were only declared, so it isn't shown that the whole file can have it |
 | Another order of `game.h` | 2 | `setWindowSize`, `textureGround`: right with three or four variables declared before the others. The order in `game.h` is a guess of ours |
 | Right at nothing that was tried | 16 | see the end |
 
@@ -362,7 +362,8 @@ Sixteen functions, now fifteen, came out right at no number, in no place and wit
 at 2 of 90 only, with its own at about 30. So this order is a trial, and the common one is still to be found.
 
 Of the 37 that are wrong with the fillers `pushTurnedMatrix` was right nowhere. The others were right in Fury3 with the same source,
-or at some number here.
+or at some number here. docs/FURY3.md has a table of them, with how often each is right at random numbers and what is left. In two of them, `enemyGunShoots` and `hitObstacle`, an instruction more
+or less is there at every number. That follows from the choice of registers; both are right in Fury3 from the same text.
 `betweennumbers.py --fewest` brought the lines of `between.txt` from 144 to 129 for the 626 functions of then.
 
 `renderShadow` was one of the eleven. With `camera` declared first, and the variables that keep the scale, the centre and the eye in this order, it is right at some numbers in the editor, few of them (1 of 64),
