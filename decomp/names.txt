@@ -1869,7 +1869,7 @@ hellbender 455a40 CHellbenderApp::prepare (sure): "%s\\HELLBEND.HLP"; its code: 
 hellbender 45bad0 playDeathFilm (sure): eyrdie.smk, iowahdie.smk, kreshdie.smk; its code: when the player dies: the level's own film if the mission is lost by it, and that of the pilot
 hellbender 45bbf0 playMicrosoftLogo (sure): mslogo.smk; its code agrees
 hellbender 45bc10 playIntroFilm (sure): intro.smk; its code agrees
-hellbender 45bde0 findJoystickCalls (sure): "joyGetPosEx"; its code: Windows 95 can tell more of a joystick than Windows NT 3.5
+hellbender 45bde0 initStick (sure): "joyGetPosEx"; its code: Windows 95 can tell more of a joystick than Windows NT 3.5. As TV's 22ba7 initStick (sure), which its main calls in the same place, after killStick; was findJoystickCalls
 hellbender 45c0f0 buildSpans (sure): "Too many spans: %d, scanline %d"; its code agrees
 hellbender 45c3b0 loadSpanPicture (sure): a picture of "art" turned into spans; its code: reads a picture; makes room for it if there is none
 hellbender 465cd0 loadShadowTextures (sure): "SHADOW.RAW", "sheild0.raw"; its code: the textures that come with the ship
@@ -2527,9 +2527,9 @@ hellbender 50c43c sortFlag (sure): whether faces are sorted
 hellbender 50c440 facesTested (sure): count of faces for the developers
 hellbender 50c448 modelCommands (sure): as tv 67774 (sure), and used alike, in drawModel
 hellbender 50c568 emptyModel (sure): as tv 67880 (sure), and used alike, in complain, turnAll, drawWaitingFaces
-hellbender 50c8d4 usePort (sure): used in the same places as fury3 53cb4c; its use in findJoystickCalls, readJoystickBits
-hellbender 50c8d8 joyGetPosition (sure): used in the same places as fury3 53cb50; its use in findJoystickCalls, readJoystick
-hellbender 50c8dc winmm (sure): used in the same places as fury3 53cb54; its use in findJoystickCalls
+hellbender 50c8d4 usePort (sure): used in the same places as fury3 53cb4c; its use in initStick, readJoystickBits
+hellbender 50c8d8 joyGetPosition (sure): used in the same places as fury3 53cb50; its use in initStick, readJoystick
+hellbender 50c8dc winmm (sure): used in the same places as fury3 53cb54; its use in initStick
 hellbender 50cc64 quietTime (sure): time without a hit until the afterburner's fuel comes back
 hellbender 50cc6c shipBlink (sure): used in the same places as fury3 53f1b4; in a run: changes only while shieldTime runs (602 changes, none else)
 hellbender 50cc70 crossWave (sure): used in the same places as fury3 53f1b8; in a run: goes to and fro between 32 and 63, by 1 at each picture

@@ -37,7 +37,7 @@ extern int
     keyMultiTaunt7, keyEndGame, keyViewLeft, keyViewRight, keyViewForward, keyViewBack, keyCockpitLabel;
 void readJoystick(void);
 void killStick(void);
-void findJoystickCalls(void);
+void initStick(void);
 void killTexture(void);
 void initTexture(void);
 void loadSky(char *name, char *palette, int height);
@@ -1182,7 +1182,7 @@ BOOL CPageControls::OnInitDialog()
     button = GetDlgItem(6905);
     button->EnableWindow(hasRudder && joystickActive > 0);
     killStick();
-    findJoystickCalls();
+    initStick();
     return 1;
 }
 
@@ -1205,7 +1205,7 @@ int CPageControls::take()
     joystickDeadZonePercent = nullZone.GetPos();
     if (windowsVersion >= 0x400) {
         killStick();
-        findJoystickCalls();
+        initStick();
     }
     if (joystickActive >= 3 && throttleMin == throttleMax) {
         joystickActive = 2;
@@ -1370,7 +1370,7 @@ int CPageControls::showControlPanel()
         && (show = (void (WINAPI *)(HWND))GetProcAddress(library, "ShowJoyCPL")) != 0) {
         show(0);
         killStick();
-        findJoystickCalls();
+        initStick();
         SetFocus();
         return 1;
     }

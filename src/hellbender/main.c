@@ -76,7 +76,7 @@ void gameMain(void)
     initEarthQuake();
     videoStarted = 1;
     setVideoMode();
-    findJoystickCalls();
+    initStick();
     setPalette();
     startTimer();
     timerStarted = 1;

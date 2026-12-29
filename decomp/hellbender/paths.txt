@@ -158,7 +158,7 @@ mod: noteName mixStereo mixProLogic
 speech: makeLouder sayParts
 render3d: lightUp subModel compareDepths drawWaitingFaces drawDepthFaceUV
 briefing: sinkToPlayer
-joyapi: findJoystickCalls
+joyapi: initStick
 spans: drawSpanPicture drawPictureOverView
 tunnel: randomTunnel readTunnel saveTunnel drawTunnelSection outsideWalls hitObstacle drawMouthEnd
 ship: steerShip moveEnergyToWeapon

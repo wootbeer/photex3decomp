@@ -626,7 +626,7 @@ int hitEnemies(VEC *at, int power, int weapon);
 int addEnemy(ENEMY *e);
 
 /* joyapi */
-void findJoystickCalls(void);
+void initStick(void);
 void killStick(void);
 void readJoystick(void);
 void readJoystickBits(void);

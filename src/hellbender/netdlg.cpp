@@ -24,7 +24,7 @@ extern int zoom, lightX, lightY, lightZ, viewA, viewB, viewC, eyeX, eyeY, eyeZ;
 extern int *playerModels[], chosenShip, chosenShipAngle, chosenShipTime;
 extern int viewStretched, windowWidth, windowHeight;
 void killStick(void);
-void findJoystickCalls(void);
+void initStick(void);
 void setDefaultButtons(int joystick, int *buttons);
 void processPacket(void);
 void measureFrameTime(void);
@@ -118,7 +118,7 @@ void checkJoystick()
 {
     if (windowsVersion >= 0x400) {
         killStick();
-        findJoystickCalls();
+        initStick();
     }
     if (joystickActive >= 3 && throttleMin == throttleMax) {
         joystickActive = 2;
@@ -892,7 +892,7 @@ BOOL CTitleDialog::OnInitDialog()
         joysticks.EnableWindow(0);
     }
     killStick();
-    findJoystickCalls();
+    initStick();
     joysticks.set(getFont(2), 0xff0000, 0xffffff, 0xff);
     difficulties.set(getFont(2), 0xff0000, 0xffffff, 0xff);
     difficulties.SetCurSel(1);

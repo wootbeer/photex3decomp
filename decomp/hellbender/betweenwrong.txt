@@ -41,7 +41,7 @@ sky: drawSkyStars initBrightSky+ brighten+
 mod: loadMod playModRow placeSounds* mixMono mixProLogic*
 render3d: shadeColor+ subModel* drawWaitingFaces* drawDepthFaceUV drawLine3D+
 briefing: briefEnemy levelDebriefing missionBriefing
-joyapi: findJoystickCalls
+joyapi: initStick
 spans: drawSpanPicture*
 tunnel: readTunnel outsideWalls hitObstacle* keepShipInTunnel drawMouthSection+ drawTunnelMouth+ findTunnelTexture swapNumbers
 ship: steerShip

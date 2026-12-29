@@ -2245,7 +2245,7 @@
 45bdca 45bdd2     8   1 sub_45bdca
 
 # 45bde0 joyapi
-45bde0 45bf77   407   8 findJoystickCalls
+45bde0 45bf77   407   8 initStick
 45bf80 45bf81     1   8 killStick
 45bf90 45c0c5   309  25 readJoystick
 45c0d0 45c0f0    32   - readJoystickBits

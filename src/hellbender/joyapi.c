@@ -27,7 +27,7 @@ HMODULE winmm = 0;
 int hatUp, hatLeft, hatRight, hatDown;
 
 /* Windows 95 can tell more of a joystick than Windows NT 3.5 */
-void findJoystickCalls(void)
+void initStick(void)
 {
     JOYCAPSEX caps;
     int left, right, up, down, rudderLow, rudderHigh, min;

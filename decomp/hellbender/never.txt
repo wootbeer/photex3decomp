@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 43 are left of 93: missionBriefing (4 of 96) and findJoystickCalls (2 of 96) went with
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 43 are left of 93: missionBriefing (4 of 96) and initStick (2 of 96) went with
 # plain orders of their declarations, the second also with the order of the joystick's limits; setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;

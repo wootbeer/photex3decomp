@@ -64,7 +64,7 @@ at first). `never.txt` lists them, with what differs. At their best 33 of the 43
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
-swapped, `steerShip` did not stop the bank when a mission is finished, `findJoystickCalls` took the number of buttons for the most
+swapped, `steerShip` did not stop the bank when a mission is finished, `initStick` took the number of buttons for the most
 buttons, `drawSectionWalls` forgot the second triangle's distance, `readCourse` kept one number for another, `drawShipStatus` drew a line
 to 250 instead of 50, and `giveWeapon` gave nothing for number 10. The comparison
 (`expressions.py`, list in `expressions.txt`) does not see which variable on the stack is handed over by its address.
@@ -397,7 +397,7 @@ The list of places in it that `netgame.h` had is gone, five symbols less before 
 **Plain orders of declarations, tried on every C file.** Of each function the natural groupings (structs, numbers, sines and cosines) in all orders, as kept, as set and as first used, at 16 to 24
 start numbers; what seemed to help was tried again at one or two other sets of numbers, and dropped if it did not hold. How often right, before and now: `logicAlienBoss` 1 and 30 of 40 (`turn` before
 `speed`), `aimAtPoint` 10 and 33 of 40, `steerMissile` 1 and 14, `aimAhead` 1 and 14, `inSameTriangle` 0 and 12, `logicStaticFiring` 11 and 16, `enemyGunShoots` 1 and 4, `enemyShoots` 0 and 1.
-Never right before: `missionBriefing` (4 of 96) and `findJoystickCalls` (2 of 96); this one needed the throttle's largest value read before its smallest too. `seesThroughCavern`,
+Never right before: `missionBriefing` (4 of 96) and `initStick` (2 of 96); this one needed the throttle's largest value read before its smallest too. `seesThroughCavern`,
 `pushEnemyWithForce` and `drawTunnelMouth` are only nearer. All were **found by trying**, so they say what fits, not what stood there. In `hitObstacle` the last radius uses the variable `side`
 again and the sums stand as in Fury3: 3 instructions of 518 are left. For `drawAllStars`, `initSound`, `releaseSound`, `attackRetreat`, `shrinkTexture`, `vectorFromBody`, `setCamera`,
 `burstGuidedMirv`, `fireSmartBomb`, `markPlayer` and `moveMines` no such order helps.
@@ -764,7 +764,7 @@ Random orders for the C functions that are left
 | `lineHitsEnemy` | 359, 360 |
 | `drawObjectShadow` | 72, 88: `[edi+eax]` for `[eax+edi]`, as in the editor's `makeCityBlock`, where other loop counters solved it |
 | `mixProLogic` | 10-35: a pointer that runs over the voices from their second half on |
-| `findJoystickCalls` | 43, 45; solved since by the order of statements, see above |
+| `initStick` | 43, 45; solved since by the order of statements, see above |
 | `loadKeyframedAscModel` | 328-397, 681-692 (a `strcmp` with the constant first), 746, 757 |
 | `loadAscModel` | 1487-1500: a loop with a pointer `edi` beside `esi` |
 | `readTextModel` | 498, 500, 512: a zero in `ecx` |
