@@ -613,17 +613,17 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
             f = openFile("data", s, "rb");
             if (!f) {
                 sprintf(slot.pilot, "- Empty -");
-                slot.name[0] = 0;
+                slot.callSign[0] = 0;
                 sprintf(slot.mission, "- No mission -");
                 sprintf(slot.text, "- No description -");
-                slot.next = 0;
-                slot.kind = 0;
+                slot.stage = 0;
+                slot.planet = 0;
                 slot.level = 0;
             } else {
                 fread(&slot, 1, 112, f);
                 fclose(f);
             }
-            sprintf(s, "(%d-%d)", slot.kind, slot.next);
+            sprintf(s, "(%d-%d)", slot.planet, slot.stage);
             if (i == chosen) {
                 drawBrightText(slot.pilot, x - screenWidth / 4, row);
                 drawBrightText(slot.text, x, row);
@@ -816,7 +816,7 @@ void newGame(void)
 
 void playSavedGame(char *name)
 {
-    struct { char player[20], name[40], mission[40]; int level, unknown[2]; } head;
+    struct { char player[20], name[40], mission[40]; int level, planet, stage; } head;
     FILE *f = fopen(name, "rb");
 
     if (f) {
@@ -859,9 +859,9 @@ int writeSave(char *name, SAVE s)
     strcpy(s.mission, missionFile);
     s.level = levelNumber;
     strcpy(s.pilot, pilotName);
-    strcpy(s.name, callSign);
-    s.kind = levelPlanets[levelNumber];
-    s.next = levelStages[levelNumber];
+    strcpy(s.callSign, callSign);
+    s.planet = levelPlanets[levelNumber];
+    s.stage = levelStages[levelNumber];
     fwrite(&s, 1, sizeof s, f);
     if (!saveGameState(f)) {
         fclose(f);
@@ -941,7 +941,7 @@ void restoreSave(int quick)
         strcpy(missionFile, s.mission);
         levelNumber = s.level;
         strcpy(pilotName, s.pilot);
-        strcpy(callSign, s.name);
+        strcpy(callSign, s.callSign);
         showLoadingLevel();
         loadMission(missionFile);
         loadLevel(levelNames[levelNumber]);

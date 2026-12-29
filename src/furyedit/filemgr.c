@@ -156,7 +156,7 @@ void listLevel(void)
     fprintf(podList, "DATA\\%s\n", currentLevel.files[13]);
     fprintf(podList, "DATA\\%s\n", currentLevel.files[14]);
     for (i = 0; i < goalCount; i++)
-        if (goals[i].kind == 5)
+        if (goals[i].kind == GOAL_BOSS)
             fprintf(podList, "MUSIC\\%s\n", (char *)goals[i].goal.list);
     for (i = 0; i < enemyTypeCount; i++) {
         fprintf(podList, "MODELS\\%s\n", enemyTypes[i].simpleName);
@@ -591,7 +591,7 @@ void describeLevel(char *name, FILE *f)
     for (i = 0; i < goalCount; i++) {
         fprintf(f, "Nav %d, Sector %d,%d, ", i + 1, computeGridX(goals[i].at.x), computeGridZ(goals[i].at.z));
         switch (goals[i].kind) {
-        case 0:
+        case GOAL_TARGET:
             fprintf(f, "Strike %d target(s)\n", goals[i].goal.count);
             for (j = 0; j < goals[i].goal.count; j++) {
                 n = goals[i].goal.list[j];
@@ -600,33 +600,33 @@ void describeLevel(char *name, FILE *f)
                 fprintf(f, "Descr : %s\n", t->description);
             }
             break;
-        case 1:
+        case GOAL_TUNNEL:
             fprintf(f, "Tunnel entrance : %s\n", (char *)&goals[i].goal);
             break;
-        case 2:
+        case GOAL_CHECKPOINT:
             fprintf(f, "Check point\n");
             break;
-        case 3:
+        case GOAL_JUMP_ZONE:
             fprintf(f, "Jump zone\n");
             break;
-        case 4:
+        case GOAL_EXIT:
             fprintf(f, "Tunnel exit\n");
             break;
-        case 5:
+        case GOAL_BOSS:
             fprintf(f, "Boss\n");
             fprintf(f, "BGM : %s\n", (char *)goals[i].goal.list);
             n = goals[i].goal.count;
             t = &enemyTypes[enemies[n].type];
             fprintf(f, "Target %d : Logic : %s Model : %s\n", n, logicNames[t->logic], t->complexName);
             fprintf(f, "Descr : %s\n", t->description);
-            for (j = 0; j < goals[i].goal.count2; j++) {
-                n = goals[i].goal.list2[j];
+            for (j = 0; j < goals[i].goal.guardCount; j++) {
+                n = goals[i].goal.guards[j];
                 t = &enemyTypes[enemies[n].type];
                 fprintf(f, "Sub boss %d : Logic : %s Model : %s\n", n, logicNames[t->logic], t->complexName);
                 fprintf(f, "Descr : %s\n", t->description);
             }
             break;
-        case 6:
+        case GOAL_START:
             fprintf(f, "Start\n");
             fprintf(f, "Orientation : %d,%d,%d\n", goals[i].goal.count, goals[i].goal.list[0], goals[i].goal.list[1]);
             break;

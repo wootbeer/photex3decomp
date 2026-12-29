@@ -939,7 +939,7 @@ void newGame(void)
 
 void playSavedGame(char *name)
 {
-    struct { char player[20], name[40], mission[40]; int level, unknown[2]; } head;
+    struct { char player[20], name[40], mission[40]; int level, planet, stage; } head;
     FILE *f = fopen(name, "rb");
 
     if (f) {

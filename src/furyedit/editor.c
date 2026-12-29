@@ -202,25 +202,25 @@ void drawTextureMap(int x0, int z0, int size, int marks)
                 goalZ = computeGridZ(goals[k].at.z);
                 if (marks && goalX == x && goalZ == z) {
                     switch (goals[k].kind) {
-                    case 0:
+                    case GOAL_TARGET:
                         penColor = shadesLight[6];
                         break;
-                    case 1:
+                    case GOAL_TUNNEL:
                         penColor = shadesLight[4];
                         break;
-                    case 2:
+                    case GOAL_CHECKPOINT:
                         penColor = shadesLight[13];
                         break;
-                    case 3:
+                    case GOAL_JUMP_ZONE:
                         penColor = shadesLight[1];
                         break;
-                    case 4:
+                    case GOAL_EXIT:
                         penColor = shadesLight[9];
                         break;
-                    case 5:
+                    case GOAL_BOSS:
                         penColor = shadesLight[7];
                         break;
-                    case 6:
+                    case GOAL_START:
                         penColor = shadesLight[5];
                         break;
                     }
@@ -1015,7 +1015,7 @@ void markRoute(void)
         for (j = 0; j < 256; j++)
             routeMap[i][j] = 0;
     if (goalCount) {
-        if (goals[0].kind != 6) {
+        if (goals[0].kind != GOAL_START) {
             x2 = computeGridX(goals[0].at.x);
             z2 = computeGridZ(goals[0].at.z);
             markRouteLine(0, 0, x2, z2);
@@ -1612,25 +1612,25 @@ int askJumpToNav(void)
     drawText("Current Mission : ", 0, 0);
     for (i = 0; i < goalCount; i++) {
         switch (goals[i].kind) {
-        case 0:
+        case GOAL_TARGET:
             sprintf(line, "Strike %d target(s)", goals[i].goal.count);
             break;
-        case 1:
+        case GOAL_TUNNEL:
             sprintf(line, "Tunnel entrance : %s", (char *)&goals[i].goal);
             break;
-        case 2:
+        case GOAL_CHECKPOINT:
             sprintf(line, "Check point");
             break;
-        case 3:
+        case GOAL_JUMP_ZONE:
             sprintf(line, "Jump zone");
             break;
-        case 4:
+        case GOAL_EXIT:
             sprintf(line, "Tunnel exit");
             break;
-        case 5:
+        case GOAL_BOSS:
             sprintf(line, "Boss");
             break;
-        case 6:
+        case GOAL_START:
             sprintf(line, "Start");
             break;
         }
@@ -3210,16 +3210,16 @@ int editEnemies(int canDelete)
         if (keys[32] && canDelete) {    /* D */
             keys[32] = 0;
             for (i = 0; i < goalCount; i++) {
-                if (goals[i].kind == 0)
+                if (goals[i].kind == GOAL_TARGET)
                     for (j = 0; j < goals[i].goal.count; j++)
                         if (goals[i].goal.list[j] > n)
                             goals[i].goal.list[j]--;
-                if (goals[i].kind == 5) {
+                if (goals[i].kind == GOAL_BOSS) {
                     if (goals[i].goal.count > n)
                         goals[i].goal.count--;
-                    for (j = 0; j < goals[i].goal.count2; j++)
-                        if (goals[i].goal.list2[j] > n)
-                            goals[i].goal.list2[j]--;
+                    for (j = 0; j < goals[i].goal.guardCount; j++)
+                        if (goals[i].goal.guards[j] > n)
+                            goals[i].goal.guards[j]--;
                 }
             }
             if (enemyCount > 0) {
@@ -3345,12 +3345,12 @@ int editNavPoint(void)
                 count = atoi(s);
                 if (count < 0 || count > 8)
                     return 0;
-                goals[goalCount].goal.count2 = count;
+                goals[goalCount].goal.guardCount = count;
                 for (i = 0; i < count; i++) {
                     getString(s, 20, 0, 21 + i * 7, "Enter target #: ");
                     if (!strlen(s))
                         return 0;
-                    goals[goalCount].goal.list2[i] = atoi(s);
+                    goals[goalCount].goal.guards[i] = atoi(s);
                 }
             }
         }
@@ -3429,7 +3429,7 @@ void insertNavPoint(void)
             int i;
             PLACETOGO second;
 
-            if (goals[count].kind == 1) {
+            if (goals[count].kind == GOAL_TUNNEL) {
                 PLACETOGO goal;
 
                 goal = goals[count];
@@ -3462,7 +3462,7 @@ void switchCheckpointToTarget(void)
     getString(s, 3, 0, 0, "Switch nav point number: ");
     if (strlen(s)) {
         n = atoi(s) - 1;
-        if (n >= 0 && n < goalCount && goals[n].kind == 2) {
+        if (n >= 0 && n < goalCount && goals[n].kind == GOAL_CHECKPOINT) {
             getString(s, 3, 0, 7, "Enter target number: ");
             if (strlen(s)) {
                 target = atoi(s);
@@ -3590,25 +3590,25 @@ void navEditor(void)
             if (!strlen(goals[i].name))
                 sprintf(goals[i].name, "No description");
             switch (goals[i].kind) {
-            case 0:
+            case GOAL_TARGET:
                 sprintf(what, "Strike %d target(s)", goals[i].goal.count);
                 break;
-            case 1:
+            case GOAL_TUNNEL:
                 sprintf(what, "Tunnel entrance : ", (char *)&goals[i].goal);
                 break;
-            case 2:
+            case GOAL_CHECKPOINT:
                 sprintf(what, "Check point");
                 break;
-            case 3:
+            case GOAL_JUMP_ZONE:
                 sprintf(what, "Jump zone");
                 break;
-            case 4:
+            case GOAL_EXIT:
                 sprintf(what, "Tunnel exit");
                 break;
-            case 5:
+            case GOAL_BOSS:
                 sprintf(what, "Boss, Enemy # : %d", goals[i].goal.count);
                 break;
-            case 6:
+            case GOAL_START:
                 sprintf(what, "Start");
                 break;
             }

@@ -1,7 +1,7 @@
 #include "game.h"
 
 typedef struct { VEC at; int size; VEC from, turn; int model; } SHADOWED;
-typedef struct { int start[3], height, unknown10[3]; VEC turn; int model; } SHADOW;
+typedef struct { int at[3], size, from[3]; VEC turn; int model; } SHADOW;
 
 int shadowCount, cameraColumn, cameraRow;
 char shadowPicture[4096];
@@ -195,7 +195,7 @@ void renderShadow(SHADOW *p)
     zoom = 65536;
     setCameraMatrix(0x3fff, 0, 0);
     eyeX = 0;
-    eyeY = p->height;
+    eyeY = p->size;
     eyeZ = 0;
     camera.at.x = 0;
     camera.at.y = 0;
