@@ -5,14 +5,9 @@ window:hasFocus 75
 window:drawBitmap 154+3
 window:AppWndProc 77
 window:AppInit 21
-weapon:newLaser 85
-weapon:processMissile 37
-weapon:findMissileTarget 152
-weapon:processFireBall 7
 tunnelnav:turnToTunnelAxes 52
 tunnelnav:checkTunnelMouths 16
 tunnelnav:moveShipOutOfTunnel 103
-keyframe:setFaceNormalUV 10
 level:writeLevel 29
 object:addShadow 23
 sound:startWaveOut 17
@@ -130,3 +125,10 @@ render3d:byPlane 123
 render3d:wipe 31
 render3d:drawModel 166
 render3d:drawLine3D 80+13
+weapon 29+2
+weapon:newLaser 85
+weapon:processMissile 37
+weapon:findMissileTarget 169
+weapon:fireMissile 239
+weapon:processFireBall 7
+keyframe:keyFrame 15

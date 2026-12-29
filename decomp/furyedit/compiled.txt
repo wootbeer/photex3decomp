@@ -295,7 +295,6 @@
 374e0 434650 drawCrystalRight
 37530 4346a0 drawIris
 381c0 434e90 drawTunnelSection
-38340 434fc0 outsideWalls
 38500 4351a0 drawFarEnd
 38780 435410 length2d
 38f00 435c00 tunnelCollision
@@ -322,16 +321,16 @@
 3b610 438500 initGround
 3b6c0 438520 killGround
 3b780 438530 lowerGround
-3ba20 438760 saveGround
+3b7c0 438560 loadGround
 3bc20 438b70 setSquareTexture
 3c380 439250 placeObjectsAbove
+3c500 4393a0 drawSquareObjects
 3c570 439400 drawGroundAndObjects
 3c5b0 439440 drawGround
 3cad0 4398c0 ceilingHeight
+3caf0 4398e0 drawFloorSquare
 3d560 43a3a0 drawFloorAndObjects
 3d5a0 43a3e0 drawCeilingAndObjects
-3d5e0 43a420 drawGroundWithCeiling
-3e3b0 43ab70 groundNormal
 3e5f0 43ae40 getGridSquare
 3e670 423c10 addEdge
 3e840 423e00 findEdge

@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-690 of 794 functions are the same with all addresses, 160,724 bytes. That is with start numbers for each file (below), fillers;
-without them it is 563. With more fillers, between the functions (`between.txt`), it is 773, 215,606 bytes: see below; there 35 of the 51 files with C are completely right.
+695 of 794 functions are the same with all addresses, 163,639 bytes. That is with start numbers for each file (below), fillers;
+without them it is 566. With more fillers, between the functions (`between.txt`), it is 774, 217,081 bytes: see below; there 36 of the 51 files with C are completely right.
 (It was 695 and 775 before `resetEnemy` and `drawTunnel` got a variable more, which moves the numbers of what stands behind them. The fillers were only shifted by it, and will be looked for anew at the end.) 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` only alone, with the file's other functions declared).
 The other six:
@@ -133,7 +133,7 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 773 functions right in one build.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 774 functions right in one build.
 Of these 14 came by its `--look` and `--climb`, which search far more: thousands of fillers for a file, and whole sets of them at once. So these 14 say
 less than the others that their source is right. What a function sees is the sum of all declarations before it, modulo 256, so `--totals` tries all 256 sums for each wrong
 function while those behind keep theirs. That needs no chance, and it says for sure that no sum does (with the variables before it as they are). With it and the new order of the headers `respawnEnemy`, `fireSecondaryWeapon`, `logicFactoryNome`,
@@ -174,6 +174,22 @@ so the two games differ there. The unused `turn` of `tunnelAttack` changes nothi
 unused values into those that lack one of them, change nothing either, and in `logicFactory` they make it worse. `moveFreely` with the ship's place in `x` and `z`: 7 and 0 of 192 before, 4 and 5 after, and the same with two unused variables.
 By rule, the answers of calls, their arguments, conditions and returned values were put into variables in some 110 of the weak functions: what helped, helped with whatever variable.
 The text of Hellbender's or Terminal Velocity's function in place of ours was tried for the 135 weak functions where it is another: none is right clearly more often.
+
+A variable of its own for each purpose, or one variable for two, was tried by rule in 265 functions (147 names, both programs), then in the whole file at random orders of the headers. Taken, with how often each is right before and after:
+
+| Function | Change | Before | After |
+|---|---|---|---|
+| `buildCustomPod` (editor) | the ends of three texts in three variables, not one | 7 of 48 | 21 of 48 |
+| `drawJawsLeftRight` (editor) | `z` holds the phase too, as `x` holds the radius | 0 of 32 | 30 of 32 |
+| `loadGround` (editor) | `pageY` not in a variable | 4 of 48 | 10 of 48 |
+| `processMissile` (Fury3) | a counter of its own for the second loop | 3 of 48 | 8 of 48 |
+| `setFaceNormalUV` (both) | `z` declared after `bx` | 5 and 3 of 64 | 25 and 6 of 64 |
+| `enemyGunShoots` (Fury3) | `sinA, cosA, sinB, ...` in the order of their use | 4 of 48 | 7 of 48; all instructions there 41 times, not 24 |
+
+What helps in the first four is the number of the variables: two that nothing uses do the same for `buildCustomPod`, one for `processMissile`. So these are natural wordings with the right count, and no more is sure.
+In Fury3 `drawJawsLeftRight` and `loadGround` want the variable (26 and 3 of 32 with it, none without): there the two programs differ. `setFaceNormal`, with the same variables, wants the old order (19 of 64, none with the other).
+Not taken: a condition asked again that is known already (it helps in Hellbender's compiler; here it made no function right), `playDemo` with Hellbender's three variables (4 of 48, 10 without), and one order for both programs of `enemyGunShoots` or
+`computeTunnelSectionPoints` (what helps Fury3 hurts the editor, and the other way round).
 
 `drawCompassArrow`: with the order `oldZ oldX oldZoom oldY oldScaleX oldScaleY oldCenterY oldCenterX at` it is right at one chosen number in the editor, but at none of 192 random ones in either program, so the order was not taken.
 

@@ -58,7 +58,7 @@ void lowerGround(void)
 /* The ground: its textures' names, then the height and the texture of each of 256 x 256 squares */
 void loadGround(char *heights, char *squares, char *name)
 {
-    int i, pageX, pageY, j;
+    int i, pageX, j;
     FILE *f;
 
     f = openFile("data", name, "rt");
@@ -84,9 +84,8 @@ void loadGround(char *heights, char *squares, char *name)
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
         setTex(&groundTextureTable[i]);
-        pageY = textureV / 65536;
         pageX = textureU / 65536;
-        groundColors[i] = texturePage[(pageY << 8) + pageX];
+        groundColors[i] = texturePage[(textureV / 65536 << 8) + pageX];
     }
     skyHeight = 0x7f8000;
     ceilingFlag = 0;

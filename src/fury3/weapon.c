@@ -673,7 +673,7 @@ void processMissile(void)
     float dy;
     VEC target;
     MISSILE *missile;
-    int i, j, pitch, x, y, z, heading, speed, forwardZ, cosH, sinP;
+    int i, j, n, pitch, x, y, z, heading, speed, forwardZ, cosH, sinP;
     float dz, distance;
     int forwardY;
     BODY smoke;
@@ -783,8 +783,8 @@ void processMissile(void)
                 }
             }
     }
-    for (i = 0; i < 16; i++) {
-        missile = &missiles[i];
+    for (n = 0; n < 16; n++) {
+        missile = &missiles[n];
         speed = missile->speed;
         if (speed) {
             shape.at.x = missile->at.x;

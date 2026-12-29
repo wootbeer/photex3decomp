@@ -496,7 +496,7 @@ BOOL CALLBACK buildCustomPodDialog(HWND dialog, UINT message, WPARAM wParam, LPA
 /* Packs levels and all they need into a .POD in the folder custom, and writes the .VOX that lists them */
 void buildCustomPod(void)
 {
-    char base[256], path[256], name[256], title[32], *lineEnd;
+    char base[256], path[256], name[256], title[32], *lineEnd, *dot, *end;
     FILE *f, *out;
     int count, i, j;
 
@@ -534,9 +534,9 @@ void buildCustomPod(void)
         return;
     }
     strcpy(base, name);
-    lineEnd = strchr(base, '.');
-    if (lineEnd)
-        *lineEnd = 0;
+    dot = strchr(base, '.');
+    if (dot)
+        *dot = 0;
     strcat(base, ".vox");
     missionTitle[0] = 0;
     while (!strlen(missionTitle)) {
@@ -561,9 +561,9 @@ void buildCustomPod(void)
         fscanf(f, "%d\n", &count);
         for (i = 0; i < count; i++) {
             fscanf(f, "%s\n", listedLevel);
-            lineEnd = strchr(listedLevel, '\n');
-            if (lineEnd)
-                *lineEnd = 0;
+            end = strchr(listedLevel, '\n');
+            if (end)
+                *end = 0;
             fprintf(out, "%d,%d,%s\n", 1, i + 1, listedLevel);
         }
         fclose(f);
