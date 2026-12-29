@@ -43,7 +43,7 @@ have the same code (338,392 bytes), 1,958 with all addresses. The program has 2,
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,775 (284,050 bytes), 1,773 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,776 (284,377 bytes), 1,774 with all addresses. The rest is
 written too, but only nearly the same.
 With more fillers, between the functions (`between.txt`), it is 2,019 (362,127 bytes), 2,017 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
@@ -306,7 +306,8 @@ These are in the source but the program does nothing with them; they were **foun
 Every place where a function reads or works out the same twice was tried in a variable too, by machine, in the C files of the game itself: `allocCache` has the side of its textures
 in one (18 and 53), `lowestHeight` the radius (18 and 55). That one took `getDogfightPosition` with it (64 and 6), until `steerEnemy` lost a variable: one `acceleration` for the turn and
 the flight. The two together are better than either alone. Many functions gain from any one more variable, whatever it holds (`moveCruiseMissile` 1 and 5, `newPlayerLaser`,
-`logicSeekAndDestroy`, `lastFreePoint`); apart from `topSpeed` in the first nothing was put in. One variable less for `newFireBall` gave 9 and 35, but in Fury3's twin 50 and 30, so it stays.
+`logicSeekAndDestroy`, `lastFreePoint`); apart from `topSpeed` in the first nothing was put in. `layerAbove`, never right before, is right at 13 of 96 with the box's
+bottom in a `short`: the program compares it with 16 bits and with 32. One variable less for `newFireBall` gave 9 and 35, but in Fury3's twin 50 and 30, so it stays.
 Neighbouring squares worked out before (`x1` for `x + 1 & 127`) were tried the same way and are wrong in `groundNormal`, `isHole` and `drawGroundBox`.
 
 **How many variables are missing** can be asked for: with 0 to 8 variables that nothing uses put into a function, one at a time, some that are never right become right at

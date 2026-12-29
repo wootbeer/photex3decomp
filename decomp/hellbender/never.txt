@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 52 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 51 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -21,6 +21,7 @@
 # are drawObjectShadow (4 instructions, two sums the other way round), missionBriefing (one sum), feedWaveOut (one comparison) and loadLevelFiles (5).
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
 # The numbers here are the best and the middle of 64 of the triples.
+# layerAbove went with the box's bottom in a short (13 of 96 random sets of distances). steerEnemy has one variable less than when it was measured here.
 # What each does was compared as expressions (expressions.txt), followed path by path and tried out (paths.txt): no difference in
 # meaning is known. The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
 # Another measure is how many instructions are left over if registers, places on the stack, addresses and the order are all left out.
@@ -35,7 +36,6 @@
 415420 drawBox3d                      ground.c    113   55    +0 of 13749 order of loads, or other values kept in registers
 419ba0 drawGroundAndObjects           ground.c     22    2    -1 of 1022  a few loads or operands in another order
 41a2a0 drawCavernAndObjects           ground.c     18    8    +0 of 1103  a few loads or operands in another order
-41ba50 layerAbove                     ground.c      8    0    +0 of 394   only registers or the order of the two sides
 41f8b0 loadCockpitPictures            cockmdl.c    12    6    +1 of 823   a few loads or operands in another order
 420080 drawDisplay                    cockmdl.c    26    2    +0 of 1034  a few loads or operands in another order
 422790 logicTransportTakeoffLandLeave logic.c       6    0    +0 of 1927  only registers or the order of the two sides
