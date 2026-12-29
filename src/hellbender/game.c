@@ -236,7 +236,7 @@ void drawFrameOfLevel(void)
     drawRain();
     trackTarget();
     drawFrame();
-    checkNavTargets();
+    showNaviComp();
     lookAround();
     drawInstruments();
     emptyStatus();
@@ -879,8 +879,9 @@ int selectMission(void)
 {
     int chosen;
     FILE *file;
-    int j, count, n, i;
+    int j, count, n, i, read;
     FILE *f;
+    char *line;
 
     waitNoKey();
     f = fopen("mission.ini", "rt");
@@ -903,14 +904,14 @@ int selectMission(void)
         if (count > 16)
             error("Too many missions!");
         for (j = 0; j < count; j++)
-            fscanf(f, "%s\n", missionFiles[j]);
+            read = fscanf(f, "%s\n", missionFiles[j]);
         fclose(f);
         for (j = 0; j < count; j++) {
             file = fopen(missionFiles[j], "rt");
             if (!file)
                 error("Unable to find mission");
             fscanf(file, "%d\n", &n);
-            fgets(missionTitles[j], 79, file);
+            line = fgets(missionTitles[j], 79, file);
             fclose(file);
         }
     }

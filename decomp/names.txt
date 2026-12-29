@@ -31,7 +31,7 @@ tv 13792 initKeyBuffer (sure): int 16h until it is empty
 tv 137ab getKey (sure): int 16h, the character
 tv 137b5 getKeyScan (sure): int 16h, the scan code
 tv 137c1 keyPressed (sure): int 16h function 1
-tv 137d2 waitIdle (guess): empty; called in every loop that waits
+tv 137d2 waitIdle (sure): empty under DOS; called in the loops that wait, six of them the ones in which Fury3 calls its waitIdle, which lets Windows work
 tv 137e0 initLightTables (guess): fills an identity table, runs on into an empty function
 tv 13800 finishLightTables (guess): empty
 tv 13810 allocFrameBuffer (sure): "Allocating frame buffer from DOS memory pool"
@@ -645,7 +645,7 @@ tv 64cd0 zoom (sure): "Zoom : %f"
 tv 64cd4 shipFlies (sure): 0: moveFreely moves the player and not flyShip
 tv 64cd8 viewDistance (sure): of the camera from the ship
 tv 64cdc viewPitch (sure): of the outside view
-tv 64ce0 viewBank (guess): saved and reset with the other two
+tv 64ce0 viewBank (sure): beside viewPitch and viewHeading, saved and reset with them; as hellbender 512560 (sure)
 tv 64ce4 viewHeading (sure): its code
 tv 64ce8 chaseView (sure): manual: B toggle chase view; the ship is drawn when set
 tv 64cec unusedView (guess): 0; nothing uses it
@@ -696,7 +696,7 @@ tv 64e2c levelRunning (sure): set while playLevel runs
 tv 64e30 showSoundFlag (sure): has drawScope called
 tv 64e34 burnCheat (sure): TRIBURN turns it over; a faster afterburner
 tv 64e38 showFrameRate (sure): has showFloat(frame time) called
-tv 64e3c videoStarted (guess): set in main just before finding the video mode
+tv 64e3c videoStarted (sure): main sets it just before the video mode; until then the texture cache prints what it does; as hellbender 5126bc (sure)
 tv 64e64 flatModels (sure): draws models without textures
 tv 64e68 unusedModel (guess): 0; nothing uses it
 tv 64e6c svgaFlag (sure): "SVGA enabled!" if memory is over 3000000
@@ -1212,8 +1212,8 @@ ENEMY in enemy.c startHealth (sure): resetEnemy: = health
 ENEMY in enemy.c hash (sure): "Bad hash": number & 3, which way it retreats
 ENEMY in enemy.c gunTurn (sure): angles of the gun that turns by itself
 ENEMY in enemy.c gunAt (sure): place of that gun; logicBob and the C-Nome factory keep their own place in it
-ENEMY in enemy.c extraSpeed (guess): added to the thrust speed, so that enemies of a kind differ
-ENEMY in enemy.c extraTurn (guess): added to the rotation speed
+ENEMY in enemy.c extraSpeed (sure): added to the thrust speed, so that enemies of a kind differ
+ENEMY in enemy.c extraTurn (sure): added to the rotation speed
 ENEMY in nav.c showComplex (sure): as in enemy.c
 ENEMY in nav.c startHealth (sure): as in enemy.c
 ENEMY in nav.c logicPlaces (sure): spin, target, aim, home, homeTurn of enemy.c
@@ -1917,7 +1917,7 @@ hellbender 48c4c0 readGroundLight (sure): ".glt" for reading; its code: the kind
 hellbender 48c6c0 writeGroundLight (sure): ".glt" for writing; its code: of the level editor. Nothing calls it
 hellbender 48ed90 CPageGame::OnInitDialog (sure): "null.txt", "No mission text"; its code: shows the text of the mission that runs, too
 hellbender 4905b0 CPageControls::OnCalibrate (sure): "ShowJoyCPL"; its code agrees
-hellbender 492b30 describeState (proven): "_ATTACK_", "RETREAT_", "_PURSUE_" ... for the states
+hellbender 492b30 describeState (sure): "_ATTACK_", "RETREAT_", "_PURSUE_" ... for the states
 hellbender 492d60 describeLogic (sure): "Logic %d", "AR", "ARB"; its code: the short name of a logic
 hellbender 492f40 noAnswer1 (guess): gives 0, nothing calls it
 hellbender 492f50 noAnswer2 (guess): gives 0, nothing calls it
@@ -1978,7 +1978,7 @@ hellbender 4074e0 enemyShootsMissile (sure): an enemy fires a missile at the shi
 hellbender 407770 enemyShootsInTime (sure): fires when the clock of the enemy's type says so
 hellbender 40b990 flyEnemyTo (sure): turns and moves an enemy towards a point; the flying logics call it
 hellbender 40bac0 logicTunnelGuard (likely): only logics 43 and 44 come here, and describeLogic calls them "TGX" and "TGZ"
-hellbender 40bae0 logicChamberGuard (likely): only logic 45 comes here, and describeLogic calls it "CG"; see logicChamberGuard2. Was logicCaveGuard
+hellbender 40bae0 logicChamberGuard (sure): only logic 45 comes here; describeLogic calls it "CG" and logic 59 "CG2", whose enemies the .DEF files call "Chamber Guard". Was logicCaveGuard
 hellbender 40ca10 dropToLegs (sure): our source after fury3 414280 compiles to this code
 hellbender 40ca50 leavePowerUp (sure): our source after fury3 4142d0 compiles to this code
 hellbender 40cd70 enemyPlayer (sure): our source after fury3 414570 compiles to this code
@@ -2018,7 +2018,7 @@ hellbender 410d00 startNextBoxes (sure): starts the box quakes that follow anoth
 hellbender 410da0 startNextGround (sure): starts the ground quakes that follow another
 hellbender 410e40 boxStep (sure): how far a box moves in this frame
 hellbender 411490 groundStep (sure): how far the ground moves in this frame
-hellbender 4114f0 groundQuakeFrames (guess): its code: counts the frames that a rising or sinking ground still needs, but always gives 0; nothing calls it
+hellbender 4114f0 groundQuakeFrames (likely): its code: counts the frames that a rising or sinking ground still needs, but always gives 0; nothing calls it
 hellbender 411530 moveSquareAlone (sure): moves one square without its neighbours, and what stands on it
 hellbender 411b70 emptyQuake (sure): empty function among the quakes
 hellbender 411b80 moveSquare (sure): moves the ground's square or the cavern's floor or ceiling, and what stands on it
@@ -2248,7 +2248,7 @@ hellbender 4597d0 drawFogShadedFace (sure): hands the face to the mapper with li
 hellbender 459890 drawPerspectiveShadedFace (sure): as its neighbours
 hellbender 459950 drawDepthOnlyFace (sure): as its neighbours: only the depth buffer
 hellbender 459cf0 recolorPicture (sure): as tv 49c40 (sure): 81% of the lines of both are the same text
-hellbender 45a290 beforeLevel (guess): empty; called before a level is played
+hellbender 45a290 beforeLevel (sure): empty; playLevel calls it after the story and before the level begins
 hellbender 45af80 rollBriefingText (sure): as fury3 4486c0 (sure): 67% of the lines of both are the same text
 hellbender 45afe0 missionBriefing (sure): as tv 4aef0 (sure): 74% of the lines of both are the same text
 hellbender 45b5e0 editLineAnimated (sure): our source after fury3 448e30 compiles to this code
@@ -2803,7 +2803,7 @@ hellbender 62d6d4 shipStepZ (sure): how far the ship moved in this frame; the sn
 hellbender 62d6d8 shipStepX (sure): as 62d6d4; in a run: what the ship moves by in x at a picture (5,304 of 5,379; else the test had moved it)
 hellbender 62d6dc shipStepY (sure): as 62d6d4; in a run: the same in y
 hellbender 62d6e0 shieldEnergy (sure): "Shield Energy" is the label of its bar
-hellbender 62d6e4 spareEnergy (guess): stands behind shieldEnergy, is filled with 0x8000 as shipEnergy, weaponEnergy and shieldEnergy and is saved with the game, and nothing reads it
+hellbender 62d6e4 spareEnergy (likely): stands behind shieldEnergy, is filled with 0x8000 as shipEnergy, weaponEnergy and shieldEnergy and is saved with the game, and nothing reads it
 hellbender 62d6f0 irisModel (sure): as tv 101378 (sure), in the same statements of drawIris
 hellbender 62d700 tunnelFiles (sure): used in the same places as fury3 4bed80; its use in writeTunnelList
 hellbender 648b48 tunnelCount (sure): as tv 101360 (sure), in the same statements of writeTunnelList
@@ -2841,7 +2841,7 @@ hellbender 655240 sfxVoices (sure): 96 bytes each
 hellbender 65bc00 skyU (sure): place in the sky's texture
 hellbender 65bc04 skyV (sure): place in the sky's texture
 hellbender 65bc10 skyTexture (sure): texture's kind, number and name
-hellbender 666c80 demoLevel (likely): used in the same places as fury3 4908e0
+hellbender 666c80 demoLevel (sure): playFirstDemo plays this level; as tv 109994 (sure)
 hellbender 6670e4 cdDevice (sure): MCI's device
 hellbender 6670f4 polygonCount (sure): used in the same places as fury3 502420; in a run: only grows, by 113 at the middle picture
 hellbender 6670fc cornerMode (sure): how clipping puts u and v together
@@ -3187,7 +3187,7 @@ hellbender 49c690 isInNetGame (sure): its code: what it calls of DirectPlay
 hellbender 49fc70 copyTall (sure): its code
 hellbender 49fd88 showFilmTall (sure): its code: a film of 320x400 (Tall), 320x200 (Low), or straight to the screen
 hellbender 49ff20 readJoystickPort (sure): every byte of fury3 408080; nothing calls it here
-hellbender 49ff97 readPortButtons (likely): every byte of fury3 readPortButtons (4080f7); nothing calls it here
+hellbender 49ff97 readPortButtons (sure): its code: the buttons of the joystick from port 0x201; every byte of fury3 4080f7; nothing calls it here
 hellbender 500210 nextBurst (sure): its code: goes through all bursts
 hellbender 500218 screenWidth3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 50021c screenHeight3D (sure): what DirectDraw or Direct3D gives or gets there, by its interface
@@ -3507,7 +3507,7 @@ hellbender 495de0 moveEnemyMines (sure): the same for the mines of enemies
 hellbender 435090 addPlayers (sure): called in the place of fury3's addPlayers, adds the models of the others
 hellbender 46f930 getWordsOfWisdom (sure): empty, called in the place of fury3's; as fury3 44f950 (sure): does the same, with other lines
 hellbender 46fac0 showHighScores (sure): empty, called in the place of fury3's; as fury3 44fad0 (sure): does the same, with other lines
-hellbender 4737f0 checkNavTargets (guess): only calls 472e00
+hellbender 4737f0 showNaviComp (likely): only calls drawNaviComp, once in every picture. Was checkNavTargets, which it does not do
 hellbender 44ee00 emptyStatus (guess): empty, called after the instruments
 hellbender 48b3c0 sortLights (sure): puts each dynamic light into the squares that it reaches
 hellbender 49da40 drawCourses (sure): draws all courses for the makers
@@ -3637,8 +3637,8 @@ hellbender 470100 showLoadingText (sure): writes a line into the loading window 
 hellbender 413920 swapTwo (sure): changes two numbers for each other, as swapInts in the net's file
 hellbender 512704 noGround (sure): its code: loadGround does nothing if it is set; nobody sets it
 hellbender 413c20 setSquareTexture (sure): fury3's name: sets the texture of a square and its corners in it
-hellbender 430cf0 openNet (guess): only calls startDirectPlay; nothing calls it
-hellbender 430d10 closeNet (guess): only calls stopDirectPlay; nothing calls it
+hellbender 430cf0 openNet (likely): only calls startDirectPlay; nothing calls it
+hellbender 430d10 closeNet (likely): only calls stopDirectPlay; nothing calls it
 hellbender 430dd0 writePacket (sure): its code: sends to one player, or with a negative number to all
 hellbender 430e10 sendPacket (sure): counts the bytes and writes the packet; as tv 4fed0 (sure): does the same, with other lines
 hellbender 4310d0 forgetPlayers (sure): clears what is known of the players, as in Terminal Velocity; as tv 4c9b0 (sure): does the same, with other lines
@@ -3648,7 +3648,7 @@ hellbender 431430 sendPosition (sure): packet 1, eight times a second
 hellbender 431720 receiveShots (sure): packet 2, sent by sendShots
 hellbender 431e20 receiveMine (sure): packet 17, sent by sendMine
 hellbender 432530 receiveQuake (sure): packet 23, sent by sendQuake
-hellbender 432700 movePlayers (guess): empty; stands where Terminal Velocity moves the players
+hellbender 432700 movePlayers (likely): empty; between sendPosition and loseContact, as tv 4d050 (sure) between the same
 hellbender 432bd0 sendPlayerNumbers (sure): gives each player a number; nothing calls it
 hellbender 432d70 receivePlayerNumber (sure): two players change places in the list; nothing calls it
 hellbender 432e70 measureWayToPlayer (sure): heading and distance to the tracked player; nothing calls it
@@ -3656,13 +3656,13 @@ hellbender 433180 sendAnswer (sure): packet 12, as in Terminal Velocity
 hellbender 4332f0 endOfSendAnswer (guess): empty, after sendAnswer as in Terminal Velocity
 hellbender 433300 emptyNet (guess): empty, nothing calls it
 hellbender 433310 sendInfoInTime (sure): its code: every five seconds calls sendPlayerInfo
-hellbender 4336e0 updateBases (guess): empty, after placeBase as in Terminal Velocity
-hellbender 434ee0 drawTeamRanking (guess): empty, before drawBaseRanking as in Terminal Velocity
+hellbender 4336e0 updateBases (likely): empty, after placeBase as tv 4d9f0 (sure)
+hellbender 434ee0 drawTeamRanking (sure): empty; drawRankings calls it after drawPlayerRankings in the game with teams, as drawBaseRanking in the game with bases
 hellbender 4355a0 hitPlayer (sure): packet 6, as in Terminal Velocity
 hellbender 436da0 emptyDogfight (guess): empty, as in Terminal Velocity
 hellbender 436e50 drawChosenShip (sure): as in Terminal Velocity
 hellbender 4371d0 countSuicide (sure): as in Terminal Velocity
-hellbender 45b840 emptyMatchPalette (guess): empty; Terminal Velocity calls matchPalette here
+hellbender 45b840 matchPalette (sure): empty; gets the picture before the rankings are drawn, where tv matchPalette (sure) does its work. Was emptyMatchPalette
 hellbender 4739b0 placeAtRandomGoal (sure): puts something at one of the first eight goals by chance
 hellbender 503bd0 trackedPlayer (sure): "Tracking %s"
 hellbender 503c7c positionClock (sure): time since sendPosition, as in Terminal Velocity
@@ -3704,7 +3704,7 @@ hellbender 424a00 findTrail (sure): its code: an enemy near the trail gets state
 hellbender 424a80 resetWayTry (sure): its code: sets wayTry to 0
 hellbender 424a90 findWay (sure): fills a field of 21 x 21 squares of the caverns to find the way to the player
 hellbender 424e90 seekAndDestroy (sure): only calls logicSeekAndDestroy; the tunnel guards and logicSurfaceSeekAndDestroy use it
-hellbender 424eb0 killTunnelGuard (guess): empty; damageEnemy calls it when an enemy of logic 43 or 44 is shot down
+hellbender 424eb0 killTunnelGuard (likely): empty; damageEnemy calls it when an enemy of logic 43 or 44 is shot down
 hellbender 424fc0 findEscortedShip (sure): the friendly enemy with logic 50: only Rishi's shuttle (IOWAH2.DEF) and the Coalition's (IOWAH3.DEF), the ships of the goals "Escort Ship". Was findDecoy
 hellbender 49da10 findCourse (sure): the course with a number, "Bad course ID for enemy" if it returns 0
 hellbender 674650 trail (sure): its code: a course made of the last fifty places
@@ -3740,14 +3740,14 @@ hellbender 495890 logicPursue (likely): its code: attacks, and near the player p
 hellbender 495da0 tryPursue (likely): sets speeds and distances, then logicPursue; nothing calls it
 hellbender 495f50 addEnemyMine (sure): a new mine in the enemies' list
 hellbender 495fe0 dropEnemyMine (sure): the same at a VEC, inlined in logicMiner
-hellbender 496060 logicMiner (proven): describeLogic calls logic 55 "Miner"
+hellbender 496060 logicMiner (sure): describeLogic calls logic 55 "Miner"
 hellbender 496770 tryMiner (sure): sets speeds and distances, then logicMiner ("Miner" in describeLogic); nothing calls it
 hellbender 497050 logicBoomAndZoom (sure): describeLogic calls logic 56 "B&Z", it dives and climbs
 hellbender 497690 tryBoomAndZoom (sure): sets speeds and distances, then logicBoomAndZoom ("B&Z" in describeLogic); nothing calls it
 hellbender 4976d0 logicSurfaceGuard (likely): describeLogic calls logic 58 "SG", beside "CG" for the guard in the caverns; that S is "surface" is a guess
 hellbender 497ba0 trySurfaceGuard (likely): sets speeds and distances, then logicSurfaceGuard; nothing calls it
-hellbender 497be0 logicChamberGuard2 (likely): describeLogic calls logic 59 "CG2"; the .DEF files call the enemies with it "Chamber Guard", "Chamber guardians", "Chamber Birds". Was logicCavernGuard
-hellbender 498150 tryChamberGuard2 (likely): sets speeds and distances, then logicChamberGuard2; nothing calls it. Was tryCavernGuard
+hellbender 497be0 logicChamberGuard2 (sure): describeLogic calls logic 59 "CG2"; the .DEF files call the enemies with it "Chamber Guard", "Chamber guardians", "Chamber Birds". Was logicCavernGuard
+hellbender 498150 tryChamberGuard2 (sure): sets speeds and distances, then logicChamberGuard2; nothing calls it. Was tryCavernGuard
 hellbender 498190 logicBackAndRam (likely): describeLogic calls logic 54 "B&R"; its code flies backwards at the player; what B&R stands for is a guess
 hellbender 4988a0 tryBackAndRam (likely): sets speeds and distances, then logicBackAndRam; nothing calls it
 hellbender 4988e0 logicKamikaze (sure): describeLogic calls logic 57 "Bonzi", its state is "KAMIKAZE"; it rams the player
@@ -3801,9 +3801,9 @@ hellbender 48bd10 lampTexture (sure): 1 if a texture is that of a lamp that is o
 hellbender 44e1a0 solidBox (sure): as in fury3; the name is Fury3's, whose table of jumps fits it (jumps 64%)
 hellbender 44e2a0 drawBox (sure): as in fury3: fillRectangle and a border
 hellbender 44dfd0 drawBarUpright (sure): as in fury3
-hellbender 44e3d0 copyCockpit (guess): empty; the place of fury3's function
-hellbender 44e3e0 copyCockpitDouble (guess): empty; the place of fury3's function
-hellbender 44e3f0 copyCockpitScaled (guess): empty; the place of fury3's function
+hellbender 44e3d0 copyCockpit (likely): empty; the first of three in the order of fury3 409090, 4090f0 and 409160
+hellbender 44e3e0 copyCockpitDouble (likely): empty; the second of three, see copyCockpit
+hellbender 44e3f0 copyCockpitScaled (likely): empty; the third of three, see copyCockpit
 hellbender 44e400 drawStatusText (sure): a text in the middle of one of statusPlaces
 hellbender 44e4c0 drawStatusBar (sure): a bar in one of statusPlaces
 hellbender 44ee10 drawLabel (sure): a label with a border, to the right of its place
@@ -3986,13 +3986,13 @@ hellbender 465e00 initShadows (guess): empty, between loadShadowTextures and mat
 hellbender 465e10 freeShadows (guess): empty, between loadShadowTextures and matrixAngles
 hellbender 46f330 handleMessages (sure): serves Windows unless the program is closing; Fury3 has this one here
 hellbender 46f350 drawAllCaptions (sure): hands on to the program's drawCaptions; uncalled
-hellbender 46f730 clearUnusedFlag (guess): sets a flag that nothing reads; uncalled
-hellbender 46f740 setUnusedFlag (guess): sets a flag that nothing reads; uncalled
+hellbender 46f730 clearUnusedFlag (sure): sets a flag that nothing reads; uncalled
+hellbender 46f740 setUnusedFlag (sure): sets a flag that nothing reads; uncalled
 hellbender 46f780 loadText (sure): a text of the resources into a buffer; only its copy in noPodFile is used
 hellbender 46f850 fileExists (sure): tries openFile here and under the CD's path; uncalled
 hellbender 46f940 setMode (sure): display and resolution, less than 0 leaves them; uncalled
 hellbender 46f980 setResolution (sure): hands on to the program's setResolution
-hellbender 46fa10 AppExit (probable): empty; stands where Fury3 has AppExit
+hellbender 46fa10 AppExit (likely): empty; stands where Fury3 has AppExit
 hellbender 46fda0 deleteBitmap (sure): DeleteObject; as in Fury3
 hellbender 46fee0 callV66 (guess): only calls the program's virtual function 66, which is empty
 hellbender 46ff60 showLoadingWindow (sure): dialog 159 with a progress bar of so many steps; uncalled
@@ -4007,19 +4007,19 @@ hellbender 470310 createFilmBitmap (sure): a bitmap of 320x240 for the Smacker f
 hellbender 4703d0 showFilmFrame (sure): SmackToBuffer, SmackDoFrame, SmackNextFrame; the end closes the film
 hellbender 470750 updateFilm (sure): SmackWait, then the next picture
 hellbender 50d738 filmDC (sure): device context of the film's bitmap
-hellbender 50d78c unusedFlag (guess): nothing reads it
-hellbender 50d7b0 framePalette (probable): second palette of the frame, only made and deleted
+hellbender 50d78c unusedFlag (sure): clearUnusedFlag and setUnusedFlag set it, nothing reads it
+hellbender 50d7b0 framePalette (sure): second palette of the frame, only made and deleted
 hellbender 50d7c8 frameBitmap (sure): as in Fury3
 hellbender 50dfdc loadingWindow (sure): dialog 159
-hellbender 50dfe8 oddFilmFrame (probable): changes between 0 and 1 with each picture, without use
+hellbender 50dfe8 oddFilmFrame (sure): changes between 0 and 1 with each picture, without use
 hellbender 579058 filmColors (sure): the film's 256 colors as points of the screen
 hellbender 579fd8 filmInfo (sure): head and colors of the film's bitmap
-hellbender 4ab9c6 SmackBufferFocused (guess): number 10 of the Smacker library; the program's texts do not name it
+hellbender 4ab9c6 SmackBufferSetPalette (sure): number 10 of SMACKW32.DLL, whose table of exports has this name; was taken for SmackBufferFocused
 hellbender 4ab9d8 SmackNextFrame (sure): number 21; what is called after a picture that is not the last
 hellbender 4ab9de SmackDoFrame (sure): number 17; its place in the loop
-hellbender 4ab9e4 SmackColorRemap (probable): number 15; its arguments
-hellbender 4ab9ea SmackBufferNewPalette (probable): number 7; its arguments
-hellbender 4ab9f0 SmackBufferSetPalette (likely): number 9 of the Smacker library; called before the film's colors, only its answer counts
+hellbender 4ab9e4 SmackColorRemap (sure): number 15 of SMACKW32.DLL, whose table of exports has this name
+hellbender 4ab9ea SmackBufferNewPalette (sure): number 7 of SMACKW32.DLL, whose table of exports has this name
+hellbender 4ab9f0 SmackBufferFocused (sure): number 9 of SMACKW32.DLL, whose table of exports has this name
 hellbender 4ab9fc SmackWait (sure): number 32; film goes on when it gives 0
 hellbender 412ba0 emptyGround1 (guess): empty, in ground.c; nothing calls it and nothing tells its name
 hellbender 412bb0 emptyGround2 (guess): empty, in ground.c; nothing calls it and nothing tells its name
@@ -4063,17 +4063,17 @@ hellbender 480d00 debugInfo (sure): as tv 2ca40 (sure): 45% of the lines of both
 hellbender 4840b0 updateHighScoreList (sure): as fury3 4274f0 (sure): 100% of the lines of both are the same text
 hellbender 486890 loadQuickColorMap (sure): as tv 153f0 (sure): 100% of the lines of both are the same text
 hellbender 40f940 killEarthQuake (sure): all quakes off, the counts stay; nothing calls it; second in the file, as in Fury3
-hellbender 439bf0 ?warnWrongColors@CTRIApp@@UAEXXZ (guess): virtual, empty here; setUp calls it when the display has not 256 colours, where for 16 it shows a warning
-hellbender 439e40 ?beforeExit@CTRIApp@@UAEXXZ (likely): virtual, empty here; the last thing OnExit calls
-hellbender 439e50 ?beforeClose@CTRIApp@@UAEXXZ (likely): virtual, empty here; the main window calls it before it closes
-hellbender 43bd40 ?soundOn@CTRIApp@@UAEXXZ (likely): virtual, empty here; called when Mute ends and when the program becomes active
-hellbender 43bd50 ?soundOff@CTRIApp@@UAEXXZ (likely): virtual, empty here; called when Mute begins and when the program stops being active
-hellbender 43bd80 ?message2029@CTRIApp@@UAEXXZ (guess): virtual, empty here; called for the program's message 2029, which nobody sends
-hellbender 43c950 ?leftNetGame@CTRIApp@@UAEXXZ (guess): virtual, empty here; called after leaveNet at the program's end, and by clearPlayers
-hellbender 43c960 ?removePlayer@CTRIApp@@UAEXH@Z (likely): virtual, empty here; called with the player's number for DirectPlay's DPSYS_DELETEPLAYER, as addPlayer for ADDPLAYER
-hellbender 43c980 ?sessionLost@CTRIApp@@UAEXXZ (likely): virtual, empty here; called for DirectPlay's DPSYS_SESSIONLOST
+hellbender 439bf0 ?warnWrongColors@CTRIApp@@UAEXXZ (sure): virtual, empty here; setUp calls it when the display has not 256 colours, where for 16 it shows a warning
+hellbender 439e40 ?beforeExit@CTRIApp@@UAEXXZ (sure): virtual, empty here; the last thing OnExit calls
+hellbender 439e50 ?beforeClose@CTRIApp@@UAEXXZ (sure): virtual, empty here; the main window calls it before it closes
+hellbender 43bd40 ?soundOn@CTRIApp@@UAEXXZ (sure): virtual, empty here; called when Mute ends and when the program becomes active
+hellbender 43bd50 ?soundOff@CTRIApp@@UAEXXZ (sure): virtual, empty here; called when Mute begins and when the program stops being active
+hellbender 43bd80 ?message2029@CTRIApp@@UAEXXZ (sure): virtual, empty here; called for the program's message 2029, which nobody sends
+hellbender 43c950 ?leftNetGame@CTRIApp@@UAEXXZ (likely): virtual, empty here; called after leaveNet at the program's end, and by clearPlayers
+hellbender 43c960 ?removePlayer@CTRIApp@@UAEXH@Z (sure): virtual, empty here; called with the player's number for DirectPlay's DPSYS_DELETEPLAYER, as addPlayer for ADDPLAYER
+hellbender 43c980 ?sessionLost@CTRIApp@@UAEXXZ (sure): virtual, empty here; called for DirectPlay's DPSYS_SESSIONLOST
 hellbender 43ccf0 ?acceptPlayer@CTRIApp@@UAEHH@Z (sure): virtual; addNetPlayer enters the new player only if the answer is not 0
-hellbender 4559b0 ?beforeClose@CHellbenderApp@@UAEXXZ (likely): the game's own, empty too
+hellbender 4559b0 ?beforeClose@CHellbenderApp@@UAEXXZ (sure): the game's own, empty too
 hellbender 455c40 ?acceptPlayer@CHellbenderApp@@UAEHH@Z (sure): the game's own: tells all how many players are wanted and says no
 hellbender 45bbc0 playLogoFilms (sure): tri.smk and hell.smk; game.c calls it after playMicrosoftLogo
 hellbender 47f920 reloadWeaponPictures (sure): its code: loads the pictures of the weapons again after a change of the display

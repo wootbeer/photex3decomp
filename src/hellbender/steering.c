@@ -752,7 +752,7 @@ void pushEnemyWithForce(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
 /* How low an enemy may fly at a place */
 int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 {
-    int low;
+    int low, least;
 
     switch (t->logic) {
     case 7:
@@ -766,8 +766,9 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
     case 58:
     case 64:
         low = heightBelow(at->z, at->x, y) + t->modelRadius;
-        if (low < t->modelRadius)
-            low = t->modelRadius;
+        least = t->modelRadius;
+        if (low < least)
+            low = least;
         return low;
     case 43:
     case 44:
@@ -788,7 +789,7 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
 {
     VEC ahead;
-    FVEC change, acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
+    FVEC acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
     float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, high, low, y;
     int closeBy, how, height;
 
@@ -905,8 +906,8 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
             wrong.y = 0;
     }
     wrong = addVectors(&twist, &wrong);
-    change = copyVector(&wrong);
-    spin = moveVectorBy(&rate, &change, step);
+    acceleration = copyVector(&wrong);
+    spin = moveVectorBy(&rate, &acceleration, step);
     next = moveVectorBy(&angle, &spin, step);
     angle.x = normalAngle(next.x);
     angle.y = normalAngle(next.y);

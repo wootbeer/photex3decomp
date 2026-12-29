@@ -30,7 +30,7 @@ int startNet(void), readNetPacket(void), writeTVPacket(), getTime();
 void stopNet(void), displayMessage(), netFireStraight(), netFireSpreads(), startGroundQuake(), startBoxQuake(), hitShip(), warnMissileLock();
 int playSFXPan(), distance(), textWidth(), heightBelow(), keyPressed(), getKey(), isGroundLogic();
 void drawText(), drawClearText(), drawBrightText(), redrawCockpit(), redrawCockpitPicture(), waitNoKey(), clearFrame();
-void emptyMatchPalette(), placeAtRandomGoal(), stopMusic(), resetCheats(), stopMissileLockSound(), setWindowSize(), clearWindow();
+void matchPalette(), placeAtRandomGoal(), stopMusic(), resetCheats(), stopMissileLockSound(), setWindowSize(), clearWindow();
 void setCameraMatrix(), pushTurnedMatrix(), drawModel(), popMatrix(), drawBigBlip(), drawRadarName();
 void sendPlayerInfo(void), sendInfoInTime(void), drawPlayerRankings(void), drawBaseRanking(void);
 void *addMine();
@@ -1002,7 +1002,7 @@ void processPacket(void)
         }
     }
     if (showRankingsFlag) {
-        emptyMatchPalette(frameBuffer);
+        matchPalette(frameBuffer);
         drawRankings();
     }
     sendInfoInTime();

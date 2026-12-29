@@ -99,7 +99,7 @@ dplayobj: CDirectPlay::Initialize CDirectPlay::releaseAll CDirectPlay::QueryInte
     CDirectPlay::SaveSession CDirectPlay::SetPlayerName
 
 # The jumps into SMACKW32.DLL, for the films, that no film of the game takes: 2
-dplayobj: SmackBufferFocused SmackColorRemap
+dplayobj: SmackBufferSetPalette SmackColorRemap
 
 # The compiler has put them in place where they are called, and the copy that stands by itself is called by nobody. What they
 # do has run or not, without a trace in this list: 229

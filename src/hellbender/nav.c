@@ -1029,7 +1029,7 @@ void drawNaviComp(void)
     drawTextInside(text, left + 6, top + 7, right - 6, bottom, 47);
 }
 
-void checkNavTargets(void)
+void showNaviComp(void)
 {
     drawNaviComp();
 }

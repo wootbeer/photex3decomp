@@ -2185,6 +2185,7 @@ int computeGridZ(unsigned z)
 int layerAbove(unsigned z, unsigned x, int y)
 {
     int x0, z0, height, layer;
+    short bottom;
 
     x0 = (x & 0x3f80000) >> 19;
     z0 = (z & 0x3f80000) >> 19;
@@ -2196,7 +2197,8 @@ int layerAbove(unsigned z, unsigned x, int y)
             z0 = z0 - 1 & 127;
         layer = 2;
         if (cavernSquares[z0][x0].floor < height) {
-            if (cavernBoxes[z0][x0].bottom > height && cavernBoxes[z0][x0].top != cavernBoxes[z0][x0].bottom)
+            bottom = cavernBoxes[z0][x0].bottom;
+            if (bottom > height && cavernBoxes[z0][x0].top != bottom)
                 return 4;
             return 3;
         }

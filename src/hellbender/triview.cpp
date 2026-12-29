@@ -6,7 +6,7 @@
 extern "C" {
 extern int windowWidth, windowHeight, viewStretched, sizesView, sizedWidth, sizedHeight;
 void __cdecl SmackBufferBlit(void *buffer, HDC dc, int x, int y, int left, int top, int width, int height);
-unsigned short __cdecl SmackBufferFocused(void *buffer);
+unsigned short __cdecl SmackBufferSetPalette(void *buffer);
 void showCursorAgain(void);
 }
 
@@ -153,7 +153,7 @@ void CTRIView::OnPaletteChanged(CWnd *who)
 {
     CView::OnPaletteChanged(who);
     if (smack && smackBuffer && who != this)
-        SmackBufferFocused(smackBuffer);
+        SmackBufferSetPalette(smackBuffer);
 }
 
 BOOL CTRIView::OnQueryNewPalette()
@@ -162,7 +162,7 @@ BOOL CTRIView::OnQueryNewPalette()
     CPalette *colors;
 
     if (smack && smackBuffer)
-        return SmackBufferFocused(smackBuffer);
+        return SmackBufferSetPalette(smackBuffer);
     CView::OnQueryNewPalette();
     colors = CPalette::FromHandle(palette);
     dc->SelectPalette(colors, FALSE);

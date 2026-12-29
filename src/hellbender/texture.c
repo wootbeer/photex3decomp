@@ -26,7 +26,9 @@ static unsigned char texturePalette[256][3], textureRows[16][256];
 
 int allocCache(CACHE *cache, int level, int count)
 {
-    cache->memory = malloc(textureSizes[level] * textureSizes[level] * count + 65536);
+    int size = textureSizes[level];
+
+    cache->memory = malloc(size * size * count + 65536);
     if (!cache->memory)
         return 0;
     cache->count = count;

@@ -4494,7 +4494,7 @@
 4390e0 resetWindow
 438610 ?getDisplay@CTRIView@@QAEPAUHWND__@@XZ
 4ab9c0 SmackBufferBlit
-4ab9c6 SmackBufferFocused
+4ab9c6 SmackBufferSetPalette
 43f900 ?stretch@CPicture@@QAEXPAVCDC@@PAUtagRECT@@K@Z
 4464a0 ?setView@CTRIDocTemplate@@QAEXPAUCRuntimeClass@@@Z
 446650 ?getDocument@CTRIDocTemplate@@QAEPAVCDocument@@XZ
@@ -5731,7 +5731,7 @@
 435090 addPlayers
 46f930 getWordsOfWisdom
 46fac0 showHighScores
-4737f0 checkNavTargets
+4737f0 showNaviComp
 44ee00 emptyStatus
 48b3c0 sortLights
 49da40 drawCourses
@@ -5885,7 +5885,7 @@
 436da0 emptyDogfight
 436e50 drawChosenShip
 4371d0 countSuicide
-45b840 emptyMatchPalette
+45b840 matchPalette
 4739b0 placeAtRandomGoal
 503bd0 trackedPlayer
 503c7c positionClock
@@ -6234,7 +6234,7 @@
 4ab9de SmackDoFrame
 4ab9e4 SmackColorRemap
 4ab9ea SmackBufferNewPalette
-4ab9f0 SmackBufferSetPalette
+4ab9f0 SmackBufferFocused
 4ab9fc SmackWait
 47fa60 emptyTunnel1
 47fa70 emptyTunnel2
