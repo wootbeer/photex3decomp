@@ -324,7 +324,7 @@ the `pop`s are left then. Nobody writes either, so it is as it was. No gain from
 **Orders of declarations that mean something.** The sines of three angles: all functions with such a list were tried with the angles in the six orders. `anglesToMatrix`
 is right at 9 of 32 random numbers with heading, pitch, bank (before 1 of 32), and has no other text then but for the order of the factors, which goes by the number whatever the source says. At the
 number that it has now the program multiplies in another order there than ours, so the last digit of `shipMatrix` differs in the runs beside the original (since this change).
-`x`, `y`, `z` in other orders: `logicFlying` 1 to 8, `addDynamicLights` 4 to 9, `coreBoss` 0 to 1 of 32. These were found by trying; the numbers speak for them, nothing else does.
+`x`, `y`, `z` in other orders: `logicFlying` 1 to 8, `addDynamicLights` 4 to 9, `coreBoss` 0 to 1 of 32, `drawSomeStars` 5 to 11 and `drawAllStars` 0 to 1 of 64. These were found by trying; the numbers speak for them, nothing else does.
 Values in variables or not: `loadGround` counts the textures of a square with `i` (log 7.8 to 6.9, not yet right), `roomPastBox` has no variable for the next column (0 to 4 of 32).
 All 330 weak functions were gone through for variables that are set once and written out instead and for two variables that could be one; nothing else was both better and what somebody would write.
 A known condition asked again (kind a of `textorder.py`) was tried for 17 of the functions of `never.txt`: nothing. In `waitForPlayers` it helps a little (4.69 to 4.58) but only around the loop

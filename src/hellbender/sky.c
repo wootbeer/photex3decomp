@@ -487,7 +487,7 @@ void drawSpace(void)
 /* The stars, some of them */
 void drawSomeStars(void)
 {
-    int i, x, y, z, screenX, screenY, depth;
+    int i, y, x, z, screenY, screenX, depth;
     VEC *point;
 
     relockFrame();
@@ -517,7 +517,7 @@ void drawSomeStars(void)
 void drawAllStars(void)
 {
     VEC *point;
-    int screenY, i, x, y, screenX, depth, oldX, oldY, oldZ, z;
+    int screenY, i, y, x, screenX, depth, oldY, oldX, oldZ, z;
 
     relockFrame();
     oldX = viewX;
