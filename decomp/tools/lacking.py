@@ -10,7 +10,7 @@ another order of statements, a value that has a variable of its own or none, ano
 nothing is lacking "always", then declare the variables in the order in which they are set, which decides many ties.
 
 FILE.c alone lists its functions that are right at less than SHARE per cent of the numbers (20). FILE.c:FUNCTION is one
-function (CPicture::load in C++). For each it says: at how many numbers it is right, the average logarithm of the
+function (CPicture::load in C++; of several under one name CPicture::draw#2 is the second one). For each it says: at how many numbers it is right, the average logarithm of the
 instructions that differ (log2 of 1 + their number, 0 if right: the measure for a function that is never right), the least
 and the middle number of them, the same without registers, places on the stack and the order ("bag"), what is always lacking
 with its address in the program, and the kinds of instruction that are always too few or too many.
@@ -130,12 +130,18 @@ def compiled(file, texts):
 
 
 def is_it(name, function):
-    """Whether a name of the compiler's is this function's"""
+    """Whether a name of the compiler's is this function's. NAME#2 is the second of several under one name, in the file's order"""
+    function, _, which = function.partition('#')
     if '::' in function:
         kind, own = function.split('::')
         own = {kind: '?0' + kind, '~' + kind: '?1' + kind}.get(own, own + '@' + kind)
-        return name.startswith('?' + own + '@')
-    return name == function or name.startswith('?' + function + '@@Y')
+        it = name.startswith('?' + own + '@')
+    else:
+        it = name == function or name.startswith('?' + function + '@@Y')
+    if it and which:
+        same = sorted((a, n) for n, a in program.at.items() if n.split('@@')[0] == name.split('@@')[0])
+        return (program.at.get(name), name) == same[int(which) - 1]
+    return it
 
 
 class Result:
@@ -212,7 +218,7 @@ def compare(file, function, versions, count=24, seed=31, side=False):
 
 
 def other_headers(file, text, seed):
-    """The text with the headers of its own put in and unused declarations strewn between theirs: other distances between globals"""
+    """The text with the headers of its own put in and unused declarations strewn between and into theirs: other distances between globals"""
     folder, seen = os.path.dirname(where[file]), set()
 
     def header(m):
@@ -231,6 +237,12 @@ def other_headers(file, text, seed):
     for i in places:
         if r.random() < .2:
             lines[i] = ''.join('extern int headerFiller%d_%d; ' % (i, k) for k in range(r.randrange(1, 16))) + lines[i]
+        elif '(' not in lines[i] and '/*' not in lines[i]:
+            names = lines[i].split(', ')
+            for j in range(1, len(names)):
+                if r.random() < .1:
+                    names[j] = ''.join('headerFiller%d_%d_%d, ' % (i, j, k) for k in range(r.randrange(1, 16))) + names[j]
+            lines[i] = ', '.join(names)
     return '\n'.join(lines)
 
 
@@ -265,8 +277,11 @@ def show(result, around=4):
 
 
 def function_text(text, function):
-    """The text of a function's definition, up to its closing brace"""
+    """The text of a function's definition, up to its closing brace. NAME#2 is the second of several under one name"""
+    function, _, which = function.partition('#')
     found = re.findall(r'(?ms)^[A-Za-z][^\n;{}]*\b' + re.escape(function) + r'\([^;{}]*\)[^;{}\n]*\n\{\n.*?^\}\n', text)
+    if which and 0 < int(which) <= len(found):
+        return found[int(which) - 1]
     if len(found) != 1:
         raise ValueError('%s is defined %d times' % (function, len(found)))
     return found[0]

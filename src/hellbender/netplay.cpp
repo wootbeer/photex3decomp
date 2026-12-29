@@ -267,8 +267,8 @@ void addNetPlayer(DPID id, char *name, char *longName)
         playerIds[playerCount].number = playerCount;
         strncpy(players[playerCount].name, name, 19);
         players[playerCount].number = playerCount;
-        players[playerCount].counts[0] = 0;
-        players[playerCount].counts[1] = 0;
+        players[playerCount].unknown30 = 0;
+        players[playerCount].unknown34 = 0;
         theGame->addPlayer(&players[playerCount]);
         playerAdded = 1;
         playerCount++;

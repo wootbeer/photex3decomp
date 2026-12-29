@@ -562,13 +562,13 @@ void CShipDialog::OnTimer(UINT id)
             wsprintf(line, "%s:", players[i].callsign);
             list.AddString(line);
             if (playerNumber == i && sendInfoFlag && players[i].number < 0) {
-                wsprintf(line, "  %s", shipNames[players[i].counts[NET_SHIP]]);
+                wsprintf(line, "  %s", shipNames[players[i].ship]);
                 list.AddString(line);
             } else if (players[i].number >= 0) {
-                if (players[i].gone)
-                    wsprintf(line, "  Out of game", shipNames[players[i].counts[NET_SHIP]]);
+                if (players[i].dead)
+                    wsprintf(line, "  Out of game", shipNames[players[i].ship]);
                 else
-                    wsprintf(line, "  %s", shipNames[players[i].counts[NET_SHIP]]);
+                    wsprintf(line, "  %s", shipNames[players[i].ship]);
                 list.AddString(line);
                 ready++;
             } else {
@@ -580,7 +580,7 @@ void CShipDialog::OnTimer(UINT id)
             return;
         different = -1;
         for (i = 1; i < playerCount; i++)
-            if (players[0].counts[NET_VERSION] != players[i].counts[NET_VERSION])
+            if (players[0].version != players[i].version)
                 different = i;
         if (different != -1) {
             CString text;
@@ -626,7 +626,7 @@ void CShipDialog::OnPlayGame()
     sendInfoFlag = 1;
     playGame.EnableWindow(0);
     remotes[playerNumber].shield = 65536;
-    players[playerNumber].counts[NET_SHIP] = chosenShip;
+    players[playerNumber].ship = chosenShip;
     sendPlayerInfo();
 }
 
@@ -732,7 +732,7 @@ BOOL CResultsDialog::OnInitDialog()
 
     CUIDialog::OnInitDialog();
     for (i = 0; i < playerCount; i++)
-        points[i] = 2 * players[i].counts[NET_KILLS] - players[i].counts[NET_DEATHS];
+        points[i] = 2 * players[i].kills - players[i].deaths;
     for (i = 1; i <= playerCount; i++) {
         field = GetDlgItem(5010 + i);
         wsprintf(line, "%d", points[i - 1]);
@@ -740,10 +740,10 @@ BOOL CResultsDialog::OnInitDialog()
         field = GetDlgItem(5020 + i);
         field->SetWindowText(players[i - 1].callsign);
         field = GetDlgItem(5030 + i);
-        wsprintf(line, "%d", players[i - 1].counts[NET_KILLS]);
+        wsprintf(line, "%d", players[i - 1].kills);
         field->SetWindowText(line);
         field = GetDlgItem(5040 + i);
-        wsprintf(line, "%d", players[i - 1].counts[NET_DEATHS]);
+        wsprintf(line, "%d", players[i - 1].deaths);
         field->SetWindowText(line);
     }
     for (i = playerCount + 1; i <= 8; i++)

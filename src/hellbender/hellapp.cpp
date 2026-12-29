@@ -233,16 +233,16 @@ void CHellbenderApp::clearPlayers()
     netGameName[0] = 0;
     netLevelName[0] = 0;
     for (i = 0; i < 8; i++) {
-        players[i].counts[0] = 0;
-        players[i].counts[1] = 0;
-        players[i].counts[2] = 0;
-        players[i].counts[3] = 0;
-        players[i].counts[4] = 0;
-        players[i].counts[5] = 0;
-        players[i].counts[6] = 0;
-        players[i].counts[7] = 0;
-        players[i].unknown3 = 0;
-        players[i].unknown4 = 0;
+        players[i].unknown30 = 0;
+        players[i].unknown34 = 0;
+        players[i].kills = 0;
+        players[i].deaths = 0;
+        players[i].version = 0;
+        players[i].team = 0;
+        players[i].ship = 0;
+        players[i].game = 0;
+        players[i].flags = 0;
+        players[i].unused68 = 0;
     }
 }
 

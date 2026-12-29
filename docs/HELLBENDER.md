@@ -43,7 +43,7 @@ have the same code (339,635 bytes), 1,960 with all addresses. The program has 2,
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,783 (285,583 bytes), 1,780 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,788 (290,195 bytes), 1,785 with all addresses. The rest is
 written too, but only nearly the same.
 With more fillers, between the functions (`between.txt`), it is 2,010 (356,189 bytes), 2,008 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
@@ -348,8 +348,8 @@ In `processNav` `goal` is set before `target` and `n` now, which takes away 5 di
 
 **A difference that is the same at every number means that the wording is wrong**, one that changes with the numbers that a tie falls the other way. The
 functions that are never right were compared with the program at 24 or 32 numbers for that. Something of the program's code is missing at every number in: `askOptions`,
-`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`; `addFont` and `load` of `CUIShapedPicture`; `processPacket`, `processNav`,
-`mixProLogic`, `joinMatrices` and `isInPart`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton` and `CUISwitch`, `OnTimer` of `CGatherDialog`, `showFilmDirect`;
+`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`; `load` of `CUIShapedPicture`; `processPacket`, `processNav`,
+`joinMatrices` and `isInPart`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton` and `CUISwitch`, `OnTimer` of `CGatherDialog`, `showFilmDirect`;
 `drawFace3D`; `loadMod`, `loadKeyframedAscModel`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel` and `hitParts`.
 Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `chooseAdapter` in 28, `loadMenuBackground` in 18, `reloadTexture3D` in 17, `OnTimer` of `CGatherDialog` in 20 more.
 
@@ -365,14 +365,29 @@ the default case where the program has it. `releaseSound` and `feedWaveOut` keep
 is the same either way; with the corners named by the part and not by the two pointers it is right at 6 of 64 numbers.
 In `receiveShots` and `receiveMissile` the sines and cosines are declared in the order in which they are set: right at 53 and 60 of 64 numbers, before at 5 and 4;
 `turnPartAround`, `moveTextModel` and `decodeProductId` gain less by such orders.
-Every `if` with an `else` was turned round, one at a time, in all functions of these files that are right at less than 20% of the numbers: nothing more. For
-`mixMono`, `mixStereo` and `mixProLogic` the sixth voice's comparison falls the same wrong way at every number, whichever side stands first.
+Every `if` with an `else` was turned round, one at a time, in all functions of these files that are right at less than 20% of the numbers: nothing more.
+**The mixer's voices.** `mixMono`, `mixStereo` and `mixProLogic` compare each of the song's six voices with its end, and the six comparisons fall the same way in all three
+(`jl jg jg jl jl jl`). That is no wording: which side stands first goes by the place of `voices` among the symbols, with a period of 17, not 32. One start number of
+17 (10, 27, 44, 61 ... with `game.h` as it is) gives the program's six in all three; `mixStereo` is right at some of those (3 of 24), the other two were not there. What
+`mixProLogic` seemed to lack at every number (453810) looks like a tie of registers too: the program has `modVoices` in ecx, which must wait for the product made in it, ours in edi.
 
 **Some of what is missing at every number is the headers' matter.** The side of a comparison between two globals, or which of them is loaded first, can hang on how far
 apart they are declared, and the start numbers move both alike. `markGoal` lacks its jump behind `currentGoal < playerCount` at every number, and so does `processNav`; with
-`playerCount` declared elsewhere in `game.h` it is there for about every second place. `lacking.py --headers` strews declarations between the headers' and says what is
-missing even so. That is the case for what is left in `WindowProc`, `OnActivateApp`, `addFont`, `reloadTexture3D`, `mixProLogic`, for the load in `processNav` and for `load` of
-`CUIShapedPicture`: there it is something else than the headers.
+`playerCount` declared elsewhere in `game.h` it is there for about every second place. `lacking.py --headers` strews declarations between and into the headers' and says what is
+missing even so. That is the case for what is left in `WindowProc`, `OnActivateApp`, `reloadTexture3D`, `chooseAdapter`, `setUp`, `showFrame`, `askOptions`, `loadMenuBackground`,
+`processPacket` (all four), for the loads in `processNav` and for `load` of `CUIShapedPicture`: there it is something else than the headers. `readNetPacket` lacks nothing at every
+number; its two places are the same with other headers (0 of 96). `addFont` of `CUIFormView` was in this list by too small a sample: it is right as it stands wherever the
+number of variables inside is 30 or 31 modulo 32.
+
+**Tried without success on the C++ files that are weak:** pointers and other globals read several times in one block taken into a variable, and variables set once taken out again
+(320 forms in 60 of the 102 functions that are right at less than 65% of the numbers; the others have no such place; 281 were compared, at 6 numbers each, 22 were cut off, and
+the rest took a parameter or a variable that is changed for something else and did not compile): none is better. 27 sets of compiler options for all of `mainfrm` and `direct3d` with the precompiled header made alike (`/Zi`, `/Z7`, `/Gy`, `/GR`, `/GF`, `/Oa`, `/Op`,
+`/Zp1`, `/J`, `/G3` to `/GB` and others): `WindowProc`, `OnActivateApp`, `reloadTexture3D` and `chooseAdapter` stay as they are, or get worse. By hand 11 more forms of
+`WindowProc`, 10 of `OnActivateApp`, 14 of `reloadTexture3D`, some 40 of `load` of `CUIShapedPicture`, 18 of `readNetPacket` and 12 of the last `draw` of `CPicture`.
+**The players' table is one struct**: `NETPLAYER` in the C++ files and `PLAYER` in `game.h` describe the same 112 bytes, so the numbers that the C++ files called
+`counts[0]` to `[7]` have the names that `sendPlayerInfo` shows (`kills`, `deaths`, `version`, `team`, `ship`, `game`), then `level`, `flags` and `dead`.
+The list of places in it that `netgame.h` had is gone, five symbols less before `netdlg`, `netplay`, `dplay`, `dplaydll` and `dplayobj`; their start numbers in `numbers.txt` are
+5 higher for that (in `dplayobj` behind the headers), without a search, and the same functions come out right as before.
 
 `keyFrame`: Fury3's copy and the editor's come out no worse with the order of variables that Hellbender's has (at 48 numbers the average logarithm of the differing
 instructions is 6.71 against 6.69 with their own, and 6.07 against 6.09), and Hellbender's is worse with Fury3's (6.07 against 5.54). So one order can serve all three; the
