@@ -395,48 +395,48 @@ void createPowerUp(VEC *at, int kind)
 
 void giveWeapon(int kind)
 {
-    POWERUP p;
+    POWERUP powerUp;
 
     switch (kind) {
     case 1:
-        p.kind = 2;
-        takePowerUp(&p);
+        powerUp.kind = 2;
+        takePowerUp(&powerUp);
         break;
     case 3:
-        p.kind = 0;
-        takePowerUp(&p);
+        powerUp.kind = 0;
+        takePowerUp(&powerUp);
         break;
     case 4:
-        p.kind = 3;
-        takePowerUp(&p);
+        powerUp.kind = 3;
+        takePowerUp(&powerUp);
         break;
     case 5:
-        p.kind = 12;
-        takePowerUp(&p);
+        powerUp.kind = 12;
+        takePowerUp(&powerUp);
         break;
     case 6:
-        p.kind = 4;
-        takePowerUp(&p);
+        powerUp.kind = 4;
+        takePowerUp(&powerUp);
         break;
     case 7:
-        p.kind = 13;
-        takePowerUp(&p);
+        powerUp.kind = 13;
+        takePowerUp(&powerUp);
         break;
     case 8:
-        p.kind = 14;
-        takePowerUp(&p);
+        powerUp.kind = 14;
+        takePowerUp(&powerUp);
         break;
     case 9:
-        p.kind = 9;
-        takePowerUp(&p);
+        powerUp.kind = 9;
+        takePowerUp(&powerUp);
         break;
     case 10:
-        p.kind = 15;
-        takePowerUp(&p);
+        powerUp.kind = 15;
+        takePowerUp(&powerUp);
         break;
     case 15:
-        p.kind = 21;
-        takePowerUp(&p);
+        powerUp.kind = 21;
+        takePowerUp(&powerUp);
         break;
     case 99:
         superWeaponPieces = 255;
@@ -444,7 +444,7 @@ void giveWeapon(int kind)
         currentWeapon = 30;
         playSFX("power-1.wav");
     case 14:                /* a guess: only that something without effect stands here, not what */
-        p.kind = 0;
+        powerUp.kind = 0;
         break;
     }
 }

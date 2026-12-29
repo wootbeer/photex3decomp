@@ -111,7 +111,7 @@ void drawCourses(void)
 
 void drawCourse(COURSE *course)
 {
-    CAMERA at;
+    CAMERA camera;
     VEC zero;
     LINES line;
     COLOR command;
@@ -126,39 +126,39 @@ void drawCourse(COURSE *course)
     color((int *)&command);
     zero.x = zero.y = zero.z = 0;
     for (i = 1; i < course->count; i++) {
-        at.at.x = course->points[i - 1].x;
-        at.at.y = course->points[i - 1].y;
-        at.at.z = course->points[i - 1].z;
-        setPlace((int *)&at);
+        camera.at.x = course->points[i - 1].x;
+        camera.at.y = course->points[i - 1].y;
+        camera.at.z = course->points[i - 1].z;
+        setPlace((int *)&camera);
         worldToView(0, &zero);
-        at.at.x = course->points[i].x;
-        at.at.y = course->points[i].y;
-        at.at.z = course->points[i].z;
-        setPlace((int *)&at);
+        camera.at.x = course->points[i].x;
+        camera.at.y = course->points[i].y;
+        camera.at.z = course->points[i].z;
+        setPlace((int *)&camera);
         worldToView(1, &zero);
         lines((int *)&line);
     }
     if (course->periodic) {
-        at.at.x = course->points[i - 1].x;
-        at.at.y = course->points[i - 1].y;
-        at.at.z = course->points[i - 1].z;
-        setPlace((int *)&at);
+        camera.at.x = course->points[i - 1].x;
+        camera.at.y = course->points[i - 1].y;
+        camera.at.z = course->points[i - 1].z;
+        setPlace((int *)&camera);
         worldToView(0, &zero);
-        at.at.x = course->points[0].x;
-        at.at.y = course->points[0].y;
-        at.at.z = course->points[0].z;
-        setPlace((int *)&at);
+        camera.at.x = course->points[0].x;
+        camera.at.y = course->points[0].y;
+        camera.at.z = course->points[0].z;
+        setPlace((int *)&camera);
         worldToView(1, &zero);
         lines((int *)&line);
     }
 }
 
 /* The curve through the next points of an enemy's course. Nothing calls it */
-void drawCurve(COURSE *course, ENEMY *e)
+void drawCurve(COURSE *course, ENEMY *enemy)
 {
     float a, b, g, d, t, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0;
     VEC p0, p1, p2, p3, last, p, zero;
-    CAMERA at;
+    CAMERA camera;
     LINES line;
     COLOR command;
 
@@ -169,12 +169,12 @@ void drawCurve(COURSE *course, ENEMY *e)
     line.v[1] = 1;
     command.color = 1;
     color((int *)&command);
-    p = coursePointAhead(e, course, -1);
+    p = coursePointAhead(enemy, course, -1);
     last = p;
-    p0 = coursePointAhead(e, course, -1);
-    p1 = coursePointAhead(e, course, 0);
-    p2 = coursePointAhead(e, course, 1);
-    p3 = coursePointAhead(e, course, 2);
+    p0 = coursePointAhead(enemy, course, -1);
+    p1 = coursePointAhead(enemy, course, 0);
+    p2 = coursePointAhead(enemy, course, 1);
+    p3 = coursePointAhead(enemy, course, 2);
     t = 0;
     x3 = p3.x;
     x2 = p2.x;
@@ -196,15 +196,15 @@ void drawCurve(COURSE *course, ENEMY *e)
         p.y = (int)(d * y3 + g * y2 + b * y1 + a * y0) << 6 >> 6;
         p.z = (int)(d * z3 + g * z2 + b * z1 + a * z0) << 6 >> 6;
         zero.x = zero.y = zero.z = 0;
-        at.at.x = p.x;
-        at.at.y = p.y;
-        at.at.z = p.z;
-        setPlace((int *)&at);
+        camera.at.x = p.x;
+        camera.at.y = p.y;
+        camera.at.z = p.z;
+        setPlace((int *)&camera);
         worldToView(0, &zero);
-        at.at.x = last.x;
-        at.at.y = last.y;
-        at.at.z = last.z;
-        setPlace((int *)&at);
+        camera.at.x = last.x;
+        camera.at.y = last.y;
+        camera.at.z = last.z;
+        setPlace((int *)&camera);
         worldToView(1, &zero);
         lines((int *)&line);
         last = p;

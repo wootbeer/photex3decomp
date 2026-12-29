@@ -16,53 +16,53 @@ static int lastScanline, firstScanline, edgeCount;
 
 void addEdge(VERTEX *a, VERTEX *b)
 {
-    EDGE *e;
+    EDGE *edge;
     int top, bottom, f, i;
-    unsigned h, scale;
-    VERTEX *t;
+    unsigned height, scale;
+    VERTEX *swap;
 
     top = a->sy >> 16;
     bottom = b->sy >> 16;
     if (top != bottom) {
         if (a->sy > b->sy) {
-            t = a;
+            swap = a;
             a = b;
-            b = t;
+            b = swap;
             i = top;
             top = bottom;
             bottom = i;
         }
-        e = &edges[edgeCount];
-        e->top = top;
-        e->bottom = bottom;
+        edge = &edges[edgeCount];
+        edge->top = top;
+        edge->bottom = bottom;
         if (top < firstScanline)
             firstScanline = top;
         if (bottom > lastScanline)
             lastScanline = bottom;
-        e->x = a->sx;
-        e->u = a->texture[0];
-        e->v = a->texture[1];
-        e->light = a->texture[2];
-        e->fog = a->fog;
-        e->depth = a->z;
-        h = b->sy - a->sy;
-        if (h < 65536)
+        edge->x = a->sx;
+        edge->u = a->texture[0];
+        edge->v = a->texture[1];
+        edge->light = a->texture[2];
+        edge->fog = a->fog;
+        edge->depth = a->z;
+        height = b->sy - a->sy;
+        if (height < 65536)
             scale = 0;
         else
-            scale = 0xffffffff / h;
-        e->stepX = fixMul(b->sx - a->sx, scale);
-        e->stepU = fixMul(b->texture[0] - a->texture[0], scale);
-        e->stepV = fixMul(b->texture[1] - a->texture[1], scale);
-        e->stepLight = fixMul(b->texture[2] - a->texture[2], scale);
-        e->stepFog = fixMul(b->fog - a->fog, scale);
-        e->stepDepth = fixMul(b->z - a->z, scale);
+            scale = 0xffffffff / height;
+        edge->stepX = fixMul(b->sx - a->sx, scale);
+        edge->stepU = fixMul(b->texture[0] - a->texture[0], scale);
+        edge->stepV = fixMul(b->texture[1] - a->texture[1], scale);
+        edge->stepLight = fixMul(b->texture[2] - a->texture[2], scale);
+        edge->stepFog = fixMul(b->fog - a->fog, scale);
+        edge->stepDepth = fixMul(b->z - a->z, scale);
         f = (a->sy & 65535) ^ 65535;
-        e->x += fixMul(e->stepX, f);
-        e->u += fixMul(e->stepU, f);
-        e->v += fixMul(e->stepV, f);
-        e->light += fixMul(e->stepLight, f);
-        e->fog += fixMul(e->stepFog, f);
-        e->depth += fixMul(e->stepDepth, f);
+        edge->x += fixMul(edge->stepX, f);
+        edge->u += fixMul(edge->stepU, f);
+        edge->v += fixMul(edge->stepV, f);
+        edge->light += fixMul(edge->stepLight, f);
+        edge->fog += fixMul(edge->stepFog, f);
+        edge->depth += fixMul(edge->stepDepth, f);
         edgeCount++;
     }
 }
@@ -150,16 +150,16 @@ void invertLights(VERTEX *vertex, int count)
 /* Draws a polygon of "count" corners, line by line between its left and right edges */
 void fillPolygon(VERTEX *vertex, int count)
 {
-    VERTEX *p;
+    VERTEX *corner;
     EDGE *left, *right;
     int i, y, next;
 
     polygonCount++;
-    p = vertex;
-    for (i = 0; i < count; i++, p++)
-        if (p->sx & 0x80000000) {
-            p->sx = mulDiv(p->x, scaleX, p->z) + centerX;
-            p->sy = mulDiv(p->y, scaleY, p->z) + centerY;
+    corner = vertex;
+    for (i = 0; i < count; i++, corner++)
+        if (corner->sx & 0x80000000) {
+            corner->sx = mulDiv(corner->x, scaleX, corner->z) + centerX;
+            corner->sy = mulDiv(corner->y, scaleY, corner->z) + centerY;
         }
     if (direct3DActive) {
         drawPolygon3D(vertex, count, polygonKind3D);

@@ -183,15 +183,15 @@ float angleDifference(float a, float b)
 }
 
 /* An enemy that flies on its back is turned round instead */
-void uprightEnemy(ENEMY *e)
+void uprightEnemy(ENEMY *enemy)
 {
-    if (e->aim.x > 0x4000) {
-        e->aim.x = 0x8000 - e->aim.x;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x > 0x4000) {
+        enemy->aim.x = 0x8000 - enemy->aim.x;
+        enemy->aim.z += 0x8000;
     }
-    if (e->aim.x < -0x4000) {
-        e->aim.x += 0x8000;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x < -0x4000) {
+        enemy->aim.x += 0x8000;
+        enemy->aim.z += 0x8000;
     }
 }
 
@@ -205,35 +205,35 @@ float vectorBetween(VEC *from, VEC *to, FVEC *vector)
 }
 
 /* Aims an enemy at a place */
-void turnTowards(ENEMY *e, VEC *to, float *distance)
+void turnTowards(ENEMY *enemy, VEC *to, float *distance)
 {
     FVEC v;
 
-    v.x = DELTA(to->x, e->at.x);
-    v.z = DELTA(to->z, e->at.z);
+    v.x = DELTA(to->x, enemy->at.x);
+    v.z = DELTA(to->z, enemy->at.z);
     *distance = sqrt(v.x * v.x + v.z * v.z);
-    e->aim.z = atan2(v.x, v.z) * (65536 / TURN);
-    v.y = DELTA(to->y, e->at.y);
-    e->aim.x = atan2(v.y, *distance) * (-65536 / TURN);
-    if (e->aim.x > 0x4000) {
-        e->aim.x = 0x8000 - e->aim.x;
-        e->aim.z += 0x8000;
+    enemy->aim.z = atan2(v.x, v.z) * (65536 / TURN);
+    v.y = DELTA(to->y, enemy->at.y);
+    enemy->aim.x = atan2(v.y, *distance) * (-65536 / TURN);
+    if (enemy->aim.x > 0x4000) {
+        enemy->aim.x = 0x8000 - enemy->aim.x;
+        enemy->aim.z += 0x8000;
     }
-    if (e->aim.x < -0x4000) {
-        e->aim.x += 0x8000;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x < -0x4000) {
+        enemy->aim.x += 0x8000;
+        enemy->aim.z += 0x8000;
     }
 }
 
-void clearVelocity(ENEMY *e)
+void clearVelocity(ENEMY *enemy)
 {
-    e->velocity.x = 0;
-    e->velocity.y = 0;
-    e->velocity.z = 0;
+    enemy->velocity.x = 0;
+    enemy->velocity.y = 0;
+    enemy->velocity.z = 0;
 }
 
 /* Aims the gun at the place where the player will be when the shot gets there */
-void aimAhead(ENEMY *e, ENEMYTYPE *t)
+void aimAhead(ENEMY *enemy, ENEMYTYPE *type)
 {
     float y, x, z, vx, vy, vz, distance, next, closing, time, speed;
     float seconds;
@@ -241,18 +241,18 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
 
     seconds = frameTime / 65536.0;
     vx = velocity.x;
-    x = DELTA((int)(prey.at.x + vx * seconds), e->at.x);
+    x = DELTA((int)(prey.at.x + vx * seconds), enemy->at.x);
     vy = velocity.y;
-    y = DELTA((int)(prey.at.y + vy * seconds), e->at.y);
+    y = DELTA((int)(prey.at.y + vy * seconds), enemy->at.y);
     vz = velocity.z;
-    z = DELTA((int)(prey.at.z + vz * seconds), e->at.z);
+    z = DELTA((int)(prey.at.z + vz * seconds), enemy->at.z);
     next = sqrt(x * x + y * y + z * z);
-    x = DELTA(prey.at.x, e->at.x);
-    y = DELTA(prey.at.y, e->at.y);
-    z = DELTA(prey.at.z, e->at.z);
+    x = DELTA(prey.at.x, enemy->at.x);
+    y = DELTA(prey.at.y, enemy->at.y);
+    z = DELTA(prey.at.z, enemy->at.z);
     distance = sqrt(x * x + y * y + z * z);
     closing = (next - distance) / seconds;
-    speed = t->fireVelocity;
+    speed = type->fireVelocity;
     if (speed == 0)
         time = 0;
     else
@@ -270,8 +270,8 @@ void aimAhead(ENEMY *e, ENEMYTYPE *t)
         pitch += 0x8000;
         heading += 0x8000;
     }
-    e->gunTurn.z = heading & 0xffff;
-    e->gunTurn.x = pitch;
+    enemy->gunTurn.z = heading & 0xffff;
+    enemy->gunTurn.x = pitch;
 }
 
 /* Do the player and an enemy fly in the same direction? */
@@ -290,15 +290,15 @@ int fliesAsPlayer(BODY *body)
 }
 
 /* 1 if the player has the enemy in front of the guns, 2 if it is only before the player, -2 if it is behind */
-int playerSees(ENEMY *e)
+int playerSees(ENEMY *enemy)
 {
     FVEC between, v;
     float turn, pitch, distance;
     int sees;
 
-    between.x = DELTA(e->at.x, prey.at.x);
-    between.y = DELTA(e->at.y, prey.at.y);
-    between.z = DELTA(e->at.z, prey.at.z);
+    between.x = DELTA(enemy->at.x, prey.at.x);
+    between.y = DELTA(enemy->at.y, prey.at.y);
+    between.z = DELTA(enemy->at.z, prey.at.z);
     v = vectorToBody(&prey, &between);
     distance = sqrt(v.x * v.x + v.z * v.z);
     turn = angleOfVector(v.x, v.z);
@@ -313,16 +313,16 @@ int playerSees(ENEMY *e)
 }
 
 /* The same the other way round */
-int enemySees(ENEMY *e)
+int enemySees(ENEMY *enemy)
 {
     FVEC between, v;
     float turn, pitch, distance;
     int sees;
 
-    between.x = DELTA(prey.at.x, e->at.x);
-    between.y = DELTA(prey.at.y, e->at.y);
-    between.z = DELTA(prey.at.z, e->at.z);
-    v = vectorToEnemy(e, &between);
+    between.x = DELTA(prey.at.x, enemy->at.x);
+    between.y = DELTA(prey.at.y, enemy->at.y);
+    between.z = DELTA(prey.at.z, enemy->at.z);
+    v = vectorToEnemy(enemy, &between);
     distance = sqrt(v.x * v.x + v.z * v.z);
     turn = angleOfVector(v.x, v.z);
     pitch = -angleOfVector(v.y, distance);
@@ -332,7 +332,7 @@ int enemySees(ENEMY *e)
             sees = 1;
     } else
         sees = -2;
-    e->preySeen = sees;
+    enemy->preySeen = sees;
     return sees;
 }
 
@@ -450,20 +450,20 @@ void describeLogic(int logic, char *text)
 }
 
 /* Empty in the program, and nothing calls them; the names are ours */
-void emptyLogic1(ENEMY *e)
+void emptyLogic1(ENEMY *enemy)
 {
 }
 
-void emptyLogic2(ENEMY *e)
+void emptyLogic2(ENEMY *enemy)
 {
 }
 
-int noAnswer1(ENEMY *e, ENEMYTYPE *t)
+int noAnswer1(ENEMY *enemy, ENEMYTYPE *type)
 {
     return 0;
 }
 
-int noAnswer2(ENEMY *e, ENEMYTYPE *t)
+int noAnswer2(ENEMY *enemy, ENEMYTYPE *type)
 {
     return 0;
 }
@@ -473,13 +473,13 @@ void emptySteering(void)
 }
 
 /* How an enemy and the player are to each other: one of APART to PREY_AHEAD */
-int getDogfightPosition(ENEMY *e)
+int getDogfightPosition(ENEMY *enemy)
 {
     int same, seen, sees, how;
 
-    same = fliesAsPlayer(e);
-    seen = playerSees(e);
-    sees = enemySees(e);
+    same = fliesAsPlayer(enemy);
+    seen = playerSees(enemy);
+    sees = enemySees(enemy);
     if (seen == 1 && sees == 1)
         how = HEAD_ON;
     else if (same && sees == 1)
@@ -538,161 +538,161 @@ void keepEnemiesApart(ENEMY *e)
 }
 
 /* Turns to where it aims and goes on, without any weight */
-void flyInFormation(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
+void flyInFormation(ENEMY *enemy, ENEMYTYPE *type, int turn, int speed)
 {
     VEC last;
-    int d, dp, dh;
+    int d, pitchDelta, headingDelta;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadY, aheadZ;
     int y;
 
-    last.x = e->at.x;
-    last.y = e->at.y;
-    last.z = e->at.z;
-    e->last = turn;
-    d = (speed - e->speed) * 4.0f;
-    e->speed += fixMul(d, frameTime);
+    last.x = enemy->at.x;
+    last.y = enemy->at.y;
+    last.z = enemy->at.z;
+    enemy->last = turn;
+    d = (speed - enemy->speed) * 4.0f;
+    enemy->speed += fixMul(d, frameTime);
     if (d > 0) {
-        if (e->speed > speed)
-            e->speed = speed;
-    } else if (d < 0 && e->speed < speed)
-        e->speed = speed;
-    sinA = sine(e->pitch);
-    cosA = cosine(e->pitch);
-    sinB = sine(e->bank);
-    cosB = cosine(e->bank);
-    sinC = sine(e->heading);
-    cosC = cosine(e->heading);
+        if (enemy->speed > speed)
+            enemy->speed = speed;
+    } else if (d < 0 && enemy->speed < speed)
+        enemy->speed = speed;
+    sinA = sine(enemy->pitch);
+    cosA = cosine(enemy->pitch);
+    sinB = sine(enemy->bank);
+    cosB = cosine(enemy->bank);
+    sinC = sine(enemy->heading);
+    cosC = cosine(enemy->heading);
     aheadX = fixMul(sinC, cosA);
     aheadY = -sinA;
     aheadZ = fixMul(cosC, cosA);
-    dp = e->aim.x - e->pitch;
-    dh = (e->aim.z - e->heading) << 16 >> 16;
-    if (dh > 0x8000)
-        dh |= 0xffff0000;
-    else if (dh < -0x8000)
-        dh &= 0xffff;
-    if (e->state != 203)
-        e->pitch += fixMul(dp, e->last);
-    if (e->state != 202)
-        e->bank = -(fixMul(dh, e->last) / 2);
-    e->heading = e->heading + fixMul(dh, e->last) & 0xffff;
-    e->speed = fixMul(e->speed, frameTime);
-    e->at.x += fixMul(e->speed, aheadX);
-    e->at.y += fixMul(e->speed, aheadY);
-    e->at.z += fixMul(e->speed, aheadZ);
-    y = heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius;
-    if (e->at.y < y)
-        e->at.y = y;
-    y = DELTA(e->at.y, last.y);
-    d = distance(e->at.x, last.x, 0, 0, e->at.z, last.z);
-    e->spin.x = -(int)(atan2(y, d) * 32768.0 / PI);
+    pitchDelta = enemy->aim.x - enemy->pitch;
+    headingDelta = (enemy->aim.z - enemy->heading) << 16 >> 16;
+    if (headingDelta > 0x8000)
+        headingDelta |= 0xffff0000;
+    else if (headingDelta < -0x8000)
+        headingDelta &= 0xffff;
+    if (enemy->state != 203)
+        enemy->pitch += fixMul(pitchDelta, enemy->last);
+    if (enemy->state != 202)
+        enemy->bank = -(fixMul(headingDelta, enemy->last) / 2);
+    enemy->heading = enemy->heading + fixMul(headingDelta, enemy->last) & 0xffff;
+    enemy->speed = fixMul(enemy->speed, frameTime);
+    enemy->at.x += fixMul(enemy->speed, aheadX);
+    enemy->at.y += fixMul(enemy->speed, aheadY);
+    enemy->at.z += fixMul(enemy->speed, aheadZ);
+    y = heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->modelRadius;
+    if (enemy->at.y < y)
+        enemy->at.y = y;
+    y = DELTA(enemy->at.y, last.y);
+    d = distance(enemy->at.x, last.x, 0, 0, enemy->at.z, last.z);
+    enemy->spin.x = -(int)(atan2(y, d) * 32768.0 / PI);
 }
 
 /* Goes to a place that is fixed to the player's ship. Returns 1 when it is there */
-int keepFormation(ENEMY *e, ENEMYTYPE *t, FVEC *offset, float *range)
+int keepFormation(ENEMY *enemy, ENEMYTYPE *type, FVEC *offset, float *range)
 {
     FVEC v, way;
     VEC p;
     int turn, speed, there;
 
-    turn = t->rotationSpeed;
+    turn = type->rotationSpeed;
     v = vectorFromBody(&prey, offset);
     p = vectorToInt(&v);
     p.x += prey.at.x;
     p.y += prey.at.y;
     p.z += prey.at.z;
-    way.x = DELTA(p.x, e->at.x);
-    way.z = DELTA(p.z, e->at.z);
+    way.x = DELTA(p.x, enemy->at.x);
+    way.z = DELTA(p.z, enemy->at.z);
     *range = sqrt(way.x * way.x + way.z * way.z);
-    e->aim.z = atan2(way.x, way.z) * 32768.0 / PI;
-    e->aim.x = -atan2(DELTA(p.y, e->at.y), *range) * 32768.0 / PI;
-    if (e->aim.x > 0x4000) {
-        e->aim.x = 0x8000 - e->aim.x;
-        e->aim.z += 0x8000;
+    enemy->aim.z = atan2(way.x, way.z) * 32768.0 / PI;
+    enemy->aim.x = -atan2(DELTA(p.y, enemy->at.y), *range) * 32768.0 / PI;
+    if (enemy->aim.x > 0x4000) {
+        enemy->aim.x = 0x8000 - enemy->aim.x;
+        enemy->aim.z += 0x8000;
     }
-    if (e->aim.x < -0x4000) {
-        e->aim.x += 0x8000;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x < -0x4000) {
+        enemy->aim.x += 0x8000;
+        enemy->aim.z += 0x8000;
     }
     if ((int)*range < 0xcccc) {
         there = 1;
         turn = 0;
-        e->aim.x = prey.pitch;
-        e->aim.y = prey.bank;
+        enemy->aim.x = prey.pitch;
+        enemy->aim.y = prey.bank;
         speed = speedForward;
-        e->aim.z = prey.heading;
+        enemy->aim.z = prey.heading;
     } else {
         there = 0;
-        speed = t->thrustSpeed + e->extraSpeed;
+        speed = type->thrustSpeed + enemy->extraSpeed;
     }
-    flyInFormation(e, t, turn, speed);
+    flyInFormation(enemy, type, turn, speed);
     return there;
 }
 
 /* Flies before the player. Nothing calls it */
-void logicLead(ENEMY *e, ENEMYTYPE *t)
+void logicLead(ENEMY *enemy, ENEMYTYPE *type)
 {
     FVEC offset;
     float range;
 
-    if (e->state == 0) {
-        e->state = ATTACK;
-        e->preyDistance = FAR_AWAY;
+    if (enemy->state == 0) {
+        enemy->state = ATTACK;
+        enemy->preyDistance = FAR_AWAY;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
     offset.x = 0;
     offset.y = 0;
     offset.z = 32 * 65536;
-    keepFormation(e, t, &offset, &range);
-    if (e->state == ATTACK)
-        enemyShootsInTime(e, t, range);
-    if (t->secondWeapon && range / 65536 < t->secondWeaponDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    keepFormation(enemy, type, &offset, &range);
+    if (enemy->state == ATTACK)
+        enemyShootsInTime(enemy, type, range);
+    if (type->secondWeapon && range / 65536 < type->secondWeaponDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
 /* Flies behind the player. Nothing calls it */
-void logicTail(ENEMY *e, ENEMYTYPE *t)
+void logicTail(ENEMY *enemy, ENEMYTYPE *type)
 {
     FVEC offset;
     float range;
 
-    if (e->state == 0) {
-        e->state = ATTACK;
-        e->preyDistance = FAR_AWAY;
+    if (enemy->state == 0) {
+        enemy->state = ATTACK;
+        enemy->preyDistance = FAR_AWAY;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
     offset.x = 0;
     offset.y = 0;
     offset.z = -16 * 65536;
-    keepFormation(e, t, &offset, &range);
-    if (e->state == ATTACK)
-        enemyShootsInTime(e, t, range);
-    if (t->secondWeapon && range / 65536 < t->secondWeaponDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    keepFormation(enemy, type, &offset, &range);
+    if (enemy->state == ATTACK)
+        enemyShootsInTime(enemy, type, range);
+    if (type->secondWeapon && range / 65536 < type->secondWeaponDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
-void clearPush(ENEMY *e)
+void clearPush(ENEMY *enemy)
 {
-    e->push.x = 0;
-    e->push.y = 0;
-    e->push.z = 0;
-    e->twist.x = 0;
-    e->twist.y = 0;
-    e->twist.z = 0;
+    enemy->push.x = 0;
+    enemy->push.y = 0;
+    enemy->push.z = 0;
+    enemy->twist.x = 0;
+    enemy->twist.y = 0;
+    enemy->twist.z = 0;
 }
 
 /* Something hits an enemy at arm from its middle: it is pushed and turns */
-void pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power)
+void pushEnemy(ENEMY *enemy, ENEMYTYPE *type, VEC *arm, VEC *way, int power)
 {
     FVEC f, v, lever, most, twist;
     float size;
@@ -705,14 +705,14 @@ void pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, int power)
     f = scaleVector(&f, size);
     v = scaleVector(&f, PI / 65536);
     twist = crossVectors(&v, &lever);
-    e->push = vectorToInt(&f);
+    enemy->push = vectorToInt(&f);
     twist = scaleVector(&twist, 32768.0 / PI);
     most = directionOf(&twist);
     most = scaleVector(&most, 65536);
     twist.x = limitTo(twist.x, most.x);
     twist.y = limitTo(twist.y, most.y);
     twist.z = limitTo(twist.z, most.z);
-    e->twist = vectorToInt(&twist);
+    enemy->twist = vectorToInt(&twist);
 }
 
 /* Not more than this, in either direction */
@@ -726,7 +726,7 @@ static float clamp(float value, float most)
 }
 
 /* The same with a force that says itself how strong it is */
-void pushEnemyWithForce(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
+void pushEnemyWithForce(ENEMY *enemy, ENEMYTYPE *type, VEC *arm, VEC *way)
 {
     float size, power;
     FVEC lever, f, v, twist, most;
@@ -740,22 +740,22 @@ void pushEnemyWithForce(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
     f = scaleVector(&f, power);
     v = scaleVector(&f, PI / 65536 / 32);
     twist = crossVectors(&v, &lever);
-    e->push = vectorToInt(&f);
+    enemy->push = vectorToInt(&f);
     twist = scaleVector(&twist, 32768.0 / PI);
     most = directionOf(&twist);
     most = scaleVector(&most, 65536);
     twist.x = limitTo(twist.x, most.x);
     twist.y = limitTo(twist.y, most.y);
     twist.z = limitTo(twist.z, most.z);
-    e->twist = vectorToInt(&twist);
+    enemy->twist = vectorToInt(&twist);
 }
 
 /* How low an enemy may fly at a place */
-int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
+int lowestHeight(VEC *at, ENEMYTYPE *type, int y)
 {
     int low, least;
 
-    switch (t->logic) {
+    switch (type->logic) {
     case 7:
     case 38:
     case 39:
@@ -766,8 +766,8 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
     case 57:
     case 58:
     case 64:
-        low = heightBelow(at->z, at->x, y) + t->modelRadius;
-        least = t->modelRadius;
+        low = heightBelow(at->z, at->x, y) + type->modelRadius;
+        least = type->modelRadius;
         if (low < least)
             low = least;
         return low;
@@ -777,7 +777,7 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
     case 59:
     case 60:
     case 61:
-        low = heightBelow(at->z, at->x, y) + t->modelRadius;
+        low = heightBelow(at->z, at->x, y) + type->modelRadius;
         return low;
     }
     return at->y;
@@ -787,7 +787,7 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 
 
 /* Turns and pushes an enemy to a place, as something that has weight. world is used before it has a value */
-void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
+void steerEnemy(ENEMY *enemy, ENEMYTYPE *type, float speed, float turn, float strength, VEC *to, int mode)
 {
     VEC ahead;
     FVEC acceleration, at, going, angle, rate, push, twist, way, v, world, thrust, wrong, next, spin;
@@ -796,59 +796,59 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
 
     step = fixToFloat(frameTime);
     power = 524288;
-    keepEnemiesApart(e);
-    at.x = e->at.x;
-    at.y = e->at.y;
-    at.z = e->at.z;
-    going.x = e->velocity.x;
-    going.y = e->velocity.y;
-    going.z = e->velocity.z;
-    angle.z = e->bank * RADIANS;
-    angle.x = e->pitch * RADIANS;
-    angle.y = e->heading * RADIANS;
-    rate.z = e->spinRate.x * RADIANS;
-    rate.x = e->spinRate.y * RADIANS;
-    rate.y = e->spinRate.z * RADIANS;
-    push = vectorToFloats(&e->push);
-    twist = vectorToFloats(&e->twist);
+    keepEnemiesApart(enemy);
+    at.x = enemy->at.x;
+    at.y = enemy->at.y;
+    at.z = enemy->at.z;
+    going.x = enemy->velocity.x;
+    going.y = enemy->velocity.y;
+    going.z = enemy->velocity.z;
+    angle.z = enemy->bank * RADIANS;
+    angle.x = enemy->pitch * RADIANS;
+    angle.y = enemy->heading * RADIANS;
+    rate.z = enemy->spinRate.x * RADIANS;
+    rate.x = enemy->spinRate.y * RADIANS;
+    rate.y = enemy->spinRate.z * RADIANS;
+    push = vectorToFloats(&enemy->push);
+    twist = vectorToFloats(&enemy->twist);
     twist = scaleVector(&twist, PI / 32768 * 10);
     most = turn * RADIANS;
     most = 0.5236f + (most - 0.5236f) * 1.0f;
-    way.x = DELTA(to->x, e->at.x);
-    way.y = DELTA(to->y, e->at.y);
-    way.z = DELTA(to->z, e->at.z);
+    way.x = DELTA(to->x, enemy->at.x);
+    way.y = DELTA(to->y, enemy->at.y);
+    way.z = DELTA(to->z, enemy->at.z);
     range = vectorLength(&way);
-    if (t->logic == 60 || t->logic == 43 || t->logic == 44 || t->logic == 61 || t->logic == 59 || t->logic == 50)
+    if (type->logic == 60 || type->logic == 43 || type->logic == 44 || type->logic == 61 || type->logic == 59 || type->logic == 50)
         how = 0;
     else
         how = 1;
     if (how) {
-        ahead.x = e->at.x + step * world.x;
-        ahead.y = e->at.y + step * world.y;
-        ahead.z = e->at.z + step * world.z;
-        height = heightBelow(ahead.z, ahead.x, ahead.y) + t->modelRadius;
+        ahead.x = enemy->at.x + step * world.x;
+        ahead.y = enemy->at.y + step * world.y;
+        ahead.z = enemy->at.z + step * world.z;
+        height = heightBelow(ahead.z, ahead.x, ahead.y) + type->modelRadius;
         if (to->y < height) {
             VEC from;
             HIT hit;
-            from.x = e->at.x;
-            from.y = e->at.y;
-            from.z = e->at.z;
+            from.x = enemy->at.x;
+            from.y = enemy->at.y;
+            from.z = enemy->at.z;
             to->y = height;
-            way.y = DELTA(height, e->at.y);
+            way.y = DELTA(height, enemy->at.y);
             clearHit(&hit);
             traceLine(&from, &ahead, 0xfb, &hit);
             if (hit.hit) {
                 to->x = hit.at.x;
                 to->z = hit.at.z;
-                way.x = DELTA(to->x, e->at.x);
-                way.z = DELTA(to->z, e->at.z);
+                way.x = DELTA(to->x, enemy->at.x);
+                way.z = DELTA(to->z, enemy->at.z);
             }
         }
     }
     if (mode == AWAY)
         way = scaleVector(&way, -1);
     flat = sqrt(way.x * way.x + way.z * way.z);
-    v = vectorToEnemy(e, &way);
+    v = vectorToEnemy(enemy, &way);
     r = sqrt(v.x * v.x + v.y * v.y);
     if (r == 0.0) {
         c = 1;
@@ -857,7 +857,7 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
         c = v.y / r;
         s = v.x / r;
     }
-    if (r < 65536 || going.z < 65536 || e->state == AVOID && range < 524288)
+    if (r < 65536 || going.z < 65536 || enemy->state == AVOID && range < 524288)
         closeBy = 1;
     else
         closeBy = 0;
@@ -867,9 +867,9 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
         wishHeading = angleOfVector(way.x, way.z);
         wishPitch = -angleOfVector(way.y, flat);
         if (mode == ON_SPOT || mode == AIM_BACKWARDS) {
-            aimAhead(e, t);
-            wishHeading = e->gunTurn.z * RADIANS;
-            wishPitch = e->gunTurn.x * RADIANS;
+            aimAhead(enemy, type);
+            wishHeading = enemy->gunTurn.z * RADIANS;
+            wishPitch = enemy->gunTurn.x * RADIANS;
         }
         wishPitchMost = most;
         wishHeadingMost = most;
@@ -879,9 +879,9 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
         wishHeading = angleOfVector(way.x, way.z);
         wishPitch = -angleOfVector(way.y, flat);
         if (mode == ON_SPOT || mode == AIM_BACKWARDS) {
-            aimAhead(e, t);
-            wishHeading = e->gunTurn.z * RADIANS;
-            wishPitch = e->gunTurn.x * RADIANS;
+            aimAhead(enemy, type);
+            wishHeading = enemy->gunTurn.z * RADIANS;
+            wishPitch = enemy->gunTurn.x * RADIANS;
         }
         wishPitchMost = -(most * c);
         wishHeadingMost = s * most;
@@ -929,92 +929,92 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     thrust = addVectors(&push, &thrust);
     acceleration = copyVector(&thrust);
     going = moveVectorBy(&going, &acceleration, step);
-    world = vectorFromEnemy(e, &going);
+    world = vectorFromEnemy(enemy, &going);
     next = moveVectorBy(&at, &world, step);
-    e->at.x = next.x;
-    e->at.y = next.y;
-    e->at.z = next.z;
-    e->velocity.x = going.x;
-    e->velocity.y = going.y;
-    e->velocity.z = going.z;
-    e->bank = angle.z * 32768.0 / PI;
-    e->pitch = angle.x * 32768.0 / PI;
-    e->heading = angle.y * 32768.0 / PI;
-    e->spinRate.x = spin.z * 32768.0 / PI;
-    e->spinRate.y = spin.x * 32768.0 / PI;
-    e->spinRate.z = spin.y * 32768.0 / PI;
-    if (e->aim.x > 0x4000) {
-        e->aim.x = 0x8000 - e->aim.x;
-        e->aim.z += 0x8000;
+    enemy->at.x = next.x;
+    enemy->at.y = next.y;
+    enemy->at.z = next.z;
+    enemy->velocity.x = going.x;
+    enemy->velocity.y = going.y;
+    enemy->velocity.z = going.z;
+    enemy->bank = angle.z * 32768.0 / PI;
+    enemy->pitch = angle.x * 32768.0 / PI;
+    enemy->heading = angle.y * 32768.0 / PI;
+    enemy->spinRate.x = spin.z * 32768.0 / PI;
+    enemy->spinRate.y = spin.x * 32768.0 / PI;
+    enemy->spinRate.z = spin.y * 32768.0 / PI;
+    if (enemy->aim.x > 0x4000) {
+        enemy->aim.x = 0x8000 - enemy->aim.x;
+        enemy->aim.z += 0x8000;
     }
-    if (e->aim.x < -0x4000) {
-        e->aim.x += 0x8000;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x < -0x4000) {
+        enemy->aim.x += 0x8000;
+        enemy->aim.z += 0x8000;
     }
-    e->preyDistance = range;
-    low = lowestHeight(&e->at, t, e->at.y);
-    high = ceilingHeight(e->at.z, e->at.x, e->at.y) - t->modelRadius;
+    enemy->preyDistance = range;
+    low = lowestHeight(&enemy->at, type, enemy->at.y);
+    high = ceilingHeight(enemy->at.z, enemy->at.x, enemy->at.y) - type->modelRadius;
     if (high < low)
-        low = lowestHeight(&e->at, t, high - 1);
-    y = e->at.y;
+        low = lowestHeight(&enemy->at, type, high - 1);
+    y = enemy->at.y;
     if (y < low && y > high)
-        e->at.y = (low + high) * 0.5f;
+        enemy->at.y = (low + high) * 0.5f;
     else if (y < low) {
         if (low < high)
-            e->at.y = low;
+            enemy->at.y = low;
         else
-            e->at.y = (low + high) * 0.5f;
+            enemy->at.y = (low + high) * 0.5f;
     } else if (y > high) {
         if (high > low)
-            e->at.y = high;
+            enemy->at.y = high;
         else
-            e->at.y = (low + high) * 0.5f;
+            enemy->at.y = (low + high) * 0.5f;
     }
-    clearPush(e);
+    clearPush(enemy);
 }
 
 /* How far away something must be if an enemy that turns so fast is not to touch it */
-int turnDistance(ENEMY *e, ENEMYTYPE *t, int turn)
+int turnDistance(ENEMY *enemy, ENEMYTYPE *type, int turn)
 {
     float r, away;
 
-    r = fabs(e->velocity.z / (turn * RADIANS));
-    away = r + t->hitRadius + 131072.0f;
+    r = fabs(enemy->velocity.z / (turn * RADIANS));
+    away = r + type->hitRadius + 131072.0f;
     return sqrt(away * away - r * r);
 }
 
-int isTooClose(ENEMY *e, ENEMYTYPE *t, int turn)
+int isTooClose(ENEMY *enemy, ENEMYTYPE *type, int turn)
 {
     int close = 0;
 
-    if (turnDistance(e, t, turn) >= e->preyDistance)
+    if (turnDistance(enemy, type, turn) >= enemy->preyDistance)
         close = 1;
     return close;
 }
 
 /* Flies to the player and keeps a distance. Only the test below calls it */
-void logicPursue(ENEMY *e, ENEMYTYPE *t)
+void logicPursue(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     FVEC offset;
     int turn, speed, mode, ways;
     float strength = 1;
 
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = ATTACK;
-        e->preyDistance = FAR_AWAY;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = ATTACK;
+        enemy->preyDistance = FAR_AWAY;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    if (t->fireStrength <= 16) {
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    if (type->fireStrength <= 16) {
         offset.x = 0;
         offset.y = 0;
-        offset.z = (t->fireStrength - 1) << 19;
+        offset.z = (type->fireStrength - 1) << 19;
         offset = vectorFromBody(&prey, &offset);
         to = vectorToInt(&offset);
         to.x += prey.at.x;
@@ -1025,42 +1025,42 @@ void logicPursue(ENEMY *e, ENEMYTYPE *t)
         to.y = prey.at.y;
         to.z = prey.at.z;
     }
-    ways = getDogfightPosition(e);
-    switch (e->state) {
+    ways = getDogfightPosition(enemy);
+    switch (enemy->state) {
     case ATTACK:
         mode = TO;
-        if (t->retreatDistance << 16 > e->preyDistance)
-            e->state = PURSUE;
+        if (type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = PURSUE;
         break;
     case RETREAT:
         mode = AWAY;
         strength = 0.25f;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     case AVOID:
-        e->state = PURSUE;
+        enemy->state = PURSUE;
         break;
     case PURSUE:
-        if (t->retreatDistance << 16 > e->preyDistance)
+        if (type->retreatDistance << 16 > enemy->preyDistance)
             mode = BACKWARDS;
         else {
             mode = TO;
-            if (e->preyDistance < 0x80000)
+            if (enemy->preyDistance < 0x80000)
                 speed = speedForward;
         }
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
 }
 
-void tryPursue(ENEMY *e, ENEMYTYPE *t)
+void tryPursue(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x100000;
-    t->attackDistance = 48;
-    t->retreatDistance = 8;
-    logicPursue(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x100000;
+    type->attackDistance = 48;
+    type->retreatDistance = 8;
+    logicPursue(enemy, type);
 }
 
 void moveEnemyMines(void)
@@ -1090,12 +1090,12 @@ void moveEnemyMines(void)
                 newExplosion(&shape.at, 100000, 1, 1);
             mine->time += frameTime;
             if (mine->time > mine->lifeTime) {
-                BODY at;
+                BODY body;
 
-                at.at.x = mine->at.x;
-                at.at.y = mine->at.y;
-                at.at.z = mine->at.z;
-                newExplosion(&at.at, 100000, 1, 1);
+                body.at.x = mine->at.x;
+                body.at.y = mine->at.y;
+                body.at.z = mine->at.z;
+                newExplosion(&body.at, 100000, 1, 1);
                 mine->used = 0;
                 mine->lifeTime = 0;
             }
@@ -1156,30 +1156,30 @@ MINE *dropEnemyMine(VEC *at, int range, int power, int lifeTime)
 }
 
 /* "Miner": flies past the player and leaves a mine */
-void logicMiner(ENEMY *e, ENEMYTYPE *t)
+void logicMiner(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int turn, speed, power, range, mode, ways;
     float strength = 1;
 
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = ATTACK;
-        e->preyDistance = FAR_AWAY;
-        e->last = FAR_AWAY;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = ATTACK;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->last = FAR_AWAY;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    power = t->fireStrength;
-    range = t->retreatDistance << 16;
-    if (e->state != AVOID && isTooClose(e, t, turn))
-        e->state = AVOID;
-    ways = getDogfightPosition(e);
-    switch (e->state) {
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    power = type->fireStrength;
+    range = type->retreatDistance << 16;
+    if (enemy->state != AVOID && isTooClose(enemy, type, turn))
+        enemy->state = AVOID;
+    ways = getDogfightPosition(enemy);
+    switch (enemy->state) {
     case ATTACK:
         to.x = prey.at.x;
         to.y = prey.at.y;
@@ -1187,7 +1187,7 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         mode = TO;
         if (ways == PREY_AHEAD)
-            e->state = PURSUE;
+            enemy->state = PURSUE;
         break;
     case RETREAT:
         to.x = prey.at.x;
@@ -1197,8 +1197,8 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         mode = AWAY;
         turn /= 2;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     case AVOID:
         to.x = prey.at.x;
@@ -1208,8 +1208,8 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         mode = AWAY;
         turn /= 2;
-        if (e->preyDistance > 0x80000)
-            e->state = PURSUE;
+        if (enemy->preyDistance > 0x80000)
+            enemy->state = PURSUE;
         break;
     case PURSUE:
         to.x = prey.at.x + fixMul(prey.m[2], 0x180000);
@@ -1217,112 +1217,112 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
         to.z = prey.at.z + fixMul(prey.m[8], 0x180000);
         mode = TO;
         strength = 1;
-        if (e->last < e->preyDistance) {
-            e->state = RETREAT;
+        if (enemy->last < enemy->preyDistance) {
+            enemy->state = RETREAT;
             if (shield > 0) {
                 float x, z;
                 int away;
 
-                x = DELTA(prey.at.x, e->at.x);
-                z = DELTA(prey.at.z, e->at.z);
+                x = DELTA(prey.at.x, enemy->at.x);
+                z = DELTA(prey.at.z, enemy->at.z);
                 away = sqrt(x * x + z * z);
                 if (away > 0x80000)
-                    dropEnemyMine(&e->at, range, power, 0x80000);
+                    dropEnemyMine(&enemy->at, range, power, 0x80000);
             }
-            e->last = FAR_AWAY;
+            enemy->last = FAR_AWAY;
         } else
-            e->last = e->preyDistance;
+            enemy->last = enemy->preyDistance;
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (e->state == ATTACK && t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (enemy->state == ATTACK && type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
-void tryMiner(ENEMY *e, ENEMYTYPE *t)
+void tryMiner(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x100000;
-    t->retreatDistance = 16;
-    t->attackDistance = 32;
-    logicMiner(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x100000;
+    type->retreatDistance = 16;
+    type->attackDistance = 32;
+    logicMiner(enemy, type);
 }
 
 /* "T&B", what most enemies do: comes near, turns away, gets out of the player's sights in different ways */
-void attackRetreat(ENEMY *e, ENEMYTYPE *t)
+void attackRetreat(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int turn, speed, mode = TO, ways;
     float strength = 1;
     int x, y, z;
 
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = ATTACK;
-        e->preyDistance = FAR_AWAY;
-        e->speed = t->fireVelocity;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = ATTACK;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->speed = type->fireVelocity;
         return;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    if (e->state == ATTACK && isTooClose(e, t, turn))
-        e->state = AVOID;
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    if (enemy->state == ATTACK && isTooClose(enemy, type, turn))
+        enemy->state = AVOID;
     x = prey.at.x;
     y = prey.at.y;
     z = prey.at.z;
     to.x = x;
     to.y = y;
     to.z = z;
-    ways = getDogfightPosition(e);
+    ways = getDogfightPosition(enemy);
     switch (ways) {
     case HEAD_ON:
-        if (e->preyDistance < 0x200000)
-            e->state = RETREAT;
+        if (enemy->preyDistance < 0x200000)
+            enemy->state = RETREAT;
         break;
     case PREY_BEHIND:
-        if (e->state != FLY_TO) {
+        if (enemy->state != FLY_TO) {
             double bank;
 
             if (speedForward * 2 > speed) {
                 strength = 2;
                 speed = speedForward * 2;
             }
-            bank = e->bank;
+            bank = enemy->bank;
             if (bank < 30 * (32768 / 180.0) && bank > -30 * (32768 / 180.0))
-                e->state = LOOP;
-            else if (e->bank > 0)
-                e->state = LEFT;
+                enemy->state = LOOP;
+            else if (enemy->bank > 0)
+                enemy->state = LEFT;
             else
-                e->state = RIGHT;
+                enemy->state = RIGHT;
         }
         break;
     case PREY_AHEAD:
-        if (t->attackDistance << 16 > e->preyDistance)
+        if (type->attackDistance << 16 > enemy->preyDistance)
             speed = speedForward;
         break;
     }
-    switch (e->state) {
+    switch (enemy->state) {
     case ATTACK:
         if (ways == PREY_AHEAD)
             mode = ON_SPOT;
         else
             mode = TO;
-        if (t->retreatDistance << 16 > e->preyDistance)
-            e->state = RETREAT;
+        if (type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = RETREAT;
         break;
     case RETREAT:
         if (speedForward * 2 > speed)
             speed = speedForward * 2;
         turn /= 8;
         mode = AWAY;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     case STOP:
         speed = 0;
@@ -1332,93 +1332,93 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
         if (speedForward * 2 > speed)
             speed = speedForward * 2;
         mode = AWAY;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     case LEFT:
-        e->flyTo.x = prey.at.x - fixMul(0x100000, cosine(prey.heading));
-        e->flyTo.y = prey.at.y;
-        e->flyTo.z = prey.at.z + fixMul(0x100000, sine(prey.heading));
+        enemy->flyTo.x = prey.at.x - fixMul(0x100000, cosine(prey.heading));
+        enemy->flyTo.y = prey.at.y;
+        enemy->flyTo.z = prey.at.z + fixMul(0x100000, sine(prey.heading));
         mode = TO;
-        e->state = FLY_TO;
-        e->last = FAR_AWAY;
+        enemy->state = FLY_TO;
+        enemy->last = FAR_AWAY;
         break;
     case RIGHT:
-        e->flyTo.x = prey.at.x + fixMul(0x100000, cosine(prey.heading));
-        e->flyTo.y = prey.at.y;
-        e->flyTo.z = prey.at.z - fixMul(0x100000, sine(prey.heading));
+        enemy->flyTo.x = prey.at.x + fixMul(0x100000, cosine(prey.heading));
+        enemy->flyTo.y = prey.at.y;
+        enemy->flyTo.z = prey.at.z - fixMul(0x100000, sine(prey.heading));
         mode = TO;
-        e->state = FLY_TO;
-        e->last = FAR_AWAY;
+        enemy->state = FLY_TO;
+        enemy->last = FAR_AWAY;
         break;
     case LOOP:
-        e->flyTo.x = prey.at.x;
-        e->flyTo.y = prey.at.y + 0x100000;
-        e->flyTo.z = prey.at.z;
+        enemy->flyTo.x = prey.at.x;
+        enemy->flyTo.y = prey.at.y + 0x100000;
+        enemy->flyTo.z = prey.at.z;
         mode = TO;
-        e->state = FLY_TO;
-        e->last = FAR_AWAY;
+        enemy->state = FLY_TO;
+        enemy->last = FAR_AWAY;
         break;
     case FLY_TO:
         mode = TO;
-        to.x = e->flyTo.x;
-        to.y = e->flyTo.y;
-        to.z = e->flyTo.z;
-        if (e->last > e->preyDistance)
-            e->last = e->preyDistance;
+        to.x = enemy->flyTo.x;
+        to.y = enemy->flyTo.y;
+        to.z = enemy->flyTo.z;
+        if (enemy->last > enemy->preyDistance)
+            enemy->last = enemy->preyDistance;
         else
-            e->state = RETREAT;
+            enemy->state = RETREAT;
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (t->attackDistance << 16 > e->preyDistance && e->preySeen == 1) {
-        t->fireVelocity = speed * 2;
-        enemyShootsInTime(e, t, 0);
-        t->fireVelocity = e->speed;
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (type->attackDistance << 16 > enemy->preyDistance && enemy->preySeen == 1) {
+        type->fireVelocity = speed * 2;
+        enemyShootsInTime(enemy, type, 0);
+        type->fireVelocity = enemy->speed;
     }
-    if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
 /* attackRetreat with short distances. Nothing calls it */
-void attackRetreatClose(ENEMY *e, ENEMYTYPE *t)
+void attackRetreatClose(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x100000;
-    t->retreatDistance = 8;
-    t->attackDistance = 48;
-    attackRetreat(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x100000;
+    type->retreatDistance = 8;
+    type->attackDistance = 48;
+    attackRetreat(enemy, type);
 }
 
 /* "B&Z": dives at the player and climbs to the sky again */
-void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
+void logicBoomAndZoom(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int ways, turn, speed, mode;
     float strength = 1;
 
-    if (e->state == 0) {
-        clearPush(e);
-        e->flyTo.x = e->at.x;
-        e->state = ATTACK;
-        e->flyTo.y = e->at.y;
-        e->preyDistance = FAR_AWAY;
-        e->flyTo.z = e->at.z;
-        e->speed = t->fireVelocity;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->flyTo.x = enemy->at.x;
+        enemy->state = ATTACK;
+        enemy->flyTo.y = enemy->at.y;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->flyTo.z = enemy->at.z;
+        enemy->speed = type->fireVelocity;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    e->preySeen = 0;
-    if (e->state == ATTACK && isTooClose(e, t, turn))
-        e->state = AVOID;
-    ways = getDogfightPosition(e);
-    switch (e->state) {
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    enemy->preySeen = 0;
+    if (enemy->state == ATTACK && isTooClose(enemy, type, turn))
+        enemy->state = AVOID;
+    ways = getDogfightPosition(enemy);
+    switch (enemy->state) {
     case ATTACK:
         to.x = prey.at.x;
         to.y = prey.at.y;
@@ -1427,10 +1427,10 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
             speed = speedForward * 2;
         strength = 1;
         mode = TO;
-        if (ways == PREY_AHEAD && e->preyDistance < 0x200000)
-            e->state = PURSUE;
-        else if (ways == PREY_IS_BEHIND || t->retreatDistance << 16 > e->preyDistance)
-            e->state = RETREAT;
+        if (ways == PREY_AHEAD && enemy->preyDistance < 0x200000)
+            enemy->state = PURSUE;
+        else if (ways == PREY_IS_BEHIND || type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = RETREAT;
         break;
     case RETREAT:
         to.x = prey.at.x;
@@ -1440,13 +1440,13 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
             speed = speedForward * 2;
         mode = TO;
         strength = 1;
-        if (e->at.y > skyHeight || e->preyDistance > 0x300000)
-            e->state = ATTACK;
+        if (enemy->at.y > skyHeight || enemy->preyDistance > 0x300000)
+            enemy->state = ATTACK;
         break;
     case AVOID:
         mode = AWAY;
-        if (e->preyDistance > 0x80000)
-            e->state = RETREAT;
+        if (enemy->preyDistance > 0x80000)
+            enemy->state = RETREAT;
         break;
     case PURSUE:
         to.x = prey.at.x;
@@ -1457,33 +1457,33 @@ void logicBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
         mode = ON_SPOT;
         turn = 0x8000;
         strength = 1;
-        if (ways == PREY_IS_BEHIND || t->retreatDistance << 16 > e->preyDistance)
-            e->state = RETREAT;
+        if (ways == PREY_IS_BEHIND || type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = RETREAT;
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (e->preySeen == 1) {
-        t->fireVelocity = speed * 2;
-        enemyShootsInTime(e, t, 0);
-        t->fireVelocity = e->speed;
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (enemy->preySeen == 1) {
+        type->fireVelocity = speed * 2;
+        enemyShootsInTime(enemy, type, 0);
+        type->fireVelocity = enemy->speed;
     }
-    if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
-void tryBoomAndZoom(ENEMY *e, ENEMYTYPE *t)
+void tryBoomAndZoom(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x4000;
-    t->thrustSpeed = 0x100000;
-    t->retreatDistance = 16;
-    t->attackDistance = 48;
-    logicBoomAndZoom(e, t);
+    type->rotationSpeed = 0x4000;
+    type->thrustSpeed = 0x100000;
+    type->retreatDistance = 16;
+    type->attackDistance = 48;
+    logicBoomAndZoom(enemy, type);
 }
 
 /* "SG": stays near the place where it began */
-void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
+void logicSurfaceGuard(ENEMY *enemy, ENEMYTYPE *type)
 {
     int speed, turn, mode, homeX, homeZ, changed, range, meets;
     double fromHome;
@@ -1494,36 +1494,36 @@ void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
 
     changed = 0;
 
-    if (FALL == e->state) {
-        fallEnemy(e, t);
+    if (FALL == enemy->state) {
+        fallEnemy(enemy, type);
         return;
     }
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = GUARD;
-        e->preyDistance = FAR_AWAY;
-        e->last = GUARD;
-        e->flyTo.x = e->at.x;
-        e->flyTo.y = e->at.y;
-        e->flyTo.z = e->at.z;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = GUARD;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->last = GUARD;
+        enemy->flyTo.x = enemy->at.x;
+        enemy->flyTo.y = enemy->at.y;
+        enemy->flyTo.z = enemy->at.z;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    range = t->attackDistance << 16;
-    homeX = e->flyTo.x;
-    x = DELTA(homeX, e->at.x);
-    homeZ = e->flyTo.z;
-    z = DELTA(homeZ, e->at.z);
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    range = type->attackDistance << 16;
+    homeX = enemy->flyTo.x;
+    x = DELTA(homeX, enemy->at.x);
+    homeZ = enemy->flyTo.z;
+    z = DELTA(homeZ, enemy->at.z);
     fromHome = sqrt(x * x + z * z);
     if (range < fromHome)
         speed = 0;
-    if (e->state == ATTACK && speed && isTooClose(e, t, turn))
-        e->state = AVOID;
-    if (e->last != e->state) {
+    if (enemy->state == ATTACK && speed && isTooClose(enemy, type, turn))
+        enemy->state = AVOID;
+    if (enemy->last != enemy->state) {
         changed = 1;
-        e->last = e->state;
+        enemy->last = enemy->state;
     }
-    switch (e->state) {
+    switch (enemy->state) {
     case ATTACK:
         to.x = prey.at.x;
         to.y = prey.at.y;
@@ -1531,25 +1531,25 @@ void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         mode = TO;
         if (!speed) {
-            if (playerSees(e) < 0)
-                e->state = RETREAT;
-        } else if (!changed && t->retreatDistance << 16 > e->preyDistance)
-            e->state = PURSUE;
+            if (playerSees(enemy) < 0)
+                enemy->state = RETREAT;
+        } else if (!changed && type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = PURSUE;
         break;
     case RETREAT:
         to.x = homeX;
-        to.y = e->flyTo.y;
+        to.y = enemy->flyTo.y;
         to.z = homeZ;
         strength = 1;
         mode = TO;
         speed = fromHome;
         if (fromHome < 524288)
-            e->state = GUARD;
+            enemy->state = GUARD;
         break;
     case AVOID:
         mode = AWAY;
-        if (!changed && e->preyDistance > 0x80000)
-            e->state = RETREAT;
+        if (!changed && enemy->preyDistance > 0x80000)
+            enemy->state = RETREAT;
         break;
     case PURSUE:
         to.x = prey.at.x;
@@ -1558,9 +1558,9 @@ void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         if (!speed) {
             mode = TO;
-            if (playerSees(e) < 0)
-                e->state = RETREAT;
-        } else if (!changed && t->retreatDistance << 16 > e->preyDistance) {
+            if (playerSees(enemy) < 0)
+                enemy->state = RETREAT;
+        } else if (!changed && type->retreatDistance << 16 > enemy->preyDistance) {
             mode = BACKWARDS;
             if (speedForward > speed)
                 speed = speedForward;
@@ -1572,87 +1572,87 @@ void logicSurfaceGuard(ENEMY *e, ENEMYTYPE *t)
         to.z = prey.at.z;
         speed = 0;
         mode = ON_SPOT;
-        if (!changed && e->preyDistance < range)
-            e->state = ATTACK;
+        if (!changed && enemy->preyDistance < range)
+            enemy->state = ATTACK;
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (enemySees(e) == 1)
-        enemyShootsInTime(e, t, 0);
-    if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (enemySees(enemy) == 1)
+        enemyShootsInTime(enemy, type, 0);
+    if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
-    meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
-    meets *= e->preyDistance < 0x40000;
+    meets = enemy->state == PURSUE || enemy->state == ATTACK || enemy->state == GUARD;
+    meets *= enemy->preyDistance < 0x40000;
     meets *= !changed;
     if (meets) {
-        damageEnemy(e, t, 0x10000, 1000, to);
+        damageEnemy(enemy, type, 0x10000, 1000, to);
         hitPreyNear(&to, 0x80000, 0x8000);
     }
 }
 
-void trySurfaceGuard(ENEMY *e, ENEMYTYPE *t)
+void trySurfaceGuard(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x80000;
-    t->retreatDistance = 8;
-    t->attackDistance = 32;
-    logicSurfaceGuard(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x80000;
+    type->retreatDistance = 8;
+    type->attackDistance = 32;
+    logicSurfaceGuard(enemy, type);
 }
 
 int facesPlace(ENEMY *e, VEC *to);
 
 /* "CG" and "CG2": the same in the caverns, half way between floor and ceiling */
-void logicChamberGuard2(ENEMY *e, ENEMYTYPE *t)
+void logicChamberGuard2(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int homeX, homeZ, range, speed, turn, mode, changed = 0, meets;
     float strength = 1, x, z;
     double fromHome;
 
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = GUARD;
-        e->preyDistance = FAR_AWAY;
-        e->last = GUARD;
-        e->flyTo.x = e->at.x;
-        e->at.y = (ceilingHeight(e->at.z, e->at.x, e->at.y) + heightBelow(e->at.z, e->at.x, e->at.y)) / 2;
-        e->flyTo.y = e->at.y;
-        switch (e->hash) {
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = GUARD;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->last = GUARD;
+        enemy->flyTo.x = enemy->at.x;
+        enemy->at.y = (ceilingHeight(enemy->at.z, enemy->at.x, enemy->at.y) + heightBelow(enemy->at.z, enemy->at.x, enemy->at.y)) / 2;
+        enemy->flyTo.y = enemy->at.y;
+        switch (enemy->hash) {
         case 1:
-            e->flyTo.y = t->hitRadius / 2 + e->at.y;
+            enemy->flyTo.y = type->hitRadius / 2 + enemy->at.y;
             break;
         case 2:
-            e->flyTo.y = t->hitRadius + e->at.y;
+            enemy->flyTo.y = type->hitRadius + enemy->at.y;
             break;
         case 3:
-            e->flyTo.y = e->at.y - t->hitRadius / 2;
+            enemy->flyTo.y = enemy->at.y - type->hitRadius / 2;
             break;
         }
-        e->flyTo.z = e->at.z;
+        enemy->flyTo.z = enemy->at.z;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    range = t->attackDistance << 16;
-    homeX = e->flyTo.x;
-    x = DELTA(homeX, e->at.x);
-    homeZ = e->flyTo.z;
-    z = DELTA(homeZ, e->at.z);
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    range = type->attackDistance << 16;
+    homeX = enemy->flyTo.x;
+    x = DELTA(homeX, enemy->at.x);
+    homeZ = enemy->flyTo.z;
+    z = DELTA(homeZ, enemy->at.z);
     fromHome = sqrt(x * x + z * z);
     if (range < fromHome)
         speed = 0;
-    if (e->state == ATTACK && speed && isTooClose(e, t, turn))
-        e->state = AVOID;
-    if (e->last != e->state) {
+    if (enemy->state == ATTACK && speed && isTooClose(enemy, type, turn))
+        enemy->state = AVOID;
+    if (enemy->last != enemy->state) {
         changed = 1;
-        e->last = e->state;
+        enemy->last = enemy->state;
     }
-    switch (e->state) {
+    switch (enemy->state) {
     case ATTACK:
         to.x = prey.at.x;
         to.y = prey.at.y;
@@ -1660,26 +1660,26 @@ void logicChamberGuard2(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         mode = TO;
         if (!speed) {
-            if (playerSees(e) < 0)
-                e->state = RETREAT;
-        } else if (!changed && t->retreatDistance << 16 > e->preyDistance)
-            e->state = PURSUE;
+            if (playerSees(enemy) < 0)
+                enemy->state = RETREAT;
+        } else if (!changed && type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = PURSUE;
         break;
     case RETREAT:
         to.x = homeX;
-        to.y = e->flyTo.y;
+        to.y = enemy->flyTo.y;
         to.z = homeZ;
         strength = 1;
         mode = TO;
         speed = fromHome;
         if (fromHome < 524288)
-            e->state = GUARD;
+            enemy->state = GUARD;
         break;
     case AVOID:
-        e->state = GUARD;
-        e->velocity.x = 0;
-        e->velocity.y = 0;
-        e->velocity.z = 0;
+        enemy->state = GUARD;
+        enemy->velocity.x = 0;
+        enemy->velocity.y = 0;
+        enemy->velocity.z = 0;
         break;
     case PURSUE:
         to.x = prey.at.x;
@@ -1688,9 +1688,9 @@ void logicChamberGuard2(ENEMY *e, ENEMYTYPE *t)
         strength = 1;
         if (!speed) {
             mode = TO;
-            if (playerSees(e) < 0)
-                e->state = RETREAT;
-        } else if (!changed && t->retreatDistance << 16 > e->preyDistance) {
+            if (playerSees(enemy) < 0)
+                enemy->state = RETREAT;
+        } else if (!changed && type->retreatDistance << 16 > enemy->preyDistance) {
             mode = ON_SPOT;
             speed = 0;
         }
@@ -1701,73 +1701,73 @@ void logicChamberGuard2(ENEMY *e, ENEMYTYPE *t)
         to.z = prey.at.z;
         speed = 0;
         mode = ON_SPOT;
-        if (!changed && e->preyDistance < range)
-            e->state = ATTACK;
+        if (!changed && enemy->preyDistance < range)
+            enemy->state = ATTACK;
         break;
     }
-    if (!facesPlace(e, &to)) {
+    if (!facesPlace(enemy, &to)) {
         speed = 0;
-        e->velocity.x = 0;
-        e->velocity.y = 0;
-        e->velocity.z = 0;
+        enemy->velocity.x = 0;
+        enemy->velocity.y = 0;
+        enemy->velocity.z = 0;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (enemySees(e) == 1)
-        enemyShootsInTime(e, t, 0);
-    if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (enemySees(enemy) == 1)
+        enemyShootsInTime(enemy, type, 0);
+    if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
-    meets = e->state == PURSUE || e->state == ATTACK || e->state == GUARD;
-    meets *= e->preyDistance < 0x40000;
+    meets = enemy->state == PURSUE || enemy->state == ATTACK || enemy->state == GUARD;
+    meets *= enemy->preyDistance < 0x40000;
     meets *= !changed;
     if (meets) {
-        damageEnemy(e, t, 0x10000, 1000, to);
+        damageEnemy(enemy, type, 0x10000, 1000, to);
         hitPreyNear(&to, 0x80000, 0x8000);
     }
 }
 
-void tryChamberGuard2(ENEMY *e, ENEMYTYPE *t)
+void tryChamberGuard2(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x80000;
-    t->retreatDistance = 8;
-    t->attackDistance = 32;
-    logicChamberGuard2(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x80000;
+    type->retreatDistance = 8;
+    type->attackDistance = 32;
+    logicChamberGuard2(enemy, type);
 }
 
 /* "B&R": flies backwards into a slow player; when it is hit there, it explodes */
-void logicBackAndRam(ENEMY *e, ENEMYTYPE *t)
+void logicBackAndRam(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int turn, speed, mode, ram = 0;
     float strength = 1;
 
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = ATTACK;
-        e->preyDistance = FAR_AWAY;
-        e->last = e->health;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = ATTACK;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->last = enemy->health;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
-    if (e->state != AVOID && isTooClose(e, t, turn))
-        e->state = AVOID;
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
+    if (enemy->state != AVOID && isTooClose(enemy, type, turn))
+        enemy->state = AVOID;
     to.x = prey.at.x;
     to.y = prey.at.y;
     to.z = prey.at.z;
-    if (e->state != AVOID)
-        switch (getDogfightPosition(e)) {
+    if (enemy->state != AVOID)
+        switch (getDogfightPosition(enemy)) {
         case HEAD_ON:
-            if (t->attackDistance << 16 > e->preyDistance)
-                e->state = RETREAT;
+            if (type->attackDistance << 16 > enemy->preyDistance)
+                enemy->state = RETREAT;
             break;
         case BEHIND_PREY:
-            if (e->preyDistance < 0x180000 && speedForward > speed)
+            if (enemy->preyDistance < 0x180000 && speedForward > speed)
                 speed = speedForward;
             break;
         case PREY_BEHIND:
@@ -1775,149 +1775,149 @@ void logicBackAndRam(ENEMY *e, ENEMYTYPE *t)
                 speed = speedForward * 2;
             break;
         }
-    switch (e->state) {
+    switch (enemy->state) {
     case ATTACK:
         mode = TO;
-        if (t->retreatDistance << 16 > e->preyDistance)
-            e->state = RETREAT;
+        if (type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = RETREAT;
         else {
-            int least = heightBelow(e->at.z, e->at.x, e->at.y) + t->modelRadius + 16;
+            int least = heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->modelRadius + 16;
 
-            if (e->at.y < least)
-                e->state = RETREAT;
+            if (enemy->at.y < least)
+                enemy->state = RETREAT;
         }
         break;
     case RETREAT:
         mode = AWAY;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     case AVOID:
         strength = 1;
-        if (speedForward < 0x20000 && e->preyDistance < 0x200000) {
+        if (speedForward < 0x20000 && enemy->preyDistance < 0x200000) {
             mode = BACKWARDS;
-            if (e->velocity.z > 0)
-                e->velocity.z = 0;
+            if (enemy->velocity.z > 0)
+                enemy->velocity.z = 0;
             ram = 1;
         } else
             mode = AWAY;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     case PURSUE:
         speed = speedForward;
         mode = ON_SPOT;
-        if (t->attackDistance << 16 < e->preyDistance)
-            e->state = ATTACK;
+        if (type->attackDistance << 16 < enemy->preyDistance)
+            enemy->state = ATTACK;
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (e->preyDistance < 0x400000 && e->preySeen == 1)
-        enemyShootsInTime(e, t, 0);
-    if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (enemy->preyDistance < 0x400000 && enemy->preySeen == 1)
+        enemyShootsInTime(enemy, type, 0);
+    if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
-    if (ram && e->last != e->health) {
+    if (ram && enemy->last != enemy->health) {
         VEC at;
 
-        at.x = e->at.x;
-        at.y = e->at.y;
-        at.z = e->at.z;
-        damageEnemy(e, t, 0x10000, 1000, at);
+        at.x = enemy->at.x;
+        at.y = enemy->at.y;
+        at.z = enemy->at.z;
+        damageEnemy(enemy, type, 0x10000, 1000, at);
         hitPreyNear(&at, 0x200000, 0x4000);
     }
-    e->last = e->health;
+    enemy->last = enemy->health;
 }
 
-void tryBackAndRam(ENEMY *e, ENEMYTYPE *t)
+void tryBackAndRam(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x80000;
-    t->retreatDistance = 2;
-    t->attackDistance = 48;
-    logicBackAndRam(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x80000;
+    type->retreatDistance = 2;
+    type->attackDistance = 48;
+    logicBackAndRam(enemy, type);
 }
 
 /* "Bonzi": a kamikaze. The first hit does not kill it, it only makes it come */
-void logicKamikaze(ENEMY *e, ENEMYTYPE *t)
+void logicKamikaze(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int turn, mode, speed;
     float strength = 1;
 
-    if (e->state == 0) {
-        clearPush(e);
-        e->state = ATTACK;
-        e->speed = t->fireVelocity;
-        e->preyDistance = FAR_AWAY;
-        e->health = 0x10000;
-        e->last = 0x10000;
+    if (enemy->state == 0) {
+        clearPush(enemy);
+        enemy->state = ATTACK;
+        enemy->speed = type->fireVelocity;
+        enemy->preyDistance = FAR_AWAY;
+        enemy->health = 0x10000;
+        enemy->last = 0x10000;
     }
-    if (e->state == FALL) {
-        fallEnemy(e, t);
+    if (enemy->state == FALL) {
+        fallEnemy(enemy, type);
         return;
     }
-    turn = t->rotationSpeed;
-    speed = t->thrustSpeed;
+    turn = type->rotationSpeed;
+    speed = type->thrustSpeed;
     to.x = prey.at.x;
     to.y = prey.at.y;
     to.z = prey.at.z;
-    if (e->preyDistance < 0x40000 && e->preyDistance % 5 == 0)
-        e->state = KAMIKAZE;
-    switch (e->state) {
+    if (enemy->preyDistance < 0x40000 && enemy->preyDistance % 5 == 0)
+        enemy->state = KAMIKAZE;
+    switch (enemy->state) {
     case ATTACK:
         strength = 1;
         to.y = 0x100000 + to.y;
         mode = TO;
-        if (t->retreatDistance << 16 > e->preyDistance)
-            e->state = PURSUE;
+        if (type->retreatDistance << 16 > enemy->preyDistance)
+            enemy->state = PURSUE;
         break;
     case PURSUE:
         strength = 1;
         speed = speedForward;
         mode = ON_SPOT;
-        if (t->retreatDistance << 16 > e->preyDistance) {
+        if (type->retreatDistance << 16 > enemy->preyDistance) {
             mode = AIM_BACKWARDS;
             speed = 0x80000;
         }
-        if (e->last != e->health) {
-            e->state = KAMIKAZE;
-            e->health = 0x10000;
+        if (enemy->last != enemy->health) {
+            enemy->state = KAMIKAZE;
+            enemy->health = 0x10000;
         }
         break;
     case KAMIKAZE:
         speed = 0x200000;
-        if (e->preyDistance <= speed)
-            speed = e->preyDistance * 4;
+        if (enemy->preyDistance <= speed)
+            speed = enemy->preyDistance * 4;
         mode = ON_SPOT;
-        e->health = 0x10000;
-        if (e->preyDistance < 0x40000) {
-            damageEnemy(e, t, 0x10000, 1000, to);
+        enemy->health = 0x10000;
+        if (enemy->preyDistance < 0x40000) {
+            damageEnemy(enemy, type, 0x10000, 1000, to);
             hitPreyNear(&to, 0x80000, 0x4000);
         }
         break;
     }
-    steerEnemy(e, t, speed, turn, strength, &to, mode);
-    if (t->retreatDistance << 16 > e->preyDistance && enemySees(e) == 1) {
-        if (t->fireVelocity < speed * 2)
-            t->fireVelocity = speed * 2;
-        enemyShootsInTime(e, t, 0);
-        t->fireVelocity = e->speed;
+    steerEnemy(enemy, type, speed, turn, strength, &to, mode);
+    if (type->retreatDistance << 16 > enemy->preyDistance && enemySees(enemy) == 1) {
+        if (type->fireVelocity < speed * 2)
+            type->fireVelocity = speed * 2;
+        enemyShootsInTime(enemy, type, 0);
+        type->fireVelocity = enemy->speed;
     }
-    if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
-void tryKamikaze(ENEMY *e, ENEMYTYPE *t)
+void tryKamikaze(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x80000;
-    t->retreatDistance = 32;
-    t->attackDistance = 48;
-    logicKamikaze(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x80000;
+    type->retreatDistance = 32;
+    type->attackDistance = 48;
+    logicKamikaze(enemy, type);
 }
 
 /* Is there room beside the box in a square of the caverns? 1 above it, -1 below it or there is no box, 0 nowhere */
@@ -2133,32 +2133,32 @@ int findCavernWay(int x, int z, int order, int least)
     return i == 256 ? 0 : way;
 }
 
-void fireAtPrey(ENEMY *e, ENEMYTYPE *t)
+void fireAtPrey(ENEMY *enemy, ENEMYTYPE *type)
 {
-    if (t->logic != 61) {
-        if (enemySees(e) == 1)
-            enemyShootsInTime(e, t, 0);
-        if (t->secondWeaponDistance << 16 > e->preyDistance) {
-            aimAhead(e, t);
-            fireSecondaryWeapon(e, t);
+    if (type->logic != 61) {
+        if (enemySees(enemy) == 1)
+            enemyShootsInTime(enemy, type, 0);
+        if (type->secondWeaponDistance << 16 > enemy->preyDistance) {
+            aimAhead(enemy, type);
+            fireSecondaryWeapon(enemy, type);
         }
     }
 }
 
 /* Does an enemy look at a place, up to 5 degrees? */
-int facesPlace(ENEMY *e, VEC *to)
+int facesPlace(ENEMY *enemy, VEC *to)
 {
     FVEC way;
     float heading, pitch, range, dp;
 
-    way.x = DELTA(to->x, e->at.x);
-    way.y = DELTA(to->y, e->at.y);
-    way.z = DELTA(to->z, e->at.z);
+    way.x = DELTA(to->x, enemy->at.x);
+    way.y = DELTA(to->y, enemy->at.y);
+    way.z = DELTA(to->z, enemy->at.z);
     range = sqrt(way.x * way.x + way.z * way.z);
     heading = angleOfVector(way.x, way.z);
     pitch = -angleOfVector(way.y, range);
-    heading = angleDifference(heading, e->heading * RADIANS);
-    dp = pitch - e->pitch * RADIANS;
+    heading = angleDifference(heading, enemy->heading * RADIANS);
+    dp = pitch - enemy->pitch * RADIANS;
     if (fabs(heading) < PI / 36 && fabs(dp) < PI / 36)
         return 1;
     return 0;
@@ -2214,12 +2214,12 @@ int lineIsOpen(int z1, int x1, int z2, int x2)
 }
 
 /* Is the way through the caverns straight to the player? Nothing calls it */
-int seesThroughCavern(ENEMY *e)
+int seesThroughCavern(ENEMY *enemy)
 {
     int dx, dz, x, z, x2, z2;
 
-    x = computeGridX(e->at.x);
-    z = computeGridZ(e->at.z);
+    x = computeGridX(enemy->at.x);
+    z = computeGridZ(enemy->at.z);
     x2 = computeGridX(prey.at.x);
     z2 = computeGridZ(prey.at.z);
     dx = x2 - x;
@@ -2241,42 +2241,42 @@ int seesThroughCavern(ENEMY *e)
 
 /* "S&D": finds its way through the caverns to the player and explodes there. It stays away as far as *closest, which gets
    less while it does not hurt the player */
-void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
+void logicSeekAndDestroy(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC to;
     int away, x, z, way, floor, ceiling, speed = 0, turn = 32768;
-    int *closest = &e->last, *wait = &e->speed, *lastShield = &e->pathStep;
+    int *closest = &enemy->last, *wait = &enemy->speed, *lastShield = &enemy->pathStep;
 
     to.x = prey.at.x;
     to.y = prey.at.y;
     to.z = prey.at.z;
-    if (e->state == 0) {
-        clearPush(e);
+    if (enemy->state == 0) {
+        clearPush(enemy);
         *closest = 0x400000;
         *wait = 0x20000;
         *lastShield = shield;
     }
     if (seekTry >= 3) {
-        e->velocity.x = 0;
-        e->velocity.y = 0;
-        e->velocity.z = 0;
-        e->state = FULL;
-        steerEnemy(e, t, 0, turn, 1, &to, TO);
+        enemy->velocity.x = 0;
+        enemy->velocity.y = 0;
+        enemy->velocity.z = 0;
+        enemy->state = FULL;
+        steerEnemy(enemy, type, 0, turn, 1, &to, TO);
     } else {
-        away = distance(e->at.x, e->at.y, e->at.z, prey.at.x + (seekOffsetX[seekTry] << 19), prey.at.y, prey.at.z + (seekOffsetZ[seekTry] << 19));
+        away = distance(enemy->at.x, enemy->at.y, enemy->at.z, prey.at.x + (seekOffsetX[seekTry] << 19), prey.at.y, prey.at.z + (seekOffsetZ[seekTry] << 19));
         if (away < 0x40000) {
-            to.x = e->at.x;
-            to.y = e->at.y;
-            to.z = e->at.z;
-            damageEnemy(e, t, 0x10000, 1000, to);
+            to.x = enemy->at.x;
+            to.y = enemy->at.y;
+            to.z = enemy->at.z;
+            damageEnemy(enemy, type, 0x10000, 1000, to);
             hitPreyNear(&to, 0x80000, 0x8000);
         }
         if (*closest > away) {
-            e->state = LINE_OF_SIGHT;
-            e->velocity.x = 0;
-            e->velocity.y = 0;
-            e->velocity.z = 0;
-            steerEnemy(e, t, 0, turn, 1, &to, TO);
+            enemy->state = LINE_OF_SIGHT;
+            enemy->velocity.x = 0;
+            enemy->velocity.y = 0;
+            enemy->velocity.z = 0;
+            steerEnemy(enemy, type, 0, turn, 1, &to, TO);
             seekTry++;
             *wait -= frameTime;
             if (*wait < 0) {
@@ -2289,84 +2289,84 @@ void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
                     *lastShield = shield;
             }
         } else {
-            x = computeGridX(e->at.x);
-            z = computeGridZ(e->at.z);
-            if (t->logic != 61)
-                way = findCavernWay(x, z, e->hash, 3);
+            x = computeGridX(enemy->at.x);
+            z = computeGridZ(enemy->at.z);
+            if (type->logic != 61)
+                way = findCavernWay(x, z, enemy->hash, 3);
             else
-                way = findCavernWay(x, z, e->hash, 4);
+                way = findCavernWay(x, z, enemy->hash, 4);
             if (!way) {
-                e->velocity.x = 0;
-                e->velocity.y = 0;
-                e->velocity.z = 0;
-                e->state = GUARD;
-                steerEnemy(e, t, 0, turn, 1, &to, TO);
+                enemy->velocity.x = 0;
+                enemy->velocity.y = 0;
+                enemy->velocity.z = 0;
+                enemy->state = GUARD;
+                steerEnemy(enemy, type, 0, turn, 1, &to, TO);
             } else {
-                e->state = SEEK;
+                enemy->state = SEEK;
                 to.x = ((seekStepX[way] + x & 127) << 19) + 0x40000;
                 to.z = ((seekStepZ[way] + z & 127) << 19) + 0x40000;
-                floor = heightBelow(to.z, to.x, e->at.y);
-                ceiling = ceilingHeight(to.z, to.x, e->at.y);
+                floor = heightBelow(to.z, to.x, enemy->at.y);
+                ceiling = ceilingHeight(to.z, to.x, enemy->at.y);
                 if (floor > 0)
-                    to.y = e->at.y;
+                    to.y = enemy->at.y;
                 else if (ceiling > 0)
-                    to.y = e->at.y;
+                    to.y = enemy->at.y;
                 else
                     to.y = (ceiling + floor) / 2;
-                if (facesPlace(e, &to))
-                    speed = t->thrustSpeed;
+                if (facesPlace(enemy, &to))
+                    speed = type->thrustSpeed;
                 else {
-                    e->velocity.x = 0;
-                    e->velocity.y = 0;
-                    e->velocity.z = 0;
+                    enemy->velocity.x = 0;
+                    enemy->velocity.y = 0;
+                    enemy->velocity.z = 0;
                 }
-                steerEnemy(e, t, speed, turn, 1, &to, TO);
+                steerEnemy(enemy, type, speed, turn, 1, &to, TO);
             }
             seekTry++;
         }
     }
-    fireAtPrey(e, t);
+    fireAtPrey(enemy, type);
 }
 
-void trySeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
+void trySeekAndDestroy(ENEMY *enemy, ENEMYTYPE *type)
 {
-    t->rotationSpeed = 0x8000;
-    t->thrustSpeed = 0x80000;
-    t->retreatDistance = 32;
-    t->attackDistance = 48;
-    logicSeekAndDestroy(e, t);
+    type->rotationSpeed = 0x8000;
+    type->thrustSpeed = 0x80000;
+    type->retreatDistance = 32;
+    type->attackDistance = 48;
+    logicSeekAndDestroy(enemy, type);
 }
 
 /* "SSD": the same on the floor */
-void logicSurfaceSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
+void logicSurfaceSeekAndDestroy(ENEMY *enemy, ENEMYTYPE *type)
 {
-    seekAndDestroy(e, t);
-    e->pitch = 0;
-    e->spinRate.y = 0;
-    e->bank = 0;
-    e->spinRate.x = 0;
-    e->at.y = heightBelow(e->at.z, e->at.x, e->at.y);
-    if (enemySees(e) == 1)
-        enemyShootsInTime(e, t, 0);
-    if (t->secondWeaponDistance << 16 > e->preyDistance) {
-        aimAhead(e, t);
-        fireSecondaryWeapon(e, t);
+    seekAndDestroy(enemy, type);
+    enemy->pitch = 0;
+    enemy->spinRate.y = 0;
+    enemy->bank = 0;
+    enemy->spinRate.x = 0;
+    enemy->at.y = heightBelow(enemy->at.z, enemy->at.x, enemy->at.y);
+    if (enemySees(enemy) == 1)
+        enemyShootsInTime(enemy, type, 0);
+    if (type->secondWeaponDistance << 16 > enemy->preyDistance) {
+        aimAhead(enemy, type);
+        fireSecondaryWeapon(enemy, type);
     }
 }
 
-void endOfSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
+void endOfSeekAndDestroy(ENEMY *enemy, ENEMYTYPE *type)
 {
 }
 
 /* Turns as the gun and shoots. Nothing calls it */
-void turnAndShoot(ENEMY *e, ENEMYTYPE *t)
+void turnAndShoot(ENEMY *enemy, ENEMYTYPE *type)
 {
-    aimAhead(e, t);
-    e->heading = e->gunTurn.z;
-    e->pitch = e->gunTurn.x;
-    enemyShootsInTime(e, t, 0);
+    aimAhead(enemy, type);
+    enemy->heading = enemy->gunTurn.z;
+    enemy->pitch = enemy->gunTurn.x;
+    enemyShootsInTime(enemy, type, 0);
 }
 
-void logicPathFollow(ENEMY *e, ENEMYTYPE *t)
+void logicPathFollow(ENEMY *enemy, ENEMYTYPE *type)
 {
 }

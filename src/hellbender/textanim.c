@@ -10,13 +10,13 @@ int textureAnimCount;
 void findAnimatedTextures(void)
 {
     int i;
-    GROUNDTEXTURE *p = groundTextures;
+    GROUNDTEXTURE *texture = groundTextures;
     int j, found, *count = &groundTextureCount;
 
     for (i = 0; i < textureAnimCount; i++) {
         found = -1;
         for (j = 0; j < *count; j++)
-            if (strcmp(p[j].name, textureAnims[i].name) == 0) {
+            if (strcmp(texture[j].name, textureAnims[i].name) == 0) {
                 found = j;
                 break;
             }
@@ -70,32 +70,32 @@ void writeTextureAnim(char *name)
 void restoreTextures(void)
 {
     int i, n;
-    GROUNDTEXTURE *p = groundTextures;
+    GROUNDTEXTURE *texture = groundTextures;
 
     for (i = 0; i < textureAnimCount; i++) {
         n = textureAnims[i].texture;
         if (n != -1)
-            strcpy(p[n].name, textureAnims[i].name);
+            strcpy(texture[n].name, textureAnims[i].name);
     }
 }
 
 void animateTextures(void)
 {
-    int i, n, all;
+    int i, n, cycle;
     TEXTUREANIM *anim;
 
     for (i = 0; i < textureAnimCount; i++) {
         anim = &textureAnims[i];
         n = anim->texture;
         if (n != -1) {
-            all = anim->count * anim->time;
+            cycle = anim->count * anim->time;
             anim->clock += frameTime;
-            if (all <= anim->clock)
-                anim->clock -= all;
-            all = anim->clock / anim->time;
+            if (cycle <= anim->clock)
+                anim->clock -= cycle;
+            cycle = anim->clock / anim->time;
             if (anim->count)
-                all %= anim->count;
-            strcpy(groundTextures[n].name, anim->frames[all]);
+                cycle %= anim->count;
+            strcpy(groundTextures[n].name, anim->frames[cycle]);
             groundTextures[n].changed = 0;
         }
     }

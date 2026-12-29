@@ -87,7 +87,7 @@ void bufferKey(int key)
     }
 }
 
-void bufferScan(int code)
+void bufferScan(int scan)
 {
-    scanCode = code;
+    scanCode = scan;
 }

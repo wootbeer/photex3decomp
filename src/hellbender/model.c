@@ -15,11 +15,11 @@ int *loadModel(char *name)
     int got;
     char s[80];
     int size;
-    char *p;
+    char *model;
     FILE *f;
 
-    p = strchr(name, '.');
-    if (p && toupper(p[1]) == 'T')
+    model = strchr(name, '.');
+    if (model && toupper(model[1]) == 'T')
         return loadTextModel(name);
     size = fileSize("models", name);
     if (!size) {
@@ -31,22 +31,22 @@ int *loadModel(char *name)
         sprintf(s, "Unable to open model: %s", name);
         error(s);
     }
-    p = malloc(size);
-    if (!p) {
+    model = malloc(size);
+    if (!model) {
         lowMemoryNoMusic();
-        p = malloc(size);
-        if (!p) {
+        model = malloc(size);
+        if (!model) {
             sprintf(s, "Out of model mem : %s", name);
             error(s);
         }
     }
-    got = fread(p, 1, size, f);
+    got = fread(model, 1, size, f);
     if (size != got)
         error("Model read hose");
     fclose(f);
-    if (*p != 20 && *p != 32)
+    if (*model != 20 && *model != 32)
         error("Bad model!");
-    return (int *)p;
+    return (int *)model;
 }
 
 void freeModel(int *model)
@@ -78,9 +78,9 @@ BOX computeModelSize(int *model)
     float halfY;
     int *other;
     float y;
-    VEC *v;
+    VEC *corner;
     float halfX;
-    int *p, maxZ;
+    int *command, maxZ;
     float z;
     int minX, minY;
 
@@ -92,12 +92,12 @@ BOX computeModelSize(int *model)
     }
     if (model[0] == 38)
         return measureTextModel(model);
-    p = model + 2;
-    v = (VEC *)(model + 5);
+    command = model + 2;
+    corner = (VEC *)(model + 5);
     if (model[0] != 20)
         error("Unable to read magnify!");
     scale = 0x7fffffff / model[1] * 2;
-    if (p[0] != 2) {
+    if (command[0] != 2) {
         char s[80];
 
         sprintf(s, "Unable to read verticies in model!");
@@ -112,22 +112,22 @@ BOX computeModelSize(int *model)
     z = 0;
     y = 0;
     x = 0;
-    for (i = 0; i < p[2]; i++) {
-        if (v[i].x > maxX)
-            maxX = v[i].x;
-        if (v[i].y > maxY)
-            maxY = v[i].y;
-        if (v[i].z > maxZ)
-            maxZ = v[i].z;
-        if (v[i].x < minX)
-            minX = v[i].x;
-        if (v[i].y < minY)
-            minY = v[i].y;
-        if (v[i].z < minZ)
-            minZ = v[i].z;
-        x += v[i].x;
-        y += v[i].y;
-        z += v[i].z;
+    for (i = 0; i < command[2]; i++) {
+        if (corner[i].x > maxX)
+            maxX = corner[i].x;
+        if (corner[i].y > maxY)
+            maxY = corner[i].y;
+        if (corner[i].z > maxZ)
+            maxZ = corner[i].z;
+        if (corner[i].x < minX)
+            minX = corner[i].x;
+        if (corner[i].y < minY)
+            minY = corner[i].y;
+        if (corner[i].z < minZ)
+            minZ = corner[i].z;
+        x += corner[i].x;
+        y += corner[i].y;
+        z += corner[i].z;
     }
     box.high.x = fixMul(maxX, scale);
     box.high.y = fixMul(maxY, scale);
@@ -135,9 +135,9 @@ BOX computeModelSize(int *model)
     box.low.x = fixMul(minX, scale);
     box.low.y = fixMul(minY, scale);
     box.low.z = fixMul(minZ, scale);
-    x /= p[2];
-    y /= p[2];
-    z /= p[2];
+    x /= command[2];
+    y /= command[2];
+    z /= command[2];
     box.middle.x = fixMul(x, scale);
     box.middle.y = fixMul(y, scale);
     box.middle.z = fixMul(z, scale);
@@ -262,7 +262,7 @@ void loadModelTextures(int *model)
 /* The first bytes of a model: enough to show it */
 int *loadPartialModel(char *name, int size)
 {
-    char *p;
+    char *model;
     char s[80];
     FILE *f = openFile("models", name, "rb");
 
@@ -270,20 +270,20 @@ int *loadPartialModel(char *name, int size)
         sprintf(s, "Unable to open model: %s", name);
         error(s);
     }
-    p = malloc(size + 4);
-    if (!p) {
+    model = malloc(size + 4);
+    if (!model) {
         lowMemoryNoMusic();
-        p = malloc(size + 4);
-        if (!p) {
+        model = malloc(size + 4);
+        if (!model) {
             sprintf(s, "Out of partial model mem : %s", name);
             error(s);
         }
     }
-    if (size != fread(p, 1, size, f))
+    if (size != fread(model, 1, size, f))
         error("Model read hose");
     fclose(f);
-    if (*p != 20 && *p != 32)
+    if (*model != 20 && *model != 32)
         error("Bad model!");
-    *(int *)(p + size) = 0;
-    return (int *)p;
+    *(int *)(model + size) = 0;
+    return (int *)model;
 }

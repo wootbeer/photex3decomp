@@ -175,7 +175,7 @@ void drawSkyTexture(void)
     int u;
     FACE face;
     CAMERA camera;
-    VEC p;
+    VEC corner;
 
     u = skyU + fixMul(currentLevel.cloudSpeedX, frameTime) & 0xffffff;
     skyU = u;
@@ -190,22 +190,22 @@ void drawSkyTexture(void)
         viewX >>= 8;
         viewY >>= 8;
         viewZ >>= 8;
-        p.x = 0x1fffff;
-        p.y = 0;
-        p.z = 0x1fffff;
-        worldToView(0, &p);
-        p.x = -0x1fffff;
-        p.y = 0;
-        p.z = 0x1fffff;
-        worldToView(1, &p);
-        p.x = -0x1fffff;
-        p.y = 0;
-        p.z = -0x1fffff;
-        worldToView(2, &p);
-        p.x = 0x1fffff;
-        p.y = 0;
-        p.z = -0x1fffff;
-        worldToView(3, &p);
+        corner.x = 0x1fffff;
+        corner.y = 0;
+        corner.z = 0x1fffff;
+        worldToView(0, &corner);
+        corner.x = -0x1fffff;
+        corner.y = 0;
+        corner.z = 0x1fffff;
+        worldToView(1, &corner);
+        corner.x = -0x1fffff;
+        corner.y = 0;
+        corner.z = -0x1fffff;
+        worldToView(2, &corner);
+        corner.x = 0x1fffff;
+        corner.y = 0;
+        corner.z = -0x1fffff;
+        worldToView(3, &corner);
         vertices[0].texture[0] = skyU + 0x3fffffff;
         vertices[0].texture[1] = skyV + 0x3fffffff;
         vertices[1].texture[0] = skyU - 0x3fffffff;
@@ -231,22 +231,22 @@ void drawSkyTexture(void)
             camera.at.y = 0;
             camera.at.z = eyeZ;
             setPlace(&camera);
-            p.x = 0x500000;
-            p.y = 0;
-            p.z = 0x500000;
-            worldToView(4, &p);
-            p.x = -0x500000;
-            p.y = 0;
-            p.z = 0x500000;
-            worldToView(5, &p);
-            p.x = -0x500000;
-            p.y = 0;
-            p.z = -0x500000;
-            worldToView(6, &p);
-            p.x = 0x500000;
-            p.y = 0;
-            p.z = -0x500000;
-            worldToView(7, &p);
+            corner.x = 0x500000;
+            corner.y = 0;
+            corner.z = 0x500000;
+            worldToView(4, &corner);
+            corner.x = -0x500000;
+            corner.y = 0;
+            corner.z = 0x500000;
+            worldToView(5, &corner);
+            corner.x = -0x500000;
+            corner.y = 0;
+            corner.z = -0x500000;
+            worldToView(6, &corner);
+            corner.x = 0x500000;
+            corner.y = 0;
+            corner.z = -0x500000;
+            worldToView(7, &corner);
             flatColor = 13;
             face.count = 4;
             face.normalX = 0;
@@ -290,7 +290,7 @@ void drawColorSky(void)
 {
     FACE face;
     CAMERA camera;
-    VEC p;
+    VEC corner;
     int y;
 
     camera.at.x = eyeX;
@@ -300,22 +300,22 @@ void drawColorSky(void)
     viewX >>= 12;
     viewY >>= 12;
     viewZ >>= 12;
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = 0x1fffff;
-    worldToView(0, &p);
-    p.x = -0x1fffff;
-    p.y = 0;
-    p.z = 0x1fffff;
-    worldToView(1, &p);
-    p.x = -0x1fffff;
-    p.y = 0;
-    p.z = -0x1fffff;
-    worldToView(2, &p);
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = -0x1fffff;
-    worldToView(3, &p);
+    corner.x = 0x1fffff;
+    corner.y = 0;
+    corner.z = 0x1fffff;
+    worldToView(0, &corner);
+    corner.x = -0x1fffff;
+    corner.y = 0;
+    corner.z = 0x1fffff;
+    worldToView(1, &corner);
+    corner.x = -0x1fffff;
+    corner.y = 0;
+    corner.z = -0x1fffff;
+    worldToView(2, &corner);
+    corner.x = 0x1fffff;
+    corner.y = 0;
+    corner.z = -0x1fffff;
+    worldToView(3, &corner);
     flatColor = 12;
     face.count = 4;
     face.normalX = 0;
@@ -334,22 +334,22 @@ void drawColorSky(void)
     camera.at.y = y << 8;
     camera.at.z = eyeZ;
     setPlace(&camera);
-    p.x = 0x500000;
-    p.y = 0;
-    p.z = 0x500000;
-    worldToView(4, &p);
-    p.x = -0x500000;
-    p.y = 0;
-    p.z = 0x500000;
-    worldToView(5, &p);
-    p.x = -0x500000;
-    p.y = 0;
-    p.z = -0x500000;
-    worldToView(6, &p);
-    p.x = 0x500000;
-    p.y = 0;
-    p.z = -0x500000;
-    worldToView(7, &p);
+    corner.x = 0x500000;
+    corner.y = 0;
+    corner.z = 0x500000;
+    worldToView(4, &corner);
+    corner.x = -0x500000;
+    corner.y = 0;
+    corner.z = 0x500000;
+    worldToView(5, &corner);
+    corner.x = -0x500000;
+    corner.y = 0;
+    corner.z = -0x500000;
+    worldToView(6, &corner);
+    corner.x = 0x500000;
+    corner.y = 0;
+    corner.z = -0x500000;
+    worldToView(7, &corner);
     flatColor = 13;
     face.count = 4;
     face.normalX = 0;
@@ -384,21 +384,21 @@ void drawColorSky(void)
     viewY = 0;
     viewX = 0;
     pushTurnedMatrix(0, 0, cameraHeading, 0, 0, 0);
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = 0xfffff;
-    worldToView(0, &p);
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = 0x20000;
-    worldToView(3, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.z = -p.z;
-    worldToView(5, &p);
-    p.x = p.z;
-    p.x = -p.x;
-    worldToView(4, &p);
+    corner.x = 0x1fffff;
+    corner.y = 0;
+    corner.z = 0xfffff;
+    worldToView(0, &corner);
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = 0x20000;
+    worldToView(3, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.z = -corner.z;
+    worldToView(5, &corner);
+    corner.x = corner.z;
+    corner.x = -corner.x;
+    worldToView(4, &corner);
     vertices[0].texture[0] = 0xff0000;
     vertices[1].texture[0] = 0xff0000;
     vertices[2].texture[0] = 0xf00000;
@@ -420,8 +420,8 @@ void drawColorSky(void)
 void drawSkyStars(void)
 {
     VEC *point;
-    int vz;
-    int i, x, y, z, vx, vy;
+    int depth;
+    int i, x, y, z, screenX, screenY;
 
     clearWindow(0);
     relockFrame();
@@ -433,14 +433,14 @@ void drawSkyStars(void)
         x = point->x - viewX;
         y = point->y - viewY;
         z = point->z - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
                     penColor = starTones[i];
-                    drawPoint3D(vx, vy, vz);
+                    drawPoint3D(screenX, screenY, depth);
                 }
             }
         }
@@ -451,7 +451,7 @@ void drawSkyStars(void)
 /* Stars above and, mirrored, below too, unless the camera is in a cavern */
 void drawSpace(void)
 {
-    int i, x, y, z, vx, vy, vz;
+    int i, x, y, z, screenX, screenY, depth;
     VEC *point;
 
     if (ceilingHeight(eyeZ, eyeX, eyeY) < worldTop && heightBelow(eyeZ, eyeX, eyeY) > -0x380000) {
@@ -469,14 +469,14 @@ void drawSpace(void)
         x = point->z - viewX;
         y = -(point->y + viewY);
         z = point->x - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
                     penColor = starTones[i];
-                    drawPoint3D(vx, vy, vz);
+                    drawPoint3D(screenX, screenY, depth);
                 }
             }
         }
@@ -487,7 +487,7 @@ void drawSpace(void)
 /* The stars, some of them */
 void drawSomeStars(void)
 {
-    int i, x, y, z, vx, vy, vz;
+    int i, x, y, z, screenX, screenY, depth;
     VEC *point;
 
     relockFrame();
@@ -499,14 +499,14 @@ void drawSomeStars(void)
         x = point->x - viewX;
         y = point->y - viewY;
         z = point->z - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
                     penColor = starTones[i];
-                    drawPoint3D(vx, vy, vz);
+                    drawPoint3D(screenX, screenY, depth);
                 }
             }
         }
@@ -517,7 +517,7 @@ void drawSomeStars(void)
 void drawAllStars(void)
 {
     VEC *point;
-    int vy, i, x, y, vx, vz, oldX, oldY, oldZ, z;
+    int screenY, i, x, y, screenX, depth, oldX, oldY, oldZ, z;
 
     relockFrame();
     oldX = viewX;
@@ -531,14 +531,14 @@ void drawAllStars(void)
         x = point->x - viewX;
         y = point->y - viewY;
         z = point->z - viewZ;
-        vz = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-        if (vz > 0) {
-            vy = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-            if (vy > -vz && vy < vz) {
-                vx = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-                if (vx > -vz && vx < vz) {
+        depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+        if (depth > 0) {
+            screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+            if (screenY > -depth && screenY < depth) {
+                screenX = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+                if (screenX > -depth && screenX < depth) {
                     penColor = starTones[i];
-                    drawPoint3D(vx, vy, vz);
+                    drawPoint3D(screenX, screenY, depth);
                 }
             }
         }
@@ -554,7 +554,7 @@ void drawCloudsBelow(void)
 {
     FACE face;
     CAMERA camera;
-    VEC p;
+    VEC corner;
 
     skyU += fixMul(currentLevel.cloudSpeedX, frameTime);
     skyV += fixMul(currentLevel.cloudSpeedZ, frameTime);
@@ -566,22 +566,22 @@ void drawCloudsBelow(void)
         viewX >>= 8;
         viewY >>= 8;
         viewZ >>= 8;
-        p.x = 0x1fffff;
-        p.y = 0;
-        p.z = 0x1fffff;
-        worldToView(0, &p);
-        p.x = -0x1fffff;
-        p.y = 0;
-        p.z = 0x1fffff;
-        worldToView(1, &p);
-        p.x = -0x1fffff;
-        p.y = 0;
-        p.z = -0x1fffff;
-        worldToView(2, &p);
-        p.x = 0x1fffff;
-        p.y = 0;
-        p.z = -0x1fffff;
-        worldToView(3, &p);
+        corner.x = 0x1fffff;
+        corner.y = 0;
+        corner.z = 0x1fffff;
+        worldToView(0, &corner);
+        corner.x = -0x1fffff;
+        corner.y = 0;
+        corner.z = 0x1fffff;
+        worldToView(1, &corner);
+        corner.x = -0x1fffff;
+        corner.y = 0;
+        corner.z = -0x1fffff;
+        worldToView(2, &corner);
+        corner.x = 0x1fffff;
+        corner.y = 0;
+        corner.z = -0x1fffff;
+        worldToView(3, &corner);
         vertices[0].texture[0] = skyU + 0x3fffffff;
         vertices[0].texture[1] = skyV + 0x3fffffff;
         vertices[1].texture[0] = skyU;
@@ -613,22 +613,22 @@ void drawCloudsBelow(void)
     viewX >>= 8;
     viewY >>= 8;
     viewZ >>= 8;
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = 0x1fffff;
-    worldToView(0, &p);
-    p.x = -0x1fffff;
-    p.y = 0;
-    p.z = 0x1fffff;
-    worldToView(1, &p);
-    p.x = -0x1fffff;
-    p.y = 0;
-    p.z = -0x1fffff;
-    worldToView(2, &p);
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = -0x1fffff;
-    worldToView(3, &p);
+    corner.x = 0x1fffff;
+    corner.y = 0;
+    corner.z = 0x1fffff;
+    worldToView(0, &corner);
+    corner.x = -0x1fffff;
+    corner.y = 0;
+    corner.z = 0x1fffff;
+    worldToView(1, &corner);
+    corner.x = -0x1fffff;
+    corner.y = 0;
+    corner.z = -0x1fffff;
+    worldToView(2, &corner);
+    corner.x = 0x1fffff;
+    corner.y = 0;
+    corner.z = -0x1fffff;
+    worldToView(3, &corner);
     flatColor = 12;
     face.count = 4;
     face.normalX = 0;
@@ -648,21 +648,21 @@ void drawCloudsBelow(void)
     viewY >>= 8;
     viewZ >>= 8;
     pushTurnedMatrix(0, 0, cameraHeading, 0, 0, 0);
-    p.x = 0x1fffff;
-    p.y = 0;
-    p.z = 0x7ffff;
-    worldToView(0, &p);
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = 0x20000;
-    worldToView(3, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.z = -p.z;
-    worldToView(5, &p);
-    p.x = p.z;
-    p.x = -p.x;
-    worldToView(4, &p);
+    corner.x = 0x1fffff;
+    corner.y = 0;
+    corner.z = 0x7ffff;
+    worldToView(0, &corner);
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = 0x20000;
+    worldToView(3, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.z = -corner.z;
+    worldToView(5, &corner);
+    corner.x = corner.z;
+    corner.x = -corner.x;
+    worldToView(4, &corner);
     vertices[0].texture[0] = 0xff0000;
     vertices[1].texture[0] = 0xff0000;
     vertices[2].texture[0] = 0xf00000;

@@ -53,30 +53,30 @@ void drawSnow(void)
     penColor = shadeColor(1, 65535);
     relockFrame();
     for (i = 0; i < 300; i++) {
-        FLAKE *p = &flakes[i];
+        FLAKE *flake = &flakes[i];
 
-        p->at.x += fixMul(p->speed.x, frameTime);
-        p->at.y += fixMul(p->speed.y, frameTime);
-        p->at.z += fixMul(p->speed.z, frameTime);
-        dx = DELTA(p->at.x, ship.at.x);
+        flake->at.x += fixMul(flake->speed.x, frameTime);
+        flake->at.y += fixMul(flake->speed.y, frameTime);
+        flake->at.z += fixMul(flake->speed.z, frameTime);
+        dx = DELTA(flake->at.x, ship.at.x);
         if (dx > 0x80000)
-            p->at.x = WRAP(p->at.x - 0x100000);
+            flake->at.x = WRAP(flake->at.x - 0x100000);
         if (dx < -0x80000)
-            p->at.x = WRAP(p->at.x + 0x100000);
-        dy = DELTA(p->at.y, ship.at.y);
+            flake->at.x = WRAP(flake->at.x + 0x100000);
+        dy = DELTA(flake->at.y, ship.at.y);
         if (dy > 0x80000)
-            p->at.y -= 0x100000;
+            flake->at.y -= 0x100000;
         if (dy < -0x80000)
-            p->at.y += 0x100000;
-        dz = DELTA(p->at.z, ship.at.z);
+            flake->at.y += 0x100000;
+        dz = DELTA(flake->at.z, ship.at.z);
         if (dz > 0x80000)
-            p->at.z = WRAP(p->at.z - 0x100000);
+            flake->at.z = WRAP(flake->at.z - 0x100000);
         if (dz < -0x80000)
-            p->at.z = WRAP(p->at.z + 0x100000);
+            flake->at.z = WRAP(flake->at.z + 0x100000);
         if (ceilingHeight(ship.at.z, ship.at.x, ship.at.y) == worldTop && abs(dx) < 0x80000 && abs(dy) < 0x80000 && abs(dz) < 0x80000) {
-            dx = DELTA(p->at.x, eyeX);
-            dy = DELTA(p->at.y, eyeY);
-            dz = DELTA(p->at.z, eyeZ);
+            dx = DELTA(flake->at.x, eyeX);
+            dy = DELTA(flake->at.y, eyeY);
+            dz = DELTA(flake->at.z, eyeZ);
             z = fixMul(dx, m02) + fixMul(dy, m12) + fixMul(dz, m22);
             if (z > 0) {
                 y = fixMul(dx, m01) + fixMul(dy, m11) + fixMul(dz, m21);
@@ -156,23 +156,23 @@ void drawRain(void)
 /* A line towards where the drop comes from; the faster the ship flies, the more it leans */
 void drawRainDrop(DROP *drop)
 {
-    CAMERA at;
+    CAMERA camera;
     VEC zero, v;
 
     zero.x = zero.y = zero.z = 0;
-    at.at.x = drop->at.x;
-    at.at.y = drop->at.y;
-    at.at.z = drop->at.z;
-    setPlace((int *)&at);
+    camera.at.x = drop->at.x;
+    camera.at.y = drop->at.y;
+    camera.at.z = drop->at.z;
+    setPlace((int *)&camera);
     worldToView(0, &zero);
     v.x = shipStepX + drop->way.x;
     v.y = shipStepY + drop->way.y;
     v.z = drop->way.z + shipStepZ;
     v = unitVectorFloat(&v);
-    at.at.x = drop->at.x + fixMul(20000, v.x);
-    at.at.y = drop->at.y + fixMul(20000, v.y);
-    at.at.z = drop->at.z + fixMul(20000, v.z);
-    setPlace((int *)&at);
+    camera.at.x = drop->at.x + fixMul(20000, v.x);
+    camera.at.y = drop->at.y + fixMul(20000, v.y);
+    camera.at.z = drop->at.z + fixMul(20000, v.z);
+    setPlace((int *)&camera);
     worldToView(1, &zero);
     drawLine3D(vertices[0], vertices[1]);
 }
@@ -282,22 +282,22 @@ void drawLightning(LIGHTNING *bolt)
 int drawBranch(int x, int y, int z, int fromX, int fromY, int fromZ)
 {
     int hit = 0, i, dx, dy, dz;
-    CAMERA at;
+    CAMERA camera;
     VEC zero;
 
     if (groundHeight(z, x) > y)
         return 1;
     penColor = 110 + (rand() & 1);
     zero.x = zero.y = zero.z = 0;
-    at.at.x = x;
-    at.at.y = y;
-    at.at.z = z;
-    setPlace((int *)&at);
+    camera.at.x = x;
+    camera.at.y = y;
+    camera.at.z = z;
+    setPlace((int *)&camera);
     worldToView(0, &zero);
-    at.at.x = fromX;
-    at.at.y = fromY;
-    at.at.z = fromZ;
-    setPlace((int *)&at);
+    camera.at.x = fromX;
+    camera.at.y = fromY;
+    camera.at.z = fromZ;
+    setPlace((int *)&camera);
     worldToView(1, &zero);
     drawLine3D(vertices[0], vertices[1]);
     for (i = 0; i < 2 || hit; i++)
@@ -313,24 +313,24 @@ int drawBranch(int x, int y, int z, int fromX, int fromY, int fromZ)
 /* From the sky down to the ground, each piece in a new direction */
 void drawBolt(int x, int y, int z)
 {
-    CAMERA at;
+    CAMERA camera;
     VEC zero;
 
     while (heightBelow(z, x, y) < y) {
         penColor = 110 + (rand() & 1);
         zero.x = zero.y = zero.z = 0;
-        at.at.x = x;
-        at.at.y = y;
-        at.at.z = z;
-        setPlace((int *)&at);
+        camera.at.x = x;
+        camera.at.y = y;
+        camera.at.z = z;
+        setPlace((int *)&camera);
         worldToView(0, &zero);
         x += (rand() << 16) % 0x20000 - 0x10000;
         y -= (rand() << 16) % 0x40000;
         z += (rand() << 16) % 0x20000 - 0x10000;
-        at.at.x = x;
-        at.at.y = y;
-        at.at.z = z;
-        setPlace((int *)&at);
+        camera.at.x = x;
+        camera.at.y = y;
+        camera.at.z = z;
+        setPlace((int *)&camera);
         worldToView(1, &zero);
         drawLine3D(vertices[0], vertices[1]);
     }

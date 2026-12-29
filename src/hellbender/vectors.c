@@ -121,24 +121,24 @@ FVEC turnQuarters(int axis, FVEC *vector)
 }
 
 /* From the enemy's own directions to the world's */
-FVEC vectorFromEnemy(ENEMY *e, FVEC *vector)
+FVEC vectorFromEnemy(ENEMY *enemy, FVEC *vector)
 {
     FVEC to;
 
-    to.x = e->m[0] * (1 / 65536.0f) * vector->x + e->m[1] * (1 / 65536.0f) * vector->y + e->m[2] * (1 / 65536.0f) * vector->z;
-    to.y = e->m[3] * (1 / 65536.0f) * vector->x + e->m[4] * (1 / 65536.0f) * vector->y + e->m[5] * (1 / 65536.0f) * vector->z;
-    to.z = e->m[6] * (1 / 65536.0f) * vector->x + e->m[7] * (1 / 65536.0f) * vector->y + e->m[8] * (1 / 65536.0f) * vector->z;
+    to.x = enemy->m[0] * (1 / 65536.0f) * vector->x + enemy->m[1] * (1 / 65536.0f) * vector->y + enemy->m[2] * (1 / 65536.0f) * vector->z;
+    to.y = enemy->m[3] * (1 / 65536.0f) * vector->x + enemy->m[4] * (1 / 65536.0f) * vector->y + enemy->m[5] * (1 / 65536.0f) * vector->z;
+    to.z = enemy->m[6] * (1 / 65536.0f) * vector->x + enemy->m[7] * (1 / 65536.0f) * vector->y + enemy->m[8] * (1 / 65536.0f) * vector->z;
     return to;
 }
 
 /* and back */
-FVEC vectorToEnemy(ENEMY *e, FVEC *vector)
+FVEC vectorToEnemy(ENEMY *enemy, FVEC *vector)
 {
     FVEC to;
 
-    to.x = e->m[0] * (1 / 65536.0f) * vector->x + e->m[3] * (1 / 65536.0f) * vector->y + e->m[6] * (1 / 65536.0f) * vector->z;
-    to.y = e->m[1] * (1 / 65536.0f) * vector->x + e->m[4] * (1 / 65536.0f) * vector->y + e->m[7] * (1 / 65536.0f) * vector->z;
-    to.z = e->m[5] * (1 / 65536.0f) * vector->y + (e->m[2] * (1 / 65536.0f) * vector->x + e->m[8] * (1 / 65536.0f) * vector->z);
+    to.x = enemy->m[0] * (1 / 65536.0f) * vector->x + enemy->m[3] * (1 / 65536.0f) * vector->y + enemy->m[6] * (1 / 65536.0f) * vector->z;
+    to.y = enemy->m[1] * (1 / 65536.0f) * vector->x + enemy->m[4] * (1 / 65536.0f) * vector->y + enemy->m[7] * (1 / 65536.0f) * vector->z;
+    to.z = enemy->m[5] * (1 / 65536.0f) * vector->y + (enemy->m[2] * (1 / 65536.0f) * vector->x + enemy->m[8] * (1 / 65536.0f) * vector->z);
     return to;
 }
 

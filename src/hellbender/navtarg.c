@@ -77,15 +77,15 @@ void drawMapBlip(int x, int y, int hollow)
    the source, as a static function, is a guess */
 static void drawBlip3D(int x, int y, int z, int hollow)
 {
-    int sx, sy;
+    int screenX, screenY;
 
     if (x <= z && x >= -z && y <= z && y >= -z) {
-        sx = centerX + mulDiv(x, scaleX, z);
-        sy = centerY + mulDiv(y, scaleY, z);
-        sx >>= 16;
-        sy >>= 16;
-        if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
-            drawMapBlip(sx, sy, hollow);
+        screenX = centerX + mulDiv(x, scaleX, z);
+        screenY = centerY + mulDiv(y, scaleY, z);
+        screenX >>= 16;
+        screenY >>= 16;
+        if (screenX <= screenWidth - 5 && screenX >= 5 && screenY >= 5 && screenY <= screenHeight - 5)
+            drawMapBlip(screenX, screenY, hollow);
     }
 }
 
@@ -220,13 +220,13 @@ void drawBigBlip(int x, int y, int z, int sinTurn, int cosTurn)
 /* The same on the round one */
 void drawMapDot(int x, int y, int z, int sinTurn, int cosTurn)
 {
-    int right, up, dx, dz, t;
+    int right, up, dx, dz, turnedX;
 
     dx = DELTA(x, ship.at.x);
     dz = DELTA(z, ship.at.z);
     right = fixMul(dx, cosTurn) - fixMul(dz, sinTurn);
-    t = fixMul(dx, sinTurn);
-    up = t + fixMul(dz, cosTurn);
+    turnedX = fixMul(dx, sinTurn);
+    up = turnedX + fixMul(dz, cosTurn);
     right = right / 2048;
     up = -(up / 2048);
     if (right > 1023 || right < -1023 || up > 1023 || up < -1023)
@@ -255,28 +255,28 @@ void drawMapDot(int x, int y, int z, int sinTurn, int cosTurn)
 void displayMap(void)
 {
     int sinTurn, cosTurn, i;
-    ENEMY *e;
-    ENEMYTYPE *t;
+    ENEMY *enemy;
+    ENEMYTYPE *type;
 
     sinTurn = sine(cameraHeading);
     cosTurn = cosine(cameraHeading);
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
-        e = &enemies[i];
-        if (!mapOn && !e->active)
+        enemy = &enemies[i];
+        if (!mapOn && !enemy->active)
             continue;
-        if (e->health <= 0)
+        if (enemy->health <= 0)
             continue;
-        if (e->state == 301)
+        if (enemy->state == 301)
             continue;
-        t = &enemyTypes[e->type];
-        if (t->logic == 18 || t->logic == 33)
+        type = &enemyTypes[enemy->type];
+        if (type->logic == 18 || type->logic == 33)
             continue;
-        if (isGroundLogic(t->logic))
+        if (isGroundLogic(type->logic))
             penColor = 63;
         else
             penColor = 148;
-        drawMapDot(e->at.x, e->at.y, e->at.z, sinTurn, cosTurn);
+        drawMapDot(enemy->at.x, enemy->at.y, enemy->at.z, sinTurn, cosTurn);
     }
     powerUpBlipColor += powerUpBlipStep;
     if (powerUpBlipColor > 127) {
@@ -297,7 +297,7 @@ void displayMap(void)
 /* The arrow to the next goal. It has another color, and a mark at the top, when the ship flies there */
 void drawCompassArrow(int heading)
 {
-    CAMERA at;
+    CAMERA camera;
     int x, y;
 
     pushWindow3D(radarX, radarY, radarWidth, radarHeight);
@@ -311,10 +311,10 @@ void drawCompassArrow(int heading)
         flatColor = -152;
     else
         flatColor = -101;
-    at.at.x = 0;
-    at.at.y = 0;
-    at.at.z = 0;
-    setPlace(&at);
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    setPlace(&camera);
     drawModel(compassModel);
     popMatrix();
     heading &= 65535;
@@ -353,9 +353,9 @@ void setMapPlace(void)
 /* The colors of the ground around the ship */
 void drawGroundMap(void)
 {
-    CAMERA at;
+    CAMERA camera;
     char s[80];
-    unsigned char *p;
+    unsigned char *pixel;
     unsigned short *w;
     int range, stepX, stepZ, x, z, i, j, u, row, width, left, top, bottom;
 
@@ -372,12 +372,12 @@ void drawGroundMap(void)
             j = mapWidth;
             u = x;
             row = z >> 16;
-            p = rows[mapY + i];
-            p += mapX;
+            pixel = rows[mapY + i];
+            pixel += mapX;
             do {
-                *p = lightTable[groundColors[groundSquares[row][u >> 16].texture]];
+                *pixel = lightTable[groundColors[groundSquares[row][u >> 16].texture]];
                 u = u + stepX & 0x7fffff;
-                p++;
+                pixel++;
                 j--;
             } while (j > 0);
             z = z + stepZ & 0x7fffff;
@@ -405,10 +405,10 @@ void drawGroundMap(void)
     setAmbientLight(32768);
     setEye(0, 0, -98304);
     pushTurnedMatrix(0, -ship.heading, 0, 0, 0, 0);
-    at.at.x = 0;
-    at.at.y = 0;
-    at.at.z = 0;
-    setPlace(&at);
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    setPlace(&camera);
     drawModel(mapShipModel);
     popMatrix();
     popWindow3D();
@@ -599,10 +599,10 @@ void drawCavernsSeen(void)
 /* The parts of the caverns the ship has been near */
 void drawCavernMap(void)
 {
-    unsigned char *p, c;
+    unsigned char *pixel, c;
     char s[80];
     unsigned short *w;
-    CAMERA at;
+    CAMERA camera;
     int u, stepX, stepZ, x, z, left, j, range, row, width, i, top, bottom;
 
     setMapPlace();
@@ -618,14 +618,14 @@ void drawCavernMap(void)
             j = mapWidth;
             u = x;
             row = z >> 16;
-            p = rows[mapY + i];
-            p += mapX;
+            pixel = rows[mapY + i];
+            pixel += mapX;
             do {
                 c = cavernMap[row][u >> 16];
                 if (c)
-                    *p = lightTable[c];
+                    *pixel = lightTable[c];
                 u = u + stepX & 0x7fffff;
-                p++;
+                pixel++;
                 j--;
             } while (j > 0);
             z = z + stepZ & 0x7fffff;
@@ -653,10 +653,10 @@ void drawCavernMap(void)
     setCameraTurn(0, 0, 0);
     setEye(0, 0, -196608);
     pushTurnedMatrix(0, -ship.heading, 0, 0, 0, 0);
-    at.at.x = 0;
-    at.at.y = 0;
-    at.at.z = 0;
-    setPlace(&at);
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    setPlace(&camera);
     drawModel(mapShipModel);
     popMatrix();
     popWindow3D();

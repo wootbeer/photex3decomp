@@ -77,7 +77,7 @@ In the developers' own words, from GAME.POD:
 
 How locals and parameters are named
 -----------------------------------
-The programs hold no names of locals, so all of them are ours. The same thing has the same name in Terminal Velocity, Fury3 and the editor:
+The programs hold no names of locals, so all of them are ours. The same thing has the same name in Terminal Velocity, Fury3, the editor and the C files of Hellbender:
 
 - What points at one of a list is called by its type: `enemy`, `type` (ENEMYTYPE), `section`, `object`, `shot`, `missile`, `bomb`, `blast`, `flash`, `puff`, `part`, `powerUp`, `goal`, `shadow`, `face`, `texture`, `tunnel`, `voice`.
 - `body` is a BODY that is filled in to stand for an enemy; `corner` and `corners` are places of a model, `place` any other, `normal` what stands upright on a face.

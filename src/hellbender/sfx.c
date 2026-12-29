@@ -27,7 +27,7 @@ int loadSample(char *name)
     FILE *f;
 
     struct { char wave[8]; int size; } head;
-    struct { int id, size; } riff, data;
+    struct { int id, size; } riff, chunk;
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[8]; } format;    /* bits lies two bytes further on than in the file: the original's slip */
 
     number = findSample(name);
@@ -48,7 +48,7 @@ int loadSample(char *name)
     }
     fread(&format, 1, head.size, f);
     format.bits &= 0xffff;
-    fread(&data, 1, 8, f);
+    fread(&chunk, 1, 8, f);
     number = nextSound;
     while (!sounds[number].free) {
         number++;
@@ -60,7 +60,7 @@ int loadSample(char *name)
         sounds[number].name[0] = 0;
     }
     strcpy(sounds[number].name, name);
-    sounds[number].data = malloc(data.size);
+    sounds[number].data = malloc(chunk.size);
     if (!sounds[number].data) {
         for (i = 0; i < soundCount; i++)
             if (sounds[i].data && sounds[i].free) {
@@ -68,15 +68,15 @@ int loadSample(char *name)
                 sounds[i].data = 0;
                 sounds[i].name[0] = 0;
             }
-        sounds[number].data = malloc(data.size);
+        sounds[number].data = malloc(chunk.size);
         if (!sounds[number].data) {
             fclose(f);
             return -1;
         }
     }
-    fread(sounds[number].data, data.size, 1, f);
+    fread(sounds[number].data, chunk.size, 1, f);
     fclose(f);
-    sounds[number].size = data.size;
+    sounds[number].size = chunk.size;
     sounds[number].rate = format.rate;
     sounds[number].free = 1;
     nextSound++;
@@ -135,12 +135,12 @@ void playSFX(char *name)
     playSFXPan(name, 0, &at);
 }
 
-void freeSample(void *data)
+void freeSample(void *samples)
 {
     int i;
 
     for (i = 0; i < 32; i++)
-        if (sfxVoices[i].used == data) {
+        if (sfxVoices[i].used == samples) {
             sfxVoices[i].used = 0;
             sfxVoices[i].volume = 0;
             sfxVoices[i].volumes[0] = 0;
@@ -155,7 +155,7 @@ void freeSample(void *data)
             sfxVoices[i].channel = 0;
             sfxVoices[i].atEnd = 0;
         }
-    free(data);
+    free(samples);
 }
 
 /* Plays a sound that comes from a place; a place of -1, -1, -1 is nowhere. One that is still playing begins again.

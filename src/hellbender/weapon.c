@@ -150,7 +150,7 @@ void freeWeapons(void)
 void loadWeaponPictures(void)
 {
     int i;
-    GROUNDTEXTURE t;
+    GROUNDTEXTURE texture;
 
     for (i = 0; i < 256; i++)
         shots[i].speed = 0;
@@ -159,20 +159,20 @@ void loadWeaponPictures(void)
     for (i = 0; i < 16; i++)
         explosions[i].kind = 0;
     for (i = 0; i < 16; i++) {
-        t.changed = 0;
-        sprintf(t.name, "blast%d.raw", i + 1);
-        setTex(&t);
-        t.changed = 0;
-        sprintf(t.name, "bigex%d.raw", i + 1);
-        setTex(&t);
-        t.changed = 0;
-        sprintf(t.name, "billow%d.raw", i + 1);
-        setTex(&t);
+        texture.changed = 0;
+        sprintf(texture.name, "blast%d.raw", i + 1);
+        setTex(&texture);
+        texture.changed = 0;
+        sprintf(texture.name, "bigex%d.raw", i + 1);
+        setTex(&texture);
+        texture.changed = 0;
+        sprintf(texture.name, "billow%d.raw", i + 1);
+        setTex(&texture);
     }
     for (i = 0; i < 4; i++) {
-        t.changed = 0;
-        sprintf(t.name, "puff%d.raw", i + 1);
-        setTex(&t);
+        texture.changed = 0;
+        sprintf(texture.name, "puff%d.raw", i + 1);
+        setTex(&texture);
     }
     if (partsFlag)
         for (i = 0; i < 4; i++)
@@ -362,20 +362,20 @@ void processLaser(void)
                     if (!shot->power)
                         break;
                     if (shot->model == ENEMY_MISSILE) {
-                        BODY p;
+                        BODY body;
 
-                        p.at.x = at.x;
-                        p.at.y = at.y;
-                        p.at.z = at.z;
+                        body.at.x = at.x;
+                        body.at.y = at.y;
+                        body.at.z = at.z;
                         shotHitsLamp(z, x, y, shot->last.z, shot->last.x, shot->last.y);
-                        newExplosion(&p.at, 65536, 0, 1);
+                        newExplosion(&body.at, 65536, 0, 1);
                     } else if (shotHitsLamp(z, x, y, shot->last.z, shot->last.x, shot->last.y)) {
-                        BODY p;
+                        BODY body;
 
-                        p.at.x = at.x;
-                        p.at.y = at.y;
-                        p.at.z = at.z;
-                        newExplosion(&p.at, 65536, 1, 1);
+                        body.at.x = at.x;
+                        body.at.y = at.y;
+                        body.at.z = at.z;
+                        newExplosion(&body.at, 65536, 1, 1);
                     } else if (shot->model == VALKYRIE)
                         addHitSparks(shot, 20);
                     else
@@ -487,9 +487,9 @@ void drawAirExplosion(BLAST *blast)
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
-    VEC v;
+    VEC corner;
     SCALE light;
-    int n, w;
+    int n, width;
 
     n = blast->time;
     n /= 4096;
@@ -520,19 +520,19 @@ void drawAirExplosion(BLAST *blast)
     light.scale = 256;
     resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -blast->size / 256;
-    v.y = -blast->size / 256;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = blast->size / 256;
-    v.y = -blast->size / 256;
-    worldToView(1, &v);
-    v.x = blast->size / 256;
-    v.y = blast->size / 256;
-    worldToView(2, &v);
-    v.x = -blast->size / 256;
-    v.y = blast->size / 256;
-    worldToView(3, &v);
+    corner.x = -blast->size / 256;
+    corner.y = -blast->size / 256;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = blast->size / 256;
+    corner.y = -blast->size / 256;
+    worldToView(1, &corner);
+    corner.x = blast->size / 256;
+    corner.y = blast->size / 256;
+    worldToView(2, &corner);
+    corner.x = -blast->size / 256;
+    corner.y = blast->size / 256;
+    worldToView(3, &corner);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -551,9 +551,9 @@ void drawBillowExplosion(BLAST *blast)
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
-    VEC v;
+    VEC corner;
     SCALE light;
-    int n, w;
+    int n, width;
 
     n = blast->time;
     n /= 4096;
@@ -580,20 +580,20 @@ void drawBillowExplosion(BLAST *blast)
     light.scale = 256;
     resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    w = blast->size / 256;
-    v.x = -w;
-    v.y = w + w / 2;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = w;
-    v.y = w + w / 2;
-    worldToView(1, &v);
-    v.x = w;
-    v.y = w / 2 - w;
-    worldToView(2, &v);
-    v.x = -w;
-    v.y = w / 2 - w;
-    worldToView(3, &v);
+    width = blast->size / 256;
+    corner.x = -width;
+    corner.y = width + width / 2;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = width;
+    corner.y = width + width / 2;
+    worldToView(1, &corner);
+    corner.x = width;
+    corner.y = width / 2 - width;
+    worldToView(2, &corner);
+    corner.x = -width;
+    corner.y = width / 2 - width;
+    worldToView(3, &corner);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -612,9 +612,9 @@ void drawGroundExplosion(BLAST *blast)
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
-    VEC v;
+    VEC corner;
     SCALE light;
-    int n, w;
+    int n, width;
 
     n = blast->time;
     n /= 6144;
@@ -641,19 +641,19 @@ void drawGroundExplosion(BLAST *blast)
     light.scale = 256;
     resize(&light);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -blast->size / 512;
-    v.y = 0;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = blast->size / 512;
-    v.y = 0;
-    worldToView(1, &v);
-    v.x = blast->size / 512;
-    v.y = blast->size / 256;
-    worldToView(2, &v);
-    v.x = -blast->size / 512;
-    v.y = blast->size / 256;
-    worldToView(3, &v);
+    corner.x = -blast->size / 512;
+    corner.y = 0;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = blast->size / 512;
+    corner.y = 0;
+    worldToView(1, &corner);
+    corner.x = blast->size / 512;
+    corner.y = blast->size / 256;
+    worldToView(2, &corner);
+    corner.x = -blast->size / 512;
+    corner.y = blast->size / 256;
+    worldToView(3, &corner);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -908,7 +908,7 @@ void burstGuidedMirv(MISSILE *missile)
 void aimMissile(MISSILE *missile, int *heading, int *pitch)
 {
     VEC to;
-    ENEMY *e;
+    ENEMY *enemy;
     double dx, dy, dz;
 
     if (missile->target == -1) {
@@ -918,14 +918,14 @@ void aimMissile(MISSILE *missile, int *heading, int *pitch)
     }
     if (!netGame) {
         if (!missile->owner) {
-            e = &enemies[missile->target];
-            if (e->health <= 0) {
+            enemy = &enemies[missile->target];
+            if (enemy->health <= 0) {
                 missile->target = -1;
                 *heading = missile->turn[2];
                 *pitch = missile->turn[0];
                 return;
             }
-            to = enemyPlayer(e);
+            to = enemyPlayer(enemy);
         } else {
             to.x = prey.at.x;
             to.y = prey.at.y;
@@ -953,15 +953,15 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
 {
     int x;
     int hitGround, hitCeiling;
-    ENEMY *e;
-    ENEMYTYPE *t;
-    int speed, rate, dPitch, dHeading, sinH, cosH, sinP, cosP, half, ground, ceiling, fx, fy, fz, topSpeed;
+    ENEMY *enemy;
+    ENEMYTYPE *type;
+    int speed, rate, dPitch, dHeading, sinH, cosH, sinP, cosP, half, ground, ceiling, forwardX, forwardY, forwardZ, topSpeed;
 
     hitGround = 0;
     hitCeiling = 0;
 
-    e = &enemies[missile->target];
-    t = &enemyTypes[e->type];
+    enemy = &enemies[missile->target];
+    type = &enemyTypes[enemy->type];
     speed = missile->speed + fixMul(0x100000, frameTime);
     if (missile->clock < 65536)
         rate = fixMul(mulDiv(missile->clock, 65536, 65536), missile->turnRate);
@@ -985,17 +985,17 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
     cosH = cosine(missile->turn[2]);
     sinP = sine(missile->turn[0]);
     cosP = cosine(missile->turn[0]);
-    fx = fixMul(sinH, cosP);
-    fy = -sinP;
-    fz = fixMul(cosH, cosP);
+    forwardX = fixMul(sinH, cosP);
+    forwardY = -sinP;
+    forwardZ = fixMul(cosH, cosP);
     missile->last.x = missile->at.x;
     missile->last.y = missile->at.y;
     missile->last.z = missile->at.z;
-    missile->at.x += fixMul(speed, fixMul(fx, frameTime / 4));
-    missile->at.y += fixMul(speed, fixMul(fy, frameTime / 4));
-    missile->at.z += fixMul(speed, fixMul(fz, frameTime / 4));
+    missile->at.x += fixMul(speed, fixMul(forwardX, frameTime / 4));
+    missile->at.y += fixMul(speed, fixMul(forwardY, frameTime / 4));
+    missile->at.z += fixMul(speed, fixMul(forwardZ, frameTime / 4));
     ground = heightBelow(missile->at.z, missile->at.x, missile->at.y);
-    half = t->modelRadius / 2;
+    half = type->modelRadius / 2;
     if (missile->at.y < ground + half) {
         hitGround = 1;
         missile->at.y = ground + half;
@@ -1005,7 +1005,7 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
         hitCeiling = 1;
         missile->at.y = ceiling;
     }
-    if (abs(fy) > 64000 && (hitGround || hitCeiling)) {
+    if (abs(forwardY) > 64000 && (hitGround || hitCeiling)) {
         BODY body;
         VEC from;
         HIT hit;
@@ -1023,7 +1023,7 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
         missile->speed = 0;
         newExplosion(&body.at, 65536, 1, 1);
         explodeMissile(&body.at, 65536, 3);
-        if (!lineHits(missile->at.x, missile->at.y, missile->at.z, e->at.x, e->at.y, e->at.z, 251, &hit))
+        if (!lineHits(missile->at.x, missile->at.y, missile->at.z, enemy->at.x, enemy->at.y, enemy->at.z, 251, &hit))
             hitAround(&from, 0x100000, missile->power, CRUISE_MISSILE);
         if (netGame)
             sendMissileGone(number);
@@ -1241,7 +1241,7 @@ void drawSmokeTrail(SMOKETRAIL *smoke)
     FACE face;
     TEXTURENAME texture;
     CAMERA camera;
-    VEC v;
+    VEC corner;
     int n, length, width, height;
 
     if (smoke->end > 0) {
@@ -1259,30 +1259,30 @@ void drawSmokeTrail(SMOKETRAIL *smoke)
         sprintf(texture.name, "puff4.raw");
         setTex(&texture);
         setTextureDetail(0xffff);
-        v.x = 0;
-        v.y = height;
-        v.z = 0;
-        worldToView(0, &v);
-        v.x = width;
-        v.y = -height;
-        v.z = 0;
-        worldToView(1, &v);
-        v.x = -width;
-        v.y = -height;
-        v.z = 0;
-        worldToView(2, &v);
-        v.x = 0;
-        v.y = height;
-        v.z = length;
-        worldToView(3, &v);
-        v.x = width;
-        v.y = -height;
-        v.z = length;
-        worldToView(4, &v);
-        v.x = -width;
-        v.y = -height;
-        v.z = length;
-        worldToView(5, &v);
+        corner.x = 0;
+        corner.y = height;
+        corner.z = 0;
+        worldToView(0, &corner);
+        corner.x = width;
+        corner.y = -height;
+        corner.z = 0;
+        worldToView(1, &corner);
+        corner.x = -width;
+        corner.y = -height;
+        corner.z = 0;
+        worldToView(2, &corner);
+        corner.x = 0;
+        corner.y = height;
+        corner.z = length;
+        worldToView(3, &corner);
+        corner.x = width;
+        corner.y = -height;
+        corner.z = length;
+        worldToView(4, &corner);
+        corner.x = -width;
+        corner.y = -height;
+        corner.z = length;
+        worldToView(5, &corner);
         vertices[0].texture[0] = 0x40000;
         vertices[0].texture[1] = 0x40000;
         vertices[1].texture[0] = 0xfb0000;
@@ -1456,20 +1456,20 @@ void moveMines(void)
                 mine->used = 0;
             }
             for (j = 0; j < activeEnemyCount; j++) {
-                ENEMY *e = activeEnemies[j];
-                ENEMYTYPE *t = &enemyTypes[e->type];
+                ENEMY *enemy = activeEnemies[j];
+                ENEMYTYPE *type = &enemyTypes[enemy->type];
 
-                if (isNear(mine, e->at.x, e->at.y, e->at.z, &away)) {
+                if (isNear(mine, enemy->at.x, enemy->at.y, enemy->at.z, &away)) {
                     VEC at;
                     int damage;
 
                     damage = mulDiv(abs(mine->distance - away), 65536, mine->distance);
                     if (damage < 0x4000)
                         damage = 0x4000;
-                    at.x = e->at.x;
-                    at.y = e->at.y;
-                    at.z = e->at.z;
-                    damageEnemy(e, t, fixMul(damage, mine->power), 1000, at);
+                    at.x = enemy->at.x;
+                    at.y = enemy->at.y;
+                    at.z = enemy->at.z;
+                    damageEnemy(enemy, type, fixMul(damage, mine->power), 1000, at);
                     mine->used = 0;
                 }
             }
@@ -1504,14 +1504,14 @@ int isNear(MINE *mine, int x, int y, int z, int *away)
 int tunnelShotLight(int section)
 {
     SHOT *shot;
-    SHOT *p;
+    SHOT *lit;
     BLAST *blast;
     int from = section << 20, i, light = 0, to = (section + 1) << 20;
 
     for (i = 0; i < 256; i++) {
         shot = &shots[i];
-        p = shot;
-        if (p->speed && p->at.z > from && p->at.z < to)
+        lit = shot;
+        if (lit->speed && lit->at.z > from && lit->at.z < to)
             light += 4096;
     }
     for (i = 0; i < 16; i++) {
@@ -1980,10 +1980,10 @@ void trackTarget(void)
         if (!canTarget(currentWeapon))
             trackedEnemy = -1;
         else if (!netGame) {
-            ENEMY *e = &enemies[trackedEnemy];
-            ENEMYTYPE *t = &enemyTypes[e->type];
+            ENEMY *enemy = &enemies[trackedEnemy];
+            ENEMYTYPE *type = &enemyTypes[enemy->type];
 
-            markEnemy(e, t, 0x97, 0, 17);
+            markEnemy(enemy, type, 0x97, 0, 17);
         } else
             markPlayer(trackedEnemy, 0x97, 0, 17, 0, 0);
     }
@@ -2039,8 +2039,8 @@ void nearestPlayer(void)
 /* Does this weapon follow trackedEnemy? Vipers only what flies, cruise missiles only what is on the ground */
 int canTarget(int weapon)
 {
-    ENEMY *e;
-    ENEMYTYPE *t;
+    ENEMY *enemy;
+    ENEMYTYPE *type;
 
     if (trackedEnemy == -1)
         return 1;
@@ -2052,17 +2052,17 @@ int canTarget(int weapon)
     case CLUSTER_MISSILE:
     case SUPER_WEAPON:
         if (!netGame) {
-            e = &enemies[trackedEnemy];
-            t = &enemyTypes[e->type];
-            if (e->active && !e->cloaked && !t->friendly && e->state != 301 && e->state != 600 && t->logic != 33
-                && isObjectVisible(e->at.x, e->at.y, e->at.z, 0) == 1)
+            enemy = &enemies[trackedEnemy];
+            type = &enemyTypes[enemy->type];
+            if (enemy->active && !enemy->cloaked && !type->friendly && enemy->state != 301 && enemy->state != 600 && type->logic != 33
+                && isObjectVisible(enemy->at.x, enemy->at.y, enemy->at.z, 0) == 1)
                 switch (weapon) {
                 case VIPER:
-                    if (isFlyingLogic(t->logic))
+                    if (isFlyingLogic(type->logic))
                         return 1;
                     break;
                 case CRUISE_MISSILE:
-                    if (isGroundLogic(t->logic))
+                    if (isGroundLogic(type->logic))
                         return 1;
                     break;
                 case CLUSTER_MISSILE:
@@ -2116,22 +2116,22 @@ void markPlayer(int player, int color, int bar, int size, int box, int withName)
 }
 
 /* The same for an enemy: a box on the ground, a diamond in the air */
-void markEnemy(ENEMY *e, ENEMYTYPE *t, int color, int bar, int size)
+void markEnemy(ENEMY *enemy, ENEMYTYPE *type, int color, int bar, int size)
 {
     int atX, atY, atZ;
     VEC middle;
 
-    if (e->active && !e->cloaked) {
-        middle.x = t->middle.x;
-        middle.y = t->middle.y;
-        middle.z = t->middle.z;
-        atX = e->at.x + fixMul(e->m[0], middle.x) + fixMul(e->m[1], middle.y) + fixMul(e->m[2], middle.z);
-        atY = e->at.y + fixMul(e->m[3], middle.x) + fixMul(e->m[4], middle.y) + fixMul(e->m[5], middle.z);
-        atZ = e->at.z + fixMul(e->m[6], middle.x) + fixMul(e->m[7], middle.y) + fixMul(e->m[8], middle.z);
-        if (isGroundLogic(t->logic))
-            drawTargetingBox3d(atX, atY, atZ, color, bar, e->health, e->startHealth, size, 0);
+    if (enemy->active && !enemy->cloaked) {
+        middle.x = type->middle.x;
+        middle.y = type->middle.y;
+        middle.z = type->middle.z;
+        atX = enemy->at.x + fixMul(enemy->m[0], middle.x) + fixMul(enemy->m[1], middle.y) + fixMul(enemy->m[2], middle.z);
+        atY = enemy->at.y + fixMul(enemy->m[3], middle.x) + fixMul(enemy->m[4], middle.y) + fixMul(enemy->m[5], middle.z);
+        atZ = enemy->at.z + fixMul(enemy->m[6], middle.x) + fixMul(enemy->m[7], middle.y) + fixMul(enemy->m[8], middle.z);
+        if (isGroundLogic(type->logic))
+            drawTargetingBox3d(atX, atY, atZ, color, bar, enemy->health, enemy->startHealth, size, 0);
         else
-            drawTargetingDiamond3d(atX, atY, atZ, color, bar, e->health, e->startHealth, size, 0);
+            drawTargetingDiamond3d(atX, atY, atZ, color, bar, enemy->health, enemy->startHealth, size, 0);
     }
 }
 
@@ -2401,23 +2401,23 @@ void wrapTurn(int *pitch, int *heading)
 /* All enemies in a cube are hit */
 void hitAround(VEC *at, int distance, int power, int weapon)
 {
-    ENEMY *e;
+    ENEMY *enemy;
     int i, x, y, z;
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
     VEC place;
 
     for (i = 0; i < enemyCount; i++) {
-        e = &enemies[i];
-        if (e->active && DISTANCE(at->x, e->at.x) <= distance && DISTANCE(at->y, e->at.y) <= distance
-            && DISTANCE(at->z, e->at.z) <= distance) {
-            t = &enemyTypes[e->type];
-            x = e->at.x;
-            y = e->at.y;
-            z = e->at.z;
+        enemy = &enemies[i];
+        if (enemy->active && DISTANCE(at->x, enemy->at.x) <= distance && DISTANCE(at->y, enemy->at.y) <= distance
+            && DISTANCE(at->z, enemy->at.z) <= distance) {
+            type = &enemyTypes[enemy->type];
+            x = enemy->at.x;
+            y = enemy->at.y;
+            z = enemy->at.z;
             place.x = x;
             place.y = y;
             place.z = z;
-            damageEnemy(e, t, power, weapon, place);
+            damageEnemy(enemy, type, power, weapon, place);
         }
     }
 }
@@ -2445,12 +2445,12 @@ void fireWeapon(void)
     VEC from;
     int speed;
     float x, y, z;
-    GUNS *p;
+    GUNS *weapon;
 
     if (typingMessage)
         return;
-    p = &weapons[currentWeapon];
-    if (!p->ammo)
+    weapon = &weapons[currentWeapon];
+    if (!weapon->ammo)
         findPlayerWeapon();
     x = velocity.x;
     y = velocity.y;
@@ -2545,20 +2545,20 @@ void fireWeapon(void)
         playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
         break;
     }
-    if (p->ammo != -1) {
+    if (weapon->ammo != -1) {
         if (currentWeapon == AFTERBURNER) {
-            p->ammo += -4096 / weaponTypes[currentWeapon].rate;
-            if (p->ammo < 0) {
+            weapon->ammo += -4096 / weaponTypes[currentWeapon].rate;
+            if (weapon->ammo < 0) {
                 currentWeapon = weaponBefore;
-                p->ammo = 0;
-                p = &weapons[currentWeapon];
+                weapon->ammo = 0;
+                weapon = &weapons[currentWeapon];
             }
         } else
-            p->ammo--;
-        if (!p->ammo) {
-            if (p->guns > 1) {
-                p->ammo = -1;
-                p->guns = 1;
+            weapon->ammo--;
+        if (!weapon->ammo) {
+            if (weapon->guns > 1) {
+                weapon->ammo = -1;
+                weapon->guns = 1;
             } else
                 findPlayerWeapon();
         }
@@ -2754,14 +2754,14 @@ void selectPrevWeapon(void)
 /* Throws something so that it comes down at a place */
 BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
 {
-    float vy, v;
+    float speedY, level;
     int i;
     BOMB *bomb;
-    int s;
-    float x, z, flat, t, y;
+    int sinH;
+    float x, z, flat, time, y;
     int n;
     float y2;
-    int c;
+    int cosH;
 
     bomb = 0;
     for (i = 0; i < 64; i++)
@@ -2776,20 +2776,20 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     n = to->z - from->z;
     z = n * (1 / 256.0);
     flat = sqrt(x * x + z * z);
-    v = speed * (1 / 256.0);
-    t = flat / v;
+    level = speed * (1 / 256.0);
+    time = flat / level;
     bomb->heading = atan2(x, z) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
-    vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
+    speedY = (y2 - -4096.0f * time * time * 0.5 - y) / time;
     bomb->gravity = -0x100000;
-    bomb->vx = v * 256.0;
+    bomb->vx = level * 256.0;
     bomb->vz = bomb->vx;
-    s = sine(bomb->heading);
-    c = cosine(bomb->heading);
-    bomb->vx = fixMul(bomb->vx, s);
-    bomb->vz = fixMul(bomb->vz, c);
-    bomb->vy = vy * 256.0;
+    sinH = sine(bomb->heading);
+    cosH = cosine(bomb->heading);
+    bomb->vx = fixMul(bomb->vx, sinH);
+    bomb->vz = fixMul(bomb->vz, cosH);
+    bomb->vy = speedY * 256.0;
     bomb->at.x = from->x;
     bomb->at.y = from->y;
     bomb->at.z = from->z;
@@ -2856,7 +2856,7 @@ void updateWeaponStuff(void)
 /* A part flies away */
 void newFlyingPart(VEC *at, unsigned kind)
 {
-    int y, i, c, a, b;
+    int y, i, cosA, angle, b;
     PART *part;
 
     if (partsFlag) {
@@ -2872,20 +2872,20 @@ void newFlyingPart(VEC *at, unsigned kind)
         part->at.z = at->z;
         switch (kind) {
         case 0:
-            a = rand() / 4 + 0x2000;
+            angle = rand() / 4 + 0x2000;
             break;
         case 1:
-            a = rand();
-            a -= 0x4000;
+            angle = rand();
+            angle -= 0x4000;
             break;
         }
         b = rand() * 2;
         part->speed.x = fixMul(1000000, cosine(b));
         part->speed.z = fixMul(1000000, sine(b));
-        part->speed.y = fixMul(1000000, sine(a));
-        c = cosine(a);
-        part->speed.x = fixMul(part->speed.x, c);
-        part->speed.z = fixMul(part->speed.z, c);
+        part->speed.y = fixMul(1000000, sine(angle));
+        cosA = cosine(angle);
+        part->speed.x = fixMul(part->speed.x, cosA);
+        part->speed.z = fixMul(part->speed.z, cosA);
         part->turn.x = part->turn.y = part->turn.z = 0;
         part->spin.x = rand() * 4 - 65536;
         part->spin.y = rand() * 4 - 65536;
@@ -2901,7 +2901,7 @@ void bounceFlyingPart(PART *part)
     int dot2, hit, dot;
     VEC normal, reflected;
     int y;
-    VEC at, v;
+    VEC at, speed;
 
     if (levelKind != 1) {
         if (ceilingHeight(part->at.z, part->at.x, part->at.y) < eyeY && ceilingHeight(part->at.z, part->at.x,
@@ -2913,17 +2913,17 @@ void bounceFlyingPart(PART *part)
         if (y > part->at.y) {
             part->at.y = y;
             normal = groundNormal(part->at.z, part->at.x);
-            v.x = part->speed.x;
-            v.x = -v.x;
-            v.y = part->speed.y;
-            v.y = -v.y;
-            v.z = part->speed.z;
-            v.z = -v.z;
-            dot = fixMul(normal.x, v.x) + fixMul(normal.y, v.y) + fixMul(normal.z, v.z);
+            speed.x = part->speed.x;
+            speed.x = -speed.x;
+            speed.y = part->speed.y;
+            speed.y = -speed.y;
+            speed.z = part->speed.z;
+            speed.z = -speed.z;
+            dot = fixMul(normal.x, speed.x) + fixMul(normal.y, speed.y) + fixMul(normal.z, speed.z);
             dot *= 2;
-            reflected.x = fixMul(dot, normal.x) - v.x;
-            reflected.y = fixMul(dot, normal.y) - v.y;
-            reflected.z = fixMul(dot, normal.z) - v.z;
+            reflected.x = fixMul(dot, normal.x) - speed.x;
+            reflected.y = fixMul(dot, normal.y) - speed.y;
+            reflected.z = fixMul(dot, normal.z) - speed.z;
             part->speed.x = reflected.x;
             part->speed.y = reflected.y;
             part->speed.z = reflected.z;
@@ -2939,17 +2939,17 @@ void bounceFlyingPart(PART *part)
             part->at.x += normal.x;
             part->at.y += normal.y;
             part->at.z += normal.z;
-            v.x = part->speed.x;
-            v.x = -v.x;
-            v.y = part->speed.y;
-            v.y = -v.y;
-            v.z = part->speed.z;
-            v.z = -v.z;
-            dot2 = fixMul(normal.x, v.x) + fixMul(normal.y, v.y) + fixMul(normal.z, v.z);
+            speed.x = part->speed.x;
+            speed.x = -speed.x;
+            speed.y = part->speed.y;
+            speed.y = -speed.y;
+            speed.z = part->speed.z;
+            speed.z = -speed.z;
+            dot2 = fixMul(normal.x, speed.x) + fixMul(normal.y, speed.y) + fixMul(normal.z, speed.z);
             dot2 *= 2;
-            reflected.x = fixMul(dot2, normal.x) - v.x;
-            reflected.y = fixMul(dot2, normal.y) - v.y;
-            reflected.z = fixMul(dot2, normal.z) - v.z;
+            reflected.x = fixMul(dot2, normal.x) - speed.x;
+            reflected.y = fixMul(dot2, normal.y) - speed.y;
+            reflected.z = fixMul(dot2, normal.z) - speed.z;
             part->speed.x = reflected.x;
             part->speed.y = reflected.y;
             part->speed.z = reflected.z;
@@ -3017,7 +3017,7 @@ void drawSmokePuff(PUFF *puff)
     FACE face;
     GROUNDTEXTURE texture;
     CAMERA camera;
-    VEC v;
+    VEC corner;
     struct { int kind, scale; } scale;
     int n;
 
@@ -3045,19 +3045,19 @@ void drawSmokePuff(PUFF *puff)
     scale.scale = 256;
     resize(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -puff->model / 256;
-    v.y = -puff->model / 256;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = puff->model / 256;
-    v.y = -puff->model / 256;
-    worldToView(1, &v);
-    v.x = puff->model / 256;
-    v.y = puff->model / 256;
-    worldToView(2, &v);
-    v.x = -puff->model / 256;
-    v.y = puff->model / 256;
-    worldToView(3, &v);
+    corner.x = -puff->model / 256;
+    corner.y = -puff->model / 256;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = puff->model / 256;
+    corner.y = -puff->model / 256;
+    worldToView(1, &corner);
+    corner.x = puff->model / 256;
+    corner.y = puff->model / 256;
+    worldToView(2, &corner);
+    corner.x = -puff->model / 256;
+    corner.y = puff->model / 256;
+    worldToView(3, &corner);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -3105,7 +3105,7 @@ void drawSpark(FLASH *flash)
     FACE face;
     GROUNDTEXTURE texture;
     CAMERA camera;
-    VEC v;
+    VEC corner;
     struct { int kind, scale; } scale;
     int n;
 
@@ -3133,19 +3133,19 @@ void drawSpark(FLASH *flash)
     scale.scale = 256;
     resize(&scale);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    v.x = -flash->model / 256;
-    v.y = -flash->model / 256;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = flash->model / 256;
-    v.y = -flash->model / 256;
-    worldToView(1, &v);
-    v.x = flash->model / 256;
-    v.y = flash->model / 256;
-    worldToView(2, &v);
-    v.x = -flash->model / 256;
-    v.y = flash->model / 256;
-    worldToView(3, &v);
+    corner.x = -flash->model / 256;
+    corner.y = -flash->model / 256;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = flash->model / 256;
+    corner.y = -flash->model / 256;
+    worldToView(1, &corner);
+    corner.x = flash->model / 256;
+    corner.y = flash->model / 256;
+    worldToView(2, &corner);
+    corner.x = -flash->model / 256;
+    corner.y = flash->model / 256;
+    worldToView(3, &corner);
     face.count = 4;
     face.normalX = 0;
     face.normalY = 0;
@@ -3318,7 +3318,7 @@ void runCloak(void)
 void reloadWeaponPictures(void)
 {
     int i;
-    GROUNDTEXTURE t;
+    GROUNDTEXTURE texture;
 
     for (i = 0; i < 32; i++)
         if (shotModels[i])
@@ -3331,19 +3331,19 @@ void reloadWeaponPictures(void)
         loadModelTextures(partModels[i]);
     loadModelTextures(mineModel);
     for (i = 0; i < 16; i++) {
-        t.changed = 0;
-        sprintf(t.name, "blast%d.raw", i + 1);
-        setTex(&t);
-        t.changed = 0;
-        sprintf(t.name, "bigex%d.raw", i + 1);
-        setTex(&t);
-        t.changed = 0;
-        sprintf(t.name, "billow%d.raw", i + 1);
-        setTex(&t);
+        texture.changed = 0;
+        sprintf(texture.name, "blast%d.raw", i + 1);
+        setTex(&texture);
+        texture.changed = 0;
+        sprintf(texture.name, "bigex%d.raw", i + 1);
+        setTex(&texture);
+        texture.changed = 0;
+        sprintf(texture.name, "billow%d.raw", i + 1);
+        setTex(&texture);
     }
     for (i = 0; i < 4; i++) {
-        t.changed = 0;
-        sprintf(t.name, "puff%d.raw", i + 1);
-        setTex(&t);
+        texture.changed = 0;
+        sprintf(texture.name, "puff%d.raw", i + 1);
+        setTex(&texture);
     }
 }

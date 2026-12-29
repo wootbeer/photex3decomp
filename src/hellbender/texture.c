@@ -192,7 +192,7 @@ int storeTexture(char *name, unsigned char *palette, int size, int newSize, int 
 /* Loads a texture in the size that is wanted and all smaller ones. Without a palette of its own it has the current one */
 int loadTexture(char *name)
 {
-    char s[80], *p;
+    char s[80], *extension;
     unsigned char *palette;
     FILE *f;
     int i, n, bytes, size, level;
@@ -204,10 +204,10 @@ int loadTexture(char *name)
         bytes = fileSize("art", name);
     }
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".act");
+    sprintf(extension, ".act");
     f = openFile("art", s, "rb");
     if (f) {
         fread(texturePalette, 256, 3, f);
@@ -333,41 +333,41 @@ again:
 void scaleTextureCorners(void)
 {
     int i;
-    VERTEX *p;
+    VERTEX *corner;
 
     if (clippedCornerCount < 3)
         return;
     switch (textureSize) {
     case 16:
-        p = clippedFace;
+        corner = clippedFace;
         for (i = 0; i < clippedCornerCount; i++) {
-            p->texture[0] = p->texture[0] / 16 + textureU;
-            p->texture[1] = p->texture[1] / 16 + textureV;
-            p++;
+            corner->texture[0] = corner->texture[0] / 16 + textureU;
+            corner->texture[1] = corner->texture[1] / 16 + textureV;
+            corner++;
         }
         break;
     case 32:
-        p = clippedFace;
+        corner = clippedFace;
         for (i = 0; i < clippedCornerCount; i++) {
-            p->texture[0] = p->texture[0] / 8 + textureU;
-            p->texture[1] = p->texture[1] / 8 + textureV;
-            p++;
+            corner->texture[0] = corner->texture[0] / 8 + textureU;
+            corner->texture[1] = corner->texture[1] / 8 + textureV;
+            corner++;
         }
         break;
     case 64:
-        p = clippedFace;
+        corner = clippedFace;
         for (i = 0; i < clippedCornerCount; i++) {
-            p->texture[0] = p->texture[0] / 4 + textureU;
-            p->texture[1] = p->texture[1] / 4 + textureV;
-            p++;
+            corner->texture[0] = corner->texture[0] / 4 + textureU;
+            corner->texture[1] = corner->texture[1] / 4 + textureV;
+            corner++;
         }
         break;
     case 128:
-        p = clippedFace;
+        corner = clippedFace;
         for (i = 0; i < clippedCornerCount; i++) {
-            p->texture[0] = p->texture[0] / 2 + textureU;
-            p->texture[1] = p->texture[1] / 2 + textureV;
-            p++;
+            corner->texture[0] = corner->texture[0] / 2 + textureU;
+            corner->texture[1] = corner->texture[1] / 2 + textureV;
+            corner++;
         }
         break;
     }

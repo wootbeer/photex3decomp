@@ -55,9 +55,9 @@ void readGroundHeights(FILE *f)
             fread(&cavernSquares[j][i].ceiling, 1, 2, f);
 }
 
-void registerState(void *data, int size)
+void registerState(void *start, int size)
 {
-    states[stateCount].data = data;
+    states[stateCount].data = start;
     states[stateCount].size = size;
     stateCount = stateCount + 1;
     if (stateCount >= 96)
@@ -196,7 +196,7 @@ void restoreGameState(FILE *f)
     waitNoKey();
 }
 
-int writeSave(char *name, SAVE s)
+int writeSave(char *name, SAVE save)
 {
     HANDLE f;
     int n;
@@ -209,13 +209,13 @@ int writeSave(char *name, SAVE s)
             programName, MB_ICONEXCLAMATION);
         return 0;
     }
-    strcpy(s.mission, missionFile);
-    s.level = levelNumber;
-    strcpy(s.pilot, pilotName);
-    strcpy(s.callSign, callSign);
-    s.planet = levelPlanets[levelNumber];
-    s.stage = levelStages[levelNumber];
-    WriteFile(f, &s, sizeof s, &n, 0);
+    strcpy(save.mission, missionFile);
+    save.level = levelNumber;
+    strcpy(save.pilot, pilotName);
+    strcpy(save.callSign, callSign);
+    save.planet = levelPlanets[levelNumber];
+    save.stage = levelStages[levelNumber];
+    WriteFile(f, &save, sizeof save, &n, 0);
     if (!saveGameState(f)) {
         CloseHandle(f);
         remove(name);

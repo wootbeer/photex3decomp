@@ -86,7 +86,7 @@ void killStick(void)
 void readJoystick(void)
 {
     JOYEX now;
-    JOYINFO info;
+    JOYINFO position;
 
     if (windowsVersion == 0x350 || !joystickActive)
         return;
@@ -119,11 +119,11 @@ void readJoystick(void)
         }
         return;
     }
-    joyGetPos(0, &info);
-    joystickButtons = info.wButtons;
-    joystickX = info.wXpos;
-    joystickY = info.wYpos;
-    joystickThrottle = info.wZpos;
+    joyGetPos(0, &position);
+    joystickButtons = position.wButtons;
+    joystickX = position.wXpos;
+    joystickY = position.wYpos;
+    joystickThrottle = position.wZpos;
 }
 
 void readJoystickBits(void)

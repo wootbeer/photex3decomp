@@ -29,13 +29,13 @@ int addToChecksum(int sum, int byte)
 
 int checksum(unsigned char *data, unsigned length)
 {
-    int sum = 0, c;
+    int sum = 0, byte;
     unsigned i;
 
     for (i = 0; i < length; i++) {
-        c = *data++ ^ sum;
+        byte = *data++ ^ sum;
         sum >>= 8;
-        sum ^= crcTable[c & 255];
+        sum ^= crcTable[byte & 255];
     }
     return sum;
 }

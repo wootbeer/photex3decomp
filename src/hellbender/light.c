@@ -671,14 +671,14 @@ void addLightTextures(void)
 void readGroundLight(char *name)
 {
     int i, n;
-    char s[256], *p;
+    char s[256], *extension;
     FILE *f;
 
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Bad ext ground light");
-    sprintf(p, ".glt");
+    sprintf(extension, ".glt");
     if (!fileSize("data", s)) {
         groundLightCount = 0;
         return;
@@ -696,7 +696,7 @@ void readGroundLight(char *name)
         fscanf(f, "%s\n", groundLights[i].brokenName);
         fscanf(f, "%s\n", s);
         n = 0;
-        for (p = strchr(s, ','); p; p = strchr(p + 1, ','))
+        for (extension = strchr(s, ','); extension; extension = strchr(extension + 1, ','))
             n++;
         if (n < 2) {
             sscanf(s, "%d,%d\n", &groundLights[i].size, &groundLights[i].brightness);
@@ -718,15 +718,15 @@ void readGroundLight(char *name)
 /* Of the level editor. Nothing calls it */
 void writeGroundLight(char *name)
 {
-    char s[80], *p;
+    char s[80], *extension;
     int i;
     FILE *f;
 
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Bad ext ground light");
-    sprintf(p, ".glt");
+    sprintf(extension, ".glt");
     f = openFile("data", s, "wt");
     if (!f)
         error("Unable to write ground light");

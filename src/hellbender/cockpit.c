@@ -144,7 +144,7 @@ void drawBarUpright(int x, int y, int length, int color, int to)
 void solidBox(int x1, int y1, int x2, int y2, int color)
 {
     int i;
-    unsigned char *p;
+    unsigned char *pixel;
     unsigned short *w, c, n;
 
     if (x1 < 0)
@@ -165,8 +165,8 @@ void solidBox(int x1, int y1, int x2, int y2, int color)
         y2 = screenHeight - 1;
     if (colorBits == 8) {
         for (i = y1; i <= y2; i++) {
-            p = rows[i] + x1;
-            memset(p, lightTable[color], x2 - x1 + 1);
+            pixel = rows[i] + x1;
+            memset(pixel, lightTable[color], x2 - x1 + 1);
         }
     } else {
         c = wideColors[color];

@@ -163,16 +163,16 @@ void drawHorizon(void)
 {
     VEC v;
     FACE face;
-    CAMERA at;
+    CAMERA camera;
 
     pushWindow3D(horizonLeft + 1, horizonTop + 1, horizonWidth - 2, horizonHeight - 2);
     setLightVector(0, 0, 65535);
     setEye(0, 0, 0);
     setCameraTurn(ship.pitch, ship.bank, 0);
-    at.at.x = 0;
-    at.at.y = 0;
-    at.at.z = 0;
-    setPlace((int *)&at);
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    setPlace((int *)&camera);
     solidBox(horizonLeft + 1, horizonTop + 1, horizonLeft + horizonWidth - 2, horizonTop + horizonHeight - 2, 24);
     v.x = 32767;
     v.y = -255;
@@ -495,7 +495,7 @@ void drawWeaponIcon(void)
     int n;
     VEC v;
     FACE face;
-    CAMERA at;
+    CAMERA camera;
     TEXTURENAME texture;
 
     n = currentWeapon;
@@ -513,10 +513,10 @@ void drawWeaponIcon(void)
     setLightVector(0, 0, 65535);
     setEye(0, 0, -65536);
     setCameraTurn(0, 0, 0);
-    at.at.x = 0;
-    at.at.y = 0;
-    at.at.z = 0;
-    setPlace((int *)&at);
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    setPlace((int *)&camera);
     v.x = -65536;
     v.y = 65536;
     v.z = 0;

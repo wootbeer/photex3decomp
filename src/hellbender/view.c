@@ -52,7 +52,7 @@ void setOutsideView(void)
 /* The camera behind the player, turned as the ship is; in a tunnel it is kept inside the walls */
 void setChaseView(void)
 {
-    VEC outside, p;
+    VEC outside, eye;
 
     eyeX = ship.at.x - fixMul(ship.m[2], viewDistance / 2);
     eyeY = ship.at.y - fixMul(ship.m[5], viewDistance / 2) + fixMul(ship.m[4], viewDistance / 2);
@@ -64,31 +64,31 @@ void setChaseView(void)
     cameraBank = ship.bank;
     cameraHeading = ship.heading;
     if (levelKind == 1) {
-        p.x = eyeX - 47000;
-        p.y = eyeY - 47000;
-        p.z = eyeZ;
-        outside = outsideWalls(&p);
+        eye.x = eyeX - 47000;
+        eye.y = eyeY - 47000;
+        eye.z = eyeZ;
+        outside = outsideWalls(&eye);
         eyeX += outside.x;
         eyeY += outside.y;
         eyeZ += outside.z;
-        p.x = eyeX + 47000;
-        p.y = eyeY - 47000;
-        p.z = eyeZ;
-        outside = outsideWalls(&p);
+        eye.x = eyeX + 47000;
+        eye.y = eyeY - 47000;
+        eye.z = eyeZ;
+        outside = outsideWalls(&eye);
         eyeX += outside.x;
         eyeY += outside.y;
         eyeZ += outside.z;
-        p.x = eyeX + 47000;
-        p.y = eyeY + 47000;
-        p.z = eyeZ;
-        outside = outsideWalls(&p);
+        eye.x = eyeX + 47000;
+        eye.y = eyeY + 47000;
+        eye.z = eyeZ;
+        outside = outsideWalls(&eye);
         eyeX += outside.x;
         eyeY += outside.y;
         eyeZ += outside.z;
-        p.x = eyeX - 47000;
-        p.y = eyeY + 47000;
-        p.z = eyeZ;
-        outside = outsideWalls(&p);
+        eye.x = eyeX - 47000;
+        eye.y = eyeY + 47000;
+        eye.z = eyeZ;
+        outside = outsideWalls(&eye);
         eyeX += outside.x;
         eyeY += outside.y;
         eyeZ += outside.z;
@@ -133,15 +133,15 @@ void setCamera(void)
         break;
     }
     if (levelKind == 1) {
-        VEC p;
+        VEC eye;
 
-        p.x = eyeX;
-        p.y = eyeY;
-        p.z = eyeZ;
-        p = tunnelCollision(&p, 0);
-        eyeX += p.x;
-        eyeY += p.y;
-        eyeZ += p.z;
+        eye.x = eyeX;
+        eye.y = eyeY;
+        eye.z = eyeZ;
+        eye = tunnelCollision(&eye, 0);
+        eyeX += eye.x;
+        eyeY += eye.y;
+        eyeZ += eye.z;
     }
     eyeX = eyeX << 6 >> 6;
     eyeZ = eyeZ << 6 >> 6;
