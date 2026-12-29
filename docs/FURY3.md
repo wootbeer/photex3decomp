@@ -22,7 +22,7 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 690 of 794 functions are the same with all addresses, 160,724 bytes. That is with start numbers for each file (below), fillers;
 without them it is 563. With more fillers, between the functions (`between.txt`), it is 773, 215,606 bytes: see below; there 35 of the 51 files with C are completely right.
 (It was 695 and 775 before `resetEnemy` and `drawTunnel` got a variable more, which moves the numbers of what stands behind them. The fillers were only shifted by it, and will be looked for anew at the end.) 788 are the same at
-one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
+one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` only alone, with the file's other functions declared).
 The other six:
 
 - `steerShip` (right with the fillers since its order was changed), `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
@@ -76,7 +76,7 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
   at 45fa00 differs from picture 121 on, though the original against itself has it the same. The build of the 770 has it too. It is the C library's own: the last result of `atan`, `atan2`, `asin` or `acos` (8 bytes, 45faf8) and a flag (45fb00).
   Ours has the same values 4 bytes further on. By the code only the library's own functions read them (`__cintrindisp1`, `__cintrindisp2`, `__ctrandisp2`), nothing of the game.
   With `keyFrame`, `resetEnemy`, `drawTunnel` and `enemyCorner` as they are now all 27 levels were run again, 20,258 pictures: no difference in pictures, enemies and files, and in the memory only what stands here.
-  The same with `lightUp` as it is now. In that run the original's sound thread started first, so it got its memory at other addresses than in ours and in its own run before, and 49 pieces more differed; against the original's run before only the usual ones do.
+  The same with `lightUp` as it is now. In that run the original's sound thread started first, so it got its memory at other addresses than in ours and in its own run before, and 49 pieces more differed; against the original's run before only the usual ones do. With `drawMapDot` as it is now all 27 levels once more: no difference but the usual.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
   were not, and nothing in the game calls these two.
 - Run later, with the 770: a new game from the menu, saved with F2 and loaded with F3 while it runs, and the same file loaded from the menu;
@@ -178,6 +178,81 @@ The text of Hellbender's or Terminal Velocity's function in place of ours was tr
 `drawCompassArrow`: with the order `oldZ oldX oldZoom oldY oldScaleX oldScaleY oldCenterY oldCenterX at` it is right at one chosen number in the editor, but at none of 192 random ones in either program, so the order was not taken.
 
 `fireSecondaryWeapon`: `cosB` before `sinC` and `sinB` behind it makes Fury3's right at 150 of 192 numbers (4 before), and the editor's at 3 (155 before). Of all 720 orders of the six none is better in the sum, so the order stayed: the two programs want other numbers there, not another wording.
+
+**What is left in those that the fillers do not make right.** The 21 of Fury3 and the 38 of the editor, 46 functions in all, and `fireSecondaryWeapon`, each at the same 192 random sets of the
+three numbers, with the whole file: how often it is right, and what differs where it is nearest without being right.
+
+| | Fury3, of 192 | editor, of 192 | what differs |
+|---|---|---|---|
+| `finishMission` | 0 | - | registers, side of a comparison |
+| `copyCockpit` | 2 | - | order of two operands |
+| `loadEnemyModels` | 65 | 75 | side of a comparison |
+| `logicFactory` | 0 | 29 | side of a comparison |
+| `resetEnemy` | 48 | 144 | registers |
+| `dropToLegs` | 77 | 94 | side of a comparison |
+| `enemyGunShoots` | 4 | 0 | Fury3: registers and order; editor: registers; so one value more goes to the stack (an instruction more, 4 bytes) |
+| `enemyShoots` | 10 | 0 | Fury3: registers and order; editor: registers |
+| `loadEnemy` | 1 | 0 | Fury3: side of a comparison; editor: sides of two comparisons |
+| `logicFlyingDumb` | 71 | 7 | Fury3: registers and order; editor: side of a comparison |
+| `respawnEnemy` | 6 | 29 | side of a comparison |
+| `fireSecondaryWeapon` | 7 | 140 | Fury3: registers; editor: side of a comparison |
+| `drawBigLetter` | 16 | 39 | Fury3: registers, places on the stack; editor: registers and order |
+| `setWindowSize` | 23 | 0 | order of two operands |
+| `translateMixTable` | 51 | 21 | order of two operands |
+| `drawMessage` | 31 | 68 | side of a comparison |
+| `groundHeight` | 3 | 0 | Fury3: side of a comparison; editor: registers, side of a comparison, places on the stack |
+| `drawFloorSquare` | 3 | 8 | registers |
+| `joystickCalibrate` | 0 | - | side of a comparison |
+| `keyFrame` | 0 | 0 | Fury3: registers, side of a comparison; editor: registers and order |
+| `pushTurnedMatrix` | 0 | 0 | registers, order of the additions |
+| `drawMapDot` | 4 | 14 | side of a comparison |
+| `displayMapBackground` | 85 | 78 | registers and order |
+| `drawCompassArrow` | 1 | 0 | registers |
+| `drawPlanetMap` | 35 | 24 | Fury3: registers and order; editor: order of two operands |
+| `drawLine3D` | 120 | 13 | registers |
+| `subModel` | 0 | 0 | registers and order |
+| `wipe` | 0 | 0 | side of a comparison |
+| `closeSoundBuffers` | 0 | 0 | registers, side of a comparison |
+| `fillBuffer` | 10 | 5 | order of two operands |
+| `addTunnel` | 102 | 102 | side of a comparison |
+| `drawTunnel` | 10 | 92 | side of a comparison |
+| `randomTunnel` | 14 | 5 | side of a comparison |
+| `computeTunnelSectionPoints` | 11 | 0 | Fury3: registers and order; editor: registers |
+| `drawTunnelObjects` | 2 | 1 | side of a comparison |
+| `findTunnelTexture` | 7 | 10 | side of a comparison |
+| `hitObstacle` | 9 | 0 | Fury3: side of a comparison; editor: registers; so one value is read again (an instruction more) |
+| `drawTunnelExit` | 0 | 0 | Fury3: order of the subtractions; editor: registers, order of the subtractions |
+| `setCamera` | 0 | 2 | registers |
+| `createBitmap` | 5 | 61 | registers and order |
+| `drawCurrentTexture` | - | 36 | registers |
+| `makeCityBlock` | - | 0 | order of two operands |
+| `textureGround` | - | 0 | registers, side of a comparison |
+| `playModRow` | 1 | 0 | Fury3: side of a comparison; editor: registers |
+| `computeModelSize` | 11 | 0 | Fury3: registers and order; editor: registers, side of a comparison, places on the stack |
+| `loadSample` | 6 | 0 | Fury3: side of a comparison; editor: registers and order |
+| `drawSomeStars` | 4 | 0 | registers and order |
+
+In none of them an instruction is missing at every number, but for two in the editor, `enemyGunShoots` and `hitObstacle`. There another choice of registers makes one value more go to the stack, or be read twice.
+Both are right in Fury3 from the same text. So nothing here says that a function does something else than ours. Ten are never right in either program that has them: `finishMission`, `joystickCalibrate`, `keyFrame`,
+`pushTurnedMatrix`, `subModel`, `wipe`, `closeSoundBuffers`, `drawTunnelExit`, and of the editor's own `makeCityBlock` and `textureGround`; `drawCompassArrow` is at 1.
+
+A share says nothing for a function that is never right, and long ones seldom are. So wordings were judged by the average number of instructions that differ (its logarithm), in both programs together. What that gave:
+
+- `drawMapDot`: the first product of the second sum in a variable, `t = fixMul(dx, sinH)`. On average about 25 instructions differ without it and 10 with it, in both programs, and it is right at 4 and 14 of 192, before at none.
+  An unused variable changes nothing. Terminal Velocity's function stays the same with it. Taken.
+- `moveFreely` with `ship.heading + 0x4000` in a variable is right at 2 and 10 of 72, before at 2 and none. But Terminal Velocity's is then no longer the same, so it was not taken.
+- For the sums in `pushTurnedMatrix`, `drawTunnelExit`, `keyFrame` and `groundHeight` single products in variables, `+=`, one sum for all: all worse than as they are, most of them much. That speaks for these sums.
+- 27 more of the weakest functions were tried in the same way by rule: calls, brackets and halves of sums in variables, a sum in two statements, neighbours exchanged, other orders. Nothing clearly better but by the order of variables or by any
+  variable more: `computeModelSize`, `sortObjects`, `drawMapModels`. So these too look like the numbers and not the wording.
+- Types: in 28 weak functions of the files for Windows, sound, joystick, `.pod` and pictures each `int` once as `unsigned`, `long`, `unsigned long` and `short`, at 8 numbers. None is better. So what helped in Hellbender's switch, a width kept as `LONG`, gives nothing here.
+- Windows' headers: with `STRICT`, with and without `windowsx.h`, and with those of Visual C++ 4.1 (those of 2.0 lack things the source uses): 150 to 152 functions of the files for Windows in Fury3, 135 to 137 in the editor. No difference that says anything.
+  `closeSoundBuffers` needs the counter before `GlobalFree` and that before `MessageBox`. In some 4,900 tries with these headers, and with `game.h` as it is, that never came; what stands between the two functions in the headers decides it.
+- Hellbender's and Terminal Velocity's text for the rest of `tunnel.c`, for `tunnelnav.c`, `view.c` and `weapon.c`: none better.
+
+**Why one source is right in one program and weak in the other.** The records of a function's variables lie behind each other, and their places count modulo 16. Where that begins anew inside a function, another variable comes first.
+`fireSecondaryWeapon` has the plain order `sinA, cosA, sinB, cosB, sinC, cosC`. Turned in a ring, the same order gives Fury3's code at 1, 1, 2, 36, 0 and 0 of 48 numbers, and the editor's at 34, 34, 36, 7, 4 and 33.
+So the two programs show two states of one source, and the editor's is the frequent one. Nothing between the headers needs to differ but how much was declared before. The two orders of `game.h` say the same: Fury3's globals in the editor's order, and the editor's in Fury3's,
+give 563.0 instead of 563.6 functions and 442.0 instead of 442.2. `eyeY` and `skyHeight` above are probably such a case too: which counts as first hangs on where the file's count begins.
 
 What stands between the functions
 ---------------------------------
