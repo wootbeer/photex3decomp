@@ -1346,9 +1346,12 @@ int haveSameSide(CORNER *a, CORNER *b)
     int i, j, n = 0;
 
     for (i = 0; i < 3; i++)
-        for (j = 0; j < 3; j++)
-            if (a[i].vertex == b[j].vertex)
+        for (j = 0; j < 3; j++) {
+            CORNER *p = &a[i], *q = &b[j];
+
+            if (p->vertex == q->vertex)
                 n++;
+        }
     return n == 2;
 }
 
@@ -1478,9 +1481,12 @@ void joinPartTriangles(BODYPART *part)
 
     for (i = 0; i < part->faceCount - 1; i++) {
         j = i + 1;
-        if (part->faces[i].count == 3 && part->faces[j].count == 3 && haveSameNormal(&part->faces[i], &part->faces[j])
-            && haveSameSide(part->faces[i].corners, part->faces[j].corners))
-            joinTriangles(part, i, j);
+        if (part->faces[i].count == 3 && part->faces[j].count == 3) {
+            PARTFACE *a = &part->faces[i], *b = &part->faces[j];
+
+            if (haveSameNormal(a, b) && haveSameSide(a->corners, b->corners))
+                joinTriangles(part, i, j);
+        }
     }
     removeDoubleFaces(part);
     removeDoubleCorners(part);

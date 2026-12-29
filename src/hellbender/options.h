@@ -6,7 +6,7 @@ public:
     CPageGame();
     virtual ~CPageGame();
     CButton videos, demo;
-    CEdit note;
+    CEdit currentMission;
 
     int take();
 
@@ -29,7 +29,7 @@ public:
     CPageGraphics();
     virtual ~CPageGraphics();
     int oldTextures, oldShadows, oldDisplay;
-    CButton direct3D, hand;
+    CButton hardwareAccelerator, hand;
 
     int take();
     virtual BOOL OnInitDialog();
@@ -49,13 +49,13 @@ public:
     CPageSound();
     virtual ~CPageSound();
     int oldSize, oldBlocks, blocks, isOpen;
-    CButton commentary;
-    CStatic deviceText;
-    CComboBox device;
+    CButton voiceOver;
+    CStatic formatText;
+    CComboBox soundCard;
     CButton music, frame, reset;
-    CStatic boardText, sizeText, blocksText;
+    CStatic soundCardText, bufferSizeText, bufferCountText;
     CButton test;
-    CComboBox format, count, size;
+    CComboBox format, bufferCount, bufferSize;
     CButton advanced, sound;
     CComboBox unused1, unused2;
 
@@ -85,9 +85,9 @@ public:
     CPageControls();
     virtual ~CPageControls();
     int oldJoystick, joystick;
-    CStatic zoneText;
-    CSliderCtrl zone;
-    CButton useZone;
+    CStatic nullZoneText;
+    CSliderCtrl nullZone;
+    CButton useNullZone;
 
     int take();
     void showChoice();
@@ -103,8 +103,8 @@ public:
 protected:
     afx_msg void OnCalibrate();
     afx_msg void OnChooseJoystick();
-    afx_msg void OnButtons();
-    afx_msg void OnKeys();
+    afx_msg void OnCustomizeJoystick();
+    afx_msg void OnCustomizeKeyboard();
     DECLARE_MESSAGE_MAP()
 };
 

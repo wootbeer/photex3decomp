@@ -488,7 +488,7 @@ void CPageGame::DoDataExchange(CDataExchange *exchange)
 {
     CPropertyPage::DoDataExchange(exchange);
     DDX_Control(exchange, 6600, videos);
-    DDX_Control(exchange, 6603, note);
+    DDX_Control(exchange, 6603, currentMission);
 }
 
 BEGIN_MESSAGE_MAP(CPageGame, CPropertyPage)
@@ -508,7 +508,7 @@ CPageGraphics::~CPageGraphics()
 void CPageGraphics::DoDataExchange(CDataExchange *exchange)
 {
     CPropertyPage::DoDataExchange(exchange);
-    DDX_Control(exchange, 6714, direct3D);
+    DDX_Control(exchange, 6714, hardwareAccelerator);
     DDX_Control(exchange, 6713, hand);
 }
 
@@ -529,19 +529,19 @@ CPageSound::~CPageSound()
 void CPageSound::DoDataExchange(CDataExchange *exchange)
 {
     CPropertyPage::DoDataExchange(exchange);
-    DDX_Control(exchange, 6802, commentary);
-    DDX_Control(exchange, 6803, deviceText);
-    DDX_Control(exchange, 6816, device);
+    DDX_Control(exchange, 6802, voiceOver);
+    DDX_Control(exchange, 6803, formatText);
+    DDX_Control(exchange, 6816, soundCard);
     DDX_Control(exchange, 6801, music);
     DDX_Control(exchange, 1142, frame);
     DDX_Control(exchange, 6815, reset);
-    DDX_Control(exchange, 6812, boardText);
-    DDX_Control(exchange, 6810, sizeText);
-    DDX_Control(exchange, 6808, blocksText);
+    DDX_Control(exchange, 6812, soundCardText);
+    DDX_Control(exchange, 6810, bufferSizeText);
+    DDX_Control(exchange, 6808, bufferCountText);
     DDX_Control(exchange, 6814, test);
     DDX_Control(exchange, 6804, format);
-    DDX_Control(exchange, 6809, count);
-    DDX_Control(exchange, 6811, size);
+    DDX_Control(exchange, 6809, bufferCount);
+    DDX_Control(exchange, 6811, bufferSize);
     DDX_Control(exchange, 6807, advanced);
     DDX_Control(exchange, 6800, sound);
 }
@@ -596,16 +596,16 @@ CPageControls::~CPageControls()
 void CPageControls::DoDataExchange(CDataExchange *exchange)
 {
     CPropertyPage::DoDataExchange(exchange);
-    DDX_Control(exchange, 1167, zoneText);
-    DDX_Control(exchange, 6907, zone);
-    DDX_Control(exchange, 6906, useZone);
+    DDX_Control(exchange, 1167, nullZoneText);
+    DDX_Control(exchange, 6907, nullZone);
+    DDX_Control(exchange, 6906, useNullZone);
 }
 
 BEGIN_MESSAGE_MAP(CPageControls, CPropertyPage)
     ON_BN_CLICKED(6901, OnCalibrate)
     ON_CBN_EDITCHANGE(6900, OnChooseJoystick)
-    ON_BN_CLICKED(6903, OnButtons)
-    ON_BN_CLICKED(6902, OnKeys)
+    ON_BN_CLICKED(6903, OnCustomizeJoystick)
+    ON_BN_CLICKED(6902, OnCustomizeKeyboard)
 END_MESSAGE_MAP()
 
 IMPLEMENT_DYNAMIC(CTRIProperties, CPropertySheet)
@@ -650,26 +650,30 @@ void CTRIProperties::OnTake()
 
 void CTRIProperties::OnContextMenu(CWnd *window, CPoint point)
 {
-    CWnd *under = WindowFromPoint(point);
-    HWND hwnd;
+    HWND handle;
+    DWORD topics[4];
 
-    if (under) {
-        hwnd = under->m_hWnd;
-        DWORD ids[4] = { under->GetDlgCtrlID(), under->GetDlgCtrlID() };
-        ::WinHelp(hwnd, helpFileName, HELP_WM_HELP, (DWORD)ids);
+    window = WindowFromPoint(point);
+    if (window) {
+        handle = window->GetSafeHwnd();
+        topics[0] = window->GetDlgCtrlID();
+        topics[1] = window->GetDlgCtrlID();
+        topics[2] = 0;
+        topics[3] = 0;
+        ::WinHelp(handle, helpFileName, HELP_WM_HELP, (DWORD)topics);
     }
 }
 
 BOOL CTRIProperties::OnHelpInfo(HELPINFO *info)
 {
-    DWORD ids[4];
+    DWORD topics[4];
 
     if (info->iContextType == HELPINFO_WINDOW) {
-        ids[0] = info->iCtrlId;
-        ids[1] = info->iCtrlId;
-        ids[2] = 0;
-        ids[3] = 0;
-        ::WinHelp((HWND)info->hItemHandle, helpFileName, HELP_WM_HELP, (DWORD)ids);
+        topics[0] = info->iCtrlId;
+        topics[1] = info->iCtrlId;
+        topics[2] = 0;
+        topics[3] = 0;
+        ::WinHelp((HWND)info->hItemHandle, helpFileName, HELP_WM_HELP, (DWORD)topics);
         return 1;
     }
     return CPropertySheet::OnHelpInfo(info);
@@ -739,22 +743,22 @@ BOOL CPageGame::OnInitDialog()
     CPropertyPage::OnInitDialog();
     theGame->setChecked(this, 6600, cinemaFlag);
     theGame->setChecked(this, 6601, showDemoFlag);
-    note.LimitText(sizeof missionText - 1);
+    currentMission.LimitText(sizeof missionText - 1);
     if (!currentLevel.missionFile || !currentLevel.missionFile[0] || !levelRunning) {
-        note.SetWindowText("No current mission");
+        currentMission.SetWindowText("No current mission");
         return 1;
     }
     if (!strcmp(currentLevel.missionFile, "null.txt")) {
-        note.SetWindowText("No mission text");
+        currentMission.SetWindowText("No mission text");
         return 1;
     }
     file = openFile("data", currentLevel.missionFile, "rt");
     if (!file) {
-        note.SetWindowText("Mission file not found");
+        currentMission.SetWindowText("Mission file not found");
         return 1;
     }
     if (feof(file)) {
-        note.SetWindowText("No mission text");
+        currentMission.SetWindowText("No mission text");
         fclose(file);
         return 1;
     }
@@ -772,7 +776,7 @@ BOOL CPageGame::OnInitDialog()
         strcat(missionText, missionLine);
     }
     fclose(file);
-    note.SetWindowText(missionText);
+    currentMission.SetWindowText(missionText);
     return 1;
 }
 
@@ -838,10 +842,10 @@ BOOL CPageGraphics::OnInitDialog()
     theGame->setChecked(this, 6712, skyTextureFlag);
     theGame->setChecked(this, 6713, cockpitHandFlag);
     if (preferredDisplay == 2 && usedDirect3D) {
-        direct3D.EnableWindow(1);
-        direct3D.SetCheck(useDirect3D);
+        hardwareAccelerator.EnableWindow(1);
+        hardwareAccelerator.SetCheck(useDirect3D);
     } else
-        direct3D.EnableWindow(0);
+        hardwareAccelerator.EnableWindow(0);
     oldTextures = textureResolution;
     oldShadows = airShadowFlag;
     oldDisplay = preferredDisplay;
@@ -880,7 +884,7 @@ int CPageGraphics::take()
         changes++;
     if (changeSetting(&partsFlag, theGame->getComboItem(this, 6709)))
         changes++;
-    if (changeSetting(&useDirect3D, direct3D.GetCheck()))
+    if (changeSetting(&useDirect3D, hardwareAccelerator.GetCheck()))
         changes++;
     if (textureResolution != oldTextures || airShadowFlag != oldShadows) {
         killTexture();
@@ -958,10 +962,10 @@ BOOL CPageSound::OnInitDialog()
     oldSize = stereoBufferSize;
     oldBlocks = waveBlocks;
     isOpen = 1;
-    device.ResetContent();
+    soundCard.ResetContent();
     for (i = 0; i < soundBoardCount; i++)
-        device.AddString(soundBoardNames[i]);
-    device.SetCurSel(preferredSoundDevice);
+        soundCard.AddString(soundBoardNames[i]);
+    soundCard.SetCurSel(preferredSoundDevice);
     return 1;
 }
 
@@ -969,38 +973,38 @@ BOOL CPageSound::OnInitDialog()
 void CPageSound::enableAll()
 {
     if (soundBoardCount) {
-        deviceText.EnableWindow(1);
-        device.EnableWindow(1);
+        formatText.EnableWindow(1);
+        soundCard.EnableWindow(1);
         music.EnableWindow(1);
         frame.EnableWindow(1);
         reset.EnableWindow(1);
-        boardText.EnableWindow(1);
-        sizeText.EnableWindow(1);
-        blocksText.EnableWindow(1);
+        soundCardText.EnableWindow(1);
+        bufferSizeText.EnableWindow(1);
+        bufferCountText.EnableWindow(1);
         test.EnableWindow(1);
         format.EnableWindow(1);
-        count.EnableWindow(1);
-        size.EnableWindow(1);
+        bufferCount.EnableWindow(1);
+        bufferSize.EnableWindow(1);
         advanced.EnableWindow(1);
         sound.EnableWindow(1);
-        commentary.EnableWindow(1);
+        voiceOver.EnableWindow(1);
     } else {
         advancedSoundOptions = 0;
-        deviceText.EnableWindow(0);
-        device.EnableWindow(0);
+        formatText.EnableWindow(0);
+        soundCard.EnableWindow(0);
         music.EnableWindow(0);
         frame.EnableWindow(0);
         reset.EnableWindow(0);
-        boardText.EnableWindow(0);
-        sizeText.EnableWindow(0);
-        blocksText.EnableWindow(0);
+        soundCardText.EnableWindow(0);
+        bufferSizeText.EnableWindow(0);
+        bufferCountText.EnableWindow(0);
         test.EnableWindow(0);
         format.EnableWindow(0);
-        count.EnableWindow(0);
-        size.EnableWindow(0);
+        bufferCount.EnableWindow(0);
+        bufferSize.EnableWindow(0);
         advanced.EnableWindow(0);
         sound.EnableWindow(0);
-        commentary.EnableWindow(0);
+        voiceOver.EnableWindow(0);
     }
 }
 
@@ -1008,42 +1012,42 @@ void CPageSound::OnAdvanced()
 {
     if (advanced.GetCheck() == 1) {
         test.ShowWindow(SW_SHOWNORMAL);
-        blocksText.ShowWindow(SW_SHOWNORMAL);
-        sizeText.ShowWindow(SW_SHOWNORMAL);
-        boardText.ShowWindow(SW_SHOWNORMAL);
-        size.ShowWindow(SW_SHOWNORMAL);
-        count.ShowWindow(SW_SHOWNORMAL);
+        bufferCountText.ShowWindow(SW_SHOWNORMAL);
+        bufferSizeText.ShowWindow(SW_SHOWNORMAL);
+        soundCardText.ShowWindow(SW_SHOWNORMAL);
+        bufferSize.ShowWindow(SW_SHOWNORMAL);
+        bufferCount.ShowWindow(SW_SHOWNORMAL);
         reset.ShowWindow(SW_SHOWNORMAL);
         frame.ShowWindow(SW_SHOWNORMAL);
-        device.ShowWindow(SW_SHOWNORMAL);
+        soundCard.ShowWindow(SW_SHOWNORMAL);
         test.EnableWindow(1);
-        blocksText.EnableWindow(1);
-        sizeText.EnableWindow(1);
-        boardText.EnableWindow(1);
-        size.EnableWindow(1);
-        count.EnableWindow(1);
+        bufferCountText.EnableWindow(1);
+        bufferSizeText.EnableWindow(1);
+        soundCardText.EnableWindow(1);
+        bufferSize.EnableWindow(1);
+        bufferCount.EnableWindow(1);
         reset.EnableWindow(1);
         frame.EnableWindow(1);
-        device.EnableWindow(1);
+        soundCard.EnableWindow(1);
     } else {
         test.ShowWindow(SW_HIDE);
-        blocksText.ShowWindow(SW_HIDE);
-        sizeText.ShowWindow(SW_HIDE);
-        boardText.ShowWindow(SW_HIDE);
-        size.ShowWindow(SW_HIDE);
-        count.ShowWindow(SW_HIDE);
+        bufferCountText.ShowWindow(SW_HIDE);
+        bufferSizeText.ShowWindow(SW_HIDE);
+        soundCardText.ShowWindow(SW_HIDE);
+        bufferSize.ShowWindow(SW_HIDE);
+        bufferCount.ShowWindow(SW_HIDE);
         reset.ShowWindow(SW_HIDE);
         frame.ShowWindow(SW_HIDE);
-        device.ShowWindow(SW_HIDE);
+        soundCard.ShowWindow(SW_HIDE);
         test.EnableWindow(0);
-        blocksText.EnableWindow(0);
-        sizeText.EnableWindow(0);
-        boardText.EnableWindow(0);
-        size.EnableWindow(0);
-        count.EnableWindow(0);
+        bufferCountText.EnableWindow(0);
+        bufferSizeText.EnableWindow(0);
+        soundCardText.EnableWindow(0);
+        bufferSize.EnableWindow(0);
+        bufferCount.EnableWindow(0);
         reset.EnableWindow(0);
         frame.EnableWindow(0);
-        device.EnableWindow(0);
+        soundCard.EnableWindow(0);
     }
 }
 
@@ -1165,12 +1169,12 @@ BOOL CPageControls::OnInitDialog()
     theGame->setChecked(this, 6906, useJoystickDeadZone);
     keysChanged = 0;
     if (useJoystickDeadZone)
-        useZone.EnableWindow(1);
+        useNullZone.EnableWindow(1);
     else
-        useZone.EnableWindow(0);
-    zone.SetRange(0, 65536);
-    zone.SetPos(joystickDeadZonePercent);
-    zone.SetLineSize(8192);
+        useNullZone.EnableWindow(0);
+    nullZone.SetRange(0, 65536);
+    nullZone.SetPos(joystickDeadZonePercent);
+    nullZone.SetLineSize(8192);
     if (!joystickActive) {
         button = GetDlgItem(6903);
         button->EnableWindow(0);
@@ -1198,7 +1202,7 @@ int CPageControls::take()
     value = theGame->isChecked(this, 6906);
     if (changeSetting(&useJoystickDeadZone, value))
         changes++;
-    joystickDeadZonePercent = zone.GetPos();
+    joystickDeadZonePercent = nullZone.GetPos();
     if (windowsVersion >= 0x400) {
         killStick();
         findJoystickCalls();
@@ -1268,15 +1272,15 @@ void CPageControls::showChoice()
         joystick = chosen;
     }
     if (chosen > 1)
-        useZone.EnableWindow(1);
+        useNullZone.EnableWindow(1);
     else
-        useZone.EnableWindow(0);
-    if (useZone.GetCheck()) {
-        zone.EnableWindow(1);
-        zoneText.EnableWindow(1);
+        useNullZone.EnableWindow(0);
+    if (useNullZone.GetCheck()) {
+        nullZone.EnableWindow(1);
+        nullZoneText.EnableWindow(1);
     } else {
-        zone.EnableWindow(0);
-        zoneText.EnableWindow(0);
+        nullZone.EnableWindow(0);
+        nullZoneText.EnableWindow(0);
     }
 }
 
@@ -1320,7 +1324,7 @@ void CPageControls::OnChooseJoystick()
     joystickActive = theGame->getComboItem(this, 6900);
 }
 
-void CPageControls::OnButtons()
+void CPageControls::OnCustomizeJoystick()
 {
     CString unused1, unused2;
     CJoystickDialog *dialog;
@@ -1334,11 +1338,11 @@ void CPageControls::OnButtons()
         SetDlgItemText(IDCANCEL, "Close");
 }
 
-void CPageControls::OnKeys()
+void CPageControls::OnCustomizeKeyboard()
 {
     CString unused1, unused2;
     CKeyDialog *dialog;
-    int i, at, length;
+    int i, at, length, answer;
 
     readNames(2000, keyFunctionText, sizeof keyFunctionText, FUNCTIONS, keyFunctionNames);
     at = 0;
@@ -1350,7 +1354,7 @@ void CPageControls::OnKeys()
             error("Out of custom key space");
     }
     dialog = new CKeyDialog;
-    dialog->DoModal();
+    answer = dialog->DoModal();
     delete dialog;
     if (keysChanged)
         SetDlgItemText(IDCANCEL, "Close");

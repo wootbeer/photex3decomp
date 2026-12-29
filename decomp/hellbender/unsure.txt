@@ -1,12 +1,14 @@
 # The functions in which our source could be wrong without anybody noticing, before they were tried one by one: no run of the
 # game had called them (they stood in notcalled.txt), and their code is not the program's, neither at the numbers of
-# numbers.txt nor with the fillers of between.txt. There were 78 of them; eight are the same by now and have been taken out,
-# 70 are left. All 78 do the same as the program's in all that was tried; no correction was needed.
+# numbers.txt nor with the fillers of between.txt. There were 78 of them; eleven are the same by now and have been taken out,
+# 67 are left. All 78 do the same as the program's in all that was tried; no correction was needed.
+# turnPartAround, joinTriangles and CPageGame::take were not called either and are not the same at the fillers there are now. As they are written
+# they have been the same at others (turnPartAround at 21 of 128), so they are not doubtful.
 #
 # Branches: how many trymeaning.py has gone both ways with the same made-up numbers in both codes, 40 seconds each, and then
 # as long again with questions turned round (-f). "game": windowrun.py has called it too, or done what makes the game call it,
 # in both programs with the same numbers, enemies, courses and squares of three levels, and compared all variables, what it
-# returns and the picture: 43 of these 70.
+# returns and the picture: 41 of these 67.
 #
 # The other place where nobody would notice is a branch that no run takes in a function that runs, but is not the same either:
 # 178 functions. All were tried in the same way, 12 seconds each and 12 more: 155 on every branch both ways. In the other 23
@@ -58,8 +60,6 @@ net         selectPlanet                     30 of 30   -
 net         waitForPlayers                   34 of 34   -
 netdlg      checkJoystick                    14 of 14   -
 object      drawObjectShadow                 22 of 22   -
-options     CPageControls::OnCalibrate       12 of 12   game
-options     CTRIProperties::OnContextMenu    2 of 2     game
 options     dialogChangeKeySetting           22 of 22   game
 quake       updateSwitch                     10 of 10   -
 steering    flyInFormation                   18 of 18   game
@@ -68,7 +68,6 @@ steering    roomiestCorner                   10 of 10   game
 textmodel   bossEditor                       40 of 40   -
 textmodel   centerModel                      10 of 10   -
 textmodel   groundModel                      10 of 10   -
-textmodel   joinModelTriangles               26 of 26   -
 textmodel   loadAscModel                     302 of 308 -     read: the others are in a strcmp put in place
 textmodel   loadKeyframedAscModel            212 of 216 -     read: the others are in a strcmp put in place
 textmodel   partEditor                       18 of 18   -

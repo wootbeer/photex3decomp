@@ -21,7 +21,7 @@ public:
 class CDifficultyDialog : public CUIDialog
 {
 public:
-    CUIComboBox levels;
+    CUIComboBox difficulties;
 
     CDifficultyDialog(CWnd *parent);
     virtual void DoDataExchange(CDataExchange *exchange);
@@ -29,7 +29,7 @@ public:
     virtual void OnCancel();
 
 protected:
-    afx_msg void OnTake();
+    afx_msg void OnBeginMission();
     DECLARE_MESSAGE_MAP()
 };
 
@@ -80,9 +80,9 @@ public:
 class CShipDialog : public CUIDialog
 {
 public:
-    CButton button1, button2;
+    CButton cancel, hellbender;
     CListBox list;
-    CButton take;
+    CButton playGame;
     CShipButton ship;
 
     CShipDialog(CWnd *parent);
@@ -92,15 +92,15 @@ public:
 
 protected:
     afx_msg void OnTimer(UINT id);
-    afx_msg void OnTake();
-    afx_msg void OnShip1();
-    afx_msg void OnShip2();
-    afx_msg void OnShip3();
-    afx_msg void OnShip4();
-    afx_msg void OnShip5();
-    afx_msg void OnShip6();
-    afx_msg void OnShip7();
-    afx_msg void OnShip8();
+    afx_msg void OnPlayGame();
+    afx_msg void OnHellbender();
+    afx_msg void OnWarHammer();
+    afx_msg void OnNemesis();
+    afx_msg void OnSunfire();
+    afx_msg void OnSandTiger();
+    afx_msg void OnBehemoth();
+    afx_msg void OnSilverHornet();
+    afx_msg void OnDeathbringer();
     DECLARE_MESSAGE_MAP()
 };
 
@@ -119,8 +119,8 @@ public:
 class CTitleDialog : public CUIDialog
 {
 public:
-    CUIText title, difficultyText, joystickText;
-    CUIShapedButton restore, start, demo, quit, menu, multiplayer;
+    CUIText fullScreenText, difficultyText, joystickText;
+    CUIShapedButton restore, newGame, demo, close, mainMenu, multiplayer;
     CUICheckBox full;
     CUIComboBox difficulties, joysticks;
     int oldJoystick;
@@ -138,8 +138,8 @@ protected:
     afx_msg void OnDemo();
     afx_msg void OnRestore();
     afx_msg void OnMultiplayer();
-    afx_msg void OnStart();
-    afx_msg void OnMenu();
+    afx_msg void OnNewGame();
+    afx_msg void OnMainMenu();
     DECLARE_MESSAGE_MAP()
 };
 
@@ -149,12 +149,12 @@ class CNetGameDialog : public CUIDialog
 public:
     CStatic openText;
     CUIRadioButton join, host;
-    CStatic levelText, nameText;
+    CStatic planetText, gameNameText;
     CButton frame;
     CListBox games;
     CEdit gameName;
-    CComboBox levels;
-    CEdit pilot;
+    CComboBox planets;
+    CEdit callSign;
 
     CNetGameDialog(CWnd *parent);
     virtual void DoDataExchange(CDataExchange *exchange);
@@ -165,7 +165,7 @@ protected:
     afx_msg void OnJoin();
     afx_msg void OnHost();
     afx_msg void OnBack();
-    afx_msg void OnStart();
+    afx_msg void OnNext();
     afx_msg void OnTimer(UINT id);
     afx_msg void OnOpen();
     DECLARE_MESSAGE_MAP()
@@ -175,8 +175,8 @@ protected:
 class CGatherDialog : public CUIDialog
 {
 public:
-    CButton start;
-    CEdit typed;
+    CButton beginMission;
+    CEdit sendText;
     CListBox list;
 
     CGatherDialog(CWnd *parent);
@@ -188,7 +188,7 @@ public:
 protected:
     afx_msg void OnTimer(UINT id);
     afx_msg void OnBack();
-    afx_msg void OnStart();
+    afx_msg void OnBeginMission();
     DECLARE_MESSAGE_MAP()
 };
 
