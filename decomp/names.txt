@@ -1810,7 +1810,7 @@ hellbender 402b50 lockExecuteBuffer (sure): "Cannot lock execute buffer"; its co
 hellbender 402c90 checkDirect3DFeatures (sure): "Your 3D adapter does not support these required Direct3D features"; its code agrees
 hellbender 403780 executeFaces (sure): "Cannot unlock execute buffer", "Cannot set execute data", "Bad begin scene"; its code agrees
 hellbender 4039f0 loadDirect3DTexture (sure): "Texture load failed: ..."; its code agrees
-hellbender 404660 copyToBackBuffer (sure): "Could not lock back buffer"; its code: the colours of the palette as the back buffer has them
+hellbender 404660 makeWideColors (sure): "Could not lock back buffer"; its code: the colours of the palette as the back buffer has them; was copyToBackBuffer
 hellbender 40dd40 describeEnemyLogic (sure): "Logic : %d,  X: %x,  Y: %x,  Z: %x"; its code: for the makers: a line for each enemy that is near
 hellbender 40f970 loadEarthQuake (sure): reads the .QKE file, whose lines are "Ground Quake Count", "Box Quake Count"; Fury3's name for the empty function at this place
 hellbender 410260 saveEarthQuake (sure): writes "-------- Ground Quake Count -------" and so on, what loadEarthQuake reads
@@ -3197,7 +3197,7 @@ hellbender 500234 frontBuffer (sure): what DirectDraw or Direct3D gives or gets 
 hellbender 500238 backBuffer (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 50023c screenPalette (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 500240 noGuid (sure): a GUID of zeros
-hellbender 500250 lacking (sure): bits NO_CULLING, NO_FLAT ... of what the card lacks; checkDirect3DFeatures names each in its message
+hellbender 500250 missingFeatures (sure): bits NO_CULLING, NO_FLAT ... of what the card lacks; checkDirect3DFeatures names each in its message; was lacking
 hellbender 500254 fogRed (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 500258 fogGreen (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 50025c fogBlue (sure): what DirectDraw or Direct3D gives or gets there, by its interface
@@ -3314,7 +3314,7 @@ hellbender 51e540 firstCommand (sure): its code: counts or remembers what the co
 hellbender 51e548 ownRows (sure): its code: where the pixels of a texture are made
 hellbender 51ecc8 greenStep (sure): its code: from the masks of the surface: how far to shift, how much is one step
 hellbender 51eccc cornerData (sure): its code: counts or remembers what the commands for Direct3D hold
-hellbender 51ecd0 adapterText (sure): what DirectDraw or Direct3D gives or gets there, by its interface
+hellbender 51ecd0 adapterDescription (sure): what DirectDraw or Direct3D gives or gets there, by its interface; was adapterText
 hellbender 51edd0 maxCorners (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 51edd8 textureFormat (sure): what DirectDraw or Direct3D gives or gets there, by its interface
 hellbender 51ee44 redStep (sure): its code: from the masks of the surface: how far to shift, how much is one step
@@ -3338,7 +3338,7 @@ hellbender 53c47c endPacket1 (sure): "BAK", which the host sends to all when it 
 hellbender 53c484 endPacket2 (sure): the same by Cancel
 hellbender 53c490 chatText (sure): the dialogs show it
 hellbender 53c590 playerTexts (sure): the dialogs show it
-hellbender 53c6d8 netLevelName (sure): the dialogs show it
+hellbender 53c6d8 netSessionName (sure): the dialogs show it; was netLevelName
 hellbender 53c700 levelFiles (sure): the dialogs show it
 hellbender 5785f8 sizedHeight (sure): its code
 hellbender 5785fc sizedWidth (sure): its code
