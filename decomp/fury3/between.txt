@@ -55,8 +55,8 @@ enemy:logicTargeting 25
 enemy:enemyExplosion 1
 enemy:logicFlyingDumb 5
 enemy:logicFlying 8
-enemy:aimSecondGun 70
-enemy:fireSecondaryWeapon 27
+enemy:aimSecondGun 72
+enemy:fireSecondaryWeapon 25
 enemy:logicAttackRetreat 3
 enemy:logicTargetHeading 107
 enemy:logicTargetPitch 27
@@ -64,7 +64,8 @@ enemy:enemyGunShoots 10
 enemy:coreBoss 45
 enemy:cityBoss 20
 enemy:logicStaticFiring 236
-enemy:logicFactoryNome 26
+enemy:tunnelAttack 7
+enemy:logicFactoryNome 19
 enemy:volcanoBossLogic 32
 enemy:volcanoLogic 18
 enemy:logicLavaMan 152

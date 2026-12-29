@@ -621,8 +621,12 @@ void enemyShoots(ENEMY *enemy, ENEMYTYPE *type)
 /* Turns to where the player will be, and shoots */
 void logicTargeting(ENEMY *enemy, ENEMYTYPE *type)
 {
-    int speed, turn, period;
-    float x, y, z, distance, time;
+    int period;
+    float y;
+    int speed;
+    float time;
+    int turn;
+    float distance, x, z;
 
     speed = type->thrustSpeed + enemy->extraSpeed;
     turn = type->rotationSpeed + enemy->extraTurn;
@@ -874,8 +878,13 @@ void logicFlying(ENEMY *enemy, ENEMYTYPE *type)
 /* Turns its gun to where the player will be */
 void aimSecondGun(ENEMY *enemy, ENEMYTYPE *type)
 {
-    float x, y, z, distance, time;
-    int heading, pitch, turn, headingDelta, pitchDelta;
+    float time, distance;
+    int pitchDelta, turn, pitch;
+    float x;
+    int heading;
+    float z;
+    int headingDelta;
+    float y;
 
     x = DELTA(ship.at.x, enemy->at.x);
     y = DELTA(ship.at.y, enemy->at.y);
@@ -1485,11 +1494,15 @@ void logicStaticFiring(ENEMY *enemy, ENEMYTYPE *type)
 /* Comes along the middle of a tunnel */
 void tunnelAttack(ENEMY *enemy, ENEMYTYPE *type)
 {
-    VEC middle, b;
-    float distance, dx, dz;
     SECTION *section;
-    int period, speed;
-    float x, y;
+    int period;
+    float distance;
+    VEC b;
+    float dx;
+    VEC middle;
+    float x;
+    int speed;
+    float y, dz;
 
     speed = type->thrustSpeed + enemy->extraSpeed;
     period = type->fireSpeed;
@@ -1830,8 +1843,10 @@ void logicAlienBoss(ENEMY *enemy, ENEMYTYPE *type)
 
 void logicLavaMan(ENEMY *enemy, ENEMYTYPE *type)
 {
-    int speed, turn;
-    float x, y, z, distance;
+    float y, distance;
+    int turn;
+    float z, x;
+    int speed;
 
     enemy->showComplex = 1;
     speed = type->thrustSpeed + enemy->extraSpeed;

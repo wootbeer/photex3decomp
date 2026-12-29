@@ -1911,7 +1911,7 @@ void drawFarEnd(int number)
 /* Draws the tunnel, the farthest sections first */
 void drawTunnel(void)
 {
-    int from, to, n, i, found, last;
+    int i, to, found, from, n, last;
 
     n = eyeZ / 0x100000;
     from = n;

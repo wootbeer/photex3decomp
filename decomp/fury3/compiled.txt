@@ -225,11 +225,13 @@
 23de0 40d280 resetSpawner
 243f0 40d8e0 moveEnemyTo
 24540 40db10 modelCorner
+24a90 40e670 logicTargeting
 24c30 40e880 flyEnemy
 24e50 40ebb0 enemyExplosion
 24f80 40ed10 fallEnemy
 25110 40ef50 logicFlyingDumb
 252d0 40f170 logicFlying
+25470 40f370 aimSecondGun
 25810 40f9d0 logicAttackRetreat
 25db0 410080 logicSpinForDrill
 25de0 4100d0 checkEnemyNear
