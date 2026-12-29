@@ -260,6 +260,13 @@ So `nearer.py --orders` now lists the original's instructions that are in place 
 one at a time, in every file that names it, in both programs, against the same declaration without it (8 numbers each). None makes any function right that was not. 20 make functions wrong that are right without: `voices` the three mixers, `playSFX`, `playSFXPan` and `fadeMusic`,
 `quitFlag` `musicThread` itself, `musicFlag` `filmMenu`, `modSamples` and `modPatterns` `killMod`, the buffers' sizes `readSoundSettings`. For those the program shows that they were not `volatile`; for the others both come out the same.
 Random orders also give `copyCockpit` 13 of 512, `setCamera` in Fury3 6 of 384 and the editor's `setWindowSize` 1 of 384, which had 2, 0 and 0 of 192. The others that are at 0 of 192 in one program stay at 0 of 384.
+What is left at the nearest orders of `pushTurnedMatrix` and `subModel` was looked at one by one (1,200 orders in each program). Each sum is a tie of its own: which of two registers takes the first product, and with that the order of the additions. Seven to thirteen such ties
+are open in each function, each right at 5 to 25 in 100 orders, and none of them excludes another. Together that is less than one in 10,000, so that no order was found says nothing against the wording. In Terminal Velocity `pushTurnedMatrix` is the same with its variables in a plain order too, `r00, r10, r20, r01, ...`; here that order changes nothing.
+
+`enemyGunShoots` in the editor always had `sinB` and `cosB` in each other's registers: right at 0 of 160 orders. With the two bodies and the two places first and then `cosA, cosB, cosC, sinA, sinB, sinC` it is right at 2 of 160, and in Fury3 at 13 instead of 5. Taken in both.
+
+A trial with the file's other functions left empty is quicker, but only a sieve. `enemyGunShoots` was right at 25 of 240 orders so and at 3 of 160 in the whole file. Of five functions for which other declarations looked better so at 24 tries, it held in the whole file for one, the editor's `createTunnelShape`.
+
 Such a random order is no finding about the original's header. `nearer.py --orders N` makes this test.
 
 What it does not give is a better header. Judged over all files that name these variables: `ceilingFlag` further back brings 0.3 functions in both programs together, too little to say anything. `skyHeight` before the weapons
@@ -299,7 +306,7 @@ It comes last, when the wording is final, as every change of a file makes its fi
 - **Files.** Fury3 16 of 51: `briefing`, `cockpit`, `game`, `ground`, `joyconf`, `keyframe`, `matrix`, `navtarg`, `sound`, `tunnelnav`, `view`, `window` with one or two wrong functions, `enemy`, `font`, `render3d`, `tunnel` with two or more that are hard.
   The editor 17 of 49: `editor`, `enemy`, `font`, `ground`, `keyframe`, `matrix`, `mod`, `model`, `navtarg`, `render3d`, `sfx`, `sky`, `sound`, `tunnel`, `tunnelnav`, `view`, `window`.
 - **What is new against the searches before.** Fillers before and between the functions are not enough: of the functions above some are right only with other distances inside `game.h`. So each file also gets an order of its own for the lists of `game.h`
-  (a number for the dice, in a file `decomp/GAME/orders.txt`; `matchwin.py`, `linkwin.py` and `betweennumbers.py` have to learn it first). `sound.c` needs one of the macros above, or declarations left out of Windows' headers.
+  (a number for the dice, in the file `decomp/GAME/orders.txt`, empty so far). `matchwin.py` puts the file's lists in that order before it compiles, and so do all tools that compile with it, `linkwin.py` and `betweennumbers.py` too. `nearer.py --orders` tells the number of each hit, with the start numbers for `numbers.txt`. `sound.c` needs one of the macros above, or declarations left out of Windows' headers.
 - **Step 1, for each wrong function:** random orders with a random start each, as `nearer.py --orders` does. Keep those at which it is right. The rates above are 0.2 to 3 in 100, so 100 to 1,000 tries for one hit.
 - **Step 2, for each order kept:** all 256 numbers before the file's first function. That says which functions are right at any number. Go on only if all are; if the best order lacks one or two, go back to step 1 with these.
 - **Step 3:** `betweennumbers.py --fewest`, then `--totals` and `--climb`, at that order.
@@ -546,6 +553,11 @@ and with `initStick` and `killStick`, found from FURY3.EXE, it fits again; with 
 
 Terminal Velocity still links byte for byte with these names, and its 86 pages of addresses to correct are in their order, which depends on names.
 That agrees, but is weak: the same names dealt out at random break only 2 of the pages.
+
+Later the steps of functions that have the same name in two games were laid side by side: where Terminal Velocity or Hellbender calls something of another name at the same step,
+that name was tried on Fury3's jumps, 463 in all. `initCockpit`, for what we called `loadCockpitModels`, has the only place left for that name, and `initStick`, for `findJoystickCalls`, fits 203 times better than by chance;
+it stands behind `killStick` everywhere, and Terminal Velocity's `main` calls it at that step. A third, `setFaceLight` for `facesCamera`, fits by chance only: the function sets nothing.
+For 24 empty or short functions, `freeObjects` and `initObjects` among them, 3,107 names were tried: 17 fit, 12 to 13 do by chance, so none was taken. `freeObjects` keeps its name, though the original's must have its hash at 412 to 415 and ours is at 285.
 
 The names of variables leave a trace too: the compiler writes a file's variables without a value in the order of another hash of
 their names, over 1,024 places (`h = h * 4 + (h >> 7) + c`, in 361 of 361 neighbours of our object files). About one in five of our names

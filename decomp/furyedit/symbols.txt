@@ -472,7 +472,7 @@
 40e9d0 moveMovie
 40eb20 closeMovie
 40eb60 playMovie
-40ebe0 findJoystickCalls
+40ebe0 initStick
 40ef10 setCockpitView
 40ef70 setOutsideView
 410200 tunnelShotLight
@@ -549,7 +549,7 @@
 42b290 mixStereo
 42b7b0 mixProLogic
 42bd80 stopVoices
-42c830 loadCockpitModels
+42c830 initCockpit
 42c860 closeModelsCockpit
 42dd20 blowUpShip
 42e900 openSoundBuffers

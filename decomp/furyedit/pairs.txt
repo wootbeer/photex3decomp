@@ -138,7 +138,7 @@
 450360 40eb60   28   28 playMovie
 4503e0 40ebc0   89    2 playVideo
 450540 40ebd0   40    1 filmMenu
-414aa0 40ebe0   94   94 findJoystickCalls
+414aa0 40ebe0   94   94 initStick
 414c60 40ed50    1    1 killStick
 414c70 40ed60  133  133 readJoystick
 414eb0 40ef10   13   16 setCockpitView
@@ -330,7 +330,7 @@
 44a620 42c550   14   14 registerState
 44a670 42c590  166  166 initSaveGame
 44a9b0 42c820    1    1 killSaveGame
-42dba0 42c830    9    9 loadCockpitModels
+42dba0 42c830    9    9 initCockpit
 42dbd0 42c860    6    6 closeModelsCockpit
 42e140 42c880   72   72 anglesToMatrix
 42e250 42c960   93   93 matrixMult

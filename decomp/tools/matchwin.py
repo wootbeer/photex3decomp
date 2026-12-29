@@ -19,6 +19,8 @@ tables that say which piece belongs to which state (.xdata). The last line count
 lie in a function that is the same, how many in one that has a source.
 A file is "completely right" if every function of it that the program has is the same with all addresses; with -v the
 others are listed with what they lack.
+A file that decomp/GAME/orders.txt names is compiled with the lists of its headers in an order of its own (orders below); linkwin.py and
+betweennumbers.py and all others that compile do the same. There is no such file yet.
 The list goes to decomp/GAME/compiled.txt, for pair.py: Terminal Velocity's address, the program's, the name. Files that
 need DOS do not compile here.
 """
@@ -26,6 +28,7 @@ import bisect
 import collections
 import glob
 import os
+import random
 import re
 import shutil
 import struct
@@ -80,8 +83,87 @@ def filled(text, names, inner=0, between=0):
     return text[:at] + ('extern int %s;\n' % ', '.join('more%d' % i for i in range(names)) if names else '') + text[at:]
 
 
-def compile_all(work, like=None):
-    """Compiles the folder's files. like: the name of the one that all are variants of, for its options"""
+LIST = re.compile(r'(?ms)^extern ((?:unsigned |volatile )*\w+) ([^;()]*,[^;()]*);\n')
+# Lists with a value in them stay as they are: their order is the order of the data
+OWN = re.compile(r'(?m)^((?:static |unsigned )*(?:int|char|short|float|double|[A-Z][A-Z0-9]+)) ([^;()"\'=]*,[^;()"\'=]*);\n')
+
+
+def orders():
+    """{file: number for the dice} from decomp/GAME/orders.txt: `sound 4711`, `ui.cpp 12`. A file that is there gets the variables
+    of each `extern` list in its headers, and of its own lists, in another order by chance: ordered. nearer.py --orders tries them"""
+    path = photex.here('orders.txt')
+    lines = open(path).read().splitlines() if os.path.exists(path) else []
+    pairs = (line.split()[:2] for line in lines if line and line[0] != '#')
+    return {n if n.endswith('.cpp') else n + '.c': int(k) for n, k in pairs}
+
+
+def commas(s):
+    """The parts of a list, taken apart at the commas outside all brackets"""
+    out, depth = [''], 0
+    for c in s:
+        depth += (c in '([{') - (c in ')]}')
+        if c == ',' and not depth:
+            out.append('')
+        else:
+            out[-1] += c
+    return [x.strip() for x in out]
+
+
+def ordered(text, headers, dice, before):
+    """(the file's text, {name: text of a header}) with the variables of the lists in an order by chance. headers: {name: text},
+    those of its folder. Only the ones that have a list, or include one that has, are given back; their names begin with before"""
+    some = {h for h, x in headers.items() if LIST.search(x)}
+    while True:
+        more = {h for h, x in headers.items() if h not in some and any('"%s"' % s in x for s in some)}
+        if not more:
+            break
+        some |= more
+
+    def mixed(x, lists, form):
+        def one(m):
+            names = commas(m[2])
+            dice.shuffle(names)
+            return form % (m[1], ', '.join(names))
+        return lists.sub(one, x)
+
+    def renamed(x):
+        return re.sub(r'#include "(\w+\.h)"', lambda m: '#include "%s%s"' % (before, m[1]) if m[1] in some else m[0], x)
+
+    out = {before + h: renamed(mixed(headers[h], LIST, 'extern %s %s;\n')) for h in sorted(some)}
+    return renamed(mixed(text, OWN, '%s %s;\n')), out
+
+
+def put_in_order(work, like=None):
+    """Gives the folder's files that orders.txt names, or all if it names the one they are variants of, their own headers"""
+    numbers = orders()
+    if not numbers:
+        return
+    headers, here = {}, sorted(os.listdir(work))
+    for h in here:
+        if h.endswith('.h') and not h.startswith('order_'):
+            with open(os.path.join(work, h), encoding='latin1') as f:
+                headers[h] = f.read()
+    for f in here:
+        number = numbers.get(f, numbers.get(like))
+        if number is None or not f.endswith(('.c', '.cpp')) or f == 'stdafx.cpp':
+            continue
+        with open(os.path.join(work, f), encoding='latin1') as x:
+            text = x.read()
+        if '#include "stdafx.h"' in text:
+            sys.exit('orders.txt: %s has a precompiled header, that can have no order of its own' % f)
+        if '"order_' in text:                           # done already
+            continue
+        text, own = ordered(text, headers, random.Random(number), 'order_%s_' % os.path.splitext(f)[0])
+        for name, x in [(f, text), *own.items()]:
+            with open(os.path.join(work, name), 'w', encoding='latin1') as out:
+                out.write(x)
+
+
+def compile_all(work, like=None, orders_too=True):
+    """Compiles the folder's files. like: the name of the one that all are variants of, for its options.
+    orders_too: with the orders of orders.txt"""
+    if orders_too:
+        put_in_order(work, like)
     flags = os.environ.get('VC_FLAGS', OPTIONS[photex.game]).split() + ['/W0']
     vc_dir = os.path.realpath(os.environ.get('VC_DIR', os.path.join(
         photex.ROOT, 'vc41' if photex.game == 'hellbender' else 'vc22')))

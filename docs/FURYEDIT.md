@@ -20,10 +20,10 @@ name, and compares with FURYEDIT.EXE:
 
 - `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
   not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
-  `meaning.py furyedit` lists those that are not the same: 539 + 120 = 659.
-- Without fillers **448** have the same code (100,946 bytes), 443 with all addresses. From Fury3's source alone it was 331 and 328.
+  `meaning.py furyedit` lists those that are not the same: 540 + 119 = 659.
+- Without fillers **449** have the same code (101,472 bytes), 444 with all addresses. From Fury3's source alone it was 331 and 328.
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **538**
-  with all addresses, 539 with the same code (147,986 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
+  with all addresses, 540 with the same code (148,581 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
 - With more fillers, between the functions, `decomp/furyedit/between.txt`: **621** (197,797 bytes), all with all addresses; 32 of the 49 files with C are completely right then. (It was 545 and 626 before three
   functions got a variable more; see docs/FURY3.md.) It is made by `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says. The last six before `renderShadow` came only by its
@@ -358,6 +358,9 @@ Sixteen functions, now fifteen, came out right at no number, in no place and wit
   in it is in the program: `x` and `y` by `rand` and then 0, a `kind` that is always 0 and still goes to the `switch`, and the number that `sprintf` gets and does not use.
 
 `translateMixTable`, `displayMapBackground`, `drawPlanetMap`, `resetEnemy` and `drawTunnel` are right at some numbers in both programs since their wording was changed (the table in docs/FURY3.md).
+`playSpecialLevels` was right at 1 of 64 start numbers, the one we had. With `missions` declared before `pods` it is right at 63 of 64. `writeCustomPods`, which begins alike, needs the other order. `createTunnelShape` has its variables in the order in which they are set now:
+right at 7 of 256 orders, 5 before, and nearer on average (2.90 for 3.54, mean of log(1 + differing instructions)). `enemyGunShoots` is in docs/FURY3.md.
+
 `logicFlyingDumb` has its variables in another order than in Fury3: here it is right at 6 of 90 numbers with it and at none with Fury3's order. Fury3's own is right with this one
 at 2 of 90 only, with its own at about 30. So this order is a trial, and the common one is still to be found.
 

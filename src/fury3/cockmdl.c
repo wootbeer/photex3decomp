@@ -4,7 +4,7 @@ int *cockpitModel, *simpleCockpitModel;
 int lookPitch, lookHeading;
 int unusedCockpit1[2000], unusedCockpit2;
 
-void loadCockpitModels(void)
+void initCockpit(void)
 {
     cockpitModel = loadModel("cockmdl.bin");
     simpleCockpitModel = loadModel("cocksimp.bin");

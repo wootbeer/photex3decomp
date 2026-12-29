@@ -593,7 +593,7 @@ int hitEnemies(VEC *at, int power);
 int addEnemy(ENEMY *e);
 
 /* joyapi */
-void findJoystickCalls(void);
+void initStick(void);
 void killStick(void);
 void readJoystick(void);
 void readJoystickBits(void);
@@ -848,7 +848,7 @@ int *setTex(int *p);
 void scaleTextureCorners(void);
 
 /* cockmdl */
-void loadCockpitModels(void);
+void initCockpit(void);
 void closeModelsCockpit(void);
 void showCockpitText(int x, int y);
 void lookAround(void);

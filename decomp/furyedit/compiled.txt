@@ -156,6 +156,7 @@
 22790 42f2c0 stopMusic
 227f0 42f290 setMixSpeed
 22ae0 42f360 endOfStartMusic
+22ba7 40ebe0 initStick
 22bcb 40ed50 killStick
 22c60 407ab0 initEnemy
 22c70 407ad0 freeEnemyModels

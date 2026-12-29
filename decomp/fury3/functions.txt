@@ -172,7 +172,7 @@
 4148f0 414a45   341   1 addEnemy
 
 # 414aa0 joyapi
-414aa0 414c03   355   4 findJoystickCalls
+414aa0 414c03   355   4 initStick
 414c60 414c61     1   4 killStick
 414c70 414e11   417  24 readJoystick
 414e80 414ea0    32   1 readJoystickBits
@@ -475,7 +475,7 @@
 42db30 42db87    87  19 scaleTextureCorners
 
 # 42dba0 cockmdl
-42dba0 42dbc5    37   1 loadCockpitModels
+42dba0 42dbc5    37   1 initCockpit
 42dbd0 42dbe9    25   1 closeModelsCockpit
 42dbf0 42dcac   188   0 showCockpitText
 42dce0 42dce1     1   0 closeCockpit

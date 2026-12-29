@@ -1289,8 +1289,8 @@ void turnGunTo(ENEMY *enemy, int speed, int turn)
 void enemyGunShoots(ENEMY *enemy, ENEMYTYPE *type)
 {
     BODY shot, body;
-    int sinA, cosA, sinB, cosB, sinC, cosC;
     VEC at, gun;
+    int cosA, cosB, cosC, sinA, sinB, sinC;
 
     if (invisibleTime > 0)
         return;

@@ -214,6 +214,7 @@
 22ae0 44a260 endOfStartMusic
 22af0 414c70 readJoystick
 22b7d 414e80 readJoystickBits
+22ba7 414aa0 initStick
 22bcb 414c60 killStick
 22c60 40bd90 initEnemy
 22c70 40bdb0 freeEnemyModels

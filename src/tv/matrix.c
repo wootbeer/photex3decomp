@@ -125,7 +125,7 @@ void projectVertex(int i)
 /* Saves the camera's place and moves into those of an object: turned by the angles, with its middle at the point */
 void pushTurnedMatrix(int pitch, int bank, int heading, int atX, int atY, int atZ)
 {
-    int sinP, r11, sinB, r00, r10, z, r22, r20, r01, r12, cosH, cosP, r21, cosB, y, r02, sinH, x;
+    int sinP, cosP, sinB, cosB, sinH, cosH, r00, r10, r20, r01, r11, r21, r02, r12, r22, x, y, z;
 
     sViewX[matrixDepth] = viewX;
     sViewY[matrixDepth] = viewY;
