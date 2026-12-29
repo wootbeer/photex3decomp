@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 366, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 369, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 direct3d: chooseAdapter* setFirstStates loadDirect3DTexture reloadTexture3D* drawFace3D* copyToBackBuffer
@@ -61,8 +61,8 @@ weapon: fireWeapon newLaser newMissile moveCruiseMissile steerMissile+ addSmokeT
     fireSmartBomb+ checkWeaponKeys selectNextWeapon+ processFireBall updateWeaponStuff bounceFlyingPart newSmoke+
 view: setCamera
 game: playLevel* loadMenuPicture playMission newGame editDescription saveGame restoreSave editLineTimed
-font: drawBigText drawLine* loadMixTable setWindowSize* textWidth createFogTable+ loadFogTable createLightTable loadQuickColorMap
-    setGameMode* drawSizedDot clipLine2D
+font: textWidth drawBigText+ drawLine* nearestColor loadMixTable drawClippedPoint3D setWindowSize* drawColoredText
+    createFogTable loadFogTable createLightTable loadQuickColorMap setGameMode* drawSizedDot clipLine2D
 sound: initSound feedWaveOut* endOfStartMusic
 light: addDynamicLights addGroundLight shotHitsLamp+
 options: dialogChangeKeySetting CPageGame::take CPageGraphics::take CPageSound::take CPageControls::take CPageControls::showChoice

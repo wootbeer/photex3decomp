@@ -227,32 +227,32 @@ void breakText(char *text, int width, char *to)
     char word[256], *p;
     int i, n, more = 1;
 
-    if (!*text) {
+    if (!*text)
         *to = 0;
-        return;
-    }
-    strcpy(to, text);
-    n = textWidth(to);
-    if (n > width) {
-        p = to;
-        while (more) {
-            if (!*p || isspace(*p) || *p == '\n') {
-                i = p - to;
-                memcpy(word, to, i);
-                word[i] = 0;
-                n = textWidth(word);
-                if (n > width) {
-                    p--;
-                    while (*p != '\n' && *p != ' ')
+    else {
+        strcpy(to, text);
+        n = textWidth(to);
+        if (n > width) {
+            p = to;
+            while (more) {
+                if (!*p || isspace(*p) || *p == '\n') {
+                    i = p - to;
+                    memcpy(word, to, i);
+                    word[i] = 0;
+                    n = textWidth(word);
+                    if (n > width) {
                         p--;
-                    *p = '\n';
+                        while (*p != '\n' && *p != ' ')
+                            p--;
+                        *p = '\n';
+                    }
+                    if (*p == '\n')
+                        to = p + 1;
+                    if (!*p)
+                        more = 0;
                 }
-                if (*p == '\n')
-                    to = p + 1;
-                if (!*p)
-                    more = 0;
+                p++;
             }
-            p++;
         }
     }
 }
