@@ -65,7 +65,7 @@ int blipColor = 96, blipStep = 1;
 
 char levelFileName[80], netGameName[32], callsign[28];
 int volatile packetFrom, receivedLength;
-int packetBad;
+volatile int packetBad;
 int playersWanted, ownId, *volatile receivedData;
 static char lostText[40];
 static char unusedNet[4096];        /* the program keeps this much room, but nothing uses it */
