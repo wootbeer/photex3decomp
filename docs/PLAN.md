@@ -10,6 +10,7 @@ Plan
 6. **Freeze**, only when all four are done: Terminal Velocity, Fury3, F!Zone's editor and Hellbender each compile and link to
    the original program, byte for byte, and their names are as good as we can get them. Then each one's source is kept as it is: a git
    tag and an untouched copy of its own, for history. Nothing modern goes in before that, and the frozen copies are never changed.
+   Before the freeze comes the last search for fillers, once, when the wording is final: "The final search, not run yet" in FURY3.md says how.
    Until then there are only backups, in `backups/`, each with its date; the names in `src/` go on getting better.
 7. **One engine**: from another copy, never in the matching source, the four are brought together: one shared Photex engine,
    with what is each game's own on top of it. This comes before any modern feature, so that each is built only once.

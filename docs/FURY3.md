@@ -233,8 +233,32 @@ three numbers, with the whole file: how often it is right, and what differs wher
 | `drawSomeStars` | 4 | 0 | registers and order |
 
 In none of them an instruction is missing at every number, but for two in the editor, `enemyGunShoots` and `hitObstacle`. There another choice of registers makes one value more go to the stack, or be read twice.
-Both are right in Fury3 from the same text. So nothing here says that a function does something else than ours. Ten are never right in either program that has them: `finishMission`, `joystickCalibrate`, `keyFrame`,
+Both are right in Fury3 from the same text. So nothing here says that a function does something else than ours. In this test ten are never right in either program that has them: `finishMission`, `joystickCalibrate`, `keyFrame`,
 `pushTurnedMatrix`, `subModel`, `wipe`, `closeSoundBuffers`, `drawTunnelExit`, and of the editor's own `makeCityBlock` and `textureGround`; `drawCompassArrow` is at 1.
+
+**Six of these ten can be right with other headers, so their wording can stand.** Nothing in the function was changed for these, only the order of declarations before it:
+
+| | what makes it right |
+|---|---|
+| `finishMission` | random orders of `game.h`: 4 of 512. Or `skyHeight` further from `eyeY` and `hasSky` from `ceilingFlag`: with 4 to 10 or 21 to 25 declarations more in the first place and 5 to 7 or 15 to 25 in the second; with none in the second never |
+| `joystickCalibrate` | the stick's variables together as in Terminal Velocity, `joystickX, joystickY, joystickThrottle, joystickButtons, xStickMin, xStickMax, yStickMin, yStickMax`: 15 of 256 start numbers. At random orders 0 of 384 |
+| `keyFrame` | random orders: 4 of 640 in the editor, 0 of 640 in Fury3 (nearest 6 instructions) |
+| `wipe` | random orders: 2 of 512 and 0 of 640 in Fury3, 0 of 640 in the editor (nearest 1) |
+| `drawTunnelExit` | random orders: 1 of 512 and 1 of 640 in Fury3, 0 of 640 in the editor (nearest 3) |
+| `closeSoundBuffers` | a few declarations less between `GlobalFree` and `MessageBox` in Windows' headers: with `NOWINMESSAGES`, `NOMETAFILE`, `NOSCROLL` or `NOTEXTMETRIC` and `STRICT` the registers are right at 1 to 5 of 26 numbers. Tried on the file's first two functions only |
+
+Still right at none: `pushTurnedMatrix` (nearest 6 and 2 instructions, the order of the additions), `subModel` (4 and 11), `makeCityBlock` (3) and `textureGround` (6), each at 640 random orders.
+Random orders also give `copyCockpit` 13 of 512, `setCamera` in Fury3 6 of 384 and the editor's `setWindowSize` 1 of 384, which had 2, 0 and 0 of 192. The others that are at 0 of 192 in one program stay at 0 of 384.
+Such a random order is no finding about the original's header. `nearer.py --orders N` makes this test.
+
+What it does not give is a better header. Judged over all files that name these variables: `ceilingFlag` further back brings 0.3 functions in both programs together, too little to say anything. `skyHeight` before the weapons
+makes `sinkToPlayer` and `playLevel` right at 16 and 14 of 16 numbers (2 and 3 before), but `drawObject`, `bounceFlyingPart` and `drawSkyAt` at none (14, 5, 5): 477.8 against 479.0. The stick's variables together take `dialogHighScore`
+from 22 of 32 to none: 278 to 279 against 281. All variables of `globals.c` in Terminal Velocity's groups, with those that nothing uses, 562 to 563 functions on average against 566, and 651 at each file's best number against 655;
+one order by chance has 560 and 652. Windows' headers with `STRICT`, `NOSCROLL`, `NOMETAFILE`, `NOWH`, `NOLANGUAGE` or `NODRAWTEXT`: 286 to 289 against 289.1. So nothing of this was taken.
+
+`eyeY` and `skyHeight` are the ring. `finishMission` reads `hasSky`, `skyHeight`, `ceilingFlag`, `eyeY` in this order; ours reads the same circle from another place: 32 to 33 declarations before the file go once round it, and at 2 of 32 numbers
+it begins with `hasSky`. The registers follow a second count, which has the variables of the functions in it, so both have to fit at once, and with today's distances they never do.
+Turned so far that the circle begins between the two, one file wants `eyeY` first and another `skyHeight`, from one header. This is why no place for `skyHeight` suits all.
 
 A share says nothing for a function that is never right, and long ones seldom are. So wordings were judged by the average number of instructions that differ (its logarithm), in both programs together. What that gave:
 
@@ -252,7 +276,27 @@ A share says nothing for a function that is never right, and long ones seldom ar
 **Why one source is right in one program and weak in the other.** The records of a function's variables lie behind each other, and their places count modulo 16. Where that begins anew inside a function, another variable comes first.
 `fireSecondaryWeapon` has the plain order `sinA, cosA, sinB, cosB, sinC, cosC`. Turned in a ring, the same order gives Fury3's code at 1, 1, 2, 36, 0 and 0 of 48 numbers, and the editor's at 34, 34, 36, 7, 4 and 33.
 So the two programs show two states of one source, and the editor's is the frequent one. Nothing between the headers needs to differ but how much was declared before. The two orders of `game.h` say the same: Fury3's globals in the editor's order, and the editor's in Fury3's,
-give 563.0 instead of 563.6 functions and 442.0 instead of 442.2. `eyeY` and `skyHeight` above are probably such a case too: which counts as first hangs on where the file's count begins.
+give 563.0 instead of 563.6 functions and 442.0 instead of 442.2. `eyeY` and `skyHeight` are such a case too (above).
+
+- By the same rules 30 more, among them the ten that were never right: nothing but orders of variables, any variable more (`missionBriefing`, 7 of 24 with it, before none), and one single product out of three like sums
+  (`drawSomeStars` `fixMul(x, m00)`, `drawTunnelExit` `fixMul(a.y, m7)`: a third to a half fewer instructions that differ in each program). For these two nobody would write only the one so, and it was tried at 24 numbers only, so they were not taken. With `volatile` the sound's variables were not tried: the difference in `closeSoundBuffers` is in Windows' headers.
+
+The final search, not run yet
+-----------------------------
+It comes last, when the wording is final, as every change of a file makes its fillers void. It finds fillers and no evidence. The aim is that each file has all its functions right in one build.
+
+- **Files.** Fury3 16 of 51: `briefing`, `cockpit`, `game`, `ground`, `joyconf`, `keyframe`, `matrix`, `navtarg`, `sound`, `tunnelnav`, `view`, `window` with one or two wrong functions, `enemy`, `font`, `render3d`, `tunnel` with two or more that are hard.
+  The editor 17 of 49: `editor`, `enemy`, `font`, `ground`, `keyframe`, `matrix`, `mod`, `model`, `navtarg`, `render3d`, `sfx`, `sky`, `sound`, `tunnel`, `tunnelnav`, `view`, `window`.
+- **What is new against the searches before.** Fillers before and between the functions are not enough: of the functions above some are right only with other distances inside `game.h`. So each file also gets an order of its own for the lists of `game.h`
+  (a number for the dice, in a file `decomp/GAME/orders.txt`; `matchwin.py`, `linkwin.py` and `betweennumbers.py` have to learn it first). `sound.c` needs one of the macros above, or declarations left out of Windows' headers.
+- **Step 1, for each wrong function:** random orders with a random start each, as `nearer.py --orders` does. Keep those at which it is right. The rates above are 0.2 to 3 in 100, so 100 to 1,000 tries for one hit.
+- **Step 2, for each order kept:** all 256 numbers before the file's first function. That says which functions are right at any number. Go on only if all are; if the best order lacks one or two, go back to step 1 with these.
+- **Step 3:** `betweennumbers.py --fewest`, then `--totals` and `--climb`, at that order.
+- **Success** is a file with all functions the same in one build, all addresses included; for the program `linkwin.py` with the same `.text`. A file that gets no further than now keeps what it has.
+- **Pieces.** One piece is one file with 512 orders from one number for the dice, or 10 orders through step 2: 1 to 10 minutes. Each writes its hits to a list, and the next begins with the next number, so it can stop at any time, and files can go to several helpers.
+- **Time.** Measured with 4 processes while other work ran (load 10): 256 whole files compiled and compared take 20 s for `joyconf`, 23 `briefing`, 27 `tunnel`, 31 `render3d`, 35 `enemy`, 38 `window`, 63 the editor's `editor`. So a hit costs half a minute to
+  four minutes in step 1 and half a minute to one in step 2. For the files with one wrong function, if one order in three to ten suits the others too, that is 5 to 45 minutes each. For the ten or so with several, one to three hours each. This part is a guess, as is the total: about a day for both programs.
+- **Not to be expected:** `matrix` (`pushTurnedMatrix`), `render3d` in both, and `editor`, as long as one of their functions is right at no order at all. 6,000 orders more for each of the four functions take 10 to 25 minutes and should come first.
 
 What stands between the functions
 ---------------------------------
