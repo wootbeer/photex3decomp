@@ -2220,7 +2220,7 @@
 45afe0 45b5db  1531   - missionBriefing
 45b5e0 45b6d2   242   - editLineAnimated
 45b6e0 45b83a   346   - drawLoginShip
-45b840 45b841     1   1 emptyMatchPalette
+45b840 45b841     1   1 matchPalette
 45b850 45b9ee   414   2 typeText
 45b9f0 45ba48    88   2 playLevelMovie
 45ba50 45ba83    51   1 playEndFilm
@@ -2586,7 +2586,7 @@
 472cd0 472d35   101   2 createJumpPointModel
 472d40 472df3   179   - placeNaviComp
 472e00 4737da  2522   0 drawNaviComp
-4737f0 4737f5     5   1 checkNavTargets
+4737f0 4737f5     5   1 showNaviComp
 473800 473811    17   - sayDoneSound
 473820 4738ca   170   1 isGoalEnemy
 4738d0 473962   146   1 setNetGoals
@@ -3649,14 +3649,14 @@
 4ab936 4ab93c     6   0 sub_4ab936
 4ab93c 4ab9ba   126   0 sub_4ab93c
 4ab9c0 4ab9c6     6   3 SmackBufferBlit
-4ab9c6 4ab9cc     6   3 SmackBufferFocused
+4ab9c6 4ab9cc     6   3 SmackBufferSetPalette
 4ab9cc 4ab9d2     6   7 SmackClose
 4ab9d2 4ab9d8     6   5 SmackBufferClose
 4ab9d8 4ab9de     6   2 SmackNextFrame
 4ab9de 4ab9e4     6   2 SmackDoFrame
 4ab9e4 4ab9ea     6   1 SmackColorRemap
 4ab9ea 4ab9f0     6   1 SmackBufferNewPalette
-4ab9f0 4ab9f6     6   1 SmackBufferSetPalette
+4ab9f0 4ab9f6     6   1 SmackBufferFocused
 4ab9f6 4ab9fc     6   4 SmackToBuffer
 4ab9fc 4aba02     6   1 SmackWait
 4aba02 4aba08     6   1 SmackBufferOpen

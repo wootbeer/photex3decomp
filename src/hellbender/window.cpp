@@ -46,8 +46,8 @@ int __cdecl SmackWait(void *smack);
 void __cdecl SmackToBuffer(void *smack, int left, int top, int pitch, int height, void *pixels, unsigned reversed);
 void __cdecl SmackColorRemap(void *smack, void *colors, unsigned count, unsigned type);
 void __cdecl SmackBufferNewPalette(void *buffer, void *palette, unsigned type);
-unsigned short __cdecl SmackBufferSetPalette(void *buffer);
 unsigned short __cdecl SmackBufferFocused(void *buffer);
+unsigned short __cdecl SmackBufferSetPalette(void *buffer);
 
 /* The state of the window, for the files around it too */
 void *smack = 0;
@@ -702,7 +702,7 @@ void showFilmFrame(void)
             SmackNextFrame(smack);
     } else {
         dc = GetDC(window);
-        if (SmackBufferSetPalette(smackBuffer)) {
+        if (SmackBufferFocused(smackBuffer)) {
             if (((SMACK *)smack)->newPalette) {
                 SmackBufferNewPalette(smackBuffer, ((SMACK *)smack)->palette, 0);
                 buffer = (SMACKBUFFER *)smackBuffer;
@@ -822,7 +822,7 @@ LRESULT CALLBACK displayDibProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
             break;
     case WM_QUERYNEWPALETTE:
         if (smackBuffer)
-            result = SmackBufferFocused(smackBuffer);
+            result = SmackBufferSetPalette(smackBuffer);
         else
             result = 0;
         break;

@@ -236,7 +236,7 @@ void drawFrameOfLevel(void)
     drawRain();
     trackTarget();
     drawFrame();
-    checkNavTargets();
+    showNaviComp();
     lookAround();
     drawInstruments();
     emptyStatus();
