@@ -434,11 +434,16 @@ void drawGroundMap(void)
 
 void drawMapGoals(void)
 {
-    int i;
+    int i, x, y, z;
 
     for (i = 1; i < goalCount; i++)
         if (goals[i].kind == GOAL_TUNNEL)
-            drawGoalBlip(goals[i].at.x, goals[i].at.y, goals[i].at.z, 143, 1);
+{
+            x = goals[i].at.x;
+            y = goals[i].at.y;
+            z = goals[i].at.z;
+            drawGoalBlip(x, y, z, 143, 1);
+        }
 }
 
 void drawGoalBlip(int x, int y, int z, int color, int hollow)

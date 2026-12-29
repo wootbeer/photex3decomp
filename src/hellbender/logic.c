@@ -47,6 +47,7 @@ static VEC lastTrailPoint;
 void logicAttackAndEscape(ENEMY *e, ENEMYTYPE *t)
 {
     VEC p, ball;
+    int size;
 
     switch (e->state) {
     case 0:
@@ -71,7 +72,8 @@ void logicAttackAndEscape(ENEMY *e, ENEMYTYPE *t)
         p.x = e->at.x;
         p.y = skyHeight;
         p.z = e->at.z;
-        if (isNearPoint(&e->at, &p, 200000)) {
+        size = 200000;
+        if (isNearPoint(&e->at, &p, size)) {
             ball.x = e->at.x;
             ball.y = e->at.y;
             ball.z = e->at.z;

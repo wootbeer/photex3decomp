@@ -1459,6 +1459,7 @@ void moveMines(void)
 
                 if (isNear(mine, e->at.x, e->at.y, e->at.z, &away)) {
                     VEC at;
+                    int n;
 
                     n = mulDiv(abs(mine->distance - away), 65536, mine->distance);
                     if (n < 0x4000)
@@ -2957,7 +2958,7 @@ void bounceFlyingPart(PART *part)
 /* The parts */
 void processFlyingPart(void)
 {
-    int i;
+    int i, *model;
     PART *part;
     BODY place;
 
@@ -2978,7 +2979,8 @@ void processFlyingPart(void)
             place.pitch = part->turn.x;
             place.bank = part->turn.y;
             place.heading = part->turn.z;
-            addObjectToWorld(&place, partModels[part->model], 65536);
+            model = partModels[part->model];
+            addObjectToWorld(&place, model, 65536);
             part->time -= frameTime;
             if (part->time < 0)
                 part->time = 0;

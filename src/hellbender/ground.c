@@ -623,15 +623,15 @@ void clipAtSky(BIGFACE *face, int *heights)
 /* How much of a corner disappears in the fog */
 int fogOfVertex(int number)
 {
-    int z;
+    int z, depth;
 
     z = vertices[number].z >> viewShift;
     if (z < fogStart)
         return 0;
-    z -= fogStart;
-    if (z > fogRange)
-        z = fogRange;
-    return mulDiv(z, 65535, fogRange);
+    depth = z - fogStart;
+    if (depth > fogRange)
+        depth = fogRange;
+    return mulDiv(depth, 65535, fogRange);
 }
 
 /* A square between four corners, which are in the vertices 0 to 3: two triangles, or both at once if all corners are 0

@@ -727,11 +727,11 @@ int keepAboveGround(VEC *point, int dx, int dy, int dz)
 void timeWallSearch(VEC *from, VEC *to)
 {
     char s[60];
-    int i, start;
+    int i, start, hit;
 
     start = getTime();
     for (i = 0; i < 1000; i++)
-        wallBetween(from, to, 0x40000);
+        hit = wallBetween(from, to, 0x40000);
     sprintf(s, "binary = %4.2f", (getTime() - start) / 65536.0);
     drawBrightText(s, 0, 80);
 }

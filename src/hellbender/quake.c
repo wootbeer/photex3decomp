@@ -107,7 +107,7 @@ void loadEarthQuake(char *file)
 {
     FILE *f;
     char name[16];
-    int i, repeat, starts, bothWays, trigger, needsHit;
+    int i, repeat, starts, bothWays, trigger, needsHit, length;
     char s[80];
     char c;
 
@@ -147,7 +147,8 @@ void loadEarthQuake(char *file)
                 ungetc(c, f);
         }
         fgets(s, 80, f);
-        if (!strlen(s))
+        length = strlen(s);
+        if (!length)
             boxQuakeCount = 0;
         fscanf(f, "%d\n", &boxQuakeCount);
         if (boxQuakeCount < 0)
@@ -297,13 +298,13 @@ void hitBoxQuake(int z, int x, int y, int weapon)
 /* The same for the ground */
 void hitGroundQuake(int z, int x, int y, int weapon)
 {
-    int inside, level, inX, squareX, squareZ, i, inZ, height;
+    int inside, level, inX, squareX, squareZ, height, shipX, shipZ, i, inZ;
 
     squareX = computeGridX(x);
     squareZ = computeGridZ(z);
     height = y / 256;
-    computeGridX(ship.at.x);
-    computeGridZ(ship.at.z);
+    shipX = computeGridX(ship.at.x);
+    shipZ = computeGridZ(ship.at.z);
     for (i = 0; i < groundQuakeCount; i++) {
         GROUNDQUAKE *quake = &groundQuakes[i];
 
@@ -1191,10 +1192,12 @@ void findGroundTexture(BOXQUAKE *quake)
 void updateSwitch(BOXQUAKE *quake)
 {
     BOXQUAKE *watched;
+    int moved;
 
     if (quake->isSwitch && quake->watchBox >= 0) {
         watched = &boxQuakes[quake->watchBox];
-        setSwitch(quake, boxHasMoved(watched));
+        moved = boxHasMoved(watched);
+        setSwitch(quake, moved);
     }
 }
 
