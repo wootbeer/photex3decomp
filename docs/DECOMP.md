@@ -38,6 +38,7 @@ where the program has different addresses, one name at two addresses in `symbols
 and the program then goes wrong only when it runs.
 `classtables.py` compares the message maps and tables of virtual functions of Hellbender's classes.
 `lacking.py` lists what of the program a function of ours lacks at every start number, so where its wording is wrong, and tries its declarations in other orders;
+`textorder.py` writes a function in other ways that mean the same (cases, branches, statements, tests asked again) and says which come nearer;
 `startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
 `betweennumbers.py` finds fillers between the functions of a file too, `decomp/GAME/between.txt`, and runs the other tools with them (`--with`);
 `nearer.py GAME[,GAME] FILE.c FUNCTION` says which of several wordings of a function is nearest to the original, for one that is never quite the same:

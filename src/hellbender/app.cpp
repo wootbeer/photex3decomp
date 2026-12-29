@@ -463,10 +463,12 @@ int CTRIApp::setUp()
     POSITION position;
     CView *view;
     DWORD id;
+    BITMAPINFOHEADER *head;
 
     captions = new CObList(10);
-    frameInfo.head.biWidth = 0;
-    frameInfo.head.biHeight = 0;
+    head = &frameInfo.head;
+    head->biWidth = 0;
+    head->biHeight = 0;
     instance = m_hInstance;
     mainWindow = m_pMainWnd->GetSafeHwnd();
     if (document) {
@@ -520,7 +522,7 @@ int CTRIApp::setUp()
         winGFlag = 1;
         try {
             volatile char *screen = (volatile char *)0xa0000;
-            *screen;
+            *screen++;
         } catch (...) {
             winGFlag = 0;
         }
@@ -959,8 +961,7 @@ BOOL CTRIApp::OnIdle(LONG count)
 void CTRIApp::loadMenuBackground()
 {
     if (!title) {
-        title = new CPicture;
-        if (!title) {
+        if (!title && !(title = new CPicture)) {
             clearFrame();
             drawText("Low on memory...", 0, 0);
         } else {

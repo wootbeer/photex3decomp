@@ -1,12 +1,11 @@
 # The functions of Hellbender's C++ files that no start number makes right. They were compiled with some 200 to 300 sets of
 # start number, names before our own headers and variables inside, chosen at random. A function that was right once is not here,
-# so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 16 of 1,086 functions.
+# so what differs below is a matter of the wording, or of a tie that these numbers do not reach. 13 of 1,086 functions.
 # The declarations in up to 24 other orders were tried for 16 of them, load@CUISwitch among them, at 12 start numbers each: none was right.
 # 17 of them were also given to a program that makes rewordings by itself (sums, tests, order of statements; docs/HELLBENDER.md): none was right.
 # With fillers by chance also behind a function and before those that it has in place, load@CUIPicture (7 of 96) and readNumbers (RECT) (1 of 96)
 # are right as they are written, so they are not here any more. createWindowsPalette is right with one variable for the color,
 # DrawItem@CShipButton with the size of the window set in each of its two branches: a store behind a test that has nothing to do with it.
-# In WindowProc, OnActivateApp and reloadTexture3D a load stands behind such a test too, but 20, 13 and 16 more wordings did not give it.
 # There is no common cause for the small ones: the comparisons with the sides changed follow the symbols' numbers, whichever way the source has them.
 # The compiler options were tried again for app, direct3d, mainfrm, netdlg, netplay, ui and window with the precompiled header made by the same ones (an
 # option for the file alone does nothing there, so "other processor options" and "optimize pragma" below say little): 14 sets, none makes one right.
@@ -17,6 +16,12 @@
 # several times taken into a variable, and variables set once taken out, for the weak functions, 281 forms: nothing. setUp, showFrame and loadMenuBackground come out
 # in one single form at all numbers of variables inside, OnActivateApp and WindowProc in one and two at 578 pairs of numbers: these are no ties.
 # WindowProc@CMainFrame has gone since: with "case WM_SYSCOMMAND" written before "case WM_DISPLAYCHANGE" it is right at 23 of 24 (docs/HELLBENDER.md). So the others are not to be given up.
+# OnActivateApp, loadMenuBackground and setUp have gone too: the first two with a test of what is known already (appActive && inside "if (appActive)",
+# !title && inside "if (!title)"), which the compiler takes out so late that it still parts the code, the third with frameInfo.head through a pointer.
+# What is left at every number in askOptions, showFrame, reloadTexture3D and load@CUIShapedPicture is such a trace too. With "if (X) n = 1; else n = 1;",
+# n used nowhere, what was lacking always is there: X = preferredDisplay behind makeFrame (the third load), directDrawFlag before "if (fullScreen == 1)"
+# (only eax and ecx changed over are left), p before "found = 0"; in load@CUIShapedPicture with "i = 0; if (i < 1)" around all from "from =" to the loop. Something with such a branch stood there;
+# nothing shows what, so none of it is in the source.
 # In brackets at the end: what kind of difference is left.
 # Address, name, how many instructions differ at best, bytes of ours and of the program, what differs.
 # take@CPageControls (1 of 256 other start numbers) and readNumbers (POINT) (with the names at random distances modulo 32, 4 of 500) have been right
@@ -26,7 +31,6 @@
 43c280 askOptions@CTRIApp              5   704/711   the program loads preferredDisplay again behind makeFrame and never uses it: a later use was removed. A second "if" that compares it and sets a local gives the load, but in eax and not ecx (60 such wordings tried; with the local a new one only the registers of the comparison are left, 0 of 300) [missing: a load that nothing uses]
 43acd0 showFrame@CTRIApp               9   392/401   directDrawFlag and windowsVersion have each other's registers; the program loads the first before it compares fullScreen, and once more on the path without a film; the film shown by two tests of fullScreen == 1, one behind the other, gives the early load, but one test too many (43 forms) [order: a load before a test]
 4029a0 chooseAdapter                   2   212/214   behind lstrlen(name) an "inc eax" that nothing uses, in both branches (113 wordings of a length that is worked out and not used tried, functions in place among them) [missing: an inc that nothing uses]
-49e140 OnActivateApp@CMainFrame        3   436/435   ours loads appActive before it stores filledScreen, the program after (9 wordings, other processor options and "volatile" tried) [order: a load behind a store; with appActive and filledScreen volatile the order is right, but not the register, so it is not taken over]
 49b170 readNetPacket                   3   591/591   edx in the test of the third case where ours has eax, and the side of the comparison of the sums (0 of 104; 0 of 578 pairs of numbers, 0 of 96 with other headers; 18 more wordings leave them). receivedData is volatile and its address handed on in a variable (packet). A guess in it: the case DPSYS_DELETEFROMGROUP returns by itself, which gives the place of the default case [tie]
 44a160 OnTimer@CGatherDialog           4   987/986   only registers: byte 0 is in dl, ours in al, and in half of the numbers the counters of two loops. packetFrom, packetBad and receivedData are volatile. A guess in it: kind is read through a volatile pointer, without which one instruction is missing at every number [tie]
 43f810 draw@CPicture (8 numbers)      11   236/234   "to" is in edi, ours in ecx, so the pitch is there and to->bits is added from memory [tie]
@@ -35,8 +39,6 @@
 403ef0 drawFace3D                      2   1159/1159 only registers and the sides of comparisons; whether textureWrap is loaded once or twice goes by the numbers as well (0 of 40) [tie]
 
 # Only a register, a place or the order of two instructions
-43b220 loadMenuBackground@CTRIApp      8   294/294   the part that frees the picture after an error lies in the middle, ours at the end, in 8 more forms too [order of the parts]
-439eb0 setUp@CTRIApp                   7   1008/1008 the position for GetNextView lies 4 bytes lower; frameInfo's first store before captions'. Both have a reason: with one use more of "screen" (screen = 0 before it gets its address) the position is in its place, and with the new list in a variable, stored between biWidth = 0 and biHeight = 0, only one store is still one place off. Neither is taken over, as nothing shows what stood there [order: one store; a place on the stack]
 403d20 reloadTexture3D                 3   316/316   where the parameter is loaded; 8 wordings and other processor options tried [order: a load before a test]
 43ed90 load@CPicture                  18   1332/1332 one comparison the other way round, two pointers of a loop in each other's registers; nearer (17) with the counter and the pointer declared in each of the two blocks, not taken over [tie]
 442f30 load@CUIShapedButton            4   1292/1292 comparisons the other way round, which of two is the index [tie]

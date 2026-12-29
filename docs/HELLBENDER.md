@@ -38,14 +38,14 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,963 of the 2,378 functions
-have the same code (339,921 bytes), 1,961 with all addresses. The program has 2,363 of them, so 400 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,964 of the 2,378 functions
+have the same code (341,498 bytes), 1,962 with all addresses. The program has 2,363 of them, so 399 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,789 (290,481 bytes), 1,786 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,793 (293,088 bytes), 1,790 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,011 (356,475 bytes), 2,009 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,012 (358,052 bytes), 2,010 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 353 functions with an address that are not the same there either.
 
@@ -340,6 +340,15 @@ into `x`, `y`, `z`, the answer of a call, an argument or the result in a variabl
 helped. The C files behind `sound.c` and the C++ functions right behind a message map were done last: only the difference in height put in place in `addSmokeTrail` helps, a little (of 64 numbers 39, 48). Found by it, and in the source now or in a wording that does as well: `boxHasMoved`'s answer in a variable in `updateSwitch` (0 of 48
 numbers, 29 with it), a counter of its own for the second loop of `loadEarthQuake` (0, 18), the phrase in a pointer in `sayFile` (8, 14).
 
+**A test of what is known already.** Three functions that no number had made right are right now. In `OnActivateApp` the program loads `appActive` behind the store of
+`filledScreen`, ours before it. A test that the compiler finds out late to be always true or always false still parts the code around it, and one such test is enough:
+inside `if (appActive)` the keys are paused `if (appActive && levelRunning && ...)`. Right at 40 of 40 numbers. In `loadMenuBackground` the part that frees the picture lies in the middle and
+not at the end once the picture is made behind a second `!title` (40 of 40). `setUp` wanted `frameInfo.head` through a pointer, which gives the order of the four stores, and one use more of
+`screen`, as places on the stack go by the count of uses: 30 of 40. The second `!title` and the `++` in `*screen++` are guesses: they change nothing that the function does, and something with
+the same effect stood there, but not surely these. The same kind of trace is left in `askOptions`, `showFrame`, `reloadTexture3D` and `load` of `CUIShapedPicture`
+(`decomp/hellbender/nevercpp.txt` says where); there only a branch with a result that nothing uses gives it, so they stay as they are.
+`decomp/tools/textorder.py` writes a function in such ways, among them the orders of a `switch`, and says which come nearer. It gave nothing for most of the functions tried.
+
 **A test that the compiler takes out again leaves its trace.** `OnContextMenu` of `CTRIProperties` was never right with `window->m_hWnd` and is at every number with
 `window->GetSafeHwnd()`, though the test for 0 in it is not in the code, as the window was tested before. In `setUp` a place on the stack goes by how often a variable
 is used, and a use that was dropped still counts.
@@ -348,10 +357,10 @@ In `processNav` `goal` is set before `target` and `n` now, which takes away 5 di
 
 **A difference that is the same at every number means that the wording is wrong**, one that changes with the numbers that a tie falls the other way. The
 functions that are never right were compared with the program at 24 or 32 numbers for that. Something of the program's code is missing at every number in: `askOptions`,
-`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `reloadTexture3D`; `load` of `CUIShapedPicture`; `processPacket`, `processNav`,
+`chooseAdapter`, `showFrame`, `reloadTexture3D`; `load` of `CUIShapedPicture`; `processPacket`, `processNav`,
 `joinMatrices` and `isInPart`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton` and `CUISwitch`, `OnTimer` of `CGatherDialog`, `showFilmDirect`;
 `drawFace3D`; `loadMod`, `loadKeyframedAscModel`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel` and `hitParts`.
-Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `chooseAdapter` in 28, `loadMenuBackground` in 18, `reloadTexture3D` in 17, `OnTimer` of `CGatherDialog` in 20 more.
+Tried for the first kind without success: `showFrame` in some 60 more forms, `chooseAdapter` in 70, `reloadTexture3D` in 50, `OnTimer` of `CGatherDialog` in 20 more.
 
 **What is missing at every number shows the statements' order.** With that list as the guide four functions that never were right are so at some numbers:
 `clipLine2D` (8 of 104) with the products in a variable of their own and the corner's side taken before the sum, `keyFrame` (2 of 112) and `centerModel` (5 of 76) with
@@ -378,7 +387,7 @@ but the first use of `wParam` in the text decides whether its load is lifted ove
 **Some of what is missing at every number is the headers' matter.** The side of a comparison between two globals, or which of them is loaded first, can hang on how far
 apart they are declared, and the start numbers move both alike. `markGoal` lacks its jump behind `currentGoal < playerCount` at every number, and so does `processNav`; with
 `playerCount` declared elsewhere in `game.h` it is there for about every second place. `lacking.py --headers` strews declarations between and into the headers' and says what is
-missing even so. That is the case for what is left in `OnActivateApp`, `reloadTexture3D`, `chooseAdapter`, `setUp`, `showFrame`, `askOptions`, `loadMenuBackground`,
+missing even so. That is the case for what is left in `reloadTexture3D`, `chooseAdapter`, `showFrame`, `askOptions`,
 `processPacket` (all four), for the loads in `processNav` and for `load` of `CUIShapedPicture`: there it is something else than the headers. `readNetPacket` lacks nothing at every
 number; its two places are the same with other headers (0 of 96). `addFont` of `CUIFormView` was in this list by too small a sample: it is right as it stands wherever the
 number of variables inside is 30 or 31 modulo 32.
@@ -386,8 +395,7 @@ number of variables inside is 30 or 31 modulo 32.
 **Tried without success on the C++ files that are weak:** pointers and other globals read several times in one block taken into a variable, and variables set once taken out again
 (320 forms in 60 of the 102 functions that are right at less than 65% of the numbers; the others have no such place; 281 were compared, at 6 numbers each, 22 were cut off, and
 the rest took a parameter or a variable that is changed for something else and did not compile): none is better. 27 sets of compiler options for all of `mainfrm` and `direct3d` with the precompiled header made alike (`/Zi`, `/Z7`, `/Gy`, `/GR`, `/GF`, `/Oa`, `/Op`,
-`/Zp1`, `/J`, `/G3` to `/GB` and others): `WindowProc`, `OnActivateApp`, `reloadTexture3D` and `chooseAdapter` stay as they are, or get worse. By hand 11 more forms of
-`WindowProc`, 10 of `OnActivateApp`, 14 of `reloadTexture3D`, some 40 of `load` of `CUIShapedPicture`, 18 of `readNetPacket` and 12 of the last `draw` of `CPicture`.
+`/Zp1`, `/J`, `/G3` to `/GB` and others): `reloadTexture3D` and `chooseAdapter` stay as they are, or get worse. By hand some 40 of `load` of `CUIShapedPicture`, 18 of `readNetPacket` and 12 of the last `draw` of `CPicture`.
 **The players' table is one struct**: `NETPLAYER` in the C++ files and `PLAYER` in `game.h` describe the same 112 bytes, so the numbers that the C++ files called
 `counts[0]` to `[7]` have the names that `sendPlayerInfo` shows (`kills`, `deaths`, `version`, `team`, `ship`, `game`), then `level`, `flags` and `dead`.
 The list of places in it that `netgame.h` had is gone, five symbols less before `netdlg`, `netplay`, `dplay`, `dplaydll` and `dplayobj`; their start numbers in `numbers.txt` are
