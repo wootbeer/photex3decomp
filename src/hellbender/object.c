@@ -447,7 +447,7 @@ void drawObjectShadow(SHADOW *shadow)
 {
     VERTEX v[4];
     TEXTURENAME texture;
-    int size, x, s, y, i, c;
+    int size, s, c, x, y, i;
 
     if (!viewA && !viewB && !viewC)
         return;
