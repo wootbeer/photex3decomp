@@ -352,11 +352,16 @@ Sixteen functions, now fifteen, came out right at no number, in no place and wit
 - Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
 - `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`. Since `lowestThrottle` comes before `shield`, `steerShip` is right in both with fillers. What the functions of
   both programs ask of that order, and what not, is in docs/FURY3.md.
-- `pushTurnedMatrix`: the order in some sums of three terms. `keyFrame`: `n` and `before` have each other's register; its
-  calculation is the program's, with the formula of a Catmull-Rom curve as one writes it. Both are open in Fury3 too.
-- `randomTunnel`, changed in the editor: registers.
+- `pushTurnedMatrix`: two registers exchanged in one sum, at best. `keyFrame`: 2 of 436 instructions at best, since it has the order of TV's statements.
+  Both are open in Fury3 too (docs/FURY3.md).
+- `randomTunnel`, changed in the editor, was the third. It is right at 7 of 300 numbers with Hellbender's declarations, and at none of 300 with Fury3's. What looks left over
+  in it is in the program: `x` and `y` by `rand` and then 0, a `kind` that is always 0 and still goes to the `switch`, and the number that `sprintf` gets and does not use.
 
-Of the 33 that are wrong with the fillers these three, `pushTurnedMatrix`, `keyFrame` and `randomTunnel`, may have another wording in the original. The other 30 were right in Fury3 with the same source,
+`translateMixTable`, `displayMapBackground` and `drawPlanetMap` are right at some numbers in both programs since their wording was changed (the table in docs/FURY3.md).
+`logicFlyingDumb` has its variables in another order than in Fury3: here it is right at 6 of 90 numbers with it and at none with Fury3's order. Fury3's own is right with this one
+at 2 of 90 only, with its own at about 30. So this order is a trial, and the common one is still to be found.
+
+Of the 33 that are wrong with the fillers `pushTurnedMatrix` and `keyFrame` were right nowhere. The others were right in Fury3 with the same source,
 or at some number here.
 `betweennumbers.py --fewest` brought the lines of `between.txt` from 144 to 129 for the same 626 functions.
 

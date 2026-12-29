@@ -19,17 +19,20 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-694 of 794 functions are the same with all addresses, 161,118 bytes. That is with start numbers for each file (below), fillers;
-without them it is 560. With more fillers, between the functions (`between.txt`), it is 774, 215,976 bytes: see below; there 35 of the 51 files with C are completely right. 788 are the same at
+695 of 794 functions are the same with all addresses, 161,899 bytes. That is with start numbers for each file (below), fillers;
+without them it is 560. With more fillers, between the functions (`between.txt`), it is 775, 216,757 bytes: see below; there 35 of the 51 files with C are completely right. 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
 
 - `steerShip` (right with the fillers since its order was changed), `joystickCalibrate`, `finishMission` and `closeSoundBuffers` are right with another order of `game.h`: some of its variables declared
   before the others. For `steerShip` it is enough that `lowestThrottle` comes before `throttle`. The order in `game.h` is a guess of ours, and the compiler
   decides some ties by it.
-- `pushTurnedMatrix` has two registers exchanged in one sum, in the editor too. No order of its variables changes that.
-- `keyFrame` calculates what the program does, with the formula of a Catmull-Rom curve as one writes it; registers differ. The editor's code for the
-  same formula has other signs and another sum first. The compiler does that by itself: three ways to write the last line gave the same code.
+- `pushTurnedMatrix` has two registers exchanged in one sum, in the editor too, but not in the same one: `m11` here, `m21` there. Each of the 16 parts of the
+  function was right at some number, so the order of the terms can be what it is. Forty orders of its variables did not make all parts right at once.
+- `keyFrame` calculates what the program does, with the formula of a Catmull-Rom curve as one writes it. It has the order of TV's statements now, whose code is
+  right, and a variable for the second part's address when the size is added up: without it the size is never in the program's register. The editor's code then differs from
+  the program's in 2 of 436 instructions at best, at some numbers in one place and at others in another. Fury3's differs in 14 to 20 at best. The signs in the formula
+  are the compiler's: twelve ways to write the first and the last line gave the same code.
 
 Three that were here are right now, with trial wordings: `processNav` with a variable of its own for the last enemy that lives, `worldToView` and `drawSkyStars`
 with their variables declared in groups.
@@ -66,7 +69,9 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
   C30, and -3FFF for -4000 twice, one of them perhaps in code that did not run) went unnoticed. So the test says much for what was played, not for each branch.
 - With sound (into a device that plays nothing) the original differs from itself in the sound's variables, as they belong to another
   thread. In ours the same variables differ and no others. So of the sound only the rest of the game was compared, not what it mixes.
-- The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference. With the 774 only `city.lvl`, 851 pictures: no difference in pictures, enemies and files. In .bss a piece of the C library
+- The runs of the table are with the fillers for 756 functions. With those for 770 five levels were run again, 3,549 pictures: no difference. With the 774 only `city.lvl`, 851 pictures: no difference in pictures, enemies and files. Since the wordings of `keyFrame`, `translateMixTable`,
+  `displayMapBackground` and `drawPlanetMap` were changed all levels were run again, 20,258 pictures: no difference in them, the enemies and the files (in that build
+  `drawSomeStars` had its variables in another order, which was put back). In .bss a piece of the C library
   at 45fa00 differs from picture 121 on, though the original against itself has it the same. The build of the 770 has it too. It is the C library's own: the last result of `atan`, `atan2`, `asin` or `acos` (8 bytes, 45faf8) and a flag (45fb00).
   Ours has the same values 4 bytes further on. By the code only the library's own functions read them (`__cintrindisp1`, `__cintrindisp2`, `__ctrandisp2`), nothing of the game.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
@@ -125,16 +130,28 @@ headers that came after `game.h`, or for globals that the original defined elsew
 where the first two leave functions different. The 256 is only nearly the period for the first and the third: 257 is more like 0,
 and some functions are right at a first number between 256 and 1,024 only.
 
-Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 774 functions right in one build.
+Fillers between the functions of a file, `decomp/fury3/between.txt`, made by `betweennumbers.py`, bring 775 functions right in one build.
 Of these 14 came by its `--look` and `--climb`, which search far more: thousands of fillers for a file, and whole sets of them at once. So these 14 say
 less than the others that their source is right. What a function sees is the sum of all declarations before it, modulo 256, so `--totals` tries all 256 sums for each wrong
 function while those behind keep theirs. That needs no chance, and it says for sure that no sum does (with the variables before it as they are). With it and the new order of the headers `respawnEnemy`, `fireSecondaryWeapon`, `logicFactoryNome`,
 `drawMapModels`, `clearMapWindow`, `drawCompassArrow` and `steerShip` became right, and `loadEnemyModels`, `displayMapBackground` and `drawMapDot` wrong.
-The 20 that are wrong now: `finishMission`, `copyCockpit`, `loadEnemyModels`, `resetEnemy`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`,
-`groundHeight`, `joystickCalibrate`, `keyFrame`, `pushTurnedMatrix`, `displayMapBackground`, `drawMapDot`, `drawLine3D`, `closeSoundBuffers`, `randomTunnel`,
+The 19 that are wrong now: `finishMission`, `copyCockpit`, `loadEnemyModels`, `resetEnemy`, `logicFactory`, `drawBigLetter`, `setWindowSize`, `drawMessage`,
+`groundHeight`, `joystickCalibrate`, `keyFrame`, `pushTurnedMatrix`, `drawMapDot`, `drawLine3D`, `closeSoundBuffers`, `randomTunnel`,
 `drawTunnelExit`, `setCamera` and `createBitmap`. Some of them are right with other fillers, which make others wrong.
-Only `keyFrame` and `pushTurnedMatrix` were right at no number and with no order of `game.h`, in the editor neither, so their wording may still differ from the original's. The other 18 have been right at some number,
-or with another order. In nearly all of the 20 the instructions are the same as the original's but for registers, order and places on the stack.
+`displayMapBackground` was one of them until the order of its variables was changed.
+Only `keyFrame` and `pushTurnedMatrix` were right at no number and with no order of `game.h`, in the editor neither, so their wording may still differ from the original's. The other 17 have been right at some number,
+or with another order. In nearly all of the 19 the instructions are the same as the original's but for registers, order and places on the stack.
+
+**Wordings that both programs ask for.** The editor's code often decides what Fury3's leaves open, as the two were made from nearly the same source. Tried at the same random
+start numbers in both, with the file's other functions only declared:
+
+| | Fury3 before | after | editor before | after |
+|---|---|---|---|---|
+| `displayMapBackground`: the order of the variables that keep the view, derived from which are in registers | 0 of 192 | 94 | 0 of 192 | 84 |
+| `translateMixTable`: the colour in a variable, no pointer | 65 of 192 | 49 | 0 of 192 | 33 |
+| `drawPlanetMap`: `z = z + 1 & 255`, and `x` before `p` | 5 of 32 | 5 | 0 of 32 | 4 |
+
+The first two rows are with the whole file. `drawPlanetMap` in the whole file is right in the editor at 18 of 192, before at none.
 
 What stands between the functions
 ---------------------------------

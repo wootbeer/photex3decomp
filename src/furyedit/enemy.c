@@ -787,15 +787,12 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
 
 void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 {
-    float x;
-    int turn, speed, period;
-    float y, z, d;
+    int speed, turn, period, side;
+    float x, y, z, d;
 
     if (600 == e->state)
         fallEnemy(e, t);
     else {
-        int side;
-
         speed = t->thrustSpeed + e->extraSpeed;
         turn = t->rotationSpeed + e->extraTurn;
         period = t->fireSpeed;
