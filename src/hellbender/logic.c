@@ -321,9 +321,9 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
 /* Takes off, follows its way, lands and goes back */
 void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
 {
+    int most, dp, db, speed, turn;
     COURSE *course;
     VEC p;
-    int speed, turn, dp, db, most;
 
     if (t->path < 0)
         error("Bad course ID passed to logicTransportTakeoffLand");
@@ -414,9 +414,9 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
 /* Takes off, follows its way, lands, takes off again and leaves for the sky: then the mission is lost */
 void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 {
+    int most, dp, db, speed, turn;
     COURSE *course;
     VEC p, ball;
-    int speed, turn, most, dp, db;
 
     if (t->path < 0)
         error("Bad course ID passed to logicTransportTakeoffLandLeave");
