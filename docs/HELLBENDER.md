@@ -131,8 +131,9 @@ At the end nothing differed that comes from the source. Two things did on the wa
 - In our linked program variables of some files lay on top of others: a fault of `linkwin.py`, not of the source.
 
 What still differs: the folder's name, the numbers and addresses Windows gives, and what nobody has set. `shownFaces` and `shipMatrix` keep some of
-what was on the stack. The original has three mistakes of that kind. `logicBoomAndZoom` and `logicChamberGuard2` steer by what
-is left on the stack while the enemy turns away.
+what was on the stack. The original has four mistakes of that kind. `logicBoomAndZoom` and `logicChamberGuard2` steer by what
+is left on the stack while the enemy turns away. `steerEnemy` looks for the ground ahead with the speed `world` before it is worked out; it showed only when
+enemies got other ways to act (`l:hoth2`), and with zeros there both games are the same through `l:hoth2` and `l:roid4`, 900 pictures each.
 `drawCavernMap` reads before the start of `cavernMap` near its edge. The test puts zeros there or leaves those points out.
 As a test of the test the original beside itself was the same, and with one weapon's speed 1 higher in ours the shots, the enemies' lights and the
 picture differed from the second level's 7th picture on.
