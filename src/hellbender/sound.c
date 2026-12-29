@@ -331,6 +331,7 @@ void holdSound(void)
 void releaseSound(void)
 {
     int i;
+    WAVEHDR *header;
 
     soundHeld--;
     if (!soundMissed)
@@ -342,21 +343,24 @@ void releaseSound(void)
     }
     if (!soundPhase)
         return;
-    for (i = 0; waveBlocks > i; i++)
-        if (waveHeaders[i]->dwFlags & WHDR_DONE) {
-            waveOutUnprepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
+    for (i = 0; waveBlocks > i; i++) {
+        header = waveHeaders[i];
+        if (header->dwFlags & WHDR_DONE) {
+            waveOutUnprepareHeader(waveOut, header, sizeof(WAVEHDR));
             fillBuffer(waveBuffers[i]);
             soundBuffer = waveBuffers[i];
             waveHeaders[i]->dwBufferLength = soundBufferSize;
             waveOutPrepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
             waveOutWrite(waveOut, waveHeaders[i], sizeof(WAVEHDR));
         }
+    }
 }
 
 /* Fills the blocks that have been played */
 void feedWaveOut(void)
 {
     int i;
+    WAVEHDR *header;
 
     if (soundHeld > 0) {
         soundMissed = 1;
@@ -364,15 +368,17 @@ void feedWaveOut(void)
     }
     if (!soundPhase)
         return;
-    for (i = 0; waveBlocks > i; i++)
-        if (waveHeaders[i]->dwFlags & WHDR_DONE) {
-            waveOutUnprepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
+    for (i = 0; waveBlocks > i; i++) {
+        header = waveHeaders[i];
+        if (header->dwFlags & WHDR_DONE) {
+            waveOutUnprepareHeader(waveOut, header, sizeof(WAVEHDR));
             fillBuffer(waveBuffers[i]);
             soundBuffer = waveBuffers[i];
             waveHeaders[i]->dwBufferLength = soundBufferSize;
             waveOutPrepareHeader(waveOut, waveHeaders[i], sizeof(WAVEHDR));
             waveOutWrite(waveOut, waveHeaders[i], sizeof(WAVEHDR));
         }
+    }
 }
 
 void setMixSpeed(int speed)

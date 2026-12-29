@@ -646,7 +646,7 @@ int angleBetween(int a, int b)
 /* Once in a frame: the parts are between the places of this moment and those of the next */
 void moveTextModel(TEXTMODEL *model)
 {
-    int i, n, next, part, length;
+    int length, n, next, part, i;
 
     if (model->lastTime != gameTime) {
         model->lastTime = gameTime;
@@ -1494,7 +1494,7 @@ void joinPartTriangles(BODYPART *part)
         if (part->faces[i].count == 3 && part->faces[j].count == 3) {
             PARTFACE *a = &part->faces[i], *b = &part->faces[j];
 
-            if (haveSameNormal(a, b) && haveSameSide(a->corners, b->corners))
+            if (haveSameNormal(a, b) && haveSameSide(part->faces[i].corners, part->faces[j].corners))
                 joinTriangles(part, i, j);
         }
     }
@@ -2014,8 +2014,8 @@ int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power)
 /* Turns a part and all that hang on it around a place */
 void turnPartAround(TEXTMODEL *model, BODYPART *part, VEC turn, VEC at)
 {
-    int i;
     MATRIX a, b, c;
+    int i;
 
     a = makeMatrix(part->turn.x, part->turn.y, part->turn.z, part->at.x, part->at.y, part->at.z);
     b = makeMatrix(turn.x, turn.y, turn.z, at.x, at.y, at.z);

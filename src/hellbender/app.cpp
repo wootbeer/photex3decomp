@@ -23,12 +23,8 @@ extern "C" void resetWindow(void)
 /* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
 extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
 {
-    unsigned char *p;
-    int ownerLength;
-    unsigned char *q;
-    int i, companySum, j, ownerSum;
-    unsigned char c, plain[152];
-    int companyLength, sum;
+    unsigned char plain[152], *p, c, *q;
+    int i, j, ownerLength, companyLength, ownerSum, companySum, sum;
 
     char filler[] = "LtRrBceHabCT AhlenN";
 

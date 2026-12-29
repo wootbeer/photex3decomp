@@ -340,8 +340,8 @@ void sendPosition(void)
 /* Another player fires the guns: from where that player is now */
 void receiveShots(SHOTSPACKET *packet)
 {
-    int cosB, cosC, cosA, sinC, sinA, sinB;
     BODY body;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
 
     body.at.x = remotes[packet->player].at[0];
     body.at.y = remotes[packet->player].at[1];
@@ -373,8 +373,8 @@ void receiveShots(SHOTSPACKET *packet)
 /* Another player fires a missile */
 void receiveMissile(MISSILEPACKET *packet)
 {
-    int cosB, cosC, cosA, sinC, sinA, sinB;
     BODY body;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
 
     body.at.x = packet->at.x;
     body.at.y = packet->at.y;
