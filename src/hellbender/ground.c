@@ -998,9 +998,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 0;
             face.v[1] = 1;
-            texture = square->textures[0];
             face.v[2] = 5;
             face.v[3] = 4;
+            texture = square->textures[0];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1074,9 +1074,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 2;
             face.v[1] = 3;
-            texture = square->textures[1];
             face.v[2] = 7;
             face.v[3] = 6;
+            texture = square->textures[1];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1150,9 +1150,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 1;
             face.v[1] = 2;
-            texture = square->textures[2];
             face.v[2] = 6;
             face.v[3] = 5;
+            texture = square->textures[2];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1226,9 +1226,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 3;
             face.v[1] = 0;
-            texture = square->textures[3];
             face.v[2] = 4;
             face.v[3] = 7;
+            texture = square->textures[3];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
