@@ -65,8 +65,8 @@ enemy:fireSecondaryWeapon 27
 enemy:logicAttackRetreat 3
 enemy:logicTargetHeading 107
 enemy:logicTargetPitch 27
-enemy:enemyGunShoots 1
-enemy:coreBoss 54
+enemy:enemyGunShoots 10
+enemy:coreBoss 45
 enemy:cityBoss 20
 enemy:logicStaticFiring 236
 enemy:logicFactoryNome 26

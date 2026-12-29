@@ -22,8 +22,8 @@ powerup:processPowerUp 27
 object 171+26+66
 object:addShadow 4
 fractal:smoothGround 72
+menu 194+8
 menu:decodeProductId 3
-menu:playSpecialLevels 29
 window:createWindowsPalette 68
 window:WinMain 3
 # Fillers, not evidence, by betweennumbers.py, which explains them; they belong to the numbers of numbers.txt
@@ -41,8 +41,8 @@ editor:askJumpToNav 4
 editor:textureGround 76
 editor:moveCursor 89
 editor:texturePlacementEditor 82
-editor:createTunnelShape 21
-editor:tunnelSegmentEditor 187
+editor:createTunnelShape 23
+editor:tunnelSegmentEditor 185
 editor:editEnemies 27
 editor:editNavPoint 59
 editor:deleteNavPoint 2

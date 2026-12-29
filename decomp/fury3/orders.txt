@@ -1,0 +1,2 @@
+# file, number for the dice: the file is compiled with the lists of `extern` variables in its headers and its own lists in another order by
+# chance (matchwin.py, orders). A filler, not evidence. nearer.py --orders tells such numbers, with the start numbers for numbers.txt.

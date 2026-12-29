@@ -621,7 +621,7 @@ BOOL CALLBACK playFury3Dialog(HWND dialog, UINT message, WPARAM wParam, LPARAM l
 /* Starts Fury3 with the levels that come with the editor */
 void playSpecialLevels(void)
 {
-    FILE *pods, *missions, *from, *to;
+    FILE *missions, *pods, *from, *to;
     char name[256];
     unsigned char byte;
 

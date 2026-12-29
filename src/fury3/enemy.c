@@ -1288,9 +1288,9 @@ void turnGunTo(ENEMY *enemy, int speed, int turn)
 /* An enemy whose gun turns by itself shoots */
 void enemyGunShoots(ENEMY *enemy, ENEMYTYPE *type)
 {
-    int sinA, cosA, sinB, cosB, sinC, cosC;
     BODY shot, body;
     VEC at, gun;
+    int cosA, cosB, cosC, sinA, sinB, sinC;
 
     if (invisibleTime > 0)
         return;

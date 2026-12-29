@@ -15,8 +15,8 @@ Compared are the source as it is, a control with one variable more that nothing 
                    the operands of a sum turned, neighbours exchanged, a declaration moved, a variable taken out. The four best are tried again with
                    other start numbers, the best is kept for the next round
   --orders N       the source as it is, at N random orders of the variables that its headers declare `extern` in lists, and of the
-                   file's own that stand in lists, each at a start number of its own. The dice's number of a hit is --seed times a million and the
-                   number of the try; decomp/GAME/orders.txt takes it (matchwin.py). Right at some of them means: the wording is right, and only the headers' order is not the
+                   file's own that stand in lists, each at a start number of its own. For a hit it tells the dice's
+                   number, for decomp/GAME/orders.txt, and the start numbers, for numbers.txt (matchwin.py). Right at some of them means: the wording is right, and only the headers' order is not the
                    original's, or a filler. No wording is worth looking for then. Right at none says less;
                    then follows what differs at every order: instructions (registers and places on the stack left out) that
                    ours always lacks (+) or always has too many (-), and at how many orders there are none such at all; and which of the original's
@@ -199,6 +199,22 @@ def bare(instructions):
     return out
 
 
+def headers_of(folder):
+    """{name: text}"""
+    out = {}
+    for h in glob.glob(os.path.join(folder, '*.h')):
+        with open(h, encoding='latin1') as f:
+            out[os.path.basename(h)] = f.read()
+    return out
+
+
+def at_order(text, headers, seed, before):
+    """matchwin.ordered with this number for the dice, and the start numbers that the dice give after that"""
+    dice = random.Random(seed)
+    text, own = matchwin.ordered(text, headers, dice, before)
+    return text, own, (dice.randrange(256), dice.randrange(32), dice.randrange(256))
+
+
 def one_order(job):
     """[(difference, is it the same?, what is missing, what is too much, the original's instructions that ours has in their
     place, all of the original's)] with an order and a start number for each of the seeds"""
@@ -207,20 +223,16 @@ def one_order(job):
     try:
         if end == '.cpp' and '#include "stdafx.h"' in text:
             sys.exit('--orders is not for files with a precompiled header')
-        headers = {}
-        for h in glob.glob(os.path.join(folder, '*.h')):
-            with open(h, encoding='latin1') as f:
-                headers[os.path.basename(h)] = f.read()
+        headers = headers_of(folder)
         for h in headers:
             shutil.copy(os.path.join(folder, h), work)
         for i, seed in enumerate(seeds):
-            dice = random.Random(seed)
-            mixed, own = matchwin.ordered(text, headers, dice, 'h%d' % i)
+            mixed, own, start = at_order(text, headers, seed, 'h%d' % i)
             for h, x in own.items():
                 with open(os.path.join(work, h), 'w', encoding='latin1') as f:
                     f.write(x)
             with open(os.path.join(work, 'v%d%s' % (i, end)), 'w', encoding='latin1') as f:
-                f.write(matchwin.filled(mixed, dice.randrange(256), dice.randrange(32), dice.randrange(256)))
+                f.write(matchwin.filled(mixed, *start))
         said = matchwin.compile_all(work, file, orders_too=False)[1]
         for i in range(len(seeds)):
             obj = os.path.join(work, 'v%d.obj' % i)
@@ -260,7 +272,9 @@ def orders(games, file, function, wordings, n, seed):
             game, function, sum(f[1] for f in found), len(found), ', '.join('%d at %d' % x for x in near)), flush=True)
         hits = [k for k, f in zip(seeds, found) if f[1]]
         if hits:
-            print('    the dice\'s numbers: %s' % ' '.join(map(str, hits[:20])), flush=True)
+            headers = headers_of(folder)
+            print('    for orders.txt and numbers.txt: %s' % ', '.join(
+                '%d %d+%d+%d' % (k, *at_order(text, headers, k, 'h')[2]) for k in hits[:10]), flush=True)
         else:
             lack, much = found[0][2:4]
             for f in found:

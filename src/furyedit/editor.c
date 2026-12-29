@@ -2590,8 +2590,8 @@ int pickObstacle(void)
 /* A stretch of tunnel from section from on, all of one shape */
 void createTunnelShape(int from)
 {
+    int start, finish, n, end, width, height, waviness, setTexture, shape, i, x, y, texture, j;
     char s[80];
-    int i, j, texture, n, width, height, waviness, setTexture, shape, x, y, end, finish, start;
 
     start = 0x2000;
     finish = 0x12000;
