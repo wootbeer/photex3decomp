@@ -1,6 +1,6 @@
 """Says which of several wordings of a function is nearest to the original, for functions that are never quite the same.
 
-    python decomp/tools/nearer.py GAME[,GAME...] FILE.c FUNCTION [--base COMMIT] [--try OLD NEW]... [--rules [ROUNDS]] [-n N] [--seed S] [-d]
+    python decomp/tools/nearer.py GAME[,GAME...] FILE.c FUNCTION [--base COMMIT] [--try OLD NEW]... [--rules [ROUNDS]] [--orders N] [-n N] [--seed S] [-d]
 
 A function that is not the same tells little by one compilation: its registers hang on the numbers of the compiler's
 symbols, and those are chance (docs/FURY3.md). So every wording is compiled in its whole file at the same N start numbers,
@@ -14,6 +14,9 @@ Compared are the source as it is, a control with one variable more that nothing 
   --rules [ROUNDS] what can be written by rule: a call, an argument, a bracket or half a sum in a variable, a statement in two,
                    the operands of a sum turned, neighbours exchanged, a declaration moved. The four best are tried again with
                    other start numbers, the best is kept for the next round
+  --orders N       the source as it is, at N random orders of the variables that its headers declare `extern` in lists, each at a
+                   start number of its own. Right at some of them means: the wording is right, and only the headers' order is not the
+                   original's, or a filler. No wording is worth looking for then. Right at none says less
 -d shows where the best try of the source as it is differs from the original.
 
 GAME is fury3, furyedit or hellbender (C++ too; a method is Class::name). The two editions of one source are best judged
@@ -65,11 +68,38 @@ def instructions(code, places=()):
     return out
 
 
-def original(name, length):
+def tables(code, relocs, section):
+    """How many bytes at the end are a switch's tables of addresses"""
+    own = {r[0] for r in relocs if r[2] == section and not r[5]}
+    table = [at for at in own if at + 4 in own or at - 4 in own]
+    return len(code) - min(table) if table else 0
+
+
+def original(name, length, tail):
+    """The original's instructions, for ours of this length with so many bytes of tables at the end"""
     a = program.at[name]
-    end = next((s for s in program.starts if s > a), a + length)
+    end = min([s for s in program.starts if s > a] + [s for s in program.at.values() if s > a] or [a + length])
     code = program.code[a - program.base:end - program.base]
-    return instructions(code.rstrip(b'\xcc\x90'))
+    if len(code) > length + 64:             # the next one is not known, or nothing calls it
+        code = code[:length + 64]
+        for m in re.finditer(rb'\xc3|\xc2..', code, re.S):
+            k = m.end()
+            if k > length - 64 and (a + k) % 16 and matchwin.FILLER.fullmatch(code, k, k + -(a + k) % 16):
+                code = code[:k]
+                break
+    # without what fills the room up to the next function
+    code = code.rstrip(b'\xcc\x90')
+    k = next((k for k in range(max(0, len(code) - 15), len(code)) if matchwin.FILLER.fullmatch(code, k)), len(code))
+    return instructions(code[:k - tail])
+
+
+def compared(name, code, relocs, section, good):
+    """(difference, our instructions, the original's)"""
+    code = code.rstrip(b'\xcc\x90')
+    tail = tables(code, relocs, section)
+    ours = instructions(code[:len(code) - tail], [r[0] for r in relocs if r[0] < len(code) - tail])
+    theirs = original(name, len(code), tail)
+    return 0 if name in good else difference(ours, theirs), ours, theirs
 
 
 def difference(ours, theirs):
@@ -78,7 +108,7 @@ def difference(ours, theirs):
 
 
 def one_folder(job):
-    """[(difference, instructions, how many functions of the file are the same, is this one?)] for each start"""
+    """[(difference, our instructions, the original's, how many functions of the file are the same, is this one?)] for each start"""
     folder, file, text, starts, symbol = job
     work, out, end = tempfile.mkdtemp(), [], os.path.splitext(file)[1]
     try:
@@ -97,10 +127,9 @@ def one_folder(job):
             with open(obj, 'rb') as f:
                 o = matchwin.Object(f.read())
             good = set(startnumbers.same(program, o))
-            for name, code, relocs, _ in o.functions():
+            for name, code, relocs, section in o.functions():
                 if name == symbol:
-                    ours = instructions(code.rstrip(b'\xcc\x90'), [r[0] for r in relocs])
-                    out.append((difference(ours, original(name, len(code))), ours, len(good), name in good))
+                    out.append((*compared(name, code, relocs, section, good), len(good), name in good))
                     break
         return out
     finally:
@@ -115,8 +144,8 @@ class Measure:
         n = len(logs)
         self.mean = sum(logs) / n
         self.error = sum((x - self.mean) ** 2 for x in logs) / max(1, n - 1) / n       # squared
-        self.right, self.least = sum(t[3] for t in tries), min(t[0] for t in tries)
-        self.file = sum(t[2] for t in tries) / n
+        self.right, self.least = sum(t[4] for t in tries), min(t[0] for t in tries)
+        self.file = sum(t[3] for t in tries) / n
 
     def __str__(self):
         return '%.2f (%d of %d the same, least %d, file %.2f)' % (self.mean, self.right, len(self.tries), self.least, self.file)
@@ -149,6 +178,85 @@ def measure(games, file, function, wordings, n, seed):
             if tries:
                 out[w][game] = Measure(tries)
     return collections.OrderedDict((w, m) for w, m in out.items() if len(m) == len(games))
+
+
+LIST = re.compile(r'(?ms)^extern ((?:unsigned |volatile )*\w+) ([^;()]*,[^;()]*);\n')
+
+
+def another_order(text, dice):
+    """A header's text with the variables of each `extern` list in an order by chance"""
+    def one(m):
+        names = commas(m[2])
+        dice.shuffle(names)
+        return 'extern %s %s;\n' % (m[1], ', '.join(names))
+    return LIST.sub(one, text)
+
+
+def one_order(job):
+    """[(difference, is it the same?)] with an order and a start number for each of the seeds"""
+    folder, file, text, seeds, symbol = job
+    work, out, end = tempfile.mkdtemp(), [], os.path.splitext(file)[1]
+    try:
+        if end == '.cpp' and '#include "stdafx.h"' in text:
+            sys.exit('--orders is not for files with a precompiled header')
+        headers = {}
+        for h in glob.glob(os.path.join(folder, '*.h')):
+            with open(h, encoding='latin1') as f:
+                headers[os.path.basename(h)] = f.read()
+        # those that have a list, or include one that has
+        some = {h for h, x in headers.items() if LIST.search(x)}
+        while True:
+            more = {h for h, x in headers.items() if h not in some and any('"%s"' % s in x for s in some)}
+            if not more:
+                break
+            some |= more
+        for h in headers.keys() - some:
+            shutil.copy(os.path.join(folder, h), work)
+        for i, seed in enumerate(seeds):
+            dice = random.Random(seed)
+
+            def own(x):
+                return re.sub(r'#include "(\w+\.h)"', lambda m: '#include "h%d%s"' % (i, m[1]) if m[1] in some else m[0], x)
+
+            for h in sorted(some):
+                with open(os.path.join(work, 'h%d%s' % (i, h)), 'w', encoding='latin1') as f:
+                    f.write(own(another_order(headers[h], dice)))
+            with open(os.path.join(work, 'v%d%s' % (i, end)), 'w', encoding='latin1') as f:
+                f.write(own(matchwin.filled(text, dice.randrange(256), dice.randrange(32), dice.randrange(256))))
+        said = matchwin.compile_all(work, file)[1]
+        for i in range(len(seeds)):
+            obj = os.path.join(work, 'v%d.obj' % i)
+            if not os.path.exists(obj):
+                return said
+            with open(obj, 'rb') as f:
+                o = matchwin.Object(f.read())
+            good = set(startnumbers.same(program, o))
+            for name, code, relocs, section in o.functions():
+                if name == symbol:
+                    out.append((compared(name, code, relocs, section, good)[0], name in good))
+                    break
+        return out
+    finally:
+        shutil.rmtree(work)
+
+
+def orders(games, file, function, wordings, n, seed):
+    global program
+    for game in games:
+        photex.game = game
+        program = matchwin.Program()
+        folder, text = wordings[game]
+        seeds = [seed * 1000000 + i for i in range(n)]
+        jobs = [(folder, file, text, seeds[i:i + AT_ONCE], symbol_of(function)) for i in range(0, n, AT_ONCE)]
+        found = []
+        with concurrent.futures.ProcessPoolExecutor(int(os.environ.get('W', os.cpu_count() or 1))) as pool:
+            for r in pool.map(one_order, jobs):
+                if isinstance(r, str):
+                    sys.exit('does not compile:\n' + r)
+                found += r
+        near = sorted(collections.Counter(d for d, _ in found).items())[:6]
+        print('%s %s: the same at %d of %d orders; differences: %s' % (
+            game, function, sum(s for _, s in found), len(found), ', '.join('%d at %d' % x for x in near)), flush=True)
 
 
 def symbol_of(function):
@@ -317,7 +425,7 @@ def source(game, file):
 
 
 def main():
-    args, tries, base, rounds, n, seed, detail = sys.argv[1:], [], None, 0, 24, 1, False
+    args, tries, base, rounds, n, seed, detail, chance = sys.argv[1:], [], None, 0, 24, 1, False, 0
     names = []
     while args:
         a = args.pop(0)
@@ -327,6 +435,8 @@ def main():
             base = args.pop(0)
         elif a == '--rules':
             rounds = int(args.pop(0)) if args and args[0].isdigit() else 1
+        elif a == '--orders':
+            chance = int(args.pop(0))
         elif a == '-n':
             n = int(args.pop(0))
         elif a == '--seed':
@@ -370,11 +480,15 @@ def main():
                 integers |= set(re.findall(r'(?m)^int (\w+)\([^;{}]*\)\s*[;{]', text.read()))
         for g in games:
             wordings['as it is'][g] = whole(g, bodies[g])
+            if chance:
+                continue
             wordings['one variable more'][g] = whole(g, by_rule(bodies[g], integers, 'more0')['one variable more'])
             for a, b in tries:
                 if a not in bodies[g]:
                     sys.exit('%s in %s has no %r' % (function, g, a))
                 wordings.setdefault('%s -> %s' % (a, b), {})[g] = whole(g, bodies[g].replace(a, b))
+        if chance:
+            return orders(games, file, function, wordings['as it is'], chance, seed)
         found = measure(games, file, function, wordings, n, seed)
         own = found['as it is']
         for w in sorted(found, key=lambda w: (w not in ('as it is', 'one variable more'), total(found[w]))):
@@ -406,9 +520,8 @@ def main():
             for g in games:
                 photex.game = g
                 program = matchwin.Program()
-                ours = min(own[g].tries, key=lambda t: t[0])[1]
-                theirs = original(symbol_of(function), 4 * len(ours))
-                print('\n'.join(difflib.unified_diff(ours, theirs, 'ours', g, lineterm='', n=3)))
+                best = min(own[g].tries, key=lambda t: t[0])
+                print('\n'.join(difflib.unified_diff(best[1], best[2], 'ours', g, lineterm='', n=3)))
     finally:
         shutil.rmtree(old)
 
