@@ -43,7 +43,7 @@ and the program then goes wrong only when it runs.
 `nearer.py GAME[,GAME] FILE.c FUNCTION` says which of several wordings of a function is nearest to the original, for one that is never quite the same:
 every wording in its whole file at the same random start numbers, measured by the mean of log(1 + differing instructions) over the games together, beside a control with
 one unused variable. It compares with a commit (`--base`), with a text in the place of another (`--try OLD NEW`) and with wordings by rule (`--rules`).
-`--orders N` tries N random orders of the headers' variables instead: a function that is right at some has the right wording;
+`--orders N` tries N random orders of the headers' variables instead: a function that is right at some has the right wording. `decomp/GAME/orders.txt` can give a file such an order for all tools;
 `twins.py` lists the functions of never.txt whose twin is right in another game; `hlp.py` prints the games' help files, for names;
 `constants.py` tests the borders of the files by their floating point numbers;
 `names.py` says how likely each of Fury3's function names is the original's, and tests others.

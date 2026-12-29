@@ -358,6 +358,9 @@ Sixteen functions, now fifteen, came out right at no number, in no place and wit
   in it is in the program: `x` and `y` by `rand` and then 0, a `kind` that is always 0 and still goes to the `switch`, and the number that `sprintf` gets and does not use.
 
 `translateMixTable`, `displayMapBackground`, `drawPlanetMap`, `resetEnemy` and `drawTunnel` are right at some numbers in both programs since their wording was changed (the table in docs/FURY3.md).
+`playSpecialLevels` was right at 1 of 64 start numbers, the one we had. With `missions` declared before `pods` it is right at 63 of 64. `writeCustomPods`, which begins alike, needs the other order. `createTunnelShape` has its variables in the order in which they are set now:
+right at 7 of 256 orders, 5 before, and nearer on average (2.90 for 3.54, mean of log(1 + differing instructions)). `enemyGunShoots` is in docs/FURY3.md.
+
 `logicFlyingDumb` has its variables in another order than in Fury3: here it is right at 6 of 90 numbers with it and at none with Fury3's order. Fury3's own is right with this one
 at 2 of 90 only, with its own at about 30. So this order is a trial, and the common one is still to be found.
 
