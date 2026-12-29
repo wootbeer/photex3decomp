@@ -247,11 +247,12 @@ Both are right in Fury3 from the same text. So nothing here says that a function
 | `drawTunnelExit` | random orders: 1 of 512 and 1 of 640 in Fury3, 0 of 640 in the editor (nearest 3) |
 | `closeSoundBuffers` | a few declarations less between `GlobalFree` and `MessageBox` in Windows' headers: with `NOWINMESSAGES`, `NOMETAFILE`, `NOSCROLL` or `NOTEXTMETRIC` and `STRICT` the registers are right at 1 to 5 of 26 numbers. Tried on the file's first two functions only |
 
-Still right at none: `pushTurnedMatrix` (nearest 6 and 2 instructions, the order of the additions), `subModel` (4 and 11) and `textureGround` (6), each at @N@ random orders. Each of the original's instructions is in its place, with its registers, at more than one order in a hundred,
+Still right at none: `pushTurnedMatrix` (nearest 6 and 2 instructions, the order of the additions), `subModel` (4 and 11) and `textureGround` (6), `pushTurnedMatrix` and `subModel` at 4,100 random orders in each program, `textureGround` at 2,600. Each of the original's instructions is in its place, with its registers, at more than one order in a hundred,
 and at many orders nothing is missing or too much. So no single instruction speaks against their wording; only all of them together were never right.
+But the nearest is the same in every 1,500 orders and comes about as often (`pushTurnedMatrix` 6 at 23 and 24 of them, `subModel` 4 at 5 and 6 in Fury3), so more orders of this kind will hardly find anything. The next thing to look at is which instructions are left at these nearest orders.
 
 **`makeCityBlock` was a question of wording.** Two of its 182 instructions were in place at none of 500 orders: `mov bl, [esi+ecx+M]` and `lea edx, [esi+ecx]`, where ours had `ecx` before `esi`. The order of the two follows which counter was declared first.
-With the loop at the end over `dz` and `dx`, which are free by then, in place of `i` and `j`, the function is right at 1 of 96 orders, and the two instructions at 12. `dx, dz` or `i, dx` do as well, new variables of their own don't. Taken: `dz` and `dx`, a guess among three.
+With the loop at the end over `dz` and `dx`, which are free by then, in place of `i` and `j`, the function is right at 33 of 1,500 orders, against none of 2,600 before. `dx, dz` or `i, dx` do as well, new variables of their own don't. Taken: `dz` and `dx`, a guess among three.
 So `nearer.py --orders` now lists the original's instructions that are in place at under 1% of the orders: such a list asks for another wording, an empty one for another order.
 48 random orders of each C file in both programs, too few to prove anything, give such a list for 16 more functions. All of them are right in one of the programs at some number, from the same text, so none of the lists says that a wording is wrong.
 
