@@ -807,13 +807,13 @@ int useTexture3D(TEXTURECOMMAND *p)
 
 int loadDirect3DTexture(void)
 {
-    DDSURFACEDESC description;
-    int n;
     SURFACE *surface;
     unsigned short *to;
     int x;
     unsigned short color;
     int y;
+    DDSURFACEDESC description;
+    int n;
 
     if (loadDirectly)
         surface = textureSurfaces[texture3D];

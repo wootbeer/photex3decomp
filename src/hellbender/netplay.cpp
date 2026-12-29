@@ -114,19 +114,18 @@ void findNumber(int number)
 /* Reads one packet, if there is one. DirectPlay's own messages come from player 0 */
 int readNetPacket()
 {
-    DPID from;
     BYTE good;
-    HRESULT error;
-    int sum;
-    DPID *gone;
     DWORD size;
-    char line[80];
-    int length;
-    char *packet;
+    HRESULT error;
+    DPID from, *gone;
+    char line[80], *packet;
+    int length, sum;
     CString text;
 
     packetBad = 0;
-    if (WaitForSingleObject(&netEvent, 0) != WAIT_TIMEOUT) {
+    if (WaitForSingleObject(&netEvent, 0) == WAIT_TIMEOUT)
+        good = 0;
+    else {
         good = 1;
         size = PACKET_SIZE;
         error = joinedGame->Receive(&from, &ownId, DPRECEIVE_TOPLAYER, receivedData, &size);
@@ -134,7 +133,7 @@ int readNetPacket()
             return 0;
         wsprintf(line, "ReadPacket:Receive:%d:[%d]", size, error);
         reportDirectPlayError(error, line);
-        if (ownId == from)
+        if (from == ownId)
             return 0;
         receivedLength = size;
         if (from) {
@@ -167,14 +166,13 @@ int readNetPacket()
                 return 0;
             case DPSYS_DELETEFROMGROUP:
                 good = 0;
-                break;
+                return good;
             default:
                 good = 0;
                 break;
             }
         }
-    } else
-        good = 0;
+    }
     return good;
 }
 
