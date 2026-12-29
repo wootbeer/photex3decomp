@@ -66,7 +66,7 @@ extern DPID ownId;
 extern int sendInfoFlag;
 extern int serviceCount, sessionCount, stopSearch, netState, playersWanted, listedPlayers, joiningGame;
 extern volatile int packetFrom, packetBad;
-extern int receivedLength;
+extern int receivedLength;             /* volatile in net.c, where the program proves it; as such here readNetPacket is farther away: the difference is a trial */
 extern char *volatile receivedData, sentPacket[];
 extern HANDLE netEvent;
 HRESULT WINAPI DirectPlayCreate(GUID *service, IDirectPlay **object, void *outer);

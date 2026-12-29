@@ -105,10 +105,10 @@ void loadKeyframes(KEYFRAMES *animation)
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
 int *keyFrame(KEYFRAMES *animation)
 {
-    VEC *v2, *v, *v3, *v1, *v0, *to;
+    VEC *v1, *v2, *to, *v3, *v0, *v;
+    int *p, *q;
+    int total, t, n, f, next, after, before, a, b, c, d;
     float u, u2, u3;
-    int *p, c, total, t, n, f, next, after, before, a, b, *q;
-    int d;
 
     if (!animation->model)
         loadKeyframes(animation);
@@ -129,11 +129,11 @@ int *keyFrame(KEYFRAMES *animation)
     p = animation->model + 2;
     if (p[0] != 2)
         error("Bad keyframe 1");
-    v1 = (VEC *)(5 + animation->frames[n]);
+    v1 = (VEC *)(animation->frames[n] + 5);
     v2 = (VEC *)(animation->frames[next] + 5);
-    v0 = (VEC *)(animation->frames[before] + 5);
-    v3 = (VEC *)(animation->frames[after] + 5);
     to = (VEC *)(animation->model + 5);
+    v3 = (VEC *)(animation->frames[after] + 5);
+    v0 = (VEC *)(animation->frames[before] + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;

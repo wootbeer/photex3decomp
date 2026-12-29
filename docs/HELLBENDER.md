@@ -38,16 +38,16 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,963 of the 2,378 functions
-have the same code (340,015 bytes), 1,961 with all addresses. The program has 2,363 of them, so 400 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,962 of the 2,378 functions
+have the same code (340,061 bytes), 1,960 with all addresses. The program has 2,363 of them, so 401 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,778 (283,179 bytes), 1,775 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,777 (282,399 bytes), 1,774 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,018 (359,549 bytes), 2,016 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,014 (358,996 bytes), 2,012 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 345 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 349 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -60,7 +60,7 @@ There are three such numbers, and they work apart: the symbols before the file (
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
 tried for each C file. Of the functions there with an address of their own 50 are left that are the same at none (118
-at first). `never.txt` lists them, with what differs. At their best 39 of the 50 lack no instruction and have none too many, 6 are still worded wrong somewhere and the table tells what is left of each.
+at first). `never.txt` lists them, with what differs. At their best 36 of the 46 lack no instruction and have none too many, 5 are still worded wrong somewhere and the table tells what is left of each.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -341,11 +341,19 @@ In `processNav` `goal` is set before `target` and `n` now, which takes away 5 di
 
 **A difference that is the same at every number means that the wording is wrong**, one that changes with the numbers that a tie falls the other way. The
 functions that are never right were compared with the program at 24 or 32 numbers for that. Something of the program's code is missing at every number in: `askOptions`,
-`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`, `drawFace3D`, `readNetPacket`; `keyFrame`, `processPacket`, `processNav` and
-`clipLine2D`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `CUISwitch` and `CUIShapedPicture`, `OnTimer` of `CGatherDialog`, `showFilmDirect`;
-`loadMod`, `mixProLogic`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `loadMixTable`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel`, `centerModel` and `hitParts`.
-Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `readNetPacket` in 30, `chooseAdapter` in 28, `loadMenuBackground` in 18, `reloadTexture3D` in 17, `OnTimer` of `CGatherDialog` in 20 more, the five pointers of `keyFrame` in all 120 orders and its
-loop with indices, `clipLine2D` in 12.
+`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`, `readNetPacket`; `processPacket`, `processNav` and
+`mixProLogic`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `CUISwitch` and `CUIShapedPicture`, `OnTimer` of `CGatherDialog`, `showFilmDirect`;
+`drawFace3D`; `loadMod`, `loadKeyframedAscModel`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel` and `hitParts`.
+Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `readNetPacket` in 30, `chooseAdapter` in 28, `loadMenuBackground` in 18, `reloadTexture3D` in 17, `OnTimer` of `CGatherDialog` in 20 more.
+
+**What is missing at every number shows the statements' order.** With that list as the guide four functions that never were right are so at some numbers:
+`clipLine2D` (8 of 104) with the products in a variable of their own and the corner's side taken before the sum, `keyFrame` (2 of 112) and `centerModel` (5 of 76) with
+their variables declared in the order in which they are set, `loadMixTable` (1 of 96) with the text and the file before the numbers. `drawFace3D` went from
+95 instructions to 2 at the best: the place in the commands is taken from `nextCommand` anew in each branch and not kept from the start, a flag is turned before the command
+that hands it on is written, the last texture is one choice, and the index into the palette is multiplied by 3 in each of the two cases.
+In `loadKeyframedAscModel` the length of the text stands in a variable, as it does in its twin `loadAscModel`.
+
+`volatile` was tried for each plain global that the C files `sound`, `mod`, `net`, `font`, `nav`, `spans`, `keyframe` and `textmodel` use: it helps in none but `net.c`.
 
 The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
 the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some
