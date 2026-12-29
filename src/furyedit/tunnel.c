@@ -2498,7 +2498,7 @@ void addTunnel(int x, int z)
     c = viewC;
     state = getAmbientLight();
     tunnelSquareCount = 0;
-    if (goals[currentGoal].kind == 5)
+    if (goals[currentGoal].kind == GOAL_BOSS)
         return;
     for (i = 0; i < tunnelCount; i++) {
         if (tunnelFiles[i].startLogic) {

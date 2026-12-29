@@ -71,7 +71,6 @@
 15880 41dd80 facesCamera
 158e0 41de30 setAmbientLight
 158f0 41de40 getAmbientLight
-15900 41de50 lightAt
 15970 41df40 shadeColor
 159c0 41dfb0 lightUp
 15a30 41e020 setUV
@@ -109,6 +108,7 @@
 17130 420310 drawFogMaskedFace
 171b0 4203a0 drawMaskedPerspectiveFace
 17270 420490 drawModel
+172a0 4204f0 drawLine3D
 17500 414eb0 setCockpitView
 17560 414f00 setOutsideView
 17650 415070 setChaseView

@@ -88,7 +88,6 @@
 17130 422760 drawFogMaskedFace
 171b0 4227e0 drawMaskedPerspectiveFace
 17270 4228a0 drawModel
-172a0 422910 drawLine3D
 17500 40ef10 setCockpitView
 17560 40ef70 setOutsideView
 17980 40f3e0 setCamera

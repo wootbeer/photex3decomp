@@ -208,25 +208,25 @@ void drawNavCode(void)
 
         copyCockpitScaled();
         switch (goals[currentGoal].kind) {
-        case 0:
+        case GOAL_TARGET:
             strcpy(goalCode, "Destroy Target");
             break;
-        case 1:
+        case GOAL_TUNNEL:
             strcpy(goalCode, "Enter Tunnel");
             break;
-        case 2:
+        case GOAL_CHECKPOINT:
             strcpy(goalCode, "Checkpoint");
             break;
-        case 3:
+        case GOAL_JUMP_ZONE:
             strcpy(goalCode, "Fly to Jump Zone");
             break;
-        case 4:
+        case GOAL_EXIT:
             strcpy(goalCode, "Exit Tunnel");
             break;
-        case 5:
+        case GOAL_BOSS:
             strcpy(goalCode, "Mission Goal");
             break;
-        case 6:
+        case GOAL_START:
             strcpy(goalCode, "Start");
             break;
         }
@@ -274,7 +274,7 @@ void drawNavCode(void)
                 drawBarUpright(x, y, length, from, to);
         }
     }
-    if (goals[currentGoal].kind == 5) {
+    if (goals[currentGoal].kind == GOAL_BOSS) {
         int width, length, from, to;
 
         i = goals[currentGoal].goal.count;
@@ -357,22 +357,22 @@ void showStatus(void)
                         t = "Return Home";
                 } else
                     switch (goals[n].kind) {
-                    case 0:
+                    case GOAL_TARGET:
                         t = "Destroy Target(s)";
                         break;
-                    case 1:
+                    case GOAL_TUNNEL:
                         t = "Enter Tunnel";
                         break;
-                    case 2:
+                    case GOAL_CHECKPOINT:
                         t = "Fly to Checkpoint";
                         break;
-                    case 3:
+                    case GOAL_JUMP_ZONE:
                         t = "Fly to Jump Zone";
                         break;
-                    case 4:
+                    case GOAL_EXIT:
                         t = "Exit Tunnel";
                         break;
-                    case 5:
+                    case GOAL_BOSS:
                         t = "Mission Goal";
                         break;
                     }

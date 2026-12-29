@@ -18,7 +18,7 @@ FLASH flashes[8];
 
 BOMB bombs[64];
 PUFF puffs[8];
-TRAIL missiles[16];
+MISSILE missiles[16];
 GUNS weapons[23];
 BLAST explosions[16];
 SHOT shots[256];
@@ -70,7 +70,7 @@ void initWeapons(void)
         explosions[i].kind = 0;
     missileModel = loadModel("bradmis.bin");
     for (i = 0; i < 16; i++)
-        missiles[i].used = 0;
+        missiles[i].speed = 0;
     fireballModel = loadModel("fireball.bin");
     for (i = 0; i < 4; i++)
         partModels[i] = loadModel(partModelNames[i]);
@@ -102,7 +102,7 @@ void loadTexturesExplosion(void)
     for (i = 0; i < 256; i++)
         shots[i].speed = 0;
     for (i = 0; i < 16; i++)
-        missiles[i].used = 0;
+        missiles[i].speed = 0;
     for (i = 0; i < 16; i++)
         explosions[i].kind = 0;
     for (i = 0; i < 16; i++) {
@@ -629,15 +629,15 @@ void processExplosion(void)
 }
 
 /* A missile leaves */
-TRAIL *newMissile(BODY *from, int target, int power, int speed, int owner, int time)
+MISSILE *newMissile(BODY *from, int target, int power, int topSpeed, int owner, int speed)
 {
     int i, found;
     VEC at;
-    TRAIL *p;
+    MISSILE *p;
 
     found = 0;
     for (i = 0; i < 16; i++)
-        if (!missiles[i].used) {
+        if (!missiles[i].speed) {
             found = i;
             break;
         }
@@ -649,9 +649,9 @@ TRAIL *newMissile(BODY *from, int target, int power, int speed, int owner, int t
     p->turn[1] = from->bank;
     p->turn[2] = from->heading;
     p->power = power;
-    p->clock = 0x30000;
-    p->used = time;
+    p->lifeTime = 0x30000;
     p->speed = speed;
+    p->topSpeed = topSpeed;
     p->owner = owner;
     p->target = target;
     p->smokeClock = 0x4000;
@@ -673,7 +673,7 @@ void processMissile(void)
     int sinH;
     float dy;
     VEC v;
-    TRAIL *p;
+    MISSILE *p;
     int i, j, pitch, x, y, z, heading, speed, fz, cosH, sinP;
     float dz, d;
     int fy;
@@ -683,23 +683,23 @@ void processMissile(void)
 
     for (i = 0; i < 16; i++) {
         p = &missiles[i];
-        speed = p->used;
+        speed = p->speed;
         if (speed)
             for (j = 0; j < 4; j++) {
                 int fx;
 
-                if (!p->used)
+                if (!p->speed)
                     break;
                 at.x = p->at.x;
                 at.y = p->at.y;
                 at.z = p->at.z;
                 if (!p->owner) {
                     if (hitEnemies(&at, p->power)) {
-                        p->used = 0;
+                        p->speed = 0;
                         continue;
                     }
                     if (levelKind == 1 && touchesTunnel(&at, p->power)) {
-                        p->used = 0;
+                        p->speed = 0;
                         o.at.x = at.x;
                         o.at.y = at.y;
                         o.at.z = at.z;
@@ -708,11 +708,11 @@ void processMissile(void)
                     }
                 } else {
                     if (shipHitBy(&at, p->power)) {
-                        p->used = 0;
+                        p->speed = 0;
                         continue;
                     }
                     if (levelKind == 1 && touchesTunnel(&at, p->power)) {
-                        p->used = 0;
+                        p->speed = 0;
                         o.at.x = at.x;
                         o.at.y = at.y;
                         o.at.z = at.z;
@@ -747,9 +747,9 @@ void processMissile(void)
                     }
                 }
                 speed += fixMul(0x100000, frameTime);
-                if (speed > p->speed)
-                    speed = p->speed;
-                p->used = speed;
+                if (speed > p->topSpeed)
+                    speed = p->topSpeed;
+                p->speed = speed;
                 p->turn[0] = pitch;
                 p->turn[1] = 0;
                 p->turn[2] = heading;
@@ -768,14 +768,14 @@ void processMissile(void)
                 p->at.z = z;
                 if (levelKind != 1) {
                     if (groundHeight(z, x) > y) {
-                        p->used = 0;
+                        p->speed = 0;
                         o.at.x = at.x;
                         o.at.y = at.y;
                         o.at.z = at.z;
                         newExplosion(&o, 0x10000, 1, 1);
                     }
                     if (ceilingFlag && ceilingHeight(z, x) < y) {
-                        p->used = 0;
+                        p->speed = 0;
                         o.at.x = at.x;
                         o.at.y = at.y;
                         o.at.z = at.z;
@@ -786,7 +786,7 @@ void processMissile(void)
     }
     for (i = 0; i < 16; i++) {
         p = &missiles[i];
-        speed = p->used;
+        speed = p->speed;
         if (speed) {
             shape.at.x = p->at.x;
             shape.at.y = p->at.y;
@@ -795,9 +795,9 @@ void processMissile(void)
             shape.bank = p->turn[1];
             shape.heading = p->turn[2];
             addObjectToWorld(&shape, missileModel, 0x10000);
-            p->clock -= frameTime;
-            if (p->clock < 0)
-                p->used = 0;
+            p->lifeTime -= frameTime;
+            if (p->lifeTime < 0)
+                p->speed = 0;
             p->smokeClock -= frameTime;
             if (p->smokeClock < 0) {
                 p->smokeClock += 0x4000;
@@ -1056,11 +1056,11 @@ void fireSpread(int kind, int speed, int model)
 
 int isMissileTarget(int model)
 {
-    TRAIL *p = missiles;
+    MISSILE *p = missiles;
     int found = 0, i;
 
     for (i = 0; i < 16; i++) {
-        if (p->used && p->target == model) {
+        if (p->speed && p->target == model) {
             found = 1;
             break;
         }

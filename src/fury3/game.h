@@ -78,8 +78,16 @@ typedef struct {
 /* The kind of a level, also levelKind: 1 a tunnel, 4 the ground */
 typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector; int ambientLight; VEC bossLightVector; int bossAmbientLight, fogColor; char missionFilm[40], endFilm[40], storyFilm[40], storyText[40], endStoryText[40]; } LEVEL;
 
-/* The list of a kind 0 begins where the name of the goal's music is */
-typedef struct { int count, list[4], count2, list2[11]; } GOAL;
+/* Kinds of goals, as the .NAV files have them. The list of a target begins where the name of the goal's music is.
+   The guards protect a boss: while one of them lives, the boss gets its health back */
+#define GOAL_TARGET 0
+#define GOAL_TUNNEL 1
+#define GOAL_CHECKPOINT 2
+#define GOAL_JUMP_ZONE 3
+#define GOAL_EXIT 4
+#define GOAL_BOSS 5
+#define GOAL_START 6
+typedef struct { int count, list[4], guardCount, guards[11]; } GOAL;
 typedef struct { VEC at; int kind; char name[80]; GOAL goal; } PLACETOGO;
 
 typedef struct {
@@ -103,7 +111,7 @@ typedef struct {
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 
 /* What a saved game starts with */
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
 
 typedef struct { int ammo, guns; } GUNS;
@@ -111,7 +119,7 @@ typedef struct { VEC at; int kind, size, time; } POWERUP;
 typedef struct { int power, lifeTime, speed, owner, model; VEC at; int turn[3], m[9], lastDistance, heard, mustDraw; } SHOT;
 /* An explosion */
 typedef struct { int kind; VEC at; int size, time, end, speed; } BLAST;
-typedef struct { int power, clock, used, owner, target; VEC at; int turn[3], speed, smokeClock; } TRAIL;
+typedef struct { int power, lifeTime, speed, owner, target; VEC at; int turn[3], topSpeed, smokeClock; } MISSILE;
 typedef struct { VEC at; int pitch, bank, heading, speed, owner, power, gravity, vx, vy, vz, time; } BOMB;
 typedef struct { int time; VEC at; int model; } PUFF;
 /* A part of something that exploded */
@@ -138,7 +146,7 @@ extern char *weaponNames[];
 /* weapon */
 extern BOMB bombs[64];
 extern PUFF puffs[8];
-extern TRAIL missiles[16];
+extern MISSILE missiles[16];
 extern GUNS weapons[23];
 extern BLAST explosions[16];
 extern SHOT shots[256];
@@ -487,7 +495,7 @@ void drawBillowExplosion(BLAST *p);
 void drawGroundExplosion(BLAST *p);
 void drawExplosion(BLAST *p);
 void processExplosion(void);
-TRAIL *newMissile();
+MISSILE *newMissile();
 void processMissile(void);
 int tunnelShotLight(int section);
 int allShotLight(void);

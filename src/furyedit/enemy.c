@@ -447,7 +447,7 @@ void moveEnemies(void)
         t = enemyTypes + e->type;
         e->active = 0;
         if (e->health > 0) {
-            if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
+            if (t->isBoss && goals[currentGoal].kind != GOAL_BOSS && !briefing)
                 continue;
             hit = addEnemy(e);
             if (briefing)
@@ -916,7 +916,7 @@ void aimSecondGun(ENEMY *e, ENEMYTYPE *t)
 /* Its gun shoots */
 void fireSecondaryWeapon(ENEMY *e, ENEMYTYPE *t)
 {
-    struct { VEC at, turn; int unknown18, m[9]; } p;
+    struct { VEC at, turn; int model, m[9]; } p;
     int sinA, cosA, sinB, cosB, sinC, cosC;
 
     e->shotClock += frameTime;

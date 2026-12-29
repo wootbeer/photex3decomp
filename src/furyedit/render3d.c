@@ -108,11 +108,13 @@ int shadeColor(int a, int light)
 
 int *lightUp(int *p)
 {
-    int i;
+    int i, light;
     VEC *v = (VEC *)(p + 3);
 
-    for (i = 0; i < p[2]; i++)
-        vertices[p[1] + i].texture[0] = lightAt(v[i].x, v[i].y, v[i].z) * 31;
+    for (i = 0; i < p[2]; i++) {
+        light = lightAt(v[i].x, v[i].y, v[i].z);
+        vertices[p[1] + i].texture[0] = light * 31;
+    }
     p += p[2] * 3 + 3;
     return p;
 }
