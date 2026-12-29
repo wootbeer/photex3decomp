@@ -26,7 +26,7 @@ char *findChar(char *text, char sign)
 /* Copies up to the sign, and gives the place after it */
 char *copyField(char *from, char *to, char sign)
 {
-    char *end, *next, *p, *at;
+    char *end, *next;
 
     if (from == NULL)
         return from;
@@ -37,8 +37,8 @@ char *copyField(char *from, char *to, char sign)
     }
     next = CharNext(end);
     if (to != NULL) {
-        p = from;
-        at = to;
+        char *p = from, *at = to;
+
         for (; p != next; p++, at++)
             *at = *p;
         if (p != from)
@@ -1461,7 +1461,6 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
     CString text;
     POINT place;
     unsigned char *to;
-    CPicture *shape;
     CString label;
     int topDown, toPitch, mask, y;
     int fromPitch, i, x;
@@ -1493,8 +1492,7 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
     height = picture->section.dsBm.bmHeight / 4;
     mask = palette->nearest(RGB(255, 0, 255));
     fromPitch = behind->lineBytes();
-    shape = picture;
-    toPitch = shape->lineBytes();
+    toPitch = picture->lineBytes();
     topDown = behind->topDown;
     i = 0;
     while (1) {
@@ -1504,7 +1502,7 @@ void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palett
             from = behind->bits + (behind->section.dsBm.bmHeight - place.y - height) * fromPitch + place.x;
         else
             from = behind->bits + place.y * fromPitch + place.x;
-        to = shape->bits + height * i * toPitch;
+        to = picture->bits + height * i * toPitch;
         for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++)
                 if (to[x] == mask)
@@ -1592,20 +1590,15 @@ END_MESSAGE_MAP()
 void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFont *font, COLORREF color, COLORREF background,
     COLORREF offColor, UINT format, int transparent)
 {
-    int mask;
     CString text, label;
-    int fromPitch;
-    unsigned char *to;
     CRect rect;
-    int x;
-    BITMAPINFO *info;
-    int toPitch;
-    unsigned char *from;
-    PALETTEENTRY entries[256];
     POINT place;
-    int y, height, wide;
+    LONG wide;
     CPicture made;
-    int i, width;
+    PALETTEENTRY entries[256];
+    BITMAPINFO *info;
+    int x, y, i, width, height, mask, fromPitch, toPitch;
+    unsigned char *from, *to;
 
     picture.load(name, palette, 4);
     colors = palette;
@@ -1619,13 +1612,13 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     GetWindowRect(rect);
     GetParent()->ScreenToClient(&rect);
     if (text.Find('#') != -1) {
-        readNumbers(text.GetBuffer(0), label, &place, &wide);
+        readNumbers(text.GetBuffer(0), label, &place, (int *)&wide);
         SetWindowText(label);
     } else {
         label = text;
         place.x = rect.left;
         place.y = rect.top;
-        wide = rect.right - rect.left;
+        wide = rect.Width();
     }
     width = picture.section.dsBm.bmWidth;
     height = picture.section.dsBm.bmHeight / 5;
@@ -1893,17 +1886,14 @@ END_MESSAGE_MAP()
 
 void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palette)
 {
-    unsigned char *to;
-    CRect rect;
     CString text, label;
-    CPicture made;
-    int toPitch, height, width;
-    unsigned char *from;
-    BITMAPINFO *info;
-    int fromPitch, mask, y, i;
-    int x;
+    CRect rect;
     POINT place;
+    CPicture made;
     PALETTEENTRY entries[256];
+    BITMAPINFO *info;
+    unsigned char *from, *to;
+    int x, y, i, width, height, mask, fromPitch, toPitch;
 
     if (picture) {
         delete picture;

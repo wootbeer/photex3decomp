@@ -169,34 +169,34 @@ BEGIN_MESSAGE_MAP(CTRIApp, CWinApp)
     ON_UPDATE_COMMAND_UI(32787, OnUpdateFullScreen)
     ON_COMMAND(32787, OnFullScreen)
     ON_UPDATE_COMMAND_UI(32788, OnUpdateCheat)
-    ON_COMMAND(32788, OnCheat0)
-    ON_COMMAND(32797, OnCheat9)
-    ON_COMMAND(32798, OnCheat10)
-    ON_COMMAND(32799, OnCheat11)
-    ON_COMMAND(32800, OnCheat12)
-    ON_COMMAND(32801, OnCheat13)
-    ON_COMMAND(32802, OnCheat14)
-    ON_COMMAND(32803, OnCheat15)
-    ON_COMMAND(32804, OnCheat16)
-    ON_COMMAND(32805, OnCheat17)
-    ON_COMMAND(32806, OnCheat18)
-    ON_COMMAND(32789, OnCheat1)
-    ON_COMMAND(32807, OnCheat19)
-    ON_COMMAND(32808, OnCheat20)
-    ON_COMMAND(32809, OnCheat21)
-    ON_COMMAND(32810, OnCheat22)
-    ON_COMMAND(32811, OnCheat23)
-    ON_COMMAND(32812, OnCheat24)
-    ON_COMMAND(32813, OnCheat25)
-    ON_COMMAND(32814, OnCheat26)
-    ON_COMMAND(32815, OnCheat27)
-    ON_COMMAND(32790, OnCheat2)
-    ON_COMMAND(32791, OnCheat3)
-    ON_COMMAND(32792, OnCheat4)
-    ON_COMMAND(32793, OnCheat5)
-    ON_COMMAND(32794, OnCheat6)
-    ON_COMMAND(32795, OnCheat7)
-    ON_COMMAND(32796, OnCheat8)
+    ON_COMMAND(32788, OnCheatInvincible)
+    ON_COMMAND(32797, OnCheatPlanet1)
+    ON_COMMAND(32798, OnCheatPlanet2)
+    ON_COMMAND(32799, OnCheatPlanet3)
+    ON_COMMAND(32800, OnCheatPlanet4)
+    ON_COMMAND(32801, OnCheatPlanet5)
+    ON_COMMAND(32802, OnCheatPlanet6)
+    ON_COMMAND(32803, OnCheatPlanet7)
+    ON_COMMAND(32804, OnCheatPlanet8)
+    ON_COMMAND(32805, OnCheatPlanet9)
+    ON_COMMAND(32806, OnCheatDispersionCannon)
+    ON_COMMAND(32789, OnCheatShields)
+    ON_COMMAND(32807, OnCheatWeapon2)
+    ON_COMMAND(32808, OnCheatRapidFireLaser)
+    ON_COMMAND(32809, OnCheatDeadOnMissile)
+    ON_COMMAND(32810, OnCheatCruiseMissile)
+    ON_COMMAND(32811, OnCheatViperMissile)
+    ON_COMMAND(32812, OnCheatClusterMissile)
+    ON_COMMAND(32813, OnCheatMirvMissile)
+    ON_COMMAND(32814, OnCheatGuidedMirv)
+    ON_COMMAND(32815, OnCheatFloatingMine)
+    ON_COMMAND(32790, OnCheatNextLevel)
+    ON_COMMAND(32791, OnCheatHover)
+    ON_COMMAND(32792, OnCheatAfterburner)
+    ON_COMMAND(32793, OnCheatOscilloscope)
+    ON_COMMAND(32794, OnCheatTurbo)
+    ON_COMMAND(32795, OnCheatFrameRate)
+    ON_COMMAND(32796, OnCheatWeapons)
     ON_UPDATE_COMMAND_UI(ID_APP_EXIT, OnUpdateExit)
     ON_COMMAND(32817, sizeWindow)
     ON_UPDATE_COMMAND_UI(32817, OnUpdateSizeWindow)
@@ -1328,169 +1328,172 @@ void CTRIApp::OnUpdateCheat(CCmdUI *item)
         item->Enable(FALSE);
 }
 
-void CTRIApp::OnCheat0()
+/* The commands of a menu with the 31 codes, which the game has no more. The names say what processCheatCodes does with the
+   number; hover, afterburner, oscilloscope and turbo as in Fury3, as here they do nothing. The map's order (1, 10 to 19, 2,
+   20 to 28, 3 to 9) shows that they were once only numbered, from 1 */
+void CTRIApp::OnCheatInvincible()
 {
     if (levelRunning == 1)
         processCheatCodes(0);
 }
 
-void CTRIApp::OnCheat9()
+void CTRIApp::OnCheatPlanet1()
 {
     if (levelRunning == 1)
         processCheatCodes(9);
 }
 
-void CTRIApp::OnCheat10()
+void CTRIApp::OnCheatPlanet2()
 {
     if (levelRunning == 1)
         processCheatCodes(10);
 }
 
-void CTRIApp::OnCheat11()
+void CTRIApp::OnCheatPlanet3()
 {
     if (levelRunning == 1)
         processCheatCodes(11);
 }
 
-void CTRIApp::OnCheat12()
+void CTRIApp::OnCheatPlanet4()
 {
     if (levelRunning == 1)
         processCheatCodes(12);
 }
 
-void CTRIApp::OnCheat13()
+void CTRIApp::OnCheatPlanet5()
 {
     if (levelRunning == 1)
         processCheatCodes(13);
 }
 
-void CTRIApp::OnCheat14()
+void CTRIApp::OnCheatPlanet6()
 {
     if (levelRunning == 1)
         processCheatCodes(14);
 }
 
-void CTRIApp::OnCheat15()
+void CTRIApp::OnCheatPlanet7()
 {
     if (levelRunning == 1)
         processCheatCodes(15);
 }
 
-void CTRIApp::OnCheat16()
+void CTRIApp::OnCheatPlanet8()
 {
     if (levelRunning == 1)
         processCheatCodes(16);
 }
 
-void CTRIApp::OnCheat17()
+void CTRIApp::OnCheatPlanet9()
 {
     if (levelRunning == 1)
         processCheatCodes(17);
 }
 
-void CTRIApp::OnCheat18()
+void CTRIApp::OnCheatDispersionCannon()
 {
     if (levelRunning == 1)
         processCheatCodes(18);
 }
 
-void CTRIApp::OnCheat1()
+void CTRIApp::OnCheatShields()
 {
     if (levelRunning == 1)
         processCheatCodes(1);
 }
 
-void CTRIApp::OnCheat19()
+void CTRIApp::OnCheatWeapon2()
 {
     if (levelRunning == 1)
         processCheatCodes(19);
 }
 
-void CTRIApp::OnCheat20()
+void CTRIApp::OnCheatRapidFireLaser()
 {
     if (levelRunning == 1)
         processCheatCodes(20);
 }
 
-void CTRIApp::OnCheat21()
+void CTRIApp::OnCheatDeadOnMissile()
 {
     if (levelRunning == 1)
         processCheatCodes(21);
 }
 
-void CTRIApp::OnCheat22()
+void CTRIApp::OnCheatCruiseMissile()
 {
     if (levelRunning == 1)
         processCheatCodes(22);
 }
 
-void CTRIApp::OnCheat23()
+void CTRIApp::OnCheatViperMissile()
 {
     if (levelRunning == 1)
         processCheatCodes(23);
 }
 
-void CTRIApp::OnCheat24()
+void CTRIApp::OnCheatClusterMissile()
 {
     if (levelRunning == 1)
         processCheatCodes(24);
 }
 
-void CTRIApp::OnCheat25()
+void CTRIApp::OnCheatMirvMissile()
 {
     if (levelRunning == 1)
         processCheatCodes(25);
 }
 
-void CTRIApp::OnCheat26()
+void CTRIApp::OnCheatGuidedMirv()
 {
     if (levelRunning == 1)
         processCheatCodes(26);
 }
 
-void CTRIApp::OnCheat27()
+void CTRIApp::OnCheatFloatingMine()
 {
     if (levelRunning == 1)
         processCheatCodes(27);
 }
 
-void CTRIApp::OnCheat2()
+void CTRIApp::OnCheatNextLevel()
 {
     if (levelRunning == 1)
         processCheatCodes(2);
 }
 
-void CTRIApp::OnCheat3()
+void CTRIApp::OnCheatHover()
 {
     if (levelRunning == 1)
         processCheatCodes(3);
 }
 
-void CTRIApp::OnCheat4()
+void CTRIApp::OnCheatAfterburner()
 {
     if (levelRunning == 1)
         processCheatCodes(4);
 }
 
-void CTRIApp::OnCheat5()
+void CTRIApp::OnCheatOscilloscope()
 {
     if (levelRunning == 1)
         processCheatCodes(5);
 }
 
-void CTRIApp::OnCheat6()
+void CTRIApp::OnCheatTurbo()
 {
     if (levelRunning == 1)
         processCheatCodes(6);
 }
 
-void CTRIApp::OnCheat7()
+void CTRIApp::OnCheatFrameRate()
 {
     if (levelRunning == 1)
         processCheatCodes(7);
 }
 
-void CTRIApp::OnCheat8()
+void CTRIApp::OnCheatWeapons()
 {
     if (levelRunning == 1)
         processCheatCodes(8);
@@ -1682,7 +1685,7 @@ void CTRIApp::getWindowSize(int *width, int *height)
     }
 }
 
-int CTRIApp::v43c930()
+int CTRIApp::ignoresMessages()
 {
     return 0;
 }

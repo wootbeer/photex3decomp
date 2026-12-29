@@ -20,7 +20,7 @@
 49b170 readNetPacket                  33   579/591   the program writes three zeros without a register and loads receivedData again behind the switch; its default case lies before the others. The tables of the switch are the same but for the places. Not the reason: a volatile receivedData, the order of the cases, optimize pragmas. A loop round it all that ends by itself ("for (;;)" with a break) gives the three zeros, but not the place of the cases (20 more forms)
 44a160 OnTimer@CGatherDialog          47   956/986   the program loads receivedData again for nearly each byte and each byte into dl; ours compares in memory. It clears ebx before the loop for nothing. Neither volatile nor an optimize pragma does it
 43f810 draw@CPicture (8 numbers)      11   236/234   "to" is in edi, ours in ecx, so the pitch is there and to->bits is added from memory
-443880 load@CUISwitch                 56   1803/1811 the width stays in memory, ours has it in esi; "this" and that width have each other's places
+443880 load@CUISwitch                  4   1811/1811 comparisons the other way round, and which of two is the index (the width is a LONG that readNumbers gets as an int *: so it stays in memory, which had been the rest)
 470830 showFilmDirect                 11   336/336   in the last loop "below" is in ebp and the count in eax, ours the other way round; which of the three colors is taken first follows the numbers, not the source (18 orders give the same). With five variables more that nothing uses only the order of two sums is left, at one of 24 numbers
 403ef0 drawFace3D                    114   1161/1159 the same steps. cornersUsed, texture3D and v are in edx, edi and ecx, ours in ecx, edx and edi; v is loaded late, ours before the loop for the fog. In the palette's color the program joins 255 << 24 to green, ours to red: the order in the macro doesn't change it; 15 more wordings tried, pointers and variables of the loops' own
 
@@ -30,5 +30,5 @@
 403d20 reloadTexture3D                 3   316/316   where the parameter is loaded; 8 wordings and other processor options tried
 49ecf0 WindowProc@CMainFrame           2   286/286   ours loads wParam before it tests levelRunning, the program after (9 wordings, other processor options and "volatile" tried)
 43ed90 load@CPicture                  18   1332/1332 one comparison the other way round, two pointers of a loop in each other's registers; nearer (17) with the counter and the pointer declared in each of the two blocks, not taken over
-442f30 load@CUIShapedButton           11   1292/1292 comparisons the other way round, the order in two products
-444eb0 load@CUIShapedPicture          18   1618/1618 the same, and the registers of the last loop
+442f30 load@CUIShapedButton            4   1292/1292 comparisons the other way round, which of two is the index
+444eb0 load@CUIShapedPicture           9   1618/1618 the same, and the registers of the last loop

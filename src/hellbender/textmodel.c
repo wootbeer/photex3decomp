@@ -915,7 +915,7 @@ void viewKeyframedModel(TEXTMODEL *model)
 void centerModel(TEXTMODEL *model)
 {
     MATRIX b, a;
-    double lowest, sumX, sumY, sumZ, x1, y1, z1, x, y, z;
+    double x1, y1, z1, sumX, sumY, sumZ, lowest, x, y, z;
     int i, j, n;
 
     lowest = FLT_MAX;
