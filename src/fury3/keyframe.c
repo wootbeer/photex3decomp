@@ -66,8 +66,10 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
 int *keyFrame(KEYFRAMES *k)
 {
     float u, u2, u3;
-    int *p, size, next, *q, f, j, scale, t, *m, i, after, n, before, a, b, c, d;
-    VEC *to, *v, *v3, *v1, *v2, *v0;
+    int *p;
+    VEC *v;
+    int size, *q, f, j, scale, t, i, *m, next, after, n, before, a, b, c, d;
+    VEC *to, *v3, *v1, *v2, *v0;
 
     if (!k->model) {
         k->model = loadModel(k->names[0]);

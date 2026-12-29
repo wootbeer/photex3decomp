@@ -1911,15 +1911,16 @@ void drawFarEnd(int section)
 /* Draws the tunnel, the farthest sections first */
 void drawTunnel(void)
 {
-    int i, found, n, to, from;
+    int from, to, n, i, found, last;
 
     n = eyeZ / 0x100000;
     from = n;
     if (from < 0)
         from = 0;
     to = n + 5;
-    if (to > tunnelLength - 1) {
-        to = tunnelLength - 1;
+    last = tunnelLength - 1;
+    if (to > last) {
+        to = last;
         drawTunnelExit();
     } else {
         found = 0;

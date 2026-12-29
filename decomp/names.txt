@@ -1367,8 +1367,8 @@ fury3 40319b linePerspective16 (sure): as tv 4331e; matched by order in the file
 fury3 403c83 lineFog16 (sure): as tv 4465a; matched by order in the file and callers, size 1949 (tv 1949)
 fury3 404420 lineFogMasked (sure): as tv 45a34; matched by order in the file and callers, size 2081 (tv 2081)
 fury3 404c41 lineFogFlat (sure): as tv 46255; matched by order in the file and callers, size 1117 (tv 1117)
-fury3 405e7a lineMasked (likely): as tv 48234: forwards to lineMaskedPerspective; matched by order in the file and callers, size 20 (tv 677)
-fury3 405e8e lineMixed (likely): as tv 484d9: forwards to lineMaskedPerspective; matched by order in the file and callers, size 20 (tv 794)
+fury3 405e7a lineMasked (sure): the span function that maskUV draws with, as TV's, whose name is sure; ours only calls lineMaskedPerspective
+fury3 405e8e lineMixed (sure): the span function set where TV sets lineMixed, whose name is sure; ours only calls lineMaskedPerspective
 fury3 405ea2 lineDepth (sure): as tv 487f3; matched by order in the file and callers, size 1021 (tv 1021)
 fury3 40629f lineDepthPerspective (sure): as tv 48bf0; matched by order in the file and callers, size 1793 (tv 1793)
 fury3 408080 readJoystickPort (sure): port 201h; called by readJoystick
@@ -1415,7 +1415,7 @@ fury3 41aeb0 freeMemorySize (sure): its code: returns 0x600000 always, which mai
 fury3 41c060 initStars (sure): as tv 17b40; matched by order in the file and callers, size 144 (tv 144)
 fury3 41c3d0 fillSky (sure): as tv 17cd0; matched by order in the file and callers, size 16 (tv 16)
 fury3 41c840 drawSkyStars (sure): clears the window and draws the 1,000 stars, as TV's
-fury3 41cb30 drawSomeStars (likely): as tv 18270; matched by order in the file and callers, size 736 (tv 432)
+fury3 41cb30 drawSomeStars (sure): as tv 18270, whose name is sure: the same source but for the running pointer; 1000 stars above the clouds
 fury3 41d800 findAnimatedTextures (sure): as tv 41490; matched by order in the file and callers, size 240 (tv 208)
 fury3 41d9f0 writeTextureAnim (sure): as tv 41690: "Unable to open tanim file"; matched by order in the file and callers, size 256 (tv 288)
 fury3 41daf0 restoreTextures (sure): as tv 417b0; matched by order in the file and callers, size 160 (tv 112)
@@ -1432,16 +1432,16 @@ fury3 41f8f0 drawDepthFaceUV (sure): as tv 16800; matched by order in the file a
 fury3 41fa40 drawDepthPerspectiveFace (sure): as tv 16920; matched by order in the file and callers, size 368 (tv 288)
 fury3 41fc60 displayZbufferFace (sure): as tv 16ae0; matched by order in the file and callers, size 144 (tv 128)
 fury3 41fcf0 skipFace (sure): its code: returns the place behind a face without drawing it, as TV's
-fury3 41fd00 skipPairs (likely): as tv 16b80; matched by order in the file and callers, size 16 (tv 32)
+fury3 41fd00 skipPairs (sure): as tv 16b80, whose name is sure: the same source, the same command 28
 fury3 41fdf0 drawFogFace (sure): facesCamera, then the fog's line function with perspective, as TV's
-fury3 41fe50 drawFlatFogFace (likely): as tv 16cf0; matched by order in the file and callers, size 96 (tv 96)
+fury3 41fe50 drawFlatFogFace (sure): as tv 16cf0, whose name is sure: the same source, called at the same four places of the ground
 fury3 41ff80 drawLitFaceUV2 (sure): as tv 16e00; matched by order in the file and callers, size 256 (tv 224)
 fury3 420080 setVertexColors (sure): as tv 16ee0; matched by order in the file and callers, size 80 (tv 80)
 fury3 420130 drawLitFaceAny (sure): the same code as TV's
 fury3 420220 drawPerspectiveFaceAny (sure): the same code as TV's
 fury3 420310 drawFogMaskedFace (sure): as tv 17130; matched by order in the file and callers, size 144 (tv 128)
 fury3 420cd0 readJoystickButtons (sure): as tv 339a0; matched by order in the file and callers, size 464 (tv 384)
-fury3 421010 showTitle (likely): as tv 2b040; matched by order in the file and callers, size 256 (tv 128)
+fury3 421010 showTitle (sure): as tv 2b040 and furyedit 422c20, whose names are sure: called with "title.raw" at the start; here it copies the picture again for each frame
 fury3 421570 drawBigTextInMiddle (sure): bigTextWidth, drawBigText
 fury3 4215d0 showVictory (sure): "You have saved", "the Coalition!", ending.avi
 fury3 4216b0 waitSeconds (sure): as tv 2b8b0; matched by order in the file and callers, size 96 (tv 80)
@@ -1450,7 +1450,7 @@ fury3 4218a0 fadeMusic (sure): its code: steps the volume of the song's voices f
 fury3 4219b0 showIntro (sure): its code: waits, closes the splash and plays fury.avi; TV's shows pictures there
 fury3 4221a0 showTRILogo (sure): as tv 2c270: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
 fury3 4224b0 showInstructions (sure): as tv 2c540: "help"; matched by order in the file and callers, size 32 (tv 32)
-fury3 4224d0 fadeInScreen (likely): as tv 2c560; matched by order in the file and callers, size 112 (tv 560)
+fury3 4224d0 fadeInScreen (sure): as tv 2c560, whose name is sure: the same calls with trilogo.raw and publish.raw; here the picture appears at once and doesn't fade any more
 fury3 422580 hiJohn (likely): "->Hi, John!<-"
 fury3 423a60 checkTunnelStuff (sure): its code: in a tunnel level checkTunnelEnd, otherwise checkTunnelMouths
 fury3 424280 addEdge (sure): as tv 3e670: edges of a polygon; matched by order in the file and callers, size 624 (tv 464)
@@ -1641,8 +1641,8 @@ furyedit 40133b linePerspective16 (sure): as tv 4331e and fury3 40319b; matched 
 furyedit 401e23 lineFog16 (sure): as tv 4465a and fury3 403c83; matched by order in the file and callers, size 1949 (tv 1949)
 furyedit 4025c0 lineFogMasked (sure): as tv 45a34 and fury3 404420; matched by order in the file and callers, size 2081 (tv 2081)
 furyedit 402de1 lineFogFlat (sure): as tv 46255 and fury3 404c41; matched by order in the file and callers, size 1117 (tv 1117)
-furyedit 40401a lineMasked (likely): as tv 48234 and fury3 405e7a: forwards to lineMaskedPerspective; matched by order in the file and callers, size 20 (tv 677)
-furyedit 40402e lineMixed (likely): as tv 484d9 and fury3 405e8e: forwards to lineMaskedPerspective; matched by order in the file and callers, size 20 (tv 794)
+furyedit 40401a lineMasked (sure): the span function that maskUV draws with, as TV's, whose name is sure; ours only calls lineMaskedPerspective
+furyedit 40402e lineMixed (sure): the span function set where TV sets lineMixed, whose name is sure; ours only calls lineMaskedPerspective
 furyedit 404042 lineDepth (sure): as tv 487f3; matched by order in the file and callers, size 1021 (tv 1021)
 furyedit 40443f lineDepthPerspective (sure): as tv 48bf0 and fury3 40629f; matched by order in the file and callers, size 1793 (tv 1793)
 furyedit 405c00 drawBox (sure): solidBox or lines around it
@@ -1680,7 +1680,7 @@ furyedit 412ba0 writePcxLine (sure): the same code as TV's and Hellbender's: pac
 furyedit 41f5c0 initStars (sure): as tv 17b40 and fury3 41c060; matched by order in the file and callers, size 112 (tv 144)
 furyedit 41f880 fillSky (sure): as tv 17cd0 and fury3 41c3d0; matched by order in the file and callers, size 16 (tv 16)
 furyedit 41fc10 drawSkyStars (sure): clears the window and draws the 1,000 stars, as TV's
-furyedit 41fe70 drawSomeStars (likely): as tv 18270 and fury3 41cb30; matched by order in the file and callers, size 576 (tv 432)
+furyedit 41fe70 drawSomeStars (sure): as tv 18270, whose name is sure: the same source but for the running pointer; 1000 stars above the clouds
 furyedit 4205a0 findAnimatedTextures (sure): as tv 41490: , called by readTextureAnim; matched by order in the file and callers, size 192 (tv 208)
 furyedit 420800 init3d (likely): as tv 15770 and fury3 41dc80; matched by order in the file and callers, size 16 (tv 32)
 furyedit 420890 turnAll (sure): as tv 15820; matched by order in the file and callers, size 80 (tv 96)
@@ -1695,9 +1695,9 @@ furyedit 421f20 drawDepthFaceUV (sure): as tv 16800; matched by order in the fil
 furyedit 422030 drawDepthPerspectiveFace (sure): as tv 16920 and fury3 41fa40; matched by order in the file and callers, size 288 (tv 288)
 furyedit 4221e0 displayZbufferFace (sure): as tv 16ae0; matched by order in the file and callers, size 128 (tv 128)
 furyedit 422260 skipFace (sure): its code: returns the place behind a face without drawing it, as TV's
-furyedit 422270 skipPairs (likely): as tv 16b80; matched by order in the file and callers, size 16 (tv 32)
+furyedit 422270 skipPairs (sure): as tv 16b80, whose name is sure: the same source, the same command 28
 furyedit 422330 drawFogFace (sure): facesCamera, then the fog's line function with perspective, as TV's
-furyedit 422380 drawFlatFogFace (likely): as tv 16cf0 and fury3 41fe50; matched by order in the file and callers, size 80 (tv 96)
+furyedit 422380 drawFlatFogFace (sure): as tv 16cf0, whose name is sure: the same source, called at the same four places of the ground
 furyedit 422480 drawLitFaceUV2 (sure): as tv 16e00; matched by order in the file and callers, size 208 (tv 224)
 furyedit 422550 setVertexColors (sure): as tv 16ee0; matched by order in the file and callers, size 64 (tv 80)
 furyedit 4225e0 drawLitFaceAny (sure): the same code as TV's
@@ -1707,7 +1707,7 @@ furyedit 422c20 showTitle (sure): as tv 2b040 and fury3 421010; matched by order
 furyedit 422cf0 waitSeconds (sure): as tv 2b8b0 and fury3 4216b0; matched by order in the file and callers, size 80 (tv 80)
 furyedit 422e50 showIntro (sure): its code: waits, closes the splash and plays fury.avi; TV's shows pictures there
 furyedit 423490 showTRILogo (sure): as tv 2c270 and fury3 4221a0: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
-furyedit 423520 fadeInScreen (likely): as tv 2c560 and fury3 4224d0; matched by order in the file and callers, size 64 (tv 560)
+furyedit 423520 fadeInScreen (sure): as tv 2c560, whose name is sure: the same calls with trilogo.raw and publish.raw; here the picture appears at once and doesn't fade any more
 furyedit 423c10 addEdge (sure): as tv 3e670; matched by order in the file and callers, size 496 (tv 464)
 furyedit 423e00 findEdge (sure): as tv 3e840; matched by order in the file and callers, size 48 (tv 64)
 furyedit 423e30 fillPolygon (sure): as tv 3e880 and fury3 424530; matched by order in the file and callers, size 416 (tv 464)
