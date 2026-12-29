@@ -2279,11 +2279,11 @@ hellbender 465790 drawShipShadow (sure): our source after fury3 430b80 compiles 
 hellbender 4657c0 drawShipNow (sure): jumps to drawShip; address given to addDrawing
 hellbender 4657d0 addShipDrawing (sure): the ship among the things to draw, and the light of its lamps
 hellbender 4658d0 addToStore (likely): adds to a number, at most 65536; the four after it have the same code inside
-hellbender 465910 addFuel (likely): the second store of the ship; the afterburner's fuel is filled from it, phrase 79 at a tenth
-hellbender 465980 addShieldPower (likely): the third store; it makes damage smaller and goes down with each hit, phrase 80 at a tenth
-hellbender 4659f0 addEnergy (sure): the first store, energy; phrase 76 when it is full
-hellbender 465a70 moveEnergyToShields (sure): key "Transfer Shields" of the INI file: 0x2000 of energy
-hellbender 465ba0 moveEnergyToFuel (sure): key "Transfer Weapon" calls it, but it fills the afterburner's store
+hellbender 465910 addWeaponEnergy (sure): phrase 79 at a tenth is "Warning!  Weapon energy low!"; each shot of a laser takes from it
+hellbender 465980 addShieldEnergy (sure): phrase 80 at a tenth is "Warning!  Shield energy low!"; it makes damage smaller and goes down with each hit
+hellbender 4659f0 addShipEnergy (sure): phrase 76 when it is full is "Main energy at 100%"; see shipEnergy
+hellbender 465a70 moveEnergyToShields (sure): key "Transfer Shields" of the INI file: 0x2000 of shipEnergy
+hellbender 465ba0 moveEnergyToWeapon (sure): key "Transfer Weapon": 0x2000 of the ship's energy into weaponEnergy
 hellbender 465e20 matrixAngles (sure): the three angles and the place of a 3 by 4 matrix of floats
 hellbender 46d740 drawSmoothModel (likely): draws a text model with normals of its corners
 hellbender 46d760 measureTextModel (sure): size of a text model
@@ -2682,7 +2682,7 @@ hellbender 59153c keyNames (likely): used in the same places as fury3 542570
 hellbender 59cfec movieFullScreen (likely): used in the same places as fury3 45fc80
 hellbender 59d000 cdRomPath (likely): used in the same places as fury3 4eb9e0
 hellbender 59d104 joystickRudder (sure): its code
-hellbender 59d118 goalHeading (sure): compass
+hellbender 59d118 goalHeading (sure): "Objective Direction" is the compass's label
 hellbender 59d124 rudderDead (sure): its code
 hellbender 59d130 fireButton (likely): used in the same places as fury3 4ebb34
 hellbender 59d134 weaponButton (likely): used in the same places as fury3 4ebb3c
@@ -2788,20 +2788,20 @@ hellbender 625140 goals (likely): used in the same places as fury3 48f460
 hellbender 628390 previousMusic (likely): used in the same places as fury3 48f3d0
 hellbender 6283ac goalCount (likely): used in the same places as fury3 48f3e4
 hellbender 6283bc currentGoal (likely): used in the same places as fury3 48f3e8
-hellbender 6283c0 goalDistance (likely): used in the same places as fury3 48f454
+hellbender 6283c0 goalDistance (sure): "Distance to Objective" is its label; used in the same places as fury3 48f454
 hellbender 6283d0 keyQueue (sure): 32 keys
 hellbender 62d5e0 shipMatrix (likely): used in the same places as fury3 4dbdb0
 hellbender 62d630 shipFalling (sure): used in the same places as fury3 4dbdd8; in a run: 1 from the picture on where the shield is gone (20 of 20) until the ship is new
 hellbender 62d634 superWeaponPieces (sure): a bit for each piece
-hellbender 62d63c energy (sure): "25% Energy Boost"
+hellbender 62d63c shipEnergy (sure): "Ship Energy" is the label of its bar; the help has "Main Energy Cell indicator"
 hellbender 62d650 mouseKeys (sure): steerShip: which key a button of the mouse is
-hellbender 62d678 fuel (likely): see addFuel
+hellbender 62d678 weaponEnergy (sure): "Weapon Energy" is the label of its bar; the help has "Weapon Energy cell indicator"; the afterburner's fuel ("Turbo Fuel", weapon 22) is filled from it too
 hellbender 62d680 lastTextureText (sure): name of the texture for messages
 hellbender 62d6d4 shipStepZ (sure): how far the ship moved in this frame; the snow and rain use it; in a run: the same in z
 hellbender 62d6d8 shipStepX (sure): as 62d6d4; in a run: what the ship moves by in x at a picture (5,304 of 5,379; else the test had moved it)
 hellbender 62d6dc shipStepY (sure): as 62d6d4; in a run: the same in y
-hellbender 62d6e0 shieldPower (likely): see addShieldPower
-hellbender 62d6e4 spareEnergy (guess): stands behind shieldPower, is filled with 0x8000 as energy, fuel and shieldPower and is saved with the game, and nothing reads it
+hellbender 62d6e0 shieldEnergy (sure): "Shield Energy" is the label of its bar
+hellbender 62d6e4 spareEnergy (guess): stands behind shieldEnergy, is filled with 0x8000 as shipEnergy, weaponEnergy and shieldEnergy and is saved with the game, and nothing reads it
 hellbender 62d6f0 irisModel (likely): used in the same places as fury3 4bd538
 hellbender 62d700 tunnelFiles (likely): used in the same places as fury3 4bed80
 hellbender 648b48 tunnelCount (likely): used in the same places as fury3 4ce1e8
@@ -2851,7 +2851,7 @@ hellbender 6679a0 macros (sure): the ten sentences for F-keys, message1 to messa
 hellbender 667b40 netLevelNames (sure): the net levels to choose from: "Battledrome", "Power Pill", or the lines of a file; Fury3 has planetNames in its place
 hellbender 667de0 chosenShipTime (likely): used in the same places as tv 11437c
 hellbender 667df0 flyBys (likely): used in the same places as tv 113994
-hellbender 667ec0 callsign (likely): the player's name in a net game
+hellbender 667ec0 callsign (sure): key "callsign" of the INI file; the player's name in a net game ("Enter Your Callsign" in the help)
 hellbender 667f50 netLevelNumber (likely): used in the same places as tv 114394
 hellbender 669a40 objects (likely): used in the same places as fury3 46cd60
 hellbender 66e250 shadows (likely): used in the same places as fury3 471570
@@ -3514,7 +3514,7 @@ hellbender 674d6c newGameStarted (likely): newGame sets it, the cockpit then say
 hellbender 50e6f8 nextBeacon (sure): the place of the next smoke trail in beacons, 0 to 99
 hellbender 50e6fc trackedEnemy (sure): the enemy the player's missile lock is on, or -1
 hellbender 50e780 weaponTypes (sure): 32 weapons of 68 bytes: kind, model, short name, speed, power, usable, rate, sound
-hellbender 50f020 cloakEnergy (likely): compared with the ship's energy while the cloak runs
+hellbender 50f020 cloakEnergy (likely): compared with shipEnergy while the cloak runs
 hellbender 50f024 cannonModel (likely): which of the three muzzle models a cannon shot is drawn with
 hellbender 50f028 shotLightCount (likely): every fourth shot drawn throws light
 hellbender 50f030 nextMirvTarget (sure): the enemy the next missile of a guided MIRV goes to
@@ -3562,7 +3562,7 @@ hellbender 47d3b0 hitAround (sure): damages all enemies within a distance
 hellbender 47e280 selectNextWeapon (sure): the key keySelectNextWeapon
 hellbender 47e380 selectPrevWeapon (sure): the key keySelectPrevWeapon
 hellbender 47f5e0 stopAfterburner (sure): as in Fury3
-hellbender 47f630 gunCount (likely): how many guns shoot with the fuel that is left
+hellbender 47f630 gunCount (likely): how many guns shoot with the weaponEnergy that is left
 hellbender 47f6d0 findMissileAt (sure): the missile that has a player as its target
 hellbender 40d7f0 shotHitsEnemy (likely): gives sprites where a shot hit an enemy
 hellbender 435770 checkPlayerHit (sure): as in Terminal Velocity
@@ -3811,7 +3811,7 @@ hellbender 5052d0 statusPlaces (likely): places of the cockpit's texts and bars,
 hellbender 5053a0 labelPlaces (likely): places of the labels, for 640 by 480
 hellbender 505470 labelShown (sure): which label of the texts is shown, 0 to 5
 hellbender 505474 labelTime (sure): how long labelShown is shown
-hellbender 65db70 goalCode (likely): "TGT", "TUN" and so on; as in fury3
+hellbender 65db70 goalCode (sure): "Objective Abbreviation" is its label; "TGT", "TUN" and so on; as in fury3
 hellbender 674d68 messagesShown (sure): 1 the display shows messages, 0 the weapon
 hellbender 674d74 displayTime (sure): how long the display has not changed; after 10 seconds it shows the other one
 hellbender 674d70 lineTime (sure): time since the last line of a message came up on the display

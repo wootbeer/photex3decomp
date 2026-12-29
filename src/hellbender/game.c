@@ -733,6 +733,7 @@ void setMissionLevels(void)
 void loadMission(char *name)
 {
     int i;
+    void *p;                            /* left over: Fury3 shows the shareware notice here */
     FILE *f = fopen(name, "rt");
 
     if (!f)

@@ -161,7 +161,7 @@ briefing: sinkToPlayer
 joyapi: findJoystickCalls
 spans: drawSpanPicture drawPictureOverView
 tunnel: randomTunnel readTunnel saveTunnel drawTunnelSection outsideWalls hitObstacle drawMouthEnd
-ship: steerShip moveEnergyToFuel
+ship: steerShip moveEnergyToWeapon
 textmodel: setTextureCorners findBounds viewPart moveTextModel drawTextModel joinMatrices viewKeyframedModel centerModel groundModel
     exchange removeDoubleFaces joinPartTriangles joinModelTriangles writeTextModel bossEditor isInPart damagePart hitParts
     loadTextModelTextures partCorner

@@ -23,7 +23,7 @@ extern char debugText[80];
 int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, turnHeading = 0, shieldHitTime = -1,
     quietTime = 0, unusedShip = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1;
 
-int superWeaponPieces, energy, fuel, shieldPower, spareEnergy;
+int superWeaponPieces, shipEnergy, weaponEnergy, shieldEnergy, spareEnergy;
 char lastTextureText[80];
 static BODY lastShip;
 
@@ -480,7 +480,7 @@ void flyShip(void)
     shipStepX = DELTA(ship.at.x, lastShip.at.x);
     shipStepY = DELTA(ship.at.y, lastShip.at.y);
     shipStepZ = DELTA(ship.at.z, lastShip.at.z);
-    addEnergy(fixMul(72, frameTime));
+    addShipEnergy(fixMul(72, frameTime));
     shield += fixMul(72, frameTime);
     if (shield > 65536)
         shield = 65536;
@@ -491,9 +491,9 @@ void flyShip(void)
     } else {
         if (weapons[22].ammo >= 0xffff)
             weapons[22].ammo = 0xffff;
-        else if (fuel > 0) {
+        else if (weaponEnergy > 0) {
             weapons[22].ammo += fixMul(0x800, frameTime);
-            addFuel(-fixMul(218, frameTime));
+            addWeaponEnergy(-fixMul(218, frameTime));
         }
         quietTime = 0;
     }
@@ -663,7 +663,7 @@ void hitShip(int damage)
         addColorFlash(0);
         if (!difficulty)
             damage = damage / 2 + 1;
-        damage = fixMul(65536 - shieldPower / 2, damage);
+        damage = fixMul(65536 - shieldEnergy / 2, damage);
         shieldHitTime = 0;
         if (!developerFlag) {
             at.x = ship.at.x;
@@ -676,7 +676,7 @@ void hitShip(int damage)
                 else
                     sayPhrase(81, 0);
             }
-            addShieldPower(-0x800);
+            addShieldEnergy(-0x800);
             shield -= damage;
             if (shield <= 0) {
                 shield = 0;
@@ -787,25 +787,25 @@ int addToStore(int *store, int amount)
     return rest;
 }
 
-int addFuel(int amount)
+int addWeaponEnergy(int amount)
 {
-    if (fuel + amount < 0x199a && fuel > 0x199a)
+    if (weaponEnergy + amount < 0x199a && weaponEnergy > 0x199a)
         sayPhrase(79, 0);
-    return addToStore(&fuel, amount);
+    return addToStore(&weaponEnergy, amount);
 }
 
-int addShieldPower(int amount)
+int addShieldEnergy(int amount)
 {
-    if (shieldPower + amount < 0x199a && shieldPower > 0x199a)
+    if (shieldEnergy + amount < 0x199a && shieldEnergy > 0x199a)
         sayPhrase(80, 0);
-    return addToStore(&shieldPower, amount);
+    return addToStore(&shieldEnergy, amount);
 }
 
-int addEnergy(int amount)
+int addShipEnergy(int amount)
 {
-    if (energy + amount > 65536 && energy < 65536)
+    if (shipEnergy + amount > 65536 && shipEnergy < 65536)
         sayPhrase(76, 0);
-    return addToStore(&energy, amount);
+    return addToStore(&shipEnergy, amount);
 }
 
 /* Empty in the program, and nothing calls it; the name is ours */
@@ -813,13 +813,13 @@ void emptyEnergy(int amount)
 {
 }
 
-/* Weapon energy into the shields; what does not fit goes back */
+/* The ship's energy into the shields, and below into the weapons; what does not fit goes back */
 void moveEnergyToShields(void)
 {
-    addEnergy(addShieldPower(0x2000 + addEnergy(-0x2000)));
+    addShipEnergy(addShieldEnergy(0x2000 + addShipEnergy(-0x2000)));
 }
 
-void moveEnergyToFuel(void)
+void moveEnergyToWeapon(void)
 {
-    addEnergy(addFuel(0x2000 + addEnergy(-0x2000)));
+    addShipEnergy(addWeaponEnergy(0x2000 + addShipEnergy(-0x2000)));
 }

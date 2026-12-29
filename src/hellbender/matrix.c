@@ -46,7 +46,7 @@ void setCameraMatrix(int pitch, int bank, int heading)
     int sinP = sine(pitch), cosP = cosine(pitch);
     int sinB = sine(bank), cosB = cosine(bank);
     int sinH = sine(heading), cosH = cosine(heading);
-    int r;
+    int r, a, b;                        /* a and b: left over from Terminal Velocity */
 
     m00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     m01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));

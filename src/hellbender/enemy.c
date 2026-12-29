@@ -2041,13 +2041,13 @@ void logicFactory(ENEMY *e, ENEMYTYPE *t)
     if (e->clock >= t->fireSpeed) {
         BODY body;
         ENEMY *from;
-        int i, n, kind;
+        int i, n;
 
         e->clock -= t->fireSpeed;
-        kind = t->thrustSpeed;
+        n = t->thrustSpeed;
         from = 0;
         for (i = 0; i < enemyCount; i++)
-            if (enemies[i].type == kind) {
+            if (enemies[i].type == n) {
                 from = &enemies[i];
                 break;
             }

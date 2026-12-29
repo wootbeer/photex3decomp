@@ -101,7 +101,7 @@ void moveFreely(void)
 void processCheatCodes(int cheat)
 {
     switch (cheat) {
-    case 0:                             /* TRIGODS */
+    case 0:                             /* TRYMEON */
         invincibleCheat = 1 - invincibleCheat;
         if (invincibleCheat) {
             displayMessage("Invincible!", 65536);
@@ -112,20 +112,20 @@ void processCheatCodes(int cheat)
             playSFX("power-1.wav");
         }
         break;
-    case 1:                             /* TRISHLD */
+    case 1:                             /* TUFENUF */
         displayMessage("Shields Restored!", 65536);
         playSFX("power-1.wav");
         shield = 65535;
         break;
-    case 2:                             /* TRINEXT */
+    case 2:                             /* JUMPNIT */
         levelFinished = 1;
         break;
-    case 3:                             /* TRIHOVR */
+    case 3:                             /* STPNSHP */
         displayMessage("Hover!", 65536);
         playSFX("power-1.wav");
         hoverCheat = 1;
         break;
-    case 4:                             /* MANIACS */
+    case 4:                             /* SSMOKIN */
         giveWeapon(8);
         giveWeapon(8);
         giveWeapon(8);
@@ -135,7 +135,7 @@ void processCheatCodes(int cheat)
         giveWeapon(8);
         giveWeapon(8);
         break;
-    case 5:                             /* TRSCOPE */
+    case 5:                             /* SCOPEIT */
         showSoundFlag = 1 - showSoundFlag;
         if (showSoundFlag) {
             displayMessage("Oscilliscope", 65536);
@@ -143,21 +143,21 @@ void processCheatCodes(int cheat)
         } else
             askClear();
         break;
-    case 6:                             /* TRIBURN */
+    case 6:                             /* URDUSTD */
         burnCheat = 1 - burnCheat;
         if (burnCheat) {
             displayMessage("Turbo-Fury!", 65536);
             playSFX("power-1.wav");
         }
         break;
-    case 7:                             /* TRFRAME */
+    case 7:                             /* FRAMEIT */
         showFrameRate = 1 - showFrameRate;
         if (showFrameRate) {
             displayMessage("Frame Counter", 65536);
             playSFX("power-1.wav");
         }
         break;
-    case 8:                             /* 3DREALM */
+    case 8:                             /* GIVITUP */
         giveWeapon(1);
         giveWeapon(2);
         giveWeapon(3);
@@ -175,15 +175,15 @@ void processCheatCodes(int cheat)
         giveWeapon(8);
         displayMessage("Watusi!", 65536);
         break;
-    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:
+    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:     /* WORMIT1 to 8 */
         levelFinished = 1;
         levelNumber = (cheat - 9) * 3 - 1;
         waitNoKey();
         break;
-    case 17:
+    case 17:                            /* WORMIT9 */
         displayMessage("Gotcha!", 65536);
         break;
-    default:                            /* TRIFIR1 to 0 */
+    default:                            /* PACKIN1 to 7, LIVITUP, ICUNOMO, IMTUFFF */
         giveWeapon(cheat - 17);
     }
 }

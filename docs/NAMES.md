@@ -51,3 +51,13 @@ In the developers' own words, from GAME.POD:
 | `DATA\*.DEF`, an enemy | NewHit; NewAtakRet; New2ndweapon; SFX; Path to follow; cannonDamage, laserDamage, missileDamage; Friendly flag; Escape and destroy sound files |
 | `DATA\*.QKE` | Ground Quake Count, Entry; Box Quake Count, Entry; Additional quake info; Box quake switch info |
 | `LEVELS\*.LVL`, the end | New story stuff; New ground additions; Redbook Audio Track; New Cinematic Info; Weather (0 none, 1 snow, 2 rain, 4 lightning, 6 rain and lightning) |
+
+Players' guides
+---------------
+Read for names only, from the user; their text is not in this repository. What they say counts when the program agrees with it.
+
+- Terminal Velocity FAQ 1.05, Adam Williamson (1995): the menus' key Z is a benchmark; what each cheat code does.
+- "ALL of the Cheats, Debug Keys, Secret Keys, and Command Line Parameters", Rich Nagel: Terminal Velocity's hidden menus, -pause, -turbo, -hyper.
+- Cheat codes for Fury3 (GameFAQs): WORMIT1 to 8 go to Terran, L24-D, Ares, New Kroy, Sebek, Vestra, Tiamat, Fury.
+- Hellbender Unofficial Strategy Guide and FAQ, Kasey Chang (2004): the objectives of each level, the bosses, the places of the super
+  weapon's eight pieces, the cheat codes. All its codes are in `cheatCodes`; IMSTUCK is `levelFinished`.

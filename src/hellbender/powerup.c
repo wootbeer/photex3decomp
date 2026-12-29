@@ -202,33 +202,33 @@ int takePowerUp(POWERUP *powerUp)
         sayPhrase(75, 0);
         break;
     case 19:
-        if (energy >= 65535) {
+        if (shipEnergy >= 65535) {
             sayPhrase(77, 0);
             return 0;
         }
-        if (energy < 65536) {
+        if (shipEnergy < 65536) {
             displayMessage("25% Energy Boost", 65536);
             sayPhrase(72, 0);
         }
-        addEnergy(0x4000);
+        addShipEnergy(0x4000);
         break;
     case 20:
-        if (energy >= 65535) {
+        if (shipEnergy >= 65535) {
             sayPhrase(77, 0);
             return 0;
         }
-        if (energy < 0x8000) {
+        if (shipEnergy < 0x8000) {
             displayMessage("50% Energy Boost", 65536);
             sayPhrase(72, 0);
         }
-        addEnergy(0x8000);
+        addShipEnergy(0x8000);
         break;
     case 21:
-        if (energy >= 65535) {
+        if (shipEnergy >= 65535) {
             sayPhrase(77, 0);
             return 0;
         }
-        energy = 65535;
+        shipEnergy = 65535;
         sayPhrase(39, 0);
         break;
     case 22:
@@ -345,9 +345,9 @@ void resetWeapons(int all)
             weapons[19].ammo = playerCount;
             weapons[18].ammo = playerCount * 5;
             spareEnergy = 0x8000;
-            energy = 0x8000;
-            fuel = 0x4000;
-            shieldPower = 0x4000;
+            shipEnergy = 0x8000;
+            weaponEnergy = 0x4000;
+            shieldEnergy = 0x4000;
         } else {
             currentWeapon = 23;
             weapons[23].ammo = -1;
@@ -357,9 +357,9 @@ void resetWeapons(int all)
             weapons[19].ammo = 5;
             weapons[22].ammo = 65536;
             spareEnergy = 0x8000;
-            energy = 0x8000;
-            fuel = 0x8000;
-            shieldPower = 0x8000;
+            shipEnergy = 0x8000;
+            weaponEnergy = 0x8000;
+            shieldEnergy = 0x8000;
         }
         if (!isSuperWeaponLevel())
             superWeaponPieces = 0;

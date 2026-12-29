@@ -1070,16 +1070,20 @@ void steerMissile(TRAIL *missile, int heading, int pitch)
 int missileHitsGround(TRAIL *missile)
 {
     BODY body;
+    int x, z, y;
 
     if (heightBelow(missile->at.z, missile->at.x, missile->at.y) <= missile->at.y && ceilingHeight(missile->at.z,
         missile->at.x, missile->at.y) >= missile->at.y)
         return 0;
     burstMissile(missile);
-    body.at.x = missile->at.x;
-    body.at.y = missile->at.y;
-    body.at.z = missile->at.z;
+    x = missile->at.x;
+    y = missile->at.y;
+    z = missile->at.z;
+    body.at.x = x;
+    body.at.y = y;
+    body.at.z = z;
     missile->speed = 0;
-    if (shotHitsLamp(missile->at.z, missile->at.x, missile->at.y, missile->last.z, missile->last.x, missile->last.y))
+    if (shotHitsLamp(z, x, y, missile->last.z, missile->last.x, missile->last.y))
         newExplosion(&body.at, 65536, 1, 1);
     else {
         newExplosion(&body.at, 65536, 1, 1);
@@ -1605,7 +1609,7 @@ void fireStraight(int kind, int speed, int power)
         shot.at.y -= ship.m[3];
         shot.at.z -= ship.m[6];
         newLaser(&shot, power, speed, playerNumber, kind);
-        addFuel(-256);
+        addWeaponEnergy(-256);
     } else if (guns == 4) {
         shot.at.x += (ship.m[0] + ship.m[1]) / 2;
         shot.at.y += (ship.m[3] + ship.m[4]) / 2;
@@ -1623,7 +1627,7 @@ void fireStraight(int kind, int speed, int power)
         shot.at.y += ship.m[3];
         shot.at.z += ship.m[6];
         newLaser(&shot, power, speed, playerNumber, kind);
-        addFuel(-512);
+        addWeaponEnergy(-512);
     }
     if (netGame)
         sendShots(playerNumber, kind, power, guns, otherWing, speed);
@@ -1729,7 +1733,7 @@ void newPlayerLaser(int kind, int speed, int power)
         shot.at.y -= ship.m[3];
         shot.at.z -= ship.m[6];
         newLaser(&shot, power, speed, playerNumber, kind);
-        addFuel(-256);
+        addWeaponEnergy(-256);
     } else if (guns == 4) {
         shot.at.x += (ship.m[0] + ship.m[1]) / 2;
         shot.at.y += (ship.m[3] + ship.m[4]) / 2;
@@ -1747,7 +1751,7 @@ void newPlayerLaser(int kind, int speed, int power)
         shot.at.y += ship.m[3];
         shot.at.z += ship.m[6];
         newLaser(&shot, power, speed, playerNumber, kind);
-        addFuel(-512);
+        addWeaponEnergy(-512);
     }
     if (netGame)
         sendShots(playerNumber, kind, power, guns, otherWing, speed);
@@ -1788,7 +1792,7 @@ void fireSpreads(int kind, int speed, int power)
             if (spreadPlace >= 5)
                 spreadPlace = 0;
         }
-        addFuel(-256);
+        addWeaponEnergy(-256);
         break;
     case 4:
         for (i = 0; i < 9; i++) {
@@ -1807,7 +1811,7 @@ void fireSpreads(int kind, int speed, int power)
             if (spreadPlace >= 5)
                 spreadPlace = 0;
         }
-        addFuel(-512);
+        addWeaponEnergy(-512);
         break;
     }
     if (netGame)
@@ -2395,7 +2399,7 @@ void wrapTurn(int *pitch, int *heading)
 void hitAround(VEC *at, int distance, int power, int weapon)
 {
     ENEMY *e;
-    int i;
+    int i, x, y, z;
     ENEMYTYPE *t;
     VEC place;
 
@@ -2404,9 +2408,12 @@ void hitAround(VEC *at, int distance, int power, int weapon)
         if (e->active && DISTANCE(at->x, e->at.x) <= distance && DISTANCE(at->y, e->at.y) <= distance
             && DISTANCE(at->z, e->at.z) <= distance) {
             t = &enemyTypes[e->type];
-            place.x = e->at.x;
-            place.y = e->at.y;
-            place.z = e->at.z;
+            x = e->at.x;
+            y = e->at.y;
+            z = e->at.z;
+            place.x = x;
+            place.y = y;
+            place.z = z;
             damageEnemy(e, t, power, weapon, place);
         }
     }
@@ -2510,7 +2517,7 @@ void fireWeapon(void)
         fireMissile(-1, weaponTypes[currentWeapon].power, speed, currentWeapon, 0x40000);
         playSFXPan(weaponTypes[currentWeapon].sound, 1, &from);
         shield = 65536;
-        addEnergy(65536);
+        addShipEnergy(65536);
         break;
     case FLOATING_MINE: {
         VEC at;
@@ -2623,7 +2630,7 @@ void checkWeaponKeys(void)
             WEAPON_KEY(keyClusterMissile, CLUSTER_MISSILE, 35)
             WEAPON_KEY(keyMIRVMissile, MIRV, 36)
             WEAPON_KEY(keyGuidedMIRV, GUIDED_MIRV, 37)
-            if (keys[keyCloak] && !invisibleTime && energy > -(cloakEnergy * 4))
+            if (keys[keyCloak] && !invisibleTime && shipEnergy > -(cloakEnergy * 4))
                 toggleCloak(1);
             WEAPON_KEY(keyMine, FLOATING_MINE, 38)
             if (keys[keySelectNextWeapon]) {
@@ -3213,12 +3220,12 @@ void stopAfterburner(void)
     }
 }
 
-/* With the last of the fuel only two guns shoot, without any only one */
+/* With the last of the energy only two guns shoot, without any only one */
 int gunCount(void)
 {
-    if (fuel > 0 && fuel <= 0x8000)
+    if (weaponEnergy > 0 && weaponEnergy <= 0x8000)
         return 2;
-    if (fuel > 0 && fuel > 0x8000)
+    if (weaponEnergy > 0 && weaponEnergy > 0x8000)
         return 4;
     return 1;
 }
@@ -3296,8 +3303,8 @@ void runCloak(void)
 
     if (invisibleTime) {
         cloakEnergy = -fixMul(2048, frameTime);
-        addEnergy(cloakEnergy);
-        over = energy <= 0 || !keys[keyCloak];
+        addShipEnergy(cloakEnergy);
+        over = shipEnergy <= 0 || !keys[keyCloak];
         if (over)
             toggleCloak(0);
     }

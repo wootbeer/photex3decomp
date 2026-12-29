@@ -38,14 +38,14 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 2,006 of the 2,378 functions
-have the same code (356,093 bytes), 2,005 with all addresses. The program has 2,363 of them, so 357 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,994 of the 2,378 functions
+have the same code (351,017 bytes), 1,993 with all addresses. The program has 2,363 of them, so 369 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
-Without the start numbers of `numbers.txt` it is 1,766 (276,477 bytes), 1,764 with all addresses. The rest is
+The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
+Without the start numbers of `numbers.txt` it is 1,764 (274,114 bytes), 1,762 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,093 (397,828 bytes), 2,091 with all addresses
-(the fillers of `textmodel.c`, `font.c` and `options.cpp`, here and in `numbers.txt`, are older than their last changes). That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,067 (385,038 bytes), 2,065 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 272 functions with an address that are not the same there either.
 
@@ -59,8 +59,8 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 66 are the same at none (118
-at first). `never.txt` lists them, with what differs. 23 of them differ in registers and the order of two sides only.
+tried for each C file. Of the functions there with an address of their own 59 are the same at none (118
+at first). `never.txt` lists them, with what differs. 20 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -242,6 +242,22 @@ A move is judged by the average over many numbers, not by the count at number 0.
 tried and cost as much as they bring. The same was done with **each file's own variables**: only 8 of 267 functions depend on their distances (none in the
 shuffled results), 6 of these have the right one, `drawWeaponIcon`'s are `static` and stand in the order of their addresses, and `placeNaviComp` would like
 `naviCompX` 14 or more places behind `naviCompHeight`. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
+
+**The older games decide wordings.** `twins.py` lists the functions whose twin of the same name is right in another game. Each differing line of the twins was tried
+here, and so were variables that only the twins still use. Right for the first time (of random numbers and distances):
+
+| Function | Wording | From | Right |
+| --- | --- | --- | --- |
+| `logicFactory` | one variable for the kind looked for and the place found | editor and Fury3; as good in Terminal Velocity | 12 of 384 |
+| `playMission` | `loadMission`, which it has in place, still declares the `p` of the shareware notice | Fury3 and Terminal Velocity | 2 of 320 |
+| `setCameraMatrix` | still declares `a` and `b` | Terminal Velocity | 3 of 1,024 |
+| `loadMod` | a counter of its own for the samples | tried; as good in Terminal Velocity, not found in Fury3 at 32 numbers | 3 of 864 |
+| `missileHitsGround` | the place first into `x`, `z`, `y`, then into the structure | tried | 41 of 48 |
+| `hitAround` | the same; the names are ours, three more variables are certain | the function above | 13 of 48 |
+| `attackRetreat` | the same, and `if` and `else` for `mode` | the function above | 2 of 64 |
+
+The unused variables show only that something more was declared there. `loadMixTable` and `setWindowSize` have the text that is right in Fury3; in the second
+two sums are right at different start numbers, never both.
 
 **Random distances show what is worded wrong.** At the distances of the source a function of `never.txt` differs in many places; at the best of some hundred random
 sets only the real differences are left, and those that are there at every set are not a matter of order. So `lineHitsBox` came out (`part[n] * (way.x / 65536.0)`,
@@ -548,7 +564,7 @@ files in their order, and for each border whether it is proven that way or taken
 
 What the source showed
 ----------------------
-- The ship has three stores: energy, one that fills the afterburner, one that makes hits weaker. Two keys move energy.
+- The ship has three stores, which the instruments' labels name: ship energy, weapon energy (it fills the afterburner too) and shield energy, which makes hits weaker. Two keys move ship energy into the others.
 - The cheat codes are stored enciphered; each letter is moved on by its place plus the number of the code. STEROID,
   MAXMEUP, IMSTUCK, FRAMEIT, IMPUMPD, AUNTEM1 to 8, URDEAD1 to 0, URAGONR and TOTLPWR do something; STPNSHP, SSMOKIN,
   SCOPEIT, URDUSTD, WORMIT9 and FREDJL5 are taken and ignored. Typing PICANTE turns on the developers' keys.

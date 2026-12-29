@@ -203,7 +203,7 @@ extern int levelNumber, levelPlanets[], levelCount, levelStages[];
 extern SCORE highScores[5];
 
 /* globals */
-extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKeys[], energy, superWeaponPieces, gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, yStickMin, joystickThrottle, totalGreen,
+extern int joystickRudder, rudderDead, hasRudder, joystickButtonCount, *buttonKeys[], shipEnergy, superWeaponPieces, gameX1, gameX2, gameY1, gameY2, shieldTime, penColor, yStickMax, yStickMin, joystickThrottle, totalGreen,
     joystickX, joystickY, netGame, *shipModel, xcenter, frameTime, groundKills, ycenter, scaleX, scaleY, airKills,
     fireButton, throttleUpButton, weaponButton, throttleDownButton, totalGround, m00, m01, m02, m10, m11, m12, m20,
     m21, m22, textureU, centerX, centerY, xStickMax, viewA, viewB, viewC, textureV, viewWidth, throttleMax, xStickMin, cameraBank,
@@ -309,7 +309,7 @@ typedef struct {
 extern BURST bursts[];
 extern char enemyList[];
 extern unsigned char cavernMap[128][128];
-extern int lampCount, fuel, shieldPower, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, missileLockSoundOn, missileLockChannel, cdAudioPlaying;
+extern int lampCount, weaponEnergy, shieldEnergy, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, missileLockSoundOn, missileLockChannel, cdAudioPlaying;
 
 /* demo */
 extern char demoLevel[40];
@@ -614,7 +614,7 @@ void readJoystick(void);
 void readJoystickBits(void);
 
 /* view */
-int addEnergy(int amount);
+int addShipEnergy(int amount);
 void setCockpitView(void);
 void setOutsideView(void);
 void setChaseView(void);
