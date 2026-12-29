@@ -39,15 +39,15 @@ The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
 `src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,961 of the 2,378 functions
-have the same code (338,585 bytes), 1,959 with all addresses. The program has 2,363 of them, so 402 are not the same yet. The
+have the same code (338,528 bytes), 1,959 with all addresses. The program has 2,363 of them, so 402 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,777 (284,463 bytes), 1,775 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,778 (285,182 bytes), 1,776 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,020 (362,320 bytes), 2,018 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,020 (362,263 bytes), 2,018 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` had the 312 functions with an address that were not the same there either, before the last changes.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 345 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -334,9 +334,8 @@ In `processNav` `goal` is set before `target` and `n` now, which takes away 5 di
 
 **A difference that is the same at every number means that the wording is wrong**, one that changes with the numbers that a tie falls the other way. The
 functions that are never right were compared with the program at 24 or 32 numbers for that. Something of the program's code is missing at every number in: `askOptions`,
-`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`, `drawFace3D`, `readNetPacket`,
-`OnTimer` of `CGatherDialog`, `load` of `CUISwitch` and `CUIShapedPicture`; `keyFrame`, `processPacket`, `processNav` and
-`clipLine2D`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `showFilmDirect`;
+`chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`, `drawFace3D`, `readNetPacket`; `keyFrame`, `processPacket`, `processNav` and
+`clipLine2D`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `CUISwitch` and `CUIShapedPicture`, `OnTimer` of `CGatherDialog`, `showFilmDirect`;
 `loadMod`, `mixProLogic`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `loadMixTable`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel`, `centerModel` and `hitParts`.
 Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `readNetPacket` in 30, `chooseAdapter` in 28, `loadMenuBackground` in 18, `reloadTexture3D` in 17, `OnTimer` of `CGatherDialog` in 20 more, the five pointers of `keyFrame` in all 120 orders and its
 loop with indices, `clipLine2D` in 12.
@@ -420,9 +419,16 @@ Written is not proven. What is a guess:
 - Five tests that can't fail stand for messages that are in the program although no code uses them: 'Not enough memory for SVGA' in
   `gameMain`, 'Unable to read ground box layer 0' in `loadGround`, 'VRAM hose!' in `initGraphics`, 'FB frag 1' in `setGameMode` and
   'FB frag 2' in `setMenuMode`. Terminal Velocity has the same tests in main.c and font.c; the one in `loadGround` is a guess.
-- `packetFrom`, `receivedLength` and `receivedData` are `volatile` in net.c: with the first `receivePosition`, with the second `nextPacket`
-  and `nextLobbyPacket` become the same, with the third `processPacket` comes nearer. The C++ files that set them speak against it
-  (`readNetPacket`, `stopNet` and `OnTimer` of CGatherDialog are only the same without), so the reason may be another one.
+- `packetFrom`, `receivedLength`, `receivedData` and `packetBad` are `volatile` in net.c: with the first `receivePosition`, with the second `nextPacket`
+  and `nextLobbyPacket` become the same, with the third `processPacket` comes nearer; the fourth changes nothing there. The C++ files say the same
+  now but for `receivedLength`: with the other three `volatile` `OnTimer` of CGatherDialog differs in registers only (47 instructions before, 4 now),
+  `readNetPacket` comes nearer (33, 26), and `stopNet` is the same with the pointer in a variable. `receivedLength` stays plain in `netgame.h`, as
+  `readNetPacket` gets worse with it, so the two declarations differ in that. A guess in `OnTimer`: `kind` is read through a `volatile` pointer.
+- What `volatile` shows: our compiler takes a load of a plain global up over a call's result and a test. Where the program doesn't,
+  `volatile` is a reason to try. The other plain globals of seven C++ files, one at a time at 4 numbers, gave nothing.
+- `int` or `LONG`, `UINT` or `DWORD`: for local variables and members the compiler makes the same code of both, in all C++ files at 16 numbers.
+  Only where a value changes from one to the other can it count (`draw` of `CPicture` with `LONG` pitches moves `addFont` behind it from 1 to 23 of 24, but is
+  farther from the program itself, so it stays `int`); `LONG` in `load` of `CUISwitch` counts for its address, not its width.
 - The angles (491ae0-492940) stand at the front of `steering.c`: the enemies' logic has the small ones in place, so it was one file.
 - Which of the Smacker library's numbers 9 and 10 is which function; the program has only the numbers.
 

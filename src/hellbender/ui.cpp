@@ -1457,15 +1457,10 @@ END_MESSAGE_MAP()
 
 void CUIShapedButton::load(char *name, CPicture *behind, CPicturePalette *palette)
 {
-    int height;
-    CString text;
+    CString text, label;
     POINT place;
-    unsigned char *to;
-    CString label;
-    int topDown, toPitch, mask, y;
-    int fromPitch, i, x;
-    unsigned char *from;
-    int width;
+    unsigned char *from, *to;
+    int topDown, x, y, i, width, height, mask, fromPitch, toPitch;
 
     SetWindowContextHelpId(GetDlgCtrlID());
     if (picture) {
@@ -1597,8 +1592,8 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     CPicture made;
     PALETTEENTRY entries[256];
     BITMAPINFO *info;
-    int x, y, i, width, height, mask, fromPitch, toPitch;
     unsigned char *from, *to;
+    int x, y, i, width, height, mask, fromPitch, toPitch;
 
     picture.load(name, palette, 4);
     colors = palette;
@@ -1658,7 +1653,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
             break;
         from = picture.bits + fromPitch * i * height;
         to = made.bits + toPitch * height * i;
-        for (y = 0; height > y; y++) {
+        for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++)
                 if (from[x] != mask)
                     to[x] = from[x];
@@ -1942,9 +1937,9 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     toPitch = made.lineBytes();
     from = picture->bits;
     to = made.bits;
-    for (y = 0; height > y; y++) {
+    for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++)
-            if (mask != from[x])
+            if (from[x] != mask)
                 to[x] = from[x];
         from += fromPitch;
         to += toPitch;

@@ -50,8 +50,10 @@ int startNet()
 
 void stopNet()
 {
-    if (receivedData) {
-        free(receivedData);
+    char *data = receivedData;
+
+    if (data) {
+        free(data);
         receivedData = 0;
     }
     stopDirectPlayLibrary();
@@ -120,6 +122,7 @@ int readNetPacket()
     DWORD size;
     char line[80];
     int length;
+    char *packet;
     CString text;
 
     packetBad = 0;
@@ -137,8 +140,9 @@ int readNetPacket()
         if (from) {
             packetFrom = findPlayer(from);
             length = receivedLength - 4;
-            memcpy(&sum, receivedData + length, 4);
-            if (sum != checksum(receivedData, length)) {
+            packet = receivedData;
+            memcpy(&sum, packet + length, 4);
+            if (sum != checksum(packet, length)) {
                 packetBad = 1;
                 good = 1;
             }
@@ -146,8 +150,9 @@ int readNetPacket()
         } else {
             switch (*(int *)receivedData) {
             case DPSYS_ADDPLAYER:
-                if (((int *)receivedData)[1])
-                    addNetPlayer(((DPID *)receivedData)[2], receivedData + 64, receivedData + 12);
+                packet = receivedData;
+                if (((int *)packet)[1])
+                    addNetPlayer(((DPID *)packet)[2], packet + 64, packet + 12);
                 return 0;
             case DPSYS_DELETEPLAYER:
                 gone = (DPID *)receivedData + 1;

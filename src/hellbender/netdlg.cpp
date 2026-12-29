@@ -1295,15 +1295,18 @@ void CGatherDialog::OnTimer(UINT id)
             if (packetBad)
                 continue;
             if (joiningGame) {
-                if (*(int *)receivedData == MESSAGE_START) {
+                char *packet = receivedData;
+                int kind = *(volatile int *)packet;
+
+                if (kind == MESSAGE_START) {
                     listedPlayers = 0;
                     playerNumber = -1;
                     for (j = 0; j < 8; j++) {
-                        if (((int *)receivedData)[1 + j] < 0)
+                        if (((int *)packet)[1 + j] < 0)
                             break;
                         playerIds[j].number = j;
-                        playerIds[j].id = ((DPID *)receivedData)[1 + j];
-                        if (((DPID *)receivedData)[1 + j] == ownId)
+                        playerIds[j].id = ((DPID *)packet)[1 + j];
+                        if (((DPID *)packet)[1 + j] == ownId)
                             playerNumber = j;
                         listedPlayers++;
                     }
@@ -1314,12 +1317,16 @@ void CGatherDialog::OnTimer(UINT id)
                     OnBeginMission();
                     return;
                 }
-                if (receivedData[0] == 0 && receivedData[1] == 'B' && receivedData[2] == 'A' && receivedData[3] == 'K' && receivedData[4] == 0) {
-                    ::MessageBox(::window, "The game was terminated by the host", programName, MB_ICONEXCLAMATION);
-                    OnBack();
-                    return;
+                if (packet[0] == 0) {
+                    char *sign = receivedData;
+
+                    if (sign[1] == 'B' && sign[2] == 'A' && sign[3] == 'K' && sign[4] == 0) {
+                        ::MessageBox(::window, "The game was terminated by the host", programName, MB_ICONEXCLAMATION);
+                        OnBack();
+                        return;
+                    }
                 }
-                if (*(int *)receivedData == MESSAGE_PLAYERS_WANTED)
+                if (kind == MESSAGE_PLAYERS_WANTED)
                     playersWanted = ((int *)receivedData)[1];
             }
             strncpy(playerTexts[packetFrom], receivedData + 4, 41);

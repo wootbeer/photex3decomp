@@ -1329,8 +1329,9 @@ void CTRIApp::OnUpdateCheat(CCmdUI *item)
 }
 
 /* The commands of a menu with the 31 codes, which the game has no more. The names say what processCheatCodes does with the
-   number; hover, afterburner, oscilloscope and turbo as in Fury3, as here they do nothing. The map's order (1, 10 to 19, 2,
-   20 to 28, 3 to 9) shows that they were once only numbered, from 1 */
+   number; hover, afterburner, oscilloscope and turbo as in Fury3, as here they do nothing. Planet9 and Weapon2 do nothing here either:
+   the case of the one is empty, and giveWeapon has none for 2. The map's order (1, 10 to 19, 2, 20 to 28, 3 to 9) shows that
+   they were once only numbered, from 1 */
 void CTRIApp::OnCheatInvincible()
 {
     if (levelRunning == 1)
