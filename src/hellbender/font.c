@@ -901,7 +901,7 @@ void createLightTable(int color)
 
 void loadLightTable(char *name)
 {
-    int i;
+    int i, j;
     FILE *f = openFile("fog", name, "rb");
 
     if (!f) {
@@ -915,13 +915,13 @@ void loadLightTable(char *name)
         lightTable[i] = lightTable[256 + i];
         lightTable[17 * 256 + i] = lightTable[16 * 256 + i];
     }
-    for (i = 0; i < 18; i++) {              /* these stay as bright as they are */
-        lightTable[i * 256 + 103] = 103;
-        lightTable[i * 256 + 119] = 119;
-        lightTable[i * 256 + 143] = 143;
-        lightTable[i * 256 + 152] = 152;
-        lightTable[i * 256 + 135] = 135;
-        lightTable[i * 256 + 207] = 207;
+    for (j = 0; j < 18; j++) {              /* these stay as bright as they are */
+        lightTable[j * 256 + 103] = 103;
+        lightTable[j * 256 + 119] = 119;
+        lightTable[j * 256 + 143] = 143;
+        lightTable[j * 256 + 152] = 152;
+        lightTable[j * 256 + 135] = 135;
+        lightTable[j * 256 + 207] = 207;
     }
     translateLightTable();
 }

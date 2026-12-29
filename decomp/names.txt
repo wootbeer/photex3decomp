@@ -1848,7 +1848,7 @@ hellbender 4468b0 listPlayers (sure): "%d. %s (host)\t%s"; its code: DirectPlay 
 hellbender 447500 CWaitingDialog::OnInitDialog (sure): "Waiting for %d players"; its code agrees
 hellbender 447b70 CShipDialog::OnTimer (sure): "Game cancelled by the host", "  Out of game"; its code: shows who has which ship. The game begins when all have one
 hellbender 449540 CNetGameDialog::OnInitDialog (sure): "netlvl.ini"; its code agrees
-hellbender 4499c0 CNetGameDialog::OnStart (sure): "Connection failed", "Invalid Planet Name"; its code: joins the chosen game or makes one
+hellbender 4499c0 CNetGameDialog::OnNext (sure): button 6313, HELLBEND.HLP and the dialog; "Connection failed", "Invalid Planet Name"; its code: joins the chosen game or makes one
 hellbender 44a090 CGatherDialog::OnInitDialog (sure): "Gathering Players - %s"; its code agrees
 hellbender 44a160 CGatherDialog::OnTimer (sure): "%d. Open Slot", "The game was terminated by the host"; its code: shows who is there and what each one writes, and waits for the host's start
 hellbender 44ab30 CCreditsDialog::OnInitDialog (sure): "Developed by Terminal Reality Inc."; its code: the control is a field for text now, and the program sends it a list's message, too, which does nothing
@@ -3036,6 +3036,39 @@ furyedit 5930c0 explosionPictures likely: two of 32 bytes, pointer, int and name
 # CUIShapedPicture, CUIFilm, CShipButton, C...Dialog.
 # Functions of classes: On..., and those that replace one of MFC's, are sure: message maps and vtables give message and place.
 # The others are ours by what they do (likely). v and a number: the place in the vtable; empty, or not understood.
+# Handlers of the dialogs and of the menu: the program hands the number of the control itself to WinHelp, so HELLBEND.HLP says which one it is
+# (its map of numbers and its titles); the texts of the dialogs in the program agree, but for OnPlayGame, which only the dialog calls so (the help: Begin Mission).
+# CGatherDialog::OnBeginMission: so in the help; its button says Next.
+hellbender 455690 CHellbenderApp::OnFullInstruments (sure): line of the menu 32827; HELLBEND.HLP
+hellbender 455700 CHellbenderApp::OnHeadsUpDisplay (sure): line of the menu 32828; HELLBEND.HLP
+hellbender 455760 CHellbenderApp::OnNoInstruments (sure): line of the menu 32829; HELLBEND.HLP
+hellbender 4557b0 CHellbenderApp::OnChaseView (sure): line of the menu 32825; HELLBEND.HLP
+hellbender 455800 CHellbenderApp::OnCockpitView (sure): line of the menu 32824; HELLBEND.HLP
+hellbender 455840 CHellbenderApp::OnOutsideView (sure): line of the menu 32826; HELLBEND.HLP
+hellbender 455ba0 CHellbenderApp::OnMultiplayerGame (sure): line of the menu 32819; HELLBEND.HLP
+hellbender 4489c0 CTitleDialog::OnNewGame (sure): button 6006; HELLBEND.HLP
+hellbender 448a10 CTitleDialog::OnMainMenu (sure): button 1240; HELLBEND.HLP
+hellbender 448f80 CDifficultyDialog::OnBeginMission (sure): button 6102; HELLBEND.HLP
+hellbender 44a670 CGatherDialog::OnBeginMission (sure): button 6404; HELLBEND.HLP
+hellbender 447f70 CShipDialog::OnPlayGame (sure): button 6511; the dialog's text
+hellbender 447fc0 CShipDialog::OnHellbender (sure): button 6501; HELLBEND.HLP
+hellbender 447fd0 CShipDialog::OnWarHammer (sure): button 6502; HELLBEND.HLP
+hellbender 447ff0 CShipDialog::OnNemesis (sure): button 6503; HELLBEND.HLP
+hellbender 448010 CShipDialog::OnSunfire (sure): button 6504; HELLBEND.HLP
+hellbender 448040 CShipDialog::OnSandTiger (sure): button 6505; HELLBEND.HLP
+hellbender 448070 CShipDialog::OnBehemoth (sure): button 6506; HELLBEND.HLP
+hellbender 448090 CShipDialog::OnSilverHornet (sure): button 6507; HELLBEND.HLP
+hellbender 4480b0 CShipDialog::OnDeathbringer (sure): button 6508; HELLBEND.HLP
+hellbender 4906a0 CPageControls::OnCustomizeJoystick (sure): button 6903; HELLBEND.HLP
+hellbender 4908f0 CPageControls::OnCustomizeKeyboard (sure): button 6902; HELLBEND.HLP
+# Members of the dialogs, by the same numbers. The help and the dialog: CTitleDialog newGame 6006, multiplayer 6007, restore 6008 ("Restore Game" in the dialog, Resume Game in
+# the help), demo 6009, mainMenu 1240, close 1238, difficulties 6004; CDifficultyDialog difficulties 6101; CNetGameDialog callSign 6301, join 6302, host 6303,
+# gameName 6305, planets 6307, games 6311; CGatherDialog sendText 6402, beginMission 6404; CShipDialog hellbender 6501, cancel 6512; CPageGame videos 6600,
+# currentMission 6603; CPageGraphics hand 6713; CPageSound sound 6800, music 6801, voiceOver 6802, format 6804, advanced 6807, bufferCount 6809, bufferSize 6811,
+# test 6814, reset 6815, soundCard 6816; CPageControls nullZone 6907, useNullZone 6906. The dialog alone: fullScreenText 6010, difficultyText 6003,
+# joystickText 6001, planetText 6306, gameNameText 6304, openText 6310, playGame 6511, hardwareAccelerator 6714, formatText 6803, bufferCountText 6808,
+# bufferSizeText 6810, soundCardText 6812, nullZoneText 1167.
+# The two dialogs of network games have each other's number on Back: 6403 stands in the one with the games, 6312 in the one with the players. So it is in the program.
 hellbender 4010e0 addMissileFlame (sure): its code: the flame of that kind, called where the ship or a missile flies
 hellbender 4011b0 addHitSparks (likely): its code: a burst of sparks of this form; missiles and hits call it
 hellbender 401240 addSparks (likely): its code: a burst of sparks of this form; missiles and hits call it

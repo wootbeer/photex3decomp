@@ -517,24 +517,24 @@ CShipDialog::CShipDialog(CWnd *parent) : CUIDialog(246)
 void CShipDialog::DoDataExchange(CDataExchange *exchange)
 {
     CUIDialog::DoDataExchange(exchange);
-    DDX_Control(exchange, 6512, button1);
-    DDX_Control(exchange, 6501, button2);
+    DDX_Control(exchange, 6512, cancel);
+    DDX_Control(exchange, 6501, hellbender);
     DDX_Control(exchange, 6510, list);
-    DDX_Control(exchange, 6511, take);
+    DDX_Control(exchange, 6511, playGame);
     DDX_Control(exchange, 6500, ship);
 }
 
 BEGIN_MESSAGE_MAP(CShipDialog, CUIDialog)
     ON_WM_TIMER()
-    ON_BN_CLICKED(6511, OnTake)
-    ON_BN_CLICKED(6501, OnShip1)
-    ON_BN_CLICKED(6502, OnShip2)
-    ON_BN_CLICKED(6503, OnShip3)
-    ON_BN_CLICKED(6504, OnShip4)
-    ON_BN_CLICKED(6505, OnShip5)
-    ON_BN_CLICKED(6506, OnShip6)
-    ON_BN_CLICKED(6507, OnShip7)
-    ON_BN_CLICKED(6508, OnShip8)
+    ON_BN_CLICKED(6511, OnPlayGame)
+    ON_BN_CLICKED(6501, OnHellbender)
+    ON_BN_CLICKED(6502, OnWarHammer)
+    ON_BN_CLICKED(6503, OnNemesis)
+    ON_BN_CLICKED(6504, OnSunfire)
+    ON_BN_CLICKED(6505, OnSandTiger)
+    ON_BN_CLICKED(6506, OnBehemoth)
+    ON_BN_CLICKED(6507, OnSilverHornet)
+    ON_BN_CLICKED(6508, OnDeathbringer)
     ON_BN_CLICKED(6512, OnCancel)
 END_MESSAGE_MAP()
 
@@ -617,39 +617,39 @@ BOOL CShipDialog::OnInitDialog()
     SetTimer(TIMER_DRAW, 10, 0);
     SetTimer(TIMER_SHIPS, 100, 0);
     shield = 65536;
-    button2.SetCheck(1);
+    hellbender.SetCheck(1);
     return 1;
 }
 
-void CShipDialog::OnTake()
+void CShipDialog::OnPlayGame()
 {
     sendInfoFlag = 1;
-    take.EnableWindow(0);
+    playGame.EnableWindow(0);
     remotes[playerNumber].shield = 65536;
     players[playerNumber].counts[NET_SHIP] = chosenShip;
     sendPlayerInfo();
 }
 
 /* Who presses the eighth, the eighth, the fourth and the fifth button gets the ninth ship */
-void CShipDialog::OnShip1()
+void CShipDialog::OnHellbender()
 {
     chosenShip = 0;
     shipSteps = 0;
 }
 
-void CShipDialog::OnShip2()
+void CShipDialog::OnWarHammer()
 {
     chosenShip = 1;
     shipSteps = 0;
 }
 
-void CShipDialog::OnShip3()
+void CShipDialog::OnNemesis()
 {
     chosenShip = 2;
     shipSteps = 0;
 }
 
-void CShipDialog::OnShip4()
+void CShipDialog::OnSunfire()
 {
     chosenShip = 3;
     if (shipSteps == 2)
@@ -658,7 +658,7 @@ void CShipDialog::OnShip4()
         shipSteps = 0;
 }
 
-void CShipDialog::OnShip5()
+void CShipDialog::OnSandTiger()
 {
     chosenShip = 4;
     if (shipSteps == 3)
@@ -666,19 +666,19 @@ void CShipDialog::OnShip5()
     shipSteps = 0;
 }
 
-void CShipDialog::OnShip6()
+void CShipDialog::OnBehemoth()
 {
     chosenShip = 5;
     shipSteps = 0;
 }
 
-void CShipDialog::OnShip7()
+void CShipDialog::OnSilverHornet()
 {
     chosenShip = 6;
     shipSteps = 0;
 }
 
-void CShipDialog::OnShip8()
+void CShipDialog::OnDeathbringer()
 {
     chosenShip = 7;
     if (shipSteps == 0 || shipSteps == 1)
@@ -769,14 +769,14 @@ CTitleDialog::~CTitleDialog()
 void CTitleDialog::DoDataExchange(CDataExchange *exchange)
 {
     CUIDialog::DoDataExchange(exchange);
-    DDX_Control(exchange, 6010, title);
+    DDX_Control(exchange, 6010, fullScreenText);
     DDX_Control(exchange, 6003, difficultyText);
     DDX_Control(exchange, 6001, joystickText);
     DDX_Control(exchange, 6008, restore);
-    DDX_Control(exchange, 6006, start);
+    DDX_Control(exchange, 6006, newGame);
     DDX_Control(exchange, 6009, demo);
-    DDX_Control(exchange, 1238, quit);
-    DDX_Control(exchange, 1240, menu);
+    DDX_Control(exchange, 1238, close);
+    DDX_Control(exchange, 1240, mainMenu);
     DDX_Control(exchange, 6007, multiplayer);
     DDX_Control(exchange, 6005, full);
     DDX_Control(exchange, 6004, difficulties);
@@ -787,8 +787,8 @@ BEGIN_MESSAGE_MAP(CTitleDialog, CUIDialog)
     ON_BN_CLICKED(6009, OnDemo)
     ON_BN_CLICKED(6008, OnRestore)
     ON_BN_CLICKED(6007, OnMultiplayer)
-    ON_BN_CLICKED(6006, OnStart)
-    ON_BN_CLICKED(1240, OnMenu)
+    ON_BN_CLICKED(6006, OnNewGame)
+    ON_BN_CLICKED(1240, OnMainMenu)
     ON_BN_CLICKED(1238, OnCancel)
 END_MESSAGE_MAP()
 
@@ -819,7 +819,7 @@ void CTitleDialog::OnRestore()
     EndDialog(1);
 }
 
-void CTitleDialog::OnStart()
+void CTitleDialog::OnNewGame()
 {
     takeSettings();
     writeIni();
@@ -838,7 +838,7 @@ void CTitleDialog::OnCancel()
     EndDialog(5);
 }
 
-void CTitleDialog::OnMenu()
+void CTitleDialog::OnMainMenu()
 {
     takeSettings();
     writeIni();
@@ -850,14 +850,14 @@ void CTitleDialog::OnOK()
 {
     if (restore.GetState() & 8)
         OnRestore();
-    else if (start.GetState() & 8)
-        OnStart();
+    else if (newGame.GetState() & 8)
+        OnNewGame();
     else if (demo.GetState() & 8)
         OnDemo();
-    else if (quit.GetState() & 8)
+    else if (close.GetState() & 8)
         OnCancel();
-    else if (menu.GetState() & 8)
-        OnMenu();
+    else if (mainMenu.GetState() & 8)
+        OnMainMenu();
     else if (multiplayer.GetState() & 8)
         OnMultiplayer();
     else
@@ -876,17 +876,17 @@ BOOL CTitleDialog::OnInitDialog()
     top = (screen.bottom - screen.top - 420) / 2;
     SetWindowPos(0, left, top, 560, 420, SWP_NOZORDER);
     restore.load("restobtn.bmp", &picture, &colors);
-    start.load("newgbtn.bmp", &picture, &colors);
+    newGame.load("newgbtn.bmp", &picture, &colors);
     demo.load("demobtn.bmp", &picture, &colors);
-    quit.load("qclosbtn.bmp", &picture, &colors);
-    menu.load("mmenubtn.bmp", &picture, &colors);
+    close.load("qclosbtn.bmp", &picture, &colors);
+    mainMenu.load("mmenubtn.bmp", &picture, &colors);
     multiplayer.load("multpbtn.bmp", &picture, &colors);
     full.load("bchekbtn.bmp", &picture, &colors, getFont(1), 0xffffff, 0, 0xa0a0a0, 0, 1);
     addFont("Times New Roman Bold", -40);
     addFont("Arial Bold", -12);
     joystickText.set(getFont(1), 0xffffff, 0, 0, 1);
     difficultyText.set(getFont(1), 0xffffff, 0, 0, 1);
-    title.set(getFont(1), 0xffffff, 0, 0, 1);
+    fullScreenText.set(getFont(1), 0xffffff, 0, 0, 1);
     if (windowsVersion != 0x300 && !joyGetNumDevs()) {
         joystickActive = 0;
         joysticks.EnableWindow(0);
@@ -920,17 +920,17 @@ CDifficultyDialog::CDifficultyDialog(CWnd *parent) : CUIDialog(502)
 void CDifficultyDialog::DoDataExchange(CDataExchange *exchange)
 {
     CUIDialog::DoDataExchange(exchange);
-    DDX_Control(exchange, 6101, levels);
+    DDX_Control(exchange, 6101, difficulties);
 }
 
 BEGIN_MESSAGE_MAP(CDifficultyDialog, CUIDialog)
-    ON_BN_CLICKED(6102, OnTake)
+    ON_BN_CLICKED(6102, OnBeginMission)
     ON_BN_CLICKED(6103, OnCancel)
 END_MESSAGE_MAP()
 
-void CDifficultyDialog::OnTake()
+void CDifficultyDialog::OnBeginMission()
 {
-    difficulty = levels.GetCurSel();
+    difficulty = difficulties.GetCurSel();
     EndDialog(1);
 }
 
@@ -942,7 +942,7 @@ void CDifficultyDialog::OnCancel()
 BOOL CDifficultyDialog::OnInitDialog()
 {
     CUIDialog::OnInitDialog();
-    levels.SetCurSel(difficulty);
+    difficulties.SetCurSel(difficulty);
     return 1;
 }
 
@@ -957,20 +957,20 @@ void CNetGameDialog::DoDataExchange(CDataExchange *exchange)
     DDX_Control(exchange, 6310, openText);
     DDX_Control(exchange, 6302, join);
     DDX_Control(exchange, 6303, host);
-    DDX_Control(exchange, 6306, levelText);
-    DDX_Control(exchange, 6304, nameText);
+    DDX_Control(exchange, 6306, planetText);
+    DDX_Control(exchange, 6304, gameNameText);
     DDX_Control(exchange, 1088, frame);
     DDX_Control(exchange, 6311, games);
     DDX_Control(exchange, 6305, gameName);
-    DDX_Control(exchange, 6307, levels);
-    DDX_Control(exchange, 6301, pilot);
+    DDX_Control(exchange, 6307, planets);
+    DDX_Control(exchange, 6301, callSign);
 }
 
 BEGIN_MESSAGE_MAP(CNetGameDialog, CUIDialog)
     ON_BN_CLICKED(6302, OnJoin)
     ON_BN_CLICKED(6303, OnHost)
     ON_BN_CLICKED(6403, OnBack)
-    ON_BN_CLICKED(6313, OnStart)
+    ON_BN_CLICKED(6313, OnNext)
     ON_WM_TIMER()
     ON_LBN_DBLCLK(6311, OnOpen)
     ON_BN_CLICKED(6314, OnCancel)
@@ -981,20 +981,20 @@ void CNetGameDialog::OnJoin()
     games.ShowWindow(SW_SHOWNORMAL);
     openText.ShowWindow(SW_SHOWNORMAL);
     gameName.ShowWindow(SW_HIDE);
-    levels.ShowWindow(SW_HIDE);
-    nameText.ShowWindow(SW_HIDE);
-    levelText.ShowWindow(SW_HIDE);
+    planets.ShowWindow(SW_HIDE);
+    gameNameText.ShowWindow(SW_HIDE);
+    planetText.ShowWindow(SW_HIDE);
     frame.ShowWindow(SW_HIDE);
     games.EnableWindow(1);
     openText.EnableWindow(1);
     gameName.EnableWindow(0);
-    levels.EnableWindow(0);
-    nameText.EnableWindow(0);
-    levelText.EnableWindow(0);
+    planets.EnableWindow(0);
+    gameNameText.EnableWindow(0);
+    planetText.EnableWindow(0);
     frame.EnableWindow(0);
     host.SetCheck(0);
     joiningGame = 1;
-    pilot.SetFocus();
+    callSign.SetFocus();
 }
 
 void CNetGameDialog::OnHost()
@@ -1002,20 +1002,20 @@ void CNetGameDialog::OnHost()
     games.ShowWindow(SW_HIDE);
     openText.ShowWindow(SW_HIDE);
     gameName.ShowWindow(SW_SHOWNORMAL);
-    levels.ShowWindow(SW_SHOWNORMAL);
-    nameText.ShowWindow(SW_SHOWNORMAL);
-    levelText.ShowWindow(SW_SHOWNORMAL);
+    planets.ShowWindow(SW_SHOWNORMAL);
+    gameNameText.ShowWindow(SW_SHOWNORMAL);
+    planetText.ShowWindow(SW_SHOWNORMAL);
     frame.ShowWindow(SW_SHOWNORMAL);
     games.EnableWindow(0);
     openText.EnableWindow(0);
     gameName.EnableWindow(1);
-    levels.EnableWindow(1);
-    nameText.EnableWindow(1);
-    levelText.EnableWindow(1);
+    planets.EnableWindow(1);
+    gameNameText.EnableWindow(1);
+    planetText.EnableWindow(1);
     frame.EnableWindow(1);
     join.SetCheck(0);
     joiningGame = 0;
-    pilot.SetFocus();
+    callSign.SetFocus();
 }
 
 BOOL CNetGameDialog::OnInitDialog()
@@ -1037,8 +1037,8 @@ BOOL CNetGameDialog::OnInitDialog()
         host.SetCheck(0);
     }
     if (strlen(callsign) <= 11)
-        pilot.SetWindowText(callsign);
-    pilot.LimitText(11);
+        callSign.SetWindowText(callsign);
+    callSign.LimitText(11);
     playersWanted = 8;
     file = fopen("netlvl.ini", "rt");
     if (!file) {
@@ -1066,8 +1066,8 @@ BOOL CNetGameDialog::OnInitDialog()
         fclose(file);
     }
     for (i = 0; i < count; i++)
-        levels.AddString(netLevelNames[i]);
-    levels.SetCurSel(chosenLevel);
+        planets.AddString(netLevelNames[i]);
+    planets.SetCurSel(chosenLevel);
     gameName.SetWindowText(netLevelName);
     gameName.LimitText(32);
     sessionCount = 0;
@@ -1116,12 +1116,12 @@ void CNetGameDialog::OnBack()
 }
 
 /* Joins the chosen game or makes one */
-void CNetGameDialog::OnStart()
+void CNetGameDialog::OnNext()
 {
     CString unused;
     int which, failed;
 
-    pilot.GetWindowText(callsign, 11);
+    callSign.GetWindowText(callsign, 11);
     if (!strlen(callsign))
         strncpy(callsign, "John Doe", 11);
     strncpy(netGameName, callsign, 11);
@@ -1144,7 +1144,7 @@ void CNetGameDialog::OnStart()
             return;
         }
     } else {
-        chosenLevel = levels.GetCurSel();
+        chosenLevel = planets.GetCurSel();
         if (chosenLevel < 0) {
             MessageBox("Invalid Planet Name", programName, MB_ICONEXCLAMATION);
             return;
@@ -1232,7 +1232,7 @@ void CNetGameDialog::OnTimer(UINT id)
 void CNetGameDialog::OnOpen()
 {
     if (((CListBox *)GetDlgItem(6311))->GetCurSel() >= 0)
-        OnStart();
+        OnNext();
 }
 
 CGatherDialog::CGatherDialog(CWnd *parent) : CUIDialog(12012)
@@ -1243,15 +1243,15 @@ CGatherDialog::CGatherDialog(CWnd *parent) : CUIDialog(12012)
 void CGatherDialog::DoDataExchange(CDataExchange *exchange)
 {
     CUIDialog::DoDataExchange(exchange);
-    DDX_Control(exchange, 6404, start);
-    DDX_Control(exchange, 6402, typed);
+    DDX_Control(exchange, 6404, beginMission);
+    DDX_Control(exchange, 6402, sendText);
     DDX_Control(exchange, 6400, list);
 }
 
 BEGIN_MESSAGE_MAP(CGatherDialog, CUIDialog)
     ON_WM_TIMER()
     ON_BN_CLICKED(6312, OnBack)
-    ON_BN_CLICKED(6404, OnStart)
+    ON_BN_CLICKED(6404, OnBeginMission)
     ON_BN_CLICKED(6405, OnCancel)
 END_MESSAGE_MAP()
 
@@ -1261,7 +1261,7 @@ BOOL CGatherDialog::OnInitDialog()
     int tab;
 
     CUIDialog::OnInitDialog();
-    start.EnableWindow(0);
+    beginMission.EnableWindow(0);
     SetTimer(TIMER_GATHER, 1000, 0);
     listedPlayers = 0;
     joinedGame->EnumPlayers(session.dwSession, listPlayers, &list, 0);
@@ -1269,8 +1269,8 @@ BOOL CGatherDialog::OnInitDialog()
     SetWindowText(title);
     tab = 68;
     list.SetTabStops(1, &tab);
-    typed.LimitText(255);
-    typed.SetFocus();
+    sendText.LimitText(255);
+    sendText.SetFocus();
     return 1;
 }
 
@@ -1286,9 +1286,9 @@ void CGatherDialog::OnTimer(UINT id)
         listedPlayers = 0;
         joinedGame->EnumPlayers(session.dwSession, listPlayers, &list, 0);
         if (joiningGame)
-            start.EnableWindow(0);
+            beginMission.EnableWindow(0);
         else
-            start.EnableWindow(1);
+            beginMission.EnableWindow(1);
         for (i = 0; i < listedPlayers * 2; i++) {
             if (!nextLobbyPacket())
                 break;
@@ -1311,7 +1311,7 @@ void CGatherDialog::OnTimer(UINT id)
                         OnCancel();
                         return;
                     }
-                    OnStart();
+                    OnBeginMission();
                     return;
                 }
                 if (receivedData[0] == 0 && receivedData[1] == 'B' && receivedData[2] == 'A' && receivedData[3] == 'K' && receivedData[4] == 0) {
@@ -1324,7 +1324,7 @@ void CGatherDialog::OnTimer(UINT id)
             }
             strncpy(playerTexts[packetFrom], receivedData + 4, 41);
         }
-        typed.GetWindowText(chatText, 255);
+        sendText.GetWindowText(chatText, 255);
         text = chatText;
         over = strlen(chatText) - 39;
         if (over > 0) {
@@ -1384,7 +1384,7 @@ void CGatherDialog::OnCancel()
 }
 
 /* The host tells the others who plays, and lets no one in any more */
-void CGatherDialog::OnStart()
+void CGatherDialog::OnBeginMission()
 {
     struct { int kind; DPID ids[8]; } message;
     int i;
@@ -1410,7 +1410,7 @@ void CGatherDialog::OnStart()
 BOOL CGatherDialog::OnCommand(WPARAM wParam, LPARAM lParam)
 {
     if (wParam == IDOK && !lParam) {
-        typed.SetWindowText("");
+        sendText.SetWindowText("");
         return 0;
     }
     return CUIDialog::OnCommand(wParam, lParam);

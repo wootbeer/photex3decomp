@@ -107,7 +107,7 @@
 488540 sound       initSound                        tried  all 82, 10 turned
 489840 texture     shrinkTexture                    read   58 of 60
 48bd60 light       placeGroundLights                tried  all 56, 2 turned
-4908f0 options     CPageControls::OnKeys            tried  all 12, 2 turned     differs in tries: a virtual function whose address our object file has not yet; code addresses left on the stack
+4908f0 options     CPageControls::OnCustomizeKeyboard tried  all 12, 2 turned     differs in tries: a virtual function whose address our object file has not yet; code addresses left on the stack
 4922a0 steering    aimAhead                         whole  all 6, 4 turned      differs in tries: the last digits of a floating point number, which turn the lead round where the closing speed is about 0
 493af0 steering    pushEnemy                        whole  all 42, 12 turned    the two sides of a test of floating point numbers have each other's places
 4944c0 steering    steerEnemy                       tried  all 210, 61 turned
@@ -149,7 +149,7 @@ net: sendPacket sendToAll sendPosition receiveShots sendMine sendMissileGone sen
 keyframe: keyFrame
 app: CTRIApp::addCaption CTRIApp::setResolution CTRIApp::OnIdle CTRIApp::loadMenuBackground CTRIApp::PreTranslateMessage
 ui: copyField readNumbers CPicturePalette::mixWithSystem CPicture::draw CUIDialog::stopTimers CUIEdit::OnCtlColor
-netdlg: checkJoystick CShipButton::DrawItem CMissionDialog::OnInitDialog CTitleDialog::takeSettings CGatherDialog::OnStart
+netdlg: checkJoystick CShipButton::DrawItem CMissionDialog::OnInitDialog CTitleDialog::takeSettings CGatherDialog::OnBeginMission
 level: loadLevelFiles
 demo: recordDemo playDemoKeys playDemo processDemo
 cockpit: solidBox

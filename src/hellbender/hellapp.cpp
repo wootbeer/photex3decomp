@@ -27,20 +27,20 @@ BEGIN_MESSAGE_MAP(CHellbenderApp, CTRIApp)
     ON_COMMAND(MENU_NEW_GAME, OnNewGame)
     ON_UPDATE_COMMAND_UI(MENU_NEW_GAME, OnUpdateNewGame)
     ON_COMMAND(ID_APP_ABOUT, OnAbout)
-    ON_COMMAND(MENU_COCKPIT_2, OnCockpit2)
-    ON_UPDATE_COMMAND_UI(MENU_COCKPIT_2, OnUpdateCockpit2)
-    ON_COMMAND(MENU_COCKPIT_1, OnCockpit1)
-    ON_UPDATE_COMMAND_UI(MENU_COCKPIT_1, OnUpdateCockpit1)
-    ON_COMMAND(MENU_COCKPIT_0, OnCockpit0)
-    ON_UPDATE_COMMAND_UI(MENU_COCKPIT_0, OnUpdateCockpit0)
-    ON_COMMAND(MENU_CHASE_NEAR, OnChaseNear)
-    ON_UPDATE_COMMAND_UI(MENU_CHASE_NEAR, OnUpdateChaseNear)
-    ON_COMMAND(MENU_CHASE_OFF, OnChaseOff)
-    ON_UPDATE_COMMAND_UI(MENU_CHASE_OFF, OnUpdateChaseOff)
-    ON_COMMAND(MENU_CHASE_FAR, OnChaseFar)
-    ON_UPDATE_COMMAND_UI(MENU_CHASE_FAR, OnUpdateChaseFar)
-    ON_COMMAND(MENU_NET_GAME, OnNetGame)
-    ON_UPDATE_COMMAND_UI(MENU_NET_GAME, OnUpdateNetGame)
+    ON_COMMAND(MENU_FULL_INSTRUMENTS, OnFullInstruments)
+    ON_UPDATE_COMMAND_UI(MENU_FULL_INSTRUMENTS, OnUpdateFullInstruments)
+    ON_COMMAND(MENU_HEADS_UP_DISPLAY, OnHeadsUpDisplay)
+    ON_UPDATE_COMMAND_UI(MENU_HEADS_UP_DISPLAY, OnUpdateHeadsUpDisplay)
+    ON_COMMAND(MENU_NO_INSTRUMENTS, OnNoInstruments)
+    ON_UPDATE_COMMAND_UI(MENU_NO_INSTRUMENTS, OnUpdateNoInstruments)
+    ON_COMMAND(MENU_CHASE_VIEW, OnChaseView)
+    ON_UPDATE_COMMAND_UI(MENU_CHASE_VIEW, OnUpdateChaseView)
+    ON_COMMAND(MENU_COCKPIT_VIEW, OnCockpitView)
+    ON_UPDATE_COMMAND_UI(MENU_COCKPIT_VIEW, OnUpdateCockpitView)
+    ON_COMMAND(MENU_OUTSIDE_VIEW, OnOutsideView)
+    ON_UPDATE_COMMAND_UI(MENU_OUTSIDE_VIEW, OnUpdateOutsideView)
+    ON_COMMAND(MENU_MULTIPLAYER_GAME, OnMultiplayerGame)
+    ON_UPDATE_COMMAND_UI(MENU_MULTIPLAYER_GAME, OnUpdateMultiplayerGame)
     ON_COMMAND(MENU_MISSION_FILM, OnMissionFilm)
     ON_UPDATE_COMMAND_UI(MENU_MISSION_FILM, OnUpdateMissionFilm)
     ON_COMMAND(MENU_WEB_PAGE, OnWebPage)
@@ -70,7 +70,7 @@ void CHellbenderApp::doCommand()
     case MENU_RESUME:
         openSavedGame();
         break;
-    case MENU_NET_GAME:
+    case MENU_MULTIPLAYER_GAME:
         playNetGame();
         break;
     case MENU_MISSION_FILM:
@@ -209,7 +209,7 @@ int CHellbenderApp::hostGame()
     return 0;
 }
 
-void CHellbenderApp::OnUpdateNetGame(CCmdUI *item)
+void CHellbenderApp::OnUpdateMultiplayerGame(CCmdUI *item)
 {
     item->Enable(ready && waiting && !levelRunning);
 }
@@ -309,7 +309,7 @@ void CHellbenderApp::start()
         command = COMMAND_OPEN_FILE;
     } else if (lobbyKind) {
         answer = -1;
-        command = MENU_NET_GAME;
+        command = MENU_MULTIPLAYER_GAME;
     } else {
         CTitleDialog dialog;
 
@@ -361,13 +361,13 @@ void CHellbenderApp::start()
     fromTitle = 0;
 }
 
-void CHellbenderApp::OnCockpit2()
+void CHellbenderApp::OnFullInstruments()
 {
     chosenCockpitMode = cockpitMode = 2;
     setViewZoom();
 }
 
-void CHellbenderApp::OnUpdateCockpit2(CCmdUI *item)
+void CHellbenderApp::OnUpdateFullInstruments(CCmdUI *item)
 {
     if (!chaseView)
         item->Enable(levelRunning);
@@ -376,61 +376,61 @@ void CHellbenderApp::OnUpdateCockpit2(CCmdUI *item)
     item->SetCheck(cockpitMode == 2 && !chaseView);
 }
 
-void CHellbenderApp::OnCockpit1()
+void CHellbenderApp::OnHeadsUpDisplay()
 {
     chosenCockpitMode = cockpitMode = 1;
     setViewZoom();
 }
 
-void CHellbenderApp::OnUpdateCockpit1(CCmdUI *item)
+void CHellbenderApp::OnUpdateHeadsUpDisplay(CCmdUI *item)
 {
     item->Enable(levelRunning);
     item->SetCheck(cockpitMode == 1 || (chaseView && cockpitMode));
 }
 
-void CHellbenderApp::OnCockpit0()
+void CHellbenderApp::OnNoInstruments()
 {
     chosenCockpitMode = cockpitMode = 0;
     setViewZoom();
 }
 
-void CHellbenderApp::OnUpdateCockpit0(CCmdUI *item)
+void CHellbenderApp::OnUpdateNoInstruments(CCmdUI *item)
 {
     item->Enable(levelRunning);
     item->SetCheck(!cockpitMode);
 }
 
-void CHellbenderApp::OnChaseNear()
+void CHellbenderApp::OnChaseView()
 {
     chaseView = 1;
     setViewZoom();
 }
 
-void CHellbenderApp::OnUpdateChaseNear(CCmdUI *item)
+void CHellbenderApp::OnUpdateChaseView(CCmdUI *item)
 {
     item->Enable(levelRunning && !inNetGame);
     item->SetCheck(chaseView == 1);
 }
 
-void CHellbenderApp::OnChaseOff()
+void CHellbenderApp::OnCockpitView()
 {
     chaseView = 0;
     setViewZoom();
 }
 
-void CHellbenderApp::OnUpdateChaseOff(CCmdUI *item)
+void CHellbenderApp::OnUpdateCockpitView(CCmdUI *item)
 {
     item->Enable(levelRunning);
     item->SetCheck(!chaseView);
 }
 
-void CHellbenderApp::OnChaseFar()
+void CHellbenderApp::OnOutsideView()
 {
     chaseView = 2;
     setViewZoom();
 }
 
-void CHellbenderApp::OnUpdateChaseFar(CCmdUI *item)
+void CHellbenderApp::OnUpdateOutsideView(CCmdUI *item)
 {
     item->Enable(levelRunning && !inNetGame);
     item->SetCheck(chaseView == 2);
@@ -532,9 +532,9 @@ void CHellbenderApp::OnAbout()
     showAbout();
 }
 
-void CHellbenderApp::OnNetGame()
+void CHellbenderApp::OnMultiplayerGame()
 {
-    command = MENU_NET_GAME;
+    command = MENU_MULTIPLAYER_GAME;
 }
 
 void CHellbenderApp::OnMissionFilm()
