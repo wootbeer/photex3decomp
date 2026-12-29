@@ -1183,7 +1183,7 @@ int setScreenColors(unsigned char *from)
     PALETTEENTRY colors[256];
     HDC dc;
     int i, entry;
-    unsigned char red, green, blue, *p;
+    unsigned char red, green, blue, *unused;
 
     if (colorBits == 8) {
         dc = GetDC(0);

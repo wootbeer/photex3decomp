@@ -396,7 +396,7 @@ class CTRICommandLine : public CCommandLineInfo
 {
 public:
     char address[32];
-    int kind, unused, wasOption;
+    int lobbyKind, unused, wasOption;
 
     CTRICommandLine();
     virtual void ParseParam(const char *text, BOOL option, BOOL last);

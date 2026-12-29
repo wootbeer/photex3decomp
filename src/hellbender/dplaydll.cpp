@@ -61,17 +61,17 @@ void textToGuid(char *text, GUID *id)
 void guidToText(GUID *id, char *text)
 {
     unsigned i;
-    char *p;
+    char *at;
 
-    p = text;
-    *p++ = '{';
+    at = text;
+    *at++ = '{';
     for (i = 0; i < sizeof(GUID); i++) {
-        wsprintf(p, "%2x", ((BYTE *)id)[i]);
-        if (p[0] == ' ')
-            p[0] = '0';
-        if (p[1] == ' ')
-            p[1] = '0';
-        p += 2;
+        wsprintf(at, "%2x", ((BYTE *)id)[i]);
+        if (at[0] == ' ')
+            at[0] = '0';
+        if (at[1] == ' ')
+            at[1] = '0';
+        at += 2;
     }
     text[33] = '}';
     text[34] = 0;
@@ -84,7 +84,7 @@ HRESULT WINAPI DirectPlayEnumerate(LPDPENUMDPCALLBACK callback, void *context)
     HRESULT result = 0;
     FILE *f;
     int i, count;
-    char *p;
+    char *newline;
 
     knownServiceCount = 0;
     if (!callback)
@@ -149,15 +149,15 @@ HRESULT WINAPI DirectPlayEnumerate(LPDPENUMDPCALLBACK callback, void *context)
         fscanf(f, "%d\n", &count);
         for (i = 0; i < count && more; i++) {
             fgets(knownServices[knownServiceCount].idText, MAX_PATH, f);
-            if (p = strchr(knownServices[knownServiceCount].idText, '\n'))
-                *p = 0;
+            if (newline = strchr(knownServices[knownServiceCount].idText, '\n'))
+                *newline = 0;
             textToGuid(knownServices[knownServiceCount].idText, &knownServices[knownServiceCount].id);
             fgets(knownServices[knownServiceCount].name, MAX_PATH, f);
-            if (p = strchr(knownServices[knownServiceCount].name, '\n'))
-                *p = 0;
+            if (newline = strchr(knownServices[knownServiceCount].name, '\n'))
+                *newline = 0;
             fgets(knownServices[knownServiceCount].file, MAX_PATH, f);
-            if (p = strchr(knownServices[knownServiceCount].file, '\n'))
-                *p = 0;
+            if (newline = strchr(knownServices[knownServiceCount].file, '\n'))
+                *newline = 0;
             __try {
                 more = callback(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
             } __except (EXCEPTION_EXECUTE_HANDLER) {

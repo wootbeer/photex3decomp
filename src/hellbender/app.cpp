@@ -1980,7 +1980,7 @@ CTRICommandLine::CTRICommandLine()
 {
     address[0] = 0;
     wasOption = 0;
-    kind = 0;
+    lobbyKind = 0;
 }
 
 void CTRICommandLine::ParseParam(const char *text, BOOL option, BOOL)
@@ -1989,13 +1989,13 @@ void CTRICommandLine::ParseParam(const char *text, BOOL option, BOOL)
         if (!strncmp(text, "J:", 2) || !strncmp(text, "j:", 2)) {
             unused = 1;
             wasOption = 0;
-            kind = 2;
+            lobbyKind = 2;
             if (strlen(text) > 2)
                 strcpy(address, text + 2);
             else
                 address[0] = 0;
         } else if (!lstrcmp(text, "H") || !lstrcmp(text, "h")) {
-            kind = 1;
+            lobbyKind = 1;
             wasOption = 0;
         }
     } else {

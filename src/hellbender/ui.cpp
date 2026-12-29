@@ -37,13 +37,13 @@ char *copyField(char *from, char *to, char sign)
     }
     next = CharNext(end);
     if (to != NULL) {
-        char *p = from, *at = to;
+        char *fromAt = from, *toAt = to;
 
-        for (; p != next; p++, at++)
-            *at = *p;
-        if (p != from)
-            at = CharPrev(to, at);
-        *at = 0;
+        for (; fromAt != next; fromAt++, toAt++)
+            *toAt = *fromAt;
+        if (fromAt != from)
+            toAt = CharPrev(to, toAt);
+        *toAt = 0;
     }
     return next;
 }

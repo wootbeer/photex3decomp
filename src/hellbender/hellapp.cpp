@@ -216,12 +216,12 @@ void CHellbenderApp::OnUpdateMultiplayerGame(CCmdUI *item)
 
 void CHellbenderApp::addPlayer(NETPLAYER *player)
 {
-    struct { int kind, id, unused; } message;
+    struct { int kind, playersWanted, unused; } message;
 
     CTRIApp::addPlayer(player);
     players[playerCount] = *player;
     message.kind = 21;
-    message.id = playersWanted;
+    message.playersWanted = playersWanted;
     sendToAll(&message);
 }
 
@@ -578,10 +578,10 @@ void CHellbenderApp::playDemo()
 
 int CHellbenderApp::acceptPlayer(int id)
 {
-    struct { int kind, id, unused; } message;
+    struct { int kind, playersWanted, unused; } message;
 
     if (!joiningGame) {
-        message.id = playersWanted;
+        message.playersWanted = playersWanted;
         message.kind = 21;
         sendToAll(&message);
     }
@@ -599,11 +599,11 @@ void CHellbenderApp::readCommandLine()
 int CHellbenderApp::useCommandLine(CHellCommandLine *line)
 {
     if (line->m_nShellCommand != CCommandLineInfo::FileOpen) {
-        if (line->kind == 1) {
+        if (line->lobbyKind == 1) {
             lobbyKind = 1;
             return 1;
         }
-        if (line->kind == 2) {
+        if (line->lobbyKind == 2) {
             lobbyKind = 2;
             strcpy(netAddress, line->address);
             return 1;

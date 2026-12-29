@@ -195,7 +195,7 @@ runs first, whichever it is, so that is the time the switch takes. Without the f
 enemy of `jurasic3` that has nothing to draw divides by zero in both at the same place. As a test of the test the original beside itself was the same,
 and `shield` and `soundVolume` 1 higher were seen at once. One look of `menu`, the fifteenth, sometimes has 12 points different: x 403, y 454
 to 465, white in one and black in the other. That is the text cursor blinking in "File name" of Windows' own box for opening a file. The original
-beside itself, alone in the folder, had the same 12 points in 1 of @N@ runs, so it is the time and not the source. In `options` the clock differs at look 41 for two or three
+beside itself, alone in the folder, had the same 12 points in 4 of 11 runs (display 96 and 97), so it is the time and not the source. In `options` the clock differs at look 41 for two or three
 looks, by another amount each time, and with the original twice too (`--second o`); its 67 displays are the same. Two things of Wine 9 had to be led past: it goes on using the freed colours of a palette
 made empty, which gives random colours, and it has no ports of the VGA, so `copyTall` was left out as Windows 95.
 
