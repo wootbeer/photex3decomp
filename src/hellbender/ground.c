@@ -69,7 +69,7 @@ void findGroundColors(void)
    have the first file's name with other endings. Last the light and the shadows, worked out if there is no .lte */
 void loadGround(char *heights, char *squares, char *name)
 {
-    int i, j, x, z, k, pageX, pageY, size;
+    int i, j, x, z, pageX, pageY, size;
     char file[80], base[80], *p;
     FILE *f;
 
@@ -147,8 +147,8 @@ void loadGround(char *heights, char *squares, char *name)
     if (size == 128 * 128 * 6) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                for (k = 0; k < 6; k++)
-                    groundBoxes[z][x].textures[k] = getc(f);
+                for (i = 0; i < 6; i++)
+                    groundBoxes[z][x].textures[i] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -179,8 +179,8 @@ void loadGround(char *heights, char *squares, char *name)
     if (size == 128 * 128 * 2) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                for (k = 0; k < 2; k++)
-                    cavernSquares[z][x].textures[k] = getc(f);
+                for (i = 0; i < 2; i++)
+                    cavernSquares[z][x].textures[i] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -211,8 +211,8 @@ void loadGround(char *heights, char *squares, char *name)
     if (size == 128 * 128 * 6) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                for (k = 0; k < 6; k++)
-                    cavernBoxes[z][x].textures[k] = getc(f);
+                for (i = 0; i < 6; i++)
+                    cavernBoxes[z][x].textures[i] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
