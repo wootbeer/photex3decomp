@@ -2855,7 +2855,7 @@ void updateWeaponStuff(void)
 /* A part flies away */
 void newFlyingPart(VEC *at, unsigned kind)
 {
-    int y, i, b, c, a;
+    int y, i, c, a, b;
     PART *part;
 
     if (partsFlag) {
