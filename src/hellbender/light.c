@@ -198,7 +198,7 @@ void addBoxLights(BOXSQUARE *box, int x, int z)
 /* The lamps near the camera; those that blink change their texture */
 void addDynamicLights(void)
 {
-    int i, eyeSquareX, eyeSquareZ, dx, dz, texture, x, z;
+    int dx, x, eyeSquareX, eyeSquareZ, dz, z, i, texture;
     unsigned short *p;
     LAMP *lamp;
 

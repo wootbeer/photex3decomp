@@ -2089,7 +2089,7 @@ void loadTextModelTextures(TEXTMODEL *model)
 VEC partCorner(TEXTMODEL *model, int number)
 {
     VEC v;
-    int x, y, z, y1, x1, z1;
+    int x, y, z, x1, y1, z1;
 
     if (model->partCount <= number) {
         error("Part number out of range");

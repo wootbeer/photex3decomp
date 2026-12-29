@@ -964,7 +964,7 @@ void logicFlying(ENEMY *enemy, ENEMYTYPE *type)
     if (enemy->state == 600)
         fallEnemy(enemy, type);
     else {
-        float x, z, flat, y;
+        float z, x, flat, y;
         int period, speed, side;
         int turn;
 
@@ -1350,7 +1350,7 @@ void enemyGunShoots(ENEMY *enemy, ENEMYTYPE *type)
 
 void coreBoss(ENEMY *enemy, ENEMYTYPE *type)
 {
-    float flat, time, x, y, z;
+    float flat, time, z, x, y;
     int speed, turn, period;
 
     speed = type->thrustSpeed + enemy->extraSpeed;
