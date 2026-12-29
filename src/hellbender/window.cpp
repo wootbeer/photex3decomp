@@ -104,7 +104,7 @@ void flipFrame(void)
 
 void handleMessages(void)
 {
-    if (!theGame->v43c930())
+    if (!theGame->ignoresMessages())
         theGame->PumpMessage();
 }
 

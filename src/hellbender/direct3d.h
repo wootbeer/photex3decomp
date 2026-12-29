@@ -59,12 +59,12 @@ enum {
 
 struct DIRECTDRAW {
     UNKNOWN
-    virtual void unused1() = 0, unused2() = 0;
+    virtual void Compact() = 0, CreateClipper() = 0;
     virtual HRESULT WINAPI CreatePalette(DWORD, void *, void *, void *) = 0;
     virtual HRESULT WINAPI CreateSurface(DDSURFACEDESC *, void *, void *) = 0;
-    virtual void unused3() = 0, unused4() = 0, unused5() = 0, unused6() = 0;
+    virtual void DuplicateSurface() = 0, EnumDisplayModes() = 0, EnumSurfaces() = 0, FlipToGDISurface() = 0;
     virtual HRESULT WINAPI GetCaps(DDCAPS *, DDCAPS *) = 0;
-    virtual void unused7() = 0, unused8() = 0, unused9() = 0, unused10() = 0, unused11() = 0, unused12() = 0, unused13() = 0;
+    virtual void GetDisplayMode() = 0, GetFourCCCodes() = 0, GetGDISurface() = 0, GetMonitorFrequency() = 0, GetScanLine() = 0, GetVerticalBlankStatus() = 0, Initialize() = 0;
     virtual HRESULT WINAPI RestoreDisplayMode() = 0;
     virtual HRESULT WINAPI SetCooperativeLevel(HWND, DWORD) = 0;
     virtual HRESULT WINAPI SetDisplayMode(DWORD, DWORD, DWORD) = 0;
@@ -72,16 +72,16 @@ struct DIRECTDRAW {
 
 struct SURFACE {
     UNKNOWN
-    virtual void unused1() = 0, unused2() = 0;
+    virtual void AddAttachedSurface() = 0, AddOverlayDirtyRect() = 0;
     virtual HRESULT WINAPI Blt(RECT *, void *, RECT *, DWORD, DDBLTFX *) = 0;
-    virtual void unused3() = 0, unused4() = 0, unused5() = 0, unused6() = 0, unused7() = 0;
+    virtual void BltBatch() = 0, BltFast() = 0, DeleteAttachedSurface() = 0, EnumAttachedSurfaces() = 0, EnumOverlayZOrders() = 0;
     virtual HRESULT WINAPI Flip(void *, DWORD) = 0;
     virtual HRESULT WINAPI GetAttachedSurface(DDSCAPS *, void *) = 0;
-    virtual void unused8() = 0, unused9() = 0, unused10() = 0, unused11() = 0, unused12() = 0, unused13() = 0, unused14() = 0, unused15() = 0, unused16() = 0, unused17() = 0, unused18() = 0, unused19() = 0;
+    virtual void GetBltStatus() = 0, GetCaps() = 0, GetClipper() = 0, GetColorKey() = 0, GetDC() = 0, GetFlipStatus() = 0, GetOverlayPosition() = 0, GetPalette() = 0, GetPixelFormat() = 0, GetSurfaceDesc() = 0, Initialize() = 0, IsLost() = 0;
     virtual HRESULT WINAPI Lock(RECT *, DDSURFACEDESC *, DWORD, HANDLE) = 0;
-    virtual void unused20() = 0, unused21() = 0, unused22() = 0;
+    virtual void ReleaseDC() = 0, Restore() = 0, SetClipper() = 0;
     virtual HRESULT WINAPI SetColorKey(DWORD, DDCOLORKEY *) = 0;
-    virtual void unused23() = 0;
+    virtual void SetOverlayPosition() = 0;
     virtual HRESULT WINAPI SetPalette(void *) = 0;
     virtual HRESULT WINAPI Unlock(void *) = 0;
 };
@@ -92,29 +92,29 @@ typedef BOOL (CALLBACK *DRAWCALLBACK)(GUID *id, char *text, char *name, void *co
 
 struct DIRECT3D {
     UNKNOWN
-    virtual void unused1() = 0;
+    virtual void Initialize() = 0;
     virtual HRESULT WINAPI EnumDevices(DEVICECALLBACK, void *) = 0;
-    virtual void unused2() = 0, unused3() = 0;
+    virtual void CreateLight() = 0, CreateMaterial() = 0;
     virtual HRESULT WINAPI CreateViewport(void *, void *) = 0;
 };
 
 struct DEVICE {
     UNKNOWN
-    virtual void unused1() = 0, unused2() = 0, unused3() = 0;
+    virtual void Initialize() = 0, GetCaps() = 0, SwapTextureHandles() = 0;
     virtual HRESULT WINAPI CreateExecuteBuffer(D3DEXECUTEBUFFERDESC *, void *, void *) = 0;
-    virtual void unused4() = 0;
+    virtual void GetStats() = 0;
     virtual HRESULT WINAPI Execute(void *, void *, DWORD) = 0;
     virtual HRESULT WINAPI AddViewport(void *) = 0;
-    virtual void unused5() = 0, unused6() = 0, unused7() = 0, unused8() = 0;
+    virtual void DeleteViewport() = 0, NextViewport() = 0, Pick() = 0, GetPickRecords() = 0;
     virtual HRESULT WINAPI EnumTextureFormats(FORMATCALLBACK, void *) = 0;
-    virtual void unused9() = 0, unused10() = 0, unused11() = 0, unused12() = 0;
+    virtual void CreateMatrix() = 0, SetMatrix() = 0, GetMatrix() = 0, DeleteMatrix() = 0;
     virtual HRESULT WINAPI BeginScene() = 0;
     virtual HRESULT WINAPI EndScene() = 0;
 };
 
 struct EXECUTEBUFFER {
     UNKNOWN
-    virtual void unused1() = 0;
+    virtual void Initialize() = 0;
     virtual HRESULT WINAPI Lock(D3DEXECUTEBUFFERDESC *) = 0;
     virtual HRESULT WINAPI Unlock() = 0;
     virtual HRESULT WINAPI SetExecuteData(D3DEXECUTEDATA *) = 0;
@@ -122,15 +122,15 @@ struct EXECUTEBUFFER {
 
 struct VIEWPORT {
     UNKNOWN
-    virtual void unused1() = 0, unused2() = 0;
+    virtual void Initialize() = 0, GetViewport() = 0;
     virtual HRESULT WINAPI SetViewport(D3DVIEWPORT *) = 0;
 };
 
 struct TEXTURE3D {
     UNKNOWN
-    virtual void unused1() = 0;
+    virtual void Initialize() = 0;
     virtual HRESULT WINAPI GetHandle(void *, DWORD *) = 0;
-    virtual void unused2() = 0;
+    virtual void PaletteChanged() = 0;
     virtual HRESULT WINAPI Load(void *) = 0;
 };
 

@@ -38,14 +38,14 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,965 of the 2,378 functions
-have the same code (340,156 bytes), 1,964 with all addresses. The program has 2,363 of them, so 398 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,966 of the 2,378 functions
+have the same code (340,349 bytes), 1,965 with all addresses. The program has 2,363 of them, so 397 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,775 (285,019 bytes), 1,773 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,776 (285,105 bytes), 1,774 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,019 (360,788 bytes), 2,017 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,020 (360,981 bytes), 2,018 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` had the 312 functions with an address that were not the same there either, before the last changes.
 
@@ -237,7 +237,7 @@ Then a set of moves was looked for together: 512 random sets of distances for ea
 | `fullScreen` behind `weaponNames` | `playVideo` 4, 19 |
 | `lastHitType` before `lastHitEnemy` | `processLaser` 1, 8 |
 | `netGame` before `shipModel` | of 256 numbers `newLaser` 0, 9 and `burstGuidedMirv` 0, 22 |
-| `playerNumber` and `playerCount` out of "video" to the head of "net" | of 32 `canTarget` 2, 26, `playerIsAlive` 8, 28, `drawLaser` 18, 28, `nearestPlayer` 5, 13; of 128 `stepToNextGoal` now 14; it costs `typeMessage` 11, 5, `drawTargetingDiamond3d` 11, 1 |
+| `playerNumber` and `playerCount` out of "video" to the head of "net" | of 32 `canTarget` 2, 26, `playerIsAlive` 8, 28, `drawLaser` 18, 28, `nearestPlayer` 5, 13; of 128 `stepToNextGoal` now 14; it costs `typeMessage` 11, 5, `drawTargetingDiamond3d` 11, 1, `drawTargetingBox3d` 7, 0; over all C and C++ files 1.81 functions more are right |
 
 A move is judged by the average over many numbers, not by the count at number 0. Moves of `lookHeading` and the eye's place were
 tried and cost as much as they bring. The same was done with **each file's own variables**: only 8 of 267 functions depend on their distances (none in the
@@ -314,7 +314,7 @@ another one, and what serves one costs another as much. `addFont` is right at 44
 
 All functions that are right at fewer than 6 of 10 numbers were reworded by machine with these habits: a counter for each loop, a pointer to the element that a loop uses, a place read
 into `x`, `y`, `z`, the answer of a call, an argument or the result in a variable, `GetSafeHwnd()`, a variable used once put in place. Of some 870 wordings a dozen
-helped. The C files behind `sound.c` were not tried with the call's answer, an argument in a variable and a variable put in place, but only with the others. Found by it, and in the source now or in a wording that does as well: `boxHasMoved`'s answer in a variable in `updateSwitch` (0 of 48
+helped. The C files behind `sound.c` and the C++ functions right behind a message map were done last: only the difference in height put in place in `addSmokeTrail` helps, a little (of 64 numbers 39, 48). Found by it, and in the source now or in a wording that does as well: `boxHasMoved`'s answer in a variable in `updateSwitch` (0 of 48
 numbers, 29 with it), a counter of its own for the second loop of `loadEarthQuake` (0, 18), the phrase in a pointer in `sayFile` (8, 14).
 
 **A test that the compiler takes out again leaves its trace.** `OnContextMenu` of `CTRIProperties` was never right with `window->m_hWnd` and is at every number with
@@ -362,7 +362,9 @@ Other things that count (nav, spans, keyframe, textmodel, font, window, options)
 - **A corner is turned from `x1`, `y1`, `z1` into `x`, `y`, `z` and put back before the next turn**: `centerModel` and `groundModel`. The program keeps the first
   coordinate twice, which is such a copy; with it both have the right number of instructions, and `groundModel` is the same for the first time, at 3 of 40
   triples (at 1 of 128 others). The three rows then stand in their natural order; the odd order they had before made up for the missing copy. `centerModel` still
-  has the sums of the second turn in another order, a tie. Where the sums and the corners are declared is chosen from some 20 orders and a guess.
+  has the sums of the second turn in another order, a tie. Where the sums and the
+  corners are declared is a guess. All 24 orders of the groups were tried for both: `groundModel` is right only with sums, `lowest`, `x`, `x1` or `x`, `x1`, sums,
+  `lowest` (1 of 16 each), `centerModel` is nearest (8 off) with `x1` first and `x` last. No order suits both, so each keeps its own.
 - `CUIDialog::OnTake` and `OnLeave` never existed: at their places the program has the compiler's own jumps to the virtual `OnOK` and `OnCancel`,
   and MFC's table of `CDialog` (4f1c28) uses the same two. The tables of the dialogs name `OnOK` and `OnCancel` now.
 
@@ -492,6 +494,8 @@ All of the game's C++ is written, though not all of it is the same. Seen through
   `GUID adapterId = noGuid` is done by code before the start, which C does not have. It has all 14 GUIDs of `ddraw.h` and `d3d.h`.
 - MFC's own functions and classes are used, not Windows' (`CRect`, `KillTimer`, `GetEntryCount`). In `sizeWindow` this and a test
   whose two arms do the same took the difference from 158 instructions to 6.
+- The width in `CUISwitch::load` is a `LONG`, and `readNumbers`, which it has in place, gets it as an `int *`. The compiler does not keep such a variable in a
+  register, and the program has it in memory: 52 instructions off before, 4 at best now.
 - `load` of CUISwitch and CUIShapedButton have loops that look at their end first and jump back, which the compiler only makes of
   `while (1)` with a `break`.
 
@@ -588,6 +592,8 @@ What the source showed
 - The cheat codes are stored enciphered; each letter is moved on by its place plus the number of the code. STEROID,
   MAXMEUP, IMSTUCK, FRAMEIT, IMPUMPD, AUNTEM1 to 8, URDEAD1 to 0, URAGONR and TOTLPWR do something; STPNSHP, SSMOKIN,
   SCOPEIT, URDUSTD, WORMIT9 and FREDJL5 are taken and ignored. Typing PICANTE turns on the developers' keys.
+  A menu once had a command for each of the first 28 of 31 codes; the commands are still answered, but no menu has them. Their names
+  (`OnCheatInvincible` and so on) say what `processCheatCodes` does with the number, for the ignored ones what Fury3's does.
 - Level files have parts Fury3's lack; the program writes their titles itself: "!New ground additions" (height of the
   sky, courses, lamps), "@Redbook Audio Track", "=New Cinematic Info", "{ Weather" (1 snow, 2 rain, 4 lightning).
 - Mistakes of the original are kept: `readNetPacket` gives Windows the address of its event where the event is meant,
