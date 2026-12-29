@@ -376,11 +376,14 @@ void sayPhrase(int phrase, int value)
 void sayFile(char *name)
 {
     int i;
+    PHRASE *p;
 
     if (strlen(name) && strcmp(name, "null"))
-        for (i = 0; i < 300; i++)
-            if (phrases[i].count == 1 && phrases[i].parts[0] == PART_FIRST && !strcmp(phrases[i].files[0], name)) {
+        for (i = 0; i < 300; i++) {
+            p = &phrases[i];
+            if (p->count == 1 && p->parts[0] == PART_FIRST && !strcmp(p->files[0], name)) {
                 sayPhrase(i, 0);
                 return;
             }
+        }
 }

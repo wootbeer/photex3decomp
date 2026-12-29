@@ -385,7 +385,7 @@ extern int stereoBoard, soundBufferSize, stereoBufferSize, waveBlocks, noSoundBo
 extern unsigned char *soundBuffer;
 
 /* video */
-extern int freeMemory, svgaFlag, typingMessage, playerNumber, playerCount;
+extern int freeMemory, svgaFlag, typingMessage;
 
 /* dialogs */
 extern char resumeFileName[], saveFileName[];
@@ -1290,6 +1290,7 @@ void clearZbuffer(void);
 void clearDepthRectangle(int x1, int x2, int y1, int y2);
 
 /* net */
+extern int playerNumber, playerCount;
 void initNetGame(void);
 void killNetGame(void);
 void processPacket(void);

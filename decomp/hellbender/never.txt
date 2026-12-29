@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 56 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 53 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -10,6 +10,8 @@
 # breakText, damagePlayers and drawTextModel as they are, with fillers also between a function and those that it has in place.
 # lightFrom is right at 22 of 96 when a function with two variables that nothing calls stands *behind* it: nothing in it is wrong. The
 # same was tried for the others here in the C files but textmodel, font, net, mod, nav, spans, keyframe and window: 0 of 48 for each.
+# drawBurst, hitGroundQuake and moveMines have more variables now (docs/HELLBENDER.md). loadEnemy and roomiestCorner are nearer with theirs than the
+# numbers below say: roomiestCorner lacks only its last comparison, which the program makes with 32 bits.
 # 20 of them differ in registers or the order of two sides only.
 # lineHitsBox (part[n] * (way / 65536.0), and sideNormals a table of ints), briefEnemy (gameTime before the time of the last picture) and
 # hitCavernEdge (an i of its own in both cases, floors declared further from ceilings) have other wordings; newLaser and burstGuidedMirv
@@ -22,14 +24,12 @@
 # meaning is known. The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
 # Another measure is how many instructions are left over if registers, places on the stack, addresses and the order are all left out.
 # At some of 120 triples it is 0 for most, so only registers and order remain. It never is for cavernSquareKind
-# hitGroundQuake drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
+# drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
 # Machine-made rewordings of all of them (sums in another order or in two steps, tests nested, a statement in another place; 20 to 180
 # for each) gave no other one that is right.
 # Address, name, file, least number of instructions that differ, the same apart from registers, bytes too many or too few (most often)
 # of the program's, and what differs.
-401c90 drawBurst                      sparks.c      8    4    -4 of 569   a few loads or operands in another order
 404f60 loadEnemy                      enemy.c      95   12    +1 of 3345  order of loads, or other values kept in registers
-4108a0 hitGroundQuake                 quake.c      15   15    -2 of 518   order of loads, or other values kept in registers
 412c30 loadGround                     ground.c    192    4    +4 of 2361  a few loads or operands in another order
 415420 drawBox3d                      ground.c    113   55    +0 of 13749 order of loads, or other values kept in registers
 419ba0 drawGroundAndObjects           ground.c     22    2    -1 of 1022  a few loads or operands in another order
@@ -70,7 +70,6 @@
 4754b0 drawGroundMap                  navtarg.c    36    0    -1 of 1270  only registers or the order of the two sides
 475b20 cavernSquareKind               navtarg.c    48    6    -2 of 315   a few loads or operands in another order
 475ef0 drawCavernMap                  navtarg.c    26    0    +0 of 1061  only registers or the order of the two sides
-479670 moveMines                      weapon.c     18    0    +0 of 1249  only registers or the order of the two sides
 47b700 trackTarget                    weapon.c     24    0   -19 of 837   only registers or the order of the two sides
 4813e0 playLevel                      game.c       92   23    +5 of 4922  order of loads, or other values kept in registers
 484f00 drawLine                       font.c       55    0    +0 of 378   only registers or the order of the two sides

@@ -979,6 +979,7 @@ again:
 void newGame(void)
 {
     FILE *f;
+    int chosen;
 
     stopMusic();
     newGameStarted = 1;
@@ -986,7 +987,8 @@ void newGame(void)
     totalGround = 0;
     totalGreen = 0;
     netGame = 0;
-    if (!selectMission())
+    chosen = selectMission();
+    if (!chosen)
         return;
     loadMission(missionFile);
     if (!levelCount)
