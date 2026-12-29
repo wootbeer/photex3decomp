@@ -2511,6 +2511,7 @@ void throwEnemyPart(VEC *at, ENEMY *enemy, ENEMYTYPE *type)
     }
 }
 
+/* Where to aim at an enemy: its corner that can be hit, or its middle */
 VEC enemyPlayer(ENEMY *enemy)
 {
     ENEMYTYPE *type = &enemyTypes[enemy->type];

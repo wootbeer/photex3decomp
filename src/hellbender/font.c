@@ -82,7 +82,8 @@ int *depthBuffer = 0;
 void *depthMemory = 0;
 int plainPalette = 1, radarSpace = 0;
 /* The palette's ranges of one color each, from dark to bright; not used */
-int unusedColors[11][2] = {
+/* The first and the last color of each range of the palette; nothing uses it */
+int colorRanges[11][2] = {
     { 0, 31 }, { 32, 63 }, { 64, 95 }, { 96, 111 }, { 112, 127 }, { 128, 143 }, { 144, 159 }, { 160, 175 }, { 176, 191 },
     { 192, 207 }, { 208, 223 }
 };

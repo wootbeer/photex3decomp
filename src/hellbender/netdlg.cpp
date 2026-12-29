@@ -18,7 +18,7 @@ extern int joystickActive, throttleMin, throttleMax, xStickMin, xStickMax, yStic
 extern int formShown, listedPlayers, shipTaken;
 extern char *shipNames[];
 extern CPicturePalette *formColors;
-extern char *missionChoices[], callsign[], netGameName[], netAddress[], levelFileName[];
+extern char *missionChoices[], callsign[], netLongName[], netAddress[], levelFileName[];
 extern char netLevelNames[8][80];
 extern int zoom, lightX, lightY, lightZ, viewA, viewB, viewC, eyeX, eyeY, eyeZ;
 extern int *playerModels[], chosenShip, chosenShipAngle, chosenShipTime;
@@ -503,7 +503,7 @@ void CPilotDialog::OnOK()
     CString newCallSign, newName;
 
     callSign.GetWindowText(newCallSign);
-    strcpy(netGameName, newCallSign);
+    strcpy(netLongName, newCallSign);
     realName.GetWindowText(newName);
     strcpy(callsign, newName);
     CUIDialog::OnOK();
@@ -1124,7 +1124,7 @@ void CNetGameDialog::OnNext()
     callSign.GetWindowText(callsign, 11);
     if (!strlen(callsign))
         strncpy(callsign, "John Doe", 11);
-    strncpy(netGameName, callsign, 11);
+    strncpy(netLongName, callsign, 11);
     if (joiningGame) {
         chosen = ((CListBox *)GetDlgItem(6311))->GetCurSel();
         if (lobbyKind == 2) {
@@ -1134,8 +1134,8 @@ void CNetGameDialog::OnNext()
             sessions[chosen].dwFlags = DPOPEN_OPENSESSION;
         if (!joinedGame->Open(&sessions[chosen])) {
             session = sessions[chosen];
-            createOwnPlayer(&ownId, callsign, netGameName);
-            addNetPlayer(ownId, callsign, netGameName);
+            createOwnPlayer(&ownId, callsign, netLongName);
+            addNetPlayer(ownId, callsign, netLongName);
             strncpy(netSessionName, session.szSessionName, 32);
             KillTimer(TIMER_SESSIONS);
             EndDialog(1);
@@ -1161,8 +1161,8 @@ void CNetGameDialog::OnNext()
         session.dwMaxPlayers = playersWanted;
         session.dwFlags = DPOPEN_CREATESESSION;
         if (!joinedGame->Open(&session)) {
-            createOwnPlayer(&ownId, callsign, netGameName);
-            addNetPlayer(ownId, callsign, netGameName);
+            createOwnPlayer(&ownId, callsign, netLongName);
+            addNetPlayer(ownId, callsign, netLongName);
             strncpy(netSessionName, session.szSessionName, 32);
             KillTimer(TIMER_SESSIONS);
             EndDialog(1);

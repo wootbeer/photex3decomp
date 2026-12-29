@@ -4654,7 +4654,7 @@
 667ee0 playersWanted
 5045a0 joiningGame
 578600 netAddress
-667920 netGameName
+667920 netLongName
 53c6d8 netSessionName
 49ba70 joinLobby
 45ba90 playStartScene

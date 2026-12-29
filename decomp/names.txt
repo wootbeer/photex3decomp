@@ -3435,7 +3435,7 @@ hellbender 594680 netEvent (sure): its code: what it calls of DirectPlay
 hellbender 594688 services (sure): its code: what it calls of DirectPlay
 hellbender 64fa10 wideColorsMapped (sure): its code: from the masks of the surface: how far to shift, how much is one step
 hellbender 6674c0 levelFileName (sure): the dialogs show it
-hellbender 667920 netGameName (sure): the dialogs show it
+hellbender 667920 netLongName (sure): handed to DirectPlay's CreatePlayer as the player's long name, beside callsign as the short one; no game's name is ever put there
 hellbender 667998 ownId (sure): the dialogs show it
 hellbender 667b30 packetFrom (sure): number of the player who sent the packet
 hellbender 667b34 receivedLength (sure): length of the packet

@@ -4,7 +4,7 @@
 #include <shellapi.h>
 
 extern "C" {
-extern char helpFileName[256], webPageLocation[256], netAddress[256], netGameName[], startFilmName[];
+extern char helpFileName[256], webPageLocation[256], netAddress[256], netLongName[], startFilmName[];
 extern int chaseView, cockpitMode, chosenCockpitMode, cockpitLabels, cinemaFlag, keyCockpitLabel, playerCount;
 extern int fromTitle, saveAfterGame, lobbyKind, netGame, demoRecording;
 extern NETPLAYER players[8];
@@ -230,7 +230,7 @@ void CHellbenderApp::clearPlayers()
     int i;
 
     CTRIApp::clearPlayers();
-    netGameName[0] = 0;
+    netLongName[0] = 0;
     netSessionName[0] = 0;
     for (i = 0; i < 8; i++) {
         players[i].unknown30 = 0;
