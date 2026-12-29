@@ -21,7 +21,7 @@ name, and compares with FURYEDIT.EXE:
 - `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
   not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
   `meaning.py furyedit` lists those that are not the same: 537 + 122 = 659.
-- Without fillers **449** have the same code (101,214 bytes), 444 with all addresses. From Fury3's source alone it was 331 and 328.
+- Without fillers **448** have the same code (100,808 bytes), 443 with all addresses. From Fury3's source alone it was 331 and 328.
 - With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **535**
   with all addresses, 537 with the same code (146,726 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.

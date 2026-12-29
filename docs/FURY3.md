@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-695 of 794 functions are the same with all addresses, 163,639 bytes. That is with start numbers for each file (below), fillers;
-without them it is 566. With more fillers, between the functions (`between.txt`), it is 774, 217,081 bytes: see below; there 36 of the 51 files with C are completely right.
+697 of 794 functions are the same with all addresses, 164,497 bytes. That is with start numbers for each file (below), fillers;
+without them it is 568. With more fillers, between the functions (`between.txt`), it is 774, 217,081 bytes: see below; there 36 of the 51 files with C are completely right.
 (It was 695 and 775 before `resetEnemy` and `drawTunnel` got a variable more, which moves the numbers of what stands behind them. The fillers were only shifted by it, and will be looked for anew at the end.) 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` only alone, with the file's other functions declared).
 The other six:
@@ -159,7 +159,7 @@ start numbers in both, with the file's other functions only declared:
 | `translateMixTable`: the colour in a variable, no pointer | 65 of 192 | 49 | 0 of 192 | 33 |
 | `drawPlanetMap`: `z = z + 1 & 255`, and `x` before `p` | 5 of 32 | 5 | 0 of 32 | 4 |
 | `resetEnemy`: the kind of the enemy in a variable before the `switch` | 12 of 48 | 12 | 0 of 192 | 143 |
-| `drawTunnel`: `tunnelLength - 1` in a variable, and one order of the variables for both | 6 of 192 | 9 | 0 of 192 | 74 |
+| `drawTunnel`: `tunnelLength - 1` in a variable, and one order of the variables for both (Fury3 has another order since: below) | 6 of 192 | 9 | 0 of 192 | 74 |
 | `enemyCorner`: `r` before `v` | 0 of 192 | 9 | 6 of 192 | 16 |
 | `lightUp`: the light in a variable, as in Hellbender | 63 of 192 | 87 | 71 of 192 | 89 |
 
@@ -190,6 +190,21 @@ What helps in the first four is the number of the variables: two that nothing us
 In Fury3 `drawJawsLeftRight` and `loadGround` want the variable (26 and 3 of 32 with it, none without): there the two programs differ. `setFaceNormal`, with the same variables, wants the old order (19 of 64, none with the other).
 Not taken: a condition asked again that is known already (it helps in Hellbender's compiler; here it made no function right), `playDemo` with Hellbender's three variables (4 of 48, 10 without), and one order for both programs of `enemyGunShoots` or
 `computeTunnelSectionPoints` (what helps Fury3 hurts the editor, and the other way round).
+
+Orders of all variables by chance, with a climb from the best, were tried for 113 function and program pairs, and other wordings of the text by rule for 192; the latter gave nothing.
+Seven orders were taken, each only for the program it helps. Right of 64 orders of the headers, whole file:
+
+| Function | Program | Before | After | The new order in the other program |
+|---|---|---|---|---|
+| `drawTunnel` | Fury3 | 7 | 21 | 25 to 0 |
+| `logicTargeting` | Fury3 | 1 | 17 | 22 to 0 |
+| `aimSecondGun` | Fury3 | 3 | 24 | 35 to 10 |
+| `logicLavaMan` | Fury3 | 2 | 12 | 34 to 8 |
+| `tunnelAttack` | Fury3 | 3 | 14 | 2 to 0 |
+| `coreBoss` | editor | 7 | 18 | 5 to 0 |
+| `logicFlying` | editor | 5 | 18 | 27 to 20 |
+
+One order for both was looked for too and not found. The two programs most likely had the same source here, so these orders are weak evidence for the original's: something else that we don't know differs between the two.
 
 `drawCompassArrow`: with the order `oldZ oldX oldZoom oldY oldScaleX oldScaleY oldCenterY oldCenterX at` it is right at one chosen number in the editor, but at none of 192 random ones in either program, so the order was not taken.
 
