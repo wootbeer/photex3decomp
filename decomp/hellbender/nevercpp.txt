@@ -40,6 +40,6 @@
 
 # Only a register, a place or the order of two instructions
 403d20 reloadTexture3D                 3   316/316   where the parameter is loaded; 8 wordings and other processor options tried [order: a load before a test]
-43ed90 load@CPicture                  18   1332/1332 one comparison the other way round, two pointers of a loop in each other's registers; nearer (17) with the counter and the pointer declared in each of the two blocks, not taken over [tie]
+43ed90 load@CPicture                  10   1332/1332 the two pointers of the first loop that fills the table in each other's registers; the counter and the pointer are declared in each of the two blocks now, with a second counter [tie]
 442f30 load@CUIShapedButton            4   1292/1292 comparisons the other way round, which of two is the index [tie]
 444eb0 load@CUIShapedPicture           9   1618/1618 the same, and the registers of the last loop [tie]

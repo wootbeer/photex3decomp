@@ -38,16 +38,16 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,963 of the 2,378 functions
-have the same code (341,262 bytes), 1,961 with all addresses. The program has 2,363 of them, so 400 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,960 of the 2,378 functions
+have the same code (340,589 bytes), 1,958 with all addresses. The program has 2,363 of them, so 403 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,801 (296,435 bytes), 1,798 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,800 (297,271 bytes), 1,797 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 1,997 (355,649 bytes), 1,995 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 1,994 (354,976 bytes), 1,992 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 368 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 371 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -365,6 +365,13 @@ not at the end once the picture is made behind a second `!title` (40 of 40). `se
 the same effect stood there, but not surely these. The same kind of trace is left in `askOptions`, `showFrame`, `reloadTexture3D` and `load` of `CUIShapedPicture`
 (`decomp/hellbender/nevercpp.txt` says where); there only a branch with a result that nothing uses gives it, so they stay as they are.
 `decomp/tools/textorder.py` writes a function in such ways, among them the orders of a `switch`, and says which come nearer. It gave nothing for most of the functions tried.
+
+What leaves no trace, by trial: a debug line that is an empty function in place, an empty macro or an `if (0)`, whatever it stands behind. Two branches with the same real
+statements (a call, a store) leave too much: the test itself stays in the code. So the four are not explained by either.
+
+`load` of `CPicture` has a counter and a pointer of its own in each of the two blocks that change the colors, and a second counter for the second loop: 10 instructions are
+different at best, 15 to 24 before, all of them in one place, the registers of the two pointers of the first loop. It is right at none of 150 numbers still, and the second
+counter is a guess. The start numbers of `ui` were chosen for the text before that: five small functions of `ui` are wrong with them now and two others right, until they are chosen again.
 
 **A test that the compiler takes out again leaves its trace.** `OnContextMenu` of `CTRIProperties` was never right with `window->m_hWnd` and is at every number with
 `window->GetSafeHwnd()`, though the test for 0 in it is not in the code, as the window was tested before. In `setUp` a place on the stack goes by how often a variable
