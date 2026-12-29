@@ -38,14 +38,14 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,965 of the 2,378 functions
-have the same code (340,156 bytes), 1,964 with all addresses. The program has 2,363 of them, so 398 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,960 of the 2,378 functions
+have the same code (338,392 bytes), 1,958 with all addresses. The program has 2,363 of them, so 403 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,775 (285,019 bytes), 1,773 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,775 (284,050 bytes), 1,773 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,019 (360,788 bytes), 2,017 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,019 (362,127 bytes), 2,017 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` had the 312 functions with an address that were not the same there either, before the last changes.
 
@@ -300,6 +300,13 @@ file at once, only to look: those that became right more often lacked one, and i
 3 and 36, `drawMapGoals` 9 and 23, `timeWallSearch` 0 and 8. Some of these values are never used, and the compiler leaves them out: `tunnelAttack` works out how fast the enemy turns, as
 the other kinds of logic do; `hitGroundQuake` puts the ship's square into `shipX` and `shipZ` (0 and 6; its calls without a use for the result showed it),
 `logicPursue` how the two stand in the dogfight. `loadEnemy` has Fury3's counters, one for each loop, and `drawBurst` and `moveMines` were never right before.
+These are in the source but the program does nothing with them; they were **found by trying**, and only their number is sure, not their names or what they held:
+`turn` of `tunnelAttack`, `shipX` and `shipZ` of `hitGroundQuake`, `ways` of `logicPursue`, `hit` of `timeWallSearch`, and `read` and `line` of `selectMission`
+(any two more do there: 0 and 6 of 64, in Fury3's twin 5 and 19).
+Every place where a function reads or works out the same twice was tried in a variable too, by machine, in the C files of the game itself: `allocCache` has the side of its textures
+in one (18 and 53), `lowestHeight` the radius (18 and 55). That one took `getDogfightPosition` with it (64 and 6), until `steerEnemy` lost a variable: one `acceleration` for the turn and
+the flight. The two together are better than either alone. Many functions gain from any one more variable, whatever it holds (`moveCruiseMissile` 1 and 5, `newPlayerLaser`,
+`logicSeekAndDestroy`, `lastFreePoint`); apart from `topSpeed` in the first nothing was put in. One variable less for `newFireBall` gave 9 and 35, but in Fury3's twin 50 and 30, so it stays.
 Neighbouring squares worked out before (`x1` for `x + 1 & 127`) were tried the same way and are wrong in `groundNormal`, `isHole` and `drawGroundBox`.
 
 **How many variables are missing** can be asked for: with 0 to 8 variables that nothing uses put into a function, one at a time, some that are never right become right at
