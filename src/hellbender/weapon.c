@@ -955,7 +955,7 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
     int hitGround, hitCeiling;
     ENEMY *e;
     ENEMYTYPE *t;
-    int speed, rate, dPitch, dHeading, sinH, cosH, sinP, cosP, half, ground, ceiling, fx, fy, fz;
+    int speed, rate, dPitch, dHeading, sinH, cosH, sinP, cosP, half, ground, ceiling, fx, fy, fz, topSpeed;
 
     hitGround = 0;
     hitCeiling = 0;
@@ -971,9 +971,10 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
         rate = 0;
     } else
         rate = missile->turnRate;
-    missile->topSpeed = weaponTypes[missile->weapon].speed;
-    if (speed > missile->topSpeed)
-        speed = missile->topSpeed;
+    topSpeed = weaponTypes[missile->weapon].speed;
+    missile->topSpeed = topSpeed;
+    if (speed > topSpeed)
+        speed = topSpeed;
     missile->speed = speed;
     dPitch = pitch - missile->turn[0];
     dHeading = heading - missile->turn[2] << 16 >> 16;
