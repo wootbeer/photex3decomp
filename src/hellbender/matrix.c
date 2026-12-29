@@ -27,17 +27,17 @@ void killMatrix(void)
 int sine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
-    int a = sinTable[i], b = sinTable[i + 1];
+    int before = sinTable[i], after = sinTable[i + 1];
 
-    return a + (b - a) * f / 256;
+    return before + (after - before) * f / 256;
 }
 
 int cosine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
-    int a = cosTable[i], b = cosTable[i + 1];
+    int before = cosTable[i], after = cosTable[i + 1];
 
-    return a + (b - a) * f / 256;
+    return before + (after - before) * f / 256;
 }
 
 /* The matrix of the camera's angles, with the screen's proportions */
@@ -94,19 +94,19 @@ void setCameraMatrix(int pitch, int bank, int heading)
 
 VEC viewPoint(VEC *point)
 {
-    VEC v;
+    VEC seen;
     int x, y, z;
 
     x = point->x - viewX;
     y = point->y - viewY;
     z = point->z - viewZ;
-    v.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-    v.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-    v.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-    v.x <<= viewShift;
-    v.y <<= viewShift;
-    v.z <<= viewShift;
-    return v;
+    seen.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+    seen.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+    seen.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+    seen.x <<= viewShift;
+    seen.y <<= viewShift;
+    seen.z <<= viewShift;
+    return seen;
 }
 
 /* Puts a point where the camera sees it, as vertex n. Outside the picture its place on the screen is the edges it is
@@ -296,44 +296,44 @@ int distance(int x1, int y1, int z1, int x2, int y2, int z2)
 
 int fixSqrt(int number)
 {
-    int r;
+    int root;
 
     if (number < 1)
         error("sqrt out of domain!");
-    r = number / 200 + 2;
-    r = (number / r + r) / 2;
-    r = (number / r + r) / 2;
-    r = (number / r + r) / 2;
-    r = (number / r + r) / 2;
-    r = (number / r + r) / 2;
-    r = (number / r + r) / 2;
-    return r;
+    root = number / 200 + 2;
+    root = (number / root + root) / 2;
+    root = (number / root + root) / 2;
+    root = (number / root + root) / 2;
+    root = (number / root + root) / 2;
+    root = (number / root + root) / 2;
+    root = (number / root + root) / 2;
+    return root;
 }
 
 VEC normalizeVector(VEC *point)
 {
-    VEC v;
+    VEC unit;
     int n = fixSqrt(point->x * point->x + point->y * point->y + point->z * point->z);
 
-    v.x = mulDiv(point->x, 32767, n) * 2;
-    v.y = mulDiv(point->y, 32767, n) * 2;
-    v.z = mulDiv(point->z, 32767, n) * 2;
-    return v;
+    unit.x = mulDiv(point->x, 32767, n) * 2;
+    unit.y = mulDiv(point->y, 32767, n) * 2;
+    unit.z = mulDiv(point->z, 32767, n) * 2;
+    return unit;
 }
 
 VEC unitVectorFloat(VEC *point)
 {
-    VEC v;
+    VEC unit;
     float x = point->x, y = point->y, z = point->z;
     float n = sqrt(x * x + y * y + z * z);
 
     x = x / n * 65535.;
     y = y / n * 65535.;
     z = z / n * 65535.;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    return v;
+    unit.x = x;
+    unit.y = y;
+    unit.z = z;
+    return unit;
 }
 
 int lengthOfVector(VEC *v)

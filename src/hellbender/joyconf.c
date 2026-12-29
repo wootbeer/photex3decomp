@@ -24,12 +24,12 @@ void showJoystickValues(void)
 
 void joystickCalibrate(void)
 {
-    void *p;
+    void *picture;
     int done;
 
-    p = loadMenuPicture();
-    if (p)
-        memcpy(frameBuffer, p, 64000);
+    picture = loadMenuPicture();
+    if (picture)
+        memcpy(frameBuffer, picture, 64000);
     else
         clearFrame();
     waitNoKey();
@@ -189,8 +189,8 @@ void joystickCalibrate(void)
     }
     initKeyBuffer();
     writeIni();
-    if (p)
-        free(p);
+    if (picture)
+        free(picture);
 }
 
 /* What the joystick's buttons do: each stands for a key */

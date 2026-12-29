@@ -55,12 +55,12 @@ int isNyxDuel(void)
 
 void drawScope(void)
 {
-    int m, n, y, last, at, step;
+    int sample, n, y, last, sampleAt, step;
 
     if (soundFlag || musicFlag) {
         int i, k;
 
-        at = 0;
+        sampleAt = 0;
         penColor = 56;
         step = (soundBufferSize << 8) / viewWidth;
         drawLine(0, screenHeight / 2 - 64, screenWidth - 1, screenHeight / 2 - 64);
@@ -68,16 +68,16 @@ void drawScope(void)
         drawLine(0, screenHeight / 2 + 64, screenWidth - 1, screenHeight / 2 + 64);
         penColor = 63;
         for (i = 0; i < viewWidth; i++) {
-            k = at / 256 & 0xfffe;
+            k = sampleAt / 256 & 0xfffe;
             n = soundBuffer[k];
             n -= 128;
-            m = soundBuffer[k + 1];
-            m -= 128;
-            y = (m + n) / 4 + screenHeight / 2;
+            sample = soundBuffer[k + 1];
+            sample -= 128;
+            y = (sample + n) / 4 + screenHeight / 2;
             if (i)
                 drawLine(viewLeft + i - 1, last, viewLeft + i, y);
             last = y;
-            at += step;
+            sampleAt += step;
         }
     }
 }
@@ -86,11 +86,11 @@ void emptySoundWave(int time)
 {
 }
 
-void showFloat(int value)
+void showFloat(int divisor)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / value);
+    sprintf(s, " %f", 65536. / divisor);
     drawText(s, viewRight - 60, viewBottom - 14);
 }
 
@@ -380,7 +380,7 @@ int playLevel(char *name)
         return 0;
     for (;;) {
         BODY before;
-        char s[80], t[80];
+        char s[80], text[80];
 
         levelRunning = 1;
         if (framesToClear > 0) {
@@ -502,8 +502,8 @@ int playLevel(char *name)
             if (!gamePaused)
                 startMusic();
             if (gamePaused) {
-                sprintf(t, "Paused--F3 to resume.");
-                displayMessage(t, 65536);
+                sprintf(text, "Paused--F3 to resume.");
+                displayMessage(text, 65536);
             } else {
                 messageTime = 0;
                 displayMessage("Game is resumed", 65536);
@@ -749,29 +749,29 @@ void loadMission(char *name)
 
 char *loadMenuPicture(void)
 {
-    char *p = malloc(64000);
+    char *picture = malloc(64000);
 
-    if (p) {
+    if (picture) {
         int i;
         FILE *f;
 
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
             error("Missing savesc");
-        fread(p, 320, 200, f);
+        fread(picture, 320, 200, f);
         fclose(f);
         if (!plainPalette) {
             for (i = 0; i < 64000; i++) {
-                int color = colorMap[p[i]];
+                int color = colorMap[picture[i]];
 
-                p[i] = lightTable[color];
+                picture[i] = lightTable[color];
             }
         } else {
             for (i = 0; i < 64000; i++)
-                p[i] = lightTable[p[i]];
+                picture[i] = lightTable[picture[i]];
         }
     }
-    return p;
+    return picture;
 }
 
 /* Lets the player choose one of eight saved games: -1 if none */
@@ -786,7 +786,7 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         chosen = first;
     do {
         char s[80];
-        int hint, i, n, x, y;
+        int hint, i, width, x, y;
 
         if (picture)
             memcpy(frameBuffer, picture, 64000);
@@ -795,15 +795,15 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         x = (screenWidth - screenWidth / 2) / 2;
         x += screenWidth / 8;
         y = (screenHeight - 56) / 2 - 7;
-        n = textWidth(title);
-        drawText(title, (screenWidth - n) / 2, y - 28);
+        width = textWidth(title);
+        drawText(title, (screenWidth - width) / 2, y - 28);
         drawText("Name", x - screenWidth / 4, y - 14);
         drawText("Description", x, y - 14);
         drawText("Stage", screenWidth - screenWidth / 4, y - 14);
         if (canDelete) {
-            n = textWidth("Press DEL to erase");
+            width = textWidth("Press DEL to erase");
             hint = y + 63;
-            drawText("Press DEL to erase", (screenWidth - n) / 2, hint);
+            drawText("Press DEL to erase", (screenWidth - width) / 2, hint);
         }
         saveListX = x;
         saveListY = y;
@@ -854,8 +854,8 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         if (keys[83] && canDelete) {
             keys[83] = 0;
             sprintf(s, "Delete this slot (Y/N) ?");
-            n = textWidth(s);
-            drawText(s, (screenWidth - n) / 2, hint);
+            width = textWidth(s);
+            drawText(s, (screenWidth - width) / 2, hint);
             flipFrame();
             waitNoKey();
             key = toupper((char)getKey());
@@ -1055,14 +1055,14 @@ void restoreGame(void)
 /* Lets the player type a line no wider than width, with prefix before it */
 void editDescription(char *text, int width, int x, int y, char *prefix)
 {
-    int c, w, length;
-    char t[256];
+    int c, textEnd, length;
+    char shown[256];
 
     length = strlen(text);
     waitNoKey();
     for (;;) {
-        sprintf(t, "%s%s_   ", prefix, text);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_   ", prefix, text);
+        drawText(shown, x, y);
         flipFrame();
         c = (char)getKey();
         if (c == 13)
@@ -1075,8 +1075,8 @@ void editDescription(char *text, int width, int x, int y, char *prefix)
             length--;
             text[length] = 0;
         }
-        w = textWidth(text);
-        if ((c > 31) & (c < 128) & (w < width - 6)) {
+        textEnd = textWidth(text);
+        if ((c > 31) & (c < 128) & (textEnd < width - 6)) {
             text[length] = c;
             length++;
             text[length] = 0;
@@ -1109,16 +1109,16 @@ void saveGame(int quick)
 
 void restoreSave(int quick)
 {
-    SAVE s;
+    SAVE save;
     FILE *f;
 
     f = fopen(resumeFileName, "rb");
     if (f) {
-        fread(&s, 1, sizeof s, f);
-        strcpy(missionFile, s.mission);
-        levelNumber = s.level;
-        strcpy(pilotName, s.pilot);
-        strcpy(callSign, s.callSign);
+        fread(&save, 1, sizeof save, f);
+        strcpy(missionFile, save.mission);
+        levelNumber = save.level;
+        strcpy(pilotName, save.pilot);
+        strcpy(callSign, save.callSign);
         stopMusic();
         loadDataPicture();
         loadMission(missionFile);
@@ -1250,10 +1250,10 @@ void editLineTimed(char *text, int max, int x, int y, char *question)
     last = getTime();
     n = 0;
     for (;;) {
-        char t[256];
+        char shown[256];
 
-        sprintf(t, "%s%s_    ", question, text);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_    ", question, text);
+        drawText(shown, x, y);
         flipFrame();
         now = getTime();
         frameTime = (now - last) / 18;

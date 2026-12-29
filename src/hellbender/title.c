@@ -7,7 +7,7 @@ void showPicture(char *name)
 {
     int i;
     char s[80];
-    unsigned c;
+    unsigned color;
     FILE *f = openFile("art", name, "rb");
 
     if (!f) {
@@ -17,8 +17,8 @@ void showPicture(char *name)
     fread(frameBuffer, 320, 200, f);
     fclose(f);
     for (i = 0; i < 64000; i++) {
-        c = frameBuffer[i];
-        frameBuffer[i] = lightTable[c];
+        color = frameBuffer[i];
+        frameBuffer[i] = lightTable[color];
     }
     pictureShown = 1;
 }
@@ -179,7 +179,7 @@ void loadDataPicture(void)
 {
     char s[80];
     int i, j;
-    unsigned char *p;
+    unsigned char *pixel;
     FILE *f;
 
     sprintf(s, "DATA%d.RAW", screenHeight);
@@ -187,10 +187,10 @@ void loadDataPicture(void)
     if (!f)
         error("Cannot find data.raw!");
     for (i = 0; screenHeight > i; i++) {
-        p = rows[i];
-        fread(p, screenWidth, 1, f);
+        pixel = rows[i];
+        fread(pixel, screenWidth, 1, f);
         for (j = 0; j < screenWidth; j++)
-            p[j] = lightTable[p[j]];
+            pixel[j] = lightTable[pixel[j]];
     }
     fclose(f);
 }
@@ -281,7 +281,7 @@ void screenShot(void)
 
 void showHelpPage(char *name)
 {
-    unsigned char line[256], *p;
+    unsigned char line[256], *pixel;
     int i, y;
     FILE *f = openFile("art", name, "rb");
 
@@ -293,9 +293,9 @@ void showHelpPage(char *name)
     }
     y = 30;
     for (i = 0; i < 108; i++) {
-        p = rows[y] + 34;
+        pixel = rows[y] + 34;
         fread(line, 1, 256, f);
-        memcpy(p, line, 256);
+        memcpy(pixel, line, 256);
         y++;
     }
     fclose(f);

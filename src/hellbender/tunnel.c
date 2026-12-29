@@ -13,19 +13,19 @@ TUNNEL tunnelFiles[10];
 SECTION tunnelSections[90];
 
 /* The direction a wall faces */
-VEC wallNormal(VEC *a, VEC *b, VEC *c)
+VEC wallNormal(VEC *cornerA, VEC *cornerB, VEC *cornerC)
 {
     int dx;
     float ax, ay, az, bx, by, bz, x, y, z, length;
     VEC out;
 
-    dx = b->x - a->x;
+    dx = cornerB->x - cornerA->x;
     ax = dx;
-    ay = b->y - a->y;
-    az = b->z - a->z;
-    bx = c->x - b->x;
-    by = c->y - b->y;
-    bz = c->z - b->z;
+    ay = cornerB->y - cornerA->y;
+    az = cornerB->z - cornerA->z;
+    bx = cornerC->x - cornerB->x;
+    by = cornerC->y - cornerB->y;
+    bz = cornerC->z - cornerB->z;
     x = ay * bz - by * az;
     y = bx * az - bz * ax;
     z = ax * by - ay * bx;
@@ -45,16 +45,16 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 void computeTunnelSectionPoints(SECTION *section)
 {
     int sideAngle;
-    int i, j, first, angle, step, c, d, x, y;
+    int i, j, first, angle, step, cosA, sinA, x, y;
 
     angle = 0;
     step = (section->endAngle1 - section->startAngle1) / (section->sideCount - section->wedge);
     first = section->startAngle1;
     for (i = 0; i < section->sideCount - section->wedge; i++) {
-        d = sine(angle + first);
-        c = cosine(angle + first);
-        x = fixMul(section->radiusX1, c);
-        y = fixMul(section->radiusY1, d);
+        sinA = sine(angle + first);
+        cosA = cosine(angle + first);
+        x = fixMul(section->radiusX1, cosA);
+        y = fixMul(section->radiusY1, sinA);
         section->corners[i].x = x;
         section->corners[i].y = y;
         section->corners[i].z = 0;
@@ -65,10 +65,10 @@ void computeTunnelSectionPoints(SECTION *section)
     step = sideAngle;
     first = section->startAngle2;
     for (i = 0; i < section->sideCount - section->wedge; i++) {
-        d = sine(angle + first);
-        c = cosine(angle + first);
-        x = fixMul(section->radiusX2, c);
-        y = fixMul(section->radiusY2, d);
+        sinA = sine(angle + first);
+        cosA = cosine(angle + first);
+        x = fixMul(section->radiusX2, cosA);
+        y = fixMul(section->radiusY2, sinA);
         section->outer[i].x = section->x2 + x - section->x;
         section->outer[i].y = section->y2 + y - section->y;
         section->outer[i].z = 0x1000;
@@ -314,57 +314,57 @@ void saveTunnel(char *name, char *textures)
 /* The middle of a tunnel's section */
 VEC sectionMiddle(SECTION *section)
 {
-    VEC v;
+    VEC middle;
     int i;
 
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
+    middle.x = 0;
+    middle.y = 0;
+    middle.z = 0;
     for (i = 0; i < section->sideCount; i++) {
-        v.x += section->corners[i].x << 8;
-        v.y += section->corners[i].y << 8;
+        middle.x += section->corners[i].x << 8;
+        middle.y += section->corners[i].y << 8;
     }
-    v.x = v.x / section->sideCount + (section->x << 8);
-    v.y = v.y / section->sideCount + (section->y << 8);
-    return v;
+    middle.x = middle.x / section->sideCount + (section->x << 8);
+    middle.y = middle.y / section->sideCount + (section->y << 8);
+    return middle;
 }
 
 void moveShipToTunnelStart(void)
 {
-    VEC v;
+    VEC middle;
 
-    v = sectionMiddle(tunnelSections);
-    ship.at.x = v.x;
-    ship.at.y = v.y;
-    ship.at.z = v.z;
+    middle = sectionMiddle(tunnelSections);
+    ship.at.x = middle.x;
+    ship.at.y = middle.y;
+    ship.at.z = middle.z;
 }
 
 /* An end that sticks out */
 void drawDoorway(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
     SCALE scale;
 
-    p.x = section->radiusX1 / 2;
-    p.y = section->radiusY1 / 2;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = -p.x;
-    worldToView(3, &p);
-    p.y = -p.y * 2;
-    p.x = p.x * 2;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
-    p.y = -p.y;
-    worldToView(6, &p);
-    p.x = -p.x;
-    worldToView(7, &p);
+    corner.x = section->radiusX1 / 2;
+    corner.y = section->radiusY1 / 2;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = -corner.x;
+    worldToView(3, &corner);
+    corner.y = -corner.y * 2;
+    corner.x = corner.x * 2;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
+    corner.y = -corner.y;
+    worldToView(6, &corner);
+    corner.x = -corner.x;
+    worldToView(7, &corner);
     scale.scale = 1;
     color(&scale);
     face.count = 4;
@@ -399,20 +399,20 @@ void drawRim(SECTION *sections, int section)
 {
     int i;
     FACE face;
-    VEC p;
+    VEC corner;
     SCALE scale;
 
     for (i = 0; i < 4; i++) {
-        p.x = sections[section].corners[i].x;
-        p.y = sections[section].corners[i].y;
-        p.z = 0;
-        worldToView(i, &p);
+        corner.x = sections[section].corners[i].x;
+        corner.y = sections[section].corners[i].y;
+        corner.z = 0;
+        worldToView(i, &corner);
     }
     for (i = 0; i < 4; i++) {
-        p.x = fixMul(sections[section].corners[i].x, 0x14000);
-        p.y = fixMul(sections[section].corners[i].y, 0x14000);
-        p.z = 0;
-        worldToView(4 + i, &p);
+        corner.x = fixMul(sections[section].corners[i].x, 0x14000);
+        corner.y = fixMul(sections[section].corners[i].y, 0x14000);
+        corner.z = 0;
+        worldToView(4 + i, &corner);
     }
     scale.scale = 1;
     color(&scale);
@@ -447,18 +447,18 @@ void drawRim(SECTION *sections, int section)
 void drawClosedDoor(SECTION *section, int clear)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1;
-    p.y = section->radiusY1;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = -p.x;
-    worldToView(3, &p);
+    corner.x = section->radiusX1;
+    corner.y = section->radiusY1;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = -corner.x;
+    worldToView(3, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x7f0000;
@@ -495,22 +495,22 @@ void drawClosedDoor(SECTION *section, int clear)
 void drawBeamTop(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1;
-    p.y = section->radiusY1 / 8;
-    p.z = 0;
-    worldToView(0, &p);
-    p.y = section->radiusY1;
-    worldToView(1, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.y = section->radiusY1 / 8;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
+    corner.x = section->radiusX1;
+    corner.y = section->radiusY1 / 8;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.y = section->radiusY1;
+    worldToView(1, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.y = section->radiusY1 / 8;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x10000;
@@ -555,23 +555,23 @@ void drawBeamTop(SECTION *section)
 void drawBeamBot(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1;
-    p.y = -section->radiusY1 / 8;
-    p.z = 0;
-    worldToView(0, &p);
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    worldToView(1, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.y = -section->radiusY1 / 8;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
+    corner.x = section->radiusX1;
+    corner.y = -section->radiusY1 / 8;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    worldToView(1, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.y = -section->radiusY1 / 8;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x10000;
@@ -616,23 +616,23 @@ void drawBeamBot(SECTION *section)
 void drawBeamRight(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1 / 8;
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = section->radiusX1;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = section->radiusX1 / 8;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.y = -p.y;
-    worldToView(5, &p);
+    corner.x = section->radiusX1 / 8;
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = section->radiusX1;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = section->radiusX1 / 8;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.y = -corner.y;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x800000;
@@ -677,24 +677,24 @@ void drawBeamRight(SECTION *section)
 void drawBeamLeft(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = -section->radiusX1 / 8;
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = section->radiusX1;
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = -section->radiusX1 / 8;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.y = -p.y;
-    worldToView(5, &p);
+    corner.x = -section->radiusX1 / 8;
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = section->radiusX1;
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = -section->radiusX1 / 8;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.y = -corner.y;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x800000;
@@ -739,22 +739,22 @@ void drawBeamLeft(SECTION *section)
 void drawHalfBeamTop(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1;
-    p.y = 0;
-    p.z = 0;
-    worldToView(0, &p);
-    p.y = section->radiusY1;
-    worldToView(1, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.y = 0;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
+    corner.x = section->radiusX1;
+    corner.y = 0;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.y = section->radiusY1;
+    worldToView(1, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.y = 0;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x10000;
@@ -799,23 +799,23 @@ void drawHalfBeamTop(SECTION *section)
 void drawHalfBeamBot(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1;
-    p.y = 0;
-    p.z = 0;
-    worldToView(0, &p);
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    worldToView(1, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.y = 0;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
+    corner.x = section->radiusX1;
+    corner.y = 0;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    worldToView(1, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.y = 0;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x10000;
@@ -860,23 +860,23 @@ void drawHalfBeamBot(SECTION *section)
 void drawHalfBeamRight(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = 0;
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = section->radiusX1;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = 0;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.y = -p.y;
-    worldToView(5, &p);
+    corner.x = 0;
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = section->radiusX1;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = 0;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.y = -corner.y;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x800000;
@@ -921,24 +921,24 @@ void drawHalfBeamRight(SECTION *section)
 void drawHalfBeamLeft(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = 0;
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = section->radiusX1;
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = 0;
-    worldToView(3, &p);
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.y = -p.y;
-    worldToView(5, &p);
+    corner.x = 0;
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = section->radiusX1;
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = 0;
+    worldToView(3, &corner);
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.y = -corner.y;
+    worldToView(5, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x800000;
@@ -983,20 +983,20 @@ void drawHalfBeamLeft(SECTION *section)
 void drawRotatingHalfBeam(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
     pushTurnedMatrix(0, section->startAngle1, 0, 0, 0, 0);
-    p.x = section->radiusX1;
-    p.y = 0;
-    p.z = 0;
-    worldToView(0, &p);
-    p.y = section->radiusY1;
-    p.y = -p.y;
-    worldToView(1, &p);
-    p.x = -p.x;
-    worldToView(2, &p);
-    p.y = 0;
-    worldToView(3, &p);
+    corner.x = section->radiusX1;
+    corner.y = 0;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.y = section->radiusY1;
+    corner.y = -corner.y;
+    worldToView(1, &corner);
+    corner.x = -corner.x;
+    worldToView(2, &corner);
+    corner.y = 0;
+    worldToView(3, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0x10000;
@@ -1025,35 +1025,35 @@ void drawRotatingHalfBeam(SECTION *section)
 void drawRotatingQuarterBeam(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
     pushTurnedMatrix(0, section->startAngle1, 0, 0, 0, 0);
-    p.x = section->radiusX1;
-    p.y = 0;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = 0;
-    worldToView(1, &p);
-    p.y = section->radiusY1;
-    worldToView(2, &p);
-    p.x = section->radiusX1;
-    p.x = -p.x;
-    worldToView(3, &p);
-    p.y = -p.y;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
-    p.x = -p.x;
-    p.y = 0;
-    worldToView(6, &p);
-    p.x = section->radiusX1;
-    p.y = 0;
-    p.z = 0x200;
-    worldToView(7, &p);
-    p.x = 0;
-    worldToView(8, &p);
-    p.y = section->radiusY1;
-    worldToView(9, &p);
+    corner.x = section->radiusX1;
+    corner.y = 0;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = 0;
+    worldToView(1, &corner);
+    corner.y = section->radiusY1;
+    worldToView(2, &corner);
+    corner.x = section->radiusX1;
+    corner.x = -corner.x;
+    worldToView(3, &corner);
+    corner.y = -corner.y;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
+    corner.x = -corner.x;
+    corner.y = 0;
+    worldToView(6, &corner);
+    corner.x = section->radiusX1;
+    corner.y = 0;
+    corner.z = 0x200;
+    worldToView(7, &corner);
+    corner.x = 0;
+    worldToView(8, &corner);
+    corner.y = section->radiusY1;
+    worldToView(9, &corner);
     vertices[0].texture[0] = 0xff0000;
     vertices[0].texture[1] = 0x7f0000;
     vertices[1].texture[0] = 0x7f0000;
@@ -1126,28 +1126,28 @@ void drawRotatingQuarterBeam(SECTION *section)
 void drawSlideDoor(SECTION *section)
 {
     FACE face;
-    VEC p;
+    VEC corner;
 
-    p.x = section->radiusX1;
-    p.y = section->radiusY1;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = -p.x;
-    worldToView(1, &p);
-    p.y = -p.y;
-    worldToView(2, &p);
-    p.x = -p.x;
-    worldToView(3, &p);
-    p.x = section->radiusX1;
-    p.y = section->radiusY1;
-    p.z = 0x200;
-    worldToView(4, &p);
-    p.x = -p.x;
-    worldToView(5, &p);
-    p.y = -p.y;
-    worldToView(6, &p);
-    p.x = -p.x;
-    worldToView(7, &p);
+    corner.x = section->radiusX1;
+    corner.y = section->radiusY1;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = -corner.x;
+    worldToView(3, &corner);
+    corner.x = section->radiusX1;
+    corner.y = section->radiusY1;
+    corner.z = 0x200;
+    worldToView(4, &corner);
+    corner.x = -corner.x;
+    worldToView(5, &corner);
+    corner.y = -corner.y;
+    worldToView(6, &corner);
+    corner.x = -corner.x;
+    worldToView(7, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0xff0000;
@@ -1436,7 +1436,7 @@ void drawElectricField(SECTION *section)
     int n;
     FACE face;
     GROUNDTEXTURE texture;
-    VEC v;
+    VEC corner;
 
     section->phase += frameTime;
     if (section->phase > 0x10000) {
@@ -1462,16 +1462,16 @@ void drawElectricField(SECTION *section)
         return;
     }
     setTex(&texture);
-    v.x = section->radiusX1;
-    v.y = section->radiusY1;
-    v.z = 0;
-    worldToView(0, &v);
-    v.x = -v.x;
-    worldToView(1, &v);
-    v.y = -v.y;
-    worldToView(2, &v);
-    v.x = -v.x;
-    worldToView(3, &v);
+    corner.x = section->radiusX1;
+    corner.y = section->radiusY1;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = -corner.x;
+    worldToView(1, &corner);
+    corner.y = -corner.y;
+    worldToView(2, &corner);
+    corner.x = -corner.x;
+    worldToView(3, &corner);
     vertices[0].texture[0] = 0x10000;
     vertices[0].texture[1] = 0x10000;
     vertices[1].texture[0] = 0xff0000;
@@ -1826,10 +1826,10 @@ void drawTunnelSection(int number)
 VEC outsideWalls(VEC *point)
 {
     SECTION *section;
-    int e, nz, y;
+    int e, normalZ, y;
     int n, outside, x, i;
     VEC out;
-    int nx, z;
+    int normalX, z;
 
     out.x = 0;
     out.y = 0;
@@ -1845,19 +1845,19 @@ VEC outsideWalls(VEC *point)
         y = point->y / 256 - section->y;
         z = point->z / 256 - (n << 12);
         for (i = 0; i < section->sideCount; i++) {
-            int ny;
+            int normalY;
             int edge;
 
-            nx = section->normal[i].x;
-            ny = section->normal[i].y;
-            nz = section->normal[i].z;
+            normalX = section->normal[i].x;
+            normalY = section->normal[i].y;
+            normalZ = section->normal[i].z;
             edge = section->distance[i];
-            outside = x * nx + y * ny + z * nz;
+            outside = x * normalX + y * normalY + z * normalZ;
             if (edge > outside) {
                 e = edge - outside;
-                out.x += fixMul(e, nx) / 256;
-                out.y += fixMul(e, ny) / 256;
-                out.z += fixMul(e, nz) / 256;
+                out.x += fixMul(e, normalX) / 256;
+                out.y += fixMul(e, normalY) / 256;
+                out.z += fixMul(e, normalZ) / 256;
             }
         }
     }
@@ -1961,9 +1961,10 @@ int length2d(float x, float y)
 VEC hitObstacle(VEC *point, int damage)
 {
     VEC at;
-    BODY v;
-    int n, middleX, middleY, x, y, z, along, r, dx, dy, t, a, side, d, sinA, cosA;
+    BODY body;
+    int sinA, cosA;
     SECTION *section;
+    int distance, side, across, limit, dy, dx, r, along, z, y, x, middleY, middleX, n;
 
     n = point->z / 0x100000;
     if (n >= tunnelLength) {
@@ -1987,10 +1988,10 @@ VEC hitObstacle(VEC *point, int damage)
             section->obstacleHealth -= damage * 4;
             if (section->obstacleHealth <= 0) {
                 section->obstacle = 3;
-                v.at.x = at.x;
-                v.at.y = at.y;
-                v.at.z = at.z;
-                newExplosion(&v, section->radiusX1 << 8, 1, 1);
+                body.at.x = at.x;
+                body.at.y = at.y;
+                body.at.z = at.z;
+                newExplosion(&body, section->radiusX1 << 8, 1, 1);
             }
             break;
         case 4:
@@ -2010,24 +2011,24 @@ VEC hitObstacle(VEC *point, int damage)
                 at.x = section->x << 8;
             break;
         case 8:
-            t = (section->x - section->open + section->radiusX1) << 8;
-            if (t > at.x)
-                at.x = t;
+            limit = (section->x - section->open + section->radiusX1) << 8;
+            if (limit > at.x)
+                at.x = limit;
             break;
         case 9:
-            t = (section->x + section->open - section->radiusX1) << 8;
-            if (t < at.x)
-                at.x = t;
+            limit = (section->x + section->open - section->radiusX1) << 8;
+            if (limit < at.x)
+                at.x = limit;
             break;
         case 10:
-            t = (section->y - section->open + section->radiusY1) << 8;
-            if (t > at.y)
-                at.y = t;
+            limit = (section->y - section->open + section->radiusY1) << 8;
+            if (limit > at.y)
+                at.y = limit;
             break;
         case 11:
-            t = (section->y + section->open - section->radiusY1) << 8;
-            if (t < at.y)
-                at.y = t;
+            limit = (section->y + section->open - section->radiusY1) << 8;
+            if (limit < at.y)
+                at.y = limit;
             break;
         case 12:
             if (dy < 0)
@@ -2054,35 +2055,34 @@ VEC hitObstacle(VEC *point, int damage)
             sinA = sine(-section->phase);
             cosA = cosine(-section->phase);
             side = -dx;
-            a = fixMul(cosA, side) - fixMul(sinA, -dy);
+            across = fixMul(cosA, side) - fixMul(sinA, -dy);
             along = fixMul(sinA, side) + fixMul(cosA, -dy);
-            if (a >= 0 && a < section->radiusX1 / 16 * 256)
-                a = section->radiusX1 / 16 * 256;
-            if (a < 0 && a > -section->radiusX1 / 16 * 256)
-                a = -section->radiusX1 / 16 * 256;
+            if (across >= 0 && across < section->radiusX1 / 16 * 256)
+                across = section->radiusX1 / 16 * 256;
+            if (across < 0 && across > -section->radiusX1 / 16 * 256)
+                across = -section->radiusX1 / 16 * 256;
             sinA = sine(section->phase);
             cosA = cosine(section->phase);
-            t = (section->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
-            a = fixMul(sinA, a) + fixMul(cosA, along);
-            r = section->y << 8;
-            at.x = t;
-            at.y = r + a;
+            limit = (section->x << 8) + (fixMul(cosA, across) - fixMul(sinA, along));
+            r = (section->y << 8) + (fixMul(sinA, across) + fixMul(cosA, along));
+            at.x = limit;
+            at.y = r;
             break;
         case 19:
-            t = (section->y - section->open) << 8;
-            if (t > at.y)
-                at.y = t;
-            t = (section->y + section->open) << 8;
-            if (t < at.y)
-                at.y = t;
+            limit = (section->y - section->open) << 8;
+            if (limit > at.y)
+                at.y = limit;
+            limit = (section->y + section->open) << 8;
+            if (limit < at.y)
+                at.y = limit;
             break;
         case 20:
-            t = (section->x - section->open) << 8;
-            if (t > at.x)
-                at.x = t;
-            t = (section->x + section->open) << 8;
-            if (t < at.x)
-                at.x = t;
+            limit = (section->x - section->open) << 8;
+            if (limit > at.x)
+                at.x = limit;
+            limit = (section->x + section->open) << 8;
+            if (limit < at.x)
+                at.x = limit;
             break;
         case 21:
             if (-section->radiusY1 / 8 * 256 > dy)
@@ -2123,14 +2123,14 @@ VEC hitObstacle(VEC *point, int damage)
                 at.x = x;
             break;
         case 30:
-            d = length2d(dx, dy);
-            a = section->phase & 0xffff;
-            if (a > 0x8000)
-                a = 0x10000 - a;
-            r = fixMul(section->radiusX1 << 8, a);
-            if (d > r) {
-                at.x = (section->x << 8) - mulDiv(dx, r, d);
-                at.y = (section->y << 8) - mulDiv(dy, r, d);
+            distance = length2d(dx, dy);
+            across = section->phase & 0xffff;
+            if (across > 0x8000)
+                across = 0x10000 - across;
+            side = fixMul(section->radiusX1 << 8, across);
+            if (distance > side) {
+                at.x = (section->x << 8) - mulDiv(dx, side, distance);
+                at.y = (section->y << 8) - mulDiv(dy, side, distance);
             }
             break;
         }
@@ -2246,29 +2246,29 @@ int touchesTunnel(VEC *point, int damage)
 }
 
 /* Draws the end of a tunnel */
-void drawMouthEnd(SECTION *sections, int section, GROUNDTEXTURE *textures)
+void drawMouthEnd(SECTION *sections, int number, GROUNDTEXTURE *textures)
 {
     int i, i2, face[22];
     SCALE scale;
-    SECTION *p = &sections[section];
+    SECTION *section = &sections[number];
 
-    for (i = 0; i < p->sideCount; i++)
-        worldToView(100 + i, &p->outer[i]);
+    for (i = 0; i < section->sideCount; i++)
+        worldToView(100 + i, &section->outer[i]);
     scale.scale = 14;
     color(&scale);
     face[2] = 0;
     face[3] = 0;
     face[4] = 0;
     face[5] = 0;
-    face[1] = p->sideCount;
-    for (i2 = 0; i2 < p->sideCount; i2++)
+    face[1] = section->sideCount;
+    for (i2 = 0; i2 < section->sideCount; i2++)
         face[6 + i2] = 100 + i2;
     flatFace(face);
 }
 
 void drawMouthSection(SECTION *sections, int section, GROUNDTEXTURE *textures)
 {
-    SECTION *a, *b;
+    SECTION *a, *drawn;
 
     if (section < 0 || section > 127)
         error("Bad tunnel draw");
@@ -2280,10 +2280,10 @@ void drawMouthSection(SECTION *sections, int section, GROUNDTEXTURE *textures)
                 && sections[section - 1].sideCount == 4)
             drawRim(sections, section);
     }
-    b = &sections[section];
-    if (b->obstacle) {
-        setTex(&textures[b->obstacleTexture]);
-        drawObstruction(b);
+    drawn = &sections[section];
+    if (drawn->obstacle) {
+        setTex(&textures[drawn->obstacleTexture]);
+        drawObstruction(drawn);
     }
 }
 
@@ -2292,26 +2292,26 @@ void drawTunnelMouth(VEC *point, SECTION *sections, GROUNDTEXTURE *textures)
 {
     CAMERA camera;
     SCALE scale;
-    VEC v;
+    VEC normal;
     int i, away, heading, pitch;
     float length;
 
-    v = groundNormal(point->z, point->x);
-    v.x = -v.x;
-    v.y = -v.y;
-    v.z = -v.z;
-    length = sqrt((float)v.x * (float)v.x + (float)v.z * (float)v.z);
-    heading = atan2(v.x, v.z) / PI * 32768.0;
-    pitch = -atan2(v.y, length) / PI * 32768.0;
+    normal = groundNormal(point->z, point->x);
+    normal.x = -normal.x;
+    normal.y = -normal.y;
+    normal.z = -normal.z;
+    length = sqrt((float)normal.x * (float)normal.x + (float)normal.z * (float)normal.z);
+    heading = atan2(normal.x, normal.z) / PI * 32768.0;
+    pitch = -atan2(normal.y, length) / PI * 32768.0;
     for (i = 4; i >= 0; i--) {
         away = i << 20;
         if (away == 0)
             exactTexture = 1;
         else
             exactTexture = 0;
-        camera.at.x = point->x + fixMul(v.x, away);
-        camera.at.y = point->y + fixMul(v.y, away);
-        camera.at.z = point->z + fixMul(v.z, away);
+        camera.at.x = point->x + fixMul(normal.x, away);
+        camera.at.y = point->y + fixMul(normal.y, away);
+        camera.at.z = point->z + fixMul(normal.z, away);
         setPlace(&camera);
         scale.scale = 256;
         resize(&scale);
@@ -2352,10 +2352,10 @@ int findTunnelTexture(int texture)
 
 void swapNumbers(int *a, int *b)
 {
-    int t = *a;
+    int old = *a;
 
     *a = *b;
-    *b = t;
+    *b = old;
 }
 
 /* The game no longer reads a list of tunnels: there are none */
@@ -2390,18 +2390,18 @@ void writeTunnelList(char *name)
 void drawMouthBarrier(VEC *point, SECTION *section)
 {
     int heading, pitch;
-    VEC v;
+    VEC normal;
     CAMERA camera;
     float length;
     SCALE scale;
 
-    v = groundNormal(point->z, point->x);
-    v.x = -v.x;
-    v.y = -v.y;
-    v.z = -v.z;
-    length = sqrt((float)v.x * (float)v.x + (float)v.z * (float)v.z);
-    heading = atan2(v.x, v.z) / PI * 32768.0;
-    pitch = -atan2(v.y, length) / PI * 32768.0;
+    normal = groundNormal(point->z, point->x);
+    normal.x = -normal.x;
+    normal.y = -normal.y;
+    normal.z = -normal.z;
+    length = sqrt((float)normal.x * (float)normal.x + (float)normal.z * (float)normal.z);
+    heading = atan2(normal.x, normal.z) / PI * 32768.0;
+    pitch = -atan2(normal.y, length) / PI * 32768.0;
     camera.at.x = point->x;
     camera.at.y = point->y;
     camera.at.z = point->z;

@@ -29,8 +29,8 @@ int hatUp, hatLeft, hatRight, hatDown;
 /* Windows 95 can tell more of a joystick than Windows NT 3.5 */
 void findJoystickCalls(void)
 {
-    int min, up, down, left, rudderLow, rudderHigh, right;
     JOYCAPSEX caps;
+    int left, right, up, down, rudderLow, rudderHigh, min;
 
     if (windowsVersion == 0x350)
         joystickActive = 0;
@@ -47,10 +47,10 @@ void findJoystickCalls(void)
     }
     left = caps.xMin;
     right = caps.xMax;
-    throttleMax = caps.zMin;
     up = caps.yMin;
-    min = caps.zMax;
     down = caps.yMax;
+    min = caps.zMax;
+    throttleMax = caps.zMin;
     rudderLow = caps.rMin;
     rudderHigh = caps.rMax;
     if (rudderHigh == rudderLow) {
@@ -86,7 +86,7 @@ void killStick(void)
 void readJoystick(void)
 {
     JOYEX now;
-    JOYINFO info;
+    JOYINFO position;
 
     if (windowsVersion == 0x350 || !joystickActive)
         return;
@@ -119,11 +119,11 @@ void readJoystick(void)
         }
         return;
     }
-    joyGetPos(0, &info);
-    joystickButtons = info.wButtons;
-    joystickX = info.wXpos;
-    joystickY = info.wYpos;
-    joystickThrottle = info.wZpos;
+    joyGetPos(0, &position);
+    joystickButtons = position.wButtons;
+    joystickX = position.wXpos;
+    joystickY = position.wYpos;
+    joystickThrottle = position.wZpos;
 }
 
 void readJoystickBits(void)

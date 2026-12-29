@@ -198,7 +198,7 @@ void addBoxLights(BOXSQUARE *box, int x, int z)
 /* The lamps near the camera; those that blink change their texture */
 void addDynamicLights(void)
 {
-    int i, eyeSquareX, eyeSquareZ, dx, dz, n, x, z;
+    int i, eyeSquareX, eyeSquareZ, dx, dz, texture, x, z;
     unsigned short *p;
     LAMP *lamp;
 
@@ -223,27 +223,27 @@ void addDynamicLights(void)
                     if (groundLights[lamp->type].offTime < lamp->time) {
                         lamp->time = 0;
                         lamp->isOn = 1;
-                        n = groundLights[lamp->type].onTexture & 0xfff;
+                        texture = groundLights[lamp->type].onTexture & 0xfff;
                         switch (lamp->layer) {
                         case 0:
                             p = &groundSquares[z][x].texture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 1:
                             p = &groundBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 2:
                             p = &cavernSquares[z][x].floorTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 3:
                             p = &cavernSquares[z][x].ceilingTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 4:
                             p = &cavernBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         }
                     }
@@ -252,30 +252,30 @@ void addDynamicLights(void)
                     if (groundLights[lamp->type].onTime < lamp->time) {
                         lamp->time = 0;
                         lamp->isOn = 0;
-                        n = groundLights[lamp->type].offTexture;
-                        if (n < 0)
-                            n = groundLights[lamp->type].onTexture;
-                        n &= 0xfff;
+                        texture = groundLights[lamp->type].offTexture;
+                        if (texture < 0)
+                            texture = groundLights[lamp->type].onTexture;
+                        texture &= 0xfff;
                         switch (lamp->layer) {
                         case 0:
                             p = &groundSquares[z][x].texture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 1:
                             p = &groundBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 2:
                             p = &cavernSquares[z][x].floorTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 3:
                             p = &cavernSquares[z][x].ceilingTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 4:
                             p = &cavernBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         }
                     }
@@ -671,14 +671,14 @@ void addLightTextures(void)
 void readGroundLight(char *name)
 {
     int i, n;
-    char s[256], *p;
+    char s[256], *extension;
     FILE *f;
 
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Bad ext ground light");
-    sprintf(p, ".glt");
+    sprintf(extension, ".glt");
     if (!fileSize("data", s)) {
         groundLightCount = 0;
         return;
@@ -696,7 +696,7 @@ void readGroundLight(char *name)
         fscanf(f, "%s\n", groundLights[i].brokenName);
         fscanf(f, "%s\n", s);
         n = 0;
-        for (p = strchr(s, ','); p; p = strchr(p + 1, ','))
+        for (extension = strchr(s, ','); extension; extension = strchr(extension + 1, ','))
             n++;
         if (n < 2) {
             sscanf(s, "%d,%d\n", &groundLights[i].size, &groundLights[i].brightness);
@@ -718,15 +718,15 @@ void readGroundLight(char *name)
 /* Of the level editor. Nothing calls it */
 void writeGroundLight(char *name)
 {
-    char s[80], *p;
+    char s[80], *extension;
     int i;
     FILE *f;
 
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Bad ext ground light");
-    sprintf(p, ".glt");
+    sprintf(extension, ".glt");
     f = openFile("data", s, "wt");
     if (!f)
         error("Unable to write ground light");

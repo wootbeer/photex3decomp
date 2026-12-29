@@ -69,7 +69,7 @@ void findGroundColors(void)
    have the first file's name with other endings. Last the light and the shadows, worked out if there is no .lte */
 void loadGround(char *heights, char *squares, char *name)
 {
-    int i, j, x, z, k, u, v, size;
+    int i, j, x, z, k, pageX, pageY, size;
     char file[80], base[80], *p;
     FILE *f;
 
@@ -110,9 +110,9 @@ void loadGround(char *heights, char *squares, char *name)
     fclose(f);
     for (i = 0; i < groundTextureCount; i++) {
         setTex((int *)&groundTextures[i]);
-        v = textureV / 65536;
-        u = textureU / 65536;
-        groundColors[i] = texturePage[(v << 8) + u];
+        pageY = textureV / 65536;
+        pageX = textureU / 65536;
+        groundColors[i] = texturePage[(pageY << 8) + pageX];
     }
     worldTop = 0x1000000;
     ceilingFlag = 0;
@@ -1571,43 +1571,43 @@ void drawCavernBox(int x, int z, int cameraX, int cameraZ)
 /* The square to draw each object with: the camera's own, or the side of it that is nearer (farther if it is above) */
 void placeObjects(int x, int z)
 {
-    int toFirst, i, x1, z1, x2, z2, toSecond;
+    int toFirst, i, highX, highZ, x2, z2, toSecond;
     OBJECT *object;
 
     sortObjects();
     for (i = 0; i < objectCount; i++) {
         object = &objects[i];
-        x1 = computeGridX(object->at.x + object->low.x);
-        z1 = computeGridZ(object->at.z + object->low.z);
+        highX = computeGridX(object->at.x + object->low.x);
+        highZ = computeGridZ(object->at.z + object->low.z);
         x2 = computeGridX(object->at.x + object->high.x);
         z2 = computeGridZ(object->at.z + object->high.z);
-        if (x1 > x && x > x2 || x < x2 && x1 < x || !x)
+        if (highX > x && x > x2 || x < x2 && highX < x || !x)
             objectSquares[i].x = x;
         else {
-            toFirst = abs(x1 - x);
+            toFirst = abs(highX - x);
             toSecond = abs(x2 - x);
             if (object->at.y + object->low.y < eyeY) {
                 if (toFirst < toSecond)
-                    objectSquares[i].x = x1;
+                    objectSquares[i].x = highX;
                 else
                     objectSquares[i].x = x2;
             } else if (toFirst > toSecond)
-                objectSquares[i].x = x1;
+                objectSquares[i].x = highX;
             else
                 objectSquares[i].x = x2;
         }
-        if (z1 > z && z > z2 || z < z2 && z1 < z || !z)
+        if (highZ > z && z > z2 || z < z2 && highZ < z || !z)
             objectSquares[i].z = z;
         else {
-            toFirst = abs(z1 - z);
+            toFirst = abs(highZ - z);
             toSecond = abs(z2 - z);
             if (object->at.y + object->low.y < eyeY) {
                 if (toFirst < toSecond)
-                    objectSquares[i].z = z1;
+                    objectSquares[i].z = highZ;
                 else
                     objectSquares[i].z = z2;
             } else if (toFirst > toSecond)
-                objectSquares[i].z = z1;
+                objectSquares[i].z = highZ;
             else
                 objectSquares[i].z = z2;
         }
@@ -1960,96 +1960,96 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned z, unsigned x)
 {
-    int hc, slopeZ, hb, hd, x0, fx, fz, slopeX, ha;
+    int heightC, slopeZ, heightB, heightD, x0, fractionX, fractionZ, slopeX, heightA;
     int z0;
 
-    fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
-    fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
+    fractionX = mulDiv(x & 0x7ffff, 65536, 0x80000);
+    fractionZ = mulDiv(z & 0x7ffff, 65536, 0x80000);
     x0 = x >> 19 & 127;
     z0 = z >> 19 & 127;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fz < fx) {
-            ha = groundSquares[z0][x0].height << 8;
-            hb = groundSquares[z0][x0 + 1 & 127].height << 8;
-            hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-            slopeX = hb - ha;
-            slopeZ = hc - hb;
-            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        if (fractionZ < fractionX) {
+            heightA = groundSquares[z0][x0].height << 8;
+            heightB = groundSquares[z0][x0 + 1 & 127].height << 8;
+            heightC = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
+            slopeX = heightB - heightA;
+            slopeZ = heightC - heightB;
+            return heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
-        ha = groundSquares[z0][x0].height << 8;
-        hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-        hd = groundSquares[z0 + 1 & 127][x0].height << 8;
-        slopeX = hc - hd;
-        slopeZ = hd - ha;
-        return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        heightA = groundSquares[z0][x0].height << 8;
+        heightC = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
+        heightD = groundSquares[z0 + 1 & 127][x0].height << 8;
+        slopeX = heightC - heightD;
+        slopeZ = heightD - heightA;
+        return heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
     } else {
-        fx = 65536 - fx;
-        if (fx > fz) {
-            ha = groundSquares[z0][x0].height << 8;
-            hb = groundSquares[z0][x0 + 1 & 127].height << 8;
-            hd = groundSquares[z0 + 1 & 127][x0].height << 8;
-            slopeX = ha - hb;
-            slopeZ = hd - ha;
-            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        fractionX = 65536 - fractionX;
+        if (fractionX > fractionZ) {
+            heightA = groundSquares[z0][x0].height << 8;
+            heightB = groundSquares[z0][x0 + 1 & 127].height << 8;
+            heightD = groundSquares[z0 + 1 & 127][x0].height << 8;
+            slopeX = heightA - heightB;
+            slopeZ = heightD - heightA;
+            return heightB + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
-        hb = groundSquares[z0][x0 + 1 & 127].height << 8;
-        hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-        hd = groundSquares[z0 + 1 & 127][x0].height << 8;
-        slopeX = hd - hc;
-        slopeZ = hc - hb;
-        return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        heightB = groundSquares[z0][x0 + 1 & 127].height << 8;
+        heightC = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
+        heightD = groundSquares[z0 + 1 & 127][x0].height << 8;
+        slopeX = heightD - heightC;
+        slopeZ = heightC - heightB;
+        return heightB + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
     }
 }
 
 /* Which way the ground looks */
 VEC groundNormal(unsigned z, unsigned x)
 {
-    VEC v;
-    int fx, fz, x0, z0, ha, hb, hc, hd;
+    VEC normal;
+    int fractionX, fractionZ, x0, z0, heightA, heightB, heightC, heightD;
 
-    fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
-    fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
+    fractionX = mulDiv(x & 0x7ffff, 65536, 0x80000);
+    fractionZ = mulDiv(z & 0x7ffff, 65536, 0x80000);
     x0 = x >> 19 & 127;
     z0 = z >> 19 & 127;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fx > fz) {
-            ha = groundSquares[z0][x0].height << 8;
-            hb = groundSquares[z0][x0 + 1 & 127].height << 8;
-            hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-            v.x = ha - hb;
-            v.y = 0x80000;
-            v.z = hb - hc;
-            v = unitVectorFloat(&v);
-            return v;
+        if (fractionX > fractionZ) {
+            heightA = groundSquares[z0][x0].height << 8;
+            heightB = groundSquares[z0][x0 + 1 & 127].height << 8;
+            heightC = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
+            normal.x = heightA - heightB;
+            normal.y = 0x80000;
+            normal.z = heightB - heightC;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            ha = groundSquares[z0][x0].height << 8;
-            hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-            hd = groundSquares[z0 + 1 & 127][x0].height << 8;
-            v.x = hd - hc;
-            v.y = 0x80000;
-            v.z = ha - hd;
-            v = unitVectorFloat(&v);
-            return v;
+            heightA = groundSquares[z0][x0].height << 8;
+            heightC = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
+            heightD = groundSquares[z0 + 1 & 127][x0].height << 8;
+            normal.x = heightD - heightC;
+            normal.y = 0x80000;
+            normal.z = heightA - heightD;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     } else {
-        if (65536 - fx > fz) {
-            ha = groundSquares[z0][x0].height << 8;
-            hb = groundSquares[z0][x0 + 1 & 127].height << 8;
-            hd = groundSquares[z0 + 1 & 127][x0].height << 8;
-            v.x = ha - hb;
-            v.y = 0x80000;
-            v.z = ha - hd;
-            v = unitVectorFloat(&v);
-            return v;
+        if (65536 - fractionX > fractionZ) {
+            heightA = groundSquares[z0][x0].height << 8;
+            heightB = groundSquares[z0][x0 + 1 & 127].height << 8;
+            heightD = groundSquares[z0 + 1 & 127][x0].height << 8;
+            normal.x = heightA - heightB;
+            normal.y = 0x80000;
+            normal.z = heightA - heightD;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            hb = groundSquares[z0][x0 + 1 & 127].height << 8;
-            hc = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
-            hd = groundSquares[z0 + 1 & 127][x0].height << 8;
-            v.x = hd - hc;
-            v.y = 0x80000;
-            v.z = hb - hc;
-            v = unitVectorFloat(&v);
-            return v;
+            heightB = groundSquares[z0][x0 + 1 & 127].height << 8;
+            heightC = groundSquares[z0 + 1 & 127][x0 + 1 & 127].height << 8;
+            heightD = groundSquares[z0 + 1 & 127][x0].height << 8;
+            normal.x = heightD - heightC;
+            normal.y = 0x80000;
+            normal.z = heightB - heightC;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     }
 }
@@ -2057,52 +2057,52 @@ VEC groundNormal(unsigned z, unsigned x)
 /* The same for the floor of the cavern */
 VEC cavernFloorNormal(unsigned z, unsigned x)
 {
-    VEC v;
-    int fx, fz, x0, z0, ha, hb, hc, hd;
+    VEC normal;
+    int fractionX, fractionZ, x0, z0, heightA, heightB, heightC, heightD;
 
-    fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
-    fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
+    fractionX = mulDiv(x & 0x7ffff, 65536, 0x80000);
+    fractionZ = mulDiv(z & 0x7ffff, 65536, 0x80000);
     x0 = x >> 19 & 127;
     z0 = z >> 19 & 127;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fx > fz) {
-            ha = cavernSquares[z0][x0].floor << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].floor << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
-            v.x = ha - hb;
-            v.y = 0x80000;
-            v.z = hb - hc;
-            v = unitVectorFloat(&v);
-            return v;
+        if (fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].floor << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].floor << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
+            normal.x = heightA - heightB;
+            normal.y = 0x80000;
+            normal.z = heightB - heightC;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            ha = cavernSquares[z0][x0].floor << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-            v.x = hd - hc;
-            v.y = 0x80000;
-            v.z = ha - hd;
-            v = unitVectorFloat(&v);
-            return v;
+            heightA = cavernSquares[z0][x0].floor << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].floor << 8;
+            normal.x = heightD - heightC;
+            normal.y = 0x80000;
+            normal.z = heightA - heightD;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     } else {
-        if (65536 - fx > fz) {
-            ha = cavernSquares[z0][x0].floor << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].floor << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-            v.x = ha - hb;
-            v.y = 0x80000;
-            v.z = ha - hd;
-            v = unitVectorFloat(&v);
-            return v;
+        if (65536 - fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].floor << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].floor << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].floor << 8;
+            normal.x = heightA - heightB;
+            normal.y = 0x80000;
+            normal.z = heightA - heightD;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            hb = cavernSquares[z0][x0 + 1 & 127].floor << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-            v.x = hd - hc;
-            v.y = 0x80000;
-            v.z = hb - hc;
-            v = unitVectorFloat(&v);
-            return v;
+            heightB = cavernSquares[z0][x0 + 1 & 127].floor << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].floor << 8;
+            normal.x = heightD - heightC;
+            normal.y = 0x80000;
+            normal.z = heightB - heightC;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     }
 }
@@ -2110,64 +2110,64 @@ VEC cavernFloorNormal(unsigned z, unsigned x)
 /* The ceiling looks down */
 VEC cavernCeilingNormal(unsigned z, unsigned x)
 {
-    VEC v;
-    int fx, fz, x0, z0, ha, hb, hc, hd;
+    VEC normal;
+    int fractionX, fractionZ, x0, z0, heightA, heightB, heightC, heightD;
 
-    fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
-    fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
+    fractionX = mulDiv(x & 0x7ffff, 65536, 0x80000);
+    fractionZ = mulDiv(z & 0x7ffff, 65536, 0x80000);
     x0 = x >> 19 & 127;
     z0 = z >> 19 & 127;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fx > fz) {
-            ha = cavernSquares[z0][x0].ceiling << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
-            v.x = hb - ha;
-            v.y = -0x80000;
-            v.z = hc - hb;
-            v = unitVectorFloat(&v);
-            return v;
+        if (fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].ceiling << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
+            normal.x = heightB - heightA;
+            normal.y = -0x80000;
+            normal.z = heightC - heightB;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            ha = cavernSquares[z0][x0].ceiling << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
-            v.x = hc - hd;
-            v.y = -0x80000;
-            v.z = hd - ha;
-            v = unitVectorFloat(&v);
-            return v;
+            heightA = cavernSquares[z0][x0].ceiling << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
+            normal.x = heightC - heightD;
+            normal.y = -0x80000;
+            normal.z = heightD - heightA;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     } else {
-        if (65536 - fx > fz) {
-            ha = cavernSquares[z0][x0].ceiling << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
-            v.x = hb - ha;
-            v.y = -0x80000;
-            v.z = hd - ha;
-            v = unitVectorFloat(&v);
-            return v;
+        if (65536 - fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].ceiling << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
+            normal.x = heightB - heightA;
+            normal.y = -0x80000;
+            normal.z = heightD - heightA;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            hb = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
-            v.x = hc - hd;
-            v.y = -0x80000;
-            v.z = hc - hb;
-            v = unitVectorFloat(&v);
-            return v;
+            heightB = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
+            normal.x = heightC - heightD;
+            normal.y = -0x80000;
+            normal.z = heightC - heightB;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     }
 }
 
 VEC getGridSquare(int x, int z)
 {
-    VEC v;
+    VEC square;
 
-    v.x = (x & 0x7f80000) >> 19;
-    v.y = 0;
-    v.z = (z & 0x7f80000) >> 19;
-    return v;
+    square.x = (x & 0x7f80000) >> 19;
+    square.y = 0;
+    square.z = (z & 0x7f80000) >> 19;
+    return square;
 }
 
 int computeGridX(unsigned x)
@@ -2255,86 +2255,86 @@ int layerBelow(unsigned z, unsigned x, int y)
 /* How high the floor of the cavern is */
 int cavernHeight(unsigned z, unsigned x)
 {
-    int z0, hd, hb, ha, fx, x0, slopeZ, slopeX, hc, fz;
+    int z0, heightD, heightB, heightA, fractionX, x0, slopeZ, slopeX, heightC, fractionZ;
 
-    fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
-    fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
+    fractionX = mulDiv(x & 0x7ffff, 65536, 0x80000);
+    fractionZ = mulDiv(z & 0x7ffff, 65536, 0x80000);
     x0 = x >> 19 & 127;
     z0 = z >> 19 & 127;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fx > fz) {
-            ha = cavernSquares[z0][x0].floor << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].floor << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
-            slopeX = hb - ha;
-            slopeZ = hc - hb;
-            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        if (fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].floor << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].floor << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
+            slopeX = heightB - heightA;
+            slopeZ = heightC - heightB;
+            return heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
-        ha = cavernSquares[z0][x0].floor << 8;
-        hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
-        hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-        slopeZ = hd - ha;
-        slopeX = hc - hd;
-        return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        heightA = cavernSquares[z0][x0].floor << 8;
+        heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
+        heightD = cavernSquares[z0 + 1 & 127][x0].floor << 8;
+        slopeZ = heightD - heightA;
+        slopeX = heightC - heightD;
+        return heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
     } else {
-        fx = 65536 - fx;
-        if (fx > fz) {
-            ha = cavernSquares[z0][x0].floor << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].floor << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-            slopeX = ha - hb;
-            slopeZ = hd - ha;
-            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        fractionX = 65536 - fractionX;
+        if (fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].floor << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].floor << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].floor << 8;
+            slopeX = heightA - heightB;
+            slopeZ = heightD - heightA;
+            return heightB + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
-        hb = cavernSquares[z0][x0 + 1 & 127].floor << 8;
-        hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
-        hd = cavernSquares[z0 + 1 & 127][x0].floor << 8;
-        slopeX = hd - hc;
-        slopeZ = hc - hb;
-        return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        heightB = cavernSquares[z0][x0 + 1 & 127].floor << 8;
+        heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].floor << 8;
+        heightD = cavernSquares[z0 + 1 & 127][x0].floor << 8;
+        slopeX = heightD - heightC;
+        slopeZ = heightC - heightB;
+        return heightB + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
     }
 }
 
 /* How high its ceiling is */
 int cavernTop(unsigned z, unsigned x)
 {
-    int x0, ha, hc, hd, fx, z0, fz, hb, slopeX, slopeZ;
+    int x0, heightA, heightC, heightD, fractionX, z0, fractionZ, heightB, slopeX, slopeZ;
 
-    fx = mulDiv(x & 0x7ffff, 65536, 0x80000);
-    fz = mulDiv(z & 0x7ffff, 65536, 0x80000);
+    fractionX = mulDiv(x & 0x7ffff, 65536, 0x80000);
+    fractionZ = mulDiv(z & 0x7ffff, 65536, 0x80000);
     x0 = x >> 19 & 127;
     z0 = z >> 19 & 127;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fx > fz) {
-            ha = cavernSquares[z0][x0].ceiling << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
-            hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
-            slopeX = hb - ha;
-            slopeZ = hc - hb;
-            return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        if (fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].ceiling << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
+            heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
+            slopeX = heightB - heightA;
+            slopeZ = heightC - heightB;
+            return heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
-        ha = cavernSquares[z0][x0].ceiling << 8;
-        hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
-        hd = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
-        slopeX = hc - hd;
-        slopeZ = hd - ha;
-        return ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        heightA = cavernSquares[z0][x0].ceiling << 8;
+        heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
+        heightD = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
+        slopeX = heightC - heightD;
+        slopeZ = heightD - heightA;
+        return heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
     } else {
-        fx = 65536 - fx;
-        if (fx > fz) {
-            ha = cavernSquares[z0][x0].ceiling << 8;
-            hb = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
-            hd = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
-            slopeX = ha - hb;
-            slopeZ = hd - ha;
-            return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        fractionX = 65536 - fractionX;
+        if (fractionX > fractionZ) {
+            heightA = cavernSquares[z0][x0].ceiling << 8;
+            heightB = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
+            heightD = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
+            slopeX = heightA - heightB;
+            slopeZ = heightD - heightA;
+            return heightB + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
-        hb = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
-        hc = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
-        hd = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
-        slopeX = hd - hc;
-        slopeZ = hc - hb;
-        return hb + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        heightB = cavernSquares[z0][x0 + 1 & 127].ceiling << 8;
+        heightC = cavernSquares[z0 + 1 & 127][x0 + 1 & 127].ceiling << 8;
+        heightD = cavernSquares[z0 + 1 & 127][x0].ceiling << 8;
+        slopeX = heightD - heightC;
+        slopeZ = heightC - heightB;
+        return heightB + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
     }
 }
 

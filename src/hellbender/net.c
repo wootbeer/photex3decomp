@@ -149,7 +149,7 @@ void sendToAll(int *packet)
 /* What the player has set a key to say */
 char *readMacro(int number)
 {
-    char s[20], *p, *q;
+    char s[20], *start, *end;
     int c;
     FILE *f;
 
@@ -162,15 +162,15 @@ char *readMacro(int number)
         fgets(macroLine, 79, f);
         macroLine[strlen(s)] = 0;
         if (!strcmp(macroLine, s)) {
-            p = strchr(macroLine + 16, '"');
-            if (!p)
+            start = strchr(macroLine + 16, '"');
+            if (!start)
                 return 0;
-            p++;
-            q = strchr(p, '"');
-            if (!q)
+            start++;
+            end = strchr(start, '"');
+            if (!end)
                 return 0;
-            *q = 0;
-            return p;
+            *end = 0;
+            return start;
         }
     }
     fclose(f);
@@ -405,18 +405,18 @@ void receiveMine(MINEPACKET *packet)
     addMine(packet->at.x, packet->at.y, packet->at.z, packet->owner, packet->distance, packet->power, packet->lifeTime);
 }
 
-void sendMine(MINE *m)
+void sendMine(MINE *mine)
 {
     MINEPACKET packet;
 
     packet.kind = 17;
-    packet.at.x = m->at.x;
-    packet.at.y = m->at.y;
-    packet.at.z = m->at.z;
-    packet.owner = m->owner;
-    packet.distance = m->distance;
-    packet.power = m->power;
-    packet.lifeTime = m->lifeTime;
+    packet.at.x = mine->at.x;
+    packet.at.y = mine->at.y;
+    packet.at.z = mine->at.z;
+    packet.owner = mine->owner;
+    packet.distance = mine->distance;
+    packet.power = mine->power;
+    packet.lifeTime = mine->lifeTime;
     sendToAll(&packet);
 }
 
@@ -675,19 +675,19 @@ void receiveKill(KILLPACKET *packet)
 
 void receiveEnemyHealth(ENEMYPACKET *packet)
 {
-    ENEMY *e = &enemies[packet->enemy];
-    ENEMYTYPE *t = &enemyTypes[e->type];
+    ENEMY *enemy = &enemies[packet->enemy];
+    ENEMYTYPE *type = &enemyTypes[enemy->type];
     VEC at;
 
-    e->health = packet->health - packet->power;
-    if (e->health <= 0)
-        blowUpEnemy(e, t);
+    enemy->health = packet->health - packet->power;
+    if (enemy->health <= 0)
+        blowUpEnemy(enemy, type);
     else {
         at.x = enemies[packet->enemy].at.x;
         at.y = enemies[packet->enemy].at.y;
         at.z = enemies[packet->enemy].at.z;
         explodeSmall(&at, 65536);
-        throwEnemyPart(&at, e, t);
+        throwEnemyPart(&at, enemy, type);
     }
 }
 
@@ -723,48 +723,48 @@ void sendInfoInTime(void)
 
 void sendPlayerInfo(void)
 {
-    PLAYER p;
+    PLAYER player;
 
-    p = players[playerNumber];
-    p.number = playerNumber;
-    p.kills = ownKills;
-    p.deaths = ownDeaths;
-    p.kind = 13;
-    strcpy(p.name, callsign);
-    p.version = 1;
-    p.ship = chosenShip;
+    player = players[playerNumber];
+    player.number = playerNumber;
+    player.kills = ownKills;
+    player.deaths = ownDeaths;
+    player.kind = 13;
+    strcpy(player.name, callsign);
+    player.version = 1;
+    player.ship = chosenShip;
     if (playerNumber == 0) {
-        p.game = netGame;
-        sprintf(p.level, "%s", levelFileName);
+        player.game = netGame;
+        sprintf(player.level, "%s", levelFileName);
     } else {
-        p.game = -1;
-        sprintf(p.level, "bogus");
-        p.unused68 = 0;
+        player.game = -1;
+        sprintf(player.level, "bogus");
+        player.unused68 = 0;
     }
     if (gamePaused)
-        p.flags |= 4;
+        player.flags |= 4;
     else
-        p.flags &= ~4;
+        player.flags &= ~4;
     if (invisibleTime)
-        p.flags |= 2;
+        player.flags |= 2;
     else
-        p.flags &= ~2;
+        player.flags &= ~2;
     if (remotes[playerNumber].shield > 0)
-        p.dead = 0;
+        player.dead = 0;
     else
-        p.dead = 1;
-    players[playerNumber] = p;
-    sendToAll(&p);
+        player.dead = 1;
+    players[playerNumber] = player;
+    sendToAll(&player);
 }
 
-void receivePlayerInfo(PLAYER *p)
+void receivePlayerInfo(PLAYER *player)
 {
-    if (!playerNumber && !p->number)
+    if (!playerNumber && !player->number)
         error("processPacketPlayer:won't let network tell me my own info");
-    players[p->number] = *p;
-    lastHeard[p->number] = getTime();
-    if (players[p->number].dead)
-        remotes[p->number].shield = 0;
+    players[player->number] = *player;
+    lastHeard[player->number] = getTime();
+    if (players[player->number].dead)
+        remotes[player->number].shield = 0;
 }
 
 /* Player 1 puts a team's base somewhere: no longer, only the random numbers are still drawn */
@@ -803,7 +803,7 @@ void sendRidicule(int number)
     RIDICULEPACKET ridicule;
     VEC at;
     MESSAGEPACKET message;
-    char s[80], *p;
+    char s[80], *macro;
 
     if (!keys[42] && !keys[54]) {
         ridicule.kind = 14;
@@ -820,12 +820,12 @@ void sendRidicule(int number)
         playSFXPan(s, 4, &at);
         return;
     }
-    p = macros[number - 1];
-    if (strlen(p)) {
+    macro = macros[number - 1];
+    if (strlen(macro)) {
         message.kind = 3;
-        sprintf(message.text, "%s: \"%s\"", callsign, p);
+        sprintf(message.text, "%s: \"%s\"", callsign, macro);
         sendToAll(&message);
-        sprintf(s, "Sent: %s", p);
+        sprintf(s, "Sent: %s", macro);
         displayMessage(s, 65536);
     }
 }
@@ -870,13 +870,13 @@ void typeMessage(void)
 /* Another player flies past */
 void playFlyBy(int player)
 {
-    int which = rand() / 8192;
+    int sound = rand() / 8192;
     VEC at;
 
     at.x = remotes[player].at[0];
     at.y = remotes[player].at[1];
     at.z = remotes[player].at[2];
-    switch (which) {
+    switch (sound) {
     case 0:
         playSFXPan("flyby56.wav", 3, &at);
         break;
@@ -1102,10 +1102,10 @@ void clearPlayers(void)
 
 void swapInts(int *a, int *b)
 {
-    int t = *a;
+    int old = *a;
 
     *a = *b;
-    *b = t;
+    *b = old;
 }
 
 /* The players, the best first: two points for a kill, one less for a death */
@@ -1238,24 +1238,24 @@ void sendShots(int player, int weapon, int power, int guns, int wing, int speed)
     sendToAll(&packet);
 }
 
-void sendMissile(MISSILE *m)
+void sendMissile(MISSILE *missile)
 {
     MISSILEPACKET packet;
 
     packet.kind = 15;
-    packet.at.x = m->at.x;
-    packet.at.y = m->at.y;
-    packet.at.z = m->at.z;
-    packet.turn[0] = m->turn[0];
-    packet.turn[1] = m->turn[1];
-    packet.turn[2] = m->turn[2];
-    packet.target = m->target;
-    packet.power = m->power;
-    packet.topSpeed = m->topSpeed;
-    packet.owner = m->owner;
-    packet.speed = m->speed;
-    packet.weapon = m->weapon;
-    packet.turnRate = m->turnRate;
+    packet.at.x = missile->at.x;
+    packet.at.y = missile->at.y;
+    packet.at.z = missile->at.z;
+    packet.turn[0] = missile->turn[0];
+    packet.turn[1] = missile->turn[1];
+    packet.turn[2] = missile->turn[2];
+    packet.target = missile->target;
+    packet.power = missile->power;
+    packet.topSpeed = missile->topSpeed;
+    packet.owner = missile->owner;
+    packet.speed = missile->speed;
+    packet.weapon = missile->weapon;
+    packet.turnRate = missile->turnRate;
     sendToAll(&packet);
 }
 
@@ -1696,18 +1696,18 @@ void drawChosenShip(void)
 void drawNetRadar(void)
 {
     int i, s = sine(cameraHeading), c = cosine(cameraHeading), logic;
-    ENEMY *e;
+    ENEMY *enemy;
 
     for (i = 0; enemyCount > i; i++) {
-        e = &enemies[i];
-        if (e->health > 0 && e->state != 301) {
-            logic = enemyTypes[e->type].logic;
+        enemy = &enemies[i];
+        if (enemy->health > 0 && enemy->state != 301) {
+            logic = enemyTypes[enemy->type].logic;
             if (logic != 18 && logic != 33) {
                 if (isGroundLogic(logic))
                     penColor = 63;
                 else
                     penColor = 148;
-                drawBigBlip(e->at.x, e->at.y, e->at.z, s, c);
+                drawBigBlip(enemy->at.x, enemy->at.y, enemy->at.z, s, c);
             }
         }
     }

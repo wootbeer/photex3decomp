@@ -48,55 +48,55 @@ __inline int clipMul(int a, int b)
 
 void rightClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
-    int t = clipDiv(a->z - a->x, b->x + a->z - (a->x + b->z));
+    int fraction = clipDiv(a->z - a->x, b->x + a->z - (a->x + b->z));
 
-    to->x = to->z = clipMul(b->z - a->z, t) + a->z;
-    to->y = clipMul(b->y - a->y, t) + a->y;
-    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
-    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
-    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
-    to->fog = clipMul(b->fog - a->fog, t) + a->fog;
+    to->x = to->z = clipMul(b->z - a->z, fraction) + a->z;
+    to->y = clipMul(b->y - a->y, fraction) + a->y;
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], fraction) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], fraction) + a->texture[1];
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], fraction) + a->texture[2];
+    to->fog = clipMul(b->fog - a->fog, fraction) + a->fog;
     to->sx = -1;
 }
 
 void leftClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
-    int t = clipDiv(a->x + a->z, a->x + a->z - b->x - b->z);
+    int fraction = clipDiv(a->x + a->z, a->x + a->z - b->x - b->z);
 
-    to->z = clipMul(b->z - a->z, t) + a->z;
+    to->z = clipMul(b->z - a->z, fraction) + a->z;
     to->x = -to->z;
-    to->y = clipMul(b->y - a->y, t) + a->y;
-    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
-    to->fog = clipMul(b->fog - a->fog, t) + a->fog;
-    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
-    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
+    to->y = clipMul(b->y - a->y, fraction) + a->y;
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], fraction) + a->texture[2];
+    to->fog = clipMul(b->fog - a->fog, fraction) + a->fog;
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], fraction) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], fraction) + a->texture[1];
     to->sx = -1;
 }
 
 void topClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
-    int t = clipDiv(a->z - a->y, b->y + a->z - (a->y + b->z));
+    int fraction = clipDiv(a->z - a->y, b->y + a->z - (a->y + b->z));
 
-    to->y = to->z = clipMul(b->z - a->z, t) + a->z;
-    to->x = clipMul(b->x - a->x, t) + a->x;
-    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
-    to->fog = clipMul(b->fog - a->fog, t) + a->fog;
-    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
-    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
+    to->y = to->z = clipMul(b->z - a->z, fraction) + a->z;
+    to->x = clipMul(b->x - a->x, fraction) + a->x;
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], fraction) + a->texture[2];
+    to->fog = clipMul(b->fog - a->fog, fraction) + a->fog;
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], fraction) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], fraction) + a->texture[1];
     to->sx = -1;
 }
 
 void botClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {
-    int t = clipDiv(a->y + a->z, a->y + a->z - (b->y + b->z));
+    int fraction = clipDiv(a->y + a->z, a->y + a->z - (b->y + b->z));
 
-    to->z = clipMul(b->z - a->z, t) + a->z;
+    to->z = clipMul(b->z - a->z, fraction) + a->z;
     to->y = -to->z;
-    to->x = clipMul(b->x - a->x, t) + a->x;
-    to->texture[2] = clipMul(b->texture[2] - a->texture[2], t) + a->texture[2];
-    to->fog = clipMul(b->fog - a->fog, t) + a->fog;
-    to->texture[0] = clipMul(b->texture[0] - a->texture[0], t) + a->texture[0];
-    to->texture[1] = clipMul(b->texture[1] - a->texture[1], t) + a->texture[1];
+    to->x = clipMul(b->x - a->x, fraction) + a->x;
+    to->texture[2] = clipMul(b->texture[2] - a->texture[2], fraction) + a->texture[2];
+    to->fog = clipMul(b->fog - a->fog, fraction) + a->fog;
+    to->texture[0] = clipMul(b->texture[0] - a->texture[0], fraction) + a->texture[0];
+    to->texture[1] = clipMul(b->texture[1] - a->texture[1], fraction) + a->texture[1];
     to->sx = -1;
 }
 
@@ -251,32 +251,32 @@ void botClipEdge(void)
 void clampCorners(void)
 {
     int i;
-    VERTEX *p;
+    VERTEX *corner;
 
     for (i = 0; i < clippedCornerCount; i++) {
-        p = &clippedFace[i];
-        if (p->z == 0) {
-            p->z = 1;
-            p->x = 0;
-            p->y = 0;
-        } else if (p->x > p->z)
-            p->x = p->z;
-        else if (p->x < -p->z)
-            p->x = -p->z;
-        else if (p->y > p->z)
-            p->y = p->z;
-        else if (p->y < -p->z)
-            p->y = -p->z;
+        corner = &clippedFace[i];
+        if (corner->z == 0) {
+            corner->z = 1;
+            corner->x = 0;
+            corner->y = 0;
+        } else if (corner->x > corner->z)
+            corner->x = corner->z;
+        else if (corner->x < -corner->z)
+            corner->x = -corner->z;
+        else if (corner->y > corner->z)
+            corner->y = corner->z;
+        else if (corner->y < -corner->z)
+            corner->y = -corner->z;
     }
 }
 
 /* The part of a polygon that is in view, cut at each side in turn */
-void clipPoly(int count, int *list)
+void clipPoly(int count, int *cornerList)
 {
     int i, x, out = 0, outside = -1;
 
     for (i = 0; i < count; i++) {
-        x = vertices[list[i]].sx;
+        x = vertices[cornerList[i]].sx;
         if (x & 0x80000000)
             out++;
         outside &= x;
@@ -288,7 +288,7 @@ void clipPoly(int count, int *list)
     if (out == 0) {
         clippedCornerCount = 0;
         for (i = 0; i < count; i++) {
-            clippedFace[clippedCornerCount] = vertices[list[i]];
+            clippedFace[clippedCornerCount] = vertices[cornerList[i]];
             clippedCornerCount++;
         }
     } else {
@@ -298,7 +298,7 @@ void clipPoly(int count, int *list)
         topCorners = 0;
         clippedCornerCount = 0;
         for (i = 0; i < count; i++) {
-            faceToClip[cornersToClip] = vertices[list[i]];
+            faceToClip[cornersToClip] = vertices[cornerList[i]];
             cornersToClip++;
         }
         rightClipEdge();

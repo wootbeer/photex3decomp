@@ -216,29 +216,29 @@ void scaleTextModel(TEXTMODEL *model)
     int i, j, most = 0x80000000;
 
     for (i = 0; i < model->partCount; i++) {
-        BODYPART *p = &model->parts[i];
+        BODYPART *part = &model->parts[i];
 
-        for (j = 0; j < p->vertexCount; j++) {
-            if (abs(p->vertices[j].x) > most)
-                most = abs(p->vertices[j].x);
-            if (abs(p->vertices[j].y) > most)
-                most = abs(p->vertices[j].y);
-            if (abs(p->vertices[j].z) > most)
-                most = abs(p->vertices[j].z);
+        for (j = 0; j < part->vertexCount; j++) {
+            if (abs(part->vertices[j].x) > most)
+                most = abs(part->vertices[j].x);
+            if (abs(part->vertices[j].y) > most)
+                most = abs(part->vertices[j].y);
+            if (abs(part->vertices[j].z) > most)
+                most = abs(part->vertices[j].z);
         }
     }
     for (i = 0; i < model->partCount; i++) {
-        BODYPART *p = &model->parts[i];
+        BODYPART *part = &model->parts[i];
 
-        for (j = 0; j < p->vertexCount; j++) {
-            p->vertices[j].x = mulDiv(p->vertices[j].x, 32767, most);
-            p->vertices[j].y = mulDiv(p->vertices[j].y, 32767, most);
-            p->vertices[j].z = mulDiv(p->vertices[j].z, 32767, most);
+        for (j = 0; j < part->vertexCount; j++) {
+            part->vertices[j].x = mulDiv(part->vertices[j].x, 32767, most);
+            part->vertices[j].y = mulDiv(part->vertices[j].y, 32767, most);
+            part->vertices[j].z = mulDiv(part->vertices[j].z, 32767, most);
         }
         for (j = 0; j < model->frameCount; j++) {
-            p->centers[j].x = mulDiv(p->centers[j].x, 32767, most);
-            p->centers[j].y = mulDiv(p->centers[j].y, 32767, most);
-            p->centers[j].z = mulDiv(p->centers[j].z, 32767, most);
+            part->centers[j].x = mulDiv(part->centers[j].x, 32767, most);
+            part->centers[j].y = mulDiv(part->centers[j].y, 32767, most);
+            part->centers[j].z = mulDiv(part->centers[j].z, 32767, most);
         }
     }
     model->magnification = 65536;
@@ -337,38 +337,38 @@ void loadKeyframedAscModel(TEXTMODEL *model)
         fscanf(f, "%d\n", &model->parts[i].parent);
     }
     for (i = 0; i < model->partCount; i++) {
-        BODYPART *p = &model->parts[i];
+        BODYPART *part = &model->parts[i];
         float x, y, z;
 
         fgets(s, 80, f);
         fscanf(f, "%f %f %f\n", &x, &y, &z);
-        p->pivot.x = x * 256.0;
-        p->pivot.y = y * 256.0;
-        p->pivot.z = z * 256.0;
-        fscanf(f, "%d\n", &p->vertexCount);
-        if (p->vertexCount > 256)
+        part->pivot.x = x * 256.0;
+        part->pivot.y = y * 256.0;
+        part->pivot.z = z * 256.0;
+        fscanf(f, "%d\n", &part->vertexCount);
+        if (part->vertexCount > 256)
             error("Too many verticies!");
-        p->vertices = malloc(p->vertexCount * sizeof(VERTEX));
-        for (j = 0; j < p->vertexCount; j++) {
+        part->vertices = malloc(part->vertexCount * sizeof(VERTEX));
+        for (j = 0; j < part->vertexCount; j++) {
             float x, y, z, u, v;
 
             fscanf(f, "%f %f %f %f %f\n", &x, &y, &z, &u, &v);
-            p->vertices[j].x = x * 256.0;
-            p->vertices[j].y = y * 256.0;
-            p->vertices[j].z = z * 256.0;
+            part->vertices[j].x = x * 256.0;
+            part->vertices[j].y = y * 256.0;
+            part->vertices[j].z = z * 256.0;
         }
-        fscanf(f, "%d\n", &p->faceCount);
-        p->faces = malloc(p->faceCount * sizeof(PARTFACE));
-        p->materials = malloc(p->faceCount * sizeof(int));
-        for (j = 0; j < p->faceCount; j++) {
+        fscanf(f, "%d\n", &part->faceCount);
+        part->faces = malloc(part->faceCount * sizeof(PARTFACE));
+        part->materials = malloc(part->faceCount * sizeof(int));
+        for (j = 0; j < part->faceCount; j++) {
             int a, b, c, material;
 
-            p->faces[j].count = 3;
+            part->faces[j].count = 3;
             fscanf(f, "%d %d %d %d\n", &a, &b, &c, &material);
-            p->faces[j].corners[0].vertex = a;
-            p->faces[j].corners[1].vertex = b;
-            p->faces[j].corners[2].vertex = c;
-            p->materials[j] = material;
+            part->faces[j].corners[0].vertex = a;
+            part->faces[j].corners[1].vertex = b;
+            part->faces[j].corners[2].vertex = c;
+            part->materials[j] = material;
         }
     }
     fscanf(f, "%d\n", &model->frameCount);
@@ -393,17 +393,17 @@ void loadKeyframedAscModel(TEXTMODEL *model)
         }
     fclose(f);
     for (i = 0; i < model->partCount; i++) {
-        BODYPART *p = &model->parts[i];
+        BODYPART *part = &model->parts[i];
         float u, v;
 
-        if (p->faceCount && p->vertexCount) {
+        if (part->faceCount && part->vertexCount) {
             f = fopen(file, "rt");
-            sprintf(s, "\"%s\"", p->name);
+            sprintf(s, "\"%s\"", part->name);
             scanFor(f, s);
             scanFor(f, "Mapped");
             scanFor(f, "Vertex");
             scanFor(f, "list:");
-            for (j = 0; j < p->vertexCount; j++) {
+            for (j = 0; j < part->vertexCount; j++) {
                 scanForPartial(f, "U", s);
                 u = atof(s);
                 scanForPartial(f, "V", s);
@@ -411,12 +411,12 @@ void loadKeyframedAscModel(TEXTMODEL *model)
                 textureCorners[j].u = u * 16777216.0;
                 textureCorners[j].v = v * 16777216.0;
             }
-            setTextureCorners(p);
+            setTextureCorners(part);
             scanFor(f, "Face");
             scanFor(f, "list:");
-            for (j = 0; j < p->faceCount; j++)
-                if (p->materials[j] != 255) {
-                    char *name = model->materials[p->materials[j]].name;
+            for (j = 0; j < part->faceCount; j++)
+                if (part->materials[j] != 255) {
+                    char *name = model->materials[part->materials[j]].name;
 
                     if (!*name) {
                         sprintf(s, "%d:", j);
@@ -743,7 +743,7 @@ void viewKeyframedModel(TEXTMODEL *model)
     int spins = 0, names = 0, part = 0, pitch = 0, bank = 0, heading = 0, x = 0, y = 0, z = -0x40000;
     int before, now, keptZoom, i;
     char s[80];
-    CAMERA at;
+    CAMERA camera;
 
     keptZoom = zoom;
     zoom = 32768;
@@ -828,10 +828,10 @@ void viewKeyframedModel(TEXTMODEL *model)
         eyeX = x;
         eyeY = y;
         eyeZ = z;
-        at.at.x = 0;
-        at.at.y = 0;
-        at.at.z = 0;
-        setPlace((int *)&at);
+        camera.at.x = 0;
+        camera.at.y = 0;
+        camera.at.z = 0;
+        setPlace((int *)&camera);
         pushTurnedMatrix(pitch, bank, heading, 0, 0, 0);
         if (keys[48]) {
             keys[48] = 0;
@@ -1366,16 +1366,16 @@ int haveSameSide(CORNER *a, CORNER *b)
 }
 
 /* Whether two faces are flat enough to be one */
-int haveSameNormal(PARTFACE *a, PARTFACE *b)
+int haveSameNormal(PARTFACE *first, PARTFACE *second)
 {
     int ax, ay, az, bx, by, bz;
 
-    ax = a->normal.x / 256;
-    ay = a->normal.y / 256;
-    az = a->normal.z / 256;
-    bx = b->normal.x / 256;
-    by = b->normal.y / 256;
-    bz = b->normal.z / 256;
+    ax = first->normal.x / 256;
+    ay = first->normal.y / 256;
+    az = first->normal.z / 256;
+    bx = second->normal.x / 256;
+    by = second->normal.y / 256;
+    bz = second->normal.z / 256;
     if (abs(ax - bx) < 8 && abs(ay - by) < 8 && abs(az - bz) < 8)
         return 1;
     return 0;
@@ -1492,9 +1492,9 @@ void joinPartTriangles(BODYPART *part)
     for (i = 0; i < part->faceCount - 1; i++) {
         j = i + 1;
         if (part->faces[i].count == 3 && part->faces[j].count == 3) {
-            PARTFACE *a = &part->faces[i], *b = &part->faces[j];
+            PARTFACE *first = &part->faces[i], *second = &part->faces[j];
 
-            if (haveSameNormal(a, b) && haveSameSide(part->faces[i].corners, part->faces[j].corners))
+            if (haveSameNormal(first, second) && haveSameSide(part->faces[i].corners, part->faces[j].corners))
                 joinTriangles(part, i, j);
         }
     }
@@ -1731,7 +1731,7 @@ void removeKeyFrames(TEXTMODEL *model)
 void bossEditor(void)
 {
     int tmp;
-    int c;
+    int key;
     char s[80];
 
     setGameMode();
@@ -1755,8 +1755,8 @@ void bossEditor(void)
         drawText("E. Remove key frames", 0, 105);
         flipFrame();
         waitNoKey();
-        c = toupper(getKey());
-        switch (c) {
+        key = toupper(getKey());
+        switch (key) {
         case '1':
             loadKeyframedAscModel(&editedModel);
             break;
@@ -1810,7 +1810,7 @@ void bossEditor(void)
             removeKeyFrames(&editedModel);
             break;
         }
-    } while (c != 27);
+    } while (key != 27);
     setMenuMode();
 }
 
@@ -1826,7 +1826,7 @@ BOX measureTextModel(TEXTMODEL *model)
 {
     MATRIX a;
     BOX box;
-    int i, j, n, sumX, sumY, sumZ;
+    int i, j, count, sumX, sumY, sumZ;
     double dx, dy, dz;
 
     box.low.x = 0x7fffffff;
@@ -1835,7 +1835,7 @@ BOX measureTextModel(TEXTMODEL *model)
     box.high.x = 0x80000000;
     box.high.y = 0x80000000;
     box.high.z = 0x80000000;
-    sumX = sumY = sumZ = n = 0;
+    sumX = sumY = sumZ = count = 0;
     setModelMatrix(model);
     for (i = 0; i < model->partCount; i++) {
         BODYPART *part = &model->parts[i];
@@ -1870,7 +1870,7 @@ BOX measureTextModel(TEXTMODEL *model)
             sumX += v.x;
             sumY += v.y;
             sumZ += v.z;
-            n++;
+            count++;
         }
     }
     dx = box.high.x;
@@ -1880,9 +1880,9 @@ BOX measureTextModel(TEXTMODEL *model)
     box.half.x = abs(box.high.x);
     box.half.y = abs(box.high.y);
     box.half.z = abs(box.high.z);
-    box.middle.x = sumX / n;
-    box.middle.y = sumY / n;
-    box.middle.z = sumZ / n;
+    box.middle.x = sumX / count;
+    box.middle.y = sumY / count;
+    box.middle.z = sumZ / count;
     box.low.x = mulDiv(box.low.x, 65536, model->magnification);
     box.low.y = mulDiv(box.low.y, 65536, model->magnification);
     box.low.z = mulDiv(box.low.z, 65536, model->magnification);
@@ -1922,13 +1922,13 @@ int isInPart(BODYPART *part, VEC *at)
 void destroyPart(TEXTMODEL *model, BODYPART *part, VEC *at)
 {
     int i;
-    BODY b;
+    BODY body;
     BODYPART *c;
 
-    b.at.x = at->x;
-    b.at.y = at->y;
-    b.at.z = at->z;
-    newExplosion(&b.at, 65536, 1, 1);
+    body.at.x = at->x;
+    body.at.y = at->y;
+    body.at.z = at->z;
+    newExplosion(&body.at, 65536, 1, 1);
     for (i = 0; i < part->childCount; i++) {
         c = &model->parts[part->children[i]];
         if (c->health > 0) {
@@ -1981,15 +1981,15 @@ int fillPartHealth(int *health, TEXTMODEL *model)
 }
 
 /* A shot at an enemy: brings its place into that of the model and looks which part has it */
-int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power)
+int hitParts(VEC *at, ENEMY *enemy, int *m, TEXTMODEL *model, int power)
 {
     int i, z, y;
     VEC v;
     int x;
 
-    y = DELTA(at->y, e->at.y);
-    x = DELTA(at->x, e->at.x);
-    z = DELTA(at->z, e->at.z);
+    y = DELTA(at->y, enemy->at.y);
+    x = DELTA(at->x, enemy->at.x);
+    z = DELTA(at->z, enemy->at.z);
     x = fixMul(x, model->magnification);
     y = fixMul(y, model->magnification);
     z = fixMul(z, model->magnification);

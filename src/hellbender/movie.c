@@ -42,7 +42,7 @@ void killAVI(void)
 /* The film into the middle of the window, at double size if there is room */
 void moveMovie(HWND hwnd)
 {
-    char s[128], *p;
+    char s[128], *answer;
     RECT rect, movie;
     int x, y;
 
@@ -51,23 +51,23 @@ void moveMovie(HWND hwnd)
     GetClientRect(hwnd, &rect);
     mciSendString("where mov source", s, sizeof s, 0);
     SetRectEmpty(&movie);
-    p = s;
-    while (*p == ' ')
-        p++;
-    while (*p != ' ')
-        p++;
-    while (*p == ' ')
-        p++;
-    while (*p != ' ')
-        p++;
-    while (*p == ' ')
-        p++;
-    for (; *p >= '0' && *p <= '9'; p++)
-        movie.right = movie.right * 10 + (*p - '0');
-    while (*p == ' ')
-        p++;
-    for (; *p >= '0' && *p <= '9'; p++)
-        movie.bottom = movie.bottom * 10 + (*p - '0');
+    answer = s;
+    while (*answer == ' ')
+        answer++;
+    while (*answer != ' ')
+        answer++;
+    while (*answer == ' ')
+        answer++;
+    while (*answer != ' ')
+        answer++;
+    while (*answer == ' ')
+        answer++;
+    for (; *answer >= '0' && *answer <= '9'; answer++)
+        movie.right = movie.right * 10 + (*answer - '0');
+    while (*answer == ' ')
+        answer++;
+    for (; *answer >= '0' && *answer <= '9'; answer++)
+        movie.bottom = movie.bottom * 10 + (*answer - '0');
     if (rect.right > 400 || rect.bottom > 300) {
         movie.bottom *= 2;
         movie.right *= 2;

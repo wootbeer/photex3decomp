@@ -77,11 +77,11 @@ int *setPlace(int *command)
 int *turnAll(int *command)
 {
     int i, n, *next;
-    VEC *v = (VEC *)(command + 3);
+    VEC *angles = (VEC *)(command + 3);
 
     for (i = 0; i < command[2]; i++) {
-        worldToView(firstVertex + (command[1] + i), v);
-        v++;
+        worldToView(firstVertex + (command[1] + i), angles);
+        angles++;
     }
     if (!firstVertex)
         waitingCount = 0;
@@ -164,10 +164,10 @@ void setFaceLight(int *command)
 int *lightUp(int *command)
 {
     int i, light;
-    VEC *v = (VEC *)(command + 3);
+    VEC *angles = (VEC *)(command + 3);
 
     for (i = 0; i < command[2]; i++) {
-        light = lightAt(v[i].x, v[i].y, v[i].z);
+        light = lightAt(angles[i].x, angles[i].y, angles[i].z);
         vertices[command[1] + i].texture[0] = light * 31;
     }
     command += command[2] * 3 + 3;
@@ -177,11 +177,11 @@ int *lightUp(int *command)
 int *setUV(int *command)
 {
     int i;
-    struct { int u, v; } *q = (void *)(command + 3);
+    struct { int u, v; } *uv = (void *)(command + 3);
 
     for (i = 0; i < command[2]; i++) {
-        vertices[command[1] + i].texture[0] = q[i].u;
-        vertices[command[1] + i].texture[1] = q[i].v;
+        vertices[command[1] + i].texture[0] = uv[i].u;
+        vertices[command[1] + i].texture[1] = uv[i].v;
     }
     return command + 3 + command[2] * 2;
 }
@@ -1021,43 +1021,43 @@ void drawModel(int *command)
 /* Draws a line between two points, cut off at the edges of the window */
 void drawLine3D(VERTEX a, VERTEX b)
 {
-    VERTEX t;
+    VERTEX clipped;
     int i;
 
     if ((a.sx & b.sx & 0x80000000) && (a.sx & b.sx & 255))
         return;
     for (i = 0; i < 2; i++) {
         if (b.x > b.z) {
-            rightClip(&a, &b, &t);
-            b = t;
+            rightClip(&a, &b, &clipped);
+            b = clipped;
         }
         if (-b.z > b.x) {
-            leftClip(&a, &b, &t);
-            b = t;
+            leftClip(&a, &b, &clipped);
+            b = clipped;
         }
         if (b.y > b.z) {
-            topClip(&a, &b, &t);
-            b = t;
+            topClip(&a, &b, &clipped);
+            b = clipped;
         }
         if (-b.z > b.y) {
-            botClip(&a, &b, &t);
-            b = t;
+            botClip(&a, &b, &clipped);
+            b = clipped;
         }
         if (a.x > a.z) {
-            rightClip(&b, &a, &t);
-            a = t;
+            rightClip(&b, &a, &clipped);
+            a = clipped;
         }
         if (-a.z > a.x) {
-            leftClip(&b, &a, &t);
-            a = t;
+            leftClip(&b, &a, &clipped);
+            a = clipped;
         }
         if (a.y > a.z) {
-            topClip(&b, &a, &t);
-            a = t;
+            topClip(&b, &a, &clipped);
+            a = clipped;
         }
         if (-a.z > a.y) {
-            botClip(&b, &a, &t);
-            a = t;
+            botClip(&b, &a, &clipped);
+            a = clipped;
         }
     }
     if (a.x <= a.z && -a.z <= a.x && a.y <= a.z && -a.z <= a.y && b.x <= b.z && -b.z <= b.x && b.y <= b.z && -b.z <= b.y

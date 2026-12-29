@@ -209,7 +209,7 @@ void loadNav(char *name)
 
 void saveNav(char *name)
 {
-    int j, h, i;
+    int j, ground, i;
     FILE *f;
 
     f = openFile("data", name, "wt");
@@ -232,9 +232,9 @@ void saveNav(char *name)
             fprintf(f, "%s\n", "null");
         else
             fprintf(f, "%s\n", goals[i].nearSound);
-        h = groundHeight(goals[i].at.z, goals[i].at.x);
-        if (h > goals[i].at.y)
-            goals[i].at.y = h;
+        ground = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (ground > goals[i].at.y)
+            goals[i].at.y = ground;
         fprintf(f, "%s\n", goals[i].name);
         switch (goals[i].kind) {
         case GOAL_TARGET:
@@ -354,7 +354,7 @@ int playerIsAlive(void)
 void nextGoal(void)
 {
     VEC at;
-    GOAL *p;
+    GOAL *goal;
     int i;
 
     if (goals[currentGoal].kind != GOAL_BEACON)
@@ -372,11 +372,11 @@ void nextGoal(void)
     }
     stepToNextGoal();
     if (goals[currentGoal].kind == GOAL_BOSS) {
-        p = &goals[currentGoal].goal;
-        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
+        goal = &goals[currentGoal].goal;
+        if (strcmp(currentLevel.files[8], GOAL_MOD(goal))) {
             strcpy(previousMusic, currentLevel.files[8]);
-            strcpy(currentLevel.files[8], GOAL_MOD(p));
-            loadMod(GOAL_MOD(p));
+            strcpy(currentLevel.files[8], GOAL_MOD(goal));
+            loadMod(GOAL_MOD(goal));
             startMusic();
         } else
             previousMusic[0] = 0;
@@ -470,8 +470,8 @@ int countBeacons(void)
 
 void processNav(void)
 {
-    PLACETOGO *p;
-    ENEMY *e;
+    PLACETOGO *place;
+    ENEMY *enemy;
     GOAL *goal;
     VEC at;
     BODY body;
@@ -483,16 +483,16 @@ void processNav(void)
         sprintf(weaponText, "%s", weaponNames[currentWeapon]);
     else
         sprintf(weaponText, "%s", weaponNames[currentWeapon], weapons[currentWeapon].ammo);
-    p = &goals[currentGoal];
+    place = &goals[currentGoal];
     if (keys[49] && developerFlag) {
         keys[49] = 0;
-        ship.at.x = p->at.x;
-        ship.at.y = p->at.y;
-        ship.at.z = p->at.z;
-        if (p->kind == GOAL_TARGET || p->kind == GOAL_BOSS) {
+        ship.at.x = place->at.x;
+        ship.at.y = place->at.y;
+        ship.at.z = place->at.z;
+        if (place->kind == GOAL_TARGET || place->kind == GOAL_BOSS) {
             startGoalQuakes(currentGoal);
             nextGoal();
-            p = &goals[currentGoal];
+            place = &goals[currentGoal];
         }
     }
     if (keys[keyBeacon] && !typingMessage) {
@@ -522,7 +522,7 @@ void processNav(void)
         if (goalCount == n)
             goalCount++;
     }
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         goal = &goals[currentGoal].goal;
         target = -1;
@@ -532,7 +532,7 @@ void processNav(void)
                 break;
             }
         if (target == -1) {
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             startGoalQuakes(currentGoal);
             nextGoal();
         } else {
@@ -543,9 +543,9 @@ void processNav(void)
         break;
     case GOAL_TUNNEL:
     case GOAL_EXIT:
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.y = place->at.y;
+        at.z = place->at.z;
         break;
     case GOAL_BOSS:
         goal = &goals[currentGoal].goal;
@@ -571,7 +571,7 @@ void processNav(void)
             body.at.y = enemies[boss].at.y;
             body.at.z = enemies[boss].at.z;
             bigExplosion(&body.at, enemyTypes[enemies[boss].type].hitRadius);
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             startGoalQuakes(currentGoal);
             nextGoal();
         } else {
@@ -585,9 +585,9 @@ void processNav(void)
         nextGoal();
         break;
     case GOAL_DROP_BEACON:                 /* a beacon must be dropped here, above or below the ground */
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.y = place->at.y;
+        at.z = place->at.z;
         hereX = goals[currentGoal].at.x;
         hereZ = goals[currentGoal].at.z;
         hereY = goals[currentGoal].at.y;
@@ -598,22 +598,22 @@ void processNav(void)
 
                 if ((beaconY >= 0 ? 0 : 2) == under && abs(DELTA(beaconX, hereX)) < 0x80000
                     && abs(DELTA(beaconZ, hereZ)) < 0x80000) {
-                    sayFile(p->doneSound);
+                    sayFile(place->doneSound);
                     nextGoal();
                     break;
                 }
             }
         break;
     case GOAL_WARP:
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.y = place->at.y;
+        at.z = place->at.z;
         break;
     case GOAL_ESCORT:
-        e = &enemies[goals[currentGoal].goal.count];
-        at.x = e->at.x;
-        at.y = e->at.y;
-        at.z = e->at.z;
+        enemy = &enemies[goals[currentGoal].goal.count];
+        at.x = enemy->at.x;
+        at.y = enemy->at.y;
+        at.z = enemy->at.z;
         break;
     case GOAL_MESSAGE_POD:
         at.x = powerUps[goals[currentGoal].goal.count].at.x;
@@ -621,10 +621,10 @@ void processNav(void)
         at.z = powerUps[goals[currentGoal].goal.count].at.z;
         break;
     case GOAL_DUEL:
-        e = &enemies[goals[currentGoal].goal.count];
-        at.x = e->at.x;
-        at.y = e->at.y;
-        at.z = e->at.z;
+        enemy = &enemies[goals[currentGoal].goal.count];
+        at.x = enemy->at.x;
+        at.y = enemy->at.y;
+        at.z = enemy->at.z;
         break;
     case GOAL_PLAYER:
         at.x = remotes[currentGoal].at[0];
@@ -632,9 +632,9 @@ void processNav(void)
         at.z = remotes[currentGoal].at[2];
         break;
     default:
-        at.x = p->at.x;
-        at.y = p->at.y;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.y = place->at.y;
+        at.z = place->at.z;
         break;
     }
     x = DELTA(ship.at.x, at.x);
@@ -646,23 +646,23 @@ void processNav(void)
     if (away < 60 * 65536)
         penColor = 31;
     if (!netGame || currentGoal >= playerCount
-        || !(p->kind == GOAL_PLAYER && players[currentGoal].flags & 2) && playerCount > 1) {
+        || !(place->kind == GOAL_PLAYER && players[currentGoal].flags & 2) && playerCount > 1) {
         goalHeading = heading - ship.heading & 65535;
         goalDistance = away * (1 / 65536.0);
     }
-    if (p->kind == GOAL_JUMP_ZONE && away < 15 * 65536 && ship.at.y > p->at.y && p->at.y + 0x140000 > ship.at.y)
+    if (place->kind == GOAL_JUMP_ZONE && away < 15 * 65536 && ship.at.y > place->at.y && place->at.y + 0x140000 > ship.at.y)
         levelFinished = 1;
     if (away < 80 * 65536) {
-        if (p->nearSound[0])
-            sayFile(p->nearSound);
-        p->nearSound[0] = 0;
+        if (place->nearSound[0])
+            sayFile(place->nearSound);
+        place->nearSound[0] = 0;
     }
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_CHECKPOINT:
         if (away < 40 * 65536) {
             displayMessage("Checkpoint", 65536);
             startGoalQuakes(currentGoal);
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             nextGoal();
         }
         break;
@@ -670,7 +670,7 @@ void processNav(void)
         if (away < 40 * 65536 && ship.at.y < 0) {
             displayMessage("Enter Tunnel", 65536);
             startGoalQuakes(currentGoal);
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             nextGoal();
         }
         break;
@@ -678,13 +678,13 @@ void processNav(void)
         if (away < 40 * 65536 && ship.at.y > 0) {
             displayMessage("Exit Tunnel", 65536);
             startGoalQuakes(currentGoal);
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             nextGoal();
         }
         break;
     case GOAL_WARP:                /* to another place at once */
         if (away < 30 * 65536) {
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             startGoalQuakes(currentGoal);
             ship.at.x = goals[currentGoal].goal.count;
             ship.at.y = goals[currentGoal].goal.list[0];
@@ -699,22 +699,22 @@ void processNav(void)
         }
         break;
     case GOAL_ESCORT:
-        if (e->health <= 0) {
+        if (enemy->health <= 0) {
             startGoalQuakes(currentGoal);
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             nextGoal();
         }
         break;
     case GOAL_MESSAGE_POD:
-        if (p->done) {
+        if (place->done) {
             startGoalQuakes(currentGoal);
             nextGoal();
         }
         break;
     case GOAL_DUEL:
-        if (e->health <= 0) {
+        if (enemy->health <= 0) {
             startGoalQuakes(currentGoal);
-            sayFile(p->doneSound);
+            sayFile(place->doneSound);
             if (shield > 0)
                 levelFinished = 1;
         }
@@ -729,7 +729,7 @@ void processNav(void)
     }
     if (all)
         allGoalsDone = 1;
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
     case GOAL_DUEL:
         sprintf(goalText, "Destroy Target");
@@ -804,30 +804,30 @@ void markGoal(void)
                 break;
             }
         if (target != -1) {
-            ENEMY *e;
-            ENEMYTYPE *t;
+            ENEMY *enemy;
+            ENEMYTYPE *type;
 
-            e = &enemies[target];
-            t = &enemyTypes[e->type];
-            markEnemy(e, t, 143, 1, 20);
+            enemy = &enemies[target];
+            type = &enemyTypes[enemy->type];
+            markEnemy(enemy, type, 143, 1, 20);
         }
         break;
     case GOAL_ESCORT: {
-        ENEMY *e;
-        ENEMYTYPE *t;
+        ENEMY *enemy;
+        ENEMYTYPE *type;
 
-        e = &enemies[goals[currentGoal].goal.count];
-        t = &enemyTypes[e->type];
-        markEnemy(e, t, shadeColor(2, 0x6000) & 255, 1, 20);
+        enemy = &enemies[goals[currentGoal].goal.count];
+        type = &enemyTypes[enemy->type];
+        markEnemy(enemy, type, shadeColor(2, 0x6000) & 255, 1, 20);
         break;
     }
     case 14: {
-        ENEMY *e;
-        ENEMYTYPE *t;
+        ENEMY *enemy;
+        ENEMYTYPE *type;
 
-        e = &enemies[goals[currentGoal].goal.count];
-        t = &enemyTypes[e->type];
-        markEnemy(e, t, 143, 1, 20);
+        enemy = &enemies[goals[currentGoal].goal.count];
+        type = &enemyTypes[enemy->type];
+        markEnemy(enemy, type, 143, 1, 20);
         break;
     }
     case 15:
@@ -841,16 +841,16 @@ void markGoal(void)
 /* The way to a jump point */
 void createJumpPointModel(void)
 {
-    struct { VEC at, turn; int model, m[9]; } o;
+    struct { VEC at, turn; int model, m[9]; } body;
 
     if (goals[currentGoal].kind == GOAL_JUMP_ZONE) {
-        o.at.x = goals[currentGoal].at.x;
-        o.at.z = goals[currentGoal].at.z;
-        o.at.y = groundHeight(o.at.z, o.at.x);
-        o.turn.x = 0;
-        o.turn.y = 0;
-        o.turn.z = 0;
-        addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
+        body.at.x = goals[currentGoal].at.x;
+        body.at.z = goals[currentGoal].at.z;
+        body.at.y = groundHeight(body.at.z, body.at.x);
+        body.turn.x = 0;
+        body.turn.y = 0;
+        body.turn.z = 0;
+        addObjectToWorld(&body.at, jumpPointModel, jumpPointBox.size);
     }
 }
 
@@ -880,7 +880,7 @@ void drawNaviComp(void)
 {
     int time = frameTime;
     VEC at = { -1, -1, -1 };
-    int right, top, left, bottom, i, x, n, visible;
+    int right, top, left, bottom, i, x, lights, visible;
     int color3, color4, color1, color2;
     char place[16], text[256], broken[256];
 
@@ -952,15 +952,15 @@ void drawNaviComp(void)
     drawBox(left, top, right, bottom, 0, nearestColor(80, 80, 80, 0, 255));
     drawBox(left + 1, top + 1, right - 1, bottom, 0, nearestColor(180, 180, 180, 0, 255));
     drawBox(left + 1, top + 2, right - 2, bottom, 0, nearestColor(120, 120, 120, 0, 255));
-    n = (right - left - 12) / 5 + 1;
+    lights = (right - left - 12) / 5 + 1;
     runningLight += 2;
-    if (runningLight > n)
+    if (runningLight > lights)
         runningLight = 0;
     color1 = shadeColor(2, 0x8000) & 255;
     color2 = shadeColor(2, 0x6000) & 255;
     color3 = shadeColor(2, 0x4000) & 255;
     color4 = shadeColor(2, 0x2000) & 255;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < lights; i++) {
         switch (abs(runningLight - i)) {
         default:
             drawBox(left + 4 + i * 5, top + 3, left + 6 + i * 5, top + 4, color4, color4);
@@ -1041,12 +1041,12 @@ void sayDoneSound(PLACETOGO *goal)
 }
 
 /* Whether destroying the enemy is what the goal wants. With a list of enemies, any of them that lives will do */
-int isGoalEnemy(ENEMY *e, ENEMYTYPE *t)
+int isGoalEnemy(ENEMY *enemy, ENEMYTYPE *type)
 {
     GOAL *goal;
     int found, i, n;
 
-    enemyPtrToIndex(e);
+    enemyPtrToIndex(enemy);
     switch (goals[currentGoal].kind) {
     case GOAL_TARGET:
         found = 0;

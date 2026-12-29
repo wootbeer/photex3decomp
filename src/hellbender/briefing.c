@@ -31,12 +31,12 @@ void recolorPicture(void)
 }
 
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
-int briefEnemy(ENEMY *e)
+int briefEnemy(ENEMY *enemy)
 {
     unsigned char *picture;
-    int x, y, before, size, angle = 0, c, d, length, i, atX, atY, atZ, pitch, heading;
+    int x, y, before, size, angle = 0, cosA, sinA, length, i, atX, atY, atZ, pitch, heading;
     int now;
-    unsigned n = 0;
+    unsigned shown = 0;
     FILE *f;
 
     waitNoKey();
@@ -56,25 +56,25 @@ int briefEnemy(ENEMY *e)
     setLightVector(0, -46333, 46333);
     zoom = 32768;
     for (;;) {
-        ENEMYTYPE *t;
+        ENEMYTYPE *type;
 
         setWindowSize(29, 27, 290, 124);
         clearObjects();
         clearDynamicLights();
-        t = &enemyTypes[e->type];
-        size = t->modelRadius * 2;
+        type = &enemyTypes[enemy->type];
+        size = type->modelRadius * 2;
         angle += frameTime / 4;
-        c = cosine(angle);
-        d = sine(angle);
-        atX = fixMul(size, c) + e->at.x;
-        atZ = fixMul(size, d) + e->at.z;
+        cosA = cosine(angle);
+        sinA = sine(angle);
+        atX = fixMul(size, cosA) + enemy->at.x;
+        atZ = fixMul(size, sinA) + enemy->at.z;
         atY = groundHeight(atZ, atX);
         setEye(atX, atY, atZ);
-        if (atY < e->at.y)
-            atY = e->at.y;
+        if (atY < enemy->at.y)
+            atY = enemy->at.y;
         atY += size / 2;
         heading = -angle + 0xc000;
-        pitch = atan2(atY - e->at.y, size) / PI * 32768.0;
+        pitch = atan2(atY - enemy->at.y, size) / PI * 32768.0;
         setCameraTurn(pitch, 0, heading);
         initKeyBuffer();
         readJoystickButtons();
@@ -89,26 +89,26 @@ int briefEnemy(ENEMY *e)
             drawGround();
         else
             error("Cannot brief a tunnel!");
-        if (n < strlen(t->description)) {
+        if (shown < strlen(type->description)) {
             char s[80];
 
-            sprintf(s, "%c", t->description[n]);
-            n++;
+            sprintf(s, "%c", type->description[shown]);
+            shown++;
             drawBrightText(s, x, y);
             x += textWidth(s);
-            if ((int)t->description[n] == ' ') {
-                char *p, *q;
+            if ((int)type->description[shown] == ' ') {
+                char *word, *end;
 
-                p = t->description + n + 1;
-                q = strchr(p, ' ');
-                if (q)
-                    length = q - p;
+                word = type->description + shown + 1;
+                end = strchr(word, ' ');
+                if (end)
+                    length = end - word;
                 else
-                    length = strlen(p);
+                    length = strlen(word);
                 if (length * 5 + x > screenWidth - 48) {
                     x = 48;
                     y += 7;
-                    n++;
+                    shown++;
                 }
             }
         }
@@ -143,7 +143,7 @@ int briefEnemy(ENEMY *e)
                 free(picture);
             return 0;
         }
-        if (angle > 0x20000 && n >= strlen(t->description)) {
+        if (angle > 0x20000 && shown >= strlen(type->description)) {
             if (picture)
                 free(picture);
             return 0;
@@ -179,7 +179,7 @@ void finishMission(void)
 {
     int before;
     VEC at;
-    int kept, sounded = 0, started = 0, now, x, y, z;
+    int oldCrossHairFlag, sounded = 0, started = 0, now, x, y, z;
 
     if (!cinemaFlag || levelKind == 1)
         return;
@@ -190,7 +190,7 @@ void finishMission(void)
     if (ship.pitch > 0)
         ship.pitch = 0;
     finishing = 1;
-    kept = crossHairFlag;
+    oldCrossHairFlag = crossHairFlag;
     crossHairFlag = 0;
     waitNoKey();
     clearFrame();
@@ -326,7 +326,7 @@ void finishMission(void)
     } while (!quitFlag);
 end:
     finishing = 0;
-    crossHairFlag = kept;
+    crossHairFlag = oldCrossHairFlag;
 }
 
 /* A level starts: the camera sinks from high above to the ship */
@@ -417,8 +417,8 @@ void levelDebriefing(void)
     char texture[20], s[80];
     unsigned char *picture;
     FILE *f;
-    TEXTURENAME t;
-    int kept;
+    TEXTURENAME background;
+    int oldZoom;
     char name[20];
     int before;
     BOX box;
@@ -470,7 +470,7 @@ void levelDebriefing(void)
         drawBrightText(s, 48, y);
     }
     waitNoKey();
-    kept = zoom;
+    oldZoom = zoom;
     zoom = 65536;
     setLightVector(0, -46333, 46333);
     setWindowSize(29, 27, 290, 124);
@@ -496,9 +496,9 @@ void levelDebriefing(void)
         at[3] = 0;
         setPlace(at);
         if (strcmp(texture, "null.raw")) {
-            strcpy(t.name, texture);
-            t.id = 0;
-            setTex(&t);
+            strcpy(background.name, texture);
+            background.id = 0;
+            setTex(&background);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -548,7 +548,7 @@ void levelDebriefing(void)
     freeModel(model);
     if (picture)
         free(picture);
-    zoom = kept;
+    zoom = oldZoom;
 }
 
 void rollBriefingText(void)
@@ -569,21 +569,19 @@ void insertCallSign(char *text)
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
 int missionBriefing(void)
 {
-    int before, size;
-    unsigned char clear;
-    int *loaded, now;
-    char *p, s[80];
-    int angle;
-    NODE node;
-    int *model, done, kept;
     BOX box;
-    int i, y, at[4];
-    FILE *f;
-    unsigned char *picture;
-    int x, z, heading;
-    char name[20];
-    int time, lines;
+    NODE node;
     char texture[20];
+    int lines, time;
+    char name[20];
+    int heading, z, x;
+    unsigned char *picture;
+    FILE *f;
+    int at[4], y, i, oldZoom, done, *model, angle;
+    char s[80], *line;
+    int now, *loaded;
+    unsigned char clear;
+    int size, before;
 
     if (!strcmp(currentLevel.briefingFile, "null.txt"))
         return 0;
@@ -609,7 +607,7 @@ int missionBriefing(void)
     loaded = model;
     box = computeModelSize(loaded);
     waitNoKey();
-    kept = zoom;
+    oldZoom = zoom;
     zoom = 65536;
     setLightVector(0, -46333, 46333);
     setWindowSize(29, 27, 290, 124);
@@ -628,16 +626,16 @@ int missionBriefing(void)
             if (!done) {
                 if (lines >= 7) {
                     lines = 0;
-                    p = fgets(s, 80, f);
+                    line = fgets(s, 80, f);
                     size = size - strlen(s);
                     if (size <= 0)
-                        p = 0;
+                        line = 0;
                     if ((int)s[0] == '.') {
-                        p = 0;
+                        line = 0;
                         size = 0;
                     }
                     insertCallSign(s);
-                    if (p)
+                    if (line)
                         drawBrightText(s, 48, 169);
                     else
                         done = 1;
@@ -662,11 +660,11 @@ int missionBriefing(void)
         at[3] = 0;
         setPlace(at);
         if (strcmp(texture, "null.raw")) {
-            TEXTURENAME t;
+            TEXTURENAME background;
 
-            strcpy(t.name, texture);
-            t.id = 0;
-            setTex(&t);
+            strcpy(background.name, texture);
+            background.id = 0;
+            setTex(&background);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -713,7 +711,7 @@ int missionBriefing(void)
     if (picture)
         free(picture);
     freeModel(loaded);
-    zoom = kept;
+    zoom = oldZoom;
     fclose(f);
     return 1;
 }
@@ -721,7 +719,7 @@ int missionBriefing(void)
 /* Lets the player type a line; draw is called for every picture. False after Escape */
 int editLineAnimated(char *text, int max, int x, int y, char *question, void (*draw)())
 {
-    char t[256];
+    char shown[256];
     int n, c, left;
 
     *text = 0;
@@ -729,8 +727,8 @@ int editLineAnimated(char *text, int max, int x, int y, char *question, void (*d
     n = 0;
     left = x;
     for (;;) {
-        sprintf(t, "%s%s_    ", question, text);
-        drawText(t, left, y);
+        sprintf(shown, "%s%s_    ", question, text);
+        drawText(shown, left, y);
         if (draw)
             draw();
         flipFrame();

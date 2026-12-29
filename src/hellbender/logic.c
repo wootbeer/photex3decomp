@@ -44,14 +44,14 @@ void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *course);
 static VEC lastTrailPoint;
 
 /* Attacks for half a minute, then leaves for the sky */
-void logicAttackAndEscape(ENEMY *e, ENEMYTYPE *t)
+void logicAttackAndEscape(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC p, ball;
     int size;
 
-    switch (e->state) {
+    switch (enemy->state) {
     case 0:
-        e->time = 0;
+        enemy->time = 0;
     case 200:
     case 201:
     case 600:
@@ -61,158 +61,158 @@ void logicAttackAndEscape(ENEMY *e, ENEMYTYPE *t)
     case 2009:
     case 2011:
     case 2012:
-        attackRetreat(e, t);
-        e->time += frameTime;
-        if (e->time > 30 << 16) {
-            e->time = 0;
-            e->state = 3000;
+        attackRetreat(enemy, type);
+        enemy->time += frameTime;
+        if (enemy->time > 30 << 16) {
+            enemy->time = 0;
+            enemy->state = 3000;
         }
         break;
     case 3000:
-        p.x = e->at.x;
+        p.x = enemy->at.x;
         p.y = skyHeight;
-        p.z = e->at.z;
+        p.z = enemy->at.z;
         size = 200000;
-        if (isNearPoint(&e->at, &p, size)) {
-            ball.x = e->at.x;
-            ball.y = e->at.y;
-            ball.z = e->at.z;
+        if (isNearPoint(&enemy->at, &p, size)) {
+            ball.x = enemy->at.x;
+            ball.y = enemy->at.y;
+            ball.z = enemy->at.z;
             addBall(&ball);
-            e->health = 0;
+            enemy->health = 0;
         }
-        aimAtPoint(e, &p);
-        flyEnemy(e, t, t->rotationSpeed + e->extraTurn, t->thrustSpeed + e->extraSpeed, 1);
+        aimAtPoint(enemy, &p);
+        flyEnemy(enemy, type, type->rotationSpeed + enemy->extraTurn, type->thrustSpeed + enemy->extraSpeed, 1);
         break;
     }
 }
 
-void logicFollowGroundPath(ENEMY *e, ENEMYTYPE *t)
+void logicFollowGroundPath(ENEMY *enemy, ENEMYTYPE *type)
 {
     COURSE *course;
     VEC p;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicFollowPath");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
-    switch (e->state) {
+    switch (enemy->state) {
     case 0:
-        e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, course);
+        enemy->state = 2;
+        enemy->pathPoint = nearestCoursePoint(enemy, course);
         break;
     case 2:
-        coursePoint(e, course, &p);
-        e->at.x = p.x;
-        e->at.y = p.y;
-        e->at.z = p.z;
-        e->state = 3;
+        coursePoint(enemy, course, &p);
+        enemy->at.x = p.x;
+        enemy->at.y = p.y;
+        enemy->at.z = p.z;
+        enemy->state = 3;
         break;
     case 3:
-        followGroundCourse(e, t, course);
+        followGroundCourse(enemy, type, course);
         break;
     default:
         error("logicFollowGroundPath: unknown logic phase");
     }
-    enemyShootsInTime(e, t, 0x200000);
+    enemyShootsInTime(enemy, type, 0x200000);
 }
 
-void logicFollowPathAttitude(ENEMY *e, ENEMYTYPE *t)
+void logicFollowPathAttitude(ENEMY *enemy, ENEMYTYPE *type)
 {
     COURSE *course;
     VEC p;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicFollowPathAttitude");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
-    switch (e->state) {
+    switch (enemy->state) {
     case 0:
-        e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, course);
+        enemy->state = 2;
+        enemy->pathPoint = nearestCoursePoint(enemy, course);
         break;
     case 2:
-        coursePoint(e, course, &p);
-        e->at.x = p.x;
-        e->at.y = p.y;
-        e->at.z = p.z;
-        nextCoursePoint(e, course, &p);
-        e->heading = atan2(DELTA(p.x, e->at.x), DELTA(p.z, e->at.z)) * 32768.0 / PI;
-        if (e->heading > 0x8000)
-            e->heading |= 0xffff0000;
-        else if (e->heading < -0x8000)
-            e->heading &= 0xffff;
-        e->state = 3;
+        coursePoint(enemy, course, &p);
+        enemy->at.x = p.x;
+        enemy->at.y = p.y;
+        enemy->at.z = p.z;
+        nextCoursePoint(enemy, course, &p);
+        enemy->heading = atan2(DELTA(p.x, enemy->at.x), DELTA(p.z, enemy->at.z)) * 32768.0 / PI;
+        if (enemy->heading > 0x8000)
+            enemy->heading |= 0xffff0000;
+        else if (enemy->heading < -0x8000)
+            enemy->heading &= 0xffff;
+        enemy->state = 3;
         break;
     case 3:
-        followCourseAttitude(e, t, course);
+        followCourseAttitude(enemy, type, course);
         break;
     default:
         error("logicFollowGroundPath: unknown logic phase");
     }
-    enemyShootsInTime(e, t, 0x200000);
+    enemyShootsInTime(enemy, type, 0x200000);
 }
 
 /* Follows its way, but attacks when the player comes near */
-void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
+void logicPathDogfight(ENEMY *enemy, ENEMYTYPE *type)
 {
     COURSE *course;
     VEC p;
     int speed, turn, size;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicFollowPath");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
     size = fixMul(20000, 0x80000);
-    switch (e->state) {
+    switch (enemy->state) {
     case 0:
-        attackRetreat(e, t);
-        e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, course);
+        attackRetreat(enemy, type);
+        enemy->state = 2;
+        enemy->pathPoint = nearestCoursePoint(enemy, course);
         break;
     case 2:
-        coursePoint(e, course, &p);
-        aimAtPoint(e, &p);
-        if (isNearPoint(&e->at, &p, size))
-            e->state = 3;
-        speed = t->thrustSpeed + e->extraSpeed;
-        turn = t->rotationSpeed + e->extraTurn;
+        coursePoint(enemy, course, &p);
+        aimAtPoint(enemy, &p);
+        if (isNearPoint(&enemy->at, &p, size))
+            enemy->state = 3;
+        speed = type->thrustSpeed + enemy->extraSpeed;
+        turn = type->rotationSpeed + enemy->extraTurn;
         if (course->groundCourse) {
-            e->at.x = p.x;
-            e->at.y = p.y;
-            e->at.z = p.z;
-            e->state = 3;
+            enemy->at.x = p.x;
+            enemy->at.y = p.y;
+            enemy->at.z = p.z;
+            enemy->state = 3;
         } else
-            flyEnemy(e, t, turn, speed, 1);
+            flyEnemy(enemy, type, turn, speed, 1);
         break;
     case 3:
-        followCourse(e, t, course);
-        if (isNearPoint(&e->at, &ship.at, t->attackDistance << 16))
-            e->state = 200;
-        if (enemySees(e) == 1)
-            enemyShootsInTime(e, t, 0);
-        if (t->secondWeapon && t->secondWeaponDistance << 16 > e->preyDistance) {
-            aimAhead(e, t);
-            fireSecondaryWeapon(e, t);
+        followCourse(enemy, type, course);
+        if (isNearPoint(&enemy->at, &ship.at, type->attackDistance << 16))
+            enemy->state = 200;
+        if (enemySees(enemy) == 1)
+            enemyShootsInTime(enemy, type, 0);
+        if (type->secondWeapon && type->secondWeaponDistance << 16 > enemy->preyDistance) {
+            aimAhead(enemy, type);
+            fireSecondaryWeapon(enemy, type);
         }
         break;
     case 200:
     case 201:
     case 600:
     case 2000:
-        attackRetreat(e, t);
-        if (!isNearPoint(&e->at, &ship.at, t->retreatDistance << 16)) {
-            e->pathPoint = nearestCoursePoint(e, course);
-            e->state = 3;
+        attackRetreat(enemy, type);
+        if (!isNearPoint(&enemy->at, &ship.at, type->retreatDistance << 16)) {
+            enemy->pathPoint = nearestCoursePoint(enemy, course);
+            enemy->state = 3;
         }
         break;
     default:
@@ -220,45 +220,45 @@ void logicPathDogfight(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
+void logicFollowPath(ENEMY *enemy, ENEMYTYPE *type)
 {
     COURSE *course;
     VEC p;
     int speed, turn;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicFollowPath");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
-    switch (e->state) {
+    switch (enemy->state) {
     case 0:
-        e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, course);
+        enemy->state = 2;
+        enemy->pathPoint = nearestCoursePoint(enemy, course);
         break;
     case 2:
-        coursePoint(e, course, &p);
-        if (isNearPoint(&e->at, &p, 0x80000))
-            e->state = 3;
-        speed = t->thrustSpeed + e->extraSpeed;
-        turn = t->rotationSpeed + e->extraTurn;
+        coursePoint(enemy, course, &p);
+        if (isNearPoint(&enemy->at, &p, 0x80000))
+            enemy->state = 3;
+        speed = type->thrustSpeed + enemy->extraSpeed;
+        turn = type->rotationSpeed + enemy->extraTurn;
         if (course->groundCourse) {
-            e->at.x = p.x;
-            e->at.y = p.y;
-            e->at.z = p.z;
-            e->state = 3;
+            enemy->at.x = p.x;
+            enemy->at.y = p.y;
+            enemy->at.z = p.z;
+            enemy->state = 3;
         } else
-            steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
+            steerEnemy(enemy, type, speed, turn, 0.5f, &p, 0);
         break;
     case 3:
-        followCourse(e, t, course);
-        if (enemySees(e) == 1)
-            enemyShootsInTime(e, t, 0);
-        if (t->secondWeapon) {
-            aimAhead(e, t);
-            fireSecondaryWeapon(e, t);
+        followCourse(enemy, type, course);
+        if (enemySees(enemy) == 1)
+            enemyShootsInTime(enemy, type, 0);
+        if (type->secondWeapon) {
+            aimAhead(enemy, type);
+            fireSecondaryWeapon(enemy, type);
         }
         break;
     default:
@@ -267,51 +267,51 @@ void logicFollowPath(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Follows its way to the end and is gone */
-void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
+void logicTransportDisappear(ENEMY *enemy, ENEMYTYPE *type)
 {
     COURSE *course;
     VEC p;
     int speed, turn;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicTransportDisappear");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
-    switch (e->state) {
+    switch (enemy->state) {
     case 0:
-        e->state = 2;
-        e->pathPoint = nearestCoursePoint(e, course);
+        enemy->state = 2;
+        enemy->pathPoint = nearestCoursePoint(enemy, course);
         break;
     case 2:
-        coursePoint(e, course, &p);
-        if (isNearPoint(&e->at, &p, 524000))
-            e->state = 3;
-        speed = t->thrustSpeed + e->extraSpeed;
-        turn = t->rotationSpeed + e->extraTurn;
+        coursePoint(enemy, course, &p);
+        if (isNearPoint(&enemy->at, &p, 524000))
+            enemy->state = 3;
+        speed = type->thrustSpeed + enemy->extraSpeed;
+        turn = type->rotationSpeed + enemy->extraTurn;
         if (course->groundCourse) {
-            e->at.x = p.x;
-            e->at.y = p.y;
-            e->at.z = p.z;
-            e->state = 3;
+            enemy->at.x = p.x;
+            enemy->at.y = p.y;
+            enemy->at.z = p.z;
+            enemy->state = 3;
         } else
-            steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
+            steerEnemy(enemy, type, speed, turn, 0.5f, &p, 0);
         break;
     case 3:
-        coursePoint(e, course, &p);
-        if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
+        coursePoint(enemy, course, &p);
+        if (course->count - enemy->pathPoint == 1 && isNearPoint(&enemy->at, &p, 524000)) {
             VEC ball;
 
-            e->health = 0;
-            ball.x = e->at.x;
-            ball.y = e->at.y;
-            ball.z = e->at.z;
+            enemy->health = 0;
+            ball.x = enemy->at.x;
+            ball.y = enemy->at.y;
+            ball.z = enemy->at.z;
             addBall(&ball);
-            sayFile(t->escapeSound);
+            sayFile(type->escapeSound);
         }
-        followCourse(e, t, course);
+        followCourse(enemy, type, course);
         break;
     default:
         error("logicTransportDisappear: unknown logic phase");
@@ -319,91 +319,91 @@ void logicTransportDisappear(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Takes off, follows its way, lands and goes back */
-void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
+void logicTransportTakeoffLand(ENEMY *enemy, ENEMYTYPE *type)
 {
+    int most, pitchDelta, bankDelta, speed, turn;
     COURSE *course;
     VEC p;
-    int speed, turn, dp, db, most;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicTransportTakeoffLand");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
-    turn = t->rotationSpeed + e->extraTurn;
-    switch (e->state) {
+    turn = type->rotationSpeed + enemy->extraTurn;
+    switch (enemy->state) {
     case 0:
-        e->state = 400;
-        e->time = 0;
-        e->pitch = 0;
+        enemy->state = 400;
+        enemy->time = 0;
+        enemy->pitch = 0;
         break;
     case 2:
-        coursePoint(e, course, &p);
-        if (isNearPoint(&e->at, &p, 1572000))
-            e->state = 3;
-        speed = t->thrustSpeed + e->extraSpeed;
-        steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
+        coursePoint(enemy, course, &p);
+        if (isNearPoint(&enemy->at, &p, 1572000))
+            enemy->state = 3;
+        speed = type->thrustSpeed + enemy->extraSpeed;
+        steerEnemy(enemy, type, speed, turn, 0.5f, &p, 0);
         break;
     case 3:
-        coursePoint(e, course, &p);
-        if (e->pathStep == 1) {
-            if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 1572000)) {
-                e->state = 1001;
-                e->aim.x = 0;
+        coursePoint(enemy, course, &p);
+        if (enemy->pathStep == 1) {
+            if (course->count - enemy->pathPoint == 1 && isNearPoint(&enemy->at, &p, 1572000)) {
+                enemy->state = 1001;
+                enemy->aim.x = 0;
             }
-        } else if (!e->pathPoint && isNearPoint(&e->at, &p, 1572000)) {
-            e->state = 1001;
-            e->aim.x = 0;
+        } else if (!enemy->pathPoint && isNearPoint(&enemy->at, &p, 1572000)) {
+            enemy->state = 1001;
+            enemy->aim.x = 0;
         }
-        followCourse(e, t, course);
+        followCourse(enemy, type, course);
         break;
     case 400:
-        e->at.y += fixMul(0x40000, frameTime);
-        e->heading += fixMul(0x1000, frameTime);
-        e->time += frameTime;
-        if (e->time > 0x40000) {
-            e->state = 2;
-            e->time = 0;
+        enemy->at.y += fixMul(0x40000, frameTime);
+        enemy->heading += fixMul(0x1000, frameTime);
+        enemy->time += frameTime;
+        if (enemy->time > 0x40000) {
+            enemy->state = 2;
+            enemy->time = 0;
         }
         break;
     case 1000:
-        e->at.y -= fixMul(0x40000, frameTime);
-        e->heading += fixMul(0x1000, frameTime);
-        dp = -e->pitch;
-        db = -e->bank;
+        enemy->at.y -= fixMul(0x40000, frameTime);
+        enemy->heading += fixMul(0x1000, frameTime);
+        pitchDelta = -enemy->pitch;
+        bankDelta = -enemy->bank;
         most = fixMul(turn, frameTime);
-        if (dp > most)
-            dp = most;
-        if (dp < -most)
-            dp = -most;
-        e->pitch += fixMul(dp, frameTime);
-        e->bank += fixMul(db, frameTime);
-        if (heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY > e->at.y) {
-            e->state = 2000;
-            e->time = 0;
-            if (e->pathStep == 1)
-                e->pathStep = -1;
+        if (pitchDelta > most)
+            pitchDelta = most;
+        if (pitchDelta < -most)
+            pitchDelta = -most;
+        enemy->pitch += fixMul(pitchDelta, frameTime);
+        enemy->bank += fixMul(bankDelta, frameTime);
+        if (heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->groundY > enemy->at.y) {
+            enemy->state = 2000;
+            enemy->time = 0;
+            if (enemy->pathStep == 1)
+                enemy->pathStep = -1;
             else
-                e->pathStep = 1;
+                enemy->pathStep = 1;
         }
         break;
     case 1001:
-        p.x = ship.at.x + fixMul(e->m[2], 0x80000);
-        p.y = ship.at.y + fixMul(e->m[5], 0x80000);
-        p.z = ship.at.z + fixMul(e->m[8], 0x80000);
-        steerEnemy(e, t, 0, turn, 0.5f, &p, 0);
-        if (e->velocity.z <= 20) {
-            e->state = 1000;
-            e->velocity.z = 0;
+        p.x = ship.at.x + fixMul(enemy->m[2], 0x80000);
+        p.y = ship.at.y + fixMul(enemy->m[5], 0x80000);
+        p.z = ship.at.z + fixMul(enemy->m[8], 0x80000);
+        steerEnemy(enemy, type, 0, turn, 0.5f, &p, 0);
+        if (enemy->velocity.z <= 20) {
+            enemy->state = 1000;
+            enemy->velocity.z = 0;
         }
         break;
     case 2000:
-        e->time += frameTime;
-        if (e->time > 0x40000) {
-            e->state = 400;
-            e->time = 0;
+        enemy->time += frameTime;
+        if (enemy->time > 0x40000) {
+            enemy->state = 400;
+            enemy->time = 0;
         }
         break;
     default:
@@ -412,114 +412,114 @@ void logicTransportTakeoffLand(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Takes off, follows its way, lands, takes off again and leaves for the sky: then the mission is lost */
-void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
+void logicTransportTakeoffLandLeave(ENEMY *enemy, ENEMYTYPE *type)
 {
+    int most, pitchDelta, bankDelta, speed, turn;
     COURSE *course;
     VEC p, ball;
-    int speed, turn, most, dp, db;
 
-    if (t->path < 0)
+    if (type->path < 0)
         error("Bad course ID passed to logicTransportTakeoffLandLeave");
-    course = findCourse(t->path);
+    course = findCourse(type->path);
     if (!course)
         error("Bad course ID for enemy");
     if (!course->count)
         error("No course points for course");
-    turn = t->rotationSpeed + e->extraTurn;
-    speed = t->thrustSpeed + e->extraSpeed;
-    switch (e->state) {
+    turn = type->rotationSpeed + enemy->extraTurn;
+    speed = type->thrustSpeed + enemy->extraSpeed;
+    switch (enemy->state) {
     case 0:
-        e->state = 400;
-        e->time = 0;
-        e->pitch = 0;
+        enemy->state = 400;
+        enemy->time = 0;
+        enemy->pitch = 0;
         break;
     case 2:
-        coursePoint(e, course, &p);
-        aimAtPoint(e, &p);
-        if (isNearPoint(&e->at, &p, 524000))
-            e->state = 3;
-        speed = t->thrustSpeed + e->extraSpeed;
-        turn = t->rotationSpeed + e->extraTurn;
-        flyEnemy(e, t, turn, speed, 1);
+        coursePoint(enemy, course, &p);
+        aimAtPoint(enemy, &p);
+        if (isNearPoint(&enemy->at, &p, 524000))
+            enemy->state = 3;
+        speed = type->thrustSpeed + enemy->extraSpeed;
+        turn = type->rotationSpeed + enemy->extraTurn;
+        flyEnemy(enemy, type, turn, speed, 1);
         break;
     case 3:
-        coursePoint(e, course, &p);
-        if (course->count - e->pathPoint == 1 && isNearPoint(&e->at, &p, 524000)) {
-            e->state = 1001;
-            e->aim.x = 0;
+        coursePoint(enemy, course, &p);
+        if (course->count - enemy->pathPoint == 1 && isNearPoint(&enemy->at, &p, 524000)) {
+            enemy->state = 1001;
+            enemy->aim.x = 0;
         }
-        followCourse(e, t, course);
+        followCourse(enemy, type, course);
         break;
     case 400:
-        e->at.y += fixMul(0x40000, frameTime);
-        e->heading += fixMul(0x1000, frameTime);
-        e->time += frameTime;
-        if (e->time > 0x40000) {
-            e->state = 2;
-            e->time = 0;
+        enemy->at.y += fixMul(0x40000, frameTime);
+        enemy->heading += fixMul(0x1000, frameTime);
+        enemy->time += frameTime;
+        if (enemy->time > 0x40000) {
+            enemy->state = 2;
+            enemy->time = 0;
         }
         break;
     case 1000:
-        e->at.y -= fixMul(0x40000, frameTime);
-        e->heading += fixMul(0x1000, frameTime);
-        dp = -e->pitch;
-        db = -e->bank;
+        enemy->at.y -= fixMul(0x40000, frameTime);
+        enemy->heading += fixMul(0x1000, frameTime);
+        pitchDelta = -enemy->pitch;
+        bankDelta = -enemy->bank;
         most = fixMul(turn, frameTime);
-        if (dp > most)
-            dp = most;
-        if (dp < -most)
-            dp = -most;
-        e->pitch += fixMul(dp, frameTime);
-        e->bank += fixMul(db, frameTime);
-        if (heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY > e->at.y) {
-            e->state = 2000;
-            e->time = 0;
-            if (e->pathStep == 1)
-                e->pathStep = -1;
+        if (pitchDelta > most)
+            pitchDelta = most;
+        if (pitchDelta < -most)
+            pitchDelta = -most;
+        enemy->pitch += fixMul(pitchDelta, frameTime);
+        enemy->bank += fixMul(bankDelta, frameTime);
+        if (heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->groundY > enemy->at.y) {
+            enemy->state = 2000;
+            enemy->time = 0;
+            if (enemy->pathStep == 1)
+                enemy->pathStep = -1;
             else
-                e->pathStep = 1;
+                enemy->pathStep = 1;
         }
         break;
     case 1001:
-        p.x = ship.at.x + fixMul(e->m[2], 0x80000);
-        p.y = ship.at.y + fixMul(e->m[5], 0x80000);
-        p.z = ship.at.z + fixMul(e->m[8], 0x80000);
-        steerEnemy(e, t, 0, turn, 0.5f, &p, 0);
-        if (e->velocity.z <= 20) {
-            e->state = 1000;
-            e->velocity.z = 0;
+        p.x = ship.at.x + fixMul(enemy->m[2], 0x80000);
+        p.y = ship.at.y + fixMul(enemy->m[5], 0x80000);
+        p.z = ship.at.z + fixMul(enemy->m[8], 0x80000);
+        steerEnemy(enemy, type, 0, turn, 0.5f, &p, 0);
+        if (enemy->velocity.z <= 20) {
+            enemy->state = 1000;
+            enemy->velocity.z = 0;
         }
         break;
     case 2000:
-        e->time += frameTime;
-        if (e->time > 0x40000) {
-            e->state = 2001;
-            e->time = 0;
+        enemy->time += frameTime;
+        if (enemy->time > 0x40000) {
+            enemy->state = 2001;
+            enemy->time = 0;
         }
         break;
     case 2001:
-        e->at.y += fixMul(0x40000, frameTime);
-        e->heading += fixMul(0x1000, frameTime);
-        e->time += frameTime;
-        if (e->time > 0x40000) {
-            e->state = 3000;
-            e->time = 0;
+        enemy->at.y += fixMul(0x40000, frameTime);
+        enemy->heading += fixMul(0x1000, frameTime);
+        enemy->time += frameTime;
+        if (enemy->time > 0x40000) {
+            enemy->state = 3000;
+            enemy->time = 0;
         }
         break;
     case 3000:
-        p.x = e->at.x;
+        p.x = enemy->at.x;
         p.y = skyHeight;
-        p.z = e->at.z;
-        if (isNearPoint(&e->at, &p, 524000)) {
-            ball.x = e->at.x;
-            ball.y = e->at.y;
-            ball.z = e->at.z;
+        p.z = enemy->at.z;
+        if (isNearPoint(&enemy->at, &p, 524000)) {
+            ball.x = enemy->at.x;
+            ball.y = enemy->at.y;
+            ball.z = enemy->at.z;
             addBall(&ball);
-            e->health = 0;
+            enemy->health = 0;
             missionLost = 1;
-            sayFile(t->escapeSound);
+            sayFile(type->escapeSound);
         }
-        steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
+        steerEnemy(enemy, type, speed, turn, 0.5f, &p, 0);
         break;
     default:
         error("logicTransportTakeoffLandLeave: unknown logic phase");
@@ -527,178 +527,178 @@ void logicTransportTakeoffLandLeave(ENEMY *e, ENEMYTYPE *t)
 }
 
 /* Cannot be seen for some seconds when a missile comes */
-void cloakEnemy(ENEMY *e, ENEMYTYPE *t)
+void cloakEnemy(ENEMY *enemy, ENEMYTYPE *type)
 {
     int index;
     int n;
     VEC at;
 
-    attackRetreat(e, t);
-    index = enemyPtrToIndex(e);
+    attackRetreat(enemy, type);
+    index = enemyPtrToIndex(enemy);
     if (findMissileAt(index, &n)) {
-        if (!e->cloaked) {
+        if (!enemy->cloaked) {
             if (missiles[n].clock > 65536) {
-                at.x = e->at.x;
-                at.y = e->at.y;
-                at.z = e->at.z;
-                e->cloaked = 1;
-                e->cloakTime = 0;
+                at.x = enemy->at.x;
+                at.y = enemy->at.y;
+                at.z = enemy->at.z;
+                enemy->cloaked = 1;
+                enemy->cloakTime = 0;
                 playSFXPan("cloak-b.wav", 4, &at);
             }
         } else {
-            e->cloakTime += frameTime;
-            if (e->cloakTime > 5 << 16) {
-                at.x = e->at.x;
-                at.y = e->at.y;
-                at.z = e->at.z;
-                e->cloaked = 0;
+            enemy->cloakTime += frameTime;
+            if (enemy->cloakTime > 5 << 16) {
+                at.x = enemy->at.x;
+                at.y = enemy->at.y;
+                at.z = enemy->at.z;
+                enemy->cloaked = 0;
                 playSFXPan("uncloak2.wav", 4, &at);
-                e->cloakTime = 0;
+                enemy->cloakTime = 0;
             }
         }
-    } else if (e->cloaked) {
-        e->cloakTime += frameTime;
-        if (e->cloakTime > 3 << 16) {
-            at.x = e->at.x;
-            at.y = e->at.y;
-            at.z = e->at.z;
-            e->cloaked = 0;
+    } else if (enemy->cloaked) {
+        enemy->cloakTime += frameTime;
+        if (enemy->cloakTime > 3 << 16) {
+            at.x = enemy->at.x;
+            at.y = enemy->at.y;
+            at.z = enemy->at.z;
+            enemy->cloaked = 0;
             playSFXPan("uncloak2.wav", 4, &at);
-            e->cloakTime = 0;
+            enemy->cloakTime = 0;
         }
     }
 }
 
 /* Flies to the point of its way that is next */
-void followCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
+void followCourse(ENEMY *enemy, ENEMYTYPE *type, COURSE *course)
 {
     int speed, turn;
     VEC p, next;
 
-    speed = t->thrustSpeed + e->extraSpeed;
-    turn = t->rotationSpeed + e->extraTurn;
-    coursePoint(e, course, &p);
-    steerEnemy(e, t, speed, turn, 0.5f, &p, 0);
-    if (passedCoursePoint(e, course))
-        nextCoursePoint(e, course, &next);
+    speed = type->thrustSpeed + enemy->extraSpeed;
+    turn = type->rotationSpeed + enemy->extraTurn;
+    coursePoint(enemy, course, &p);
+    steerEnemy(enemy, type, speed, turn, 0.5f, &p, 0);
+    if (passedCoursePoint(enemy, course))
+        nextCoursePoint(enemy, course, &next);
 }
 
 /* The same on the ground, always upright */
-void followGroundCourse(ENEMY *e, ENEMYTYPE *t, COURSE *course)
+void followGroundCourse(ENEMY *enemy, ENEMYTYPE *type, COURSE *course)
 {
     int speed, turn, difference;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
     VEC p;
 
-    speed = e->extraSpeed + t->thrustSpeed;
-    turn = e->extraTurn + t->rotationSpeed;
-    coursePoint(e, course, &p);
-    aimAtPoint(e, &p);
-    e->at.y = p.y;
-    if (DISTANCE(p.x, e->at.x) < 0x80000 && DISTANCE(p.z, e->at.z) < 0x80000) {
-        nextCoursePoint(e, course, &p);
-        aimAtPoint(e, &p);
+    speed = enemy->extraSpeed + type->thrustSpeed;
+    turn = enemy->extraTurn + type->rotationSpeed;
+    coursePoint(enemy, course, &p);
+    aimAtPoint(enemy, &p);
+    enemy->at.y = p.y;
+    if (DISTANCE(p.x, enemy->at.x) < 0x80000 && DISTANCE(p.z, enemy->at.z) < 0x80000) {
+        nextCoursePoint(enemy, course, &p);
+        aimAtPoint(enemy, &p);
     }
     turn = fixMul(turn, frameTime);
     speed = fixMul(speed, frameTime);
-    sinA = sine(e->pitch);
-    cosA = cosine(e->pitch);
-    sinB = sine(e->bank);
-    cosB = cosine(e->bank);
-    sinC = sine(e->heading);
-    cosC = cosine(e->heading);
+    sinA = sine(enemy->pitch);
+    cosA = cosine(enemy->pitch);
+    sinB = sine(enemy->bank);
+    cosB = cosine(enemy->bank);
+    sinC = sine(enemy->heading);
+    cosC = cosine(enemy->heading);
     aheadX = fixMul(sinC, cosA);
     aheadZ = fixMul(cosC, cosA);
-    difference = (e->aim.z << 16) - (e->heading << 16) >> 16;
+    difference = (enemy->aim.z << 16) - (enemy->heading << 16) >> 16;
     if (difference > 0x8000)
         difference |= 0xffff0000;
     else if (difference < -0x8000)
         difference &= 0xffff;
-    e->heading = e->heading + fixMul(difference, turn) & 0xffff;
-    e->at.x += fixMul(speed, aheadX);
-    e->at.y = heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY;
-    e->at.z += fixMul(speed, aheadZ);
+    enemy->heading = enemy->heading + fixMul(difference, turn) & 0xffff;
+    enemy->at.x += fixMul(speed, aheadX);
+    enemy->at.y = heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->groundY;
+    enemy->at.z += fixMul(speed, aheadZ);
 }
 
 /* The same, but it leans as the ground does */
-void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *course)
+void followCourseAttitude(ENEMY *enemy, ENEMYTYPE *type, COURSE *course)
 {
     int step;
-    int speed, turn, dp, dh, db, dx, dz, before, behind, right, left, sideX, sideZ;
+    int speed, turn, pitchDelta, headingDelta, bankDelta, dx, dz, before, behind, right, left, sideX, sideZ;
     int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadZ;
     VEC p;
 
-    speed = e->extraSpeed + t->thrustSpeed;
-    turn = e->extraTurn + t->rotationSpeed;
-    coursePoint(e, course, &p);
-    aimAtPoint(e, &p);
-    e->at.y = p.y;
-    if (DISTANCE(p.x, e->at.x) < 0x80000 && DISTANCE(p.z, e->at.z) < 0x80000) {
-        nextCoursePoint(e, course, &p);
-        aimAtPoint(e, &p);
+    speed = enemy->extraSpeed + type->thrustSpeed;
+    turn = enemy->extraTurn + type->rotationSpeed;
+    coursePoint(enemy, course, &p);
+    aimAtPoint(enemy, &p);
+    enemy->at.y = p.y;
+    if (DISTANCE(p.x, enemy->at.x) < 0x80000 && DISTANCE(p.z, enemy->at.z) < 0x80000) {
+        nextCoursePoint(enemy, course, &p);
+        aimAtPoint(enemy, &p);
     }
     turn = fixMul(turn, frameTime);
     step = fixMul(speed, frameTime);
-    sinA = sine(e->pitch);
-    cosA = cosine(e->pitch);
-    sinB = sine(e->bank);
-    cosB = cosine(e->bank);
-    sinC = sine(e->heading);
-    cosC = cosine(e->heading);
+    sinA = sine(enemy->pitch);
+    cosA = cosine(enemy->pitch);
+    sinB = sine(enemy->bank);
+    cosB = cosine(enemy->bank);
+    sinC = sine(enemy->heading);
+    cosC = cosine(enemy->heading);
     aheadX = fixMul(sinC, cosA);
     aheadZ = fixMul(cosC, cosA);
-    dx = fixMul(t->hitRadius, e->m[2]);
-    dz = fixMul(t->hitRadius, e->m[8]);
-    before = heightBelow(e->at.z + dz, e->at.x + dx, e->at.y);
-    behind = heightBelow(e->at.z - dz, e->at.x - dx, e->at.y);
-    e->aim.x = atan2(behind - before, t->hitRadius * 2) * 32768.0 / PI;
-    sideX = fixMul(t->hitRadius, e->m[0]);
-    sideZ = fixMul(t->hitRadius, e->m[6]);
-    right = heightBelow(e->at.z - sideZ, e->at.x + sideX, e->at.y);
-    left = heightBelow(e->at.z + sideZ, e->at.x - sideX, e->at.y);
-    e->aim.y = atan2(left - right, t->hitRadius * 2) * 32768.0 / PI;
-    dp = e->aim.x - e->pitch;
-    db = e->aim.y - e->bank;
-    dh = (e->aim.z << 16) - (e->heading << 16) >> 16;
-    if (dh > 0x8000)
-        dh |= 0xffff0000;
-    else if (dh < -0x8000)
-        dh &= 0xffff;
-    e->pitch += fixMul(dp, turn);
-    e->bank += fixMul(db, turn);
-    e->heading = e->heading + fixMul(dh, turn) & 0xffff;
-    e->at.x += fixMul(step, aheadX);
-    e->at.y = heightBelow(e->at.z, e->at.x, e->at.y) + t->groundY;
-    e->at.z += fixMul(step, aheadZ);
+    dx = fixMul(type->hitRadius, enemy->m[2]);
+    dz = fixMul(type->hitRadius, enemy->m[8]);
+    before = heightBelow(enemy->at.z + dz, enemy->at.x + dx, enemy->at.y);
+    behind = heightBelow(enemy->at.z - dz, enemy->at.x - dx, enemy->at.y);
+    enemy->aim.x = atan2(behind - before, type->hitRadius * 2) * 32768.0 / PI;
+    sideX = fixMul(type->hitRadius, enemy->m[0]);
+    sideZ = fixMul(type->hitRadius, enemy->m[6]);
+    right = heightBelow(enemy->at.z - sideZ, enemy->at.x + sideX, enemy->at.y);
+    left = heightBelow(enemy->at.z + sideZ, enemy->at.x - sideX, enemy->at.y);
+    enemy->aim.y = atan2(left - right, type->hitRadius * 2) * 32768.0 / PI;
+    pitchDelta = enemy->aim.x - enemy->pitch;
+    bankDelta = enemy->aim.y - enemy->bank;
+    headingDelta = (enemy->aim.z << 16) - (enemy->heading << 16) >> 16;
+    if (headingDelta > 0x8000)
+        headingDelta |= 0xffff0000;
+    else if (headingDelta < -0x8000)
+        headingDelta &= 0xffff;
+    enemy->pitch += fixMul(pitchDelta, turn);
+    enemy->bank += fixMul(bankDelta, turn);
+    enemy->heading = enemy->heading + fixMul(headingDelta, turn) & 0xffff;
+    enemy->at.x += fixMul(step, aheadX);
+    enemy->at.y = heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->groundY;
+    enemy->at.z += fixMul(step, aheadZ);
 }
 
 /* The point of its way that an enemy goes to */
-void coursePoint(ENEMY *e, COURSE *course, VEC *point)
+void coursePoint(ENEMY *enemy, COURSE *course, VEC *point)
 {
-    *point = course->points[e->pathPoint];
+    *point = course->points[enemy->pathPoint];
 }
 
 /* Goes on to the next point */
-void nextCoursePoint(ENEMY *e, COURSE *course, VEC *point)
+void nextCoursePoint(ENEMY *enemy, COURSE *course, VEC *point)
 {
-    if (e->pathStep == 1)
-        e->pathPoint++;
+    if (enemy->pathStep == 1)
+        enemy->pathPoint++;
     else
-        e->pathPoint--;
-    if (wrapCoursePoint(course, &e->pathPoint) > 0 && !course->periodic)
-        e->pathStep = -e->pathStep;
-    *point = course->points[e->pathPoint];
+        enemy->pathPoint--;
+    if (wrapCoursePoint(course, &enemy->pathPoint) > 0 && !course->periodic)
+        enemy->pathStep = -enemy->pathStep;
+    *point = course->points[enemy->pathPoint];
 }
 
 /* The point some points after the one an enemy goes to */
-VEC coursePointAhead(ENEMY *e, COURSE *course, int ahead)
+VEC coursePointAhead(ENEMY *enemy, COURSE *course, int ahead)
 {
     int n;
 
-    if (e->pathStep == 1)
-        n = e->pathPoint + ahead;
+    if (enemy->pathStep == 1)
+        n = enemy->pathPoint + ahead;
     else
-        n = e->pathPoint - ahead;
+        n = enemy->pathPoint - ahead;
     wrapCoursePoint(course, &n);
     return course->points[n];
 }
@@ -724,23 +724,23 @@ unsigned wrapCoursePoint(COURSE *course, int *number)
 }
 
 /* Where an enemy has to look to see a place */
-void aimAtPoint(ENEMY *e, VEC *point)
+void aimAtPoint(ENEMY *enemy, VEC *point)
 {
-    float x, z;
+    float z, x;
     double y;
 
-    x = DELTA(point->x, e->at.x);
-    z = DELTA(point->z, e->at.z);
-    e->aim.z = atan2(x, z) * 32768.0 / PI;
-    y = DELTA(point->y, e->at.y);
-    e->aim.x = -atan2(y, sqrt(x * x + z * z)) * 32768.0 / PI;
-    if (e->aim.x > 0x4000) {
-        e->aim.x = 0x8000 - e->aim.x;
-        e->aim.z += 0x8000;
+    x = DELTA(point->x, enemy->at.x);
+    z = DELTA(point->z, enemy->at.z);
+    enemy->aim.z = atan2(x, z) * 32768.0 / PI;
+    y = DELTA(point->y, enemy->at.y);
+    enemy->aim.x = -atan2(y, sqrt(x * x + z * z)) * 32768.0 / PI;
+    if (enemy->aim.x > 0x4000) {
+        enemy->aim.x = 0x8000 - enemy->aim.x;
+        enemy->aim.z += 0x8000;
     }
-    if (e->aim.x < -0x4000) {
-        e->aim.x += 0x8000;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x < -0x4000) {
+        enemy->aim.x += 0x8000;
+        enemy->aim.z += 0x8000;
     }
 }
 
@@ -761,21 +761,21 @@ int isNearPoint(VEC *a, VEC *b, int distance)
 }
 
 /* Is an enemy as far from the last point as the next one is? */
-int passedCoursePoint(ENEMY *e, COURSE *course)
+int passedCoursePoint(ENEMY *enemy, COURSE *course)
 {
     VEC from;
     FVEC way, gone;
     int x, y, z;
     float length;
 
-    from = coursePointAhead(e, course, -1);
+    from = coursePointAhead(enemy, course, -1);
     {
         VEC to;
 
-        coursePoint(e, course, &to);
-        x = e->at.x;
-        y = e->at.y;
-        z = e->at.z;
+        coursePoint(enemy, course, &to);
+        x = enemy->at.x;
+        y = enemy->at.y;
+        z = enemy->at.z;
         way.x = DELTA(to.x, from.x);
         way.y = DELTA(to.y, from.y);
         way.z = DELTA(to.z, from.z);
@@ -793,7 +793,7 @@ int passedCoursePoint(ENEMY *e, COURSE *course)
 void curveSpeeds(float *a, float *b, float *c, float *d, float t), curvePlaces(float *a, float *b, float *c, float *d, float t);
 
 /* Flies in a curve through four points. Nothing calls it */
-void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
+void fitCurve(ENEMY *enemy, COURSE *course, int speed, int lean)
 {
     VEC p1, p2, p3, p0;
     float t, a, b, c2, d, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0, ratio, vx, vy, vz;
@@ -803,11 +803,11 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     int sinA, cosA, sinB, cosB, sinC, cosC, m[9], minusSinA;
     float step;
 
-    t = e->curveTime;
-    p0 = coursePointAhead(e, course, -1);
-    p1 = coursePointAhead(e, course, 0);
-    p2 = coursePointAhead(e, course, 1);
-    p3 = coursePointAhead(e, course, 2);
+    t = enemy->curveTime;
+    p0 = coursePointAhead(enemy, course, -1);
+    p1 = coursePointAhead(enemy, course, 0);
+    p2 = coursePointAhead(enemy, course, 1);
+    p3 = coursePointAhead(enemy, course, 2);
     curveSpeeds(&a, &b, &c2, &d, t);
     x0 = p0.x;
     x3 = p3.x;
@@ -825,36 +825,36 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     z1 = p1.z;
     sz = d * z3 + c2 * z2 + b * z1 + a * z0;
     curvePlaces(&a, &b, &c2, &d, t);
-    e->at.x = d * x3 + c2 * x2 + b * x1 + a * x0;
-    e->at.y = d * y3 + c2 * y2 + b * y1 + a * y0;
-    e->at.z = d * z3 + c2 * z2 + b * z1 + a * z0;
+    enemy->at.x = d * x3 + c2 * x2 + b * x1 + a * x0;
+    enemy->at.y = d * y3 + c2 * y2 + b * y1 + a * y0;
+    enemy->at.z = d * z3 + c2 * z2 + b * z1 + a * z0;
     dx = sx;
     dz = sz;
-    e->aim.z = atan2(dx, dz) * 32768.0 / PI;
+    enemy->aim.z = atan2(dx, dz) * 32768.0 / PI;
     dy = sy;
-    e->aim.x = -atan2(dy, sqrt(sx * sx + sz * sz)) * 32768.0 / PI;
-    if (e->aim.x > 0x4000) {
-        e->aim.x = 0x8000 - e->aim.x;
-        e->aim.z += 0x8000;
+    enemy->aim.x = -atan2(dy, sqrt(sx * sx + sz * sz)) * 32768.0 / PI;
+    if (enemy->aim.x > 0x4000) {
+        enemy->aim.x = 0x8000 - enemy->aim.x;
+        enemy->aim.z += 0x8000;
     }
-    if (e->aim.x < -0x4000) {
-        e->aim.x += 0x8000;
-        e->aim.z += 0x8000;
+    if (enemy->aim.x < -0x4000) {
+        enemy->aim.x += 0x8000;
+        enemy->aim.z += 0x8000;
     }
-    dh = (e->aim.z << 16) - (e->heading << 16) >> 16;
+    dh = (enemy->aim.z << 16) - (enemy->heading << 16) >> 16;
     if (dh > 0x8000)
         dh |= 0xffff0000;
     else if (dh < -0x8000)
         dh &= 0xffff;
-    e->bank = -fixMul(dh, lean);
-    e->heading = e->aim.z;
-    e->pitch = e->aim.x;
-    sinA = sine(e->pitch);
-    cosA = cosine(e->pitch);
-    sinB = sine(e->bank);
-    cosB = cosine(e->bank);
-    sinC = sine(e->heading);
-    cosC = cosine(e->heading);
+    enemy->bank = -fixMul(dh, lean);
+    enemy->heading = enemy->aim.z;
+    enemy->pitch = enemy->aim.x;
+    sinA = sine(enemy->pitch);
+    cosA = cosine(enemy->pitch);
+    sinB = sine(enemy->bank);
+    cosB = cosine(enemy->bank);
+    sinC = sine(enemy->heading);
+    cosC = cosine(enemy->heading);
     m[2] = fixMul(sinC, cosA);
     minusSinA = -sinA;
     m[5] = minusSinA;
@@ -873,7 +873,7 @@ void fitCurve(ENEMY *e, COURSE *course, int speed, int lean)
     step = frameTime * ratio / 65536.0;
     if (step < 0.0 || step >= 1.0)
         error("Curve parameter calculation failed");
-    e->curveTime += step;
+    enemy->curveTime += step;
 }
 
 /* What the four points of a curve count for how fast it goes. The curve is at the first point at t = 0, at the second at 1/3,
@@ -895,12 +895,12 @@ void curvePlaces(float *a, float *b, float *c, float *d, float t)
     *d = t * t * t * 4.5 - t * t * 4.5 + t;
 }
 
-int nearestCoursePoint(ENEMY *e, COURSE *course)
+int nearestCoursePoint(ENEMY *enemy, COURSE *course)
 {
     int i, away, least = 0x40000000, nearest;
 
     for (i = 0; i < course->count; i++) {
-        away = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
+        away = distance(enemy->at.x, enemy->at.y, enemy->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
         if (away < least) {
             least = away;
             nearest = i;
@@ -909,12 +909,12 @@ int nearestCoursePoint(ENEMY *e, COURSE *course)
     return nearest;
 }
 
-int distanceToCourse(ENEMY *e, COURSE *course)
+int distanceToCourse(ENEMY *enemy, COURSE *course)
 {
     int i, away, least = 0x40000000;
 
     for (i = 0; i < course->count; i++) {
-        away = distance(e->at.x, e->at.y, e->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
+        away = distance(enemy->at.x, enemy->at.y, enemy->at.z, course->points[i].x, course->points[i].y, course->points[i].z);
         if (away < least)
             least = away;
     }
@@ -957,20 +957,20 @@ void leaveTrail(VEC *point)
 }
 
 /* Is an enemy near that trail? Then it follows it */
-int findTrail(ENEMY *e, int within)
+int findTrail(ENEMY *enemy, int within)
 {
     VEC *point;
     int i, away, least = 0x40000000;
 
     for (i = 0; i < trail.count; i++) {
         point = &trail.points[i];
-        away = distance(e->at.x, e->at.y, e->at.z, point->x, point->y, point->z);
+        away = distance(enemy->at.x, enemy->at.y, enemy->at.z, point->x, point->y, point->z);
         if (away < least)
             least = away;
     }
     if (least < within) {
-        e->pathPoint = i;
-        e->state = 4;
+        enemy->pathPoint = i;
+        enemy->state = 4;
         return 1;
     }
     return 0;
@@ -1056,12 +1056,12 @@ int findWay(int x, int z, int order)
     return 0;
 }
 
-void seekAndDestroy(ENEMY *e, ENEMYTYPE *t)
+void seekAndDestroy(ENEMY *enemy, ENEMYTYPE *type)
 {
-    logicSeekAndDestroy(e, t);
+    logicSeekAndDestroy(enemy, type);
 }
 
-void killTunnelGuard(ENEMY *e, ENEMYTYPE *t)
+void killTunnelGuard(ENEMY *enemy, ENEMYTYPE *type)
 {
 }
 
@@ -1069,28 +1069,28 @@ void killTunnelGuard(ENEMY *e, ENEMYTYPE *t)
 void chaseEscortedShip(void)
 {
     int i;
-    ENEMY *e;
-    ENEMYTYPE *t;
+    ENEMY *enemy;
+    ENEMYTYPE *type;
 
     for (i = 0; i < activeEnemyCount; i++) {
-        e = activeEnemies[i];
-        t = &enemyTypes[e->type];
-        if (t->logic == 50 && t->friendly) {
-            prey.at.x = e->at.x;
-            prey.at.y = e->at.y;
-            prey.at.z = e->at.z;
-            prey.heading = e->heading;
-            prey.pitch = e->pitch;
-            prey.bank = e->bank;
-            prey.m[0] = e->m[0];
-            prey.m[1] = e->m[1];
-            prey.m[2] = e->m[2];
-            prey.m[3] = e->m[3];
-            prey.m[4] = e->m[4];
-            prey.m[5] = e->m[5];
-            prey.m[6] = e->m[6];
-            prey.m[7] = e->m[7];
-            prey.m[8] = e->m[8];
+        enemy = activeEnemies[i];
+        type = &enemyTypes[enemy->type];
+        if (type->logic == 50 && type->friendly) {
+            prey.at.x = enemy->at.x;
+            prey.at.y = enemy->at.y;
+            prey.at.z = enemy->at.z;
+            prey.heading = enemy->heading;
+            prey.pitch = enemy->pitch;
+            prey.bank = enemy->bank;
+            prey.m[0] = enemy->m[0];
+            prey.m[1] = enemy->m[1];
+            prey.m[2] = enemy->m[2];
+            prey.m[3] = enemy->m[3];
+            prey.m[4] = enemy->m[4];
+            prey.m[5] = enemy->m[5];
+            prey.m[6] = enemy->m[6];
+            prey.m[7] = enemy->m[7];
+            prey.m[8] = enemy->m[8];
             return;
         }
     }

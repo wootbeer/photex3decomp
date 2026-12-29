@@ -356,16 +356,16 @@ void startGroundQuake(int number)
 /* A box that needs a hit explodes and is gone */
 void startBoxQuake(int number, int x, int y, int z)
 {
-    BODY at;
+    BODY body;
     BOXSQUARE *box;
     BOXQUAKE *quake = &boxQuakes[number];
 
     if (quake->needsHit) {
         box = BOX_OF(quake);
-        at.at.x = x;
-        at.at.y = y;
-        at.at.z = z;
-        newExplosion(&at.at, 65536, 0, 1);
+        body.at.x = x;
+        body.at.y = y;
+        body.at.z = z;
+        newExplosion(&body.at, 65536, 0, 1);
         box->bottom = 0;
         box->top = 0;
         quake->used = 0;
@@ -522,7 +522,7 @@ void processBoxQuake(BOXQUAKE *quake)
     BOXSQUARE *box;
     VEC at;
     BOXQUAKE *next;
-    int bottom, top, n, i;
+    int bottom, top, step, i;
 
     box = BOX_OF(quake);
     at.x = quake->x << 19;
@@ -542,10 +542,10 @@ void processBoxQuake(BOXQUAKE *quake)
     case RISING:
         bottom = box->bottom;
         top = box->top;
-        n = boxStep(quake, box);
-        if (!quake->low && !quake->high || top + n >= quake->high) {
+        step = boxStep(quake, box);
+        if (!quake->low && !quake->high || top + step >= quake->high) {
             PLAY(2)
-            n = quake->low || quake->high ? quake->high - top : 0;
+            step = quake->low || quake->high ? quake->high - top : 0;
             if (quake->highTime > 0) {
                 quake->state = HIGH;
                 quake->clock = 0;
@@ -559,8 +559,8 @@ void processBoxQuake(BOXQUAKE *quake)
                     PLAY(1)
             }
         }
-        top += n;
-        bottom += n;
+        top += step;
+        bottom += step;
         box->top = top;
         box->bottom = bottom;
         quake->bottom = bottom;
@@ -581,10 +581,10 @@ void processBoxQuake(BOXQUAKE *quake)
     case SINKING:
         bottom = box->bottom;
         top = box->top;
-        n = boxStep(quake, box);
-        if (!quake->low && !quake->high || bottom - n <= quake->low) {
+        step = boxStep(quake, box);
+        if (!quake->low && !quake->high || bottom - step <= quake->low) {
             PLAY(3)
-            n = quake->low || quake->high ? bottom - quake->low : 0;
+            step = quake->low || quake->high ? bottom - quake->low : 0;
             if (quake->lowTime > 0) {
                 quake->state = LOW;
                 quake->clock = 0;
@@ -598,8 +598,8 @@ void processBoxQuake(BOXQUAKE *quake)
                     PLAY(0)
             }
         }
-        top -= n;
-        bottom -= n;
+        top -= step;
+        bottom -= step;
         box->bottom = bottom;
         box->top = top;
         quake->bottom = bottom;
@@ -706,20 +706,20 @@ int groundQuakeFrames(GROUNDQUAKE *quake)
 #define MOVE_GROUND(op) \
     switch (quake->level) { \
     case 1: \
-        groundSquares[z][x].height op n; \
+        groundSquares[z][x].height op step; \
         break; \
     case 2: \
-        cavernSquares[z][x].floor op n; \
+        cavernSquares[z][x].floor op step; \
         break; \
     case 3: \
-        cavernSquares[z][x].ceiling op n; \
+        cavernSquares[z][x].ceiling op step; \
         break; \
     }
 
 /* A square of a quake of the third kind: it starts where the ship is, and each square moves alone */
 void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
 {
-    int shipLevel, shipZ, n, height, shipX, level;
+    int shipLevel, shipZ, step, height, shipX, level;
     VEC at;
 
     at.x = x << 19;
@@ -768,10 +768,10 @@ void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
         }
         break;
     case RISING:
-        n = groundStep(quake);
-        if (height + n > quake->high) {
+        step = groundStep(quake);
+        if (height + step > quake->high) {
             PLAY(2)
-            n = quake->high - height;
+            step = quake->high - height;
             if (quake->highTime > 0) {
                 quake->state = HIGH;
                 quake->clock = 0;
@@ -800,10 +800,10 @@ void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
         }
         break;
     case SINKING:
-        n = groundStep(quake);
-        if (height - n < quake->low) {
+        step = groundStep(quake);
+        if (height - step < quake->low) {
             PLAY(3)
-            n = height - quake->low;
+            step = height - quake->low;
             if (quake->lowTime > 0) {
                 quake->state = LOW;
                 quake->clock = 0;
@@ -867,7 +867,7 @@ void emptyQuake(int x, int y, int z)
 void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
 {
     VEC at;
-    int height, n;
+    int height, step;
 
     at.x = x << 19;
     at.z = z << 19;
@@ -892,10 +892,10 @@ void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
         }
         break;
     case RISING:
-        n = groundStep(quake);
-        if (!quake->low && !quake->high || height + n > quake->high) {
+        step = groundStep(quake);
+        if (!quake->low && !quake->high || height + step > quake->high) {
             PLAY(2)
-            n = quake->low || quake->high ? quake->high - height : 0;
+            step = quake->low || quake->high ? quake->high - height : 0;
             if (quake->highTime > 0) {
                 if (isLast) {
                     quake->state = HIGH;
@@ -933,10 +933,10 @@ void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
         }
         break;
     case SINKING:
-        n = groundStep(quake);
-        if (!quake->low && !quake->high || height - n < quake->low) {
+        step = groundStep(quake);
+        if (!quake->low && !quake->high || height - step < quake->low) {
             PLAY(3)
-            n = quake->low || quake->high ? height - quake->low : 0;
+            step = quake->low || quake->high ? height - quake->low : 0;
             if (quake->lowTime > 0) {
                 if (isLast) {
                     quake->state = LOW;

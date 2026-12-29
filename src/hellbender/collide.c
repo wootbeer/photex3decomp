@@ -141,61 +141,61 @@ static int floors[4];
 void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
 {
     int i;
-    ENEMY *e;
-    ENEMYTYPE *t;
+    ENEMY *enemy;
+    ENEMYTYPE *type;
 
     for (i = 0; i < activeEnemyCount; i++) {
-        e = activeEnemies[i];
-        t = &enemyTypes[e->type];
-        if (e->active && (t->logic == 0 || t->logic == 9))
-            lineHitsEnemy(from, to, e, t, hit);
+        enemy = activeEnemies[i];
+        type = &enemyTypes[enemy->type];
+        if (enemy->active && (type->logic == 0 || type->logic == 9))
+            lineHitsEnemy(from, to, enemy, type, hit);
     }
 }
 
 /* The line is turned into the enemy's own directions, and what it hits back */
-void lineHitsEnemy(VEC *from, VEC *to, ENEMY *e, ENEMYTYPE *t, HIT *hit)
+void lineHitsEnemy(VEC *from, VEC *to, ENEMY *enemy, ENEMYTYPE *type, HIT *hit)
 {
     BOX box;
     int x1, z1, x2, z2, dx, dy, dz;
     VEC start, end;
 
-    if (e->state == 301)
-        box = *(BOX *)t->simpleBox;
+    if (enemy->state == 301)
+        box = *(BOX *)type->simpleBox;
     else
-        box = *(BOX *)&t->low;
-    x1 = WRAP(e->at.x - box.size);
-    z1 = WRAP(e->at.z - box.size);
-    x2 = WRAP(e->at.x + box.size);
-    z2 = WRAP(e->at.z + box.size);
+        box = *(BOX *)&type->low;
+    x1 = WRAP(enemy->at.x - box.size);
+    z1 = WRAP(enemy->at.z - box.size);
+    x2 = WRAP(enemy->at.x + box.size);
+    z2 = WRAP(enemy->at.z + box.size);
     if (!rectanglesMeet(from->x, from->z, to->x, to->z, x1, z1, x2, z2))
         return;
-    dx = DELTA(from->x, e->at.x);
-    dy = DELTA(from->y, e->at.y);
-    dz = DELTA(from->z, e->at.z);
-    start.x = fixMul(e->m[0], dx) + fixMul(e->m[3], dy) + fixMul(e->m[6], dz);
-    start.y = fixMul(e->m[1], dx) + fixMul(e->m[4], dy) + fixMul(e->m[7], dz);
-    start.z = fixMul(e->m[2], dx) + fixMul(e->m[5], dy) + fixMul(e->m[8], dz);
-    dx = DELTA(to->x, e->at.x);
-    dy = DELTA(to->y, e->at.y);
-    dz = DELTA(to->z, e->at.z);
-    end.x = fixMul(e->m[0], dx) + fixMul(e->m[3], dy) + fixMul(e->m[6], dz);
-    end.y = fixMul(e->m[1], dx) + fixMul(e->m[4], dy) + fixMul(e->m[7], dz);
-    end.z = fixMul(e->m[2], dx) + fixMul(e->m[5], dy) + fixMul(e->m[8], dz);
+    dx = DELTA(from->x, enemy->at.x);
+    dy = DELTA(from->y, enemy->at.y);
+    dz = DELTA(from->z, enemy->at.z);
+    start.x = fixMul(enemy->m[0], dx) + fixMul(enemy->m[3], dy) + fixMul(enemy->m[6], dz);
+    start.y = fixMul(enemy->m[1], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[7], dz);
+    start.z = fixMul(enemy->m[2], dx) + fixMul(enemy->m[5], dy) + fixMul(enemy->m[8], dz);
+    dx = DELTA(to->x, enemy->at.x);
+    dy = DELTA(to->y, enemy->at.y);
+    dz = DELTA(to->z, enemy->at.z);
+    end.x = fixMul(enemy->m[0], dx) + fixMul(enemy->m[3], dy) + fixMul(enemy->m[6], dz);
+    end.y = fixMul(enemy->m[1], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[7], dz);
+    end.z = fixMul(enemy->m[2], dx) + fixMul(enemy->m[5], dy) + fixMul(enemy->m[8], dz);
     if (lineHitsBox(&start, &end, &box.low, &box.high, hit)) {
         hit->hit = 1;
         hit->layer = 64;
         dx = hit->at.x;
         dy = hit->at.y;
         dz = hit->at.z;
-        hit->at.x = WRAP(e->at.x + fixMul(e->m[0], dx) + fixMul(e->m[1], dy) + fixMul(e->m[2], dz));
-        hit->at.y = WRAP(e->at.y + fixMul(e->m[3], dx) + fixMul(e->m[4], dy) + fixMul(e->m[5], dz));
-        hit->at.z = WRAP(e->at.z + fixMul(e->m[6], dx) + fixMul(e->m[7], dy) + fixMul(e->m[8], dz));
+        hit->at.x = WRAP(enemy->at.x + fixMul(enemy->m[0], dx) + fixMul(enemy->m[1], dy) + fixMul(enemy->m[2], dz));
+        hit->at.y = WRAP(enemy->at.y + fixMul(enemy->m[3], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[5], dz));
+        hit->at.z = WRAP(enemy->at.z + fixMul(enemy->m[6], dx) + fixMul(enemy->m[7], dy) + fixMul(enemy->m[8], dz));
         dx = hit->normal.x;
         dy = hit->normal.y;
         dz = hit->normal.z;
-        hit->normal.x = fixMul(e->m[0], dx) + fixMul(e->m[1], dy) + fixMul(e->m[2], dz);
-        hit->normal.y = fixMul(e->m[3], dx) + fixMul(e->m[4], dy) + fixMul(e->m[5], dz);
-        hit->normal.z = fixMul(e->m[6], dx) + fixMul(e->m[7], dy) + fixMul(e->m[8], dz);
+        hit->normal.x = fixMul(enemy->m[0], dx) + fixMul(enemy->m[1], dy) + fixMul(enemy->m[2], dz);
+        hit->normal.y = fixMul(enemy->m[3], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[5], dz);
+        hit->normal.z = fixMul(enemy->m[6], dx) + fixMul(enemy->m[7], dy) + fixMul(enemy->m[8], dz);
         hit->x = computeGridX(hit->at.x);
         hit->z = computeGridZ(hit->at.z);
     }
@@ -372,7 +372,7 @@ int heightAtGrid(int x, int z, int layer)
 /* Are two points above the same triangle? */
 int inSameTriangle(VEC *a, VEC *b)
 {
-    int x1, z1, x2, z2, fx1, fz1, fx2, fz2, half1, half2;
+    int z1, x1, x2, z2, fx1, fz1, fx2, fz2, half1, half2;
 
     x1 = computeGridX(a->x);
     z1 = computeGridZ(a->z);

@@ -1,5 +1,6 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 45 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 43 are left of 93: missionBriefing (4 of 96) and findJoystickCalls (2 of 96) went with
+# plain orders of their declarations, the second also with the order of the joystick's limits; setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -18,7 +19,7 @@
 # hitCavernEdge (an i of its own in both cases, floors declared further from ceilings) have other wordings; newLaser and burstGuidedMirv
 # went with the place of netGame. steerShip is right as it is written at 1 of 640 random sets of distances, with one of 256 numbers.
 # The others but those of textmodel, font, net, mod, nav, spans and keyframe were tried at such distances too, the variables of game.h and the file's own at random ones, at 112 to 752 sets: none is right. Nearest
-# are drawObjectShadow (4 instructions, two sums the other way round), missionBriefing (one sum), feedWaveOut (one comparison) and loadLevelFiles (5).
+# are drawObjectShadow (4 instructions, two sums the other way round), feedWaveOut (one comparison) and loadLevelFiles (5).
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
 # layerAbove went with the box's bottom in a short (13 of 96 random sets of distances). steerEnemy has one variable less than when it was measured here.
 # What each does was compared as expressions (expressions.txt), followed path by path and tried out (paths.txt): no difference in
@@ -51,15 +52,13 @@
 434180 processPacket                  net.c         79  17   715   13    never  WORDING: a number is loaded and doubled where ours adds it to itself in place
 437f90 fillPolygon                    shadow.c      47  13   341    0       99  registers or sides only
 44c0e0 loadLevelFiles                 level.c        6   6   561    6        4  registers, sides and the order of 6 instructions
-44f000 drawShipStatus                 cockpit.c    151  71   544   62    never  WORDING: the constant 480 and the screen's height stand in the registers for other lines than in ours, some of the products are made in another order
+44f000 drawShipStatus                 cockpit.c    151  71   544   62    never  probably no wording (its inlined callees are right by themselves, and nothing is missing at every number): the constant 480 and the screen's height stand in the registers for other lines than in ours, some of the products are made in another order
 452580 placeSounds                    mod.c         40   2   560    0      100  registers or sides only
 4537f0 mixProLogic                    mod.c         24   4   395    2       74  registers, sides and the order of 2 instructions
 456ba0 subModel                       render3d.c    28   4   689    2     61 of 64  registers, sides and the order of 2 instructions
 458280 drawWaitingFaces               render3d.c    54  24   194   20    never  WORDING: the z of setFaceDepth stays on the stack and the place of the entry in a register, in ours the other way round
-45afe0 missionBriefing                briefing.c     4   2   425    0      128  registers or sides only
-45bde0 findJoystickCalls              joyapi.c      10   2   111    0      128  registers or sides only
 45c1f0 drawSpanPicture                spans.c       13   3   150    0       33  registers or sides only
-460e60 hitObstacle                    tunnel.c       7   3   518    0 1 of 384  registers and the sides of a sum and a comparison
+460e60 hitObstacle                    tunnel.c       7   3   518    0 1 of 384  the order of one sum, 3 instructions, with the present declarations; the 1 of 384 was before them
 466930 loadKeyframedAscModel          textmodel.c  142  14  1098   14    never  order (all instructions there, but for addresses of texts)
 469d80 loadAscModel                   textmodel.c  130  48  1514   48    never  order (all instructions there, but for addresses of texts)
 46c6c0 readTextModel                  textmodel.c   56   2   535    2    never  order (all instructions there, but for addresses of texts)

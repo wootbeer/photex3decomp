@@ -96,7 +96,7 @@ void clearObjects(void)
 int isObjectVisible(int x, int y, int z, int size)
 {
     int at[4], dx, dz;
-    VEC v;
+    VEC seen;
 
     if (eyeY < 0 && y > 0 && (!cavernHolesSeen || !groundHolesSeen))
         return 2;
@@ -116,22 +116,22 @@ int isObjectVisible(int x, int y, int z, int size)
     at[2] = y;
     at[3] = z;
     setPlace(at);
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-    v = viewPoint(&v);
-    v.x >>= viewShift;
-    v.y >>= viewShift;
-    v.z >>= viewShift;
-    if (v.z + size < 0)
+    seen.x = 0;
+    seen.y = 0;
+    seen.z = 0;
+    seen = viewPoint(&seen);
+    seen.x >>= viewShift;
+    seen.y >>= viewShift;
+    seen.z >>= viewShift;
+    if (seen.z + size < 0)
         return 0;
-    if (v.x - size > v.z)
+    if (seen.x - size > seen.z)
         return 0;
-    if (v.x + size < -v.z)
+    if (seen.x + size < -seen.z)
         return 0;
-    if (v.y - size > v.z)
+    if (seen.y - size > seen.z)
         return 0;
-    if (v.y + size < -v.z)
+    if (seen.y + size < -seen.z)
         return 0;
     return 1;
 }
@@ -263,23 +263,23 @@ void sortObjects(void)
 {
     int i, j, high;
     float x, y, z;
-    OBJECT t, *p;
+    OBJECT swap, *object;
 
-    p = objects;
+    object = objects;
     for (i = 0; i < objectCount; i++) {
-        x = (eyeX << 6) - (p->at.x << 6) >> 6;
-        high = (eyeY << 6) - (p->at.y << 6) >> 6;
+        x = (eyeX << 6) - (object->at.x << 6) >> 6;
+        high = (eyeY << 6) - (object->at.y << 6) >> 6;
         y = high;
-        z = (eyeZ << 6) - (p->at.z << 6) >> 6;
-        p->distance = sqrt(x * x + y * y + z * z);
-        p++;
+        z = (eyeZ << 6) - (object->at.z << 6) >> 6;
+        object->distance = sqrt(x * x + y * y + z * z);
+        object++;
     }
     for (i = 0; i < objectCount - 1; i++)
         for (j = i + 1; j < objectCount; j++)
             if (objects[i].distance < objects[j].distance) {
-                t = objects[i];
+                swap = objects[i];
                 objects[i] = objects[j];
-                objects[j] = t;
+                objects[j] = swap;
             }
 }
 
@@ -378,7 +378,7 @@ void drawShadowSquare(int unused, VERTEX a, VERTEX b, VERTEX c, VERTEX d)
 {
     CAMERA camera;
     VEC v;
-    TRIANGLE f;
+    TRIANGLE face;
     int x = a.x, y = a.y, z = a.z;
 
     camera.at.x = x;
@@ -409,25 +409,25 @@ void drawShadowSquare(int unused, VERTEX a, VERTEX b, VERTEX c, VERTEX d)
     vertices[2].texture[1] = c.texture[1];
     vertices[3].texture[0] = d.texture[0];
     vertices[3].texture[1] = d.texture[1];
-    f.count = 3;
-    f.normalX = 0;
-    f.normalY = 0;
-    f.normalZ = 0;
-    f.distance = 0;
-    f.v[0] = 0;
-    f.v[1] = 1;
-    f.v[2] = 2;
+    face.count = 3;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = 0;
+    face.distance = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
     if (airShadowFlag == 2)
-        drawMixedFace(&f);
+        drawMixedFace(&face);
     else
-        drawMixedFace(&f);
-    f.v[0] = 0;
-    f.v[1] = 3;
-    f.v[2] = 2;
+        drawMixedFace(&face);
+    face.v[0] = 0;
+    face.v[1] = 3;
+    face.v[2] = 2;
     if (airShadowFlag == 2)
-        drawMixedFace(&f);
+        drawMixedFace(&face);
     else
-        drawMixedFace(&f);
+        drawMixedFace(&face);
 }
 
 /* Not used */
@@ -445,9 +445,9 @@ int dotProduct(int a, int b, int c, int d)
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
 void drawObjectShadow(SHADOW *shadow)
 {
-    VERTEX v[4];
+    VERTEX corner[4];
     TEXTURENAME texture;
-    int size, x, s, y, i, c;
+    int size, s, c, x, y, i;
 
     if (!viewA && !viewB && !viewC)
         return;
@@ -459,37 +459,37 @@ void drawObjectShadow(SHADOW *shadow)
             size = fixMul(size, 46333);
         c = fixMul(cosine(shadow->heading + 0x4000), size);
         s = fixMul(sine(shadow->heading + 0x4000), size);
-        v[0].x = shadow->at.x - c + s;
-        v[0].y = shadow->at.y + size;
-        v[0].z = shadow->at.z + c + s;
-        v[1].x = shadow->at.x - c - s;
-        v[1].z = shadow->at.z - c + s;
-        v[2].x = shadow->at.x + c - s;
-        v[2].z = shadow->at.z - c - s;
-        v[3].x = shadow->at.x + c + s;
-        v[3].z = shadow->at.z + c - s;
+        corner[0].x = shadow->at.x - c + s;
+        corner[0].y = shadow->at.y + size;
+        corner[0].z = shadow->at.z + c + s;
+        corner[1].x = shadow->at.x - c - s;
+        corner[1].z = shadow->at.z - c + s;
+        corner[2].x = shadow->at.x + c - s;
+        corner[2].z = shadow->at.z - c - s;
+        corner[3].x = shadow->at.x + c + s;
+        corner[3].z = shadow->at.z + c - s;
     } else {
         size = shadow->size;
         if (screenHeight == 200)
             size = fixMul(size, 46333);
-        v[0].x = size + shadow->at.x;
-        v[0].y = shadow->at.y + size;
-        v[0].z = shadow->at.z + size;
-        v[1].x = shadow->at.x - size;
-        v[1].z = shadow->at.z + size;
-        v[2].x = shadow->at.x - size;
-        v[2].z = shadow->at.z - size;
-        v[3].x = shadow->at.x + size;
-        v[3].z = shadow->at.z - size;
+        corner[0].x = size + shadow->at.x;
+        corner[0].y = shadow->at.y + size;
+        corner[0].z = shadow->at.z + size;
+        corner[1].x = shadow->at.x - size;
+        corner[1].z = shadow->at.z + size;
+        corner[2].x = shadow->at.x - size;
+        corner[2].z = shadow->at.z - size;
+        corner[3].x = shadow->at.x + size;
+        corner[3].z = shadow->at.z - size;
     }
-    v[0].texture[0] = 0xfb0000;
-    v[0].texture[1] = 0x40000;
-    v[1].texture[0] = 0x40000;
-    v[1].texture[1] = 0x40000;
-    v[2].texture[0] = 0x40000;
-    v[2].texture[1] = 0xfb0000;
-    v[3].texture[0] = 0xfb0000;
-    v[3].texture[1] = 0xfb0000;
+    corner[0].texture[0] = 0xfb0000;
+    corner[0].texture[1] = 0x40000;
+    corner[1].texture[0] = 0x40000;
+    corner[1].texture[1] = 0x40000;
+    corner[2].texture[0] = 0x40000;
+    corner[2].texture[1] = 0xfb0000;
+    corner[3].texture[0] = 0xfb0000;
+    corner[3].texture[1] = 0xfb0000;
     texture.id = 0;
     strcpy(texture.name, "SHADOW.RAW");
     setTex(&texture);
@@ -501,38 +501,38 @@ void drawObjectShadow(SHADOW *shadow)
             memcpy(&texturePage[x + (y + i << 8)], &shadowPicture[i * 64], textureSize);
     }
     textureChanged(&texture);
-    drawShadowSquare(0, v[0], v[1], v[2], v[3]);
+    drawShadowSquare(0, corner[0], corner[1], corner[2], corner[3]);
 }
 
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
 void addShadow(VEC *at, int size, int model)
 {
     int i, height, drop;
-    VEC p;
+    VEC place;
     OBJECT *object;
 
     if (airShadowFlag && levelKind != 1 && shadowCount < 64) {
-        p.x = at->x;
-        p.y = at->y;
-        p.z = at->z;
+        place.x = at->x;
+        place.y = at->y;
+        place.z = at->z;
         for (i = 0; i < 256; i++) {
-            p.x += viewA;
-            p.y += viewB;
-            p.z += viewC;
-            height = heightBelow(p.z, p.x, p.y);
-            if (height > p.y)
+            place.x += viewA;
+            place.y += viewB;
+            place.z += viewC;
+            height = heightBelow(place.z, place.x, place.y);
+            if (height > place.y)
                 break;
         }
         if (i <= 255) {
-            drop = height - p.y;
-            p.x -= fixMul(viewA, drop);
-            p.y -= fixMul(viewB, drop);
-            p.z -= fixMul(viewC, drop);
-            if (isObjectVisible(p.x, p.y, p.z, size) == 1) {
+            drop = height - place.y;
+            place.x -= fixMul(viewA, drop);
+            place.y -= fixMul(viewB, drop);
+            place.z -= fixMul(viewC, drop);
+            if (isObjectVisible(place.x, place.y, place.z, size) == 1) {
                 object = &objects[objectCount];
-                object->at.x = p.x;
-                object->at.y = p.y;
-                object->at.z = p.z;
+                object->at.x = place.x;
+                object->at.y = place.y;
+                object->at.z = place.z;
                 object->size = size;
                 object->low.x = -size;
                 object->low.y = -size;
@@ -543,9 +543,9 @@ void addShadow(VEC *at, int size, int model)
                 object->kind = 1;
                 object->draw = drawObjectShadow;
                 object->argument = (int)&shadows[shadowCount];
-                shadows[shadowCount].at.x = p.x;
-                shadows[shadowCount].at.y = p.y;
-                shadows[shadowCount].at.z = p.z;
+                shadows[shadowCount].at.x = place.x;
+                shadows[shadowCount].at.y = place.y;
+                shadows[shadowCount].at.z = place.z;
                 shadows[shadowCount].size = size;
                 shadows[shadowCount].from.x = at[0].x;
                 shadows[shadowCount].from.y = at[0].y;

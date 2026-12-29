@@ -106,14 +106,14 @@ void resetControls(void)
         setMousePosition(screenWidth / 2, screenHeight / 2);
 }
 
-VEC matrixToAngle(TEN *t)
+VEC matrixToAngle(TEN *matrix)
 {
     double pitch, cosP, cosB, sinB, sinH, bank, cosH, sinP;
     VEC out;
     int angle;
     double heading;
 
-    sinP = -t->m[5];
+    sinP = -matrix->m[5];
     cosP = sqrt(1.0 - sinP * sinP);
     if (sinP > -1.0 && sinP < 1.0)
         pitch = asin(sinP);
@@ -121,8 +121,8 @@ VEC matrixToAngle(TEN *t)
         pitch = -16383.0;
     else
         pitch = 16383.0;
-    sinH = t->m[2] / cosP;
-    cosH = t->m[8] / cosP;
+    sinH = matrix->m[2] / cosP;
+    cosH = matrix->m[8] / cosP;
     if (cosH > 1.0)
         cosH = 1.0;
     if (cosH < -1.0)
@@ -136,8 +136,8 @@ VEC matrixToAngle(TEN *t)
         if (sinH < 0)
             heading = -heading;
     }
-    sinB = t->m[3] / cosP;
-    cosB = t->m[4] / cosP;
+    sinB = matrix->m[3] / cosP;
+    cosB = matrix->m[4] / cosP;
     if (cosB > 1.0)
         cosB = 1.0;
     if (cosB < -1.0)
@@ -181,9 +181,9 @@ void setObjectMatrix(BODY *body)
 /* Turns and moves the ship by the keys, the mouse and the joystick */
 void steerShip(void)
 {
-    VEC mickeys, v;
+    VEC mickeys, angles;
     TEN turn;
-    int pitch, bank, heading, x, y, t, byPitch, byBank, byHeading, dx, dy, dz, level, tilt, n, dead, deadTurn;
+    int pitch, bank, heading, x, y, roll, byPitch, byBank, byHeading, dx, dy, dz, level, tilt, n, dead, deadTurn;
 
     if (!frameTime)
         return;
@@ -275,21 +275,21 @@ void steerShip(void)
             level = 65536 - fixMul(level, level);
             tilt = ship.bank << 16 >> 16;
             if (tilt > -0x4000 && tilt < 0x4000) {
-                t = mulDiv(tilt, 0x2492, frameTime);
-                if (t > 0xc30)
-                    t = 0xc30;
-                if (t < -0xc30)
-                    t = -0xc30;
-                t = fixMul(t, level);
-                turnBank -= t;
+                roll = mulDiv(tilt, 0x2492, frameTime);
+                if (roll > 0xc30)
+                    roll = 0xc30;
+                if (roll < -0xc30)
+                    roll = -0xc30;
+                roll = fixMul(roll, level);
+                turnBank -= roll;
             } else {
-                t = mulDiv(ship.bank - 0x8000, 0x2492, frameTime);
-                if (t > 0xc30)
-                    t = 0xc30;
-                if (t < -0xc30)
-                    t = -0xc30;
-                t = fixMul(t, level);
-                turnBank -= t;
+                roll = mulDiv(ship.bank - 0x8000, 0x2492, frameTime);
+                if (roll > 0xc30)
+                    roll = 0xc30;
+                if (roll < -0xc30)
+                    roll = -0xc30;
+                roll = fixMul(roll, level);
+                turnBank -= roll;
             }
         }
         if (joystickActive < 3) {
@@ -337,10 +337,10 @@ void steerShip(void)
     turn.kind = shipMatrix.kind;
     shipMatrix = matrixMult(shipMatrix, turn);
     shipMatrix.kind = turn.kind;
-    v = matrixToAngle(&shipMatrix);
-    ship.pitch = v.x;
-    ship.bank = v.y;
-    ship.heading = v.z;
+    angles = matrixToAngle(&shipMatrix);
+    ship.pitch = angles.x;
+    ship.bank = angles.y;
+    ship.heading = angles.z;
     setObjectMatrix(&ship);
     velocity.x = fixMul(speedRight, ship.m[0]) + fixMul(speedUp, ship.m[1]) + fixMul(speedForward, ship.m[2]);
     velocity.y = fixMul(speedRight, ship.m[3]) + fixMul(speedUp, ship.m[4]) + fixMul(speedForward, ship.m[5]);
@@ -521,10 +521,10 @@ void flyShip(void)
 /* The shield, seen for a moment after a hit */
 void drawShipShield(void)
 {
-    struct { int kind, loaded; char name[16]; } t;
-    CAMERA c;
+    struct { int kind, loaded; char name[16]; } texture;
+    CAMERA camera;
     SCALE scale;
-    VEC v;
+    VEC corner;
     FACE f;
     int n;
 
@@ -534,26 +534,26 @@ void drawShipShield(void)
             shieldHitTime = -1;
         else if (chaseView) {
             shieldHitTime += frameTime;
-            t.loaded = 0;
+            texture.loaded = 0;
             switch ((unsigned)n) {
             case 0:
-                strcpy(t.name, "sheild0.raw");
+                strcpy(texture.name, "sheild0.raw");
                 break;
             case 1:
-                strcpy(t.name, "sheild1.raw");
+                strcpy(texture.name, "sheild1.raw");
                 break;
             case 2:
-                strcpy(t.name, "sheild2.raw");
+                strcpy(texture.name, "sheild2.raw");
                 break;
             case 3:
-                strcpy(t.name, "sheild3.raw");
+                strcpy(texture.name, "sheild3.raw");
                 break;
             }
-            setTex(&t);
-            c.at.x = ship.at.x;
-            c.at.y = ship.at.y;
-            c.at.z = ship.at.z;
-            setPlace(&c);
+            setTex(&texture);
+            camera.at.x = ship.at.x;
+            camera.at.y = ship.at.y;
+            camera.at.z = ship.at.z;
+            setPlace(&camera);
             vertices[0].texture[0] = 0x40000;
             vertices[0].texture[1] = 0x40000;
             vertices[1].texture[0] = 0xfb0000;
@@ -565,19 +565,19 @@ void drawShipShield(void)
             scale.scale = 256;
             resize(&scale);
             pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-            v.x = -256;
-            v.y = -256;
-            v.z = 0;
-            worldToView(0, &v);
-            v.x = 256;
-            v.y = -256;
-            worldToView(1, &v);
-            v.x = 256;
-            v.y = 256;
-            worldToView(2, &v);
-            v.x = -256;
-            v.y = 256;
-            worldToView(3, &v);
+            corner.x = -256;
+            corner.y = -256;
+            corner.z = 0;
+            worldToView(0, &corner);
+            corner.x = 256;
+            corner.y = -256;
+            worldToView(1, &corner);
+            corner.x = 256;
+            corner.y = 256;
+            worldToView(2, &corner);
+            corner.x = -256;
+            corner.y = 256;
+            worldToView(3, &corner);
             f.count = 4;
             f.normalX = 0;
             f.normalY = 0;
@@ -596,17 +596,17 @@ void drawShipShield(void)
 /* Draws the player's ship and its shadow */
 void drawShip(void)
 {
-    CAMERA c;
+    CAMERA camera;
     NODE node;
 
     if (deadTime > 65536)
         return;
     if (shield <= 0 && !shipFalling)
         return;
-    c.at.x = ship.at.x;
-    c.at.y = ship.at.y;
-    c.at.z = ship.at.z;
-    setPlace(&c);
+    camera.at.x = ship.at.x;
+    camera.at.y = ship.at.y;
+    camera.at.z = ship.at.z;
+    setPlace(&camera);
     if (crossHairFlag) {
         crossWave += crossWaveStep;
         if (crossWave > 63) {
@@ -622,7 +622,7 @@ void drawShip(void)
         if (!chaseView && !lookHeading && !lookPitch) {
             pushTurnedMatrix(0, 0, 0, 0, 0, 0);
             setCameraMatrix(0, 0, 0);
-            setPlace(&c);
+            setPlace(&camera);
             drawModel(targetModel);
             popMatrix();
         } else {
@@ -730,12 +730,12 @@ void rotateShip(int pitch, int bank, int heading)
     shipMatrix.kind = first;
 }
 
-void setShipTurn(TEN *p)
+void setShipTurn(TEN *matrix)
 {
-    int a = shipMatrix.kind;
+    int kind = shipMatrix.kind;
 
-    shipMatrix = *p;
-    shipMatrix.kind = a;
+    shipMatrix = *matrix;
+    shipMatrix.kind = kind;
 }
 
 void drawShipShadow(void)
