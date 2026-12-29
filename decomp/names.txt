@@ -698,7 +698,7 @@ tv 64e34 burnCheat (sure): TRIBURN turns it over; a faster afterburner
 tv 64e38 showFrameRate (sure): has showFloat(frame time) called
 tv 64e3c videoStarted (sure): main sets it just before the video mode; until then the texture cache prints what it does; as hellbender 5126bc (sure)
 tv 64e64 flatModels (sure): draws models without textures
-tv 64e68 unusedModel (guess): 0; nothing uses it
+tv 64e68 showQuickHelpFlag (likely): 0; nothing uses it here; Fury3 and Hellbender have showQuickHelpFlag, a name from their .ini files, in this place between flatModels and svgaFlag
 tv 64e6c svgaFlag (sure): "SVGA enabled!" if memory is over 3000000
 tv 64e70 bigMemory (sure): memory over 8000000
 tv 64e74 largeCacheSize (sure): 64
@@ -720,11 +720,10 @@ tv 64f1c turnPitch (sure): its code
 tv 64f20 turnBank (sure): its code
 tv 64f24 turnHeading (sure): its code
 tv 64f28 shieldHitTime (sure): time in the shield's animation, -1 none
-tv 64f2c unusedShip1 (guess): 0; nothing uses it
+tv 64f2c unusedShip (guess): 0; nothing uses it
 tv 64f30 shipBlink (sure): alternates while 7cf4c runs
 tv 64f34 crossWave (sure): counts between 32 and 63 and back
 tv 64f38 crossWaveStep (sure): 1 or -1
-tv 64f3c unusedShip2 (guess): 0; nothing uses it
 tv 65f70 smallFont (sure): 64 bytes a letter from ' ': width, then 8 rows
 tv 67770 plainPalette (sure): the level's palette is vga.act
 tv 67774 modelCommands (sure): table of functions by command number
@@ -750,7 +749,6 @@ tv 67b28 spreadSide (sure): its code
 tv 67b3c lastMissileTarget (sure): its code
 tv 67b40 missileWing (sure): its code
 tv 67b44 nextPart (sure): its code
-tv 67b4c unusedMatrix (guess): 0; nothing uses it
 tv 67b50 screenSelector (sure): its code
 tv 67b58 screenBank (sure): its code
 tv 67b5c vesaFlag (sure): its code
@@ -779,7 +777,8 @@ tv 68190 radarX (sure): its code
 tv 68194 radarY (sure): its code
 tv 68198 radarWidth (sure): its code
 tv 6819c radarHeight (sure): its code
-tv 681a0 unusedRadarPlaces (guess): 20 and -20 in pairs; nothing uses it
+tv 681a0 triangleX (sure): the values and the place of Fury3's triangleX, which draws the compass's arrow; nothing uses it here
+tv 681ac triangleY (sure): the values and the place of Fury3's triangleY; nothing uses it here
 tv 681b8 powerUpBlipColor (sure): "Pulsing Blue Blips"
 tv 681bc powerUpBlipStep (sure): its code
 tv 681c0 mouseQueueEnd (sure): where mouseEvent puts the next press, 0 to 31
@@ -823,7 +822,6 @@ tv 6857c demoTime (sure): its code
 tv 68580 demoLength (sure): its code
 tv 68584 demoKeysFrom (sure): its code
 tv 68588 demoKeysTo (sure): its code
-tv 6858c unusedDemo (guess): 0; nothing uses it
 tv 68a08 podCount (sure): its code
 tv 68a0c podNames (sure): "startup.pod", "share.pod"; nothing uses it
 tv 68a14 loginAngle (sure): its code
@@ -928,7 +926,7 @@ tv 81c3c cheatPossible (sure): for each cheat code: the keys typed so far fit it
 tv 81cb4 buttonKeys (sure): the keys that the mouse buttons can stand for
 tv 81ccc debugText (sure): printed by the debug display
 tv 81d1c shipMatrix (sure): float
-tv 81d44 unusedShip3 (guess): nothing uses it; the place between its neighbours
+tv 81d44 unusedShip2 (guess): nothing uses it; the place between its neighbours
 tv 81d4c rollRightHeld (sure): how long the key is down, to 65536
 tv 81d50 leftHeld (sure): its code
 tv 81d54 rollLeftHeld (sure): its code
@@ -1080,10 +1078,11 @@ tv 101384 fanBodyModel (sure): fanbody.bin
 tv 101394 faceToClip (sure): its code
 tv 101794 faceClippedTop (sure): its code; used in topClipEdge, botClipEdge
 tv 101b94 faceClippedLeft (sure): its code
+tv 101f94 faceClippedBottom (likely): nothing uses it, faceClippedLeft was taken for twice as long; the fourth beside Left, Right and Top, 32 corners as they; the compiler puts this name into this place
 tv 102394 faceClippedRight (sure): its code
 tv 102794 clippedFace (sure): the corners after clipping
 tv 102b94 cornersToClip (sure): number before clipping
-tv 102b98 unusedClip (guess): nothing uses it; the place between its neighbours
+tv 102b98 botCorners (likely): nothing uses it; the fourth beside leftCorners, topCorners and rightCorners: botClipEdge writes to clippedFace instead; the compiler puts this name into this place, bottomCorners not
 tv 102b9c clippedCornerCount (sure): its code
 tv 102ba0 rightCorners (sure): its code; used in rightClipEdge, leftClipEdge, clipPoly
 tv 102ba4 topCorners (sure): its code; used in topClipEdge, botClipEdge, clipPoly
@@ -1120,10 +1119,10 @@ tv 106f64 powerUpModels (sure): its code
 tv 1070f4 powerUpCount (sure): its code
 tv 107104 textureAnims (sure): its code
 tv 109904 textureAnimCount (sure): its code
-tv 109908 unusedAnim (guess): nothing uses it; the place between its neighbours
+tv 109908 unusedAnim (guess): nothing uses it; 4 bytes behind textureAnimCount
+tv 10990c unusedDemo2 (guess): nothing uses it; 136 bytes at the head of demo.c's: the compiler puts what is a multiple of 8 long first. Fury3 has 144 there, 136 to the next multiple of 16
 tv 109994 demoLevel (sure): menu: "Record which level : ", "Play which demo : "; second line of a demo file
 tv 1099bc demoRecords (sure): its code
-tv 1129bc unusedDemo2 (guess): nothing uses it; the place between its neighbours
 tv 1129e4 outsideLevel (sure): the level kept while in a tunnel
 tv 112d54 tunnelNumber (sure): the tunnel entered
 tv 112d64 pods (sure): its code

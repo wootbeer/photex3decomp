@@ -40,7 +40,7 @@ powerup       63b30  68514 106604
 model         63d78      -      -
 keyframe      63e5c      -      -
 textanim      63ed0      - 107104
-demo          63f0c  68574 109994
+demo          63f0c  68574 10990c
 tunnelnav     63fc4      - 1129e4
 texmap            -  68590      -
 pod           64000  68a08 112d64

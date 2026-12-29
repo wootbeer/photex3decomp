@@ -6,7 +6,7 @@
         extrn   soundTick:near
         extrn   windowsFlag:byte
 
-_DATA   segment dword public use32 'DATA'
+_DATA   segment para public use32 'DATA'
         public  oldDivideError
 oldDivideError  dd      0
         public  oldDivideErrorSelector

@@ -17,7 +17,7 @@ int zoom = 0x10000, shipFlies = 0, viewDistance = 0x20000, viewPitch = 0, viewBa
     gameTime = 0, netFlag = 0, resumeFlag = 0, gameRunning = 0, boomZoom = 0x10000, musicStarted = 0, invincibleCheat = 0,
     hoverCheat = 0, unusedCheat = 0, levelRunning = 0, showSoundFlag = 0, burnCheat = 0, showFrameRate = 0,
     videoStarted = 0, autoLevel = 1, mouseControl = 0, partsFlag = 1, mouseFlip = 1, mouseLeftButton = 0,
-    mouseRightButton = 1, mouseMotion = 1, mouseSenseX = 8, mouseSenseY = 16, flatModels = 0, unusedModel = 0,
+    mouseRightButton = 1, mouseMotion = 1, mouseSenseX = 8, mouseSenseY = 16, flatModels = 0, showQuickHelpFlag = 0,
     svgaFlag = 0;
 
 char cdRomPath[80], missionTitle[40], missionFile[40];

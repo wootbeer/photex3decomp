@@ -37,7 +37,7 @@ The segments
 | `_TEXT` | 10010 | a file begins at a multiple of 16 |
 | `CONST` | 60004 | strings and `double`s; first those of the initialised variables, then those of the functions, as they come |
 | `CONST2` | 64974 | the library's only |
-| `_DATA` | 64cd0 | variables with a value, `= 0` too, as they are defined; each begins at a multiple of 4 |
+| `_DATA` | 64cd0 | variables with a value, `= 0` too, as they are defined; each begins at a multiple of 4, those of the four assembly files at one of 16: what seemed to be variables without a use before them is filling |
 | `_BSS` | 691e4 | variables without a value, see below |
 | `STACK` | the last 16K | |
 
@@ -67,8 +67,10 @@ What this needed, and what it says about the original:
   `ground`, `mod`, `nav`, `sound`, `tunnel` and others). The original surely had them in headers.
 - `rows`, `lightTable`, `voices`, `objectCount` and the matrices' stacks are declared in the files that use them, not in
   `game.h` and `matrix.h`: they come after other names in the files that define them.
-- Variables that nothing uses take their places here too: `unusedShip3`, `unusedLetters`, `unusedWeapon1`, `unusedMission`,
-  `unusedMenu`, `unusedClip`, `unusedAnim`, `unusedDemo2`, `unusedAnswer`. Their sizes are certain only to the next multiple of 4 or 16.
+- Variables that nothing uses take their places here too: `unusedShip2`, `unusedLetters`, `unusedWeapon1`, `unusedMission`,
+  `unusedMenu`, `botCorners`, `unusedAnim`, `unusedDemo2`, `unusedAnswer`. Their sizes are certain only to the next multiple of 4 or 16.
+- `demoRecords` has 1,025 elements, as in Fury3: the 36 bytes behind it that nothing seemed to use are one more of them. `faceClippedLeft` has 32
+  corners, not 64: the other half is a fourth array beside Left, Right and Top.
 - `objectSquares` belongs to `ground`, not to `clip`, and has 256 elements; `weapons` has 24, not 23.
 - What we called `levelPowerUps`, `levelLightX`, `bossLightX`, `fogColor`, `missionFilm` and so on are fields of `currentLevel`.
 - The number of names also decides registers now and then: `turnToTunnelAxes` and `drawGroundWithCeiling` match only with
@@ -99,12 +101,12 @@ Which files are in
 All C files with a `_DATA` define it, 28 with `sky.c` and `mouse.c`, and so do the four in assembly: every variable in the
 program's order and with its value (`data.py compare`). Everywhere else they are `extern`. Two things to know:
 
-- A variable that nothing uses still takes its place: `unusedShip1`, `powerUpNames`, `podNames`.
+- A variable that nothing uses still takes its place: `unusedShip`, `powerUpNames`, `podNames`.
 - `smallFont` (65f70, 6,144 bytes, the first of `font.c`'s) is a picture of the game's and not in our source. `link.py` takes it from your
   `GAME.EXE` and says so; more of the kind goes into `CONTENT` there.
 
 `link.py ready` puts in every file whose functions are all the program's: all 55. Stub, header, size, every byte of code and data and all fixups,
-in the program's order on all 86 pages, are the same; 411 bytes of filling behind strings differ, which nothing reads. With `--whole` that filling,
+in the program's order on all 86 pages, are the same; 417 bytes of filling behind strings differ, which nothing reads. With `--whole` that filling,
 DOS/4GW Professional and `smallFont` come from your `GAME.EXE`, each with its number of bytes, and then `build/tv/GAME.EXE` **is the same as yours, byte
 for byte**.
 

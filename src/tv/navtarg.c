@@ -24,7 +24,8 @@ extern struct { char name[48]; VEC at; int restOfTunnel[1472]; } tunnelFiles[10]
 extern struct { VEC at; int kind, size, time; } powerUps[];
 
 int radarX = 0, radarY = 0, radarWidth = 10, radarHeight = 10;
-int unusedRadarPlaces[6] = { 0, 20, -20, 20, -20, -20 };
+int triangleX[3] = { 0, 20, -20 };      /* as in Fury3, where they are the arrow of the compass; not used here */
+int triangleY[3] = { 20, -20, -20 };
 int powerUpBlipColor = 96, powerUpBlipStep = 1;
 
 /* A small diamond, for a target */
