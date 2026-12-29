@@ -880,7 +880,7 @@ void drawNaviComp(void)
 {
     int time = frameTime;
     VEC at = { -1, -1, -1 };
-    int right, top, left, bottom, i, x, n, visible;
+    int right, top, left, bottom, i, x, lights, visible;
     int color3, color4, color1, color2;
     char place[16], text[256], broken[256];
 
@@ -952,15 +952,15 @@ void drawNaviComp(void)
     drawBox(left, top, right, bottom, 0, nearestColor(80, 80, 80, 0, 255));
     drawBox(left + 1, top + 1, right - 1, bottom, 0, nearestColor(180, 180, 180, 0, 255));
     drawBox(left + 1, top + 2, right - 2, bottom, 0, nearestColor(120, 120, 120, 0, 255));
-    n = (right - left - 12) / 5 + 1;
+    lights = (right - left - 12) / 5 + 1;
     runningLight += 2;
-    if (runningLight > n)
+    if (runningLight > lights)
         runningLight = 0;
     color1 = shadeColor(2, 0x8000) & 255;
     color2 = shadeColor(2, 0x6000) & 255;
     color3 = shadeColor(2, 0x4000) & 255;
     color4 = shadeColor(2, 0x2000) & 255;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < lights; i++) {
         switch (abs(runningLight - i)) {
         default:
             drawBox(left + 4 + i * 5, top + 3, left + 6 + i * 5, top + 4, color4, color4);

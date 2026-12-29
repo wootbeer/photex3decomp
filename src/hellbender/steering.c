@@ -235,7 +235,7 @@ void clearVelocity(ENEMY *e)
 /* Aims the gun at the place where the player will be when the shot gets there */
 void aimAhead(ENEMY *e, ENEMYTYPE *t)
 {
-    float x, y, z, vx, vy, vz, distance, next, closing, time, speed;
+    float y, x, z, vx, vy, vz, distance, next, closing, time, speed;
     float seconds;
     int pitch, heading;
 
@@ -541,8 +541,9 @@ void keepEnemiesApart(ENEMY *e)
 void flyInFormation(ENEMY *e, ENEMYTYPE *t, int turn, int speed)
 {
     VEC last;
-    int dp, dh, d, y;
-    int sinA, aheadX, cosA, sinB, cosB, sinC, cosC, aheadY, aheadZ;
+    int d, dp, dh;
+    int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadY, aheadZ;
+    int y;
 
     last.x = e->at.x;
     last.y = e->at.y;
@@ -727,8 +728,8 @@ static float clamp(float value, float most)
 /* The same with a force that says itself how strong it is */
 void pushEnemyWithForce(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way)
 {
-    FVEC v, lever, f, twist, most;
     float size, power;
+    FVEC lever, f, v, twist, most;
 
     lever = vectorToFloats(arm);
     lever = scaleVector(&lever, 1.0f / 65536);
@@ -789,7 +790,7 @@ int lowestHeight(VEC *at, ENEMYTYPE *t, int y)
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode)
 {
     VEC ahead;
-    FVEC acceleration, at, going, angle, rate, push, twist, d, v, world, thrust, wrong, next, spin;
+    FVEC acceleration, at, going, angle, rate, push, twist, way, v, world, thrust, wrong, next, spin;
     float step, most, range, flat, r, c, s, wishPitch, wishHeading, wishBank, wishPitchMost, wishHeadingMost, power, high, low, y;
     int closeBy, how, height;
 
@@ -813,10 +814,10 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     twist = scaleVector(&twist, PI / 32768 * 10);
     most = turn * RADIANS;
     most = 0.5236f + (most - 0.5236f) * 1.0f;
-    d.x = DELTA(to->x, e->at.x);
-    d.y = DELTA(to->y, e->at.y);
-    d.z = DELTA(to->z, e->at.z);
-    range = vectorLength(&d);
+    way.x = DELTA(to->x, e->at.x);
+    way.y = DELTA(to->y, e->at.y);
+    way.z = DELTA(to->z, e->at.z);
+    range = vectorLength(&way);
     if (t->logic == 60 || t->logic == 43 || t->logic == 44 || t->logic == 61 || t->logic == 59 || t->logic == 50)
         how = 0;
     else
@@ -833,21 +834,21 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
             from.y = e->at.y;
             from.z = e->at.z;
             to->y = height;
-            d.y = DELTA(height, e->at.y);
+            way.y = DELTA(height, e->at.y);
             clearHit(&hit);
             traceLine(&from, &ahead, 0xfb, &hit);
             if (hit.hit) {
                 to->x = hit.at.x;
                 to->z = hit.at.z;
-                d.x = DELTA(to->x, e->at.x);
-                d.z = DELTA(to->z, e->at.z);
+                way.x = DELTA(to->x, e->at.x);
+                way.z = DELTA(to->z, e->at.z);
             }
         }
     }
     if (mode == AWAY)
-        d = scaleVector(&d, -1);
-    flat = sqrt(d.x * d.x + d.z * d.z);
-    v = vectorToEnemy(e, &d);
+        way = scaleVector(&way, -1);
+    flat = sqrt(way.x * way.x + way.z * way.z);
+    v = vectorToEnemy(e, &way);
     r = sqrt(v.x * v.x + v.y * v.y);
     if (r == 0.0) {
         c = 1;
@@ -863,8 +864,8 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     how = closeBy ? 1 : 2;
     if (how == 1) {
         wishBank = 0;
-        wishHeading = angleOfVector(d.x, d.z);
-        wishPitch = -angleOfVector(d.y, flat);
+        wishHeading = angleOfVector(way.x, way.z);
+        wishPitch = -angleOfVector(way.y, flat);
         if (mode == ON_SPOT || mode == AIM_BACKWARDS) {
             aimAhead(e, t);
             wishHeading = e->gunTurn.z * RADIANS;
@@ -875,8 +876,8 @@ void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength,
     }
     if (how == 2) {
         wishBank = -angleOfVector(v.x, fabs(v.y));
-        wishHeading = angleOfVector(d.x, d.z);
-        wishPitch = -angleOfVector(d.y, flat);
+        wishHeading = angleOfVector(way.x, way.z);
+        wishPitch = -angleOfVector(way.y, flat);
         if (mode == ON_SPOT || mode == AIM_BACKWARDS) {
             aimAhead(e, t);
             wishHeading = e->gunTurn.z * RADIANS;
@@ -2215,7 +2216,7 @@ int lineIsOpen(int z1, int x1, int z2, int x2)
 /* Is the way through the caverns straight to the player? Nothing calls it */
 int seesThroughCavern(ENEMY *e)
 {
-    int x, z, x2, z2, dx, dz;
+    int dx, dz, x, z, x2, z2;
 
     x = computeGridX(e->at.x);
     z = computeGridZ(e->at.z);

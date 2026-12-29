@@ -156,8 +156,8 @@ void drawCourse(COURSE *course)
 /* The curve through the next points of an enemy's course. Nothing calls it */
 void drawCurve(COURSE *course, ENEMY *e)
 {
-    VEC p0, p1, p2, p3, last, p, zero;
     float a, b, g, d, t, x3, x2, x1, x0, y3, y2, y1, y0, z3, z2, z1, z0;
+    VEC p0, p1, p2, p3, last, p, zero;
     CAMERA at;
     LINES line;
     COLOR command;

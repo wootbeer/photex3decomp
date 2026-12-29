@@ -660,12 +660,8 @@ VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int corner)
 void enemyShoots(ENEMY *e, ENEMYTYPE *t)
 {
     BODY shot;
-    int up, cosB;
-    int dx, dy, dz;
-    VEC v;
-    int cosA, cosC, side, kind, sinA, sinC;
-    VEC at;
-    int sinB;
+    VEC at, v;
+    int up, side, kind, dx, dy, dz, sinA, cosA, sinB, cosB, sinC, cosC;
 
     up = enemySpreadPitch[e->spread];
     side = enemySpreadHeading[e->spread];
@@ -820,9 +816,8 @@ void logicTargeting(ENEMY *e, ENEMYTYPE *t)
 /* Flies on, turning a little to where it wants to go; not into the ground */
 void flyEnemy(ENEMY *e, ENEMYTYPE *t, int turn, int speed, int side)
 {
-    int x, dh, sinA, cosC, flat;
     VEC old;
-    int sinB, z, dp, dy, ground, cosA, cosB, y, sinC;
+    int x, dh, flat, z, dp, dy, ground, y, sinA, cosA, sinB, cosB, sinC, cosC;
 
     old.x = e->at.x;
     old.y = e->at.y;
@@ -1289,13 +1284,10 @@ void turnGunTo(ENEMY *e, int speed, int turn)
 /* An enemy whose gun turns by itself shoots */
 void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 {
-    int cosB;
-    VEC at;
-    int sinC;
-    int sinA, cosA, sinB;
-    BODY shot, body;
-    int cosC;
-    VEC v;
+    BODY shot;
+    VEC at, v;
+    BODY body;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
 
     if (invisibleTime)
         return;
@@ -1358,13 +1350,8 @@ void enemyGunShoots(ENEMY *e, ENEMYTYPE *t)
 
 void coreBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    float z;
-    int turn;
-    float x, y;
-    int period;
-    float flat;
-    int speed;
-    float time;
+    float flat, time, x, y, z;
+    int speed, turn, period;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1438,8 +1425,8 @@ void cityBoss(ENEMY *e, ENEMYTYPE *t)
 void logicStaticFiring(ENEMY *e, ENEMYTYPE *t)
 {
     VEC from;
-    float x, y, flat, z, time;
     int speed, turn, period;
+    float x, y, z, time, flat;
 
     speed = t->thrustSpeed + e->extraSpeed;
     turn = t->rotationSpeed + e->extraTurn;
@@ -1784,7 +1771,7 @@ void logicBob(ENEMY *e, ENEMYTYPE *t)
 
 void logicAlienBoss(ENEMY *e, ENEMYTYPE *t)
 {
-    int speed, turn, period;
+    int turn, speed, period;
     float dx, dy, dz, flat;
 
     if (!e->state)

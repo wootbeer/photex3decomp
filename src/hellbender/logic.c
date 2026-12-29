@@ -726,7 +726,7 @@ unsigned wrapCoursePoint(COURSE *course, int *number)
 /* Where an enemy has to look to see a place */
 void aimAtPoint(ENEMY *e, VEC *point)
 {
-    float x, z;
+    float z, x;
     double y;
 
     x = DELTA(point->x, e->at.x);

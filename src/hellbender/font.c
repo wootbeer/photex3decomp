@@ -1122,9 +1122,9 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
     int dx = x2 - x1, dy = y2 - y1;
     int code1 = edgesPassed(x1, y1, left, top, right, bottom);
     int code2 = edgesPassed(x2, y2, left, top, right, bottom);
-    int n, code, x, y, seen, part;
+    int tries, code, x, y, seen, part;
 
-    for (n = 0; n < 8; n++) {
+    for (tries = 0; tries < 8; tries++) {
         if (!code1 && !code2) {
             seen = 1;
             break;
@@ -1163,7 +1163,7 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
             code2 = edgesPassed(x2, y2, left, top, right, bottom);
         }
     }
-    if (n == 8)
+    if (tries == 8)
         error("2d line clipping exceeded max iterations");
     if (seen)
         drawLine(x1, y1, x2, y2);

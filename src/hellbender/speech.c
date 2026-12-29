@@ -127,13 +127,13 @@ void loadPhrasePart(char *name)
 
 void sayNumber(int number)
 {
-    int h, t, u;
+    int hundred, ten, one;
 
-    h = number / 100;
-    t = number % 100 / 10;
-    u = number % 100 % 10;
-    if (h) {
-        loadSpeech(hundreds[h]);
+    hundred = number / 100;
+    ten = number % 100 / 10;
+    one = number % 100 % 10;
+    if (hundred) {
+        loadSpeech(hundreds[hundred]);
         loadSpeech("hundred.wav");
     }
     if (number < 20) {
@@ -200,7 +200,7 @@ void sayNumber(int number)
             break;
         }
     } else {
-        switch (t) {
+        switch (ten) {
         case 2:
             loadSpeech("twenty.wav");
             break;
@@ -226,7 +226,7 @@ void sayNumber(int number)
             loadSpeech("ninety.wav");
             break;
         }
-        switch (u) {
+        switch (one) {
         case 1:
             loadSpeech("one.wav");
             break;

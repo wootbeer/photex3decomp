@@ -1962,8 +1962,9 @@ VEC hitObstacle(VEC *point, int damage)
 {
     VEC at;
     BODY v;
-    int n, middleX, middleY, x, y, z, along, r, dx, dy, t, a, side, d, sinA, cosA;
+    int sinA, cosA;
     SECTION *section;
+    int d, side, a, t, dy, dx, r, along, z, y, x, middleY, middleX, n;
 
     n = point->z / 0x100000;
     if (n >= tunnelLength) {
@@ -2063,10 +2064,9 @@ VEC hitObstacle(VEC *point, int damage)
             sinA = sine(section->phase);
             cosA = cosine(section->phase);
             t = (section->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
-            a = fixMul(sinA, a) + fixMul(cosA, along);
-            r = section->y << 8;
+            r = (section->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
             at.x = t;
-            at.y = r + a;
+            at.y = r;
             break;
         case 19:
             t = (section->y - section->open) << 8;
@@ -2127,10 +2127,10 @@ VEC hitObstacle(VEC *point, int damage)
             a = section->phase & 0xffff;
             if (a > 0x8000)
                 a = 0x10000 - a;
-            r = fixMul(section->radiusX1 << 8, a);
-            if (d > r) {
-                at.x = (section->x << 8) - mulDiv(dx, r, d);
-                at.y = (section->y << 8) - mulDiv(dy, r, d);
+            side = fixMul(section->radiusX1 << 8, a);
+            if (d > side) {
+                at.x = (section->x << 8) - mulDiv(dx, side, d);
+                at.y = (section->y << 8) - mulDiv(dy, side, d);
             }
             break;
         }

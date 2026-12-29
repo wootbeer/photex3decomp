@@ -786,7 +786,7 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         chosen = first;
     do {
         char s[80];
-        int hint, i, n, x, y;
+        int hint, i, width, x, y;
 
         if (picture)
             memcpy(frameBuffer, picture, 64000);
@@ -795,15 +795,15 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         x = (screenWidth - screenWidth / 2) / 2;
         x += screenWidth / 8;
         y = (screenHeight - 56) / 2 - 7;
-        n = textWidth(title);
-        drawText(title, (screenWidth - n) / 2, y - 28);
+        width = textWidth(title);
+        drawText(title, (screenWidth - width) / 2, y - 28);
         drawText("Name", x - screenWidth / 4, y - 14);
         drawText("Description", x, y - 14);
         drawText("Stage", screenWidth - screenWidth / 4, y - 14);
         if (canDelete) {
-            n = textWidth("Press DEL to erase");
+            width = textWidth("Press DEL to erase");
             hint = y + 63;
-            drawText("Press DEL to erase", (screenWidth - n) / 2, hint);
+            drawText("Press DEL to erase", (screenWidth - width) / 2, hint);
         }
         saveListX = x;
         saveListY = y;
@@ -854,8 +854,8 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
         if (keys[83] && canDelete) {
             keys[83] = 0;
             sprintf(s, "Delete this slot (Y/N) ?");
-            n = textWidth(s);
-            drawText(s, (screenWidth - n) / 2, hint);
+            width = textWidth(s);
+            drawText(s, (screenWidth - width) / 2, hint);
             flipFrame();
             waitNoKey();
             key = toupper((char)getKey());

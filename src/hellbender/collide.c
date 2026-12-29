@@ -372,7 +372,7 @@ int heightAtGrid(int x, int z, int layer)
 /* Are two points above the same triangle? */
 int inSameTriangle(VEC *a, VEC *b)
 {
-    int x1, z1, x2, z2, fx1, fz1, fx2, fz2, half1, half2;
+    int z1, x1, x2, z2, fx1, fz1, fx2, fz2, half1, half2;
 
     x1 = computeGridX(a->x);
     z1 = computeGridZ(a->z);

@@ -22,7 +22,7 @@ int findSample(char *name)
 int loadSample(char *name)
 {
     int formatSize;
-    int i, n;
+    int i, number;
     char s[256];
     FILE *f;
 
@@ -30,9 +30,9 @@ int loadSample(char *name)
     struct { int id, size; } riff, data;
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[8]; } format;    /* bits lies two bytes further on than in the file: the original's slip */
 
-    n = findSample(name);
-    if (n != -1)
-        return n;
+    number = findSample(name);
+    if (number != -1)
+        return number;
     f = openFile("sound", name, "rb");
     if (!f) {
         f = fopen(name, "rb");
@@ -49,39 +49,39 @@ int loadSample(char *name)
     fread(&format, 1, head.size, f);
     format.bits &= 0xffff;
     fread(&data, 1, 8, f);
-    n = nextSound;
-    while (!sounds[n].free) {
-        n++;
-        n &= soundCount - 1;
+    number = nextSound;
+    while (!sounds[number].free) {
+        number++;
+        number &= soundCount - 1;
     }
-    if (sounds[n].data) {
-        freeSample(sounds[n].data);
-        sounds[n].data = 0;
-        sounds[n].name[0] = 0;
+    if (sounds[number].data) {
+        freeSample(sounds[number].data);
+        sounds[number].data = 0;
+        sounds[number].name[0] = 0;
     }
-    strcpy(sounds[n].name, name);
-    sounds[n].data = malloc(data.size);
-    if (!sounds[n].data) {
+    strcpy(sounds[number].name, name);
+    sounds[number].data = malloc(data.size);
+    if (!sounds[number].data) {
         for (i = 0; i < soundCount; i++)
             if (sounds[i].data && sounds[i].free) {
                 freeSample(sounds[i].data);
                 sounds[i].data = 0;
                 sounds[i].name[0] = 0;
             }
-        sounds[n].data = malloc(data.size);
-        if (!sounds[n].data) {
+        sounds[number].data = malloc(data.size);
+        if (!sounds[number].data) {
             fclose(f);
             return -1;
         }
     }
-    fread(sounds[n].data, data.size, 1, f);
+    fread(sounds[number].data, data.size, 1, f);
     fclose(f);
-    sounds[n].size = data.size;
-    sounds[n].rate = format.rate;
-    sounds[n].free = 1;
+    sounds[number].size = data.size;
+    sounds[number].rate = format.rate;
+    sounds[number].free = 1;
     nextSound++;
     nextSound &= soundCount - 1;
-    return n;
+    return number;
 }
 
 void initSFX(void)

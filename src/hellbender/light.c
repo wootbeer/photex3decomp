@@ -198,7 +198,7 @@ void addBoxLights(BOXSQUARE *box, int x, int z)
 /* The lamps near the camera; those that blink change their texture */
 void addDynamicLights(void)
 {
-    int i, eyeSquareX, eyeSquareZ, dx, dz, n, x, z;
+    int i, eyeSquareX, eyeSquareZ, dx, dz, texture, x, z;
     unsigned short *p;
     LAMP *lamp;
 
@@ -223,27 +223,27 @@ void addDynamicLights(void)
                     if (groundLights[lamp->type].offTime < lamp->time) {
                         lamp->time = 0;
                         lamp->isOn = 1;
-                        n = groundLights[lamp->type].onTexture & 0xfff;
+                        texture = groundLights[lamp->type].onTexture & 0xfff;
                         switch (lamp->layer) {
                         case 0:
                             p = &groundSquares[z][x].texture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 1:
                             p = &groundBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 2:
                             p = &cavernSquares[z][x].floorTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 3:
                             p = &cavernSquares[z][x].ceilingTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 4:
                             p = &cavernBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         }
                     }
@@ -252,30 +252,30 @@ void addDynamicLights(void)
                     if (groundLights[lamp->type].onTime < lamp->time) {
                         lamp->time = 0;
                         lamp->isOn = 0;
-                        n = groundLights[lamp->type].offTexture;
-                        if (n < 0)
-                            n = groundLights[lamp->type].onTexture;
-                        n &= 0xfff;
+                        texture = groundLights[lamp->type].offTexture;
+                        if (texture < 0)
+                            texture = groundLights[lamp->type].onTexture;
+                        texture &= 0xfff;
                         switch (lamp->layer) {
                         case 0:
                             p = &groundSquares[z][x].texture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 1:
                             p = &groundBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 2:
                             p = &cavernSquares[z][x].floorTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 3:
                             p = &cavernSquares[z][x].ceilingTexture;
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         case 4:
                             p = &cavernBoxes[z][x].textures[lamp->side];
-                            *p = (*p & 0xf000) + n;
+                            *p = (*p & 0xf000) + texture;
                             break;
                         }
                     }

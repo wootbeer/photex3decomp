@@ -1033,8 +1033,9 @@ void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
 /* Turns to the target, slowly in the first second, and flies on */
 void steerMissile(MISSILE *missile, int heading, int pitch)
 {
-    int rate, dHeading, dPitch, sinH, cosH, sinP, cosP;
+    int dPitch, dHeading, rate;
     VEC dir;
+    int sinP, cosP, sinH, cosH;
 
     missile->speed += fixMul(0x100000, frameTime);
     if (missile->speed > missile->topSpeed)
@@ -1410,7 +1411,7 @@ MINE *addMine(int x, int y, int z, int owner, int distance, int power, int lifeT
 void moveMines(void)
 {
     int z;
-    int i, j, away, n;
+    int i, j, away, damage;
     MINE *mine;
     BODY shape;
 
@@ -1433,10 +1434,10 @@ void moveMines(void)
             if (mine->awake && isNear(mine, ship.at.x, ship.at.y, ship.at.z, &away)) {
                 VEC at;
 
-                n = mulDiv(abs(mine->distance - away), 65536, mine->distance);
-                if (n < 0x4000)
-                    n = 0x4000;
-                n = fixMul(n, mine->power);
+                damage = mulDiv(abs(mine->distance - away), 65536, mine->distance);
+                if (damage < 0x4000)
+                    damage = 0x4000;
+                damage = fixMul(damage, mine->power);
                 at.x = mine->at.x;
                 at.y = mine->at.y;
                 at.z = mine->at.z;
@@ -1445,13 +1446,13 @@ void moveMines(void)
                     struct { int kind, damage, player; } packet;
 
                     packet.kind = 6;
-                    packet.damage = n;
+                    packet.damage = damage;
                     packet.player = mine->owner;
                     receiveHit(&packet);
                     damagePlayers(&at, 0x200000, mine->owner, mine->power);
                     sendMineGone(i);
                 } else
-                    hitShip(n);
+                    hitShip(damage);
                 mine->used = 0;
             }
             for (j = 0; j < activeEnemyCount; j++) {
@@ -1460,15 +1461,15 @@ void moveMines(void)
 
                 if (isNear(mine, e->at.x, e->at.y, e->at.z, &away)) {
                     VEC at;
-                    int n;
+                    int damage;
 
-                    n = mulDiv(abs(mine->distance - away), 65536, mine->distance);
-                    if (n < 0x4000)
-                        n = 0x4000;
+                    damage = mulDiv(abs(mine->distance - away), 65536, mine->distance);
+                    if (damage < 0x4000)
+                        damage = 0x4000;
                     at.x = e->at.x;
                     at.y = e->at.y;
                     at.z = e->at.z;
-                    damageEnemy(e, t, fixMul(n, mine->power), 1000, at);
+                    damageEnemy(e, t, fixMul(damage, mine->power), 1000, at);
                     mine->used = 0;
                 }
             }
@@ -1762,7 +1763,7 @@ void newPlayerLaser(int kind, int speed, int power)
 /* The Dispersion Cannon: some shots forward and always two back */
 void fireSpreads(int kind, int speed, int power)
 {
-    int i, guns, pitch, heading;
+    int guns, pitch, heading, i;
 
     guns = gunCount();
     switch (guns) {
@@ -2897,8 +2898,8 @@ void newFlyingPart(VEC *at, unsigned kind)
 /* It bounces on the ground, or in a tunnel on the walls */
 void bounceFlyingPart(PART *part)
 {
-    int d2, hit, d;
-    VEC n, r;
+    int dot2, hit, dot;
+    VEC normal, reflected;
     int y;
     VEC at, v;
 
@@ -2911,47 +2912,47 @@ void bounceFlyingPart(PART *part)
         y = heightBelow(part->at.z, part->at.x, part->at.y);
         if (y > part->at.y) {
             part->at.y = y;
-            n = groundNormal(part->at.z, part->at.x);
+            normal = groundNormal(part->at.z, part->at.x);
             v.x = part->speed.x;
             v.x = -v.x;
             v.y = part->speed.y;
             v.y = -v.y;
             v.z = part->speed.z;
             v.z = -v.z;
-            d = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
-            d *= 2;
-            r.x = fixMul(d, n.x) - v.x;
-            r.y = fixMul(d, n.y) - v.y;
-            r.z = fixMul(d, n.z) - v.z;
-            part->speed.x = r.x;
-            part->speed.y = r.y;
-            part->speed.z = r.z;
+            dot = fixMul(normal.x, v.x) + fixMul(normal.y, v.y) + fixMul(normal.z, v.z);
+            dot *= 2;
+            reflected.x = fixMul(dot, normal.x) - v.x;
+            reflected.y = fixMul(dot, normal.y) - v.y;
+            reflected.z = fixMul(dot, normal.z) - v.z;
+            part->speed.x = reflected.x;
+            part->speed.y = reflected.y;
+            part->speed.z = reflected.z;
         }
     } else {
         at.x = part->at.x;
         at.y = part->at.y;
         at.z = part->at.z;
-        n = tunnelCollision(&at, 0);
-        hit = n.x | n.y | n.z;
+        normal = tunnelCollision(&at, 0);
+        hit = normal.x | normal.y | normal.z;
         if (hit) {
-            n = unitVectorFloat(&n);
-            part->at.x += n.x;
-            part->at.y += n.y;
-            part->at.z += n.z;
+            normal = unitVectorFloat(&normal);
+            part->at.x += normal.x;
+            part->at.y += normal.y;
+            part->at.z += normal.z;
             v.x = part->speed.x;
             v.x = -v.x;
             v.y = part->speed.y;
             v.y = -v.y;
             v.z = part->speed.z;
             v.z = -v.z;
-            d2 = fixMul(n.x, v.x) + fixMul(n.y, v.y) + fixMul(n.z, v.z);
-            d2 *= 2;
-            r.x = fixMul(d2, n.x) - v.x;
-            r.y = fixMul(d2, n.y) - v.y;
-            r.z = fixMul(d2, n.z) - v.z;
-            part->speed.x = r.x;
-            part->speed.y = r.y;
-            part->speed.z = r.z;
+            dot2 = fixMul(normal.x, v.x) + fixMul(normal.y, v.y) + fixMul(normal.z, v.z);
+            dot2 *= 2;
+            reflected.x = fixMul(dot2, normal.x) - v.x;
+            reflected.y = fixMul(dot2, normal.y) - v.y;
+            reflected.z = fixMul(dot2, normal.z) - v.z;
+            part->speed.x = reflected.x;
+            part->speed.y = reflected.y;
+            part->speed.z = reflected.z;
         }
     }
 }

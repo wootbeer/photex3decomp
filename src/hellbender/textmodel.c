@@ -1731,7 +1731,7 @@ void removeKeyFrames(TEXTMODEL *model)
 void bossEditor(void)
 {
     int tmp;
-    int c;
+    int key;
     char s[80];
 
     setGameMode();
@@ -1755,8 +1755,8 @@ void bossEditor(void)
         drawText("E. Remove key frames", 0, 105);
         flipFrame();
         waitNoKey();
-        c = toupper(getKey());
-        switch (c) {
+        key = toupper(getKey());
+        switch (key) {
         case '1':
             loadKeyframedAscModel(&editedModel);
             break;
@@ -1810,7 +1810,7 @@ void bossEditor(void)
             removeKeyFrames(&editedModel);
             break;
         }
-    } while (c != 27);
+    } while (key != 27);
     setMenuMode();
 }
 
@@ -1826,7 +1826,7 @@ BOX measureTextModel(TEXTMODEL *model)
 {
     MATRIX a;
     BOX box;
-    int i, j, n, sumX, sumY, sumZ;
+    int i, j, count, sumX, sumY, sumZ;
     double dx, dy, dz;
 
     box.low.x = 0x7fffffff;
@@ -1835,7 +1835,7 @@ BOX measureTextModel(TEXTMODEL *model)
     box.high.x = 0x80000000;
     box.high.y = 0x80000000;
     box.high.z = 0x80000000;
-    sumX = sumY = sumZ = n = 0;
+    sumX = sumY = sumZ = count = 0;
     setModelMatrix(model);
     for (i = 0; i < model->partCount; i++) {
         BODYPART *part = &model->parts[i];
@@ -1870,7 +1870,7 @@ BOX measureTextModel(TEXTMODEL *model)
             sumX += v.x;
             sumY += v.y;
             sumZ += v.z;
-            n++;
+            count++;
         }
     }
     dx = box.high.x;
@@ -1880,9 +1880,9 @@ BOX measureTextModel(TEXTMODEL *model)
     box.half.x = abs(box.high.x);
     box.half.y = abs(box.high.y);
     box.half.z = abs(box.high.z);
-    box.middle.x = sumX / n;
-    box.middle.y = sumY / n;
-    box.middle.z = sumZ / n;
+    box.middle.x = sumX / count;
+    box.middle.y = sumY / count;
+    box.middle.z = sumZ / count;
     box.low.x = mulDiv(box.low.x, 65536, model->magnification);
     box.low.y = mulDiv(box.low.y, 65536, model->magnification);
     box.low.z = mulDiv(box.low.z, 65536, model->magnification);

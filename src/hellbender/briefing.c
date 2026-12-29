@@ -36,7 +36,7 @@ int briefEnemy(ENEMY *e)
     unsigned char *picture;
     int x, y, before, size, angle = 0, c, d, length, i, atX, atY, atZ, pitch, heading;
     int now;
-    unsigned n = 0;
+    unsigned shown = 0;
     FILE *f;
 
     waitNoKey();
@@ -89,26 +89,26 @@ int briefEnemy(ENEMY *e)
             drawGround();
         else
             error("Cannot brief a tunnel!");
-        if (n < strlen(t->description)) {
+        if (shown < strlen(t->description)) {
             char s[80];
 
-            sprintf(s, "%c", t->description[n]);
-            n++;
+            sprintf(s, "%c", t->description[shown]);
+            shown++;
             drawBrightText(s, x, y);
             x += textWidth(s);
-            if ((int)t->description[n] == ' ') {
-                char *p, *q;
+            if ((int)t->description[shown] == ' ') {
+                char *word, *end;
 
-                p = t->description + n + 1;
-                q = strchr(p, ' ');
-                if (q)
-                    length = q - p;
+                word = t->description + shown + 1;
+                end = strchr(word, ' ');
+                if (end)
+                    length = end - word;
                 else
-                    length = strlen(p);
+                    length = strlen(word);
                 if (length * 5 + x > screenWidth - 48) {
                     x = 48;
                     y += 7;
-                    n++;
+                    shown++;
                 }
             }
         }
@@ -143,7 +143,7 @@ int briefEnemy(ENEMY *e)
                 free(picture);
             return 0;
         }
-        if (angle > 0x20000 && n >= strlen(t->description)) {
+        if (angle > 0x20000 && shown >= strlen(t->description)) {
             if (picture)
                 free(picture);
             return 0;
@@ -569,21 +569,19 @@ void insertCallSign(char *text)
 /* What the mission is: the text rolls by under a model that turns. False if there is none */
 int missionBriefing(void)
 {
-    int before, size;
-    unsigned char clear;
-    int *loaded, now;
-    char *p, s[80];
-    int angle;
-    NODE node;
-    int *model, done, kept;
     BOX box;
-    int i, y, at[4];
-    FILE *f;
-    unsigned char *picture;
-    int x, z, heading;
-    char name[20];
-    int time, lines;
+    NODE node;
     char texture[20];
+    int lines, time;
+    char name[20];
+    int heading, z, x;
+    unsigned char *picture;
+    FILE *f;
+    int at[4], y, i, kept, done, *model, angle;
+    char s[80], *p;
+    int now, *loaded;
+    unsigned char clear;
+    int size, before;
 
     if (!strcmp(currentLevel.briefingFile, "null.txt"))
         return 0;
