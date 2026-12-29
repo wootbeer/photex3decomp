@@ -38,14 +38,14 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,961 of the 2,378 functions
-have the same code (338,585 bytes), 1,959 with all addresses. The program has 2,363 of them, so 402 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,963 of the 2,378 functions
+have the same code (340,072 bytes), 1,961 with all addresses. The program has 2,363 of them, so 400 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,777 (284,463 bytes), 1,775 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,777 (282,460 bytes), 1,774 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,020 (362,320 bytes), 2,018 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,018 (359,606 bytes), 2,016 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
 The search was cut short: it stops at the first tries that help. `betweenwrong.txt` had the 312 functions with an address that were not the same there either, before the last changes.
 
@@ -60,7 +60,7 @@ There are three such numbers, and they work apart: the symbols before the file (
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
 tried for each C file. Of the functions there with an address of their own 53 are left that are the same at none (118
-at first). `never.txt` lists them, with what differs. 20 of them differ in registers and the order of two sides only.
+at first). `never.txt` lists them, with what differs. At their best 39 of the 50 lack no instruction and have none too many, 6 are still worded wrong somewhere and the table tells what is left of each.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
@@ -308,7 +308,14 @@ Every place where a function reads or works out the same twice was tried in a va
 in one (18 and 53), `lowestHeight` the radius (18 and 55). That one took `getDogfightPosition` with it (64 and 6), until `steerEnemy` lost a variable: one `acceleration` for the turn and
 the flight. The two together are better than either alone. Many functions gain from any one more variable, whatever it holds (`moveCruiseMissile` 1 and 5, `newPlayerLaser`,
 `logicSeekAndDestroy`, `lastFreePoint`); apart from `topSpeed` in the first nothing was put in. `layerAbove`, never right before, is right at 13 of 96 with the box's
-bottom in a `short`: the program compares it with 16 bits and with 32. One variable less for `newFireBall` gave 9 and 35, but in Fury3's twin 50 and 30, so it stays.
+bottom in a `short`: the program compares it with 16 bits and with 32. One variable less for `newFireBall` (one of the shot's two distances in `y`,
+which holds the height afterwards) gives 9 and 35, in the editor's twin 14 and 37, but in Fury3's 50 and 27; it is in the source here as `missileHits` and `missileHitsGround` go with it. Found by trying.
+`hitObstacle` lacked four instructions at every number until the middle of the section stood in two variables (`middleX`, `middleY`): the program reads both before it shifts either. `cavernSquareKind`,
+never right before, is right at 3 of 128 with the box's bottom read before its top and the floors declared last.
+**The order of declarations** was taken from Fury3's, the editor's and TV's twins for all weak functions that have one, by machine: `turnGunTo` 9 and 48 of 64 (Fury3's order), `logicFlyingDumb` 13 and 26 (the editor's),
+`subModel` nearer (Fury3's). By trying only: `moveEnemyTo` 20 and 55 (the two amounts first, as they are set), `newFlyingPart` 2 and 62 (`b` last). The orders of the twins are known no better than ours.
+For the weak functions, locals that take a `short` or `char` field were tried with the field's own type, and others as `unsigned`, up to 16 of each function (7 for those of `never.txt`).
+The type itself helped nowhere for sure: `groundNormal` and `cavernCeilingNormal` gain with `hc` unsigned (26 and 40, 27 and 37 of 64), but a height is not, so it is not in.
 Neighbouring squares worked out before (`x1` for `x + 1 & 127`) were tried the same way and are wrong in `groundNormal`, `isHole` and `drawGroundBox`.
 
 **How many variables are missing** can be asked for: with 0 to 8 variables that nothing uses put into a function, one at a time, some that are never right become right at
