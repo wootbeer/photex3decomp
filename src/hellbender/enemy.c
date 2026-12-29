@@ -753,7 +753,7 @@ void enemyShootsMissile(ENEMY *e, ENEMYTYPE *t)
         shot.at.y += fixMul(v.x, e->m[3]) + fixMul(v.y, e->m[4]) + fixMul(v.z, e->m[5]);
         shot.at.z += fixMul(v.x, e->m[6]) + fixMul(v.y, e->m[7]) + fixMul(v.z, e->m[8]);
     }
-    newMissile(&shot, 0, 0x4000, 0x400000, 1, t->thrustSpeed + e->extraSpeed + 1, 19, 0x40000);
+    newMissile(&shot, 0, 0x4000, 0x400000, 1, e->extraSpeed + t->thrustSpeed + 1, 19, 0x40000);
     if (t->fireSound[0]) {
         at.x = e->at.x;
         at.y = e->at.y;
