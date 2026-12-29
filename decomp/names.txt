@@ -1814,7 +1814,7 @@ hellbender 404660 copyToBackBuffer (sure): "Could not lock back buffer"; its cod
 hellbender 40dd40 describeEnemyLogic (sure): "Logic : %d,  X: %x,  Y: %x,  Z: %x"; its code: for the makers: a line for each enemy that is near
 hellbender 40f970 loadEarthQuake (sure): reads the .QKE file, whose lines are "Ground Quake Count", "Box Quake Count"; Fury3's name for the empty function at this place
 hellbender 410260 saveEarthQuake (sure): writes "-------- Ground Quake Count -------" and so on, what loadEarthQuake reads
-hellbender 412750 findGroundTexture (sure): "Too many flippin textures 1"; its code: the numbers of a switch's textures among those of the ground
+hellbender 412750 findSwitchTextures (sure): "Too many flippin textures 1"; its code: the numbers of a switch's textures among those of the ground; was findGroundTexture
 hellbender 412c30 loadGround (sure): as fury3 43d6e0 (sure): does the same, with other lines
 hellbender 413570 initGround (guess): empty, behind loadGround; nothing calls it
 hellbender 41e0c0 writeGroundTypes (sure): "Unable to save ground type list"; its code agrees
@@ -2011,13 +2011,13 @@ hellbender 4108a0 hitGroundQuake (sure): starts the ground quake whose square wa
 hellbender 410ab0 startGroundQuake (sure): sets the quake's state and plays its sound
 hellbender 410ad0 startBoxQuake (sure): sets the quake's state and plays its sound
 hellbender 410b80 hitQuakes (sure): hitBoxQuake or hitGroundQuake by what was hit
-hellbender 410bc0 startGoalBoxes (sure): starts the box quakes that wait for a goal
-hellbender 410c10 startGoalGround (sure): starts the ground quakes that wait for a goal
+hellbender 410bc0 startGoalBoxQuakes (sure): starts the box quakes that wait for a goal; was startGoalBoxes
+hellbender 410c10 startGoalGroundQuakes (sure): starts the ground quakes that wait for a goal; was startGoalGround
 hellbender 410c60 startGoalQuakes (sure): both; nav calls it with the goal reached
-hellbender 410d00 startNextBoxes (sure): starts the box quakes that follow another
-hellbender 410da0 startNextGround (sure): starts the ground quakes that follow another
-hellbender 410e40 boxStep (sure): how far a box moves in this frame
-hellbender 411490 groundStep (sure): how far the ground moves in this frame
+hellbender 410d00 startNextBoxQuakes (sure): starts the box quakes that follow another; was startNextBoxes
+hellbender 410da0 startNextGroundQuakes (sure): starts the ground quakes that follow another; was startNextGround
+hellbender 410e40 boxQuakeStep (sure): how far a box moves in this frame; was boxStep
+hellbender 411490 groundQuakeStep (sure): how far the ground moves in this frame; was groundStep
 hellbender 4114f0 groundQuakeFrames (likely): its code: counts the frames that a rising or sinking ground still needs, but always gives 0; nothing calls it
 hellbender 411530 moveSquareAlone (sure): moves one square without its neighbours, and what stands on it
 hellbender 411b70 emptyQuake (sure): empty function among the quakes

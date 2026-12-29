@@ -1695,7 +1695,7 @@
 40dd40 describeEnemyLogic
 40f970 loadEarthQuake
 410260 saveEarthQuake
-412750 findGroundTexture
+412750 findSwitchTextures
 412c30 loadGround
 41e0c0 writeGroundTypes
 41e9e0 restoreGameState
@@ -3136,12 +3136,12 @@
 46eda0 loadTextModelTextures
 410ab0 startGroundQuake
 410ad0 startBoxQuake
-410bc0 startGoalBoxes
-410c10 startGoalGround
-410d00 startNextBoxes
-410da0 startNextGround
-410e40 boxStep
-411490 groundStep
+410bc0 startGoalBoxQuakes
+410c10 startGoalGroundQuakes
+410d00 startNextBoxQuakes
+410da0 startNextGroundQuakes
+410e40 boxQuakeStep
+411490 groundQuakeStep
 4114f0 groundQuakeFrames
 411530 moveSquareAlone
 411b70 emptyQuake

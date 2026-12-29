@@ -8,8 +8,8 @@ enemy: killEnemy loadEnemyModels loadEnemy* saveEnemy+ loadEnemyState respawnEne
     logicFactoryNome volcanoBossLogic volcanoLogic+ logicLavaMan+ logicHelicopter+ logicStalagmite stayAboveSky logicAnubis
     blowUpEnemy touchesEnemy addEnemy+ enemyPtrToIndex
 control: readCheatKeys processPlayerShip
-quake: hitQuakes+ startGoalBoxes startGoalGround startGoalQuakes startNextGround moveSquareAlone moveSquare findGroundQuake
-    findBoxQuake findGroundTexture
+quake: hitQuakes+ startGoalBoxQuakes startGoalGroundQuakes startGoalQuakes startNextGroundQuakes moveSquareAlone moveSquare findGroundQuake
+    findBoxQuake findSwitchTextures
 ground: loadGround* drawSquare drawGroundTile setBoxTexture drawBox3d* drawCavernFloor cavernCeilingCornerNormal+
     drawCavernCeiling placeObjects drawAllLayers groundObjectsAbove drawGroundAndObjects* drawGroundRings cavernObjectsBelow
     cavernObjectsAbove drawCavernAndObjects* groundHeight cavernFloorNormal layerAbove layerBelow cavernHeight cavernTop
