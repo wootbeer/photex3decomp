@@ -541,9 +541,9 @@ void keepEnemiesApart(ENEMY *e)
 void flyInFormation(ENEMY *enemy, ENEMYTYPE *type, int turn, int speed)
 {
     VEC last;
-    int d, pitchDelta, headingDelta;
-    int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadY, aheadZ;
-    int y;
+    int d, away, pitchDelta, headingDelta;
+    int sinA, sinB, sinC, cosA, cosB, cosC, aheadX, aheadY, aheadZ;
+    int y, rise;
 
     last.x = enemy->at.x;
     last.y = enemy->at.y;
@@ -583,9 +583,9 @@ void flyInFormation(ENEMY *enemy, ENEMYTYPE *type, int turn, int speed)
     y = heightBelow(enemy->at.z, enemy->at.x, enemy->at.y) + type->modelRadius;
     if (enemy->at.y < y)
         enemy->at.y = y;
-    y = DELTA(enemy->at.y, last.y);
-    d = distance(enemy->at.x, last.x, 0, 0, enemy->at.z, last.z);
-    enemy->spin.x = -(int)(atan2(y, d) * 32768.0 / PI);
+    rise = DELTA(enemy->at.y, last.y);
+    away = distance(enemy->at.x, last.x, 0, 0, enemy->at.z, last.z);
+    enemy->spin.x = -(int)(atan2(rise, away) * 32768.0 / PI);
 }
 
 /* Goes to a place that is fixed to the player's ship. Returns 1 when it is there */
@@ -1923,19 +1923,18 @@ void tryKamikaze(ENEMY *enemy, ENEMYTYPE *type)
 /* Is there room beside the box in a square of the caverns? 1 above it, -1 below it or there is no box, 0 nowhere */
 int roomPastBox(int x, int z)
 {
-    int floors[4], ceilings[4], x2, z2, n, bottom, top;
+    int floors[4], ceilings[4], z2, n, bottom, top;
 
     x &= 127;
     z &= 127;
     floors[0] = cavernSquares[z][x].floor;
-    x2 = x + 1 & 127;
-    floors[1] = cavernSquares[z][x2].floor;
+    floors[1] = cavernSquares[z][x + 1 & 127].floor;
     z2 = z + 1 & 127;
-    floors[2] = cavernSquares[z2][x2].floor;
+    floors[2] = cavernSquares[z2][x + 1 & 127].floor;
     floors[3] = cavernSquares[z2][x].floor;
     ceilings[0] = cavernSquares[z][x].ceiling;
-    ceilings[1] = cavernSquares[z][x2].ceiling;
-    ceilings[2] = cavernSquares[z2][x2].ceiling;
+    ceilings[1] = cavernSquares[z][x + 1 & 127].ceiling;
+    ceilings[2] = cavernSquares[z2][x + 1 & 127].ceiling;
     ceilings[3] = cavernSquares[z2][x].ceiling;
     n = 0;
     if (ceilings[0] - floors[0] > 0x500)

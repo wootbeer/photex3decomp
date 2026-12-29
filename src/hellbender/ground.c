@@ -69,7 +69,7 @@ void findGroundColors(void)
    have the first file's name with other endings. Last the light and the shadows, worked out if there is no .lte */
 void loadGround(char *heights, char *squares, char *name)
 {
-    int i, j, x, z, k, pageX, pageY, size;
+    int i, j, x, z, pageX, pageY, size;
     char file[80], base[80], *p;
     FILE *f;
 
@@ -147,8 +147,8 @@ void loadGround(char *heights, char *squares, char *name)
     if (size == 128 * 128 * 6) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                for (k = 0; k < 6; k++)
-                    groundBoxes[z][x].textures[k] = getc(f);
+                for (i = 0; i < 6; i++)
+                    groundBoxes[z][x].textures[i] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -179,12 +179,12 @@ void loadGround(char *heights, char *squares, char *name)
     if (size == 128 * 128 * 2) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                for (k = 0; k < 2; k++)
-                    (&cavernSquares[z][x].floorTexture)[k] = getc(f);
+                for (i = 0; i < 2; i++)
+                    cavernSquares[z][x].textures[i] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                fread(&cavernSquares[z][x].floorTexture, 2, 2, f);
+                fread(cavernSquares[z][x].textures, 2, 2, f);
     }
     fclose(f);
     sprintf(file, "%s.ra4", base);
@@ -211,8 +211,8 @@ void loadGround(char *heights, char *squares, char *name)
     if (size == 128 * 128 * 6) {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                for (k = 0; k < 6; k++)
-                    cavernBoxes[z][x].textures[k] = getc(f);
+                for (i = 0; i < 6; i++)
+                    cavernBoxes[z][x].textures[i] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
@@ -998,9 +998,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 0;
             face.v[1] = 1;
-            texture = square->textures[0];
             face.v[2] = 5;
             face.v[3] = 4;
+            texture = square->textures[0];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1074,9 +1074,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 2;
             face.v[1] = 3;
-            texture = square->textures[1];
             face.v[2] = 7;
             face.v[3] = 6;
+            texture = square->textures[1];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1150,9 +1150,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 1;
             face.v[1] = 2;
-            texture = square->textures[2];
             face.v[2] = 6;
             face.v[3] = 5;
+            texture = square->textures[2];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1226,9 +1226,9 @@ void drawBox3d(int x, int z, int cameraX, int cameraZ, BOXSQUARE *squares, int h
             face.count = 4;
             face.v[0] = 3;
             face.v[1] = 0;
-            texture = square->textures[3];
             face.v[2] = 4;
             face.v[3] = 7;
+            texture = square->textures[3];
             setBoxTexture(&face, texture);
             memcpy(&vertices[8], vertices, 8 * sizeof(VERTEX));
             bottom[0] = low;
@@ -1482,7 +1482,7 @@ void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
     {
         int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].floorTexture, 0, lights, &unused);
+        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].textures[0], 0, lights, &unused);
     }
 }
 
@@ -1551,7 +1551,7 @@ void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
     {
         int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].ceilingTexture, 1, lights, &unused);
+        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].textures[1], 1, lights, &unused);
     }
 }
 
@@ -2585,10 +2585,10 @@ int groundTypeBelow(VEC *point)
         n = groundBoxes[z0][x0].textures[4];
         break;
     case 2:
-        n = cavernSquares[z0][x0].floorTexture;
+        n = cavernSquares[z0][x0].textures[0];
         break;
     case 3:
-        n = cavernSquares[z0][x0].ceilingTexture;
+        n = cavernSquares[z0][x0].textures[1];
         break;
     case 4:
         n = cavernBoxes[z0][x0].textures[4];

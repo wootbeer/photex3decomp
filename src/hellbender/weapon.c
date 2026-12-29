@@ -2084,7 +2084,7 @@ int canTarget(int weapon)
 /* A mark round the middle of another player's ship: a box or a diamond */
 void markPlayer(int player, int color, int bar, int size, int box, int withName)
 {
-    int sinA, cosA, sinB, cosB, sinC, cosC, m0, m1, m2, m3, m4, m5, m6, m7, m8, middleX, middleY, middleZ, x, y, z;
+    int middleX, middleY, middleZ, sinC, cosC, sinB, cosB, sinA, cosA, m0, m1, m2, m3, m4, m5, m6, m7, m8, x, y, z;
 
     if (player != playerNumber && player >= 0) {
         middleX = remotes[player].box.middle.x;

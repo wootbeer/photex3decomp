@@ -157,9 +157,9 @@ typedef struct {
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 
 /* The ground: 128 x 128 squares, their heights in 256ths. Below it, caverns with a floor and a ceiling. On both there
-   can be boxes: none where the top is as high as the bottom */
+   can be boxes: none where the top is as high as the bottom. A cavern's textures: 0 the floor's, 1 the ceiling's */
 typedef struct { short height; unsigned short texture; unsigned char shades[2]; } GROUNDSQUARE;
-typedef struct { short floor, ceiling; unsigned short floorTexture, ceilingTexture; unsigned char shades[4]; } CAVERNSQUARE;
+typedef struct { short floor, ceiling; unsigned short textures[2]; unsigned char shades[4]; } CAVERNSQUARE;
 typedef struct { short bottom, top; unsigned short textures[6]; unsigned char shade, unused; } BOXSQUARE;
 
 /* What a saved game starts with */
