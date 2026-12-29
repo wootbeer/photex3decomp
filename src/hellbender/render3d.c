@@ -250,8 +250,8 @@ int *drawTextureShadedFace(int *command)
 /* A model inside another: at command[5..7], turned by the angles command[2..4], command[1] bytes further on */
 int *subModel(int *command)
 {
-    int x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, sinP, cosP, sinB, cosB, sinH, cosH;
-    int oldX, oldY, oldZ, oldA, oldB, oldC, old00, old01, old02, old10, old11, old12, old20, old21, old22;
+    int sinP, cosP, sinB, cosB, sinH, cosH, old00, old01, old02, old10, old11, old12, old20, old21, old22, r00, r10, r20, r01, r11,
+        r21, r02, r12, r22, oldX, oldY, oldZ, oldA, oldB, oldC, x, y, z;
 
     oldX = viewX;
     oldY = viewY;

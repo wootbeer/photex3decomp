@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 51 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 50 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -20,65 +20,65 @@
 # The others but those of textmodel, font, net, mod, nav, spans and keyframe were tried at such distances too, the variables of game.h and the file's own at random ones, at 112 to 752 sets: none is right. Nearest
 # are drawObjectShadow (4 instructions, two sums the other way round), missionBriefing (one sum), feedWaveOut (one comparison) and loadLevelFiles (5).
 # loadMixTable is the same at 1 of 48 with g1 or g2 alone declared in an inner block; that is a filler and not taken over.
-# The numbers here are the best and the middle of 64 of the triples.
 # layerAbove went with the box's bottom in a short (13 of 96 random sets of distances). steerEnemy has one variable less than when it was measured here.
 # What each does was compared as expressions (expressions.txt), followed path by path and tried out (paths.txt): no difference in
 # meaning is known. The first does not see which variable on the stack is handed over by its address, nor the order of what is done.
-# Another measure is how many instructions are left over if registers, places on the stack, addresses and the order are all left out.
-# At some of 120 triples it is 0 for most, so only registers and order remain. It never is for cavernSquareKind
-# drawShipStatus processNav drawNaviComp: their wording is probably still wrong somewhere.
 # Machine-made rewordings of all of them (sums in another order or in two steps, tests nested, a statement in another place; 20 to 180
 # for each) gave no other one that is right.
-# Address, name, file, least number of instructions that differ, the same apart from registers, bytes too many or too few (most often)
-# of the program's, and what differs.
-404f60 loadEnemy                      enemy.c      95   12    +1 of 3345  order of loads, or other values kept in registers
-412c30 loadGround                     ground.c    192    4    +4 of 2361  a few loads or operands in another order
-415420 drawBox3d                      ground.c    113   55    +0 of 13749 order of loads, or other values kept in registers
-419ba0 drawGroundAndObjects           ground.c     22    2    -1 of 1022  a few loads or operands in another order
-41a2a0 drawCavernAndObjects           ground.c     18    8    +0 of 1103  a few loads or operands in another order
-41f8b0 loadCockpitPictures            cockmdl.c    12    6    +1 of 823   a few loads or operands in another order
-420080 drawDisplay                    cockmdl.c    26    2    +0 of 1034  a few loads or operands in another order
-422790 logicTransportTakeoffLandLeave logic.c       6    0    +0 of 1927  only registers or the order of the two sides
-423e60 fitCurve                       logic.c      80    6    -4 of 2071  a few loads or operands in another order
-425110 joystickCalibrate              joyconf.c    30   10    -2 of 2745  order of loads, or other values kept in registers
-427be0 lineHitsEnemy                  collide.c    34    8    +0 of 2022  order of loads, or other values kept in registers
-429b50 wallBetween                    collide.c    16    0    +0 of 640   only registers or the order of the two sides
-42bc40 pushMatrixToward               matrix.c     70   23   -12 of 3380  order of loads, or other values kept in registers
-430240 drawObjectShadow               object.c     16    0    +1 of 772   only registers or the order of the two sides
-434180 processPacket                  net.c        69   15    -2 of 2537  order of loads, or other values kept in registers
-437710 keyFrame                  keyframe.c   60    8    +0 of 1040  a few loads or operands in another order
-437f90 fillPolygon                    shadow.c     50    4    +0 of 1030  a few loads or operands in another order
-44c0e0 loadLevelFiles                 level.c       6    6   -10 of 1859  a few loads or operands in another order
-44f000 drawShipStatus                 cockpit.c   195   76    +8 of 1723  the order of loads for the lines and labels
-452580 placeSounds                    mod.c        34    0    +2 of 2261  only registers or the order of the two sides
-4537f0 mixProLogic                    mod.c        24    2    +0 of 1353  a few loads or operands in another order
-456ba0 subModel                       render3d.c   28    4    +0 of 3240  a few loads or operands in another order
-458280 drawWaitingFaces               render3d.c   54   20    -1 of 631   order of loads, or other values kept in registers
-45afe0 missionBriefing                briefing.c   14    4    +0 of 1531  a few loads or operands in another order
-45bde0 findJoystickCalls              joyapi.c      8    0    -1 of 407   only registers or the order of the two sides
-45c1f0 drawSpanPicture                spans.c      13    0    -1 of 440   only registers or the order of the two sides
-460e60 hitObstacle                    tunnel.c     76   13   -22 of 1897  order of loads, or other values kept in registers
-466930 loadKeyframedAscModel          textmodel.c   80   14    +0 of 3893  order of loads, or other values kept in registers
-469310 centerModel                    textmodel.c   14    6    +0 of 1084  the order of the sums of floating point numbers
-469d80 loadAscModel                   textmodel.c   90   48    +0 of 5149  order of loads, or other values kept in registers
-46c6c0 readTextModel                  textmodel.c   62    2    -1 of 1696  a few loads or operands in another order
-46e4f0 hitParts                       textmodel.c   94   17   +29 of 1253  order of loads, or other values kept in registers
-470bd0 loadNav                        nav.c       140    4    -6 of 2070  a few loads or operands in another order
-471df0 processNav                     nav.c        67    4    +4 of 3139  order of loads, or other values kept in registers
-472e00 drawNaviComp                   nav.c        29    9    +2 of 2522  order of loads, or other values kept in registers
-473ee0 computeModelSize               model.c      31   11    +0 of 1151  order of loads, or other values kept in registers
-4754b0 drawGroundMap                  navtarg.c    36    0    -1 of 1270  only registers or the order of the two sides
-475b20 cavernSquareKind               navtarg.c    48    6    -2 of 315   a few loads or operands in another order
-475ef0 drawCavernMap                  navtarg.c    26    0    +0 of 1061  only registers or the order of the two sides
-47b700 trackTarget                    weapon.c     24    0   -19 of 837   only registers or the order of the two sides
-4813e0 playLevel                      game.c       92   23    +5 of 4922  order of loads, or other values kept in registers
-484f00 drawLine                       font.c       55    0    +0 of 378   only registers or the order of the two sides
-485110 loadMixTable                   font.c        6    0    +0 of 859   only registers or the order of the two sides
-485910 setWindowSize                  font.c        4    0    +0 of 237   only registers or the order of the two sides
-486bb0 setGameMode                    font.c       22    0    +0 of 302   only registers or the order of the two sides
-487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
-488fc0 feedWaveOut                    sound.c       4    2    +3 of 351   a few loads or operands in another order; right at 1 of 192 with left before n in fillBuffer
-493480 flyInFormation                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
-4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
-498df0 roomiestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
-49c9b0 drawSnow                       weather.c    29   10   -13 of 894   order of loads, or other values kept in registers
+# cavernSquareKind went with its bottom read before its top and floors declared last (3 of 128). hitObstacle and steerEnemy have all of the program's instructions
+# at one set only, with the section's middle in two variables and with one variable less.
+# The table, measured at 128 random sets of distances: address, name, file; instructions that differ at the nearest set, and those of them that do so apart from registers;
+# how many the function has; the same with registers, sides and places on the stack left out (so 0 is only a tie of registers or sides); at how many sets of the 128
+# there is no instruction missing or extra when the order is left out as well; and what is left. Where that is "never" and WORDING stands behind it, the source is
+# probably still worded in another way than theirs; for the four in textmodel.c and nav.c without that word only addresses of texts are listed under another name.
+# loadGround lacks one instruction, a tie of registers. In all the others nothing is missing or extra, at some set at least: what is left there is luck, or the order of declarations.
+404f60 loadEnemy                      enemy.c       66  16   957    4       29  registers, sides and the order of 4 instructions
+412c30 loadGround                     ground.c     178   8   717    5    never  registers: the address of one field is loaded once more
+415420 drawBox3d                      ground.c     143  61  2977   34        3  registers, sides and the order of 34 instructions
+419ba0 drawGroundAndObjects           ground.c      20   8   352    0      128  registers or sides only
+41a2a0 drawCavernAndObjects           ground.c      42   6   378    0      128  registers or sides only
+41f8b0 loadCockpitPictures            cockmdl.c     10   6   255    4       50  registers, sides and the order of 4 instructions
+420080 drawDisplay                    cockmdl.c     18   8   297    2       83  registers, sides and the order of 2 instructions
+422790 logicTransportTakeoffLandLeave logic.c        2   0   569    0       79  registers or sides only
+423e60 fitCurve                       logic.c       44   6   617    2        8  registers, sides and the order of 2 instructions
+425110 joystickCalibrate              joyconf.c     26  14   867    2       93  registers, sides and the order of 2 instructions
+427be0 lineHitsEnemy                  collide.c     26   4   459    4       25  registers, sides and the order of 4 instructions
+429b50 wallBetween                    collide.c     16   0   229    0       55  registers or sides only
+42bc40 pushMatrixToward               matrix.c      26  16   691   16       14  registers, sides and the order of 16 instructions
+430240 drawObjectShadow               object.c       4   0   216    0       21  registers or sides only
+434180 processPacket                  net.c         79  17   715   13    never  WORDING: a number is loaded and doubled where ours adds it to itself in place
+437710 keyFrame                       keyframe.c    26  14   328    4       10  registers, sides and the order of 4 instructions
+437f90 fillPolygon                    shadow.c      47  13   341    0       99  registers or sides only
+44c0e0 loadLevelFiles                 level.c        6   6   561    6        4  registers, sides and the order of 6 instructions
+44f000 drawShipStatus                 cockpit.c    151  71   544   62    never  WORDING: the constant 480 and the screen's height stand in the registers for other lines than in ours, some of the products are made in another order
+452580 placeSounds                    mod.c         40   2   560    0      100  registers or sides only
+4537f0 mixProLogic                    mod.c         24   4   395    2       74  registers, sides and the order of 2 instructions
+456ba0 subModel                       render3d.c    28   4   689    2     61 of 64  registers, sides and the order of 2 instructions
+458280 drawWaitingFaces               render3d.c    54  24   194   20    never  WORDING: the z of setFaceDepth stays on the stack and the place of the entry in a register, in ours the other way round
+45afe0 missionBriefing                briefing.c     4   2   425    0      128  registers or sides only
+45bde0 findJoystickCalls              joyapi.c      10   2   111    0      128  registers or sides only
+45c1f0 drawSpanPicture                spans.c       13   3   150    0       33  registers or sides only
+460e60 hitObstacle                    tunnel.c       7   3   518    0 1 of 384  registers and the sides of a sum and a comparison
+466930 loadKeyframedAscModel          textmodel.c  142  14  1098   14    never  order (all instructions there, but for addresses of texts)
+469310 centerModel                    textmodel.c   14  10   273    5    never  WORDING: one comparison of floating point numbers the other way round, and the order of the sums
+469d80 loadAscModel                   textmodel.c  130  48  1514   48    never  order (all instructions there, but for addresses of texts)
+46c6c0 readTextModel                  textmodel.c   56   2   535    2    never  order (all instructions there, but for addresses of texts)
+46e4f0 hitParts                       textmodel.c   35  13   316    0       13  registers or sides only
+470bd0 loadNav                        nav.c        140   4   584    0      128  registers or sides only
+471df0 processNav                     nav.c         92  20   869    9    never  WORDING: three values are read from the stack once more than in ours
+472e00 drawNaviComp                   nav.c          6   4   781    2    never  order (all instructions there, but for addresses of texts)
+473ee0 computeModelSize               model.c       30   8   324    0       52  registers or sides only
+4754b0 drawGroundMap                  navtarg.c     37   9   387    0       40  registers or sides only
+475ef0 drawCavernMap                  navtarg.c     26   0   325    0      104  registers or sides only
+47b700 trackTarget                    weapon.c      25   3   242    0       39  registers or sides only
+4813e0 playLevel                      game.c        62  44  1273   16       21  registers, sides and the order of 16 instructions
+484f00 drawLine                       font.c        51   5   114    0       93  registers or sides only
+485110 loadMixTable                   font.c         6   6   268    2       48  registers, sides and the order of 2 instructions
+485910 setWindowSize                  font.c         4   0    87    0      127  registers or sides only
+486bb0 setGameMode                    font.c        33  11    96    0       44  registers or sides only
+487200 clipLine2D                     font.c         8   4   230    4      104  registers, sides and the order of 4 instructions
+488fc0 feedWaveOut                    sound.c        4   2   103    0      128  registers or sides only; right at 1 of 192 with left before n in fillBuffer
+493480 flyInFormation                 steering.c    38   0   216    0      128  registers or sides only
+4944c0 steerEnemy                     steering.c    20   8  1214    4        1  registers, sides and the order of 4 instructions
+498df0 roomiestCorner                 steering.c    13  11   118   11    never  WORDING: the last comparison, with 32 bits in the program (sub, cmp 1), with 16 in ours
+49c9b0 drawSnow                       weather.c     16   8   258    0        6  registers or sides only

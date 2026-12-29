@@ -2757,7 +2757,7 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     int i;
     BOMB *bomb;
     int s;
-    float z, x, flat, t, y;
+    float x, flat, t, y;
     int n;
     float y2;
     int c;
@@ -2773,11 +2773,11 @@ BOMB *newFireBall(VEC *from, VEC *to, int hit, int owner, int speed)
     n = to->x - from->x;
     x = n * (1 / 256.0);
     n = to->z - from->z;
-    z = n * (1 / 256.0);
-    flat = sqrt(x * x + z * z);
+    y = n * (1 / 256.0);
+    flat = sqrt(x * x + y * y);
     v = speed * (1 / 256.0);
     t = flat / v;
-    bomb->heading = atan2(x, z) / 3.1415926535 * 32768.0;
+    bomb->heading = atan2(x, y) / 3.1415926535 * 32768.0;
     y = from->y * (1 / 256.0);
     y2 = to->y * (1 / 256.0);
     vy = (y2 - -4096.0f * t * t * 0.5 - y) / t;
@@ -2855,7 +2855,7 @@ void updateWeaponStuff(void)
 /* A part flies away */
 void newFlyingPart(VEC *at, unsigned kind)
 {
-    int y, i, b, c, a;
+    int y, i, c, a, b;
     PART *part;
 
     if (partsFlag) {

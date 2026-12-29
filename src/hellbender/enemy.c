@@ -586,7 +586,7 @@ void moveEnemies(void)
 /* Moves an enemy to where it wants to be, and turns it */
 void moveEnemyTo(ENEMY *e, int speed, int turn)
 {
-    int dx, dy, dz, dp, db, dh, t, s;
+    int t, s, dx, dy, dz, dp, db, dh;
 
     t = fixMul(frameTime, turn);
     s = fixMul(frameTime, speed);
@@ -926,10 +926,8 @@ void fallEnemy(ENEMY *e, ENEMYTYPE *t)
 
 void logicFlyingDumb(ENEMY *e, ENEMYTYPE *t)
 {
-    int period, side, speed;
-    float flat, y, z;
-    int turn;
-    float x;
+    int speed, turn, period, side;
+    float x, y, z, flat;
 
     if (600 == e->state)
         fallEnemy(e, t);
@@ -1262,7 +1260,7 @@ void logicTargetPitch(ENEMY *e, ENEMYTYPE *t)
 /* Goes from home to the target, and turns to where it aims */
 void turnGunTo(ENEMY *e, int speed, int turn)
 {
-    int move, spin, dh, dz, db, dx, dy, dp;
+    int db, dh, dp, dx, dy, dz, move, spin;
 
     move = fixMul(frameTime, speed);
     spin = fixMul(frameTime, turn);

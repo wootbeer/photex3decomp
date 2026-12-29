@@ -1962,7 +1962,7 @@ VEC hitObstacle(VEC *point, int damage)
 {
     VEC at;
     BODY v;
-    int n, x, y, z, along, r, dx, dy, t, a, side, d, sinA, cosA;
+    int n, middleX, middleY, x, y, z, along, r, dx, dy, t, a, side, d, sinA, cosA;
     SECTION *section;
 
     n = point->z / 0x100000;
@@ -1974,9 +1974,11 @@ VEC hitObstacle(VEC *point, int damage)
     z = at.z / 256 - (n << 12);
     if (z > 0 && z < 0x200) {
         section = &tunnelSections[n];
-        x = section->x << 8;
+        middleX = section->x;
+        middleY = section->y;
+        x = middleX << 8;
         dx = x - at.x;
-        y = section->y << 8;
+        y = middleY << 8;
         dy = y - at.y;
         switch (section->obstacle) {
         case 2:
