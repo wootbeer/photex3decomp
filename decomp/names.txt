@@ -1421,7 +1421,7 @@ fury3 41cb30 drawSomeStars (sure): as tv 18270, whose name is sure: the same sou
 fury3 41d800 findAnimatedTextures (sure): as tv 41490; matched by order in the file and callers, size 240 (tv 208)
 fury3 41d9f0 writeTextureAnim (sure): as tv 41690: "Unable to open tanim file"; matched by order in the file and callers, size 256 (tv 288)
 fury3 41daf0 restoreTextures (sure): as tv 417b0; matched by order in the file and callers, size 160 (tv 112)
-fury3 41dc80 init3d (likely): as tv 15770; matched by order in the file and callers, size 16 (tv 32)
+fury3 41dc80 init3d (sure): its code: starts the textures; TV's says before it "Initialize 3D graphics system"; the name fits the place in the table of jumps, 87%
 fury3 41dd20 turnAll (sure): as tv 15820; matched by order in the file and callers, size 96 (tv 96)
 fury3 41dfb0 lightUp (sure): as tv 159c0; matched by order in the file and callers, size 112 (tv 112)
 fury3 41e020 setUV (sure): as tv 15a30; matched by order in the file and callers, size 96 (tv 80)
@@ -1453,7 +1453,7 @@ fury3 4219b0 showIntro (sure): its code: waits, closes the splash and plays fury
 fury3 4221a0 showTRILogo (sure): as tv 2c270: trilogo.raw; matched by order in the file and callers, size 32 (tv 32)
 fury3 4224b0 showInstructions (sure): as tv 2c540: "help"; matched by order in the file and callers, size 32 (tv 32)
 fury3 4224d0 fadeInScreen (sure): as tv 2c560, whose name is sure: the same calls with trilogo.raw and publish.raw; here the picture appears at once and doesn't fade any more
-fury3 422580 hiJohn (likely): "->Hi, John!<-"
+fury3 422580 hiJohn (sure): prints only "->Hi, John!<-", as Hellbender's; by the table of jumps the original called it something else
 fury3 423a60 checkTunnelStuff (sure): its code: in a tunnel level checkTunnelEnd, otherwise checkTunnelMouths
 fury3 424280 addEdge (sure): as tv 3e670: edges of a polygon; matched by order in the file and callers, size 624 (tv 464)
 fury3 4244f0 findEdge (sure): as tv 3e840; matched by order in the file and callers, size 64 (tv 64)
@@ -1515,7 +1515,7 @@ fury3 43c8f0 leftClip (sure): the same code as TV's and Hellbender's: where an e
 fury3 43ca60 topClip (sure): the same code as TV's and Hellbender's: where an edge meets the top; called by topClipEdge
 fury3 43cbd0 botClip (sure): as tv 3add0: called by botClipEdge; matched by order in the file and callers, size 368 (tv 208)
 fury3 43d490 divideByDepth (sure): as tv 3b520; matched by order in the file and callers, size 144 (tv 80)
-fury3 43d5d0 initGround (likely): as tv 3b610; matched by order in the file and callers, size 32 (tv 176)
+fury3 43d5d0 initGround (sure): its code: gives groundTextures and groundHeights their room, as TV's with memory from DOS; the name fits the place in the table of jumps
 fury3 43d6e0 loadGround (sure): as tv 3b7c0: "Bad ground filename!"; matched by order in the file and callers, size 624 (tv 608)
 fury3 43d950 saveGround (sure): as tv 3ba20; matched by order in the file and callers, size 352 (tv 304)
 fury3 43dc40 drawGroundTile (sure): as tv 3bcb0; matched by order in the file and callers, size 1696 (tv 1360)
@@ -1530,7 +1530,7 @@ fury3 4429c0 loadLevel (sure): readLevel, resetControls, resetObject, loadLevelF
 fury3 442ac0 loadLevelFiles (sure): Terminal Velocity's code with a bar that shows how far it is; REPLACES loadLevel
 fury3 442a00 startLoadingBar (sure): its code: sets the steps of the bar back to 0, as Hellbender's
 fury3 442ab0 finishLoadingBar (sure): empty; called when all is loaded, as Hellbender's
-fury3 42a020 loadEarthQuake (likely): empty; gets the level's .qke name, as Hellbender's
+fury3 42a020 loadEarthQuake (sure): empty, but gets the level's .qke name where Hellbender's reads that file; the name fits the place in the table of jumps
 fury3 42d9a0 resetLargeTextures (sure): its code: the next large texture is the first again
 fury3 408d10 drawBarUpright (sure): drawBar, but downwards
 fury3 53f28c soundCount (sure): how many sounds are kept: 8, or 16 with more than 9,000,000 bytes
@@ -1548,7 +1548,7 @@ fury3 444680 drawBrightLetter (sure): as tv 14a80; matched by order in the file 
 fury3 444730 drawColoredLetter (sure): as tv 14b30; matched by order in the file and callers, size 176 (tv 176)
 fury3 4447e0 drawClearLetter (sure): as tv 14be0; matched by order in the file and callers, size 176 (tv 176)
 fury3 444910 drawColoredText (sure): as tv 14ce0; matched by order in the file and callers, size 128 (tv 96)
-fury3 445320 setMenuMode (likely): as tv 15650: empty;; matched by order in the file and callers, size 16 (tv 80)
+fury3 445320 setMenuMode (sure): empty here; called at the same places as TV's, which sets 320 x 200; the name fits the place in the table of jumps, 82%
 fury3 445b60 createPowerUp (sure): as tv 401f0; matched by order in the file and callers, size 272 (tv 272)
 fury3 446df0 startTimer (sure): its code: timeBeginPeriod
 fury3 446e00 stopTimer (sure): its code: timeEndPeriod
@@ -1568,7 +1568,7 @@ fury3 4499a0 getSoundDeviceInfo (sure): "Unknown Sound Board"
 fury3 449af0 openSoundDevice (sure): waveOutOpen
 fury3 449d00 closeSoundDevice (sure): waveOutClose
 fury3 449d50 initSound (sure): as tv 21e70: "Unable to read device caps"; matched by order in the file and callers, size 208 (tv 704)
-fury3 449e30 freeSoundDriver (likely): as tv 22130; matched by order in the file and callers, size 32 (tv 16)
+fury3 449e30 freeSoundDriver (sure): its code: closes the sound device and the sound buffers and writes the settings down; by the table of jumps the original called it something else
 fury3 449f10 startWaveOut (sure): first buffers: waveOutPrepareHeader, waveOutWrite
 fury3 44a000 feedWaveOut (sure): fills the buffers that have been played
 fury3 44a0d0 setMixSpeed (sure): as tv 227f0: sets mixSpeed; matched by order in the file and callers, size 64 (tv 80)
@@ -1655,7 +1655,7 @@ furyedit 405f10 setFullScreen (sure): as fury3 409d40: "Unable to display in Ful
 furyedit 406110 AppPaint (sure): as fury3 409fc0: StretchBlt or BitBlt of the frame
 furyedit 4062e0 createWindowsPalette (sure): as fury3 40a200: CreatePalette, SetDIBColorTable
 furyedit 4064b0 createBitmap (sure): as fury3 40a460: CreateDIBSection, "Insufficient memory to create bitmap!"
-furyedit 406670 openSoundOrFilm (likely): in the place of fury3 40a690, called by newWindowSize; here it only sets active once
+furyedit 406670 openSoundOrFilm (sure): the function of fury3 40a690 without its sound and film: called at the same two places of window.c, sets active
 furyedit 406690 newWindowSize (sure): its code: the answer to WM_SIZE: minimized or not, windowWidth and windowHeight, a new bitmap
 furyedit 406780 toggleFullScreenMode (sure): as fury3 40a840: setFullScreen(1 - full screen), and the cursor
 furyedit 406f90 AppExit (sure): as fury3 40b370: DeleteDC, FreeLibrary
@@ -1684,7 +1684,7 @@ furyedit 41f880 fillSky (sure): as tv 17cd0 and fury3 41c3d0; matched by order i
 furyedit 41fc10 drawSkyStars (sure): clears the window and draws the 1,000 stars, as TV's
 furyedit 41fe70 drawSomeStars (sure): as tv 18270, whose name is sure: the same source but for the running pointer; 1000 stars above the clouds
 furyedit 4205a0 findAnimatedTextures (sure): as tv 41490: , called by readTextureAnim; matched by order in the file and callers, size 192 (tv 208)
-furyedit 420800 init3d (likely): as tv 15770 and fury3 41dc80; matched by order in the file and callers, size 16 (tv 32)
+furyedit 420800 init3d (sure): the same code as Fury3's, called at the same place of the start
 furyedit 420890 turnAll (sure): as tv 15820; matched by order in the file and callers, size 80 (tv 96)
 furyedit 420ab0 lightUp (sure): as tv 159c0; matched by order in the file and callers, size 96 (tv 112)
 furyedit 420b10 setUV (sure): as tv 15a30; matched by order in the file and callers, size 80 (tv 80)
@@ -1761,7 +1761,7 @@ furyedit 42ecd0 getSoundDeviceInfo (sure): as fury3 4499a0: "Unknown Sound Board
 furyedit 42ede0 openSoundDevice (sure): as fury3 449af0: waveOutOpen
 furyedit 42ef80 closeSoundDevice (sure): as fury3 449d00: waveOutClose
 furyedit 42efc0 initSound (sure): as tv 21e70 and fury3 449d50: "Unable to read device caps"; matched by order in the file and callers, size 176 (tv 704)
-furyedit 42f070 freeSoundDriver (likely): as tv 22130 and fury3 449e30; matched by order in the file and callers, size 32 (tv 16)
+furyedit 42f070 freeSoundDriver (sure): the same code as Fury3's
 furyedit 42f1e0 feedWaveOut (sure): as fury3 44a000: fills the buffers that have been played
 furyedit 42f290 setMixSpeed (sure): the same code as Fury3's and Hellbender's: sets mixSpeed
 furyedit 42f370 initMatrix (sure): as tv 1cbf0 and fury3 430bb0; matched by order in the file and callers, size 96 (tv 128)
@@ -1780,7 +1780,7 @@ furyedit 437a90 leftClip (sure): as tv 3ac50 and fury3 43c8f0: called by leftCli
 furyedit 437bc0 topClip (sure): as tv 3ad10 and fury3 43ca60: called by topClipEdge; matched by order in the file and callers, size 304 (tv 192)
 furyedit 437cf0 botClip (sure): as tv 3add0 and fury3 43cbd0: called by botClipEdge; matched by order in the file and callers, size 304 (tv 208)
 furyedit 438400 divideByDepth (sure): as tv 3b520 and fury3 43d490; matched by order in the file and callers, size 112 (tv 80)
-furyedit 438500 initGround (likely): as tv 3b610 and fury3 43d5d0; matched by order in the file and callers, size 32 (tv 176)
+furyedit 438500 initGround (sure): the same code as Fury3's, called at the same place of the start
 furyedit 438560 loadGround (sure): as tv 3b7c0 and fury3 43d6e0: "Bad ground filename!"; matched by order in the file and callers, size 512 (tv 608)
 furyedit 438940 drawSquareOutline (sure): lines around a square of the ground
 furyedit 438bf0 drawGroundTile (sure): as tv 3bcb0 and fury3 43dc40; matched by order in the file and callers, size 1296 (tv 1360)
@@ -2917,7 +2917,7 @@ furyedit 5c1da8 startupModels (sure): moveStartupIntoPod lists them in models\
 furyedit 5c1e90 startupPictures (sure): the same, in art\
 furyedit 5c20a0 startupPalettes (sure): the same, in art\
 furyedit 5c20b0 startupTables (sure): the same, in fog\
-furyedit 5c20c0 startupFonts (likely): the same, in startup\
+furyedit 5c20c0 startupFonts (sure): moveStartupIntoPod writes startup\ before each: font.bin, font.ndx, tvsw.bin, tvreg.bin
 furyedit 5c20d0 startupSounds (sure): the same, in sound\
 furyedit 5c2154 startupMusic (sure): the same, in music\
 furyedit 5c2158 startupDemos (sure): the same, in demo\
