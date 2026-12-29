@@ -66,13 +66,12 @@ void initShadeRamps(void)
 
 void translateMixTable(void)
 {
-    int i, j;
-    unsigned char *p;
+    int i, j, c;
 
     for (i = 0; i < 256; i++)
         for (j = 0; j < 256; j++) {
-            p = &mixedColors[(i << 8) + j];
-            *p = paletteMap[*p];
+            c = mixedColors[(i << 8) + j];
+            mixedColors[(i << 8) + j] = paletteMap[c];
         }
     for (i = 0; i < 256; i++)
         for (j = 0; j < 256; j++)

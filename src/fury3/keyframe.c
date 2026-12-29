@@ -72,7 +72,8 @@ int *keyFrame(KEYFRAMES *k)
     if (!k->model) {
         k->model = loadModel(k->names[0]);
         size = modelStructSize(k->model);
-        size += modelStructSize((int *)((char *)k->model + size));
+        p = (int *)((char *)k->model + size);
+        size += modelStructSize(p);
         for (i = 0; i < k->count; i++)
             if (!k->frames[i])
                 k->frames[i] = loadPartialModel(k->names[i], size);
@@ -101,8 +102,8 @@ int *keyFrame(KEYFRAMES *k)
     k->time = gameTime % (k->count * k->length);
     t = fixDiv(k->time, k->length);
     n = t >> 16;
-    next = n + 1;
     f = t & 65535;
+    next = n + 1;
     if (next >= k->count)
         next = 0;
     after = next + 1;
@@ -114,11 +115,11 @@ int *keyFrame(KEYFRAMES *k)
     p = k->model + 2;
     if (p[0] != 2)
         error("Bad keyframe 1");
-    v0 = (VEC *)(k->frames[before] + 5);
-    v2 = (VEC *)(k->frames[next] + 5);
     v1 = (VEC *)(k->frames[n] + 5);
-    v3 = (VEC *)(k->frames[after] + 5);
+    v2 = (VEC *)(k->frames[next] + 5);
     to = (VEC *)(k->model + 5);
+    v3 = (VEC *)(k->frames[after] + 5);
+    v0 = (VEC *)(k->frames[before] + 5);
     u = f * (1 / 65536.0);
     u2 = u * u;
     u3 = u2 * u;
@@ -127,14 +128,14 @@ int *keyFrame(KEYFRAMES *k)
     c = (-1.5f * u3 + 2.0f * u2 + 0.5f * u) * 65536.0;
     d = (0.5f * u3 - 0.5f * u2) * 65536.0;
     for (after = 0; after < p[2]; after++) {
-        to->x = fixMul(v1->x, b) + fixMul(v0->x, a) + fixMul(v2->x, c) + fixMul(v3->x, d);
-        to->y = fixMul(v1->y, b) + fixMul(v0->y, a) + fixMul(v2->y, c) + fixMul(v3->y, d);
-        to->z = fixMul(v1->z, b) + fixMul(v0->z, a) + fixMul(v2->z, c) + fixMul(v3->z, d);
+        to->x = fixMul(v0->x, a) + fixMul(v1->x, b) + fixMul(v2->x, c) + fixMul(v3->x, d);
+        to->y = fixMul(v0->y, a) + fixMul(v1->y, b) + fixMul(v2->y, c) + fixMul(v3->y, d);
+        to->z = fixMul(v0->z, a) + fixMul(v1->z, b) + fixMul(v2->z, c) + fixMul(v3->z, d);
         v0++;
         v1++;
+        v2++;
         v3++;
         to++;
-        v2++;
     }
     q = (int *)to;
     if (q[0] != 23)

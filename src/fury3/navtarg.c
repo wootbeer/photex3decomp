@@ -85,20 +85,18 @@ void drawPlanetMap(void)
         x = computeGridX(ship.at.x) - 32 & 255;
         for (j = 64; j > 0; j--) {
             *p = groundColors[groundTextures[(z << 8) + x]];
+            x = x + 1 & 255;
             p++;
-            x++;
-            x &= 255;
         }
         v++;
-        z++;
-        z &= 255;
+        z = z + 1 & 255;
     }
 }
 
 void displayMapBackground(void)
 {
+    int x, y, oldEyeX, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom, oldEyeY, oldEyeZ;
     CAMERA at;
-    int y, oldEyeX, oldEyeY, oldEyeZ, oldZoom, oldScaleX, oldScaleY, oldCenterX, oldCenterY;
 
     if (levelKind == 1 || ceilingFlag)
         return;
@@ -150,8 +148,6 @@ void displayMapBackground(void)
     eyeY = oldEyeY;
     eyeZ = oldEyeZ;
     if (cockpitMode && !chaseView) {
-        int x;
-
         shipMarkColor += shipMarkStep;
         if (shipMarkColor > 127) {
             shipMarkStep = -1;
