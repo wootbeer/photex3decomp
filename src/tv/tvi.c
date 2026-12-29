@@ -114,72 +114,72 @@ void freeFilm(void)
 void drawFilmPicture(void)
 {
     int total;
-    unsigned char g, k, r, b, *p, *colours;
-    int x, c, j, i, run, y;
+    unsigned char g, k, r, b, *from, *colours;
+    int x, count, j, i, run, y;
     unsigned char *to;
 
-    p = filmBlock;
+    from = filmBlock;
     for (y = 40; y < 160; y += 8)
         for (x = 0; x < 320; x += 8)
-            switch (*p) {
+            switch (*from) {
             case 0:                             /* as in the last picture */
-                p++;
+                from++;
                 break;
             case 1:                             /* as it is */
-                p++;
+                from++;
                 for (i = y; i < y + 8; i++) {
                     to = rows[i] + x;
                     for (j = 0; j < 8; j++) {
-                        *to = lightTable[*p];
+                        *to = lightTable[*from];
                         to++;
-                        p++;
+                        from++;
                     }
                 }
                 break;
             case 2:                             /* 255, a count and a colour for equal ones */
-                p++;
+                from++;
                 run = 0;
                 total = 0;
                 for (i = y; i < y + 8; i++) {
                     to = rows[i] + x;
                     for (j = 0; j < 8; j++) {
                         if (!run) {
-                            c = *p;
-                            if (c == 255) {
-                                run = p[1];
-                                c = p[2];
-                                p += 3;
+                            count = *from;
+                            if (count == 255) {
+                                run = from[1];
+                                count = from[2];
+                                from += 3;
                             } else {
                                 run = 1;
-                                p++;
+                                from++;
                             }
                             total += run;
                         }
                         run--;
-                        *to++ = lightTable[c];
+                        *to++ = lightTable[count];
                     }
                 }
                 if (total != 64)
                     error("Bad size");
                 break;
             case 4:                             /* eight colours, three bits for each */
-                p++;
-                colours = p;
-                p += 8;
+                from++;
+                colours = from;
+                from += 8;
                 for (i = y; i < y + 8; i++) {
                     to = rows[i] + x;
-                    r = p[0];
-                    g = p[1];
-                    b = p[2];
-                    p += 3;
+                    r = from[0];
+                    g = from[1];
+                    b = from[2];
+                    from += 3;
                     for (j = 7; j != -1; j--) {
                         int red, green;
 
                         red = r >> j & 1;
                         green = (g >> j & 1) << 1;
-                        c = green | red;
-                        c |= (b >> j & 1) << 2;
-                        k = colours[c];
+                        count = green | red;
+                        count |= (b >> j & 1) << 2;
+                        k = colours[count];
                         *to++ = lightTable[k];
                     }
                 }

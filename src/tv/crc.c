@@ -18,20 +18,20 @@ short crcTable[256] = {
 };
 
 /* One byte more */
-int addToChecksum(int sum, int c)
+int addToChecksum(int sum, int byte)
 {
-    return (sum >> 8) ^ crcTable[(sum ^ c) & 255];
+    return (sum >> 8) ^ crcTable[(sum ^ byte) & 255];
 }
 
-unsigned short checksum(unsigned char *p, unsigned n)
+unsigned short checksum(unsigned char *data, unsigned n)
 {
-    int sum = 0, c;
+    int sum = 0, byte;
     unsigned i;
 
     for (i = 0; i < n; i++) {
-        c = (*p++ ^ sum) & 255;
+        byte = (*data++ ^ sum) & 255;
         sum >>= 8;
-        sum ^= (unsigned short)crcTable[c];
+        sum ^= (unsigned short)crcTable[byte];
     }
     return sum;
 }

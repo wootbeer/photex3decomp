@@ -11,23 +11,23 @@ int spanCount = 0, statusTime = 0;
 void drawBar(int x, int y, int length, int color, int to)
 {
     int i, step;
-    unsigned char *p;
+    unsigned char *pixel;
 
     if (length) {
-        p = rows[y] + x;
+        pixel = rows[y] + x;
         step = (to - color) / length;
         if (y & 1) {
             for (i = 0; i < length; i += 2) {
-                *p++ = lightTable[color >> 16];
+                *pixel++ = lightTable[color >> 16];
                 color += step;
-                *p++ = lightTable[color + 32768 >> 16];
+                *pixel++ = lightTable[color + 32768 >> 16];
                 color += step;
             }
         } else {
             for (i = 0; i < length; i += 2) {
-                *p++ = lightTable[color + 32768 >> 16];
+                *pixel++ = lightTable[color + 32768 >> 16];
                 color += step;
-                *p++ = lightTable[color >> 16];
+                *pixel++ = lightTable[color >> 16];
                 color += step;
             }
         }
@@ -38,27 +38,27 @@ void drawBar(int x, int y, int length, int color, int to)
 void drawBarUpright(int x, int y, int length, int color, int to)
 {
     int i, step;
-    unsigned char *p;
+    unsigned char *pixel;
 
     if (length) {
-        p = rows[y] + x;
+        pixel = rows[y] + x;
         step = (to - color) / length;
         if (x & 1) {
             for (i = 0; i < length; i += 2) {
-                *p = lightTable[color >> 16];
-                p += screenWidth;
+                *pixel = lightTable[color >> 16];
+                pixel += screenWidth;
                 color += step;
-                *p = lightTable[color + 32768 >> 16];
-                p += screenWidth;
+                *pixel = lightTable[color + 32768 >> 16];
+                pixel += screenWidth;
                 color += step;
             }
         } else {
             for (i = 0; i < length; i += 2) {
-                *p = lightTable[color + 32768 >> 16];
-                p += screenWidth;
+                *pixel = lightTable[color + 32768 >> 16];
+                pixel += screenWidth;
                 color += step;
-                *p = lightTable[color >> 16];
-                p += screenWidth;
+                *pixel = lightTable[color >> 16];
+                pixel += screenWidth;
                 color += step;
             }
         }
@@ -68,7 +68,7 @@ void drawBarUpright(int x, int y, int length, int color, int to)
 void solidBox(int x1, int y1, int x2, int y2, int color)
 {
     int i;
-    unsigned char *p;
+    unsigned char *pixel;
 
     if (x1 < 0)
         x1 = 0;
@@ -87,8 +87,8 @@ void solidBox(int x1, int y1, int x2, int y2, int color)
     if (y2 >= screenHeight)
         y2 = screenHeight - 1;
     for (i = y1; i <= y2; i++) {
-        p = rows[i] + x1;
-        memset(p, lightTable[color], x2 - x1 + 1);
+        pixel = rows[i] + x1;
+        memset(pixel, lightTable[color], x2 - x1 + 1);
     }
 }
 
@@ -324,7 +324,7 @@ void drawNavCode(void)
 /* The window of the Backspace key: the weapon and what to do. 5 seconds */
 void showStatus(void)
 {
-    char s[80], *t;
+    char s[80], *text;
     int x, y, n;
 
     if (playerCount <= 1) {
@@ -348,35 +348,35 @@ void showStatus(void)
                 drawBrightText(s, 24, y);
                 sprintf(s, "Current Objective: %s", goalText, goalCode);
                 drawBrightText(s, 24, y + 8);
-                t = "";
+                text = "";
                 n = currentGoal + 1;
                 if (n >= goalCount) {
                     if (levelNumber < levelCount - 1)
-                        t = "New Mission";
+                        text = "New Mission";
                     else
-                        t = "Return Home";
+                        text = "Return Home";
                 } else
                     switch (goals[n].kind) {
                     case GOAL_TARGET:
-                        t = "Destroy Target(s)";
+                        text = "Destroy Target(s)";
                         break;
                     case GOAL_TUNNEL:
-                        t = "Enter Tunnel";
+                        text = "Enter Tunnel";
                         break;
                     case GOAL_CHECKPOINT:
-                        t = "Fly to Checkpoint";
+                        text = "Fly to Checkpoint";
                         break;
                     case GOAL_JUMP_ZONE:
-                        t = "Fly to Jump Zone";
+                        text = "Fly to Jump Zone";
                         break;
                     case GOAL_EXIT:
-                        t = "Exit Tunnel";
+                        text = "Exit Tunnel";
                         break;
                     case GOAL_BOSS:
-                        t = "Mission Goal";
+                        text = "Mission Goal";
                         break;
                     }
-                sprintf(s, "Next Objective: %s", t);
+                sprintf(s, "Next Objective: %s", text);
                 drawBrightText(s, 24, y + 16);
             }
         }

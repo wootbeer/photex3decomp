@@ -27,22 +27,22 @@ void moveFreely(void)
 {
     float s;
     int forwardX, forwardZ;
-    float c;
+    float turnCos;
     int rightZ, rightX, speed, y;
 
     speed = 8;
     if (keys[42] || keys[54])
         speed = 64;
     s = sin(shipHeading * PI / 32768.0);
-    c = cos(shipHeading * PI / 32768.0);
+    turnCos = cos(shipHeading * PI / 32768.0);
     forwardX = s * 32767.0f;
-    forwardZ = c * 32767.0f;
+    forwardZ = turnCos * 32767.0f;
     forwardX = fixMul(forwardX, frameTime);
     forwardZ = fixMul(forwardZ, frameTime);
     s = sin((shipHeading + 0x4000) * PI / 32768.0);
-    c = cos((shipHeading + 0x4000) * PI / 32768.0);
+    turnCos = cos((shipHeading + 0x4000) * PI / 32768.0);
     rightX = s * 32767.0f;
-    rightZ = c * 32767.0f;
+    rightZ = turnCos * 32767.0f;
     rightX = fixMul(rightX, frameTime);
     rightZ = fixMul(rightZ, frameTime);
     if (keys[72]) {

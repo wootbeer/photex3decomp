@@ -5,7 +5,7 @@ void loadEarthQuake();
 
 LEVEL currentLevel;
 
-void readLevel(char *name, LEVEL *l)
+void readLevel(char *name, LEVEL *level)
 {
     int c;
     FILE *f;
@@ -14,43 +14,43 @@ void readLevel(char *name, LEVEL *l)
     f = openFile("levels", name, "rt");
     if (!f)
         error("Unable to read level");
-    fscanf(f, "%d\n", &l->kind);
-    fscanf(f, "%s\n", l->briefingFile);
-    fscanf(f, "%s\n", l->files[0]);
-    fscanf(f, "%s\n", l->files[1]);
-    fscanf(f, "%s\n", l->files[2]);
-    fscanf(f, "%s\n", l->files[3]);
-    fscanf(f, "%s\n", l->files[11]);
-    fscanf(f, "%s\n", l->files[12]);
-    fscanf(f, "%s\n", l->files[13]);
-    fscanf(f, "%s\n", l->files[14]);
-    fscanf(f, "%s\n", l->files[4]);
-    fscanf(f, "%s\n", l->files[5]);
-    fscanf(f, "%s\n", l->files[6]);
-    fscanf(f, "%s\n", l->files[7]);
-    fscanf(f, "%s\n", l->files[8]);
-    fscanf(f, "%s\n", l->files[9]);
-    fscanf(f, "%s\n", l->files[10]);
-    fscanf(f, "%d,%d,%d\n", &l->lightVector.x, &l->lightVector.y, &l->lightVector.z);
-    fscanf(f, "%d\n", &l->ambientLight);
-    fscanf(f, "%d,%d,%d\n", &l->bossLightVector.x, &l->bossLightVector.y, &l->bossLightVector.z);
-    fscanf(f, "%d\n", &l->bossAmbientLight);
-    fscanf(f, "%d\n", &l->fogColor);
+    fscanf(f, "%d\n", &level->kind);
+    fscanf(f, "%s\n", level->briefingFile);
+    fscanf(f, "%s\n", level->files[0]);
+    fscanf(f, "%s\n", level->files[1]);
+    fscanf(f, "%s\n", level->files[2]);
+    fscanf(f, "%s\n", level->files[3]);
+    fscanf(f, "%s\n", level->files[11]);
+    fscanf(f, "%s\n", level->files[12]);
+    fscanf(f, "%s\n", level->files[13]);
+    fscanf(f, "%s\n", level->files[14]);
+    fscanf(f, "%s\n", level->files[4]);
+    fscanf(f, "%s\n", level->files[5]);
+    fscanf(f, "%s\n", level->files[6]);
+    fscanf(f, "%s\n", level->files[7]);
+    fscanf(f, "%s\n", level->files[8]);
+    fscanf(f, "%s\n", level->files[9]);
+    fscanf(f, "%s\n", level->files[10]);
+    fscanf(f, "%d,%d,%d\n", &level->lightVector.x, &level->lightVector.y, &level->lightVector.z);
+    fscanf(f, "%d\n", &level->ambientLight);
+    fscanf(f, "%d,%d,%d\n", &level->bossLightVector.x, &level->bossLightVector.y, &level->bossLightVector.z);
+    fscanf(f, "%d\n", &level->bossAmbientLight);
+    fscanf(f, "%d\n", &level->fogColor);
     c = getc(f);
     ungetc(c, f);
     if (c == ';') {
         fgets(s, 79, f);
-        fscanf(f, "%s\n", l->missionFilm);
-        fscanf(f, "%s\n", l->endFilm);
-        fscanf(f, "%s\n", l->storyFilm);
-        fscanf(f, "%s\n", l->storyText);
-        fscanf(f, "%s\n", l->endStoryText);
+        fscanf(f, "%s\n", level->missionFilm);
+        fscanf(f, "%s\n", level->endFilm);
+        fscanf(f, "%s\n", level->storyFilm);
+        fscanf(f, "%s\n", level->storyText);
+        fscanf(f, "%s\n", level->endStoryText);
     } else {
-        sprintf(l->missionFilm, "null");
-        sprintf(l->endFilm, "null");
-        sprintf(l->storyFilm, "null");
-        sprintf(l->storyText, "null");
-        sprintf(l->endStoryText, "null");
+        sprintf(level->missionFilm, "null");
+        sprintf(level->endFilm, "null");
+        sprintf(level->storyFilm, "null");
+        sprintf(level->storyText, "null");
+        sprintf(level->endStoryText, "null");
     }
     fclose(f);
 }
@@ -149,41 +149,41 @@ void loadLevelFiles(void)
     finishLoadingBar();
 }
 
-void writeLevel(char *name, LEVEL *l)
+void writeLevel(char *name, LEVEL *level)
 {
     FILE *f;
 
     f = openFile("levels", name, "wt");
     if (!f)
         error("Unable to write level");
-    fprintf(f, "%d\n", l->kind);
-    fprintf(f, "%s\n", l->briefingFile);
-    fprintf(f, "%s\n", l->files[0]);
-    fprintf(f, "%s\n", l->files[1]);
-    fprintf(f, "%s\n", l->files[2]);
-    fprintf(f, "%s\n", l->files[3]);
-    fprintf(f, "%s\n", l->files[11]);
-    fprintf(f, "%s\n", l->files[12]);
-    fprintf(f, "%s\n", l->files[13]);
-    fprintf(f, "%s\n", l->files[14]);
-    fprintf(f, "%s\n", l->files[4]);
-    fprintf(f, "%s\n", l->files[5]);
-    fprintf(f, "%s\n", l->files[6]);
-    fprintf(f, "%s\n", l->files[7]);
-    fprintf(f, "%s\n", l->files[8]);
-    fprintf(f, "%s\n", l->files[9]);
-    fprintf(f, "%s\n", l->files[10]);
-    fprintf(f, "%d,%d,%d\n", l->lightVector.x, l->lightVector.y, l->lightVector.z);
-    fprintf(f, "%d\n", l->ambientLight);
-    fprintf(f, "%d,%d,%d\n", l->bossLightVector.x, l->bossLightVector.y, l->bossLightVector.z);
-    fprintf(f, "%d\n", l->bossAmbientLight);
-    fprintf(f, "%d\n", l->fogColor);
+    fprintf(f, "%d\n", level->kind);
+    fprintf(f, "%s\n", level->briefingFile);
+    fprintf(f, "%s\n", level->files[0]);
+    fprintf(f, "%s\n", level->files[1]);
+    fprintf(f, "%s\n", level->files[2]);
+    fprintf(f, "%s\n", level->files[3]);
+    fprintf(f, "%s\n", level->files[11]);
+    fprintf(f, "%s\n", level->files[12]);
+    fprintf(f, "%s\n", level->files[13]);
+    fprintf(f, "%s\n", level->files[14]);
+    fprintf(f, "%s\n", level->files[4]);
+    fprintf(f, "%s\n", level->files[5]);
+    fprintf(f, "%s\n", level->files[6]);
+    fprintf(f, "%s\n", level->files[7]);
+    fprintf(f, "%s\n", level->files[8]);
+    fprintf(f, "%s\n", level->files[9]);
+    fprintf(f, "%s\n", level->files[10]);
+    fprintf(f, "%d,%d,%d\n", level->lightVector.x, level->lightVector.y, level->lightVector.z);
+    fprintf(f, "%d\n", level->ambientLight);
+    fprintf(f, "%d,%d,%d\n", level->bossLightVector.x, level->bossLightVector.y, level->bossLightVector.z);
+    fprintf(f, "%d\n", level->bossAmbientLight);
+    fprintf(f, "%d\n", level->fogColor);
     fprintf(f, ";New story stuff\n");
-    fprintf(f, "%s\n", l->missionFilm);
-    fprintf(f, "%s\n", l->endFilm);
-    fprintf(f, "%s\n", l->storyFilm);
-    fprintf(f, "%s\n", l->storyText);
-    fprintf(f, "%s\n", l->endStoryText);
+    fprintf(f, "%s\n", level->missionFilm);
+    fprintf(f, "%s\n", level->endFilm);
+    fprintf(f, "%s\n", level->storyFilm);
+    fprintf(f, "%s\n", level->storyText);
+    fprintf(f, "%s\n", level->endStoryText);
     fclose(f);
 }
 

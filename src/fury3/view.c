@@ -30,7 +30,7 @@ void setOutsideView(void)
 /* The camera behind the player, turned as the ship is; in a tunnel it is kept inside the walls */
 void setChaseView(void)
 {
-    VEC d, p;
+    VEC push, eye;
 
     eyeX = ship.at.x - fixMul(ship.m[2], viewDistance / 2);
     eyeY = ship.at.y - fixMul(ship.m[5], viewDistance / 2) + fixMul(ship.m[4], viewDistance / 2);
@@ -42,34 +42,34 @@ void setChaseView(void)
     cameraBank = ship.bank;
     cameraHeading = ship.heading;
     if (levelKind == 1) {
-        p.x = eyeX - 47000;
-        p.y = eyeY - 47000;
-        p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
-        p.x = eyeX + 47000;
-        p.y = eyeY - 47000;
-        p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
-        p.x = eyeX + 47000;
-        p.y = eyeY + 47000;
-        p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
-        p.x = eyeX - 47000;
-        p.y = eyeY + 47000;
-        p.z = eyeZ;
-        d = outsideWalls(&p);
-        eyeX += d.x;
-        eyeY += d.y;
-        eyeZ += d.z;
+        eye.x = eyeX - 47000;
+        eye.y = eyeY - 47000;
+        eye.z = eyeZ;
+        push = outsideWalls(&eye);
+        eyeX += push.x;
+        eyeY += push.y;
+        eyeZ += push.z;
+        eye.x = eyeX + 47000;
+        eye.y = eyeY - 47000;
+        eye.z = eyeZ;
+        push = outsideWalls(&eye);
+        eyeX += push.x;
+        eyeY += push.y;
+        eyeZ += push.z;
+        eye.x = eyeX + 47000;
+        eye.y = eyeY + 47000;
+        eye.z = eyeZ;
+        push = outsideWalls(&eye);
+        eyeX += push.x;
+        eyeY += push.y;
+        eyeZ += push.z;
+        eye.x = eyeX - 47000;
+        eye.y = eyeY + 47000;
+        eye.z = eyeZ;
+        push = outsideWalls(&eye);
+        eyeX += push.x;
+        eyeY += push.y;
+        eyeZ += push.z;
     }
 }
 
@@ -99,15 +99,15 @@ void setCamera(void)
     if (levelKind != 1 && groundHeight(eyeZ, eyeX) + 4096 > eyeY)
         eyeY = groundHeight(eyeZ, eyeX) + 4096;
     if (levelKind == 1) {
-        VEC p;
+        VEC eye;
 
-        p.x = eyeX;
-        p.y = eyeY;
-        p.z = eyeZ;
-        p = tunnelCollision(&p, 0);
-        eyeX += p.x;
-        eyeY += p.y;
-        eyeZ += p.z;
+        eye.x = eyeX;
+        eye.y = eyeY;
+        eye.z = eyeZ;
+        eye = tunnelCollision(&eye, 0);
+        eyeX += eye.x;
+        eyeY += eye.y;
+        eyeZ += eye.z;
     }
     eyeX = eyeX << 4 >> 4;
     eyeZ = eyeZ << 4 >> 4;

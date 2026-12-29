@@ -11,7 +11,7 @@ void waitNoKey();
 extern char keys[128];
 /* What the player did: where the ship was, or a key */
 
-typedef struct { VEC at; int turn[4]; } PLACE;
+typedef struct { VEC at; int turn[4]; } BODY;
 
 int demoRecording = 0, demoPlaying = 0, demoTime = 0, demoLength = 0, demoKeysFrom = 0, demoKeysTo = 0, unusedDemo = 0;
 
@@ -117,21 +117,21 @@ void finishDemo(void)
 /* Keeps where the ship is, and the keys pressed */
 void recordDemo(void)
 {
-    PLACE *p;
+    BODY *place;
 
     demoRecords[demoLength].time = demoTime;
     demoRecords[demoLength].kind = 0;
-    p = (PLACE *)&demoRecords[demoLength].at;
-    p->at.x = ship.x;
-    p->at.y = ship.y;
-    p->at.z = ship.z;
-    p->turn[0] = shipPitch;
-    p->turn[1] = shipBank;
-    p->turn[2] = shipHeading;
+    place = (BODY *)&demoRecords[demoLength].at;
+    place->at.x = ship.x;
+    place->at.y = ship.y;
+    place->at.z = ship.z;
+    place->turn[0] = shipPitch;
+    place->turn[1] = shipBank;
+    place->turn[2] = shipHeading;
     if (currentWeapon == 22)
-        p->turn[3] = 1;
+        place->turn[3] = 1;
     else
-        p->turn[3] = 0;
+        place->turn[3] = 0;
     demoLength++;
     if (demoLength > 1024) {
         displayMessage("Demo Record Done", 65536);
@@ -189,9 +189,9 @@ void playDemoKeys(int from, int to)
 void playDemo(void)
 {
     int start;
-    PLACE *to;
+    BODY *to;
     int last, k;
-    PLACE *from;
+    BODY *from;
     int i, end, turn, next, x;
 
     next = -1;
@@ -205,7 +205,7 @@ void playDemo(void)
         displayMessage("Demo Play Done", 0x10000);
         return;
     }
-    to = (PLACE *)&demoRecords[next].at;
+    to = (BODY *)&demoRecords[next].at;
     end = demoRecords[next].time;
     last = -1;
     for (i = next - 1; i >= 0; i--)
@@ -214,10 +214,10 @@ void playDemo(void)
             break;
         }
     if (last == -1) {
-        from = (PLACE *)&demoRecords[0].at;
+        from = (BODY *)&demoRecords[0].at;
         start = 0;
     } else {
-        from = (PLACE *)&demoRecords[last].at;
+        from = (BODY *)&demoRecords[last].at;
         start = demoRecords[last].time;
     }
     x = from->at.x + mulDiv(to->at.x - from->at.x, demoTime - start, end - start);

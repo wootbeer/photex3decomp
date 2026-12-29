@@ -9,7 +9,7 @@ int podFileLength();
 int fileSize(char *directory, char *name)
 {
     char path[80];
-    struct stat st;
+    struct stat status;
     int size;
 
     if (directory)
@@ -19,6 +19,6 @@ int fileSize(char *directory, char *name)
     size = podFileLength(path);
     if (size != -1)
         return size;
-    stat(path, &st);
-    return st.st_size;
+    stat(path, &status);
+    return status.st_size;
 }

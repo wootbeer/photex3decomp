@@ -39,10 +39,10 @@ void showPlayerRankings();
 void showTeamRanking();
 void showBaseRanking();
 
-typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } BODY;
 typedef struct { int kind, number, kills, suicides; char pilot[20], name[20]; int version, team, ship, game; char level[20]; VEC basePlaces[2]; int basesDestroyed[2]; } PLAYER;
-extern struct { VEC at; int flags, unknown[2]; } powerUps[];
-extern struct { VEC at; int kind, unknown[20], pitch, bank, heading, unknown2[14]; } goals[];
+extern struct { VEC at; int kind, size, time; } powerUps[];
+extern struct { VEC at; int kind, name[20], pitch, bank, heading, restOfGoal[14]; } goals[];
 typedef struct { int limits[9], size, hitBox[3]; } BOX;
 typedef struct { int at[6], speed[6], known; BOX box; int shield, shieldTime; } REMOTE;
 char macros[10][40];
@@ -101,7 +101,7 @@ int ownSuicides;
 /* What the player has set a key to say */
 char *readMacro(int n)
 {
-    char s[20], *p, *q;
+    char s[20], *start, *end;
     int c;
     FILE *f;
 
@@ -114,15 +114,15 @@ char *readMacro(int n)
         fgets(macroLine, 79, f);
         macroLine[strlen(s)] = 0;
         if (!strcmp(macroLine, s)) {
-            p = strchr(macroLine + 16, '"');
-            if (!p)
+            start = strchr(macroLine + 16, '"');
+            if (!start)
                 return 0;
-            p++;
-            q = strchr(p, '"');
-            if (!q)
+            start++;
+            end = strchr(start, '"');
+            if (!end)
                 return 0;
-            *q = 0;
-            return p;
+            *end = 0;
+            return start;
         }
     }
     fclose(f);
@@ -140,7 +140,7 @@ void forgetPlayers(void)
 /* Starts a game over the network, if COMMIT started this program */
 void initNetGame(void)
 {
-    char s[80], *p;
+    char s[80], *macro;
     int i;
 
     netFlag = initCommit();
@@ -163,10 +163,10 @@ void initNetGame(void)
         keys[28] = 1;
         trackPlayer();
         for (i = 0; i < 10; i++) {
-            p = readMacro(i);
-            if (p) {
-                strcpy(macros[i], p);
-                printf("Macro %d: %s\n", i, p);
+            macro = readMacro(i);
+            if (macro) {
+                strcpy(macros[i], macro);
+                printf("Macro %d: %s\n", i, macro);
             }
         }
         for (i = 0; i < playerCount; i++)
@@ -304,30 +304,30 @@ void sendPosition(void)
 void receiveShot(int *packet)
 {
     int cosB, cosC, cosA, sinC, sinA, sinB;
-    struct { VEC at; int turn[3], unknown18, m[9]; } p;
+    BODY body;
 
-    p.at.x = packet[1];
-    p.at.y = packet[2];
-    p.at.z = packet[3];
-    p.turn[0] = packet[4];
-    p.turn[1] = packet[5];
-    p.turn[2] = packet[6];
+    body.at.x = packet[1];
+    body.at.y = packet[2];
+    body.at.z = packet[3];
+    body.pitch = packet[4];
+    body.bank = packet[5];
+    body.heading = packet[6];
     sinA = sine(packet[4]);
     cosA = cosine(packet[4]);
     sinB = sine(packet[5]);
     cosB = cosine(packet[5]);
     sinC = sine(packet[6]);
     cosC = cosine(packet[6]);
-    p.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
-    p.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
-    p.m[2] = fixMul(sinC, cosA);
-    p.m[3] = fixMul(sinB, cosA);
-    p.m[4] = fixMul(cosB, cosA);
-    p.m[5] = -sinA;
-    p.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
-    p.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
-    p.m[8] = fixMul(cosC, cosA);
-    newLaser(&p, packet[8], packet[9], packet[10], packet[7]);
+    body.m[0] = fixMul(cosC, cosB) + fixMul(sinC, fixMul(sinA, sinB));
+    body.m[1] = fixMul(-cosC, sinB) + fixMul(sinC, fixMul(sinA, cosB));
+    body.m[2] = fixMul(sinC, cosA);
+    body.m[3] = fixMul(sinB, cosA);
+    body.m[4] = fixMul(cosB, cosA);
+    body.m[5] = -sinA;
+    body.m[6] = fixMul(-sinC, cosB) + fixMul(cosC, fixMul(sinA, sinB));
+    body.m[7] = fixMul(sinB, sinC) + fixMul(cosC, fixMul(sinA, cosB));
+    body.m[8] = fixMul(cosC, cosA);
+    newLaser(&body, packet[8], packet[9], packet[10], packet[7]);
 }
 
 void movePlayers(void)
@@ -377,8 +377,8 @@ void receivePowerUpTaken(int *packet)
             break;
         }
     if (found != -1) {
-        powerUps[found].flags |= 0x80000000;
-        powerUps[found].unknown[1] = 0;
+        powerUps[found].kind |= 0x80000000;
+        powerUps[found].time = 0;
     }
 }
 
@@ -462,13 +462,13 @@ void trackPlayer(void)
 
 void receiveExplosion(int *packet)
 {
-    PLACE p;
+    BODY body;
     int i = packet[1];
 
-    p.at.x = remotes[i].at[0];
-    p.at.y = remotes[i].at[1];
-    p.at.z = remotes[i].at[2];
-    bigExplosion(&p, remotes[i].box.size);
+    body.at.x = remotes[i].at[0];
+    body.at.y = remotes[i].at[1];
+    body.at.z = remotes[i].at[2];
+    bigExplosion(&body, remotes[i].box.size);
 }
 
 void receiveKill(int *packet)
@@ -519,38 +519,38 @@ void endOfSendAnswer(void)
 /* Every five seconds the others hear who this is */
 void sendPlayerInfo(void)
 {
-    PLAYER p;
+    PLAYER player;
 
     infoClock += frameTime;
     if (infoClock > 5 << 16) {
         infoClock -= 5 << 16;
-        p = players[playerNumber];
-        p.kind = 13;
-        p.number = playerNumber;
-        p.kills = ownKills;
-        p.suicides = ownSuicides;
-        strcpy(p.pilot, pilotName);
-        strcpy(p.name, callSign);
-        p.version = 1;
-        p.ship = chosenShip;
-        p.team = chosenShip >= 2;
+        player = players[playerNumber];
+        player.kind = 13;
+        player.number = playerNumber;
+        player.kills = ownKills;
+        player.suicides = ownSuicides;
+        strcpy(player.pilot, pilotName);
+        strcpy(player.name, callSign);
+        player.version = 1;
+        player.ship = chosenShip;
+        player.team = chosenShip >= 2;
         if (playerNumber == 0) {
-            p.game = netGame;
-            sprintf(p.level, "multi%d.lvl", netLevelNumber + 1);
+            player.game = netGame;
+            sprintf(player.level, "multi%d.lvl", netLevelNumber + 1);
         } else {
-            p.game = -1;
-            sprintf(p.level, "bogus");
+            player.game = -1;
+            sprintf(player.level, "bogus");
         }
-        sendToAll(&p);
-        players[playerNumber] = p;
+        sendToAll(&player);
+        players[playerNumber] = player;
     }
 }
 
-void receivePlayerInfo(PLAYER *p)
+void receivePlayerInfo(PLAYER *player)
 {
-    if (!playerNumber && !p->number)
+    if (!playerNumber && !player->number)
         error("Cannot send to self!");
-    players[p->number] = *p;
+    players[player->number] = *player;
 }
 
 /* Player 1 puts a team's base somewhere */
@@ -621,7 +621,7 @@ void sendRidicule(int n)
     struct { int kind, n; char name[20]; } ridicule;
     VEC at;
     struct { int kind; char text[44]; } message;
-    char s[80], *p;
+    char s[80], *macro;
 
     if (!keys[42] && !keys[54]) {
         ridicule.n = n;
@@ -638,12 +638,12 @@ void sendRidicule(int n)
         playSFXPan(s, 3, &at);
         return;
     }
-    p = macros[n - 1];
-    if (strlen(p)) {
+    macro = macros[n - 1];
+    if (strlen(macro)) {
         message.kind = 3;
-        sprintf(message.text, "%s: \"%s\"", callSign, p);
+        sprintf(message.text, "%s: \"%s\"", callSign, macro);
         sendToAll(&message);
-        sprintf(s, "Sent msg : %s", p);
+        sprintf(s, "Sent msg : %s", macro);
         displayMessage(s, 65536);
         waitNoKey();
     }
@@ -688,13 +688,13 @@ void typeMessage(void)
 /* Another player flies past */
 void playFlyBy(int n)
 {
-    int which = rand() / 8192;
+    int sound = rand() / 8192;
     VEC at;
 
     at.x = remotes[n].at[0];
     at.y = remotes[n].at[1];
     at.z = remotes[n].at[2];
-    switch (which) {
+    switch (sound) {
     case 0:
         playSFXPan("flyby56.wav", 3, &at);
         break;
@@ -861,10 +861,10 @@ void clearPlayers(void)
 
 void swapInts(int *a, int *b)
 {
-    int t = *a;
+    int old = *a;
 
     *a = *b;
-    *b = t;
+    *b = old;
 }
 
 /* The players, the best first */
@@ -998,7 +998,7 @@ void showRankings(void)
 void addPlayers(void)
 {
     int i, smoke = 0;
-    PLACE o;
+    BODY body;
 
     smokeClock += frameTime;
     if (smokeClock > 65536) {
@@ -1007,51 +1007,51 @@ void addPlayers(void)
     }
     for (i = 0; i < playerCount; i++)
         if (remotes[i].shield > 0 && remotes[i].known) {
-            o.at.x = remotes[i].at[0];
-            o.at.y = remotes[i].at[1];
-            o.at.z = remotes[i].at[2];
-            o.turnAndMatrix[0] = remotes[i].at[3];
-            o.turnAndMatrix[1] = remotes[i].at[4];
-            o.turnAndMatrix[2] = remotes[i].at[5];
-            addObjectToWorld(&o, playerModels[players[i].ship], 65536);
+            body.at.x = remotes[i].at[0];
+            body.at.y = remotes[i].at[1];
+            body.at.z = remotes[i].at[2];
+            body.pitch = remotes[i].at[3];
+            body.bank = remotes[i].at[4];
+            body.heading = remotes[i].at[5];
+            addObjectToWorld(&body, playerModels[players[i].ship], 65536);
             if (remotes[i].shield < 16384 && smoke)
-                newSmoke(&o, remotes[i].box.size);
+                newSmoke(&body, remotes[i].box.size);
         }
 }
 
-void sendLaserFire(int *p)
+void sendLaserFire(int *shot)
 {
     int packet[11];
 
     packet[0] = 2;
-    packet[1] = p[5];
-    packet[2] = p[6];
-    packet[3] = p[7];
-    packet[4] = p[8];
-    packet[5] = p[9];
-    packet[6] = p[10];
-    packet[7] = p[4];
-    packet[8] = p[0];
-    packet[9] = p[2];
+    packet[1] = shot[5];
+    packet[2] = shot[6];
+    packet[3] = shot[7];
+    packet[4] = shot[8];
+    packet[5] = shot[9];
+    packet[6] = shot[10];
+    packet[7] = shot[4];
+    packet[8] = shot[0];
+    packet[9] = shot[2];
     packet[10] = playerNumber;
     sendToAll(packet);
 }
 
 void explodeAt(VEC *at)
 {
-    PLACE p;
+    BODY body;
 
-    p.at.x = at->x;
-    p.at.y = at->y;
-    p.at.z = at->z;
-    newExplosion(&p, 60000, 1, 1);
+    body.at.x = at->x;
+    body.at.y = at->y;
+    body.at.z = at->z;
+    newExplosion(&body, 60000, 1, 1);
 }
 
 /* This player hits another one */
 void hitPlayer(int n, int b)
 {
     struct { int kind, hit, from; } packet;
-    PLACE o;
+    BODY body;
     VEC at;
 
     packet.hit = b;
@@ -1061,10 +1061,10 @@ void hitPlayer(int n, int b)
     at.x = remotes[n].at[0];
     at.y = remotes[n].at[1];
     at.z = remotes[n].at[2];
-    o.at.x = at.x;
-    o.at.y = at.y;
-    o.at.z = at.z;
-    newExplosion(&o, 60000, 1, 1);
+    body.at.x = at.x;
+    body.at.y = at.y;
+    body.at.z = at.z;
+    newExplosion(&body, 60000, 1, 1);
     hitPauses[n] = 65536;
 }
 
@@ -1117,14 +1117,14 @@ void sendExplosion(void)
     sendToAll(packet);
 }
 
-void sendEnemyHealth(int a, int b, int c)
+void sendEnemyHealth(int number, int health, int power)
 {
     int packet[4];
 
     packet[0] = 10;
-    packet[1] = a;
-    packet[3] = c;
-    packet[2] = b;
+    packet[1] = number;
+    packet[3] = power;
+    packet[2] = health;
     sendToAll(packet);
 }
 
@@ -1415,7 +1415,7 @@ void joinNetGame(void)
 /* The chosen ship turns */
 void drawChosenShip(void)
 {
-    BOX b;
+    BOX box;
     char s[80];
     int at[4], now;
 
@@ -1426,10 +1426,10 @@ void drawChosenShip(void)
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    b = computeModelSize(playerModels[chosenShip]);
+    box = computeModelSize(playerModels[chosenShip]);
     eyeX = 0;
     eyeY = 0;
-    eyeZ = fixMul(-b.size, 0x18000);
+    eyeZ = fixMul(-box.size, 0x18000);
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
@@ -1455,7 +1455,7 @@ void drawChosenShip(void)
 /* The player picks a ship and types a name: false after Escape */
 int chooseShip(void)
 {
-    SAVE s;
+    SAVE save;
     int music = musicFlag, key;
 
     musicFlag = 0;
@@ -1492,23 +1492,23 @@ int chooseShip(void)
     showPicture("brief.raw");
     flipFrame();
     drawBrightText("Enter your name, pilot", 62, 148);
-    if (!editLineAnimated(s.pilot, 9, 62, 156, ": ", drawChosenShip))
+    if (!editLineAnimated(save.pilot, 9, 62, 156, ": ", drawChosenShip))
         return 0;
-    if (strlen(s.pilot) == 0)
-        sprintf(s.pilot, "John Doe %d", playerNumber + 1);
+    if (strlen(save.pilot) == 0)
+        sprintf(save.pilot, "John Doe %d", playerNumber + 1);
     drawBrightText("Enter your call sign", 62, 164);
-    if (!editLineAnimated(s.callSign, 9, 62, 172, ": ", drawChosenShip))
+    if (!editLineAnimated(save.callSign, 9, 62, 172, ": ", drawChosenShip))
         return 0;
-    if (strlen(s.callSign) == 0)
-        sprintf(s.callSign, "Ice Man %d", playerNumber + 1);
-    strcpy(pilotName, s.pilot);
-    strcpy(callSign, s.callSign);
+    if (strlen(save.callSign) == 0)
+        sprintf(save.callSign, "Ice Man %d", playerNumber + 1);
+    strcpy(pilotName, save.pilot);
+    strcpy(callSign, save.callSign);
     musicFlag = music;
     return 1;
 }
 
 /* The others on the radar */
-void drawPlayerBlips(int a, int b)
+void drawPlayerBlips(int sinH, int cosH)
 {
     int i;
 
@@ -1522,7 +1522,7 @@ void drawPlayerBlips(int a, int b)
             } else
                 penColor = playerColors[i];
             if (remotes[i].shield > 0)
-                drawMapDot(remotes[i].at[0], remotes[i].at[1], remotes[i].at[2], a, b);
+                drawMapDot(remotes[i].at[0], remotes[i].at[1], remotes[i].at[2], sinH, cosH);
         }
 }
 

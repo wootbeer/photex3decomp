@@ -14,9 +14,12 @@ Compared are the source as it is, a control with one variable more that nothing 
   --rules [ROUNDS] what can be written by rule: a call, an argument, a bracket or half a sum in a variable, a statement in two,
                    the operands of a sum turned, neighbours exchanged, a declaration moved, a variable taken out. The four best are tried again with
                    other start numbers, the best is kept for the next round
-  --orders N       the source as it is, at N random orders of the variables that its headers declare `extern` in lists, each at a
-                   start number of its own. Right at some of them means: the wording is right, and only the headers' order is not the
-                   original's, or a filler. No wording is worth looking for then. Right at none says less
+  --orders N       the source as it is, at N random orders of the variables that its headers declare `extern` in lists, and of the
+                   file's own that stand in lists, each at a start number of its own. Right at some of them means: the wording is right, and only the headers' order is not the
+                   original's, or a filler. No wording is worth looking for then. Right at none says less;
+                   then follows what differs at every order: instructions (registers and places on the stack left out) that
+                   ours always lacks (+) or always has too many (-), and at how many orders there are none such at all; and which of the original's
+                   instructions, now with their registers, are in their place at almost no order
 -d shows where the best try of the source as it is differs from the original.
 
 GAME is fury3, furyedit or hellbender (C++ too; a method is Class::name). The two editions of one source are best judged
@@ -183,17 +186,34 @@ def measure(games, file, function, wordings, n, seed):
 LIST = re.compile(r'(?ms)^extern ((?:unsigned |volatile )*\w+) ([^;()]*,[^;()]*);\n')
 
 
-def another_order(text, dice):
+def another_order(text, dice, lists=LIST, form='extern %s %s;\n'):
     """A header's text with the variables of each `extern` list in an order by chance"""
     def one(m):
         names = commas(m[2])
         dice.shuffle(names)
-        return 'extern %s %s;\n' % (m[1], ', '.join(names))
-    return LIST.sub(one, text)
+        return form % (m[1], ', '.join(names))
+    return lists.sub(one, text)
+
+
+OWN = re.compile(r'(?ms)^((?:static |unsigned )*(?:int|char|short|float|double|[A-Z][A-Z0-9]+)) ([^;()"\']*,[^;()"\']*);\n')
+MIRROR = {'jl': 'jg', 'jle': 'jge', 'jb': 'ja', 'jbe': 'jae'}
+
+
+def bare(instructions):
+    """How often each instruction is there, without registers, places on the stack and the side of a comparison"""
+    out = collections.Counter()
+    for i in instructions:
+        name, _, rest = i.partition(' ')
+        rest = re.sub(r'\b(e?[abcd]x|e?[sd]i|e?bp|[abcd][lh])\b', 'r', re.sub(r'\[esp[^\]]*\]', '[stack]', rest))
+        if name in ('cmp', 'test'):
+            rest = ', '.join(sorted(rest.split(', ')))
+        out[(MIRROR.get(name, name) + ' ' + rest).strip()] += 1
+    return out
 
 
 def one_order(job):
-    """[(difference, is it the same?)] with an order and a start number for each of the seeds"""
+    """[(difference, is it the same?, what is missing, what is too much, the original's instructions that ours has in their
+    place, all of the original's)] with an order and a start number for each of the seeds"""
     folder, file, text, seeds, symbol = job
     work, out, end = tempfile.mkdtemp(), [], os.path.splitext(file)[1]
     try:
@@ -221,8 +241,9 @@ def one_order(job):
             for h in sorted(some):
                 with open(os.path.join(work, 'h%d%s' % (i, h)), 'w', encoding='latin1') as f:
                     f.write(own(another_order(headers[h], dice)))
+            mixed = another_order(text, dice, OWN, '%s %s;\n')
             with open(os.path.join(work, 'v%d%s' % (i, end)), 'w', encoding='latin1') as f:
-                f.write(own(matchwin.filled(text, dice.randrange(256), dice.randrange(32), dice.randrange(256))))
+                f.write(own(matchwin.filled(mixed, dice.randrange(256), dice.randrange(32), dice.randrange(256))))
         said = matchwin.compile_all(work, file)[1]
         for i in range(len(seeds)):
             obj = os.path.join(work, 'v%d.obj' % i)
@@ -233,7 +254,10 @@ def one_order(job):
             good = set(startnumbers.same(program, o))
             for name, code, relocs, section in o.functions():
                 if name == symbol:
-                    out.append((compared(name, code, relocs, section, good)[0], name in good))
+                    d, ours, theirs = compared(name, code, relocs, section, good)
+                    there = {b.b + k for b in difflib.SequenceMatcher(None, ours, theirs, False).get_matching_blocks()
+                             for k in range(b.size)}
+                    out.append((d, name in good, bare(theirs) - bare(ours), bare(ours) - bare(theirs), there, theirs))
                     break
         return out
     finally:
@@ -254,9 +278,22 @@ def orders(games, file, function, wordings, n, seed):
                 if isinstance(r, str):
                     sys.exit('does not compile:\n' + r)
                 found += r
-        near = sorted(collections.Counter(d for d, _ in found).items())[:6]
+        near = sorted(collections.Counter(f[0] for f in found).items())[:6]
         print('%s %s: the same at %d of %d orders; differences: %s' % (
-            game, function, sum(s for _, s in found), len(found), ', '.join('%d at %d' % x for x in near)), flush=True)
+            game, function, sum(f[1] for f in found), len(found), ', '.join('%d at %d' % x for x in near)), flush=True)
+        if not any(f[1] for f in found):
+            lack, much = found[0][2:4]
+            for f in found:
+                lack, much = lack & f[2], much & f[3]
+            print('    at %d orders nothing is missing or too much; at every order: %s' % (
+                sum(not f[2] and not f[3] for f in found),
+                '; '.join(['+ %s (%d)' % x for x in lack.items()] + ['- %s (%d)' % x for x in much.items()]) or 'nothing'), flush=True)
+            # where the original's end is not known it is guessed from ours, so the texts differ in length, but not in their start
+            theirs = sorted((f[5] for f in found), key=len)[len(found) // 2]
+            count = collections.Counter(k for f in found for k in f[4])
+            seldom = sorted((k for k in range(len(theirs)) if count[k] * 100 < len(found)), key=lambda k: (count[k], k))
+            print('    of its %d instructions, in place and with the original\'s registers at under 1%% of the orders: %s' % (
+                len(theirs), '; '.join('%d %s (%d)' % (k, theirs[k], count[k]) for k in sorted(seldom[:30])) or 'none'), flush=True)
 
 
 def symbol_of(function):

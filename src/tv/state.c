@@ -20,9 +20,9 @@ typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level,
 extern int levelPlanets[], levelStages[];
 extern char pilotName[], callSign[], missionFile[];
 
-void registerState(void *data, int size)
+void registerState(void *start, int size)
 {
-    states[stateCount].data = data;
+    states[stateCount].data = start;
     states[stateCount].size = size;
     stateCount++;
     if (64 <= stateCount)

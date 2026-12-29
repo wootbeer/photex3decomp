@@ -4,7 +4,7 @@
 float fractal[256][256];
 
 /* value, low and high aren't used */
-float fractalNoise(float size, float value, float low, float high)
+float fractalNoise(float size, float noise, float low, float high)
 {
     return size * (rand() / 32767.0);
 }

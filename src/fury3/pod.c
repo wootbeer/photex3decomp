@@ -15,20 +15,20 @@ int podCount = 0;
 /* A volume: files packed together */
 void mountPod(char *name)
 {
-    VOLUME *v;
+    VOLUME *volume;
     FILE *f;
     int n;
 
     f = fopen(name, "rb");
     if (!f)
         error("Unable to open .POD file.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.");
-    v = &pods[podCount];
+    volume = &pods[podCount];
     podCount++;
-    strcpy(v->name, name);
-    fread(&v->count, 1, 84, f);
-    n = v->count;
-    v->files = malloc(n * sizeof(PODFILE));
-    fread(v->files, n, sizeof(PODFILE), f);
+    strcpy(volume->name, name);
+    fread(&volume->count, 1, 84, f);
+    n = volume->count;
+    volume->files = malloc(n * sizeof(PODFILE));
+    fread(volume->files, n, sizeof(PODFILE), f);
     fclose(f);
 }
 
@@ -66,15 +66,15 @@ void killPod(void)
 /* Opens a file inside a volume */
 FILE *openPodFile(char *name, char *mode)
 {
-    char *p;
+    char *letters;
     int found;
     FILE *f;
     int j;
     int i;
 
-    p = name;
-    for (i = 0; i < strlen(p); i++)
-        p[i] = toupper(p[i]);
+    letters = name;
+    for (i = 0; i < strlen(letters); i++)
+        letters[i] = toupper(letters[i]);
     found = -1;
     for (j = 0; j < podCount; j++) {
         for (i = 0; i < pods[j].count; i++)

@@ -13,7 +13,7 @@ void killModel(void)
 int *loadModel(char *name)
 {
     int n;
-    char *p;
+    char *model;
     FILE *f;
     char s[80];
     int size;
@@ -28,37 +28,37 @@ int *loadModel(char *name)
         sprintf(s, "Unable to open model: %s", name);
         error(s);
     }
-    p = malloc(size);
-    if (!p) {
+    model = malloc(size);
+    if (!model) {
         lowMemoryNoMusic();
-        p = malloc(size);
-        if (!p) {
+        model = malloc(size);
+        if (!model) {
             sprintf(s, "Your computer is out of memory.   If you are using Windows for Workgroups 3.11, see README for information on creating a swap file.", name);
             error(s);
         }
     }
-    n = fread(p, 1, size, f);
+    n = fread(model, 1, size, f);
     if (n != size)
         error("Model read hose");
     fclose(f);
-    if (*p != 20 && *p != 32)
+    if (*model != 20 && *model != 32)
         error("Bad model!");
-    return (int *)p;
+    return (int *)model;
 }
 
-void freeModel(int *p)
+void freeModel(int *model)
 {
-    int i, *q;
+    int i, *command;
 
-    if (p) {
-        q = p;
-        if (p[0] == 32) {
-            freeModel((int *)p[5]);
-            for (i = 0; i < q[2]; i++)
-                freeModel((int *)q[70 + i]);
-            free(p);
+    if (model) {
+        command = model;
+        if (model[0] == 32) {
+            freeModel((int *)model[5]);
+            for (i = 0; i < command[2]; i++)
+                freeModel((int *)command[70 + i]);
+            free(model);
         } else
-            free(p);
+            free(model);
     }
 }
 
@@ -71,26 +71,26 @@ BOX computeModelSize(int *model)
     int maxX, i;
     BOX box;
     float halfY;
-    int *m;
+    int *part;
     float y;
-    VEC *v;
+    VEC *corner;
     float halfX;
-    int *p, maxZ;
+    int *command, maxZ;
     float z;
     int minX, minY;
 
     if (model[0] == 32) {
-        m = loadModel((char *)(model + 6));
-        box = computeModelSize(m);
-        freeModel(m);
+        part = loadModel((char *)(model + 6));
+        box = computeModelSize(part);
+        freeModel(part);
         return box;
     }
-    p = model + 2;
-    v = (VEC *)(model + 5);
+    command = model + 2;
+    corner = (VEC *)(model + 5);
     if (model[0] != 20)
         error("Unable to read magnify!");
     scale = 0x7fffffff / model[1] * 2;
-    if (p[0] != 2) {
+    if (command[0] != 2) {
         char s[80];
 
         sprintf(s, "Unable to read verticies in model!");
@@ -105,22 +105,22 @@ BOX computeModelSize(int *model)
     z = 0;
     y = 0;
     x = 0;
-    for (i = 0; i < p[2]; i++) {
-        if (v[i].x > maxX)
-            maxX = v[i].x;
-        if (v[i].y > maxY)
-            maxY = v[i].y;
-        if (v[i].z > maxZ)
-            maxZ = v[i].z;
-        if (v[i].x < minX)
-            minX = v[i].x;
-        if (v[i].y < minY)
-            minY = v[i].y;
-        if (v[i].z < minZ)
-            minZ = v[i].z;
-        x += v[i].x;
-        y += v[i].y;
-        z += v[i].z;
+    for (i = 0; i < command[2]; i++) {
+        if (corner[i].x > maxX)
+            maxX = corner[i].x;
+        if (corner[i].y > maxY)
+            maxY = corner[i].y;
+        if (corner[i].z > maxZ)
+            maxZ = corner[i].z;
+        if (corner[i].x < minX)
+            minX = corner[i].x;
+        if (corner[i].y < minY)
+            minY = corner[i].y;
+        if (corner[i].z < minZ)
+            minZ = corner[i].z;
+        x += corner[i].x;
+        y += corner[i].y;
+        z += corner[i].z;
     }
     box.high.x = fixMul(maxX, scale);
     box.high.y = fixMul(maxY, scale);
@@ -128,9 +128,9 @@ BOX computeModelSize(int *model)
     box.low.x = fixMul(minX, scale);
     box.low.y = fixMul(minY, scale);
     box.low.z = fixMul(minZ, scale);
-    x /= p[2];
-    y /= p[2];
-    z /= p[2];
+    x /= command[2];
+    y /= command[2];
+    z /= command[2];
     box.middle.x = fixMul(x, scale);
     box.middle.y = fixMul(y, scale);
     box.middle.z = fixMul(z, scale);
@@ -151,19 +151,19 @@ BOX computeModelSize(int *model)
 }
 
 /* How long a command of a model is */
-unsigned modelStructSize(int *p)
+unsigned modelStructSize(int *command)
 {
-    switch (p[0]) {
+    switch (command[0]) {
     case 0:
         return 4;
     case 1:
         return 16;
     case 2:
-        return p[2] * 12 + 12;
+        return command[2] * 12 + 12;
     case 3:
-        return p[2] * 4 + 12;
+        return command[2] * 4 + 12;
     case 4:
-        return p[2] * 8 + 12;
+        return command[2] * 8 + 12;
     case 5:
     case 6:
     case 7:
@@ -174,7 +174,7 @@ unsigned modelStructSize(int *p)
     case 26:
     case 27:
     case 33:
-        return p[1] * 4 + 24;
+        return command[1] * 4 + 24;
     case 9:
         return 32;
     case 10:
@@ -190,7 +190,7 @@ unsigned modelStructSize(int *p)
     case 24:
     case 30:
     case 34:
-        return p[1] * 12 + 24;
+        return command[1] * 12 + 24;
     case 16:
         return 20;
     case 18:
@@ -198,13 +198,13 @@ unsigned modelStructSize(int *p)
     case 20:
         return 8;
     case 22:
-        return p[1] * 4 + 8;
+        return command[1] * 4 + 8;
     case 23:
         return 12;
     case 29:
-        return p[2] * 32 + 28;
+        return command[2] * 32 + 28;
     case 31:
-        return p[2] * 4 + 12;
+        return command[2] * 4 + 12;
     case 32:
         return 344;
     default:
@@ -217,10 +217,10 @@ unsigned modelStructSize(int *p)
 void drawModelSimple(int *model)
 {
     int at[4];
-    BOX box, b;
+    BOX box, measured;
 
-    b = computeModelSize(model);
-    box = b;
+    measured = computeModelSize(model);
+    box = measured;
     setCameraMatrix(0, 0, 0);
     zoom = 65536;
     eyeX = 0;
@@ -236,7 +236,7 @@ void drawModelSimple(int *model)
 /* The first bytes of a model: enough to show it */
 int *loadPartialModel(char *name, int size)
 {
-    char *p;
+    char *model;
     char s[80];
     FILE *f = openFile("models", name, "rb");
 
@@ -244,20 +244,20 @@ int *loadPartialModel(char *name, int size)
         sprintf(s, "Unable to open model: %s", name);
         error(s);
     }
-    p = malloc(size + 4);
-    if (!p) {
+    model = malloc(size + 4);
+    if (!model) {
         lowMemoryNoMusic();
-        p = malloc(size + 4);
-        if (!p) {
+        model = malloc(size + 4);
+        if (!model) {
             sprintf(s, "Out of partial model mem : %s", name);
             error(s);
         }
     }
-    if (size != fread(p, 1, size, f))
+    if (size != fread(model, 1, size, f))
         error("Model read hose");
     fclose(f);
-    if (*p != 20 && *p != 32)
+    if (*model != 20 && *model != 32)
         error("Bad model!");
-    *(int *)(p + size) = 0;
-    return (int *)p;
+    *(int *)(model + size) = 0;
+    return (int *)model;
 }

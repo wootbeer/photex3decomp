@@ -8,20 +8,20 @@ LEVEL outsideLevel;
 /* The way from a tunnel's mouth to a place near it, as the tunnel sees it */
 VEC turnToTunnelAxes(VEC *from, VEC *to)
 {
-    VEC a, out;
+    VEC offset, out;
     int sinP, cosP, sinB, cosB, sinH, cosH;
     int pitch, heading;
     int m0, m1, m2, m3, m4, m5, m6, m7, m8;
     float len;
-    VEC d;
+    VEC normal;
 
-    d = groundNormal(to->z, to->x);
-    d.x = -d.x;
-    d.y = -d.y;
-    d.z = -d.z;
-    len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
-    heading = atan2(d.x, d.z) / PI * 32768.0;
-    pitch = -atan2(d.y, len) / PI * 32768.0;
+    normal = groundNormal(to->z, to->x);
+    normal.x = -normal.x;
+    normal.y = -normal.y;
+    normal.z = -normal.z;
+    len = sqrt((float)normal.z * (float)normal.z + (float)normal.x * (float)normal.x);
+    heading = atan2(normal.x, normal.z) / PI * 32768.0;
+    pitch = -atan2(normal.y, len) / PI * 32768.0;
     sinP = sine(pitch);
     cosP = cosine(pitch);
     sinB = sine(0);
@@ -37,12 +37,12 @@ VEC turnToTunnelAxes(VEC *from, VEC *to)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    a.x = from->x - to->x;
-    a.y = from->y - to->y;
-    a.z = from->z - to->z;
-    out.x = fixMul(a.x, m0) + fixMul(a.y, m3) + fixMul(a.z, m6);
-    out.y = fixMul(a.x, m1) + fixMul(a.y, m4) + fixMul(a.z, m7);
-    out.z = fixMul(a.x, m2) + fixMul(a.y, m5) + fixMul(a.z, m8);
+    offset.x = from->x - to->x;
+    offset.y = from->y - to->y;
+    offset.z = from->z - to->z;
+    out.x = fixMul(offset.x, m0) + fixMul(offset.y, m3) + fixMul(offset.z, m6);
+    out.y = fixMul(offset.x, m1) + fixMul(offset.y, m4) + fixMul(offset.z, m7);
+    out.z = fixMul(offset.x, m2) + fixMul(offset.y, m5) + fixMul(offset.z, m8);
     return out;
 }
 
@@ -98,7 +98,7 @@ void enterTunnel(int tunnel)
 int facesTunnel(int tunnel)
 {
     VEC at, slope, move;
-    int d;
+    int facing;
 
     if (invisibleTime || invincibleTime)
         return 1;
@@ -107,8 +107,8 @@ int facesTunnel(int tunnel)
     at.z = tunnelFiles[tunnel].from.z;
     slope = groundNormal(at.z, at.x);
     move = unitVectorFloat(&velocity.x);
-    d = fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z);
-    if (d < -46333)
+    facing = fixMul(slope.x, move.x) + fixMul(slope.y, move.y) + fixMul(slope.z, move.z);
+    if (facing < -46333)
         return 1;
     return 0;
 }
@@ -117,9 +117,9 @@ int facesTunnel(int tunnel)
 void checkTunnelMouths(void)
 {
     VEC to, at;
-    SECTION *m;
+    SECTION *section;
     int i;
-    VEC d;
+    VEC offset;
 
     if (goals[currentGoal].kind == GOAL_BOSS)
         return;
@@ -127,15 +127,15 @@ void checkTunnelMouths(void)
     at.y = ship.at.y;
     at.z = ship.at.z;
     for (i = 0; i < tunnelCount; i++) {
-        m = &tunnelFiles[i].start[0];
+        section = &tunnelFiles[i].start[0];
         to.x = tunnelFiles[i].from.x;
         to.y = tunnelFiles[i].from.y;
         to.z = tunnelFiles[i].from.z;
-        d = turnToTunnelAxes(&at, &to);
-        d.x /= 256;
-        d.y /= 256;
-        d.z /= 256;
-        if (0 >= d.z && d.z > -256 && abs(d.x) < fixMul(m->radiusX1, 46333) && abs(d.y) < fixMul(m->radiusY1, 46333)) {
+        offset = turnToTunnelAxes(&at, &to);
+        offset.x /= 256;
+        offset.y /= 256;
+        offset.z /= 256;
+        if (0 >= offset.z && offset.z > -256 && abs(offset.x) < fixMul(section->radiusX1, 46333) && abs(offset.y) < fixMul(section->radiusY1, 46333)) {
             if (facesTunnel(i))
                 enterTunnel(i);
             break;
@@ -148,19 +148,19 @@ void moveShipOutOfTunnel(void)
 {
     int pitch, heading;
     float len;
-    VEC v, d, a;
+    VEC mouth, normal, offset;
     int sinP, cosP, sinB, cosB, sinH, cosH;
     int m0, m1, m2, m3, m4, m5, m6, m7, m8;
-    SECTION *s;
-    VEC *to = &v;
+    SECTION *section;
+    VEC *to = &mouth;
 
-    v.x = tunnelFiles[tunnelNumber].to.x;
-    v.z = tunnelFiles[tunnelNumber].to.z;
-    v.y = groundHeight(v.z, v.x);
-    d = groundNormal(v.z, v.x);
-    len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
-    heading = atan2(d.x, d.z) / PI * 32768.0;
-    pitch = -atan2(d.y, len) / PI * 32768.0;
+    mouth.x = tunnelFiles[tunnelNumber].to.x;
+    mouth.z = tunnelFiles[tunnelNumber].to.z;
+    mouth.y = groundHeight(mouth.z, mouth.x);
+    normal = groundNormal(mouth.z, mouth.x);
+    len = sqrt((float)normal.z * (float)normal.z + (float)normal.x * (float)normal.x);
+    heading = atan2(normal.x, normal.z) / PI * 32768.0;
+    pitch = -atan2(normal.y, len) / PI * 32768.0;
     sinP = sine(pitch);
     cosP = cosine(pitch);
     sinB = sine(0);
@@ -176,13 +176,13 @@ void moveShipOutOfTunnel(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &tunnelSections[tunnelLength - 1];
-    a.x = (s->x2 << 8) - ship.at.x;
-    a.y = (s->y2 << 8) - ship.at.y;
-    a.z = (tunnelLength << 20) - ship.at.z;
-    ship.at.x = to->x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
-    ship.at.y = to->y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
-    ship.at.z = to->z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
+    section = &tunnelSections[tunnelLength - 1];
+    offset.x = (section->x2 << 8) - ship.at.x;
+    offset.y = (section->y2 << 8) - ship.at.y;
+    offset.z = (tunnelLength << 20) - ship.at.z;
+    ship.at.x = to->x - fixMul(offset.x, m0) - fixMul(offset.y, m1) - fixMul(offset.z, m2);
+    ship.at.y = to->y - fixMul(offset.x, m3) - fixMul(offset.y, m4) - fixMul(offset.z, m5);
+    ship.at.z = to->z - fixMul(offset.x, m6) - fixMul(offset.y, m7) - fixMul(offset.z, m8);
     ship.pitch += pitch;
     ship.heading += heading;
     setShipMatrix();
@@ -229,27 +229,27 @@ void checkTunnelStuff(void)
 void drawTunnelExit(void)
 {
     int m3;
-    SECTION *s;
+    SECTION *section;
     int m4;
-    VEC a;
+    VEC offset;
     int m8, sinP;
     float len;
     int cosP, sinB, m6, oldY, m2, m7, oldZ, m1, sinH;
-    VEC v;
+    VEC mouth;
     int pitch, m0;
     VEC *to;
     int oldX;
-    VEC d;
+    VEC normal;
     int cosH, m5, heading, cosB;
 
-    to = &v;
-    v.x = tunnelFiles[tunnelNumber].to.x;
-    v.z = tunnelFiles[tunnelNumber].to.z;
-    v.y = groundHeight(v.z, v.x);
-    d = groundNormal(v.z, v.x);
-    len = sqrt((float)d.z * (float)d.z + (float)d.x * (float)d.x);
-    heading = atan2(d.x, d.z) / PI * 32768.0;
-    pitch = -atan2(d.y, len) / PI * 32768.0;
+    to = &mouth;
+    mouth.x = tunnelFiles[tunnelNumber].to.x;
+    mouth.z = tunnelFiles[tunnelNumber].to.z;
+    mouth.y = groundHeight(mouth.z, mouth.x);
+    normal = groundNormal(mouth.z, mouth.x);
+    len = sqrt((float)normal.z * (float)normal.z + (float)normal.x * (float)normal.x);
+    heading = atan2(normal.x, normal.z) / PI * 32768.0;
+    pitch = -atan2(normal.y, len) / PI * 32768.0;
     sinP = sine(pitch);
     cosP = cosine(pitch);
     sinB = sine(0);
@@ -265,16 +265,16 @@ void drawTunnelExit(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &tunnelSections[tunnelLength - 1];
-    a.x = (s->x2 << 8) - ship.at.x;
-    a.y = (s->y2 << 8) - ship.at.y;
-    a.z = (tunnelLength << 20) - ship.at.z;
+    section = &tunnelSections[tunnelLength - 1];
+    offset.x = (section->x2 << 8) - ship.at.x;
+    offset.y = (section->y2 << 8) - ship.at.y;
+    offset.z = (tunnelLength << 20) - ship.at.z;
     oldX = eyeX;
     oldY = eyeY;
     oldZ = eyeZ;
-    eyeX = to->x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
-    eyeY = to->y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
-    eyeZ = to->z - fixMul(a.x, m6) - fixMul(a.y, m7) - fixMul(a.z, m8);
+    eyeX = to->x - fixMul(offset.x, m0) - fixMul(offset.y, m1) - fixMul(offset.z, m2);
+    eyeY = to->y - fixMul(offset.x, m3) - fixMul(offset.y, m4) - fixMul(offset.z, m5);
+    eyeZ = to->z - fixMul(offset.x, m6) - fixMul(offset.y, m7) - fixMul(offset.z, m8);
     pushTurnedMatrix(0, 0, 0, 0, 0, 0);
     setCameraMatrix(pitch + cameraPitch, cameraBank, heading + cameraHeading);
     tunnelSquareCount = 0;

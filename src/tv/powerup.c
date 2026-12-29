@@ -28,7 +28,7 @@ int *powerUpModels[100];
 typedef struct { int limits[9], size, hitBox[3]; } MODELBOX;
 MODELBOX computeModelSize(int *);
 
-typedef struct { VEC at; int turnAndMatrix[13]; } PLACE;
+typedef struct { VEC at; int pitch, bank, heading, model, m[9]; } BODY;
 
 char *powerUpModelNames[12] = {
     "powerlas.bin", "powerpla.bin", "powerant.bin", "powermis.bin", "powergmi.bin", "powersup.bin", "powershe.bin",
@@ -61,7 +61,7 @@ void killPowerUp(void)
 void loadPowerUp(char *name)
 {
     int i;
-    MODELBOX b;
+    MODELBOX box;
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
@@ -69,8 +69,8 @@ void loadPowerUp(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = computeModelSize(powerUpModels[powerUps[i].kind]);
-        powerUps[i].size = b.size;
+        box = computeModelSize(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = box.size;
         if (levelKind != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
     }
@@ -90,16 +90,16 @@ void savePowerUp(char *name)
     fclose(f);
 }
 
-void drawPowerUp(int *p)
+void drawPowerUp(int *place)
 {
     int at[4];
 
-    at[1] = p[0];
-    at[2] = p[1];
-    at[3] = p[2];
+    at[1] = place[0];
+    at[2] = place[1];
+    at[3] = place[2];
     setPlace(at);
     pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-    drawModel(powerUpModels[p[3]]);
+    drawModel(powerUpModels[place[3]]);
     popMatrix();
 }
 
@@ -117,9 +117,9 @@ void powerUpWeapon(int kind)
 }
 
 /* What the player gets. False if it is of no use now */
-int takePowerUp(POWERUP *p)
+int takePowerUp(POWERUP *powerUp)
 {
-    switch ((unsigned)p->kind) {
+    switch ((unsigned)powerUp->kind) {
     case 0:
         powerUpWeapon(3);
         displayMessage("R.T.L. (3)", 65536);
@@ -189,44 +189,44 @@ int takePowerUp(POWERUP *p)
         playSFX("power-1.wav");
         break;
     }
-    p->kind |= 0x80000000;
-    p->time = 0;
+    powerUp->kind |= 0x80000000;
+    powerUp->time = 0;
     return 1;
 }
 
 /* Draws the power-ups and gives them to the player who comes near. In a network game they come back */
 void processPowerUp(void)
 {
-    PLACE place;
+    BODY place;
     VEC at;
-    POWERUP *p;
+    POWERUP *powerUp;
     int i, took;
 
     for (i = 0; i < powerUpCount; i++) {
-        p = &powerUps[i];
-        if (p->kind & 0x80000000) {
+        powerUp = &powerUps[i];
+        if (powerUp->kind & 0x80000000) {
             if (!netGame)
                 continue;
-            p->time += frameTime;
-            if (p->time <= 30 << 16)
+            powerUp->time += frameTime;
+            if (powerUp->time <= 30 << 16)
                 continue;
-            p->kind &= 0x7fffffff;
-            place.at.x = p->at.x;
-            place.at.y = p->at.y;
-            place.at.z = p->at.z;
-            newSmoke(&place, p->size);
+            powerUp->kind &= 0x7fffffff;
+            place.at.x = powerUp->at.x;
+            place.at.y = powerUp->at.y;
+            place.at.z = powerUp->at.z;
+            newSmoke(&place, powerUp->size);
         }
-        if (!briefing && labs((p->at.x << 4) - (ship.x << 4) >> 4) < p->size
-            && labs((p->at.y << 4) - (ship.y << 4) >> 4) < p->size
-            && labs((p->at.z << 4) - (ship.z << 4) >> 4) < p->size) {
-            took = takePowerUp(p);
+        if (!briefing && labs((powerUp->at.x << 4) - (ship.x << 4) >> 4) < powerUp->size
+            && labs((powerUp->at.y << 4) - (ship.y << 4) >> 4) < powerUp->size
+            && labs((powerUp->at.z << 4) - (ship.z << 4) >> 4) < powerUp->size) {
+            took = takePowerUp(powerUp);
             if (netGame && took)
                 sendPowerUpTaken(i);
         } else {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            addDrawing(drawPowerUp, p, &at, p->size);
+            at.x = powerUp->at.x;
+            at.y = powerUp->at.y;
+            at.z = powerUp->at.z;
+            addDrawing(drawPowerUp, powerUp, &at, powerUp->size);
         }
     }
 }
@@ -250,7 +250,7 @@ void resetWeapons(int all)
 /* Leaves something to pick up */
 void createPowerUp(VEC *at, int kind)
 {
-    MODELBOX b;
+    MODELBOX box;
     int y;
 
     if (powerUpCount < 99) {
@@ -258,10 +258,10 @@ void createPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].at.y = at->y;
         powerUps[powerUpCount].at.z = at->z;
         powerUps[powerUpCount].kind = kind;
-        b = computeModelSize(powerUpModels[kind]);
-        powerUps[powerUpCount].size = b.size;
+        box = computeModelSize(powerUpModels[kind]);
+        powerUps[powerUpCount].size = box.size;
         if (levelKind != 1) {
-            y = b.size * 2 + groundHeight(at->z, at->x);
+            y = box.size * 2 + groundHeight(at->z, at->x);
             if (y > at->y)
                 powerUps[powerUpCount].at.y = y;
         }
@@ -271,48 +271,48 @@ void createPowerUp(VEC *at, int kind)
 
 void giveWeapon(int kind)
 {
-    POWERUP p;
+    POWERUP powerUp;
 
     switch (kind) {
     case 1:
-        p.kind = 1;
-        takePowerUp(&p);
+        powerUp.kind = 1;
+        takePowerUp(&powerUp);
         break;
     case 2:
-        p.kind = 2;
-        takePowerUp(&p);
+        powerUp.kind = 2;
+        takePowerUp(&powerUp);
         break;
     case 3:
-        p.kind = 0;
-        takePowerUp(&p);
+        powerUp.kind = 0;
+        takePowerUp(&powerUp);
         break;
     case 4:
-        p.kind = 3;
-        takePowerUp(&p);
+        powerUp.kind = 3;
+        takePowerUp(&powerUp);
         break;
     case 5:
-        p.kind = 4;
-        takePowerUp(&p);
+        powerUp.kind = 4;
+        takePowerUp(&powerUp);
         break;
     case 6:
-        p.kind = 5;
-        takePowerUp(&p);
+        powerUp.kind = 5;
+        takePowerUp(&powerUp);
         break;
     case 7:
-        p.kind = 9;
-        takePowerUp(&p);
+        powerUp.kind = 9;
+        takePowerUp(&powerUp);
         break;
     case 8:
-        p.kind = 10;
-        takePowerUp(&p);
+        powerUp.kind = 10;
+        takePowerUp(&powerUp);
         break;
     case 9:
-        p.kind = 7;
-        takePowerUp(&p);
+        powerUp.kind = 7;
+        takePowerUp(&powerUp);
         break;
     case 10:
-        p.kind = 8;
-        takePowerUp(&p);
+        powerUp.kind = 8;
+        takePowerUp(&powerUp);
         break;
     }
 }

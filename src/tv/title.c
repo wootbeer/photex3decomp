@@ -71,7 +71,7 @@ void showPicture(char *name)
 {
     char s[80];
     int i;
-    unsigned c;
+    unsigned color;
     FILE *f = openFile("art", name, "rb");
 
     if (!f) {
@@ -81,8 +81,8 @@ void showPicture(char *name)
     fread(frameBuffer, 320, 200, f);
     fclose(f);
     for (i = 0; i < 64000; i++) {
-        c = frameBuffer[i];
-        frameBuffer[i] = lightTable[c];
+        color = frameBuffer[i];
+        frameBuffer[i] = lightTable[color];
     }
 }
 
@@ -231,7 +231,7 @@ void showCredits(void)
     char s[80], nick[40], name[40];
     unsigned char *picture;
     FILE *f;
-    char *p;
+    char *caret;
 
     passed = 0;
     speed = 0x2000;
@@ -255,12 +255,12 @@ void showCredits(void)
         for (i = 0; i < 54; i++) {
             x = (screenWidth - textWidth(creditLines[i])) / 2;
             strcpy(s, creditLines[i]);
-            p = strchr(s, '^');
-            if (p) {
-                *p = 0;
+            caret = strchr(s, '^');
+            if (caret) {
+                *caret = 0;
                 strcpy(name, s);
-                p++;
-                sprintf(nick, "\"%s\"", p);
+                caret++;
+                sprintf(nick, "\"%s\"", caret);
                 drawClearText(name, screenWidth / 4 - screenWidth / 8, top + i * 16);
                 drawClearText(nick, screenWidth - screenWidth / 4 - screenWidth / 8, top + i * 16);
             } else if ((int)*creditLines[i] == 'i')
@@ -606,17 +606,17 @@ void endOfLogoFilms(void)
 
 void screenShot(void)
 {
-    char name[80], number[80];
+    char name[80], digits[80];
 
     screenShotNumber++;
-    sprintf(number, "0000%d", screenShotNumber);
-    sprintf(name, "vel%s.pcx", number + strlen(number) - 4);
+    sprintf(digits, "0000%d", screenShotNumber);
+    sprintf(name, "vel%s.pcx", digits + strlen(digits) - 4);
     writePcx(name);
 }
 
 void showHelpPage(char *name)
 {
-    unsigned char line[256], *p;
+    unsigned char line[256], *pixel;
     char s[80];
     int i, y;
     FILE *f = openFile("art", name, "rb");
@@ -627,10 +627,10 @@ void showHelpPage(char *name)
     }
     y = 30;
     for (i = 0; i < 108; i++) {
-        p = rows[y] + 34;
+        pixel = rows[y] + 34;
         y++;
         fread(line, 1, 256, f);
-        memcpy(p, line, 256);
+        memcpy(pixel, line, 256);
     }
     fclose(f);
 }

@@ -26,17 +26,17 @@ void killMatrix(void)
 int sine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
-    int a = sinTable[i], b = sinTable[i + 1];
+    int before = sinTable[i], after = sinTable[i + 1];
 
-    return a + (b - a) * f / 256;
+    return before + (after - before) * f / 256;
 }
 
 int cosine(int angle)
 {
     int i = angle >> 8 & 255, f = angle & 255;
-    int a = cosTable[i], b = cosTable[i + 1];
+    int before = cosTable[i], after = cosTable[i + 1];
 
-    return a + (b - a) * f / 256;
+    return before + (after - before) * f / 256;
 }
 
 /* The matrix of the camera's angles, with the screen's proportions */
@@ -80,40 +80,40 @@ void setCameraMatrix(int pitch, int bank, int heading)
     m22 = fixMul(m22, zoom);
 }
 
-VEC viewPoint(VEC *p)
+VEC viewPoint(VEC *from)
 {
-    VEC v;
+    VEC seen;
     int x, y, z;
 
-    x = p->x - viewX;
-    y = p->y - viewY;
-    z = p->z - viewZ;
-    v.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-    v.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-    v.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-    v.x <<= viewShift;
-    v.y <<= viewShift;
-    v.z <<= viewShift;
-    return v;
+    x = from->x - viewX;
+    y = from->y - viewY;
+    z = from->z - viewZ;
+    seen.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+    seen.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+    seen.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+    seen.x <<= viewShift;
+    seen.y <<= viewShift;
+    seen.z <<= viewShift;
+    return seen;
 }
 
 /* Puts a point where the camera sees it, as vertex n */
-void worldToView(int n, VEC *p)
+void worldToView(int n, VEC *from)
 {
-    VERTEX *v = &vertices[n];
-    int x = p->x - viewX, y = p->y - viewY, z = p->z - viewZ;
+    VERTEX *vertex = &vertices[n];
+    int x = from->x - viewX, y = from->y - viewY, z = from->z - viewZ;
 
-    v->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-    v->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-    v->z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-    v->x <<= viewShift;
-    v->y <<= viewShift;
-    v->z <<= viewShift;
-    if (v->z > 0 && v->x < v->z && -v->z < v->x && v->y < v->z && -v->z < v->y) {
-        v->sx = mulDiv(v->x, scaleX, v->z) + centerX;
-        v->sy = mulDiv(v->y, scaleY, v->z) + centerY;
+    vertex->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+    vertex->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+    vertex->z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+    vertex->x <<= viewShift;
+    vertex->y <<= viewShift;
+    vertex->z <<= viewShift;
+    if (vertex->z > 0 && vertex->x < vertex->z && -vertex->z < vertex->x && vertex->y < vertex->z && -vertex->z < vertex->y) {
+        vertex->sx = mulDiv(vertex->x, scaleX, vertex->z) + centerX;
+        vertex->sy = mulDiv(vertex->y, scaleY, vertex->z) + centerY;
     } else
-        v->sx = -1;
+        vertex->sx = -1;
 }
 
 void projectVertex(int i)
@@ -235,44 +235,44 @@ int distance(int x1, int y1, int z1, int x2, int y2, int z2)
 
 int fixSqrt(int n)
 {
-    int r;
+    int root;
 
     if (n < 1)
         error("sqrt out of domain!");
-    r = n / 200 + 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    return r;
+    root = n / 200 + 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    return root;
 }
 
-VEC normalizeVector(VEC *p)
+VEC normalizeVector(VEC *from)
 {
-    VEC v;
-    int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
+    VEC unit;
+    int n = fixSqrt(from->x * from->x + from->y * from->y + from->z * from->z);
 
-    v.x = mulDiv(p->x, 32767, n) * 2;
-    v.y = mulDiv(p->y, 32767, n) * 2;
-    v.z = mulDiv(p->z, 32767, n) * 2;
-    return v;
+    unit.x = mulDiv(from->x, 32767, n) * 2;
+    unit.y = mulDiv(from->y, 32767, n) * 2;
+    unit.z = mulDiv(from->z, 32767, n) * 2;
+    return unit;
 }
 
-VEC unitVectorFloat(VEC *p)
+VEC unitVectorFloat(VEC *from)
 {
-    VEC v;
-    float x = p->x, y = p->y, z = p->z;
+    VEC unit;
+    float x = from->x, y = from->y, z = from->z;
     float n = sqrt(x * x + y * y + z * z);
 
     x = x / n * 65535.;
     y = y / n * 65535.;
     z = z / n * 65535.;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    return v;
+    unit.x = x;
+    unit.y = y;
+    unit.z = z;
+    return unit;
 }
 
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */
