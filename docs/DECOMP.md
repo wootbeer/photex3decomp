@@ -39,6 +39,9 @@ and the program then goes wrong only when it runs.
 `classtables.py` compares the message maps and tables of virtual functions of Hellbender's classes.
 `startnumbers.py` finds the start numbers of the files, `decomp/fury3/numbers.txt` (docs/FURY3.md says what they are);
 `betweennumbers.py` finds fillers between the functions of a file too, `decomp/GAME/between.txt`, and runs the other tools with them (`--with`);
+`nearer.py GAME[,GAME] FILE.c FUNCTION` says which of several wordings of a function is nearest to the original, for one that is never quite the same:
+every wording in its whole file at the same random start numbers, measured by the mean of log(1 + differing instructions) over the games together, beside a control with
+one unused variable. It compares with a commit (`--base`), with a text in the place of another (`--try OLD NEW`) and with wordings by rule (`--rules`);
 `twins.py` lists the functions of never.txt whose twin is right in another game; `hlp.py` prints the games' help files, for names;
 `constants.py` tests the borders of the files by their floating point numbers;
 `names.py` says how likely each of Fury3's function names is the original's, and tests others.
