@@ -19,8 +19,8 @@ some twice). `playDemo` comes out the same only with it. `/Ox /Gy` gives about a
 `playDemoKeys` into `playDemo`.
 
 `python decomp/tools/matchwin.py -v` compiles `src/fury3` and compares the code and the addresses in it with FURY3.EXE:
-690 of 794 functions are the same with all addresses, 160,277 bytes. That is with start numbers for each file (below), fillers;
-without them it is 562. With more fillers, between the functions (`between.txt`), it is 773, 215,606 bytes: see below; there 35 of the 51 files with C are completely right.
+690 of 794 functions are the same with all addresses, 160,724 bytes. That is with start numbers for each file (below), fillers;
+without them it is 563. With more fillers, between the functions (`between.txt`), it is 773, 215,606 bytes: see below; there 35 of the 51 files with C are completely right.
 (It was 695 and 775 before `resetEnemy` and `drawTunnel` got a variable more, which moves the numbers of what stands behind them. The fillers were only shifted by it, and will be looked for anew at the end.) 788 are the same at
 one point of the three numbers or more, though not all of a file at the same one (`drawNavCode` and `drawMapDot` only alone, with the file's other functions declared).
 The other six:
@@ -76,6 +76,7 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
   at 45fa00 differs from picture 121 on, though the original against itself has it the same. The build of the 770 has it too. It is the C library's own: the last result of `atan`, `atan2`, `asin` or `acos` (8 bytes, 45faf8) and a flag (45fb00).
   Ours has the same values 4 bytes further on. By the code only the library's own functions read them (`__cintrindisp1`, `__cintrindisp2`, `__ctrandisp2`), nothing of the game.
   With `keyFrame`, `resetEnemy`, `drawTunnel` and `enemyCorner` as they are now all 27 levels were run again, 20,258 pictures: no difference in pictures, enemies and files, and in the memory only what stands here.
+  The same with `lightUp` as it is now. In that run the original's sound thread started first, so it got its memory at other addresses than in ours and in its own run before, and 49 pieces more differed; against the original's run before only the usual ones do.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
   were not, and nothing in the game calls these two.
 - Run later, with the 770: a new game from the menu, saved with F2 and loaded with F3 while it runs, and the same file loaded from the menu;
@@ -143,6 +144,11 @@ The 21 that are wrong now: `finishMission`, `copyCockpit`, `loadEnemyModels`, `r
 Only `pushTurnedMatrix` was right at no number and with no order of `game.h`, in the editor neither. The other 20 have been right at some number,
 or with another order. In nearly all of the 21 the instructions are the same as the original's but for registers, order and places on the stack.
 `finishMission` shows which order it asks for: with `hasSky`, `skyHeight`, `ceilingFlag` and `eyeY` declared so before the others it is right at 6 of 8 numbers, with each of the 23 other orders of the four at none.
+Where the four could stand in `game.h` was tried in both programs over all files, at the same random start numbers. Together they were put at 11 places, with `eyeX` and `eyeZ` at 6, and around where `hasSky` stands in five more ways.
+`finishMission` is right then at 2 to 8 of 8 numbers, `playLevel` at 6 to 8 (before 1) and `sinkToPlayer` at 5 to 8 (before 2). But `drawObject` falls in both programs from 6 to 2 at most,
+`dialogHighScore` from 5 to none and `bounceFlyingPart` from 3 to 1. In the sum over both programs no place is better than today's order (1,003.9 to 1,007.1 functions; today 1,006.2), so the order stayed.
+All of these but `dialogHighScore` ask only which of `eyeY` and `skyHeight` counts as first: `briefing.c` and `game.c` want `skyHeight`, `object.c`, `weapon.c` and `sky.c` want `eyeY`.
+On which side of a comparison they are written changes nothing. So the two stand some way apart, and the start of the file decides, or the files declare `skyHeight` at different places.
 
 **Wordings that both programs ask for.** The editor's code often decides what Fury3's leaves open, as the two were made from nearly the same source. Tried at the same random
 start numbers in both, with the file's other functions only declared:
@@ -155,12 +161,23 @@ start numbers in both, with the file's other functions only declared:
 | `resetEnemy`: the kind of the enemy in a variable before the `switch` | 12 of 48 | 12 | 0 of 192 | 143 |
 | `drawTunnel`: `tunnelLength - 1` in a variable, and one order of the variables for both | 6 of 192 | 9 | 0 of 192 | 74 |
 | `enemyCorner`: `r` before `v` | 0 of 192 | 9 | 6 of 192 | 16 |
+| `lightUp`: the light in a variable, as in Hellbender | 63 of 192 | 87 | 71 of 192 | 89 |
 
-The first two rows and the last three are with the whole file. `drawPlanetMap` in the whole file is right in the editor at 18 of 192, before at none.
+The first two rows and the last four are with the whole file. `drawPlanetMap` in the whole file is right in the editor at 18 of 192, before at none.
 
 What was tried for the rest and gave nothing: for 16 functions of `enemy.c` 84 orders of the variables each, at the same numbers in both programs (none better in both but `enemyCorner`), `logicFlyingDumb` among them, whose common order is still
 open; and for some 50 weak functions wordings made by rule: a value in a variable, a counter of its own for each loop, one variable for two or two for one, a variable less, neighbours exchanged. Often any variable
 more helps, whatever is in it. That is the count and not the wording, so it was not taken. A function alone, with the others only declared, can mislead: `drawTunnel` is right so at no number.
+
+Hellbender's wordings with a value or an answer in a variable of its own, tried here in the whole file: only that of `lightUp` helps (above; an unused variable helps as much there, so it rests on Hellbender's). `processFlyingPart` with the model in a variable is right at 2 of 48 numbers, without at 46,
+so the two games differ there. The unused `turn` of `tunnelAttack` changes nothing for sure (14 and 4 of 192 before, 25 and 2 after) and was not taken. The first lines that most of the enemies' logics have (speed, turn, time between shots), put as
+unused values into those that lack one of them, change nothing either, and in `logicFactory` they make it worse. `moveFreely` with the ship's place in `x` and `z`: 7 and 0 of 192 before, 4 and 5 after, and the same with two unused variables.
+By rule, the answers of calls, their arguments, conditions and returned values were put into variables in some 110 of the weak functions: what helped, helped with whatever variable.
+The text of Hellbender's or Terminal Velocity's function in place of ours was tried for the 135 weak functions where it is another: none is right clearly more often.
+
+`drawCompassArrow`: with the order `oldZ oldX oldZoom oldY oldScaleX oldScaleY oldCenterY oldCenterX at` it is right at one chosen number in the editor, but at none of 192 random ones in either program, so the order was not taken.
+
+`fireSecondaryWeapon`: `cosB` before `sinC` and `sinB` behind it makes Fury3's right at 150 of 192 numbers (4 before), and the editor's at 3 (155 before). Of all 720 orders of the six none is better in the sum, so the order stayed: the two programs want other numbers there, not another wording.
 
 What stands between the functions
 ---------------------------------

@@ -122,6 +122,7 @@ tunnel:drawMouthSection 222
 tunnel:writeTunnelList 69
 tunnel:drawMouthBarrier 16
 render3d 208+9+193
+render3d:setUV 223+31
 render3d:subModel 154
 render3d:color 7
 render3d:doModel 92

@@ -59,6 +59,7 @@ ship:initShip 254
 ship:steerShip 92+20
 ship:setShipMatrix 164
 render3d 193+26
+render3d:setUV 222+31
 render3d:maskUV 8
 render3d:lines 69+8
 render3d:drawDepthFaceUV 107
