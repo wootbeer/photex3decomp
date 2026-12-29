@@ -4,7 +4,6 @@
 
 extern int windowsFlag, svgaFlag, freeMemory;
 void readVoxIni();
-int initStick();
 void closeCockpit();
 void runMenus();
 void writeVoxIni();
@@ -104,11 +103,11 @@ void gameMain(void)
     initGround();
     videoStarted = 1;
     setVideoMode();
-    findJoystickCalls();
+    initStick();
     setPalette();
     startTimer();
     initStars();
-    loadCockpitModels();
+    initCockpit();
     initTunnel();
     initNav();
     initShip();

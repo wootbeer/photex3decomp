@@ -1477,7 +1477,7 @@ int calibrateWindowsJoystick(HWND dialog)
             if (show) {
                 ((void (WINAPI *)(HWND))show)(0);
                 killStick();
-                findJoystickCalls();
+                initStick();
                 return 1;
             }
         }
@@ -1537,7 +1537,7 @@ BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPA
         CheckDlgButton(dialog, LEVEL_CHECK, autoLevel);
         settingsChanged = 0;
         killStick();
-        findJoystickCalls();
+        initStick();
         SetFocus(GetDlgItem(dialog, IDOK));
         return TRUE;
     case WM_COMMAND:
@@ -1547,7 +1547,7 @@ BOOL CALLBACK dialogControlOptions(HWND dialog, UINT message, WPARAM wParam, LPA
             autoLevel = IsDlgButtonChecked(dialog, LEVEL_CHECK);
             if (windowsVersion >= 0x400) {
                 killStick();
-                findJoystickCalls();
+                initStick();
             }
             if (joystickActive >= 3) {
                 if (throttleMax == throttleMin) {

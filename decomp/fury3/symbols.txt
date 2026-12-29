@@ -501,7 +501,7 @@
 40bda0 killEnemy
 414280 dropToLegs
 4142d0 leavePowerUp
-414aa0 findJoystickCalls
+414aa0 initStick
 414e80 readJoystickBits
 414eb0 setCockpitView
 414f00 setOutsideView
@@ -590,7 +590,7 @@
 42c430 mixStereo
 42caa0 mixProLogic
 42d1f0 stopVoices
-42dba0 loadCockpitModels
+42dba0 initCockpit
 42dbd0 closeModelsCockpit
 42dbf0 showCockpitText
 42e460 freeShipModel

@@ -374,7 +374,8 @@ drawClippedFace displayClippedPoly x397
 drawCloudFace displayCloudPolygon x398, 3 tried
 drawDepthFace displayZbufferFace x247, 4 tried
 freeNotebookStick killStick x559, 13 tried; and TV's main, whose names were 5 letters too long for its cuts with closeCockpit, fits with initStick and killStick
-findNotebookStick initStick the partner of killStick; FURY3.EXE does not have it
+findNotebookStick initStick the partner of killStick
+findJoystickCalls initStick x203, of 195 tried 2 fit so well, the other is setupJoystickType: called where Terminal Velocity's main calls initStick, and after killStick everywhere else
 waitJoystickButton waitButtonPress x183, 3 tried
 keyWaiting keyPressed x177, 3 tried
 # setTex texture x458, 3 tried; not taken: files that call it have variables of the name
@@ -390,3 +391,4 @@ keyWaiting keyPressed x177, 3 tried
 # logicStalagmite logicStalag jumps 87%
 # writeIniInt setInt jumps 91%
 # ceilingHeight skyHeight fits; a variable has the name
+loadCockpitModels initCockpit x1022, among 463 names from the same step of a function of the same name in Terminal Velocity or Hellbender

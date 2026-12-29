@@ -1402,7 +1402,7 @@ fury3 40bd70 showOutOfDate (sure): "WARNING: This version is out of date"
 fury3 40bda0 killEnemy (sure): only jumps to freeEnemyModels
 fury3 414280 dropToLegs (sure): as tv 28d20: called by blowUpEnemy, next to leavePowerUp; matched by order in the file and callers, size 80 (tv 112)
 fury3 4142d0 leavePowerUp (sure): as tv 28d90; matched by order in the file and callers, size 208 (tv 192)
-fury3 414aa0 findJoystickCalls (sure): "joyGetPosEx" of winmm.dll
+fury3 414aa0 initStick (sure): the partner of killStick; called where TV's main calls initStick; FURY3.EXE's jumps say this name fits, x203; its code: finds "joyGetPosEx" of winmm.dll
 fury3 414e80 readJoystickBits (sure): the same code as Hellbender's and TV's: reads the four axes by the joystick's port
 fury3 414eb0 setCockpitView (sure): as tv 17500: copies the ship's place and angles to the camera; matched by order in the file and callers, size 80 (tv 96)
 fury3 414f00 setOutsideView (sure): as tv 17560; matched by order in the file and callers, size 368 (tv 240)
@@ -1491,7 +1491,7 @@ fury3 42be90 mixMono (sure): as tv 20770; matched by order in the file and calle
 fury3 42c430 mixStereo (sure): as tv 20c80; matched by order in the file and callers, size 1648 (tv 1472)
 fury3 42caa0 mixProLogic (sure): as tv 21240; matched by order in the file and callers, size 1760 (tv 1584)
 fury3 42d1f0 stopVoices (sure): as tv 218b0; matched by order in the file and callers, size 32 (tv 48)
-fury3 42dba0 loadCockpitModels (sure): cockmdl.bin, cocksimp.bin
+fury3 42dba0 initCockpit (sure): called in main where Hellbender's calls initCockpit; FURY3.EXE's jumps leave one place for its name, and this one has it, x1022; loads cockmdl.bin, cocksimp.bin
 fury3 42dbd0 closeModelsCockpit (sure): 
 fury3 42dbf0 showCockpitText (sure): "Distance : %d  Weapon: %s", "Objective: %s"; the help names all three as instruments; nothing calls it
 fury3 42e460 freeShipModel (sure): as tv 11860; matched by order in the file and callers, size 48 (tv 48)
@@ -1671,7 +1671,7 @@ furyedit 40e3e0 dropToLegs (sure): the same code as TV's and Fury3's: called by 
 furyedit 40e9d0 moveMovie (sure): as fury3 450050: "where mov source", MoveWindow
 furyedit 40eb20 closeMovie (sure): as fury3 4501f0: "close mov"
 furyedit 40eb60 playMovie (sure): as fury3 450360: "play mov fullscreen notify", "pause mov"
-furyedit 40ebe0 findJoystickCalls (sure): as fury3 414aa0: "joyGetPosEx" of winmm.dll
+furyedit 40ebe0 initStick (sure): as fury3 414aa0
 furyedit 40ef10 setCockpitView (sure): as tv 17500: copies the ship's place and angles to the camera; matched by order in the file and callers, size 96 (tv 96)
 furyedit 40ef70 setOutsideView (sure): as tv 17560 and fury3 414f00; matched by order in the file and callers, size 304 (tv 240)
 furyedit 410200 tunnelShotLight (sure): the same code as Fury3's
@@ -1748,7 +1748,7 @@ furyedit 42ae10 mixMono (sure): as tv 20770: same place as Fury3's 42be90; match
 furyedit 42b290 mixStereo (sure): as tv 20c80: same place as Fury3's 42c430; matched by order in the file and callers, size 1312 (tv 1472)
 furyedit 42b7b0 mixProLogic (sure): as tv 21240: same place as Fury3's 42caa0; matched by order in the file and callers, size 1408 (tv 1584)
 furyedit 42bd80 stopVoices (sure): as tv 218b0 and fury3 42d1f0; matched by order in the file and callers, size 32 (tv 48)
-furyedit 42c830 loadCockpitModels (sure): as fury3 42dba0: cockmdl.bin, cocksimp.bin
+furyedit 42c830 initCockpit (sure): as fury3 42dba0
 furyedit 42c860 closeModelsCockpit (sure): as fury3 42dbd0: 
 furyedit 42dd20 blowUpShip (sure): as tv 125c0 and fury3 42fb20; matched by order in the file and callers, size 32 (tv 32)
 furyedit 42e900 openSoundBuffers (sure): as fury3 4494f0: "sndBuffer allocation failed!"

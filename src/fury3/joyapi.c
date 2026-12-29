@@ -24,7 +24,7 @@ static int joystickFlags;
 int hatUp, hatLeft, hatRight, hatDown;
 
 /* Asks Windows what joystick there is, and how far its axes go */
-void findJoystickCalls(void)
+void initStick(void)
 {
     JOYCAPS caps;
     int error, right, up, left, down, max, min;

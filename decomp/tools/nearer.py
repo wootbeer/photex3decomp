@@ -15,7 +15,8 @@ Compared are the source as it is, a control with one variable more that nothing 
                    the operands of a sum turned, neighbours exchanged, a declaration moved, a variable taken out. The four best are tried again with
                    other start numbers, the best is kept for the next round
   --orders N       the source as it is, at N random orders of the variables that its headers declare `extern` in lists, and of the
-                   file's own that stand in lists, each at a start number of its own. Right at some of them means: the wording is right, and only the headers' order is not the
+                   file's own that stand in lists, each at a start number of its own. The dice's number of a hit is --seed times a million and the
+                   number of the try; decomp/GAME/orders.txt takes it (matchwin.py). Right at some of them means: the wording is right, and only the headers' order is not the
                    original's, or a filler. No wording is worth looking for then. Right at none says less;
                    then follows what differs at every order: instructions (registers and places on the stack left out) that
                    ours always lacks (+) or always has too many (-), and at how many orders there are none such at all; and which of the original's
@@ -183,19 +184,6 @@ def measure(games, file, function, wordings, n, seed):
     return collections.OrderedDict((w, m) for w, m in out.items() if len(m) == len(games))
 
 
-LIST = re.compile(r'(?ms)^extern ((?:unsigned |volatile )*\w+) ([^;()]*,[^;()]*);\n')
-
-
-def another_order(text, dice, lists=LIST, form='extern %s %s;\n'):
-    """A header's text with the variables of each `extern` list in an order by chance"""
-    def one(m):
-        names = commas(m[2])
-        dice.shuffle(names)
-        return form % (m[1], ', '.join(names))
-    return lists.sub(one, text)
-
-
-OWN = re.compile(r'(?ms)^((?:static |unsigned )*(?:int|char|short|float|double|[A-Z][A-Z0-9]+)) ([^;()"\']*,[^;()"\']*);\n')
 MIRROR = {'jl': 'jg', 'jle': 'jge', 'jb': 'ja', 'jbe': 'jae'}
 
 
@@ -223,28 +211,17 @@ def one_order(job):
         for h in glob.glob(os.path.join(folder, '*.h')):
             with open(h, encoding='latin1') as f:
                 headers[os.path.basename(h)] = f.read()
-        # those that have a list, or include one that has
-        some = {h for h, x in headers.items() if LIST.search(x)}
-        while True:
-            more = {h for h, x in headers.items() if h not in some and any('"%s"' % s in x for s in some)}
-            if not more:
-                break
-            some |= more
-        for h in headers.keys() - some:
+        for h in headers:
             shutil.copy(os.path.join(folder, h), work)
         for i, seed in enumerate(seeds):
             dice = random.Random(seed)
-
-            def own(x):
-                return re.sub(r'#include "(\w+\.h)"', lambda m: '#include "h%d%s"' % (i, m[1]) if m[1] in some else m[0], x)
-
-            for h in sorted(some):
-                with open(os.path.join(work, 'h%d%s' % (i, h)), 'w', encoding='latin1') as f:
-                    f.write(own(another_order(headers[h], dice)))
-            mixed = another_order(text, dice, OWN, '%s %s;\n')
+            mixed, own = matchwin.ordered(text, headers, dice, 'h%d' % i)
+            for h, x in own.items():
+                with open(os.path.join(work, h), 'w', encoding='latin1') as f:
+                    f.write(x)
             with open(os.path.join(work, 'v%d%s' % (i, end)), 'w', encoding='latin1') as f:
-                f.write(own(matchwin.filled(mixed, dice.randrange(256), dice.randrange(32), dice.randrange(256))))
-        said = matchwin.compile_all(work, file)[1]
+                f.write(matchwin.filled(mixed, dice.randrange(256), dice.randrange(32), dice.randrange(256)))
+        said = matchwin.compile_all(work, file, orders_too=False)[1]
         for i in range(len(seeds)):
             obj = os.path.join(work, 'v%d.obj' % i)
             if not os.path.exists(obj):
@@ -281,7 +258,10 @@ def orders(games, file, function, wordings, n, seed):
         near = sorted(collections.Counter(f[0] for f in found).items())[:6]
         print('%s %s: the same at %d of %d orders; differences: %s' % (
             game, function, sum(f[1] for f in found), len(found), ', '.join('%d at %d' % x for x in near)), flush=True)
-        if not any(f[1] for f in found):
+        hits = [k for k, f in zip(seeds, found) if f[1]]
+        if hits:
+            print('    the dice\'s numbers: %s' % ' '.join(map(str, hits[:20])), flush=True)
+        else:
             lack, much = found[0][2:4]
             for f in found:
                 lack, much = lack & f[2], much & f[3]
@@ -328,17 +308,6 @@ def place(text, function):
     """Where the function's body is in its file's text"""
     m = re.search(r'^[A-Za-z_][^\n;{}#]*\b%s\([^;{}]*\)[^;{}]*\n\{\n' % re.escape(function), text, re.M)
     return (m.end(), text.index('\n}\n', m.end()) + 1) if m else None
-
-
-def commas(s):
-    out, depth = [''], 0
-    for c in s:
-        depth += (c in '([{') - (c in ')]}')
-        if c == ',' and not depth:
-            out.append('')
-        else:
-            out[-1] += c
-    return [x.strip() for x in out]
 
 
 def plus(e):
@@ -458,14 +427,14 @@ def by_rule(body, integers, new):
         p, q = SUM.match(rest[i]), SUM.match(rest[i + 1])
         if p and q and p[1] == q[1] and not under(i) and '(' not in p[3] + q[3] and p[2] not in q[3] and q[2] not in p[3] and p[2] != q[2]:
             out['exchanged: ' + rest[i].strip()] = '\n'.join(head + rest[:i] + [rest[i + 1], rest[i]] + rest[i + 2:])
-    names = [(DECLARATION.match(d)[1], v) for d in head for v in commas(DECLARATION.match(d)[2])]
+    names = [(DECLARATION.match(d)[1], v) for d in head for v in matchwin.commas(DECLARATION.match(d)[2])]
     for t, v in names:
         body = without(v, rest) if re.fullmatch(r'\w+', v) else None
         if body:
             joined = []
             for d in head:
                 m = DECLARATION.match(d)
-                left = [x for x in commas(m[2]) if x != v]
+                left = [x for x in matchwin.commas(m[2]) if x != v]
                 joined += ['    %s %s;' % (m[1], ', '.join(left))] if left else []
             out['without %s' % v] = '\n'.join(joined + body)
     dice = random.Random(new)
