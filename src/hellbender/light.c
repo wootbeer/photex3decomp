@@ -234,11 +234,11 @@ void addDynamicLights(void)
                             *p = (*p & 0xf000) + texture;
                             break;
                         case 2:
-                            p = &cavernSquares[z][x].floorTexture;
+                            p = &cavernSquares[z][x].textures[0];
                             *p = (*p & 0xf000) + texture;
                             break;
                         case 3:
-                            p = &cavernSquares[z][x].ceilingTexture;
+                            p = &cavernSquares[z][x].textures[1];
                             *p = (*p & 0xf000) + texture;
                             break;
                         case 4:
@@ -266,11 +266,11 @@ void addDynamicLights(void)
                             *p = (*p & 0xf000) + texture;
                             break;
                         case 2:
-                            p = &cavernSquares[z][x].floorTexture;
+                            p = &cavernSquares[z][x].textures[0];
                             *p = (*p & 0xf000) + texture;
                             break;
                         case 3:
-                            p = &cavernSquares[z][x].ceilingTexture;
+                            p = &cavernSquares[z][x].textures[1];
                             *p = (*p & 0xf000) + texture;
                             break;
                         case 4:
@@ -578,19 +578,19 @@ void placeGroundLights(void)
                 way = groundNormal(at.z, at.x);
                 addGroundLight(z, x, 0, 0, &at, &way, groundSquares[z][x].texture);
             }
-            if (lampTexture(cavernSquares[z][x].floorTexture)) {
+            if (lampTexture(cavernSquares[z][x].textures[0])) {
                 at.x = (x << 19) + 0x40000;
                 at.z = (z << 19) + 0x40000;
                 at.y = cavernHeight(at.z, at.x);
                 way = cavernFloorNormal(at.z, at.x);
-                addGroundLight(z, x, 2, 0, &at, &way, cavernSquares[z][x].floorTexture);
+                addGroundLight(z, x, 2, 0, &at, &way, cavernSquares[z][x].textures[0]);
             }
-            if (lampTexture(cavernSquares[z][x].ceilingTexture)) {
+            if (lampTexture(cavernSquares[z][x].textures[1])) {
                 at.x = (x << 19) + 0x40000;
                 at.z = (z << 19) + 0x40000;
                 at.y = cavernTop(at.z, at.x);
                 way = cavernCeilingNormal(at.z, at.x);
-                addGroundLight(z, x, 3, 0, &at, &way, cavernSquares[z][x].ceilingTexture);
+                addGroundLight(z, x, 3, 0, &at, &way, cavernSquares[z][x].textures[1]);
             }
 
             for (side = 0; side < 6; side++) {
@@ -775,10 +775,10 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
             texture = groundBoxes[squareZ][squareX].textures[hit.side];
         break;
     case 2:
-        texture = cavernSquares[squareZ][squareX].floorTexture;
+        texture = cavernSquares[squareZ][squareX].textures[0];
         break;
     case 3:
-        texture = cavernSquares[squareZ][squareX].ceilingTexture;
+        texture = cavernSquares[squareZ][squareX].textures[1];
         break;
     case 4:
         intersectingBoxSurface(&last, &at, squareX, squareZ, layer, &hit);
@@ -825,10 +825,10 @@ int shotHitsLamp(int z, int x, int y, int lastZ, int lastX, int lastY)
             groundBoxes[squareZ][squareX].textures[hit.side] = to;
             break;
         case 2:
-            cavernSquares[squareZ][squareX].floorTexture = to;
+            cavernSquares[squareZ][squareX].textures[0] = to;
             break;
         case 3:
-            cavernSquares[squareZ][squareX].ceilingTexture = to;
+            cavernSquares[squareZ][squareX].textures[1] = to;
             break;
         case 4:
             cavernBoxes[squareZ][squareX].textures[hit.side] = to;

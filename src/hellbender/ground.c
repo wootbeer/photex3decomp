@@ -180,11 +180,11 @@ void loadGround(char *heights, char *squares, char *name)
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
                 for (k = 0; k < 2; k++)
-                    (&cavernSquares[z][x].floorTexture)[k] = getc(f);
+                    cavernSquares[z][x].textures[k] = getc(f);
     } else {
         for (z = 0; z < 128; z++)
             for (x = 0; x < 128; x++)
-                fread(&cavernSquares[z][x].floorTexture, 2, 2, f);
+                fread(cavernSquares[z][x].textures, 2, 2, f);
     }
     fclose(f);
     sprintf(file, "%s.ra4", base);
@@ -1482,7 +1482,7 @@ void drawCavernFloor(int x, int z, int cameraX, int cameraZ)
     {
         int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].floorTexture, 0, lights, &unused);
+        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].textures[0], 0, lights, &unused);
     }
 }
 
@@ -1551,7 +1551,7 @@ void drawCavernCeiling(int x, int z, int cameraX, int cameraZ)
     {
         int unused;             /* a guess: something is handed over that nobody sets or reads */
 
-        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].ceilingTexture, 1, lights, &unused);
+        drawSquare(x, z, a, b, c, d, cavernSquares[z][x].textures[1], 1, lights, &unused);
     }
 }
 
@@ -2585,10 +2585,10 @@ int groundTypeBelow(VEC *point)
         n = groundBoxes[z0][x0].textures[4];
         break;
     case 2:
-        n = cavernSquares[z0][x0].floorTexture;
+        n = cavernSquares[z0][x0].textures[0];
         break;
     case 3:
-        n = cavernSquares[z0][x0].ceilingTexture;
+        n = cavernSquares[z0][x0].textures[1];
         break;
     case 4:
         n = cavernBoxes[z0][x0].textures[4];
