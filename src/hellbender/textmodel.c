@@ -915,24 +915,32 @@ void viewKeyframedModel(TEXTMODEL *model)
 void centerModel(TEXTMODEL *model)
 {
     MATRIX b, a;
-    double lowest = FLT_MAX, x, y, z, y1, z1, x1, sumX = 0, sumY = 0, sumZ = 0;
-    int i, n, j;
+    double lowest, sumX, sumY, sumZ, x1, y1, z1, x, y, z;
+    int i, j, n;
+
+    lowest = FLT_MAX;
+    sumX = 0;
+    sumY = 0;
+    sumZ = 0;
 
     n = 0;
 
     a = makeMatrix(model->turn.x, model->turn.y, model->turn.z, 0, 0, 0);
-    for (i = 0; model->partCount > i; i++) {
+    for (i = 0; i < model->partCount; i++) {
         BODYPART *part = &model->parts[i];
 
         b = makeMatrix(part->angles[0].x, part->angles[0].y, part->angles[0].z, part->centers[0].x, part->centers[0].y,
             part->centers[0].z);
         for (j = 0; j < part->vertexCount; j++) {
-            x = part->vertices[j].x / 256.0;
-            y = part->vertices[j].y / 256.0;
-            z = part->vertices[j].z / 256.0;
-            y1 = b.m[1][0] * x + b.m[1][1] * y + b.m[1][2] * z + b.m[1][3];
-            z1 = b.m[2][0] * x + b.m[2][1] * y + b.m[2][2] * z + b.m[2][3];
-            x1 = b.m[0][0] * x + b.m[0][1] * y + b.m[0][2] * z + b.m[0][3];
+            x1 = part->vertices[j].x / 256.0;
+            y1 = part->vertices[j].y / 256.0;
+            z1 = part->vertices[j].z / 256.0;
+            x = b.m[0][0] * x1 + b.m[0][1] * y1 + b.m[0][2] * z1 + b.m[0][3];
+            y = b.m[1][0] * x1 + b.m[1][1] * y1 + b.m[1][2] * z1 + b.m[1][3];
+            z = b.m[2][0] * x1 + b.m[2][1] * y1 + b.m[2][2] * z1 + b.m[2][3];
+            x1 = x;
+            y1 = y;
+            z1 = z;
             x = a.m[0][0] * x1 + a.m[0][1] * y1 + a.m[0][2] * z1;
             y = a.m[1][0] * x1 + a.m[1][1] * y1 + a.m[1][2] * z1;
             z = a.m[2][0] * x1 + a.m[2][1] * y1 + a.m[2][2] * z1;
@@ -956,7 +964,7 @@ void centerModel(TEXTMODEL *model)
 void groundModel(TEXTMODEL *model)
 {
     MATRIX b, a;
-    double lowest, x, y, z, y1, z1, x1, sumX, sumY, sumZ;
+    double sumX, sumY, sumZ, lowest, x, y, z, x1, y1, z1;
     int i, j, n;
 
     lowest = FLT_MAX;
@@ -973,12 +981,15 @@ void groundModel(TEXTMODEL *model)
         b = makeMatrix(part->angles[0].x, part->angles[0].y, part->angles[0].z, part->centers[0].x, part->centers[0].y,
             part->centers[0].z);
         for (j = 0; j < part->vertexCount; j++) {
-            x = part->vertices[j].x / 256.0;
-            y = part->vertices[j].y / 256.0;
-            z = part->vertices[j].z / 256.0;
-            y1 = b.m[1][0] * x + b.m[1][1] * y + b.m[1][2] * z + b.m[1][3];
-            z1 = b.m[2][0] * x + b.m[2][1] * y + b.m[2][2] * z + b.m[2][3];
-            x1 = b.m[0][0] * x + b.m[0][1] * y + b.m[0][2] * z + b.m[0][3];
+            x1 = part->vertices[j].x / 256.0;
+            y1 = part->vertices[j].y / 256.0;
+            z1 = part->vertices[j].z / 256.0;
+            x = b.m[0][0] * x1 + b.m[0][1] * y1 + b.m[0][2] * z1 + b.m[0][3];
+            y = b.m[1][0] * x1 + b.m[1][1] * y1 + b.m[1][2] * z1 + b.m[1][3];
+            z = b.m[2][0] * x1 + b.m[2][1] * y1 + b.m[2][2] * z1 + b.m[2][3];
+            x1 = x;
+            y1 = y;
+            z1 = z;
             x = a.m[0][0] * x1 + a.m[0][1] * y1 + a.m[0][2] * z1;
             y = a.m[1][0] * x1 + a.m[1][1] * y1 + a.m[1][2] * z1;
             z = a.m[2][0] * x1 + a.m[2][1] * y1 + a.m[2][2] * z1;
@@ -986,7 +997,7 @@ void groundModel(TEXTMODEL *model)
                 lowest = y;
             sumX += x;
             sumY += y;
-            sumZ = z + sumZ;
+            sumZ += z;
             n++;
         }
     }

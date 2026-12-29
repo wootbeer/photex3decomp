@@ -693,7 +693,7 @@ int drawColoredLetter(int letter, int x, int y, int color)
     int i, j, width;
     unsigned char *p;
     unsigned short *q;
-    char *from;
+    char *from, b;
 
     if (x < 0)
         return 0;
@@ -709,7 +709,8 @@ int drawColoredLetter(int letter, int x, int y, int color)
         for (j = 0; j < 7; j++) {
             p = rows[y + j] + x;
             for (i = 0; i < width; i++) {
-                if (*from)
+                b = *from;
+                if (b)
                     *p = lightTable[color];
                 from++;
                 p++;
@@ -719,7 +720,8 @@ int drawColoredLetter(int letter, int x, int y, int color)
         for (j = 0; j < 7; j++) {
             q = (unsigned short *)rows[y + j] + x;
             for (i = 0; i < width; i++) {
-                if (*from)
+                b = *from;
+                if (b)
                     *q = wideColors[color];
                 from++;
                 q++;

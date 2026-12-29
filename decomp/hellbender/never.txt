@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 56 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 55 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -7,6 +7,7 @@
 # resetWeapons and breakMessage have other wordings (docs/HELLBENDER.md).
 # Gone with what the other games and other functions have (docs/HELLBENDER.md): logicFactory, playMission, setCameraMatrix, loadMod,
 # missileHitsGround, hitAround and attackRetreat.
+# groundModel went with the copies of the corner between its two turns; centerModel has them too and lacks only the order of the sums.
 # breakText, damagePlayers and drawTextModel as they are, with fillers also between a function and those that it has in place.
 # lightFrom is right at 22 of 96 when a function with two variables that nothing calls stands *behind* it: nothing in it is wrong. The
 # same was tried for the others here in the C files but textmodel, font, net, mod, nav, spans, keyframe and window: 0 of 48 for each.
@@ -58,8 +59,7 @@
 45c1f0 drawSpanPicture                spans.c      13    0    -1 of 440   only registers or the order of the two sides
 460e60 hitObstacle                    tunnel.c     76   13   -22 of 1897  order of loads, or other values kept in registers
 466930 loadKeyframedAscModel          textmodel.c   80   14    +0 of 3893  order of loads, or other values kept in registers
-469310 centerModel                    textmodel.c   53   31    -8 of 1084  the order of the sums of floating point numbers
-469750 groundModel                    textmodel.c   80   28    -8 of 1082  the order of the sums of floating point numbers
+469310 centerModel                    textmodel.c   14    6    +0 of 1084  the order of the sums of floating point numbers
 469d80 loadAscModel                   textmodel.c   90   48    +0 of 5149  order of loads, or other values kept in registers
 46c6c0 readTextModel                  textmodel.c   62    2    -1 of 1696  a few loads or operands in another order
 46e4f0 hitParts                       textmodel.c   94   17   +29 of 1253  order of loads, or other values kept in registers
