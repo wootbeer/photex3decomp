@@ -8,7 +8,7 @@ public:
     CButton videos, demo;
     CEdit currentMission;
 
-    int take();
+    int takeSettings();
 
     virtual BOOL OnInitDialog();
     virtual BOOL OnApply();
@@ -31,7 +31,7 @@ public:
     int oldTextures, oldShadows, oldDisplay;
     CButton hardwareAccelerator, hand;
 
-    int take();
+    int takeSettings();
     virtual BOOL OnInitDialog();
     virtual BOOL OnCmdMsg(UINT id, int code, void *extra, AFX_CMDHANDLERINFO *info);
     virtual BOOL OnApply();
@@ -60,7 +60,7 @@ public:
     CComboBox unused1, unused2;
 
     void enableAll();
-    int take();
+    int takeSettings();
     void takeBuffers();
     virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual BOOL OnInitDialog();
@@ -89,7 +89,7 @@ public:
     CSliderCtrl nullZone;
     CButton useNullZone;
 
-    int take();
+    int takeSettings();
     void showChoice();
     int showControlPanel();
     virtual BOOL OnInitDialog();

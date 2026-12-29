@@ -66,7 +66,7 @@ char creditsText[] =
     "Robert Gallup\r\nBrian Bennink\r\nJo Tyo\r\nKathleen Billington\r\n";
 int shipSteps;
 /* 33 to 40 bytes: what lies after it says so */
-char netLevelName[40];
+char netSessionName[40];
 char endPacket1[5], endPacket2[5], chatText[256], playerTexts[8][41], levelFiles[8][80];
 }
 
@@ -101,7 +101,7 @@ BOOL CALLBACK listPlayers(DPID id, char *name, char *longName, DWORD flags, void
         playerIds[listedPlayers].number = listedPlayers;
         if (playerIds[listedPlayers].id != id)
             playerTexts[listedPlayers][0] = 0;
-        strncpy(players[listedPlayers].callsign, name, 20);
+        strncpy(players[listedPlayers].name, name, 20);
         playerIds[listedPlayers].id = id;
         if (listedPlayers == 0)
             wsprintf(text, "%d. %s (host)\t%s", listedPlayers + 1, name, playerTexts[listedPlayers]);
@@ -319,17 +319,17 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
 {
     RECT rect;
     CDC unused, *dc = CDC::FromHandle(item->hDC);
-    int place[4], shownWidth, shownHeight, height;
+    int place[4], shownWidth, shownHeight, oldHeight;
     BOX box;
-    CPalette *before, *colors;
-    int now, width;
+    CPalette *oldPalette, *colors;
+    int now, oldWidth;
     HDC to;
 
     if (drawingShip > 0)
         return;
     drawingShip++;
-    width = screenWidth;
-    height = screenHeight;
+    oldWidth = screenWidth;
+    oldHeight = screenHeight;
     setScreenSize(320, 200);
     setWindowSize(0, 0, screenWidth - 1, screenHeight - 1);
     clearWindow(0);
@@ -359,7 +359,7 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
     to = dc->GetSafeHdc();
     rect = item->rcItem;
     colors = CPalette::FromHandle(palette);
-    before = dc->SelectPalette(colors, FALSE);
+    oldPalette = dc->SelectPalette(colors, FALSE);
     dc->RealizePalette();
     shownWidth = rect.right - rect.left;
     shownHeight = rect.bottom - rect.top;
@@ -384,8 +384,8 @@ void CShipButton::DrawItem(DRAWITEMSTRUCT *item)
             lpfnWinGStretchBlt(to, 0, 0, windowWidth, windowHeight, frameDC, 0, 0, 320, 200);
         }
     }
-    dc->SelectPalette(before, FALSE);
-    setScreenSize(width, height);
+    dc->SelectPalette(oldPalette, FALSE);
+    setScreenSize(oldWidth, oldHeight);
     setWindowSize(0, 0, screenWidth - 1, screenHeight - 1);
     drawingShip--;
 }
@@ -500,12 +500,12 @@ BOOL CPilotDialog::OnInitDialog()
 /* The program puts the names the other way round: the field for the call sign goes to the longer name */
 void CPilotDialog::OnOK()
 {
-    CString sign, name;
+    CString newCallSign, newName;
 
-    callSign.GetWindowText(sign);
-    strcpy(netGameName, sign);
-    realName.GetWindowText(name);
-    strcpy(callsign, name);
+    callSign.GetWindowText(newCallSign);
+    strcpy(netGameName, newCallSign);
+    realName.GetWindowText(newName);
+    strcpy(callsign, newName);
     CUIDialog::OnOK();
 }
 
@@ -559,7 +559,7 @@ void CShipDialog::OnTimer(UINT id)
         list.ResetContent();
         ready = 0;
         for (i = 0; i < playerCount; i++) {
-            wsprintf(line, "%s:", players[i].callsign);
+            wsprintf(line, "%s:", players[i].name);
             list.AddString(line);
             if (playerNumber == i && sendInfoFlag && players[i].number < 0) {
                 wsprintf(line, "  %s", shipNames[players[i].ship]);
@@ -738,7 +738,7 @@ BOOL CResultsDialog::OnInitDialog()
         wsprintf(line, "%d", points[i - 1]);
         field->SetWindowText(line);
         field = GetDlgItem(5020 + i);
-        field->SetWindowText(players[i - 1].callsign);
+        field->SetWindowText(players[i - 1].name);
         field = GetDlgItem(5030 + i);
         wsprintf(line, "%d", players[i - 1].kills);
         field->SetWindowText(line);
@@ -867,13 +867,13 @@ void CTitleDialog::OnOK()
 BOOL CTitleDialog::OnInitDialog()
 {
     CDC unused;
-    RECT screen;
+    RECT desktop;
     int left, top;
 
     CUIDialog::OnInitDialog();
-    ::GetWindowRect(::GetDesktopWindow(), &screen);
-    left = (screen.right - screen.left - 560) / 2;
-    top = (screen.bottom - screen.top - 420) / 2;
+    ::GetWindowRect(::GetDesktopWindow(), &desktop);
+    left = (desktop.right - desktop.left - 560) / 2;
+    top = (desktop.bottom - desktop.top - 420) / 2;
     SetWindowPos(0, left, top, 560, 420, SWP_NOZORDER);
     restore.load("restobtn.bmp", &picture, &colors);
     newGame.load("newgbtn.bmp", &picture, &colors);
@@ -1068,7 +1068,7 @@ BOOL CNetGameDialog::OnInitDialog()
     for (j = 0; j < count; j++)
         planets.AddString(netLevelNames[j]);
     planets.SetCurSel(chosenLevel);
-    gameName.SetWindowText(netLevelName);
+    gameName.SetWindowText(netSessionName);
     gameName.LimitText(32);
     sessionCount = 0;
     memset(&wanted, 0, sizeof wanted);
@@ -1119,24 +1119,24 @@ void CNetGameDialog::OnBack()
 void CNetGameDialog::OnNext()
 {
     CString unused;
-    int which, failed;
+    int chosen, failed;
 
     callSign.GetWindowText(callsign, 11);
     if (!strlen(callsign))
         strncpy(callsign, "John Doe", 11);
     strncpy(netGameName, callsign, 11);
     if (joiningGame) {
-        which = ((CListBox *)GetDlgItem(6311))->GetCurSel();
+        chosen = ((CListBox *)GetDlgItem(6311))->GetCurSel();
         if (lobbyKind == 2) {
-            sessions[which].dwFlags = DPOPEN_ADDRESS;
-            strncpy(sessions[which].szSessionName, netAddress, 32);
+            sessions[chosen].dwFlags = DPOPEN_ADDRESS;
+            strncpy(sessions[chosen].szSessionName, netAddress, 32);
         } else
-            sessions[which].dwFlags = DPOPEN_OPENSESSION;
-        if (!joinedGame->Open(&sessions[which])) {
-            session = sessions[which];
+            sessions[chosen].dwFlags = DPOPEN_OPENSESSION;
+        if (!joinedGame->Open(&sessions[chosen])) {
+            session = sessions[chosen];
             createOwnPlayer(&ownId, callsign, netGameName);
             addNetPlayer(ownId, callsign, netGameName);
-            strncpy(netLevelName, session.szSessionName, 32);
+            strncpy(netSessionName, session.szSessionName, 32);
             KillTimer(TIMER_SESSIONS);
             EndDialog(1);
         } else {
@@ -1163,7 +1163,7 @@ void CNetGameDialog::OnNext()
         if (!joinedGame->Open(&session)) {
             createOwnPlayer(&ownId, callsign, netGameName);
             addNetPlayer(ownId, callsign, netGameName);
-            strncpy(netLevelName, session.szSessionName, 32);
+            strncpy(netSessionName, session.szSessionName, 32);
             KillTimer(TIMER_SESSIONS);
             EndDialog(1);
         } else {
@@ -1277,7 +1277,7 @@ BOOL CGatherDialog::OnInitDialog()
 /* Shows who is there and what each one writes, and waits for the host's start */
 void CGatherDialog::OnTimer(UINT id)
 {
-    int i, j, over;
+    int i, j, excess;
     char *text;
     struct { int kind; char text[44]; } message;
 
@@ -1318,9 +1318,9 @@ void CGatherDialog::OnTimer(UINT id)
                     return;
                 }
                 if (packet[0] == 0) {
-                    char *sign = receivedData;
+                    char *packetText = receivedData;
 
-                    if (sign[1] == 'B' && sign[2] == 'A' && sign[3] == 'K' && sign[4] == 0) {
+                    if (packetText[1] == 'B' && packetText[2] == 'A' && packetText[3] == 'K' && packetText[4] == 0) {
                         ::MessageBox(::window, "The game was terminated by the host", programName, MB_ICONEXCLAMATION);
                         OnBack();
                         return;
@@ -1333,9 +1333,9 @@ void CGatherDialog::OnTimer(UINT id)
         }
         sendText.GetWindowText(chatText, 255);
         text = chatText;
-        over = strlen(chatText) - 39;
-        if (over > 0) {
-            text = chatText + over;
+        excess = strlen(chatText) - 39;
+        if (excess > 0) {
+            text = chatText + excess;
             text[0] = '.';
             text[1] = '.';
             text[2] = '.';

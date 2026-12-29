@@ -39,10 +39,14 @@ typedef struct { float sx, sy, sz, rhw; DWORD color, specular; float tu, tv; } D
 
 enum { D3DOP_TRIANGLE = 3, D3DOP_STATERENDER = 8, D3DOP_PROCESSVERTICES = 9, D3DOP_EXIT = 11 };
 enum {
-    RS_TEXTUREHANDLE = 1, RS_ANTIALIAS, RS_TEXTUREADDRESS, RS_TEXTUREPERSPECTIVE, RS_WRAPU, RS_WRAPV, RS_ZENABLE, RS_FILLMODE,
-    RS_SHADEMODE, RS_MONOENABLE = 11, RS_ZWRITEENABLE = 14, RS_ALPHATESTENABLE, RS_LASTPIXEL, RS_TEXTUREMAG, RS_TEXTUREMIN,
-    RS_SRCBLEND, RS_DESTBLEND, RS_TEXTUREMAPBLEND, RS_CULLMODE, RS_DITHERENABLE = 26, RS_BLENDENABLE, RS_FOGENABLE,
-    RS_SPECULARENABLE, RS_ZVISIBLE, RS_SUBPIXEL, RS_STIPPLEDALPHA = 33, RS_FOGCOLOR, RS_FOGTABLEMODE, RS_STIPPLEENABLE = 39
+    D3DRENDERSTATE_TEXTUREHANDLE = 1, D3DRENDERSTATE_ANTIALIAS, D3DRENDERSTATE_TEXTUREADDRESS,
+    D3DRENDERSTATE_TEXTUREPERSPECTIVE, D3DRENDERSTATE_WRAPU, D3DRENDERSTATE_WRAPV, D3DRENDERSTATE_ZENABLE,
+    D3DRENDERSTATE_FILLMODE, D3DRENDERSTATE_SHADEMODE, D3DRENDERSTATE_MONOENABLE = 11, D3DRENDERSTATE_ZWRITEENABLE = 14,
+    D3DRENDERSTATE_ALPHATESTENABLE, D3DRENDERSTATE_LASTPIXEL, D3DRENDERSTATE_TEXTUREMAG, D3DRENDERSTATE_TEXTUREMIN,
+    D3DRENDERSTATE_SRCBLEND, D3DRENDERSTATE_DESTBLEND, D3DRENDERSTATE_TEXTUREMAPBLEND, D3DRENDERSTATE_CULLMODE,
+    D3DRENDERSTATE_DITHERENABLE = 26, D3DRENDERSTATE_BLENDENABLE, D3DRENDERSTATE_FOGENABLE, D3DRENDERSTATE_SPECULARENABLE,
+    D3DRENDERSTATE_ZVISIBLE, D3DRENDERSTATE_SUBPIXEL, D3DRENDERSTATE_STIPPLEDALPHA = 33, D3DRENDERSTATE_FOGCOLOR,
+    D3DRENDERSTATE_FOGTABLEMODE, D3DRENDERSTATE_STIPPLEENABLE = 39
 };
 enum {
     DDSCL_FULLSCREEN = 1, DDSCL_NORMAL = 8, DDSCL_EXCLUSIVE = 16,
@@ -60,7 +64,7 @@ enum {
     virtual HRESULT WINAPI AddRef() = 0; \
     virtual HRESULT WINAPI Release() = 0;
 
-struct DIRECTDRAW {
+struct IDirectDraw {
     UNKNOWN
     virtual void Compact() = 0, CreateClipper() = 0;
     virtual HRESULT WINAPI CreatePalette(DWORD, void *, void *, void *) = 0;
@@ -73,7 +77,7 @@ struct DIRECTDRAW {
     virtual HRESULT WINAPI SetDisplayMode(DWORD, DWORD, DWORD) = 0;
 };
 
-struct SURFACE {
+struct IDirectDrawSurface {
     UNKNOWN
     virtual void AddAttachedSurface() = 0, AddOverlayDirtyRect() = 0;
     virtual HRESULT WINAPI Blt(RECT *, void *, RECT *, DWORD, DDBLTFX *) = 0;
@@ -89,19 +93,19 @@ struct SURFACE {
     virtual HRESULT WINAPI Unlock(void *) = 0;
 };
 
-typedef BOOL (CALLBACK *DEVICECALLBACK)(GUID *id, char *text, char *name, D3DDEVICEDESC *hard, D3DDEVICEDESC *soft, void *context);
-typedef BOOL (CALLBACK *FORMATCALLBACK)(DDSURFACEDESC *format, void *context);
-typedef BOOL (CALLBACK *DRAWCALLBACK)(GUID *id, char *text, char *name, void *context);
+typedef BOOL (CALLBACK *LPD3DENUMDEVICESCALLBACK)(GUID *id, char *description, char *name, D3DDEVICEDESC *hardware, D3DDEVICEDESC *software, void *context);
+typedef BOOL (CALLBACK *LPD3DENUMTEXTUREFORMATSCALLBACK)(DDSURFACEDESC *format, void *context);
+typedef BOOL (CALLBACK *LPDDENUMCALLBACK)(GUID *id, char *description, char *name, void *context);
 
-struct DIRECT3D {
+struct IDirect3D {
     UNKNOWN
     virtual void Initialize() = 0;
-    virtual HRESULT WINAPI EnumDevices(DEVICECALLBACK, void *) = 0;
+    virtual HRESULT WINAPI EnumDevices(LPD3DENUMDEVICESCALLBACK, void *) = 0;
     virtual void CreateLight() = 0, CreateMaterial() = 0;
     virtual HRESULT WINAPI CreateViewport(void *, void *) = 0;
 };
 
-struct DEVICE {
+struct IDirect3DDevice {
     UNKNOWN
     virtual void Initialize() = 0, GetCaps() = 0, SwapTextureHandles() = 0;
     virtual HRESULT WINAPI CreateExecuteBuffer(D3DEXECUTEBUFFERDESC *, void *, void *) = 0;
@@ -109,13 +113,13 @@ struct DEVICE {
     virtual HRESULT WINAPI Execute(void *, void *, DWORD) = 0;
     virtual HRESULT WINAPI AddViewport(void *) = 0;
     virtual void DeleteViewport() = 0, NextViewport() = 0, Pick() = 0, GetPickRecords() = 0;
-    virtual HRESULT WINAPI EnumTextureFormats(FORMATCALLBACK, void *) = 0;
+    virtual HRESULT WINAPI EnumTextureFormats(LPD3DENUMTEXTUREFORMATSCALLBACK, void *) = 0;
     virtual void CreateMatrix() = 0, SetMatrix() = 0, GetMatrix() = 0, DeleteMatrix() = 0;
     virtual HRESULT WINAPI BeginScene() = 0;
     virtual HRESULT WINAPI EndScene() = 0;
 };
 
-struct EXECUTEBUFFER {
+struct IDirect3DExecuteBuffer {
     UNKNOWN
     virtual void Initialize() = 0;
     virtual HRESULT WINAPI Lock(D3DEXECUTEBUFFERDESC *) = 0;
@@ -123,13 +127,13 @@ struct EXECUTEBUFFER {
     virtual HRESULT WINAPI SetExecuteData(D3DEXECUTEDATA *) = 0;
 };
 
-struct VIEWPORT {
+struct IDirect3DViewport {
     UNKNOWN
     virtual void Initialize() = 0, GetViewport() = 0;
     virtual HRESULT WINAPI SetViewport(D3DVIEWPORT *) = 0;
 };
 
-struct TEXTURE3D {
+struct IDirect3DTexture {
     UNKNOWN
     virtual void Initialize() = 0;
     virtual HRESULT WINAPI GetHandle(void *, DWORD *) = 0;
@@ -142,6 +146,6 @@ struct ANYOBJECT {
 };
 
 extern "C" {
-HRESULT WINAPI DirectDrawCreate(GUID *id, DIRECTDRAW **draw, void *outer);
-HRESULT WINAPI DirectDrawEnumerateA(DRAWCALLBACK call, void *context);
+HRESULT WINAPI DirectDrawCreate(GUID *id, IDirectDraw **draw, void *outer);
+HRESULT WINAPI DirectDrawEnumerateA(LPDDENUMCALLBACK callback, void *context);
 }

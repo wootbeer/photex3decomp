@@ -181,8 +181,8 @@ vectors: addVectors dotVectors vectorFromEnemy vectorFromBody
 sound: fillBuffer releaseSound feedWaveOut
 texture: meanColor
 light: addDynamicLights lightFrom addGroundLight addLightTextures
-options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu CPageGame::take CPageGame::OnKillActive CPageGraphics::take
-    CPageSound::take CPageControls::take CPageControls::showChoice
+options: dialogChangeKeySetting rangeDialog CTRIProperties::OnContextMenu CPageGame::takeSettings CPageGame::OnKillActive CPageGraphics::takeSettings
+    CPageSound::takeSettings CPageControls::takeSettings CPageControls::showChoice
 steering: keepEnemiesApart flyInFormation keepFormation lowestHeight dropEnemyMine roomPastBox lineIsOpen
 headlight: runHeadlight
 netplay: findPlayer startNamedService

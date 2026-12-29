@@ -14,12 +14,12 @@ void __cdecl SmackBufferBlit(void *buffer, HDC dc, int x, int y, int left, int t
 /* Finds a sign in the text, or nothing */
 char *findChar(char *text, char sign)
 {
-    char *p;
+    char *at;
 
-    for (p = text; *p != sign && *p; p = CharNext(p))
+    for (at = text; *at != sign && *at; at = CharNext(at))
         ;
-    if (*p == sign)
-        return p;
+    if (*at == sign)
+        return at;
     return NULL;
 }
 
@@ -48,7 +48,7 @@ char *copyField(char *from, char *to, char sign)
     return next;
 }
 
-int readNumbers(char *text, CString &name, POINT *place)
+int readNumbers(char *text, CString &name, POINT *point)
 {
     char number[32], *buffer = name.GetBuffer(256);
 
@@ -59,13 +59,13 @@ int readNumbers(char *text, CString &name, POINT *place)
     text = copyField(text, number, ',');
     if (!text)
         return 0;
-    place->x = atoi(number);
+    point->x = atoi(number);
     text = copyField(text, number, ',');
-    place->y = atoi(number);
+    point->y = atoi(number);
     return 1;
 }
 
-int readNumbers(char *text, CString &name, POINT *place, int *value)
+int readNumbers(char *text, CString &name, POINT *point, int *width)
 {
     char number[32], *buffer = name.GetBuffer(256);
 
@@ -76,13 +76,13 @@ int readNumbers(char *text, CString &name, POINT *place, int *value)
     text = copyField(text, number, ',');
     if (!text)
         return 0;
-    place->x = atoi(number);
+    point->x = atoi(number);
     text = copyField(text, number, ',');
     if (!text)
         return 0;
-    place->y = atoi(number);
+    point->y = atoi(number);
     text = copyField(text, number, ',');
-    *value = atoi(number);
+    *width = atoi(number);
     return 1;
 }
 
@@ -111,7 +111,7 @@ int readNumbers(char *text, CString &name, RECT *rect)
     return 1;
 }
 
-int readNumbers(char *text, CString &name, RECT *rect, int *value)
+int readNumbers(char *text, CString &name, RECT *rect, int *width)
 {
     char number[32], *buffer = name.GetBuffer(256);
 
@@ -136,7 +136,7 @@ int readNumbers(char *text, CString &name, RECT *rect, int *value)
         return 0;
     rect->bottom = atoi(number);
     text = copyField(text, number, ',');
-    *value = atoi(number);
+    *width = atoi(number);
     return 1;
 }
 
@@ -193,7 +193,7 @@ int CPicturePalette::makeIdentity()
     int done = 0;
     HWND hwnd = GetActiveWindow();
     int i, size;
-    HPALETTE old;
+    HPALETTE oldPalette;
     HDC dc = GetDC(hwnd);
 
     /* The ! belongs to the first part alone, so this never leaves */
@@ -205,9 +205,9 @@ int CPicturePalette::makeIdentity()
         goto end;
     SetSystemPaletteUse(dc, SYSPAL_NOSTATIC);
     SetSystemPaletteUse(dc, SYSPAL_STATIC);
-    old = SelectPalette(dc, (HPALETTE)m_hObject, FALSE);
+    oldPalette = SelectPalette(dc, (HPALETTE)m_hObject, FALSE);
     RealizePalette(dc);
-    SelectPalette(dc, old, FALSE);
+    SelectPalette(dc, oldPalette, FALSE);
     GetSystemPaletteEntries(dc, 0, size, entries);
     for (i = 0; i < reserved / 2; i++)
         entries[i].peFlags = 0;
@@ -227,7 +227,7 @@ end:
 int CPicturePalette::mixWithSystem()
 {
     int done = 0, last, i, size, half;
-    HPALETTE old;
+    HPALETTE oldPalette;
     HWND hwnd = GetActiveWindow();
     PALETTEENTRY entries[256];
     HDC dc = GetDC(hwnd);
@@ -241,9 +241,9 @@ int CPicturePalette::mixWithSystem()
         goto end;
     SetSystemPaletteUse(dc, SYSPAL_NOSTATIC);
     SetSystemPaletteUse(dc, SYSPAL_STATIC);
-    old = SelectPalette(dc, (HPALETTE)m_hObject, FALSE);
+    oldPalette = SelectPalette(dc, (HPALETTE)m_hObject, FALSE);
     RealizePalette(dc);
-    SelectPalette(dc, old, FALSE);
+    SelectPalette(dc, oldPalette, FALSE);
     memset(entries, 0, sizeof(entries));
     half = reserved / 2;
     GetSystemPaletteEntries(dc, 0, half, entries);
@@ -360,7 +360,7 @@ CPicture::~CPicture()
 
 /* Reads a .BMP file. how: 2 makes the palette from it, 8 mixes the palette with the system's, 4 translates the picture
    to the palette */
-int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
+int CPicture::load(char *name, CPicturePalette *palette, unsigned flags)
 {
     unsigned char map[256];
     BITMAPFILEHEADER fileHead;
@@ -414,59 +414,59 @@ int CPicture::load(char *name, CPicturePalette *palette, unsigned how)
     fread(bits, bytes, 1, file);
     fclose(file);
     ::GetObject(bitmap.GetSafeHandle(), sizeof(section), &section);
-    if (palette && ((how & 2) || (how & 8)))
+    if (palette && ((flags & 2) || (flags & 8)))
         palette->make(info);
-    if (palette && (how & 8))
+    if (palette && (flags & 8))
         palette->mixWithSystem();
-    if (palette && (how & 4)) {
+    if (palette && (flags & 4)) {
         CDC dc;
 
         dc.CreateCompatibleDC(0);
         if (dc.GetDeviceCaps(BITSPIXEL) > 8) {
             if (palette->colors) {
-                RGBQUAD table[256], had[256];
+                RGBQUAD newColors[256], oldColors[256];
                 unsigned char *at;
                 unsigned i, j;
 
-                CBitmap *old = dc.SelectObject(&bitmap);
+                CBitmap *oldBitmap = dc.SelectObject(&bitmap);
 
                 for (i = 0; i < palette->colors->palNumEntries; i++) {
-                    table[i].rgbRed = palette->colors->palPalEntry[i].peRed;
-                    table[i].rgbGreen = palette->colors->palPalEntry[i].peGreen;
-                    table[i].rgbBlue = palette->colors->palPalEntry[i].peBlue;
-                    table[i].rgbReserved = 0;
+                    newColors[i].rgbRed = palette->colors->palPalEntry[i].peRed;
+                    newColors[i].rgbGreen = palette->colors->palPalEntry[i].peGreen;
+                    newColors[i].rgbBlue = palette->colors->palPalEntry[i].peBlue;
+                    newColors[i].rgbReserved = 0;
                 }
-                GetDIBColorTable(dc.m_hDC, 0, 256, had);
+                GetDIBColorTable(dc.m_hDC, 0, 256, oldColors);
                 for (j = 0; j < 256; j++)
-                    map[j] = palette->nearest(RGB(had[j].rgbRed, had[j].rgbGreen, had[j].rgbBlue));
+                    map[j] = palette->nearest(RGB(oldColors[j].rgbRed, oldColors[j].rgbGreen, oldColors[j].rgbBlue));
                 for (at = bits; at < bits + bytes; at++)
                     *at = map[*at];
-                SetDIBColorTable(dc.m_hDC, 0, 256, table);
-                dc.SelectObject(old);
+                SetDIBColorTable(dc.m_hDC, 0, 256, newColors);
+                dc.SelectObject(oldBitmap);
             }
         } else {
-            RGBQUAD table[256];
+            RGBQUAD newColors[256];
             PALETTEENTRY entries[256];
-            RGBQUAD had[256];
+            RGBQUAD oldColors[256];
             unsigned char *at;
             unsigned i, j;
 
-            CBitmap *old = dc.SelectObject(&bitmap);
+            CBitmap *oldBitmap = dc.SelectObject(&bitmap);
 
             palette->GetPaletteEntries(0, 256, entries);
             for (i = 0; i < 256; i++) {
-                table[i].rgbRed = entries[i].peRed;
-                table[i].rgbGreen = entries[i].peGreen;
-                table[i].rgbBlue = entries[i].peBlue;
-                table[i].rgbReserved = 0;
+                newColors[i].rgbRed = entries[i].peRed;
+                newColors[i].rgbGreen = entries[i].peGreen;
+                newColors[i].rgbBlue = entries[i].peBlue;
+                newColors[i].rgbReserved = 0;
             }
-            GetDIBColorTable(dc.m_hDC, 0, 256, had);
+            GetDIBColorTable(dc.m_hDC, 0, 256, oldColors);
             for (j = 0; j < 256; j++)
-                map[j] = palette->nearest(RGB(had[j].rgbRed, had[j].rgbGreen, had[j].rgbBlue));
+                map[j] = palette->nearest(RGB(oldColors[j].rgbRed, oldColors[j].rgbGreen, oldColors[j].rgbBlue));
             for (at = bits; at < bits + bytes; at++)
                 *at = map[*at];
-            SetDIBColorTable(dc.m_hDC, 0, 256, table);
-            dc.SelectObject(old);
+            SetDIBColorTable(dc.m_hDC, 0, 256, newColors);
+            dc.SelectObject(oldBitmap);
         }
     }
     if (info)
@@ -483,17 +483,17 @@ bad:
 /* Makes the memory for a picture */
 int CPicture::make(BITMAPINFO *info, int usage)
 {
-    HBITMAP made;
+    HBITMAP handle;
     CDC dc;
 
     dc.CreateCompatibleDC(0);
-    made = CreateDIBSection(dc.m_hDC, info, usage, (void **)&bits, 0, 0);
-    if (made) {
-        if (!bitmap.Attach(made))
+    handle = CreateDIBSection(dc.m_hDC, info, usage, (void **)&bits, 0, 0);
+    if (handle) {
+        if (!bitmap.Attach(handle))
             return 0;
     } else
         return 0;
-    ::GetObject(made, sizeof(section), &section);
+    ::GetObject(handle, sizeof(section), &section);
     topDown = section.dsBmih.biHeight < 0;
     return 1;
 }
@@ -547,7 +547,7 @@ void CPicture::drawMasked(CPicture *to, RECT *rect, POINT *from, int mask)
 /* Copies a part to another picture without the points that have the color mask, or that of the first point for -1 */
 void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int fromX, int fromY, int mask)
 {
-    int jump, toSkip, i;
+    int jump, toJump, i;
     unsigned char *from, *at;
 
     if (!width || !height)
@@ -555,7 +555,7 @@ void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int
     if (mask == -1)
         mask = *bits;
     jump = topDown ? lineBytes() - width : width - lineBytes();
-    toSkip = to->topDown ? to->lineBytes() - width : width - to->lineBytes();
+    toJump = to->topDown ? to->lineBytes() - width : width - to->lineBytes();
     from = bits + lineBytes() * fromY + fromX;
     at = to->bits + to->lineBytes() * y + x;
     while (height--) {
@@ -567,7 +567,7 @@ void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int
             at++;
         }
         from += jump;
-        at += toSkip;
+        at += toJump;
     }
 }
 
@@ -575,7 +575,7 @@ void CPicture::drawMasked(CPicture *to, int x, int y, int width, int height, int
 void CPicture::drawShape(CPicture *to, int x, int y, int width, int height, int fromX, int fromY, unsigned char color,
                          int mask, int all)
 {
-    int jump, toSkip, i;
+    int jump, toJump, i;
     unsigned char *from, *at;
 
     if (!width || !height)
@@ -583,7 +583,7 @@ void CPicture::drawShape(CPicture *to, int x, int y, int width, int height, int 
     if (mask == -1 && !all)
         mask = *bits;
     jump = topDown ? lineBytes() - width : width - lineBytes();
-    toSkip = to->topDown ? to->lineBytes() - width : width - to->lineBytes();
+    toJump = to->topDown ? to->lineBytes() - width : width - to->lineBytes();
     from = bits + lineBytes() * fromY + fromX;
     at = to->bits + to->lineBytes() * y + x;
     while (height--) {
@@ -595,7 +595,7 @@ void CPicture::drawShape(CPicture *to, int x, int y, int width, int height, int 
             at++;
         }
         from += jump;
-        at += toSkip;
+        at += toJump;
     }
 }
 
@@ -643,65 +643,65 @@ void CPicture::draw(CPicture *to, int x, int y, int width, int height, int fromX
 }
 
 /* Draws the whole picture to a window in any size */
-void CPicture::stretch(CDC *dc, RECT *to, DWORD how)
+void CPicture::stretch(CDC *dc, RECT *to, DWORD rop)
 {
-    CBitmap *old;
+    CBitmap *oldBitmap;
     CDC memory;
 
     memory.CreateCompatibleDC(0);
-    old = memory.SelectObject(&bitmap);
+    oldBitmap = memory.SelectObject(&bitmap);
     dc->SetStretchBltMode(COLORONCOLOR);
     dc->StretchBlt(to->left, to->top, to->right - to->left, to->bottom - to->top, &memory, 0, 0,
-                   section.dsBm.bmWidth, section.dsBm.bmHeight, how);
-    memory.SelectObject(old);
+                   section.dsBm.bmWidth, section.dsBm.bmHeight, rop);
+    memory.SelectObject(oldBitmap);
 }
 
-void CPicture::show(CDC *dc, RECT *to, DWORD how)
+void CPicture::show(CDC *dc, RECT *to, DWORD rop)
 {
-    show(dc, to->left, to->top, to->right - to->left, to->bottom - to->top, how);
+    show(dc, to->left, to->top, to->right - to->left, to->bottom - to->top, rop);
 }
 
-void CPicture::show(CDC *dc, int x, int y, int width, int height, DWORD how)
+void CPicture::show(CDC *dc, int x, int y, int width, int height, DWORD rop)
 {
-    CBitmap *old;
+    CBitmap *oldBitmap;
     CDC memory;
 
     memory.CreateCompatibleDC(0);
-    old = memory.SelectObject(&bitmap);
-    dc->BitBlt(x, y, width, height, &memory, 0, 0, how);
-    memory.SelectObject(old);
+    oldBitmap = memory.SelectObject(&bitmap);
+    dc->BitBlt(x, y, width, height, &memory, 0, 0, rop);
+    memory.SelectObject(oldBitmap);
 }
 
-void CPicture::show(CDC *dc, RECT *to, POINT *from, DWORD how)
+void CPicture::show(CDC *dc, RECT *to, POINT *from, DWORD rop)
 {
-    show(dc, to->left, to->top, to->right - to->left, to->bottom - to->top, from->x, from->y, how);
+    show(dc, to->left, to->top, to->right - to->left, to->bottom - to->top, from->x, from->y, rop);
 }
 
-void CPicture::show(CDC *dc, int x, int y, int width, int height, int fromX, int fromY, DWORD how)
+void CPicture::show(CDC *dc, int x, int y, int width, int height, int fromX, int fromY, DWORD rop)
 {
-    CBitmap *old;
+    CBitmap *oldBitmap;
     CDC memory;
 
     memory.CreateCompatibleDC(0);
-    old = memory.SelectObject(&bitmap);
-    dc->BitBlt(x, y, width, height, &memory, fromX, fromY, how);
-    memory.SelectObject(old);
+    oldBitmap = memory.SelectObject(&bitmap);
+    dc->BitBlt(x, y, width, height, &memory, fromX, fromY, rop);
+    memory.SelectObject(oldBitmap);
 }
 
 /* The first color that no point has, or -1 */
 int CPicture::unusedColor()
 {
     unsigned char *at, *end = bits + lineBytes() * section.dsBm.bmHeight;
-    int color, free;
+    int color, unused;
 
     for (color = 0; color < 255; color++) {
-        free = 1;
+        unused = 1;
         for (at = bits; at <= end; at++)
             if (*at == (unsigned char)color) {
-                free = 0;
+                unused = 0;
                 break;
             }
-        if (free)
+        if (unused)
             return color;
     }
     return -1;
@@ -774,14 +774,14 @@ END_MESSAGE_MAP()
 void CUIDialog::drawBackground(CDC *dc)
 {
     CRect rect;
-    CPalette *before;
+    CPalette *oldPalette;
 
     GetClientRect(&rect);
-    before = dc->SelectPalette(&colors, FALSE);
+    oldPalette = dc->SelectPalette(&colors, FALSE);
     dc->RealizePalette();
     if (strlen(pictureName))
         picture.show(dc, &rect, SRCCOPY);
-    dc->SelectPalette(before, FALSE);
+    dc->SelectPalette(oldPalette, FALSE);
 }
 
 /* The picture takes the colors of the form behind it if there is one, else those of the game */
@@ -795,13 +795,13 @@ void CUIDialog::loadPicture()
     if (formColors && dc.GetDeviceCaps(BITSPIXEL) > 8) {
         int count = formColors->colors->palNumEntries;
         size = sizeof(LOGPALETTE) + count * sizeof(PALETTEENTRY);
-        LOGPALETTE *made = (LOGPALETTE *)malloc(size);
+        LOGPALETTE *copy = (LOGPALETTE *)malloc(size);
 
-        made->palVersion = 0x300;
-        made->palNumEntries = count;
-        colors.colors = made;
-        memcpy(made, formColors->colors, size);
-        colors.CreatePalette(made);
+        copy->palVersion = 0x300;
+        copy->palNumEntries = count;
+        colors.colors = copy;
+        memcpy(copy, formColors->colors, size);
+        colors.CreatePalette(copy);
         if (strlen(pictureName))
             picture.load(pictureName, &colors, 4);
     } else {
@@ -841,12 +841,12 @@ BOOL CUIDialog::OnEraseBkgnd(CDC *dc)
         drawBackground(dc);
         return TRUE;
     } else {
-        CPalette *before = dc->SelectPalette(&colors, FALSE);
+        CPalette *oldPalette = dc->SelectPalette(&colors, FALSE);
         BOOL erased;
 
         dc->RealizePalette();
         erased = CDialog::OnEraseBkgnd(dc);
-        dc->SelectPalette(before, FALSE);
+        dc->SelectPalette(oldPalette, FALSE);
         return erased;
     }
 }
@@ -946,13 +946,13 @@ BOOL CUIFormView::OnEraseBkgnd(CDC *dc)
 void CUIFormView::drawBackground(CDC *dc)
 {
     CRect rect;
-    CPalette *before;
+    CPalette *oldPalette;
 
     GetClientRect(&rect);
-    before = dc->SelectPalette(&colors, FALSE);
+    oldPalette = dc->SelectPalette(&colors, FALSE);
     dc->RealizePalette();
     picture.show(dc, &rect, SRCCOPY);
-    dc->SelectPalette(before, FALSE);
+    dc->SelectPalette(oldPalette, FALSE);
 }
 
 void CUIFormView::loadPicture()
@@ -1056,10 +1056,10 @@ void CUIPictureButton::load(char *name, CPicturePalette *palette)
 void CUIPictureButton::DrawItem(DRAWITEMSTRUCT *item)
 {
     CDC dc;
-    CPalette *before = 0;
+    CPalette *oldPalette = 0;
     int height, from;
     UINT state = item->itemState;
-    int high;
+    int stateHeight;
     CRect rect;
     int width;
 
@@ -1068,19 +1068,19 @@ void CUIPictureButton::DrawItem(DRAWITEMSTRUCT *item)
     width = rect.Width();
     height = rect.Height();
     if (colors)
-        before = dc.SelectPalette(colors, FALSE);
-    high = picture->section.dsBm.bmHeight / 4;
+        oldPalette = dc.SelectPalette(colors, FALSE);
+    stateHeight = picture->section.dsBm.bmHeight / 4;
     if (state & ODS_SELECTED)
-        from = high;
+        from = stateHeight;
     else if (state & ODS_FOCUS)
-        from = high * 2;
+        from = stateHeight * 2;
     else if (state & ODS_DISABLED)
-        from = high * 3;
+        from = stateHeight * 3;
     else
         from = 0;
     picture->show(&dc, 0, 0, width, height, 0, from, SRCCOPY);
     if (colors)
-        dc.SelectPalette(before, FALSE);
+        dc.SelectPalette(oldPalette, FALSE);
     dc.Detach();
 }
 
@@ -1133,11 +1133,11 @@ void CUIText::OnPaint()
     CRect rect;
     CFont *oldFont;
     int oldMode;
-    UINT how;
+    UINT drawFormat;
 
     GetClientRect(&rect);
     oldMode = dc.SetBkMode(TRANSPARENT);
-    how = format | DT_VCENTER | DT_WORDBREAK;
+    drawFormat = format | DT_VCENTER | DT_WORDBREAK;
     oldFont = dc.SelectObject(font);
     if (!transparent) {
         CPen *oldPen = (CPen *)dc.SelectStockObject(NULL_PEN);
@@ -1149,7 +1149,7 @@ void CUIText::OnPaint()
     }
     dc.SetTextColor(color);
     dc.SetBkColor(background);
-    dc.DrawText(text, &rect, how);
+    dc.DrawText(text, &rect, drawFormat);
     dc.SetBkMode(oldMode);
     dc.SelectObject(oldFont);
 }
@@ -1269,10 +1269,10 @@ BOOL CUIComboBox::OnEraseBkgnd(CDC *dc)
 
     GetClientRect(&rect);
     {
-        CBrush brush((COLORREF)0), *before = dc->SelectObject(&brush);
+        CBrush brush((COLORREF)0), *oldBrush = dc->SelectObject(&brush);
 
         dc->Rectangle(&rect);
-        dc->SelectObject(before);
+        dc->SelectObject(oldBrush);
     }
     return TRUE;
 }
@@ -1297,7 +1297,7 @@ int CUIComboBox::CompareItem(COMPAREITEMSTRUCT *item)
 
 int CUIComboBox::setReadOnly(int on)
 {
-    int before = readOnly;
+    int wasReadOnly = readOnly;
     HWND window;
 
     readOnly = on;
@@ -1307,7 +1307,7 @@ int CUIComboBox::setReadOnly(int on)
         if (window)
             ::SendMessage(window, EM_SETREADONLY, readOnly, 0);
     }
-    return before;
+    return wasReadOnly;
 }
 
 CUIListBox::CUIListBox()
@@ -1426,20 +1426,20 @@ BOOL CUIListBox::OnEraseBkgnd(CDC *dc)
 
     GetClientRect(&rect);
     {
-        CBrush brush((COLORREF)0), *before = dc->SelectObject(&brush);
+        CBrush brush((COLORREF)0), *oldBrush = dc->SelectObject(&brush);
 
         dc->Rectangle(&rect);
-        dc->SelectObject(before);
+        dc->SelectObject(oldBrush);
     }
     return TRUE;
 }
 
 /* The brush is lost with every call; the program never gives it back */
-HBRUSH CUIListBox::CtlColor(CDC *dc, UINT kind)
+HBRUSH CUIListBox::CtlColor(CDC *dc, UINT type)
 {
     LOGBRUSH brush;
 
-    if (kind == CTLCOLOR_LISTBOX) {
+    if (type == CTLCOLOR_LISTBOX) {
         brush.lbStyle = BS_SOLID;
         brush.lbColor = background;
         return CreateBrushIndirect(&brush);
@@ -1549,9 +1549,9 @@ void CUIEdit::set(CFont *font, COLORREF color, COLORREF background, COLORREF sel
     MoveWindow(rect.left, rect.top, rect.Width(), rect.Height());
 }
 
-HBRUSH CUIEdit::OnCtlColor(CDC *dc, CWnd *window, UINT kind)
+HBRUSH CUIEdit::OnCtlColor(CDC *dc, CWnd *window, UINT type)
 {
-    HBRUSH brush = CEdit::OnCtlColor(dc, window, kind);
+    HBRUSH brush = CEdit::OnCtlColor(dc, window, type);
 
     if (font) {
         dc->SetBkMode(OPAQUE);
@@ -1586,13 +1586,13 @@ BEGIN_MESSAGE_MAP(CUISwitch, CButton)
 END_MESSAGE_MAP()
 
 void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFont *font, COLORREF color, COLORREF background,
-    COLORREF offColor, UINT format, int transparent)
+    COLORREF disabledColor, UINT format, int transparent)
 {
     CString text, label;
     CRect rect;
     POINT place;
-    LONG wide;
-    CPicture made;
+    LONG labelledWidth;
+    CPicture combined;
     PALETTEENTRY entries[256];
     BITMAPINFO *info;
     unsigned char *from, *to;
@@ -1603,29 +1603,29 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
     this->font = font;
     this->color = color;
     this->background = background;
-    this->offColor = offColor;
+    this->disabledColor = disabledColor;
     this->format = format;
     this->transparent = transparent;
     GetWindowText(text);
     GetWindowRect(rect);
     GetParent()->ScreenToClient(&rect);
     if (text.Find('#') != -1) {
-        readNumbers(text.GetBuffer(0), label, &place, (int *)&wide);
+        readNumbers(text.GetBuffer(0), label, &place, (int *)&labelledWidth);
         SetWindowText(label);
     } else {
         label = text;
         place.x = rect.left;
         place.y = rect.top;
-        wide = rect.Width();
+        labelledWidth = rect.Width();
     }
     width = picture.section.dsBm.bmWidth;
     height = picture.section.dsBm.bmHeight / 5;
     stateWidth = width;
     stateHeight = height;
-    MoveWindow(place.x, place.y, wide, height);
+    MoveWindow(place.x, place.y, labelledWidth, height);
     if (this->format == DT_RIGHT) {
         place.x -= width;
-        place.x += wide;
+        place.x += labelledWidth;
     }
     info = (BITMAPINFO *)malloc(sizeof(BITMAPINFOHEADER) + 256 * sizeof(RGBQUAD));
     if (!info)
@@ -1644,18 +1644,18 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
         info->bmiColors[i].rgbGreen = entries[i].peGreen;
         info->bmiColors[i].rgbReserved = 0;
     }
-    made.make(info, DIB_RGB_COLORS);
+    combined.make(info, DIB_RGB_COLORS);
     for (i = 0; i < 5; i++)
-        behind->draw(&made, 0, height * i, width, height, place.x, place.y);
+        behind->draw(&combined, 0, height * i, width, height, place.x, place.y);
     mask = palette->nearest(RGB(255, 0, 255));
     fromPitch = picture.lineBytes();
-    toPitch = made.lineBytes();
+    toPitch = combined.lineBytes();
     i = 0;
     while (1) {
         if (i >= 5)
             break;
         from = picture.bits + fromPitch * i * height;
-        to = made.bits + toPitch * height * i;
+        to = combined.bits + toPitch * height * i;
         for (y = 0; y < height; y++) {
             for (x = 0; x < width; x++)
                 if (from[x] != mask)
@@ -1666,7 +1666,7 @@ void CUISwitch::load(char *name, CPicture *behind, CPicturePalette *palette, CFo
         i++;
     }
     rect.SetRect(0, 0, picture.section.dsBm.bmWidth, picture.section.dsBm.bmHeight);
-    made.draw(&picture, &rect);
+    combined.draw(&picture, &rect);
     if (info)
         free(info);
     ready = 1;
@@ -1678,10 +1678,10 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
     int from = 0;
     CRect rect, textRect;
     UINT state = item->itemState;
-    CPalette *before = 0;
+    CPalette *oldPalette = 0;
     CFont *oldFont;
     int oldMode;
-    UINT how;
+    UINT drawFormat;
     CString text;
 
     if (!ready)
@@ -1689,7 +1689,7 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
     dc.Attach(item->hDC);
     GetClientRect(&rect);
     if (colors)
-        before = dc.SelectPalette(colors, FALSE);
+        oldPalette = dc.SelectPalette(colors, FALSE);
     if (format == DT_RIGHT)
         rect.left = rect.right - stateWidth - rect.left;
     else
@@ -1718,7 +1718,7 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
     else
         textRect.left += stateWidth + 7;
     oldMode = dc.SetBkMode(TRANSPARENT);
-    how = format | DT_VCENTER | DT_WORDBREAK | DT_SINGLELINE;
+    drawFormat = format | DT_VCENTER | DT_WORDBREAK | DT_SINGLELINE;
     oldFont = dc.SelectObject(font);
     if (!transparent) {
         CPen *oldPen = (CPen *)dc.SelectStockObject(NULL_PEN);
@@ -1729,15 +1729,15 @@ void CUISwitch::DrawItem(DRAWITEMSTRUCT *item)
         dc.SelectObject(oldBrush);
     }
     if (state & ODS_DISABLED)
-        dc.SetTextColor(offColor);
+        dc.SetTextColor(disabledColor);
     else
         dc.SetTextColor(color);
     dc.SetBkColor(background);
-    dc.DrawText(text, &textRect, how);
+    dc.DrawText(text, &textRect, drawFormat);
     dc.SetBkMode(oldMode);
     dc.SelectObject(oldFont);
     if (colors)
-        dc.SelectPalette(before, FALSE);
+        dc.SelectPalette(oldPalette, FALSE);
     dc.Detach();
 }
 
@@ -1853,7 +1853,7 @@ void CUIPicture::load(char *name, CPicturePalette *palette)
 void CUIPicture::DrawItem(DRAWITEMSTRUCT *item)
 {
     CDC dc;
-    CPalette *before = 0;
+    CPalette *oldPalette = 0;
     int width, height;
 
     if (!ready)
@@ -1864,10 +1864,10 @@ void CUIPicture::DrawItem(DRAWITEMSTRUCT *item)
     width = picture->section.dsBm.bmWidth;
     height = picture->section.dsBm.bmHeight;
     if (colors)
-        before = dc.SelectPalette(colors, FALSE);
+        oldPalette = dc.SelectPalette(colors, FALSE);
     picture->show(&dc, 0, 0, width, height, 0, 0, SRCCOPY);
     if (colors)
-        dc.SelectPalette(before, FALSE);
+        dc.SelectPalette(oldPalette, FALSE);
     dc.Detach();
 }
 
@@ -1887,7 +1887,7 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
     CString text, label;
     CRect rect;
     POINT place;
-    CPicture made;
+    CPicture combined;
     PALETTEENTRY entries[256];
     BITMAPINFO *info;
     unsigned char *from, *to;
@@ -1933,13 +1933,13 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
         info->bmiColors[i].rgbGreen = entries[i].peGreen;
         info->bmiColors[i].rgbReserved = 0;
     }
-    made.make(info, DIB_RGB_COLORS);
-    behind->draw(&made, 0, 0, width, height, place.x, place.y);
+    combined.make(info, DIB_RGB_COLORS);
+    behind->draw(&combined, 0, 0, width, height, place.x, place.y);
     mask = palette->nearest(RGB(255, 0, 255));
     fromPitch = picture->lineBytes();
-    toPitch = made.lineBytes();
+    toPitch = combined.lineBytes();
     from = picture->bits;
-    to = made.bits;
+    to = combined.bits;
     for (y = 0; y < height; y++) {
         for (x = 0; x < width; x++)
             if (from[x] != mask)
@@ -1948,7 +1948,7 @@ void CUIShapedPicture::load(char *name, CPicture *behind, CPicturePalette *palet
         to += toPitch;
     }
     rect.SetRect(0, 0, picture->section.dsBm.bmWidth, picture->section.dsBm.bmHeight);
-    made.draw(picture, &rect);
+    combined.draw(picture, &rect);
     if (info)
         free(info);
     ready = 1;

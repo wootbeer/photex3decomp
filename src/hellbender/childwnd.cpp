@@ -41,30 +41,30 @@ BOOL CTRIWnd::OnEraseBkgnd(CDC *dc)
     return TRUE;
 }
 
-BOOL CTRIWnd::PreCreateWindow(CREATESTRUCT &how)
+BOOL CTRIWnd::PreCreateWindow(CREATESTRUCT &create)
 {
-    how.style = WS_CHILD | WS_VISIBLE;
-    how.dwExStyle = WS_EX_MDICHILD;
-    how.x = -2;
-    how.y = -2;
+    create.style = WS_CHILD | WS_VISIBLE;
+    create.dwExStyle = WS_EX_MDICHILD;
+    create.x = -2;
+    create.y = -2;
     switch (preferredDisplay) {
     case 1:
-        how.cx = 640;
-        how.cy = 400;
+        create.cx = 640;
+        create.cy = 400;
         break;
     case 2:
-        how.cx = 640;
-        how.cy = 480;
+        create.cx = 640;
+        create.cy = 480;
         break;
     default:
-        how.cx = 640;
-        how.cy = 400;
+        create.cx = 640;
+        create.cy = 400;
         break;
     }
-    theGame->getWindowSize(&how.cx, &how.cy);
-    how.cx += 4;
-    how.cy += 2;
-    return CMDIChildWnd::PreCreateWindow(how);
+    theGame->getWindowSize(&create.cx, &create.cy);
+    create.cx += 4;
+    create.cy += 2;
+    return CMDIChildWnd::PreCreateWindow(create);
 }
 
 void CTRIWnd::OnPaint()
@@ -72,30 +72,30 @@ void CTRIWnd::OnPaint()
     Default();
 }
 
-void CTRIWnd::OnGetMinMaxInfo(MINMAXINFO *sizes)
+void CTRIWnd::OnGetMinMaxInfo(MINMAXINFO *info)
 {
-    CMDIChildWnd::OnGetMinMaxInfo(sizes);
-    sizes->ptMaxPosition.x = -1;
-    sizes->ptMaxPosition.y = -1;
+    CMDIChildWnd::OnGetMinMaxInfo(info);
+    info->ptMaxPosition.x = -1;
+    info->ptMaxPosition.y = -1;
     switch (preferredDisplay) {
     case 1:
-        sizes->ptMaxSize.x = 640;
-        sizes->ptMaxSize.y = 400;
+        info->ptMaxSize.x = 640;
+        info->ptMaxSize.y = 400;
         break;
     case 2:
-        sizes->ptMaxSize.x = 640;
-        sizes->ptMaxSize.y = 480;
+        info->ptMaxSize.x = 640;
+        info->ptMaxSize.y = 480;
         break;
     default:
-        sizes->ptMaxSize.x = 640;
-        sizes->ptMaxSize.y = 400;
+        info->ptMaxSize.x = 640;
+        info->ptMaxSize.y = 400;
         break;
     }
 }
 
-void CTRIWnd::OnSize(UINT how, int width, int height)
+void CTRIWnd::OnSize(UINT type, int width, int height)
 {
-    CMDIChildWnd::OnSize(how, width, height);
+    CMDIChildWnd::OnSize(type, width, height);
 }
 
 void CTRIWnd::OnUpdateFrameMenu(BOOL active, CWnd *window, HMENU menu)

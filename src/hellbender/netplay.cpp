@@ -61,26 +61,26 @@ void stopNet()
 
 int startService(GUID *service)
 {
-    HRESULT error;
+    HRESULT result;
 
-    error = DirectPlayCreate(service, &joinedGame, 0);
-    if (error)
+    result = DirectPlayCreate(service, &joinedGame, 0);
+    if (result)
         joinedGame = 0;
-    return error == 0;
+    return result == 0;
 }
 
 int leaveNet()
 {
-    HRESULT error = 0;
+    HRESULT result = 0;
 
     if (joinedGame) {
         if (ownId)
             joinedGame->DestroyPlayer(ownId);
-        error = joinedGame->Close();
+        result = joinedGame->Close();
         joinedGame->Release();
         joinedGame = 0;
     }
-    return error == 0;
+    return result == 0;
 }
 
 /* The number of a player. Who is not in the list yet gets the next one, but the answer is -1 this time */
@@ -116,7 +116,7 @@ int readNetPacket()
 {
     BYTE good;
     DWORD size;
-    HRESULT error;
+    HRESULT result;
     DPID from, *gone;
     char line[80], *packet;
     int length, sum;
@@ -128,11 +128,11 @@ int readNetPacket()
     else {
         good = 1;
         size = PACKET_SIZE;
-        error = joinedGame->Receive(&from, &ownId, DPRECEIVE_TOPLAYER, receivedData, &size);
-        if (error == DPERR_NOMESSAGES)
+        result = joinedGame->Receive(&from, &ownId, DPRECEIVE_TOPLAYER, receivedData, &size);
+        if (result == DPERR_NOMESSAGES)
             return 0;
-        wsprintf(line, "ReadPacket:Receive:%d:[%d]", size, error);
-        reportDirectPlayError(error, line);
+        wsprintf(line, "ReadPacket:Receive:%d:[%d]", size, result);
+        reportDirectPlayError(result, line);
         if (from == ownId)
             return 0;
         receivedLength = size;
@@ -177,7 +177,7 @@ int readNetPacket()
 }
 
 /* Sends to one player, or to all if the number is -1. A sum of the bytes goes after them */
-int writeTVPacket(void *data, int size, int to)
+int writeTVPacket(void *data, int size, int destination)
 {
     HRESULT result;
     char line[80];
@@ -187,16 +187,16 @@ int writeTVPacket(void *data, int size, int to)
     sum = checksum(data, size);
     memcpy(sentPacket + size, &sum, sizeof sum);
     size += sizeof sum;
-    if (to == -1) {
+    if (destination == -1) {
         result = joinedGame->Send(ownId, 0, DPSEND_TRYONCE, sentPacket, size);
         if (result != DPERR_INVALIDPLAYER && result < 0) {
             sprintf(line, "WriteTVPacket: send (all) [%d]", result);
             reportDirectPlayError(result, line);
         }
-    } else if (to >= 0 && to < playerCount) {
-        if (playerIds[to].id == ownId)
+    } else if (destination >= 0 && destination < playerCount) {
+        if (playerIds[destination].id == ownId)
             error("WriteTVPacket:Send: I won't send a message to myself");
-        result = joinedGame->Send(ownId, playerIds[to].id, DPSEND_GUARANTEE, sentPacket, size);
+        result = joinedGame->Send(ownId, playerIds[destination].id, DPSEND_GUARANTEE, sentPacket, size);
         if (result < 0)
             reportDirectPlayError(result, "WriteTVPacket:Send");
     } else
@@ -205,12 +205,12 @@ int writeTVPacket(void *data, int size, int to)
 }
 
 /* Only writes a text that nothing shows */
-void reportDirectPlayError(HRESULT error, char *where)
+void reportDirectPlayError(HRESULT result, char *where)
 {
-    if (error == 0)
+    if (result == 0)
         return;
     if (!quietErrors)
-        switch (error) {
+        switch (result) {
         case DPERR_INVALIDPLAYER:
             wsprintf(netErrorText, "%s: invalid player", where);
             break;
@@ -254,10 +254,10 @@ void reportDirectPlayError(HRESULT error, char *where)
 
 int createOwnPlayer(DPID *id, char *name, char *longName)
 {
-    HRESULT error;
+    HRESULT result;
 
-    error = joinedGame->CreatePlayer(id, name, longName, &netEvent);
-    return error == 0;
+    result = joinedGame->CreatePlayer(id, name, longName, &netEvent);
+    return result == 0;
 }
 
 void addNetPlayer(DPID id, char *name, char *longName)
@@ -265,7 +265,7 @@ void addNetPlayer(DPID id, char *name, char *longName)
     if (theGame->acceptPlayer(id)) {
         playerIds[playerCount].id = id;
         playerIds[playerCount].number = playerCount;
-        strncpy(players[playerCount].name, name, 19);
+        strncpy(players[playerCount].pilot, name, 19);
         players[playerCount].number = playerCount;
         players[playerCount].unknown30 = 0;
         players[playerCount].unknown34 = 0;

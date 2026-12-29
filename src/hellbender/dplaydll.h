@@ -7,18 +7,18 @@
 #define SERVICES_KEY "Software\\Microsoft\\Hellbender\\Services"
 #define MAGIC 0x4b797261                /* 'Kyra' */
 
-#define ERROR_ALREADY MAKE_HRESULT(1, 0x877, 5)
-#define ERROR_TOO_SMALL MAKE_HRESULT(1, 0x877, 30)
-#define ERROR_EXCEPTION MAKE_HRESULT(1, 0x877, 90)
-#define ERROR_FLAGS MAKE_HRESULT(1, 0x877, 120)
-#define ERROR_OBJECT MAKE_HRESULT(1, 0x877, 130)
-#define ERROR_NO_SERVICE MAKE_HRESULT(1, 0x877, 250)
+#define DPERR_ALREADYINITIALIZED MAKE_HRESULT(1, 0x877, 5)
+#define DPERR_BUFFERTOOSMALL MAKE_HRESULT(1, 0x877, 30)
+#define DPERR_EXCEPTION MAKE_HRESULT(1, 0x877, 90)
+#define DPERR_INVALIDFLAGS MAKE_HRESULT(1, 0x877, 120)
+#define DPERR_INVALIDOBJECT MAKE_HRESULT(1, 0x877, 130)
+#define DPERR_UNAVAILABLE MAKE_HRESULT(1, 0x877, 250)
 
 typedef struct {
     DWORD dwSize, dwFlags, dwMaxBufferSize, dwMaxQueueSize, dwMaxPlayers, dwHundredBaud, dwLatency;
 } DPCAPS;
 
-enum { NAME = 20, LONGNAME = 52 };
+enum { DPSHORTNAMELEN = 20, DPLONGNAMELEN = 52 };
 
 /* The object of a service. Groups are players with a flag */
 struct ServicePlay {
@@ -31,9 +31,9 @@ struct ServicePlay {
     virtual HRESULT WINAPI DeletePlayerFromGroup(DPID group, DPID player) = 0;
     virtual HRESULT WINAPI DestroyPlayer(DPID id, BOOL isPlayer) = 0;
     virtual HRESULT WINAPI EnableNewPlayers(BOOL on) = 0;
-    virtual HRESULT WINAPI EnumGroupPlayers(DPID group, PLAYERCALLBACK call, void *context, DWORD flags) = 0;
-    virtual HRESULT WINAPI EnumPlayers(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags) = 0;
-    virtual HRESULT WINAPI EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, SESSIONCALLBACK call, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumGroupPlayers(DPID group, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumPlayers(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, LPDPENUMSESSIONSCALLBACK callback, void *context, DWORD flags) = 0;
     virtual HRESULT WINAPI GetCaps(void *caps) = 0;
     virtual HRESULT WINAPI GetMessageCount(DPID id, DWORD *count) = 0;
     virtual HRESULT WINAPI GetPlayerCaps(DPID id, void *caps) = 0;
@@ -76,10 +76,10 @@ public:
     HRESULT WINAPI DestroyPlayer(DPID id);
     HRESULT WINAPI DestroyGroup(DPID id);
     HRESULT WINAPI EnableNewPlayers(BOOL on);
-    HRESULT WINAPI EnumGroupPlayers(DPID group, PLAYERCALLBACK call, void *context, DWORD flags);
-    HRESULT WINAPI EnumGroups(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags);
-    HRESULT WINAPI EnumPlayers(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags);
-    HRESULT WINAPI EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, SESSIONCALLBACK call, void *context, DWORD flags);
+    HRESULT WINAPI EnumGroupPlayers(DPID group, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags);
+    HRESULT WINAPI EnumGroups(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags);
+    HRESULT WINAPI EnumPlayers(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags);
+    HRESULT WINAPI EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, LPDPENUMSESSIONSCALLBACK callback, void *context, DWORD flags);
     HRESULT WINAPI GetCaps(void *caps);
     HRESULT WINAPI GetMessageCount(DPID id, DWORD *count);
     HRESULT WINAPI GetPlayerCaps(DPID id, void *caps);
@@ -87,7 +87,7 @@ public:
     HRESULT WINAPI Initialize(GUID *service);
     HRESULT WINAPI Open(DPSESSIONDESC *session);
     HRESULT WINAPI Receive(DPID *from, DPID *to, DWORD flags, void *data, DWORD *size);
-    HRESULT WINAPI SaveSession(char *text);
+    HRESULT WINAPI SaveSession(char *name);
     HRESULT WINAPI Send(DPID from, DPID to, DWORD flags, void *data, DWORD size);
     HRESULT WINAPI SetPlayerName(DPID id, char *name, char *longName);
 };

@@ -24,7 +24,7 @@
 # nothing shows what, so none of it is in the source.
 # In brackets at the end: what kind of difference is left.
 # Address, name, how many instructions differ at best, bytes of ours and of the program, what differs.
-# take@CPageControls (1 of 256 other start numbers) and readNumbers (POINT) (with the names at random distances modulo 32, 4 of 500) have been right
+# takeSettings@CPageControls (1 of 256 other start numbers) and readNumbers (POINT) (with the names at random distances modulo 32, 4 of 500) have been right
 # as they are written, so they are not here any more; no other function here was right at any of these 500 sets of distances.
 
 # The program does something more or in another order

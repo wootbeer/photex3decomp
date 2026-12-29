@@ -5,10 +5,10 @@
 #include <afxcoll.h>
 
 /* The text of a control can say how it looks: "#name,number,number". These read such a text */
-int readNumbers(char *text, CString &name, POINT *place);
-int readNumbers(char *text, CString &name, POINT *place, int *number);
+int readNumbers(char *text, CString &name, POINT *point);
+int readNumbers(char *text, CString &name, POINT *point, int *width);
 int readNumbers(char *text, CString &name, RECT *rect);
-int readNumbers(char *text, CString &name, RECT *rect, int *number);
+int readNumbers(char *text, CString &name, RECT *rect, int *width);
 
 /* ours: all names of functions and variables; unused ones do nothing in this program */
 class CUIDialog : public CDialog
@@ -122,7 +122,7 @@ public:
     virtual void set(CFont *font, COLORREF color, COLORREF background, COLORREF selected);
 
 protected:
-    afx_msg HBRUSH OnCtlColor(CDC *dc, CWnd *window, UINT kind);
+    afx_msg HBRUSH OnCtlColor(CDC *dc, CWnd *window, UINT type);
     afx_msg void OnContextMenu(CWnd *window, CPoint point);
     DECLARE_MESSAGE_MAP()
 };
@@ -165,7 +165,7 @@ public:
 
 protected:
     afx_msg BOOL OnEraseBkgnd(CDC *dc);
-    afx_msg HBRUSH CtlColor(CDC *dc, UINT kind);
+    afx_msg HBRUSH CtlColor(CDC *dc, UINT type);
     DECLARE_MESSAGE_MAP()
 };
 
@@ -187,7 +187,7 @@ public:
     CPicture picture;
     CPicturePalette *colors;
     CFont *font;
-    COLORREF color, background, offColor;
+    COLORREF color, background, disabledColor;
     UINT format;
     int transparent, stateHeight, stateWidth, down, ready;
 
@@ -196,7 +196,7 @@ public:
     virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual void DrawItem(DRAWITEMSTRUCT *item);
     virtual void load(char *name, CPicture *behind, CPicturePalette *palette, CFont *font, COLORREF color, COLORREF background,
-        COLORREF offColor, UINT format, int transparent);
+        COLORREF disabledColor, UINT format, int transparent);
     void setDown(int on);
 
 protected:

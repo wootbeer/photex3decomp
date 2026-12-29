@@ -49,10 +49,10 @@ void CTRIStatusBar::drawPictures(CDC *dc, RECT *rect, int right)
     int top, left, from;
     CBitmap pictures, masks;
     CDC memory;
-    CBitmap *old;
+    CBitmap *oldBitmap;
 
     if (pictures.LoadBitmap(157) && masks.LoadBitmap(158) && memory.CreateCompatibleDC(dc)) {
-        old = memory.SelectObject(&masks);
+        oldBitmap = memory.SelectObject(&masks);
         left = rect->left;
         rect->right = left + 16;
         rect->bottom = rect->top + 16;
@@ -67,7 +67,7 @@ void CTRIStatusBar::drawPictures(CDC *dc, RECT *rect, int right)
             if (rect->right > right || !dc->RectVisible(rect))
                 break;
         }
-        memory.SelectObject(old);
+        memory.SelectObject(oldBitmap);
     }
 }
 
@@ -84,9 +84,9 @@ void CTRIStatusBar::DoPaint(CDC *dc)
         drawPictures(dc, &rect, rect.right);
 }
 
-void CTRIStatusBar::pressed(int number)
+void CTRIStatusBar::pressed(int page)
 {
-    theGame->askOptions(number);
+    theGame->askOptions(page);
 }
 
 void CTRIStatusBar::OnLButtonDown(UINT flags, CPoint point)

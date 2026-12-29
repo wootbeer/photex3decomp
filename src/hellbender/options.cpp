@@ -245,11 +245,11 @@ extern "C" void readNames(UINT id, char *text, int size, int count, char **names
         names[i] = strtok(0, "\n");
 }
 
-extern "C" int changeSetting(int *setting, int value)
+extern "C" int changeSetting(int *setting, int newValue)
 {
-    int changed = *setting != value;
+    int changed = *setting != newValue;
 
-    *setting = value;
+    *setting = newValue;
     return changed;
 }
 
@@ -681,7 +681,7 @@ BOOL CTRIProperties::OnHelpInfo(HELPINFO *info)
 
 BOOL CTRIProperties::OnInitDialog()
 {
-    BOOL made = CPropertySheet::OnInitDialog();
+    BOOL result = CPropertySheet::OnInitDialog();
     CWnd *apply = GetDlgItem(12321), *help;
 
     if (!apply)
@@ -696,7 +696,7 @@ BOOL CTRIProperties::OnInitDialog()
     else
         help->ShowWindow(SW_HIDE);
     SetWindowLong(m_hWnd, GWL_EXSTYLE, GetWindowLong(m_hWnd, GWL_EXSTYLE) | WS_EX_CONTEXTHELP);
-    return made;
+    return result;
 }
 
 CJoystickDialog::CJoystickDialog(CWnd *parent) : CUIDialog(7110)
@@ -785,22 +785,22 @@ void CPageGame::OnVideos()
 }
 
 /* Takes what the page shows. Returns if a setting has changed */
-int CPageGame::take()
+int CPageGame::takeSettings()
 {
-    int value, changes = 0;
+    int checked, changes = 0;
 
-    value = theGame->isChecked(this, 6600);
-    if (changeSetting(&cinemaFlag, value))
+    checked = theGame->isChecked(this, 6600);
+    if (changeSetting(&cinemaFlag, checked))
         changes++;
-    value = theGame->isChecked(this, 6601);
-    if (changeSetting(&showDemoFlag, value))
+    checked = theGame->isChecked(this, 6601);
+    if (changeSetting(&showDemoFlag, checked))
         changes++;
     return changes != 0;
 }
 
 BOOL CPageGame::OnKillActive()
 {
-    if (take())
+    if (takeSettings())
         CancelToClose();
     return CPropertyPage::OnKillActive();
 }
@@ -826,19 +826,19 @@ BOOL CPageGame::OnApply()
 
 BOOL CPageGraphics::OnInitDialog()
 {
-    CComboBox *box;
+    CComboBox *combo;
 
     CPropertyPage::OnInitDialog();
-    box = (CComboBox *)GetDlgItem(6707);
-    box->SetCurSel(airShadowFlag);
-    box = (CComboBox *)GetDlgItem(6701);
-    box->SetCurSel(perspectiveFlag);
-    box = (CComboBox *)GetDlgItem(6703);
-    box->SetCurSel(textureResolution);
-    box = (CComboBox *)GetDlgItem(6711);
-    box->SetCurSel(preferredDisplay);
-    box = (CComboBox *)GetDlgItem(6709);
-    box->SetCurSel(partsFlag);
+    combo = (CComboBox *)GetDlgItem(6707);
+    combo->SetCurSel(airShadowFlag);
+    combo = (CComboBox *)GetDlgItem(6701);
+    combo->SetCurSel(perspectiveFlag);
+    combo = (CComboBox *)GetDlgItem(6703);
+    combo->SetCurSel(textureResolution);
+    combo = (CComboBox *)GetDlgItem(6711);
+    combo->SetCurSel(preferredDisplay);
+    combo = (CComboBox *)GetDlgItem(6709);
+    combo->SetCurSel(partsFlag);
     theGame->setChecked(this, 6712, skyTextureFlag);
     theGame->setChecked(this, 6713, cockpitHandFlag);
     if (preferredDisplay == 2 && usedDirect3D) {
@@ -866,7 +866,7 @@ BOOL CPageGraphics::OnCmdMsg(UINT id, int code, void *extra, AFX_CMDHANDLERINFO 
     return CPropertyPage::OnCmdMsg(id, code, extra, info);
 }
 
-int CPageGraphics::take()
+int CPageGraphics::takeSettings()
 {
     int changes = 0;
 
@@ -898,14 +898,14 @@ int CPageGraphics::take()
 
 BOOL CPageGraphics::OnKillActive()
 {
-    if (take())
+    if (takeSettings())
         CancelToClose();
     return CPropertyPage::OnKillActive();
 }
 
 void CPageGraphics::OnOK()
 {
-    take();
+    takeSettings();
     writeIni();
     setViewZoom();
     redrawCockpit();
@@ -918,18 +918,18 @@ void CPageGraphics::OnCancel()
 
 BOOL CPageGraphics::OnApply()
 {
-    CComboBox *box;
+    CComboBox *combo;
 
-    box = (CComboBox *)GetDlgItem(6701);
-    box->SetCurSel(1);
-    box = (CComboBox *)GetDlgItem(6703);
-    box->SetCurSel(1);
-    box = (CComboBox *)GetDlgItem(6707);
-    box->SetCurSel(0);
-    box = (CComboBox *)GetDlgItem(6709);
-    box->SetCurSel(1);
-    box = (CComboBox *)GetDlgItem(6711);
-    box->SetCurSel(1);
+    combo = (CComboBox *)GetDlgItem(6701);
+    combo->SetCurSel(1);
+    combo = (CComboBox *)GetDlgItem(6703);
+    combo->SetCurSel(1);
+    combo = (CComboBox *)GetDlgItem(6707);
+    combo->SetCurSel(0);
+    combo = (CComboBox *)GetDlgItem(6709);
+    combo->SetCurSel(1);
+    combo = (CComboBox *)GetDlgItem(6711);
+    combo->SetCurSel(1);
     theGame->setChecked(this, 6712, 1);
     theGame->setChecked(this, 6713, 1);
     return 0;
@@ -937,7 +937,7 @@ BOOL CPageGraphics::OnApply()
 
 BOOL CPageSound::OnInitDialog()
 {
-    CComboBox *box;
+    CComboBox *combo;
     int i;
 
     CPropertyPage::OnInitDialog();
@@ -949,10 +949,10 @@ BOOL CPageSound::OnInitDialog()
     OnAdvanced();
     theGame->setChecked(this, 6805, redbookFlag);
     theGame->setChecked(this, 6806, redbookFlag == 0);
-    box = (CComboBox *)GetDlgItem(6804);
-    box->SetCurSel(stereoFlag);
-    box = (CComboBox *)GetDlgItem(6811);
-    box->EnableWindow(stereoBoard != 0);
+    combo = (CComboBox *)GetDlgItem(6804);
+    combo->SetCurSel(stereoFlag);
+    combo = (CComboBox *)GetDlgItem(6811);
+    combo->EnableWindow(stereoBoard != 0);
     if (stereoFlag)
         blocks = 2;
     else
@@ -1051,7 +1051,7 @@ void CPageSound::OnAdvanced()
     }
 }
 
-int CPageSound::take()
+int CPageSound::takeSettings()
 {
     int changes = 0;
 
@@ -1085,7 +1085,7 @@ int CPageSound::take()
 
 BOOL CPageSound::OnKillActive()
 {
-    if (take())
+    if (takeSettings())
         CancelToClose();
     takeBuffers();
     return CPropertyPage::OnKillActive();
@@ -1093,7 +1093,7 @@ BOOL CPageSound::OnKillActive()
 
 void CPageSound::OnOK()
 {
-    take();
+    takeSettings();
     takeBuffers();
     writeIni();
 }
@@ -1106,13 +1106,13 @@ void CPageSound::OnCancel()
 
 void CPageSound::OnResetSound()
 {
-    CComboBox *box;
+    CComboBox *combo;
 
     readSoundSettings(1);
-    box = (CComboBox *)GetDlgItem(6811);
-    box->SetCurSel((stereoBufferSize - 1024) / 256);
-    box = (CComboBox *)GetDlgItem(6809);
-    box->SetCurSel(waveBlocks - 1);
+    combo = (CComboBox *)GetDlgItem(6811);
+    combo->SetCurSel((stereoBufferSize - 1024) / 256);
+    combo = (CComboBox *)GetDlgItem(6809);
+    combo->SetCurSel(waveBlocks - 1);
     setSoundBuffers(stereoBufferSize / 2, stereoBufferSize, waveBlocks);
 }
 
@@ -1135,15 +1135,15 @@ void CPageSound::OnTest()
 
 BOOL CPageSound::OnApply()
 {
-    CComboBox *box;
+    CComboBox *combo;
 
     theGame->setChecked(this, 6800, 1);
     theGame->setChecked(this, 6801, 1);
     theGame->setChecked(this, 6802, 1);
     theGame->setChecked(this, 6805, redbookFlag);
     theGame->setChecked(this, 6806, redbookFlag == 0);
-    box = (CComboBox *)GetDlgItem(6804);
-    box->SetCurSel(1);
+    combo = (CComboBox *)GetDlgItem(6804);
+    combo->SetCurSel(1);
     if (advanced.GetCheck() == 1)
         OnReset();
     return 0;
@@ -1151,19 +1151,19 @@ BOOL CPageSound::OnApply()
 
 BOOL CPageControls::OnInitDialog()
 {
-    CComboBox *kinds;
+    CComboBox *joysticks;
     CWnd *button;
 
     CPropertyPage::OnInitDialog();
     oldJoystick = joystickActive;
     joystick = joystickActive;
     chosenJoystick = joystickActive;
-    kinds = (CComboBox *)GetDlgItem(6900);
+    joysticks = (CComboBox *)GetDlgItem(6900);
     if (windowsVersion != 0x300 && !joyGetNumDevs()) {
         joystickActive = 0;
-        kinds->EnableWindow(0);
+        joysticks->EnableWindow(0);
     }
-    kinds->SetCurSel(joystickActive);
+    joysticks->SetCurSel(joystickActive);
     theGame->setChecked(this, 6904, autoLevel);
     theGame->setChecked(this, 6905, rudderActive);
     theGame->setChecked(this, 6906, useJoystickDeadZone);
@@ -1186,21 +1186,21 @@ BOOL CPageControls::OnInitDialog()
     return 1;
 }
 
-int CPageControls::take()
+int CPageControls::takeSettings()
 {
-    int value, changes = 0;
+    int chosen, changes = 0;
 
-    value = theGame->getComboItem(this, 6900);
-    if (changeSetting(&joystickActive, value))
+    chosen = theGame->getComboItem(this, 6900);
+    if (changeSetting(&joystickActive, chosen))
         changes++;
-    value = theGame->isChecked(this, 6904);
-    if (changeSetting(&autoLevel, value))
+    chosen = theGame->isChecked(this, 6904);
+    if (changeSetting(&autoLevel, chosen))
         changes++;
-    value = theGame->isChecked(this, 6905);
-    if (changeSetting(&rudderActive, value))
+    chosen = theGame->isChecked(this, 6905);
+    if (changeSetting(&rudderActive, chosen))
         changes++;
-    value = theGame->isChecked(this, 6906);
-    if (changeSetting(&useJoystickDeadZone, value))
+    chosen = theGame->isChecked(this, 6906);
+    if (changeSetting(&useJoystickDeadZone, chosen))
         changes++;
     joystickDeadZonePercent = nullZone.GetPos();
     if (windowsVersion >= 0x400) {
@@ -1230,14 +1230,14 @@ int CPageControls::take()
 
 BOOL CPageControls::OnKillActive()
 {
-    if (take())
+    if (takeSettings())
         CancelToClose();
     return CPropertyPage::OnKillActive();
 }
 
 void CPageControls::OnOK()
 {
-    take();
+    takeSettings();
     writeIni();
 }
 
@@ -1250,12 +1250,12 @@ void CPageControls::OnCancel()
 /* Only what goes with the chosen kind of joystick can be used */
 void CPageControls::showChoice()
 {
-    CComboBox *kinds = (CComboBox *)GetDlgItem(6900);
+    CComboBox *joysticks = (CComboBox *)GetDlgItem(6900);
     CButton *button = (CButton *)GetDlgItem(6901);
     CWnd *customize = GetDlgItem(6903);
     int chosen;
 
-    chosenJoystick = chosen = kinds->GetCurSel();
+    chosenJoystick = chosen = joysticks->GetCurSel();
     if (chosen > 0) {
         button->EnableWindow(1);
         customize->EnableWindow(1);
@@ -1286,10 +1286,10 @@ void CPageControls::showChoice()
 
 BOOL CPageControls::OnApply()
 {
-    CComboBox *box;
+    CComboBox *combo;
 
-    box = (CComboBox *)GetDlgItem(6900);
-    box->SetCurSel(0);
+    combo = (CComboBox *)GetDlgItem(6900);
+    combo->SetCurSel(0);
     theGame->setChecked(this, 6904, 1);
     theGame->setChecked(this, 6905, rudderActive);
     theGame->setChecked(this, 6906, 0);
@@ -1305,14 +1305,14 @@ BOOL CPageControls::OnCmdMsg(UINT id, int code, void *extra, AFX_CMDHANDLERINFO 
 
 void CPageControls::OnCalibrate()
 {
-    CComboBox *kinds = (CComboBox *)GetDlgItem(6900);
+    CComboBox *joysticks = (CComboBox *)GetDlgItem(6900);
     CWnd *rudder;
 
-    if (kinds) {
-        joystickActive = kinds->GetCurSel();
+    if (joysticks) {
+        joystickActive = joysticks->GetCurSel();
         if (!showControlPanel()) {
             joystickActive = 0;
-            kinds->SetCurSel(0);
+            joysticks->SetCurSel(0);
         }
     }
     rudder = GetDlgItem(6905);
@@ -1342,15 +1342,15 @@ void CPageControls::OnCustomizeKeyboard()
 {
     CString unused1, unused2;
     CKeyDialog *dialog;
-    int i, at, length, answer;
+    int i, used, length, answer;
 
     readNames(2000, keyFunctionText, sizeof keyFunctionText, FUNCTIONS, keyFunctionNames);
-    at = 0;
+    used = 0;
     for (i = 1; i < 128; i++) {
-        length = GetKeyNameText(i << 16, keyNameText + at, sizeof keyNameText - at);
-        keyNames[i] = keyNameText + at;
-        at += length + 1;
-        if (at >= (int)sizeof keyNameText)
+        length = GetKeyNameText(i << 16, keyNameText + used, sizeof keyNameText - used);
+        keyNames[i] = keyNameText + used;
+        used += length + 1;
+        if (used >= (int)sizeof keyNameText)
             error("Out of custom key space");
     }
     dialog = new CKeyDialog;
@@ -1364,11 +1364,11 @@ void CPageControls::OnCustomizeKeyboard()
 int CPageControls::showControlPanel()
 {
     HINSTANCE library;
-    void (WINAPI *show)(HWND);
+    void (WINAPI *showJoyCPL)(HWND);
 
     if (windowsVersion >= 0x400 && (library = LoadLibrary("joy.cpl")) != 0
-        && (show = (void (WINAPI *)(HWND))GetProcAddress(library, "ShowJoyCPL")) != 0) {
-        show(0);
+        && (showJoyCPL = (void (WINAPI *)(HWND))GetProcAddress(library, "ShowJoyCPL")) != 0) {
+        showJoyCPL(0);
         killStick();
         initStick();
         SetFocus();
@@ -1389,29 +1389,29 @@ void CJoystickDialog::OnDefaults()
 void CJoystickDialog::OnChange()
 {
     CListBox *list = (CListBox *)GetDlgItem(7105);
-    int which = list->GetCurSel();
+    int chosen = list->GetCurSel();
 
-    if (which >= 0 && buttons > which) {
-        chosenButton = which;
+    if (chosen >= 0 && buttons > chosen) {
+        chosenButton = chosen;
         DialogBoxParam(instance, MAKEINTRESOURCE(7200), GetSafeHwnd(), (DLGPROC)changeButtonDialog, 0);
         if (answerGiven) {
-            *newButtonKeys[which] = newFunction;
+            *newButtonKeys[chosen] = newFunction;
             writeButtonLines();
-            list->DeleteString(which);
-            list->InsertString(which, buttonLineText[which]);
-            list->SetCurSel(which);
+            list->DeleteString(chosen);
+            list->InsertString(chosen, buttonLineText[chosen]);
+            list->SetCurSel(chosen);
         }
     }
 }
 
 void CJoystickDialog::OnOK()
 {
-    int i, j, same = 0;
+    int i, j, sameCount = 0;
 
     for (i = 0; i < BUTTONS - 1; i++)
         for (j = i + 1; j < BUTTONS; j++)
             if (newButtons[j] == newButtons[i])
-                same++;
+                sameCount++;
     memcpy(buttonFunction0, newButtons, sizeof newButtons);
     KillTimer(JOYSTICK_TIMER);
     CUIDialog::OnOK();
@@ -1443,41 +1443,41 @@ BOOL CJoystickDialog::OnInitDialog()
 /* A button of the joystick chooses its line */
 void CJoystickDialog::OnTimer(UINT id)
 {
-    int which;
+    int chosen;
 
     if (id == JOYSTICK_TIMER) {
         readJoystick();
         switch (joystickButtons) {
         case 1:
-            which = 0;
+            chosen = 0;
             break;
         case 2:
-            which = 1;
+            chosen = 1;
             break;
         case 4:
-            which = 2;
+            chosen = 2;
             break;
         case 8:
-            which = 3;
+            chosen = 3;
             break;
         case 16:
-            which = 4;
+            chosen = 4;
             break;
         case 32:
-            which = 5;
+            chosen = 5;
             break;
         case 64:
-            which = 6;
+            chosen = 6;
             break;
         case 128:
-            which = 7;
+            chosen = 7;
             break;
         default:
             joystickButtons = 0;
             break;
         }
         if (joystickButtons)
-            ((CListBox *)GetDlgItem(7105))->SetCurSel(which);
+            ((CListBox *)GetDlgItem(7105))->SetCurSel(chosen);
     }
     CUIDialog::OnTimer(id);
 }
@@ -1495,18 +1495,18 @@ void CKeyDialog::OnDefaults()
 void CKeyDialog::OnChange()
 {
     CListBox *list = (CListBox *)GetDlgItem(7005);
-    int which = list->GetCurSel();
+    int chosen = list->GetCurSel();
 
-    if (which >= 0 && which < FUNCTIONS) {
-        chosenKey = which;
-        newKey = *newKeys[which];
+    if (chosen >= 0 && chosen < FUNCTIONS) {
+        chosenKey = chosen;
+        newKey = *newKeys[chosen];
         DialogBoxParam(instance, MAKEINTRESOURCE(7300), GetSafeHwnd(), (DLGPROC)dialogChangeKeySetting, 0);
         if (newKey) {
-            *newKeys[which] = newKey;
+            *newKeys[chosen] = newKey;
             writeKeyLines();
-            list->DeleteString(which);
-            list->InsertString(which, keyLineText[which]);
-            list->SetCurSel(which);
+            list->DeleteString(chosen);
+            list->InsertString(chosen, keyLineText[chosen]);
+            list->SetCurSel(chosen);
         }
     }
 }
@@ -1518,13 +1518,13 @@ void CKeyDialog::OnCancel()
 
 void CKeyDialog::OnOK()
 {
-    int i, j, same = 0;
+    int i, j, sameCount = 0;
 
     for (i = 0; i < FUNCTIONS - 1; i++)
         for (j = i + 1; j < FUNCTIONS; j++)
             if (*newKeys[j] == *newKeys[i])
-                same++;
-    if (same) {
+                sameCount++;
+    if (sameCount) {
         CString text;
 
         text.LoadString(50006);

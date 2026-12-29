@@ -4,7 +4,7 @@
 CTRIDocTemplate::CTRIDocTemplate(UINT id, CRuntimeClass *document, CRuntimeClass *frame, CRuntimeClass *view)
     : CMultiDocTemplate(id, document, frame, view)
 {
-    made = 0;
+    onlyDocument = 0;
 }
 
 /* Not used */
@@ -19,51 +19,51 @@ void CTRIDocTemplate::closeViews()
     int autoDelete;
     CFrameWnd *frame;
 
-    if (!made)
+    if (!onlyDocument)
         return;
-    autoDelete = made->m_bAutoDelete;
-    made->m_bAutoDelete = 0;
-    while (!made->m_viewList.IsEmpty()) {
-        frame = ((CView *)made->m_viewList.GetHead())->GetParentFrame();
-        made->PreCloseFrame(frame);
+    autoDelete = onlyDocument->m_bAutoDelete;
+    onlyDocument->m_bAutoDelete = 0;
+    while (!onlyDocument->m_viewList.IsEmpty()) {
+        frame = ((CView *)onlyDocument->m_viewList.GetHead())->GetParentFrame();
+        onlyDocument->PreCloseFrame(frame);
         frame->DestroyWindow();
         theGame->viewClosed();
     }
-    made->m_bAutoDelete = autoDelete;
+    onlyDocument->m_bAutoDelete = autoDelete;
 }
 
 /* Opens a new window for the document */
 void CTRIDocTemplate::openView()
 {
     int autoDelete, width, height;
-    LONG style, newStyle;
+    LONG exStyle, newExStyle;
     CFrameWnd *frame;
     CMainFrame *main;
     HWND client;
 
-    if (!made)
+    if (!onlyDocument)
         return;
     closeViews();
-    autoDelete = made->m_bAutoDelete;
-    made->m_bAutoDelete = 0;
-    frame = CMultiDocTemplate::CreateNewFrame(made, 0);
-    made->m_bAutoDelete = autoDelete;
+    autoDelete = onlyDocument->m_bAutoDelete;
+    onlyDocument->m_bAutoDelete = 0;
+    frame = CMultiDocTemplate::CreateNewFrame(onlyDocument, 0);
+    onlyDocument->m_bAutoDelete = autoDelete;
     main = (CMainFrame *)theGame->getMainWindow();
     if (main) {
         theGame->getWindowSize(&width, &height);
         frame->SetWindowPos(0, -2, -2, width + 6, height + 4, SWP_NOZORDER);
         if (main->isFullScreen() && windowsVersion >= 0x400) {
             client = main->m_hWndMDIClient;
-            style = GetWindowLong(client, GWL_EXSTYLE);
-            newStyle = style & ~WS_EX_CLIENTEDGE;
-            if (newStyle != style) {
-                SetWindowLong(client, GWL_EXSTYLE, newStyle);
+            exStyle = GetWindowLong(client, GWL_EXSTYLE);
+            newExStyle = exStyle & ~WS_EX_CLIENTEDGE;
+            if (newExStyle != exStyle) {
+                SetWindowLong(client, GWL_EXSTYLE, newExStyle);
                 ::SetWindowPos(client, 0, 0, 0, 0, 0,
                                SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_NOREPOSITION / 2);
             }
         }
     }
-    InitialUpdateFrame(frame, made, TRUE);
+    InitialUpdateFrame(frame, onlyDocument, TRUE);
     theGame->viewMade(frame);
 }
 
@@ -72,11 +72,11 @@ CDocument *CTRIDocTemplate::CreateNewDocument()
     CDocument *document = CMultiDocTemplate::CreateNewDocument();
 
     if (document)
-        made = (CTRIDoc *)document;
+        onlyDocument = (CTRIDoc *)document;
     return document;
 }
 
 CDocument *CTRIDocTemplate::getDocument()
 {
-    return made;
+    return onlyDocument;
 }

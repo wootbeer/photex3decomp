@@ -222,12 +222,12 @@ void CSessionDialog::OnChoose()
 
 void CSessionDialog::OnOK()
 {
-    int which;
+    int chosen;
 
-    which = ((CListBox *)GetDlgItem(1047))->GetCurSel();
-    sessions[which].dwFlags = DPOPEN_OPENSESSION;
-    if (!joinedGame->Open(&sessions[which])) {
-        session = sessions[which];
+    chosen = ((CListBox *)GetDlgItem(1047))->GetCurSel();
+    sessions[chosen].dwFlags = DPOPEN_OPENSESSION;
+    if (!joinedGame->Open(&sessions[chosen])) {
+        session = sessions[chosen];
         createOwnPlayer(&ownId, callsign, netGameName);
         addNetPlayer(ownId, callsign, netGameName);
     }

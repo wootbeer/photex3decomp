@@ -65,13 +65,13 @@ CMainFrame::~CMainFrame()
 {
 }
 
-int CMainFrame::OnCreate(CREATESTRUCT *how)
+int CMainFrame::OnCreate(CREATESTRUCT *create)
 {
-    how->cx = 642;
-    how->cy = 482;
-    how->x = -1;
-    how->y = -1;
-    if (CMDIFrameWnd::OnCreate(how) == -1)
+    create->cx = 642;
+    create->cy = 482;
+    create->x = -1;
+    create->y = -1;
+    if (CMDIFrameWnd::OnCreate(create) == -1)
         return -1;
     if (windowsVersion >= 0x400)
         changeDisplay = (LONG (WINAPI *)(DEVMODE *, DWORD))GetProcAddress(GetModuleHandle("user32.dll"), "ChangeDisplaySettingsA");
@@ -86,12 +86,12 @@ void CMainFrame::OnWindowNew()
     CDocument *document;
 
     if (active && (document = active->GetActiveDocument()) != 0) {
-        CDocTemplate *type = document->GetDocTemplate();
-        CFrameWnd *made = type->CreateNewFrame(document, active);
+        CDocTemplate *docTemplate = document->GetDocTemplate();
+        CFrameWnd *frame = docTemplate->CreateNewFrame(document, active);
 
-        if (made) {
-            type->InitialUpdateFrame(made, document);
-            theGame->addCaption((CTRIWnd *)made);
+        if (frame) {
+            docTemplate->InitialUpdateFrame(frame, document);
+            theGame->addCaption((CTRIWnd *)frame);
         }
     } else
         AfxMessageBox(AFX_IDP_COMMAND_FAILURE);
@@ -210,12 +210,12 @@ void CMainFrame::OnUpdateFrameTitle(BOOL add)
 
 void CMainFrame::showAgain()
 {
-    int before = changing;
+    int oldChanging = changing;
 
     setChanging(1);
     ShowWindow(SW_HIDE);
     ShowWindow(SW_SHOW);
-    setChanging(before);
+    setChanging(oldChanging);
 }
 
 void CMainFrame::forgetFullScreen()
@@ -223,15 +223,15 @@ void CMainFrame::forgetFullScreen()
     fillsScreen = 0;
 }
 
-void CMainFrame::OnSize(UINT kind, int width, int height)
+void CMainFrame::OnSize(UINT type, int width, int height)
 {
-    if (kind == SIZE_MINIMIZED && isFullScreen()) {
+    if (type == SIZE_MINIMIZED && isFullScreen()) {
         leaveScreen();
         hideEdge();
         maximized = 1;
     }
-    CMDIFrameWnd::OnSize(kind, width, height);
-    if ((kind == SIZE_MAXIMIZED || kind == SIZE_RESTORED) && maximized == 1) {
+    CMDIFrameWnd::OnSize(type, width, height);
+    if ((type == SIZE_MAXIMIZED || type == SIZE_RESTORED) && maximized == 1) {
         fillScreen(1);
         maximized = 0;
         showAgain();
@@ -279,15 +279,15 @@ void CMainFrame::showEdge()
 void CMainFrame::fitView()
 {
     CDocument *document = theGame->getDocument();
-    POSITION place;
+    POSITION position;
     CView *view;
     CFrameWnd *frame;
     CRect rect;
     int height, width;
 
     if (document) {
-        place = document->GetFirstViewPosition();
-        view = document->GetNextView(place);
+        position = document->GetFirstViewPosition();
+        view = document->GetNextView(position);
         if (view) {
             GetClientRect(&rect);
             width = rect.Width();
@@ -331,7 +331,7 @@ void CMainFrame::fillScreen(int changeMode)
                 modeChanged = 1;
         SetWindowPos(&wndTop, -1, -1, 642, 482, 0);
         hideEdge();
-        if (theGame->wantsWindow())
+        if (theGame->isWindowHidden())
             ShowWindow(SW_HIDE);
         fillsScreen = 1;
         changing = 0;
@@ -409,14 +409,14 @@ int CMainFrame::v75()
     return unused1;
 }
 
-int CMainFrame::changeLong(HWND hwnd, int which, DWORD remove, DWORD add, UINT flags)
+int CMainFrame::changeLong(HWND hwnd, int index, DWORD remove, DWORD add, UINT flags)
 {
-    DWORD before = GetWindowLong(hwnd, which), after;
+    DWORD oldStyle = GetWindowLong(hwnd, index), newStyle;
 
-    after = before & ~remove | add;
-    if (after == before)
+    newStyle = oldStyle & ~remove | add;
+    if (newStyle == oldStyle)
         return 0;
-    SetWindowLong(hwnd, which, after);
+    SetWindowLong(hwnd, index, newStyle);
     if (flags)
         ::SetWindowPos(hwnd, 0, 0, 0, 0, 0, flags | SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     return 1;
@@ -450,12 +450,12 @@ void CMainFrame::OnGetMinMaxInfo(MINMAXINFO *info)
     CMDIFrameWnd::OnGetMinMaxInfo(info);
 }
 
-BOOL CMainFrame::PreCreateWindow(CREATESTRUCT &how)
+BOOL CMainFrame::PreCreateWindow(CREATESTRUCT &create)
 {
-    how.style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    how.cx = 640;
-    how.cy = 480;
-    return CMDIFrameWnd::PreCreateWindow(how);
+    create.style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    create.cx = 640;
+    create.cy = 480;
+    return CMDIFrameWnd::PreCreateWindow(create);
 }
 
 LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
@@ -491,10 +491,10 @@ BOOL CMainFrame::OnEraseBkgnd(CDC *dc)
             CRect rect;
 
             GetClientRect(&rect);
-            CBrush brush((COLORREF)0), *before = dc->SelectObject(&brush);
+            CBrush brush((COLORREF)0), *oldBrush = dc->SelectObject(&brush);
 
             dc->Rectangle(&rect);
-            dc->SelectObject(before);
+            dc->SelectObject(oldBrush);
             return TRUE;
         }
     }
@@ -505,9 +505,9 @@ void CMainFrame::v71(int)
 {
 }
 
-int CMainFrame::OnMouseActivate(CWnd *top, UINT test, UINT message)
+int CMainFrame::OnMouseActivate(CWnd *desktop, UINT hitTest, UINT message)
 {
-    return CMDIFrameWnd::OnMouseActivate(top, test, message);
+    return CMDIFrameWnd::OnMouseActivate(desktop, hitTest, message);
 }
 
 /* What is left of menus that the program drew itself */
@@ -518,7 +518,7 @@ void CMainFrame::v76(int)
 }
 
 /* Divides a menu's text at the letter with the line under it, and measures it. Nothing calls it */
-void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *before, int *height, int *width)
+void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *left, int *height, int *width)
 {
     int i, count;
     char *mark = strchr(text, '&');
@@ -531,11 +531,11 @@ void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *
         strncpy(plain, text, count);
         plain[count] = 0;
         strcat(plain, mark + 1);
-        *before = 0;
+        *left = 0;
         *height = 0;
         for (i = 0; i < count; i++) {
             ::GetTextExtentPoint(dc->m_hAttribDC, plain + i, 1, &size);
-            *before += size.cx;
+            *left += size.cx;
         }
         ::GetTextExtentPoint(dc->m_hAttribDC, plain + count, 1, &size);
         *height = size.cy;
@@ -546,7 +546,7 @@ void CMainFrame::splitMenuText(CDC *dc, char *text, char *plain, int *key, int *
     } else {
         strcpy(plain, text);
         *key = 0;
-        *before = 0;
+        *left = 0;
         *height = 0;
         *width = 0;
     }
@@ -572,13 +572,13 @@ BOOL CMainFrame::LoadFrame(UINT id, DWORD style, CWnd *parent, CCreateContext *c
     return CMDIFrameWnd::LoadFrame(id, style, parent, context);
 }
 
-LRESULT CMainFrame::OnMenuChar(UINT key, UINT flags, CMenu *menu)
+LRESULT CMainFrame::OnMenuChar(UINT letter, UINT flags, CMenu *menu)
 {
     CString text;
     CMenu item;
     CDC dc;
 
-    return CMDIFrameWnd::OnMenuChar(key, flags, menu);
+    return CMDIFrameWnd::OnMenuChar(letter, flags, menu);
 }
 
 BOOL CMainFrame::OnHelpInfo(HELPINFO *info)

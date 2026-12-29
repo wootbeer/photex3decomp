@@ -10,7 +10,7 @@ extern int fromTitle, saveAfterGame, lobbyKind, netGame, demoRecording;
 extern NETPLAYER players[8];
 /* By this DirectPlay knows the game */
 GUID gameGuid = { 0x1c1310a0, 0x6869, 0x11cf, { 0xa2, 0x8b, 0x00, 0x80, 0x29, 0xe7, 0xbf, 0x7e } };
-extern char netLevelName[], demoLevel[];
+extern char netSessionName[], demoLevel[];
 void newGame(void);
 void playNetGame(void);
 void playLevel(char *name);
@@ -65,7 +65,7 @@ void CHellbenderApp::doCommand()
 {
     switch (command) {
     case MENU_NEW_GAME:
-        playMenu();
+        playSingleGame();
         break;
     case MENU_RESUME:
         openSavedGame();
@@ -85,12 +85,12 @@ void CHellbenderApp::doCommand()
     case ID_HELP_USING:
         switchLabels();
         break;
-    case COMMAND_SAVED_GAME:
+    case COMMAND_DEMO:
         playDemo();
         break;
     case COMMAND_TITLE_GAME:
         fromTitle = 1;
-        playMenu();
+        playSingleGame();
         fromTitle = 0;
         break;
     case COMMAND_TITLE_NET:
@@ -106,12 +106,12 @@ void CHellbenderApp::doCommand()
 }
 
 /* A game for one, and after it the title again */
-void CHellbenderApp::playMenu()
+void CHellbenderApp::playSingleGame()
 {
     CTRIDoc *document;
 
     deleteTitle();
-    waiting = 0;
+    atTitle = 0;
     resumeFileName[0] = 0;
     document = (CTRIDoc *)getDocument();
     document->clearName();
@@ -119,7 +119,7 @@ void CHellbenderApp::playMenu()
     if (!quitFlag) {
         loadMenuBackground();
         playTitleMusic();
-        waiting = 1;
+        atTitle = 1;
         resetIdleTime();
         if (saveAfterGame)
             document->OnResumeGame();
@@ -142,7 +142,7 @@ int CHellbenderApp::askQuit(int number)
 
 void CHellbenderApp::OnUpdateNewGame(CCmdUI *item)
 {
-    item->Enable(ready && waiting && !levelRunning);
+    item->Enable(ready && atTitle && !levelRunning);
 }
 
 /* Four dialogs one after another, each with a way back to the one before */
@@ -199,7 +199,7 @@ void CHellbenderApp::playNetGame()
     if (!quitFlag) {
         loadMenuBackground();
         playTitleMusic();
-        waiting = 1;
+        atTitle = 1;
         resetIdleTime();
     }
 }
@@ -211,7 +211,7 @@ int CHellbenderApp::hostGame()
 
 void CHellbenderApp::OnUpdateMultiplayerGame(CCmdUI *item)
 {
-    item->Enable(ready && waiting && !levelRunning);
+    item->Enable(ready && atTitle && !levelRunning);
 }
 
 void CHellbenderApp::addPlayer(NETPLAYER *player)
@@ -231,7 +231,7 @@ void CHellbenderApp::clearPlayers()
 
     CTRIApp::clearPlayers();
     netGameName[0] = 0;
-    netLevelName[0] = 0;
+    netSessionName[0] = 0;
     for (i = 0; i < 8; i++) {
         players[i].unknown30 = 0;
         players[i].unknown34 = 0;
@@ -246,7 +246,7 @@ void CHellbenderApp::clearPlayers()
     }
 }
 
-int CHellbenderApp::askTerms(int number)
+int CHellbenderApp::askPilot(int number)
 {
     CPilotDialog dialog(0);
     int answer = dialog.DoModal();
@@ -256,7 +256,7 @@ int CHellbenderApp::askTerms(int number)
     return answer == IDOK;
 }
 
-void CHellbenderApp::playNet(int terms)
+void CHellbenderApp::playNet(int result)
 {
     CResultsDialog dialog(0);
 
@@ -267,7 +267,7 @@ void CHellbenderApp::playNet(int terms)
     theGame->loadMenuBackground();
 }
 
-int CHellbenderApp::askHosted()
+int CHellbenderApp::waitAsHost()
 {
     CWaitingDialog waitingDialog(0);
     CShipDialog ship(0);
@@ -279,7 +279,7 @@ int CHellbenderApp::askHosted()
     return IDOK;
 }
 
-int CHellbenderApp::askJoined()
+int CHellbenderApp::waitAsGuest()
 {
     CWaitingDialog waitingDialog(0);
     CShipDialog ship(0);
@@ -325,7 +325,7 @@ void CHellbenderApp::start()
         CTRIApp::setDisplay(1);
     } else {
         if (m_pMainWnd) {
-            showsWindow = 0;
+            windowHidden = 0;
             sizeWindow();
             if (autoFullScreen || desktopWidth == 640) {
                 displayMode = 2;
@@ -343,7 +343,7 @@ void CHellbenderApp::start()
     }
     switch (answer) {
     case 0:
-        command = COMMAND_SAVED_GAME;
+        command = COMMAND_DEMO;
         break;
     case 1:
         command = MENU_RESUME;
@@ -458,7 +458,7 @@ void CHellbenderApp::playFirstDemo(int number)
 
     sprintf(name, "demo1.dmo");
     deleteTitle();
-    waiting = 0;
+    atTitle = 0;
     stopMusic();
     loadDemo(name);
     netGame = 0;
@@ -471,7 +471,7 @@ void CHellbenderApp::playFirstDemo(int number)
     demoDelay = 60 * 65536;
     loadMenuBackground();
     playTitleMusic();
-    waiting = 1;
+    atTitle = 1;
     resetIdleTime();
 }
 
@@ -576,7 +576,7 @@ void CHellbenderApp::playDemo()
     playFirstDemo(0);
 }
 
-int CHellbenderApp::acceptPlayer(int number)
+int CHellbenderApp::acceptPlayer(int id)
 {
     struct { int kind, id, unused; } message;
 

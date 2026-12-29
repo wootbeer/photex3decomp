@@ -193,8 +193,9 @@ Nothing differed that comes from the source, and **no correction was needed**: e
 variables but for those named above, handles, and places that Windows gives. `displayMode` was another for a single step: always in the program that
 runs first, whichever it is, so that is the time the switch takes. Without the file on the CD both end with the same message, and a briefing about an
 enemy of `jurasic3` that has nothing to draw divides by zero in both at the same place. As a test of the test the original beside itself was the same,
-and `shield` and `soundVolume` 1 higher were seen at once. One look of `menu`, the fifteenth, sometimes has 12 points different; the original beside
-itself has that now and then too, so it is the time and not the source. In `options` the clock differs at look 41 for two or three
+and `shield` and `soundVolume` 1 higher were seen at once. One look of `menu`, the fifteenth, sometimes has 12 points different: x 403, y 454
+to 465, white in one and black in the other. That is the text cursor blinking in "File name" of Windows' own box for opening a file. The original
+beside itself, alone in the folder, had the same 12 points in 1 of @N@ runs, so it is the time and not the source. In `options` the clock differs at look 41 for two or three
 looks, by another amount each time, and with the original twice too (`--second o`); its 67 displays are the same. Two things of Wine 9 had to be led past: it goes on using the freed colours of a palette
 made empty, which gives random colours, and it has no ports of the VGA, so `copyTall` was left out as Windows 95.
 
@@ -694,7 +695,7 @@ What the layout proved:
 - `childwnd` was two files: CTRIStatusBar has its own, before CTRIWnd.
 - The keys that the options page changes (578f48 on) are common variables, so a C file defines them. `keysChanged` (50d75c),
   `listedPlayers`, `shipTaken` and `shipNames` (503bc8-504234) have values in C files, window's and the net game's.
-- `netLevelName` lies between two variables of `netdlg` and has 33 to 40 bytes, so it is defined there.
+- `netSessionName` lies between two variables of `netdlg` and has 33 to 40 bytes, so it is defined there.
 - 512cd8 is CMainFrame's run-time class, so `mainfrm` begins at 49df60.
 - The game's `messageText` and the one of `direct3d` are two variables, 0x50 and 0x200 bytes.
 

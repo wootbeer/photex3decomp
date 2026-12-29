@@ -7,8 +7,8 @@ extern "C" {
 #include "matrix.h"
 
 
-enum { TEXTURES = 1024, FEWEST_TEXTURES = 96, NAME = 20, VERTEX_BYTES = sizeof(D3DTLVERTEX), COMMAND_BYTES = 0x14000 };
-/* Places in lacking */
+enum { TEXTURES = 1024, FEWEST_TEXTURES = 96, TEXTURE_NAME = 20, VERTEX_BYTES = sizeof(D3DTLVERTEX), COMMAND_BYTES = 0x14000 };
+/* Places in missingFeatures */
 enum { NO_CULLING = 1, NO_VERTEX_FOG = 2, NO_FLAT = 4, NO_GOURAUD = 8, NO_FLAT_FOG = 16, NO_GOURAUD_FOG = 32, NO_PERSPECTIVE = 64 };
 /* How drawFace3D is to draw a face */
 enum { FACE_TEXTURE = 1, FACE_MASK = 2, FACE_SHADED = 4, FACE_FILL = 16 };
@@ -42,25 +42,25 @@ __inline int sameGuid(const GUID *a, const GUID *b)
 }
 
 int screenWidth3D = 640, screenHeight3D = 480, screenBits = 8, useDirect3D = 0, ditherFlag = 1, maxD3DTextures = 240;
-DIRECTDRAW *directDraw = 0;
-SURFACE *frontBuffer = 0, *backBuffer = 0;
+IDirectDraw *directDraw = 0;
+IDirectDrawSurface *frontBuffer = 0, *backBuffer = 0;
 ANYOBJECT *screenPalette = 0;
 GUID noGuid = { 0 };
-int lacking = 0, fogRed = 255, fogGreen = 255, fogBlue = 255;
+int missingFeatures = 0, fogRed = 255, fogGreen = 255, fogBlue = 255;
 int cornersUsed = 0, maskOn = 0, flatOn = 0, fogOn = 0, lastTexture = -1, textureWrap = 0x3fffff;
-DIRECT3D *direct3D = 0;
-DEVICE *device = 0;
-VIEWPORT *viewport = 0;
-TEXTURE3D *loadTexture3D = 0;
-EXECUTEBUFFER *commandBuffer = 0;
-SURFACE *loadSurface = 0;
+IDirect3D *direct3D = 0;
+IDirect3DDevice *device = 0;
+IDirect3DViewport *viewport = 0;
+IDirect3DTexture *loadTexture3D = 0;
+IDirect3DExecuteBuffer *commandBuffer = 0;
+IDirectDrawSurface *loadSurface = 0;
 int softwareDevice = 0, newTriangles = 1, loadDirectly = 0, backBufferLocked = 0, frameLocked = 0;
 int textureOn = 0, alphaTextures = 0, texture3D = -1, nextTexture3D = 0, textureCount3D = 0, noFog = 0, noFogTold = 0;
 
 int redShiftWide, redStepWide, greenShiftWide, greenStepWide, blueShiftWide, blueStepWide;
 D3DPROCESSVERTICES *cornerCommand;
 int redShift, redStep, greenShift, greenStep, blueShift, blueStep, alphaBits, textureBits;
-char adapterName[256], adapterText[256], adapterMessage[2048];
+char adapterName[256], adapterDescription[256], adapterMessage[2048];
 D3DEXECUTEDATA executeData;
 DWORD textureHandles[TEXTURES];
 GUID adapterId = noGuid;
@@ -68,10 +68,10 @@ GUID deviceId;
 D3DTLVERTEX *nextCorner;
 D3DDEVICEDESC deviceDescription;
 char *nextCommand, *cornerData, *firstCommand;
-char textureNames3D[TEXTURES][NAME];
+char textureNames3D[TEXTURES][TEXTURE_NAME];
 int commandBytes, commandStart, maxCorners, instructionBytes;
-TEXTURE3D *textures3D[TEXTURES];
-SURFACE *textureSurfaces[TEXTURES];
+IDirect3DTexture *textures3D[TEXTURES];
+IDirectDrawSurface *textureSurfaces[TEXTURES];
 unsigned char *ownRows[480];
 DDSURFACEDESC textureFormat, frontDescription;
 D3DINSTRUCTION *triangleCommand;
@@ -94,16 +94,16 @@ void closeDirect3D(void);
 int checkDirect3DFeatures(void);
 void executeFaces(void);
 int loadDirect3DTexture(void);
-void copyToBackBuffer(void);
+void makeWideColors(void);
 void releaseScreen(void);
 void releaseTextures3D(void);
 int hasDirect3D(GUID *adapter);
 int lockBack(void);
 int unlockBack(void);
-int lockSurface(SURFACE *surface, DDSURFACEDESC *description);
-int unlockSurface(SURFACE *surface);
-BOOL CALLBACK chooseAdapter(GUID *id, char *text, char *name, void *context);
-BOOL CALLBACK chooseDevice(GUID *id, char *text, char *name, D3DDEVICEDESC *hard, D3DDEVICEDESC *soft, void *context);
+int lockSurface(IDirectDrawSurface *surface, DDSURFACEDESC *description);
+int unlockSurface(IDirectDrawSurface *surface);
+BOOL CALLBACK chooseAdapter(GUID *id, char *description, char *name, void *context);
+BOOL CALLBACK chooseDevice(GUID *id, char *description, char *name, D3DDEVICEDESC *hardware, D3DDEVICEDESC *software, void *context);
 BOOL CALLBACK chooseTextureFormat(DDSURFACEDESC *format, void *context);
 void endFrame3D(void);
 int startDirect3D(void);
@@ -112,7 +112,7 @@ int makeTextures3D(void);
 int setFirstStates(void);
 void lockExecuteBuffer(void);
 void copyTexels(void);
-int drawFace3D(VERTEX *v, int count, int flags);
+int drawFace3D(VERTEX *corners, int count, int flags);
 int setScreenPalette(void);
 
 int findDirect3D(void)
@@ -282,19 +282,19 @@ void unlockBackBuffer(void)
 /* If there is no Direct3D, the object is let go; if there is, it is forgotten */
 int hasDirect3D(GUID *adapter)
 {
-    DIRECTDRAW *draw;
-    DDCAPS hard, soft;
+    IDirectDraw *adapterDraw;
+    DDCAPS hardware, software;
 
-    if (!DirectDrawCreate(adapter, &draw, 0)) {
-        memset(&hard, 0, sizeof hard);
-        hard.dwSize = sizeof hard;
-        memset(&soft, 0, sizeof soft);
-        soft.dwSize = sizeof soft;
-        if (!draw->GetCaps(&hard, &soft) && (hard.dwCaps & DDCAPS_3D))
+    if (!DirectDrawCreate(adapter, &adapterDraw, 0)) {
+        memset(&hardware, 0, sizeof hardware);
+        hardware.dwSize = sizeof hardware;
+        memset(&software, 0, sizeof software);
+        software.dwSize = sizeof software;
+        if (!adapterDraw->GetCaps(&hardware, &software) && (hardware.dwCaps & DDCAPS_3D))
             return 1;
     }
-    if (draw)
-        draw->Release();
+    if (adapterDraw)
+        adapterDraw->Release();
     return 0;
 }
 
@@ -330,14 +330,14 @@ int lockBack(void)
     return 1;
 }
 
-int lockSurface(SURFACE *surface, DDSURFACEDESC *description)
+int lockSurface(IDirectDrawSurface *surface, DDSURFACEDESC *description)
 {
-    HRESULT error;
+    HRESULT result;
 
     memset(description, 0, sizeof *description);
     description->dwSize = sizeof *description;
-    error = surface->Lock(0, description, DDLOCK_WAIT, 0);
-    return error == 0;
+    result = surface->Lock(0, description, DDLOCK_WAIT, 0);
+    return result == 0;
 }
 
 int unlockBack(void)
@@ -354,12 +354,12 @@ int unlockBack(void)
     return 1;
 }
 
-int unlockSurface(SURFACE *surface)
+int unlockSurface(IDirectDrawSurface *surface)
 {
-    HRESULT error;
+    HRESULT result;
 
-    error = surface->Unlock(0);
-    return error == DDERR_NOTLOCKED || error == 0;
+    result = surface->Unlock(0);
+    return result == DDERR_NOTLOCKED || result == 0;
 }
 
 void releaseTextures3D(void)
@@ -380,23 +380,23 @@ void releaseTextures3D(void)
 }
 
 /* Takes the first adapter that draws in three dimensions; the one of the screen itself has no number */
-BOOL CALLBACK chooseAdapter(GUID *id, char *text, char *name, void *context)
+BOOL CALLBACK chooseAdapter(GUID *id, char *description, char *name, void *context)
 {
     int length;
 
     if (id) {
         if (hasDirect3D(id)) {
             *(GUID *)context = *id;
-            length = lstrlen(text);
+            length = lstrlen(description);
             length += lstrlen(name) + 1;
-            memcpy(adapterText, text, lstrlen(text) + 1);
+            memcpy(adapterDescription, description, lstrlen(description) + 1);
             memcpy(adapterName, name, lstrlen(name) + 1);
             return 0;
         }
     } else {
-        length = lstrlen(text);
+        length = lstrlen(description);
         length += lstrlen(name) + 1;
-        memcpy(adapterText, text, lstrlen(text) + 1);
+        memcpy(adapterDescription, description, lstrlen(description) + 1);
         memcpy(adapterName, name, lstrlen(name) + 1);
     }
     return 1;
@@ -433,7 +433,7 @@ int startDirect3D(void)
 void lockExecuteBuffer(void)
 {
     D3DEXECUTEBUFFERDESC description;
-    char *p, *base;
+    char *command, *base;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -441,31 +441,31 @@ void lockExecuteBuffer(void)
         error("Cannot lock execute buffer");
     base = (char *)description.lpData;
     cornerData = base;
-    p = base + commandStart;
-    firstCommand = p;
+    command = base + commandStart;
+    firstCommand = command;
     memset(base, 0, commandBytes);
     nextCorner = (D3DTLVERTEX *)base;
-    COMMAND(p, D3DOP_PROCESSVERTICES, sizeof(D3DPROCESSVERTICES), 1);
-    cornerCommand = (D3DPROCESSVERTICES *)p;
+    COMMAND(command, D3DOP_PROCESSVERTICES, sizeof(D3DPROCESSVERTICES), 1);
+    cornerCommand = (D3DPROCESSVERTICES *)command;
     cornerCommand->dwFlags = D3DPROCESSVERTICES_COPY;
     cornerCommand->wStart = 0;
     cornerCommand->wDest = 0;
     cornerCommand->dwCount = 0;
     cornerCommand->dwReserved = 0;
-    p += sizeof(D3DPROCESSVERTICES);
+    command += sizeof(D3DPROCESSVERTICES);
     cornersUsed = 0;
     maskOn = 0;
     fogOn = 0;
     flatOn = 0;
     textureOn = 0;
     lastTexture = -1;
-    COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 5);
-    STATE(p, RS_BLENDENABLE, 0);
-    STATE(p, RS_FOGENABLE, 0);
-    STATE(p, RS_SHADEMODE, 2);
-    STATE(p, RS_MONOENABLE, 0);
-    STATE(p, RS_TEXTUREHANDLE, 0);
-    nextCommand = p;
+    COMMAND(command, D3DOP_STATERENDER, sizeof(D3DSTATE), 5);
+    STATE(command, D3DRENDERSTATE_BLENDENABLE, 0);
+    STATE(command, D3DRENDERSTATE_FOGENABLE, 0);
+    STATE(command, D3DRENDERSTATE_SHADEMODE, 2);
+    STATE(command, D3DRENDERSTATE_MONOENABLE, 0);
+    STATE(command, D3DRENDERSTATE_TEXTUREHANDLE, 0);
+    nextCommand = command;
     newTriangles = 1;
 }
 
@@ -476,27 +476,27 @@ int checkDirect3DFeatures(void)
     if (directDraw->QueryInterface(&IID_IDirect3D, (void **)&direct3D))
         return 0;
     found = 0;
-    lacking = 0;
+    missingFeatures = 0;
     if (direct3D->EnumDevices(chooseDevice, &found))
         return 0;
     if (!found) {
-        if (lacking) {
-            lstrcpy(adapterMessage, adapterText);
+        if (missingFeatures) {
+            lstrcpy(adapterMessage, adapterDescription);
             lstrcat(adapterMessage, "\n\nYour 3D adapter does not support these\n");
             lstrcat(adapterMessage, "required Direct3D features:\n\n");
-            if (lacking & NO_CULLING)
+            if (missingFeatures & NO_CULLING)
                 lstrcat(adapterMessage, "    -  Disable triangle culling\n");
-            if (lacking & NO_VERTEX_FOG)
+            if (missingFeatures & NO_VERTEX_FOG)
                 lstrcat(adapterMessage, "    -  Vertex fog\n");
-            if (lacking & NO_FLAT)
+            if (missingFeatures & NO_FLAT)
                 lstrcat(adapterMessage, "    -  Flat shading model\n");
-            if (lacking & NO_GOURAUD)
+            if (missingFeatures & NO_GOURAUD)
                 lstrcat(adapterMessage, "    -  Gouraud shading model\n");
-            if (lacking & NO_FLAT_FOG)
+            if (missingFeatures & NO_FLAT_FOG)
                 lstrcat(adapterMessage, "    -  Flat shaded fog\n");
-            if (lacking & NO_GOURAUD_FOG)
+            if (missingFeatures & NO_GOURAUD_FOG)
                 lstrcat(adapterMessage, "    -  Gouraud shaded fog\n");
-            if (lacking & NO_PERSPECTIVE)
+            if (missingFeatures & NO_PERSPECTIVE)
                 lstrcat(adapterMessage, "    -  Perspective correction\n");
             lstrcat(adapterMessage, "\nPlease contact the manufacturer for an updated\n");
             lstrcat(adapterMessage, "driver or for more information.");
@@ -513,34 +513,34 @@ int checkDirect3DFeatures(void)
 }
 
 /* Takes the first device in hardware that can do what the game needs */
-BOOL CALLBACK chooseDevice(GUID *id, char *text, char *name, D3DDEVICEDESC *hard, D3DDEVICEDESC *soft, void *context)
+BOOL CALLBACK chooseDevice(GUID *id, char *description, char *name, D3DDEVICEDESC *hardware, D3DDEVICEDESC *software, void *context)
 {
     int *found = (int *)context;
 
     if (!softwareDevice) {
-        if (hard->dcmColorModel) {
-            lacking |= hard->dpcTriCaps.dwMiscCaps & 16 ? 0 : NO_CULLING;
+        if (hardware->dcmColorModel) {
+            missingFeatures |= hardware->dpcTriCaps.dwMiscCaps & 16 ? 0 : NO_CULLING;
             noFog = 0;
-            if (!(hard->dpcTriCaps.dwRasterCaps & 128))
+            if (!(hardware->dpcTriCaps.dwRasterCaps & 128))
                 noFog = 1;
-            if (!(hard->dpcTriCaps.dwShadeCaps & 0x40000))
+            if (!(hardware->dpcTriCaps.dwShadeCaps & 0x40000))
                 noFog = 1;
-            if (!(hard->dpcTriCaps.dwShadeCaps & 0x80000))
+            if (!(hardware->dpcTriCaps.dwShadeCaps & 0x80000))
                 noFog = 1;
-            lacking |= hard->dpcTriCaps.dwShadeCaps & 2 ? 0 : NO_FLAT;
-            lacking |= hard->dpcTriCaps.dwShadeCaps & 8 ? 0 : NO_GOURAUD;
-            lacking |= hard->dpcTriCaps.dwTextureCaps & 1 ? 0 : NO_PERSPECTIVE;
-            if (!lacking)
+            missingFeatures |= hardware->dpcTriCaps.dwShadeCaps & 2 ? 0 : NO_FLAT;
+            missingFeatures |= hardware->dpcTriCaps.dwShadeCaps & 8 ? 0 : NO_GOURAUD;
+            missingFeatures |= hardware->dpcTriCaps.dwTextureCaps & 1 ? 0 : NO_PERSPECTIVE;
+            if (!missingFeatures)
                 *found = 1;
         }
-    } else if (soft->dcmColorModel == 2)
+    } else if (software->dcmColorModel == 2)
         *found = 1;
     if (*found) {
         deviceId = *id;
         if (softwareDevice)
-            deviceDescription = *soft;
+            deviceDescription = *software;
         else
-            deviceDescription = *hard;
+            deviceDescription = *hardware;
         ditherFlag &= deviceDescription.dpcTriCaps.dwRasterCaps & 1;
         return 0;
     }
@@ -687,10 +687,10 @@ int makeTextures3D(void)
 /* The states that do not change later, in a list of their own */
 int setFirstStates(void)
 {
-    EXECUTEBUFFER *buffer;
+    IDirect3DExecuteBuffer *buffer;
     D3DEXECUTEDATA data;
     D3DEXECUTEBUFFERDESC description;
-    char *p, *start;
+    char *command, *start;
 
     memset(&description, 0, sizeof description);
     description.dwSize = sizeof description;
@@ -702,44 +702,44 @@ int setFirstStates(void)
         return 0;
     memset(description.lpData, 0, 240);
     start = (char *)description.lpData;
-    p = start;
-    COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 29);
-    STATE(p, RS_TEXTUREHANDLE, 0);
-    STATE(p, RS_ANTIALIAS, 0);
-    STATE(p, RS_TEXTUREADDRESS, 3);
-    STATE(p, RS_TEXTUREPERSPECTIVE, 1);
-    STATE(p, RS_WRAPU, 0);
-    STATE(p, RS_WRAPV, 0);
-    STATE(p, RS_ZENABLE, 0);
-    STATE(p, RS_FILLMODE, 3);
-    STATE(p, RS_SHADEMODE, 2);
-    STATE(p, RS_MONOENABLE, 0);
-    STATE(p, RS_ZWRITEENABLE, 0);
-    STATE(p, RS_ALPHATESTENABLE, 0);
-    STATE(p, RS_LASTPIXEL, 0);
-    STATE(p, RS_TEXTUREMAG, filterFlag ? 2 : 1);
-    STATE(p, RS_TEXTUREMIN, filterFlag ? 2 : 1);
-    STATE(p, RS_SRCBLEND, 2);
-    STATE(p, RS_DESTBLEND, 6);
-    STATE(p, RS_TEXTUREMAPBLEND, 4);
-    STATE(p, RS_CULLMODE, 1);
-    STATE(p, RS_DITHERENABLE, ditherFlag);
-    STATE(p, RS_BLENDENABLE, 0);
-    STATE(p, RS_FOGENABLE, 0);
-    STATE(p, RS_FOGCOLOR, (fogRed << 16) | (fogGreen << 8) | fogBlue);
-    STATE(p, RS_FOGTABLEMODE, 0);
-    STATE(p, RS_SPECULARENABLE, 0);
-    STATE(p, RS_ZVISIBLE, 0);
-    STATE(p, RS_SUBPIXEL, 1);
-    STATE(p, RS_STIPPLEDALPHA, 0);
-    STATE(p, RS_STIPPLEENABLE, 0);
-    COMMAND(p, D3DOP_EXIT, 0, 0);
+    command = start;
+    COMMAND(command, D3DOP_STATERENDER, sizeof(D3DSTATE), 29);
+    STATE(command, D3DRENDERSTATE_TEXTUREHANDLE, 0);
+    STATE(command, D3DRENDERSTATE_ANTIALIAS, 0);
+    STATE(command, D3DRENDERSTATE_TEXTUREADDRESS, 3);
+    STATE(command, D3DRENDERSTATE_TEXTUREPERSPECTIVE, 1);
+    STATE(command, D3DRENDERSTATE_WRAPU, 0);
+    STATE(command, D3DRENDERSTATE_WRAPV, 0);
+    STATE(command, D3DRENDERSTATE_ZENABLE, 0);
+    STATE(command, D3DRENDERSTATE_FILLMODE, 3);
+    STATE(command, D3DRENDERSTATE_SHADEMODE, 2);
+    STATE(command, D3DRENDERSTATE_MONOENABLE, 0);
+    STATE(command, D3DRENDERSTATE_ZWRITEENABLE, 0);
+    STATE(command, D3DRENDERSTATE_ALPHATESTENABLE, 0);
+    STATE(command, D3DRENDERSTATE_LASTPIXEL, 0);
+    STATE(command, D3DRENDERSTATE_TEXTUREMAG, filterFlag ? 2 : 1);
+    STATE(command, D3DRENDERSTATE_TEXTUREMIN, filterFlag ? 2 : 1);
+    STATE(command, D3DRENDERSTATE_SRCBLEND, 2);
+    STATE(command, D3DRENDERSTATE_DESTBLEND, 6);
+    STATE(command, D3DRENDERSTATE_TEXTUREMAPBLEND, 4);
+    STATE(command, D3DRENDERSTATE_CULLMODE, 1);
+    STATE(command, D3DRENDERSTATE_DITHERENABLE, ditherFlag);
+    STATE(command, D3DRENDERSTATE_BLENDENABLE, 0);
+    STATE(command, D3DRENDERSTATE_FOGENABLE, 0);
+    STATE(command, D3DRENDERSTATE_FOGCOLOR, (fogRed << 16) | (fogGreen << 8) | fogBlue);
+    STATE(command, D3DRENDERSTATE_FOGTABLEMODE, 0);
+    STATE(command, D3DRENDERSTATE_SPECULARENABLE, 0);
+    STATE(command, D3DRENDERSTATE_ZVISIBLE, 0);
+    STATE(command, D3DRENDERSTATE_SUBPIXEL, 1);
+    STATE(command, D3DRENDERSTATE_STIPPLEDALPHA, 0);
+    STATE(command, D3DRENDERSTATE_STIPPLEENABLE, 0);
+    COMMAND(command, D3DOP_EXIT, 0, 0);
     if (buffer->Unlock())
         return 0;
     memset(&data, 0, sizeof data);
     data.dwSize = sizeof data;
     data.dwInstructionOffset = 0;
-    data.dwInstructionLength = p - start;
+    data.dwInstructionLength = command - start;
     buffer->SetExecuteData(&data);
     if (device->BeginScene())
         return 0;
@@ -779,26 +779,26 @@ void executeFaces(void)
 /* A command of a model that names a texture. Behind the name it keeps where the texture was last time */
 typedef struct { int command, number; char name[14]; unsigned short place; } TEXTURECOMMAND;
 
-int useTexture3D(TEXTURECOMMAND *p)
+int useTexture3D(TEXTURECOMMAND *command)
 {
     int i;
 
     if (!direct3DActive)
         return 1;
     newTriangles = 1;
-    if (textureCount3D > p->place && !strcmp(textureNames3D[p->place], p->name)) {
-        texture3D = p->place;
+    if (textureCount3D > command->place && !strcmp(textureNames3D[command->place], command->name)) {
+        texture3D = command->place;
         return 1;
     }
     for (i = 0; i < textureCount3D; i++)
-        if (!strcmp(textureNames3D[i], p->name)) {
-            p->place = i;
+        if (!strcmp(textureNames3D[i], command->name)) {
+            command->place = i;
             texture3D = i;
             return 1;
         }
-    p->place = nextTexture3D;
+    command->place = nextTexture3D;
     texture3D = nextTexture3D;
-    strcpy(textureNames3D[nextTexture3D], p->name);
+    strcpy(textureNames3D[nextTexture3D], command->name);
     nextTexture3D++;
     if (nextTexture3D >= textureCount3D)
         nextTexture3D = 0;
@@ -807,13 +807,13 @@ int useTexture3D(TEXTURECOMMAND *p)
 
 int loadDirect3DTexture(void)
 {
-    SURFACE *surface;
+    IDirectDrawSurface *surface;
     unsigned short *to;
     int x;
     unsigned short color;
     int y;
     DDSURFACEDESC description;
-    int n;
+    int entry;
 
     if (loadDirectly)
         surface = textureSurfaces[texture3D];
@@ -826,11 +826,11 @@ int loadDirect3DTexture(void)
     if (alphaTextures) {
         for (y = 0; y < textureSize; y++)
             for (x = 0; x < textureSize; x++) {
-                n = texels[y][x];
-                if (n) {
-                    color = (unsigned)currentPalette[n][2] / blueStep << blueShift;
-                    color |= (unsigned)currentPalette[n][1] / greenStep << greenShift;
-                    color |= (unsigned)currentPalette[n][0] / redStep << redShift;
+                entry = texels[y][x];
+                if (entry) {
+                    color = (unsigned)currentPalette[entry][2] / blueStep << blueShift;
+                    color |= (unsigned)currentPalette[entry][1] / greenStep << greenShift;
+                    color |= (unsigned)currentPalette[entry][0] / redStep << redShift;
                     color |= alphaBits;
                     *to = color;
                 } else
@@ -840,10 +840,10 @@ int loadDirect3DTexture(void)
     } else
         for (y = 0; y < textureSize; y++)
             for (x = 0; x < textureSize; x++) {
-                n = texels[y][x];
-                color = (unsigned)currentPalette[n][1] / greenStep << greenShift;
-                color |= (unsigned)currentPalette[n][0] / redStep << redShift;
-                color |= (unsigned)currentPalette[n][2] / blueStep << blueShift;
+                entry = texels[y][x];
+                color = (unsigned)currentPalette[entry][1] / greenStep << greenShift;
+                color |= (unsigned)currentPalette[entry][0] / redStep << redShift;
+                color |= (unsigned)currentPalette[entry][2] / blueStep << blueShift;
                 *to++ = color;
             }
     if (!unlockSurface(surface))
@@ -881,28 +881,28 @@ void copyTexels(void)
 }
 
 /* As useTexture3D, but the picture has changed and is loaded anyway */
-int reloadTexture3D(TEXTURECOMMAND *p)
+int reloadTexture3D(TEXTURECOMMAND *command)
 {
     int i, found;
 
     if (!direct3DActive)
         return 1;
     found = 0;
-    if (textureCount3D > p->place && !strcmp(textureNames3D[p->place], p->name)) {
-        texture3D = p->place;
+    if (textureCount3D > command->place && !strcmp(textureNames3D[command->place], command->name)) {
+        texture3D = command->place;
         found = 1;
     }
     if (!found)
         for (i = 0; i < textureCount3D; i++)
-            if (!strcmp(textureNames3D[i], p->name)) {
+            if (!strcmp(textureNames3D[i], command->name)) {
                 texture3D = i;
-                p->place = i;
+                command->place = i;
                 found = 1;
             }
     if (!found) {
-        p->place = nextTexture3D;
+        command->place = nextTexture3D;
         texture3D = nextTexture3D;
-        strcpy(textureNames3D[nextTexture3D], p->name);
+        strcpy(textureNames3D[nextTexture3D], command->name);
         nextTexture3D++;
         if (nextTexture3D >= textureCount3D)
             nextTexture3D = 0;
@@ -931,28 +931,28 @@ int endColors3D(void)
 }
 
 /* Puts a face into the list, as a fan of triangles. Before it stand the states that it changes */
-int drawFace3D(VERTEX *v, int count, int flags)
+int drawFace3D(VERTEX *corners, int count, int flags)
 {
-    D3DTLVERTEX *to;
-    D3DTRIANGLE *t;
-    char *p;
+    D3DTLVERTEX *corner;
+    D3DTRIANGLE *triangle;
+    char *command;
     float farthest;
-    int first, i, shaded, textured, fogged, light, c, n, u;
+    int first, i, shaded, textured, fogged, light, shade, entry, coordinate;
 
     if (!direct3DActive)
         return 1;
     if ((DWORD)(count + cornersUsed) > (DWORD)maxCorners) {
-        p = nextCommand;
-        COMMAND(p, D3DOP_EXIT, 0, 0);
-        nextCommand = p;
+        command = nextCommand;
+        COMMAND(command, D3DOP_EXIT, 0, 0);
+        nextCommand = command;
         executeFaces();
     }
     if (alphaTextures) {
-        p = nextCommand;
+        command = nextCommand;
         if (maskOn != (flags & FACE_MASK) >> 1) {
             maskOn = !maskOn;
-            COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
-            STATE(p, RS_BLENDENABLE, maskOn);
+            COMMAND(command, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
+            STATE(command, D3DRENDERSTATE_BLENDENABLE, maskOn);
             newTriangles = 1;
         }
     } else {
@@ -963,90 +963,90 @@ int drawFace3D(VERTEX *v, int count, int flags)
             if (textureSurfaces[texture3D]->SetColorKey(DDCKEY_SRCBLT, &key))
                 return 0;
         }
-        p = nextCommand;
+        command = nextCommand;
     }
     fogged = 0;
     for (i = 0; i < count && !fogged; i++)
-        fogged = v[i].fog > 0;
+        fogged = corners[i].fog > 0;
     if (fogged != fogOn) {
         fogOn = !fogOn;
-        COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
-        STATE(p, RS_FOGENABLE, fogged);
+        COMMAND(command, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
+        STATE(command, D3DRENDERSTATE_FOGENABLE, fogged);
         newTriangles = 1;
     }
     shaded = flags & FACE_SHADED;
     if (!shaded != flatOn) {
         flatOn = !flatOn;
-        COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
-        STATE(p, RS_SHADEMODE, flatOn ? 1 : 2);
+        COMMAND(command, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
+        STATE(command, D3DRENDERSTATE_SHADEMODE, flatOn ? 1 : 2);
         newTriangles = 1;
     }
     textured = flags & FACE_TEXTURE;
     if (textured || textureOn) {
         textureOn = textured;
         if (!textured || texture3D != lastTexture) {
-            COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 2);
-            STATE(p, RS_MONOENABLE, textured);
-            STATE(p, RS_TEXTUREHANDLE, textured ? textureHandles[texture3D] : 0);
+            COMMAND(command, D3DOP_STATERENDER, sizeof(D3DSTATE), 2);
+            STATE(command, D3DRENDERSTATE_MONOENABLE, textured);
+            STATE(command, D3DRENDERSTATE_TEXTUREHANDLE, textured ? textureHandles[texture3D] : 0);
             lastTexture = textured ? texture3D : -1;
             newTriangles = 1;
         }
     }
     if (newTriangles) {
-        if (!((int)p & 7))
-            COMMAND(p, D3DOP_TRIANGLE, sizeof(D3DTRIANGLE), 0);
-        triangleCommand = (D3DINSTRUCTION *)p;
-        COMMAND(p, D3DOP_TRIANGLE, sizeof(D3DTRIANGLE), 0);
+        if (!((int)command & 7))
+            COMMAND(command, D3DOP_TRIANGLE, sizeof(D3DTRIANGLE), 0);
+        triangleCommand = (D3DINSTRUCTION *)command;
+        COMMAND(command, D3DOP_TRIANGLE, sizeof(D3DTRIANGLE), 0);
         newTriangles = 0;
     }
-    farthest = (float)v[0].z;
+    farthest = (float)corners[0].z;
     for (i = 1; i < count; i++) {
-        float z = (float)v[i].z;
+        float z = (float)corners[i].z;
 
         farthest = max(farthest, z);
     }
-    nextCommand = p;
+    nextCommand = command;
     light = ((faceLight - 256) ^ 0xff0) >> 4;
     first = cornersUsed;
     for (i = 0; i < count; i++) {
-        to = nextCorner;
-        to->sx = v[i].sx * (1 / 65536.0);
-        to->sy = v[i].sy * (1 / 65536.0);
-        to->rhw = farthest / v[i].z;
-        to->specular = (255 - (v[i].fog >> 8)) << 24;
-        u = v[i].texture[0] & textureWrap;
-        to->tu = u / (double)textureSize * (1 / 65536.0);
-        u = v[i].texture[1] & textureWrap;
-        to->tv = u / (double)textureSize * (1 / 65536.0);
+        corner = nextCorner;
+        corner->sx = corners[i].sx * (1 / 65536.0);
+        corner->sy = corners[i].sy * (1 / 65536.0);
+        corner->rhw = farthest / corners[i].z;
+        corner->specular = (255 - (corners[i].fog >> 8)) << 24;
+        coordinate = corners[i].texture[0] & textureWrap;
+        corner->tu = coordinate / (double)textureSize * (1 / 65536.0);
+        coordinate = corners[i].texture[1] & textureWrap;
+        corner->tv = coordinate / (double)textureSize * (1 / 65536.0);
         if (textured) {
             if (flags & FACE_MASK)
-                c = 255;
+                shade = 255;
             else if (shaded) {
-                c = (v[i].texture[2] - 4096) >> 8;
-                if (c > 255)
-                    c = 255;
+                shade = (corners[i].texture[2] - 4096) >> 8;
+                if (shade > 255)
+                    shade = 255;
             } else
-                c = light;
-            to->color = COLOR(c, c, c, 255);
+                shade = light;
+            corner->color = COLOR(shade, shade, shade, 255);
         } else {
             if (shaded)
-                n = ((v[i].texture[0] & 0xff0000) >> 16) * 3;
+                entry = ((corners[i].texture[0] & 0xff0000) >> 16) * 3;
             else
-                n = (penColor & 255) * 3;
-            to->color = COLOR(currentPalette[0][n], currentPalette[0][n + 1], currentPalette[0][n + 2], 255);
+                entry = (penColor & 255) * 3;
+            corner->color = COLOR(currentPalette[0][entry], currentPalette[0][entry + 1], currentPalette[0][entry + 2], 255);
         }
         nextCorner++;
         cornersUsed++;
         if (i >= 2) {
-            t = (D3DTRIANGLE *)p;
-            t->v1 = first;
-            t->v2 = first + i - 1;
-            t->v3 = first + i;
-            t->wFlags = i == 2 ? count - 1 : 31;
+            triangle = (D3DTRIANGLE *)command;
+            triangle->v1 = first;
+            triangle->v2 = first + i - 1;
+            triangle->v3 = first + i;
+            triangle->wFlags = i == 2 ? count - 1 : 31;
             triangleCommand->wCount++;
-            p += sizeof(D3DTRIANGLE);
+            command += sizeof(D3DTRIANGLE);
         }
-        nextCommand = p;
+        nextCommand = command;
     }
     return 1;
 }
@@ -1056,19 +1056,19 @@ int clearBack(void)
     if (!direct3DActive)
         return 1;
     if (frameLocked) {
-        VERTEX v[4];
+        VERTEX corners[4];
 
-        memset(v, 0, sizeof v);
-        v[0].sx = 0;
-        v[0].sy = 0;
-        v[1].sx = 640 << 16;
-        v[1].sy = 0;
-        v[2].sx = 640 << 16;
-        v[2].sy = 479 << 16;
-        v[3].sx = 0;
-        v[3].sy = 479 << 16;
+        memset(corners, 0, sizeof corners);
+        corners[0].sx = 0;
+        corners[0].sy = 0;
+        corners[1].sx = 640 << 16;
+        corners[1].sy = 0;
+        corners[2].sx = 640 << 16;
+        corners[2].sy = 479 << 16;
+        corners[3].sx = 0;
+        corners[3].sy = 479 << 16;
         penColor = 0;
-        drawFace3D(v, 4, FACE_FILL);
+        drawFace3D(corners, 4, FACE_FILL);
     } else {
         DDBLTFX fill;
 
@@ -1081,21 +1081,21 @@ int clearBack(void)
 
 int fillBack(int color)
 {
-    VERTEX v[4];
+    VERTEX corners[4];
 
     if (!direct3DActive)
         return 1;
-    memset(v, 0, sizeof v);
-    v[0].sx = viewLeft << 16;
-    v[0].sy = viewTop << 16;
-    v[1].sx = viewRight << 16;
-    v[1].sy = viewTop << 16;
-    v[2].sx = viewRight << 16;
-    v[2].sy = viewBottom << 16;
-    v[3].sx = viewLeft << 16;
-    v[3].sy = viewBottom << 16;
+    memset(corners, 0, sizeof corners);
+    corners[0].sx = viewLeft << 16;
+    corners[0].sy = viewTop << 16;
+    corners[1].sx = viewRight << 16;
+    corners[1].sy = viewTop << 16;
+    corners[2].sx = viewRight << 16;
+    corners[2].sy = viewBottom << 16;
+    corners[3].sx = viewLeft << 16;
+    corners[3].sy = viewBottom << 16;
     penColor = color;
-    drawFace3D(v, 4, FACE_FILL);
+    drawFace3D(corners, 4, FACE_FILL);
     return 1;
 }
 
@@ -1117,7 +1117,7 @@ int setScreenPalette(void)
 {
     PALETTEENTRY colors[256];
     HDC dc;
-    int i, n;
+    int i, entry;
 
     if (colorBits == 8) {
         dc = GetDC(0);
@@ -1125,11 +1125,11 @@ int setScreenPalette(void)
             GetSystemPaletteEntries(dc, 0, 256, colors);
             if (paletteMap[0])
                 for (i = 0; i < 256; i++) {
-                    n = paletteMap[i];
-                    colors[n].peRed = brightened(currentPalette[i][0], brightRed);
-                    colors[n].peGreen = brightened(currentPalette[i][1], brightGreen);
-                    colors[n].peBlue = brightened(currentPalette[i][2], brightBlue);
-                    colors[n].peFlags = PC_RESERVED;
+                    entry = paletteMap[i];
+                    colors[entry].peRed = brightened(currentPalette[i][0], brightRed);
+                    colors[entry].peGreen = brightened(currentPalette[i][1], brightGreen);
+                    colors[entry].peBlue = brightened(currentPalette[i][2], brightBlue);
+                    colors[entry].peFlags = PC_RESERVED;
                 }
             if (directDraw->CreatePalette(DDPCAPS_8BIT, colors, &screenPalette, 0))
                 return 0;
@@ -1138,12 +1138,12 @@ int setScreenPalette(void)
         }
         ReleaseDC(0, dc);
     } else
-        copyToBackBuffer();
+        makeWideColors();
     return 1;
 }
 
 /* The colours of the palette as the back buffer has them */
-void copyToBackBuffer(void)
+void makeWideColors(void)
 {
     DDSURFACEDESC description;
     int i;
@@ -1182,7 +1182,7 @@ int setScreenColors(unsigned char *from)
 {
     PALETTEENTRY colors[256];
     HDC dc;
-    int i, n;
+    int i, entry;
     unsigned char red, green, blue, *p;
 
     if (colorBits == 8) {
@@ -1190,11 +1190,11 @@ int setScreenColors(unsigned char *from)
         if (GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE) {
             GetSystemPaletteEntries(dc, 0, 256, colors);
             if (paletteMap[0]) {
-                for (n = 0; n < 256; n++) {
-                    colors[n].peRed = brightened(from[n * 3 + 0] << 2, brightRed);
-                    colors[n].peGreen = brightened(from[n * 3 + 1] << 2, brightGreen);
-                    colors[n].peBlue = brightened(from[n * 3 + 2] << 2, brightBlue);
-                    colors[n].peFlags = PC_RESERVED;
+                for (entry = 0; entry < 256; entry++) {
+                    colors[entry].peRed = brightened(from[entry * 3 + 0] << 2, brightRed);
+                    colors[entry].peGreen = brightened(from[entry * 3 + 1] << 2, brightGreen);
+                    colors[entry].peBlue = brightened(from[entry * 3 + 2] << 2, brightBlue);
+                    colors[entry].peFlags = PC_RESERVED;
                 }
             }
             if (directDraw->CreatePalette(DDPCAPS_8BIT, colors, &screenPalette, 0))
@@ -1230,7 +1230,7 @@ int setScreenColors(unsigned char *from)
         }
         ReleaseDC(0, dc);
     } else
-        copyToBackBuffer();
+        makeWideColors();
     return 1;
 }
 

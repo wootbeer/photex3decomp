@@ -4,13 +4,13 @@ other dialogs, keys as messages, files that are missing, a joystick and a CD. An
 once with ours, and compares them.
 
     python decomp/tools/betweennumbers.py --with linkwin hellbender --all OURS.EXE      (it writes OURS.EXE.map too)
-    python decomp/tools/windowrun.py OURS.EXE FOLDER [--first o|u] [--second o|u] [--called FILE] [--shots] [--words]
+    python decomp/tools/windowrun.py OURS.EXE FOLDER [--first o|u] [--second o|u] [--called FILE] [--shots] [--words] [--display N]
                                      [--wrong NAME[+PLACE]] SCRIPT ...
 
 SCRIPT is one of SCRIPTS below. Each starts both programs anew. FOLDER, Wine, Xvfb, the clock and the held timers are as in
 netrun.py, but there are two programs only, each on a display of its own. "--second o" is the test of the test; --wrong adds 1 to a variable of
-the second when the title has come, which must be seen. --shots writes a picture of each display compared to FOLDER/shots,
---words prints what the program asked Windows for and what the functions called returned.
+the second when the title has come, which must be seen. --display takes other displays, so that two of these can run at once in two
+folders. --shots writes a picture of each display compared to FOLDER/shots, --words prints what the program asked Windows for and what the functions called returned.
 
 A program that waits is only known after a second and a half, so scripts with many looks take long: stick95 a quarter of an hour. The stages are
 printed as they come. When a program does not come to rest for LONGEST seconds, the two are not at the same place or one does not close at
@@ -524,7 +524,7 @@ def in_windows(s):
         yield from waits(s)
     for name in 'v71', 'v76':
         yield from call(s, 'CMainFrame::' + name, 1, this=frame)
-    for name in 'isFullScreen', 'beforeClose', 'soundOn', 'soundOff', 'getViewWindow', 'wantsWindow', 'OnMute', 'OnMute':
+    for name in 'isFullScreen', 'beforeClose', 'soundOn', 'soundOff', 'getViewWindow', 'isWindowHidden', 'OnMute', 'OnMute':
         yield from call(s, 'CTRIApp::' + name, this=game)
     yield from call(s, 'CTRIApp::getDocument', this=game)
     document = s.result
@@ -1321,7 +1321,9 @@ class Run:
 
 
 def main():
+    global DISPLAY
     args = sys.argv[1:]
+    DISPLAY = int(netrun.option(args, '--display', DISPLAY))
     given = {n: netrun.option(args, '--' + n, d) for n, d in (('first', 'o'), ('second', 'u'), ('wrong', None), ('called', None))}
     for n in 'shots', 'words':
         given[n] = '--' + n in args

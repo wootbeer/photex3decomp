@@ -17,9 +17,9 @@ typedef struct {
 
 enum { DPOPEN_OPENSESSION = 1, DPOPEN_CREATESESSION = 2, DPOPEN_ADDRESS = 4, DPENUMSESSIONS_AVAILABLE = 1 };
 
-typedef BOOL (CALLBACK *PLAYERCALLBACK)(DPID id, char *name, char *longName, DWORD flags, void *context);
-typedef BOOL (CALLBACK *SESSIONCALLBACK)(DPSESSIONDESC *session, void *context, DWORD *timeout, DWORD flags);
-typedef BOOL (CALLBACK *SERVICECALLBACK)(GUID *id, char *name, DWORD major, DWORD minor, void *context);
+typedef BOOL (CALLBACK *LPDPENUMPLAYERSCALLBACK)(DPID id, char *name, char *longName, DWORD flags, void *context);
+typedef BOOL (CALLBACK *LPDPENUMSESSIONSCALLBACK)(DPSESSIONDESC *session, void *context, DWORD *timeout, DWORD flags);
+typedef BOOL (CALLBACK *LPDPENUMDPCALLBACK)(GUID *id, char *name, DWORD major, DWORD minor, void *context);
 
 struct IDirectPlay {
     virtual HRESULT WINAPI QueryInterface(REFIID id, void **object) = 0;
@@ -33,10 +33,10 @@ struct IDirectPlay {
     virtual HRESULT WINAPI DestroyPlayer(DPID id) = 0;
     virtual HRESULT WINAPI DestroyGroup(DPID id) = 0;
     virtual HRESULT WINAPI EnableNewPlayers(BOOL on) = 0;
-    virtual HRESULT WINAPI EnumGroupPlayers(DPID group, PLAYERCALLBACK call, void *context, DWORD flags) = 0;
-    virtual HRESULT WINAPI EnumGroups(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags) = 0;
-    virtual HRESULT WINAPI EnumPlayers(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags) = 0;
-    virtual HRESULT WINAPI EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, SESSIONCALLBACK call, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumGroupPlayers(DPID group, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumGroups(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumPlayers(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags) = 0;
+    virtual HRESULT WINAPI EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, LPDPENUMSESSIONSCALLBACK callback, void *context, DWORD flags) = 0;
     virtual HRESULT WINAPI GetCaps(void *caps) = 0;
     virtual HRESULT WINAPI GetMessageCount(DPID id, DWORD *count) = 0;
     virtual HRESULT WINAPI GetPlayerCaps(DPID id, void *caps) = 0;
@@ -44,7 +44,7 @@ struct IDirectPlay {
     virtual HRESULT WINAPI Initialize(GUID *service) = 0;
     virtual HRESULT WINAPI Open(DPSESSIONDESC *session) = 0;
     virtual HRESULT WINAPI Receive(DPID *from, DPID *to, DWORD flags, void *data, DWORD *size) = 0;
-    virtual HRESULT WINAPI SaveSession(char *text) = 0;
+    virtual HRESULT WINAPI SaveSession(char *name) = 0;
     virtual HRESULT WINAPI Send(DPID from, DPID to, DWORD flags, void *data, DWORD size) = 0;
     virtual HRESULT WINAPI SetPlayerName(DPID id, char *name, char *longName) = 0;
 };
@@ -67,7 +67,7 @@ extern int receivedLength;             /* volatile in net.c, where the program p
 extern char *volatile receivedData, sentPacket[];
 extern HANDLE netEvent;
 HRESULT WINAPI DirectPlayCreate(GUID *service, IDirectPlay **object, void *outer);
-HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context);
+HRESULT WINAPI DirectPlayEnumerate(LPDPENUMDPCALLBACK callback, void *context);
 BOOL CALLBACK listPlayers(DPID id, char *name, char *longName, DWORD flags, void *context);
 BOOL CALLBACK addSession(DPSESSIONDESC *found, void *context, DWORD *timeout, DWORD flags);
 BOOL CALLBACK addService(GUID *id, char *name, DWORD major, DWORD minor, void *context);
@@ -87,7 +87,7 @@ void stopDirectPlayLibrary(void);
 extern int quietErrors, playerAdded;
 extern char netErrorText[];
 int readNetPacket(void);
-int writeTVPacket(void *data, int size, int to);
-void reportDirectPlayError(HRESULT error, char *where);
+int writeTVPacket(void *data, int size, int destination);
+void reportDirectPlayError(HRESULT result, char *where);
 }
 #endif

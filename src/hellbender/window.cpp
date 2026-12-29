@@ -125,13 +125,13 @@ void waitIdle(void)
 /* 128 leaves a color as it is, 256 makes it white */
 int brightened(unsigned char value, int bright)
 {
-    unsigned n = value;
+    unsigned level = value;
 
-    if (n < 128)
-        n = n * bright >> 7;
+    if (level < 128)
+        level = level * bright >> 7;
     else
-        return ((n - 128) * (256 - bright) >> 7) + bright;
-    return n;
+        return ((level - 128) * (256 - bright) >> 7) + bright;
+    return level;
 }
 
 /* The first and last ten colors stay Windows' own. A menu form brings its own colors */
@@ -170,22 +170,22 @@ void createWindowsPalette(void)
                 frameInfo.colors[i].rgbReserved = 0;
             }
         } else {
-            int last = -1, n, color;
+            int lastEntry = -1, entry, color;
 
             for (i = 0; i < 256; i++) {
-                n = paletteMap[i];
-                if (n != last) {
-                    last = n;
+                entry = paletteMap[i];
+                if (entry != lastEntry) {
+                    lastEntry = entry;
                     color = brightened(currentPalette[i][0], brightRed);
-                    logicalPalette.entries[n].peRed = color;
-                    frameInfo.colors[n].rgbRed = color;
+                    logicalPalette.entries[entry].peRed = color;
+                    frameInfo.colors[entry].rgbRed = color;
                     color = brightened(currentPalette[i][1], brightGreen);
-                    logicalPalette.entries[n].peGreen = color;
-                    frameInfo.colors[n].rgbGreen = color;
+                    logicalPalette.entries[entry].peGreen = color;
+                    frameInfo.colors[entry].rgbGreen = color;
                     color = brightened(currentPalette[i][2], brightBlue);
-                    logicalPalette.entries[n].peBlue = color;
-                    frameInfo.colors[n].rgbBlue = color;
-                    frameInfo.colors[n].rgbReserved = 0;
+                    logicalPalette.entries[entry].peBlue = color;
+                    frameInfo.colors[entry].rgbBlue = color;
+                    frameInfo.colors[entry].rgbReserved = 0;
                 }
             }
         }
@@ -234,17 +234,17 @@ int musicThread(void)
 }
 
 /* A text of the program's resources, cut off at the length */
-void loadText(int id, char *to, int length)
+void loadText(int id, char *buffer, int length)
 {
     CString text;
 
     if (!text.LoadString(id))
-        *to = 0;
+        *buffer = 0;
     else if (text.GetLength() < length)
-        strcpy(to, text);
+        strcpy(buffer, text);
     else {
-        memcpy(to, (const char *)text, length - 1);
-        to[length] = 0;
+        memcpy(buffer, (const char *)text, length - 1);
+        buffer[length] = 0;
     }
 }
 
@@ -457,32 +457,32 @@ void renewBitmap(void)
 /* To the size and display that the player wants for the game */
 void setGameDisplay(void)
 {
-    int running;
+    int wasRunning;
 
     theGame->getMainWindow();
-    running = levelRunning;
+    wasRunning = levelRunning;
     levelRunning = 1;
     setResolution(preferredDisplay);
     if (autoFullScreen)
         setDisplay(2);
     loadCockpitPictures();
-    levelRunning = running;
+    levelRunning = wasRunning;
 }
 
 void setMenuDisplay(void)
 {
-    int running;
+    int wasRunning;
 
     theGame->getMainWindow();
-    running = levelRunning;
+    wasRunning = levelRunning;
     levelRunning = 0;
     setResolution(resolution);
     if (displayMode != 0 && displayMode != 1) {
         setDisplay(1);
-        levelRunning = running;
+        levelRunning = wasRunning;
         return;
     }
-    levelRunning = running;
+    levelRunning = wasRunning;
 }
 
 void callV66(int n)
@@ -516,7 +516,7 @@ void makeFrame(int width, int height)
 void showLoadingWindow(int steps)
 {
     CProgressCtrl *bar;
-    CRect main, own;
+    CRect mainRect, rect;
     int x, y;
 
     if (loadingWindow || fullScreen)
@@ -524,14 +524,14 @@ void showLoadingWindow(int steps)
     loadingWindow = new CDialog(LOADING_WINDOW);
     if (!loadingWindow->Create(LOADING_WINDOW))
         return;
-    theGame->GetMainWnd()->GetWindowRect(&main);
-    loadingWindow->GetWindowRect(&own);
-    x = main.left;
-    y = main.top;
-    main.OffsetRect(-main.left, -main.top);
-    own.OffsetRect(-own.left, -own.top);
-    x += main.left + (main.right - own.right) / 2;
-    y += main.top + (main.bottom - own.bottom) / 2;
+    theGame->GetMainWnd()->GetWindowRect(&mainRect);
+    loadingWindow->GetWindowRect(&rect);
+    x = mainRect.left;
+    y = mainRect.top;
+    mainRect.OffsetRect(-mainRect.left, -mainRect.top);
+    rect.OffsetRect(-rect.left, -rect.top);
+    x += mainRect.left + (mainRect.right - rect.right) / 2;
+    y += mainRect.top + (mainRect.bottom - rect.bottom) / 2;
     loadingWindow->SetWindowPos(0, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
     loadingWindow->ShowWindow(SW_SHOWNORMAL);
     bar = (CProgressCtrl *)loadingWindow->GetDlgItem(LOADING_BAR);
@@ -541,16 +541,16 @@ void showLoadingWindow(int steps)
     }
 }
 
-void showLoadingText(char *s)
+void showLoadingText(char *text)
 {
     CProgressCtrl *bar;
-    CWnd *text;
+    CWnd *field;
 
     if (loadingWindow) {
         bar = (CProgressCtrl *)loadingWindow->GetDlgItem(LOADING_BAR);
-        text = loadingWindow->GetDlgItem(LOADING_TEXT);
-        if (text)
-            text->SetWindowText(s);
+        field = loadingWindow->GetDlgItem(LOADING_TEXT);
+        if (field)
+            field->SetWindowText(text);
         if (bar)
             bar->StepIt();
     }
@@ -596,12 +596,12 @@ char typedKey(unsigned char key)
 
 int askQuit(int kind)
 {
-    int full = fullScreen, answer;
+    int wasFull = fullScreen, answer;
 
-    if (full)
+    if (wasFull)
         toggleFullScreenMode();
     answer = theGame->askQuit(kind);
-    if (full)
+    if (wasFull)
         setDisplay(2);
     return answer;
 }
@@ -766,7 +766,7 @@ void showFilmDirect(void)
     unsigned char *from;
     int i, y;
     int pitch = filmInfo.head.biWidth;
-    unsigned both, c, left, right;
+    unsigned pair, entry, left, right;
     unsigned short color;
     unsigned *to, *below;
 
@@ -777,13 +777,13 @@ void showFilmDirect(void)
             to = (unsigned *)rows[y];
             below = (unsigned *)rows[y + 1];
             for (i = 0; i < FILM_WIDTH / 2; i++) {
-                c = *from++;
-                left = (c << 8) + c;
-                c = *from++;
-                right = (c << 8) + c;
-                both = right << 16 | left;
-                *to++ = both;
-                *below++ = both;
+                entry = *from++;
+                left = (entry << 8) + entry;
+                entry = *from++;
+                right = (entry << 8) + entry;
+                pair = right << 16 | left;
+                *to++ = pair;
+                *below++ = pair;
             }
             from += pitch - FILM_WIDTH;
         }
@@ -798,11 +798,11 @@ void showFilmDirect(void)
             to = (unsigned *)rows[y];
             below = (unsigned *)rows[y + 1];
             for (i = 0; i < FILM_WIDTH; i++) {
-                c = *from++;
-                color = filmColors[c];
-                both = color << 16 | color;
-                *to++ = both;
-                *below++ = both;
+                entry = *from++;
+                color = filmColors[entry];
+                pair = color << 16 | color;
+                *to++ = pair;
+                *below++ = pair;
             }
             from += pitch - FILM_WIDTH;
         }
@@ -841,20 +841,20 @@ void noPodFile(void)
 }
 
 /* Gives the length of the text, which is `instead` if the registry has none */
-int readRegistryText(char *key, char *name, char *instead, char *to, int length)
+int readRegistryText(char *key, char *name, char *defaultText, char *buffer, int length)
 {
     DWORD size = length;
-    HKEY opened;
+    HKEY openedKey;
 
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, key, 0, KEY_QUERY_VALUE, &opened) == ERROR_SUCCESS) {
-        if (RegQueryValueEx(opened, name, 0, 0, (BYTE *)to, &size) != ERROR_SUCCESS) {
-            lstrcpyn(to, instead, length);
-            size = lstrlen(instead);
+    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, key, 0, KEY_QUERY_VALUE, &openedKey) == ERROR_SUCCESS) {
+        if (RegQueryValueEx(openedKey, name, 0, 0, (BYTE *)buffer, &size) != ERROR_SUCCESS) {
+            lstrcpyn(buffer, defaultText, length);
+            size = lstrlen(defaultText);
         }
-        RegCloseKey(opened);
+        RegCloseKey(openedKey);
         return size;
     }
-    lstrcpyn(to, instead, length);
-    return lstrlen(instead);
+    lstrcpyn(buffer, defaultText, length);
+    return lstrlen(defaultText);
 }
 }

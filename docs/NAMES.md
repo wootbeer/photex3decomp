@@ -85,6 +85,13 @@ The programs hold no names of locals, so all of them are ours. The same thing ha
 - `old...` keeps a value that is put back at the end. `command` is a model's command, `corners` its list of corners.
 - Left short where everyone writes them so: `i`, `j`, `k`, `n`, `x`, `y`, `z`, `s` a text, `f` a file, `c` a letter, `r`, `g`, `b` a colour, `a` and `b` the two ends of an edge or two numbers.
 
+Hellbender's C++ files follow the same rules, and besides:
+
+- What comes from MFC, DirectX and Windows has the names of their documentation: `IDirect3DExecuteBuffer`, `D3DRENDERSTATE_...`, `DPERR_...`, `LPDPENUMPLAYERSCALLBACK`, `create` for a CREATESTRUCT, `hitTest`, `rop`. `result` is an HRESULT.
+- `chosen` is the line of a list that the player has chosen, `combo` a CComboBox, `at` the place in a text, `entry` the number of a colour in a palette. `hardware` and `software` are what a 3D adapter can do itself and what Direct3D does for it.
+- NETPLAYER (app.h) is PLAYER (game.h), and its fields have the same names. `pilot` gets DirectPlay's short name, `name` is the one shown and sent.
+- Guesses there: `atTitle` (nothing is played, so the menu can start a game), `windowHidden`, `askPilot`, `askSession`, `waitAsHost` and `waitAsGuest` (from the dialogs they open), `disabledColor`, `labelledWidth`, `combined`. What only a number names (`v66` to `v78`, `message2029`) does nothing in this program.
+
 Only guesses: some names of amounts (`across` and `along` in `hitObstacle`, `into` in `bounceFlyingPart`, `amount` in `briefEnemy`). `unused1c` in ENEMYTYPE is the second number of an enemy in the .DEF files, 0, 10 or 199; no program reads it again.
 
 Players' guides

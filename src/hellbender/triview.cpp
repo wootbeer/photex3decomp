@@ -120,9 +120,9 @@ BOOL CTRIView::OnEraseBkgnd(CDC *dc)
     return TRUE;
 }
 
-void CTRIView::OnSize(UINT how, int width, int height)
+void CTRIView::OnSize(UINT type, int width, int height)
 {
-    CView::OnSize(how, width, height);
+    CView::OnSize(type, width, height);
     sizedWidth = width;
     sizedHeight = height;
     if (sizesView) {
@@ -149,10 +149,10 @@ void CTRIView::OnRButtonDown(UINT flags, CPoint point)
     CView::OnRButtonDown(flags, point);
 }
 
-void CTRIView::OnPaletteChanged(CWnd *who)
+void CTRIView::OnPaletteChanged(CWnd *focus)
 {
-    CView::OnPaletteChanged(who);
-    if (smack && smackBuffer && who != this)
+    CView::OnPaletteChanged(focus);
+    if (smack && smackBuffer && focus != this)
         SmackBufferSetPalette(smackBuffer);
 }
 

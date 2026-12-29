@@ -1660,7 +1660,7 @@
 436500 playNetGame
 43ba10 ?PreTranslateMessage@CTRIApp@@UAEHPAUtagMSG@@@Z
 4517b0 readModSample
-454ce0 ?playMenu@CHellbenderApp@@UAEXXZ
+454ce0 ?playSingleGame@CHellbenderApp@@UAEXXZ
 464fb0 drawShipShield
 4834c0 newGame
 4967b0 attackRetreat
@@ -1691,7 +1691,7 @@
 402c90 checkDirect3DFeatures
 403780 executeFaces
 4039f0 loadDirect3DTexture
-404660 copyToBackBuffer
+404660 makeWideColors
 40dd40 describeEnemyLogic
 40f970 loadEarthQuake
 410260 saveEarthQuake
@@ -4305,7 +4305,7 @@
 43a470 ?addCaption@CTRIApp@@QAEXPAVCTRIWnd@@@Z
 43a540 ?v66@CTRIApp@@UAEXH@Z
 43a550 ?setChecked@CTRIApp@@QAEXPAVCWnd@@HH@Z
-43a610 ?wantsWindow@CTRIApp@@UAEHXZ
+43a610 ?isWindowHidden@CTRIApp@@UAEHXZ
 43a620 ?readListBoxItem@CTRIApp@@QAEHPAVCWnd@@H@Z
 43a6f0 ?getComboItem@CTRIApp@@QAEHPAVCWnd@@H@Z
 43a730 ?isChecked@CTRIApp@@QAEHPAVCWnd@@H@Z
@@ -4382,10 +4382,10 @@
 43ca70 ?OnUpdateJoinGame@CTRIApp@@QAEXPAVCCmdUI@@@Z
 43caa0 ?hostGame@CTRIApp@@UAEHXZ
 43cb50 ?joinGame@CTRIApp@@UAEHXZ
-43cc50 ?askHosted@CTRIApp@@UAEHXZ
-43cc60 ?askPlayer@CTRIApp@@UAEHXZ
-43ccd0 ?askJoined@CTRIApp@@UAEHXZ
-43cce0 ?askTerms@CTRIApp@@UAEHH@Z
+43cc50 ?waitAsHost@CTRIApp@@UAEHXZ
+43cc60 ?askSession@CTRIApp@@UAEHXZ
+43ccd0 ?waitAsGuest@CTRIApp@@UAEHXZ
+43cce0 ?askPilot@CTRIApp@@UAEHH@Z
 43ccf0 ?acceptPlayer@CTRIApp@@UAEHH@Z
 43cd00 ?addPlayer@CTRIApp@@UAEXPAUNETPLAYER@@@Z
 43cd10 ?playNet@CTRIApp@@UAEXH@Z
@@ -4655,7 +4655,7 @@
 5045a0 joiningGame
 578600 netAddress
 667920 netGameName
-53c6d8 netLevelName
+53c6d8 netSessionName
 49ba70 joinLobby
 45ba90 playStartScene
 430e60 sendToAll
@@ -4689,10 +4689,10 @@
 455060 ?OnUpdateMultiplayerGame@CHellbenderApp@@QAEXPAVCCmdUI@@@Z
 455090 ?addPlayer@CHellbenderApp@@UAEXPAUNETPLAYER@@@Z
 4550f0 ?clearPlayers@CHellbenderApp@@UAEXXZ
-455130 ?askTerms@CHellbenderApp@@UAEHH@Z
+455130 ?askPilot@CHellbenderApp@@UAEHH@Z
 4551c0 ?playNet@CHellbenderApp@@UAEXH@Z
-455260 ?askHosted@CHellbenderApp@@UAEHXZ
-455330 ?askJoined@CHellbenderApp@@UAEHXZ
+455260 ?waitAsHost@CHellbenderApp@@UAEHXZ
+455330 ?waitAsGuest@CHellbenderApp@@UAEHXZ
 455410 ?showAbout@CHellbenderApp@@UAEXXZ
 455480 ?start@CHellbenderApp@@UAEXXZ
 455690 ?OnFullInstruments@CHellbenderApp@@QAEXXZ
@@ -5144,14 +5144,14 @@
 48ed70 ?DoDataExchange@CKeyDialog@@UAEXPAVCDataExchange@@@Z
 48ed80 ?GetMessageMap@CKeyDialog@@MBEPBUAFX_MSGMAP@@XZ
 48efd0 ?OnVideos@CPageGame@@IAEXXZ
-48efe0 ?take@CPageGame@@QAEHXZ
+48efe0 ?takeSettings@CPageGame@@QAEHXZ
 48f050 ?OnKillActive@CPageGame@@UAEHXZ
 48f0c0 ?OnOK@CPageGame@@UAEXXZ
 48f100 ?OnCancel@CPageGame@@UAEXXZ
 48f110 ?OnApply@CPageGame@@UAEHXZ
 48f140 ?OnInitDialog@CPageGraphics@@UAEHXZ
 48f290 ?OnCmdMsg@CPageGraphics@@UAEHIHPAXPAUAFX_CMDHANDLERINFO@@@Z
-48f320 ?take@CPageGraphics@@QAEHXZ
+48f320 ?takeSettings@CPageGraphics@@QAEHXZ
 48f4d0 ?OnKillActive@CPageGraphics@@UAEHXZ
 48f4f0 ?OnOK@CPageGraphics@@UAEXXZ
 48f510 ?OnCancel@CPageGraphics@@UAEXXZ
@@ -5159,7 +5159,7 @@
 48f5e0 ?OnInitDialog@CPageSound@@UAEHXZ
 48f7d0 ?enableAll@CPageSound@@QAEXXZ
 48f980 ?OnAdvanced@CPageSound@@IAEXXZ
-48fb80 ?take@CPageSound@@QAEHXZ
+48fb80 ?takeSettings@CPageSound@@QAEHXZ
 48fd40 ?OnKillActive@CPageSound@@UAEHXZ
 48fdb0 ?OnOK@CPageSound@@UAEXXZ
 48fe10 ?OnCancel@CPageSound@@UAEXXZ
@@ -5168,7 +5168,7 @@
 48ff30 ?OnTest@CPageSound@@IAEXXZ
 48ffb0 ?OnApply@CPageSound@@UAEHXZ
 490070 ?OnInitDialog@CPageControls@@UAEHXZ
-490200 ?take@CPageControls@@QAEHXZ
+490200 ?takeSettings@CPageControls@@QAEHXZ
 490390 ?OnKillActive@CPageControls@@UAEHXZ
 4903b0 ?OnOK@CPageControls@@UAEXXZ
 4903c0 ?OnCancel@CPageControls@@UAEXXZ
@@ -5557,7 +5557,7 @@
 500238 backBuffer
 50023c screenPalette
 500240 noGuid
-500250 lacking
+500250 missingFeatures
 500254 fogRed
 500258 fogGreen
 50025c fogBlue
@@ -5588,7 +5588,7 @@
 51e540 firstCommand
 51e548 ownRows
 51eccc cornerData
-51ecd0 adapterText
+51ecd0 adapterDescription
 51edd8 textureFormat
 51ee50 textureSurfaces
 500220 screenBits

@@ -23,7 +23,7 @@ extern "C" void resetWindow(void)
 /* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
 extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
 {
-    unsigned char plain[152], *p, c, *q;
+    unsigned char plain[152], *at, c, *fillerAt;
     int i, j, ownerLength, companyLength, ownerSum, companySum, sum;
 
     char filler[] = "LtRrBceHabCT AhlenN";
@@ -46,10 +46,10 @@ extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owne
         return 6;
     ownerSum = (plain[6] << 4) + plain[5] - 1717;
     companySum = (plain[8] << 4) + plain[7] - 1717;
-    p = plain + 15;
+    at = plain + 15;
     sum = 0;
     for (i = ownerLength; i-- > 0;) {
-        c = *p++;
+        c = *at++;
         *owner++ = c;
         if (c < ' ')
             return 7;
@@ -61,7 +61,7 @@ extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owne
         return 8;
     sum = 0;
     for (i = companyLength; i-- > 0;) {
-        c = *p++;
+        c = *at++;
         *company++ = c;
         if (c < ' ')
             return 9;
@@ -71,11 +71,11 @@ extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owne
     *company = 0;
     if (sum != companySum)
         return 10;
-    q = (unsigned char *)filler;
+    fillerAt = (unsigned char *)filler;
     for (i = 112 - ownerLength - companyLength; i-- > 0;) {
-        if (!*q)
-            q = (unsigned char *)filler;
-        if (*p++ != *q++)
+        if (!*fillerAt)
+            fillerAt = (unsigned char *)filler;
+        if (*at++ != *fillerAt++)
             return 11;
     }
     lstrcpy(id, (char *)from + 128);
@@ -85,14 +85,14 @@ extern "C" int CALLBACK decodeProductId(unsigned char *from, unsigned char *owne
 /* Hellbender has them in the program itself */
 extern "C" void readProductId(void)
 {
-    HRSRC place;
+    HRSRC resource;
     HGLOBAL data;
     unsigned char *from;
 
     memset(productOwner, 0, 768);
-    place = FindResource(instance, MAKEINTRESOURCE(196), MAKEINTRESOURCE(106));
-    if (place) {
-        data = LoadResource(instance, place);
+    resource = FindResource(instance, MAKEINTRESOURCE(196), MAKEINTRESOURCE(106));
+    if (resource) {
+        data = LoadResource(instance, resource);
         if (data) {
             from = (unsigned char *)LockResource(data);
             if (from)
@@ -151,7 +151,7 @@ void CKeyQueue::clearKeys()
 CKeyQueue releasedKeys(20);
 char productOwner[256], productCompany[256], productId[256];
 
-CTRIThread::CTRIThread(AFX_THREADPROC run, LPVOID with) : CWinThread(run, with)
+CTRIThread::CTRIThread(AFX_THREADPROC function, LPVOID parameter) : CWinThread(function, parameter)
 {
 }
 
@@ -240,7 +240,7 @@ CTRIApp::CTRIApp() : CWinApp(NULL)
     idleTime = 0;
     unused1 = 0;
     demoDelay = 60 * 65536;
-    waiting = 1;
+    atTitle = 1;
     ready = 0;
     captions = 0;
     busyWindow = 0;
@@ -248,7 +248,7 @@ CTRIApp::CTRIApp() : CWinApp(NULL)
     title = 0;
     titlePalette = 0;
     command = 0;
-    showsWindow = 1;
+    windowHidden = 1;
     documentTemplate = 0;
     resumeFileName[0] = 0;
 }
@@ -284,9 +284,9 @@ void CTRIApp::readCommandLine()
 
 BOOL CTRIApp::InitInstance()
 {
-    int done = 0;
+    int started = 0;
     CString text;
-    CWnd *other, *popup;
+    CWnd *otherWindow, *popup;
     HANDLE semaphore;
     CFrameWnd *frame;
     CControlBar *bar;
@@ -305,14 +305,14 @@ BOOL CTRIApp::InitInstance()
     semaphore = CreateSemaphore(0, 0, 1, text);
     if (semaphore && GetLastError() == ERROR_ALREADY_EXISTS) {
         CloseHandle(semaphore);
-        other = CWnd::FindWindow(0, programName);
-        if (other) {
-            popup = other->GetLastActivePopup();
-            other->SetForegroundWindow();
-            if (other->IsIconic())
-                other->ShowWindow(SW_RESTORE);
-            other->BringWindowToTop();
-            if (other != popup) {
+        otherWindow = CWnd::FindWindow(0, programName);
+        if (otherWindow) {
+            popup = otherWindow->GetLastActivePopup();
+            otherWindow->SetForegroundWindow();
+            if (otherWindow->IsIconic())
+                otherWindow->ShowWindow(SW_RESTORE);
+            otherWindow->BringWindowToTop();
+            if (otherWindow != popup) {
                 popup->BringWindowToTop();
                 popup->SetForegroundWindow();
             }
@@ -356,10 +356,10 @@ BOOL CTRIApp::InitInstance()
                 menu->ModifyMenu(i, MF_BYPOSITION, menu->GetMenuItemID(i), cheatCodes[i]);
     }
     if (setUp()) {
-        done = 1;
-        ready = done;
+        started = 1;
+        ready = started;
     }
-    return done;
+    return started;
 }
 
 void CTRIApp::warnWrongColors()
@@ -458,11 +458,11 @@ int CTRIApp::setUp()
 {
     CString text;
     HDC dc;
-    int palettes, bits;
+    int palettes, colorCount;
     MEMORYSTATUS memory;
     POSITION position;
     CView *view;
-    DWORD id;
+    DWORD threadId;
     BITMAPINFOHEADER *head;
 
     captions = new CObList(10);
@@ -496,12 +496,12 @@ int CTRIApp::setUp()
     dc = ::GetDC(0);
     palettes = GetDeviceCaps(dc, RASTERCAPS) & RC_PALETTE;
     if (palettes)
-        bits = GetDeviceCaps(dc, SIZEPALETTE);
+        colorCount = GetDeviceCaps(dc, SIZEPALETTE);
     else
-        bits = GetDeviceCaps(dc, NUMCOLORS);
+        colorCount = GetDeviceCaps(dc, NUMCOLORS);
     ::ReleaseDC(0, dc);
-    if (!palettes || bits != 256) {
-        if (bits == 16) {
+    if (!palettes || colorCount != 256) {
+        if (colorCount == 16) {
             text.LoadString(40001);
             ::MessageBox(window, text, programName, MB_ICONEXCLAMATION);
             ExitProcess(1);
@@ -528,7 +528,7 @@ int CTRIApp::setUp()
         }
     }
     if (windowsVersion >= 0x350) {
-        soundThreadHandle = ::CreateThread(0, 0, (LPTHREAD_START_ROUTINE)musicThread, 0, 0, &id);
+        soundThreadHandle = ::CreateThread(0, 0, (LPTHREAD_START_ROUTINE)musicThread, 0, 0, &threadId);
         ::SetThreadPriority(soundThreadHandle, THREAD_PRIORITY_HIGHEST);
         SetThreadPriority(THREAD_PRIORITY_ABOVE_NORMAL);
     }
@@ -647,9 +647,9 @@ void CTRIApp::initListBox(CWnd *dialog, int id, char **items, int count, int fir
     }
 }
 
-int CTRIApp::wantsWindow()
+int CTRIApp::isWindowHidden()
 {
-    return showsWindow;
+    return windowHidden;
 }
 
 int CTRIApp::readListBoxItem(CWnd *dialog, int id)
@@ -759,10 +759,10 @@ inline BOOL DisplayDibWindowSetFmt(HWND hwnd, BITMAPINFO *info)
 void CTRIApp::setDisplay(int display)
 {
     CString text;
-    int old = displayMode, opened;
+    int oldMode = displayMode, opened;
     CMainFrame *frame;
 
-    if (old == display)
+    if (oldMode == display)
         return;
     frame = (CMainFrame *)m_pMainWnd;
     if (frame && frame->isChanging())
@@ -845,7 +845,7 @@ void CTRIApp::setDisplay(int display)
         aspectRatio = 0;
     else
         aspectRatio = 1;
-    if (old == 2) {
+    if (oldMode == 2) {
         while (ShowCursor(TRUE) < 0)
             ;
         while (ShowCursor(FALSE) > -1)
@@ -860,7 +860,7 @@ void CTRIApp::setDisplay(int display)
 void CTRIApp::showFrame()
 {
     RECT rect;
-    unsigned char *old;
+    unsigned char *oldBuffer;
 
     if (fullScreen) {
         m_pMainWnd->GetWindowRect(&rect);
@@ -874,13 +874,13 @@ void CTRIApp::showFrame()
                 return;
             }
             if (windowsVersion >= 0x400 && fullScreen && winGFlag) {
-                old = frameBuffer;
+                oldBuffer = frameBuffer;
                 frameBuffer = (unsigned char *)filmBits;
                 if (screenHeight == 400)
                     showFilmTall();
                 else
                     showFilmLow();
-                frameBuffer = old;
+                frameBuffer = oldBuffer;
                 return;
             }
         }
@@ -929,12 +929,12 @@ void CTRIApp::resetIdleTime()
 
 BOOL CTRIApp::OnIdle(LONG count)
 {
-    int time;
+    int now;
 
     CWinApp::OnIdle(count);
     if (quitFlag && !levelRunning && m_pMainWnd)
         m_pMainWnd->PostMessage(WM_QUIT);
-    if (!waiting)
+    if (!atTitle)
         return TRUE;
     if (keys[44]) {
         keys[44] = 0;
@@ -946,11 +946,11 @@ BOOL CTRIApp::OnIdle(LONG count)
     }
     updateFilm();
     if (ready && appActive && showDemoFlag) {
-        time = getTime();
+        now = getTime();
         if (!idleTime)
-            lastTime = time - 1;
-        idleTime += time - lastTime;
-        lastTime = time;
+            lastTime = now - 1;
+        idleTime += now - lastTime;
+        lastTime = now;
         if (demoDelay < idleTime * (1 / 18.0) && !demoPlaying && !levelRunning && showDemoFlag)
             m_pMainWnd->PostMessage(2024);
     } else
@@ -1586,13 +1586,13 @@ void CTRIApp::OnUpdateOptions(CCmdUI *item)
 void CTRIApp::sizeWindow()
 {
     CRect inside, outside;
-    int sizes, x, y, width, desktopWide, height;
+    int canResize, x, y, width, desktopWide, height;
     CRect desktop;
 
     ::GetWindowRect(::GetDesktopWindow(), &desktop);
     desktopWide = desktop.Width();
     if (m_pMainWnd) {
-        sizes = !((CMainFrame *)m_pMainWnd)->isFullScreen() && desktopWide > 640;
+        canResize = !((CMainFrame *)m_pMainWnd)->isFullScreen() && desktopWide > 640;
         m_pMainWnd->GetWindowRect(&outside);
         m_pMainWnd->GetClientRect(&inside);
     }
@@ -1607,7 +1607,7 @@ void CTRIApp::sizeWindow()
         }
         x = (desktop.Width() - width) / 2;
         y = (desktop.Height() - height) / 2;
-        if (sizes)
+        if (canResize)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         gamePIXX = 320;
         gamePIXY = 200;
@@ -1618,7 +1618,7 @@ void CTRIApp::sizeWindow()
         height = outside.Height() - inside.Height() + 480;
         x = (desktop.Width() - width) / 2;
         y = (desktop.Height() - height) / 2;
-        if (sizes)
+        if (canResize)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
         wideScreen = 0;
         gamePIXX = 320;
@@ -1629,7 +1629,7 @@ void CTRIApp::sizeWindow()
         height = outside.Height() - inside.Height() + 480;
         x = (desktop.Width() - width) / 2;
         y = (desktop.Height() - height) / 2;
-        if (sizes)
+        if (canResize)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         wideScreen = 1;
         gamePIXX = 640;
@@ -1640,7 +1640,7 @@ void CTRIApp::sizeWindow()
         height = outside.Height() - inside.Height() + 480;
         x = (desktop.Width() - width) / 2;
         y = (desktop.Height() - height) / 2;
-        if (sizes)
+        if (canResize)
             m_pMainWnd->SetWindowPos(0, x, y, width, height, SWP_NOZORDER);
         gamePIXX = 320;
         gamePIXY = 400;
@@ -1713,48 +1713,48 @@ void CTRIApp::OnHostGame()
 {
     hosting = 1;
     inNetGame = 1;
-    waiting = 0;
+    atTitle = 0;
     netStart();
     hostGame();
     netEnd();
     inNetGame = 0;
     hosting = 0;
-    waiting = 1;
+    atTitle = 1;
 }
 
 void CTRIApp::OnUpdateHostGame(CCmdUI *item)
 {
-    item->Enable(waiting && !movieOpen);
+    item->Enable(atTitle && !movieOpen);
 }
 
 void CTRIApp::OnJoinGame()
 {
     hosting = 0;
     inNetGame = 1;
-    waiting = 0;
+    atTitle = 0;
     netStart();
     joinGame();
     netEnd();
     inNetGame = 0;
-    waiting = 1;
+    atTitle = 1;
 }
 
 void CTRIApp::OnUpdateJoinGame(CCmdUI *item)
 {
-    item->Enable(waiting && !movieOpen);
+    item->Enable(atTitle && !movieOpen);
 }
 
 int CTRIApp::hostGame()
 {
-    int answer = IDCANCEL, terms;
+    int answer = IDCANCEL, result;
 
-    if (askTerms(1)) {
+    if (askPilot(1)) {
         CHostDialog dialog(0);
 
         answer = dialog.DoModal();
         if (answer == IDOK && joinedGame) {
-            terms = askHosted();
-            playNet(terms);
+            result = waitAsHost();
+            playNet(result);
             leaveNet();
         }
     }
@@ -1763,18 +1763,18 @@ int CTRIApp::hostGame()
 
 int CTRIApp::joinGame()
 {
-    int answer = IDCANCEL, terms;
+    int answer = IDCANCEL, result;
     CString text;
 
-    if (askTerms(2)) {
+    if (askPilot(2)) {
         CJoinDialog dialog(0);
 
         answer = dialog.DoModal();
         if (answer == IDOK && joinedGame) {
-            if (askPlayer()) {
-                terms = askJoined();
-                if (terms != 2)
-                    playNet(terms);
+            if (askSession()) {
+                result = waitAsGuest();
+                if (result != 2)
+                    playNet(result);
                 else {
                     text.LoadString(50003);
                     m_pMainWnd->MessageBox(text);
@@ -1786,12 +1786,12 @@ int CTRIApp::joinGame()
     return answer == IDOK;
 }
 
-int CTRIApp::askHosted()
+int CTRIApp::waitAsHost()
 {
     return 2;
 }
 
-int CTRIApp::askPlayer()
+int CTRIApp::askSession()
 {
     int answer;
 
@@ -1803,12 +1803,12 @@ int CTRIApp::askPlayer()
     return answer == IDOK;
 }
 
-int CTRIApp::askJoined()
+int CTRIApp::waitAsGuest()
 {
     return 2;
 }
 
-int CTRIApp::askTerms(int)
+int CTRIApp::askPilot(int)
 {
     return 0;
 }
@@ -1838,22 +1838,22 @@ CDocument *CTRIApp::getDocument()
 
 CDocument *CTRIApp::openDocument()
 {
-    CDocument *made = 0;
+    CDocument *opened = 0;
 
     if (documentTemplate) {
-        made = documentTemplate->CreateNewDocument();
-        if (made)
+        opened = documentTemplate->CreateNewDocument();
+        if (opened)
             documentTemplate->openView();
     }
-    return made;
+    return opened;
 }
 
 void CTRIApp::addTemplates()
 {
-    CTRIDocTemplate *made = new CTRIDocTemplate(129, RUNTIME_CLASS(CTRIDoc), RUNTIME_CLASS(CTRIWnd), RUNTIME_CLASS(CTRIView));
+    CTRIDocTemplate *docTemplate = new CTRIDocTemplate(129, RUNTIME_CLASS(CTRIDoc), RUNTIME_CLASS(CTRIWnd), RUNTIME_CLASS(CTRIView));
 
-    AddDocTemplate(made);
-    documentTemplate = made;
+    AddDocTemplate(docTemplate);
+    documentTemplate = docTemplate;
 }
 
 int CTRIApp::v76()
@@ -1892,7 +1892,7 @@ void CTRIApp::viewClosed()
     viewWindow = 0;
 }
 
-void CTRIApp::viewMade(CWnd *made)
+void CTRIApp::viewMade(CWnd *frame)
 {
     POSITION position;
     CView *view;
@@ -1916,7 +1916,7 @@ void CTRIApp::viewMade(CWnd *made)
         window = m_pMainWnd->GetSafeHwnd();
         viewWindow = 0;
     }
-    made->RedrawWindow(0, 0, RDW_INVALIDATE | RDW_ALLCHILDREN);
+    frame->RedrawWindow(0, 0, RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
 
 int CTRIApp::useCommandLine(CTRICommandLine *)
@@ -1936,7 +1936,7 @@ void CTRIApp::start()
         playTitleMusic();
         sizeWindow();
         OnFullScreen();
-        if (showsWindow) {
+        if (windowHidden) {
             m_pMainWnd->ShowWindow(m_nCmdShow);
             m_pMainWnd->UpdateWindow();
         }

@@ -55,7 +55,7 @@
 4044e0 404518    56   1 setFog3D
 404520 404526     6   - nothing3D
 404530 404656   294   3 setScreenPalette
-404660 4047d2   370   2 copyToBackBuffer
+404660 4047d2   370   2 makeWideColors
 4047e0 404990   432   1 setScreenColors
 
 # 404990 enemy
@@ -754,7 +754,7 @@
 43a540 43a543     3   0 ?v66@CTRIApp@@UAEXH@Z
 43a550 43a57d    45  25 ?setChecked@CTRIApp@@QAEXPAVCWnd@@HH@Z
 43a580 43a60e   142   4 ?initListBox@CTRIApp@@QAEXPAVCWnd@@HPAPADHHH@Z
-43a610 43a617     7   0 ?wantsWindow@CTRIApp@@UAEHXZ
+43a610 43a617     7   0 ?isWindowHidden@CTRIApp@@UAEHXZ
 43a620 43a655    53   - ?readListBoxItem@CTRIApp@@QAEHPAVCWnd@@H@Z
 43a660 43a6ed   141   2 ?fillCombo@CTRIApp@@QAEXPAVCWnd@@HPAPADHHH@Z
 43a6f0 43a725    53  17 ?getComboItem@CTRIApp@@QAEHPAVCWnd@@H@Z
@@ -873,12 +873,12 @@
 43cc36 43cc3e     8   1 sub_43cc36
 43cc3e 43cc48    10   0 sub_43cc3e
 43cc48 43cc50     8   1 sub_43cc48
-43cc50 43cc56     6   0 ?askHosted@CTRIApp@@UAEHXZ
-43cc60 43ccbd    93   0 ?askPlayer@CTRIApp@@UAEHXZ
+43cc50 43cc56     6   0 ?waitAsHost@CTRIApp@@UAEHXZ
+43cc60 43ccbd    93   0 ?askSession@CTRIApp@@UAEHXZ
 43ccbd 43ccc5     8   1 sub_43ccbd
 43ccc5 43cccf    10   0 sub_43ccc5
-43ccd0 43ccd6     6   0 ?askJoined@CTRIApp@@UAEHXZ
-43cce0 43cce5     5   0 ?askTerms@CTRIApp@@UAEHH@Z
+43ccd0 43ccd6     6   0 ?waitAsGuest@CTRIApp@@UAEHXZ
+43cce0 43cce5     5   0 ?askPilot@CTRIApp@@UAEHH@Z
 43ccf0 43ccf8     8   0 ?acceptPlayer@CTRIApp@@UAEHH@Z
 43cd00 43cd03     3   1 ?addPlayer@CTRIApp@@UAEXPAUNETPLAYER@@@Z
 43cd10 43cd13     3   0 ?playNet@CTRIApp@@UAEXH@Z
@@ -2011,7 +2011,7 @@
 454b27 454b31    10   0 sub_454b27
 454b31 454b39     8   1 sub_454b31
 454b40 454cc5   389   0 ?doCommand@CHellbenderApp@@UAEXXZ
-454ce0 454d5c   124   0 ?playMenu@CHellbenderApp@@UAEXXZ
+454ce0 454d5c   124   0 ?playSingleGame@CHellbenderApp@@UAEXXZ
 454d60 454dd1   113   0 ?askQuit@CHellbenderApp@@UAEHH@Z
 454dd1 454dd9     8   1 sub_454dd1
 454dd9 454de3    10   0 sub_454dd9
@@ -2025,17 +2025,17 @@
 455060 455090    48   0 ?OnUpdateMultiplayerGame@CHellbenderApp@@QAEXPAVCCmdUI@@@Z
 455090 4550e3    83   0 ?addPlayer@CHellbenderApp@@UAEXPAUNETPLAYER@@@Z
 4550f0 455130    64   0 ?clearPlayers@CHellbenderApp@@UAEXXZ
-455130 4551a6   118   0 ?askTerms@CHellbenderApp@@UAEHH@Z
+455130 4551a6   118   0 ?askPilot@CHellbenderApp@@UAEHH@Z
 4551a6 4551b0    10   0 sub_4551a6
 4551b0 4551bb    11   2 sub_4551b0
 4551c0 455244   132   0 ?playNet@CHellbenderApp@@UAEXH@Z
 455244 45524e    10   0 sub_455244
 45524e 455259    11   1 sub_45524e
-455260 455308   168   0 ?askHosted@CHellbenderApp@@UAEHXZ
+455260 455308   168   0 ?waitAsHost@CHellbenderApp@@UAEHXZ
 455308 455313    11   2 sub_455308
 455313 45531d    10   0 sub_455313
 45531d 455328    11   2 sub_45531d
-455330 4553e2   178   0 ?askJoined@CHellbenderApp@@UAEHXZ
+455330 4553e2   178   0 ?waitAsGuest@CHellbenderApp@@UAEHXZ
 4553e2 4553ed    11   2 sub_4553e2
 4553ed 4553f7    10   0 sub_4553ed
 4553f7 455402    11   2 sub_4553f7
@@ -3114,14 +3114,14 @@
 48ed80 48ed86     6   0 ?GetMessageMap@CKeyDialog@@MBEPBUAFX_MSGMAP@@XZ
 48ed90 48efc4   564   0 ?OnInitDialog@CPageGame@@UAEHXZ
 48efd0 48efd1     1   0 ?OnVideos@CPageGame@@IAEXXZ
-48efe0 48f043    99   - ?take@CPageGame@@QAEHXZ
+48efe0 48f043    99   - ?takeSettings@CPageGame@@QAEHXZ
 48f050 48f0bf   111   0 ?OnKillActive@CPageGame@@UAEHXZ
 48f0c0 48f0f6    54   0 ?OnOK@CPageGame@@UAEXXZ
 48f100 48f105     5   0 ?OnCancel@CPageGame@@UAEXXZ
 48f110 48f13d    45   0 ?OnApply@CPageGame@@UAEHXZ
 48f140 48f290   336   0 ?OnInitDialog@CPageGraphics@@UAEHXZ
 48f290 48f316   134   0 ?OnCmdMsg@CPageGraphics@@UAEHIHPAXPAUAFX_CMDHANDLERINFO@@@Z
-48f320 48f4cf   431   2 ?take@CPageGraphics@@QAEHXZ
+48f320 48f4cf   431   2 ?takeSettings@CPageGraphics@@QAEHXZ
 48f4d0 48f4ec    28   0 ?OnKillActive@CPageGraphics@@UAEHXZ
 48f4f0 48f504    20   0 ?OnOK@CPageGraphics@@UAEXXZ
 48f510 48f515     5   0 ?OnCancel@CPageGraphics@@UAEXXZ
@@ -3129,7 +3129,7 @@
 48f5e0 48f7c1   481   0 ?OnInitDialog@CPageSound@@UAEHXZ
 48f7d0 48f974   420   1 ?enableAll@CPageSound@@QAEXXZ
 48f980 48fb77   503   1 ?OnAdvanced@CPageSound@@IAEXXZ
-48fb80 48fd3a   442   2 ?take@CPageSound@@QAEHXZ
+48fb80 48fd3a   442   2 ?takeSettings@CPageSound@@QAEHXZ
 48fd40 48fdac   108   0 ?OnKillActive@CPageSound@@UAEHXZ
 48fdb0 48fe0f    95   0 ?OnOK@CPageSound@@UAEXXZ
 48fe10 48fe38    40   0 ?OnCancel@CPageSound@@UAEXXZ
@@ -3138,7 +3138,7 @@
 48ff30 48ffa9   121   0 ?OnTest@CPageSound@@IAEXXZ
 48ffb0 490069   185   0 ?OnApply@CPageSound@@UAEHXZ
 490070 4901f5   389   0 ?OnInitDialog@CPageControls@@UAEHXZ
-490200 49038c   396   2 ?take@CPageControls@@QAEHXZ
+490200 49038c   396   2 ?takeSettings@CPageControls@@QAEHXZ
 490390 4903ac    28   0 ?OnKillActive@CPageControls@@UAEHXZ
 4903b0 4903ba    10   0 ?OnOK@CPageControls@@UAEXXZ
 4903c0 4903d0    16   0 ?OnCancel@CPageControls@@UAEXXZ

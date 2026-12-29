@@ -9,7 +9,7 @@
 
 typedef struct {
     int kind;
-    char name[20], callsign[20];
+    char pilot[20], name[20];
     int number, unknown30, unknown34, kills, deaths, version, team, ship, game;
     char level[20];
     int flags, unused68, dead;
@@ -77,7 +77,7 @@ public:
 class CTRIThread : public CWinThread
 {
 public:
-    CTRIThread(AFX_THREADPROC run, LPVOID with);
+    CTRIThread(AFX_THREADPROC function, LPVOID parameter);
 };
 
 /* The program without what is Hellbender's own: window, idle time, options, start and end. ours: the names of its functions
@@ -85,7 +85,7 @@ public:
 class CTRIApp : public CWinApp
 {
 public:
-    int idleTime, unused1, demoDelay, waiting, lastTime, ready, unused2[5];
+    int idleTime, unused1, demoDelay, atTitle, lastTime, ready, unused2[5];
     CPicture *title;
     CPicturePalette *titlePalette;
     CDocument *document;
@@ -93,7 +93,7 @@ public:
     CObList *captions;
     CTRIDocTemplate *documentTemplate;
     char registryKey[32];
-    int showsWindow, command;
+    int windowHidden, command;
 
     CTRIApp();
     virtual BOOL InitApplication();
@@ -127,9 +127,9 @@ public:
     virtual CWnd *getMainWindow();
     virtual HWND getViewWindow();
     virtual void getWindowSize(int *width, int *height);
-    virtual void viewMade(CWnd *view);
+    virtual void viewMade(CWnd *frame);
     virtual void viewClosed();
-    virtual int wantsWindow();
+    virtual int isWindowHidden();
     virtual void v66(int);
     virtual int isFullScreen();
     virtual CDocument *openDocument();
@@ -145,10 +145,10 @@ public:
     virtual void v78();
     virtual int hostGame();
     virtual int joinGame();
-    virtual int askHosted();
-    virtual int askPlayer();
-    virtual int askJoined();
-    virtual int askTerms(int);
+    virtual int waitAsHost();
+    virtual int askSession();
+    virtual int waitAsGuest();
+    virtual int askPilot(int);
     virtual int acceptPlayer(int);
     virtual void addPlayer(NETPLAYER *player);
     virtual void removePlayer(int);
@@ -275,10 +275,10 @@ protected:
     virtual void OnBeginPrinting(CDC *dc, CPrintInfo *info);
     virtual void OnEndPrinting(CDC *dc, CPrintInfo *info);
     afx_msg BOOL OnEraseBkgnd(CDC *dc);
-    afx_msg void OnSize(UINT how, int width, int height);
+    afx_msg void OnSize(UINT type, int width, int height);
     afx_msg void OnLButtonDown(UINT flags, CPoint point);
     afx_msg void OnRButtonDown(UINT flags, CPoint point);
-    afx_msg void OnPaletteChanged(CWnd *who);
+    afx_msg void OnPaletteChanged(CWnd *focus);
     afx_msg BOOL OnQueryNewPalette();
     DECLARE_MESSAGE_MAP()
 };
@@ -287,7 +287,7 @@ protected:
 class CTRIDocTemplate : public CMultiDocTemplate
 {
 public:
-    CTRIDoc *made;
+    CTRIDoc *onlyDocument;
 
     CTRIDocTemplate(UINT id, CRuntimeClass *document, CRuntimeClass *frame, CRuntimeClass *view);
     void setView(CRuntimeClass *view);
@@ -310,7 +310,7 @@ public:
     virtual CSize CalcFixedLayout(BOOL stretch, BOOL horizontal);
     virtual void DoPaint(CDC *dc);
     virtual void drawPictures(CDC *dc, RECT *rect, int right);
-    virtual void pressed(int number);
+    virtual void pressed(int page);
 
 protected:
     afx_msg void OnLButtonDown(UINT flags, CPoint point);
@@ -325,14 +325,14 @@ public:
     virtual ~CTRIWnd();
     void openDisplay();
     HWND getDisplay();
-    virtual BOOL PreCreateWindow(CREATESTRUCT &how);
+    virtual BOOL PreCreateWindow(CREATESTRUCT &create);
     virtual void OnUpdateFrameMenu(BOOL active, CWnd *window, HMENU menu);
 
 protected:
     afx_msg BOOL OnEraseBkgnd(CDC *dc);
     afx_msg void OnPaint();
-    afx_msg void OnGetMinMaxInfo(MINMAXINFO *sizes);
-    afx_msg void OnSize(UINT how, int width, int height);
+    afx_msg void OnGetMinMaxInfo(MINMAXINFO *info);
+    afx_msg void OnSize(UINT type, int width, int height);
     DECLARE_MESSAGE_MAP()
 };
 
@@ -347,7 +347,7 @@ public:
 
     CMainFrame();
     virtual ~CMainFrame();
-    virtual BOOL PreCreateWindow(CREATESTRUCT &how);
+    virtual BOOL PreCreateWindow(CREATESTRUCT &create);
     virtual BOOL PreTranslateMessage(MSG *message);
     virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     virtual BOOL LoadFrame(UINT id, DWORD style, CWnd *parent, CCreateContext *context);
@@ -369,23 +369,23 @@ public:
     virtual void hideEdge();
     virtual void showEdge();
     virtual void forgetFullScreen();
-    virtual int changeLong(HWND hwnd, int which, DWORD remove, DWORD add, UINT flags);
-    void splitMenuText(CDC *dc, char *text, char *plain, int *key, int *before, int *height, int *width);
+    virtual int changeLong(HWND hwnd, int index, DWORD remove, DWORD add, UINT flags);
+    void splitMenuText(CDC *dc, char *text, char *plain, int *key, int *left, int *height, int *width);
 
 protected:
-    afx_msg int OnCreate(CREATESTRUCT *how);
+    afx_msg int OnCreate(CREATESTRUCT *create);
     afx_msg void OnWindowNew();
     afx_msg void OnActivateApp(BOOL active, HTASK task);
     afx_msg void OnLButtonDown(UINT flags, CPoint point);
     afx_msg void OnRButtonDown(UINT flags, CPoint point);
     afx_msg void OnClose();
-    afx_msg void OnSize(UINT kind, int width, int height);
+    afx_msg void OnSize(UINT type, int width, int height);
     afx_msg void OnGetMinMaxInfo(MINMAXINFO *info);
     afx_msg BOOL OnEraseBkgnd(CDC *dc);
-    afx_msg int OnMouseActivate(CWnd *top, UINT test, UINT message);
+    afx_msg int OnMouseActivate(CWnd *desktop, UINT hitTest, UINT message);
     afx_msg void OnMeasureItem(int id, MEASUREITEMSTRUCT *item);
     afx_msg void OnDrawItem(int id, DRAWITEMSTRUCT *item);
-    afx_msg LRESULT OnMenuChar(UINT key, UINT flags, CMenu *menu);
+    afx_msg LRESULT OnMenuChar(UINT letter, UINT flags, CMenu *menu);
     afx_msg BOOL OnHelpInfo(HELPINFO *info);
     afx_msg void OnHelp();
     DECLARE_MESSAGE_MAP()
@@ -446,7 +446,7 @@ public:
 
     CPicture();
     virtual ~CPicture();
-    int load(char *name, CPicturePalette *palette, unsigned how);
+    int load(char *name, CPicturePalette *palette, unsigned flags);
     int make(BITMAPINFO *info, int usage);
     void fill(unsigned char color);
     void fill(int left, int top, int right, int bottom, unsigned char color);
@@ -459,11 +459,11 @@ public:
     void draw(CPicture *to, int x, int y, int width, int height);
     void draw(CPicture *to, RECT *rect, POINT *from);
     void draw(CPicture *to, int x, int y, int width, int height, int fromX, int fromY);
-    void stretch(CDC *dc, RECT *to, DWORD how);
-    void show(CDC *dc, RECT *to, DWORD how);
-    void show(CDC *dc, int x, int y, int width, int height, DWORD how);
-    void show(CDC *dc, RECT *to, POINT *from, DWORD how);
-    void show(CDC *dc, int x, int y, int width, int height, int fromX, int fromY, DWORD how);
+    void stretch(CDC *dc, RECT *to, DWORD rop);
+    void show(CDC *dc, RECT *to, DWORD rop);
+    void show(CDC *dc, int x, int y, int width, int height, DWORD rop);
+    void show(CDC *dc, RECT *to, POINT *from, DWORD rop);
+    void show(CDC *dc, int x, int y, int width, int height, int fromX, int fromY, DWORD rop);
     int unusedColor();
     int lineBytes();
 };

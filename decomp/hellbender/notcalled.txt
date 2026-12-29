@@ -85,11 +85,11 @@ dplayobj: forgetDirectPlay
 
 # The network, which netrun.py plays with two players: what is left. The net levels have no enemies whose health could be
 # sent, netGame is never 3 (drawBaseRanking), acceptPlayer always says no, so nobody is added by addPlayer, hostGame of
-# CHellbenderApp does not ask askHosted, nobody pressed Cancel while waiting in the old dialogs, and the game asks nothing of
+# CHellbenderApp does not ask waitAsHost, nobody pressed Cancel while waiting in the old dialogs, and the game asks nothing of
 # these calls of its DirectPlay: 29
 net: drawBaseRanking sendEnemyHealth
 netdlg: CWaitingDialog::OnCancel
-hellapp: CHellbenderApp::addPlayer CHellbenderApp::askHosted
+hellapp: CHellbenderApp::addPlayer CHellbenderApp::waitAsHost
 dplay: CHostDialog::DoDataExchange CHostDialog::OnInitDialog CHostDialog::OnOK CHostDialog::OnChoose CHostDialog::OnOpen
 dplaydll: guidToText
 dplayobj: CDirectPlay::Initialize CDirectPlay::releaseAll CDirectPlay::QueryInterface CDirectPlay::AddRef
@@ -154,7 +154,7 @@ sound: openSoundBuffers closeSoundBuffers cleanDeviceName showSoundMessage write
     setMixSpeed
 texture: allocCache useTexture
 light: countLight setRoundLight setEvenLight addEvenLight setSpotLight putLight countLamp lampTexture
-options: readNames changeSetting CPageGame::take CPageSound::takeBuffers CPageControls::showControlPanel writeKeyLines
+options: readNames changeSetting CPageGame::takeSettings CPageSound::takeBuffers CPageControls::showControlPanel writeKeyLines
 steering: angleOfVector limitTo vectorToInt vectorToFloats fixToFloat moveVectorBy angleDifference fliesAsPlayer
 already: getDogfightPosition hitPreyNear clearPush lowestHeight turnDistance isTooClose dropEnemyMine fireAtPrey
 title: waitSeconds
@@ -214,7 +214,7 @@ view: drawTunnelExit
 direct3d: flipDirect3D stopDirectDraw lockBackBuffer unlockBackBuffer lockBack lockSurface unlockBack unlockSurface
     endFrame3D startDirect3D lockExecuteBuffer checkDirect3DFeatures chooseDevice makeDevice chooseTextureFormat
     makeTextures3D setFirstStates executeFaces useTexture3D loadDirect3DTexture copyTexels reloadTexture3D startColors3D
-    endColors3D drawFace3D clearBack fillBack nothing3D setScreenPalette copyToBackBuffer setScreenColors
+    endColors3D drawFace3D clearBack fillBack nothing3D setScreenPalette makeWideColors setScreenColors
 switch3d: setTexture3D drawPolygon3D clearFrame3D fillWindow3D flipFrame3D callNothing3D
 
 # What somebody does with the window or the menu that windowrun does not: printing, a game opened by the command line, the
@@ -250,7 +250,7 @@ texmap: lineLitMasked lineMaskedPerspective lineFog16 lineFogMasked lineFogFlat 
 app: CTRIApp::readCommandLine CTRIApp::beforeExit CTRIApp::v66 CTRIApp::OnAppAbout CTRIApp::askQuit CTRIApp::playVideo
     CTRIApp::playFirstDemo CTRIApp::v76 CTRIApp::v77 CTRIApp::v73 CTRIApp::v72 CTRIApp::v74 CTRIApp::v75 CTRIApp::v78
     CTRIApp::useCommandLine CTRIApp::start CTRICommandLine::ParseParam CTRIApp::closeHelp CTRIApp::v88 CTRIApp::hostGame
-    CTRIApp::askHosted CTRIApp::askJoined CTRIApp::askTerms CTRIApp::acceptPlayer CTRIApp::addPlayer CTRIApp::playNet
+    CTRIApp::waitAsHost CTRIApp::waitAsGuest CTRIApp::askPilot CTRIApp::acceptPlayer CTRIApp::addPlayer CTRIApp::playNet
 
 # The joystick by its port, the settings' lines for its buttons, and another text in the box of joysticks: 3
 options: CPageControls::OnChooseJoystick writeButtonLines

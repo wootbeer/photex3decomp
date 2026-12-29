@@ -18,7 +18,7 @@ void CDirectPlay::operator delete(void *p)
 
 HRESULT CDirectPlay::Initialize(GUID *service)
 {
-    return ERROR_ALREADY;
+    return DPERR_ALREADYINITIALIZED;
 }
 
 /* Not used. It would write to 0 if there is no object */
@@ -42,31 +42,31 @@ void CDirectPlay::releaseAll()
 
 extern "C" HRESULT createDirectPlay(GUID *service, IDirectPlay **object, char *file)
 {
-    CDirectPlay *made;
+    CDirectPlay *created;
     HINSTANCE library;
     CREATEPLAY create;
     ServicePlay *play;
 
     ENTER();
-    made = new CDirectPlay;
-    if (made && object && !IsBadWritePtr(object, 4)) {
+    created = new CDirectPlay;
+    if (created && object && !IsBadWritePtr(object, 4)) {
         library = LoadLibrary(file);
         if (library) {
             create = (CREATEPLAY)GetProcAddress(library, "CreateNewDirectPlay");
             if (create) {
                 play = create(service);
                 if (play) {
-                    made->play = play;
-                    made->library = library;
-                    *object = made;
-                    made->service = *service;
+                    created->play = play;
+                    created->library = library;
+                    *object = created;
+                    created->service = *service;
                     LEAVE();
                     return 0;
                 }
             }
         }
     }
-    delete made;
+    delete created;
     IsBadWritePtr(object, 4);
     LEAVE();
     return E_FAIL;
@@ -90,7 +90,7 @@ HRESULT CDirectPlay::QueryInterface(REFIID id, void **object)
         return E_NOINTERFACE;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 ULONG CDirectPlay::AddRef()
@@ -165,7 +165,7 @@ HRESULT CDirectPlay::GetCaps(void *to)
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::Open(DPSESSIONDESC *session)
@@ -183,23 +183,23 @@ HRESULT CDirectPlay::Open(DPSESSIONDESC *session)
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::CreatePlayer(DPID *id, char *name, char *longName, HANDLE *event)
 {
     HRESULT result;
-    char ownName[NAME + 1], ownLongName[LONGNAME + 1];
+    char ownName[DPSHORTNAMELEN + 1], ownLongName[DPLONGNAMELEN + 1];
     BOOL bad = FALSE;
 
     ENTER();
     if (IS_VALID(this)) {
         if (name && longName && (!event || !IsBadWritePtr(event, 4)) && CAN_WRITE(id, 4)) {
             __try {
-                lstrcpyn(ownLongName, longName, LONGNAME);
-                lstrcpyn(ownName, name, NAME);
-                ownLongName[LONGNAME] = 0;
-                ownName[NAME] = 0;
+                lstrcpyn(ownLongName, longName, DPLONGNAMELEN);
+                lstrcpyn(ownName, name, DPSHORTNAMELEN);
+                ownLongName[DPLONGNAMELEN] = 0;
+                ownName[DPSHORTNAMELEN] = 0;
             } __except (EXCEPTION_EXECUTE_HANDLER) {
                 bad = TRUE;
             }
@@ -215,7 +215,7 @@ HRESULT CDirectPlay::CreatePlayer(DPID *id, char *name, char *longName, HANDLE *
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::DestroyPlayer(DPID id)
@@ -229,7 +229,7 @@ HRESULT CDirectPlay::DestroyPlayer(DPID id)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::Close()
@@ -243,13 +243,13 @@ HRESULT CDirectPlay::Close()
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::GetPlayerName(DPID id, char *name, DWORD *size, char *longName, DWORD *longSize)
 {
-    char ownName[NAME], ownLongName[LONGNAME];
-    DWORD longCount = LONGNAME, count = NAME;
+    char ownName[DPSHORTNAMELEN], ownLongName[DPLONGNAMELEN];
+    DWORD longCount = DPLONGNAMELEN, count = DPSHORTNAMELEN;
     HRESULT result;
 
     ENTER();
@@ -285,7 +285,7 @@ HRESULT CDirectPlay::GetPlayerName(DPID id, char *name, DWORD *size, char *longN
             DWORD least;
 
             if (*size && *size < count) {
-                result = ERROR_TOO_SMALL;
+                result = DPERR_BUFFERTOOSMALL;
                 least = *size;
             } else
                 least = count;
@@ -296,7 +296,7 @@ HRESULT CDirectPlay::GetPlayerName(DPID id, char *name, DWORD *size, char *longN
             DWORD least;
 
             if (*longSize && *longSize < longCount) {
-                result = ERROR_TOO_SMALL;
+                result = DPERR_BUFFERTOOSMALL;
                 least = *longSize;
             } else
                 least = longCount;
@@ -315,10 +315,10 @@ HRESULT CDirectPlay::GetPlayerName(DPID id, char *name, DWORD *size, char *longN
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
-HRESULT CDirectPlay::EnumGroupPlayers(DPID group, PLAYERCALLBACK call, void *context, DWORD flags)
+HRESULT CDirectPlay::EnumGroupPlayers(DPID group, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags)
 {
     HRESULT result;
 
@@ -326,18 +326,18 @@ HRESULT CDirectPlay::EnumGroupPlayers(DPID group, PLAYERCALLBACK call, void *con
     if (IS_VALID(this)) {
         if (flags & 4) {
             LEAVE();
-            return ERROR_FLAGS;
+            return DPERR_INVALIDFLAGS;
         }
         __try {
-            result = play->EnumGroupPlayers(group, call, context, flags);
+            result = play->EnumGroupPlayers(group, callback, context, flags);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
-            result = ERROR_EXCEPTION;
+            result = DPERR_EXCEPTION;
         }
         LEAVE();
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 /* Gives the service the players of earlier games, from the registry. The number stays 0, so it is always the first */
@@ -345,14 +345,14 @@ HRESULT CDirectPlay::loadPlayers()
 {
     HRESULT result = 0;
     HKEY services = 0, service = 0, players = 0;
-    char name[256], text[256];
+    char name[256], idText[256];
     BYTE data[512];
     DWORD size = sizeof name, length = sizeof data, type;
 
     ENTER();
-    guidToText(&this->service, text);
+    guidToText(&this->service, idText);
     if (IS_VALID(this)) {
-        if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, SERVICES_KEY, 0, 0, &services) && !RegOpenKeyEx(services, text, 0, 0, &service)
+        if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, SERVICES_KEY, 0, 0, &services) && !RegOpenKeyEx(services, idText, 0, 0, &service)
             && !RegOpenKeyEx(service, "Players", 0, 0, &players)) {
             while (!RegEnumValue(players, 0, name, &size, 0, &type, data, &length)) {
                 result = play->LoadPlayer(name, data, length);
@@ -375,7 +375,7 @@ done:
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::loadSessions()
@@ -383,14 +383,14 @@ HRESULT CDirectPlay::loadSessions()
     int i = 0;
     HRESULT result;
     HKEY services = 0, service = 0, saved = 0;
-    char name[256], text[256];
+    char name[256], idText[256];
     BYTE data[512];
     DWORD size = sizeof name, length = sizeof data, type;
 
-    guidToText(&this->service, text);
+    guidToText(&this->service, idText);
     ENTER();
     if (IS_VALID(this)) {
-        if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, SERVICES_KEY, 0, 0, &services) && !RegOpenKeyEx(services, text, 0, 0, &service)
+        if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, SERVICES_KEY, 0, 0, &services) && !RegOpenKeyEx(services, idText, 0, 0, &service)
             && !RegOpenKeyEx(service, "Sessions", 0, 0, &saved)) {
             while (!RegEnumValue(saved, i, name, &size, 0, &type, data, &length)) {
                 result = play->LoadSession(name, data, length);
@@ -414,24 +414,24 @@ done:
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
-HRESULT CDirectPlay::EnumGroups(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags)
+HRESULT CDirectPlay::EnumGroups(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags)
 {
     HRESULT result;
 
     ENTER();
     if (IS_VALID(this)) {
-        result = EnumPlayers(session, call, context, flags | 0x80000020);
+        result = EnumPlayers(sessionId, callback, context, flags | 0x80000020);
         LEAVE();
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
-HRESULT CDirectPlay::EnumPlayers(DWORD session, PLAYERCALLBACK call, void *context, DWORD flags)
+HRESULT CDirectPlay::EnumPlayers(DWORD sessionId, LPDPENUMPLAYERSCALLBACK callback, void *context, DWORD flags)
 {
     HRESULT result;
 
@@ -445,24 +445,24 @@ HRESULT CDirectPlay::EnumPlayers(DWORD session, PLAYERCALLBACK call, void *conte
             }
         }
         __try {
-            result = play->EnumPlayers(session, call, context, flags);
+            result = play->EnumPlayers(sessionId, callback, context, flags);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
-            result = ERROR_EXCEPTION;
+            result = DPERR_EXCEPTION;
         }
         LEAVE();
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
-HRESULT CDirectPlay::EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, SESSIONCALLBACK call, void *context, DWORD flags)
+HRESULT CDirectPlay::EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, LPDPENUMSESSIONSCALLBACK callback, void *context, DWORD flags)
 {
     HRESULT result;
 
     ENTER();
     if (IS_VALID(this)) {
-        if (CAN_WRITE(wanted, sizeof(DPSESSIONDESC)) && wanted->dwSize == sizeof(DPSESSIONDESC) && call) {
+        if (CAN_WRITE(wanted, sizeof(DPSESSIONDESC)) && wanted->dwSize == sizeof(DPSESSIONDESC) && callback) {
             if (flags & 4) {
                 result = loadSessions();
                 if (result) {
@@ -470,7 +470,7 @@ HRESULT CDirectPlay::EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, SESSIONC
                     return result;
                 }
             }
-            result = play->EnumSessions(wanted, timeout, call, context, flags);
+            result = play->EnumSessions(wanted, timeout, callback, context, flags);
             LEAVE();
             return result;
         }
@@ -478,7 +478,7 @@ HRESULT CDirectPlay::EnumSessions(DPSESSIONDESC *wanted, DWORD timeout, SESSIONC
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::Send(DPID from, DPID to, DWORD flags, void *data, DWORD size)
@@ -496,7 +496,7 @@ HRESULT CDirectPlay::Send(DPID from, DPID to, DWORD flags, void *data, DWORD siz
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::Receive(DPID *from, DPID *to, DWORD flags, void *data, DWORD *size)
@@ -517,7 +517,7 @@ HRESULT CDirectPlay::Receive(DPID *from, DPID *to, DWORD flags, void *data, DWOR
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::AddPlayerToGroup(DPID group, DPID player)
@@ -531,7 +531,7 @@ HRESULT CDirectPlay::AddPlayerToGroup(DPID group, DPID player)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::CreateGroup(DPID *id, char *name, char *longName)
@@ -561,7 +561,7 @@ HRESULT CDirectPlay::CreateGroup(DPID *id, char *name, char *longName)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::DeletePlayerFromGroup(DPID group, DPID player)
@@ -575,7 +575,7 @@ HRESULT CDirectPlay::DeletePlayerFromGroup(DPID group, DPID player)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::DestroyGroup(DPID id)
@@ -589,7 +589,7 @@ HRESULT CDirectPlay::DestroyGroup(DPID id)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::GetMessageCount(DPID id, DWORD *count)
@@ -607,7 +607,7 @@ HRESULT CDirectPlay::GetMessageCount(DPID id, DWORD *count)
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::GetPlayerCaps(DPID id, void *to)
@@ -625,7 +625,7 @@ HRESULT CDirectPlay::GetPlayerCaps(DPID id, void *to)
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 /* Keeps the session in the registry under this name */
@@ -634,7 +634,7 @@ HRESULT CDirectPlay::SaveSession(char *name)
     HRESULT result;
     DWORD size = 0;
     HKEY services = 0, service = 0, saved = 0;
-    char text[256];
+    char idText[256];
     void *data;
 
     ENTER();
@@ -643,11 +643,11 @@ HRESULT CDirectPlay::SaveSession(char *name)
             LEAVE();
             return E_INVALIDARG;
         }
-        guidToText(&this->service, text);
-        if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, SERVICES_KEY, 0, 0, &services) && !RegOpenKeyEx(services, text, 0, 0, &service)
+        guidToText(&this->service, idText);
+        if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, SERVICES_KEY, 0, 0, &services) && !RegOpenKeyEx(services, idText, 0, 0, &service)
             && !RegOpenKeyEx(service, "Sessions", 0, 0, &saved)) {
             result = play->SaveSession(0, &size);
-            if (result == ERROR_TOO_SMALL) {
+            if (result == DPERR_BUFFERTOOSMALL) {
                 data = LocalAlloc(LMEM_FIXED, size);
                 if (!data)
                     result = E_OUTOFMEMORY;
@@ -670,7 +670,7 @@ HRESULT CDirectPlay::SaveSession(char *name)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 HRESULT CDirectPlay::EnableNewPlayers(BOOL on)
@@ -684,24 +684,24 @@ HRESULT CDirectPlay::EnableNewPlayers(BOOL on)
         return result;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }
 
 /* Without a name it leaves the lock held, as the original does */
 HRESULT CDirectPlay::SetPlayerName(DPID id, char *name, char *longName)
 {
     HRESULT result;
-    char ownName[NAME + 1], ownLongName[LONGNAME + 1];
+    char ownName[DPSHORTNAMELEN + 1], ownLongName[DPLONGNAMELEN + 1];
     BOOL bad = FALSE;
 
     ENTER();
     if (IS_VALID(this)) {
         if (name && longName) {
             __try {
-                lstrcpyn(ownLongName, longName, LONGNAME);
-                lstrcpyn(ownName, name, NAME);
-                ownLongName[LONGNAME] = 0;
-                ownName[NAME] = 0;
+                lstrcpyn(ownLongName, longName, DPLONGNAMELEN);
+                lstrcpyn(ownName, name, DPSHORTNAMELEN);
+                ownLongName[DPLONGNAMELEN] = 0;
+                ownName[DPSHORTNAMELEN] = 0;
             } __except (EXCEPTION_EXECUTE_HANDLER) {
                 bad = TRUE;
             }
@@ -716,5 +716,5 @@ HRESULT CDirectPlay::SetPlayerName(DPID id, char *name, char *longName)
         return E_INVALIDARG;
     }
     LEAVE();
-    return ERROR_OBJECT;
+    return DPERR_INVALIDOBJECT;
 }

@@ -5,7 +5,7 @@
 enum {
     MENU_MULTIPLAYER_GAME = 32819, MENU_COCKPIT_VIEW = 32824, MENU_CHASE_VIEW = 32825, MENU_OUTSIDE_VIEW = 32826,
     MENU_FULL_INSTRUMENTS = 32827, MENU_HEADS_UP_DISPLAY = 32828, MENU_NO_INSTRUMENTS = 32829, MENU_MISSION_FILM = 32834, MENU_WEB_PAGE = 32835,
-    COMMAND_SAVED_GAME = 10000, COMMAND_TITLE_GAME = 10001, COMMAND_TITLE_NET = 10002, COMMAND_OPEN_FILE = 10003
+    COMMAND_DEMO = 10000, COMMAND_TITLE_GAME = 10001, COMMAND_TITLE_NET = 10002, COMMAND_OPEN_FILE = 10003
 };
 
 class CHellCommandLine : public CTRICommandLine
@@ -28,19 +28,19 @@ public:
     virtual void start();
     virtual void playFirstDemo(int number);
     virtual int hostGame();
-    virtual int askHosted();
-    virtual int askJoined();
-    virtual int askTerms(int number);
-    virtual int acceptPlayer(int number);
+    virtual int waitAsHost();
+    virtual int waitAsGuest();
+    virtual int askPilot(int number);
+    virtual int acceptPlayer(int id);
     virtual void addPlayer(NETPLAYER *player);
-    virtual void playNet(int terms);
+    virtual void playNet(int result);
     virtual void clearPlayers();
     virtual void beforeClose();
     virtual int askQuit(int number);
     virtual void readCommandLine();
     virtual void closeHelp();
     virtual void resetIdleTime();
-    virtual void playMenu();
+    virtual void playSingleGame();
     virtual void playNetGame();
     virtual void showAbout();
     virtual void showMissionFilm();

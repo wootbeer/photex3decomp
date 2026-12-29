@@ -25,27 +25,27 @@ HRESULT WINAPI DirectPlayCreate(GUID *service, IDirectPlay **object, void *outer
         DirectPlayEnumerate(0, 0);
     for (i = 0;; i++) {
         if (i >= knownServiceCount)
-            return ERROR_NO_SERVICE;
+            return DPERR_UNAVAILABLE;
         if (!memcmp(&knownServices[i].id, service, sizeof(GUID)))
             break;
     }
     __try {
         result = createDirectPlay(service, object, knownServices[i].file);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        result = ERROR_EXCEPTION;
+        result = DPERR_EXCEPTION;
         *object = 0;
     }
     return result;
 }
 
-int hexDigit(char *p)
+int hexDigit(char *digit)
 {
-    if (*p >= '0' && *p <= '9')
-        return *p - '0';
-    if (*p >= 'a' && *p <= 'f')
-        return *p - 'a' + 10;
-    if (*p >= 'A' && *p <= 'F')
-        return *p - 'A' + 10;
+    if (*digit >= '0' && *digit <= '9')
+        return *digit - '0';
+    if (*digit >= 'a' && *digit <= 'f')
+        return *digit - 'a' + 10;
+    if (*digit >= 'A' && *digit <= 'F')
+        return *digit - 'A' + 10;
     return 0;
 }
 
@@ -78,7 +78,7 @@ void guidToText(GUID *id, char *text)
 }
 
 /* The services whose DLL is there, and those that the file names */
-HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
+HRESULT WINAPI DirectPlayEnumerate(LPDPENUMDPCALLBACK callback, void *context)
 {
     BOOL more = TRUE;
     HRESULT result = 0;
@@ -87,7 +87,7 @@ HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
     char *p;
 
     knownServiceCount = 0;
-    if (!call)
+    if (!callback)
         return E_FAIL;
     if (f = fopen(".\\system\\dpwsock.dll", "r")) {
         fclose(f);
@@ -96,10 +96,10 @@ HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
         lstrcpy(knownServices[knownServiceCount].name, "WinSock TCP Connection");
         knownServices[knownServiceCount].id = networkService;
         __try {
-            more = call(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
+            more = callback(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             more = FALSE;
-            result = ERROR_EXCEPTION;
+            result = DPERR_EXCEPTION;
         }
         knownServiceCount++;
     }
@@ -110,10 +110,10 @@ HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
         lstrcpy(knownServices[knownServiceCount].name, "Modem Connection");
         knownServices[knownServiceCount].id = modemService;
         __try {
-            more = call(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
+            more = callback(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             more = FALSE;
-            result = ERROR_EXCEPTION;
+            result = DPERR_EXCEPTION;
         }
         knownServiceCount++;
     }
@@ -124,10 +124,10 @@ HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
         lstrcpy(knownServices[knownServiceCount].name, "WinSock IPX Connection");
         knownServices[knownServiceCount].id = ipxService;
         __try {
-            more = call(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
+            more = callback(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             more = FALSE;
-            result = ERROR_EXCEPTION;
+            result = DPERR_EXCEPTION;
         }
         knownServiceCount++;
     }
@@ -138,10 +138,10 @@ HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
         lstrcpy(knownServices[knownServiceCount].name, "Internet (TCP/IP) Connection");
         knownServices[knownServiceCount].id = internetService;
         __try {
-            more = call(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
+            more = callback(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             more = FALSE;
-            result = ERROR_EXCEPTION;
+            result = DPERR_EXCEPTION;
         }
         knownServiceCount++;
     }
@@ -159,10 +159,10 @@ HRESULT WINAPI DirectPlayEnumerate(SERVICECALLBACK call, void *context)
             if (p = strchr(knownServices[knownServiceCount].file, '\n'))
                 *p = 0;
             __try {
-                more = call(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
+                more = callback(&knownServices[knownServiceCount].id, knownServices[knownServiceCount].name, 1, 1, context);
             } __except (EXCEPTION_EXECUTE_HANDLER) {
                 more = FALSE;
-                result = ERROR_EXCEPTION;
+                result = DPERR_EXCEPTION;
             }
             knownServiceCount++;
         }

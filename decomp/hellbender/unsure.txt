@@ -2,7 +2,7 @@
 # game had called them (they stood in notcalled.txt), and their code is not the program's, neither at the numbers of
 # numbers.txt nor with the fillers of between.txt. There were 78 of them; twelve are the same by now or at some numbers and have been taken out,
 # 66 are left. All 78 do the same as the program's in all that was tried; no correction was needed.
-# turnPartAround, joinTriangles and CPageGame::take were not called either and are not the same at the fillers there are now. As they are written
+# turnPartAround, joinTriangles and CPageGame::takeSettings were not called either and are not the same at the fillers there are now. As they are written
 # they have been the same at others (turnPartAround at 21 of 128), so they are not doubtful.
 #
 # Branches: how many trymeaning.py has gone both ways with the same made-up numbers in both codes, 40 seconds each, and then
