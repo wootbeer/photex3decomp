@@ -53,9 +53,6 @@ struct IDirectPlay {
 typedef struct { GUID id; char name[80]; } SERVICE;
 typedef struct { DPID id; int number; } PLAYERID;
 
-/* Places in NETPLAYER.counts */
-enum { NET_KILLS = 2, NET_DEATHS = 3, NET_VERSION = 4, NET_SHIP = 6 };
-
 extern "C" {
 extern IDirectPlay *joinedGame;
 extern DPSESSIONDESC session, sessions[32];

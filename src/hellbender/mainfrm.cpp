@@ -461,6 +461,10 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT &how)
 LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message) {
+    case WM_SYSCOMMAND:
+        if (levelRunning && (wParam == SC_MONITORPOWER || wParam == SC_SCREENSAVE))
+            return 0;
+        break;
     case WM_DISPLAYCHANGE:
         if (!changing) {
             desktopWidth = LOWORD(lParam);
@@ -468,10 +472,6 @@ LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
                 leaveScreen();
             ShowWindow(SW_MINIMIZE);
         }
-        break;
-    case WM_SYSCOMMAND:
-        if (levelRunning && (wParam == SC_MONITORPOWER || wParam == SC_SCREENSAVE))
-            return 0;
         break;
     case WM_MDISETMENU:
         MDISetMenu(CMenu::FromHandle((HMENU)wParam), CMenu::FromHandle((HMENU)lParam));

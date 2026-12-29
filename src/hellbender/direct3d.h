@@ -7,7 +7,7 @@ typedef struct { DWORD dwCaps; } DDSCAPS;
 typedef struct {
     DWORD dwSize, dwFlags, dwHeight, dwWidth, lPitch, dwBackBufferCount, dwMipMapCount, dwAlphaBitDepth, dwReserved;
     void *lpSurface;
-    DWORD colorKeys[8];
+    DWORD ddckCKDestOverlay[2], ddckCKDestBlt[2], ddckCKSrcOverlay[2], ddckCKSrcBlt[2];
     DDPIXELFORMAT ddpfPixelFormat;
     DDSCAPS ddsCaps;
 } DDSURFACEDESC;
@@ -15,9 +15,12 @@ typedef struct { DWORD dwColorSpaceLowValue, dwColorSpaceHighValue; } DDCOLORKEY
 typedef struct { DWORD dwSize, others[24]; } DDBLTFX;
 typedef struct { DWORD dwSize, dwCaps, others[77]; } DDCAPS;
 
-typedef struct { DWORD dwSize, dwMiscCaps, dwRasterCaps, others[4], dwShadeCaps, dwTextureCaps, others2[5]; } D3DPRIMCAPS;
 typedef struct {
-    DWORD dwSize, dwFlags, dcmColorModel, others[8];
+    DWORD dwSize, dwMiscCaps, dwRasterCaps, dwZCmpCaps, dwSrcBlendCaps, dwDestBlendCaps, dwAlphaCmpCaps, dwShadeCaps, dwTextureCaps,
+        dwTextureFilterCaps, dwTextureBlendCaps, dwTextureAddressCaps, dwStippleWidth, dwStippleHeight;
+} D3DPRIMCAPS;
+typedef struct {
+    DWORD dwSize, dwFlags, dcmColorModel, dwDevCaps, dtcTransformCaps[2], bClipping, dlcLightingCaps[4];
     D3DPRIMCAPS dpcLineCaps, dpcTriCaps;
     DWORD dwDeviceRenderBitDepth, dwDeviceZBufferBitDepth, dwMaxBufferSize, dwMaxVertexCount;
 } D3DDEVICEDESC;

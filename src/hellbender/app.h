@@ -10,9 +10,9 @@
 typedef struct {
     int kind;
     char name[20], callsign[20];
-    int number;
-    int counts[8]; /* the points of the results are 2 * counts[2] - counts[3] */
-    int unknown2[5], unknown3, unknown4, gone;
+    int number, unknown30, unknown34, kills, deaths, version, team, ship, game;
+    char level[20];
+    int flags, unused68, dead;
 } NETPLAYER;
 typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 
