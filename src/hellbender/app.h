@@ -14,7 +14,7 @@ typedef struct {
     int counts[8]; /* the points of the results are 2 * counts[2] - counts[3] */
     int unknown2[5], unknown3, unknown4, gone;
 } NETPLAYER;
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 
 /* The game as a document: all it holds is the name of the file that the game was saved in */
 class CTRIDoc : public CDocument
@@ -540,7 +540,7 @@ void redrawCockpit(void);
 void setScreenSize(int width, int height);
 void setWindowSize(int left, int top, int right, int bottom);
 void setMenuMode(void);
-void stopDrawing(void);
+void renewBitmap(void);
 void resizeWindow(void);
 void setViewZoom(void);
 void setPalette(void);

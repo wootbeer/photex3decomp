@@ -1022,7 +1022,7 @@ void setGameMode(void)
     if (!setScreenSize(gamePIXX, gamePIXY))
         error("FB frag 1");
     setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-    stopDrawing();
+    renewBitmap();
     if (boomZoom == 0xf000) {
         width = gamePIXX;
         height = gamePIXY * 3 / 5;
@@ -1041,7 +1041,7 @@ void setGameMode(void)
     setWindowSize(left, top, right, bottom);
     colorBits = 8;
     startGameColors();
-    startGameDrawing();
+    setGameDisplay();
 }
 
 void setMenuMode(void)
@@ -1051,8 +1051,8 @@ void setMenuMode(void)
     if (!setScreenSize(320, 200))
         error("FB frag 2");
     setWindowSize(0, 0, 319, 199);
-    stopDrawing();
-    startMenuDrawing();
+    renewBitmap();
+    setMenuDisplay();
 }
 
 void resizeWindow(void)

@@ -15,7 +15,7 @@ extern int direct3DActive, skyKind, noGround;
 int lengthOfVector(VEC *v);
 void projectCorner(int number), showLoadingText(char *s), addLightTextures(void), shadeGround(void);
 
-int cavernHoles, groundHoles, groundHolesSeen, groundTypeCount, fogStart, cavernHolesSeen, groundTextureCount, fogEnd;
+int cavernHoles, groundHoles, groundHolesSeen, groundTypeCount, fogRange, cavernHolesSeen, groundTextureCount, fogStart;
 BOXSQUARE groundBoxes[128][128], cavernBoxes[128][128];
 CAVERNSQUARE cavernSquares[128][128];
 GROUNDSQUARE groundSquares[128][128];
@@ -35,8 +35,8 @@ static char unusedGround1[22][22], unusedGround2[22][22], unusedGround3[22][22];
 
 void resetFog(void)
 {
-    fogEnd = 0x300000;
-    fogStart = 0x100000;
+    fogStart = 0x300000;
+    fogRange = 0x100000;
 }
 
 void killGround(void)
@@ -623,15 +623,15 @@ void clipAtSky(BIGFACE *face, int *heights)
 /* How much of a corner disappears in the fog */
 int fogOfVertex(int number)
 {
-    int z;
+    int z, depth;
 
     z = vertices[number].z >> viewShift;
-    if (z < fogEnd)
+    if (z < fogStart)
         return 0;
-    z -= fogEnd;
-    if (z > fogStart)
-        z = fogStart;
-    return mulDiv(z, 65535, fogStart);
+    depth = z - fogStart;
+    if (depth > fogRange)
+        depth = fogRange;
+    return mulDiv(depth, 65535, fogRange);
 }
 
 /* A square between four corners, which are in the vertices 0 to 3: two triangles, or both at once if all corners are 0

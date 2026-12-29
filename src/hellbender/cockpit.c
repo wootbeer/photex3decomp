@@ -284,41 +284,41 @@ void drawNavCode(void)
     char s[256];
 
     switch (goals[currentGoal].kind) {
-    case 0:
-    case 14:
+    case GOAL_TARGET:
+    case GOAL_DUEL:
         strcpy(goalCode, "TGT");
         break;
-    case 1:
+    case GOAL_TUNNEL:
         strcpy(goalCode, "TUN");
         break;
-    case 2:
+    case GOAL_CHECKPOINT:
         strcpy(goalCode, "CHK");
         break;
-    case 3:
+    case GOAL_JUMP_ZONE:
         strcpy(goalCode, "JMP");
         break;
-    case 4:
+    case GOAL_EXIT:
         strcpy(goalCode, "EXT");
         break;
-    case 5:
+    case GOAL_BOSS:
         strcpy(goalCode, "GRD");
         break;
-    case 6:
+    case GOAL_START:
         strcpy(goalCode, "STR");
         break;
-    case 12:
+    case GOAL_ESCORT:
         strcpy(goalCode, "EST");
         break;
-    case 13:
+    case GOAL_MESSAGE_POD:
         strcpy(goalCode, "MSG");
         break;
-    case 8:
+    case GOAL_DROP_BEACON:
         strcpy(goalCode, "RES");
         break;
-    case 15:
+    case GOAL_PLAYER:
         strcpy(goalCode, "PLY");
         break;
-    case 11:
+    case GOAL_BEACON:
         strcpy(goalCode, "BCN");
         break;
     }
@@ -332,7 +332,7 @@ void drawNavCode(void)
     drawStatusBar(weaponEnergy, 9, 145, 10);
     drawStatusBar(shipEnergy, 10, 161, 14);
     drawStatusBar(shieldEnergy, 11, 177, 14);
-    if (goals[currentGoal].kind == 5) {
+    if (goals[currentGoal].kind == GOAL_BOSS) {
         int width, length, from, to;
 
         i = goals[currentGoal].goal.count;

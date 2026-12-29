@@ -44,9 +44,10 @@ void followCourseAttitude(ENEMY *e, ENEMYTYPE *t, COURSE *course);
 static VEC lastTrailPoint;
 
 /* Attacks for half a minute, then leaves for the sky */
-void logicAttackAndLeave(ENEMY *e, ENEMYTYPE *t)
+void logicAttackAndEscape(ENEMY *e, ENEMYTYPE *t)
 {
     VEC p, ball;
+    int size;
 
     switch (e->state) {
     case 0:
@@ -71,7 +72,8 @@ void logicAttackAndLeave(ENEMY *e, ENEMYTYPE *t)
         p.x = e->at.x;
         p.y = skyHeight;
         p.z = e->at.z;
-        if (isNearPoint(&e->at, &p, 200000)) {
+        size = 200000;
+        if (isNearPoint(&e->at, &p, size)) {
             ball.x = e->at.x;
             ball.y = e->at.y;
             ball.z = e->at.z;
@@ -1063,8 +1065,8 @@ void killTunnelGuard(ENEMY *e, ENEMYTYPE *t)
 {
 }
 
-/* A friendly decoy is what the enemies are after instead of the player */
-void chaseDecoy(void)
+/* Where a shuttle must be escorted, the enemies are after it instead of the player */
+void chaseEscortedShip(void)
 {
     int i;
     ENEMY *e;
@@ -1094,7 +1096,7 @@ void chaseDecoy(void)
     }
 }
 
-int findDecoy(ENEMY **e, ENEMYTYPE **t)
+int findEscortedShip(ENEMY **e, ENEMYTYPE **t)
 {
     int i;
     ENEMY *enemy;

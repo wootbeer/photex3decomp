@@ -995,7 +995,7 @@ void logicPursue(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
     FVEC offset;
-    int turn, speed, mode;
+    int turn, speed, mode, ways;
     float strength = 1;
 
     if (e->state == 0) {
@@ -1023,7 +1023,7 @@ void logicPursue(ENEMY *e, ENEMYTYPE *t)
         to.y = prey.at.y;
         to.z = prey.at.z;
     }
-    getDogfightPosition(e);
+    ways = getDogfightPosition(e);
     switch (e->state) {
     case ATTACK:
         mode = TO;
@@ -1219,10 +1219,12 @@ void logicMiner(ENEMY *e, ENEMYTYPE *t)
             e->state = RETREAT;
             if (shield > 0) {
                 float x, z;
+                int away;
 
                 x = DELTA(prey.at.x, e->at.x);
                 z = DELTA(prey.at.z, e->at.z);
-                if ((int)sqrt(x * x + z * z) > 0x80000)
+                away = sqrt(x * x + z * z);
+                if (away > 0x80000)
                     dropEnemyMine(&e->at, range, power, 0x80000);
             }
             e->last = FAR_AWAY;
@@ -1600,7 +1602,7 @@ void trySurfaceGuard(ENEMY *e, ENEMYTYPE *t)
 int facesPlace(ENEMY *e, VEC *to);
 
 /* "CG" and "CG2": the same in the caverns, half way between floor and ceiling */
-void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
+void logicChamberGuard2(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
     int homeX, homeZ, range, speed, turn, mode, changed = 0, meets;
@@ -1723,13 +1725,13 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void tryCavernGuard(ENEMY *e, ENEMYTYPE *t)
+void tryChamberGuard2(ENEMY *e, ENEMYTYPE *t)
 {
     t->rotationSpeed = 0x8000;
     t->thrustSpeed = 0x80000;
     t->retreatDistance = 8;
     t->attackDistance = 32;
-    logicCavernGuard(e, t);
+    logicChamberGuard2(e, t);
 }
 
 /* "B&R": flies backwards into a slow player; when it is hit there, it explodes */
@@ -1976,7 +1978,7 @@ int roomPastBox(int x, int z)
 /* The corner of a square with the most room between the floor and the ceiling. Nothing calls it */
 int roomiestCorner(int *x, int *z)
 {
-    int n, i, room, most = 0, same = 0, ceilings[4], floors[4], xs[4], zs[4];
+    int n, room, i, most = 0, same = 0, ceilings[4], floors[4], xs[4], zs[4], bottom, top;
 
     xs[0] = *x & 127;
     zs[0] = *z & 127;
@@ -2010,9 +2012,11 @@ int roomiestCorner(int *x, int *z)
     *z = zs[n];
     if (same == 4)
         return -2;
-    i = cavernBoxes[*z][*x].bottom;
-    room = cavernBoxes[*z][*x].top;
-    return room - i ? 1 : -1;
+    bottom = cavernBoxes[*z][*x].bottom;
+    top = cavernBoxes[*z][*x].top;
+    if (top == bottom)
+        return -1;
+    return 1;
 }
 
 void resetSeekTry(void)
@@ -2238,7 +2242,7 @@ int seesThroughCavern(ENEMY *e)
 void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
-    int away, x, z, way, floor, ceiling, speed = 0;
+    int away, x, z, way, floor, ceiling, speed = 0, turn = 32768;
     int *closest = &e->last, *wait = &e->speed, *lastShield = &e->pathStep;
 
     to.x = prey.at.x;
@@ -2255,7 +2259,7 @@ void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
         e->velocity.y = 0;
         e->velocity.z = 0;
         e->state = FULL;
-        steerEnemy(e, t, 0, 32768, 1, &to, TO);
+        steerEnemy(e, t, 0, turn, 1, &to, TO);
     } else {
         away = distance(e->at.x, e->at.y, e->at.z, prey.at.x + (seekOffsetX[seekTry] << 19), prey.at.y, prey.at.z + (seekOffsetZ[seekTry] << 19));
         if (away < 0x40000) {
@@ -2270,7 +2274,7 @@ void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
             e->velocity.x = 0;
             e->velocity.y = 0;
             e->velocity.z = 0;
-            steerEnemy(e, t, 0, 32768, 1, &to, TO);
+            steerEnemy(e, t, 0, turn, 1, &to, TO);
             seekTry++;
             *wait -= frameTime;
             if (*wait < 0) {
@@ -2294,7 +2298,7 @@ void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
                 e->velocity.y = 0;
                 e->velocity.z = 0;
                 e->state = GUARD;
-                steerEnemy(e, t, 0, 32768, 1, &to, TO);
+                steerEnemy(e, t, 0, turn, 1, &to, TO);
             } else {
                 e->state = SEEK;
                 to.x = ((seekStepX[way] + x & 127) << 19) + 0x40000;
@@ -2314,7 +2318,7 @@ void logicSeekAndDestroy(ENEMY *e, ENEMYTYPE *t)
                     e->velocity.y = 0;
                     e->velocity.z = 0;
                 }
-                steerEnemy(e, t, speed, 32768, 1, &to, TO);
+                steerEnemy(e, t, speed, turn, 1, &to, TO);
             }
             seekTry++;
         }

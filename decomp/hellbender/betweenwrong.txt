@@ -13,7 +13,7 @@ ground: loadGround* drawSquare drawBox3d* groundObjectsAbove drawGroundAndObject
     drawCavernAndObjects* layerAbove* layerBelow cavernHeight cavernTop ceilingHeight shadeGround
 cockmdl: loadCockpitPictures* drawDisplay*
 logic: logicFollowPath logicTransportTakeoffLand logicTransportTakeoffLandLeave* followGroundCourse followCourseAttitude
-    nextCoursePoint aimAtPoint+ fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseDecoy findDecoy
+    nextCoursePoint aimAtPoint+ fitCurve* nearestCoursePoint distanceToCourse findTrail findWay chaseEscortedShip findEscortedShip
 joyconf: joystickCalibrate*
 collide: lineHitsEnemy* hitCavernEdge lineHitsBox timeWallSearch wallBetween*
 matrix: setCameraMatrix worldToView projectCorner pushTurnedMatrix distance unitVectorFloat lengthOfVector pushMatrixToward*

@@ -10,7 +10,7 @@ int
     allGoalsDone = 0, skyTextureFlag = 1, cockpitMode = 2, chosenCockpitMode = 2, briefing = 0, showModFlag = 0,
     levelKind = 0, viewShift = 4, perspectiveFlag = 0, lookPitch = 0, lookBank = 0, lookHeading = 0,
     tunnelLength = 128, clearColor = 0, gamePIXX = 320, gamePIXY = 200, localBusVideo = 1, aspectRatio = 0,
-    textureResolution = 0, deadTime = 0, invisibleTime = 0, invincibleTime = 0, lightsOn = 0, difficulty = 1,
+    textureResolution = 0, deadTime = 0, invisibleTime = 0, invincibleTime = 0, headlightOn = 0, difficulty = 1,
     ceilingFlag = 0, attractMode = 0, quitFlag = 0, notebookStickFlag = 0, windowsFlag = 0, screenWidth = 320,
     screenHeight = 200, flipVideo = 1, briefingFlag = 1, cinemaFlag = 1, showDemoFlag = 1, commentaryFlag = 1,
     cockpitHandFlag = 1, finishing = 0, drawingShadow = 0, airShadowFlag = 0, buttonFire = 1, buttonWeapon = 2,

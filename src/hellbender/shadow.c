@@ -134,7 +134,7 @@ void divideByDepth(VERTEX *vertex, int count)
 }
 
 /* From 0 to 1, as the lines want it: 1 is dark */
-void turnLights(VERTEX *vertex, int count)
+void invertLights(VERTEX *vertex, int count)
 {
     int i;
 
@@ -176,11 +176,11 @@ void fillPolygon(VERTEX *vertex, int count)
         divideByDepth(vertex, count);
         break;
     case 4:
-        turnLights(vertex, count);
+        invertLights(vertex, count);
         break;
     case 5:
         divideByNearest(vertex, count);
-        turnLights(vertex, count);
+        invertLights(vertex, count);
         break;
     }
     firstScanline = screenHeight;

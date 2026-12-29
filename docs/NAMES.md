@@ -39,6 +39,29 @@ Hellbender
   fuel), Energy Control (shield, main cell, weapon).
 - Cloaking, beacon, headlight; energy and repair droid restores.
 
+Kinds of goals
+--------------
+The numbers in the .NAV files, the same in all games, and what the cockpit calls them. Hellbender has more of them.
+
+| Kind | In the source | Terminal Velocity | Hellbender | |
+|---|---|---|---|---|
+| 0 | GOAL_TARGET | TGT | TGT | |
+| 1 | GOAL_TUNNEL | TUN | TUN | |
+| 2 | GOAL_CHECKPOINT | CHK | CHK | |
+| 3 | GOAL_JUMP_ZONE | DUN | JMP | |
+| 4 | GOAL_EXIT | XIT | EXT | |
+| 5 | GOAL_BOSS | BOS | GRD | in the levels: Robotic Simian Guardian, Death Ankh, Nyx (SHIP.NAV), FX4, Shiva |
+| 6 | GOAL_START | STR | STR | |
+| 7 | GOAL_SYNC_POINT | | | "Sync point: auto added": what follows waits until all before it is done |
+| 8 | GOAL_DROP_BEACON | | RES | a rescue beacon for the prisons of Eyrie |
+| 9 | GOAL_END | | | the end of the list |
+| 10 | GOAL_WARP | | | to another place at once; in no level |
+| 11 | GOAL_BEACON | | BCN | the player's own beacons |
+| 12 | GOAL_ESCORT | | EST | Rishi's shuttle and the Coalition's on Iowah: the friendly enemies with logic 50 |
+| 13 | GOAL_MESSAGE_POD | | MSG | the pod on Morbos |
+| 14 | GOAL_DUEL | | TGT | the last fight with Nyx among the asteroids: the story goes on also for who loses it |
+| 15 | GOAL_PLAYER | | PLY | another player |
+
 Field names from Hellbender's files
 -----------------------------------
 In the developers' own words, from GAME.POD:

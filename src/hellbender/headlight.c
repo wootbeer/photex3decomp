@@ -7,14 +7,14 @@ void runHeadlight(void)
 
     if (keys[keyHeadlight] && !typingMessage) {
         keys[keyHeadlight] = 0;
-        lightsOn = !lightsOn;
+        headlightOn = !headlightOn;
     }
-    if (lightsOn) {
+    if (headlightOn) {
         used = -fixMul(128, frameTime);
         if (-(used * 4) < shipEnergy)
             addShipEnergy(used);
         else
-            lightsOn = 0;
+            headlightOn = 0;
     }
 }
 

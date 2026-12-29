@@ -47,7 +47,7 @@ another setting of HELLBEND.INI, as preferredDisplay=2 for 640 by 480 or autoFul
 at every level's second picture, as useZFlag=0. --films plays the films, 1.5 seconds of each. --called adds the functions that were called to a list in a file.
 
 Differences that are none of the source (docs/HELLBENDER.md): where the folder is, windows' numbers and addresses of Windows;
-shownFaces and shipMatrix+4, which hold what was on the stack (for logicBoomAndZoom and logicCavernGuard, which fly by it, both
+shownFaces and shipMatrix+4, which hold what was on the stack (for logicBoomAndZoom and logicChamberGuard2, which fly by it, both
 get zeros there); filterFlag+1c and wayOffsetZ+5f8, where another variable without a name follows. The original's drawCavernMap reads before its map: those points of the picture are left out.
 With --sound, waveHeaders, waveBuffers and soundBuffer are addresses of Windows. A saved game's head has six numbers in it that were
 on the stack: behind the ends of its three texts, up to +5c.
@@ -72,7 +72,7 @@ SETTINGS = {'musicFlag': '0', 'soundFlag': '0', 'autoFullScreen': '0', 'preferre
             'showQuickHelpFlag': '0', 'cinemaFlag': '0', 'helpFileName': 'HELLBEND.HLP'}
 PICTURE = ['flipFrame', 'showFrame']         # the second has the first in itself, not as a call
 DIGITS = 'vectorToEnemy', 'vectorFromEnemy', 'vectorFromBody'      # each fills a vector of three floats
-LEFTOVERS = 'logicBoomAndZoom', 'logicCavernGuard'       # steer by what is left on the stack, an address too, in one of their states
+LEFTOVERS = 'logicBoomAndZoom', 'logicChamberGuard2'       # steer by what is left on the stack, an address too, in one of their states
 NO_TITLE = '?deleteTitle@CTRIApp@@UAEXXZ'     # after a game: Wine 9 dies when the title's colors are deleted, so it stays
 SCENES = 'typeText', 'finishMission', 'sinkToPlayer', 'playVideo'      # what is shown between the levels, till processDemo is called again
 NAMES_FOR = {'saveDemo': 'test.dmo', 'loadDemo': None}                  # they get these names; None: what stands behind the way

@@ -166,7 +166,7 @@ void checkTunnelMouths(void)
     int i;
     VEC d;
 
-    if (goals[currentGoal].kind == 5)
+    if (goals[currentGoal].kind == GOAL_BOSS)
         return;
     at.x = ship.x;
     at.y = ship.y;

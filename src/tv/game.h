@@ -25,6 +25,15 @@ extern int airShadowFlag, aspectRatio, autoLevel, briefingFlag, buttonFire, butt
 extern int stereoFlag, mixSpeed, difficulty, mouseSenseX, mouseSenseY, skyTextureFlag, musicFlag, soundFlag, cinemaFlag, mouseControl;
 extern int gamePIXX, gamePIXY, boomZoom;
 
+/* Kinds of goals, as the .NAV files have them. The codes on the cockpit: TGT, TUN, CHK, DUN, XIT, BOS, STR */
+#define GOAL_TARGET 0
+#define GOAL_TUNNEL 1
+#define GOAL_CHECKPOINT 2
+#define GOAL_JUMP_ZONE 3
+#define GOAL_EXIT 4
+#define GOAL_BOSS 5
+#define GOAL_START 6
+
 extern int frameTime;
 extern int screenWidth, screenHeight;            /* its size */
 extern int eyeX, eyeY, eyeZ;   /* where the camera is */

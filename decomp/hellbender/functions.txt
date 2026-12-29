@@ -129,7 +129,7 @@
 40b950 40b984    52   - logicAnubis
 40b990 40bab3   291   - flyEnemyTo
 40bac0 40bad3    19   - logicTunnelGuard
-40bae0 40baf3    19   - logicCaveGuard
+40bae0 40baf3    19   - logicChamberGuard
 40bb00 40c6cc  3020   1 updateEnemy
 40c7d0 40ca0a   570   1 splitEnemy
 40ca10 40ca50    64   - dropToLegs
@@ -142,8 +142,8 @@
 40d2b0 40d557   679  12 damageEnemy
 40d590 40d64e   190   5 hitEnemies
 40d650 40d74a   250   1 hitEnemiesWithShip
-40d750 40d7eb   155   4 hitCarriedEnemy
-40d7f0 40d847    87   3 shotHitsEnemy
+40d750 40d7eb   155   4 hitEscortedShip
+40d7f0 40d847    87   3 shotPushesEnemy
 40d850 40d901   177   1 pushHitEnemy
 40d960 40d9f2   146   0 drawEnemyParts
 40da00 40db53   339   1 addEnemy
@@ -324,7 +324,7 @@
 41fbf0 41fd13   291   1 initCockpit
 41fd20 41fd65    69   3 clearCockpitMessages
 41fd70 41fdd8   104   1 closeModelsCockpit
-41fde0 41fe70   144   1 moveStick
+41fde0 41fe70   144   1 moveHand
 41fe70 41ffee   382   2 drawHorizon
 41fff0 41fff1     1   - emptyHorizon
 420000 42007a   122   - placeDisplay
@@ -335,7 +335,7 @@
 4206a0 4208f1   593   0 turnHead
 420900 420a53   339   0 lookToSide
 420a60 420b91   305   1 lookAround
-420ba0 420bb5    21  13 redrawCockpitTexts
+420ba0 420bb5    21  13 redrawCockpitPicture
 420bc0 420c3e   126   - addDisplayLine
 420c40 420cf1   177  10 showCockpitMessage
 420d00 420e66   358   1 breakMessage
@@ -343,7 +343,7 @@
 421080 4210c3    67   5 loadCockpitTextures
 
 # 4210d0 logic
-4210d0 42123b   363   1 logicAttackAndLeave
+4210d0 42123b   363   1 logicAttackAndEscape
 421240 421392   338   1 logicFollowGroundPath
 4213a0 421602   610   1 logicFollowPathAttitude
 421610 421a4b  1083   1 logicPathDogfight
@@ -374,8 +374,8 @@
 424a90 424e88  1016   - findWay
 424e90 424ea3    19   3 seekAndDestroy
 424eb0 424eb1     1   1 killTunnelGuard
-424ec0 424fb5   245   1 chaseDecoy
-424fc0 42503d   125   1 findDecoy
+424ec0 424fb5   245   1 chaseEscortedShip
+424fc0 42503d   125   1 findEscortedShip
 
 # 425040 joyconf
 425040 425070    48   - centerText
@@ -615,7 +615,7 @@
 437dd0 437e0f    63   - computeZbuffer
 437e10 437ebe   174   2 divideByNearest
 437ec0 437f40   128   - divideByDepth
-437f40 437f86    70   - turnLights
+437f40 437f86    70   - invertLights
 437f90 438396  1030   1 fillPolygon
 
 # 4383b0 triview
@@ -2541,9 +2541,9 @@
 46fd70 46fd9f    47  15 unlockFrame
 46fda0 46fdae    14   - deleteBitmap
 46fdb0 46fe09    89   1 deleteFrame
-46fe10 46fe15     5   8 stopDrawing
-46fe20 46fe7f    95   1 startGameDrawing
-46fe80 46fedc    92   1 startMenuDrawing
+46fe10 46fe15     5   8 renewBitmap
+46fe20 46fe7f    95   1 setGameDisplay
+46fe80 46fedc    92   1 setMenuDisplay
 46fee0 46fef6    22   - callV66
 46ff00 46ff0e    14   0 closeSplash
 46ff10 46ff50    64   5 showCursorAgain
@@ -2670,9 +2670,9 @@
 478b70 478c0b   155   - burstMissile
 478c10 478d84   372   1 missileHits
 478d90 478ed0   320   1 drawMissiles
-478f00 47903a   314   1 addBeacon
-479040 479471  1073   0 drawBeacon
-479480 4794fc   124   1 moveBeacons
+478f00 47903a   314   1 addSmokeTrail
+479040 479471  1073   0 drawSmokeTrail
+479480 4794fc   124   1 moveSmokeTrails
 479500 4795ea   234   - layMine
 4795f0 47966e   126   2 addMine
 479670 479b51  1249   1 moveMines
@@ -2743,7 +2743,7 @@
 
 # 480a90 game
 480a90 480b3f   175   - startsAlike
-480b40 480b56    22   2 isSuperWeaponLevel
+480b40 480b56    22   2 isNyxDuel
 480b60 480c93   307   1 drawScope
 480ca0 480ca1     1   - emptySoundWave
 480cb0 480cf7    71   - showFloat
@@ -3267,8 +3267,8 @@
 497690 4976c5    53   - tryBoomAndZoom
 4976d0 497b9d  1229   2 logicSurfaceGuard
 497ba0 497bd5    53   - trySurfaceGuard
-497be0 498146  1382   4 logicCavernGuard
-498150 498185    53   - tryCavernGuard
+497be0 498146  1382   4 logicChamberGuard2
+498150 498185    53   - tryChamberGuard2
 498190 498892  1794   2 logicBackAndRam
 4988a0 4988d5    53   - tryBackAndRam
 4988e0 498beb   779   2 logicKamikaze

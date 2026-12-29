@@ -59,7 +59,7 @@ typedef struct { VEC at; int turnAndType[4], health, logicState[17], state, logi
 extern TARGET *enemies;
 typedef struct { int time; VEC at; int model; } FLASH;
 void drawSpark(FLASH *p);
-typedef struct { int power, clock, used, owner, target; VEC at; int turn[3], speed, smokeClock; } TRAIL;
+typedef struct { int power, clock, used, owner, target; VEC at; int turn[3], speed, smokeClock; } MISSILE;
 
 typedef struct { void *data; int changed; char name[16]; } GROUNDTEXTURE;
 BLAST explosions[16];
@@ -116,7 +116,7 @@ char *weaponCodes[25] = {
     0
 };
 PUFF puffs[8];
-TRAIL missiles[16];
+MISSILE missiles[16];
 int fireClock;
 char *partModelNames[6] = { "frag1.bin", "frag2.bin", "frag3.bin", "pipe.bin", "chunk.bin", 0 };
 int otherWing = 0, spreadPlace = 0;
@@ -700,11 +700,11 @@ void processExplosion(void)
 }
 
 /* A missile leaves */
-TRAIL *newMissile(PLACE *from, int target, int power, int speed, int owner, int time)
+MISSILE *newMissile(PLACE *from, int target, int power, int speed, int owner, int time)
 {
     int i, found;
     VEC at;
-    TRAIL *p;
+    MISSILE *p;
 
     found = 0;
     for (i = 0; i < 16; i++)
@@ -744,7 +744,7 @@ void processMissile(void)
     int sinH;
     float dy;
     VEC v;
-    TRAIL *p;
+    MISSILE *p;
     int i, j, pitch, x, y, z, heading, speed, fx, fz, cosH, sinP;
     float dz, d;
     int fy;
@@ -1124,7 +1124,7 @@ void fireSpread(int kind, int speed, int model)
 
 int isMissileTarget(int model)
 {
-    TRAIL *p = missiles;
+    MISSILE *p = missiles;
     int found = 0, i;
 
     for (i = 0; i < 16; i++, p++)

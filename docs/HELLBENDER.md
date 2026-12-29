@@ -38,16 +38,16 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,978 of the 2,378 functions
-have the same code (347,099 bytes), 1,977 with all addresses. The program has 2,363 of them, so 385 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,965 of the 2,378 functions
+have the same code (340,156 bytes), 1,964 with all addresses. The program has 2,363 of them, so 398 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,764 (272,678 bytes), 1,762 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,775 (285,019 bytes), 1,773 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,053 (377,348 bytes), 2,051 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,019 (360,788 bytes), 2,017 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 312 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` had the 312 functions with an address that were not the same there either, before the last changes.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -59,7 +59,7 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 59 are the same at none (118
+tried for each C file. Of the functions there with an address of their own 53 are left that are the same at none (118
 at first). `never.txt` lists them, with what differs. 20 of them differ in registers and the order of two sides only.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
@@ -131,7 +131,7 @@ At the end nothing differed that comes from the source. Two things did on the wa
 - In our linked program variables of some files lay on top of others: a fault of `linkwin.py`, not of the source.
 
 What still differs: the folder's name, the numbers and addresses Windows gives, and what nobody has set. `shownFaces` and `shipMatrix` keep some of
-what was on the stack. The original has three mistakes of that kind. `logicBoomAndZoom` and `logicCavernGuard` steer by what
+what was on the stack. The original has three mistakes of that kind. `logicBoomAndZoom` and `logicChamberGuard2` steer by what
 is left on the stack while the enemy turns away.
 `drawCavernMap` reads before the start of `cavernMap` near its edge. The test puts zeros there or leaves those points out.
 As a test of the test the original beside itself was the same, and with one weapon's speed 1 higher in ours the shots, the enemies' lights and the
@@ -294,6 +294,14 @@ so it is right by itself (at 5 of 32 random numbers, without them at none). `joi
 two variables itself: with `PARTFACE *a = &part->faces[i], *b = &part->faces[j]` behind its first test it is right with them too, and `joinModelTriangles`, never right
 before, at 31 of 32.
 
+**Values with a variable of their own** made more functions right than any other change of late. One more variable was put into every function of a
+file at once, only to look: those that became right more often lacked one, and its use was then looked for. Right at so many of 64 random sets before and after:
+`logicMiner` 17 and 64 (the distance to the prey), `processFlyingPart` 1 and 58 (the model), `updateSwitch` 5 and 38 (whether the box has moved), `tunnelAttack`
+3 and 36, `drawMapGoals` 9 and 23, `timeWallSearch` 0 and 8. Some of these values are never used, and the compiler leaves them out: `tunnelAttack` works out how fast the enemy turns, as
+the other kinds of logic do; `hitGroundQuake` puts the ship's square into `shipX` and `shipZ` (0 and 6; its calls without a use for the result showed it),
+`logicPursue` how the two stand in the dogfight. `loadEnemy` has Fury3's counters, one for each loop, and `drawBurst` and `moveMines` were never right before.
+Neighbouring squares worked out before (`x1` for `x + 1 & 127`) were tried the same way and are wrong in `groundNormal`, `isHole` and `drawGroundBox`.
+
 **How many variables are missing** can be asked for: with 0 to 8 variables that nothing uses put into a function, one at a time, some that are never right become right at
 most numbers. Such variables are not left in; they only say that the source has some more, and one with a use must be found. `OnCustomizeKeyboard` of
 `CPageControls` was right with one: the answer of the dialog in a variable, as the other handlers have it. `loadLightTable` too: a counter of its own for the second loop.
@@ -306,7 +314,7 @@ another one, and what serves one costs another as much. `addFont` is right at 44
 
 All functions that are right at fewer than 6 of 10 numbers were reworded by machine with these habits: a counter for each loop, a pointer to the element that a loop uses, a place read
 into `x`, `y`, `z`, the answer of a call, an argument or the result in a variable, `GetSafeHwnd()`, a variable used once put in place. Of some 870 wordings a dozen
-helped. The C files behind `sound.c` were not tried with the call's answer, an argument in a variable and a variable put in place, but only with the others. Found by it and not taken over yet: `boxHasMoved`'s answer in a variable in `updateSwitch` (0 of 48
+helped. The C files behind `sound.c` were not tried with the call's answer, an argument in a variable and a variable put in place, but only with the others. Found by it, and in the source now or in a wording that does as well: `boxHasMoved`'s answer in a variable in `updateSwitch` (0 of 48
 numbers, 29 with it), a counter of its own for the second loop of `loadEarthQuake` (0, 18), the phrase in a pointer in `sayFile` (8, 14).
 
 **A test that the compiler takes out again leaves its trace.** `OnContextMenu` of `CTRIProperties` was never right with `window->m_hWnd` and is at every number with

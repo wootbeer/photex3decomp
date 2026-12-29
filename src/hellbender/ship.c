@@ -15,7 +15,7 @@ TEN matrixMult(TEN, TEN);
 
 char *mouseKeys[6];
 
-int shipStepX, shipStepY, shipStepZ, lightsOn;
+int shipStepX, shipStepY, shipStepZ, headlightOn;
 int downHeld, rollRightHeld, rollLeftHeld, leftHeld, upHeld, rightHeld, shipFalling;
 extern char debugText[80];
 
@@ -261,9 +261,9 @@ void steerShip(void)
             }
         }
         if (!rudderActive)
-            moveStick(heading * 256 / 0x2492, pitch * 256 / 0x2492);
+            moveHand(heading * 256 / 0x2492, pitch * 256 / 0x2492);
         else
-            moveStick(bank * 256 / -0x2492, pitch * 256 / 0x2492);
+            moveHand(bank * 256 / -0x2492, pitch * 256 / 0x2492);
         turnHeading += heading;
         turnPitch += pitch;
         if (rudderActive)
@@ -408,7 +408,7 @@ void flyShip(void)
         setViewZoom();
         redrawCockpit();
         if (shipFalling) {
-            if (!isSuperWeaponLevel())
+            if (!isNyxDuel())
                 crashShip();
         }
         else
@@ -758,7 +758,7 @@ void addShipDrawing(void)
     at.y = ship.at.y;
     at.z = ship.at.z;
     addDrawing(drawShipNow, 0, &at, 0x20000);
-    if (lightsOn) {
+    if (headlightOn) {
         way.x = ship.m[2];
         way.y = ship.m[5];
         way.z = ship.m[8];

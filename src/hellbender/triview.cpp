@@ -131,7 +131,7 @@ void CTRIView::OnSize(UINT how, int width, int height)
         if (levelRunning) {
             setScreenSize(width, height);
             setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-            stopDrawing();
+            renewBitmap();
             resizeWindow();
         }
     }

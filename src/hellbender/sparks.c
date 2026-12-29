@@ -244,7 +244,7 @@ void addBall(VEC *at)
     burst->count = 255;
 }
 /* Where a line from the old place to the new one hits */
-void addHitBallAt(TRAIL *missile, int unused)
+void addHitBallAt(MISSILE *missile, int unused)
 {
     VEC to, from;
     HIT hit;
@@ -310,7 +310,7 @@ void addHitBall(VEC *at, VEC *way0, int unused)
 void drawBurst(BURST *burst)
 {
     SPARK *spark;
-    int i, dx, dy, dz, x, y, z;
+    int i, x, y, z, dx, dy, dz, fade;
 
     if (burst->life > 0) {
         relockFrame();
@@ -326,7 +326,8 @@ void drawBurst(BURST *burst)
                     if (-z < y && z > y) {
                         x = fixMul(dx, m00) + fixMul(dy, m10) + fixMul(dz, m20);
                         if (-z < x && z > x) {
-                            penColor = shadeColor(spark->color, mulDiv(spark->life - spark->time, 65536, spark->life + 1));
+                            fade = mulDiv(spark->life - spark->time, 65536, spark->life + 1);
+                            penColor = shadeColor(spark->color, fade);
                             drawSizedDot(x, y, z);
                         }
                     }

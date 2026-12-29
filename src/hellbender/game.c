@@ -47,10 +47,10 @@ int startsAlike(char *a, char *b, int length)
     return 1;
 }
 
-/* The levels where a weapon is put together from its pieces */
-int isSuperWeaponLevel(void)
+/* The last fight with Nyx among the asteroids. Whoever loses it goes on all the same, and keeps the pieces of the super weapon */
+int isNyxDuel(void)
 {
-    return goals[currentGoal].kind == 14;
+    return goals[currentGoal].kind == GOAL_DUEL;
 }
 
 void drawScope(void)
@@ -414,7 +414,7 @@ int playLevel(char *name)
         moveEnemies();
         processPowerUp();
         moveBursts();
-        moveBeacons();
+        moveSmokeTrails();
         moveMines();
         moveEnemyMines();
         countDown();
@@ -580,7 +580,7 @@ int playLevel(char *name)
             waitNoKey();
             break;
         }
-        if (shield <= 0 && !developerFlag && (goals[currentGoal].kind == 14 || deadTime > 0x50000))
+        if (shield <= 0 && !developerFlag && (goals[currentGoal].kind == GOAL_DUEL || deadTime > 0x50000))
             break;
         if (quitFlag) {
             stopMusic();
@@ -612,7 +612,7 @@ int playLevel(char *name)
     if (netGame)
         return 0;
     if (!levelFinished && shield <= 0 && !missionLost) {
-        if (goals[currentGoal].kind == 14) {
+        if (goals[currentGoal].kind == GOAL_DUEL) {
             airKills = 0;
             groundKills = 0;
             greenKills = 0;
@@ -815,17 +815,17 @@ int selectSaveGameSlot(char *title, int canDelete, int first)
             f = openFile("data", s, "rb");
             if (!f) {
                 sprintf(slot.pilot, "- Empty -");
-                slot.name[0] = 0;
+                slot.callSign[0] = 0;
                 sprintf(slot.mission, "- No mission -");
                 sprintf(slot.text, "- No description -");
-                slot.next = 0;
-                slot.kind = 0;
+                slot.stage = 0;
+                slot.planet = 0;
                 slot.level = 0;
             } else {
                 fread(&slot, 1, 112, f);
                 fclose(f);
             }
-            sprintf(s, "(%d-%d)", slot.kind, slot.next);
+            sprintf(s, "(%d-%d)", slot.planet, slot.stage);
             if (i == chosen) {
                 drawBrightText(slot.pilot, x - screenWidth / 4, y);
                 drawBrightText(slot.text, x, y);
@@ -979,6 +979,7 @@ again:
 void newGame(void)
 {
     FILE *f;
+    int chosen;
 
     stopMusic();
     newGameStarted = 1;
@@ -986,7 +987,8 @@ void newGame(void)
     totalGround = 0;
     totalGreen = 0;
     netGame = 0;
-    if (!selectMission())
+    chosen = selectMission();
+    if (!chosen)
         return;
     loadMission(missionFile);
     if (!levelCount)
@@ -1019,7 +1021,7 @@ void newGame(void)
 
 void playSavedGame(char *name)
 {
-    struct { char player[20], name[40], mission[40]; int level, kind, next; } head;
+    struct { char player[20], name[40], mission[40]; int level, planet, stage; } head;
     FILE *f = fopen(name, "rb");
 
     if (f) {
@@ -1115,7 +1117,7 @@ void restoreSave(int quick)
         strcpy(missionFile, s.mission);
         levelNumber = s.level;
         strcpy(pilotName, s.pilot);
-        strcpy(callSign, s.name);
+        strcpy(callSign, s.callSign);
         stopMusic();
         loadDataPicture();
         loadMission(missionFile);
@@ -1290,7 +1292,7 @@ void editLineTimed(char *text, int max, int x, int y, char *question)
 void redrawCockpit(void)
 {
     framesToClear = 8;
-    redrawCockpitTexts();
+    redrawCockpitPicture();
 }
 
 void tintPicture(void *picture, int color)

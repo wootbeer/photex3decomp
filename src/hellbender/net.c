@@ -29,7 +29,7 @@ TEN anglesToMatrix(int, int, int);
 int startNet(void), readNetPacket(void), writeTVPacket(), getTime();
 void stopNet(void), displayMessage(), netFireStraight(), netFireSpreads(), startGroundQuake(), startBoxQuake(), hitShip(), warnMissileLock();
 int playSFXPan(), distance(), textWidth(), heightBelow(), keyPressed(), getKey(), isGroundLogic();
-void drawText(), drawClearText(), drawBrightText(), redrawCockpit(), redrawCockpitTexts(), waitNoKey(), clearFrame();
+void drawText(), drawClearText(), drawBrightText(), redrawCockpit(), redrawCockpitPicture(), waitNoKey(), clearFrame();
 void emptyMatchPalette(), placeAtRandomGoal(), stopMusic(), resetCheats(), stopMissileLockSound(), setWindowSize(), clearWindow();
 void setCameraMatrix(), pushTurnedMatrix(), drawModel(), popMatrix(), drawBigBlip(), drawRadarName();
 void sendPlayerInfo(void), sendInfoInTime(void), drawPlayerRankings(void), drawBaseRanking(void);
@@ -606,7 +606,7 @@ void measureWayToPlayer(void)
 
     if (trackedEnemy >= 0) {
         currentGoal = 0;
-        goals[0].kind = 0;
+        goals[0].kind = GOAL_TARGET;
         dx = DELTA(ship.at.x, remotes[trackedEnemy].at[0]);
         dz = DELTA(ship.at.z, remotes[trackedEnemy].at[2]);
         goalHeading = (int)(atan2(dx, dz) * 32768.0 / PI) - ship.heading & 65535;
@@ -998,7 +998,7 @@ void processPacket(void)
         showRankingsFlag = 1 - showRankingsFlag;
         if (!showRankingsFlag) {
             clearFrame();
-            redrawCockpitTexts();
+            redrawCockpitPicture();
         }
     }
     if (showRankingsFlag) {
@@ -1238,7 +1238,7 @@ void sendShots(int player, int weapon, int power, int guns, int wing, int speed)
     sendToAll(&packet);
 }
 
-void sendMissile(TRAIL *m)
+void sendMissile(MISSILE *m)
 {
     MISSILEPACKET packet;
 

@@ -163,11 +163,13 @@ void setFaceLight(int *command)
 
 int *lightUp(int *command)
 {
-    int i;
+    int i, light;
     VEC *v = (VEC *)(command + 3);
 
-    for (i = 0; i < command[2]; i++)
-        vertices[command[1] + i].texture[0] = lightAt(v[i].x, v[i].y, v[i].z) * 31;
+    for (i = 0; i < command[2]; i++) {
+        light = lightAt(v[i].x, v[i].y, v[i].z);
+        vertices[command[1] + i].texture[0] = light * 31;
+    }
     command += command[2] * 3 + 3;
     return command;
 }

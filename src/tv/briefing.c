@@ -37,7 +37,7 @@ extern ENEMY *enemies;
 
 typedef struct { int limits[9], size, hitBox[3]; } BOX;
 BOX computeModelSize(int *);
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 extern char pilotName[], callSign[];
 extern int *shipModel;
 void drawLoginShip(void);
@@ -823,12 +823,12 @@ int loginScreen(void)
     if (strlen(s.pilot) == 0)
         sprintf(s.pilot, "John Doe");
     drawBrightText("Enter your call sign", 62, 164);
-    if (!editLineAnimated(s.name, 9, 62, 172, ": ", drawLoginShip))
+    if (!editLineAnimated(s.callSign, 9, 62, 172, ": ", drawLoginShip))
         return 0;
-    if (strlen(s.name) == 0)
-        sprintf(s.name, "Ice Man");
+    if (strlen(s.callSign) == 0)
+        sprintf(s.callSign, "Ice Man");
     strcpy(pilotName, s.pilot);
-    strcpy(callSign, s.name);
+    strcpy(callSign, s.callSign);
     return 1;
 }
 

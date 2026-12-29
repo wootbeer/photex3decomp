@@ -437,7 +437,7 @@ void trackPlayer(void)
         displayMessage(s, 131072);
     }
     currentGoal = 0;
-    goals[0].kind = 0;
+    goals[0].kind = GOAL_TARGET;
     switch (trackedPlayer) {
     case -2:
         x = enemies[ownBase].at.x;
