@@ -220,10 +220,8 @@
 22cc0 40be00 loadEnemyModel
 22d90 40bf10 loadEnemyModels
 22f20 40c140 resetEnemy
-23c90 40d0b0 saveEnemyState
 23d70 40d1d0 countTarget
 23de0 40d280 resetSpawner
-243f0 40d8e0 moveEnemyTo
 24540 40db10 modelCorner
 24c30 40e880 flyEnemy
 24e50 40ebb0 enemyExplosion
@@ -231,6 +229,7 @@
 25110 40ef50 logicFlyingDumb
 252d0 40f170 logicFlying
 25810 40f9d0 logicAttackRetreat
+25c50 40fec0 logicGroundDumb
 25db0 410080 logicSpinForDrill
 25de0 4100d0 checkEnemyNear
 25e40 410150 checkEnemyFlyBy
@@ -238,14 +237,11 @@
 26000 410380 logicRuin
 262d0 410700 turnGunTo
 268f0 4114f0 coreBoss
-26c60 411990 logicStaticFiring
 27070 411ee0 logicTakeoff
 270e0 411f80 logicAsteroid
-27250 412190 logicCNome
 27700 412680 volcanoBossLogic
 278a0 412880 logicMissile
 27980 4129a0 logicBob
-27a20 412a50 logicAlienBoss
 27d10 412df0 canyonBoss
 27da0 412ec0 logicArcticBoss
 27df0 412f10 logicHelicopter
@@ -255,7 +251,6 @@
 28100 413490 logicBobAttack
 28130 4134c0 logicForwardDrive
 282a0 4136d0 stayBelowSky
-282d0 4136f0 stayAboveSky
 28300 413710 bobAboveSky
 28520 413930 logicAnubis
 28610 413970 updateEnemy

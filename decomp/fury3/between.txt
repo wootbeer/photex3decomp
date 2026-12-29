@@ -47,7 +47,7 @@ view:setCamera 255
 enemy 120+26+142
 enemy:initEnemy 1
 enemy:loadEnemyModel 74
-enemy:loadEnemy 77
+enemy:loadEnemy 43+31
 enemy:saveEnemyState 94
 enemy:loadEnemyState 92
 enemy:respawnEnemy 43
@@ -116,6 +116,7 @@ tunnel:readTunnel 1
 tunnel:drawTunnelObjects 4
 tunnel:outsideWalls 7
 tunnel:drawTunnel 226
+tunnel:length2d 222+31
 tunnel:hitObstacle 161
 tunnel:drawMouthSection 222
 tunnel:writeTunnelList 69

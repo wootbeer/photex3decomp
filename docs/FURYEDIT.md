@@ -20,13 +20,13 @@ name, and compares with FURYEDIT.EXE:
 
 - `matchwin.py` counts the 892 functions of the source. The program has 659 of them; the other 233 come with Fury3's files and are
   not in FURYEDIT.EXE, so they cannot be the same as anything. The counts below are therefore out of 659.
-  `meaning.py furyedit` lists those that are not the same: 545 + 114 = 659.
-- Without fillers **445** have the same code (99,691 bytes), 440 with all addresses. From Fury3's source alone it was 331 and 328.
-- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **545**
-  with all addresses (149,558 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
+  `meaning.py furyedit` lists those that are not the same: 540 + 119 = 659.
+- Without fillers **447** have the same code (100,316 bytes), 442 with all addresses. From Fury3's source alone it was 331 and 328.
+- With a start number for each file, `decomp/furyedit/numbers.txt`, made by `python decomp/tools/startnumbers.py furyedit`: **539**
+  with all addresses, 540 with the same code (148,616 bytes). These numbers are fillers, not evidence: they stand for symbols of headers that we
   don't know.
-- With more fillers, between the functions, `decomp/furyedit/between.txt`: **626** (204,253 bytes), all with all addresses; 32 of the 49 files with C are completely right then. It is made by
-  `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says. The last six before `renderShadow` came only by its
+- With more fillers, between the functions, `decomp/furyedit/between.txt`: **622** (201,009 bytes), all with all addresses; 32 of the 49 files with C are completely right then. (It was 545 and 626 before two
+  functions got a variable more; see docs/FURY3.md.) It is made by `python decomp/tools/betweennumbers.py`; docs/FURY3.md tells how much such a match says. The last six before `renderShadow` came only by its
   `--look` and `--climb`, which search far more, so they say less than the others that their source is right. The last six of all (`steerShip`,
   `editEnemies`, `initGraphics`, `groundHeight`, `logicFlying`, `logicGroundDumb`) came by `--totals`, `steerShip` by the headers' order too.
 
@@ -280,7 +280,8 @@ clicks and answers by chance (the same in both), saves its work, and closes and 
 in ours (see "What the places showed"), which changed nothing that was seen. In .data and .bss now differ:
 
 - what Windows gives: handles of the window, the thread's number, and at times those of open files. So they do with the original against itself.
-- in `objects` the address of the function that draws a power-up, as `.text` is shorter in ours (looked up word for word in one of the tunnels only).
+- in `objects` the address of the function that draws a power-up, as `.text` is shorter in ours (looked up word for word in one of the tunnels, and with the
+  source of `resetEnemy` and `drawTunnel` changed at picture 1,300 of `terran.lvl` and a new level: 43dc50 for 43dd40, four times, and otherwise only what Windows gives; 2,635 pictures, no difference).
 
 Of the original two faults were seen, both the same in ours. `createTunnel` never sets the height of a new tunnel's two ends, so what is left on the stack goes into the .TDF: the original does not even write the same file
 twice. For the comparison the stack is cleared before it in both. And placing enemies in a new level that has no kinds of enemies yet ends the editor with "Bad MRGL type".
@@ -352,18 +353,17 @@ Sixteen functions, now fifteen, came out right at no number, in no place and wit
 - Eleven are Fury3's and right there (the list under the table): the choice of registers, or the order of a comparison, differs.
 - `steerShip` and `closeSoundBuffers` are right in Fury3 only with another order of `game.h`. Since `lowestThrottle` comes before `shield`, `steerShip` is right in both with fillers. What the functions of
   both programs ask of that order, and what not, is in docs/FURY3.md.
-- `pushTurnedMatrix`: two registers exchanged in one sum, at best. `keyFrame`: 2 of 436 instructions at best, since it has the order of TV's statements.
-  Both are open in Fury3 too (docs/FURY3.md).
+- `pushTurnedMatrix`: 4 instructions at best, registers of single sums; open in Fury3 too. `keyFrame` was one of these until the order of its variables was changed; it is right at 2 of 288 numbers now (docs/FURY3.md).
 - `randomTunnel`, changed in the editor, was the third. It is right at 7 of 300 numbers with Hellbender's declarations, and at none of 300 with Fury3's. What looks left over
   in it is in the program: `x` and `y` by `rand` and then 0, a `kind` that is always 0 and still goes to the `switch`, and the number that `sprintf` gets and does not use.
 
-`translateMixTable`, `displayMapBackground` and `drawPlanetMap` are right at some numbers in both programs since their wording was changed (the table in docs/FURY3.md).
+`translateMixTable`, `displayMapBackground`, `drawPlanetMap`, `resetEnemy` and `drawTunnel` are right at some numbers in both programs since their wording was changed (the table in docs/FURY3.md).
 `logicFlyingDumb` has its variables in another order than in Fury3: here it is right at 6 of 90 numbers with it and at none with Fury3's order. Fury3's own is right with this one
 at 2 of 90 only, with its own at about 30. So this order is a trial, and the common one is still to be found.
 
-Of the 33 that are wrong with the fillers `pushTurnedMatrix` and `keyFrame` were right nowhere. The others were right in Fury3 with the same source,
+Of the 37 that are wrong with the fillers `pushTurnedMatrix` was right nowhere. The others were right in Fury3 with the same source,
 or at some number here.
-`betweennumbers.py --fewest` brought the lines of `between.txt` from 144 to 129 for the same 626 functions.
+`betweennumbers.py --fewest` brought the lines of `between.txt` from 144 to 129 for the 626 functions of then.
 
 `renderShadow` was one of the eleven. With `camera` declared first, and the variables that keep the scale, the centre and the eye in this order, it is right at some numbers in the editor, few of them (1 of 64),
 and in Fury3 at a few more than before (49 of 64, 46 before). That is weak evidence: a trial wording.

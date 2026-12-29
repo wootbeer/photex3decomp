@@ -66,6 +66,7 @@ render3d:drawDepthPerspectiveFace 150
 render3d:setVertexColors 12
 view:setChaseView 8
 enemy:loadEnemyModels 182
+enemy:loadEnemy 223+31
 enemy:countTarget 36
 enemy:moveEnemies 59
 enemy:moveEnemyTo 157
@@ -129,4 +130,5 @@ tunnel:drawJawsLeftRight 237
 tunnel:drawObstruction 43
 tunnel:outsideWalls 11
 tunnel:drawTunnel 2
+tunnel:length2d 222+31
 tunnel:loadTunnelList 100

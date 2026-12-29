@@ -113,6 +113,8 @@ void computeEnemySizes(void)
 /* An enemy at its start */
 void resetEnemy(ENEMY *e, int n)
 {
+    int kind;
+
     e->state = 0;
     e->clock = rand() & 65535;
     e->turn = rand() & 65535;
@@ -137,7 +139,8 @@ void resetEnemy(ENEMY *e, int n)
     e->shotClock = 0;
     if (enemyTypes[e->type].rotationSpeed + e->extraTurn <= 0)
         e->extraTurn /= 2;
-    switch (enemyTypes[e->type].logic) {
+    kind = enemyTypes[e->type].logic;
+    switch (kind) {
     case 2:
     case 4:
     case 7:
@@ -544,7 +547,7 @@ VEC modelCorner(ENEMY *e, ENEMYTYPE *t, int corner)
 /* Where a point of an enemy's model is */
 VEC enemyCorner(ENEMY *e, ENEMYTYPE *t, int corner)
 {
-    VEC v, r;
+    VEC r, v;
 
     v = modelCorner(e, t, corner);
     r.x = e->at.x;
