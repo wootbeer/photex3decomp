@@ -316,7 +316,7 @@ void loadKeyframedAscModel(TEXTMODEL *model)
 {
     char s[80], file[80], keyFile[80];
     FILE *f;
-    int i, j;
+    int i, j, n;
 
     clearFrame();
     getString(file, 79, 0, 0, "Enter in .ASC file : ");
@@ -422,7 +422,8 @@ void loadKeyframedAscModel(TEXTMODEL *model)
                         sprintf(s, "%d:", j);
                         scanFor(f, s);
                         scanForPartial(f, "Material:", s);
-                        sprintf(&s[strlen(s) - 1], ".RAW");
+                        n = strlen(s);
+                        sprintf(&s[n - 1], ".RAW");
                         strcpy(name, s);
                     }
                 }
@@ -915,16 +916,14 @@ void viewKeyframedModel(TEXTMODEL *model)
 void centerModel(TEXTMODEL *model)
 {
     MATRIX b, a;
-    double x1, y1, z1, sumX, sumY, sumZ, lowest, x, y, z;
-    int i, j, n;
+    double lowest, sumX, sumY, sumZ, x, y, z, x1, y1, z1;
+    int n, i, j;
 
     lowest = FLT_MAX;
     sumX = 0;
     sumY = 0;
     sumZ = 0;
-
     n = 0;
-
     a = makeMatrix(model->turn.x, model->turn.y, model->turn.z, 0, 0, 0);
     for (i = 0; i < model->partCount; i++) {
         BODYPART *part = &model->parts[i];

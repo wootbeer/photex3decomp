@@ -460,11 +460,9 @@ int nearestColor(int red, int green, int blue, int from, int to)
 /* The table of what two colours make together, or the file it was once kept in */
 void loadMixTable(char *name)
 {
-    int r, g, j, b, r1, g1, b1, r2, g2, b2;
-    char *p;
-    int i;
+    char s[80], *p;
     FILE *f;
-    char s[80];
+    int i, j, r, g, b, g1, r1, b1, r2, g2, b2;
 
     strcpy(s, name);
     p = strchr(s, '.');
@@ -1124,7 +1122,7 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
     int dx = x2 - x1, dy = y2 - y1;
     int code1 = edgesPassed(x1, y1, left, top, right, bottom);
     int code2 = edgesPassed(x2, y2, left, top, right, bottom);
-    int n, code, y, x, seen;
+    int n, code, x, y, seen, part;
 
     for (n = 0; n < 8; n++) {
         if (!code1 && !code2) {
@@ -1139,17 +1137,21 @@ void clipLine2D(int x1, int y1, int x2, int y2, int left, int top, int right, in
         if (!code)
             code = code2;
         if (code & 1) {
-            x = x1 + fixMul(dx, mulDiv(bottom - y1, 65536, dy));
+            part = mulDiv(bottom - y1, 65536, dy);
+            x = x1 + fixMul(dx, part);
             y = bottom;
         } else if (code & 2) {
-            x = x1 + fixMul(dx, mulDiv(top - y1, 65536, dy));
+            part = mulDiv(top - y1, 65536, dy);
+            x = x1 + fixMul(dx, part);
             y = top;
         } else if (code & 4) {
-            y = y1 + fixMul(dy, mulDiv(right - x1, 65536, dx));
+            part = mulDiv(right - x1, 65536, dx);
             x = right;
+            y = y1 + fixMul(dy, part);
         } else if (code & 8) {
-            y = y1 + fixMul(dy, mulDiv(left - x1, 65536, dx));
+            part = mulDiv(left - x1, 65536, dx);
             x = left;
+            y = y1 + fixMul(dy, part);
         }
         if (code1) {
             x1 = x;

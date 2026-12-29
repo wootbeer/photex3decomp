@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 51 are left of 93: setPartNormals has gone with its variables
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 47 are left of 93: setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
 # runHeadlight, levelDebriefing and processPlayerShip went with the places of game.h's variables: with those at random distances (256 tries)
@@ -46,7 +46,6 @@
 42bc40 pushMatrixToward               matrix.c     70   23   -12 of 3380  order of loads, or other values kept in registers
 430240 drawObjectShadow               object.c     16    0    +1 of 772   only registers or the order of the two sides
 434180 processPacket                  net.c        69   15    -2 of 2537  order of loads, or other values kept in registers
-437710 keyFrame                  keyframe.c   60    8    +0 of 1040  a few loads or operands in another order
 437f90 fillPolygon                    shadow.c     50    4    +0 of 1030  a few loads or operands in another order
 44c0e0 loadLevelFiles                 level.c       6    6   -10 of 1859  a few loads or operands in another order
 44f000 drawShipStatus                 cockpit.c   195   76    +8 of 1723  the order of loads for the lines and labels
@@ -59,7 +58,6 @@
 45c1f0 drawSpanPicture                spans.c      13    0    -1 of 440   only registers or the order of the two sides
 460e60 hitObstacle                    tunnel.c     76   13   -22 of 1897  order of loads, or other values kept in registers
 466930 loadKeyframedAscModel          textmodel.c   80   14    +0 of 3893  order of loads, or other values kept in registers
-469310 centerModel                    textmodel.c   14    6    +0 of 1084  the order of the sums of floating point numbers
 469d80 loadAscModel                   textmodel.c   90   48    +0 of 5149  order of loads, or other values kept in registers
 46c6c0 readTextModel                  textmodel.c   62    2    -1 of 1696  a few loads or operands in another order
 46e4f0 hitParts                       textmodel.c   94   17   +29 of 1253  order of loads, or other values kept in registers
@@ -73,12 +71,30 @@
 47b700 trackTarget                    weapon.c     24    0   -19 of 837   only registers or the order of the two sides
 4813e0 playLevel                      game.c       92   23    +5 of 4922  order of loads, or other values kept in registers
 484f00 drawLine                       font.c       55    0    +0 of 378   only registers or the order of the two sides
-485110 loadMixTable                   font.c        6    0    +0 of 859   only registers or the order of the two sides
 485910 setWindowSize                  font.c        4    0    +0 of 237   only registers or the order of the two sides
 486bb0 setGameMode                    font.c       22    0    +0 of 302   only registers or the order of the two sides
-487200 clipLine2D                     font.c        8    4    +0 of 817   a few loads or operands in another order
 488fc0 feedWaveOut                    sound.c       4    2    +3 of 351   a few loads or operands in another order; right at 1 of 192 with left before n in fillBuffer
 493480 flyInFormation                      steering.c   38    0    +0 of 702   only registers or the order of the two sides
 4944c0 steerEnemy                     steering.c   40   16    +4 of 4707  order of loads, or other values kept in registers
 498df0 roomiestCorner                  steering.c   85   13    -1 of 352   the last comparison is made with 32 bits in the program, with 16 in ours; the order of loads
 49c9b0 drawSnow                       weather.c    29   10   -13 of 894   order of loads, or other values kept in registers
+
+# The files textmodel, font, net, mod, nav, spans, keyframe and sound: what is left, by 10 to 40 triples. "Tie" means that every instruction of
+# the program is there at some of them and that none is too many at the best, so only registers, sides and order go by the numbers. Declarations
+# in the order of use or of the first assignment, and the groups of types in other orders, were tried for all of them.
+# clipLine2D (8 of 104), keyFrame (2 of 112), centerModel (5 of 76) and loadMixTable (1 of 96) went with such orders and with values in variables of their own.
+# processPacket          43456e the program loads receivedLength into a register before it sets packetBad, ours adds it from memory; 434874 a load
+# placeSounds            tie: registers
+# mixProLogic            453810 the load of modVoices stands between two others, ours before them, at every number; the rest is a tie
+# drawSpanPicture        tie: two registers changed over in the last loop (7 instructions at best)
+# loadKeyframedAscModel  tie, since the length stands in a variable as in loadAscModel, its twin (before, the push of a text stood elsewhere at every number)
+# loadAscModel           tie: registers, places on the stack
+# readTextModel          tie: registers
+# hitParts               tie: registers, places on the stack; nearer with the declarations in the order of use, not taken over
+# loadNav                tie: registers
+# processNav             472328 and 472335 the order of a test and of the load of goalCount, at every number; 47254b one jump
+# drawNaviComp           ours has one load from the stack too few at every number; the rest is two registers changed over
+# drawLine               tie: registers
+# setWindowSize          tie: the sides of two sums (2 instructions at best)
+# setGameMode            tie: registers
+# feedWaveOut            tie: the sides of one comparison

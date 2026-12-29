@@ -941,26 +941,29 @@ int drawFace3D(VERTEX *v, int count, int flags)
 
     if (!direct3DActive)
         return 1;
-    p = nextCommand;
     if ((DWORD)(count + cornersUsed) > (DWORD)maxCorners) {
+        p = nextCommand;
         COMMAND(p, D3DOP_EXIT, 0, 0);
         nextCommand = p;
         executeFaces();
-        p = nextCommand;
     }
     if (alphaTextures) {
+        p = nextCommand;
         if (maskOn != (flags & FACE_MASK) >> 1) {
-            newTriangles = 1;
-            COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
             maskOn = !maskOn;
+            COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
             STATE(p, RS_BLENDENABLE, maskOn);
+            newTriangles = 1;
         }
-    } else if (flags & FACE_MASK) {
-        DDCOLORKEY key;
+    } else {
+        if (flags & FACE_MASK) {
+            DDCOLORKEY key;
 
-        key.dwColorSpaceLowValue = key.dwColorSpaceHighValue = 0;
-        if (textureSurfaces[texture3D]->SetColorKey(DDCKEY_SRCBLT, &key))
-            return 0;
+            key.dwColorSpaceHighValue = key.dwColorSpaceLowValue = 0;
+            if (textureSurfaces[texture3D]->SetColorKey(DDCKEY_SRCBLT, &key))
+                return 0;
+        }
+        p = nextCommand;
     }
     fogged = 0;
     for (i = 0; i < count && !fogged; i++)
@@ -973,8 +976,8 @@ int drawFace3D(VERTEX *v, int count, int flags)
     }
     shaded = flags & FACE_SHADED;
     if (!shaded != flatOn) {
-        COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
         flatOn = !flatOn;
+        COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 1);
         STATE(p, RS_SHADEMODE, flatOn ? 1 : 2);
         newTriangles = 1;
     }
@@ -985,9 +988,7 @@ int drawFace3D(VERTEX *v, int count, int flags)
             COMMAND(p, D3DOP_STATERENDER, sizeof(D3DSTATE), 2);
             STATE(p, RS_MONOENABLE, textured);
             STATE(p, RS_TEXTUREHANDLE, textured ? textureHandles[texture3D] : 0);
-            lastTexture = texture3D;
-            if (!textured)
-                lastTexture = -1;
+            lastTexture = textured ? texture3D : -1;
             newTriangles = 1;
         }
     }
@@ -1029,10 +1030,10 @@ int drawFace3D(VERTEX *v, int count, int flags)
             to->color = COLOR(c, c, c, 255);
         } else {
             if (shaded)
-                n = (v[i].texture[0] & 0xff0000) >> 16;
+                n = ((v[i].texture[0] & 0xff0000) >> 16) * 3;
             else
-                n = penColor & 255;
-            to->color = COLOR(currentPalette[n][0], currentPalette[n][1], currentPalette[n][2], 255);
+                n = (penColor & 255) * 3;
+            to->color = COLOR(currentPalette[0][n], currentPalette[0][n + 1], currentPalette[0][n + 2], 255);
         }
         nextCorner++;
         cornersUsed++;
@@ -1042,8 +1043,8 @@ int drawFace3D(VERTEX *v, int count, int flags)
             t->v2 = first + i - 1;
             t->v3 = first + i;
             t->wFlags = i == 2 ? count - 1 : 31;
-            p += sizeof(D3DTRIANGLE);
             triangleCommand->wCount++;
+            p += sizeof(D3DTRIANGLE);
         }
         nextCommand = p;
     }
