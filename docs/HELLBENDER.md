@@ -59,7 +59,7 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 53 are left that are the same at none (118
+tried for each C file. Of the functions there with an address of their own 50 are left that are the same at none (118
 at first). `never.txt` lists them, with what differs. At their best 39 of the 50 lack no instruction and have none too many, 6 are still worded wrong somewhere and the table tells what is left of each.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters

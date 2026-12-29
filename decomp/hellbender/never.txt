@@ -31,7 +31,7 @@
 # how many the function has; the same with registers, sides and places on the stack left out (so 0 is only a tie of registers or sides); at how many sets of the 128
 # there is no instruction missing or extra when the order is left out as well; and what is left. Where that is "never" and WORDING stands behind it, the source is
 # probably still worded in another way than theirs; for the four in textmodel.c and nav.c without that word only addresses of texts are listed under another name.
-# In all the others nothing is missing or extra, at some set at least: what is left there is luck, or the order of declarations.
+# loadGround lacks one instruction, a tie of registers. In all the others nothing is missing or extra, at some set at least: what is left there is luck, or the order of declarations.
 404f60 loadEnemy                      enemy.c       66  16   957    4       29  registers, sides and the order of 4 instructions
 412c30 loadGround                     ground.c     178   8   717    5    never  registers: the address of one field is loaded once more
 415420 drawBox3d                      ground.c     143  61  2977   34        3  registers, sides and the order of 34 instructions
