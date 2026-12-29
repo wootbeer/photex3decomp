@@ -63,7 +63,7 @@ int unusedNet1 = 0, positionClock = 0, showRankingsFlag = 0, unusedNet2 = 0, smo
 char waitingSigns[4] = { '\\', '-', '/', '|' };
 int blipColor = 96, blipStep = 1;
 
-char levelFileName[80], netGameName[32], callsign[28];
+char levelFileName[80], netLongName[32], callsign[28];
 int volatile packetFrom, receivedLength;
 volatile int packetBad;
 int playersWanted, ownId, *volatile receivedData;

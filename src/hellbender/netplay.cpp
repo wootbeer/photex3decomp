@@ -19,7 +19,7 @@ enum { DPSYS_ADDPLAYER = 3, DPSYS_DELETEPLAYER = 5, DPSYS_DELETEFROMGROUP = 0x21
 extern "C" {
 extern NETPLAYER players[8];
 extern int playerCount;
-extern char callsign[], netGameName[];
+extern char callsign[], netLongName[];
 int serviceCount = 0, sessionCount = 0;
 IDirectPlay *joinedGame = 0;
 int stopSearch = 0, quietErrors = 0, netState = 0, hosting = 0;
@@ -37,7 +37,7 @@ int startNet()
     startDirectPlayLibrary(instance);
     theGame->clearPlayers();
     netEvent = CreateEvent(0, 0, 0, 0);
-    netGameName[0] = 0;
+    netLongName[0] = 0;
     receivedData = (char *)malloc(PACKET_SIZE);
     for (i = 0; i < 8; i++) {
         playerIds[i].id = 0;

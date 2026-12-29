@@ -5,7 +5,7 @@
 enum { TIMER_SESSIONS = 'sess' };
 
 extern "C" {
-extern char callsign[], netGameName[];
+extern char callsign[], netLongName[];
 }
 
 CJoinDialog::CJoinDialog(CWnd *parent) : CDialog(172, parent)
@@ -136,8 +136,8 @@ void CHostDialog::OnOK()
         session.dwMaxPlayers = players;
         session.dwFlags = DPOPEN_CREATESESSION;
         joinedGame->Open(&session);
-        createOwnPlayer(&ownId, callsign, netGameName);
-        addNetPlayer(ownId, callsign, netGameName);
+        createOwnPlayer(&ownId, callsign, netLongName);
+        addNetPlayer(ownId, callsign, netLongName);
     }
     CDialog::OnOK();
 }
@@ -228,8 +228,8 @@ void CSessionDialog::OnOK()
     sessions[which].dwFlags = DPOPEN_OPENSESSION;
     if (!joinedGame->Open(&sessions[which])) {
         session = sessions[which];
-        createOwnPlayer(&ownId, callsign, netGameName);
-        addNetPlayer(ownId, callsign, netGameName);
+        createOwnPlayer(&ownId, callsign, netLongName);
+        addNetPlayer(ownId, callsign, netLongName);
     }
     CDialog::OnOK();
 }
