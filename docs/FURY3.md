@@ -225,7 +225,7 @@ three numbers, with the whole file: how often it is right, and what differs wher
 | `setCamera` | 0 | 2 | registers |
 | `createBitmap` | 5 | 61 | registers and order |
 | `drawCurrentTexture` | - | 36 | registers |
-| `makeCityBlock` | - | 0 | order of two operands |
+| `makeCityBlock` | - | 0 | order of two operands; solved since, see below |
 | `textureGround` | - | 0 | registers, side of a comparison |
 | `playModRow` | 1 | 0 | Fury3: side of a comparison; editor: registers |
 | `computeModelSize` | 11 | 0 | Fury3: registers and order; editor: registers, side of a comparison, places on the stack |
@@ -247,7 +247,17 @@ Both are right in Fury3 from the same text. So nothing here says that a function
 | `drawTunnelExit` | random orders: 1 of 512 and 1 of 640 in Fury3, 0 of 640 in the editor (nearest 3) |
 | `closeSoundBuffers` | a few declarations less between `GlobalFree` and `MessageBox` in Windows' headers: with `NOWINMESSAGES`, `NOMETAFILE`, `NOSCROLL` or `NOTEXTMETRIC` and `STRICT` the registers are right at 1 to 5 of 26 numbers. Tried on the file's first two functions only |
 
-Still right at none: `pushTurnedMatrix` (nearest 6 and 2 instructions, the order of the additions), `subModel` (4 and 11), `makeCityBlock` (3) and `textureGround` (6), each at 640 random orders.
+Still right at none: `pushTurnedMatrix` (nearest 6 and 2 instructions, the order of the additions), `subModel` (4 and 11) and `textureGround` (6), each at @N@ random orders. Each of the original's instructions is in its place, with its registers, at more than one order in a hundred,
+and at many orders nothing is missing or too much. So no single instruction speaks against their wording; only all of them together were never right.
+
+**`makeCityBlock` was a question of wording.** Two of its 182 instructions were in place at none of 500 orders: `mov bl, [esi+ecx+M]` and `lea edx, [esi+ecx]`, where ours had `ecx` before `esi`. The order of the two follows which counter was declared first.
+With the loop at the end over `dz` and `dx`, which are free by then, in place of `i` and `j`, the function is right at 1 of 96 orders, and the two instructions at 12. `dx, dz` or `i, dx` do as well, new variables of their own don't. Taken: `dz` and `dx`, a guess among three.
+So `nearer.py --orders` now lists the original's instructions that are in place at under 1% of the orders: such a list asks for another wording, an empty one for another order.
+48 random orders of each C file in both programs, too few to prove anything, give such a list for 16 more functions. All of them are right in one of the programs at some number, from the same text, so none of the lists says that a wording is wrong.
+
+**`volatile` is none.** The sound's thread runs `feedWaveOut` and what it calls, beside the game. Each variable of `sound.c`, `mod.c` and `sfx.c`, and `quitFlag`, `soundFlag`, `musicFlag`, `soundVolume`, `musicVolume`, `stereoFlag`, `soundThreadHandle` and `programActive`, was made `volatile`,
+one at a time, in every file that names it, in both programs, against the same declaration without it (8 numbers each). None makes any function right that was not. 20 make functions wrong that are right without: `voices` the three mixers, `playSFX`, `playSFXPan` and `fadeMusic`,
+`quitFlag` `musicThread` itself, `musicFlag` `filmMenu`, `modSamples` and `modPatterns` `killMod`, the buffers' sizes `readSoundSettings`. For those the program shows that they were not `volatile`; for the others both come out the same.
 Random orders also give `copyCockpit` 13 of 512, `setCamera` in Fury3 6 of 384 and the editor's `setWindowSize` 1 of 384, which had 2, 0 and 0 of 192. The others that are at 0 of 192 in one program stay at 0 of 384.
 Such a random order is no finding about the original's header. `nearer.py --orders N` makes this test.
 

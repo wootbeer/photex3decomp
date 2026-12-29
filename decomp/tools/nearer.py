@@ -18,7 +18,8 @@ Compared are the source as it is, a control with one variable more that nothing 
                    file's own that stand in lists, each at a start number of its own. Right at some of them means: the wording is right, and only the headers' order is not the
                    original's, or a filler. No wording is worth looking for then. Right at none says less;
                    then follows what differs at every order: instructions (registers and places on the stack left out) that
-                   ours always lacks (+) or always has too many (-), and at how many orders there are none such at all
+                   ours always lacks (+) or always has too many (-), and at how many orders there are none such at all; and which of the original's
+                   instructions, now with their registers, are in their place at almost no order
 -d shows where the best try of the source as it is differs from the original.
 
 GAME is fury3, furyedit or hellbender (C++ too; a method is Class::name). The two editions of one source are best judged
@@ -211,7 +212,8 @@ def bare(instructions):
 
 
 def one_order(job):
-    """[(difference, is it the same?, what is missing, what is too much)] with an order and a start number for each of the seeds"""
+    """[(difference, is it the same?, what is missing, what is too much, the original's instructions that ours has in their
+    place, all of the original's)] with an order and a start number for each of the seeds"""
     folder, file, text, seeds, symbol = job
     work, out, end = tempfile.mkdtemp(), [], os.path.splitext(file)[1]
     try:
@@ -253,8 +255,9 @@ def one_order(job):
             for name, code, relocs, section in o.functions():
                 if name == symbol:
                     d, ours, theirs = compared(name, code, relocs, section, good)
-                    ours, theirs = bare(ours), bare(theirs)
-                    out.append((d, name in good, theirs - ours, ours - theirs))
+                    there = {b.b + k for b in difflib.SequenceMatcher(None, ours, theirs, False).get_matching_blocks()
+                             for k in range(b.size)}
+                    out.append((d, name in good, bare(theirs) - bare(ours), bare(ours) - bare(theirs), there, theirs))
                     break
         return out
     finally:
@@ -279,12 +282,18 @@ def orders(games, file, function, wordings, n, seed):
         print('%s %s: the same at %d of %d orders; differences: %s' % (
             game, function, sum(f[1] for f in found), len(found), ', '.join('%d at %d' % x for x in near)), flush=True)
         if not any(f[1] for f in found):
-            lack, much = found[0][2:]
+            lack, much = found[0][2:4]
             for f in found:
                 lack, much = lack & f[2], much & f[3]
             print('    at %d orders nothing is missing or too much; at every order: %s' % (
                 sum(not f[2] and not f[3] for f in found),
                 '; '.join(['+ %s (%d)' % x for x in lack.items()] + ['- %s (%d)' % x for x in much.items()]) or 'nothing'), flush=True)
+            # where the original's end is not known it is guessed from ours, so the texts differ in length, but not in their start
+            theirs = sorted((f[5] for f in found), key=len)[len(found) // 2]
+            count = collections.Counter(k for f in found for k in f[4])
+            seldom = sorted((k for k in range(len(theirs)) if count[k] * 100 < len(found)), key=lambda k: (count[k], k))
+            print('    of its %d instructions, in place and with the original\'s registers at under 1%% of the orders: %s' % (
+                len(theirs), '; '.join('%d %s (%d)' % (k, theirs[k], count[k]) for k in sorted(seldom[:30])) or 'none'), flush=True)
 
 
 def symbol_of(function):

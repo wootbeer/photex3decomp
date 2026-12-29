@@ -4438,11 +4438,11 @@ void makeCityBlock(int x, int z)
         blockTextures[3][0] = 7;
         blockTextures[3][3] = 8;
     }
-    for (i = 0; i < 5; i++)
-        for (j = 0; j < 5; j++) {
-            place = (z + i) * 256 + x + j;
-            groundHeights[place] = blockHeights[i][j];
-            groundTextures[place] = blockTextures[i][j];
+    for (dz = 0; dz < 5; dz++)
+        for (dx = 0; dx < 5; dx++) {
+            place = (z + dz) * 256 + x + dx;
+            groundHeights[place] = blockHeights[dz][dx];
+            groundTextures[place] = blockTextures[dz][dx];
         }
 }
 

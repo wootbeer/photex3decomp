@@ -683,3 +683,34 @@ Names
 - `pairs.txt` has the functions it shares with the other games.
 - The developers left text dumps of 18 models in GAME.POD (`MODELS\*.TXT`), and labels in the level files. These are
   their names for the fields: see [NAMES.md](NAMES.md).
+
+Random orders for the C functions that are left
+-----------------------------------------------
+41 functions, each with the variables of all headers and of its file in 384 random orders (`nearer.py --orders`), 20 of them at 200 orders more. Nothing here was changed in the source.
+
+- Right at some order, so the wording can stand: `setWindowSize` at 12, `hitObstacle` and `drawNaviComp` at 1 each.
+- In nearly all others nothing is missing or too much at some orders. The exceptions are `computeModelSize`, where one `call` is a call of itself and only read differently by the tool, and `steerEnemy`.
+- Every instruction in its place at some order, so more likely another order than another wording: `drawGroundAndObjects`, `drawCavernAndObjects`, `loadCockpitPictures`, `fitCurve`, `joystickCalibrate`, `wallBetween`, `pushMatrixToward`, `fillPolygon`,
+  `loadLevelFiles`, `placeSounds`, `subModel`, `missionBriefing`, `drawSpanPicture`, `drawGroundMap`, `drawCavernMap`, `playLevel`, `feedWaveOut`, `steerEnemy`, `drawSnow`.
+- Some instructions in place at under 1% of the orders, so here another wording is worth looking for (the number is the instruction's place in the function):
+
+| Function | What is never there |
+|---|---|
+| `loadEnemy` | 196-203: a loop that clears two fields counts down from 4 in `edx`, with the zero in `eax` |
+| `loadGround` | 449-454: a second pointer, `ebx = esi + 2`, for what is written |
+| `drawBox3d` | 484-494, 1064-1070: the places of several arrays on the stack |
+| `drawDisplay` | 157, 160: `lea eax, [ecx+4]` and back into `ecx` |
+| `logicTransportTakeoffLandLeave` | 242, 257, 266: the sides of three comparisons |
+| `lineHitsEnemy` | 359, 360 |
+| `drawObjectShadow` | 72, 88: `[edi+eax]` for `[eax+edi]`, as in the editor's `makeCityBlock`, where other loop counters solved it |
+| `mixProLogic` | 10-35: a pointer that runs over the voices from their second half on |
+| `findJoystickCalls` | 43, 45 |
+| `loadKeyframedAscModel` | 328-397, 681-692 (a `strcmp` with the constant first), 746, 757 |
+| `loadAscModel` | 1487-1500: a loop with a pointer `edi` beside `esi` |
+| `readTextModel` | 498, 500, 512: a zero in `ecx` |
+| `hitParts` | 19-38: a count kept on the stack |
+| `loadNav` | nearly every address with `esi` in it: another register for the place in the list |
+| `trackTarget` | 74, 81, 146, 174-185: a number set to 2^26 on the stack and compared as float |
+| `drawLine` | 28-62 |
+| `setGameMode` | 12-21: a loop with two pointers that counts down |
+| `flyInFormation` | 46-172: which of the values are kept in registers |
