@@ -469,7 +469,7 @@ void drawGoalBlip(int x, int y, int z, int color, int hollow)
 /* 0 where a cavern is closed, 2 where it goes up to the surface, 1 elsewhere */
 int cavernSquareKind(int x, int z)
 {
-    int n, floors[4], ceiling1, ceiling2, ceiling3, ceiling4, bottom, top;
+    int n, ceiling1, ceiling2, ceiling3, ceiling4, bottom, top, floors[4];
 
     x &= 127;
     z &= 127;
@@ -491,8 +491,8 @@ int cavernSquareKind(int x, int z)
     if (ceiling4 > floors[3])
         n++;
     if (n > 0) {
-        top = cavernBoxes[z][x].top;
         bottom = cavernBoxes[z][x].bottom;
+        top = cavernBoxes[z][x].top;
         if (top >= ceiling1 && top >= ceiling2 && top >= ceiling3 && top >= ceiling4 && bottom <= floors[0] && bottom <= floors[1] &&
             bottom <= floors[2] && bottom <= floors[3])
             return 0;
