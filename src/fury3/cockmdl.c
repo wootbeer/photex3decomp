@@ -36,14 +36,14 @@ void closeCockpit(void)
 /* The cockpit, which is a model here. The view turns while the keys or the stick's hat ask for it, and comes back */
 void lookAround(void)
 {
-    CAMERA at;
+    CAMERA camera;
     int hat;
 
     if (!chaseView && cockpitMode == 1) {
-        at.at.x = ship.at.x;
-        at.at.y = ship.at.y;
-        at.at.z = ship.at.z;
-        setPlace(&at);
+        camera.at.x = ship.at.x;
+        camera.at.y = ship.at.y;
+        camera.at.z = ship.at.z;
+        setPlace(&camera);
         pushTurnedMatrix(ship.pitch, ship.bank, ship.heading, 0, 0, 0);
         pushTurnedMatrix(2048, 0, 0, 0, 0, 512);
         if (lookPitch || lookHeading)

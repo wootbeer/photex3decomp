@@ -29,12 +29,12 @@ SCORE highScores[5];
 /* Draws the sound that is playing, between three lines */
 void drawScope(void)
 {
-    int m, n, y, last, at, step;
+    int sample, n, y, last, sampleAt, step;
 
     if (soundFlag || musicFlag) {
         int i, k;
 
-        at = 0;
+        sampleAt = 0;
         penColor = 56;
         step = (soundBufferSize << 8) / viewWidth;
         drawLine(0, screenHeight / 2 - 64, screenWidth - 1, screenHeight / 2 - 64);
@@ -42,16 +42,16 @@ void drawScope(void)
         drawLine(0, screenHeight / 2 + 64, screenWidth - 1, screenHeight / 2 + 64);
         penColor = 63;
         for (i = 0; i < viewWidth; i++) {
-            k = at / 256 & 0xfffe;
+            k = sampleAt / 256 & 0xfffe;
             n = soundBuffer[k];
-            m = soundBuffer[k + 1];
+            sample = soundBuffer[k + 1];
             n -= 128;
-            m -= 128;
-            y = (m + n) / 4 + screenHeight / 2;
+            sample -= 128;
+            y = (sample + n) / 4 + screenHeight / 2;
             if (i)
                 drawLine(viewLeft + i - 1, last, viewLeft + i, y);
             last = y;
-            at += step;
+            sampleAt += step;
         }
     }
 }
@@ -61,11 +61,11 @@ void emptySoundWave(void)
 {
 }
 
-void showFloat(int value)
+void showFloat(int divisor)
 {
     char s[80];
 
-    sprintf(s, " %f", 65536. / value);
+    sprintf(s, " %f", 65536. / divisor);
     drawText(s, viewRight - 80, viewBottom - 16);
 }
 
@@ -164,7 +164,7 @@ void initViewMode(void)
 int playLevel(char *name)
 {
     int last;
-    char s[80], t[80];
+    char s[80], text[80];
     int now;
     int paused = 0, ended, frame = 0, c;
 
@@ -366,8 +366,8 @@ int playLevel(char *name)
             if (!paused)
                 startMusic();
             if (paused) {
-                sprintf(t, "Paused--F3 to resume");
-                displayMessage(t, 65536);
+                sprintf(text, "Paused--F3 to resume");
+                displayMessage(text, 65536);
             } else
                 messageTime = 0;
         }
@@ -516,7 +516,7 @@ void setMissionLevels(void)
 void loadMission(char *name)
 {
     int i;
-    void *p;
+    void *picture;
     FILE *f = fopen(name, "rt");
 
     if (!f)
@@ -529,13 +529,13 @@ void loadMission(char *name)
         fclose(f);
     }
     if (levelCount == 0) {
-        p = loadMenuPicture();
-        if (p)
-            memcpy(frameBuffer, p, 64000);
+        picture = loadMenuPicture();
+        if (picture)
+            memcpy(frameBuffer, picture, 64000);
         else
             clearFrame();
-        if (p)
-            free(p);
+        if (picture)
+            free(picture);
         waitNoKey();
         drawText("This level is not included in the shareware", 32, 56);
         drawText("version.  Press any key for information on", 32, 64);
@@ -548,26 +548,26 @@ void loadMission(char *name)
 
 char *loadMenuPicture(void)
 {
-    char *p = malloc(64000);
+    char *picture = malloc(64000);
 
-    if (p) {
+    if (picture) {
         int i;
         FILE *f;
 
         f = openFile("art", "savesc.raw", "rb");
         if (!f)
             error("Missing savesc");
-        fread(p, 320, 200, f);
+        fread(picture, 320, 200, f);
         fclose(f);
         if (!plainPalette) {
             for (i = 0; i < 64000; i++)
-                p[i] = lightTable[colorMap[p[i]]];
+                picture[i] = lightTable[colorMap[picture[i]]];
         } else {
             for (i = 0; i < 64000; i++)
-                p[i] = lightTable[p[i]];
+                picture[i] = lightTable[picture[i]];
         }
     }
-    return p;
+    return picture;
 }
 
 /* Lets the player choose one of eight saved games: -1 if none */
@@ -846,7 +846,7 @@ void restoreGame(void)
     }
 }
 
-int writeSave(char *name, SAVE s)
+int writeSave(char *name, SAVE save)
 {
     FILE *f = fopen(name, "wb");
 
@@ -856,13 +856,13 @@ int writeSave(char *name, SAVE s)
         MessageBox(window, "Unable to save game.  Disk may be write protected!", programName, MB_ICONEXCLAMATION);
         return 0;
     }
-    strcpy(s.mission, missionFile);
-    s.level = levelNumber;
-    strcpy(s.pilot, pilotName);
-    strcpy(s.callSign, callSign);
-    s.planet = levelPlanets[levelNumber];
-    s.stage = levelStages[levelNumber];
-    fwrite(&s, 1, sizeof s, f);
+    strcpy(save.mission, missionFile);
+    save.level = levelNumber;
+    strcpy(save.pilot, pilotName);
+    strcpy(save.callSign, callSign);
+    save.planet = levelPlanets[levelNumber];
+    save.stage = levelStages[levelNumber];
+    fwrite(&save, 1, sizeof save, f);
     if (!saveGameState(f)) {
         fclose(f);
         remove(name);
@@ -878,14 +878,14 @@ int writeSave(char *name, SAVE s)
 /* Lets the player type a line no wider than width, with prefix before it */
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
-    int c, w, n;
-    char t[256];
+    int c, textEnd, n;
+    char shown[256];
 
     n = strlen(s);
     waitNoKey();
     for (;;) {
-        sprintf(t, "%s%s_   ", prefix, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_   ", prefix, s);
+        drawText(shown, x, y);
         flipFrame();
         c = (char)getKey();
         if (c == 13)
@@ -898,8 +898,8 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
             n--;
             s[n] = 0;
         }
-        w = textWidth(s);
-        if ((c > 31) & (c < 128) & (w < width - 8)) {
+        textEnd = textWidth(s);
+        if ((c > 31) & (c < 128) & (textEnd < width - 8)) {
             s[n] = c;
             n++;
             s[n] = 0;
@@ -911,15 +911,15 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
 
 void saveGame(int quick)
 {
-    SAVE s;
+    SAVE save;
     int saved;
 
     if (!saveFileName[0]) {
         startMusic();
         return;
     }
-    sprintf(s.text, "Windows Version");
-    saved = writeSave(saveFileName, s);
+    sprintf(save.text, "Windows Version");
+    saved = writeSave(saveFileName, save);
     startMusic();
     if (saved) {
         if (frameTime)
@@ -932,16 +932,16 @@ void saveGame(int quick)
 
 void restoreSave(int quick)
 {
-    SAVE s;
+    SAVE save;
     FILE *f;
 
     f = fopen(openFileName, "rb");
     if (f) {
-        fread(&s, 1, sizeof s, f);
-        strcpy(missionFile, s.mission);
-        levelNumber = s.level;
-        strcpy(pilotName, s.pilot);
-        strcpy(callSign, s.callSign);
+        fread(&save, 1, sizeof save, f);
+        strcpy(missionFile, save.mission);
+        levelNumber = save.level;
+        strcpy(pilotName, save.pilot);
+        strcpy(callSign, save.callSign);
         showLoadingLevel();
         loadMission(missionFile);
         loadLevel(levelNames[levelNumber]);
@@ -1076,10 +1076,10 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
     last = getTime();
     n = 0;
     for (;;) {
-        char t[256];
+        char shown[256];
 
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_    ", question, s);
+        drawText(shown, x, y);
         flipFrame();
         now = getTime();
         frameTime = (now - last) / 18;

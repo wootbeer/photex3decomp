@@ -75,6 +75,18 @@ In the developers' own words, from GAME.POD:
 | `DATA\*.QKE` | Ground Quake Count, Entry; Box Quake Count, Entry; Additional quake info; Box quake switch info |
 | `LEVELS\*.LVL`, the end | New story stuff; New ground additions; Redbook Audio Track; New Cinematic Info; Weather (0 none, 1 snow, 2 rain, 4 lightning, 6 rain and lightning) |
 
+How locals and parameters are named
+-----------------------------------
+The programs hold no names of locals, so all of them are ours. The same thing has the same name in Terminal Velocity, Fury3 and the editor:
+
+- What points at one of a list is called by its type: `enemy`, `type` (ENEMYTYPE), `section`, `object`, `shot`, `missile`, `bomb`, `blast`, `flash`, `puff`, `part`, `powerUp`, `goal`, `shadow`, `face`, `texture`, `tunnel`, `voice`.
+- `body` is a BODY that is filled in to stand for an enemy; `corner` and `corners` are places of a model, `place` any other, `normal` what stands upright on a face.
+- `sinH`, `cosH`: sine and cosine of a heading; `sinA`, `cosA` of another angle. `pitchDelta`, `bankDelta`, `headingDelta`: how far a thing still has to turn. `distance`, or `range` where the function `distance` is called; `squared` before the root.
+- `old...` keeps a value that is put back at the end. `command` is a model's command, `corners` its list of corners.
+- Left short where everyone writes them so: `i`, `j`, `k`, `n`, `x`, `y`, `z`, `s` a text, `f` a file, `c` a letter, `r`, `g`, `b` a colour, `a` and `b` the two ends of an edge or two numbers.
+
+Only guesses: some names of amounts (`across` and `along` in `hitObstacle`, `into` in `bounceFlyingPart`, `amount` in `briefEnemy`). `unused1c` in ENEMYTYPE is the second number of an enemy in the .DEF files, 0, 10 or 199; no program reads it again.
+
 Players' guides
 ---------------
 Read for names only, from the user; their text is not in this repository. What they say counts when the program agrees with it.

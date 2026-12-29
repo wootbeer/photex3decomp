@@ -129,12 +129,12 @@ void freeFont(void)
 
 void drawText(unsigned char *s, int left, int y)
 {
-    int i, c, x = left, n = strlen(s);
+    int i, letter, x = left, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = s[i];
-        if (c >= 32 && c < 128) {
-            x += drawLetter(c, x, y);
+        letter = s[i];
+        if (letter >= 32 && letter < 128) {
+            x += drawLetter(letter, x, y);
             if (x > screenWidth) {
                 x = left;
                 y += 8;
@@ -144,72 +144,72 @@ void drawText(unsigned char *s, int left, int y)
 }
 
 /* The black edge of a big letter */
-void drawLetterEdge(int c, int x, int y)
+void drawLetterEdge(int letter, int x, int y)
 {
-    unsigned char *b;
+    unsigned char *below;
     int width;
-    unsigned char *p;
+    unsigned char *picture;
     int j;
-    unsigned char *d, pixel, color, *a;
+    unsigned char *above, pixel, color, *line;
 
     if (y >= 1 && y + 24 < screenHeight && x >= 1 && x + 23 < screenWidth) {
         color = lightTable[0];
-        if (c >= 32 && c < 128) {
-            a = rows[y] + x;
-            a--;
-            b = rows[y + 1] + x;
-            b--;
-            d = rows[y - 1] + x;
-            d--;
-            width = bigWidths[c];
-            p = bigFontPictures[c];
+        if (letter >= 32 && letter < 128) {
+            line = rows[y] + x;
+            line--;
+            below = rows[y + 1] + x;
+            below--;
+            above = rows[y - 1] + x;
+            above--;
+            width = bigWidths[letter];
+            picture = bigFontPictures[letter];
             for (y = 0; y < 23; y++) {
                 for (j = 0; j < width; j++) {
-                    pixel = *p;
+                    pixel = *picture;
                     if (pixel) {
-                        a[0] = color;
-                        a[1] = color;
-                        a[2] = color;
-                        b[0] = color;
-                        b[1] = color;
-                        b[2] = color;
-                        d[0] = color;
-                        d[1] = color;
-                        d[2] = color;
+                        line[0] = color;
+                        line[1] = color;
+                        line[2] = color;
+                        below[0] = color;
+                        below[1] = color;
+                        below[2] = color;
+                        above[0] = color;
+                        above[1] = color;
+                        above[2] = color;
                     }
-                    p++;
-                    a++;
-                    b++;
-                    d++;
+                    picture++;
+                    line++;
+                    below++;
+                    above++;
                 }
-                a += screenWidth - width;
-                b += screenWidth - width;
-                d += screenWidth - width;
+                line += screenWidth - width;
+                below += screenWidth - width;
+                above += screenWidth - width;
             }
         }
     }
 }
 
 /* A character with its shadow, darker by a shift */
-int drawBigLetter(int c, int x, int y, int shift)
+int drawBigLetter(int letter, int x, int y, int shift)
 {
     int i, width;
-    unsigned char *p, *from, pixel;
+    unsigned char *to, *from, pixel;
 
-    drawLetterEdge(c, x, y);
-    if (c >= 32 && c < 128) {
-        width = bigWidths[c];
-        from = bigFontPictures[c];
-        p = frameBuffer + (y * screenWidth + x);
+    drawLetterEdge(letter, x, y);
+    if (letter >= 32 && letter < 128) {
+        width = bigWidths[letter];
+        from = bigFontPictures[letter];
+        to = frameBuffer + (y * screenWidth + x);
         for (y = 0; y < 23; y++) {
             for (i = 0; i < width; i++) {
                 pixel = *from;
                 if (pixel)
-                    *p = lightTable[pixel >> shift];
+                    *to = lightTable[pixel >> shift];
                 from++;
-                p++;
+                to++;
             }
-            p += screenWidth - width;
+            to += screenWidth - width;
         }
         i = width;
     } else
@@ -227,28 +227,28 @@ void drawBigText(unsigned char *s, int x, int y, int shift)
 
 int bigTextWidth(unsigned char *s)
 {
-    unsigned char *p = s;
+    unsigned char *letters = s;
     int n = 0;
     unsigned i;
 
     for (i = 0; i < strlen(s); i++)
-        n += bigWidths[*p++];
+        n += bigWidths[*letters++];
     return n;
 }
 
 /* A line, in the colour penColor */
 void drawLine(int x1, int y1, int x2, int y2)
 {
-    int i, t, d, dx, dy, step = 1;
-    unsigned char *p, color = lightTable[penColor & 255];
+    int i, swap, error, dx, dy, step = 1;
+    unsigned char *pixel, color = lightTable[penColor & 255];
 
     if (y1 > y2) {
-        t = x1;
+        swap = x1;
         x1 = x2;
-        x2 = t;
-        t = y1;
+        x2 = swap;
+        swap = y1;
         y1 = y2;
-        y2 = t;
+        y2 = swap;
     }
     dx = x2 - x1;
     dy = y2 - y1;
@@ -256,28 +256,28 @@ void drawLine(int x1, int y1, int x2, int y2)
         step = -1;
         dx = -dx;
     }
-    p = rows[y1] + x1;
+    pixel = rows[y1] + x1;
     if (dx > dy) {
-        d = dy * 2 - dx;
+        error = dy * 2 - dx;
         for (i = 0; i <= dx; i++) {
-            *p = color;
-            if (d > 0) {
-                p += screenWidth;
-                d -= dx;
+            *pixel = color;
+            if (error > 0) {
+                pixel += screenWidth;
+                error -= dx;
             }
-            p += step;
-            d += dy;
+            pixel += step;
+            error += dy;
         }
     } else {
-        d = dx * 2 - dy;
+        error = dx * 2 - dy;
         for (i = 0; i <= dy; i++) {
-            *p = color;
-            if (d > 0) {
-                p += step;
-                d -= dy;
+            *pixel = color;
+            if (error > 0) {
+                pixel += step;
+                error -= dy;
             }
-            p += screenWidth;
-            d += dx;
+            pixel += screenWidth;
+            error += dx;
         }
     }
 }
@@ -288,14 +288,14 @@ int nearestColor(int r, int g, int b, int from, int to)
     int i, best, min = 9999999;
 
     for (i = from; i <= to; i++) {
-        int dr, dg, db, d;
+        int redOff, greenOff, blueOff, distance;
 
-        dr = abs(r - currentPalette[i][0]);
-        dg = abs(g - currentPalette[i][1]);
-        db = abs(b - currentPalette[i][2]);
-        d = dr * 30 + dg * 59 + db * 11;
-        if (d < min) {
-            min = d;
+        redOff = abs(r - currentPalette[i][0]);
+        greenOff = abs(g - currentPalette[i][1]);
+        blueOff = abs(b - currentPalette[i][2]);
+        distance = redOff * 30 + greenOff * 59 + blueOff * 11;
+        if (distance < min) {
+            min = distance;
             best = i;
         }
     }
@@ -305,19 +305,19 @@ int nearestColor(int r, int g, int b, int from, int to)
 /* The table of what two colours make together, or the file it was once kept in */
 void loadMixTable(char *name)
 {
-    int b1;
-    char *p;
-    int g1, i, g2, b;
+    int blue1;
+    char *extension;
+    int green1, i, green2, b;
     FILE *f;
     int j;
     char s[80];
-    int r2, b2, r1, r, g;
+    int red2, blue2, red1, r, g;
 
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".mix");
+    sprintf(extension, ".mix");
     f = openFile("fog", s, "rb");
     if (f) {
         fread(mixedColors, 256, 256, f);
@@ -325,24 +325,24 @@ void loadMixTable(char *name)
     } else {
         for (i = 0; i < 256; i++)
             for (j = 0; j < 256; j++) {
-                r1 = currentPalette[i][0];
-                g1 = currentPalette[i][1];
-                b1 = currentPalette[i][2];
-                r2 = currentPalette[j][0];
-                g2 = currentPalette[j][1];
-                b2 = currentPalette[j][2];
-                r = (r2 + r1) / 2;
-                g = (g2 + g1) / 2;
-                b = (b1 + b2) / 2;
-                if (!(r1 | g1 | b1)) {
-                    r = r2;
-                    g = g2;
-                    b = b2;
+                red1 = currentPalette[i][0];
+                green1 = currentPalette[i][1];
+                blue1 = currentPalette[i][2];
+                red2 = currentPalette[j][0];
+                green2 = currentPalette[j][1];
+                blue2 = currentPalette[j][2];
+                r = (red2 + red1) / 2;
+                g = (green2 + green1) / 2;
+                b = (blue1 + blue2) / 2;
+                if (!(red1 | green1 | blue1)) {
+                    r = red2;
+                    g = green2;
+                    b = blue2;
                 }
-                if (!(r2 | g2 | b2)) {
-                    r = r1;
-                    g = g1;
-                    b = b1;
+                if (!(red2 | green2 | blue2)) {
+                    r = red1;
+                    g = green1;
+                    b = blue1;
                 }
                 mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
             }
@@ -358,8 +358,8 @@ void loadMixTable(char *name)
    and columns, the others stay */
 void loadLevelMixTable(char *name)
 {
-    int r, g, b, r1, g1, b1, r2, g2, b2;
-    char *p;
+    int r, g, b, red1, green1, blue1, red2, green2, blue2;
+    char *extension;
     int i, j;
     FILE *f;
     char s[80];
@@ -367,34 +367,34 @@ void loadLevelMixTable(char *name)
     if (!plainPalette) {
         for (i = 0; i < 256; i++)
             for (j = 0; j < 256; j++) {
-                r1 = currentPalette[i][0];
-                g1 = currentPalette[i][1];
-                b1 = currentPalette[i][2];
-                r2 = currentPalette[j][0];
-                g2 = currentPalette[j][1];
-                b2 = currentPalette[j][2];
-                r = (r1 + r2) / 2;
-                g = (g1 + g2) / 2;
-                b = (b1 + b2) / 2;
-                if (!(r1 | g1 | b1)) {
-                    r = r2;
-                    g = g2;
-                    b = b2;
+                red1 = currentPalette[i][0];
+                green1 = currentPalette[i][1];
+                blue1 = currentPalette[i][2];
+                red2 = currentPalette[j][0];
+                green2 = currentPalette[j][1];
+                blue2 = currentPalette[j][2];
+                r = (red1 + red2) / 2;
+                g = (green1 + green2) / 2;
+                b = (blue1 + blue2) / 2;
+                if (!(red1 | green1 | blue1)) {
+                    r = red2;
+                    g = green2;
+                    b = blue2;
                 }
-                if (!(r2 | g2 | b2)) {
-                    r = r1;
-                    g = g1;
-                    b = b1;
+                if (!(red2 | green2 | blue2)) {
+                    r = red1;
+                    g = green1;
+                    b = blue1;
                 }
                 mixedColors[i * 256 + j] = colorTable[r / 8][g / 8][b / 8];
             }
         return;
     }
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".mix");
+    sprintf(extension, ".mix");
     f = openFile("fog", s, "rb");
     if (f) {
         for (i = 0; i < 240; i++)
@@ -404,47 +404,47 @@ void loadLevelMixTable(char *name)
     } else {
         for (i = 0; i < 240; i++)
             for (j = 240; j < 256; j++) {
-                r1 = currentPalette[i][0];
-                g1 = currentPalette[i][1];
-                b1 = currentPalette[i][2];
-                r2 = currentPalette[j][0];
-                g2 = currentPalette[j][1];
-                b2 = currentPalette[j][2];
-                r = (r1 + r2) / 2;
-                g = (g1 + g2) / 2;
-                b = (b1 + b2) / 2;
-                if (!(r1 | g1 | b1)) {
-                    r = r2;
-                    g = g2;
-                    b = b2;
+                red1 = currentPalette[i][0];
+                green1 = currentPalette[i][1];
+                blue1 = currentPalette[i][2];
+                red2 = currentPalette[j][0];
+                green2 = currentPalette[j][1];
+                blue2 = currentPalette[j][2];
+                r = (red1 + red2) / 2;
+                g = (green1 + green2) / 2;
+                b = (blue1 + blue2) / 2;
+                if (!(red1 | green1 | blue1)) {
+                    r = red2;
+                    g = green2;
+                    b = blue2;
                 }
-                if (!(r2 | g2 | b2)) {
-                    r = r1;
-                    g = g1;
-                    b = b1;
+                if (!(red2 | green2 | blue2)) {
+                    r = red1;
+                    g = green1;
+                    b = blue1;
                 }
                 mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
             }
         for (i = 240; i < 256; i++)
             for (j = 0; j < 256; j++) {
-                r1 = currentPalette[i][0];
-                g1 = currentPalette[i][1];
-                b1 = currentPalette[i][2];
-                r2 = currentPalette[j][0];
-                g2 = currentPalette[j][1];
-                b2 = currentPalette[j][2];
-                r = (r1 + r2) / 2;
-                g = (g1 + g2) / 2;
-                b = (b1 + b2) / 2;
-                if (!(r1 | g1 | b1)) {
-                    r = r2;
-                    g = g2;
-                    b = b2;
+                red1 = currentPalette[i][0];
+                green1 = currentPalette[i][1];
+                blue1 = currentPalette[i][2];
+                red2 = currentPalette[j][0];
+                green2 = currentPalette[j][1];
+                blue2 = currentPalette[j][2];
+                r = (red1 + red2) / 2;
+                g = (green1 + green2) / 2;
+                b = (blue1 + blue2) / 2;
+                if (!(red1 | green1 | blue1)) {
+                    r = red2;
+                    g = green2;
+                    b = blue2;
                 }
-                if (!(r2 | g2 | b2)) {
-                    r = r1;
-                    g = g1;
-                    b = b1;
+                if (!(red2 | green2 | blue2)) {
+                    r = red1;
+                    g = green1;
+                    b = blue1;
                 }
                 mixedColors[i * 256 + j] = nearestColor(r, g, b, 0, 256);
             }
@@ -468,10 +468,10 @@ void loadPalette(char *name)
     fclose(f);
 }
 
-int drawLetter(int c, int x, int y)
+int drawLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *p, *from;
+    unsigned char *pixel, *from;
 
     if (x < 0)
         return 0;
@@ -481,32 +481,32 @@ int drawLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
-    from = smallFont[c - 32];
+    pixel = rows[y] + x;
+    from = smallFont[letter - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
         for (i = 0; i < width; i++)
-            *p++ = lightTable[*from++];
-        *p = 0;
-        p += screenWidth - width;
+            *pixel++ = lightTable[*from++];
+        *pixel = 0;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
 
 void drawPixel(int x, int y)
 {
-    unsigned char *p;
+    unsigned char *pixel;
 
-    p = rows[y] + x;
-    *p = lightTable[penColor & 255];
+    pixel = rows[y] + x;
+    *pixel = lightTable[penColor & 255];
 }
 
 void drawPoint3D(int x, int y, int z)
 {
-    int sx = mulDiv(x, scaleX, z) + centerX;
-    int sy = mulDiv(y, scaleY, z) + centerY;
+    int screenX = mulDiv(x, scaleX, z) + centerX;
+    int screenY = mulDiv(y, scaleY, z) + centerY;
 
-    drawPixel(sx >> 16, sy >> 16);
+    drawPixel(screenX >> 16, screenY >> 16);
 }
 
 void drawClippedPoint3D(int x, int y, int z)
@@ -554,23 +554,23 @@ void setWindowSize(int left, int top, int right, int bottom)
 
 int textWidth(unsigned char *s)
 {
-    unsigned char *p = s;
-    int n = 0, c;
+    unsigned char *letters = s;
+    int n = 0, letter;
     unsigned i;
 
     for (i = 0; i < strlen(s); i++) {
-        c = *p;
-        if (c >= 32 && c < 128)
-            n += smallFont[c - 32][0] + 1;
-        p++;
+        letter = *letters;
+        if (letter >= 32 && letter < 128)
+            n += smallFont[letter - 32][0] + 1;
+        letters++;
     }
     return n;
 }
 
-int drawBrightLetter(int c, int x, int y)
+int drawBrightLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *p, *from, b;
+    unsigned char *pixel, *from, dot;
 
     if (x < 0)
         return 0;
@@ -580,25 +580,25 @@ int drawBrightLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
-    from = smallFont[c - 32];
+    pixel = rows[y] + x;
+    from = smallFont[letter - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < width; i++, p++) {
-            b = *from;
-            if (b)
-                *p = lightTable[b + 32];
+        for (i = 0; i < width; i++, pixel++) {
+            dot = *from;
+            if (dot)
+                *pixel = lightTable[dot + 32];
             from++;
         }
-        p += screenWidth - width;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
 
-int drawColoredLetter(int c, int x, int y)
+int drawColoredLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *p, *from, b;
+    unsigned char *pixel, *from, dot;
 
     if (x < 0)
         return 0;
@@ -608,25 +608,25 @@ int drawColoredLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
-    from = smallFont[c - 32];
+    pixel = rows[y] + x;
+    from = smallFont[letter - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < width; i++, p++) {
-            b = *from;
-            if (b)
-                *p = lightTable[b + 32];
+        for (i = 0; i < width; i++, pixel++) {
+            dot = *from;
+            if (dot)
+                *pixel = lightTable[dot + 32];
             from++;
         }
-        p += screenWidth - width;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
 
-int drawClearLetter(int c, int x, int y)
+int drawClearLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *p, *from, b;
+    unsigned char *pixel, *from, dot;
 
     if (x < 0)
         return 0;
@@ -636,62 +636,62 @@ int drawClearLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
-    from = smallFont[c - 32];
+    pixel = rows[y] + x;
+    from = smallFont[letter - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < width; i++, p++) {
-            b = *from;
-            if (b)
-                *p = lightTable[b];
+        for (i = 0; i < width; i++, pixel++) {
+            dot = *from;
+            if (dot)
+                *pixel = lightTable[dot];
             from++;
         }
-        p += screenWidth - width;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
 
 void drawBrightText(unsigned char *s, int x, int y)
 {
-    int i, c, n = strlen(s);
+    int i, letter, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = s[i];
-        if (c >= 32 && c < 128)
-            x += drawBrightLetter(c, x, y);
+        letter = s[i];
+        if (letter >= 32 && letter < 128)
+            x += drawBrightLetter(letter, x, y);
     }
 }
 
 void drawColoredText(unsigned char *s, int x, int y, int color)
 {
-    int i, c, n = strlen(s);
+    int i, letter, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = s[i];
-        if (c >= 32 && c < 128)
-            x += drawColoredLetter(c, x, y, color);
+        letter = s[i];
+        if (letter >= 32 && letter < 128)
+            x += drawColoredLetter(letter, x, y, color);
     }
 }
 
 void drawClearText(unsigned char *s, int x, int y)
 {
-    int i, c, n = strlen(s);
+    int i, letter, n = strlen(s);
 
     for (i = 0; i < n; i++) {
-        c = s[i];
-        if (c >= 32 && c < 128)
-            x += drawClearLetter(c, x, y);
+        letter = s[i];
+        if (letter >= 32 && letter < 128)
+            x += drawClearLetter(letter, x, y);
     }
 }
 
 /* Sixteen steps of every colour towards one of them */
 void createFogTable(int color)
 {
-    float toR, dr, r, toG, g;
+    float toR, redStep, r, toG, g;
     int j;
-    float b, toB, dg;
+    float b, toB, greenStep;
     int i;
-    float db;
+    float blueStep;
 
     toR = currentPalette[color][0];
     toG = currentPalette[color][1];
@@ -700,14 +700,14 @@ void createFogTable(int color)
         r = currentPalette[i][0];
         g = currentPalette[i][1];
         b = currentPalette[i][2];
-        dr = (toR - r) / 15.0f;
-        dg = (toG - g) / 15.0f;
-        db = (toB - b) / 15.0f;
+        redStep = (toR - r) / 15.0f;
+        greenStep = (toG - g) / 15.0f;
+        blueStep = (toB - b) / 15.0f;
         fogTable[i] = i;
         for (j = 1; j < 16; j++) {
-            r += dr;
-            g += dg;
-            b += db;
+            r += redStep;
+            g += greenStep;
+            b += blueStep;
             fogTable[j * 256 + i] = nearestColor((int)r, (int)g, (int)b, 0, 255);
         }
         penColor = i;
@@ -747,7 +747,7 @@ void saveFogTable(char *name)
 /* The same for the light table; the first 96 colours change, the others are always bright */
 void createLightTable(int color)
 {
-    float toB, toR, toG, b, g, r, dr, db, dg;
+    float toB, toR, toG, b, g, r, redStep, blueStep, greenStep;
     int i, j;
 
     toR = currentPalette[color][0];
@@ -757,14 +757,14 @@ void createLightTable(int color)
         r = currentPalette[i][0];
         g = currentPalette[i][1];
         b = currentPalette[i][2];
-        dr = (toR - r) / 15.0f;
-        dg = (toG - g) / 15.0f;
-        db = (toB - b) / 15.0f;
+        redStep = (toR - r) / 15.0f;
+        greenStep = (toG - g) / 15.0f;
+        blueStep = (toB - b) / 15.0f;
         lightTable[i] = i;
         for (j = 1; j < 16; j++) {
-            r += dr;
-            g += dg;
-            b += db;
+            r += redStep;
+            g += greenStep;
+            b += blueStep;
             if (i < 96)
                 lightTable[j * 256 + i] = nearestColor((int)r, (int)g, (int)b, 0, 239);
             else
@@ -801,12 +801,12 @@ void saveLightTable(char *name)
 }
 
 /* The size of the screen, and where its rows begin */
-int setScreenSize(int w, int h)
+int setScreenSize(int width, int height)
 {
     int y;
 
-    screenWidth = w;
-    screenHeight = h;
+    screenWidth = width;
+    screenHeight = height;
     for (y = 0; y < screenHeight; y++) {
         rows[y] = frameBuffer + y * screenWidth;
         depthLines[y] = depthBuffer + y * screenWidth;
@@ -827,7 +827,7 @@ void createQuickColorMap(void)
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
 void loadQuickColorMap(char *name)
 {
-    char s[80], *p;
+    char s[80], *extension;
     unsigned char *palette;
     int i, n;
     int r, g, b;
@@ -837,10 +837,10 @@ void loadQuickColorMap(char *name)
     if (!palette)
         error("Cannot malloc 768");
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".map");
+    sprintf(extension, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
         createQuickColorMap();

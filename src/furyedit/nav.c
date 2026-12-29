@@ -23,9 +23,9 @@ void freeNav(void)
 
 void loadNav(char *name)
 {
-    ENEMY *e;
+    ENEMY *enemy;
     FILE *f;
-    int h;
+    int ground;
     char s[80];
     int i, n;
 
@@ -36,9 +36,9 @@ void loadNav(char *name)
     for (i = 0; i < goalCount; i++) {
         fscanf(f, "%d\n", &goals[i].kind);
         fscanf(f, "%d,%d,%d\n", &goals[i].at.x, &goals[i].at.y, &goals[i].at.z);
-        h = groundHeight(goals[i].at.z, goals[i].at.x);
-        if (h > goals[i].at.y)
-            goals[i].at.y = h;
+        ground = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (ground > goals[i].at.y)
+            goals[i].at.y = ground;
         fgets(goals[i].name, 80, f);
         n = strlen(goals[i].name);
         if (n < 1)
@@ -79,10 +79,10 @@ void loadNav(char *name)
                 for (n = 0; n < goals[i].goal.guardCount; n++)
                     goals[i].goal.guards[n] = 0;
             }
-            e = &enemies[n];
-            goals[i].at.x = e->at.x;
-            goals[i].at.y = e->at.y;
-            goals[i].at.z = e->at.z;
+            enemy = &enemies[n];
+            goals[i].at.x = enemy->at.x;
+            goals[i].at.y = enemy->at.y;
+            goals[i].at.z = enemy->at.z;
             break;
         case GOAL_START:
             fscanf(f, "%d,%d,%d\n", &goals[i].goal.count, &goals[i].goal.list[0], &goals[i].goal.list[1]);
@@ -113,8 +113,8 @@ void loadNav(char *name)
 void saveNav(char *name)
 {
     FILE *f;
-    int i, j, h;
-    PLACETOGO *p;
+    int i, j, ground;
+    PLACETOGO *goal;
 
     f = openFile("data", name, "wt");
     if (!f)
@@ -123,10 +123,10 @@ void saveNav(char *name)
     for (i = 0; i < goalCount; i++) {
         fprintf(f, "%d\n", goals[i].kind);
         fprintf(f, "%d,%d,%d\n", goals[i].at.x, goals[i].at.y, goals[i].at.z);
-        h = groundHeight(goals[i].at.z, goals[i].at.x);
-        if (h > goals[i].at.y)
-            goals[i].at.y = h;
-        p = (PLACETOGO *)&goals[i];
+        ground = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (ground > goals[i].at.y)
+            goals[i].at.y = ground;
+        goal = (PLACETOGO *)&goals[i];
         fprintf(f, "%s\n", goals[i].name);
         switch (goals[i].kind) {
         case GOAL_TARGET:
@@ -135,7 +135,7 @@ void saveNav(char *name)
                 fprintf(f, "%d\n", goals[i].goal.list[j]);
             break;
         case GOAL_TUNNEL:
-            fprintf(f, "%s\n", (char *)&p->goal.count);
+            fprintf(f, "%s\n", (char *)&goal->goal.count);
             fprintf(f, ";place1\n");
             break;
         case GOAL_EXIT:
@@ -144,7 +144,7 @@ void saveNav(char *name)
             break;
         case GOAL_BOSS:
             fprintf(f, "%d\n", goals[i].goal.count);
-            fprintf(f, "%s\n", (char *)p->goal.list);
+            fprintf(f, "%s\n", (char *)goal->goal.list);
             fprintf(f, ";place4\n");
             fprintf(f, "!NewH\n");
             fprintf(f, "%d\n", goals[i].goal.guardCount);
@@ -164,16 +164,16 @@ void saveNav(char *name)
 void nextGoal(void)
 {
     VEC at;
-    GOAL *p;
+    GOAL *goal;
 
     currentGoal++;
     resetSpawner();
     if (goals[currentGoal].kind == GOAL_BOSS) {
-        p = &goals[currentGoal].goal;
-        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
+        goal = &goals[currentGoal].goal;
+        if (strcmp(currentLevel.files[8], GOAL_MOD(goal))) {
             strcpy(previousMusic, currentLevel.files[8]);
-            strcpy(currentLevel.files[8], GOAL_MOD(p));
-            loadMod(GOAL_MOD(p));
+            strcpy(currentLevel.files[8], GOAL_MOD(goal));
+            loadMod(GOAL_MOD(goal));
             startMusic();
         } else
             previousMusic[0] = 0;
@@ -191,12 +191,12 @@ void nextGoal(void)
 void processNav(void)
 {
     int i, target;
-    float fx, away;
+    float awayX, away;
     int n;
-    BODY o;
-    PLACETOGO *p;
+    BODY body;
+    PLACETOGO *place;
     int boss;
-    float fz;
+    float awayZ;
     GOAL *goal;
     int heading;
     VEC at;
@@ -217,18 +217,18 @@ void processNav(void)
         }
         return;
     }
-    p = &goals[currentGoal];
+    place = &goals[currentGoal];
     if (keys[49] && developerFlag) {
         keys[49] = 0;
-        ship.at.x = p->at.x;
-        ship.at.y = p->at.y;
-        ship.at.z = p->at.z;
-        if (p->kind == GOAL_TARGET || p->kind == GOAL_BOSS) {
+        ship.at.x = place->at.x;
+        ship.at.y = place->at.y;
+        ship.at.z = place->at.z;
+        if (place->kind == GOAL_TARGET || place->kind == GOAL_BOSS) {
             nextGoal();
-            p = &goals[currentGoal];
+            place = &goals[currentGoal];
         }
     }
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         goal = &goals[currentGoal].goal;
         target = -1;
@@ -264,10 +264,10 @@ void processNav(void)
                 loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
             }
-            o.at.x = enemies[boss].at.x;
-            o.at.y = enemies[boss].at.y;
-            o.at.z = enemies[boss].at.z;
-            bigExplosion(&o.at, enemyTypes[enemies[boss].type].hitRadius);
+            body.at.x = enemies[boss].at.x;
+            body.at.y = enemies[boss].at.y;
+            body.at.z = enemies[boss].at.z;
+            bigExplosion(&body.at, enemyTypes[enemies[boss].type].hitRadius);
             nextGoal();
         } else {
             at.x = enemies[boss].at.x;
@@ -276,31 +276,31 @@ void processNav(void)
         }
         break;
     case GOAL_TUNNEL:
-        at.x = p->at.x;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.z = place->at.z;
         break;
     default:
-        at.x = p->at.x;
-        at.z = p->at.z;
+        at.x = place->at.x;
+        at.z = place->at.z;
         break;
     }
-    fx = DELTA(ship.at.x, at.x);
-    fz = DELTA(ship.at.z, at.z);
-    heading = atan2(fx, fz) * 32768.0 / PI;
-    away = sqrt(fx * fx + fz * fz);
+    awayX = DELTA(ship.at.x, at.x);
+    awayZ = DELTA(ship.at.z, at.z);
+    heading = atan2(awayX, awayZ) * 32768.0 / PI;
+    away = sqrt(awayX * awayX + awayZ * awayZ);
     penColor = 16;
     if (away < 60 * 65536)
         penColor = 31;
     goalBearing = heading - ship.heading & 65535;
-    if (p->kind == GOAL_JUMP_ZONE && away < 15 * 65536)
+    if (place->kind == GOAL_JUMP_ZONE && away < 15 * 65536)
         levelFinished = 1;
-    if (p->kind == GOAL_CHECKPOINT && away < 40 * 65536) {
+    if (place->kind == GOAL_CHECKPOINT && away < 40 * 65536) {
         displayMessage("Checkpoint", 65536);
         nextGoal();
     }
     if (currentGoal >= goalCount)
         levelFinished = 1;
-    switch (p->kind) {
+    switch (place->kind) {
     case GOAL_TARGET:
         sprintf(goalText, "Destroy Target");
         break;
@@ -342,15 +342,15 @@ void enterTunnelGoal(char *name)
 /* The way to a jump point */
 void createJumpPointModel(void)
 {
-    struct { VEC at, turn; int model, m[9]; } o;
+    struct { VEC at, turn; int model, m[9]; } body;
 
     if (goals[currentGoal].kind == GOAL_JUMP_ZONE) {
-        o.at.x = goals[currentGoal].at.x;
-        o.at.z = goals[currentGoal].at.z;
-        o.at.y = groundHeight(o.at.z, o.at.x);
-        o.turn.x = 0;
-        o.turn.y = 0;
-        o.turn.z = 0;
-        addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
+        body.at.x = goals[currentGoal].at.x;
+        body.at.z = goals[currentGoal].at.z;
+        body.at.y = groundHeight(body.at.z, body.at.x);
+        body.turn.x = 0;
+        body.turn.y = 0;
+        body.turn.z = 0;
+        addObjectToWorld(&body.at, jumpPointModel, jumpPointBox.size);
     }
 }

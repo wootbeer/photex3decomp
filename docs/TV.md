@@ -85,7 +85,7 @@ What the code shows of the options:
 - An index that several branches use is worked out before the `if` by the compiler itself: write it inside each branch.
 - How a small function copied in place is worded counts for its callers, even where it makes no difference by itself (`squareNumber`).
 - `drawGroundWithCeiling` and `turnToTunnelAxes` come out in two ways, by what earlier programs left in memory: the compiler reads
-  something there it never wrote. Of 741 functions these are the only two (every file compiled 24 times, with other values in all
+  something there it never wrote. Names count too: with `mouth` for `opening` in `checkTunnelMouths` `turnToTunnelAxes` comes out the other way. Of 741 functions these are the only two (every file compiled 24 times, with other values in all
   of the compiler's memory). So `match.py` compiles `ground.c` and `tunnelnav.c` each in a DOS of its own, with nothing before them.
   The match of `drawGroundWithCeiling` rests on that choice: behind `nav.c` it is the same too, behind `game.c`, `menu.c`, `tunnel.c`
   and `weapon.c` it differs. Which files do that changes with any other line of `ground.c` or of the file before it, so it has been turned

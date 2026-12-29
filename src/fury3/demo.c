@@ -109,21 +109,21 @@ void finishDemo(void)
 /* Keeps where the ship is, and the keys pressed */
 void recordDemo(void)
 {
-    PLACE *p;
+    PLACE *place;
 
     demoRecords[demoLength].time = demoTime;
     demoRecords[demoLength].kind = 0;
-    p = (PLACE *)&demoRecords[demoLength].at;
-    p->at.x = ship.at.x;
-    p->at.y = ship.at.y;
-    p->at.z = ship.at.z;
-    p->turn[0] = ship.pitch;
-    p->turn[1] = ship.bank;
-    p->turn[2] = ship.heading;
+    place = (PLACE *)&demoRecords[demoLength].at;
+    place->at.x = ship.at.x;
+    place->at.y = ship.at.y;
+    place->at.z = ship.at.z;
+    place->turn[0] = ship.pitch;
+    place->turn[1] = ship.bank;
+    place->turn[2] = ship.heading;
     if (currentWeapon == 22)
-        p->turn[3] = 1;
+        place->turn[3] = 1;
     else
-        p->turn[3] = 0;
+        place->turn[3] = 0;
     demoLength++;
     if (demoLength > 1024) {
         displayMessage("Demo Record Done", 65536);

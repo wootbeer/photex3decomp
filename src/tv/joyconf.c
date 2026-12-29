@@ -37,12 +37,12 @@ void centerText(char *s, int y)
 void showJoystickValues(void)
 {
     char s[80];
-    int i, c, x;
+    int i, letter, x;
 
     sprintf(s, "%4d,%4d,%4d,%4x", joystickX, joystickY, joystickThrottle, joystickButtons);
     for (i = 0; i < (int)strlen(s); i++) {
-        c = s[i];
-        if (c == ' ')
+        letter = s[i];
+        if (letter == ' ')
             s[i] = '0';
     }
     x = (screenWidth - textWidth(s)) / 2;
@@ -52,12 +52,12 @@ void showJoystickValues(void)
 
 void joystickCalibrate(void)
 {
-    void *p;
+    void *picture;
     int y;
 
-    p = loadMenuPicture();
-    if (p)
-        memcpy(frameBuffer, p, 64000);
+    picture = loadMenuPicture();
+    if (picture)
+        memcpy(frameBuffer, picture, 64000);
     else
         clearFrame();
     waitNoKey();
@@ -180,8 +180,8 @@ void joystickCalibrate(void)
     }
     initKeyBuffer();
     writeVoxIni();
-    if (p)
-        free(p);
+    if (picture)
+        free(picture);
 }
 
 /* What the joystick's buttons do */

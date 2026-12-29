@@ -13,7 +13,7 @@ char *podNames[2] = { "startup.pod", "share.pod" };
 /* A volume: files packed together */
 void mountPod(char *name)
 {
-    VOLUME *v;
+    VOLUME *volume;
     FILE *f;
     int n;
 
@@ -21,13 +21,13 @@ void mountPod(char *name)
     f = fopen(name, "rb");
     if (!f)
         error("Unable to mount .POD");
-    v = &pods[podCount];
+    volume = &pods[podCount];
     podCount++;
-    strcpy(v->name, name);
-    fread(&v->count, 1, 84, f);
-    n = v->count;
-    v->files = malloc(n * sizeof(PODFILE));
-    fread(v->files, n, sizeof(PODFILE), f);
+    strcpy(volume->name, name);
+    fread(&volume->count, 1, 84, f);
+    n = volume->count;
+    volume->files = malloc(n * sizeof(PODFILE));
+    fread(volume->files, n, sizeof(PODFILE), f);
     fclose(f);
 }
 
@@ -36,8 +36,8 @@ void initPod(void)
     char s[80];
     int i, n;
     FILE *f;
-    DIR *d;
-    struct dirent *e;
+    DIR *directory;
+    struct dirent *entry;
 
     printf("Mounting .POD volumes...\n");
     podCount = 0;
@@ -50,11 +50,11 @@ void initPod(void)
         }
         fclose(f);
     } else {
-        d = opendir("*.pod");
-        if (d) {
-            while ((e = readdir(d)) != 0)
-                mountPod(e->d_name);
-            closedir(d);
+        directory = opendir("*.pod");
+        if (directory) {
+            while ((entry = readdir(directory)) != 0)
+                mountPod(entry->d_name);
+            closedir(directory);
         }
     }
 }

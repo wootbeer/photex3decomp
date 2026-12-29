@@ -89,17 +89,17 @@ void killTexture(void)
 /* A texture without a palette of its own is made from the first one */
 void recolorTexture(char *name, PICTURE *picture)
 {
-    char s[80], *p;
-    unsigned char *to, *q;
+    char s[80], *extension;
+    unsigned char *to, *pixel;
     int i, j, x, y;
     FILE *f;
 
     if (!plainPalette && strcmp(name, "sky.raw")) {
         strcpy(s, name);
-        p = strchr(s, '.');
-        if (!p)
+        extension = strchr(s, '.');
+        if (!extension)
             error("hose!");
-        sprintf(p, ".act");
+        sprintf(extension, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
             to = picture->data;
@@ -108,8 +108,8 @@ void recolorTexture(char *name, PICTURE *picture)
                 y = picture->v / 65536;
                 for (i = 0; i < 64; i++)
                     for (j = 0; j < 64; j++) {
-                        q = &to[(i + y) * 256 + j + x];
-                        *q = colorMap[*q];
+                        pixel = &to[(i + y) * 256 + j + x];
+                        *pixel = colorMap[*pixel];
                     }
             } else
                 for (i = 0; i < 65536; i++)
@@ -129,7 +129,7 @@ int loadTexture(char *name)
     char s[80];
     FILE *f;
     int n;
-    unsigned char *p;
+    unsigned char *to;
     int x;
 
     size = fileSize("art", name);
@@ -140,10 +140,10 @@ int loadTexture(char *name)
     }
     if (size == 4096) {
         n = nextSmall;
-        p = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
+        to = smallCache + ((n >> 2 << 14) + ((n & 3) << 6));
         for (row = 0; row < 64; row++) {
-            fread(p, 1, 64, f);
-            p += 256;
+            fread(to, 1, 64, f);
+            to += 256;
         }
         nextSmall++;
         if (nextSmall >= smallCacheSize)
@@ -154,21 +154,21 @@ int loadTexture(char *name)
         textures[n].v = (n >> 2 & 3) << 22;
     } else if (largeCacheMemory) {
         n = nextLarge + smallCacheSize;
-        p = largeCache + (nextLarge << 16);
-        fread(p, 256, 256, f);
+        to = largeCache + (nextLarge << 16);
+        fread(to, 256, 256, f);
         nextLarge++;
         if (nextLarge >= largeCacheSize)
             nextLarge = 0;
-        textures[n].data = p;
+        textures[n].data = to;
         textures[n].u = 0;
         textures[n].v = 0;
         textures[n].part = 0;
     } else {
         n = nextSmall;
-        p = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
+        to = smallCache + (n >> 2 << 14) + ((n & 3) << 6);
         for (y = 0; y < 64; y++) {
             fread(textureRows, 256, 4, f);
-            q = p;
+            q = to;
             for (x = 0; x < 64; x++) {
                 b = 0;
                 g = 0;
@@ -181,7 +181,7 @@ int loadTexture(char *name)
                     }
                 *q++ = colorTable[r / 128][g / 128][b / 128];
             }
-            p += 256;
+            to += 256;
         }
         nextSmall++;
         if (nextSmall >= smallCacheSize)
@@ -198,45 +198,45 @@ int loadTexture(char *name)
 }
 
 /* Sets the texture: a command of a model. Its number is kept there, plus one */
-int *setTex(int *p)
+int *setTex(int *command)
 {
     int i;
 
-    if (p[1] == -1) {
+    if (command[1] == -1) {
         nextSmall = 0;
-        p[1] = loadTexture((char *)(p + 2)) + 1;
+        command[1] = loadTexture((char *)(command + 2)) + 1;
     }
 again:
-    if (!p[1]) {
+    if (!command[1]) {
         for (i = 0; i < cacheSize; i++)
-            if (strcmp((char *)(p + 2), textures[i].name) == 0) {
-                p[1] = i + 1;
+            if (strcmp((char *)(command + 2), textures[i].name) == 0) {
+                command[1] = i + 1;
                 break;
             }
-    } else if (strcmp((char *)(p + 2), textures[p[1] - 1].name)) {
-        p[1] = 0;
+    } else if (strcmp((char *)(command + 2), textures[command[1] - 1].name)) {
+        command[1] = 0;
         goto again;
     }
-    if (!p[1])
-        p[1] = loadTexture((char *)(p + 2)) + 1;
-    texturePage = textures[p[1] - 1].data;
-    textureU = textures[p[1] - 1].u;
-    textureV = textures[p[1] - 1].v;
-    smallTexture = textures[p[1] - 1].part;
-    return p + 6;
+    if (!command[1])
+        command[1] = loadTexture((char *)(command + 2)) + 1;
+    texturePage = textures[command[1] - 1].data;
+    textureU = textures[command[1] - 1].u;
+    textureV = textures[command[1] - 1].v;
+    smallTexture = textures[command[1] - 1].part;
+    return command + 6;
 }
 
 /* Pictures of 64 x 64 in one of 256 x 256: textureU and textureV say which */
 void scaleTextureCorners(void)
 {
     int i;
-    VERTEX *p;
+    VERTEX *corner;
 
     if (smallTexture) {
-        p = clippedFace;
-        for (i = 0; i < clippedCornerCount; i++, p++) {
-            p->texture[0] = p->texture[0] / 4 + textureU;
-            p->texture[1] = p->texture[1] / 4 + textureV;
+        corner = clippedFace;
+        for (i = 0; i < clippedCornerCount; i++, corner++) {
+            corner->texture[0] = corner->texture[0] / 4 + textureU;
+            corner->texture[1] = corner->texture[1] / 4 + textureV;
         }
     }
 }

@@ -7,18 +7,18 @@ DOSMEMORY allocDosMemory(int size)
 {
     union REGS r;
     struct SREGS s;
-    DOSMEMORY m;
+    DOSMEMORY memory;
 
     memset(&s, 0, sizeof s);
     r.w.ax = 0x100;
     r.w.bx = size / 16 + 1;
     int386(0x31, &r, &r);
     if (!r.x.cflag) {
-        m.segment = r.x.eax;
-        m.selector = r.x.edx;
+        memory.segment = r.x.eax;
+        memory.selector = r.x.edx;
     } else {
-        m.segment = 0;
-        m.selector = 0;
+        memory.segment = 0;
+        memory.selector = 0;
     }
-    return m;
+    return memory;
 }

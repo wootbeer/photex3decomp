@@ -9,16 +9,16 @@ typedef struct {
 } KEYFRAMES;
 
 /* The direction a polygon faces */
-void setFaceNormal(VEC *vertices, POLYGON *f)
+void setFaceNormal(VEC *vertices, POLYGON *face)
 {
-    float ax, ay, az, bx, by, bz, x, y, z, length, d;
+    float ax, ay, az, bx, by, bz, x, y, z, length, distance;
 
-    ax = vertices[f->v[1]].x - vertices[f->v[0]].x;
-    ay = vertices[f->v[1]].y - vertices[f->v[0]].y;
-    az = vertices[f->v[1]].z - vertices[f->v[0]].z;
-    bx = vertices[f->v[2]].x - vertices[f->v[1]].x;
-    by = vertices[f->v[2]].y - vertices[f->v[1]].y;
-    bz = vertices[f->v[2]].z - vertices[f->v[1]].z;
+    ax = vertices[face->v[1]].x - vertices[face->v[0]].x;
+    ay = vertices[face->v[1]].y - vertices[face->v[0]].y;
+    az = vertices[face->v[1]].z - vertices[face->v[0]].z;
+    bx = vertices[face->v[2]].x - vertices[face->v[1]].x;
+    by = vertices[face->v[2]].y - vertices[face->v[1]].y;
+    bz = vertices[face->v[2]].z - vertices[face->v[1]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -28,24 +28,24 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
-    f->distance = d;
+    distance = vertices[face->v[0]].x * x + vertices[face->v[0]].y * y + vertices[face->v[0]].z * z;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
+    face->distance = distance;
 }
 
 /* The same for one with a texture */
-void setFaceNormalUV(VEC *vertices, POLYGON *f)
+void setFaceNormalUV(VEC *vertices, POLYGON *face)
 {
-    float ax, ay, az, bx, by, bz, x, y, z, length, d;
+    float ax, ay, az, bx, by, bz, x, y, z, length, distance;
 
-    ax = vertices[f->v[3]].x - vertices[f->v[0]].x;
-    ay = vertices[f->v[3]].y - vertices[f->v[0]].y;
-    az = vertices[f->v[3]].z - vertices[f->v[0]].z;
-    bx = vertices[f->v[6]].x - vertices[f->v[3]].x;
-    by = vertices[f->v[6]].y - vertices[f->v[3]].y;
-    bz = vertices[f->v[6]].z - vertices[f->v[3]].z;
+    ax = vertices[face->v[3]].x - vertices[face->v[0]].x;
+    ay = vertices[face->v[3]].y - vertices[face->v[0]].y;
+    az = vertices[face->v[3]].z - vertices[face->v[0]].z;
+    bx = vertices[face->v[6]].x - vertices[face->v[3]].x;
+    by = vertices[face->v[6]].y - vertices[face->v[3]].y;
+    bz = vertices[face->v[6]].z - vertices[face->v[3]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -55,106 +55,106 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
-    f->distance = d;
+    distance = vertices[face->v[0]].x * x + vertices[face->v[0]].y * y + vertices[face->v[0]].z * z;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
+    face->distance = distance;
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */
-int *keyFrame(KEYFRAMES *k)
+int *keyFrame(KEYFRAMES *keys)
 {
-    float u, u2, u3;
-    int *p;
-    VEC *v;
-    int size, *q, f, j, scale, t, i, *m, next, after, n, before, a, b, c, d;
-    VEC *to, *v3, *v1, *v2, *v0;
+    float part, square, cube;
+    int *command;
+    VEC *corners;
+    int size, *frameCommand, f, j, scale, fraction, i, *model, next, after, n, before, weight0, weight1, weight2, weight3;
+    VEC *to, *corners3, *corners1, *corners2, *corners0;
 
-    if (!k->model) {
-        k->model = loadModel(k->names[0]);
-        size = modelStructSize(k->model);
-        p = (int *)((char *)k->model + size);
-        size += modelStructSize(p);
-        for (i = 0; i < k->count; i++)
-            if (!k->frames[i])
-                k->frames[i] = loadPartialModel(k->names[i], size);
-        p = k->model + 2;
-        for (i = 0; i < k->count; i++) {
-            q = k->frames[i] + 2;
-            if (q[0] != 2)
+    if (!keys->model) {
+        keys->model = loadModel(keys->names[0]);
+        size = modelStructSize(keys->model);
+        command = (int *)((char *)keys->model + size);
+        size += modelStructSize(command);
+        for (i = 0; i < keys->count; i++)
+            if (!keys->frames[i])
+                keys->frames[i] = loadPartialModel(keys->names[i], size);
+        command = keys->model + 2;
+        for (i = 0; i < keys->count; i++) {
+            frameCommand = keys->frames[i] + 2;
+            if (frameCommand[0] != 2)
                 error("Bad key frame");
-            if (p[2] != q[2])
+            if (command[2] != frameCommand[2])
                 error("Key frame vertex mismatch");
         }
-        m = k->model;
-        for (i = 0; i < k->count; i++)
-            if (m[1] != k->frames[i][1]) {
-                scale = fixDiv(m[1], k->frames[i][1]);
-                q = k->frames[i] + 2;
-                v = (VEC *)(k->frames[i] + 5);
-                for (j = 0; j < q[2]; j++) {
-                    v->x = fixMul(v->x, scale);
-                    v->y = fixMul(v->y, scale);
-                    v->z = fixMul(v->z, scale);
-                    v++;
+        model = keys->model;
+        for (i = 0; i < keys->count; i++)
+            if (model[1] != keys->frames[i][1]) {
+                scale = fixDiv(model[1], keys->frames[i][1]);
+                frameCommand = keys->frames[i] + 2;
+                corners = (VEC *)(keys->frames[i] + 5);
+                for (j = 0; j < frameCommand[2]; j++) {
+                    corners->x = fixMul(corners->x, scale);
+                    corners->y = fixMul(corners->y, scale);
+                    corners->z = fixMul(corners->z, scale);
+                    corners++;
                 }
             }
     }
-    k->time = gameTime % (k->count * k->length);
-    t = fixDiv(k->time, k->length);
-    n = t >> 16;
-    f = t & 65535;
+    keys->time = gameTime % (keys->count * keys->length);
+    fraction = fixDiv(keys->time, keys->length);
+    n = fraction >> 16;
+    f = fraction & 65535;
     next = n + 1;
-    if (next >= k->count)
+    if (next >= keys->count)
         next = 0;
     after = next + 1;
-    if (after >= k->count)
+    if (after >= keys->count)
         after = 0;
     before = n - 1;
     if (before < 0)
-        before = k->count - 1;
-    p = k->model + 2;
-    if (p[0] != 2)
+        before = keys->count - 1;
+    command = keys->model + 2;
+    if (command[0] != 2)
         error("Bad keyframe 1");
-    v1 = (VEC *)(k->frames[n] + 5);
-    v2 = (VEC *)(k->frames[next] + 5);
-    to = (VEC *)(k->model + 5);
-    v3 = (VEC *)(k->frames[after] + 5);
-    v0 = (VEC *)(k->frames[before] + 5);
-    u = f * (1 / 65536.0);
-    u2 = u * u;
-    u3 = u2 * u;
-    a = (-0.5f * u3 + u2 - 0.5f * u) * 65536.0;
-    b = (1.5f * u3 - 2.5f * u2 + 1) * 65536.0;
-    c = (-1.5f * u3 + 2.0f * u2 + 0.5f * u) * 65536.0;
-    d = (0.5f * u3 - 0.5f * u2) * 65536.0;
-    for (after = 0; after < p[2]; after++) {
-        to->x = fixMul(v0->x, a) + fixMul(v1->x, b) + fixMul(v2->x, c) + fixMul(v3->x, d);
-        to->y = fixMul(v0->y, a) + fixMul(v1->y, b) + fixMul(v2->y, c) + fixMul(v3->y, d);
-        to->z = fixMul(v0->z, a) + fixMul(v1->z, b) + fixMul(v2->z, c) + fixMul(v3->z, d);
-        v0++;
-        v1++;
-        v2++;
-        v3++;
+    corners1 = (VEC *)(keys->frames[n] + 5);
+    corners2 = (VEC *)(keys->frames[next] + 5);
+    to = (VEC *)(keys->model + 5);
+    corners3 = (VEC *)(keys->frames[after] + 5);
+    corners0 = (VEC *)(keys->frames[before] + 5);
+    part = f * (1 / 65536.0);
+    square = part * part;
+    cube = square * part;
+    weight0 = (-0.5f * cube + square - 0.5f * part) * 65536.0;
+    weight1 = (1.5f * cube - 2.5f * square + 1) * 65536.0;
+    weight2 = (-1.5f * cube + 2.0f * square + 0.5f * part) * 65536.0;
+    weight3 = (0.5f * cube - 0.5f * square) * 65536.0;
+    for (after = 0; after < command[2]; after++) {
+        to->x = fixMul(corners0->x, weight0) + fixMul(corners1->x, weight1) + fixMul(corners2->x, weight2) + fixMul(corners3->x, weight3);
+        to->y = fixMul(corners0->y, weight0) + fixMul(corners1->y, weight1) + fixMul(corners2->y, weight2) + fixMul(corners3->y, weight3);
+        to->z = fixMul(corners0->z, weight0) + fixMul(corners1->z, weight1) + fixMul(corners2->z, weight2) + fixMul(corners3->z, weight3);
+        corners0++;
+        corners1++;
+        corners2++;
+        corners3++;
         to++;
     }
-    q = (int *)to;
-    if (q[0] != 23)
+    frameCommand = (int *)to;
+    if (frameCommand[0] != 23)
         error("ZBP not found!");
-    q += 3;
-    v = (VEC *)(k->model + 5);
+    frameCommand += 3;
+    corners = (VEC *)(keys->model + 5);
     do {
-        switch (q[0]) {
+        switch (frameCommand[0]) {
         case 24:
-            setFaceNormalUV(v, q);
+            setFaceNormalUV(corners, frameCommand);
             break;
         case 25:
-            setFaceNormal(v, q);
+            setFaceNormal(corners, frameCommand);
             break;
         }
-        q += modelStructSize(q) / 4;
-    } while (q[0]);
-    drawModel(k->model);
-    return (int *)(k + 1);
+        frameCommand += modelStructSize(frameCommand) / 4;
+    } while (frameCommand[0]);
+    drawModel(keys->model);
+    return (int *)(keys + 1);
 }

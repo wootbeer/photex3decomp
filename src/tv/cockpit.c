@@ -16,7 +16,7 @@ int textWidth();
 void freeCockpit();
 extern unsigned char *frameBuffer;
 extern char keys[128], goalText[], *weaponNames[], *weaponCodes[];
-extern struct { VEC at; int kind, unknown[20], target, unknown2[16]; } goals[];
+extern struct { VEC at; int kind, name[20], count, restOfGoal[16]; } goals[];
 extern struct { VEC at; int turnAndType[4], health, showComplex, startHealth, restOfEnemy[35]; } *enemies;
 extern struct { int ammo, guns; } weapons[24];
 extern int cockpitMode, goalDistance, levelKind, ceilingFlag, shield, throttle, lowestThrottle, viewLeft, viewRight,
@@ -30,23 +30,23 @@ int spanCount = 0, statusTime = 0;
 void drawBar(int x, int y, int length, int color, int to)
 {
     int i, step;
-    unsigned char *p;
+    unsigned char *pixel;
 
     if (length) {
-        p = rows[y] + x;
+        pixel = rows[y] + x;
         step = (to - color) / length;
         if (y & 1) {
             for (i = 0; i < length; i += 2) {
-                *p++ = lightTable[color >> 16];
+                *pixel++ = lightTable[color >> 16];
                 color += step;
-                *p++ = lightTable[color + 32768 >> 16];
+                *pixel++ = lightTable[color + 32768 >> 16];
                 color += step;
             }
         } else {
             for (i = 0; i < length; i += 2) {
-                *p++ = lightTable[color + 32768 >> 16];
+                *pixel++ = lightTable[color + 32768 >> 16];
                 color += step;
-                *p++ = lightTable[color >> 16];
+                *pixel++ = lightTable[color >> 16];
                 color += step;
             }
         }
@@ -56,7 +56,7 @@ void drawBar(int x, int y, int length, int color, int to)
 void solidBox(int x1, int y1, int x2, int y2, int color)
 {
     int i;
-    unsigned char *p;
+    unsigned char *pixel;
 
     if (x1 < 0)
         x1 = 0;
@@ -75,8 +75,8 @@ void solidBox(int x1, int y1, int x2, int y2, int color)
     if (y2 >= screenHeight)
         y2 = screenHeight - 1;
     for (i = y1; i <= y2; i++) {
-        p = rows[i] + x1;
-        memset(p, lightTable[color], x2 - x1 + 1);
+        pixel = rows[i] + x1;
+        memset(pixel, lightTable[color], x2 - x1 + 1);
     }
 }
 
@@ -278,7 +278,7 @@ void drawNavCode(void)
     if (goals[currentGoal].kind == GOAL_BOSS) {
         int y, n, length, width, to, from;
 
-        i = goals[currentGoal].target;
+        i = goals[currentGoal].count;
         n = mulDiv(enemies[i].health, 65536, enemies[i].startHealth);
         x = viewLeft;
         y = viewBottom - 12;
@@ -315,7 +315,7 @@ void drawNavCode(void)
 /* The window of the Backspace key: the weapon and what to do. 5 seconds */
 void showStatus(void)
 {
-    char s[80], *t;
+    char s[80], *text;
     int x, y, x2, y2, n;
 
     if (playerCount <= 1) {
@@ -342,31 +342,31 @@ void showStatus(void)
                 sprintf(s, "Current objective : %s (%s)", goalText, goalCode);
                 drawBrightText(s, x + 8, y + 8);
                 n = currentGoal + 1;
-                t = "";
+                text = "";
                 if (n >= goalCount)
-                    t = "New mission";
+                    text = "New mission";
                 else
                     switch (goals[n].kind) {
                     case GOAL_TARGET:
-                        t = "Destroy target(s)";
+                        text = "Destroy target(s)";
                         break;
                     case GOAL_TUNNEL:
-                        t = "Enter tunnel";
+                        text = "Enter tunnel";
                         break;
                     case GOAL_CHECKPOINT:
-                        t = "Fly to checkpoint";
+                        text = "Fly to checkpoint";
                         break;
                     case GOAL_JUMP_ZONE:
-                        t = "Jump zone";
+                        text = "Jump zone";
                         break;
                     case GOAL_EXIT:
-                        t = "Exit tunnel";
+                        text = "Exit tunnel";
                         break;
                     case GOAL_BOSS:
-                        t = "Mission goal";
+                        text = "Mission goal";
                         break;
                     }
-                sprintf(s, "Next objective : %s", t);
+                sprintf(s, "Next objective : %s", text);
                 drawBrightText(s, x + 8, y + 16);
             }
         }

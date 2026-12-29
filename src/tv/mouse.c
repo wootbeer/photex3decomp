@@ -23,16 +23,16 @@ void __loadds __far mouseEvent(int events, int buttons, int x, int y, int moveX,
 void setMouseSense(void);
 
 /* Keeps memory from being swapped out */
-int lockMemory(void *p, unsigned size)
+int lockMemory(void *memory, unsigned size)
 {
     union REGS r;
-    unsigned at = (unsigned)p;
+    unsigned address = (unsigned)memory;
 
-    r.w.bx = at >> 16;
+    r.w.bx = address >> 16;
     r.w.si = size >> 16;
     r.w.di = size;
     r.w.ax = 0x600;
-    r.w.cx = at;
+    r.w.cx = address;
     int386(0x31, &r, &r);
     return r.x.cflag == 0;
 }
@@ -188,11 +188,11 @@ void setMousePosition(int x, int y)
 VEC mouseMickeys(void)
 {
     union REGS r;
-    VEC v;
+    VEC moved;
 
     r.x.eax = 11;
     int386(0x33, &r, &r);
-    v.x = r.x.ecx;
-    v.y = r.x.edx;
-    return v;
+    moved.x = r.x.ecx;
+    moved.y = r.x.edx;
+    return moved;
 }

@@ -58,15 +58,15 @@ void closeSoundBuffers(void)
 /* Cuts a device's name at the first sign that is no letter, digit or space. Returns what is left of its length */
 int cleanDeviceName(char *name)
 {
-    char *p = name;
+    char *letter = name;
 
     if (!name || !*name)
         return 0;
-    while (*p && (isalnum(*p) || isspace(*p)))
-        p++;
-    *p-- = 0;
-    while (p >= name && isspace(*p))
-        *p-- = 0;
+    while (*letter && (isalnum(*letter) || isspace(*letter)))
+        letter++;
+    *letter-- = 0;
+    while (letter >= name && isspace(*letter))
+        *letter-- = 0;
     return lstrlen(name);
 }
 

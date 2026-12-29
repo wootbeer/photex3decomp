@@ -107,11 +107,11 @@ int choiceCount, chosenMission;
 /* The product's number, the owner and the company are hidden among other bytes by the setup program. Gives 0 if they are right */
 int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned char *company, char *id)
 {
-    unsigned char plain[152], *p;
+    unsigned char plain[152], *at;
     int ownerSum, j;
     unsigned char *q;
     int companyLength, ownerLength;
-    unsigned char c;
+    unsigned char byte;
     int i, companySum, sum;
 
     char filler[] = "LtRrBceHabCT AhlenN";
@@ -134,14 +134,14 @@ int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned
         return 6;
     ownerSum = (plain[6] << 4) + plain[5] - 1717;
     companySum = (plain[8] << 4) + plain[7] - 1717;
-    p = plain + 15;
+    at = plain + 15;
     sum = 0;
     for (i = ownerLength; i-- > 0;) {
-        c = *p++;
-        *owner++ = c;
-        if (c < ' ')
+        byte = *at++;
+        *owner++ = byte;
+        if (byte < ' ')
             return 7;
-        sum += c;
+        sum += byte;
     }
     sum &= 255;
     *owner = 0;
@@ -149,11 +149,11 @@ int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned
         return 8;
     sum = 0;
     for (i = companyLength; i-- > 0;) {
-        c = *p++;
-        *company++ = c;
-        if (c < ' ')
+        byte = *at++;
+        *company++ = byte;
+        if (byte < ' ')
             return 9;
-        sum += c;
+        sum += byte;
     }
     sum &= 255;
     *company = 0;
@@ -163,7 +163,7 @@ int CALLBACK decodeProductId(unsigned char *from, unsigned char *owner, unsigned
     for (i = 112 - ownerLength - companyLength; i-- > 0;) {
         if (!*q)
             q = filler;
-        if (*p++ != *q++)
+        if (*at++ != *q++)
             return 11;
     }
     lstrcpy(id, from + 128);
@@ -175,7 +175,7 @@ void readProductId(void)
     char name[256];
     HINSTANCE library;
     HRSRC place;
-    HGLOBAL data;
+    HGLOBAL resource;
     unsigned char *from;
 
     sprintf(name, "%s\\system\\fury3pid.dll", programDirectory);
@@ -183,9 +183,9 @@ void readProductId(void)
     if (library > (HINSTANCE)32) {
         place = FindResource(library, MAKEINTRESOURCE(196), MAKEINTRESOURCE(106));
         if (place) {
-            data = LoadResource(library, place);
-            if (data) {
-                from = LockResource(data);
+            resource = LoadResource(library, place);
+            if (resource) {
+                from = LockResource(resource);
                 decodeProductId(from, productOwner, productCompany, productId);
             }
         }
@@ -228,18 +228,18 @@ void stopDisplayDib(void)
         toggleFullScreenMode();
 }
 
-void setComboBox(HWND combo, int item)
+void setComboBox(HWND combo, int choice)
 {
-    SendMessage(combo, CB_SETCURSEL, item, 0);
+    SendMessage(combo, CB_SETCURSEL, choice, 0);
 }
 
-void fillCombo(HWND combo, int chosen, int count, char *items[], int number)
+void fillCombo(HWND combo, int chosen, int count, char *items[], int firstData)
 {
     int i, place;
 
     for (i = 0; i < count; i++) {
         place = SendMessage(combo, CB_ADDSTRING, 0, (LPARAM)items[i]);
-        SendMessage(combo, CB_SETITEMDATA, place, number + i);
+        SendMessage(combo, CB_SETITEMDATA, place, firstData + i);
     }
     SendMessage(combo, CB_SETCURSEL, chosen, 0);
 }
@@ -249,41 +249,41 @@ int getComboItem(HWND combo)
     return SendMessage(combo, CB_GETCURSEL, 0, 0);
 }
 
-void initListBox(HWND list, int chosen, int count, char *items[], int number)
+void initListBox(HWND listBox, int chosen, int count, char *items[], int firstData)
 {
     int i, place;
 
     for (i = 0; i < count; i++) {
-        place = SendMessage(list, LB_ADDSTRING, 0, (LPARAM)items[i]);
-        SendMessage(list, LB_SETITEMDATA, place, number + i);
+        place = SendMessage(listBox, LB_ADDSTRING, 0, (LPARAM)items[i]);
+        SendMessage(listBox, LB_SETITEMDATA, place, firstData + i);
     }
-    SendMessage(list, LB_SETCURSEL, chosen, 0);
+    SendMessage(listBox, LB_SETCURSEL, chosen, 0);
 }
 
-void replaceListItem(HWND list, int item, char *s)
+void replaceListItem(HWND listBox, int item, char *s)
 {
-    SendMessage(list, LB_DELETESTRING, item, 0);
-    SendMessage(list, LB_INSERTSTRING, item, (LPARAM)s);
-    SendMessage(list, LB_SETCURSEL, item, 0);
+    SendMessage(listBox, LB_DELETESTRING, item, 0);
+    SendMessage(listBox, LB_INSERTSTRING, item, (LPARAM)s);
+    SendMessage(listBox, LB_SETCURSEL, item, 0);
 }
 
-int readListBoxItem(HWND list)
+int readListBoxItem(HWND listBox)
 {
-    return SendMessage(list, LB_GETCURSEL, 0, 0);
+    return SendMessage(listBox, LB_GETCURSEL, 0, 0);
 }
 
 static void drawDialogBitmap(HDC dc, HBITMAP bitmap, int x, int y)
 {
-    BITMAP b;
+    BITMAP picture;
     HDC memory;
     POINT size, from;
 
     memory = CreateCompatibleDC(dc);
     SelectObject(memory, bitmap);
     SetMapMode(memory, GetMapMode(dc));
-    GetObject(bitmap, sizeof(BITMAP), &b);
-    size.x = b.bmWidth;
-    size.y = b.bmHeight;
+    GetObject(bitmap, sizeof(BITMAP), &picture);
+    size.x = picture.bmWidth;
+    size.y = picture.bmHeight;
     DPtoLP(dc, &size, 1);
     from.x = 0;
     from.y = 0;
@@ -326,12 +326,12 @@ UINT CALLBACK centerDialogHook95(HWND dialog, UINT message, WPARAM wParam, LPARA
 }
 
 /* The directory of the last file becomes the one that the dialog starts in */
-void getSavedFileName(OPENFILENAME *o)
+void getSavedFileName(OPENFILENAME *request)
 {
     int i;
     char name[256], *file;
 
-    file = o->lpstrFile;
+    file = request->lpstrFile;
     i = strlen(file);
     if (!i)
         return;
@@ -346,66 +346,66 @@ void getSavedFileName(OPENFILENAME *o)
     strcpy(name, &file[i + 1]);
     saveDirectory[i] = 0;
     strcpy(file, name);
-    o->lpstrInitialDir = saveDirectory;
+    request->lpstrInitialDir = saveDirectory;
     strcpy(chosenFileName, name);
 }
 
 void askOpenLevel(void)
 {
-    OPENFILENAME o;
+    OPENFILENAME request;
 
-    memset(&o, 0, sizeof(o));
-    o.lStructSize = sizeof(o);
-    o.hwndOwner = window;
-    o.hInstance = instance;
-    o.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
-    o.nFilterIndex = 1;
-    o.lpstrFile = openFileName;
-    o.nMaxFile = 256;
+    memset(&request, 0, sizeof(request));
+    request.lStructSize = sizeof(request);
+    request.hwndOwner = window;
+    request.hInstance = instance;
+    request.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
+    request.nFilterIndex = 1;
+    request.lpstrFile = openFileName;
+    request.nMaxFile = 256;
     sprintf(dataDirectory, "%s\\levels", programDirectory);
-    o.lpstrInitialDir = dataDirectory;
-    o.lpstrTitle = "Edit Fury Level";
-    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
-    o.lpstrDefExt = "lvl";
+    request.lpstrInitialDir = dataDirectory;
+    request.lpstrTitle = "Edit Fury Level";
+    request.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
+    request.lpstrDefExt = "lvl";
     if (windowsVersion < 0x400)
-        o.lpfnHook = centerDialogHook;
+        request.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = centerDialogHook95;
-        o.Flags |= EXPLORER_STYLE;
+        request.lpfnHook = centerDialogHook95;
+        request.Flags |= EXPLORER_STYLE;
     }
     strcpy(oldFileName, openFileName);
-    getSavedFileName(&o);
-    if (!GetOpenFileName(&o))
+    getSavedFileName(&request);
+    if (!GetOpenFileName(&request))
         openFileName[0] = 0;
 }
 
 int askSaveFile(void)
 {
-    OPENFILENAME o;
+    OPENFILENAME request;
     FILE *f;
 
-    memset(&o, 0, sizeof(o));
-    o.lStructSize = sizeof(o);
-    o.hwndOwner = window;
-    o.hInstance = instance;
-    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
-    o.nFilterIndex = 1;
+    memset(&request, 0, sizeof(request));
+    request.lStructSize = sizeof(request);
+    request.hwndOwner = window;
+    request.hInstance = instance;
+    request.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
+    request.nFilterIndex = 1;
     strcpy(oldFileName, saveFileName);
-    o.lpstrFile = saveFileName;
-    o.nMaxFile = 256;
+    request.lpstrFile = saveFileName;
+    request.nMaxFile = 256;
     sprintf(dataDirectory, "%s\\data", programDirectory);
-    o.lpstrInitialDir = dataDirectory;
-    o.lpstrTitle = "Save Game";
-    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
-    o.lpstrDefExt = "fff";
+    request.lpstrInitialDir = dataDirectory;
+    request.lpstrTitle = "Save Game";
+    request.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+    request.lpstrDefExt = "fff";
     if (windowsVersion < 0x400)
-        o.lpfnHook = centerDialogHook;
+        request.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = centerDialogHook95;
-        o.Flags |= EXPLORER_STYLE;
+        request.lpfnHook = centerDialogHook95;
+        request.Flags |= EXPLORER_STYLE;
     }
-    getSavedFileName(&o);
-    if (!GetSaveFileName(&o)) {
+    getSavedFileName(&request);
+    if (!GetSaveFileName(&request)) {
         if (CommDlgExtendedError())
             MessageBox(window, "Invalid filename!", programName, MB_ICONEXCLAMATION);
         strcpy(saveFileName, oldFileName);
@@ -472,38 +472,38 @@ int askSaveChanges(void)
 
 int askNewLevel(void)
 {
-    OPENFILENAME o;
+    OPENFILENAME request;
 
-    memset(&o, 0, sizeof(o));
-    o.lStructSize = sizeof(o);
-    o.hwndOwner = window;
-    o.hInstance = instance;
-    o.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
-    o.nFilterIndex = 1;
-    o.lpstrFile = saveFileName;
-    o.nMaxFile = 256;
+    memset(&request, 0, sizeof(request));
+    request.lStructSize = sizeof(request);
+    request.hwndOwner = window;
+    request.hInstance = instance;
+    request.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
+    request.nFilterIndex = 1;
+    request.lpstrFile = saveFileName;
+    request.nMaxFile = 256;
     sprintf(dataDirectory, "%s\\levels", programDirectory);
-    o.lpstrInitialDir = dataDirectory;
-    o.lpstrTitle = "Save New Level";
-    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
-    o.lpstrDefExt = "lvl";
+    request.lpstrInitialDir = dataDirectory;
+    request.lpstrTitle = "Save New Level";
+    request.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+    request.lpstrDefExt = "lvl";
     if (windowsVersion < 0x400)
-        o.lpfnHook = centerDialogHook;
+        request.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = centerDialogHook95;
-        o.Flags |= EXPLORER_STYLE;
+        request.lpfnHook = centerDialogHook95;
+        request.Flags |= EXPLORER_STYLE;
     }
-    getSavedFileName(&o);
-    return GetSaveFileName(&o) ? 1 : 0;
+    getSavedFileName(&request);
+    return GetSaveFileName(&request) ? 1 : 0;
 }
 
 /* Fury3 reads from pod.ini and mission.ini which pods and which missions there are: writes the ones chosen in the list */
-void writeCustomPods(HWND list)
+void writeCustomPods(HWND listBox)
 {
     FILE *pods, *missions, *from, *to;
     char name[32], line[256];
     int chosen[64], count, i;
-    unsigned char c;
+    unsigned char byte;
 
     strcpy(line, fury3Directory);
     strcat(line, "\\pod.ini");
@@ -514,7 +514,7 @@ void writeCustomPods(HWND list)
     remove(line);
     missions = fopen(line, "wt");
     if (pods && missions) {
-        count = SendMessage(list, LB_GETSELITEMS, 64, (LPARAM)chosen);
+        count = SendMessage(listBox, LB_GETSELITEMS, 64, (LPARAM)chosen);
         fprintf(pods, "%d\n", count + 2);
         fprintf(pods, "%s\n", ".\\system\\startup.pod");
         fprintf(pods, "%s\n", ".\\system\\fury3.pod");
@@ -522,7 +522,7 @@ void writeCustomPods(HWND list)
         for (i = 0; i < count; i++) {
             char *end;
 
-            SendMessage(list, LB_GETTEXT, chosen[i], (LPARAM)name);
+            SendMessage(listBox, LB_GETTEXT, chosen[i], (LPARAM)name);
             end = strchr(name, '.');
             if (end)
                 *end = 0;
@@ -541,8 +541,8 @@ void writeCustomPods(HWND list)
             from = fopen(line, "rt");
             if (to && from) {
                 while (!feof(from)) {
-                    c = getc(from);
-                    putc(c, to);
+                    byte = getc(from);
+                    putc(byte, to);
                 }
                 fclose(to);
                 fclose(from);
@@ -556,17 +556,17 @@ void writeCustomPods(HWND list)
 
 BOOL CALLBACK selectPodsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND list;
+    HWND listBox;
     long find;
     struct _finddata_t file;
 
-    list = GetDlgItem(dialog, ITEM_LIST);
+    listBox = GetDlgItem(dialog, ITEM_LIST);
     switch (message) {
     case WM_INITDIALOG:
         find = _findfirst("custom\\*.pod", &file);
         if (find != -1) {
             do
-                SendMessage(list, LB_ADDSTRING, 0, (LPARAM)file.name);
+                SendMessage(listBox, LB_ADDSTRING, 0, (LPARAM)file.name);
             while (!_findnext(find, &file));
         }
         _findclose(find);
@@ -575,7 +575,7 @@ BOOL CALLBACK selectPodsDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM 
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case IDOK:
-            writeCustomPods(list);
+            writeCustomPods(listBox);
             EndDialog(dialog, 1);
             return TRUE;
         case IDCANCEL:
@@ -623,7 +623,7 @@ void playSpecialLevels(void)
 {
     FILE *pods, *missions, *from, *to;
     char name[256];
-    unsigned char c;
+    unsigned char byte;
 
     remove("pod.ini");
     pods = fopen("pod.ini", "wt");
@@ -645,8 +645,8 @@ void playSpecialLevels(void)
     from = fopen(name, "rt");
     if (to && from) {
         while (!feof(from)) {
-            c = getc(from);
-            putc(c, to);
+            byte = getc(from);
+            putc(byte, to);
         }
         fclose(to);
         fclose(from);
@@ -1115,10 +1115,10 @@ void describeKey(void)
 
 BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND list;
+    HWND listBox;
     int i, j, same;
 
-    list = GetDlgItem(dialog, SETTING_LIST);
+    listBox = GetDlgItem(dialog, SETTING_LIST);
     switch (message) {
     case WM_INITDIALOG:
         centerDialog(dialog);
@@ -1133,7 +1133,7 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
         newRollLeftKey = rollLeftKey;
         newRollRightKey = rollRightKey;
         describeKey();
-        initListBox(list, 0, 10, keyList, 30000);
+        initListBox(listBox, 0, 10, keyList, 30000);
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -1161,7 +1161,7 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
             EndDialog(dialog, 0);
             return TRUE;
         case CHANGE_BUTTON:
-            i = readListBoxItem(list);
+            i = readListBoxItem(listBox);
             if (i >= 0 && i < 10) {
                 changedKey = i;
                 newKey = *newKeys[i];
@@ -1169,7 +1169,7 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
                 if (newKey) {
                     *newKeys[i] = newKey;
                     describeKey();
-                    replaceListItem(list, i, keyLines[i]);
+                    replaceListItem(listBox, i, keyLines[i]);
                 }
                 return TRUE;
             }
@@ -1191,7 +1191,7 @@ BOOL CALLBACK dialogCustomizeKeyboard(HWND dialog, UINT message, WPARAM wParam, 
                 newThrotDown = 44;
                 describeKey();
                 for (i = 0; i < 10; i++)
-                    replaceListItem(list, i, keyLines[i]);
+                    replaceListItem(listBox, i, keyLines[i]);
             }
             return TRUE;
         }
@@ -1255,10 +1255,10 @@ void describeButton(void)
 
 BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND list;
+    HWND listBox;
     int i, j, count, same;
 
-    list = GetDlgItem(dialog, SETTING_LIST);
+    listBox = GetDlgItem(dialog, SETTING_LIST);
     count = joystickActive == 3 ? 2 : 4;
     switch (message) {
     case WM_INITDIALOG:
@@ -1268,7 +1268,7 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
         newButtonThrottleUp = buttonThrottleUp;
         newButtonThrottleDown = buttonThrottleDown;
         describeButton();
-        initListBox(list, 0, count, buttonList, 30001);
+        initListBox(listBox, 0, count, buttonList, 30001);
         return TRUE;
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
@@ -1290,14 +1290,14 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
             EndDialog(dialog, 0);
             return TRUE;
         case CHANGE_BUTTON:
-            i = readListBoxItem(list);
+            i = readListBoxItem(listBox);
             if (i >= 0 && i < count) {
                 changedButton = i;
                 DialogBox(instance, MAKEINTRESOURCE(BUTTON_DIALOG), dialog, changeButtonDialog);
                 if (answer) {
                     *newButtons[i] = newButton;
                     describeButton();
-                    replaceListItem(list, i, buttonLines[i]);
+                    replaceListItem(listBox, i, buttonLines[i]);
                 }
                 return TRUE;
             }
@@ -1313,7 +1313,7 @@ BOOL CALLBACK dialogCustomizeJoystick(HWND dialog, UINT message, WPARAM wParam, 
                 newButtonThrottleDown = 4;
                 describeButton();
                 for (i = 0; i < count; i++)
-                    replaceListItem(list, i, buttonLines[i]);
+                    replaceListItem(listBox, i, buttonLines[i]);
             }
             return TRUE;
         }

@@ -35,20 +35,20 @@ int podHasFile(char *name)
 /* A volume: files packed together */
 void mountPod(char *name)
 {
-    VOLUME *v;
+    VOLUME *volume;
     FILE *f;
     int n;
 
     f = fopen(name, "rb");
     if (!f)
         error("Unable to open .POD file.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.");
-    v = &pods[podCount];
+    volume = &pods[podCount];
     podCount++;
-    strcpy(v->name, name);
-    fread(&v->count, 1, 84, f);
-    n = v->count;
-    v->files = malloc(n * sizeof(PODFILE));
-    fread(v->files, n, sizeof(PODFILE), f);
+    strcpy(volume->name, name);
+    fread(&volume->count, 1, 84, f);
+    n = volume->count;
+    volume->files = malloc(n * sizeof(PODFILE));
+    fread(volume->files, n, sizeof(PODFILE), f);
     fclose(f);
 }
 
@@ -89,15 +89,15 @@ void killPod(void)
 /* Opens a file inside a volume */
 FILE *openPodFile(char *name, char *mode)
 {
-    char *p;
+    char *letters;
     int found;
     FILE *f;
     int j;
     int i;
 
-    p = name;
-    for (i = 0; i < strlen(p); i++)
-        p[i] = toupper(p[i]);
+    letters = name;
+    for (i = 0; i < strlen(letters); i++)
+        letters[i] = toupper(letters[i]);
     found = -1;
     for (j = 0; j < podCount; j++) {
         for (i = 0; i < pods[j].count; i++)
@@ -149,7 +149,7 @@ int podFileLength(char *name)
 int nextPodFile(char *name, char *directory, char *extension, unsigned *place)
 {
     int i, pod, file, found, n;
-    char ending[12], folder[20], whole[32], *p;
+    char ending[12], folder[20], whole[32], *part;
 
     found = 0;
     for (i = 0; i < strlen(directory); i++)
@@ -161,24 +161,24 @@ int nextPodFile(char *name, char *directory, char *extension, unsigned *place)
     for (; pod < podCount; pod++) {
         for (i = file; i < pods[pod].count; i++) {
             strcpy(whole, pods[pod].files[i].name);
-            p = strchr(whole, '\\');
-            if (p) {
-                n = p - whole;
+            part = strchr(whole, '\\');
+            if (part) {
+                n = part - whole;
                 strncpy(folder, whole, n);
                 folder[n] = 0;
             } else
                 folder[0] = 0;
-            p = strrchr(whole, '.');
-            if (p)
-                strcpy(ending, p + 1);
+            part = strrchr(whole, '.');
+            if (part)
+                strcpy(ending, part + 1);
             else
                 ending[0] = 0;
             if (!strcmp(folder, directory) && !strcmp(ending, extension)) {
                 found = 1;
                 *place = (pod << 16) + i + 1;
-                p = strchr(whole, '\\');
-                if (p)
-                    strcpy(name, p + 1);
+                part = strchr(whole, '\\');
+                if (part)
+                    strcpy(name, part + 1);
                 else
                     strcpy(name, whole);
                 break;

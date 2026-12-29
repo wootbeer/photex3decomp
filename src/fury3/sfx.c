@@ -23,7 +23,7 @@ int loadSample(char *name)
     FILE *f;
 
     struct { char wave[8]; int size; } head;
-    struct { int id, size; } riff, data;
+    struct { int id, size; } riff, chunk;
 #pragma pack(1)
     struct { short tag, channels; int rate, bytes; short align; int bits; char more[10]; } format;
 #pragma pack()
@@ -41,29 +41,29 @@ int loadSample(char *name)
     fread(&head, 1, 12, f);
     fread(&format, 1, head.size, f);
     format.bits &= 0xffff;
-    fread(&data, 1, 8, f);
+    fread(&chunk, 1, 8, f);
     n = nextSound;
     if (sounds[n].data) {
         freeSample(sounds[n].data);
         sounds[n].data = 0;
     }
     strcpy(sounds[n].name, name);
-    sounds[n].data = malloc(data.size);
+    sounds[n].data = malloc(chunk.size);
     if (!sounds[n].data) {
         for (i = 0; i < soundCount; i++)
             if (sounds[i].data) {
                 freeSample(sounds[i].data);
                 sounds[i].data = 0;
             }
-        sounds[n].data = malloc(data.size);
+        sounds[n].data = malloc(chunk.size);
         if (!sounds[n].data) {
             fclose(f);
             return -1;
         }
     }
-    fread(sounds[n].data, data.size, 1, f);
+    fread(sounds[n].data, chunk.size, 1, f);
     fclose(f);
-    sounds[n].size = data.size;
+    sounds[n].size = chunk.size;
     sounds[n].rate = format.rate;
     nextSound++;
     nextSound &= soundCount - 1;
@@ -111,34 +111,34 @@ void playSFX(char *name)
     }
 }
 
-void freeSample(void *data)
+void freeSample(void *samples)
 {
     int i;
 
     for (i = 8; i < 12; i++)
-        if (voices[i].used == data)
+        if (voices[i].used == samples)
             voices[i].used = 0;
-    free(data);
+    free(samples);
 }
 
 /* Plays a sound that comes from a place, on one of four channels: louder left or right, in front or behind */
 int playSFXPan(char *name, int channel, VEC *at)
 {
-    CAMERA c;
-    VEC v;
-    int n, voice, a, left, right;
+    CAMERA camera;
+    VEC seen;
+    int n, voice, pan, left, right;
 
-    c.at.x = at->x;
-    c.at.y = at->y;
-    c.at.z = at->z;
-    setPlace(&c);
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-    v = viewPoint(&v);
-    v.x >>= viewShift;
-    v.y >>= viewShift;
-    v.z >>= viewShift;
+    camera.at.x = at->x;
+    camera.at.y = at->y;
+    camera.at.z = at->z;
+    setPlace(&camera);
+    seen.x = 0;
+    seen.y = 0;
+    seen.z = 0;
+    seen = viewPoint(&seen);
+    seen.x >>= viewShift;
+    seen.y >>= viewShift;
+    seen.z >>= viewShift;
     if (channel < 0 || channel > 3)
         error("Bad SFX channel");
     if (!soundFlag)
@@ -153,14 +153,14 @@ int playSFXPan(char *name, int channel, VEC *at)
     voices[voice].at = 0;
     voices[voice].volume = fixMul(63, soundVolume);
     voices[voice].loop = 0;
-    a = v.x / 16384;
-    if (a < -63)
-        a = -63;
-    if (a > 63)
-        a = 63;
-    a /= 2;
-    left = 32 - a;
-    right = a + 32;
+    pan = seen.x / 16384;
+    if (pan < -63)
+        pan = -63;
+    if (pan > 63)
+        pan = 63;
+    pan /= 2;
+    left = 32 - pan;
+    right = pan + 32;
     if (right > 63)
         right = 63;
     if (right < 0)
@@ -175,14 +175,14 @@ int playSFXPan(char *name, int channel, VEC *at)
     if (left == 2) {
         int front, back;
 
-        a = v.z / 16384;
-        if (a < -63)
-            a = -63;
-        if (a > 63)
-            a = 63;
-        a /= 2;
-        front = 32 - a;
-        back = a + 32;
+        pan = seen.z / 16384;
+        if (pan < -63)
+            pan = -63;
+        if (pan > 63)
+            pan = 63;
+        pan /= 2;
+        front = 32 - pan;
+        back = pan + 32;
         if (front > 63)
             front = 63;
         if (front < 0)
@@ -199,12 +199,12 @@ int playSFXPan(char *name, int channel, VEC *at)
     return voice;
 }
 
-void playSFXRepeat(void *data, int size, int rate)
+void playSFXRepeat(void *samples, int size, int rate)
 {
     int volume, i;
 
     for (i = 8; i < 12; i++) {
-        voices[i].used = data;
+        voices[i].used = samples;
         voices[i].rate = rate;
         voices[i].size = size;
         voices[i].at = 0;
