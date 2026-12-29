@@ -1252,6 +1252,7 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
     VEC to;
     int turn, speed, mode = TO, ways;
     float strength = 1;
+    int x, y, z;
 
     if (e->state == 0) {
         clearPush(e);
@@ -1268,9 +1269,12 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
     speed = t->thrustSpeed;
     if (e->state == ATTACK && isTooClose(e, t, turn))
         e->state = AVOID;
-    to.x = prey.at.x;
-    to.y = prey.at.y;
-    to.z = prey.at.z;
+    x = prey.at.x;
+    y = prey.at.y;
+    z = prey.at.z;
+    to.x = x;
+    to.y = y;
+    to.z = z;
     ways = getDogfightPosition(e);
     switch (ways) {
     case HEAD_ON:
@@ -1301,7 +1305,10 @@ void attackRetreat(ENEMY *e, ENEMYTYPE *t)
     }
     switch (e->state) {
     case ATTACK:
-        mode = ways == PREY_AHEAD ? ON_SPOT : TO;
+        if (ways == PREY_AHEAD)
+            mode = ON_SPOT;
+        else
+            mode = TO;
         if (t->retreatDistance << 16 > e->preyDistance)
             e->state = RETREAT;
         break;
