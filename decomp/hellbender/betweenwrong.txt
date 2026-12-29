@@ -1,4 +1,4 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 353, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 352, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 direct3d: chooseAdapter* setFirstStates loadDirect3DTexture reloadTexture3D* drawFace3D* copyToBackBuffer
@@ -28,7 +28,7 @@ net: sendPosition receiveShots+ receiveMissile sendCloak sendQuake sendKilledBy+
     waitForPlayers playNetGame selectPlanet joinNetGame drawNetRadar
 keyframe: keyFrame
 shadow: fillPolygon*
-app: CTRIApp::prepare CTRIApp::setUp* CTRIApp::setDisplay CTRIApp::showFrame* CTRIApp::loadMenuBackground* CTRIApp::askOptions*
+app: CTRIApp::initListBox CTRIApp::setDisplay CTRIApp::showFrame* CTRIApp::nameCheats CTRIApp::askOptions* CTRIApp::openDocument
 ui: readNumbers readNumbers readNumbers CPicturePalette::mixWithSystem CPicturePalette::nearest CPicture::load* CPicture::draw*
     ??1CUIDialog@@UAE@XZ CUIDialog::stopTimers CUIPictureButton::load CUIShapedButton::load* CUIEdit::OnCtlColor CUISwitch::load*
     CUIPicture::load CUIShapedPicture::load*
@@ -69,7 +69,6 @@ steering: keepEnemiesApart flyInFormation* keepFormation pushEnemy pushEnemyWith
 title: showInstructions+ fadeInScreen+
 netplay: findPlayer readNetPacket* reportDirectPlayError startNamedService
 weather: drawSnow*
-mainfrm: CMainFrame::OnActivateApp*
 dplayobj: CDirectPlay::Open CDirectPlay::Receive
 triview: CTRIView::OnDraw
 movie: playVideo

@@ -109,7 +109,7 @@ void CMainFrame::OnActivateApp(BOOL active, HTASK task)
             toggleFullScreenMode();
         filledScreen = fillsScreen;
         if (appActive) {
-            if (levelRunning && frameTime && !inNetGame) {
+            if (appActive && levelRunning && frameTime && !inNetGame) {
                 keys[25] = 1;
                 frameTime = 0;
             }
