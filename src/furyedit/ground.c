@@ -1048,7 +1048,7 @@ int computeGridZ(int z)
 /* The squares around the ship for the satellite's map, the farthest first, all in the same light */
 void drawMapSquares(void)
 {
-    int oldBriefing, oldViewA, oldViewB, oldViewC, light, x, z, i, r;
+    int oldBriefing, oldViewA, oldViewB, oldViewC, light, x, z, i, ring;
 
     oldBriefing = briefing;
     briefing = 1;
@@ -1062,25 +1062,25 @@ void drawMapSquares(void)
     setAmbientLight(65535);
     x = computeGridX(eyeX);
     z = computeGridZ(eyeZ);
-    for (r = 20; r > 0; r--) {
-        drawGroundTile(x + r, z + r, x, z);
-        drawGroundTile(x - r, z + r, x, z);
-        drawGroundTile(x - r, z - r, x, z);
-        drawGroundTile(x + r, z - r, x, z);
-        for (i = r - 1; i > 0; i--) {
-            drawGroundTile(x - i, z + r, x, z);
-            drawGroundTile(x + i, z + r, x, z);
-            drawGroundTile(x - i, z - r, x, z);
-            drawGroundTile(x + i, z - r, x, z);
-            drawGroundTile(x - r, z + i, x, z);
-            drawGroundTile(x + r, z + i, x, z);
-            drawGroundTile(x - r, z - i, x, z);
-            drawGroundTile(x + r, z - i, x, z);
+    for (ring = 20; ring > 0; ring--) {
+        drawGroundTile(x + ring, z + ring, x, z);
+        drawGroundTile(x - ring, z + ring, x, z);
+        drawGroundTile(x - ring, z - ring, x, z);
+        drawGroundTile(x + ring, z - ring, x, z);
+        for (i = ring - 1; i > 0; i--) {
+            drawGroundTile(x - i, z + ring, x, z);
+            drawGroundTile(x + i, z + ring, x, z);
+            drawGroundTile(x - i, z - ring, x, z);
+            drawGroundTile(x + i, z - ring, x, z);
+            drawGroundTile(x - ring, z + i, x, z);
+            drawGroundTile(x + ring, z + i, x, z);
+            drawGroundTile(x - ring, z - i, x, z);
+            drawGroundTile(x + ring, z - i, x, z);
         }
-        drawGroundTile(x, z + r, x, z);
-        drawGroundTile(x, z - r, x, z);
-        drawGroundTile(x - r, z, x, z);
-        drawGroundTile(x + r, z, x, z);
+        drawGroundTile(x, z + ring, x, z);
+        drawGroundTile(x, z - ring, x, z);
+        drawGroundTile(x - ring, z, x, z);
+        drawGroundTile(x + ring, z, x, z);
     }
     drawGroundTile(x, z, x, z);
     briefing = oldBriefing;

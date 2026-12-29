@@ -110,7 +110,7 @@ int briefEnemy(ENEMY *enemy)
     int x, y, before, now, size, angle = 0, cosA, sinA, length;
     FILE *f;
     unsigned n = 0;
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
 
     waitNoKey();
     f = openFile("art", "brief.raw", "rb");
@@ -130,8 +130,8 @@ int briefEnemy(ENEMY *enemy)
     do {
         setWindowSize(80, 22, 239, 99);
         clearObjects();
-        t = &enemyTypes[enemy->type];
-        amount = t->modelRadius * 2;
+        type = &enemyTypes[enemy->type];
+        amount = type->modelRadius * 2;
         size = amount;
         amount = frameTime / 4;
         angle += amount;
@@ -163,13 +163,13 @@ int briefEnemy(ENEMY *enemy)
                 drawGround();
         } else
             error("Cannot brief a tunnel!");
-        if (n < strlen(t->description)) {
-            sprintf(s, "%c", t->description[n]);
+        if (n < strlen(type->description)) {
+            sprintf(s, "%c", type->description[n]);
             drawBrightText(s, x, y);
             x += textWidth(s);
             n++;
-            if ((int)t->description[n] == ' ') {
-                amount = (int)(t->description + n + 1);
+            if ((int)type->description[n] == ' ') {
+                amount = (int)(type->description + n + 1);
                 word = (char *)amount;
                 space = strchr(word, ' ');
                 if (space)
@@ -198,7 +198,7 @@ int briefEnemy(ENEMY *enemy)
             break;
         if (keys[57])
             return 0;
-        if (angle > 0x20000 && n >= strlen(t->description))
+        if (angle > 0x20000 && n >= strlen(type->description))
             return 0;
         if (fireButton == 1) {
             fireButton = -1;
@@ -462,7 +462,7 @@ void levelDebriefing(void)
     int *model, y, angle, oldZoom;
     char name[20];
     int now, time = 0, i;
-    TEXTURE t;
+    TEXTURE background;
 
     freeEnemyModels();
     if (!strcmp(currentLevel.briefingFile, "null.txt"))
@@ -533,9 +533,9 @@ void levelDebriefing(void)
         at[3] = 0;
         setPlace(at);
         if (strcmp(picture, "null.raw")) {
-            strcpy(t.name, picture);
-            t.changed = 0;
-            setTex(&t);
+            strcpy(background.name, picture);
+            background.changed = 0;
+            setTex(&background);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;
@@ -601,7 +601,7 @@ int missionBriefing(void)
     int y, at[4];
     FILE *f;
     int x;
-    TEXTURE t;
+    TEXTURE background;
     char name[20];
     int time, lines;
     char picture[20];
@@ -691,9 +691,9 @@ int missionBriefing(void)
         at[3] = 0;
         setPlace(at);
         if (strcmp(picture, "null.raw")) {
-            strcpy(t.name, picture);
-            t.changed = 0;
-            setTex(&t);
+            strcpy(background.name, picture);
+            background.changed = 0;
+            setTex(&background);
         }
         node.model = (char *)model - (char *)&node;
         node.pitch = 0;

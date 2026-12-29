@@ -1019,20 +1019,20 @@ void addPlayers(void)
         }
 }
 
-void sendLaserFire(int *p)
+void sendLaserFire(int *shot)
 {
     int packet[11];
 
     packet[0] = 2;
-    packet[1] = p[5];
-    packet[2] = p[6];
-    packet[3] = p[7];
-    packet[4] = p[8];
-    packet[5] = p[9];
-    packet[6] = p[10];
-    packet[7] = p[4];
-    packet[8] = p[0];
-    packet[9] = p[2];
+    packet[1] = shot[5];
+    packet[2] = shot[6];
+    packet[3] = shot[7];
+    packet[4] = shot[8];
+    packet[5] = shot[9];
+    packet[6] = shot[10];
+    packet[7] = shot[4];
+    packet[8] = shot[0];
+    packet[9] = shot[2];
     packet[10] = playerNumber;
     sendToAll(packet);
 }
@@ -1117,14 +1117,14 @@ void sendExplosion(void)
     sendToAll(packet);
 }
 
-void sendEnemyHealth(int a, int b, int c)
+void sendEnemyHealth(int number, int health, int power)
 {
     int packet[4];
 
     packet[0] = 10;
-    packet[1] = a;
-    packet[3] = c;
-    packet[2] = b;
+    packet[1] = number;
+    packet[3] = power;
+    packet[2] = health;
     sendToAll(packet);
 }
 
@@ -1508,7 +1508,7 @@ int chooseShip(void)
 }
 
 /* The others on the radar */
-void drawPlayerBlips(int a, int b)
+void drawPlayerBlips(int sinH, int cosH)
 {
     int i;
 
@@ -1522,7 +1522,7 @@ void drawPlayerBlips(int a, int b)
             } else
                 penColor = playerColors[i];
             if (remotes[i].shield > 0)
-                drawMapDot(remotes[i].at[0], remotes[i].at[1], remotes[i].at[2], a, b);
+                drawMapDot(remotes[i].at[0], remotes[i].at[1], remotes[i].at[2], sinH, cosH);
         }
 }
 

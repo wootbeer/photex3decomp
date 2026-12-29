@@ -61,7 +61,7 @@ void killPowerUp(void)
 void loadPowerUp(char *name)
 {
     int i;
-    MODELBOX b;
+    MODELBOX box;
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
@@ -69,8 +69,8 @@ void loadPowerUp(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = computeModelSize(powerUpModels[powerUps[i].kind]);
-        powerUps[i].size = b.size;
+        box = computeModelSize(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = box.size;
         if (levelKind != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
     }
@@ -250,7 +250,7 @@ void resetWeapons(int all)
 /* Leaves something to pick up */
 void createPowerUp(VEC *at, int kind)
 {
-    MODELBOX b;
+    MODELBOX box;
     int y;
 
     if (powerUpCount < 99) {
@@ -258,10 +258,10 @@ void createPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].at.y = at->y;
         powerUps[powerUpCount].at.z = at->z;
         powerUps[powerUpCount].kind = kind;
-        b = computeModelSize(powerUpModels[kind]);
-        powerUps[powerUpCount].size = b.size;
+        box = computeModelSize(powerUpModels[kind]);
+        powerUps[powerUpCount].size = box.size;
         if (levelKind != 1) {
-            y = b.size * 2 + groundHeight(at->z, at->x);
+            y = box.size * 2 + groundHeight(at->z, at->x);
             if (y > at->y)
                 powerUps[powerUpCount].at.y = y;
         }

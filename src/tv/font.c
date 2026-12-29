@@ -146,7 +146,7 @@ void drawText(unsigned char *s, int left, int y)
 /* The black edge of a big letter */
 void drawLetterEdge(int letter, int x, int y)
 {
-    unsigned char *b;
+    unsigned char *below;
     int width;
     unsigned char *picture;
     int j;
@@ -157,8 +157,8 @@ void drawLetterEdge(int letter, int x, int y)
         if (letter >= 32 && letter < 128) {
             line = rows[y] + x;
             line--;
-            b = rows[y + 1] + x;
-            b--;
+            below = rows[y + 1] + x;
+            below--;
             above = rows[y - 1] + x;
             above--;
             width = bigWidths[letter];
@@ -170,20 +170,20 @@ void drawLetterEdge(int letter, int x, int y)
                         line[0] = color;
                         line[1] = color;
                         line[2] = color;
-                        b[0] = color;
-                        b[1] = color;
-                        b[2] = color;
+                        below[0] = color;
+                        below[1] = color;
+                        below[2] = color;
                         above[0] = color;
                         above[1] = color;
                         above[2] = color;
                     }
                     picture++;
                     line++;
-                    b++;
+                    below++;
                     above++;
                 }
                 line += screenWidth - width;
-                b += screenWidth - width;
+                below += screenWidth - width;
                 above += screenWidth - width;
             }
         }
@@ -570,7 +570,7 @@ int textWidth(unsigned char *s)
 int drawBrightLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *pixel, *from, b;
+    unsigned char *pixel, *from, dot;
 
     if (x < 0)
         return 0;
@@ -585,9 +585,9 @@ int drawBrightLetter(int letter, int x, int y)
     width = *from++;
     for (j = 0; j < 8; j++) {
         for (i = 0; i < width; i++, pixel++) {
-            b = *from;
-            if (b)
-                *pixel = lightTable[b + 32];
+            dot = *from;
+            if (dot)
+                *pixel = lightTable[dot + 32];
             from++;
         }
         pixel += screenWidth - width;
@@ -598,7 +598,7 @@ int drawBrightLetter(int letter, int x, int y)
 int drawColoredLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *pixel, *from, b;
+    unsigned char *pixel, *from, dot;
 
     if (x < 0)
         return 0;
@@ -613,9 +613,9 @@ int drawColoredLetter(int letter, int x, int y)
     width = *from++;
     for (j = 0; j < 8; j++) {
         for (i = 0; i < width; i++, pixel++) {
-            b = *from;
-            if (b)
-                *pixel = lightTable[b + 32];
+            dot = *from;
+            if (dot)
+                *pixel = lightTable[dot + 32];
             from++;
         }
         pixel += screenWidth - width;
@@ -626,7 +626,7 @@ int drawColoredLetter(int letter, int x, int y)
 int drawClearLetter(int letter, int x, int y)
 {
     int i, j, width;
-    unsigned char *pixel, *from, b;
+    unsigned char *pixel, *from, dot;
 
     if (x < 0)
         return 0;
@@ -641,9 +641,9 @@ int drawClearLetter(int letter, int x, int y)
     width = *from++;
     for (j = 0; j < 8; j++) {
         for (i = 0; i < width; i++, pixel++) {
-            b = *from;
-            if (b)
-                *pixel = lightTable[b];
+            dot = *from;
+            if (dot)
+                *pixel = lightTable[dot];
             from++;
         }
         pixel += screenWidth - width;

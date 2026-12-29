@@ -70,7 +70,7 @@ SHADOW *findEdge(int n, SHADOW *not)
 void fillPolygon(VERTEX *corners, int count)
 {
     VERTEX *corner;
-    SHADOW *shadow, *r;
+    SHADOW *shadow, *owner;
     int i, y, next;
 
     polygonCount++;
@@ -94,32 +94,32 @@ void fillPolygon(VERTEX *corners, int count)
     shadow = findEdge(firstScanline, 0);
     if (!shadow)
         return;
-    r = findEdge(firstScanline, shadow);
-    if (!r)
+    owner = findEdge(firstScanline, shadow);
+    if (!owner)
         return;
     y = firstScanline;
     for (;; y++) {
         if (y >= shadow->edge[1]) {
             shadow->edge[0] = -1;
-            shadow = findEdge(y, r);
+            shadow = findEdge(y, owner);
             if (!shadow)
                 return;
         }
-        if (y >= r->edge[1]) {
-            r->edge[0] = -1;
-            r = findEdge(y, shadow);
-            if (!r)
+        if (y >= owner->edge[1]) {
+            owner->edge[0] = -1;
+            owner = findEdge(y, shadow);
+            if (!owner)
                 return;
         }
-        drawSpan(y, shadow, r);
+        drawSpan(y, shadow, owner);
         lineCount++;
         shadow->edge[2] += shadow->edge[3];
         shadow->edge[6] += shadow->edge[7];
         shadow->edge[8] += shadow->edge[9];
         shadow->edge[4] += shadow->edge[5];
-        r->edge[2] += r->edge[3];
-        r->edge[6] += r->edge[7];
-        r->edge[8] += r->edge[9];
-        r->edge[4] += r->edge[5];
+        owner->edge[2] += owner->edge[3];
+        owner->edge[6] += owner->edge[7];
+        owner->edge[8] += owner->edge[9];
+        owner->edge[4] += owner->edge[5];
     }
 }

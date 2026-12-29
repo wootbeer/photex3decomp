@@ -30,7 +30,7 @@ void addPlayers(void)
 {
 }
 
-void sendLaserFire(int *p)
+void sendLaserFire(int *shot)
 {
 }
 
@@ -54,7 +54,7 @@ void sendExplosion(void)
 {
 }
 
-void sendEnemyHealth(int a, int b, int c)
+void sendEnemyHealth(int number, int health, int power)
 {
 }
 
@@ -71,7 +71,7 @@ int checkPlayerHit(void)
     return 0;
 }
 
-void drawPlayerBlips(int a, int b)
+void drawPlayerBlips(int sinH, int cosH)
 {
 }
 

@@ -217,10 +217,10 @@ unsigned modelStructSize(int *command)
 void drawModelSimple(int *model)
 {
     int at[4];
-    BOX box, b;
+    BOX box, measured;
 
-    b = computeModelSize(model);
-    box = b;
+    measured = computeModelSize(model);
+    box = measured;
     setCameraMatrix(0, 0, 0);
     zoom = 65536;
     eyeX = 0;

@@ -110,15 +110,15 @@ void killMod(void)
 /* An instrument of a .MOD: its numbers have the high byte first and count words */
 void readModSample(FILE *f, SAMPLE *sample)
 {
-    unsigned char b[8];
+    unsigned char bytes[8];
 
     fread(sample->name, 22, 1, f);
-    fread(b, 8, 1, f);
-    sample->length = ((b[0] << 8) + b[1]) * 2;
-    sample->finetune = b[2] & 15;
-    sample->volume = b[3];
-    sample->loop = ((b[4] << 8) + b[5]) * 2;
-    sample->loopLength = ((b[6] << 8) + b[7]) * 2;
+    fread(bytes, 8, 1, f);
+    sample->length = ((bytes[0] << 8) + bytes[1]) * 2;
+    sample->finetune = bytes[2] & 15;
+    sample->volume = bytes[3];
+    sample->loop = ((bytes[4] << 8) + bytes[5]) * 2;
+    sample->loopLength = ((bytes[6] << 8) + bytes[7]) * 2;
 }
 
 /* Reads a song, a .MOD with 4, 6 or 8 voices and 31 or 15 instruments */
@@ -445,7 +445,7 @@ int playModRow(void)
 int mixMono(unsigned char *to)
 {
     int count, n;
-    unsigned c;
+    unsigned now;
     int i;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
@@ -462,8 +462,8 @@ int mixMono(unsigned char *to)
         }
 #define SOUND(v) \
         if (voices[v].used) { \
-            c = NOW(v) + 128 & 255; \
-            n += volumeLookup[voices[v].volume][c]; \
+            now = NOW(v) + 128 & 255; \
+            n += volumeLookup[voices[v].volume][now]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -484,7 +484,7 @@ int mixMono(unsigned char *to)
 int mixStereo(unsigned char *to)
 {
     int count;
-    unsigned c;
+    unsigned now;
     int i, left, right, leftVoices, rightVoices;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
@@ -506,9 +506,9 @@ int mixStereo(unsigned char *to)
         }
 #define SOUND(v) \
         if (voices[v].used) { \
-            c = NOW(v) + 128 & 255; \
-            left += volumeLookup[voices[v].volumes[0]][c]; \
-            right += volumeLookup[voices[v].volumes[1]][c]; \
+            now = NOW(v) + 128 & 255; \
+            left += volumeLookup[voices[v].volumes[0]][now]; \
+            right += volumeLookup[voices[v].volumes[1]][now]; \
             NEXT(v) \
         }
         if (soundFlag) {
@@ -532,7 +532,7 @@ int mixStereo(unsigned char *to)
 int mixProLogic(unsigned char *to)
 {
     int count, i, left, right, behind, leftVoices, rightVoices;
-    unsigned c;
+    unsigned now;
 
     count = mixSpeed * 60 / musicTempo / ticksPerRow;
     SET_STEPS
@@ -554,10 +554,10 @@ int mixProLogic(unsigned char *to)
         }
 #define SOUND(v) \
         if (voices[v].used) { \
-            c = NOW(v) + 128 & 255; \
-            left += volumeLookup[voices[v].volumes[0]][c]; \
-            right += volumeLookup[voices[v].volumes[1]][c]; \
-            behind += volumeLookup[voices[v].volumes[3]][c]; \
+            now = NOW(v) + 128 & 255; \
+            left += volumeLookup[voices[v].volumes[0]][now]; \
+            right += volumeLookup[voices[v].volumes[1]][now]; \
+            behind += volumeLookup[voices[v].volumes[3]][now]; \
             NEXT(v) \
         }
         if (soundFlag) {

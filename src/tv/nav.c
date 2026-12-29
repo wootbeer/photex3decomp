@@ -234,7 +234,7 @@ void processNav(void)
     int d;
     GOAL *goal;
     float awayX;
-    ENEMY *e;
+    ENEMY *guard;
     float awayZ;
     int heading;
     VEC at;
@@ -320,10 +320,10 @@ void processNav(void)
             body.at.z = enemies[i].at.z;
             bigExplosion(&body.at, enemyTypes[enemies[i].type].hitRadius);
         } else {
-            e = &enemies[i];
-            at.x = e->at.x;
-            at.y = e->at.y;
-            at.z = e->at.z;
+            guard = &enemies[i];
+            at.x = guard->at.x;
+            at.y = guard->at.y;
+            at.z = guard->at.z;
             sprintf(goalText, "Boss : %d%%", mulDiv(enemies[i].health, 100, enemies[i].startHealth));
         }
         break;

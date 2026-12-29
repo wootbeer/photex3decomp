@@ -212,17 +212,17 @@ void drawSkyStars(void)
     int screenX;
     int screenY;
     int depth;
-    VEC *p;
+    VEC *star;
 
     clearWindow(0);
     viewX = 0;
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 1000; i++) {
-        p = &stars[i];
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
+        star = &stars[i];
+        x = star->x - viewX;
+        y = star->y - viewY;
+        z = star->z - viewZ;
         depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (depth > 0) {
             screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -250,16 +250,16 @@ void drawSomeStars(void)
     int screenX;
     int screenY;
     int depth;
-    VEC *p;
+    VEC *star;
 
     viewX = 0;
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 1000; i++) {
-        p = &stars[i];
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
+        star = &stars[i];
+        x = star->x - viewX;
+        y = star->y - viewY;
+        z = star->z - viewZ;
         depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (depth > 0) {
             screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
@@ -289,7 +289,7 @@ void drawAllStars(void)
     int screenX;
     int screenY;
     int depth;
-    VEC *p;
+    VEC *star;
 
     oldX = viewX;
     oldY = viewY;
@@ -298,10 +298,10 @@ void drawAllStars(void)
     viewY = 0;
     viewZ = 0;
     for (i = 0; i < 2000; i++) {
-        p = &stars[i];
-        x = p->x - viewX;
-        y = p->y - viewY;
-        z = p->z - viewZ;
+        star = &stars[i];
+        x = star->x - viewX;
+        y = star->y - viewY;
+        z = star->z - viewZ;
         depth = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
         if (depth > 0) {
             screenY = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);

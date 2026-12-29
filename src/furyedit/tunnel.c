@@ -231,7 +231,7 @@ void randomTunnel(void)
 
 void readTunnel(char *name, char *textures, int unused)
 {
-    FILE *g;
+    FILE *sectionFile;
     SECTION *section;
     int i, j;
     FILE *f;
@@ -266,17 +266,17 @@ void readTunnel(char *name, char *textures, int unused)
     fclose(f);
     if (tunnelLength < 89)
         tunnelSections[tunnelLength] = tunnelSections[tunnelLength - 1];
-    g = openFile("data", textures, "rt");
-    if (!g)
+    sectionFile = openFile("data", textures, "rt");
+    if (!sectionFile)
         error("Unable to open tunnel texture");
-    fscanf(g, "%d\n", &tunnelTextureCount);
+    fscanf(sectionFile, "%d\n", &tunnelTextureCount);
     for (i = 0; i < tunnelTextureCount; i++) {
         tunnelTextureList[i].changed = 0;
-        fscanf(g, "%s\n", tunnelTextureList[i].name);
+        fscanf(sectionFile, "%s\n", tunnelTextureList[i].name);
         for (j = 0; j < strlen(tunnelTextureList[i].name); j++)
             tunnelTextureList[i].name[j] = toupper(tunnelTextureList[i].name[j]);
     }
-    fclose(g);
+    fclose(sectionFile);
 }
 
 void saveTunnel(char *name, char *textures)
@@ -2151,14 +2151,14 @@ VEC hitObstacle(VEC *place, int damage)
 
 VEC tunnelCollision(VEC *place, int damage)
 {
-    VEC b, push;
+    VEC out, push;
 
     push = hitObstacle(place, damage);
-    b = outsideWalls(place);
-    b.x += push.x;
-    b.y += push.y;
-    b.z += push.z;
-    return b;
+    out = outsideWalls(place);
+    out.x += push.x;
+    out.y += push.y;
+    out.z += push.z;
+    return out;
 }
 
 /* Keeps the player's ship inside the tunnel */

@@ -2232,14 +2232,14 @@ VEC hitObstacle(VEC *place, int damage)
 
 VEC tunnelCollision(VEC *place, int damage)
 {
-    VEC b, push;
+    VEC out, push;
 
     push = hitObstacle(place, damage);
-    b = outsideWalls(place);
-    b.x += push.x;
-    b.y += push.y;
-    b.z += push.z;
-    return b;
+    out = outsideWalls(place);
+    out.x += push.x;
+    out.y += push.y;
+    out.z += push.z;
+    return out;
 }
 
 /* Keeps the player's ship inside the tunnel */

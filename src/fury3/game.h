@@ -1029,13 +1029,13 @@ void initNetGame(void);
 void killNetGame(void);
 void processPacket(void);
 void addPlayers(void);
-void sendLaserFire(int *p);
+void sendLaserFire(int *shot);
 void sendPowerUpTaken(int n);
 void placeNetPlayer(void);
 void sendExplosion(void);
-void sendEnemyHealth(int a, int b, int c);
+void sendEnemyHealth(int number, int health, int power);
 int checkPlayerHit(void);
-void drawPlayerBlips(int a, int b);
+void drawPlayerBlips(int sinH, int cosH);
 void countSuicide(void);
 
 /* state */

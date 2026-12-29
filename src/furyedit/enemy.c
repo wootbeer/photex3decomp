@@ -547,16 +547,16 @@ VEC modelCorner(ENEMY *enemy, ENEMYTYPE *type, int corner)
 /* Where a point of an enemy's model is */
 VEC enemyCorner(ENEMY *enemy, ENEMYTYPE *type, int corner)
 {
-    VEC r, place;
+    VEC out, place;
 
     place = modelCorner(enemy, type, corner);
-    r.x = enemy->at.x;
-    r.y = enemy->at.y;
-    r.z = enemy->at.z;
-    r.x += fixMul(place.x, enemy->m[0]) + fixMul(place.y, enemy->m[1]) + fixMul(place.z, enemy->m[2]);
-    r.y += fixMul(place.x, enemy->m[3]) + fixMul(place.y, enemy->m[4]) + fixMul(place.z, enemy->m[5]);
-    r.z += fixMul(place.x, enemy->m[6]) + fixMul(place.y, enemy->m[7]) + fixMul(place.z, enemy->m[8]);
-    return r;
+    out.x = enemy->at.x;
+    out.y = enemy->at.y;
+    out.z = enemy->at.z;
+    out.x += fixMul(place.x, enemy->m[0]) + fixMul(place.y, enemy->m[1]) + fixMul(place.z, enemy->m[2]);
+    out.y += fixMul(place.x, enemy->m[3]) + fixMul(place.y, enemy->m[4]) + fixMul(place.z, enemy->m[5]);
+    out.z += fixMul(place.x, enemy->m[6]) + fixMul(place.y, enemy->m[7]) + fixMul(place.z, enemy->m[8]);
+    return out;
 }
 
 /* An enemy shoots */
@@ -1160,7 +1160,7 @@ void checkEnemyFlyBy(ENEMY *enemy, ENEMYTYPE *type)
 void sphereBoss(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC *corners = (VEC *)type->complexModel;
-    int s, r;
+    int s, raised;
 
     if (enemy->state == 0) {
         enemy->state = 100;
@@ -1170,8 +1170,8 @@ void sphereBoss(ENEMY *enemy, ENEMYTYPE *type)
         enemy->showComplex = 1;
         s = abs(sine(enemy->turn));
         enemy->turn += frameTime / 4;
-        r = fixMul(s / 4, enemy->time);
-        corners->y = enemy->time + r;
+        raised = fixMul(s / 4, enemy->time);
+        corners->y = enemy->time + raised;
     } else {
         enemy->showComplex = 0;
         enemy->spin.x += frameTime / 2;

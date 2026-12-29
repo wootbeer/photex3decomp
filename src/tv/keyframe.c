@@ -19,7 +19,7 @@ void setFaceNormal(VEC *vertices, POLYGON *face)
 {
     int z, ax, ay, bx;
     VEC *first, *cornerC;
-    int y, by, bz, x, d, az;
+    int y, by, bz, x, distance, az;
     VEC *cornerA;
     int length;
     VEC *cornerB;
@@ -48,8 +48,8 @@ void setFaceNormal(VEC *vertices, POLYGON *face)
     y *= 2;
     z *= 2;
     first = &vertices[face->v[0]];
-    d = first->x * x + first->y * y + first->z * z;
-    face->distance = d;
+    distance = first->x * x + first->y * y + first->z * z;
+    face->distance = distance;
     face->normal.x = x;
     face->normal.y = y;
     face->normal.z = z;
@@ -61,7 +61,7 @@ void setFaceNormalUV(VEC *vertices, POLYGON *face)
     VEC *cornerA;
     int az, length, ax;
     VEC *first;
-    int y, bz, z, d;
+    int y, bz, z, distance;
     VEC *cornerC;
     int by, ay;
     VEC *cornerB;
@@ -94,8 +94,8 @@ void setFaceNormalUV(VEC *vertices, POLYGON *face)
     y *= 2;
     z *= 2;
     first = &vertices[face->v[0]];
-    d = first->x * x + first->y * y + first->z * z;
-    face->distance = d;
+    distance = first->x * x + first->y * y + first->z * z;
+    face->distance = distance;
     face->normal.x = x;
     face->normal.y = y;
     face->normal.z = z;

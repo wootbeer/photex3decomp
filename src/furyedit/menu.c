@@ -274,16 +274,16 @@ int readListBoxItem(HWND listBox)
 
 static void drawDialogBitmap(HDC dc, HBITMAP bitmap, int x, int y)
 {
-    BITMAP b;
+    BITMAP picture;
     HDC memory;
     POINT size, from;
 
     memory = CreateCompatibleDC(dc);
     SelectObject(memory, bitmap);
     SetMapMode(memory, GetMapMode(dc));
-    GetObject(bitmap, sizeof(BITMAP), &b);
-    size.x = b.bmWidth;
-    size.y = b.bmHeight;
+    GetObject(bitmap, sizeof(BITMAP), &picture);
+    size.x = picture.bmWidth;
+    size.y = picture.bmHeight;
     DPtoLP(dc, &size, 1);
     from.x = 0;
     from.y = 0;

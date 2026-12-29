@@ -605,16 +605,16 @@ VEC modelCorner(ENEMY *enemy, ENEMYTYPE *type, int corner)
 /* Where a point of an enemy's model is */
 VEC enemyCorner(ENEMY *enemy, ENEMYTYPE *type, int corner)
 {
-    VEC place, r;
+    VEC place, out;
 
     place = modelCorner(enemy, type, corner);
-    r.x = enemy->at.x;
-    r.y = enemy->at.y;
-    r.z = enemy->at.z;
-    r.x += fixMul(place.x, enemy->m[0]) + fixMul(place.y, enemy->m[1]) + fixMul(place.z, enemy->m[2]);
-    r.y += fixMul(place.x, enemy->m[3]) + fixMul(place.y, enemy->m[4]) + fixMul(place.z, enemy->m[5]);
-    r.z += fixMul(place.x, enemy->m[6]) + fixMul(place.y, enemy->m[7]) + fixMul(place.z, enemy->m[8]);
-    return r;
+    out.x = enemy->at.x;
+    out.y = enemy->at.y;
+    out.z = enemy->at.z;
+    out.x += fixMul(place.x, enemy->m[0]) + fixMul(place.y, enemy->m[1]) + fixMul(place.z, enemy->m[2]);
+    out.y += fixMul(place.x, enemy->m[3]) + fixMul(place.y, enemy->m[4]) + fixMul(place.z, enemy->m[5]);
+    out.z += fixMul(place.x, enemy->m[6]) + fixMul(place.y, enemy->m[7]) + fixMul(place.z, enemy->m[8]);
+    return out;
 }
 
 /* An enemy shoots */
@@ -1222,7 +1222,7 @@ void checkEnemyFlyBy(ENEMY *enemy, ENEMYTYPE *type)
 void sphereBoss(ENEMY *enemy, ENEMYTYPE *type)
 {
     VEC *corners = (VEC *)type->complexModel;
-    int s, r;
+    int s, raised;
 
     if (enemy->state == 0) {
         enemy->state = 100;
@@ -1232,8 +1232,8 @@ void sphereBoss(ENEMY *enemy, ENEMYTYPE *type)
         enemy->showComplex = 1;
         s = abs(sine(enemy->turn));
         enemy->turn += frameTime / 4;
-        r = fixMul(s / 4, enemy->time);
-        corners->y = enemy->time + r;
+        raised = fixMul(s / 4, enemy->time);
+        corners->y = enemy->time + raised;
     } else {
         enemy->showComplex = 0;
         enemy->spin.x += frameTime / 2;
@@ -2321,10 +2321,10 @@ void updateEnemy(ENEMY *enemy)
 }
 
 /* An enemy that breaks into two halves */
-void splitEnemy(ENEMY *e)
+void splitEnemy(ENEMY *whole)
 {
     int i, half;
-    ENEMY *enemy, *b;
+    ENEMY *enemy, *second;
     VEC at;
 
     if (enemyCount >= 498)
@@ -2337,21 +2337,21 @@ void splitEnemy(ENEMY *e)
         }
     if (half == -1)
         error("Unable to find half in list");
-    enemies[enemyCount] = *e;
-    enemies[enemyCount + 1] = *e;
+    enemies[enemyCount] = *whole;
+    enemies[enemyCount + 1] = *whole;
     enemy = &enemies[enemyCount];
-    b = &enemies[enemyCount + 1];
-    b->health = enemy->health = e->startHealth;
-    b->type = enemy->type = half;
+    second = &enemies[enemyCount + 1];
+    second->health = enemy->health = whole->startHealth;
+    second->type = enemy->type = half;
     enemy->state = 201;
-    b->state = 200;
+    second->state = 200;
     enemy->heading += 0x4000;
-    b->heading -= 0x4000;
+    second->heading -= 0x4000;
     enemyCount += 2;
     i = rand() / 8192;
-    at.x = e->at.x;
-    at.y = e->at.y;
-    at.z = e->at.z;
+    at.x = whole->at.x;
+    at.y = whole->at.y;
+    at.z = whole->at.z;
     switch (i) {
     case 0:
         playSFXPan("flyby56.wav", 3, &at);

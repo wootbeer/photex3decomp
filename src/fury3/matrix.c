@@ -233,18 +233,18 @@ int distance(int x1, int y1, int z1, int x2, int y2, int z2)
 
 int fixSqrt(int n)
 {
-    int r;
+    int root;
 
     if (n < 1)
         error("sqrt out of domain!");
-    r = n / 200 + 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    r = (n / r + r) / 2;
-    return r;
+    root = n / 200 + 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    root = (n / root + root) / 2;
+    return root;
 }
 
 VEC normalizeVector(VEC *from)
