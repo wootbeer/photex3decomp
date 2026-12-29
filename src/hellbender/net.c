@@ -141,6 +141,8 @@ void sendPacket(int *packet, int length, int to)
 int packetLength(int *packet);
 void sendToAll(int *packet)
 {
+    int i;
+
     sendPacket(packet, packetLength(packet), -1);
 }
 

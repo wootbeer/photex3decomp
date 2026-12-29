@@ -38,16 +38,16 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,994 of the 2,378 functions
-have the same code (351,017 bytes), 1,993 with all addresses. The program has 2,363 of them, so 369 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,978 of the 2,378 functions
+have the same code (347,099 bytes), 1,977 with all addresses. The program has 2,363 of them, so 385 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,764 (274,114 bytes), 1,762 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,764 (272,678 bytes), 1,762 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,067 (385,038 bytes), 2,065 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,053 (377,348 bytes), 2,051 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 272 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 312 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -237,8 +237,9 @@ Then a set of moves was looked for together: 512 random sets of distances for ea
 | `fullScreen` behind `weaponNames` | `playVideo` 4, 19 |
 | `lastHitType` before `lastHitEnemy` | `processLaser` 1, 8 |
 | `netGame` before `shipModel` | of 256 numbers `newLaser` 0, 9 and `burstGuidedMirv` 0, 22 |
+| `playerNumber` and `playerCount` out of "video" to the head of "net" | of 32 `canTarget` 2, 26, `playerIsAlive` 8, 28, `drawLaser` 18, 28, `nearestPlayer` 5, 13; of 128 `stepToNextGoal` now 14; it costs `typeMessage` 11, 5, `drawTargetingDiamond3d` 11, 1 |
 
-A move is judged by the average over many numbers, not by the count at number 0. Moves of `lookHeading`, `playerNumber` and the eye's place were
+A move is judged by the average over many numbers, not by the count at number 0. Moves of `lookHeading` and the eye's place were
 tried and cost as much as they bring. The same was done with **each file's own variables**: only 8 of 267 functions depend on their distances (none in the
 shuffled results), 6 of these have the right one, `drawWeaponIcon`'s are `static` and stand in the order of their addresses, and `placeNaviComp` would like
 `naviCompX` 14 or more places behind `naviCompHeight`. All this shows distances modulo 32 only, not the original's header: each of these moves has others that do as well.
@@ -296,9 +297,17 @@ before, at 31 of 32.
 **How many variables are missing** can be asked for: with 0 to 8 variables that nothing uses put into a function, one at a time, some that are never right become right at
 most numbers. Such variables are not left in; they only say that the source has some more, and one with a use must be found. `OnCustomizeKeyboard` of
 `CPageControls` was right with one: the answer of the dialog in a variable, as the other handlers have it. `loadLightTable` too: a counter of its own for the second loop.
+`drawColoredLetter` had lost the `b` that its twins read a dot into (4 of 64 numbers, 32 with it), `sendToAll` the `i` of the loop that Fury3 has there (it stands
+unused now, a guess), `OnInitDialog` of `CNetGameDialog` a counter of its own for the list of planets (1 of 48 numbers, 24 with it).
 Where no use for it shows it stays as it is: `loadFogTable` (right at 25 of 36 numbers with one more, at 1 as it is), `findFreeVoice` (5 more), `CUIFormView::addFont` (2),
 `CDirectPlay::Receive` (4), `makeTextures3D` (3), `OnLButtonDown` of the status bar (4). `mixProLogic` differs in the sides of two comparisons only with 6 more, and
-`loadNav` in registers and sides with 5, so their wording may be right.
+`loadNav` in registers and sides with 5, so their wording may be right. A number of missing variables above 3 says little: in the DirectPlay object each function wants
+another one, and what serves one costs another as much. `addFont` is right at 44 of 48 with the width and the weight of the font in variables; nothing speaks for that but the number.
+
+All functions that are right at fewer than 6 of 10 numbers were reworded by machine with these habits: a counter for each loop, a pointer to the element that a loop uses, a place read
+into `x`, `y`, `z`, the answer of a call, an argument or the result in a variable, `GetSafeHwnd()`, a variable used once put in place. Of some 870 wordings a dozen
+helped. The C files behind `sound.c` were not tried with the call's answer, an argument in a variable and a variable put in place, but only with the others. Found by it and not taken over yet: `boxHasMoved`'s answer in a variable in `updateSwitch` (0 of 48
+numbers, 29 with it), a counter of its own for the second loop of `loadEarthQuake` (0, 18), the phrase in a pointer in `sayFile` (8, 14).
 
 **A test that the compiler takes out again leaves its trace.** `OnContextMenu` of `CTRIProperties` was never right with `window->m_hWnd` and is at every number with
 `window->GetSafeHwnd()`, though the test for 0 in it is not in the code, as the window was tested before. In `setUp` a place on the stack goes by how often a variable
@@ -309,11 +318,11 @@ In `processNav` `goal` is set before `target` and `n` now, which takes away 5 di
 **A difference that is the same at every number means that the wording is wrong**, one that changes with the numbers that a tie falls the other way. The
 functions that are never right were compared with the program at 24 or 32 numbers for that. Something of the program's code is missing at every number in: `askOptions`,
 `chooseAdapter`, `setUp`, `showFrame`, `loadMenuBackground`, `OnActivateApp`, `WindowProc` of `CMainFrame`, `reloadTexture3D`, `drawFace3D`, `readNetPacket`,
-`OnTimer` of `CGatherDialog`, `load` of `CUISwitch` and `CUIShapedPicture`; `keyFrame`, `processPacket`, `processNav`, `clipLine2D`,
-`centerModel` and `groundModel`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `showFilmDirect`;
-`loadMod`, `mixProLogic`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `loadMixTable`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel` and `hitParts`.
-Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `readNetPacket` in 30, `chooseAdapter` in 28, `loadMenuBackground` in 10, the five pointers of `keyFrame` in all 120 orders and its
-loop with indices, `clipLine2D` in 6.
+`OnTimer` of `CGatherDialog`, `load` of `CUISwitch` and `CUIShapedPicture`; `keyFrame`, `processPacket`, `processNav` and
+`clipLine2D`. Only ties are left in `load` and `draw` of `CPicture`, `load` of `CUIShapedButton`, `showFilmDirect`;
+`loadMod`, `mixProLogic`, `placeSounds`, `drawSpanPicture`, `loadNav`, `drawNaviComp`, `drawLine`, `loadMixTable`, `setWindowSize`, `setGameMode`, `loadAscModel`, `readTextModel`, `centerModel` and `hitParts`.
+Tried for the first kind without success: `showFrame` in some 30 more forms, `setUp` in 100, `readNetPacket` in 30, `chooseAdapter` in 28, `loadMenuBackground` in 18, `reloadTexture3D` in 17, `OnTimer` of `CGatherDialog` in 20 more, the five pointers of `keyFrame` in all 120 orders and its
+loop with indices, `clipLine2D` in 12.
 
 The room for variables on the stack follows the numbers too: of the C files' functions that are not the same only two had another room than
 the program at each of 24 triples. One was `setPartNormals`: with its variables declared inside its loop it has the right room and is the same at some
@@ -341,8 +350,11 @@ Other things that count (nav, spans, keyframe, textmodel, font, window, options)
   the compiler takes it out of them, but not over the test. Where it stands before the `if` in the source, it comes before the test. So
   `CShipButton::DrawItem` sets the window's size in each branch, and is right at 5 of 8 triples instead of none.
 - `sumX = sumY = sumZ = n = 0` behind the six limits, and `x`, `y`, `z` and `v` of the loop's own: `measureTextModel`, at 1 of 64 triples; the best had
-  been 59 instructions off. `centerModel` and `groundModel` turn a corner in the same order, the second row, the third, the first: of the 36 orders
-  of both turns this is the nearest in each of the two by itself. They are not the same yet.
+  been 59 instructions off.
+- **A corner is turned from `x1`, `y1`, `z1` into `x`, `y`, `z` and put back before the next turn**: `centerModel` and `groundModel`. The program keeps the first
+  coordinate twice, which is such a copy; with it both have the right number of instructions, and `groundModel` is the same for the first time, at 3 of 40
+  triples (at 1 of 128 others). The three rows then stand in their natural order; the odd order they had before made up for the missing copy. `centerModel` still
+  has the sums of the second turn in another order, a tie. Where the sums and the corners are declared is chosen from some 20 orders and a guess.
 - `CUIDialog::OnTake` and `OnLeave` never existed: at their places the program has the compiler's own jumps to the virtual `OnOK` and `OnCancel`,
   and MFC's table of `CDialog` (4f1c28) uses the same two. The tables of the dialogs name `OnOK` and `OnCancel` now.
 

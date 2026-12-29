@@ -1023,7 +1023,7 @@ BOOL CNetGameDialog::OnInitDialog()
     FILE *file;
     DPSESSIONDESC wanted;
     CListBox *list;
-    int i, count, length;
+    int i, j, count, length;
     CWnd *button;
 
     CUIDialog::OnInitDialog();
@@ -1065,8 +1065,8 @@ BOOL CNetGameDialog::OnInitDialog()
         }
         fclose(file);
     }
-    for (i = 0; i < count; i++)
-        planets.AddString(netLevelNames[i]);
+    for (j = 0; j < count; j++)
+        planets.AddString(netLevelNames[j]);
     planets.SetCurSel(chosenLevel);
     gameName.SetWindowText(netLevelName);
     gameName.LimitText(32);
