@@ -130,7 +130,7 @@ enemy: freeEnemyModels loadEnemyModels computeEnemySizes loadEnemy moveEnemies m
     volcanoLogic logicAlienBoss logicHelicopter logicStalagmite stayAboveSky logicFactory logicAnubis flyEnemyTo splitEnemy touchesEnemy
     hitEnemies hitEnemiesWithShip enemyPtrToIndex
 control: processCheatCodes resetCheats
-quake: loadEarthQuake hitBoxQuake hitGroundQuake startNextBoxes findGroundQuake findBoxQuake findGroundTexture updateSwitch
+quake: loadEarthQuake hitBoxQuake hitGroundQuake startNextBoxQuakes findGroundQuake findBoxQuake findSwitchTextures updateSwitch
 ground: findGroundColors loadGround drawSquareFace drawBoxFace areNextSquares fogOfVertex drawGroundTile setBoxTexture drawBox3d
     drawGroundBox drawCavernFloor placeObjects drawSquareObjects drawAllLayers groundObjectsAbove cavernObjectsBelow cavernObjectsAbove
     findHoles groundHeight cavernFloorNormal layerAbove layerBelow cavernHeight cavernTop heightBelow ceilingHeight shadeGround
@@ -158,7 +158,7 @@ mod: noteName mixStereo mixProLogic
 speech: makeLouder sayParts
 render3d: lightUp subModel compareDepths drawWaitingFaces drawDepthFaceUV
 briefing: sinkToPlayer
-joyapi: findJoystickCalls
+joyapi: initStick
 spans: drawSpanPicture drawPictureOverView
 tunnel: randomTunnel readTunnel saveTunnel drawTunnelSection outsideWalls hitObstacle drawMouthEnd
 ship: steerShip moveEnergyToWeapon

@@ -156,8 +156,8 @@ void lineHitsEnemies(VEC *from, VEC *to, HIT *hit)
 void lineHitsEnemy(VEC *from, VEC *to, ENEMY *enemy, ENEMYTYPE *type, HIT *hit)
 {
     BOX box;
-    int x1, z1, x2, z2, dx, dy, dz;
     VEC start, end;
+    int dx, dy, dz, toX, toY, toZ, x, y, z, normalX, normalY, normalZ, x1, z1, x2, z2;
 
     if (enemy->state == 301)
         box = *(BOX *)type->simpleBox;
@@ -175,27 +175,27 @@ void lineHitsEnemy(VEC *from, VEC *to, ENEMY *enemy, ENEMYTYPE *type, HIT *hit)
     start.x = fixMul(enemy->m[0], dx) + fixMul(enemy->m[3], dy) + fixMul(enemy->m[6], dz);
     start.y = fixMul(enemy->m[1], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[7], dz);
     start.z = fixMul(enemy->m[2], dx) + fixMul(enemy->m[5], dy) + fixMul(enemy->m[8], dz);
-    dx = DELTA(to->x, enemy->at.x);
-    dy = DELTA(to->y, enemy->at.y);
-    dz = DELTA(to->z, enemy->at.z);
-    end.x = fixMul(enemy->m[0], dx) + fixMul(enemy->m[3], dy) + fixMul(enemy->m[6], dz);
-    end.y = fixMul(enemy->m[1], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[7], dz);
-    end.z = fixMul(enemy->m[2], dx) + fixMul(enemy->m[5], dy) + fixMul(enemy->m[8], dz);
+    toX = DELTA(to->x, enemy->at.x);
+    toY = DELTA(to->y, enemy->at.y);
+    toZ = DELTA(to->z, enemy->at.z);
+    end.x = fixMul(enemy->m[0], toX) + fixMul(enemy->m[3], toY) + fixMul(enemy->m[6], toZ);
+    end.y = fixMul(enemy->m[1], toX) + fixMul(enemy->m[4], toY) + fixMul(enemy->m[7], toZ);
+    end.z = fixMul(enemy->m[2], toX) + fixMul(enemy->m[5], toY) + fixMul(enemy->m[8], toZ);
     if (lineHitsBox(&start, &end, &box.low, &box.high, hit)) {
         hit->hit = 1;
         hit->layer = 64;
-        dx = hit->at.x;
-        dy = hit->at.y;
-        dz = hit->at.z;
-        hit->at.x = WRAP(enemy->at.x + fixMul(enemy->m[0], dx) + fixMul(enemy->m[1], dy) + fixMul(enemy->m[2], dz));
-        hit->at.y = WRAP(enemy->at.y + fixMul(enemy->m[3], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[5], dz));
-        hit->at.z = WRAP(enemy->at.z + fixMul(enemy->m[6], dx) + fixMul(enemy->m[7], dy) + fixMul(enemy->m[8], dz));
-        dx = hit->normal.x;
-        dy = hit->normal.y;
-        dz = hit->normal.z;
-        hit->normal.x = fixMul(enemy->m[0], dx) + fixMul(enemy->m[1], dy) + fixMul(enemy->m[2], dz);
-        hit->normal.y = fixMul(enemy->m[3], dx) + fixMul(enemy->m[4], dy) + fixMul(enemy->m[5], dz);
-        hit->normal.z = fixMul(enemy->m[6], dx) + fixMul(enemy->m[7], dy) + fixMul(enemy->m[8], dz);
+        x = hit->at.x;
+        y = hit->at.y;
+        z = hit->at.z;
+        hit->at.x = WRAP(enemy->at.x + fixMul(enemy->m[0], x) + fixMul(enemy->m[1], y) + fixMul(enemy->m[2], z));
+        hit->at.y = WRAP(enemy->at.y + fixMul(enemy->m[3], x) + fixMul(enemy->m[4], y) + fixMul(enemy->m[5], z));
+        hit->at.z = WRAP(enemy->at.z + fixMul(enemy->m[6], x) + fixMul(enemy->m[7], y) + fixMul(enemy->m[8], z));
+        normalX = hit->normal.x;
+        normalY = hit->normal.y;
+        normalZ = hit->normal.z;
+        hit->normal.x = fixMul(enemy->m[0], normalX) + fixMul(enemy->m[1], normalY) + fixMul(enemy->m[2], normalZ);
+        hit->normal.y = fixMul(enemy->m[3], normalX) + fixMul(enemy->m[4], normalY) + fixMul(enemy->m[5], normalZ);
+        hit->normal.z = fixMul(enemy->m[6], normalX) + fixMul(enemy->m[7], normalY) + fixMul(enemy->m[8], normalZ);
         hit->x = computeGridX(hit->at.x);
         hit->z = computeGridZ(hit->at.z);
     }

@@ -1814,7 +1814,7 @@ hellbender 404660 copyToBackBuffer (sure): "Could not lock back buffer"; its cod
 hellbender 40dd40 describeEnemyLogic (sure): "Logic : %d,  X: %x,  Y: %x,  Z: %x"; its code: for the makers: a line for each enemy that is near
 hellbender 40f970 loadEarthQuake (sure): reads the .QKE file, whose lines are "Ground Quake Count", "Box Quake Count"; Fury3's name for the empty function at this place
 hellbender 410260 saveEarthQuake (sure): writes "-------- Ground Quake Count -------" and so on, what loadEarthQuake reads
-hellbender 412750 findGroundTexture (sure): "Too many flippin textures 1"; its code: the numbers of a switch's textures among those of the ground
+hellbender 412750 findSwitchTextures (sure): "Too many flippin textures 1"; its code: the numbers of a switch's textures among those of the ground; was findGroundTexture
 hellbender 412c30 loadGround (sure): as fury3 43d6e0 (sure): does the same, with other lines
 hellbender 413570 initGround (guess): empty, behind loadGround; nothing calls it
 hellbender 41e0c0 writeGroundTypes (sure): "Unable to save ground type list"; its code agrees
@@ -1869,7 +1869,7 @@ hellbender 455a40 CHellbenderApp::prepare (sure): "%s\\HELLBEND.HLP"; its code: 
 hellbender 45bad0 playDeathFilm (sure): eyrdie.smk, iowahdie.smk, kreshdie.smk; its code: when the player dies: the level's own film if the mission is lost by it, and that of the pilot
 hellbender 45bbf0 playMicrosoftLogo (sure): mslogo.smk; its code agrees
 hellbender 45bc10 playIntroFilm (sure): intro.smk; its code agrees
-hellbender 45bde0 findJoystickCalls (sure): "joyGetPosEx"; its code: Windows 95 can tell more of a joystick than Windows NT 3.5
+hellbender 45bde0 initStick (sure): "joyGetPosEx"; its code: Windows 95 can tell more of a joystick than Windows NT 3.5. As TV's 22ba7 initStick (sure), which its main calls in the same place, after killStick; was findJoystickCalls
 hellbender 45c0f0 buildSpans (sure): "Too many spans: %d, scanline %d"; its code agrees
 hellbender 45c3b0 loadSpanPicture (sure): a picture of "art" turned into spans; its code: reads a picture; makes room for it if there is none
 hellbender 465cd0 loadShadowTextures (sure): "SHADOW.RAW", "sheild0.raw"; its code: the textures that come with the ship
@@ -2011,13 +2011,13 @@ hellbender 4108a0 hitGroundQuake (sure): starts the ground quake whose square wa
 hellbender 410ab0 startGroundQuake (sure): sets the quake's state and plays its sound
 hellbender 410ad0 startBoxQuake (sure): sets the quake's state and plays its sound
 hellbender 410b80 hitQuakes (sure): hitBoxQuake or hitGroundQuake by what was hit
-hellbender 410bc0 startGoalBoxes (sure): starts the box quakes that wait for a goal
-hellbender 410c10 startGoalGround (sure): starts the ground quakes that wait for a goal
+hellbender 410bc0 startGoalBoxQuakes (sure): starts the box quakes that wait for a goal; was startGoalBoxes
+hellbender 410c10 startGoalGroundQuakes (sure): starts the ground quakes that wait for a goal; was startGoalGround
 hellbender 410c60 startGoalQuakes (sure): both; nav calls it with the goal reached
-hellbender 410d00 startNextBoxes (sure): starts the box quakes that follow another
-hellbender 410da0 startNextGround (sure): starts the ground quakes that follow another
-hellbender 410e40 boxStep (sure): how far a box moves in this frame
-hellbender 411490 groundStep (sure): how far the ground moves in this frame
+hellbender 410d00 startNextBoxQuakes (sure): starts the box quakes that follow another; was startNextBoxes
+hellbender 410da0 startNextGroundQuakes (sure): starts the ground quakes that follow another; was startNextGround
+hellbender 410e40 boxQuakeStep (sure): how far a box moves in this frame; was boxStep
+hellbender 411490 groundQuakeStep (sure): how far the ground moves in this frame; was groundStep
 hellbender 4114f0 groundQuakeFrames (likely): its code: counts the frames that a rising or sinking ground still needs, but always gives 0; nothing calls it
 hellbender 411530 moveSquareAlone (sure): moves one square without its neighbours, and what stands on it
 hellbender 411b70 emptyQuake (sure): empty function among the quakes
@@ -2527,9 +2527,9 @@ hellbender 50c43c sortFlag (sure): whether faces are sorted
 hellbender 50c440 facesTested (sure): count of faces for the developers
 hellbender 50c448 modelCommands (sure): as tv 67774 (sure), and used alike, in drawModel
 hellbender 50c568 emptyModel (sure): as tv 67880 (sure), and used alike, in complain, turnAll, drawWaitingFaces
-hellbender 50c8d4 usePort (sure): used in the same places as fury3 53cb4c; its use in findJoystickCalls, readJoystickBits
-hellbender 50c8d8 joyGetPosition (sure): used in the same places as fury3 53cb50; its use in findJoystickCalls, readJoystick
-hellbender 50c8dc winmm (sure): used in the same places as fury3 53cb54; its use in findJoystickCalls
+hellbender 50c8d4 usePort (sure): used in the same places as fury3 53cb4c; its use in initStick, readJoystickBits
+hellbender 50c8d8 joyGetPosition (sure): used in the same places as fury3 53cb50; its use in initStick, readJoystick
+hellbender 50c8dc winmm (sure): used in the same places as fury3 53cb54; its use in initStick
 hellbender 50cc64 quietTime (sure): time without a hit until the afterburner's fuel comes back
 hellbender 50cc6c shipBlink (sure): used in the same places as fury3 53f1b4; in a run: changes only while shieldTime runs (602 changes, none else)
 hellbender 50cc70 crossWave (sure): used in the same places as fury3 53f1b8; in a run: goes to and fro between 32 and 63, by 1 at each picture

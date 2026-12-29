@@ -171,10 +171,10 @@ ground:cavernFloorNormal 173
 ground:groundHeight 32
 ground:keepOutOfGround 87
 quake:loadEarthQuake 46
-quake:startGoalBoxes 177
-quake:startNextBoxes 102
-quake:startNextGround 155
-quake:findGroundTexture 188
+quake:startGoalBoxQuakes 177
+quake:startNextBoxQuakes 102
+quake:startNextGroundQuakes 155
+quake:findSwitchTextures 188
 object:addDrawing 59
 object:drawShadowSquare 26
 collide:inSameTriangle 125

@@ -1763,7 +1763,7 @@ void newPlayerLaser(int kind, int speed, int power)
 /* The Dispersion Cannon: some shots forward and always two back */
 void fireSpreads(int kind, int speed, int power)
 {
-    int guns, pitch, heading, i;
+    int guns, pitch, heading, i, back, turned;
 
     guns = gunCount();
     switch (guns) {
@@ -1771,9 +1771,9 @@ void fireSpreads(int kind, int speed, int power)
         pitch = ship.pitch + spreadPitch[spreadPlace];
         heading = ship.heading + spreadHeading[spreadPlace];
         fireSpread(ship.at.x, ship.at.y, ship.at.z, pitch, ship.bank, heading, kind, speed, power, playerNumber);
-        pitch = -pitch;
-        heading = heading + 0x8000 & 0xffff;
-        fireSpread(ship.at.x, ship.at.y, ship.at.z, pitch, ship.bank, heading, kind, speed, power, playerNumber);
+        back = -pitch;
+        turned = heading + 0x8000 & 0xffff;
+        fireSpread(ship.at.x, ship.at.y, ship.at.z, back, ship.bank, turned, kind, speed, power, playerNumber);
         spreadPlace++;
         if (spreadPlace >= 5)
             spreadPlace = 0;

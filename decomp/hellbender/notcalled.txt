@@ -108,7 +108,7 @@ enemy: loadEnemyModel countTarget logicAttackRetreat logicSpinForDrill checkEnem
     logicCeilingStatic logicBobAttack stayBelowSky stayAboveSky bobAboveSky logicAnubis logicTunnelGuard logicChamberGuard
     dropToLegs leavePowerUp touchesParts isGroundKill
 control: goToPlanet
-quake: startGoalBoxes startGoalGround groundStep boxHasMoved updateSwitch
+quake: startGoalBoxQuakes startGoalGroundQuakes groundQuakeStep boxHasMoved updateSwitch
 ground: isInShadow swapTwo setFaceDetail clipAtSky shadeBoxCorner groundObjectsBelow cavernObjectsAbove
 state: saveGameState
 sfx: findSample

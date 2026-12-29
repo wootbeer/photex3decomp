@@ -1,15 +1,15 @@
-# The functions that are not the same in the build with the fillers of between.txt either, 352, by file, in the order of the program.
+# The functions that are not the same in the build with the fillers of between.txt either, 368, by file, in the order of the program.
 # *: right at none of the random start numbers either (never.txt, nevercpp.txt), so the search passes over it. +: right in the build
 # without these fillers. C++ files have no such fillers: betweennumbers.py searches C files only.
 direct3d: chooseAdapter* setFirstStates loadDirect3DTexture reloadTexture3D* drawFace3D* copyToBackBuffer
-enemy: killEnemy loadEnemyModels loadEnemy* saveEnemy+ loadEnemyState respawnEnemy moveEnemyTo+ enemyCorner enemyShoots
-    enemyShootsMissile enemyShootsInTime logicTargeting logicFlyingDumb+ logicFlying aimSecondGun+ logicGroundDumb
-    logicTargetHeading logicTargetPitch turnGunTo+ enemyGunShoots coreBoss cityBoss logicStaticFiring logicAsteroid logicCNome+
-    logicFactoryNome volcanoBossLogic volcanoLogic+ logicLavaMan+ logicHelicopter+ logicStalagmite stayAboveSky logicAnubis
-    blowUpEnemy touchesEnemy addEnemy+ enemyPtrToIndex
+enemy: loadEnemy* saveEnemy+ loadEnemyState logicFactoryNome killEnemy loadEnemyModels respawnEnemy moveEnemyTo+
+    enemyCorner enemyShoots enemyShootsMissile enemyShootsInTime logicTargeting+ logicFlyingDumb+ logicFlying
+    aimSecondGun+ logicGroundDumb logicTargetHeading logicTargetPitch turnGunTo+ coreBoss cityBoss logicStaticFiring
+    logicAsteroid logicCNome+ volcanoBossLogic volcanoLogic+ logicLavaMan+ logicHelicopter+ logicStalagmite stayAboveSky
+    logicAnubis flyEnemyTo+ blowUpEnemy touchesEnemy hitEnemiesWithShip enemyPtrToIndex
 control: readCheatKeys processPlayerShip
-quake: hitQuakes+ startGoalBoxes startGoalGround startGoalQuakes startNextGround moveSquareAlone moveSquare findGroundQuake
-    findBoxQuake findGroundTexture
+quake: hitQuakes+ startGoalBoxQuakes startGoalGroundQuakes startGoalQuakes startNextGroundQuakes moveSquareAlone moveSquare findGroundQuake
+    findBoxQuake findSwitchTextures
 ground: loadGround* drawSquare drawGroundTile setBoxTexture drawBox3d* drawCavernFloor cavernCeilingCornerNormal+
     drawCavernCeiling placeObjects drawAllLayers groundObjectsAbove drawGroundAndObjects* drawGroundRings cavernObjectsBelow
     cavernObjectsAbove drawCavernAndObjects* groundHeight cavernFloorNormal layerAbove layerBelow cavernHeight cavernTop
@@ -19,13 +19,14 @@ logic: logicFollowGroundPath+ logicPathDogfight logicFollowPath logicTransportDi
     logicTransportTakeoffLandLeave* followCourse+ followGroundCourse followCourseAttitude nextCoursePoint fitCurve*
     nearestCoursePoint distanceToCourse findTrail findWay chaseEscortedShip findEscortedShip
 joyconf: joystickCalibrate*
-collide: traceLine+ lineHitsEnemy* hitCavernEdge lineHitsBox timeWallSearch wallBetween*
+collide: moveToSurface traceLine lineHitsEnemy* isHole isInTriangle lineHitsPlane hitCavernEdge lineHitsBox
+    keepBelowCeiling wallBetween* isInWall+
 matrix: setCameraMatrix worldToView projectCorner pushTurnedMatrix distance unitVectorFloat lengthOfVector pushMatrixToward*
 object: drawObject isObjectVisible sortObjects drawObjectShadow*
-net: sendPosition receiveShots+ receiveMissile sendCloak sendQuake sendKilledBy+ receiveHit sendPlayerNumbers receivePlayerNumber
-    trackPlayer sendPlayerInfo sendRidicule typeMessage checkPlayerFlyBys loseContact processPacket* drawPlayerRankings
-    addPlayers+ sendShots sendMissile hitPlayer checkPlayerHit damagePlayers sendPowerUpTaken+ sendExplosion sendEnemyHealth
-    waitForPlayers playNetGame selectPlanet joinNetGame drawNetRadar
+net: sendPosition receiveShots+ receiveMissile sendMine sendCloak sendQuake+ sendKilledBy+ receiveHit sendPlayerNumbers
+    receivePlayerNumber trackPlayer sendPlayerInfo sendRidicule typeMessage checkPlayerFlyBys loseContact processPacket*
+    drawPlayerRankings addPlayers sendShots sendMissile hitPlayer+ checkPlayerHit damagePlayers sendPowerUpTaken+
+    sendExplosion sendEnemyHealth waitForPlayers playNetGame selectPlanet joinNetGame drawNetRadar
 keyframe: keyFrame
 shadow: fillPolygon*
 app: CTRIApp::initListBox CTRIApp::setDisplay CTRIApp::showFrame* CTRIApp::nameCheats CTRIApp::askOptions* CTRIApp::openDocument
@@ -36,12 +37,12 @@ netdlg: checkJoystick CShipDialog::OnTimer CResultsDialog::OnInitDialog CTitleDi
     CServiceDialog::OnInitDialog
 level: loadLevelFiles*
 demo: recordDemo playDemoKeys playDemo processDemo
-cockpit: solidBox+ drawShipStatus*
+cockpit: drawNavCode+ solidBox+ drawLabelLeft drawShipStatus*
 sky: drawSkyStars initBrightSky+ brighten+
 mod: loadMod playModRow placeSounds* mixMono mixProLogic*
 render3d: shadeColor+ subModel* drawWaitingFaces* drawDepthFaceUV drawLine3D+
 briefing: briefEnemy levelDebriefing missionBriefing
-joyapi: findJoystickCalls
+joyapi: initStick
 spans: drawSpanPicture*
 tunnel: readTunnel outsideWalls hitObstacle* keepShipInTunnel drawMouthSection+ drawTunnelMouth+ findTunnelTexture swapNumbers
 ship: steerShip
@@ -52,15 +53,16 @@ textmodel: setPartNormals scanForPartial+ sortFaces+ scaleTextModel+ findBounds+
 window: createWindowsPalette showFilmFrame showFilmDirect*
 nav: loadNav* stepToNextGoal processNav* markGoal drawNaviComp*
 model: computeModelSize* loadTexturesOfModel
-navtarg: drawRadarName drawBigBlip drawMapDot displayMap drawGroundMap* cavernSquareKind drawCavernsSeen+ drawCavernMap*
-weapon: newLaser newMissile moveCruiseMissile steerMissile+ addSmokeTrail+ layMine+ moveMines tunnelShotLight fireStraight+
-    netFireStraight+ newPlayerLaser+ fireSpreads netFireSpreads trackTarget* nextTarget nearestPlayer markPlayer markEnemy
-    drawTargetingBox3d drawHealthBar drawTargetingDiamond3d drawTargetBox fireWeapon checkWeaponKeys selectNextWeapon+
-    processFireBall updateWeaponStuff bounceFlyingPart newSmoke
+navtarg: drawRadarName drawBigBlip drawMapDot displayMap drawGroundMap* drawMapGoals cavernSquareKind cavernSquareSeen+
+    drawCavernsSeen drawCavernMap*
+weapon: fireWeapon newLaser newMissile moveCruiseMissile steerMissile+ addSmokeTrail+ moveMines tunnelShotLight
+    fireStraight+ netFireStraight+ newPlayerLaser+ fireSpreads netFireSpreads findMissileTarget+ trackTarget* nextTarget
+    nearestPlayer markPlayer markEnemy drawTargetingBox3d drawHealthBar drawTargetingDiamond3d drawTargetBox hitAround
+    fireSmartBomb+ checkWeaponKeys selectNextWeapon+ processFireBall updateWeaponStuff bounceFlyingPart newSmoke+
 view: setCamera
 game: playLevel* loadMenuPicture playMission newGame editDescription saveGame restoreSave editLineTimed
-font: drawBigText drawLine* loadMixTable setWindowSize* textWidth createFogTable+ loadFogTable createLightTable loadQuickColorMap
-    setGameMode* drawSizedDot clipLine2D
+font: textWidth drawBigText+ drawLine* nearestColor loadMixTable drawClippedPoint3D setWindowSize* drawColoredText
+    createFogTable loadFogTable createLightTable loadQuickColorMap setGameMode* drawSizedDot clipLine2D
 sound: initSound feedWaveOut* endOfStartMusic
 light: addDynamicLights addGroundLight shotHitsLamp+
 options: dialogChangeKeySetting CPageGame::take CPageGraphics::take CPageSound::take CPageControls::take CPageControls::showChoice
@@ -68,7 +70,7 @@ steering: keepEnemiesApart flyInFormation* keepFormation pushEnemy pushEnemyWith
     logicBackAndRam roomPastBox+ roomiestCorner* markCavernBoxes findCavernWay lineIsOpen seesThroughCavern
 title: showInstructions+ fadeInScreen+
 netplay: findPlayer readNetPacket* reportDirectPlayError startNamedService
-weather: drawSnow*
+weather: drawSnow drawBranch
 dplayobj: CDirectPlay::Open CDirectPlay::Receive
 triview: CTRIView::OnDraw
 movie: playVideo

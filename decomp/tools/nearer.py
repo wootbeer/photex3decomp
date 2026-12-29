@@ -1,6 +1,6 @@
 """Says which of several wordings of a function is nearest to the original, for functions that are never quite the same.
 
-    python decomp/tools/nearer.py GAME[,GAME...] FILE.c FUNCTION [--base COMMIT] [--try OLD NEW]... [--rules [ROUNDS]] [--orders N] [-n N] [--seed S] [-d]
+    python decomp/tools/nearer.py GAME[,GAME...] FILE.c FUNCTION [--base COMMIT] [--try OLD NEW]... [--rules [ROUNDS]] [--orders N] [-n N] [--seed S] [-d] [-t]
 
 A function that is not the same tells little by one compilation: its registers hang on the numbers of the compiler's
 symbols, and those are chance (docs/FURY3.md). So every wording is compiled in its whole file at the same N start numbers,
@@ -22,6 +22,9 @@ Compared are the source as it is, a control with one variable more that nothing 
                    ours always lacks (+) or always has too many (-), and at how many orders there are none such at all; and which of the original's
                    instructions, now with their registers, are in their place at almost no order
 -d shows where the best try of the source as it is differs from the original.
+-t shows of each wording how many instructions are other *text*: with registers and places on the stack left out, at the middle
+   and at the nearest number, and the original's code beside ours at the nearest. 0 there means that the wording has all of
+   the original's instructions in its order, so what is left is a tie of registers.
 
 GAME is fury3, furyedit or hellbender (C++ too; a method is Class::name). The two editions of one source are best judged
 together: fury3,furyedit. Take only what is nearer in every game by clearly more than the control and than the error after
@@ -467,6 +470,37 @@ def by_rule(body, integers, new):
     return out
 
 
+def plain(line):
+    """An instruction without its registers and its places on the stack; the two sides of a comparison in one order."""
+    line = re.sub(r'\[esp( \+ [^\]]*)?\]', '[esp]', line)
+    line = re.sub(r'\be(ax|bx|cx|dx|si|di|bp)\b', 'R', line)
+    line = re.sub(r'\b[abcd][lh]\b', 'B', re.sub(r'\b(ax|bx|cx|dx|si|di|bp)\b', 'H', line))
+    line = re.sub(r'\bj([gl])(e?)\b', r'jG\2', re.sub(r'\bj([ab])(e?)\b', r'jA\2', line))
+    if re.match(r'cmp|test', line):
+        name, sides = line.split(' ', 1)
+        line = name + ' ' + ' , '.join(sorted(sides.split(', ')))
+    return line
+
+
+def text_apart(ours, theirs):
+    parts = difflib.SequenceMatcher(None, [plain(x) for x in theirs], [plain(x) for x in ours], False).get_opcodes()
+    return sum(max(b - a, d - c) for kind, a, b, c, d in parts if kind != 'equal'), parts
+
+
+def beside(name, tries):
+    """Prints how much of a wording is other text than the original's, and where."""
+    found = sorted((text_apart(t[1], t[2]) + (t[1], t[2]) for t in tries), key=lambda x: x[0])
+    apart, parts, ours, theirs = found[0]
+    print('%s: other text %d at the middle, %d at the nearest number; there the original and ours:' % (name, found[len(found) // 2][0], apart))
+    for kind, a, b, c, d in parts:
+        if kind == 'equal' and b - a > 6:
+            print('    ... %d alike' % (b - a - 3))
+            a, c = b - 3, d - 3
+        for i in range(max(b - a, d - c)):
+            left, right = theirs[a + i] if a + i < b else '', ours[c + i] if c + i < d else ''
+            print('  %s %-48s %s' % (' ' if kind == 'equal' else '*', left, right))
+
+
 def source(game, file):
     for folder in reversed(matchwin.FOLDERS[game]):
         path = os.path.join(photex.ROOT, 'src', folder, file)
@@ -476,7 +510,7 @@ def source(game, file):
 
 
 def main():
-    args, tries, base, rounds, n, seed, detail, chance = sys.argv[1:], [], None, 0, 24, 1, False, 0
+    args, tries, base, rounds, n, seed, detail, texts_too, chance = sys.argv[1:], [], None, 0, 24, 1, False, False, 0
     names = []
     while args:
         a = args.pop(0)
@@ -494,6 +528,8 @@ def main():
             seed = int(args.pop(0))
         elif a == '-d':
             detail = True
+        elif a == '-t':
+            texts_too = True
         else:
             names.append(a)
     if len(names) != 3:
@@ -547,6 +583,10 @@ def main():
         for w in wordings:
             if w not in found:
                 print('does not compile: ' + w)
+        if texts_too:
+            for w in found:
+                for g in games:
+                    beside('%s, %s' % (g, w), found[w][g].tries)
         for r in range(rounds):
             made = collections.defaultdict(dict)
             for g in games:

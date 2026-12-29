@@ -1,5 +1,5 @@
 # The functions of the C files that are the same at none of the random triples of start numbers tried (about 1,150 for each file, see
-# docs/HELLBENDER.md): the ones whose source is still to be worked on. 43 are left of 93: missionBriefing (4 of 96) and findJoystickCalls (2 of 96) went with
+# docs/HELLBENDER.md): the ones whose source is still to be worked on. 42 are left of 93: drawSnow (3 of 96) went with variables of their own for what is seen from the eye; missionBriefing (4 of 96) and initStick (2 of 96) went with
 # plain orders of their declarations, the second also with the order of the joystick's limits; setPartNormals has gone with its variables
 # declared in its loop; followCourseAttitude (2 of 480 other triples), drawMapDot (1) and waitForPlayers (1) without a change of theirs.
 # isGoalEnemy, markGoal, buildSpans, drawPictureOverView, loadKeyframes, viewKeyframedModel, initGraphics and measureTextModel are right with other wordings;
@@ -30,6 +30,7 @@
 # at one set only, with the section's middle in two variables and with one variable less.
 # flyInFormation went with e->speed read again instead of a copy in a variable of its own (3 of 48 numbers).
 # lightFrom is right at 6 of 48 numbers by itself with the edge of the lamp's cone in a variable, before at none.
+# lineHitsEnemy and drawGroundMap have more variables since the table was made and are nearer than it says, drawObjectShadow has its variables in blocks.
 # The table, measured at 128 random sets of distances: address, name, file; instructions that differ at the nearest set, and those of them that do so apart from registers;
 # how many the function has; the same with registers, sides and places on the stack left out (so 0 is only a tie of registers or sides); at how many sets of the 128
 # there is no instruction missing or extra when the order is left out as well; and what is left. Where that is "never" and WORDING stands behind it, the source is
@@ -77,7 +78,6 @@
 488fc0 feedWaveOut                    sound.c        2   0   103    0      128  registers or sides only; before the header had its variable right at 1 of 192 with left before n in fillBuffer
 4944c0 steerEnemy                     steering.c    20   8  1214    4        1  registers, sides and the order of 4 instructions
 498df0 roomiestCorner                 steering.c    13  11   118   11    never  WORDING: the last comparison, with 32 bits in the program (sub, cmp 1), with 16 in ours
-49c9b0 drawSnow                       weather.c     16   8   258    0        6  registers or sides only
 
 # The files textmodel, font, net, mod, nav, spans, keyframe and sound: what is left, by 10 to 40 triples. "Tie" means that every instruction of
 # the program is there at some of them and that none is too many at the best, so only registers, sides and order go by the numbers. Declarations

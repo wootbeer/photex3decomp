@@ -147,12 +147,9 @@ FVEC vectorFromBody(BODY *body, FVEC *vector)
 {
     FVEC to;
 
-    to.x = body->m[2] * (1 / 65536.0f) * vector->z + body->m[0] * (1 / 65536.0f) * vector->x + body->m[1]
-        * (1 / 65536.0f) * vector->y;
-    to.y = body->m[5] * (1 / 65536.0f) * vector->z + body->m[3] * (1 / 65536.0f) * vector->x + body->m[4]
-        * (1 / 65536.0f) * vector->y;
-    to.z = body->m[6] * (1 / 65536.0f) * vector->x + body->m[7] * (1 / 65536.0f) * vector->y + body->m[8]
-        * (1 / 65536.0f) * vector->z;
+    to.x = body->m[0] * (1 / 65536.0f) * vector->x + (body->m[1] * (1 / 65536.0f) * vector->y + body->m[2] * (1 / 65536.0f) * vector->z);
+    to.y = body->m[5] * (1 / 65536.0f) * vector->z + (body->m[3] * (1 / 65536.0f) * vector->x + body->m[4] * (1 / 65536.0f) * vector->y);
+    to.z = body->m[8] * (1 / 65536.0f) * vector->z + (body->m[6] * (1 / 65536.0f) * vector->x + body->m[7] * (1 / 65536.0f) * vector->y);
     return to;
 }
 

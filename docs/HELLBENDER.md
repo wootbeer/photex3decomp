@@ -38,16 +38,16 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,966 of the 2,378 functions
-have the same code (340,435 bytes), 1,964 with all addresses. The program has 2,363 of them, so 397 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,963 of the 2,378 functions
+have the same code (341,262 bytes), 1,961 with all addresses. The program has 2,363 of them, so 400 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,794 (293,369 bytes), 1,791 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,801 (296,435 bytes), 1,798 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 2,013 (357,761 bytes), 2,011 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 1,997 (355,649 bytes), 1,995 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 352 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 368 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -59,12 +59,12 @@ There are three such numbers, and they work apart: the symbols before the file (
 `game.h`'s and the file's own (256 too), and the variables of the functions before (32). `numbers.txt` can hold all three.
 So a function that is the same at no start number need not be written wrong: `fillPictureHoles` is the same at about one in ten of
 random triples, but at none without the second number. Trying random triples tells the two cases apart. About 1,150 triples were
-tried for each C file. Of the functions there with an address of their own 43 are left that are the same at none (118
-at first). `never.txt` lists them, with what differs. At their best 33 of the 43 lack no instruction and have none too many, 4 are still worded wrong somewhere and the table tells what is left of each.
+tried for each C file. Of the functions there with an address of their own 42 are left that are the same at none (118
+at first). `never.txt` lists them, with what differs. At their best 32 of the 42 lack no instruction and have none too many, 4 are still worded wrong somewhere and the table tells what is left of each.
 
 What these functions do was also compared as expressions: every store, call, argument and comparison written out in terms of parameters
 and variables. That found errors that had passed for a choice of registers, among them that `fitCurve` had the weights of two points
-swapped, `steerShip` did not stop the bank when a mission is finished, `findJoystickCalls` took the number of buttons for the most
+swapped, `steerShip` did not stop the bank when a mission is finished, `initStick` took the number of buttons for the most
 buttons, `drawSectionWalls` forgot the second triangle's distance, `readCourse` kept one number for another, `drawShipStatus` drew a line
 to 250 instead of 50, and `giveWeapon` gave nothing for number 10. The comparison
 (`expressions.py`, list in `expressions.txt`) does not see which variable on the stack is handed over by its address.
@@ -318,6 +318,23 @@ never right before, is right at 3 of 128 with the box's bottom read before its t
 The three heights of `ground.c` were tried with one order for all of them, and with Fury3's variables `h`, `oddX` and `fromRight`: nothing better in all three.
 `roomiestCorner` was tried in some 120 wordings more: only `(unsigned)-(bottom - top) < 1` is nearer (1.95 for 2.31), and nobody writes that, so it is not in. `drawWaitingFaces` and `drawShipStatus` were tried again too, with other wordings of the functions they take in: nothing.
 
+`roomiestCorner` was then tried in some 60 forms more: the two shorts compared as `(char *)top == (char *)bottom` keep the 32 bits (`sub`, `cmp 1`) as `(unsigned)(top - bottom) < 1` does, and only which of the two is loaded first and the place of
+the `pop`s are left then. Nobody writes either, so it is as it was. No gain from unsigned variables, a `switch` on the difference, `abs`, a square, shifts, the difference in a variable of the function, or the comparison before `same == 4`. Nothing calls it.
+
+**What is other text and what is only another register** (`nearer.py GAME FILE.c FUNCTION -t`). With registers and places on the stack left out, `setGameMode`, `loadNav`, `readTextModel`, `loadAscModel` and `hitParts` have all of the program's instructions in its
+order at some number: nothing in their text stands earlier or later than in the program, so what is left is a tie of registers. `loadGround` has one place left (the program loads an address once before a test, ours in both branches), `drawBox3d` 14 instructions.
+Where text was left, two things helped:
+
+- **A variable of its own for each thing** instead of one used again for something else. Every variable of a C function that is set anew for another purpose was split by machine, and what came nearer was written by hand. `lineHitsEnemy` lacked 12 instructions at
+  the nearest number and lacks 2 with three numbers each for the start, the end, the place and the normal; `drawSnow`, never right before, is right at 3 of 96 with the distances from the eye apart from those from the ship; `drawNavCode` at 6 of 96 (none before)
+  with the seconds, the width, the right side and the bottom in four variables, where ours had put them all in `n` and `i`; `fireSpreads`, `drawGroundMap` and `drawObjectShadow` (its variables in the blocks that use them) are only nearer.
+- **Brackets in sums of floats**: `a + (b + c)`, as `vectorToBody` had them already, makes `vectorFromBody` right at 26 of 96 (2 of 32 before).
+
+`logicTargeting` has its floats as `x, z, y, flat, time` (11 of 40, before 1), `logicAnubis` the frame in a variable (3 of 24, before none), `sendRidicule` its two halves as `if` and `else` (3 of 96, before none); turned round it is right as often, but then the texts stand in another order in the data than in the program's: a run beside the original showed it after `blipStep`. `breakText` has its body in an `else` instead of a `return` before it (5 of 96, before none). All this was **found by trying**.
+Not taken over although nearer in itself: two variables more in `flyInFormation` (3 of 48), because `getDogfightPosition` behind it is right at every number with ours and at none with them; and the blocks of `processBoxQuake`, which was better at one set of numbers and worse at another.
+`findJoystickCalls` is `initStick` now, TV's name; `startGoalBoxes`, `startGoalGround`, `startNextBoxes`, `startNextGround`, `boxStep` and `groundStep` say that they are about quakes (`startGoalBoxQuakes` and so on), and `findGroundTexture` is `findSwitchTextures`.
+`loadCockpitModels` stays declared in `game.h`, though Hellbender has no such function: without the line 51 functions fewer are the same.
+
 **The order of declarations** was taken from Fury3's, the editor's and TV's twins for all weak functions that have one, by machine: `turnGunTo` 9 and 48 of 64 (Fury3's order), `logicFlyingDumb` 13 and 26 (the editor's),
 `subModel` nearer (Fury3's). By trying only: `moveEnemyTo` 20 and 55 (the two amounts first, as they are set), `newFlyingPart` 2 and 62 (`b` last). The orders of the twins are known no better than ours. Neither of the two orders found by trying holds in Fury3 and the editor: there theirs is right at nearly every number and ours at hardly any.
 No one order suits all three programs, so both sides' orders are a makeshift.
@@ -405,7 +422,7 @@ The list of places in it that `netgame.h` had is gone, five symbols less before 
 **Plain orders of declarations, tried on every C file.** Of each function the natural groupings (structs, numbers, sines and cosines) in all orders, as kept, as set and as first used, at 16 to 24
 start numbers; what seemed to help was tried again at one or two other sets of numbers, and dropped if it did not hold. How often right, before and now: `logicAlienBoss` 1 and 30 of 40 (`turn` before
 `speed`), `aimAtPoint` 10 and 33 of 40, `steerMissile` 1 and 14, `aimAhead` 1 and 14, `inSameTriangle` 0 and 12, `logicStaticFiring` 11 and 16, `enemyGunShoots` 1 and 4, `enemyShoots` 0 and 1.
-Never right before: `missionBriefing` (4 of 96) and `findJoystickCalls` (2 of 96); this one needed the throttle's largest value read before its smallest too. `seesThroughCavern`,
+Never right before: `missionBriefing` (4 of 96) and `initStick` (2 of 96); this one needed the throttle's largest value read before its smallest too. `seesThroughCavern`,
 `pushEnemyWithForce` and `drawTunnelMouth` are only nearer. All were **found by trying**, so they say what fits, not what stood there. In `hitObstacle` the last radius uses the variable `side`
 again and the sums stand as in Fury3: 3 instructions of 518 are left. For `drawAllStars`, `initSound`, `releaseSound`, `attackRetreat`, `shrinkTexture`, `vectorFromBody`, `setCamera`,
 `burstGuidedMirv`, `fireSmartBomb`, `markPlayer` and `moveMines` no such order helps.
@@ -772,7 +789,7 @@ Random orders for the C functions that are left
 | `lineHitsEnemy` | 359, 360 |
 | `drawObjectShadow` | 72, 88: `[edi+eax]` for `[eax+edi]`, as in the editor's `makeCityBlock`, where other loop counters solved it |
 | `mixProLogic` | 10-35: a pointer that runs over the voices from their second half on |
-| `findJoystickCalls` | 43, 45; solved since by the order of statements, see above |
+| `initStick` | 43, 45; solved since by the order of statements, see above |
 | `loadKeyframedAscModel` | 328-397, 681-692 (a `strcmp` with the constant first), 746, 757 |
 | `loadAscModel` | 1487-1500: a loop with a pointer `edi` beside `esi` |
 | `readTextModel` | 498, 500, 512: a zero in `ecx` |

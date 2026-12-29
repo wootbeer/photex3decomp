@@ -818,15 +818,15 @@ void sendRidicule(int number)
         at.z = ship.at.z;
         playSFXPan(s, 2, &at);
         playSFXPan(s, 4, &at);
-        return;
-    }
-    macro = macros[number - 1];
-    if (strlen(macro)) {
-        message.kind = 3;
-        sprintf(message.text, "%s: \"%s\"", callsign, macro);
-        sendToAll(&message);
-        sprintf(s, "Sent: %s", macro);
-        displayMessage(s, 65536);
+    } else {
+        macro = macros[number - 1];
+        if (strlen(macro)) {
+            message.kind = 3;
+            sprintf(message.text, "%s: \"%s\"", callsign, macro);
+            sendToAll(&message);
+            sprintf(s, "Sent: %s", macro);
+            displayMessage(s, 65536);
+        }
     }
 }
 

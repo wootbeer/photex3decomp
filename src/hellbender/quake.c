@@ -61,7 +61,7 @@ extern unsigned char groundColors[];
         playSFXPan(quake->sounds[n], 4, &at);
 
 void sendQuake(int number, int box, int x, int y, int z);
-void findGroundTexture(BOXQUAKE *quake);
+void findSwitchTextures(BOXQUAKE *quake);
 void setSwitch(BOXQUAKE *quake, int lit);
 void updateSwitch(BOXQUAKE *quake);
 void startBoxQuake(int number, int x, int y, int z);
@@ -385,7 +385,7 @@ void hitQuakes(int z, int x, int y, int weapon)
     hitGroundQuake(z, x, y, weapon);
 }
 
-void startGoalBoxes(int goal)
+void startGoalBoxQuakes(int goal)
 {
     int i;
 
@@ -400,7 +400,7 @@ void startGoalBoxes(int goal)
     }
 }
 
-void startGoalGround(int goal)
+void startGoalGroundQuakes(int goal)
 {
     int i;
 
@@ -418,12 +418,12 @@ void startGoalGround(int goal)
 /* What a goal that is reached sets in motion */
 void startGoalQuakes(int goal)
 {
-    startGoalBoxes(goal);
-    startGoalGround(goal);
+    startGoalBoxQuakes(goal);
+    startGoalGroundQuakes(goal);
 }
 
 /* The boxes that wait for another one, or for the quake with this number; the last of them */
-BOXQUAKE *startNextBoxes(int z, int x, int level, int id)
+BOXQUAKE *startNextBoxQuakes(int z, int x, int level, int id)
 {
     BOXQUAKE *last;
     int i;
@@ -450,7 +450,7 @@ BOXQUAKE *startNextBoxes(int z, int x, int level, int id)
     return last;
 }
 
-void startNextGround(int z, int x, int level, int id)
+void startNextGroundQuakes(int z, int x, int level, int id)
 {
     GROUNDQUAKE *last;
     int i;
@@ -476,7 +476,7 @@ void startNextGround(int z, int x, int level, int id)
     }
 }
 
-int boxStep(BOXQUAKE *quake, BOXSQUARE *box)
+int boxQuakeStep(BOXQUAKE *quake, BOXSQUARE *box)
 {
     int n = 0, size, way, time, frames, high, low;
 
@@ -542,7 +542,7 @@ void processBoxQuake(BOXQUAKE *quake)
     case RISING:
         bottom = box->bottom;
         top = box->top;
-        step = boxStep(quake, box);
+        step = boxQuakeStep(quake, box);
         if (!quake->low && !quake->high || top + step >= quake->high) {
             PLAY(2)
             step = quake->low || quake->high ? quake->high - top : 0;
@@ -581,7 +581,7 @@ void processBoxQuake(BOXQUAKE *quake)
     case SINKING:
         bottom = box->bottom;
         top = box->top;
-        step = boxStep(quake, box);
+        step = boxQuakeStep(quake, box);
         if (!quake->low && !quake->high || bottom - step <= quake->low) {
             PLAY(3)
             step = quake->low || quake->high ? bottom - quake->low : 0;
@@ -642,8 +642,8 @@ void processBoxQuake(BOXQUAKE *quake)
                         PLAY(1)
                     break;
                 }
-            next = startNextBoxes(quake->z, quake->x, quake->level, quake->id);
-            startNextGround(-1, -1, -1, quake->id);
+            next = startNextBoxQuakes(quake->z, quake->x, quake->level, quake->id);
+            startNextGroundQuakes(-1, -1, -1, quake->id);
             if (quake->isSwitch && quake->watchBox == -1 && next) {
                 for (i = 0; i < boxQuakeCount; i++)
                     if (&boxQuakes[i] == next) {
@@ -658,7 +658,7 @@ void processBoxQuake(BOXQUAKE *quake)
     }
 }
 
-int groundStep(GROUNDQUAKE *quake)
+int groundQuakeStep(GROUNDQUAKE *quake)
 {
     int n = 0, way, frames;
 
@@ -763,12 +763,12 @@ void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
                     playSFXPan(quake->sounds[0], 4, &at);
                 break;
             }
-            startNextGround(z, shipX, quake->level, quake->id);
-            startNextBoxes(-1, -1, -1, quake->id);
+            startNextGroundQuakes(z, shipX, quake->level, quake->id);
+            startNextBoxQuakes(-1, -1, -1, quake->id);
         }
         break;
     case RISING:
-        step = groundStep(quake);
+        step = groundQuakeStep(quake);
         if (height + step > quake->high) {
             PLAY(2)
             step = quake->high - height;
@@ -800,7 +800,7 @@ void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
         }
         break;
     case SINKING:
-        step = groundStep(quake);
+        step = groundQuakeStep(quake);
         if (height - step < quake->low) {
             PLAY(3)
             step = height - quake->low;
@@ -852,8 +852,8 @@ void moveSquareAlone(GROUNDQUAKE *quake, int z, int x)
                     PLAY(1)
                 break;
             }
-            startNextGround(z, x, quake->level, quake->id);
-            startNextBoxes(-1, -1, -1, quake->id);
+            startNextGroundQuakes(z, x, quake->level, quake->id);
+            startNextBoxQuakes(-1, -1, -1, quake->id);
         }
         break;
     }
@@ -892,7 +892,7 @@ void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
         }
         break;
     case RISING:
-        step = groundStep(quake);
+        step = groundQuakeStep(quake);
         if (!quake->low && !quake->high || height + step > quake->high) {
             PLAY(2)
             step = quake->low || quake->high ? quake->high - height : 0;
@@ -933,7 +933,7 @@ void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
         }
         break;
     case SINKING:
-        step = groundStep(quake);
+        step = groundQuakeStep(quake);
         if (!quake->low && !quake->high || height - step < quake->low) {
             PLAY(3)
             step = quake->low || quake->high ? height - quake->low : 0;
@@ -999,8 +999,8 @@ void moveSquare(GROUNDQUAKE *quake, int z, int x, int isLast)
                             PLAY(1)
                         break;
                     }
-                startNextGround(z, x, quake->level, quake->id);
-                startNextBoxes(-1, -1, -1, quake->id);
+                startNextGroundQuakes(z, x, quake->level, quake->id);
+                startNextBoxQuakes(-1, -1, -1, quake->id);
             }
         }
         break;
@@ -1139,7 +1139,7 @@ void placeBoxQuakes(void)
         }
         quake->litNumber = -1;
         quake->darkNumber = -1;
-        findGroundTexture(quake);
+        findSwitchTextures(quake);
         if (quake->isSwitch && quake->litNumber >= 0)
             for (j = 0; j < 4; j++)
                 switch (quake->level) {
@@ -1177,7 +1177,7 @@ void placeBoxQuakes(void)
         }
 
 /* The numbers of a switch's textures among those of the ground */
-void findGroundTexture(BOXQUAKE *quake)
+void findSwitchTextures(BOXQUAKE *quake)
 {
     int i;
 
@@ -1207,7 +1207,7 @@ void setSwitch(BOXQUAKE *quake, int lit)
 
     if (lit == 1 && quake->lit != 1) {
         quake->lit = 1;
-        findGroundTexture(quake);
+        findSwitchTextures(quake);
         if (quake->litNumber >= 0)
             for (i = 0; i < 4; i++)
                 switch (quake->level) {
@@ -1220,7 +1220,7 @@ void setSwitch(BOXQUAKE *quake, int lit)
                 }
     } else if (lit == 0 && quake->lit) {
         quake->lit = 0;
-        findGroundTexture(quake);
+        findSwitchTextures(quake);
         if (quake->darkNumber >= 0)
             for (i = 0; i < 4; i++)
                 switch (quake->level) {

@@ -357,7 +357,7 @@ void drawGroundMap(void)
     char s[80];
     unsigned char *pixel;
     unsigned short *w;
-    int range, stepX, stepZ, x, z, i, j, u, row, width, left, top, bottom;
+    int range, stepX, stepZ, x, z, i, j, u, row, width, left, top, bottom, gridX, gridZ, columnWidth, columnLeft, columnTop;
 
     setMapPlace();
     range = mapRange << 16;
@@ -412,24 +412,24 @@ void drawGroundMap(void)
     drawModel(mapShipModel);
     popMatrix();
     popWindow3D();
-    x = computeGridX(ship.at.x);
-    z = computeGridX(ship.at.z);
+    gridX = computeGridX(ship.at.x);
+    gridZ = computeGridX(ship.at.z);
     penColor = 159;
     drawLine(mapX + mapWidth / 2, mapY, mapX + mapWidth / 2, mapY + mapHeight);
     drawLine(mapX, mapY + mapHeight / 2, mapX + mapWidth, mapY + mapHeight / 2);
-    sprintf(s, "%3d", z);
+    sprintf(s, "%3d", gridZ);
     width = textWidth(s);
     left = mapWidth / 2 + mapX + 2;
     top = mapY + 1;
     solidBox(left, top, left + width, top + 7, 0, 0);
     drawTextInside(s, left, top + 1, left + width, top + 7, 47);
-    sprintf(s, "%3d", x);
-    width = textWidth(s);
-    left = mapX;
-    top = mapHeight / 2 + mapY + 2;
-    bottom = top + 7;
-    solidBox(left, top, left + width, bottom, 0, 0);
-    drawTextInside(s, left, top + 1, left + width, bottom, 47);
+    sprintf(s, "%3d", gridX);
+    columnWidth = textWidth(s);
+    columnLeft = mapX;
+    columnTop = mapHeight / 2 + mapY + 2;
+    bottom = columnTop + 7;
+    solidBox(columnLeft, columnTop, columnLeft + columnWidth, bottom, 0, 0);
+    drawTextInside(s, columnLeft, columnTop + 1, columnLeft + columnWidth, bottom, 47);
     drawOutline(mapX, mapY, mapX + mapWidth - 1, mapY + mapHeight - 1, 47);
 }
 
