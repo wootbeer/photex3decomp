@@ -449,13 +449,13 @@ void deleteFrame(void)
     frameBuffer = 0;
 }
 
-void stopDrawing(void)
+void renewBitmap(void)
 {
     createBitmap();
 }
 
 /* To the size and display that the player wants for the game */
-void startGameDrawing(void)
+void setGameDisplay(void)
 {
     int running;
 
@@ -469,7 +469,7 @@ void startGameDrawing(void)
     levelRunning = running;
 }
 
-void startMenuDrawing(void)
+void setMenuDisplay(void)
 {
     int running;
 

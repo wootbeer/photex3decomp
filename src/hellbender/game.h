@@ -106,6 +106,24 @@ typedef struct { int kind; char briefingFile[40], files[15][40]; VEC lightVector
     int weather, cloudSpeedX, cloudSpeedZ, lightningLast, lightningLeast;       /* the last two: how long until the next one, by chance */
 } LEVEL;
 
+/* Kinds of goals, as the .NAV files have them. The codes on the cockpit: TGT, TUN, CHK, JMP, EXT, GRD, STR, none,
+   RES, none, none, BCN, EST, MSG, TGT, PLY. A sync point holds back what comes after it; the end is the end of the list */
+#define GOAL_TARGET 0
+#define GOAL_TUNNEL 1
+#define GOAL_CHECKPOINT 2
+#define GOAL_JUMP_ZONE 3
+#define GOAL_EXIT 4
+#define GOAL_BOSS 5
+#define GOAL_START 6
+#define GOAL_SYNC_POINT 7
+#define GOAL_DROP_BEACON 8
+#define GOAL_END 9
+#define GOAL_WARP 10
+#define GOAL_BEACON 11
+#define GOAL_ESCORT 12
+#define GOAL_MESSAGE_POD 13
+#define GOAL_DUEL 14
+#define GOAL_PLAYER 15
 /* The list of a kind 0 begins where the name of the goal's music is. The guards protect a boss: while one
    of them lives, the boss gets its health back */
 typedef struct { int count, list[4], guardCount, guards[11]; } GOAL;
@@ -145,7 +163,7 @@ typedef struct { short floor, ceiling; unsigned short floorTexture, ceilingTextu
 typedef struct { short bottom, top; unsigned short textures[6]; unsigned char shade, unused; } BOXSQUARE;
 
 /* What a saved game starts with */
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 typedef struct { char name[20], call[20]; int air, ground, green, score; } SCORE;
 
 typedef struct { int ammo, guns; } GUNS;
@@ -153,7 +171,7 @@ typedef struct { VEC at; int kind, size, time; } POWERUP;
 typedef struct { int power, lifeTime, speed, owner, model; VEC at; int turn[3], m[9], lastDistance, heard, mustDraw; VEC last; } SHOT;
 /* An explosion */
 typedef struct { int kind; VEC at; int size, time, end, speed; } BLAST;
-typedef struct { int power, lifeTime, speed, owner, target, weapon; VEC at; int turn[3], turnRate, topSpeed, clock, smokeClock; VEC smokeAt, last; } TRAIL;
+typedef struct { int power, lifeTime, speed, owner, target, weapon; VEC at; int turn[3], turnRate, topSpeed, clock, smokeClock; VEC smokeAt, last; } MISSILE;
 typedef struct { VEC at; int pitch, bank, heading, speed, owner, power, gravity, vx, vy, vz, time; } BOMB;
 typedef struct { int time; VEC at; int model; } PUFF;
 /* A part of something that exploded */
@@ -183,7 +201,7 @@ extern int fullScreen;                      /* window */
 extern BOMB bombs[64];
 extern PUFF puffs[8];
 extern int skyHeight;               /* sky */
-extern TRAIL missiles[16];
+extern MISSILE missiles[16];
 extern GUNS weapons[32];
 extern BLAST explosions[16];
 extern SHOT shots[256];
@@ -287,7 +305,7 @@ extern GROUNDTEXTURE groundTextures[], tunnelTextures[10];
 extern GROUNDSQUARE groundSquares[128][128];
 extern CAVERNSQUARE cavernSquares[128][128];
 extern BOXSQUARE groundBoxes[128][128], cavernBoxes[128][128];
-extern int groundHoles, groundHolesSeen, cavernHoles, cavernHolesSeen, tunnelSquareCount, groundTextureCount, fogStart, fogEnd;
+extern int groundHoles, groundHolesSeen, cavernHoles, cavernHolesSeen, tunnelSquareCount, groundTextureCount, fogRange, fogStart;
 extern VEC tunnelSquares[10];
 extern unsigned char groundColors[1024];
 typedef struct { short unused; unsigned short kind; char name[16]; } GROUNDTYPE;
@@ -309,7 +327,7 @@ typedef struct {
 extern BURST bursts[];
 extern char enemyList[];
 extern unsigned char cavernMap[128][128];
-extern int lampCount, weaponEnergy, shieldEnergy, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, lightsOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, missileLockSoundOn, missileLockChannel, cdAudioPlaying;
+extern int lampCount, weaponEnergy, shieldEnergy, spareEnergy, trackedEnemy, friendlyKills, countdown, secondsClock, tenSecondsClock, headlightOn, messagesShown, displayTime, keptAmbient, lineTime, newGameStarted, missileLockSoundOn, missileLockChannel, cdAudioPlaying;
 
 /* demo */
 extern char demoLevel[40];
@@ -347,9 +365,9 @@ extern int radarSpace;
 int startGameColors(void);
 int startMenuColors(void);
 void setFogColor(int color);
-void stopDrawing(void);
-void startGameDrawing(void);
-void startMenuDrawing(void);
+void renewBitmap(void);
+void setGameDisplay(void);
+void setMenuDisplay(void);
 void drawTextWrapped(char *text, int left, int y, int right, int bottom);
 void drawClippedLine(int x1, int y1, int x2, int y2);
 
@@ -596,14 +614,14 @@ int hitParts(VEC *at, ENEMY *e, int *m, TEXTMODEL *model, int power);
 int touchesEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, int power);
 void damageEnemy(ENEMY *e, ENEMYTYPE *t, int power, int weapon, VEC at);
 int hitEnemiesWithShip(VEC *at, int power, int damage);
-int hitCarriedEnemy(VEC *at, int power, int weapon);
+int hitEscortedShip(VEC *at, int power, int weapon);
 int isGroundKill(int logic);
 int isFlyingLogic(int logic);
 void flyEnemyTo(ENEMY *e, ENEMYTYPE *t, VEC *to);
-void seekAndDestroy(), logicCavernGuard(), explodeMissile(), killTunnelGuard(), aimAhead(), logicTunnelGuard(), logicCaveGuard();
+void seekAndDestroy(), logicChamberGuard2(), explodeMissile(), killTunnelGuard(), aimAhead(), logicTunnelGuard(), logicChamberGuard();
 void steerEnemy(ENEMY *e, ENEMYTYPE *t, float speed, float turn, float strength, VEC *to, int mode);
-int isGoalEnemy(), findDecoy();
-void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndLeave(), logicMiner(), logicBoomAndZoom(), logicSurfaceGuard(), logicBackAndRam(), logicKamikaze(), logicSeekAndDestroy(), logicSurfaceSeekAndDestroy(), logicPathFollow();
+int isGoalEnemy(), findEscortedShip();
+void cloakEnemy(), logicFollowGroundPath(), logicFollowPath(), logicFollowPathAttitude(), logicPathDogfight(), logicTransportDisappear(), logicTransportTakeoffLand(), logicTransportTakeoffLandLeave(), logicAttackAndEscape(), logicMiner(), logicBoomAndZoom(), logicSurfaceGuard(), logicBackAndRam(), logicKamikaze(), logicSeekAndDestroy(), logicSurfaceSeekAndDestroy(), logicPathFollow();
 int hitEnemies(VEC *at, int power, int weapon);
 int addEnemy(ENEMY *e);
 
@@ -634,7 +652,7 @@ void drawBillowExplosion(BLAST *blast);
 void drawGroundExplosion(BLAST *blast);
 void drawExplosion(BLAST *blast);
 void processExplosion(void);
-TRAIL *newMissile();
+MISSILE *newMissile();
 void processMissile(void);
 int tunnelShotLight(int section);
 int allShotLight(VEC *at);
@@ -795,7 +813,7 @@ void fillPolygon(VERTEX *vertex, int count);
 void computeZbuffer(VERTEX *vertex, int count);
 void divideByNearest(VERTEX *vertex, int count);
 void divideByDepth(VERTEX *vertex, int count);
-void turnLights(VERTEX *vertex, int count);
+void invertLights(VERTEX *vertex, int count);
 
 /* direct3d */
 extern int direct3DActive;
@@ -1128,7 +1146,7 @@ void processDemo(void);
 
 /* nav */
 void initNav(void);
-int isSuperWeaponLevel(void);
+int isNyxDuel(void);
 void freeNav(void);
 void loadNav(char *name);
 void saveNav(char *name);

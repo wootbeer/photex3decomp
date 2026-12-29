@@ -437,7 +437,7 @@ void drawMapGoals(void)
     int i;
 
     for (i = 1; i < goalCount; i++)
-        if (goals[i].kind == 1)
+        if (goals[i].kind == GOAL_TUNNEL)
             drawGoalBlip(goals[i].at.x, goals[i].at.y, goals[i].at.z, 143, 1);
 }
 

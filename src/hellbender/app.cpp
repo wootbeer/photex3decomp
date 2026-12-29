@@ -15,7 +15,7 @@ extern "C" void resetWindow(void)
 {
     setScreenSize(gamePIXX, gamePIXY);
     setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-    stopDrawing();
+    renewBitmap();
     resizeWindow();
     setViewZoom();
 }
@@ -1161,7 +1161,7 @@ void CTRIApp::OnFullScreen()
         }
         setScreenSize(gamePIXX, gamePIXY);
         setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-        stopDrawing();
+        renewBitmap();
         resizeWindow();
         setViewZoom();
         setDisplay(2);
@@ -1648,7 +1648,7 @@ void CTRIApp::sizeWindow()
     }
     setScreenSize(gamePIXX, gamePIXY);
     setWindowSize(0, 0, gamePIXX - 1, gamePIXY - 1);
-    stopDrawing();
+    renewBitmap();
     resizeWindow();
     setViewZoom();
     if (m_pMainWnd && desktopWide == 640)

@@ -244,7 +244,7 @@ void addBall(VEC *at)
     burst->count = 255;
 }
 /* Where a line from the old place to the new one hits */
-void addHitBallAt(TRAIL *missile, int unused)
+void addHitBallAt(MISSILE *missile, int unused)
 {
     VEC to, from;
     HIT hit;

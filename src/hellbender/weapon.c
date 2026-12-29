@@ -1,7 +1,7 @@
 #include "game.h"
 
 /* A trail of light between two places; it is seen from the time begins until the time end */
-typedef struct { VEC from, to; int pitch, heading, size, time, begins, end; } BEACON;
+typedef struct { VEC from, to; int pitch, heading, size, time, begins, end; } SMOKETRAIL;
 /* A floating mine: once something came near it is awake, and explodes at whoever is near then */
 typedef struct { int used; VEC at; int pitch, heading, distance, owner, power, lifeTime, time, awake; } MINE;
 typedef struct { int time; VEC at; int model; } FLASH;
@@ -14,11 +14,11 @@ extern int debugTextY, speedForward, infoClock, activeEnemyCount;
 extern ENEMY *activeEnemies[];
 VEC playerPlace(int player);
 MINE *layMine(int owner, int distance, int power, int lifeTime), *addMine(int x, int y, int z, int owner, int distance, int power, int lifeTime);
-void burstMirv(TRAIL *missile), burstGuidedMirv(TRAIL *missile), superWeaponHits(TRAIL *missile),
-    burstMissile(TRAIL *missile), drawMissiles(void);
-void aimMissile(TRAIL *missile, int *heading, int *pitch), steerMissile(TRAIL *missile, int heading, int pitch);
-void moveCruiseMissile(TRAIL *missile, int heading, int pitch, int number);
-void addBeacon(VEC *from, VEC *to, int end, int begins, int size), wrapTurn(int *pitch, int *heading);
+void burstMirv(MISSILE *missile), burstGuidedMirv(MISSILE *missile), superWeaponHits(MISSILE *missile),
+    burstMissile(MISSILE *missile), drawMissiles(void);
+void aimMissile(MISSILE *missile, int *heading, int *pitch), steerMissile(MISSILE *missile, int heading, int pitch);
+void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number);
+void addSmokeTrail(VEC *from, VEC *to, int end, int begins, int size), wrapTurn(int *pitch, int *heading);
 void hitAround(VEC *at, int distance, int power, int weapon), fireCluster(int speed), nearestPlayer(void);
 int nextTarget(int weapon);
 void fireSpread(int x, int y, int z, int pitch, int bank, int heading, int kind, int speed, int power, int owner);
@@ -27,9 +27,9 @@ void drawTargetingDiamond3d(int x, int y, int z, int color, int bar, int health,
 void drawHealthBar(int x, int y, int width, int health, int full), toggleCloak(int on);
 void selectNextWeapon(void), selectPrevWeapon(void), showWeaponDisplay(void);
 
-BEACON beacons[100];
+SMOKETRAIL smokeTrails[100];
 int afterburnerVoice;
-TRAIL missiles[16];
+MISSILE missiles[16];
 int *fireballModel, fireClock, weaponBefore;
 char explosionPicture2[32], explosionPicture1[24];
 PART parts[32];
@@ -47,7 +47,7 @@ int *partModels[6];                     /* 4 of them; newFlyingPart can also cho
 BLAST explosions[16];
 int currentWeapon;
 
-int nextBeacon = 0, trackedEnemy = -1;
+int nextSmokeTrail = 0, trackedEnemy = -1;
 char *weaponNames[32] = {
     "Purple Laser", "Servo Kinetic Laser", "Dispersion Cannon 14", "Rapid Fire Laser", "Fire Ball", "Green Laser",
     "Red Laser", "Blue Laser", "Bullet", "Purple Ball for Mine", "Blue Fireball for Artic", "Gold ball for Canyon",
@@ -121,7 +121,7 @@ void initWeapons(void)
     for (i = 0; i < 4; i++)
         partModels[i] = loadModel(partModelNames[i]);
     for (i = 0; i < 100; i++)
-        beacons[i].end = 0;
+        smokeTrails[i].end = 0;
     for (i = 0; i < 100; i++)
         mines[i].used = 0;
     mineModel = loadModel("mine.bin");
@@ -178,7 +178,7 @@ void loadWeaponPictures(void)
         for (i = 0; i < 4; i++)
             loadTexturesOfModel(partModels[i]);
     for (i = 0; i < 100; i++)
-        beacons[i].end = 0;
+        smokeTrails[i].end = 0;
     for (i = 0; i < 100; i++)
         mines[i].used = 0;
 }
@@ -330,20 +330,20 @@ void processLaser(void)
                         }
                     }
                 } else if (!shot->owner) {
-                    if (hitCarriedEnemy(&at, shot->power, shot->model)) {
+                    if (hitEscortedShip(&at, shot->power, shot->model)) {
                         shot->speed = 0;
-                        shotHitsEnemy(shot, lastHitEnemy, lastHitType);
+                        shotPushesEnemy(shot, lastHitEnemy, lastHitType);
                         continue;
                     }
                     if (hitEnemies(&at, shot->power, shot->model)) {
                         shot->speed = 0;
-                        shotHitsEnemy(shot, lastHitEnemy, lastHitType);
+                        shotPushesEnemy(shot, lastHitEnemy, lastHitType);
                         continue;
                     }
                 } else {
-                    if (hitCarriedEnemy(&at, shot->power, shot->model)) {
+                    if (hitEscortedShip(&at, shot->power, shot->model)) {
                         shot->speed = 0;
-                        shotHitsEnemy(shot, lastHitEnemy, lastHitType);
+                        shotPushesEnemy(shot, lastHitEnemy, lastHitType);
                         continue;
                     }
                     if (shipHitBy(&at, shot->power)) {
@@ -710,10 +710,10 @@ void processExplosion(void)
 }
 
 /* A missile leaves */
-TRAIL *newMissile(BODY *from, int target, int power, int topSpeed, int owner, int speed, int weapon, int turnRate)
+MISSILE *newMissile(BODY *from, int target, int power, int topSpeed, int owner, int speed, int weapon, int turnRate)
 {
     VEC at;
-    TRAIL *missile;
+    MISSILE *missile;
     int i, found;
 
     found = 0;
@@ -761,7 +761,7 @@ void processMissile(void)
     int i, heading, pitch;
 
     for (i = 0; i < 16; i++) {
-        TRAIL *missile;
+        MISSILE *missile;
         int j;
         missile = &missiles[i];
         if (missile->speed)
@@ -807,7 +807,7 @@ void processMissile(void)
 }
 
 /* A MIRV after its first second: ten Dead Ons in all directions */
-void burstMirv(TRAIL *missile)
+void burstMirv(MISSILE *missile)
 {
     BODY from;
     VEC at;
@@ -835,7 +835,7 @@ void burstMirv(TRAIL *missile)
 }
 
 /* It damages everything it passes */
-void superWeaponHits(TRAIL *missile)
+void superWeaponHits(MISSILE *missile)
 {
     VEC at;
     int power;
@@ -850,7 +850,7 @@ void superWeaponHits(TRAIL *missile)
 }
 
 /* A Viper for everybody there is, and Dead Ons so that it is eight */
-void burstGuidedMirv(TRAIL *missile)
+void burstGuidedMirv(MISSILE *missile)
 {
     BODY from;
     VEC at;
@@ -905,7 +905,7 @@ void burstGuidedMirv(TRAIL *missile)
 }
 
 /* Where the missile has to look to see its target */
-void aimMissile(TRAIL *missile, int *heading, int *pitch)
+void aimMissile(MISSILE *missile, int *heading, int *pitch)
 {
     VEC to;
     ENEMY *e;
@@ -949,7 +949,7 @@ void aimMissile(TRAIL *missile, int *heading, int *pitch)
         a &= 0xffff
 
 /* The cruise missile glides along the ground and the ceiling, and explodes only when it flies straight into them */
-void moveCruiseMissile(TRAIL *missile, int heading, int pitch, int number)
+void moveCruiseMissile(MISSILE *missile, int heading, int pitch, int number)
 {
     int x;
     int hitGround, hitCeiling;
@@ -1030,7 +1030,7 @@ void moveCruiseMissile(TRAIL *missile, int heading, int pitch, int number)
 }
 
 /* Turns to the target, slowly in the first second, and flies on */
-void steerMissile(TRAIL *missile, int heading, int pitch)
+void steerMissile(MISSILE *missile, int heading, int pitch)
 {
     int rate, dHeading, dPitch, sinH, cosH, sinP, cosP;
     VEC dir;
@@ -1067,7 +1067,7 @@ void steerMissile(TRAIL *missile, int heading, int pitch)
 }
 
 /* Is it in the ground, or above the ceiling? */
-int missileHitsGround(TRAIL *missile)
+int missileHitsGround(MISSILE *missile)
 {
     BODY body;
     int x, z, y;
@@ -1099,7 +1099,7 @@ int missileHitsGround(TRAIL *missile)
 }
 
 /* A MIRV that hits something bursts at once, a little before the place */
-void burstMissile(TRAIL *missile)
+void burstMissile(MISSILE *missile)
 {
     HIT hit;
 
@@ -1117,7 +1117,7 @@ void burstMissile(TRAIL *missile)
     }
 }
 
-int missileHits(TRAIL *missile)
+int missileHits(MISSILE *missile)
 {
     VEC at;
     int hit = 0;
@@ -1135,11 +1135,11 @@ int missileHits(TRAIL *missile)
             hit = 1;
         }
     } else if (!missile->owner) {
-        if (hitCarriedEnemy(&at, missile->power, missile->weapon) || hitEnemies(&at, missile->power, missile->weapon)) {
+        if (hitEscortedShip(&at, missile->power, missile->weapon) || hitEnemies(&at, missile->power, missile->weapon)) {
             missile->speed = 0;
             hit = 1;
         }
-    } else if (hitCarriedEnemy(&at, missile->power, missile->weapon) || shipHitBy(&at, missile->power)) {
+    } else if (hitEscortedShip(&at, missile->power, missile->weapon) || shipHitBy(&at, missile->power)) {
         missile->speed = 0;
         hit = 1;
     }
@@ -1155,7 +1155,7 @@ int missileHits(TRAIL *missile)
 
 void drawMissiles(void)
 {
-    TRAIL *missile;
+    MISSILE *missile;
     int i;
     BODY shape;
 
@@ -1193,7 +1193,7 @@ void drawMissiles(void)
                     to.x = missile->at.x;
                     to.y = missile->at.y;
                     to.z = missile->at.z;
-                    addBeacon(&from, &to, 0x20000, 0x2000, 25000);
+                    addSmokeTrail(&from, &to, 0x20000, 0x2000, 25000);
                     missile->smokeAt.x = missile->at.x;
                     missile->smokeAt.y = missile->at.y;
                     missile->smokeAt.z = missile->at.z;
@@ -1208,32 +1208,32 @@ void drawMissiles(void)
     }
 }
 
-void addBeacon(VEC *from, VEC *to, int end, int begins, int size)
+void addSmokeTrail(VEC *from, VEC *to, int end, int begins, int size)
 {
-    BEACON *beacon;
+    SMOKETRAIL *smoke;
     double dx, dy, dz;
     int n;
 
-    n = nextBeacon++;
-    if (nextBeacon >= 100)
-        nextBeacon = 0;
-    beacon = &beacons[n];
-    beacon->end = end;
-    beacon->begins = begins;
-    beacon->size = size;
-    beacon->from = *from;
-    beacon->to = *to;
-    beacon->time = 0;
+    n = nextSmokeTrail++;
+    if (nextSmokeTrail >= 100)
+        nextSmokeTrail = 0;
+    smoke = &smokeTrails[n];
+    smoke->end = end;
+    smoke->begins = begins;
+    smoke->size = size;
+    smoke->from = *from;
+    smoke->to = *to;
+    smoke->time = 0;
     dx = DELTA(to->x, from->x);
     dz = DELTA(to->z, from->z);
-    beacon->heading = atan2(dx, dz) / PI * 32768.0;
+    smoke->heading = atan2(dx, dz) / PI * 32768.0;
     dy = DELTA(to->y, from->y);
-    beacon->pitch = -atan2(dy, sqrt(dx * dx + dz * dz)) / PI * 32768.0;
-    wrapTurn(&beacon->pitch, &beacon->heading);
+    smoke->pitch = -atan2(dy, sqrt(dx * dx + dz * dz)) / PI * 32768.0;
+    wrapTurn(&smoke->pitch, &smoke->heading);
 }
 
 /* Three long faces between the two places, thinner and thinner */
-void drawBeacon(BEACON *beacon)
+void drawSmokeTrail(SMOKETRAIL *smoke)
 {
     int apart;
     FACE face;
@@ -1242,16 +1242,16 @@ void drawBeacon(BEACON *beacon)
     VEC v;
     int n, length, width, height;
 
-    if (beacon->end > 0) {
-        n = mulDiv(beacon->end - beacon->time, 65536, beacon->end);
-        apart = distance(beacon->from.x, beacon->from.y, beacon->from.z, beacon->to.x, beacon->to.y, beacon->to.z);
+    if (smoke->end > 0) {
+        n = mulDiv(smoke->end - smoke->time, 65536, smoke->end);
+        apart = distance(smoke->from.x, smoke->from.y, smoke->from.z, smoke->to.x, smoke->to.y, smoke->to.z);
         length = fixMul(apart, 66191);
-        camera.at.x = beacon->from.x;
-        camera.at.y = beacon->from.y;
-        camera.at.z = beacon->from.z;
+        camera.at.x = smoke->from.x;
+        camera.at.y = smoke->from.y;
+        camera.at.z = smoke->from.z;
         setPlace(&camera);
-        pushTurnedMatrix(beacon->pitch, 0, beacon->heading, 0, 0, 0);
-        width = fixMul(beacon->size, n);
+        pushTurnedMatrix(smoke->pitch, 0, smoke->heading, 0, 0, 0);
+        width = fixMul(smoke->size, n);
         height = fixMul(width, 56755);
         texture.id = 0;
         sprintf(texture.name, "puff4.raw");
@@ -1339,24 +1339,24 @@ void drawBeacon(BEACON *beacon)
     }
 }
 
-void moveBeacons(void)
+void moveSmokeTrails(void)
 {
-    BEACON *beacon;
+    SMOKETRAIL *smoke;
     int i;
     VEC at;
 
     for (i = 0; i < 100; i++) {
-        beacon = &beacons[i];
-        if (beacon->end > 0) {
-            beacon->time += frameTime;
-            if (beacon->time > beacon->end)
-                beacon->end = 0;
+        smoke = &smokeTrails[i];
+        if (smoke->end > 0) {
+            smoke->time += frameTime;
+            if (smoke->time > smoke->end)
+                smoke->end = 0;
             else {
-                at.x = beacon->to.x;
-                at.y = beacon->to.y;
-                at.z = beacon->to.z;
-                if (beacon->time > beacon->begins)
-                    addDrawing(drawBeacon, beacon, &at, 65536);
+                at.x = smoke->to.x;
+                at.y = smoke->to.y;
+                at.z = smoke->to.z;
+                if (smoke->time > smoke->begins)
+                    addDrawing(drawSmokeTrail, smoke, &at, 65536);
             }
         }
     }
@@ -1912,7 +1912,7 @@ void fireSpread(int x, int y, int z, int pitch, int bank, int heading, int kind,
 int isMissileTarget(int model)
 {
     int found, i;
-    TRAIL *missile;
+    MISSILE *missile;
 
     found = 0;
 
@@ -3251,7 +3251,7 @@ void describeLasers(void)
 int findMissileAt(int player, int *number)
 {
     int i, found = 0;
-    TRAIL *missile;
+    MISSILE *missile;
 
     for (i = 0; i < 16; i++) {
         missile = &missiles[i];

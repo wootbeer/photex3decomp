@@ -63,7 +63,7 @@ steering: emptyAngles normalizeAngle normalizeAngles moveBy lag turnBetween upri
     clearVelocity unusedAngles
 already: describeState describeLogic emptyLogic1 emptyLogic2 noAnswer1 noAnswer2 emptySteering keepFormation logicLead
     logicTail pushEnemyWithForce logicPursue tryPursue addEnemyMine tryMiner attackRetreatClose tryBoomAndZoom
-    trySurfaceGuard tryCavernGuard tryBackAndRam tryKamikaze seesThroughCavern trySeekAndDestroy endOfSeekAndDestroy
+    trySurfaceGuard tryChamberGuard2 tryBackAndRam tryKamikaze seesThroughCavern trySeekAndDestroy endOfSeekAndDestroy
     turnAndShoot
 headlight: endOfHeadlight
 crc: addToChecksum
@@ -105,7 +105,7 @@ dplayobj: SmackBufferFocused SmackColorRemap
 # do has run or not, without a trace in this list: 229
 sparks: countSparks
 enemy: loadEnemyModel countTarget logicAttackRetreat logicSpinForDrill checkEnemyNear logicRuin logicArcticBoss logicTree
-    logicCeilingStatic logicBobAttack stayBelowSky stayAboveSky bobAboveSky logicAnubis logicTunnelGuard logicCaveGuard
+    logicCeilingStatic logicBobAttack stayBelowSky stayAboveSky bobAboveSky logicAnubis logicTunnelGuard logicChamberGuard
     dropToLegs leavePowerUp touchesParts isGroundKill
 control: goToPlanet
 quake: startGoalBoxes startGoalGround groundStep boxHasMoved updateSwitch
@@ -121,7 +121,7 @@ ini: readIniInt
 net: forgetPlayers clearPlayers nextPacket sendPacket receiveMessage receiveMine receiveMineGone receiveMissileGone
     receiveCloak receiveQuake sendKilledBy receivePowerUpTaken receiveExplosion receiveKill receiveEnemyHealth sendAnswer
     sendInfoInTime receivePlayerInfo receiveRidicule playFlyBy loseContact swapInts drawTeamRanking drawRankings hitPlayer
-shadow: findEdge computeZbuffer divideByDepth turnLights
+shadow: findEdge computeZbuffer divideByDepth invertLights
 triview: resetWindow readProductId
 app: CKeyQueue::allocate CKeyQueue::release CKeyQueue::add CKeyQueue::clearKeys CTRIApp::waitSeconds CTRIApp::makeSquares
     CTRIApp::findDisplayWindow CTRIApp::drawCaptions CTRIApp::readListBoxItem CTRIApp::nameCheats CTRIApp::dumpViewSize

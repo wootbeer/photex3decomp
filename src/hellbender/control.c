@@ -242,7 +242,7 @@ void processPlayerShip(void)
         flyShip();
     if (!invisibleTime)
         prey = ship;
-    chaseDecoy();
+    chaseEscortedShip();
     if (keys[44] && developerFlag) {
         keys[44] = 0;
         developerFlag = 0;
@@ -337,7 +337,7 @@ void processPlayerShip(void)
         if (keys[keyCockpitLabel]) {
             keys[keyCockpitLabel] = 0;
             cockpitLabels = !cockpitLabels;
-            redrawCockpitTexts();
+            redrawCockpitPicture();
         }
     }
     if ((chaseView == 2 || briefing) && !typingMessage) {

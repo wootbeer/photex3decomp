@@ -308,7 +308,7 @@ void processPowerUp(void)
             took = takePowerUp(powerUp);
             if (took && (powerUp->kind & 0x7fffffff) == 22) {
                 for (j = 0; j < 50; j++)
-                    if (goals[j].kind == 13 && goals[j].goal.count == i) {
+                    if (goals[j].kind == GOAL_MESSAGE_POD && goals[j].goal.count == i) {
                         goals[j].done = 1;
                         break;
                     }
@@ -361,7 +361,7 @@ void resetWeapons(int all)
             weaponEnergy = 0x8000;
             shieldEnergy = 0x8000;
         }
-        if (!isSuperWeaponLevel())
+        if (!isNyxDuel())
             superWeaponPieces = 0;
     }
 }

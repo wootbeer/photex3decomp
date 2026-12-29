@@ -2361,8 +2361,8 @@
 66f730 cosTable
 66fd60 powerUps
 671980 powerUpCount
-6edfb4 fogStart # the names of Fury3 there are of another thing  # the names of Fury3 there are of another thing
-75acd8 fogEnd
+6edfb4 fogRange # the names of Fury3 there are of another thing  # the names of Fury3 there are of another thing
+75acd8 fogStart
 781060 levelEnemyCount
 781848 enemyCount
 
@@ -2687,7 +2687,7 @@
 437dd0 computeZbuffer
 437e10 divideByNearest
 437ec0 divideByDepth
-437f40 turnLights
+437f40 invertLights
 4261f0 drawPolygon3D
 504280 depthBias
 6670f4 polygonCount
@@ -2832,7 +2832,7 @@
 763d90 boxQuakes
 75b0e0 groundQuakes
 61bde0 mines
-612430 beacons
+612430 smokeTrails
 5c13a0 lamps
 425cc0 findAnimatedTextures
 426000 restoreTextures
@@ -2867,7 +2867,7 @@
 426730 checkSuperWeapon
 427260 loadPowerUpTextures
 474580 loadModelTextures
-480b40 isSuperWeaponLevel
+480b40 isNyxDuel
 4659f0 addShipEnergy
 435cb0 sendPowerUpTaken
 655240 sfxVoices
@@ -3016,7 +3016,7 @@
 40d2b0 damageEnemy
 40d590 hitEnemies
 40d650 hitEnemiesWithShip
-40d750 hitCarriedEnemy
+40d750 hitEscortedShip
 781840 lastHitEnemy
 781844 lastHitType
 512720 missionLost
@@ -3070,9 +3070,9 @@
 510d40 radarSpace
 426260 startGameColors
 426280 startMenuColors
-46fe10 stopDrawing
-46fe20 startGameDrawing
-46fe80 startMenuDrawing
+46fe10 renewBitmap
+46fe20 setGameDisplay
+46fe80 setMenuDisplay
 4262a0 setFogColor
 50fb30 smallFont
 513a60 ___mb_cur_max
@@ -3231,7 +3231,7 @@
 53c988 brightSky
 53d988 normalSky
 401000 addShipFlame
-41fde0 moveStick
+41fde0 moveHand
 435f00 sendExplosion
 437230 hitPlayers
 463580 matrixToAngle
@@ -3249,7 +3249,7 @@
 50cc74 crossWaveStep
 5126a4 hoverCheat
 5126b4 burnCheat
-512624 lightsOn
+512624 headlightOn
 512660 finishing
 56f900 lastShip
 59d134 weaponButton
@@ -3284,8 +3284,8 @@
 5126b0 showSoundFlag
 5125d8 chosenCockpitMode
 512754 cockpitLabels
-424ec0 chaseDecoy
-420ba0 redrawCockpitTexts
+424ec0 chaseEscortedShip
+420ba0 redrawCockpitPicture
 434bf0 swapInts
 5cafe0 lampCount
 
@@ -5725,7 +5725,7 @@
 5bc7b4 recordingCourse
 48a770 clearDynamicLights
 499ec0 runHeadlight
-479480 moveBeacons
+479480 moveSmokeTrails
 479670 moveMines
 495de0 moveEnemyMines
 435090 addPlayers
@@ -5737,7 +5737,7 @@
 49da40 drawCourses
 49da70 drawCourse
 674d6c newGameStarted
-50e6f8 nextBeacon
+50e6f8 nextSmokeTrail
 50e6fc trackedEnemy
 50e780 weaponTypes
 50f020 cloakEnergy
@@ -5767,8 +5767,8 @@
 478b70 burstMissile
 478c10 missileHits
 478d90 drawMissiles
-478f00 addBeacon
-479040 drawBeacon
+478f00 addSmokeTrail
+479040 drawSmokeTrail
 4795f0 addMine
 479b60 isNear
 479ca0 findPlayerWeapon
@@ -5790,7 +5790,7 @@
 47e380 selectPrevWeapon
 47f630 gunCount
 47f6d0 findMissileAt
-40d7f0 shotHitsEnemy
+40d7f0 shotPushesEnemy
 435770 checkPlayerHit
 435390 sendMissile
 4351a0 sendShots
@@ -5906,7 +5906,7 @@
 667f60 macroLine
 667994 bytesSent
 66799c netStartTime
-4210d0 logicAttackAndLeave
+4210d0 logicAttackAndEscape
 423080 followCourse
 4231b0 followGroundCourse
 423480 followCourseAttitude
@@ -5926,7 +5926,7 @@
 424a00 findTrail
 424a80 resetWayTry
 424a90 findWay
-424fc0 findDecoy
+424fc0 findEscortedShip
 49da10 findCourse
 674d64 trailNext
 674644 trailFirst
@@ -5966,8 +5966,8 @@
 497690 tryBoomAndZoom
 4976d0 logicSurfaceGuard
 497ba0 trySurfaceGuard
-497be0 logicCavernGuard
-498150 tryCavernGuard
+497be0 logicChamberGuard2
+498150 tryChamberGuard2
 498190 logicBackAndRam
 4988a0 tryBackAndRam
 4988e0 logicKamikaze
@@ -6242,7 +6242,7 @@
 49ff20 readJoystickPort
 49ff97 readPortButtons
 40bac0 logicTunnelGuard
-40bae0 logicCaveGuard
+40bae0 logicChamberGuard
 424e90 seekAndDestroy
 424eb0 killTunnelGuard
 499eb0 logicPathFollow

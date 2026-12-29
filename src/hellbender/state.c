@@ -3,7 +3,7 @@
 
 extern char lamps[], courses[];
 
-extern char groundQuakes[], boxQuakes[], beacons[], mines[];
+extern char groundQuakes[], boxQuakes[], smokeTrails[], mines[];
 
 int stateCount;
 /* What a saved game holds: every variable that has to be in it is registered here */
@@ -111,7 +111,7 @@ void initSaveGame(void)
     registerState(&invincibleTime, 4);
     registerState(lamps, 40000);
     registerState(courses, 36240);
-    registerState(beacons, 4800);
+    registerState(smokeTrails, 4800);
     registerState(mines, 4800);
     registerState(bursts, 802000);
     registerState(&weaponEnergy, 4);
@@ -125,7 +125,7 @@ void initSaveGame(void)
     registerState(&countdown, 4);
     registerState(&secondsClock, 4);
     registerState(&tenSecondsClock, 4);
-    registerState(&lightsOn, 4);
+    registerState(&headlightOn, 4);
     registerState(&messagesShown, 4);
     registerState(&displayTime, 4);
     registerState(&keptAmbient, 4);
@@ -212,9 +212,9 @@ int writeSave(char *name, SAVE s)
     strcpy(s.mission, missionFile);
     s.level = levelNumber;
     strcpy(s.pilot, pilotName);
-    strcpy(s.name, callSign);
-    s.kind = levelPlanets[levelNumber];
-    s.next = levelStages[levelNumber];
+    strcpy(s.callSign, callSign);
+    s.planet = levelPlanets[levelNumber];
+    s.stage = levelStages[levelNumber];
     WriteFile(f, &s, sizeof s, &n, 0);
     if (!saveGameState(f)) {
         CloseHandle(f);

@@ -16,7 +16,7 @@ extern LEVEL currentLevel;
 extern char enemyList[90000], shots[23552], explosions[512], missiles[832], bombs[3584], weapons[184], puffs[160],
     parts[2048], previousMusic[20], tunnelsFound[40], powerUps[2400];
 
-typedef struct { char pilot[20], name[20], text[20], mission[40]; int level, kind, next; } SAVE;
+typedef struct { char pilot[20], callSign[20], text[20], mission[40]; int level, planet, stage; } SAVE;
 extern int levelPlanets[], levelStages[];
 extern char pilotName[], callSign[], missionFile[];
 

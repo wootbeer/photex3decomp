@@ -1600,7 +1600,7 @@ void trySurfaceGuard(ENEMY *e, ENEMYTYPE *t)
 int facesPlace(ENEMY *e, VEC *to);
 
 /* "CG" and "CG2": the same in the caverns, half way between floor and ceiling */
-void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
+void logicChamberGuard2(ENEMY *e, ENEMYTYPE *t)
 {
     VEC to;
     int homeX, homeZ, range, speed, turn, mode, changed = 0, meets;
@@ -1723,13 +1723,13 @@ void logicCavernGuard(ENEMY *e, ENEMYTYPE *t)
     }
 }
 
-void tryCavernGuard(ENEMY *e, ENEMYTYPE *t)
+void tryChamberGuard2(ENEMY *e, ENEMYTYPE *t)
 {
     t->rotationSpeed = 0x8000;
     t->thrustSpeed = 0x80000;
     t->retreatDistance = 8;
     t->attackDistance = 32;
-    logicCavernGuard(e, t);
+    logicChamberGuard2(e, t);
 }
 
 /* "B&R": flies backwards into a slow player; when it is hit there, it explodes */

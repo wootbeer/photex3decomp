@@ -527,7 +527,7 @@ void moveEnemies(void)
         t = enemyTypes + e->type;
         e->active = 0;
         if (e->health > 0) {
-            if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
+            if (t->isBoss && goals[currentGoal].kind != GOAL_BOSS && !briefing)
                 continue;
             hit = addEnemy(e);
             if (briefing)
@@ -2123,9 +2123,9 @@ void logicTunnelGuard(ENEMY *e, ENEMYTYPE *t)
     seekAndDestroy(e, t);
 }
 
-void logicCaveGuard(ENEMY *e, ENEMYTYPE *t)
+void logicChamberGuard(ENEMY *e, ENEMYTYPE *t)
 {
-    logicCavernGuard(e, t);
+    logicChamberGuard2(e, t);
 }
 
 /* What an enemy does in a frame */
@@ -2301,7 +2301,7 @@ void updateEnemy(ENEMY *e)
         logicTunnelGuard(e, t);
         break;
     case 45:
-        logicCaveGuard(e, t);
+        logicChamberGuard(e, t);
         break;
     case 46:
         logicFollowPath(e, t);
@@ -2343,7 +2343,7 @@ void updateEnemy(ENEMY *e)
         logicSurfaceGuard(e, t);
         break;
     case 59:
-        logicCavernGuard(e, t);
+        logicChamberGuard2(e, t);
         break;
     case 60:
         logicSeekAndDestroy(e, t);
@@ -2355,7 +2355,7 @@ void updateEnemy(ENEMY *e)
         logicFollowPathAttitude(e, t);
         break;
     case 63:
-        logicAttackAndLeave(e, t);
+        logicAttackAndEscape(e, t);
         break;
     case 64:
         cloakEnemy(e, t);
@@ -2712,13 +2712,13 @@ int hitEnemiesWithShip(VEC *at, int power, int damage)
 }
 
 /* The mission is lost when this one dies */
-int hitCarriedEnemy(VEC *at, int power, int weapon)
+int hitEscortedShip(VEC *at, int power, int weapon)
 {
     ENEMY *e;
     ENEMYTYPE *t;
     int hits = 0;
 
-    if (findDecoy(&e, &t) && e->health > 0 && touchesEnemy(e, t, at, power)) {
+    if (findEscortedShip(&e, &t) && e->health > 0 && touchesEnemy(e, t, at, power)) {
         hits = 1;
         damageEnemy(e, t, power, weapon, *at);
         if (e->health <= 0)
@@ -2735,7 +2735,7 @@ void clearHit(HIT *hit), pushEnemy(ENEMY *e, ENEMYTYPE *t, VEC *arm, VEC *way, i
 void pushHitEnemy(ENEMY *e, ENEMYTYPE *t, VEC *at, VEC *last, int speed);
 
 /* A shot pushes the enemy away */
-void shotHitsEnemy(SHOT *shot, ENEMY *e, ENEMYTYPE *t)
+void shotPushesEnemy(SHOT *shot, ENEMY *e, ENEMYTYPE *t)
 {
     VEC at, last;
 

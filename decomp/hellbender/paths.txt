@@ -138,7 +138,7 @@ ground: findGroundColors loadGround drawSquareFace drawBoxFace areNextSquares fo
 state: writeGroundHeights
 cockmdl: drawDisplay drawMessages turnHead
 logic: logicFollowPathAttitude logicFollowPath logicTransportTakeoffLandLeave followGroundCourse followCourseAttitude nextCoursePoint nearestCoursePoint
-    distanceToCourse findTrail chaseDecoy findDecoy
+    distanceToCourse findTrail chaseEscortedShip findEscortedShip
 powerup: resetWeapons createPowerUp
 collide: lineHitsEnemy inSameTriangle lineHitsPlane hitCavernEdge lineHitsBox keepBelowCeiling timeWallSearch wallBetween
 matrix: setCameraMatrix projectCorner pushTurnedMatrix distance pushMatrixToward
@@ -169,7 +169,7 @@ window: setMode deleteFrame showFilmFrame showFilmLow showFilmDirect
 nav: saveNav markGoal isGoalEnemy
 model: computeModelSize loadTexturesOfModel
 navtarg: drawMapDot displayMap drawGroundMap drawMapGoals cavernSquareKind drawCavernMap
-weapon: newLaser newExplosion newMissile processMissile burstGuidedMirv moveCruiseMissile steerMissile missileHitsGround addBeacon
+weapon: newLaser newExplosion newMissile processMissile burstGuidedMirv moveCruiseMissile steerMissile missileHitsGround addSmokeTrail
     addMine moveMines netFireSpreads markPlayer markEnemy drawTargetingBox3d drawHealthBar drawTargetingDiamond3d hitAround
     fireSmartBomb selectPrevWeapon processFireBall updateWeaponStuff newFlyingPart bounceFlyingPart newSmoke
 view: setCamera

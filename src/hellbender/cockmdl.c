@@ -13,7 +13,7 @@ int speechPlaying(void);
 unsigned char *loadSpanPicture();
 extern int weaponBefore;
 void loadCockpitPictures(void), clearCockpitMessages(void), drawWeaponIcon(void), showWeaponDisplay(void), drawMessages(void);
-void placeDisplay(void), addDisplayLine(char *text), breakMessage(char *text, int width), redrawCockpitTexts(void);
+void placeDisplay(void), addDisplayLine(char *text), breakMessage(char *text, int width), redrawCockpitPicture(void);
 
 /* How many pictures the cockpit and the display are still drawn as a whole */
 int cockpitRedraws = 4, displayRedraws = 5;
@@ -83,7 +83,7 @@ void loadCockpitPictures(void)
     sprintf(s, "knob%d.raw", gamePIXY);
     loadSpanPicture(s, knobWidth, knobHeight, 0, knobPicture);
     radarSpace = gamePIXY * 10 / 200;
-    redrawCockpitTexts();
+    redrawCockpitPicture();
 }
 
 void initCockpit(void)
@@ -145,7 +145,7 @@ void closeModelsCockpit(void)
 }
 
 /* Which picture of the hand fits the stick */
-void moveStick(int x, int y)
+void moveHand(int x, int y)
 {
     if (!typingMessage) {
         x = x < -64 ? -1 : x > 64;
@@ -420,7 +420,7 @@ void lookAround(void)
         lookToSide();
 }
 
-void redrawCockpitTexts(void)
+void redrawCockpitPicture(void)
 {
     cockpitRedraws = 8;
     displayRedraws = 9;

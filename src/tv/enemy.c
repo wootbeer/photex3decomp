@@ -513,7 +513,7 @@ void moveEnemies(void)
         t = enemyTypes + e->type;
         e->active = 0;
         if (e->health > 0) {
-            if (t->isBoss && goals[currentGoal].kind != 5 && !briefing)
+            if (t->isBoss && goals[currentGoal].kind != GOAL_BOSS && !briefing)
                 continue;
             hit = addEnemy(e);
             if (briefing)
