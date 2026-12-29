@@ -89,17 +89,17 @@ void killTexture(void)
 /* A texture without a palette of its own is made from the first one */
 void recolorTexture(char *name, PICTURE *picture)
 {
-    char s[80], *p;
+    char s[80], *extension;
     unsigned char *to, *q;
     int i, j, x, y;
     FILE *f;
 
     if (!plainPalette && strcmp(name, "sky.raw")) {
         strcpy(s, name);
-        p = strchr(s, '.');
-        if (!p)
+        extension = strchr(s, '.');
+        if (!extension)
             error("hose!");
-        sprintf(p, ".act");
+        sprintf(extension, ".act");
         f = openFile("art", s, "rb");
         if (!f) {
             to = picture->data;
@@ -198,32 +198,32 @@ int loadTexture(char *name)
 }
 
 /* Sets the texture: a command of a model. Its number is kept there, plus one */
-int *setTex(int *p)
+int *setTex(int *command)
 {
     int i;
 
-    if (p[1] == -1) {
+    if (command[1] == -1) {
         nextSmall = 0;
-        p[1] = loadTexture((char *)(p + 2)) + 1;
+        command[1] = loadTexture((char *)(command + 2)) + 1;
     }
 again:
-    if (!p[1]) {
+    if (!command[1]) {
         for (i = 0; i < cacheSize; i++)
-            if (strcmp((char *)(p + 2), textures[i].name) == 0) {
-                p[1] = i + 1;
+            if (strcmp((char *)(command + 2), textures[i].name) == 0) {
+                command[1] = i + 1;
                 break;
             }
-    } else if (strcmp((char *)(p + 2), textures[p[1] - 1].name)) {
-        p[1] = 0;
+    } else if (strcmp((char *)(command + 2), textures[command[1] - 1].name)) {
+        command[1] = 0;
         goto again;
     }
-    if (!p[1])
-        p[1] = loadTexture((char *)(p + 2)) + 1;
-    texturePage = textures[p[1] - 1].data;
-    textureU = textures[p[1] - 1].u;
-    textureV = textures[p[1] - 1].v;
-    smallTexture = textures[p[1] - 1].part;
-    return p + 6;
+    if (!command[1])
+        command[1] = loadTexture((char *)(command + 2)) + 1;
+    texturePage = textures[command[1] - 1].data;
+    textureU = textures[command[1] - 1].u;
+    textureV = textures[command[1] - 1].v;
+    smallTexture = textures[command[1] - 1].part;
+    return command + 6;
 }
 
 /* Pictures of 64 x 64 in one of 256 x 256: textureU and textureV say which */

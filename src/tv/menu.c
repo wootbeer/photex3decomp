@@ -167,14 +167,14 @@ void customizeKeyboard(void)
 /* A box with a frame, which makes darker or lighter what is under it */
 void drawShadedBox(int x, int y, int w, int h, int light, int color)
 {
-    unsigned char *p;
+    unsigned char *pixel;
     int i, j, c;
 
     for (j = 0; j <= h; j++) {
-        p = rows[y + j] + x;
+        pixel = rows[y + j] + x;
         for (i = 0; i <= w; i++) {
-            *p = mixedColors[(light << 8) + *p];
-            p++;
+            *pixel = mixedColors[(light << 8) + *pixel];
+            pixel++;
         }
     }
     if (menuTitle) {
@@ -182,17 +182,17 @@ void drawShadedBox(int x, int y, int w, int h, int light, int color)
             memset(rows[y + i] + x, 100, w + 1);
         c = lightTable[color];
         i = y + 25;
-        p = rows[i] + x;
-        memset(p, c, w + 1);
+        pixel = rows[i] + x;
+        memset(pixel, c, w + 1);
     }
     c = lightTable[color];
     memset(rows[y - 1] + x - 1, c, w + 2);
-    p = rows[y + h + 1];
-    memset(p + x - 1, c, w + 2);
+    pixel = rows[y + h + 1];
+    memset(pixel + x - 1, c, w + 2);
     for (j = -1; j <= h + 1; j++) {
-        p = rows[y + j];
-        p[x - 1] = c;
-        p[x + w + 1] = c;
+        pixel = rows[y + j];
+        pixel[x - 1] = c;
+        pixel[x + w + 1] = c;
     }
 }
 

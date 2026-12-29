@@ -256,7 +256,7 @@ int bigTextWidth(char *s)
 void drawLine(int x1, int y1, int x2, int y2)
 {
     int i, t, d, dx, dy, step = 1;
-    unsigned char *p, color = lightTable[penColor & 255];
+    unsigned char *pixel, color = lightTable[penColor & 255];
 
     if (y1 > y2) {
         t = x1;
@@ -272,27 +272,27 @@ void drawLine(int x1, int y1, int x2, int y2)
         step = -1;
         dx = -dx;
     }
-    p = rows[y1] + x1;
+    pixel = rows[y1] + x1;
     if (dx > dy) {
         d = dy * 2 - dx;
         for (i = 0; i <= dx; i++) {
-            *p = color;
+            *pixel = color;
             if (d > 0) {
-                p += screenWidth;
+                pixel += screenWidth;
                 d -= dx;
             }
-            p += step;
+            pixel += step;
             d += dy;
         }
     } else {
         d = dx * 2 - dy;
         for (i = 0; i <= dy; i++) {
-            *p = color;
+            *pixel = color;
             if (d > 0) {
-                p += step;
+                pixel += step;
                 d -= dy;
             }
-            p += screenWidth;
+            pixel += screenWidth;
             d += dx;
         }
     }
@@ -322,16 +322,16 @@ int nearestColor(int r, int g, int b, int from, int to)
 void loadMixTable(char *name)
 {
     int r, g, j, b, r1, g1, b1, r2, g2, b2;
-    char *p;
+    char *extension;
     int i;
     FILE *f;
     char s[80];
 
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".mix");
+    sprintf(extension, ".mix");
     f = openFile("fog", s, "rb");
     if (f) {
         fread(mixedColors, 256, 256, f);
@@ -375,7 +375,7 @@ void loadMixTable(char *name)
 void loadLevelMixTable(char *name)
 {
     FILE *f;
-    char s[80], *p;
+    char s[80], *extension;
     int r, g, b, r1, g1, b1, r2, g2, b2, i, j;
 
     if (!plainPalette) {
@@ -406,10 +406,10 @@ void loadLevelMixTable(char *name)
         return;
     }
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".mix");
+    sprintf(extension, ".mix");
     f = openFile("fog", s, "rb");
     if (f) {
         for (i = 0; i < 240; i++)
@@ -486,7 +486,7 @@ void loadPalette(char *name)
 int drawLetter(int c, int x, int y)
 {
     int i, j, width;
-    unsigned char *p;
+    unsigned char *pixel;
     char *from;
 
     if (x < 0)
@@ -497,32 +497,32 @@ int drawLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
+    pixel = rows[y] + x;
     from = smallFont[c - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
         for (i = 0; i < width; i++)
-            *p++ = lightTable[*from++];
-        *p = 0;
-        p += screenWidth - width;
+            *pixel++ = lightTable[*from++];
+        *pixel = 0;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
 
 void drawPixel(int x, int y)
 {
-    unsigned char *p;
+    unsigned char *pixel;
 
-    p = rows[y] + x;
-    *p = lightTable[penColor & 255];
+    pixel = rows[y] + x;
+    *pixel = lightTable[penColor & 255];
 }
 
 void drawPoint3D(int x, int y, int z)
 {
-    int sx = mulDiv(x, scaleX, z) + centerX;
-    int sy = mulDiv(y, scaleY, z) + centerY;
+    int screenX = mulDiv(x, scaleX, z) + centerX;
+    int screenY = mulDiv(y, scaleY, z) + centerY;
 
-    drawPixel(sx >> 16, sy >> 16);
+    drawPixel(screenX >> 16, screenY >> 16);
 }
 
 void drawClippedPoint3D(int x, int y, int z)
@@ -579,7 +579,7 @@ int textWidth(char *s)
 int drawBrightLetter(int c, int x, int y)
 {
     int i, j, width;
-    unsigned char *p;
+    unsigned char *pixel;
     char *from, b;
 
     if (x < 0)
@@ -590,17 +590,17 @@ int drawBrightLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
+    pixel = rows[y] + x;
     from = smallFont[c - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < width; i++, p++) {
+        for (i = 0; i < width; i++, pixel++) {
             b = *from;
             if (b)
-                *p = lightTable[b + 32];
+                *pixel = lightTable[b + 32];
             from++;
         }
-        p += screenWidth - width;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
@@ -608,7 +608,7 @@ int drawBrightLetter(int c, int x, int y)
 int drawColoredLetter(int c, int x, int y)
 {
     int i, j, width;
-    unsigned char *p;
+    unsigned char *pixel;
     char *from, b;
 
     if (x < 0)
@@ -619,17 +619,17 @@ int drawColoredLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
+    pixel = rows[y] + x;
     from = smallFont[c - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < width; i++, p++) {
+        for (i = 0; i < width; i++, pixel++) {
             b = *from;
             if (b)
-                *p = lightTable[b + 32];
+                *pixel = lightTable[b + 32];
             from++;
         }
-        p += screenWidth - width;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
@@ -637,7 +637,7 @@ int drawColoredLetter(int c, int x, int y)
 int drawClearLetter(int c, int x, int y)
 {
     int i, j, width;
-    unsigned char *p;
+    unsigned char *pixel;
     char *from, b;
 
     if (x < 0)
@@ -648,17 +648,17 @@ int drawClearLetter(int c, int x, int y)
         return 0;
     if (y > screenHeight - 8)
         return 0;
-    p = rows[y] + x;
+    pixel = rows[y] + x;
     from = smallFont[c - 32];
     width = *from++;
     for (j = 0; j < 8; j++) {
-        for (i = 0; i < width; i++, p++) {
+        for (i = 0; i < width; i++, pixel++) {
             b = *from;
             if (b)
-                *p = lightTable[b];
+                *pixel = lightTable[b];
             from++;
         }
-        p += screenWidth - width;
+        pixel += screenWidth - width;
     }
     return width + 1;
 }
@@ -839,7 +839,7 @@ void createQuickColorMap(void)
 /* Which colour of the palette is nearest to every other, and how its first one becomes this one */
 void loadQuickColorMap(char *name)
 {
-    char *p;
+    char *extension;
     unsigned char *palette;
     int i, n, r, g, b;
     FILE *f;
@@ -849,10 +849,10 @@ void loadQuickColorMap(char *name)
     if (!palette)
         error("Cannot malloc 768");
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("hose!");
-    sprintf(p, ".map");
+    sprintf(extension, ".map");
     f = openFile("fog", s, "rb");
     if (!f) {
         createQuickColorMap();

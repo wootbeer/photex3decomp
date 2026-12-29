@@ -88,23 +88,23 @@ void restoreTextures(void)
 
 void animateTextures(void)
 {
-    int i, n, all;
+    int i, n, cycle;
     GROUNDTEXTURE *texture;
-    TEXTUREANIM *t;
+    TEXTUREANIM *anim;
 
     if (levelKind == 1)
         texture = tunnelTextureList;
     else
         texture = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
-        t = &textureAnims[i];
-        n = t->texture;
+        anim = &textureAnims[i];
+        n = anim->texture;
         if (n != -1) {
-            all = t->count * t->time;
-            t->clock += frameTime;
-            if (all < t->clock)
-                t->clock -= all;
-            strcpy(texture[n].name, t->frames[t->clock / t->time]);
+            cycle = anim->count * anim->time;
+            anim->clock += frameTime;
+            if (cycle < anim->clock)
+                anim->clock -= cycle;
+            strcpy(texture[n].name, anim->frames[anim->clock / anim->time]);
             texture[n].changed = 0;
         }
     }

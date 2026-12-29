@@ -55,7 +55,7 @@ void loadNav(char *name)
     /* wording found by trying; the original's is not known */
     ENEMY *enemy;
     FILE *f;
-    int i, h, n, first;
+    int i, ground, n, first;
     char s[80];
 
     f = openFile("data", name, "rt");
@@ -65,9 +65,9 @@ void loadNav(char *name)
     for (i = 0; i < goalCount; i++) {
         fscanf(f, "%d\n", &goals[i].kind);
         fscanf(f, "%d,%d,%d\n", &goals[i].at.x, &goals[i].at.y, &goals[i].at.z);
-        h = groundHeight(goals[i].at.z, goals[i].at.x);
-        if (h > goals[i].at.y)
-            goals[i].at.y = h;
+        ground = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (ground > goals[i].at.y)
+            goals[i].at.y = ground;
         fgets(goals[i].name, 80, f);
         n = strlen(goals[i].name);
         if (n < 1)
@@ -79,9 +79,9 @@ void loadNav(char *name)
             for (n = 0; n < goals[i].goal.count; n++)
                 fscanf(f, "%d\n", &goals[i].goal.list[n]);
             n = first = goals[i].goal.list[0];
-            h = n * sizeof(ENEMY);
+            ground = n * sizeof(ENEMY);
             enemy = enemies;
-            enemy = (ENEMY *)((char *)enemy + h);
+            enemy = (ENEMY *)((char *)enemy + ground);
             goals[i].at.x = enemy->at.x;
             goals[i].at.y = enemy->at.y;
             goals[i].at.z = enemy->at.z;
@@ -145,7 +145,7 @@ void loadNav(char *name)
 void saveNav(char *name)
 {
     FILE *f;
-    int i, j, h;
+    int i, j, ground;
     struct PLACE *p;
 
     f = openFile("data", name, "wt");
@@ -155,9 +155,9 @@ void saveNav(char *name)
     for (i = 0; i < goalCount; i++) {
         fprintf(f, "%d\n", goals[i].kind);
         fprintf(f, "%d,%d,%d\n", goals[i].at.x, goals[i].at.y, goals[i].at.z);
-        h = groundHeight(goals[i].at.z, goals[i].at.x);
-        if (h > goals[i].at.y)
-            goals[i].at.y = h;
+        ground = groundHeight(goals[i].at.z, goals[i].at.x);
+        if (ground > goals[i].at.y)
+            goals[i].at.y = ground;
         p = &goals[i];
         fprintf(f, "%s\n", goals[i].name);
         switch (goals[i].kind) {
@@ -200,16 +200,16 @@ char previousMusic[20];
 void nextGoal(void)
 {
     VEC at;
-    GOAL *p;
+    GOAL *goal;
 
     currentGoal++;
     resetSpawner();
     if (goals[currentGoal].kind == GOAL_BOSS) {
-        p = &goals[currentGoal].goal;
-        if (strcmp(currentLevel.files[8], GOAL_MOD(p))) {
+        goal = &goals[currentGoal].goal;
+        if (strcmp(currentLevel.files[8], GOAL_MOD(goal))) {
             strcpy(previousMusic, currentLevel.files[8]);
-            strcpy(currentLevel.files[8], GOAL_MOD(p));
-            loadMod(GOAL_MOD(p));
+            strcpy(currentLevel.files[8], GOAL_MOD(goal));
+            loadMod(GOAL_MOD(goal));
             startMusic();
         } else
             previousMusic[0] = 0;
@@ -231,9 +231,9 @@ void processNav(void)
     float fy;
     int d;
     GOAL *goal;
-    float fx;
+    float awayX;
     ENEMY *e;
-    float fz;
+    float awayZ;
     int heading;
     VEC at;
     float away;
@@ -332,16 +332,16 @@ void processNav(void)
         at.z = p->at.z;
         break;
     }
-    fx = k = DELTA(ship.x, at.x);
+    awayX = k = DELTA(ship.x, at.x);
     d = DELTA(ship.y, at.y);
     fy = d;
     d = DELTA(ship.z, at.z);
-    fz = d;
-    heading = atan2(k, fz) * 32768.0 / PI;
+    awayZ = d;
+    heading = atan2(k, awayZ) * 32768.0 / PI;
     if (p->kind == GOAL_TUNNEL)
-        away = sqrt(fx * fx + fy * fy + fz * fz);
+        away = sqrt(awayX * awayX + fy * fy + awayZ * awayZ);
     else
-        away = sqrt(fx * fx + fz * fz);
+        away = sqrt(awayX * awayX + awayZ * awayZ);
     penColor = 16;
     if (away < 60 * 65536)
         penColor = 31;
@@ -397,15 +397,15 @@ void enterTunnelGoal(char *name)
 /* The way to a jump point */
 void createJumpPointModel(void)
 {
-    struct { VEC at, turn; int unknown[10]; } o;
+    struct { VEC at, turn; int unknown[10]; } body;
 
     if (goals[currentGoal].kind == GOAL_JUMP_ZONE) {
-        o.at.x = goals[currentGoal].at.x;
-        o.at.z = goals[currentGoal].at.z;
-        o.at.y = groundHeight(o.at.z, o.at.x);
-        o.turn.x = 0;
-        o.turn.y = 0;
-        o.turn.z = 0;
-        addObjectToWorld(&o.at, jumpPointModel, jumpPointBox.size);
+        body.at.x = goals[currentGoal].at.x;
+        body.at.z = goals[currentGoal].at.z;
+        body.at.y = groundHeight(body.at.z, body.at.x);
+        body.turn.x = 0;
+        body.turn.y = 0;
+        body.turn.z = 0;
+        addObjectToWorld(&body.at, jumpPointModel, jumpPointBox.size);
     }
 }

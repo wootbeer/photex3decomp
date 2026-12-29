@@ -146,14 +146,14 @@ void resetControls(void)
 }
 
 /* The three angles of a matrix */
-VEC matrixToAngle(TEN *t)
+VEC matrixToAngle(TEN *matrix)
 {
     float pitch, cosP, cosB, sinB, sinH, bank, cosH, sinP;
     VEC out;
-    int a;
+    int angle;
     float heading;
 
-    sinP = -t->m[5];
+    sinP = -matrix->m[5];
     cosP = sqrt(1.0 - sinP * sinP);
     if (sinP > -1.0 && sinP < 1.0)
         pitch = asin(sinP);
@@ -161,8 +161,8 @@ VEC matrixToAngle(TEN *t)
         pitch = -16383.0;
     else
         pitch = 16383.0;
-    sinH = t->m[2] / cosP;
-    cosH = t->m[8] / cosP;
+    sinH = matrix->m[2] / cosP;
+    cosH = matrix->m[8] / cosP;
     if (cosH > 1.0)
         cosH = 1.0;
     if (cosH < -1.0)
@@ -176,8 +176,8 @@ VEC matrixToAngle(TEN *t)
         if (sinH < 0)
             heading = -heading;
     }
-    sinB = t->m[3] / cosP;
-    cosB = t->m[4] / cosP;
+    sinB = matrix->m[3] / cosP;
+    cosB = matrix->m[4] / cosP;
     if (cosB > 1.0)
         cosB = 1.0;
     if (cosB < -1.0)
@@ -191,12 +191,12 @@ VEC matrixToAngle(TEN *t)
         if (sinB < 0)
             bank = -bank;
     }
-    a = pitch / PI * 32768.0;
-    out.x = a & 65535;
+    angle = pitch / PI * 32768.0;
+    out.x = angle & 65535;
     out.x = out.x << 16 >> 16;
     out.y = (int)(bank / PI * 32768.0) & 65535;
-    a = heading / PI * 32767.0;
-    out.z = a & 65535;
+    angle = heading / PI * 32767.0;
+    out.z = angle & 65535;
     return out;
 }
 
@@ -222,9 +222,9 @@ void setObjectMatrix(TURNED *o)
 void steerShip(void)
 {
     int bank;
-    VEC m;
+    VEC mouse;
     TEN turn;
-    VEC v;
+    VEC angles;
     int heading, pitch, x, y, t, a, b, c, dx, dy, dz, level, tilt, turned, n;
 
     if (!frameTime)
@@ -246,13 +246,13 @@ void steerShip(void)
         pitch = fixMul(0x2492, upHeld) - fixMul(0x2492, downHeld);
         bank = fixMul(0x2492, rollRightHeld) - fixMul(0x2492, rollLeftHeld);
         if (mouseControl) {
-            m = mouseMickeys();
+            mouse = mouseMickeys();
             if (!mouseMotion) {
                 x = mouseX - mouseLimitX / 2;
                 y = mouseY - mouseLimitY / 2;
             } else {
-                x = m.x << 16 >> 16;
-                y = m.y << 16 >> 16;
+                x = mouse.x << 16 >> 16;
+                y = mouse.y << 16 >> 16;
             }
             if (mouseFlip)
                 y = -y;
@@ -359,10 +359,10 @@ void steerShip(void)
     turn.kind = shipMatrix.kind;
     shipMatrix = matrixMult(shipMatrix, turn);
     shipMatrix.kind = turn.kind;
-    v = matrixToAngle(&shipMatrix);
-    shipPitch = v.x;
-    shipBank = v.y;
-    shipHeading = v.z;
+    angles = matrixToAngle(&shipMatrix);
+    shipPitch = angles.x;
+    shipBank = angles.y;
+    shipHeading = angles.z;
     setObjectMatrix(&ship);
     velocity.x = fixMul(speedRight, shipRightX) + fixMul(speedUp, shipUpX) + fixMul(speedForward, shipForwardX);
     velocity.y = fixMul(speedRight, shipRightY) + fixMul(speedUp, shipUpY) + fixMul(speedForward, shipForwardY);
@@ -601,10 +601,10 @@ void flyShip(void)
 /* The shield, seen for a moment after a hit */
 void drawShipShield(void)
 {
-    struct { int kind, loaded; char name[16]; } t;
+    struct { int kind, loaded; char name[16]; } texture;
     CAMERA camera;
     SCALE scale;
-    VEC v;
+    VEC corner;
     FACE f;
     int n;
 
@@ -614,22 +614,22 @@ void drawShipShield(void)
             shieldHitTime = -1;
         else if (chaseView) {
             shieldHitTime += frameTime;
-            t.loaded = 0;
+            texture.loaded = 0;
             switch ((unsigned)n) {
             case 0:
-                strcpy(t.name, "sheild0.raw");
+                strcpy(texture.name, "sheild0.raw");
                 break;
             case 1:
-                strcpy(t.name, "sheild1.raw");
+                strcpy(texture.name, "sheild1.raw");
                 break;
             case 2:
-                strcpy(t.name, "sheild2.raw");
+                strcpy(texture.name, "sheild2.raw");
                 break;
             case 3:
-                strcpy(t.name, "sheild3.raw");
+                strcpy(texture.name, "sheild3.raw");
                 break;
             }
-            setTex(&t);
+            setTex(&texture);
             camera.at.x = ship.x;
             camera.at.y = ship.y;
             camera.at.z = ship.z;
@@ -645,19 +645,19 @@ void drawShipShield(void)
             scale.scale = 256;
             resize(&scale);
             pushTurnedMatrix(cameraPitch, 0, cameraHeading, 0, 0, 0);
-            v.x = -256;
-            v.y = -256;
-            v.z = 0;
-            worldToView(0, &v);
-            v.x = 256;
-            v.y = -256;
-            worldToView(1, &v);
-            v.x = 256;
-            v.y = 256;
-            worldToView(2, &v);
-            v.x = -256;
-            v.y = 256;
-            worldToView(3, &v);
+            corner.x = -256;
+            corner.y = -256;
+            corner.z = 0;
+            worldToView(0, &corner);
+            corner.x = 256;
+            corner.y = -256;
+            worldToView(1, &corner);
+            corner.x = 256;
+            corner.y = 256;
+            worldToView(2, &corner);
+            corner.x = -256;
+            corner.y = 256;
+            worldToView(3, &corner);
             f.count = 4;
             f.normalX = 0;
             f.normalY = 0;
@@ -803,12 +803,12 @@ void rotateShip(int a, int b, int c)
     shipMatrix.kind = first;
 }
 
-void setShipTurn(TEN *p)
+void setShipTurn(TEN *matrix)
 {
-    int a = shipMatrix.kind;
+    int kind = shipMatrix.kind;
 
-    shipMatrix = *p;
-    shipMatrix.kind = a;
+    shipMatrix = *matrix;
+    shipMatrix.kind = kind;
 }
 
 void drawShipShadow(void)

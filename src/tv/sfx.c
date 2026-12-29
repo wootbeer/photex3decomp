@@ -122,20 +122,20 @@ void freeSample(void *data)
 int playSFXPan(char *name, int channel, VEC *at)
 {
     CAMERA camera;
-    VEC v;
-    int n, voice, a, left, right;
+    VEC seen;
+    int n, voice, pan, left, right;
 
     camera.at.x = at->x;
     camera.at.y = at->y;
     camera.at.z = at->z;
     setPlace(&camera);
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-    v = viewPoint(&v);
-    v.x >>= viewShift;
-    v.y >>= viewShift;
-    v.z >>= viewShift;
+    seen.x = 0;
+    seen.y = 0;
+    seen.z = 0;
+    seen = viewPoint(&seen);
+    seen.x >>= viewShift;
+    seen.y >>= viewShift;
+    seen.z >>= viewShift;
     if (channel < 0 || channel > 3)
         error("Bad SFX channel");
     if (!soundFlag)
@@ -150,14 +150,14 @@ int playSFXPan(char *name, int channel, VEC *at)
     voices[voice].loop = 0;
     voices[voice].rate = sounds[n].rate;
     voices[voice].size = sounds[n].size;
-    a = v.x / 16384;
-    if (a < -63)
-        a = -63;
-    if (a > 63)
-        a = 63;
-    a /= 2;
-    left = 32 - a;
-    right = a + 32;
+    pan = seen.x / 16384;
+    if (pan < -63)
+        pan = -63;
+    if (pan > 63)
+        pan = 63;
+    pan /= 2;
+    left = 32 - pan;
+    right = pan + 32;
     if (right > 63)
         right = 63;
     if (right < 0)
@@ -172,14 +172,14 @@ int playSFXPan(char *name, int channel, VEC *at)
     if (left == 2) {
         int front, back;
 
-        a = v.z / 16384;
-        if (a < -63)
-            a = -63;
-        if (a > 63)
-            a = 63;
-        a /= 2;
-        front = 32 - a;
-        back = a + 32;
+        pan = seen.z / 16384;
+        if (pan < -63)
+            pan = -63;
+        if (pan > 63)
+            pan = 63;
+        pan /= 2;
+        front = 32 - pan;
+        back = pan + 32;
         if (front > 63)
             front = 63;
         if (front < 0)

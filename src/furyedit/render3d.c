@@ -35,40 +35,40 @@ void freeTextures(void)
     killTexture();
 }
 
-int *badType(int *p)
+int *badType(int *command)
 {
     error("Bad MRGL struct");
-    return p;
+    return command;
 }
 
-int *setPlace(int *p)
+int *setPlace(int *command)
 {
-    viewX = ((eyeX << 4) - (p[1] << 4)) >> 4;
-    viewY = ((eyeY << 4) - (p[2] << 4)) >> 4;
-    viewZ = ((eyeZ << 4) - (p[3] << 4)) >> 4;
-    return p + 4;
+    viewX = ((eyeX << 4) - (command[1] << 4)) >> 4;
+    viewY = ((eyeY << 4) - (command[2] << 4)) >> 4;
+    viewZ = ((eyeZ << 4) - (command[3] << 4)) >> 4;
+    return command + 4;
 }
 
-int *turnAll(int *p)
+int *turnAll(int *command)
 {
     int i;
-    VEC *v = (VEC *)(p + 3);
+    VEC *v = (VEC *)(command + 3);
 
     lineCount = 0;
     polygonCount = 0;
     modelVertices = v;
-    for (i = 0; i < p[2]; i++) {
-        worldToView(p[1] + i, v);
+    for (i = 0; i < command[2]; i++) {
+        worldToView(command[1] + i, v);
         v++;
     }
-    p += p[2] * 3 + 3;
-    return p;
+    command += command[2] * 3 + 3;
+    return command;
 }
 
 /* Does a face with this normal look at the camera? */
-int facesCamera(int *p)
+int facesCamera(int *command)
 {
-    return fixMul(viewX, p[0]) + fixMul(viewY, p[1]) + fixMul(viewZ, p[2]) >= p[3] / 65536;
+    return fixMul(viewX, command[0]) + fixMul(viewY, command[1]) + fixMul(viewZ, command[2]) >= command[3] / 65536;
 }
 
 void setAmbientLight(int light)
@@ -106,87 +106,87 @@ int shadeColor(int a, int light)
     return color;
 }
 
-int *lightUp(int *p)
+int *lightUp(int *command)
 {
     int i, light;
-    VEC *v = (VEC *)(p + 3);
+    VEC *v = (VEC *)(command + 3);
 
-    for (i = 0; i < p[2]; i++) {
+    for (i = 0; i < command[2]; i++) {
         light = lightAt(v[i].x, v[i].y, v[i].z);
-        vertices[p[1] + i].texture[0] = light * 31;
+        vertices[command[1] + i].texture[0] = light * 31;
     }
-    p += p[2] * 3 + 3;
-    return p;
+    command += command[2] * 3 + 3;
+    return command;
 }
 
-int *setUV(int *p)
+int *setUV(int *command)
 {
     int i;
-    struct { int u, v; } *q = (void *)(p + 3);
+    struct { int u, v; } *uv = (void *)(command + 3);
 
-    for (i = 0; i < p[2]; i++) {
-        vertices[p[1] + i].texture[0] = q[i].u;
-        vertices[p[1] + i].texture[1] = q[i].v;
+    for (i = 0; i < command[2]; i++) {
+        vertices[command[1] + i].texture[0] = uv[i].u;
+        vertices[command[1] + i].texture[1] = uv[i].v;
     }
-    return p + 3 + p[2] * 2;
+    return command + 3 + command[2] * 2;
 }
 
-int *flatFace(int *p)
+int *flatFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineFlat;
-        faceLight = lightAt(p[2], p[3], p[4]);
+        faceLight = lightAt(command[2], command[3], command[4]);
         penColor = shadeColor(faceColor, faceLight);
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *shadeFace(int *p)
+int *shadeFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineShaded;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *litFace(int *p)
+int *litFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineLit;
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *noFace(int *p)
+int *noFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineNothing;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
 /* A model inside another: at p[5..7], turned by the angles p[2..4], p[1] bytes further on */
-int *subModel(int *p)
+int *subModel(int *command)
 {
     int sinP, cosP, sinB, cosB, sinH, cosH, old00, old01, old02, old10, old11, old12, old20, old21, old22;
     int r00, r10, r20, r01, r11, r21, r02, r12, r22, oldX, oldY, oldZ, oldA, oldB, oldC, x, y, z;
@@ -206,15 +206,15 @@ int *subModel(int *p)
     old20 = m20;
     old21 = m21;
     old22 = m22;
-    x = oldX - p[5];
-    y = oldY - p[6];
-    z = oldZ - p[7];
-    sinP = sine(p[2]);
-    cosP = cosine(p[2]);
-    sinB = sine(p[3]);
-    cosB = cosine(p[3]);
-    sinH = sine(p[4]);
-    cosH = cosine(p[4]);
+    x = oldX - command[5];
+    y = oldY - command[6];
+    z = oldZ - command[7];
+    sinP = sine(command[2]);
+    cosP = cosine(command[2]);
+    sinB = sine(command[3]);
+    cosB = cosine(command[3]);
+    sinH = sine(command[4]);
+    cosH = cosine(command[4]);
     r00 = fixMul(cosH, cosB) + fixMul(sinH, fixMul(sinP, sinB));
     r01 = fixMul(-cosH, sinB) + fixMul(sinH, fixMul(sinP, cosB));
     r02 = fixMul(sinH, cosP);
@@ -239,7 +239,7 @@ int *subModel(int *p)
     m20 = fixMul(r02, old00) + fixMul(r12, old10) + fixMul(r22, old20);
     m21 = fixMul(r02, old01) + fixMul(r12, old11) + fixMul(r22, old21);
     m22 = fixMul(r02, old02) + fixMul(r12, old12) + fixMul(r22, old22);
-    drawModel((int *)((char *)p + p[1]));
+    drawModel((int *)((char *)command + command[1]));
     m00 = old00;
     m01 = old01;
     m02 = old02;
@@ -255,45 +255,45 @@ int *subModel(int *p)
     viewA = oldA;
     viewB = oldB;
     viewC = oldC;
-    return p + 8;
+    return command + 8;
 }
 
-int *color(int *p)
+int *color(int *command)
 {
     if (!flatModels)
-        faceColor = p[1];
-    return p + 2;
+        faceColor = command[1];
+    return command + 2;
 }
 
-int *doModel(int *p)
+int *doModel(int *command)
 {
-    drawModel((char *)p + p[1]);
-    return p + 2;
+    drawModel((char *)command + command[1]);
+    return command + 2;
 }
 
-int *byPlane(int *p)
+int *byPlane(int *command)
 {
-    if (facesCamera(p + 1)) {
-        drawModel((char *)p + p[6]);
-        return (int *)((char *)p + p[5]);
+    if (facesCamera(command + 1)) {
+        drawModel((char *)command + command[6]);
+        return (int *)((char *)command + command[5]);
     } else {
-        drawModel((char *)p + p[5]);
-        return (int *)((char *)p + p[6]);
+        drawModel((char *)command + command[5]);
+        return (int *)((char *)command + command[6]);
     }
 }
 
-int *litUV(int *p)
+int *litUV(int *command)
 {
-    int i, n, *q = p + 6;
+    int i, n, *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineLit;
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
         n = 0;
-        for (i = 0; i < p[1] * 3; i += 3) {
-            faceVertices[n] = q[i];
-            vertices[q[i]].texture[0] = q[i + 1];
-            vertices[q[i]].texture[1] = q[i + 2];
+        for (i = 0; i < command[1] * 3; i += 3) {
+            faceVertices[n] = corners[i];
+            vertices[corners[i]].texture[0] = corners[i + 1];
+            vertices[corners[i]].texture[1] = corners[i + 2];
             n++;
         }
         clipPoly(n, faceVertices);
@@ -301,52 +301,52 @@ int *litUV(int *p)
         divideCorners();
         displayClippedPoly();
     }
-    p += p[1] * 3 + 6;
-    return p;
+    command += command[1] * 3 + 6;
+    return command;
 }
 
-int *maskFace(int *p)
+int *maskFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineMasked;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
 /* A part of the model, somewhere else */
-int *move(int *p)
+int *move(int *command)
 {
     int x = viewX, y = viewY, z = viewZ;
 
-    viewX = x - p[2];
-    viewY = y - p[3];
-    viewZ = z - p[4];
-    drawModel((char *)p + p[1]);
+    viewX = x - command[2];
+    viewY = y - command[3];
+    viewZ = z - command[4];
+    drawModel((char *)command + command[1]);
     viewX = x;
     viewY = y;
     viewZ = z;
-    return p + 5;
+    return command + 5;
 }
 
-int *maskUV(int *p)
+int *maskUV(int *command)
 {
-    int i, n, *q = p + 6;
+    int i, n, *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineMasked;
-        faceLight = lightAt(p[2], p[3], p[4]);
+        faceLight = lightAt(command[2], command[3], command[4]);
         penColor = shadeColor(faceColor, faceLight);
         n = 0;
-        for (i = 0; i < p[1] * 3; i += 3) {
-            faceVertices[n] = q[i];
-            vertices[q[i]].texture[0] = q[i + 1];
-            vertices[q[i]].texture[1] = q[i + 2];
+        for (i = 0; i < command[1] * 3; i += 3) {
+            faceVertices[n] = corners[i];
+            vertices[corners[i]].texture[0] = corners[i + 1];
+            vertices[corners[i]].texture[1] = corners[i + 2];
             n++;
         }
         clipPoly(n, faceVertices);
@@ -354,60 +354,60 @@ int *maskUV(int *p)
         divideCorners();
         displayClippedPoly();
     }
-    p += p[1] * 3 + 6;
-    return p;
+    command += command[1] * 3 + 6;
+    return command;
 }
 
-int *jump(int *p)
+int *jump(int *command)
 {
-    return (int *)((char *)p + p[1]);
+    return (int *)((char *)command + command[1]);
 }
 
-int *resize(int *p)
+int *resize(int *command)
 {
-    viewX = fixMul(viewX, p[1]);
-    viewY = fixMul(viewY, p[1]);
-    viewZ = fixMul(viewZ, p[1]);
-    return p + 2;
+    viewX = fixMul(viewX, command[1]);
+    viewY = fixMul(viewY, command[1]);
+    viewZ = fixMul(viewZ, command[1]);
+    return command + 2;
 }
 
-int *persp(int *p)
+int *persp(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = linePerspective16;
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *lines(int *p)
+int *lines(int *command)
 {
-    int i, *q = p + 2;
-    VERTEX a, b;
+    int i, *corners = command + 2;
+    VERTEX from, to;
 
     penColor = shadesLight[faceColor];
-    for (i = 0; i < p[1] - 1; i++) {
-        a = vertices[q[i]];
-        b = vertices[q[i + 1]];
-        drawLine3D(a, b);
+    for (i = 0; i < command[1] - 1; i++) {
+        from = vertices[corners[i]];
+        to = vertices[corners[i + 1]];
+        drawLine3D(from, to);
     }
-    return p + 2 + p[1];
+    return command + 2 + command[1];
 }
 
 /* Narrows the window to what these vertices cover; with nothing to see, the model ends here */
-int *wipe(int *p)
+int *wipe(int *command)
 {
     int n, i, right = viewRight << 16, left = viewLeft << 16, bottom = viewBottom << 16, top = viewTop << 16;
     VERTEX *v;
 
-    for (i = 0; i < p[2]; i++) {
-        v = &vertices[p[1] + i];
+    for (i = 0; i < command[2]; i++) {
+        v = &vertices[command[1] + i];
         if (v->sx == -1) {
             if (v->x >= v->z)
                 left = scaleX + centerX;
@@ -436,15 +436,15 @@ int *wipe(int *p)
     if (left == viewLeft || top == viewTop || right == viewRight || bottom == viewBottom)
         return emptyModel;
     clearDepthRectangle(right, left, bottom, top);
-    return p + 3;
+    return command + 3;
 }
 
-int *drawDepthFaceUV(int *p)
+int *drawDepthFaceUV(int *command)
 {
-    int i, n, *q = p + 6;
+    int i, n, *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+    if (facesCamera(command + 2)) {
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
         if (drawingShadow)
             lineFunction = lineShadow;
         else if (!flatModels)
@@ -454,10 +454,10 @@ int *drawDepthFaceUV(int *p)
             penColor = shadeColor(faceColor, faceLight);
         }
         n = 0;
-        for (i = 0; i < p[1] * 3; i += 3) {
-            faceVertices[n] = q[i];
-            vertices[q[i]].texture[0] = q[i + 1];
-            vertices[q[i]].texture[1] = q[i + 2];
+        for (i = 0; i < command[1] * 3; i += 3) {
+            faceVertices[n] = corners[i];
+            vertices[corners[i]].texture[0] = corners[i + 1];
+            vertices[corners[i]].texture[1] = corners[i + 2];
             n++;
         }
         clipPoly(n, faceVertices);
@@ -465,16 +465,16 @@ int *drawDepthFaceUV(int *p)
         computeZbuffer();
         displayClippedPoly();
     }
-    p += p[1] * 3 + 6;
-    return p;
+    command += command[1] * 3 + 6;
+    return command;
 }
 
-int *drawDepthPerspectiveFace(int *p)
+int *drawDepthPerspectiveFace(int *command)
 {
-    int i, n, *q = p + 6;
+    int i, n, *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+    if (facesCamera(command + 2)) {
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
         if (drawingShadow)
             lineFunction = lineShadow;
         else if (!flatModels)
@@ -484,10 +484,10 @@ int *drawDepthPerspectiveFace(int *p)
             penColor = shadeColor(faceColor, faceLight);
         }
         n = 0;
-        for (i = 0; i < p[1] * 3; i += 3) {
-            faceVertices[n] = q[i];
-            vertices[q[i]].texture[0] = q[i + 1];
-            vertices[q[i]].texture[1] = q[i + 2];
+        for (i = 0; i < command[1] * 3; i += 3) {
+            faceVertices[n] = corners[i];
+            vertices[corners[i]].texture[0] = corners[i + 1];
+            vertices[corners[i]].texture[1] = corners[i + 2];
             n++;
         }
         clipPoly(n, faceVertices);
@@ -498,150 +498,150 @@ int *drawDepthPerspectiveFace(int *p)
             divideCorners();
         displayClippedPoly();
     }
-    p += p[1] * 3 + 6;
-    return p;
+    command += command[1] * 3 + 6;
+    return command;
 }
 
-int *drawDepthFlatFace(int *p)
+int *drawDepthFlatFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         if (drawingShadow)
             lineFunction = lineShadow;
         else
             lineFunction = lineDepthFlat;
-        faceLight = lightAt(p[2], p[3], p[4]);
+        faceLight = lightAt(command[2], command[3], command[4]);
         penColor = shadeColor(faceColor, faceLight);
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         computeZbuffer();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *displayZbufferFace(int *p)
+int *displayZbufferFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineDepth;
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         computeZbuffer();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *skipFace(int *p)
+int *skipFace(int *command)
 {
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *skipPairs(int *p)
+int *skipPairs(int *command)
 {
-    return (int *)((char *)p + 24 + p[1] * 8);
+    return (int *)((char *)command + 24 + command[1] * 8);
 }
 
-int *drawSkyFace(int *p)
+int *drawSkyFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineSky16;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *displayCloudPolygon(int *p)
+int *displayCloudPolygon(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         if (screenWidth == 320)
             lineFunction = lineSky8;
         else
             lineFunction = lineSky16;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *drawFogFace(int *p)
+int *drawFogFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineFog16;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *drawFlatFogFace(int *p)
+int *drawFlatFogFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineFogFlat;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
 /* A texture of several pictures */
-int *setAnimatedTexture(int *p)
+int *setAnimatedTexture(int *command)
 {
     int n;
     char *name;
     struct { int kind, loaded; char name[16]; } texture;
 
-    p[5] += frameTime;
-    n = p[5] / p[4] % p[2];
-    if (n != p[3]) {
-        p[6] = 1;
-        p[3] = n;
+    command[5] += frameTime;
+    n = command[5] / command[4] % command[2];
+    if (n != command[3]) {
+        command[6] = 1;
+        command[3] = n;
     }
     texture.loaded = 0;
-    name = (char *)(p + 7) + p[3] * 32;
+    name = (char *)(command + 7) + command[3] * 32;
     strcpy(texture.name, name);
     setTex(&texture);
-    if (p[6]) {
-        p[6] = 0;
+    if (command[6]) {
+        command[6] = 0;
         name += 16;
         if (*name)
             playSFX(name);
     }
-    return (int *)((char *)p + p[2] * 32 + 28);
+    return (int *)((char *)command + command[2] * 32 + 28);
 }
 
-int *drawLitFaceUV2(int *p)
+int *drawLitFaceUV2(int *command)
 {
-    int i, n, *q = p + 6;
+    int i, n, *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineLit;
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
         n = 0;
-        for (i = 0; i < p[1] * 3; i += 3) {
-            faceVertices[n] = q[i];
-            vertices[q[i]].texture[0] = q[i + 1];
-            vertices[q[i]].texture[1] = q[i + 2];
+        for (i = 0; i < command[1] * 3; i += 3) {
+            faceVertices[n] = corners[i];
+            vertices[corners[i]].texture[0] = corners[i + 1];
+            vertices[corners[i]].texture[1] = corners[i + 2];
             n++;
         }
         clipPoly(n, faceVertices);
@@ -649,125 +649,125 @@ int *drawLitFaceUV2(int *p)
         divideCorners();
         displayClippedPoly();
     }
-    p += p[1] * 3 + 6;
-    return p;
+    command += command[1] * 3 + 6;
+    return command;
 }
 
-int *setVertexColors(int *p)
+int *setVertexColors(int *command)
 {
-    int i, *q = p + 3;
+    int i, *corners = command + 3;
 
-    for (i = 0; i < p[2]; i++)
-        vertices[p[1] + i].texture[0] = q[i] << 16;
-    return p + 3 + p[2];
+    for (i = 0; i < command[2]; i++)
+        vertices[command[1] + i].texture[0] = corners[i] << 16;
+    return command + 3 + command[2];
 }
 
-int *drawMixedFace(int *p)
+int *drawMixedFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineMixed;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *drawLitFaceAny(int *p)
+int *drawLitFaceAny(int *command)
 {
-    int *q;
+    int *corners;
     VEC n;
 
-    n.x = p[2];
-    n.y = p[3];
-    n.z = p[4];
+    n.x = command[2];
+    n.y = command[3];
+    n.z = command[4];
     n = normalizeVector(&n);
-    q = p + 6;
+    corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineLit;
         faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *drawPerspectiveFaceAny(int *p)
+int *drawPerspectiveFaceAny(int *command)
 {
-    int *q;
+    int *corners;
     VEC n;
 
-    n.x = p[2];
-    n.y = p[3];
-    n.z = p[4];
+    n.x = command[2];
+    n.y = command[3];
+    n.z = command[4];
     n = normalizeVector(&n);
-    q = p + 6;
-    if (facesCamera(p + 2)) {
+    corners = command + 6;
+    if (facesCamera(command + 2)) {
         lineFunction = linePerspective16;
         faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *drawFogMaskedFace(int *p)
+int *drawFogMaskedFace(int *command)
 {
-    int *q = p + 6;
+    int *corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineFogMasked;
-        faceLight = (lightAt(p[2], p[3], p[4]) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        faceLight = (lightAt(command[2], command[3], command[4]) ^ 65535) / 16;
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-int *drawMaskedPerspectiveFace(int *p)
+int *drawMaskedPerspectiveFace(int *command)
 {
-    int *q;
+    int *corners;
     VEC n;
 
-    n.x = p[2];
-    n.y = p[3];
-    n.z = p[4];
+    n.x = command[2];
+    n.y = command[3];
+    n.z = command[4];
     n = normalizeVector(&n);
-    q = p + 6;
+    corners = command + 6;
 
-    if (facesCamera(p + 2)) {
+    if (facesCamera(command + 2)) {
         lineFunction = lineMaskedPerspective;
         faceLight = (lightAt(n.x, n.y, n.z) ^ 65535) / 16;
-        clipPoly(p[1], q);
+        clipPoly(command[1], corners);
         scaleTextureCorners();
         divideCorners();
         displayClippedPoly();
     }
-    return p + 6 + p[1];
+    return command + 6 + command[1];
 }
 
-void drawModel(int *p)
+void drawModel(int *command)
 {
     int n;
 
     if (windowsVersion < 0x350)
         waitIdle();
-    if (!p)
+    if (!command)
         error("Bad pointer!");
-    while (n = *p) {
+    while (n = *command) {
         if (n < 0 || n > 34)
             error("Bad code!");
-        p = modelCommands[n](p);
+        command = modelCommands[n](command);
     }
     if (windowsVersion < 0x350)
         waitIdle();

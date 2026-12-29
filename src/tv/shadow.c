@@ -13,7 +13,7 @@ void drawSpan(SHADOW *right, int y, SHADOW *left);
 /* One edge of what is drawn, from its upper end down */
 void addEdge(VERTEX *a, VERTEX *b)
 {
-    int top, bottom, h, f;
+    int top, bottom, height, f;
     SHADOW *shadow;
     int i;
     VERTEX *t;
@@ -40,11 +40,11 @@ void addEdge(VERTEX *a, VERTEX *b)
         shadow->edge[6] = a->texture[0];
         shadow->edge[8] = a->texture[1];
         shadow->edge[4] = a->texture[2];
-        h = b->sy - a->sy;
-        shadow->edge[3] = fixDiv(b->sx - a->sx, h);
-        shadow->edge[7] = fixDiv(b->texture[0] - a->texture[0], h);
-        shadow->edge[9] = fixDiv(b->texture[1] - a->texture[1], h);
-        shadow->edge[5] = fixDiv(b->texture[2] - a->texture[2], h);
+        height = b->sy - a->sy;
+        shadow->edge[3] = fixDiv(b->sx - a->sx, height);
+        shadow->edge[7] = fixDiv(b->texture[0] - a->texture[0], height);
+        shadow->edge[9] = fixDiv(b->texture[1] - a->texture[1], height);
+        shadow->edge[5] = fixDiv(b->texture[2] - a->texture[2], height);
         f = (a->sy & 65535) ^ 65535;
         shadow->edge[2] += fixMul(shadow->edge[3], f);
         shadow->edge[6] += fixMul(shadow->edge[7], f);
@@ -66,14 +66,14 @@ SHADOW *findEdge(int n, SHADOW *not)
 }
 
 /* Draws a polygon of n corners, line by line between its left and right edges */
-void fillPolygon(VERTEX *v, int count)
+void fillPolygon(VERTEX *corners, int count)
 {
     int i, y;
     VERTEX *p;
     SHADOW *shadow, *r;
 
     polygonCount++;
-    p = v;
+    p = corners;
     for (i = 0; i < count; i++, p++)
         if (p->sx == -1) {
             p->sx = mulDiv(p->x, scaleX, p->z) + centerX;
@@ -83,7 +83,7 @@ void fillPolygon(VERTEX *v, int count)
     lastScanline = 0;
     edgeCount = 0;
     for (i = 0; i < count; i++)
-        addEdge(&v[i], &v[i + 1 < count ? i + 1 : 0]);
+        addEdge(&corners[i], &corners[i + 1 < count ? i + 1 : 0]);
     shadow = findEdge(firstScanline, 0);
     if (!shadow)
         return;

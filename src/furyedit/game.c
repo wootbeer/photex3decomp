@@ -30,7 +30,7 @@ SCORE highScores[5];
 /* Draws the sound that is playing, between three lines */
 void drawScope(void)
 {
-    int m, n, y, last, at, step;
+    int sample, n, y, last, at, step;
 
     if (soundFlag || musicFlag) {
         int i, k;
@@ -45,10 +45,10 @@ void drawScope(void)
         for (i = 0; i < viewWidth; i++) {
             k = at / 256 & 0xfffe;
             n = soundBuffer[k];
-            m = soundBuffer[k + 1];
+            sample = soundBuffer[k + 1];
             n -= 128;
-            m -= 128;
-            y = (m + n) / 4 + screenHeight / 2;
+            sample -= 128;
+            y = (sample + n) / 4 + screenHeight / 2;
             if (i)
                 drawLine(viewLeft + i - 1, last, viewLeft + i, y);
             last = y;
@@ -165,7 +165,7 @@ void initViewMode(void)
 int playLevel(char *name)
 {
     int last;
-    char s[80], t[80];
+    char s[80], text[80];
     int now;
     int paused = 0, ended, frame = 0, c;
 
@@ -367,8 +367,8 @@ int playLevel(char *name)
             if (!paused)
                 startMusic();
             if (paused) {
-                sprintf(t, "Paused--F3 to resume");
-                displayMessage(t, 65536);
+                sprintf(text, "Paused--F3 to resume");
+                displayMessage(text, 65536);
             } else
                 messageTime = 0;
         }
@@ -880,13 +880,13 @@ int writeSave(char *name, SAVE save)
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
     int c, w, n;
-    char t[256];
+    char shown[256];
 
     n = strlen(s);
     waitNoKey();
     for (;;) {
-        sprintf(t, "%s%s_   ", prefix, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_   ", prefix, s);
+        drawText(shown, x, y);
         flipFrame();
         c = (char)getKey();
         if (c == 13)
@@ -1077,10 +1077,10 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
     last = getTime();
     n = 0;
     for (;;) {
-        char t[256];
+        char shown[256];
 
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_    ", question, s);
+        drawText(shown, x, y);
         flipFrame();
         now = getTime();
         frameTime = (now - last) / 18;

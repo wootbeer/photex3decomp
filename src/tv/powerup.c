@@ -271,48 +271,48 @@ void createPowerUp(VEC *at, int kind)
 
 void giveWeapon(int kind)
 {
-    POWERUP p;
+    POWERUP powerUp;
 
     switch (kind) {
     case 1:
-        p.kind = 1;
-        takePowerUp(&p);
+        powerUp.kind = 1;
+        takePowerUp(&powerUp);
         break;
     case 2:
-        p.kind = 2;
-        takePowerUp(&p);
+        powerUp.kind = 2;
+        takePowerUp(&powerUp);
         break;
     case 3:
-        p.kind = 0;
-        takePowerUp(&p);
+        powerUp.kind = 0;
+        takePowerUp(&powerUp);
         break;
     case 4:
-        p.kind = 3;
-        takePowerUp(&p);
+        powerUp.kind = 3;
+        takePowerUp(&powerUp);
         break;
     case 5:
-        p.kind = 4;
-        takePowerUp(&p);
+        powerUp.kind = 4;
+        takePowerUp(&powerUp);
         break;
     case 6:
-        p.kind = 5;
-        takePowerUp(&p);
+        powerUp.kind = 5;
+        takePowerUp(&powerUp);
         break;
     case 7:
-        p.kind = 9;
-        takePowerUp(&p);
+        powerUp.kind = 9;
+        takePowerUp(&powerUp);
         break;
     case 8:
-        p.kind = 10;
-        takePowerUp(&p);
+        powerUp.kind = 10;
+        takePowerUp(&powerUp);
         break;
     case 9:
-        p.kind = 7;
-        takePowerUp(&p);
+        powerUp.kind = 7;
+        takePowerUp(&powerUp);
         break;
     case 10:
-        p.kind = 8;
-        takePowerUp(&p);
+        powerUp.kind = 8;
+        takePowerUp(&powerUp);
         break;
     }
 }

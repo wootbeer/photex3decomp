@@ -50,15 +50,15 @@ void showTextFile(char *name)
 /* Lets the player type a line of at most max characters after the question */
 void getString(char *s, int max, int x, int y, char *question)
 {
-    char t[256];
+    char shown[256];
     int n, c;
 
     *s = 0;
     waitNoKey();
     n = 0;
     for (;;) {
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_    ", question, s);
+        drawText(shown, x, y);
         flipFrame();
         c = (char)getKey();
         if (c == 13)

@@ -326,12 +326,12 @@ UINT CALLBACK centerDialogHook95(HWND dialog, UINT message, WPARAM wParam, LPARA
 }
 
 /* The directory of the last file becomes the one that the dialog starts in */
-void getSavedFileName(OPENFILENAME *o)
+void getSavedFileName(OPENFILENAME *request)
 {
     int i;
     char name[256], *file;
 
-    file = o->lpstrFile;
+    file = request->lpstrFile;
     i = strlen(file);
     if (!i)
         return;
@@ -346,7 +346,7 @@ void getSavedFileName(OPENFILENAME *o)
     strcpy(name, &file[i + 1]);
     saveDirectory[i] = 0;
     strcpy(file, name);
-    o->lpstrInitialDir = saveDirectory;
+    request->lpstrInitialDir = saveDirectory;
     strcpy(chosenFileName, name);
 }
 

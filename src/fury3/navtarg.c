@@ -13,45 +13,45 @@ int shipMarkColor = 96, shipMarkStep = 1, powerUpBlipColor = 96, powerUpBlipStep
 void drawMapBlip(int x, int y, int hollow)
 {
     char color = lightTable[penColor & 255], black = lightTable[0];
-    unsigned char *p;
+    unsigned char *pixel;
 
     if (!hollow)
         rows[y - 2][x] = black;
-    p = rows[y - 1] + x - 1;
-    p[0] = black;
+    pixel = rows[y - 1] + x - 1;
+    pixel[0] = black;
     if (!hollow)
-        p[1] = color;
+        pixel[1] = color;
     else
-        p[1] = black;
-    p[2] = black;
-    p = rows[y] + x - 2;
-    p[0] = black;
-    p[1] = color;
-    p[2] = color;
-    p[3] = color;
-    p[4] = black;
-    p = rows[y + 1] + x - 1;
-    p[0] = black;
+        pixel[1] = black;
+    pixel[2] = black;
+    pixel = rows[y] + x - 2;
+    pixel[0] = black;
+    pixel[1] = color;
+    pixel[2] = color;
+    pixel[3] = color;
+    pixel[4] = black;
+    pixel = rows[y + 1] + x - 1;
+    pixel[0] = black;
     if (!hollow)
-        p[1] = color;
+        pixel[1] = color;
     else
-        p[1] = black;
-    p[2] = black;
+        pixel[1] = black;
+    pixel[2] = black;
     if (!hollow)
         rows[y + 2][x] = black;
 }
 
 void drawBlip3D(int x, int y, int z, int hollow)
 {
-    int sx, sy;
+    int screenX, screenY;
 
     if (x <= z && x >= -z && y <= z && y >= -z) {
-        sx = centerX + mulDiv(x, scaleX, z);
-        sy = centerY + mulDiv(y, scaleY, z);
-        sx >>= 16;
-        sy >>= 16;
-        if (sx <= screenWidth - 5 && sx >= 5 && sy >= 5 && sy <= screenHeight - 5)
-            drawMapBlip(sx, sy, hollow);
+        screenX = centerX + mulDiv(x, scaleX, z);
+        screenY = centerY + mulDiv(y, scaleY, z);
+        screenX >>= 16;
+        screenY >>= 16;
+        if (screenX <= screenWidth - 5 && screenX >= 5 && screenY >= 5 && screenY <= screenHeight - 5)
+            drawMapBlip(screenX, screenY, hollow);
     }
 }
 
@@ -520,53 +520,53 @@ void displayMap(void)
 /* A target on the map: hollow when it is higher than the player */
 void drawMapDot(int x, int y, int z, int sinH, int cosH)
 {
-    int dx, dz, t, px, pz;
+    int dx, dz, t, mapX, mapY;
 
     dx = (x << 4) - (ship.at.x << 4) >> 4;
     dz = (z << 4) - (ship.at.z << 4) >> 4;
-    px = fixMul(dx, cosH) - fixMul(dz, sinH);
+    mapX = fixMul(dx, cosH) - fixMul(dz, sinH);
     t = fixMul(dx, sinH);
-    pz = t + fixMul(dz, cosH);
-    px /= 4096;
-    pz = -pz / 4096;
+    mapY = t + fixMul(dz, cosH);
+    mapX /= 4096;
+    mapY = -mapY / 4096;
     if (longRangeRadar) {
-        px /= 4;
-        pz /= 4;
+        mapX /= 4;
+        mapY /= 4;
     }
-    px = radarX + radarWidth * px / 2048 + radarWidth / 2;
-    pz = radarY + radarHeight * pz / 2048 + radarHeight / 2;
-    if (px >= radarX && px <= radarX + radarWidth && pz >= radarY && pz <= radarY + radarHeight) {
+    mapX = radarX + radarWidth * mapX / 2048 + radarWidth / 2;
+    mapY = radarY + radarHeight * mapY / 2048 + radarHeight / 2;
+    if (mapX >= radarX && mapX <= radarX + radarWidth && mapY >= radarY && mapY <= radarY + radarHeight) {
         if (longRangeRadar) {
-            if (pz < viewTop + 3)
+            if (mapY < viewTop + 3)
                 return;
-            if (pz > viewBottom - 3)
+            if (mapY > viewBottom - 3)
                 return;
-            if (px < viewLeft + 3)
+            if (mapX < viewLeft + 3)
                 return;
-            if (px > viewRight - 3)
+            if (mapX > viewRight - 3)
                 return;
         }
         if (y < ship.at.y)
-            drawMapBlip(px, pz, 1);
+            drawMapBlip(mapX, mapY, 1);
         else
-            drawMapBlip(px, pz, 0);
+            drawMapBlip(mapX, mapY, 0);
     }
 }
 
 /* The map of what is near the ship: enemies, tunnels and power-ups, which blink */
 void drawRadarBlips(void)
 {
-    int i, s, c;
+    int i, sinH, cosH;
     ENEMY *enemy;
     ENEMYTYPE *type;
 
     if (levelKind == 1)
         return;
-    s = sine(cameraHeading);
-    c = cosine(cameraHeading);
+    sinH = sine(cameraHeading);
+    cosH = cosine(cameraHeading);
     for (i = 0; i < tunnelCount; i++) {
         penColor = 155;
-        drawMapDot(tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z, s, c);
+        drawMapDot(tunnelFiles[i].from.x, tunnelFiles[i].from.y, tunnelFiles[i].from.z, sinH, cosH);
     }
     if (!cockpitMode || chaseView) {
     penColor = 151;
@@ -591,7 +591,7 @@ void drawRadarBlips(void)
                     penColor = 63;
                     break;
                 }
-                drawMapDot(enemy->at.x, enemy->at.y, enemy->at.z, s, c);
+                drawMapDot(enemy->at.x, enemy->at.y, enemy->at.z, sinH, cosH);
             }
         }
     }
@@ -608,20 +608,20 @@ void drawRadarBlips(void)
     for (i = 0; i < powerUpCount; i++) {
         penColor = powerUpBlipColor;
         if (!(powerUps[i].kind & 0x80000000))
-            drawMapDot(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, s, c);
+            drawMapDot(powerUps[i].at.x, powerUps[i].at.y, powerUps[i].at.z, sinH, cosH);
     }
     if (netGame)
-        drawPlayerBlips(s, c);
+        drawPlayerBlips(sinH, cosH);
 }
 
 void clearMapWindow(int color)
 {
     int i;
-    unsigned char *p;
+    unsigned char *pixel;
 
     for (i = 0; i < radarHeight; i++) {
-        p = rows[radarY + i] + radarX;
-        memset(p, lightTable[color], radarWidth);
+        pixel = rows[radarY + i] + radarX;
+        memset(pixel, lightTable[color], radarWidth);
     }
 }
 
@@ -710,25 +710,25 @@ void endOfRadar(void)
 /* The screen with the radar in the cockpit, which is a part of the cockpit's model */
 void drawNavTarget(void)
 {
-    VEC size, *v, from, at;
+    VEC size, *corners, from, at;
     TRIANGLE face;
     ENEMY *enemy;
     TEXTURENAME texture;
-    int i, c, below, dx, s, x, y, dz;
+    int i, cosH, below, dx, sinH, x, y, dz;
     ENEMYTYPE *type;
 
-    v = (VEC *)(simpleCockpitModel + 5);
-    from.x = v[29].x;
-    size.x = mulDiv(v[30].x - from.x, 45, 53);
-    from.y = v[17].y + mulDiv(v[29].y - v[17].y, 80, 125);
-    size.y = mulDiv(v[29].y - from.y, 26, 45);
-    from.z = v[17].z + mulDiv(v[29].z - v[17].z, 80, 125);
-    size.z = mulDiv(v[29].z - from.z, 26, 45);
-    s = sine(goalBearing);
-    c = cosine(goalBearing);
+    corners = (VEC *)(simpleCockpitModel + 5);
+    from.x = corners[29].x;
+    size.x = mulDiv(corners[30].x - from.x, 45, 53);
+    from.y = corners[17].y + mulDiv(corners[29].y - corners[17].y, 80, 125);
+    size.y = mulDiv(corners[29].y - from.y, 26, 45);
+    from.z = corners[17].z + mulDiv(corners[29].z - corners[17].z, 80, 125);
+    size.z = mulDiv(corners[29].z - from.z, 26, 45);
+    sinH = sine(goalBearing);
+    cosH = cosine(goalBearing);
     for (i = 0; i < 3; i++) {
-        x = fixMul(triangleX[i], c) - fixMul(triangleY[i], s);
-        y = fixMul(triangleX[i], s) + fixMul(triangleY[i], c);
+        x = fixMul(triangleX[i], cosH) - fixMul(triangleY[i], sinH);
+        y = fixMul(triangleX[i], sinH) + fixMul(triangleY[i], cosH);
         at.x = from.x + mulDiv(x, size.x, 24);
         at.y = from.y - mulDiv(y, size.y, 24);
         at.z = from.z - mulDiv(y, size.z, 24);
@@ -752,8 +752,8 @@ void drawNavTarget(void)
     face.v[1] = 1;
     face.v[2] = 2;
     litFace(&face);
-    s = sine(ship.heading);
-    c = cosine(ship.heading);
+    sinH = sine(ship.heading);
+    cosH = cosine(ship.heading);
     penColor = 63;
     for (i = 0; i < enemyCount; i++) {
         enemy = &enemies[i];
@@ -780,8 +780,8 @@ void drawNavTarget(void)
         }
         dx = DELTA(enemy->at.x, ship.at.x);
         dz = DELTA(enemy->at.z, ship.at.z);
-        x = fixMul(dx, c) - fixMul(dz, s);
-        y = fixMul(dx, s) + fixMul(dz, c);
+        x = fixMul(dx, cosH) - fixMul(dz, sinH);
+        y = fixMul(dx, sinH) + fixMul(dz, cosH);
         x /= 4096;
         y /= 4096;
         if (x < -2048 || x > 2048 || y < -2048 || y > 2048)

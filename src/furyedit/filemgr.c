@@ -71,15 +71,15 @@ char *startupDemos[] = {
 /* Writes the .RAW of a texture down with its palette, and the texture's own palette if it has one */
 void listTexture(char *name)
 {
-    char s[80], *p;
+    char s[80], *extension;
     FILE *f;
 
     fprintf(podList, "ART\\%s,%s\n", name, currentLevel.files[2]);
     strcpy(s, name);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Invalid texture name (texture not found.)");
-    sprintf(p, ".ACT");
+    sprintf(extension, ".ACT");
     f = openFile("art", s, "rb");
     if (f) {
         fclose(f);
@@ -120,7 +120,7 @@ void listModel(int *p)
 /* Everything the loaded level needs */
 void listLevel(void)
 {
-    char s[80], *p;
+    char s[80], *extension;
     int i, j;
 
     fprintf(podList, "LEVELS\\%s\n", listedLevel);
@@ -140,16 +140,16 @@ void listLevel(void)
     fprintf(podList, "DATA\\%s\n", currentLevel.storyText);
     fprintf(podList, "DATA\\%s\n", currentLevel.endStoryText);
     strcpy(s, currentLevel.files[2]);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Invalid .ACT file specified in .LVL file.");
-    sprintf(p, ".mix");
+    sprintf(extension, ".mix");
     fprintf(podList, "FOG\\%s\n", s);
     strcpy(s, currentLevel.files[2]);
-    p = strchr(s, '.');
-    if (!p)
+    extension = strchr(s, '.');
+    if (!extension)
         error("Invalid .MAP file specified in .LVL file.");
-    sprintf(p, ".map");
+    sprintf(extension, ".map");
     fprintf(podList, "FOG\\%s\n", s);
     fprintf(podList, "DATA\\%s\n", currentLevel.files[11]);
     fprintf(podList, "DATA\\%s\n", currentLevel.files[12]);

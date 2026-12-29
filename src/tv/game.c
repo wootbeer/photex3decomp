@@ -91,7 +91,7 @@ int selectSaveGameSlot(), selectMission(), selectDifficulty();
 /* Draws the sound that is playing, between three lines */
 void drawScope(void)
 {
-    int m, n, i, y, last, at;
+    int sample, n, i, y, last, at;
     unsigned char *p;
     int step;
 
@@ -111,10 +111,10 @@ void drawScope(void)
         n &= 0xfffe;
         p = soundBuffer + n;
         n = p[0];
-        m = p[1];
+        sample = p[1];
         n -= 128;
-        m -= 128;
-        y = (m + n) / 4 + screenHeight / 2;
+        sample -= 128;
+        y = (sample + n) / 4 + screenHeight / 2;
         if (i)
             drawLine(viewLeft + i - 1, last, viewLeft + i, y);
         last = y;
@@ -226,7 +226,7 @@ void initViewMode(void)
 int playLevel(char *name)
 {
     int last;
-    char t[80];
+    char text[80];
     int now, before;
     char s[80];
     int paused = 0, ended, frame = 0, color;
@@ -487,8 +487,8 @@ int playLevel(char *name)
             if (!paused)
                 startMusic();
             if (paused && !keys[0x1d]) {
-                sprintf(t, "Paused %d-%d", levelPlanets[levelNumber], levelStages[levelNumber]);
-                displayMessage(t, 65536);
+                sprintf(text, "Paused %d-%d", levelPlanets[levelNumber], levelStages[levelNumber]);
+                displayMessage(text, 65536);
             } else
                 messageTime = 0;
         }
@@ -988,13 +988,13 @@ void writeSave(char *name, SAVE save)
 void editDescription(char *s, int width, int x, int y, char *prefix)
 {
     int c, w, n;
-    char t[256];
+    char shown[256];
 
     n = strlen(s);
     waitNoKey();
     for (;;) {
-        sprintf(t, "%s%s_   ", prefix, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_   ", prefix, s);
+        drawText(shown, x, y);
         flipFrame();
         c = (unsigned char)getKey();
         if (c == 13)
@@ -1257,7 +1257,7 @@ void showScores(void)
 /* Lets the player type a line, for 30 seconds */
 void editLineTimed(char *s, int max, int x, int y, char *question)
 {
-    char t[256];
+    char shown[256];
     int n, c, last, now, time;
 
     *s = 0;
@@ -1266,8 +1266,8 @@ void editLineTimed(char *s, int max, int x, int y, char *question)
     time = 0;
     n = 0;
     for (;;) {
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, x, y);
+        sprintf(shown, "%s%s_    ", question, s);
+        drawText(shown, x, y);
         flipFrame();
         now = getTime();
         frameTime = (now - last) / 18;

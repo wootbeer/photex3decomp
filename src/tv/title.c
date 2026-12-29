@@ -616,7 +616,7 @@ void screenShot(void)
 
 void showHelpPage(char *name)
 {
-    unsigned char line[256], *p;
+    unsigned char line[256], *pixel;
     char s[80];
     int i, y;
     FILE *f = openFile("art", name, "rb");
@@ -627,10 +627,10 @@ void showHelpPage(char *name)
     }
     y = 30;
     for (i = 0; i < 108; i++) {
-        p = rows[y] + 34;
+        pixel = rows[y] + 34;
         y++;
         fread(line, 1, 256, f);
-        memcpy(p, line, 256);
+        memcpy(pixel, line, 256);
     }
     fclose(f);
 }

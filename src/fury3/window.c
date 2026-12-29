@@ -361,10 +361,10 @@ void toggleFullScreenMode(void)
 
 int hasFocus(void)
 {
-    HWND w;
+    HWND focus;
 
-    for (w = GetFocus(); w; w = GetParent(w))
-        if (w == window)
+    for (focus = GetFocus(); focus; focus = GetParent(focus))
+        if (focus == window)
             return 1;
     return 0;
 }
@@ -374,10 +374,10 @@ void drawBitmap(HDC dc, HBITMAP bitmap, int x, int y)
     BITMAP info;
     HDC memory;
     POINT size, origin;
-    HBITMAP old;
+    HBITMAP oldBitmap;
 
     memory = CreateCompatibleDC(dc);
-    old = SelectObject(memory, bitmap);
+    oldBitmap = SelectObject(memory, bitmap);
     SetMapMode(memory, GetMapMode(dc));
     GetObject(bitmap, sizeof info, &info);
     size.x = info.bmWidth;
@@ -387,7 +387,7 @@ void drawBitmap(HDC dc, HBITMAP bitmap, int x, int y)
     origin.y = 0;
     DPtoLP(memory, &origin, 1);
     BitBlt(dc, x, y, size.x, size.y, memory, origin.x, origin.y, SRCCOPY);
-    SelectObject(memory, old);
+    SelectObject(memory, oldBitmap);
     DeleteDC(memory);
 }
 
@@ -420,7 +420,7 @@ LRESULT CALLBACK AppWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
 {
     PAINTSTRUCT paint;
     HDC dc;
-    HPALETTE old;
+    HPALETTE oldPalette;
     int n;
 
     if (splash == hwnd) {
@@ -449,15 +449,15 @@ LRESULT CALLBACK AppWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
             waitNoKey();
         break;
     case WM_PAINT:
-        old = 0;
+        oldPalette = 0;
         dc = BeginPaint(hwnd, &paint);
         if (!movieOpen && active) {
-            old = SelectPalette(dc, palette, FALSE);
+            oldPalette = SelectPalette(dc, palette, FALSE);
             RealizePalette(dc);
         }
         AppPaint(hwnd, dc);
-        if (old)
-            SelectPalette(dc, old, FALSE);
+        if (oldPalette)
+            SelectPalette(dc, oldPalette, FALSE);
         EndPaint(hwnd, &paint);
         return 0;
     case WM_CLOSE:

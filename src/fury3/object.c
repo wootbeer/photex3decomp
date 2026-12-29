@@ -26,7 +26,7 @@ void resetObject(void)
 
 void drawObject(OBJECT *object)
 {
-    int at[4], part[8];
+    int at[4], node[8];
 
     if (ceilingFlag || levelKind == 1 || eyeY >= skyHeight || skyHeight >= object->at.y || !hasSky) {
         switch (object->kind) {
@@ -35,14 +35,14 @@ void drawObject(OBJECT *object)
             at[2] = object->at.y;
             at[3] = object->at.z;
             setPlace(at);
-            part[2] = object->turn.x;
-            part[3] = object->turn.y;
-            part[4] = object->turn.z;
-            part[5] = 0;
-            part[6] = 0;
-            part[7] = 0;
-            part[1] = object->model - (int)part;
-            subModel(part);
+            node[2] = object->turn.x;
+            node[3] = object->turn.y;
+            node[4] = object->turn.z;
+            node[5] = 0;
+            node[6] = 0;
+            node[7] = 0;
+            node[1] = object->model - (int)node;
+            subModel(node);
             break;
         case 1:
             object->draw(object->argument);
@@ -62,7 +62,7 @@ void clearObjects(void)
 int isObjectVisible(int x, int y, int z, int size)
 {
     int at[4];
-    VEC p, v;               /* p is not used, but there is room for it */
+    VEC p, seen;               /* p is not used, but there is room for it */
 
     if (levelKind != 1) {
         int x1 = computeGridX(x), z1 = computeGridZ(z);
@@ -77,22 +77,22 @@ int isObjectVisible(int x, int y, int z, int size)
     at[2] = y;
     at[3] = z;
     setPlace(at);
-    v.x = 0;
-    v.y = 0;
-    v.z = 0;
-    v = viewPoint(&v);
-    v.x >>= viewShift;
-    v.y >>= viewShift;
-    v.z >>= viewShift;
-    if (v.z + size < 0)
+    seen.x = 0;
+    seen.y = 0;
+    seen.z = 0;
+    seen = viewPoint(&seen);
+    seen.x >>= viewShift;
+    seen.y >>= viewShift;
+    seen.z >>= viewShift;
+    if (seen.z + size < 0)
         return 0;
-    if (v.x - size > v.z)
+    if (seen.x - size > seen.z)
         return 0;
-    if (v.x + size < -v.z)
+    if (seen.x + size < -seen.z)
         return 0;
-    if (v.y - size > v.z)
+    if (seen.y - size > seen.z)
         return 0;
-    if (v.y + size < -v.z)
+    if (seen.y + size < -seen.z)
         return 0;
     return 1;
 }
@@ -177,16 +177,16 @@ void sortObjects(void)
 void renderShadow(SHADOW *shadow)
 {
     CAMERA camera;
-    int sx, sy, cx, cy, d, x, y, z;
+    int oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom, x, y, z;
 
     x = eyeX;
     y = eyeY;
     z = eyeZ;
-    sx = scaleX;
-    sy = scaleY;
-    cx = centerX;
-    cy = centerY;
-    d = zoom;
+    oldScaleX = scaleX;
+    oldScaleY = scaleY;
+    oldCenterX = centerX;
+    oldCenterY = centerY;
+    oldZoom = zoom;
     pushMatrix();
     scaleX = 0x1f0000;
     scaleY = -0x1f0000;
@@ -207,11 +207,11 @@ void renderShadow(SHADOW *shadow)
     drawModel(shadow->model);
     drawingShadow = 0;
     popMatrix();
-    scaleX = sx;
-    scaleY = sy;
-    centerX = cx;
-    centerY = cy;
-    zoom = d;
+    scaleX = oldScaleX;
+    scaleY = oldScaleY;
+    centerX = oldCenterX;
+    centerY = oldCenterY;
+    zoom = oldZoom;
     eyeX = x;
     eyeY = y;
     eyeZ = z;
@@ -219,47 +219,47 @@ void renderShadow(SHADOW *shadow)
 }
 
 /* Draws a shadow on the ground, made earlier out of the object's model or always the same */
-void drawObjectShadow(SHADOWED *o)
+void drawObjectShadow(SHADOWED *shadowed)
 {
-    struct { int kind, loaded; char name[16]; } t;
+    struct { int kind, loaded; char name[16]; } texture;
     CAMERA camera;
     VEC v;
     TRIANGLE face;
     int i, x, y;
 
     if (airShadowFlag == 2)
-        renderShadow(o);
-    camera.at.x = o->at.x;
-    camera.at.y = o->at.y;
-    camera.at.z = o->at.z;
+        renderShadow(shadowed);
+    camera.at.x = shadowed->at.x;
+    camera.at.y = shadowed->at.y;
+    camera.at.z = shadowed->at.z;
     setPlace(&camera);
-    v.x = o->at.x + o->size / 2;
-    v.z = o->at.z + o->size / 2;
+    v.x = shadowed->at.x + shadowed->size / 2;
+    v.z = shadowed->at.z + shadowed->size / 2;
     v.y = groundHeight(v.z, v.x);
-    v.x -= o->at.x;
-    v.y -= o->at.y;
-    v.z -= o->at.z;
+    v.x -= shadowed->at.x;
+    v.y -= shadowed->at.y;
+    v.z -= shadowed->at.z;
     worldToView(0, &v);
-    v.x = o->at.x - o->size / 2;
-    v.z = o->at.z + o->size / 2;
+    v.x = shadowed->at.x - shadowed->size / 2;
+    v.z = shadowed->at.z + shadowed->size / 2;
     v.y = groundHeight(v.z, v.x);
-    v.x -= o->at.x;
-    v.y -= o->at.y;
-    v.z -= o->at.z;
+    v.x -= shadowed->at.x;
+    v.y -= shadowed->at.y;
+    v.z -= shadowed->at.z;
     worldToView(1, &v);
-    v.x = o->at.x - o->size / 2;
-    v.z = o->at.z - o->size / 2;
+    v.x = shadowed->at.x - shadowed->size / 2;
+    v.z = shadowed->at.z - shadowed->size / 2;
     v.y = groundHeight(v.z, v.x);
-    v.x -= o->at.x;
-    v.y -= o->at.y;
-    v.z -= o->at.z;
+    v.x -= shadowed->at.x;
+    v.y -= shadowed->at.y;
+    v.z -= shadowed->at.z;
     worldToView(2, &v);
-    v.x = o->at.x + o->size / 2;
-    v.z = o->at.z - o->size / 2;
+    v.x = shadowed->at.x + shadowed->size / 2;
+    v.z = shadowed->at.z - shadowed->size / 2;
     v.y = groundHeight(v.z, v.x);
-    v.x -= o->at.x;
-    v.y -= o->at.y;
-    v.z -= o->at.z;
+    v.x -= shadowed->at.x;
+    v.y -= shadowed->at.y;
+    v.z -= shadowed->at.z;
     worldToView(3, &v);
     vertices[0].texture[0] = 0xfb0000;
     vertices[0].texture[1] = 0x40000;
@@ -269,9 +269,9 @@ void drawObjectShadow(SHADOWED *o)
     vertices[2].texture[1] = 0xfb0000;
     vertices[3].texture[0] = 0xfb0000;
     vertices[3].texture[1] = 0xfb0000;
-    t.loaded = 0;
-    strcpy(t.name, "shadow.raw");
-    setTex(&t);
+    texture.loaded = 0;
+    strcpy(texture.name, "shadow.raw");
+    setTex(&texture);
     if (airShadowFlag == 2) {
         x = textureU / 65536;
         y = textureV / 65536;
@@ -302,7 +302,7 @@ void drawObjectShadow(SHADOWED *o)
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
 void addShadow(VEC *at, int size, int model)
 {
-    int i, h, d;
+    int i, ground, d;
     VEC p;
     OBJECT *object;
 
@@ -314,12 +314,12 @@ void addShadow(VEC *at, int size, int model)
             p.x += viewA;
             p.y += viewB;
             p.z += viewC;
-            h = groundHeight(p.z, p.x);
-            if (h > p.y)
+            ground = groundHeight(p.z, p.x);
+            if (ground > p.y)
                 break;
         }
         if (i <= 255) {
-            d = h - p.y;
+            d = ground - p.y;
             p.x -= fixMul(viewA, d);
             p.y -= fixMul(viewB, d);
             p.z -= fixMul(viewC, d);

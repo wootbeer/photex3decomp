@@ -136,17 +136,17 @@ void killMod(void)
 }
 
 /* An instrument of a .MOD: its numbers have the high byte first and count words */
-void readModSample(FILE *f, SAMPLE *p)
+void readModSample(FILE *f, SAMPLE *sample)
 {
     unsigned char b[8];
 
-    fread(p->name, 22, 1, f);
+    fread(sample->name, 22, 1, f);
     fread(b, 8, 1, f);
-    p->length = ((b[0] << 8) + b[1]) * 2;
-    p->finetune = b[2] & 15;
-    p->volume = b[3];
-    p->loop = ((b[4] << 8) + b[5]) * 2;
-    p->loopLength = ((b[6] << 8) + b[7]) * 2;
+    sample->length = ((b[0] << 8) + b[1]) * 2;
+    sample->finetune = b[2] & 15;
+    sample->volume = b[3];
+    sample->loop = ((b[4] << 8) + b[5]) * 2;
+    sample->loopLength = ((b[6] << 8) + b[7]) * 2;
 }
 
 /* Reads a song, a .MOD with 4, 6 or 8 voices and 31 or 15 instruments */

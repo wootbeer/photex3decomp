@@ -34,7 +34,7 @@ int briefEnemy(ENEMY *enemy)
     char s[80], *p, *q;
     ENEMYTYPE *type;
 
-    int x, y, before, now, size, angle = 0, c, d, length, i;
+    int x, y, before, now, size, angle = 0, cosA, sinA, length, i;
     unsigned n = 0;
 
     waitNoKey();
@@ -61,10 +61,10 @@ int briefEnemy(ENEMY *enemy)
         type = &enemyTypes[enemy->type];
         size = type->modelRadius * 2;
         angle += frameTime / 4;
-        c = cosine(angle);
-        d = sine(angle);
-        eyeX = fixMul(size, c) + enemy->at.x;
-        eyeZ = fixMul(size, d) + enemy->at.z;
+        cosA = cosine(angle);
+        sinA = sine(angle);
+        eyeX = fixMul(size, cosA) + enemy->at.x;
+        eyeZ = fixMul(size, sinA) + enemy->at.z;
         eyeY = groundHeight(eyeZ, eyeX);
         if (eyeY < enemy->at.y)
             eyeY = enemy->at.y;
@@ -202,7 +202,7 @@ void finishMission(void)
 {
     int before;
     VEC at;
-    int kept, sounded = 0, started = 0, now;
+    int oldCrossHairFlag, sounded = 0, started = 0, now;
 
     if (!cinemaFlag || levelKind == 1)
         return;
@@ -213,7 +213,7 @@ void finishMission(void)
     if (ship.pitch > 0)
         ship.pitch = 0;
     finishing = 1;
-    kept = crossHairFlag;
+    oldCrossHairFlag = crossHairFlag;
     crossHairFlag = 0;
     waitNoKey();
     clearFrame();
@@ -358,7 +358,7 @@ void finishMission(void)
     } while (!quitFlag);
 end:
     finishing = 0;
-    crossHairFlag = kept;
+    crossHairFlag = oldCrossHairFlag;
 }
 
 /* A level starts: the camera sinks from high above to the ship */
@@ -448,7 +448,7 @@ void levelDebriefing(void)
     char texture[20], s[80];
     unsigned char *picture;
     TEXTURENAME t;
-    int kept;
+    int oldZoom;
     char name[20];
     int before;
     BOX box;
@@ -502,7 +502,7 @@ void levelDebriefing(void)
         drawBrightText(s, 48, y);
     }
     waitNoKey();
-    kept = zoom;
+    oldZoom = zoom;
     zoom = 65536;
     lightX = 0;
     lightY = -46333;
@@ -591,7 +591,7 @@ void levelDebriefing(void)
     freeModel(model);
     if (picture)
         free(picture);
-    zoom = kept;
+    zoom = oldZoom;
 }
 
 void rollBriefingText(void)
@@ -618,7 +618,7 @@ int missionBriefing(void)
     char *p, s[80];
     int angle;
     NODE node;
-    int *model, done, kept;
+    int *model, done, oldZoom;
     BOX box;
     int i, y, at[4];
     FILE *f;
@@ -652,7 +652,7 @@ int missionBriefing(void)
     loaded = model;
     box = computeModelSize(loaded);
     waitNoKey();
-    kept = zoom;
+    oldZoom = zoom;
     zoom = 65536;
     lightX = 0;
     lightY = -46333;
@@ -771,7 +771,7 @@ int missionBriefing(void)
     if (picture)
         free(picture);
     freeModel(loaded);
-    zoom = kept;
+    zoom = oldZoom;
     fclose(f);
     return 1;
 }
@@ -779,7 +779,7 @@ int missionBriefing(void)
 /* Lets the player type a line; draw is called for every picture. False after Escape */
 int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw)())
 {
-    char t[256];
+    char shown[256];
     int n, c, left;
 
     *s = 0;
@@ -787,8 +787,8 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
     n = 0;
     left = x;
     for (;;) {
-        sprintf(t, "%s%s_    ", question, s);
-        drawText(t, left, y);
+        sprintf(shown, "%s%s_    ", question, s);
+        drawText(shown, left, y);
         if (draw)
             draw();
         flipFrame();

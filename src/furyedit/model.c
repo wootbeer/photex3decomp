@@ -82,9 +82,9 @@ BOX computeModelSize(int *model)
     float halfY;
     int *m;
     float y;
-    VEC *v;
+    VEC *corner;
     float halfX;
-    int *p, maxZ;
+    int *command, maxZ;
     float z;
     int minX, minY;
 
@@ -94,12 +94,12 @@ BOX computeModelSize(int *model)
         freeModel(m);
         return box;
     }
-    p = model + 2;
-    v = (VEC *)(model + 5);
+    command = model + 2;
+    corner = (VEC *)(model + 5);
     if (model[0] != 20)
         error("Unable to read magnify!");
     scale = 0x7fffffff / model[1] * 2;
-    if (p[0] != 2) {
+    if (command[0] != 2) {
         char s[80];
 
         sprintf(s, "Unable to read verticies in model!");
@@ -114,22 +114,22 @@ BOX computeModelSize(int *model)
     z = 0;
     y = 0;
     x = 0;
-    for (i = 0; i < p[2]; i++) {
-        if (v[i].x > maxX)
-            maxX = v[i].x;
-        if (v[i].y > maxY)
-            maxY = v[i].y;
-        if (v[i].z > maxZ)
-            maxZ = v[i].z;
-        if (v[i].x < minX)
-            minX = v[i].x;
-        if (v[i].y < minY)
-            minY = v[i].y;
-        if (v[i].z < minZ)
-            minZ = v[i].z;
-        x += v[i].x;
-        y += v[i].y;
-        z += v[i].z;
+    for (i = 0; i < command[2]; i++) {
+        if (corner[i].x > maxX)
+            maxX = corner[i].x;
+        if (corner[i].y > maxY)
+            maxY = corner[i].y;
+        if (corner[i].z > maxZ)
+            maxZ = corner[i].z;
+        if (corner[i].x < minX)
+            minX = corner[i].x;
+        if (corner[i].y < minY)
+            minY = corner[i].y;
+        if (corner[i].z < minZ)
+            minZ = corner[i].z;
+        x += corner[i].x;
+        y += corner[i].y;
+        z += corner[i].z;
     }
     box.high.x = fixMul(maxX, scale);
     box.high.y = fixMul(maxY, scale);
@@ -137,9 +137,9 @@ BOX computeModelSize(int *model)
     box.low.x = fixMul(minX, scale);
     box.low.y = fixMul(minY, scale);
     box.low.z = fixMul(minZ, scale);
-    x /= p[2];
-    y /= p[2];
-    z /= p[2];
+    x /= command[2];
+    y /= command[2];
+    z /= command[2];
     box.middle.x = fixMul(x, scale);
     box.middle.y = fixMul(y, scale);
     box.middle.z = fixMul(z, scale);
@@ -160,19 +160,19 @@ BOX computeModelSize(int *model)
 }
 
 /* How long a command of a model is */
-unsigned modelStructSize(int *p)
+unsigned modelStructSize(int *command)
 {
-    switch (p[0]) {
+    switch (command[0]) {
     case 0:
         return 4;
     case 1:
         return 16;
     case 2:
-        return p[2] * 12 + 12;
+        return command[2] * 12 + 12;
     case 3:
-        return p[2] * 4 + 12;
+        return command[2] * 4 + 12;
     case 4:
-        return p[2] * 8 + 12;
+        return command[2] * 8 + 12;
     case 5:
     case 6:
     case 7:
@@ -183,7 +183,7 @@ unsigned modelStructSize(int *p)
     case 26:
     case 27:
     case 33:
-        return p[1] * 4 + 24;
+        return command[1] * 4 + 24;
     case 9:
         return 32;
     case 10:
@@ -199,7 +199,7 @@ unsigned modelStructSize(int *p)
     case 24:
     case 30:
     case 34:
-        return p[1] * 12 + 24;
+        return command[1] * 12 + 24;
     case 16:
         return 20;
     case 18:
@@ -207,13 +207,13 @@ unsigned modelStructSize(int *p)
     case 20:
         return 8;
     case 22:
-        return p[1] * 4 + 8;
+        return command[1] * 4 + 8;
     case 23:
         return 12;
     case 29:
-        return p[2] * 32 + 28;
+        return command[2] * 32 + 28;
     case 31:
-        return p[2] * 4 + 12;
+        return command[2] * 4 + 12;
     case 32:
         return 344;
     default:

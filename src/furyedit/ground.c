@@ -46,12 +46,12 @@ void loadCityTextures(void)
 void lowerGround(void)
 {
     int i;
-    unsigned c;
+    unsigned height;
 
     for (i = 0; i < 65536; i++) {
-        c = groundHeights[i];
-        c = (int)c * 7 / 8;
-        groundHeights[i] = c;
+        height = groundHeights[i];
+        height = (int)height * 7 / 8;
+        groundHeights[i] = height;
     }
 }
 
@@ -222,9 +222,9 @@ void setSquareTexture(int x, int z)
 void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
-    VEC p;
+    VEC corner;
     int scale[2], at[4];
-    int i, c, dz, a, b, d, dx;
+    int i, heightC, dz, heightA, heightB, heightD, dx;
 
     at[1] = x << 20;
     at[3] = z << 20;
@@ -236,26 +236,26 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
     z &= 255;
     scale[1] = 0x4000;
     resize(scale);
-    a = groundHeights[(z << 8) + x];
-    b = groundHeights[(z << 8) + (x + 1 & 255)];
-    c = groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
-    d = groundHeights[((z + 1 & 255) << 8) + x];
-    p.x = 0;
-    p.y = (a << 15) / 4;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = 0x40000;
-    p.y = (b << 15) / 4;
-    p.z = 0;
-    worldToView(1, &p);
-    p.x = 0x40000;
-    p.y = (c << 15) / 4;
-    p.z = 0x40000;
-    worldToView(2, &p);
-    p.x = 0;
-    p.y = (d << 15) / 4;
-    p.z = 0x40000;
-    worldToView(3, &p);
+    heightA = groundHeights[(z << 8) + x];
+    heightB = groundHeights[(z << 8) + (x + 1 & 255)];
+    heightC = groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    heightD = groundHeights[((z + 1 & 255) << 8) + x];
+    corner.x = 0;
+    corner.y = (heightA << 15) / 4;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = 0x40000;
+    corner.y = (heightB << 15) / 4;
+    corner.z = 0;
+    worldToView(1, &corner);
+    corner.x = 0x40000;
+    corner.y = (heightC << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(2, &corner);
+    corner.x = 0;
+    corner.y = (heightD << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(3, &corner);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[(z << 8) + x];
@@ -270,10 +270,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
         }
     if ((x & 1) == (z & 1)) {
         face.count = 3;
-        face.normalX = (a - b) << 5;
+        face.normalX = (heightA - heightB) << 5;
         face.normalY = 0x400;
-        face.normalZ = (b - c) << 5;
-        face.distance = a << 23;
+        face.normalZ = (heightB - heightC) << 5;
+        face.distance = heightA << 23;
         face.v[0] = 0;
         face.v[1] = 1;
         face.v[2] = 2;
@@ -288,10 +288,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
         } else
             persp(&face);
         face.count = 3;
-        face.normalX = (d - c) << 5;
+        face.normalX = (heightD - heightC) << 5;
         face.normalY = 0x400;
-        face.normalZ = (a - d) << 5;
-        face.distance = a << 23;
+        face.normalZ = (heightA - heightD) << 5;
+        face.distance = heightA << 23;
         face.v[0] = 0;
         face.v[1] = 2;
         face.v[2] = 3;
@@ -307,10 +307,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
             persp(&face);
     } else {
         face.count = 3;
-        face.normalX = (a - b) << 5;
+        face.normalX = (heightA - heightB) << 5;
         face.normalY = 0x400;
-        face.normalZ = (a - d) << 5;
-        face.distance = a << 23;
+        face.normalZ = (heightA - heightD) << 5;
+        face.distance = heightA << 23;
         face.v[0] = 0;
         face.v[1] = 1;
         face.v[2] = 3;
@@ -325,10 +325,10 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
         } else
             persp(&face);
         face.count = 3;
-        face.normalX = (d - c) << 5;
+        face.normalX = (heightD - heightC) << 5;
         face.normalY = 0x400;
-        face.normalZ = (b - c) << 5;
-        face.distance = (b + d - c) << 23;
+        face.normalZ = (heightB - heightC) << 5;
+        face.distance = (heightB + heightD - heightC) << 23;
         face.v[0] = 1;
         face.v[1] = 2;
         face.v[2] = 3;
@@ -511,46 +511,46 @@ void drawGround(void)
 /* How high the ground is */
 int groundHeight(unsigned z, unsigned x)
 {
-    int x0, z0, fx, fz, hc, hb, hd, slopeX, ha, slopeZ, oddX, oddZ, fromRight, h;
+    int x0, z0, fractionX, fractionZ, heightC, heightB, heightD, slopeX, heightA, slopeZ, oddX, oddZ, fromRight, h;
 
-    fx = (x & 0xfffff) >> 4;
-    fz = (z & 0xfffff) >> 4;
+    fractionX = (x & 0xfffff) >> 4;
+    fractionZ = (z & 0xfffff) >> 4;
     x0 = x >> 20 & 255;
     z0 = z >> 20 & 255;
     oddX = x0 & 1;
     oddZ = z0 & 1;
     if (oddX == oddZ) {
-        if (fx > fz) {
-            ha = groundHeights[(z0 << 8) + x0] << 15;
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-            slopeX = hb - ha;
-            slopeZ = hc - hb;
-            h = ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+        if (fractionX > fractionZ) {
+            heightA = groundHeights[(z0 << 8) + x0] << 15;
+            heightB = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            heightC = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            slopeX = heightB - heightA;
+            slopeZ = heightC - heightB;
+            h = heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         } else {
-            ha = groundHeights[(z0 << 8) + x0] << 15;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-            slopeX = hc - hd;
-            slopeZ = hd - ha;
-            h = ha + fixMul(slopeX, fx) + fixMul(slopeZ, fz);
+            heightA = groundHeights[(z0 << 8) + x0] << 15;
+            heightC = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            heightD = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = heightC - heightD;
+            slopeZ = heightD - heightA;
+            h = heightA + fixMul(slopeX, fractionX) + fixMul(slopeZ, fractionZ);
         }
     } else {
-        fromRight = 65536 - fx;
-        if (fromRight > fz) {
-            ha = groundHeights[(z0 << 8) + x0] << 15;
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-            slopeX = ha - hb;
-            slopeZ = hd - ha;
-            h = hb + fixMul(slopeX, fromRight) + fixMul(slopeZ, fz);
+        fromRight = 65536 - fractionX;
+        if (fromRight > fractionZ) {
+            heightA = groundHeights[(z0 << 8) + x0] << 15;
+            heightB = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            heightD = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = heightA - heightB;
+            slopeZ = heightD - heightA;
+            h = heightB + fixMul(slopeX, fromRight) + fixMul(slopeZ, fractionZ);
         } else {
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
-            slopeX = hd - hc;
-            slopeZ = hc - hb;
-            h = hb + fixMul(slopeX, fromRight) + fixMul(slopeZ, fz);
+            heightB = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 15;
+            heightC = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 15;
+            heightD = groundHeights[((z0 + 1 & 255) << 8) + x0] << 15;
+            slopeX = heightD - heightC;
+            slopeZ = heightC - heightB;
+            h = heightB + fixMul(slopeX, fromRight) + fixMul(slopeZ, fractionZ);
         }
     }
     return h;
@@ -564,11 +564,11 @@ int ceilingHeight(int z, int x)
 /* The same seen from above the clouds or below them: squares of height 255 have nothing to draw */
 void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 {
-    int a, scale[2], tile;
+    int heightA, scale[2], tile;
     FACE face;
-    int i, b;
-    VEC p;
-    int d, c, dx, dz, at[4];
+    int i, heightB;
+    VEC corner;
+    int heightD, heightC, dx, dz, at[4];
 
     at[1] = x << 20;
     at[2] = 0;
@@ -581,28 +581,28 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
     scale[1] = 0x4000;
     resize(scale);
     tile = (z << 8) + x;
-    a = groundHeights[tile];
-    b = groundHeights[(z << 8) + (x + 1 & 255)];
-    c = groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
-    d = groundHeights[((z + 1 & 255) << 8) + x];
-    if (a == 255 && b == 255 && c == 255 && d == 255)
+    heightA = groundHeights[tile];
+    heightB = groundHeights[(z << 8) + (x + 1 & 255)];
+    heightC = groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    heightD = groundHeights[((z + 1 & 255) << 8) + x];
+    if (heightA == 255 && heightB == 255 && heightC == 255 && heightD == 255)
         return;
-    p.x = 0;
-    p.y = (a << 15) / 4;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = 0x40000;
-    p.y = (b << 15) / 4;
-    p.z = 0;
-    worldToView(1, &p);
-    p.x = 0x40000;
-    p.y = (c << 15) / 4;
-    p.z = 0x40000;
-    worldToView(2, &p);
-    p.x = 0;
-    p.y = (d << 15) / 4;
-    p.z = 0x40000;
-    worldToView(3, &p);
+    corner.x = 0;
+    corner.y = (heightA << 15) / 4;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = 0x40000;
+    corner.y = (heightB << 15) / 4;
+    corner.z = 0;
+    worldToView(1, &corner);
+    corner.x = 0x40000;
+    corner.y = (heightC << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(2, &corner);
+    corner.x = 0;
+    corner.y = (heightD << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(3, &corner);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     i = groundTextures[tile];
@@ -616,12 +616,12 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
             break;
         }
     if ((x & 1) == (z & 1)) {
-        if (a != 255 || b != 255 || c != 255) {
+        if (heightA != 255 || heightB != 255 || heightC != 255) {
             face.count = 3;
-            face.normalX = (a - b) << 5;
+            face.normalX = (heightA - heightB) << 5;
             face.normalY = 0x400;
-            face.normalZ = (b - c) << 5;
-            face.distance = a << 23;
+            face.normalZ = (heightB - heightC) << 5;
+            face.distance = heightA << 23;
             face.v[0] = 0;
             face.v[1] = 1;
             face.v[2] = 2;
@@ -636,12 +636,12 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
             } else
                 drawPerspectiveFaceAny(&face);
         }
-        if (a != 255 || c != 255 || d != 255) {
+        if (heightA != 255 || heightC != 255 || heightD != 255) {
             face.count = 3;
-            face.normalX = (d - c) << 5;
+            face.normalX = (heightD - heightC) << 5;
             face.normalY = 0x400;
-            face.normalZ = (a - d) << 5;
-            face.distance = a << 23;
+            face.normalZ = (heightA - heightD) << 5;
+            face.distance = heightA << 23;
             face.v[0] = 0;
             face.v[1] = 2;
             face.v[2] = 3;
@@ -657,12 +657,12 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
                 drawPerspectiveFaceAny(&face);
         }
     } else {
-        if (a != 255 || b != 255 || d != 255) {
+        if (heightA != 255 || heightB != 255 || heightD != 255) {
             face.count = 3;
-            face.normalX = (a - b) << 5;
+            face.normalX = (heightA - heightB) << 5;
             face.normalY = 0x400;
-            face.normalZ = (a - d) << 5;
-            face.distance = a << 23;
+            face.normalZ = (heightA - heightD) << 5;
+            face.distance = heightA << 23;
             face.v[0] = 0;
             face.v[1] = 1;
             face.v[2] = 3;
@@ -677,12 +677,12 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
             } else
                 drawPerspectiveFaceAny(&face);
         }
-        if (b != 255 || c != 255 || d != 255) {
+        if (heightB != 255 || heightC != 255 || heightD != 255) {
             face.count = 3;
-            face.normalX = (d - c) << 5;
+            face.normalX = (heightD - heightC) << 5;
             face.normalY = 0x400;
-            face.normalZ = (b - c) << 5;
-            face.distance = (b + d - c) << 23;
+            face.normalZ = (heightB - heightC) << 5;
+            face.distance = (heightB + heightD - heightC) << 23;
             face.v[0] = 1;
             face.v[1] = 2;
             face.v[2] = 3;
@@ -704,9 +704,9 @@ void drawFloorSquare(int x, int z, int cameraX, int cameraZ)
 void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
 {
     FACE face;
-    VEC p;
+    VEC corner;
     int at[4], scale[2];
-    int a, b, c, d, dx, dz, i, tile;
+    int heightA, heightB, heightC, heightD, dx, dz, i, tile;
 
     at[1] = x << 20;
     at[2] = 0x7f8000;
@@ -718,28 +718,28 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     z &= 255;
     scale[1] = 0x4000;
     resize(scale);
-    a = 255 - groundHeights[(z << 8) + x];
-    b = 255 - groundHeights[(z << 8) + (x + 1 & 255)];
-    c = 255 - groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
-    d = 255 - groundHeights[((z + 1 & 255) << 8) + x];
-    if (!(a | b | c | d))
+    heightA = 255 - groundHeights[(z << 8) + x];
+    heightB = 255 - groundHeights[(z << 8) + (x + 1 & 255)];
+    heightC = 255 - groundHeights[((z + 1 & 255) << 8) + (x + 1 & 255)];
+    heightD = 255 - groundHeights[((z + 1 & 255) << 8) + x];
+    if (!(heightA | heightB | heightC | heightD))
         return;
-    p.x = 0;
-    p.y = (a << 15) / 4;
-    p.z = 0;
-    worldToView(0, &p);
-    p.x = 0x40000;
-    p.y = (b << 15) / 4;
-    p.z = 0;
-    worldToView(1, &p);
-    p.x = 0x40000;
-    p.y = (c << 15) / 4;
-    p.z = 0x40000;
-    worldToView(2, &p);
-    p.x = 0;
-    p.y = (d << 15) / 4;
-    p.z = 0x40000;
-    worldToView(3, &p);
+    corner.x = 0;
+    corner.y = (heightA << 15) / 4;
+    corner.z = 0;
+    worldToView(0, &corner);
+    corner.x = 0x40000;
+    corner.y = (heightB << 15) / 4;
+    corner.z = 0;
+    worldToView(1, &corner);
+    corner.x = 0x40000;
+    corner.y = (heightC << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(2, &corner);
+    corner.x = 0;
+    corner.y = (heightD << 15) / 4;
+    corner.z = 0x40000;
+    worldToView(3, &corner);
     if (vertices[0].z < 0 && vertices[1].z < 0 && vertices[2].z < 0 && vertices[3].z < 0)
         return;
     tile = (z << 8) + x;
@@ -747,12 +747,12 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
     setTex(&groundTextureTable[i]);
     setSquareTexture(x, z);
     if (!((x ^ z) & 1)) {
-        if (a | b | c) {
+        if (heightA | heightB | heightC) {
             face.count = 3;
-            face.normalX = -(a - b) << 5;
+            face.normalX = -(heightA - heightB) << 5;
             face.normalY = -0x400;
-            face.normalZ = -(b - c) << 5;
-            face.distance = -a << 23;
+            face.normalZ = -(heightB - heightC) << 5;
+            face.distance = -heightA << 23;
             face.v[0] = 0;
             face.v[1] = 1;
             face.v[2] = 2;
@@ -765,12 +765,12 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
             } else
                 drawPerspectiveFaceAny(&face);
         }
-        if (a | c | d) {
+        if (heightA | heightC | heightD) {
             face.count = 3;
-            face.normalX = -(d - c) << 5;
+            face.normalX = -(heightD - heightC) << 5;
             face.normalY = -0x400;
-            face.normalZ = -(a - d) << 5;
-            face.distance = -a << 23;
+            face.normalZ = -(heightA - heightD) << 5;
+            face.distance = -heightA << 23;
             face.v[0] = 0;
             face.v[1] = 2;
             face.v[2] = 3;
@@ -784,12 +784,12 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
                 drawPerspectiveFaceAny(&face);
         }
     } else {
-        if (a | b | d) {
+        if (heightA | heightB | heightD) {
             face.count = 3;
-            face.normalX = -(a - b) << 5;
+            face.normalX = -(heightA - heightB) << 5;
             face.normalY = -0x400;
-            face.normalZ = -(a - d) << 5;
-            face.distance = -a << 23;
+            face.normalZ = -(heightA - heightD) << 5;
+            face.distance = -heightA << 23;
             face.v[0] = 0;
             face.v[1] = 1;
             face.v[2] = 3;
@@ -802,12 +802,12 @@ void drawCeilingSquare(int x, int z, int cameraX, int cameraZ)
             } else
                 drawPerspectiveFaceAny(&face);
         }
-        if (b | c | d) {
+        if (heightB | heightC | heightD) {
             face.count = 3;
-            face.normalX = -(d - c) << 5;
+            face.normalX = -(heightD - heightC) << 5;
             face.normalY = -0x400;
-            face.normalZ = -(b - c) << 5;
-            face.distance = -(d + b - c) << 23;
+            face.normalZ = -(heightB - heightC) << 5;
+            face.distance = -(heightD + heightB - heightC) << 23;
             face.v[0] = 1;
             face.v[1] = 2;
             face.v[2] = 3;
@@ -967,64 +967,64 @@ void drawGroundWithCeiling(void)
 VEC groundNormal(unsigned z, unsigned x)
 {
     int x0, z0;
-    VEC v;
-    int hb, hc, fx, hd, fz, ha;
+    VEC normal;
+    int heightB, heightC, fractionX, heightD, fractionZ, heightA;
 
-    fx = (x & 0xfffff) >> 4;
-    fz = (z & 0xfffff) >> 4;
+    fractionX = (x & 0xfffff) >> 4;
+    fractionZ = (z & 0xfffff) >> 4;
     x0 = x >> 20 & 255;
     z0 = z >> 20 & 255;
     if ((x0 & 1) == (z0 & 1)) {
-        if (fx > fz) {
-            ha = groundHeights[(z0 << 8) + x0] << 7;
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
-            v.x = ha - hb;
-            v.y = 0x1000;
-            v.z = hb - hc;
-            v = unitVectorFloat(&v);
-            return v;
+        if (fractionX > fractionZ) {
+            heightA = groundHeights[(z0 << 8) + x0] << 7;
+            heightB = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
+            heightC = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
+            normal.x = heightA - heightB;
+            normal.y = 0x1000;
+            normal.z = heightB - heightC;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            ha = groundHeights[(z0 << 8) + x0] << 7;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
-            v.x = hd - hc;
-            v.y = 0x1000;
-            v.z = ha - hd;
-            v = unitVectorFloat(&v);
-            return v;
+            heightA = groundHeights[(z0 << 8) + x0] << 7;
+            heightC = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
+            heightD = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
+            normal.x = heightD - heightC;
+            normal.y = 0x1000;
+            normal.z = heightA - heightD;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     } else {
-        if (65536 - fx > fz) {
-            ha = groundHeights[(z0 << 8) + x0] << 7;
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
-            v.x = ha - hb;
-            v.y = 0x1000;
-            v.z = ha - hd;
-            v = unitVectorFloat(&v);
-            return v;
+        if (65536 - fractionX > fractionZ) {
+            heightA = groundHeights[(z0 << 8) + x0] << 7;
+            heightB = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
+            heightD = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
+            normal.x = heightA - heightB;
+            normal.y = 0x1000;
+            normal.z = heightA - heightD;
+            normal = unitVectorFloat(&normal);
+            return normal;
         } else {
-            hb = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
-            hd = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
-            hc = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
-            v.x = hd - hc;
-            v.y = 0x1000;
-            v.z = hb - hc;
-            v = unitVectorFloat(&v);
-            return v;
+            heightB = groundHeights[(z0 << 8) + (x0 + 1 & 255)] << 7;
+            heightD = groundHeights[((z0 + 1 & 255) << 8) + x0] << 7;
+            heightC = groundHeights[((z0 + 1 & 255) << 8) + (x0 + 1 & 255)] << 7;
+            normal.x = heightD - heightC;
+            normal.y = 0x1000;
+            normal.z = heightB - heightC;
+            normal = unitVectorFloat(&normal);
+            return normal;
         }
     }
 }
 
 VEC getGridSquare(int x, int z)
 {
-    VEC v;
+    VEC square;
 
-    v.x = computeGridX(x);
-    v.z = computeGridZ(z);
-    v.y = 0;
-    return v;
+    square.x = computeGridX(x);
+    square.z = computeGridZ(z);
+    square.y = 0;
+    return square;
 }
 
 int computeGridX(int x)

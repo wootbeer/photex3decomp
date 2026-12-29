@@ -82,38 +82,38 @@ void setCameraMatrix(int pitch, int bank, int heading)
 
 VEC viewPoint(VEC *p)
 {
-    VEC v;
+    VEC seen;
     int x, y, z;
 
     x = p->x - viewX;
     y = p->y - viewY;
     z = p->z - viewZ;
-    v.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-    v.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-    v.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-    v.x <<= viewShift;
-    v.y <<= viewShift;
-    v.z <<= viewShift;
-    return v;
+    seen.x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+    seen.y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+    seen.z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+    seen.x <<= viewShift;
+    seen.y <<= viewShift;
+    seen.z <<= viewShift;
+    return seen;
 }
 
 /* Puts a point where the camera sees it, as vertex n */
 void worldToView(int n, VEC *p)
 {
-    VERTEX *v = &vertices[n];
+    VERTEX *vertex = &vertices[n];
     int x = p->x - viewX, y = p->y - viewY, z = p->z - viewZ;
 
-    v->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
-    v->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
-    v->z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
-    v->x <<= viewShift;
-    v->y <<= viewShift;
-    v->z <<= viewShift;
-    if (v->z > 0 && v->x < v->z && -v->z < v->x && v->y < v->z && -v->z < v->y) {
-        v->sx = mulDiv(v->x, scaleX, v->z) + centerX;
-        v->sy = mulDiv(v->y, scaleY, v->z) + centerY;
+    vertex->x = fixMul(x, m00) + fixMul(y, m10) + fixMul(z, m20);
+    vertex->y = fixMul(x, m01) + fixMul(y, m11) + fixMul(z, m21);
+    vertex->z = fixMul(x, m02) + fixMul(y, m12) + fixMul(z, m22);
+    vertex->x <<= viewShift;
+    vertex->y <<= viewShift;
+    vertex->z <<= viewShift;
+    if (vertex->z > 0 && vertex->x < vertex->z && -vertex->z < vertex->x && vertex->y < vertex->z && -vertex->z < vertex->y) {
+        vertex->sx = mulDiv(vertex->x, scaleX, vertex->z) + centerX;
+        vertex->sy = mulDiv(vertex->y, scaleY, vertex->z) + centerY;
     } else
-        v->sx = -1;
+        vertex->sx = -1;
 }
 
 void projectVertex(int i)
@@ -251,28 +251,28 @@ int fixSqrt(int n)
 
 VEC normalizeVector(VEC *p)
 {
-    VEC v;
+    VEC unit;
     int n = fixSqrt(p->x * p->x + p->y * p->y + p->z * p->z);
 
-    v.x = mulDiv(p->x, 32767, n) * 2;
-    v.y = mulDiv(p->y, 32767, n) * 2;
-    v.z = mulDiv(p->z, 32767, n) * 2;
-    return v;
+    unit.x = mulDiv(p->x, 32767, n) * 2;
+    unit.y = mulDiv(p->y, 32767, n) * 2;
+    unit.z = mulDiv(p->z, 32767, n) * 2;
+    return unit;
 }
 
 VEC unitVectorFloat(VEC *p)
 {
-    VEC v;
+    VEC unit;
     float x = p->x, y = p->y, z = p->z;
     float n = sqrt(x * x + y * y + z * z);
 
     x = x / n * 65535.;
     y = y / n * 65535.;
     z = z / n * 65535.;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    return v;
+    unit.x = x;
+    unit.y = y;
+    unit.z = z;
+    return unit;
 }
 
 /* Saves the camera's place and turns it so that the direction x, y, z is ahead */

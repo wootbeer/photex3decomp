@@ -15,20 +15,20 @@ int podCount = 0;
 /* A volume: files packed together */
 void mountPod(char *name)
 {
-    VOLUME *v;
+    VOLUME *volume;
     FILE *f;
     int n;
 
     f = fopen(name, "rb");
     if (!f)
         error("Unable to open .POD file.  Verify that the Fury3 CD is inserted in the drive.  Or try re-installing Fury3.");
-    v = &pods[podCount];
+    volume = &pods[podCount];
     podCount++;
-    strcpy(v->name, name);
-    fread(&v->count, 1, 84, f);
-    n = v->count;
-    v->files = malloc(n * sizeof(PODFILE));
-    fread(v->files, n, sizeof(PODFILE), f);
+    strcpy(volume->name, name);
+    fread(&volume->count, 1, 84, f);
+    n = volume->count;
+    volume->files = malloc(n * sizeof(PODFILE));
+    fread(volume->files, n, sizeof(PODFILE), f);
     fclose(f);
 }
 
