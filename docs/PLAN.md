@@ -17,3 +17,19 @@ Plan
 8. **Ports and features** on that engine: Windows, Linux, Steam Deck, Android; SDL.
 9. **One editor**: a new F!Zone, part of the app itself, for the levels of Terminal Velocity, Fury3 and Hellbender alike. The
    original editor is frozen like the games. Hellbender's file formats are still to be compared with the others'.
+
+Where we stopped (2026-12-29)
+-----------------------------
+
+Paused in step 5. The counts are in README.md. Next, in this order:
+
+- Wordings and names still open, where new evidence turns up. Hellbender has the most left: `decomp/hellbender/never.txt` and `nevercpp.txt`
+  list the functions that no try made right. Not finished there: `processBoxQuake`; a condition asked again (VC 4.1 only) in `wallBetween`,
+  `hitParts` and the long functions; `copyField`, which comes nearer with an `else`.
+- Fury3 and the editor gain little from more tries of orders and wordings.
+- Then the final search for fillers, once, for Fury3, the editor and Hellbender (step 6).
+
+Not tested against the originals: Direct3D, a real network, more than two players, a real joystick or CD, Windows itself.
+
+The games and the compilers are not in this repository and have to be put beside it again: Watcom 10.0a, MASM 6.11, Visual C++ 2.2 with
+2.0's import libraries, and Visual C++ 4.1.
