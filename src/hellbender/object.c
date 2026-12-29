@@ -447,13 +447,14 @@ void drawObjectShadow(SHADOW *shadow)
 {
     VERTEX corner[4];
     TEXTURENAME texture;
-    int size, s, c, x, y, i;
 
     if (!viewA && !viewB && !viewC)
         return;
     if (airShadowFlag == 2 && !direct3DActive)
         renderShadow(shadow);
     if (airShadowFlag == 1) {
+        int size, s, c;
+
         size = shadow->size;
         if (screenHeight == 200)
             size = fixMul(size, 46333);
@@ -469,6 +470,8 @@ void drawObjectShadow(SHADOW *shadow)
         corner[3].x = shadow->at.x + c + s;
         corner[3].z = shadow->at.z + c - s;
     } else {
+        int size;
+
         size = shadow->size;
         if (screenHeight == 200)
             size = fixMul(size, 46333);
@@ -495,6 +498,8 @@ void drawObjectShadow(SHADOW *shadow)
     setTex(&texture);
     setTextureDetail(65535);
     if (airShadowFlag == 2) {
+        int x, y, i;
+
         x = textureU / 65536;
         y = textureV / 65536;
         for (i = 0; i < textureSize; i++)

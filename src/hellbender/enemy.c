@@ -781,7 +781,7 @@ void enemyShootsInTime(ENEMY *enemy, ENEMYTYPE *type, int distance)
 void logicTargeting(ENEMY *enemy, ENEMYTYPE *type)
 {
     int speed, turn, period;
-    float x, y, z, flat, time;
+    float x, z, y, flat, time;
 
     speed = type->thrustSpeed + enemy->extraSpeed;
     turn = type->rotationSpeed + enemy->extraTurn;
@@ -2069,7 +2069,9 @@ void logicFactory(ENEMY *enemy, ENEMYTYPE *type)
 
 void logicAnubis(ENEMY *enemy, ENEMYTYPE *type)
 {
-    if (type->complexModel[4] / type->complexModel[3] != type->thrustSpeed)
+    int frame = type->complexModel[4] / type->complexModel[3];
+
+    if (frame != type->thrustSpeed)
         enemy->clock = 0;
     logicStaticFiring(enemy, type);
     enemy->heading = enemy->gunTurn.z;

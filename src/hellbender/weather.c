@@ -46,7 +46,7 @@ void placeSnow(void)
 /* What gets too far from the ship comes in at the other side. No snow in caverns and under roofs */
 void drawSnow(void)
 {
-    int i, dx, dy, dz, x, y, z;
+    int awayX, awayY, awayZ, x, y, z, dx, dy, dz, i;
 
     if (!(currentLevel.weather & 1) || ship.at.y < 0 || skyHeight < ship.at.y)
         return;
@@ -74,14 +74,14 @@ void drawSnow(void)
         if (dz < -0x80000)
             flake->at.z = WRAP(flake->at.z + 0x100000);
         if (ceilingHeight(ship.at.z, ship.at.x, ship.at.y) == worldTop && abs(dx) < 0x80000 && abs(dy) < 0x80000 && abs(dz) < 0x80000) {
-            dx = DELTA(flake->at.x, eyeX);
-            dy = DELTA(flake->at.y, eyeY);
-            dz = DELTA(flake->at.z, eyeZ);
-            z = fixMul(dx, m02) + fixMul(dy, m12) + fixMul(dz, m22);
+            awayX = DELTA(flake->at.x, eyeX);
+            awayY = DELTA(flake->at.y, eyeY);
+            awayZ = DELTA(flake->at.z, eyeZ);
+            z = fixMul(awayX, m02) + fixMul(awayY, m12) + fixMul(awayZ, m22);
             if (z > 0) {
-                y = fixMul(dx, m01) + fixMul(dy, m11) + fixMul(dz, m21);
+                y = fixMul(awayX, m01) + fixMul(awayY, m11) + fixMul(awayZ, m21);
                 if (y > -z && y < z) {
-                    x = fixMul(dx, m00) + fixMul(dy, m10) + fixMul(dz, m20);
+                    x = fixMul(awayX, m00) + fixMul(awayY, m10) + fixMul(awayZ, m20);
                     if (x > -z && x < z)
                         drawSizedDot(x, y, z);
                 }

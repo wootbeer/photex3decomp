@@ -278,7 +278,7 @@ void drawStatusBar(int value, int place, int color, int colors)
 /* The goal, its distance and the bars; the health of the goal's enemy; the seconds that the player is still invincible */
 void drawNavCode(void)
 {
-    int x, i, y, n;
+    int x, i, y, n, seconds;
     char s[256];
 
     switch (goals[currentGoal].kind) {
@@ -350,17 +350,19 @@ void drawNavCode(void)
         for (i = 0; i < 6; i++)
             drawBar(x, y + i, length, from, to);
     }
-    n = 0;
+    seconds = 0;
     if (invincibleTime > 0)
-        n = invincibleTime / 65536;
-    if (n) {
-        sprintf(s, "%d", n);
-        n = textWidth(s);
-        x = viewRight - n - 2;
+        seconds = invincibleTime / 65536;
+    if (seconds) {
+        int width, right, bottom;
+
+        sprintf(s, "%d", seconds);
+        width = textWidth(s);
+        x = viewRight - width - 2;
         y = viewBottom - 9;
-        n = x + n;
-        i = y + 7;
-        drawBox(x, y, n, i, 8, 16);
+        right = x + width;
+        bottom = y + 7;
+        drawBox(x, y, right, bottom, 8, 16);
         drawBrightText(s, x, y);
     }
     drawShipStatus();
