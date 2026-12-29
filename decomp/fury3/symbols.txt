@@ -1805,7 +1805,7 @@
 460430 unusedState
 46bc50 unusedSound
 490910 unusedDemo
-4bc490 unusedClip
+4bc490 botCorners
 4dbd40 unusedShip2
 4dbd44 unusedShip3
 4dbde0 unusedCockpit1
@@ -1815,7 +1815,7 @@
 4ebd24 unusedGlobal3
 50cd30 unusedWeapon
 50db70 explosionPictures
-4bccb0 unusedClipped
+4bccb0 faceClippedBottom
 45f010 unusedWindow6
 45f924 unusedMenu4
 45f928 unusedMenu5

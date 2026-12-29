@@ -1,6 +1,6 @@
 #include "game.h"
 #include "double.h"
-VERTEX faceClippedLeft[64];
+VERTEX faceClippedLeft[32], faceClippedBottom[32];
 VERTEX faceClippedRight[32];
 VERTEX clippedFace[32];
 int leftCorners, topCorners;
@@ -19,7 +19,7 @@ void rightClip(), leftClip(), topClip(), botClip(), rightClipEdge(), leftClipEdg
 
 VERTEX faceToClip[32];
 VERTEX faceClippedTop[32];
-int cornersToClip, unusedClip, clippedCornerCount, rightCorners;
+int cornersToClip, botCorners, clippedCornerCount, rightCorners;
 
 void rightClip(VERTEX *a, VERTEX *b, VERTEX *to)
 {

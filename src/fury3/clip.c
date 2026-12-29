@@ -89,8 +89,8 @@ void botClip(VERTEX *a, VERTEX *b, VERTEX *to)
     to->sx = -1;
 }
 
-VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedTop[32], unusedClipped[32];
-int clippedCornerCount, cornersToClip, unusedClip, leftCorners, topCorners, rightCorners;
+VERTEX faceClippedRight[32], faceClippedLeft[32], faceClippedTop[32], faceClippedBottom[32];
+int clippedCornerCount, cornersToClip, botCorners, leftCorners, topCorners, rightCorners;
 VERTEX clippedFace[32], faceToClip[32];
 
 void rightClipEdge(void)

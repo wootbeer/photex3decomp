@@ -7,7 +7,7 @@ int sViewX[10], sViewY[10], sViewZ[10], sViewA[10], sViewB[10], sViewC[10];
 int cosTable[257], sinTable[257];
 extern int aspectRatio, screenWidth, zoom;
 
-int matrixDepth = 0, unusedMatrix = 0;
+int matrixDepth = 0;
 
 void initMatrix(void)
 {

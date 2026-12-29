@@ -6,7 +6,7 @@
         extrn   frameBuffer:byte
         extrn   screenWidth:byte
 
-_DATA   segment dword public use32 'DATA'
+_DATA   segment para public use32 'DATA'
         public  screenSelector
 screenSelector  dd      2 dup (0)
         public  screenBank

@@ -22,7 +22,7 @@
         extrn   viewRight:byte
         extrn   viewTop:byte
 
-_DATA   segment dword public use32 'DATA'
+_DATA   segment para public use32 'DATA'
         public  pixelsLeft
 pixelsLeft      dd      0
         public  spanU

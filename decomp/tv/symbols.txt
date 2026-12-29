@@ -60,16 +60,12 @@
 64e58 mouseMotion
 64e5c mouseSenseX
 64e60 mouseSenseY
-64e68 unusedModel # a guess
+64e68 showQuickHelpFlag
 64e94 unusedTexture # a guess
-64f2c unusedShip1 # a guess
-64f3c unusedShip2 # a guess
-67b4c unusedMatrix # a guess
+64f2c unusedShip # a guess
 67ba8 mixSpeed
-681a0 unusedRadarPlaces # a guess
 682cc unusedGame # a guess
 68544 powerUpNames
-6858c unusedDemo # a guess
 68a0c podNames
 68a94 unusedNet # a guess
 7cefc gameX1
@@ -226,7 +222,7 @@
 
 # matrix.c, object.c and what is before them
 7cfb0 frameTime
-81d44 unusedShip3 # a guess
+81d44 unusedShip2 # a guess
 95c74 unusedLetters # a guess
 a6830 puffs
 ad96c unusedWeapon1 # a guess
@@ -1277,6 +1273,8 @@ adfd0 cosTable
 68194 radarY
 68198 radarWidth
 6819c radarHeight
+681a0 triangleX
+681ac triangleY
 681b8 powerUpBlipColor
 681bc powerUpBlipStep
 681c0 mouseQueueEnd
@@ -1570,10 +1568,11 @@ ff91c tunnelTextureList
 101394 faceToClip
 101794 faceClippedTop
 101b94 faceClippedLeft
+101f94 faceClippedBottom
 102394 faceClippedRight
 102794 clippedFace
 102b94 cornersToClip
-102b98 unusedClip # a guess
+102b98 botCorners
 102b9c clippedCornerCount
 102ba0 rightCorners
 102ba4 topCorners
@@ -1611,9 +1610,9 @@ ff91c tunnelTextureList
 107104 textureAnims
 109904 textureAnimCount
 109908 unusedAnim # a guess
+10990c unusedDemo2 # a guess
 109994 demoLevel
 1099bc demoRecords
-1129bc unusedDemo2 # a guess
 1129e4 outsideLevel
 112d54 tunnelNumber
 112d64 pods

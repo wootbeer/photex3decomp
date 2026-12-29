@@ -1368,16 +1368,16 @@ void drawJawsTopBot(SECTION *section)
 /* The two jaws of a door */
 void drawJawsLeftRight(SECTION *section)
 {
-    int phase, x, y, z;
+    int x, y, z;
     SCALE scale;
 
     clearZbuffer();
     section->phase += frameTime / 4;
-    phase = section->phase & 65535;
-    if (phase > 32768)
-        phase = 65536 - phase;
+    z = section->phase & 65535;
+    if (z > 32768)
+        z = 65536 - z;
     x = section->radiusX1;
-    section->open = fixMul(phase * 2, x);
+    section->open = fixMul(z * 2, x);
     x = section->radiusX1 << 8;
     scale.scale = 0x7fffffff / x * 2;
     x = viewX;

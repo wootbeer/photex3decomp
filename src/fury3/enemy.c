@@ -1290,7 +1290,7 @@ void enemyGunShoots(ENEMY *enemy, ENEMYTYPE *type)
 {
     BODY shot, body;
     VEC at, gun;
-    int cosA, cosB, cosC, sinA, sinB, sinC;
+    int sinA, cosA, sinB, cosB, sinC, cosC;
 
     if (invisibleTime > 0)
         return;
@@ -2415,6 +2415,7 @@ void throwEnemyPart(VEC *at, ENEMY *enemy, ENEMYTYPE *type)
     }
 }
 
+/* Where to aim at an enemy: its corner that can be hit, or its middle */
 VEC enemyPlayer(ENEMY *enemy)
 {
     ENEMYTYPE *type = &enemyTypes[enemy->type];

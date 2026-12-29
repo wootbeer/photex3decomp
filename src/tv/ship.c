@@ -7,7 +7,7 @@ extern VEC velocity;
 extern int viewPitch, viewHeading, chaseView, developerFlag, crossHairFlag, levelKind, lookPitch, lookHeading, deadTime,
     invisibleTime, invincibleTime, skyHeight, playerCount, shipPitch, shipBank, shipHeading;
 extern int shipForwardX, shipForwardY, shipForwardZ, netGame;
-int unusedShip3[2], rightHeld, shipFalling, upHeld;
+int unusedShip2[2], rightHeld, shipFalling, upHeld;
 extern int shieldTime, shield, faceColor, cameraHeading, cameraPitch, throttle, lowestThrottle, finishing, mouseLimitX,
     mouseLimitY, mouseX, mouseY, mouseButtons, joystickX, joystickY, joystickThrottle, throttleDownButton, throttleUpButton,
     typingMessage, hoverCheat, burnCheat, currentWeapon, turnSpeedPitch, turnSpeedBank, turnSpeedHeading, shipRightX,
@@ -64,7 +64,7 @@ extern VERTEX vertices[];
 void drawShipShield(void);
 
 int speedRight = 0, speedUp = 0, speedForward = 0, turnPitch = 0, turnBank = 0, turnHeading = 0, shieldHitTime = -1,
-    unusedShip1 = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1, unusedShip2 = 0;
+    unusedShip = 0, shipBlink = 0, crossWave = 32, crossWaveStep = 1;
 
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)

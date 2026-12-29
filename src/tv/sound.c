@@ -32,7 +32,7 @@ char *soundCardNames[10] = {
     "Default"
 };
 int stereoSpeeds[10] = { 22050, 22050, 11025, 22050, 22050, 22050, 22050, 11025, 11025, 22050 };
-int monoSpeeds[12] = { 22050, 44100, 11025, 22050, 22050, 44100, 22050, 22050, 22050, 22050, 0, 0 };
+int monoSpeeds[10] = { 22050, 44100, 11025, 22050, 22050, 44100, 22050, 22050, 22050, 22050 };
 void callDigpak(), setDpmiMode(), digPlay(), stopDigpak(), setPlayMode(), loadSoundDriver();
 int mixBufferFilled;
 void initSound(), freeSoundDriver(), feedBackfill(), feedPolled(), feedSound(), stopMusic(), setMixSpeed(), songMenu(),

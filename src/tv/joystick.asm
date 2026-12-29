@@ -9,7 +9,7 @@
         extrn   joystickY:byte
         extrn   notebookStickFlag:byte
 
-_DATA   segment dword public use32 'DATA'
+_DATA   segment para public use32 'DATA'
         public  notebookStick
 notebookStick   dd      0
 _DATA   ends

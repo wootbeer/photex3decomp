@@ -103,3 +103,6 @@ Read for names only, from the user; their text is not in this repository. What t
 - Cheat codes for Fury3 (GameFAQs): WORMIT1 to 8 go to Terran, L24-D, Ares, New Kroy, Sebek, Vestra, Tiamat, Fury.
 - Hellbender Unofficial Strategy Guide and FAQ, Kasey Chang (2004): the objectives of each level, the bosses, the places of the super
   weapon's eight pieces, the cheat codes. All its codes are in `cheatCodes`; IMSTUCK is `levelFinished`.
+
+All of these, the three manuals and the help files were read a second time for the variables that nothing uses or reads, the empty functions and `freeObjects`: they name none of them. The radar's arrow of
+the manual led to `triangleX` and `triangleY`; `showQuickHelpFlag`, `botCorners` and `faceClippedBottom` came from laying the games' data side by side (names.txt).

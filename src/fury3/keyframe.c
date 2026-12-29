@@ -38,7 +38,7 @@ void setFaceNormal(VEC *vertices, POLYGON *face)
 /* The same for one with a texture */
 void setFaceNormalUV(VEC *vertices, POLYGON *face)
 {
-    float ax, ay, az, bx, by, bz, x, y, z, length, distance;
+    float ax, ay, az, bx, z, by, bz, x, y, length, distance;
 
     ax = vertices[face->v[3]].x - vertices[face->v[0]].x;
     ay = vertices[face->v[3]].y - vertices[face->v[0]].y;
