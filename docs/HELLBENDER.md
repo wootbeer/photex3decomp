@@ -38,16 +38,16 @@ The options are `/Ox /Ow /Ob2 /G5 /MT`, for all C files but one. What each rests
 The source
 ----------
 `src/hellbender` has the files of Hellbender's own, 61 in C, 3 in assembler and the rest in C++; what it lacks still comes from
-`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,962 of the 2,378 functions
-have the same code (339,685 bytes), 1,960 with all addresses. The program has 2,363 of them, so 401 are not the same yet. The
+`src/fury3` and `src/tv`. `python decomp/tools/matchwin.py hellbender -v` lists what is the same: 1,964 of the 2,378 functions
+have the same code (341,447 bytes), 1,962 with all addresses. The program has 2,363 of them, so 399 are not the same yet. The
 other 15 of the source are pieces without a name (`$E303` and so on) that set up the C++ files' own objects at the start; they have no
 known place in the program.
 The numbers are older than the last changes of the source, which cost more there than they show; they are looked for anew at the end.
-Without the start numbers of `numbers.txt` it is 1,797 (293,828 bytes), 1,794 with all addresses. The rest is
+Without the start numbers of `numbers.txt` it is 1,797 (294,287 bytes), 1,794 with all addresses. The rest is
 written too, but only nearly the same.
-With more fillers, between the functions (`between.txt`), it is 1,996 (354,072 bytes), 1,994 with all addresses. That is a count of its
+With more fillers, between the functions (`between.txt`), it is 2,002 (357,231 bytes), 2,000 with all addresses. That is a count of its
 own: `docs/FURY3.md` tells what such a match says, much for the statements, little for the order of declarations and operands.
-The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 369 functions with an address that are not the same there either.
+The search was cut short: it stops at the first tries that help. `betweenwrong.txt` has the 363 functions with an address that are not the same there either.
 
 Between equal ways the compiler decides by the running numbers of the symbols, so a declaration more or less moves some functions in
 or out; in C++ files every declaration in the precompiled header does. Functions *after* one in the file count for it too, and so
@@ -320,6 +320,15 @@ The three heights of `ground.c` were tried with one order for all of them, and w
 
 `roomiestCorner` was then tried in some 60 forms more: the two shorts compared as `(char *)top == (char *)bottom` keep the 32 bits (`sub`, `cmp 1`) as `(unsigned)(top - bottom) < 1` does, and only which of the two is loaded first and the place of
 the `pop`s are left then. Nobody writes either, so it is as it was. No gain from unsigned variables, a `switch` on the difference, `abs`, a square, shifts, the difference in a variable of the function, or the comparison before `same == 4`. Nothing calls it.
+
+**Orders of declarations that mean something.** The sines of three angles: all functions with such a list were tried with the angles in the six orders. `anglesToMatrix`
+is right at 9 of 32 random numbers with heading, pitch, bank (before 1 of 32), and has no other text then but for the order of the factors, which goes by the number whatever the source says. At the
+number that it has now the program multiplies in another order there than ours, so the last digit of `shipMatrix` differs in the runs beside the original (since this change).
+`x`, `y`, `z` in other orders: `logicFlying` 1 to 8, `addDynamicLights` 4 to 9, `coreBoss` 0 to 1 of 32. These were found by trying; the numbers speak for them, nothing else does.
+Values in variables or not: `loadGround` counts the textures of a square with `i` (log 7.8 to 6.9, not yet right), `roomPastBox` has no variable for the next column (0 to 4 of 32).
+All 330 weak functions were gone through for variables that are set once and written out instead and for two variables that could be one; nothing else was both better and what somebody would write.
+A known condition asked again (kind a of `textorder.py`) was tried for 17 of the functions of `never.txt`: nothing. In `waitForPlayers` it helps a little (4.69 to 4.58) but only around the loop
+over the versions, where nobody would ask, so it is not in.
 
 **What is other text and what is only another register** (`nearer.py GAME FILE.c FUNCTION -t`). With registers and places on the stack left out, `setGameMode`, `loadNav`, `readTextModel`, `loadAscModel` and `hitParts` have all of the program's instructions in its
 order at some number: nothing in their text stands earlier or later than in the program, so what is left is a tie of registers. `loadGround` has one place left (the program loads an address once before a test, ours in both branches), `drawBox3d` 14 instructions.
