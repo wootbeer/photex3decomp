@@ -168,7 +168,7 @@ void drawMapDot(int x, int y, int z, int sinH, int cosH)
 void drawRadarBlips(void)
 {
     int i, s, c;
-    ENEMY *p;
+    ENEMY *enemy;
     TYPE *t;
 
     if (levelKind == 1)
@@ -177,9 +177,9 @@ void drawRadarBlips(void)
     c = cosine(cameraHeading);
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
-        p = &enemies[i];
-        if ((longRangeRadar || p->active) && p->health > 0 && p->state != 301) {
-            t = &enemyTypes[p->type];
+        enemy = &enemies[i];
+        if ((longRangeRadar || enemy->active) && enemy->health > 0 && enemy->state != 301) {
+            t = &enemyTypes[enemy->type];
             if (t->logic != 18 && t->logic != 33) {
                 switch ((unsigned)t->logic) {
                 case 2:
@@ -195,7 +195,7 @@ void drawRadarBlips(void)
                     penColor = 63;
                     break;
                 }
-                drawMapDot(p->at.x, p->at.y, p->at.z, s, c);
+                drawMapDot(enemy->at.x, enemy->at.y, enemy->at.z, s, c);
             }
         }
     }

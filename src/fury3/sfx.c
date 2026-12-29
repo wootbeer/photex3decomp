@@ -124,14 +124,14 @@ void freeSample(void *data)
 /* Plays a sound that comes from a place, on one of four channels: louder left or right, in front or behind */
 int playSFXPan(char *name, int channel, VEC *at)
 {
-    CAMERA c;
+    CAMERA camera;
     VEC v;
     int n, voice, a, left, right;
 
-    c.at.x = at->x;
-    c.at.y = at->y;
-    c.at.z = at->z;
-    setPlace(&c);
+    camera.at.x = at->x;
+    camera.at.y = at->y;
+    camera.at.z = at->z;
+    setPlace(&camera);
     v.x = 0;
     v.y = 0;
     v.z = 0;

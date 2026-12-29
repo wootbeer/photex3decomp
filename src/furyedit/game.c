@@ -847,7 +847,7 @@ void restoreGame(void)
     }
 }
 
-int writeSave(char *name, SAVE s)
+int writeSave(char *name, SAVE save)
 {
     FILE *f = fopen(name, "wb");
 
@@ -857,13 +857,13 @@ int writeSave(char *name, SAVE s)
         MessageBox(window, "Unable to save game.  Disk may be write protected!", programName, MB_ICONEXCLAMATION);
         return 0;
     }
-    strcpy(s.mission, missionFile);
-    s.level = levelNumber;
-    strcpy(s.pilot, pilotName);
-    strcpy(s.callSign, callSign);
-    s.planet = levelPlanets[levelNumber];
-    s.stage = levelStages[levelNumber];
-    fwrite(&s, 1, sizeof s, f);
+    strcpy(save.mission, missionFile);
+    save.level = levelNumber;
+    strcpy(save.pilot, pilotName);
+    strcpy(save.callSign, callSign);
+    save.planet = levelPlanets[levelNumber];
+    save.stage = levelStages[levelNumber];
+    fwrite(&save, 1, sizeof save, f);
     if (!saveGameState(f)) {
         fclose(f);
         remove(name);
@@ -912,15 +912,15 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
 
 void saveGame(int quick)
 {
-    SAVE s;
+    SAVE save;
     int saved;
 
     if (!saveFileName[0]) {
         startMusic();
         return;
     }
-    sprintf(s.text, "Windows Version");
-    saved = writeSave(saveFileName, s);
+    sprintf(save.text, "Windows Version");
+    saved = writeSave(saveFileName, save);
     startMusic();
     if (saved) {
         if (frameTime)
@@ -933,16 +933,16 @@ void saveGame(int quick)
 
 void restoreSave(int quick)
 {
-    SAVE s;
+    SAVE save;
     FILE *f;
 
     f = fopen(openFileName, "rb");
     if (f) {
-        fread(&s, 1, sizeof s, f);
-        strcpy(missionFile, s.mission);
-        levelNumber = s.level;
-        strcpy(pilotName, s.pilot);
-        strcpy(callSign, s.callSign);
+        fread(&save, 1, sizeof save, f);
+        strcpy(missionFile, save.mission);
+        levelNumber = save.level;
+        strcpy(pilotName, save.pilot);
+        strcpy(callSign, save.callSign);
         showLoadingLevel();
         loadMission(missionFile);
         loadLevel(levelNames[levelNumber]);

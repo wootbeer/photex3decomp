@@ -23,7 +23,7 @@ void freeNav(void)
 
 void loadNav(char *name)
 {
-    ENEMY *e;
+    ENEMY *enemy;
     FILE *f;
     int h;
     char s[80];
@@ -79,10 +79,10 @@ void loadNav(char *name)
                 for (n = 0; n < goals[i].goal.guardCount; n++)
                     goals[i].goal.guards[n] = 0;
             }
-            e = &enemies[n];
-            goals[i].at.x = e->at.x;
-            goals[i].at.y = e->at.y;
-            goals[i].at.z = e->at.z;
+            enemy = &enemies[n];
+            goals[i].at.x = enemy->at.x;
+            goals[i].at.y = enemy->at.y;
+            goals[i].at.z = enemy->at.z;
             break;
         case GOAL_START:
             fscanf(f, "%d,%d,%d\n", &goals[i].goal.count, &goals[i].goal.list[0], &goals[i].goal.list[1]);
@@ -114,7 +114,7 @@ void saveNav(char *name)
 {
     FILE *f;
     int i, j, h;
-    PLACETOGO *p;
+    PLACETOGO *goal;
 
     f = openFile("data", name, "wt");
     if (!f)
@@ -126,7 +126,7 @@ void saveNav(char *name)
         h = groundHeight(goals[i].at.z, goals[i].at.x);
         if (h > goals[i].at.y)
             goals[i].at.y = h;
-        p = (PLACETOGO *)&goals[i];
+        goal = (PLACETOGO *)&goals[i];
         fprintf(f, "%s\n", goals[i].name);
         switch (goals[i].kind) {
         case GOAL_TARGET:
@@ -135,7 +135,7 @@ void saveNav(char *name)
                 fprintf(f, "%d\n", goals[i].goal.list[j]);
             break;
         case GOAL_TUNNEL:
-            fprintf(f, "%s\n", (char *)&p->goal.count);
+            fprintf(f, "%s\n", (char *)&goal->goal.count);
             fprintf(f, ";place1\n");
             break;
         case GOAL_EXIT:
@@ -144,7 +144,7 @@ void saveNav(char *name)
             break;
         case GOAL_BOSS:
             fprintf(f, "%d\n", goals[i].goal.count);
-            fprintf(f, "%s\n", (char *)p->goal.list);
+            fprintf(f, "%s\n", (char *)goal->goal.list);
             fprintf(f, ";place4\n");
             fprintf(f, "!NewH\n");
             fprintf(f, "%d\n", goals[i].goal.guardCount);
@@ -193,7 +193,7 @@ void processNav(void)
     int i, target;
     float fx, away;
     int n;
-    BODY o;
+    BODY body;
     PLACETOGO *p;
     int boss;
     float fz;
@@ -264,10 +264,10 @@ void processNav(void)
                 loadMod(strcpy(currentLevel.files[8], previousMusic));
                 startMusic();
             }
-            o.at.x = enemies[boss].at.x;
-            o.at.y = enemies[boss].at.y;
-            o.at.z = enemies[boss].at.z;
-            bigExplosion(&o.at, enemyTypes[enemies[boss].type].hitRadius);
+            body.at.x = enemies[boss].at.x;
+            body.at.y = enemies[boss].at.y;
+            body.at.z = enemies[boss].at.z;
+            bigExplosion(&body.at, enemyTypes[enemies[boss].type].hitRadius);
             nextGoal();
         } else {
             at.x = enemies[boss].at.x;

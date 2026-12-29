@@ -1415,7 +1415,7 @@ void joinNetGame(void)
 /* The chosen ship turns */
 void drawChosenShip(void)
 {
-    BOX b;
+    BOX box;
     char s[80];
     int at[4], now;
 
@@ -1426,10 +1426,10 @@ void drawChosenShip(void)
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    b = computeModelSize(playerModels[chosenShip]);
+    box = computeModelSize(playerModels[chosenShip]);
     eyeX = 0;
     eyeY = 0;
-    eyeZ = fixMul(-b.size, 0x18000);
+    eyeZ = fixMul(-box.size, 0x18000);
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
@@ -1455,7 +1455,7 @@ void drawChosenShip(void)
 /* The player picks a ship and types a name: false after Escape */
 int chooseShip(void)
 {
-    SAVE s;
+    SAVE save;
     int music = musicFlag, key;
 
     musicFlag = 0;
@@ -1492,17 +1492,17 @@ int chooseShip(void)
     showPicture("brief.raw");
     flipFrame();
     drawBrightText("Enter your name, pilot", 62, 148);
-    if (!editLineAnimated(s.pilot, 9, 62, 156, ": ", drawChosenShip))
+    if (!editLineAnimated(save.pilot, 9, 62, 156, ": ", drawChosenShip))
         return 0;
-    if (strlen(s.pilot) == 0)
-        sprintf(s.pilot, "John Doe %d", playerNumber + 1);
+    if (strlen(save.pilot) == 0)
+        sprintf(save.pilot, "John Doe %d", playerNumber + 1);
     drawBrightText("Enter your call sign", 62, 164);
-    if (!editLineAnimated(s.callSign, 9, 62, 172, ": ", drawChosenShip))
+    if (!editLineAnimated(save.callSign, 9, 62, 172, ": ", drawChosenShip))
         return 0;
-    if (strlen(s.callSign) == 0)
-        sprintf(s.callSign, "Ice Man %d", playerNumber + 1);
-    strcpy(pilotName, s.pilot);
-    strcpy(callSign, s.callSign);
+    if (strlen(save.callSign) == 0)
+        sprintf(save.callSign, "Ice Man %d", playerNumber + 1);
+    strcpy(pilotName, save.pilot);
+    strcpy(callSign, save.callSign);
     musicFlag = music;
     return 1;
 }

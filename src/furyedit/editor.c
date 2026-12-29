@@ -1190,7 +1190,7 @@ void enemyEditor(void)
     char *yesNo[2] = { "No", "Yes" };
     int i, n, now, time, key;
     FILE *f;
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
     HMENU newMenu;
 
     briefing = 1;
@@ -1218,60 +1218,60 @@ void enemyEditor(void)
         waitIdle();
         clearFrame();
         initKeyBuffer();
-        t = &enemyTypes[currentEnemyType];
-        sprintf(s, "B. Hit radius : %d", t->hitRadius);
+        type = &enemyTypes[currentEnemyType];
+        sprintf(s, "B. Hit radius : %d", type->hitRadius);
         drawText(s, 0, 0);
-        sprintf(s, "C. Ground position from centroid : %d,%d,%d", t->groundX, t->groundY, t->groundZ);
+        sprintf(s, "C. Ground position from centroid : %d,%d,%d", type->groundX, type->groundY, type->groundZ);
         drawText(s, 0, 7);
-        sprintf(s, "D. Complex model file : %s", t->complexName);
+        sprintf(s, "D. Complex model file : %s", type->complexName);
         drawText(s, 0, 14);
-        sprintf(s, "E. Simple model file : %s", t->simpleName);
+        sprintf(s, "E. Simple model file : %s", type->simpleName);
         drawText(s, 0, 21);
-        sprintf(s, "F. Logic : %d (%s)", t->logic, logicNames[t->logic]);
+        sprintf(s, "F. Logic : %d (%s)", type->logic, logicNames[type->logic]);
         drawText(s, 0, 28);
-        sprintf(s, "G. Thrust Speed : %d", t->thrustSpeed);
+        sprintf(s, "G. Thrust Speed : %d", type->thrustSpeed);
         drawText(s, 0, 35);
-        sprintf(s, "H. Rotation Speed : %d", t->rotationSpeed);
+        sprintf(s, "H. Rotation Speed : %d", type->rotationSpeed);
         drawText(s, 0, 42);
-        sprintf(s, "J. Fire Speed : %d", t->fireSpeed);
+        sprintf(s, "J. Fire Speed : %d", type->fireSpeed);
         drawText(s, 0, 49);
-        sprintf(s, "K. Fire Strength : %d", t->fireStrength);
+        sprintf(s, "K. Fire Strength : %d", type->fireStrength);
         drawText(s, 0, 56);
-        sprintf(s, "L. Weapon Type : %s", weaponNames[t->weaponType]);
+        sprintf(s, "L. Weapon Type : %s", weaponNames[type->weaponType]);
         drawText(s, 0, 63);
-        sprintf(s, "M. Show on briefing : %s", yesNo[t->showOnBriefing]);
+        sprintf(s, "M. Show on briefing : %s", yesNo[type->showOnBriefing]);
         drawText(s, 0, 70);
-        sprintf(s, "R. Random generate : %s", yesNo[t->randomGenerate]);
+        sprintf(s, "R. Random generate : %s", yesNo[type->randomGenerate]);
         drawText(s, 0, 77);
-        sprintf(s, "O. Powerup prob (0-100) : %d", t->powerUpChance);
+        sprintf(s, "O. Powerup prob (0-100) : %d", type->powerUpChance);
         drawText(s, 0, 84);
-        if (t->powerUpType == -1)
+        if (type->powerUpType == -1)
             sprintf(s, "P. Powerup type : Random");
         else
-            sprintf(s, "P. Powerup type : %s", powerUpNames[t->powerUpType]);
+            sprintf(s, "P. Powerup type : %s", powerUpNames[type->powerUpType]);
         drawText(s, 0, 91);
-        sprintf(s, "Q. Description : %s", t->description);
+        sprintf(s, "Q. Description : %s", type->description);
         drawText(s, 0, 98);
-        sprintf(s, "S. Attack distance : %d", t->attackDistance);
+        sprintf(s, "S. Attack distance : %d", type->attackDistance);
         drawText(s, 0, 105);
-        sprintf(s, "T. Retreat distance : %d", t->retreatDistance);
+        sprintf(s, "T. Retreat distance : %d", type->retreatDistance);
         drawText(s, 0, 112);
-        sprintf(s, "U. Am I the Boss? : %s", yesNo[t->isBoss]);
+        sprintf(s, "U. Am I the Boss? : %s", yesNo[type->isBoss]);
         drawText(s, 0, 119);
-        sprintf(s, "V. Fire spread : %s", fireSpreadNames[t->fireSpread]);
+        sprintf(s, "V. Fire spread : %s", fireSpreadNames[type->fireSpread]);
         drawText(s, 0, 126);
-        if (t->secondWeapon)
-            sprintf(s, "W. Secondary weapon : %s", weaponNames[t->secondWeapon]);
+        if (type->secondWeapon)
+            sprintf(s, "W. Secondary weapon : %s", weaponNames[type->secondWeapon]);
         else
             sprintf(s, "W. Secondary weapon : NONE");
         drawText(s, 0, 133);
-        sprintf(s, "X. Secondary weapon dist : %d", t->secondWeaponDistance);
+        sprintf(s, "X. Secondary weapon dist : %d", type->secondWeaponDistance);
         drawText(s, 0, 140);
-        sprintf(s, "Y. Fire velocity : %d", t->fireVelocity);
+        sprintf(s, "Y. Fire velocity : %d", type->fireVelocity);
         drawText(s, 0, 147);
-        sprintf(s, "Z. Boss Fire F/X : %s", t->fireSound);
+        sprintf(s, "Z. Boss Fire F/X : %s", type->fireSound);
         drawText(s, 0, 154);
-        sprintf(s, "0. Boss Yell F/X : %s", t->yellSound);
+        sprintf(s, "0. Boss Yell F/X : %s", type->yellSound);
         drawText(s, 0, 161);
         drawEnemyPreview();
         n = 0;
@@ -1299,7 +1299,7 @@ void enemyEditor(void)
             clearFrame();
             getString(s, 40, 0, 0, "Enter new centroid: ");
             if (strlen(s))
-                sscanf(s, "%d,%d,%d", &t->groundX, &t->groundY, &t->groundZ);
+                sscanf(s, "%d,%d,%d", &type->groundX, &type->groundY, &type->groundZ);
         }
         if (keys[33]) {                 /* F */
             keys[33] = 0;
@@ -1438,7 +1438,7 @@ void enemyEditor(void)
             key = toupper((char)getKey());
         switch (key) {
         case 'M':
-            t->showOnBriefing = 1 - t->showOnBriefing;
+            type->showOnBriefing = 1 - type->showOnBriefing;
             break;
         case 'O':
             clearFrame();
@@ -1446,67 +1446,67 @@ void enemyEditor(void)
             if (strlen(s)) {
                 n = atoi(s);
                 if (n >= 0 && n <= 100)
-                    t->powerUpChance = n;
+                    type->powerUpChance = n;
             }
             break;
         case 'P':
-            t->powerUpType++;
-            if (t->powerUpType >= 12)
-                t->powerUpType = -1;
+            type->powerUpType++;
+            if (type->powerUpType >= 12)
+                type->powerUpType = -1;
             break;
         case 'Q':
             clearFrame();
             getString(s, 158, 0, 0, "Description: ");
             if (strlen(s))
-                strcpy(t->description, s);
+                strcpy(type->description, s);
             break;
         case 'R':
-            t->randomGenerate = 1 - t->randomGenerate;
+            type->randomGenerate = 1 - type->randomGenerate;
             break;
         case 'S':
             clearFrame();
             getString(s, 10, 0, 0, "New attack distance: ");
             if (strlen(s))
-                t->attackDistance = atoi(s);
+                type->attackDistance = atoi(s);
             break;
         case 'T':
             clearFrame();
             getString(s, 10, 0, 0, "New retreat distance: ");
             if (strlen(s))
-                t->retreatDistance = atoi(s);
+                type->retreatDistance = atoi(s);
             break;
         case 'U':
-            t->isBoss = 1 - t->isBoss;
+            type->isBoss = 1 - type->isBoss;
             break;
         case 'V':
-            t->fireSpread++;
-            if (t->fireSpread >= 3)
-                t->fireSpread = 0;
+            type->fireSpread++;
+            if (type->fireSpread >= 3)
+                type->fireSpread = 0;
             break;
         case 'W':
-            t->secondWeapon++;
-            if (t->secondWeapon > 18)
-                t->secondWeapon = 0;
+            type->secondWeapon++;
+            if (type->secondWeapon > 18)
+                type->secondWeapon = 0;
             break;
         case 'X':
             clearFrame();
             getString(s, 10, 0, 0, "Enter secondary weapon distance: ");
             if (strlen(s))
-                t->secondWeaponDistance = atoi(s);
+                type->secondWeaponDistance = atoi(s);
             break;
         case 'Y':
             clearFrame();
             getString(s, 10, 0, 0, "Enter in fire velocity: ");
             if (strlen(s))
-                t->fireVelocity = atoi(s);
+                type->fireVelocity = atoi(s);
             break;
         case 'Z':
             clearFrame();
-            getString(t->fireSound, 20, 0, 0, ".WAV file for fire sound, enter for none: ");
+            getString(type->fireSound, 20, 0, 0, ".WAV file for fire sound, enter for none: ");
             break;
         case '0':
             clearFrame();
-            getString(t->yellSound, 20, 0, 0, ".WAV file for yell, enter for none: ");
+            getString(type->yellSound, 20, 0, 0, ".WAV file for yell, enter for none: ");
             break;
         }
         if (keys[1]) {
@@ -1703,7 +1703,7 @@ void placeEnemies(void)
     NODE node;
     CAMERA camera;
     HMENU newMenu;
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
 
     briefing = 1;
     toolMenu = 6;
@@ -1788,12 +1788,12 @@ void placeEnemies(void)
         drawText(s, 0, 0);
         sprintf(s, "Zoom : %f", 65536.0 / zoom);
         drawText(s, screenWidth - 90, 0);
-        t = &enemyTypes[currentEnemyType];
-        if (t->powerUpChance) {
-            if (t->powerUpType == -1)
+        type = &enemyTypes[currentEnemyType];
+        if (type->powerUpChance) {
+            if (type->powerUpType == -1)
                 sprintf(s, "PowerUp : Random");
             else
-                sprintf(s, "PowerUp : %s", powerUpNames[t->powerUpType]);
+                sprintf(s, "PowerUp : %s", powerUpNames[type->powerUpType]);
             drawText(s, 0, 7);
         }
         flipFrame();
@@ -3091,13 +3091,13 @@ void viewEnemy(int n)
 /* Puts enemy n where the ship is */
 void moveEnemyToView(int n)
 {
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
 
-    t = &enemyTypes[enemies[n].type];
+    type = &enemyTypes[enemies[n].type];
     if (levelKind != 1) {
-        enemies[n].at.x = ship.at.x + t->groundX;
-        enemies[n].at.z = ship.at.z + t->groundZ;
-        enemies[n].at.y = groundHeight(ship.at.z, ship.at.x) + t->groundY;
+        enemies[n].at.x = ship.at.x + type->groundX;
+        enemies[n].at.z = ship.at.z + type->groundZ;
+        enemies[n].at.y = groundHeight(ship.at.z, ship.at.x) + type->groundY;
         if (editView)
             enemies[n].heading = ship.heading;
     }
@@ -3110,7 +3110,7 @@ int editEnemies(int canDelete)
     int j, n;
     HMENU newMenu;
     int time, strength;
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
     int i, now;
     char s[80];
 
@@ -3156,12 +3156,12 @@ int editEnemies(int canDelete)
         drawText(s, 0, 21);
         sprintf(s, "Enemy type number : %d Logic : %s", enemies[n].type, logicNames[enemyTypes[enemies[n].type].logic]);
         drawText(s, 0, 28);
-        t = &enemyTypes[enemies[n].type];
-        if (t->powerUpChance) {
-            if (t->powerUpType == -1)
+        type = &enemyTypes[enemies[n].type];
+        if (type->powerUpChance) {
+            if (type->powerUpType == -1)
                 sprintf(s, "PowerUp : Random");
             else
-                sprintf(s, "PowerUp : %s", powerUpNames[t->powerUpType]);
+                sprintf(s, "PowerUp : %s", powerUpNames[type->powerUpType]);
             drawText(s, 0, 35);
         }
         flipFrame();
@@ -4240,7 +4240,7 @@ void editTunnelAttributes(void)
     char *ends[] = { "Use ground texture (hidden)", "Remain open", "Remain open, but close for boss", "Close upon entering/exiting" };
     char *answers[] = { "No", "Yes" };
     char s[80];
-    TUNNEL *t;
+    TUNNEL *tunnel;
     int n, key;
 
     getString(s, 10, 0, 0, "Edit attributes of which tunnel: ");
@@ -4249,19 +4249,19 @@ void editTunnelAttributes(void)
     n = atoi(s) - 1;
     if (n < 0 || n >= tunnelCount)
         return;
-    t = &tunnelFiles[n];
+    tunnel = &tunnelFiles[n];
     do {
         waitIdle();
         clearFrame();
-        sprintf(s, "2. Entrance open texture : %s", t->startOpenTexture);
+        sprintf(s, "2. Entrance open texture : %s", tunnel->startOpenTexture);
         drawText(s, 0, 7);
-        sprintf(s, "4. Exit open texture : %s", t->finishOpenTexture);
+        sprintf(s, "4. Exit open texture : %s", tunnel->finishOpenTexture);
         drawText(s, 0, 21);
-        sprintf(s, "5. Entrance logic : %s", ends[t->startLogic]);
+        sprintf(s, "5. Entrance logic : %s", ends[tunnel->startLogic]);
         drawText(s, 0, 35);
-        sprintf(s, "6. Exit logic : %s", ends[t->finishLogic]);
+        sprintf(s, "6. Exit logic : %s", ends[tunnel->finishLogic]);
         drawText(s, 0, 49);
-        sprintf(s, "7. Exit into a chamber : %s", answers[t->toChamber]);
+        sprintf(s, "7. Exit into a chamber : %s", answers[tunnel->toChamber]);
         drawText(s, 0, 63);
         flipFrame();
         key = toupper((char)getKey());
@@ -4270,7 +4270,7 @@ void editTunnelAttributes(void)
             getString(s, 16, 0, 140, "Entrance open texture: ");
             if (strlen(s))
                 if (fileExists("art", s))
-                    strcpy(t->startOpenTexture, s);
+                    strcpy(tunnel->startOpenTexture, s);
                 else
                     MessageBox(window, "Invalid texture name (texture not found.)", programName, 0);
             break;
@@ -4278,23 +4278,23 @@ void editTunnelAttributes(void)
             getString(s, 16, 0, 140, "Exit open texture: ");
             if (strlen(s))
                 if (fileExists("art", s))
-                    strcpy(t->finishOpenTexture, s);
+                    strcpy(tunnel->finishOpenTexture, s);
                 else
                     MessageBox(window, "Invalid texture name (texture not found.)", programName, 0);
             break;
         case '5':
-            t->startLogic++;
-            if (t->startLogic >= 4)
-                t->startLogic = 0;
+            tunnel->startLogic++;
+            if (tunnel->startLogic >= 4)
+                tunnel->startLogic = 0;
             break;
         case '6':
-            t->finishLogic++;
-            if (t->finishLogic >= 4)
-                t->finishLogic = 0;
+            tunnel->finishLogic++;
+            if (tunnel->finishLogic >= 4)
+                tunnel->finishLogic = 0;
             break;
         case '7':
-            t->toChamber++;
-            t->toChamber &= 1;
+            tunnel->toChamber++;
+            tunnel->toChamber &= 1;
             break;
         }
     } while (key != 27);
@@ -4306,7 +4306,7 @@ void tunnelEditor(void)
 {
     char s[80];
     VEC from, to;
-    TUNNEL *t;
+    TUNNEL *tunnel;
     int i, key, answer;
     HMENU newMenu;
 
@@ -4322,10 +4322,10 @@ void tunnelEditor(void)
         clearFrame();
         drawText("Available tunnels : ", 0, 0);
         for (i = 0; i < tunnelCount; i++) {
-            t = &tunnelFiles[i];
-            from = getGridSquare(t->from.x, t->from.z);
-            to = getGridSquare(t->to.x, t->to.z);
-            sprintf(s, "%d: %s from %d,%d, to %d,%d  ", i + 1, t->name, from.x & 255, from.z & 255, to.x & 255, to.z & 255);
+            tunnel = &tunnelFiles[i];
+            from = getGridSquare(tunnel->from.x, tunnel->from.z);
+            to = getGridSquare(tunnel->to.x, tunnel->to.z);
+            sprintf(s, "%d: %s from %d,%d, to %d,%d  ", i + 1, tunnel->name, from.x & 255, from.z & 255, to.x & 255, to.z & 255);
             drawText(s, 0, 14 + i * 7);
         }
         flipFrame();

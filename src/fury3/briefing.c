@@ -27,12 +27,12 @@ void recolorPicture(void)
 }
 
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
-int briefEnemy(ENEMY *e)
+int briefEnemy(ENEMY *enemy)
 {
     unsigned char *picture, clear;
     FILE *f;
     char s[80], *p, *q;
-    ENEMYTYPE *t;
+    ENEMYTYPE *type;
 
     int x, y, before, now, size, angle = 0, c, d, length, i;
     unsigned n = 0;
@@ -58,20 +58,20 @@ int briefEnemy(ENEMY *e)
     for (;;) {
         setWindowSize(29, 27, 290, 124);
         clearObjects();
-        t = &enemyTypes[e->type];
-        size = t->modelRadius * 2;
+        type = &enemyTypes[enemy->type];
+        size = type->modelRadius * 2;
         angle += frameTime / 4;
         c = cosine(angle);
         d = sine(angle);
-        eyeX = fixMul(size, c) + e->at.x;
-        eyeZ = fixMul(size, d) + e->at.z;
+        eyeX = fixMul(size, c) + enemy->at.x;
+        eyeZ = fixMul(size, d) + enemy->at.z;
         eyeY = groundHeight(eyeZ, eyeX);
-        if (eyeY < e->at.y)
-            eyeY = e->at.y;
+        if (eyeY < enemy->at.y)
+            eyeY = enemy->at.y;
         eyeY += size / 2;
         cameraHeading = -angle + 0xc000;
         cameraBank = 0;
-        cameraPitch = atan2(eyeY - e->at.y, size) / PI * 32768.0;
+        cameraPitch = atan2(eyeY - enemy->at.y, size) / PI * 32768.0;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         initKeyBuffer();
         readJoystickNow();
@@ -94,13 +94,13 @@ int briefEnemy(ENEMY *e)
                 drawGround();
         } else
             error("Cannot brief a tunnel!");
-        if (n < strlen(t->description)) {
-            sprintf(s, "%c", t->description[n]);
+        if (n < strlen(type->description)) {
+            sprintf(s, "%c", type->description[n]);
             n++;
             drawBrightText(s, x, y);
             x += textWidth(s);
-            if ((int)t->description[n] == ' ') {
-                p = t->description + n + 1;
+            if ((int)type->description[n] == ' ') {
+                p = type->description + n + 1;
                 q = strchr(p, ' ');
                 if (q)
                     length = q - p;
@@ -142,7 +142,7 @@ int briefEnemy(ENEMY *e)
                 free(picture);
             return 0;
         }
-        if (angle > 0x20000 && n >= strlen(t->description)) {
+        if (angle > 0x20000 && n >= strlen(type->description)) {
             if (picture)
                 free(picture);
             return 0;
@@ -451,7 +451,7 @@ void levelDebriefing(void)
     int kept;
     char name[20];
     int before;
-    BOX b;
+    BOX box;
     int y, angle;
     FILE *f;
     int *model;
@@ -481,7 +481,7 @@ void levelDebriefing(void)
     if (!strcmp(name, "aliensh.bin"))
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
-    b = computeModelSize(model);
+    box = computeModelSize(model);
     fclose(f);
     sprintf(s, "Air targets destroyed: %d", airKills);
     drawBrightText(s, 48, 148);
@@ -524,8 +524,8 @@ void levelDebriefing(void)
         cameraBank = 0;
         angle += frameTime / 16;
         cameraHeading = -angle + 0xc000;
-        eyeX = fixMul(b.size, cosine(angle));
-        eyeZ = fixMul(b.size, sine(angle));
+        eyeX = fixMul(box.size, cosine(angle));
+        eyeZ = fixMul(box.size, sine(angle));
         viewA = lightX;
         viewB = lightY;
         viewC = lightZ;
@@ -619,7 +619,7 @@ int missionBriefing(void)
     int angle;
     NODE node;
     int *model, done, kept;
-    BOX b;
+    BOX box;
     int i, y, at[4];
     FILE *f;
     unsigned char *picture;
@@ -650,7 +650,7 @@ int missionBriefing(void)
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
     loaded = model;
-    b = computeModelSize(loaded);
+    box = computeModelSize(loaded);
     waitNoKey();
     kept = zoom;
     zoom = 65536;
@@ -705,8 +705,8 @@ int missionBriefing(void)
         cameraBank = 0;
         angle += frameTime / 16;
         cameraHeading = -angle + 0xc000;
-        eyeX = fixMul(b.size, cosine(angle));
-        eyeZ = fixMul(b.size, sine(angle));
+        eyeX = fixMul(box.size, cosine(angle));
+        eyeZ = fixMul(box.size, sine(angle));
         viewA = lightX;
         viewB = lightY;
         viewC = lightZ;
@@ -819,7 +819,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
 /* The ship turns while the player types */
 void drawLoginShip(void)
 {
-    BOX b;
+    BOX box;
     int at[4], now;
 
     setWindowSize(29, 27, 290, 124);
@@ -829,10 +829,10 @@ void drawLoginShip(void)
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    b = computeModelSize(shipModel);
+    box = computeModelSize(shipModel);
     eyeX = 0;
     eyeY = 0;
-    eyeZ = fixMul(-b.size, 0x18000);
+    eyeZ = fixMul(-box.size, 0x18000);
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;

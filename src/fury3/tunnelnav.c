@@ -117,7 +117,7 @@ int facesTunnel(int tunnel)
 void checkTunnelMouths(void)
 {
     VEC to, at;
-    SECTION *m;
+    SECTION *section;
     int i;
     VEC d;
 
@@ -127,7 +127,7 @@ void checkTunnelMouths(void)
     at.y = ship.at.y;
     at.z = ship.at.z;
     for (i = 0; i < tunnelCount; i++) {
-        m = &tunnelFiles[i].start[0];
+        section = &tunnelFiles[i].start[0];
         to.x = tunnelFiles[i].from.x;
         to.y = tunnelFiles[i].from.y;
         to.z = tunnelFiles[i].from.z;
@@ -135,7 +135,7 @@ void checkTunnelMouths(void)
         d.x /= 256;
         d.y /= 256;
         d.z /= 256;
-        if (0 >= d.z && d.z > -256 && abs(d.x) < fixMul(m->radiusX1, 46333) && abs(d.y) < fixMul(m->radiusY1, 46333)) {
+        if (0 >= d.z && d.z > -256 && abs(d.x) < fixMul(section->radiusX1, 46333) && abs(d.y) < fixMul(section->radiusY1, 46333)) {
             if (facesTunnel(i))
                 enterTunnel(i);
             break;
@@ -151,7 +151,7 @@ void moveShipOutOfTunnel(void)
     VEC v, d, a;
     int sinP, cosP, sinB, cosB, sinH, cosH;
     int m0, m1, m2, m3, m4, m5, m6, m7, m8;
-    SECTION *s;
+    SECTION *section;
     VEC *to = &v;
 
     v.x = tunnelFiles[tunnelNumber].to.x;
@@ -176,9 +176,9 @@ void moveShipOutOfTunnel(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &tunnelSections[tunnelLength - 1];
-    a.x = (s->x2 << 8) - ship.at.x;
-    a.y = (s->y2 << 8) - ship.at.y;
+    section = &tunnelSections[tunnelLength - 1];
+    a.x = (section->x2 << 8) - ship.at.x;
+    a.y = (section->y2 << 8) - ship.at.y;
     a.z = (tunnelLength << 20) - ship.at.z;
     ship.at.x = to->x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
     ship.at.y = to->y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
@@ -229,7 +229,7 @@ void checkTunnelStuff(void)
 void drawTunnelExit(void)
 {
     int m3;
-    SECTION *s;
+    SECTION *section;
     int m4;
     VEC a;
     int m8, sinP;
@@ -265,9 +265,9 @@ void drawTunnelExit(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &tunnelSections[tunnelLength - 1];
-    a.x = (s->x2 << 8) - ship.at.x;
-    a.y = (s->y2 << 8) - ship.at.y;
+    section = &tunnelSections[tunnelLength - 1];
+    a.x = (section->x2 << 8) - ship.at.x;
+    a.y = (section->y2 << 8) - ship.at.y;
     a.z = (tunnelLength << 20) - ship.at.z;
     oldX = eyeX;
     oldY = eyeY;

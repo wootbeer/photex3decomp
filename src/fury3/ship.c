@@ -539,7 +539,7 @@ void flyShip(void)
 void drawShipShield(void)
 {
     struct { int kind, loaded; char name[16]; } t;
-    CAMERA c;
+    CAMERA camera;
     SCALE scale;
     VEC v;
     FACE f;
@@ -567,10 +567,10 @@ void drawShipShield(void)
                 break;
             }
             setTex(&t);
-            c.at.x = ship.at.x;
-            c.at.y = ship.at.y;
-            c.at.z = ship.at.z;
-            setPlace(&c);
+            camera.at.x = ship.at.x;
+            camera.at.y = ship.at.y;
+            camera.at.z = ship.at.z;
+            setPlace(&camera);
             vertices[0].texture[0] = 0x40000;
             vertices[0].texture[1] = 0x40000;
             vertices[1].texture[0] = 0xfb0000;
@@ -613,17 +613,17 @@ void drawShipShield(void)
 /* Draws the player's ship and its shadow */
 void drawShip(void)
 {
-    CAMERA c;
+    CAMERA camera;
     NODE m;
 
     if (deadTime > 65536)
         return;
     if (shield <= 0 && !shipFalling)
         return;
-    c.at.x = ship.at.x;
-    c.at.y = ship.at.y;
-    c.at.z = ship.at.z;
-    setPlace(&c);
+    camera.at.x = ship.at.x;
+    camera.at.y = ship.at.y;
+    camera.at.z = ship.at.z;
+    setPlace(&camera);
     if (crossHairFlag) {
         crossWave += crossWaveStep;
         if (crossWave > 63) {
@@ -639,7 +639,7 @@ void drawShip(void)
         if (!chaseView && !lookHeading && !lookPitch) {
             pushTurnedMatrix(0, 0, 0, 0, 0, 0);
             setCameraMatrix(0, 0, 0);
-            setPlace(&c);
+            setPlace(&camera);
             drawModel(targetModel);
             popMatrix();
         } else {

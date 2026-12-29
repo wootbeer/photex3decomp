@@ -352,60 +352,60 @@ void getSavedFileName(OPENFILENAME *o)
 
 void askOpenLevel(void)
 {
-    OPENFILENAME o;
+    OPENFILENAME request;
 
-    memset(&o, 0, sizeof(o));
-    o.lStructSize = sizeof(o);
-    o.hwndOwner = window;
-    o.hInstance = instance;
-    o.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
-    o.nFilterIndex = 1;
-    o.lpstrFile = openFileName;
-    o.nMaxFile = 256;
+    memset(&request, 0, sizeof(request));
+    request.lStructSize = sizeof(request);
+    request.hwndOwner = window;
+    request.hInstance = instance;
+    request.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
+    request.nFilterIndex = 1;
+    request.lpstrFile = openFileName;
+    request.nMaxFile = 256;
     sprintf(dataDirectory, "%s\\levels", programDirectory);
-    o.lpstrInitialDir = dataDirectory;
-    o.lpstrTitle = "Edit Fury Level";
-    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
-    o.lpstrDefExt = "lvl";
+    request.lpstrInitialDir = dataDirectory;
+    request.lpstrTitle = "Edit Fury Level";
+    request.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
+    request.lpstrDefExt = "lvl";
     if (windowsVersion < 0x400)
-        o.lpfnHook = centerDialogHook;
+        request.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = centerDialogHook95;
-        o.Flags |= EXPLORER_STYLE;
+        request.lpfnHook = centerDialogHook95;
+        request.Flags |= EXPLORER_STYLE;
     }
     strcpy(oldFileName, openFileName);
-    getSavedFileName(&o);
-    if (!GetOpenFileName(&o))
+    getSavedFileName(&request);
+    if (!GetOpenFileName(&request))
         openFileName[0] = 0;
 }
 
 int askSaveFile(void)
 {
-    OPENFILENAME o;
+    OPENFILENAME request;
     FILE *f;
 
-    memset(&o, 0, sizeof(o));
-    o.lStructSize = sizeof(o);
-    o.hwndOwner = window;
-    o.hInstance = instance;
-    o.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
-    o.nFilterIndex = 1;
+    memset(&request, 0, sizeof(request));
+    request.lStructSize = sizeof(request);
+    request.hwndOwner = window;
+    request.hInstance = instance;
+    request.lpstrFilter = "Fury3 Files (.FFF)\0*.fff\0All Files (*.*)\0*.*\0\0\0";
+    request.nFilterIndex = 1;
     strcpy(oldFileName, saveFileName);
-    o.lpstrFile = saveFileName;
-    o.nMaxFile = 256;
+    request.lpstrFile = saveFileName;
+    request.nMaxFile = 256;
     sprintf(dataDirectory, "%s\\data", programDirectory);
-    o.lpstrInitialDir = dataDirectory;
-    o.lpstrTitle = "Save Game";
-    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
-    o.lpstrDefExt = "fff";
+    request.lpstrInitialDir = dataDirectory;
+    request.lpstrTitle = "Save Game";
+    request.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+    request.lpstrDefExt = "fff";
     if (windowsVersion < 0x400)
-        o.lpfnHook = centerDialogHook;
+        request.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = centerDialogHook95;
-        o.Flags |= EXPLORER_STYLE;
+        request.lpfnHook = centerDialogHook95;
+        request.Flags |= EXPLORER_STYLE;
     }
-    getSavedFileName(&o);
-    if (!GetSaveFileName(&o)) {
+    getSavedFileName(&request);
+    if (!GetSaveFileName(&request)) {
         if (CommDlgExtendedError())
             MessageBox(window, "Invalid filename!", programName, MB_ICONEXCLAMATION);
         strcpy(saveFileName, oldFileName);
@@ -472,29 +472,29 @@ int askSaveChanges(void)
 
 int askNewLevel(void)
 {
-    OPENFILENAME o;
+    OPENFILENAME request;
 
-    memset(&o, 0, sizeof(o));
-    o.lStructSize = sizeof(o);
-    o.hwndOwner = window;
-    o.hInstance = instance;
-    o.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
-    o.nFilterIndex = 1;
-    o.lpstrFile = saveFileName;
-    o.nMaxFile = 256;
+    memset(&request, 0, sizeof(request));
+    request.lStructSize = sizeof(request);
+    request.hwndOwner = window;
+    request.hInstance = instance;
+    request.lpstrFilter = "Level Files (.LVL)\0*.lvl\0All Files (*.*)\0*.*\0";
+    request.nFilterIndex = 1;
+    request.lpstrFile = saveFileName;
+    request.nMaxFile = 256;
     sprintf(dataDirectory, "%s\\levels", programDirectory);
-    o.lpstrInitialDir = dataDirectory;
-    o.lpstrTitle = "Save New Level";
-    o.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
-    o.lpstrDefExt = "lvl";
+    request.lpstrInitialDir = dataDirectory;
+    request.lpstrTitle = "Save New Level";
+    request.Flags = OFN_FILEMUSTEXIST | OFN_ENABLEHOOK | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+    request.lpstrDefExt = "lvl";
     if (windowsVersion < 0x400)
-        o.lpfnHook = centerDialogHook;
+        request.lpfnHook = centerDialogHook;
     else {
-        o.lpfnHook = centerDialogHook95;
-        o.Flags |= EXPLORER_STYLE;
+        request.lpfnHook = centerDialogHook95;
+        request.Flags |= EXPLORER_STYLE;
     }
-    getSavedFileName(&o);
-    return GetSaveFileName(&o) ? 1 : 0;
+    getSavedFileName(&request);
+    return GetSaveFileName(&request) ? 1 : 0;
 }
 
 /* Fury3 reads from pod.ini and mission.ini which pods and which missions there are: writes the ones chosen in the list */

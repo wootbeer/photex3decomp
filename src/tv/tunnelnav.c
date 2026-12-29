@@ -191,7 +191,7 @@ void checkTunnelMouths(void)
 /* Puts the player outside, at the tunnel's other mouth */
 void moveShipOutOfTunnel(void)
 {
-    SECTION *s;
+    SECTION *section;
     int sinH, cosH, sinP, cosP, sinB, cosB;
     int m8, m7, m6, m5, m4, m3, m2, m1, m0;
     VEC d;
@@ -222,9 +222,9 @@ void moveShipOutOfTunnel(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &tunnelSections[tunnelLength - 1];
-    a.x = (s->x << 8) - ship.x;
-    a.y = (s->y << 8) - ship.y;
+    section = &tunnelSections[tunnelLength - 1];
+    a.x = (section->x << 8) - ship.x;
+    a.y = (section->y << 8) - ship.y;
     a.z = (tunnelLength << 20) - ship.z;
     ship.x = v.x - fixMul(a.x, m0) - fixMul(a.y, m1) - fixMul(a.z, m2);
     ship.y = v.y - fixMul(a.x, m3) - fixMul(a.y, m4) - fixMul(a.z, m5);
@@ -281,7 +281,7 @@ void drawTunnelExit(void)
     VEC d, a;
     int heading, pitch;
     VEC v;
-    SECTION *s;
+    SECTION *section;
     int cosP, sinP, sinH, cosH, cosB, sinB;
     float len;
 
@@ -307,9 +307,9 @@ void drawTunnelExit(void)
     m6 = fixMul(-sinH, cosB) + fixMul(cosH, fixMul(sinP, sinB));
     m7 = fixMul(sinB, sinH) + fixMul(cosH, fixMul(sinP, cosB));
     m8 = fixMul(cosH, cosP);
-    s = &tunnelSections[tunnelLength - 1];
-    a.x = (s->x << 8) - ship.x;
-    a.y = (s->y << 8) - ship.y;
+    section = &tunnelSections[tunnelLength - 1];
+    a.x = (section->x << 8) - ship.x;
+    a.y = (section->y << 8) - ship.y;
     a.z = (tunnelLength << 20) - ship.z;
     oldX = eyeX;
     oldY = eyeY;

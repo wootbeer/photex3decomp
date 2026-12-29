@@ -43,7 +43,7 @@ void killPowerUp(void)
 void loadPowerUp(char *name)
 {
     int i;
-    BOX b;
+    BOX box;
     FILE *f = openFile("data", name, "rt");
 
     if (!f)
@@ -51,8 +51,8 @@ void loadPowerUp(char *name)
     fscanf(f, "%d\n", &powerUpCount);
     for (i = 0; i < powerUpCount; i++) {
         fscanf(f, "%d,%d,%d,%d\n", &powerUps[i].at.x, &powerUps[i].at.y, &powerUps[i].at.z, &powerUps[i].kind);
-        b = computeModelSize(powerUpModels[powerUps[i].kind]);
-        powerUps[i].size = b.size;
+        box = computeModelSize(powerUpModels[powerUps[i].kind]);
+        powerUps[i].size = box.size;
         if (levelKind != 1)
             powerUps[i].at.y = powerUps[i].size * 2 + groundHeight(powerUps[i].at.z, powerUps[i].at.x);
     }
@@ -98,9 +98,9 @@ void powerUpWeapon(int kind)
     }
 }
 
-int takePowerUp(POWERUP *p)
+int takePowerUp(POWERUP *powerUp)
 {
-    switch ((unsigned)p->kind) {
+    switch ((unsigned)powerUp->kind) {
     case 0:
         powerUpWeapon(3);
         showTaken("Rapid-Fire Lasers! (3)");
@@ -158,8 +158,8 @@ int takePowerUp(POWERUP *p)
         showTaken("Shield Boost!");
         break;
     }
-    p->kind |= 0x80000000;
-    p->time = 0;
+    powerUp->kind |= 0x80000000;
+    powerUp->time = 0;
     return 1;
 }
 
@@ -168,34 +168,34 @@ void processPowerUp(void)
 {
     BODY place;
     VEC at;
-    POWERUP *p;
+    POWERUP *powerUp;
     int i, took;
 
     for (i = 0; i < powerUpCount; i++) {
-        p = &powerUps[i];
-        if (p->kind & 0x80000000) {
+        powerUp = &powerUps[i];
+        if (powerUp->kind & 0x80000000) {
             if (!netGame)
                 continue;
-            p->time += frameTime;
-            if (p->time <= 30 << 16)
+            powerUp->time += frameTime;
+            if (powerUp->time <= 30 << 16)
                 continue;
-            p->kind &= 0x7fffffff;
-            place.at.x = p->at.x;
-            place.at.y = p->at.y;
-            place.at.z = p->at.z;
-            newSmoke(&place, p->size);
+            powerUp->kind &= 0x7fffffff;
+            place.at.x = powerUp->at.x;
+            place.at.y = powerUp->at.y;
+            place.at.z = powerUp->at.z;
+            newSmoke(&place, powerUp->size);
         }
-        if (!briefing && abs((p->at.x << 4) - (ship.at.x << 4) >> 4) < p->size
-            && abs((p->at.y << 4) - (ship.at.y << 4) >> 4) < p->size
-            && abs((p->at.z << 4) - (ship.at.z << 4) >> 4) < p->size) {
-            took = takePowerUp(p);
+        if (!briefing && abs((powerUp->at.x << 4) - (ship.at.x << 4) >> 4) < powerUp->size
+            && abs((powerUp->at.y << 4) - (ship.at.y << 4) >> 4) < powerUp->size
+            && abs((powerUp->at.z << 4) - (ship.at.z << 4) >> 4) < powerUp->size) {
+            took = takePowerUp(powerUp);
             if (netGame && took)
                 sendPowerUpTaken(i);
         } else {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            addDrawing(drawPowerUp, p, &at, p->size);
+            at.x = powerUp->at.x;
+            at.y = powerUp->at.y;
+            at.z = powerUp->at.z;
+            addDrawing(drawPowerUp, powerUp, &at, powerUp->size);
         }
     }
 }
@@ -219,7 +219,7 @@ void resetWeapons(int all)
 /* Leaves something to pick up */
 void createPowerUp(VEC *at, int kind)
 {
-    BOX b;
+    BOX box;
     int y;
 
     if (powerUpCount < 99) {
@@ -229,10 +229,10 @@ void createPowerUp(VEC *at, int kind)
         powerUps[powerUpCount].kind = kind;
         if (powerUps[powerUpCount].at.y > skyHeight * 2)
             powerUps[powerUpCount].at.y = skyHeight * 2;
-        b = computeModelSize(powerUpModels[kind]);
-        powerUps[powerUpCount].size = b.size;
+        box = computeModelSize(powerUpModels[kind]);
+        powerUps[powerUpCount].size = box.size;
         if (levelKind != 1) {
-            y = b.size * 2 + groundHeight(at->z, at->x);
+            y = box.size * 2 + groundHeight(at->z, at->x);
             if (at->y < y)
                 powerUps[powerUpCount].at.y = y;
         }

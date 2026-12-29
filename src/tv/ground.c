@@ -369,7 +369,7 @@ void drawGroundTile(int x, int z, int cameraX, int cameraZ)
 void placeObjects(int x, int z)
 {
     int i, x0, az, z0, x1, z1, ax;
-    OBJECT *o;
+    OBJECT *object;
     signed char dx0, dx1;
     int bx;
     signed char dz0, dz1;
@@ -377,11 +377,11 @@ void placeObjects(int x, int z)
 
     sortObjects();
     for (i = 0; i < objectCount; i++) {
-        o = &objects[i];
-        x0 = squareNumber(o->at.x + o->box[0]);
-        z0 = squareNumber(o->at.z + o->box[2]);
-        x1 = squareNumber(o->at.x + o->box[3]);
-        z1 = squareNumber(o->at.z + o->box[5]);
+        object = &objects[i];
+        x0 = squareNumber(object->at.x + object->box[0]);
+        z0 = squareNumber(object->at.z + object->box[2]);
+        x1 = squareNumber(object->at.x + object->box[3]);
+        z1 = squareNumber(object->at.z + object->box[5]);
         dx0 = x0 - x;
         dx1 = x1 - x;
         if (dx0 < 0 && dx1 > 0)
@@ -389,7 +389,7 @@ void placeObjects(int x, int z)
         else {
             ax = abs(dx0);
             bx = abs(dx1);
-            if (o->at.y + o->box[1] < eyeY) {
+            if (object->at.y + object->box[1] < eyeY) {
                 if (ax < bx)
                     objectSquares[i].x = x0;
                 else
@@ -406,7 +406,7 @@ void placeObjects(int x, int z)
         else {
             az = abs(dz0);
             bz = abs(dz1);
-            if (o->at.y + o->box[1] < eyeY) {
+            if (object->at.y + object->box[1] < eyeY) {
                 if (az < bz)
                     objectSquares[i].z = z0;
                 else
@@ -424,15 +424,15 @@ void placeObjectsAbove(int x, int z)
 {
     int i, x0, z0, x1, z1, a, b;
     signed char d0, d1;
-    OBJECT *o;
+    OBJECT *object;
 
     sortObjects();
     for (i = 0; i < objectCount; i++) {
-        o = &objects[i];
-        x0 = squareNumber(o->at.x + o->box[0]);
-        z0 = squareNumber(o->box[2] + o->at.z);
-        x1 = squareNumber(o->at.x + o->box[3]);
-        z1 = squareNumber(o->box[5] + o->at.z);
+        object = &objects[i];
+        x0 = squareNumber(object->at.x + object->box[0]);
+        z0 = squareNumber(object->box[2] + object->at.z);
+        x1 = squareNumber(object->at.x + object->box[3]);
+        z1 = squareNumber(object->box[5] + object->at.z);
         d0 = x0 - x;
         d1 = x1 - x;
         if (d0 < 0 && d1 > 0)
@@ -440,7 +440,7 @@ void placeObjectsAbove(int x, int z)
         else {
             a = abs(d0);
             b = abs(d1);
-            if (o->at.y + o->box[4] > eyeY) {
+            if (object->at.y + object->box[4] > eyeY) {
                 if (a < b)
                     objectSquares[i].x = x0;
                 else
@@ -457,7 +457,7 @@ void placeObjectsAbove(int x, int z)
         else {
             a = abs(z0 - z);
             b = abs(z1 - z);
-            if (o->at.y + o->box[4] > eyeY) {
+            if (object->at.y + object->box[4] > eyeY) {
                 if (a < b)
                     objectSquares[i].z = z0;
                 else

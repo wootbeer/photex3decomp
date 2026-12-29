@@ -102,7 +102,7 @@ void recolorPicture(void)
 }
 
 /* Shows an enemy from all sides, and its description letter by letter: true if the player wants to see no more */
-int briefEnemy(ENEMY *e)
+int briefEnemy(ENEMY *enemy)
 {
     /* wording found by trying; the original's is not known */
     int value;
@@ -130,23 +130,23 @@ int briefEnemy(ENEMY *e)
     do {
         setWindowSize(80, 22, 239, 99);
         clearObjects();
-        t = &enemyTypes[e->type];
+        t = &enemyTypes[enemy->type];
         value = t->modelRadius * 2;
         size = value;
         value = frameTime / 4;
         angle += value;
         c = cosine(angle);
         d = sine(angle);
-        eyeX = fixMul(size, c) + e->at.x;
-        eyeZ = fixMul(size, d) + e->at.z;
+        eyeX = fixMul(size, c) + enemy->at.x;
+        eyeZ = fixMul(size, d) + enemy->at.z;
         eyeY = groundHeight(eyeZ, eyeX);
-        if (eyeY < e->at.y)
-            eyeY = e->at.y;
+        if (eyeY < enemy->at.y)
+            eyeY = enemy->at.y;
         value = size / 2;
         eyeY += value;
         cameraHeading = -angle + 0xc000;
         cameraBank = 0;
-        cameraPitch = atan2(eyeY - e->at.y, size) / PI * 32768.0;
+        cameraPitch = atan2(eyeY - enemy->at.y, size) / PI * 32768.0;
         setCameraMatrix(cameraPitch, cameraBank, cameraHeading);
         initKeyBuffer();
         readJoystickButtons();
@@ -458,7 +458,7 @@ void levelDebriefing(void)
     int n, before;
     FILE *f;
     int at[4];
-    BOX b;
+    BOX box;
     int *model, y, angle, kept;
     char name[20];
     int now, time = 0, i;
@@ -482,7 +482,7 @@ void levelDebriefing(void)
     if (!strcmp(name, "aliensh.bin"))
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
-    b = computeModelSize(model);
+    box = computeModelSize(model);
     fclose(f);
     sprintf(s, "Air targets destroyed : %d", airKills);
     drawBrightText(s, 62, 148);
@@ -522,8 +522,8 @@ void levelDebriefing(void)
         cameraBank = 0;
         angle += frameTime / 16;
         cameraHeading = -angle + 0xc000;
-        eyeX = fixMul(b.size, cosine(angle));
-        eyeZ = fixMul(b.size, sine(angle));
+        eyeX = fixMul(box.size, cosine(angle));
+        eyeZ = fixMul(box.size, sine(angle));
         viewA = lightX;
         viewB = lightY;
         viewC = lightZ;
@@ -597,7 +597,7 @@ int missionBriefing(void)
     int angle;
     NODE node;
     int *model, done, kept;
-    BOX b;
+    BOX box;
     int y, at[4];
     FILE *f;
     int x;
@@ -625,7 +625,7 @@ int missionBriefing(void)
         strcpy(name, "aliensh1.bin");
     model = loadModel(name);
     loaded = model;
-    b = computeModelSize(loaded);
+    box = computeModelSize(loaded);
     waitNoKey();
     kept = zoom;
     zoom = 65536;
@@ -680,8 +680,8 @@ int missionBriefing(void)
         cameraBank = 0;
         angle += frameTime / 16;
         cameraHeading = -angle + 0xc000;
-        eyeX = fixMul(b.size, cosine(angle));
-        eyeZ = fixMul(b.size, sine(angle));
+        eyeX = fixMul(box.size, cosine(angle));
+        eyeZ = fixMul(box.size, sine(angle));
         viewA = lightX;
         viewB = lightY;
         viewC = lightZ;
@@ -778,7 +778,7 @@ int editLineAnimated(char *s, int max, int x, int y, char *question, void (*draw
 /* The ship turns while the player types */
 void drawLoginShip(void)
 {
-    BOX b;
+    BOX box;
     int at[4], now;
 
     setWindowSize(80, 22, 239, 99);
@@ -788,10 +788,10 @@ void drawLoginShip(void)
     viewC = lightZ;
     zoom = 32768;
     setCameraMatrix(0, 0, 0);
-    b = computeModelSize(shipModel);
+    box = computeModelSize(shipModel);
     eyeX = 0;
     eyeY = 0;
-    eyeZ = fixMul(-b.size, 0x18000);
+    eyeZ = fixMul(-box.size, 0x18000);
     at[1] = 0;
     at[2] = 0;
     at[3] = 0;
@@ -812,23 +812,23 @@ void drawLoginShip(void)
 /* Who is playing? */
 int loginScreen(void)
 {
-    SAVE s;
+    SAVE save;
 
     waitNoKey();
     showPicture("brief.raw");
     flipFrame();
     drawBrightText("Enter your name, pilot", 62, 148);
-    if (!editLineAnimated(s.pilot, 9, 62, 156, ": ", drawLoginShip))
+    if (!editLineAnimated(save.pilot, 9, 62, 156, ": ", drawLoginShip))
         return 0;
-    if (strlen(s.pilot) == 0)
-        sprintf(s.pilot, "John Doe");
+    if (strlen(save.pilot) == 0)
+        sprintf(save.pilot, "John Doe");
     drawBrightText("Enter your call sign", 62, 164);
-    if (!editLineAnimated(s.callSign, 9, 62, 172, ": ", drawLoginShip))
+    if (!editLineAnimated(save.callSign, 9, 62, 172, ": ", drawLoginShip))
         return 0;
-    if (strlen(s.callSign) == 0)
-        sprintf(s.callSign, "Ice Man");
-    strcpy(pilotName, s.pilot);
-    strcpy(callSign, s.callSign);
+    if (strlen(save.callSign) == 0)
+        sprintf(save.callSign, "Ice Man");
+    strcpy(pilotName, save.pilot);
+    strcpy(callSign, save.callSign);
     return 1;
 }
 

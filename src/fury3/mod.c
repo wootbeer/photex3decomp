@@ -270,7 +270,7 @@ int playModRow(void)
 {
     int i;
     int command, note, effect, n, sample, period;
-    VOICE *v;
+    VOICE *voice;
     char s[4];
 
     if (!patternCount)
@@ -283,7 +283,7 @@ int playModRow(void)
     if (showModFlag && !modTick)
         printf("T%3d P%3d S%2d : ", songAt, modOrder[songAt], songRow);
     for (i = 0; i < modVoices; i++) {
-        v = &voices[i];
+        voice = &voices[i];
         note = songRow;
         note = ((int *)modPatterns[modOrder[songAt]])[i + note * modVoices];
         sample = (note & 0xf0) + (note >> 20 & 15);
@@ -298,62 +298,62 @@ int playModRow(void)
         command = effect >> 8 & 255;
         if (command == 3 || command == 5) {
             if (period && command == 3) {
-                v->control[TARGET] = tunePeriod(period, instruments[v->instrument - 1].finetune);
+                voice->control[TARGET] = tunePeriod(period, instruments[voice->instrument - 1].finetune);
                 period = 0;
             }
             if (effect & 255 && command == 3)
-                v->control[SLIDE] = effect & 255;
-            if (v->control[SLIDE]) {
-                if (v->rate < v->control[TARGET]) {
-                    v->rate += v->control[SLIDE];
-                    if (v->rate > v->control[TARGET]) {
-                        v->rate = v->control[TARGET];
-                        v->control[SLIDE] = 0;
+                voice->control[SLIDE] = effect & 255;
+            if (voice->control[SLIDE]) {
+                if (voice->rate < voice->control[TARGET]) {
+                    voice->rate += voice->control[SLIDE];
+                    if (voice->rate > voice->control[TARGET]) {
+                        voice->rate = voice->control[TARGET];
+                        voice->control[SLIDE] = 0;
                     }
                 }
-                if (v->rate > v->control[TARGET]) {
-                    v->rate -= v->control[SLIDE];
-                    if (v->rate < v->control[TARGET]) {
-                        v->rate = v->control[TARGET];
-                        v->control[SLIDE] = 0;
+                if (voice->rate > voice->control[TARGET]) {
+                    voice->rate -= voice->control[SLIDE];
+                    if (voice->rate < voice->control[TARGET]) {
+                        voice->rate = voice->control[TARGET];
+                        voice->control[SLIDE] = 0;
                     }
                 }
             }
         }
         if (!period && sample && command != 3 && command != 5)
-            period = v->rate;
+            period = voice->rate;
         if (!sample && period && command != 3 && command != 5)
-            sample = v->instrument;
+            sample = voice->instrument;
         if (sample)
-            v->instrument = sample;
+            voice->instrument = sample;
         if (sample && period && !modTick) {
             n = sample - 1;
-            v->used = modSamples[n];
-            v->volume = fixMul(musicVolume, instruments[n].volume);
-            v->at = 0;
-            v->rate = tunePeriod(period, instruments[n].finetune);
-            v->size = instruments[n].length;
-            v->control[LOOP_LENGTH] = instruments[n].loopLength;
-            v->loop = instruments[n].loop;
-            v->instrument = sample;
-            v->control[SLIDE] = 0;
+            voice->used = modSamples[n];
+            voice->volume = fixMul(musicVolume, instruments[n].volume);
+            voice->at = 0;
+            voice->rate = tunePeriod(period, instruments[n].finetune);
+            voice->size = instruments[n].length;
+            voice->control[LOOP_LENGTH] = instruments[n].loopLength;
+            voice->loop = instruments[n].loop;
+            voice->instrument = sample;
+            voice->control[SLIDE] = 0;
         }
         switch (effect >> 8 & 15) {
         case 1:
-            v->rate -= effect & 255;
+            voice->rate -= effect & 255;
             break;
         case 2:
-            v->rate += effect & 255;
+            voice->rate += effect & 255;
             break;
         case 5:
-            v->volume += (effect >> 4 & 15) - (effect & 15);
+            voice->volume += (effect >> 4 & 15) - (effect & 15);
             break;
         case 9:
             if (!modTick)
-                v->at = (effect & 255) << 16;
+                voice->at = (effect & 255) << 16;
             break;
         case 10:
-            v->volume += (effect >> 4 & 15) - (effect & 15);
+            voice->volume += (effect >> 4 & 15) - (effect & 15);
             break;
         case 11:
             if (modTick >= ticksPerRow - 1) {
@@ -363,7 +363,7 @@ int playModRow(void)
             }
             break;
         case 12:
-            v->volume = fixMul(musicVolume, effect & 255);
+            voice->volume = fixMul(musicVolume, effect & 255);
             break;
         case 13:
             songRow = 63;
@@ -384,32 +384,32 @@ int playModRow(void)
         switch (effect >> 4 & 255) {
         case 0xe1:
             if (!modTick)
-                v->rate -= effect & 15;
+                voice->rate -= effect & 15;
             break;
         case 0xe2:
             if (!modTick)
-                v->rate += effect & 15;
+                voice->rate += effect & 15;
             break;
         case 0xe5:
-            v->rate = tunePeriod(v->rate, effect & 15);
+            voice->rate = tunePeriod(voice->rate, effect & 15);
             break;
         case 0xea:
             if (!modTick)
-                v->volume += effect & 15;
+                voice->volume += effect & 15;
             break;
         case 0xeb:
             if (!modTick)
-                v->volume -= effect & 15;
+                voice->volume -= effect & 15;
             break;
         }
-        if (v->rate > 856)
-            v->rate = 856;
-        if (v->rate < 113)
-            v->rate = 113;
-        if (v->volume < 0)
-            v->volume = 0;
-        if (v->volume > 63)
-            v->volume = fixMul(musicVolume, 63);
+        if (voice->rate > 856)
+            voice->rate = 856;
+        if (voice->rate < 113)
+            voice->rate = 113;
+        if (voice->volume < 0)
+            voice->volume = 0;
+        if (voice->volume > 63)
+            voice->volume = fixMul(musicVolume, 63);
     }
     modTick++;
     if (ticksPerRow <= modTick) {

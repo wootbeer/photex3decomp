@@ -70,13 +70,13 @@ void killPlanetMap(void)
 /* Draws the ground around the ship on the planet's texture */
 void drawPlanetMap(void)
 {
-    TEXTURENAME t;
+    TEXTURENAME texture;
     int u, v, x, z, i, j;
     unsigned char *p;
 
-    t.id = 0;
-    strcpy(t.name, "mplanet.raw");
-    setTex(&t);
+    texture.id = 0;
+    strcpy(texture.name, "mplanet.raw");
+    setTex(&texture);
     u = textureU / 65536;
     v = textureV / 65536;
     z = computeGridZ(ship.at.z) - 32 & 255;
@@ -96,7 +96,7 @@ void drawPlanetMap(void)
 void displayMapBackground(void)
 {
     int x, y, oldEyeX, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom, oldEyeY, oldEyeZ;
-    CAMERA at;
+    CAMERA camera;
 
     if (levelKind == 1 || ceilingFlag)
         return;
@@ -132,10 +132,10 @@ void displayMapBackground(void)
     eyeX = 0;
     eyeY = 0;
     eyeZ = -(shellBox.size * 7 / 8);
-    at.at.x = 0;
-    at.at.y = 0;
-    at.at.z = 0;
-    setPlace(&at);
+    camera.at.x = 0;
+    camera.at.y = 0;
+    camera.at.z = 0;
+    setPlace(&camera);
     drawPlanetMap();
     drawModel(shellModel);
     popMatrix();
@@ -225,12 +225,12 @@ void drawMapGround(void)
 /* The enemies, the ship, the tunnels and the power-ups on the satellite's map */
 void drawMapModels(int color)
 {
-    ENEMYTYPE *t;
-    ENEMY *e;
+    ENEMYTYPE *type;
+    ENEMY *enemy;
     int n, tunnel, i, x, y;
     VEC middle;
     int oldEyeX, oldEyeY, oldEyeZ, oldScaleX, oldScaleY, oldCenterX, oldCenterY, oldZoom;
-    CAMERA at;
+    CAMERA camera;
 
     if (levelKind == 1 || ceilingFlag)
         return;
@@ -267,13 +267,13 @@ void drawMapModels(int color)
     eyeY = groundHeight(eyeZ, eyeX) + skyHeight * 2;
     flatModels = 1;
     for (n = 0; n < enemyCount; n++) {
-        e = &enemies[n];
-        if (e->health <= 0)
+        enemy = &enemies[n];
+        if (enemy->health <= 0)
             continue;
-        at.at.x = e->at.x;
-        at.at.y = e->at.y;
-        at.at.z = e->at.z;
-        setPlace(&at);
+        camera.at.x = enemy->at.x;
+        camera.at.y = enemy->at.y;
+        camera.at.z = enemy->at.z;
+        setPlace(&camera);
         middle.x = 0;
         middle.y = 0;
         middle.z = 0;
@@ -281,10 +281,10 @@ void drawMapModels(int color)
         if (vertices[0].z < 0 || vertices[0].x > vertices[0].z || vertices[0].x < -vertices[0].z || vertices[0].z < vertices[0].y ||
             vertices[0].y < -vertices[0].z)
             continue;
-        t = &enemyTypes[e->type];
-        if (t->logic == 18 || t->logic == 33)
+        type = &enemyTypes[enemy->type];
+        if (type->logic == 18 || type->logic == 33)
             continue;
-        switch ((unsigned)t->logic) {
+        switch ((unsigned)type->logic) {
         case 2:
         case 4:
         case 7:
@@ -307,18 +307,18 @@ void drawMapModels(int color)
         popMatrix();
     }
     faceColor = -96 - color;
-    at.at.x = ship.at.x;
-    at.at.y = eyeY - 0x100000;
-    at.at.z = ship.at.z;
-    setPlace(&at);
+    camera.at.x = ship.at.x;
+    camera.at.y = eyeY - 0x100000;
+    camera.at.z = ship.at.z;
+    setPlace(&camera);
     pushTurnedMatrix(0, 0, ship.heading, 0, 0, 0);
     drawModel(shipModel);
     popMatrix();
     for (tunnel = 0; tunnel < tunnelCount; tunnel++) {
-        at.at.x = tunnelFiles[tunnel].from.x;
-        at.at.y = tunnelFiles[tunnel].from.y;
-        at.at.z = tunnelFiles[tunnel].from.z;
-        setPlace(&at);
+        camera.at.x = tunnelFiles[tunnel].from.x;
+        camera.at.y = tunnelFiles[tunnel].from.y;
+        camera.at.z = tunnelFiles[tunnel].from.z;
+        setPlace(&camera);
         middle.x = 0;
         middle.y = 0;
         middle.z = 0;
@@ -333,10 +333,10 @@ void drawMapModels(int color)
     }
     for (i = 0; i < powerUpCount; i++)
         if (!(powerUps[i].kind & 0x80000000)) {
-            at.at.x = powerUps[i].at.x;
-            at.at.y = powerUps[i].at.y;
-            at.at.z = powerUps[i].at.z;
-            setPlace(&at);
+            camera.at.x = powerUps[i].at.x;
+            camera.at.y = powerUps[i].at.y;
+            camera.at.z = powerUps[i].at.z;
+            setPlace(&camera);
             middle.x = 0;
             middle.y = 0;
             middle.z = 0;
@@ -557,8 +557,8 @@ void drawMapDot(int x, int y, int z, int sinH, int cosH)
 void drawRadarBlips(void)
 {
     int i, s, c;
-    ENEMY *p;
-    ENEMYTYPE *t;
+    ENEMY *enemy;
+    ENEMYTYPE *type;
 
     if (levelKind == 1)
         return;
@@ -571,11 +571,11 @@ void drawRadarBlips(void)
     if (!cockpitMode || chaseView) {
     penColor = 151;
     for (i = 0; i < enemyCount; i++) {
-        p = &enemies[i];
-        if ((longRangeRadar || p->active) && p->health > 0 && p->state != 301) {
-            t = &enemyTypes[p->type];
-            if (t->logic != 18 && t->logic != 33) {
-                switch ((unsigned)t->logic) {
+        enemy = &enemies[i];
+        if ((longRangeRadar || enemy->active) && enemy->health > 0 && enemy->state != 301) {
+            type = &enemyTypes[enemy->type];
+            if (type->logic != 18 && type->logic != 33) {
+                switch ((unsigned)type->logic) {
                 case 2:
                 case 4:
                 case 7:
@@ -591,7 +591,7 @@ void drawRadarBlips(void)
                     penColor = 63;
                     break;
                 }
-                drawMapDot(p->at.x, p->at.y, p->at.z, s, c);
+                drawMapDot(enemy->at.x, enemy->at.y, enemy->at.z, s, c);
             }
         }
     }
@@ -711,9 +711,9 @@ void endOfRadar(void)
 void drawNavTarget(void)
 {
     VEC size, *v, from, at;
-    TRIANGLE f;
-    ENEMY *e;
-    TEXTURENAME t;
+    TRIANGLE face;
+    ENEMY *enemy;
+    TEXTURENAME texture;
     int i, c, below, dx, s, x, y, dz;
     ENEMYTYPE *type;
 
@@ -740,26 +740,26 @@ void drawNavTarget(void)
     vertices[1].texture[1] = 255 * 65536;
     vertices[2].texture[0] = 65536;
     vertices[2].texture[1] = 255 * 65536;
-    strcpy(t.name, "navtar01.raw");
-    t.id = 0;
-    setTex(&t);
-    f.count = 3;
-    f.normalX = 0;
-    f.normalY = 0;
-    f.normalZ = -65535;
-    f.distance = 0;
-    f.v[0] = 0;
-    f.v[1] = 1;
-    f.v[2] = 2;
-    litFace(&f);
+    strcpy(texture.name, "navtar01.raw");
+    texture.id = 0;
+    setTex(&texture);
+    face.count = 3;
+    face.normalX = 0;
+    face.normalY = 0;
+    face.normalZ = -65535;
+    face.distance = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
+    litFace(&face);
     s = sine(ship.heading);
     c = cosine(ship.heading);
     penColor = 63;
     for (i = 0; i < enemyCount; i++) {
-        e = &enemies[i];
-        if (e->health <= 0 || e->state == 301)
+        enemy = &enemies[i];
+        if (enemy->health <= 0 || enemy->state == 301)
             continue;
-        type = &enemyTypes[e->type];
+        type = &enemyTypes[enemy->type];
         if (type->logic == 18 || type->logic == 33)
             continue;
         switch ((unsigned)type->logic) {
@@ -778,8 +778,8 @@ void drawNavTarget(void)
             penColor = 63;
             break;
         }
-        dx = DELTA(e->at.x, ship.at.x);
-        dz = DELTA(e->at.z, ship.at.z);
+        dx = DELTA(enemy->at.x, ship.at.x);
+        dz = DELTA(enemy->at.z, ship.at.z);
         x = fixMul(dx, c) - fixMul(dz, s);
         y = fixMul(dx, s) + fixMul(dz, c);
         x /= 4096;
@@ -791,7 +791,7 @@ void drawNavTarget(void)
         at.z = mulDiv(y, size.z, 2048) + from.z;
         worldToView(0, &at);
         below = 0;
-        if (e->at.y < ship.at.y)
+        if (enemy->at.y < ship.at.y)
             below = 1;
         drawBlip3D(vertices[0].x, vertices[0].y, vertices[0].z, below);
     }

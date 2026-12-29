@@ -53,7 +53,7 @@ void freeNav(void)
 void loadNav(char *name)
 {
     /* wording found by trying; the original's is not known */
-    ENEMY *e;
+    ENEMY *enemy;
     FILE *f;
     int i, h, n, first;
     char s[80];
@@ -80,11 +80,11 @@ void loadNav(char *name)
                 fscanf(f, "%d\n", &goals[i].goal.list[n]);
             n = first = goals[i].goal.list[0];
             h = n * sizeof(ENEMY);
-            e = enemies;
-            e = (ENEMY *)((char *)e + h);
-            goals[i].at.x = e->at.x;
-            goals[i].at.y = e->at.y;
-            goals[i].at.z = e->at.z;
+            enemy = enemies;
+            enemy = (ENEMY *)((char *)enemy + h);
+            goals[i].at.x = enemy->at.x;
+            goals[i].at.y = enemy->at.y;
+            goals[i].at.z = enemy->at.z;
             break;
         case GOAL_TUNNEL:
             fscanf(f, "%s\n", (char *)&goals[i].goal.count);
@@ -111,10 +111,10 @@ void loadNav(char *name)
                 for (n = 0; n < goals[i].goal.guardCount; n++)
                     goals[i].goal.guards[n] = 0;
             }
-            e = &enemies[n];
-            goals[i].at.x = e->at.x;
-            goals[i].at.y = e->at.y;
-            goals[i].at.z = e->at.z;
+            enemy = &enemies[n];
+            goals[i].at.x = enemy->at.x;
+            goals[i].at.y = enemy->at.y;
+            goals[i].at.z = enemy->at.z;
             break;
         case GOAL_START:
             fscanf(f, "%d,%d,%d\n", &goals[i].goal.count, &goals[i].goal.list[0], &goals[i].goal.list[1]);

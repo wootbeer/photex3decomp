@@ -969,17 +969,17 @@ void restoreGame(void)
     }
 }
 
-void writeSave(char *name, SAVE s)
+void writeSave(char *name, SAVE save)
 {
     FILE *f = fopen(name, "wb");
 
-    strcpy(s.mission, missionFile);
-    s.level = levelNumber;
-    strcpy(s.pilot, pilotName);
-    strcpy(s.callSign, callSign);
-    s.planet = levelPlanets[levelNumber];
-    s.stage = levelStages[levelNumber];
-    fwrite(&s, 1, sizeof s, f);
+    strcpy(save.mission, missionFile);
+    save.level = levelNumber;
+    strcpy(save.pilot, pilotName);
+    strcpy(save.callSign, callSign);
+    save.planet = levelPlanets[levelNumber];
+    save.stage = levelStages[levelNumber];
+    fwrite(&save, 1, sizeof save, f);
     saveGameState(f);
     fclose(f);
 }
@@ -1022,7 +1022,7 @@ void editDescription(char *s, int width, int x, int y, char *prefix)
 void saveGame(int quick)
 {
     char name[80];
-    SAVE s;
+    SAVE save;
     int slot;
     FILE *f;
 
@@ -1038,19 +1038,19 @@ void saveGame(int quick)
         sprintf(name, "save%d.dat", slot);
         f = fopen(name, "rb");
         if (!f)
-            s.text[0] = 0;
+            save.text[0] = 0;
         else {
-            fread(&s, 1, sizeof s, f);
+            fread(&save, 1, sizeof save, f);
             fclose(f);
         }
         if (!quick) {
             drawText("                                     ", saveListX, saveListY + slot * 8);
-            editDescription(s.text, textWidth("- No description -"), saveListX, saveListY + slot * 8, "");
+            editDescription(save.text, textWidth("- No description -"), saveListX, saveListY + slot * 8, "");
         } else
-            s = lastSave;
-        writeSave(name, s);
+            save = lastSave;
+        writeSave(name, save);
         saveSlot = slot;
-        lastSave = s;
+        lastSave = save;
     }
     setGameMode();
     startMusic();
@@ -1059,7 +1059,7 @@ void saveGame(int quick)
 void restoreSave(int quick)
 {
     char name[80];
-    SAVE s;
+    SAVE save;
     int slot;
     FILE *f;
 
@@ -1073,17 +1073,17 @@ void restoreSave(int quick)
         sprintf(name, "save%d.dat", slot);
         f = fopen(name, "rb");
         if (f) {
-            fread(&s, 1, sizeof s, f);
-            strcpy(missionFile, s.mission);
-            levelNumber = s.level;
-            strcpy(pilotName, s.pilot);
-            strcpy(callSign, s.callSign);
+            fread(&save, 1, sizeof save, f);
+            strcpy(missionFile, save.mission);
+            levelNumber = save.level;
+            strcpy(pilotName, save.pilot);
+            strcpy(callSign, save.callSign);
             loadMission(missionFile);
             loadLevel(levelNames[levelNumber]);
             restoreGameState(f);
             fclose(f);
             saveSlot = slot;
-            lastSave = s;
+            lastSave = save;
         }
     }
     setGameMode();

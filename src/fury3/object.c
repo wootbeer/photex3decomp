@@ -24,28 +24,28 @@ void resetObject(void)
     shadowCount = 0;
 }
 
-void drawObject(OBJECT *o)
+void drawObject(OBJECT *object)
 {
     int at[4], part[8];
 
-    if (ceilingFlag || levelKind == 1 || eyeY >= skyHeight || skyHeight >= o->at.y || !hasSky) {
-        switch (o->kind) {
+    if (ceilingFlag || levelKind == 1 || eyeY >= skyHeight || skyHeight >= object->at.y || !hasSky) {
+        switch (object->kind) {
         case 0:
-            at[1] = o->at.x;
-            at[2] = o->at.y;
-            at[3] = o->at.z;
+            at[1] = object->at.x;
+            at[2] = object->at.y;
+            at[3] = object->at.z;
             setPlace(at);
-            part[2] = o->turn.x;
-            part[3] = o->turn.y;
-            part[4] = o->turn.z;
+            part[2] = object->turn.x;
+            part[3] = object->turn.y;
+            part[4] = object->turn.z;
             part[5] = 0;
             part[6] = 0;
             part[7] = 0;
-            part[1] = o->model - (int)part;
+            part[1] = object->model - (int)part;
             subModel(part);
             break;
         case 1:
-            o->draw(o->argument);
+            object->draw(object->argument);
             break;
         }
     }
@@ -99,24 +99,24 @@ int isObjectVisible(int x, int y, int z, int size)
 
 void addObjectToWorld(VEC *at, int model, int size)
 {
-    OBJECT *o;
+    OBJECT *object;
 
     if (isObjectVisible(at[0].x, at[0].y, at[0].z, size) == 1) {
-        o = &objects[objectCount];
-        o->at.x = at[0].x;
-        o->at.y = at[0].y;
-        o->at.z = at[0].z;
-        o->turn.x = at[1].x;
-        o->turn.y = at[1].y;
-        o->turn.z = at[1].z;
-        o->model = model;
-        o->low.x = -size;
-        o->low.y = -size;
-        o->low.z = -size;
-        o->high.x = size;
-        o->high.y = size;
-        o->high.z = size;
-        o->kind = 0;
+        object = &objects[objectCount];
+        object->at.x = at[0].x;
+        object->at.y = at[0].y;
+        object->at.z = at[0].z;
+        object->turn.x = at[1].x;
+        object->turn.y = at[1].y;
+        object->turn.z = at[1].z;
+        object->model = model;
+        object->low.x = -size;
+        object->low.y = -size;
+        object->low.z = -size;
+        object->high.x = size;
+        object->high.y = size;
+        object->high.z = size;
+        object->kind = 0;
         objectCount++;
         if (objectCount > 256)
             error("FATAL! Too many objects!");
@@ -126,22 +126,22 @@ void addObjectToWorld(VEC *at, int model, int size)
 /* Something with a function to draw it */
 void addDrawing(void (*draw)(), int argument, VEC *at, int size)
 {
-    OBJECT *o;
+    OBJECT *object;
 
     if (isObjectVisible(at->x, at->y, at->z, size) == 1) {
-        o = &objects[objectCount];
-        o->at.x = at->x;
-        o->at.y = at->y;
-        o->at.z = at->z;
-        o->low.x = -size;
-        o->low.y = -size;
-        o->low.z = -size;
-        o->high.x = size;
-        o->high.y = size;
-        o->high.z = size;
-        o->kind = 1;
-        o->draw = draw;
-        o->argument = argument;
+        object = &objects[objectCount];
+        object->at.x = at->x;
+        object->at.y = at->y;
+        object->at.z = at->z;
+        object->low.x = -size;
+        object->low.y = -size;
+        object->low.z = -size;
+        object->high.x = size;
+        object->high.y = size;
+        object->high.z = size;
+        object->kind = 1;
+        object->draw = draw;
+        object->argument = argument;
         objectCount++;
         if (objectCount > 256)
             error("FATAL! Too many objects!");
@@ -154,15 +154,15 @@ void sortObjects(void)
     OBJECT t;
     int i, j;
     float x, y, z;
-    OBJECT *p;
+    OBJECT *object;
 
-    p = objects;
+    object = objects;
     for (i = 0; i < objectCount; i++) {
-        x = (eyeX << 4) - (p->at.x << 4) >> 4;
-        y = (eyeY << 4) - (p->at.y << 4) >> 4;
-        z = (eyeZ << 4) - (p->at.z << 4) >> 4;
-        p->distance = sqrt(x * x + y * y + z * z);
-        p++;
+        x = (eyeX << 4) - (object->at.x << 4) >> 4;
+        y = (eyeY << 4) - (object->at.y << 4) >> 4;
+        z = (eyeZ << 4) - (object->at.z << 4) >> 4;
+        object->distance = sqrt(x * x + y * y + z * z);
+        object++;
     }
     for (i = 0; i < objectCount - 1; i++)
         for (j = i + 1; j < objectCount; j++)
@@ -174,7 +174,7 @@ void sortObjects(void)
 }
 
 /* Draws the shadow of a model, seen from above */
-void renderShadow(SHADOW *p)
+void renderShadow(SHADOW *shadow)
 {
     CAMERA camera;
     int sx, sy, cx, cy, d, x, y, z;
@@ -195,16 +195,16 @@ void renderShadow(SHADOW *p)
     zoom = 65536;
     setCameraMatrix(0x3fff, 0, 0);
     eyeX = 0;
-    eyeY = p->size;
+    eyeY = shadow->size;
     eyeZ = 0;
     camera.at.x = 0;
     camera.at.y = 0;
     camera.at.z = 0;
     setPlace(&camera);
-    pushTurnedMatrix(p->turn.x, p->turn.y, p->turn.z, 0, 0, 0);
+    pushTurnedMatrix(shadow->turn.x, shadow->turn.y, shadow->turn.z, 0, 0, 0);
     drawingShadow = 1;
     memset(shadowPicture, 0, 4096);
-    drawModel(p->model);
+    drawModel(shadow->model);
     drawingShadow = 0;
     popMatrix();
     scaleX = sx;
@@ -222,17 +222,17 @@ void renderShadow(SHADOW *p)
 void drawObjectShadow(SHADOWED *o)
 {
     struct { int kind, loaded; char name[16]; } t;
-    CAMERA c;
+    CAMERA camera;
     VEC v;
-    TRIANGLE f;
+    TRIANGLE face;
     int i, x, y;
 
     if (airShadowFlag == 2)
         renderShadow(o);
-    c.at.x = o->at.x;
-    c.at.y = o->at.y;
-    c.at.z = o->at.z;
-    setPlace(&c);
+    camera.at.x = o->at.x;
+    camera.at.y = o->at.y;
+    camera.at.z = o->at.z;
+    setPlace(&camera);
     v.x = o->at.x + o->size / 2;
     v.z = o->at.z + o->size / 2;
     v.y = groundHeight(v.z, v.x);
@@ -278,25 +278,25 @@ void drawObjectShadow(SHADOWED *o)
         for (i = 0; i < 64; i++)
             memcpy(&texturePage[x + (y + i << 8)], &shadowPicture[i * 64], 64);
     }
-    f.count = 3;
-    f.normalX = 0;
-    f.normalY = 65536;
-    f.normalZ = 0;
-    f.distance = 0;
-    f.v[0] = 0;
-    f.v[1] = 1;
-    f.v[2] = 2;
+    face.count = 3;
+    face.normalX = 0;
+    face.normalY = 65536;
+    face.normalZ = 0;
+    face.distance = 0;
+    face.v[0] = 0;
+    face.v[1] = 1;
+    face.v[2] = 2;
     if (airShadowFlag == 2)
-        drawMixedFace(&f);
+        drawMixedFace(&face);
     else
-        maskFace(&f);
-    f.v[0] = 0;
-    f.v[1] = 3;
-    f.v[2] = 2;
+        maskFace(&face);
+    face.v[0] = 0;
+    face.v[1] = 3;
+    face.v[2] = 2;
     if (airShadowFlag == 2)
-        drawMixedFace(&f);
+        drawMixedFace(&face);
     else
-        maskFace(&f);
+        maskFace(&face);
 }
 
 /* Puts an object's shadow among the things to draw: where the light through it meets the ground */
@@ -304,7 +304,7 @@ void addShadow(VEC *at, int size, int model)
 {
     int i, h, d;
     VEC p;
-    OBJECT *o;
+    OBJECT *object;
 
     if (airShadowFlag && levelKind != 1 && shadowCount < 64) {
         p.x = at->x;
@@ -324,20 +324,20 @@ void addShadow(VEC *at, int size, int model)
             p.y -= fixMul(viewB, d);
             p.z -= fixMul(viewC, d);
             if (isObjectVisible(p.x, p.y, p.z, size) == 1) {
-                o = &objects[objectCount];
-                o->at.x = p.x;
-                o->at.y = p.y;
-                o->at.z = p.z;
-                o->size = size;
-                o->low.x = -size;
-                o->low.y = -size;
-                o->low.z = -size;
-                o->high.x = size;
-                o->high.y = size;
-                o->high.z = size;
-                o->kind = 1;
-                o->draw = drawObjectShadow;
-                o->argument = (int)&shadows[shadowCount];
+                object = &objects[objectCount];
+                object->at.x = p.x;
+                object->at.y = p.y;
+                object->at.z = p.z;
+                object->size = size;
+                object->low.x = -size;
+                object->low.y = -size;
+                object->low.z = -size;
+                object->high.x = size;
+                object->high.y = size;
+                object->high.z = size;
+                object->kind = 1;
+                object->draw = drawObjectShadow;
+                object->argument = (int)&shadows[shadowCount];
                 shadows[shadowCount].at.x = p.x;
                 shadows[shadowCount].at.y = p.y;
                 shadows[shadowCount].at.z = p.z;

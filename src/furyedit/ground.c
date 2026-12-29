@@ -354,18 +354,18 @@ void placeObjects(int x, int z)
     int bx, bz, ax, az;
     signed char dx0, dx1;
     int x1, z0, z1;
-    OBJECT *o;
+    OBJECT *object;
     int i;
 
     sortObjects();
     for (i = 0; objectCount > i; i++) {
         int x0;
 
-        o = &objects[i];
-        x0 = computeGridX(o->at.x + o->low.x);
-        z0 = computeGridZ(o->at.z + o->low.z);
-        x1 = computeGridX(o->at.x + o->high.x);
-        z1 = computeGridZ(o->at.z + o->high.z);
+        object = &objects[i];
+        x0 = computeGridX(object->at.x + object->low.x);
+        z0 = computeGridZ(object->at.z + object->low.z);
+        x1 = computeGridX(object->at.x + object->high.x);
+        z1 = computeGridZ(object->at.z + object->high.z);
         dx0 = x0 - x;
         dx1 = x1 - x;
         if (dx0 < 0 && dx1 > 0)
@@ -373,7 +373,7 @@ void placeObjects(int x, int z)
         else {
             ax = abs(dx0);
             bx = abs(dx1);
-            if (o->at.y + o->low.y < eyeY) {
+            if (object->at.y + object->low.y < eyeY) {
                 if (ax < bx)
                     objectSquares[i].x = x0;
                 else
@@ -390,7 +390,7 @@ void placeObjects(int x, int z)
         else {
             az = abs(dz0);
             bz = abs(dz1);
-            if (o->at.y + o->low.y < eyeY) {
+            if (object->at.y + object->low.y < eyeY) {
                 if (az < bz)
                     objectSquares[i].z = z0;
                 else
@@ -408,15 +408,15 @@ void placeObjectsAbove(int x, int z)
 {
     int i, x0, z0, x1, z1, a, b;
     signed char d0, d1;
-    OBJECT *o;
+    OBJECT *object;
 
     sortObjects();
     for (i = 0; i < objectCount; i++) {
-        o = &objects[i];
-        x0 = computeGridX(o->at.x + o->low.x);
-        z0 = computeGridZ(o->low.z + o->at.z);
-        x1 = computeGridX(o->at.x + o->high.x);
-        z1 = computeGridZ(o->high.z + o->at.z);
+        object = &objects[i];
+        x0 = computeGridX(object->at.x + object->low.x);
+        z0 = computeGridZ(object->low.z + object->at.z);
+        x1 = computeGridX(object->at.x + object->high.x);
+        z1 = computeGridZ(object->high.z + object->at.z);
         d0 = x0 - x;
         d1 = x1 - x;
         if (d0 < 0 && d1 > 0)
@@ -424,7 +424,7 @@ void placeObjectsAbove(int x, int z)
         else {
             a = abs(d0);
             b = abs(d1);
-            if (o->at.y + o->high.y > eyeY) {
+            if (object->at.y + object->high.y > eyeY) {
                 if (a < b)
                     objectSquares[i].x = x0;
                 else
@@ -441,7 +441,7 @@ void placeObjectsAbove(int x, int z)
         else {
             a = abs(z0 - z);
             b = abs(z1 - z);
-            if (o->at.y + o->high.y > eyeY) {
+            if (object->at.y + object->high.y > eyeY) {
                 if (a < b)
                     objectSquares[i].z = z0;
                 else

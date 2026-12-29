@@ -206,7 +206,7 @@ void addToPodList(char *name)
 /* Copies a file into the .POD and gives its size. With small textures one of 256 * 256 is made into 64 * 64 */
 int writeIntoPod(char *name, FILE *to)
 {
-    TEXTURENAME t;
+    TEXTURENAME texture;
     char *palette;
     int size, i;
     FILE *f;
@@ -224,9 +224,9 @@ int writeIntoPod(char *name, FILE *to)
             error("Invalid palette name for texture.");
         loadPalette(palette);
         loadQuickColorMap(palette);
-        t.id = 0;
-        strcpy(t.name, name + 4);
-        setTex((int *)&t);
+        texture.id = 0;
+        strcpy(texture.name, name + 4);
+        setTex((int *)&texture);
         textureU /= 65536;
         textureV /= 65536;
         for (i = 0; i < 64; i++)
@@ -566,8 +566,8 @@ void catalogPod(void)
 void describeLevel(char *name, FILE *f)
 {
     int i, j, n;
-    ENEMYTYPE *t;
-    ENEMY *e;
+    ENEMYTYPE *type;
+    ENEMY *enemy;
 
     fprintf(f, "Level Name : %s\n", name);
     fprintf(f, "Background Music : %s\n\n", currentLevel.files[8]);
@@ -582,10 +582,10 @@ void describeLevel(char *name, FILE *f)
     fprintf(f, "\n");
     fprintf(f, "Enemy position listing for Jamee\n\n");
     for (i = 0; i < enemyCount; i++) {
-        e = &enemies[i];
-        t = &enemyTypes[e->type];
-        fprintf(f, "Enemy: %d\tName : %s\tLogic : %s\tLocation : %d,%d\n", i, t->complexName, logicNames[t->logic], computeGridX(e->at.x),
-            computeGridZ(e->at.z));
+        enemy = &enemies[i];
+        type = &enemyTypes[enemy->type];
+        fprintf(f, "Enemy: %d\tName : %s\tLogic : %s\tLocation : %d,%d\n", i, type->complexName, logicNames[type->logic], computeGridX(enemy->at.x),
+            computeGridZ(enemy->at.z));
     }
     fprintf(f, "\n");
     for (i = 0; i < goalCount; i++) {
@@ -595,9 +595,9 @@ void describeLevel(char *name, FILE *f)
             fprintf(f, "Strike %d target(s)\n", goals[i].goal.count);
             for (j = 0; j < goals[i].goal.count; j++) {
                 n = goals[i].goal.list[j];
-                t = &enemyTypes[enemies[n].type];
-                fprintf(f, "Target %d : Logic : %s Model : %s\n", n, logicNames[t->logic], t->complexName);
-                fprintf(f, "Descr : %s\n", t->description);
+                type = &enemyTypes[enemies[n].type];
+                fprintf(f, "Target %d : Logic : %s Model : %s\n", n, logicNames[type->logic], type->complexName);
+                fprintf(f, "Descr : %s\n", type->description);
             }
             break;
         case GOAL_TUNNEL:
@@ -616,14 +616,14 @@ void describeLevel(char *name, FILE *f)
             fprintf(f, "Boss\n");
             fprintf(f, "BGM : %s\n", (char *)goals[i].goal.list);
             n = goals[i].goal.count;
-            t = &enemyTypes[enemies[n].type];
-            fprintf(f, "Target %d : Logic : %s Model : %s\n", n, logicNames[t->logic], t->complexName);
-            fprintf(f, "Descr : %s\n", t->description);
+            type = &enemyTypes[enemies[n].type];
+            fprintf(f, "Target %d : Logic : %s Model : %s\n", n, logicNames[type->logic], type->complexName);
+            fprintf(f, "Descr : %s\n", type->description);
             for (j = 0; j < goals[i].goal.guardCount; j++) {
                 n = goals[i].goal.guards[j];
-                t = &enemyTypes[enemies[n].type];
-                fprintf(f, "Sub boss %d : Logic : %s Model : %s\n", n, logicNames[t->logic], t->complexName);
-                fprintf(f, "Descr : %s\n", t->description);
+                type = &enemyTypes[enemies[n].type];
+                fprintf(f, "Sub boss %d : Logic : %s Model : %s\n", n, logicNames[type->logic], type->complexName);
+                fprintf(f, "Descr : %s\n", type->description);
             }
             break;
         case GOAL_START:
@@ -643,16 +643,16 @@ void describeLevel(char *name, FILE *f)
     }
     fprintf(f, "\n");
     for (i = 0; i < enemyCount; i++) {
-        e = &enemies[i];
-        t = &enemyTypes[e->type];
-        if (t->powerUpChance == 100) {
+        enemy = &enemies[i];
+        type = &enemyTypes[enemy->type];
+        if (type->powerUpChance == 100) {
             char s[80];
 
-            if (t->powerUpType == -1)
+            if (type->powerUpType == -1)
                 sprintf(s, "Random");
             else
-                sprintf(s, "%s", powerUpNames[t->powerUpType]);
-            fprintf(f, "Powerup %s : %d,%d of %s\n", t->complexName, computeGridX(e->at.x), computeGridZ(e->at.z), s);
+                sprintf(s, "%s", powerUpNames[type->powerUpType]);
+            fprintf(f, "Powerup %s : %d,%d of %s\n", type->complexName, computeGridX(enemy->at.x), computeGridZ(enemy->at.z), s);
         }
     }
     fprintf(f, "%c", 12);

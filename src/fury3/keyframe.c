@@ -9,16 +9,16 @@ typedef struct {
 } KEYFRAMES;
 
 /* The direction a polygon faces */
-void setFaceNormal(VEC *vertices, POLYGON *f)
+void setFaceNormal(VEC *vertices, POLYGON *face)
 {
     float ax, ay, az, bx, by, bz, x, y, z, length, d;
 
-    ax = vertices[f->v[1]].x - vertices[f->v[0]].x;
-    ay = vertices[f->v[1]].y - vertices[f->v[0]].y;
-    az = vertices[f->v[1]].z - vertices[f->v[0]].z;
-    bx = vertices[f->v[2]].x - vertices[f->v[1]].x;
-    by = vertices[f->v[2]].y - vertices[f->v[1]].y;
-    bz = vertices[f->v[2]].z - vertices[f->v[1]].z;
+    ax = vertices[face->v[1]].x - vertices[face->v[0]].x;
+    ay = vertices[face->v[1]].y - vertices[face->v[0]].y;
+    az = vertices[face->v[1]].z - vertices[face->v[0]].z;
+    bx = vertices[face->v[2]].x - vertices[face->v[1]].x;
+    by = vertices[face->v[2]].y - vertices[face->v[1]].y;
+    bz = vertices[face->v[2]].z - vertices[face->v[1]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -28,24 +28,24 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
-    f->distance = d;
+    d = vertices[face->v[0]].x * x + vertices[face->v[0]].y * y + vertices[face->v[0]].z * z;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
+    face->distance = d;
 }
 
 /* The same for one with a texture */
-void setFaceNormalUV(VEC *vertices, POLYGON *f)
+void setFaceNormalUV(VEC *vertices, POLYGON *face)
 {
     float ax, ay, az, bx, by, bz, x, y, z, length, d;
 
-    ax = vertices[f->v[3]].x - vertices[f->v[0]].x;
-    ay = vertices[f->v[3]].y - vertices[f->v[0]].y;
-    az = vertices[f->v[3]].z - vertices[f->v[0]].z;
-    bx = vertices[f->v[6]].x - vertices[f->v[3]].x;
-    by = vertices[f->v[6]].y - vertices[f->v[3]].y;
-    bz = vertices[f->v[6]].z - vertices[f->v[3]].z;
+    ax = vertices[face->v[3]].x - vertices[face->v[0]].x;
+    ay = vertices[face->v[3]].y - vertices[face->v[0]].y;
+    az = vertices[face->v[3]].z - vertices[face->v[0]].z;
+    bx = vertices[face->v[6]].x - vertices[face->v[3]].x;
+    by = vertices[face->v[6]].y - vertices[face->v[3]].y;
+    bz = vertices[face->v[6]].z - vertices[face->v[3]].z;
     x = ay * bz - by * az;
     y = bx * az - ax * bz;
     z = ax * by - bx * ay;
@@ -55,11 +55,11 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     x = x / length * 65535.0;
     y = y / length * 65535.0;
     z = z / length * 65535.0;
-    d = vertices[f->v[0]].x * x + vertices[f->v[0]].y * y + vertices[f->v[0]].z * z;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
-    f->distance = d;
+    d = vertices[face->v[0]].x * x + vertices[face->v[0]].y * y + vertices[face->v[0]].z * z;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
+    face->distance = d;
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */

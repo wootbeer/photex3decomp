@@ -43,60 +43,60 @@ VEC wallNormal(VEC *a, VEC *b, VEC *c)
 }
 
 /* Works out the shape of a section */
-void computeTunnelSectionPoints(SECTION *s)
+void computeTunnelSectionPoints(SECTION *section)
 {
     int tmp, i, angle, first, c, x, y, step, j, d;
 
-    first = s->startAngle1;
+    first = section->startAngle1;
     angle = 0;
-    step = (s->endAngle1 - s->startAngle1) / (s->sideCount - s->wedge);
-    first = s->startAngle1;
-    for (i = 0; i < s->sideCount - s->wedge; i++) {
+    step = (section->endAngle1 - section->startAngle1) / (section->sideCount - section->wedge);
+    first = section->startAngle1;
+    for (i = 0; i < section->sideCount - section->wedge; i++) {
         d = sine(angle + first);
         c = cosine(angle + first);
-        x = fixMul(s->radiusX1, c);
-        y = fixMul(s->radiusY1, d);
-        s->corners[i].x = x;
-        s->corners[i].y = y;
-        s->corners[i].z = 0;
+        x = fixMul(section->radiusX1, c);
+        y = fixMul(section->radiusY1, d);
+        section->corners[i].x = x;
+        section->corners[i].y = y;
+        section->corners[i].z = 0;
         angle += step;
     }
     angle = 0;
-    tmp = (s->endAngle2 - s->startAngle2) / (s->sideCount - s->wedge);
+    tmp = (section->endAngle2 - section->startAngle2) / (section->sideCount - section->wedge);
     step = tmp;
-    first = s->startAngle2;
-    for (i = 0; i < s->sideCount - s->wedge; i++) {
+    first = section->startAngle2;
+    for (i = 0; i < section->sideCount - section->wedge; i++) {
         d = sine(angle + first);
         c = cosine(angle + first);
-        x = fixMul(s->radiusX2, c);
-        y = fixMul(s->radiusY2, d);
-        s->outer[i].x = s->x2 + x - s->x;
-        s->outer[i].y = s->y2 + y - s->y;
-        s->outer[i].z = 0x1000;
+        x = fixMul(section->radiusX2, c);
+        y = fixMul(section->radiusY2, d);
+        section->outer[i].x = section->x2 + x - section->x;
+        section->outer[i].y = section->y2 + y - section->y;
+        section->outer[i].z = 0x1000;
         angle += step;
     }
-    if (s->wedge) {
-        i = s->sideCount - s->wedge;
-        s->corners[i].x = 0;
-        s->corners[i].y = 0;
-        s->corners[i].z = 0;
-        s->outer[i].x = 0;
-        s->outer[i].y = 0;
-        s->outer[i].z = 0x1000;
+    if (section->wedge) {
+        i = section->sideCount - section->wedge;
+        section->corners[i].x = 0;
+        section->corners[i].y = 0;
+        section->corners[i].z = 0;
+        section->outer[i].x = 0;
+        section->outer[i].y = 0;
+        section->outer[i].z = 0x1000;
     }
-    for (i = 0; i < s->sideCount; i++) {
+    for (i = 0; i < section->sideCount; i++) {
         j = i + 1;
-        if (j >= s->sideCount)
+        if (j >= section->sideCount)
             j = 0;
-        s->normal[i] = wallNormal(&s->corners[i], &s->corners[j], &s->outer[j]);
-        s->distance[i] = s->normal[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
+        section->normal[i] = wallNormal(&section->corners[i], &section->corners[j], &section->outer[j]);
+        section->distance[i] = section->normal[i].x * section->corners[i].x + section->normal[i].y * section->corners[i].y + section->normal[i].z * section->corners[i].z;
     }
-    for (i = 0; i < s->sideCount; i++) {
+    for (i = 0; i < section->sideCount; i++) {
         j = i + 1;
-        if (j >= s->sideCount)
+        if (j >= section->sideCount)
             j = 0;
-        s->normal2[i] = wallNormal(&s->outer[j], &s->outer[i], &s->corners[i]);
-        s->distance2[i] = s->normal2[i].x * s->corners[i].x + s->normal[i].y * s->corners[i].y + s->normal[i].z * s->corners[i].z;
+        section->normal2[i] = wallNormal(&section->outer[j], &section->outer[i], &section->corners[i]);
+        section->distance2[i] = section->normal2[i].x * section->corners[i].x + section->normal[i].y * section->corners[i].y + section->normal[i].z * section->corners[i].z;
     }
 }
 
@@ -236,7 +236,7 @@ void randomTunnel(void)
 void readTunnel(char *name, char *textures, int unused)
 {
     FILE *g;
-    SECTION *s;
+    SECTION *section;
     int i, j;
     FILE *f;
 
@@ -247,25 +247,25 @@ void readTunnel(char *name, char *textures, int unused)
     if (tunnelLength > 90)
         error("Tunnel is too big!");
     for (i = 0; i < tunnelLength; i++) {
-        s = &tunnelSections[i];
-        fscanf(f, "%d,%d,%d,%d,%d\n", &s->x, &s->y, &s->x2, &s->y2, &s->sideCount);
-        fscanf(f, "%d,%d,%d\n", &s->startAngle1, &s->endAngle1, &s->rotationSpeed);
-        fscanf(f, "%d,%d\n", &s->radiusX1, &s->radiusY1);
-        fscanf(f, "%d,%d\n", &s->startAngle2, &s->endAngle2);
-        fscanf(f, "%d,%d\n", &s->radiusX2, &s->radiusY2);
-        fscanf(f, "%d\n", &s->obstacleHealth);
-        fscanf(f, "%d\n", &s->lightSide);
-        fscanf(f, "%d\n", &s->wedge);
-        fscanf(f, "%d\n", &s->obstacle);
-        fscanf(f, "%d\n", &s->obstacleTexture);
-        for (j = 0; j < s->sideCount; j++)
-            fscanf(f, "%d\n", &s->textures[j]);
-        fscanf(f, "%d\n", &s->flicker);
-        fscanf(f, "%d\n", &s->intensity);
-        fscanf(f, "%d\n", &s->ambient);
-        computeTunnelSectionPoints(s);
-        s->phase = rand() & 0xffff;
-        s->open = rand() & 0xffff;
+        section = &tunnelSections[i];
+        fscanf(f, "%d,%d,%d,%d,%d\n", &section->x, &section->y, &section->x2, &section->y2, &section->sideCount);
+        fscanf(f, "%d,%d,%d\n", &section->startAngle1, &section->endAngle1, &section->rotationSpeed);
+        fscanf(f, "%d,%d\n", &section->radiusX1, &section->radiusY1);
+        fscanf(f, "%d,%d\n", &section->startAngle2, &section->endAngle2);
+        fscanf(f, "%d,%d\n", &section->radiusX2, &section->radiusY2);
+        fscanf(f, "%d\n", &section->obstacleHealth);
+        fscanf(f, "%d\n", &section->lightSide);
+        fscanf(f, "%d\n", &section->wedge);
+        fscanf(f, "%d\n", &section->obstacle);
+        fscanf(f, "%d\n", &section->obstacleTexture);
+        for (j = 0; j < section->sideCount; j++)
+            fscanf(f, "%d\n", &section->textures[j]);
+        fscanf(f, "%d\n", &section->flicker);
+        fscanf(f, "%d\n", &section->intensity);
+        fscanf(f, "%d\n", &section->ambient);
+        computeTunnelSectionPoints(section);
+        section->phase = rand() & 0xffff;
+        section->open = rand() & 0xffff;
     }
     fclose(f);
     if (tunnelLength < 89)
@@ -286,7 +286,7 @@ void readTunnel(char *name, char *textures, int unused)
 void saveTunnel(char *name, char *textures)
 {
     int j;
-    SECTION *s;
+    SECTION *section;
     int i;
     FILE *f;
 
@@ -295,22 +295,22 @@ void saveTunnel(char *name, char *textures)
         error("Unable to open save tunnel file");
     fprintf(f, "%d\n", tunnelLength);
     for (i = 0; i < tunnelLength; i++) {
-        s = &tunnelSections[i];
-        fprintf(f, "%d,%d,%d,%d,%d\n", s->x, s->y, s->x2, s->y2, s->sideCount);
-        fprintf(f, "%d,%d,%d\n", s->startAngle1, s->endAngle1, s->rotationSpeed);
-        fprintf(f, "%d,%d\n", s->radiusX1, s->radiusY1);
-        fprintf(f, "%d,%d\n", s->startAngle2, s->endAngle2);
-        fprintf(f, "%d,%d\n", s->radiusX2, s->radiusY2);
-        fprintf(f, "%d\n", s->obstacleHealth);
-        fprintf(f, "%d\n", s->lightSide);
-        fprintf(f, "%d\n", s->wedge);
-        fprintf(f, "%d\n", s->obstacle);
-        fprintf(f, "%d\n", s->obstacleTexture);
-        for (j = 0; j < s->sideCount; j++)
-            fprintf(f, "%d\n", s->textures[j]);
-        fprintf(f, "%d\n", s->flicker);
-        fprintf(f, "%d\n", s->intensity);
-        fprintf(f, "%d\n", s->ambient);
+        section = &tunnelSections[i];
+        fprintf(f, "%d,%d,%d,%d,%d\n", section->x, section->y, section->x2, section->y2, section->sideCount);
+        fprintf(f, "%d,%d,%d\n", section->startAngle1, section->endAngle1, section->rotationSpeed);
+        fprintf(f, "%d,%d\n", section->radiusX1, section->radiusY1);
+        fprintf(f, "%d,%d\n", section->startAngle2, section->endAngle2);
+        fprintf(f, "%d,%d\n", section->radiusX2, section->radiusY2);
+        fprintf(f, "%d\n", section->obstacleHealth);
+        fprintf(f, "%d\n", section->lightSide);
+        fprintf(f, "%d\n", section->wedge);
+        fprintf(f, "%d\n", section->obstacle);
+        fprintf(f, "%d\n", section->obstacleTexture);
+        for (j = 0; j < section->sideCount; j++)
+            fprintf(f, "%d\n", section->textures[j]);
+        fprintf(f, "%d\n", section->flicker);
+        fprintf(f, "%d\n", section->intensity);
+        fprintf(f, "%d\n", section->ambient);
     }
     fclose(f);
     f = openFile("data", textures, "wt");
@@ -325,7 +325,7 @@ void saveTunnel(char *name, char *textures)
 }
 
 /* The middle of a tunnel's section */
-VEC sectionMiddle(SECTION *p)
+VEC sectionMiddle(SECTION *section)
 {
     VEC v;
     int i;
@@ -333,12 +333,12 @@ VEC sectionMiddle(SECTION *p)
     v.x = 0;
     v.y = 0;
     v.z = 0;
-    for (i = 0; i < p->sideCount; i++) {
-        v.x += p->corners[i].x << 8;
-        v.y += p->corners[i].y << 8;
+    for (i = 0; i < section->sideCount; i++) {
+        v.x += section->corners[i].x << 8;
+        v.y += section->corners[i].y << 8;
     }
-    v.x = v.x / p->sideCount + (p->x << 8);
-    v.y = v.y / p->sideCount + (p->y << 8);
+    v.x = v.x / section->sideCount + (section->x << 8);
+    v.y = v.y / section->sideCount + (section->y << 8);
     return v;
 }
 
@@ -353,14 +353,14 @@ void moveShipToTunnelStart(void)
 }
 
 /* An end that sticks out */
-void drawDoorway(SECTION *s)
+void drawDoorway(SECTION *section)
 {
     FACE face;
     VEC p;
     SCALE scale;
 
-    p.x = s->radiusX1 / 2;
-    p.y = s->radiusY1 / 2;
+    p.x = section->radiusX1 / 2;
+    p.y = section->radiusY1 / 2;
     p.z = 0;
     worldToView(0, &p);
     p.x = -p.x;
@@ -457,13 +457,13 @@ void drawRim(SECTION *s, int section)
 }
 
 /* A wall across the tunnel */
-void drawClosedDoor(SECTION *s, int clear)
+void drawClosedDoor(SECTION *section, int clear)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1;
-    p.y = s->radiusY1;
+    p.x = section->radiusX1;
+    p.y = section->radiusY1;
     p.z = 0;
     worldToView(0, &p);
     p.x = -p.x;
@@ -505,20 +505,20 @@ void drawClosedDoor(SECTION *s, int clear)
 }
 
 /* A wall over the upper part */
-void drawBeamTop(SECTION *s)
+void drawBeamTop(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1;
-    p.y = s->radiusY1 / 8;
+    p.x = section->radiusX1;
+    p.y = section->radiusY1 / 8;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
-    p.y = s->radiusY1 / 8;
+    p.y = section->radiusY1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
@@ -553,7 +553,7 @@ void drawBeamTop(SECTION *s)
     face.normalX = 0;
     face.normalY = -32767;
     face.normalZ = 0;
-    face.distance = -(s->radiusY1 * 32767) / 8;
+    face.distance = -(section->radiusY1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
@@ -565,21 +565,21 @@ void drawBeamTop(SECTION *s)
 }
 
 /* The lower part */
-void drawBeamBot(SECTION *s)
+void drawBeamBot(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1;
-    p.y = -s->radiusY1 / 8;
+    p.x = section->radiusX1;
+    p.y = -section->radiusY1 / 8;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     p.y = -p.y;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
-    p.y = -s->radiusY1 / 8;
+    p.y = -section->radiusY1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
@@ -614,7 +614,7 @@ void drawBeamBot(SECTION *s)
     face.normalX = 0;
     face.normalY = 32767;
     face.normalZ = 0;
-    face.distance = -(s->radiusY1 * 32767) / 8;
+    face.distance = -(section->radiusY1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
@@ -626,21 +626,21 @@ void drawBeamBot(SECTION *s)
 }
 
 /* The right part */
-void drawBeamRight(SECTION *s)
+void drawBeamRight(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1 / 8;
-    p.y = s->radiusY1;
+    p.x = section->radiusX1 / 8;
+    p.y = section->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     worldToView(1, &p);
     p.y = -p.y;
     worldToView(2, &p);
-    p.x = s->radiusX1 / 8;
+    p.x = section->radiusX1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
@@ -675,7 +675,7 @@ void drawBeamRight(SECTION *s)
     face.normalX = -32767;
     face.normalY = 0;
     face.normalZ = 0;
-    face.distance = -(s->radiusX1 * 32767) / 8;
+    face.distance = -(section->radiusX1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
@@ -687,22 +687,22 @@ void drawBeamRight(SECTION *s)
 }
 
 /* The left part */
-void drawBeamLeft(SECTION *s)
+void drawBeamLeft(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = -s->radiusX1 / 8;
-    p.y = s->radiusY1;
+    p.x = -section->radiusX1 / 8;
+    p.y = section->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     p.x = -p.x;
     worldToView(1, &p);
     p.y = -p.y;
     worldToView(2, &p);
-    p.x = -s->radiusX1 / 8;
+    p.x = -section->radiusX1 / 8;
     worldToView(3, &p);
     p.z = 0x200;
     worldToView(4, &p);
@@ -737,7 +737,7 @@ void drawBeamLeft(SECTION *s)
     face.normalX = 32767;
     face.normalY = 0;
     face.normalZ = 0;
-    face.distance = -(s->radiusX1 * 32767) / 8;
+    face.distance = -(section->radiusX1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
@@ -749,16 +749,16 @@ void drawBeamLeft(SECTION *s)
 }
 
 /* The upper half */
-void drawHalfBeamTop(SECTION *s)
+void drawHalfBeamTop(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     worldToView(1, &p);
     p.x = -p.x;
     worldToView(2, &p);
@@ -809,16 +809,16 @@ void drawHalfBeamTop(SECTION *s)
 }
 
 /* The lower half */
-void drawHalfBeamBot(SECTION *s)
+void drawHalfBeamBot(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     p.y = -p.y;
     worldToView(1, &p);
     p.x = -p.x;
@@ -858,7 +858,7 @@ void drawHalfBeamBot(SECTION *s)
     face.normalX = 0;
     face.normalY = 32767;
     face.normalZ = 0;
-    face.distance = -(s->radiusY1 * 32767) / 8;
+    face.distance = -(section->radiusY1 * 32767) / 8;
     face.v[0] = 0;
     face.v[1] = 3;
     face.v[2] = 4;
@@ -870,17 +870,17 @@ void drawHalfBeamBot(SECTION *s)
 }
 
 /* The right half */
-void drawHalfBeamRight(SECTION *s)
+void drawHalfBeamRight(SECTION *section)
 {
     FACE face;
     VEC p;
 
     p.x = 0;
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     worldToView(1, &p);
     p.y = -p.y;
     worldToView(2, &p);
@@ -931,17 +931,17 @@ void drawHalfBeamRight(SECTION *s)
 }
 
 /* The left half */
-void drawHalfBeamLeft(SECTION *s)
+void drawHalfBeamLeft(SECTION *section)
 {
     FACE face;
     VEC p;
 
     p.x = 0;
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     p.y = -p.y;
     p.z = 0;
     worldToView(0, &p);
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     p.x = -p.x;
     worldToView(1, &p);
     p.y = -p.y;
@@ -993,17 +993,17 @@ void drawHalfBeamLeft(SECTION *s)
 }
 
 /* A half that turns */
-void drawRotatingHalfBeam(SECTION *s)
+void drawRotatingHalfBeam(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    pushTurnedMatrix(0, s->startAngle1, 0, 0, 0, 0);
-    p.x = s->radiusX1;
+    pushTurnedMatrix(0, section->startAngle1, 0, 0, 0, 0);
+    p.x = section->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     p.y = -p.y;
     worldToView(1, &p);
     p.x = -p.x;
@@ -1035,21 +1035,21 @@ void drawRotatingHalfBeam(SECTION *s)
 }
 
 /* Three quarters that turn */
-void drawRotatingQuarterBeam(SECTION *s)
+void drawRotatingQuarterBeam(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    pushTurnedMatrix(0, s->startAngle1, 0, 0, 0, 0);
-    p.x = s->radiusX1;
+    pushTurnedMatrix(0, section->startAngle1, 0, 0, 0, 0);
+    p.x = section->radiusX1;
     p.y = 0;
     p.z = 0;
     worldToView(0, &p);
     p.x = 0;
     worldToView(1, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     worldToView(2, &p);
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     p.x = -p.x;
     worldToView(3, &p);
     p.y = -p.y;
@@ -1059,13 +1059,13 @@ void drawRotatingQuarterBeam(SECTION *s)
     p.x = -p.x;
     p.y = 0;
     worldToView(6, &p);
-    p.x = s->radiusX1;
+    p.x = section->radiusX1;
     p.y = 0;
     p.z = 0x200;
     worldToView(7, &p);
     p.x = 0;
     worldToView(8, &p);
-    p.y = s->radiusY1;
+    p.y = section->radiusY1;
     worldToView(9, &p);
     vertices[0].texture[0] = 0xff0000;
     vertices[0].texture[1] = 0x7f0000;
@@ -1136,13 +1136,13 @@ void drawRotatingQuarterBeam(SECTION *s)
 }
 
 /* A box across the whole tunnel */
-void drawSlideDoor(SECTION *s)
+void drawSlideDoor(SECTION *section)
 {
     FACE face;
     VEC p;
 
-    p.x = s->radiusX1;
-    p.y = s->radiusY1;
+    p.x = section->radiusX1;
+    p.y = section->radiusY1;
     p.z = 0;
     worldToView(0, &p);
     p.x = -p.x;
@@ -1151,8 +1151,8 @@ void drawSlideDoor(SECTION *s)
     worldToView(2, &p);
     p.x = -p.x;
     worldToView(3, &p);
-    p.x = s->radiusX1;
-    p.y = s->radiusY1;
+    p.x = section->radiusX1;
+    p.y = section->radiusY1;
     p.z = 0x200;
     worldToView(4, &p);
     p.x = -p.x;
@@ -1185,7 +1185,7 @@ void drawSlideDoor(SECTION *s)
     face.normalX = 32767;
     face.normalY = 0;
     face.normalZ = 0;
-    face.distance = s->radiusX1 * 32767;
+    face.distance = section->radiusX1 * 32767;
     face.v[0] = 0;
     face.v[1] = 4;
     face.v[2] = 7;
@@ -1205,7 +1205,7 @@ void drawSlideDoor(SECTION *s)
     face.normalX = -32767;
     face.normalY = 0;
     face.normalZ = 0;
-    face.distance = s->radiusX1 * 32767;
+    face.distance = section->radiusX1 * 32767;
     face.v[0] = 1;
     face.v[1] = 5;
     face.v[2] = 6;
@@ -1225,7 +1225,7 @@ void drawSlideDoor(SECTION *s)
     face.normalX = 0;
     face.normalY = 32767;
     face.normalZ = 0;
-    face.distance = s->radiusY1 * 32767;
+    face.distance = section->radiusY1 * 32767;
     face.v[0] = 1;
     face.v[1] = 5;
     face.v[2] = 4;
@@ -1245,7 +1245,7 @@ void drawSlideDoor(SECTION *s)
     face.normalX = 0;
     face.normalY = -32767;
     face.normalZ = 0;
-    face.distance = s->radiusY1 * 32767;
+    face.distance = section->radiusY1 * 32767;
     face.v[0] = 2;
     face.v[1] = 6;
     face.v[2] = 7;
@@ -1264,94 +1264,94 @@ void drawSlideDoor(SECTION *s)
         litFace(&face);
 }
 
-void slideDoorRight(SECTION *p)
+void slideDoorRight(SECTION *section)
 {
     int n;
 
-    p->phase += frameTime / 4;
-    n = p->phase & 65535;
+    section->phase += frameTime / 4;
+    n = section->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->radiusX1);
-    viewX += p->open;
-    drawSlideDoor(p);
+    section->open = fixMul(n * 4, section->radiusX1);
+    viewX += section->open;
+    drawSlideDoor(section);
 }
 
-void slideDoorLeft(SECTION *p)
+void slideDoorLeft(SECTION *section)
 {
     int n;
 
-    p->phase += frameTime / 4;
-    n = p->phase & 65535;
+    section->phase += frameTime / 4;
+    n = section->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->radiusX1);
-    viewX -= p->open;
-    drawSlideDoor(p);
+    section->open = fixMul(n * 4, section->radiusX1);
+    viewX -= section->open;
+    drawSlideDoor(section);
 }
 
-void slideDoorTop(SECTION *p)
+void slideDoorTop(SECTION *section)
 {
     int n;
 
-    p->phase += frameTime / 4;
-    n = p->phase & 65535;
+    section->phase += frameTime / 4;
+    n = section->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->radiusY1);
-    viewY += p->open;
-    drawSlideDoor(p);
+    section->open = fixMul(n * 4, section->radiusY1);
+    viewY += section->open;
+    drawSlideDoor(section);
 }
 
-void slideDoorBottom(SECTION *p)
+void slideDoorBottom(SECTION *section)
 {
     int n;
 
-    p->phase += frameTime / 4;
-    n = p->phase & 65535;
+    section->phase += frameTime / 4;
+    n = section->phase & 65535;
     if (n > 32768)
         n = 65536 - n;
-    p->open = fixMul(n * 4, p->radiusY1);
-    viewY -= p->open;
-    drawSlideDoor(p);
+    section->open = fixMul(n * 4, section->radiusY1);
+    viewY -= section->open;
+    drawSlideDoor(section);
 }
 
 /* A fan */
-void drawFan(SECTION *p)
+void drawFan(SECTION *section)
 {
     SCALE scale;
 
-    p->phase += frameTime / 4;
-    scale.scale = 0x7fffffff / (p->radiusY1 << 8) * 2;
+    section->phase += frameTime / 4;
+    scale.scale = 0x7fffffff / (section->radiusY1 << 8) * 2;
     scale.scale = fixMul(scale.scale, 0x12000);
     resize(&scale);
     drawModel(fanBodyModel);
     scale.scale = 0x14000;
     resize(&scale);
-    pushTurnedMatrix(0, p->phase, 0, 0, 0, 0);
+    pushTurnedMatrix(0, section->phase, 0, 0, 0, 0);
     drawModel(bladeModel);
     popMatrix();
 }
 
 /* Jaws that close from above and below */
-void drawJawsTopBot(SECTION *s)
+void drawJawsTopBot(SECTION *section)
 {
     int a, x, y, z;
     SCALE scale;
 
     clearZbuffer();
-    s->phase += frameTime / 4;
-    a = s->phase & 65535;
+    section->phase += frameTime / 4;
+    a = section->phase & 65535;
     if (a > 32768)
         a = 65536 - a;
-    y = s->radiusY1;
-    s->open = fixMul(a * 2, y);
-    y = s->radiusY1 << 8;
+    y = section->radiusY1;
+    section->open = fixMul(a * 2, y);
+    y = section->radiusY1 << 8;
     scale.scale = 0x7fffffff / y * 2;
     x = viewX;
     y = viewY;
     z = viewZ;
-    viewY += s->open;
+    viewY += section->open;
     resize(&scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     drawModel(jaw2Model);
@@ -1359,7 +1359,7 @@ void drawJawsTopBot(SECTION *s)
     viewX = x;
     viewY = y;
     viewZ = z;
-    viewY -= s->open;
+    viewY -= section->open;
     resize(&scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     drawModel(jaw1Model);
@@ -1370,30 +1370,30 @@ void drawJawsTopBot(SECTION *s)
 }
 
 /* The two jaws of a door */
-void drawJawsLeftRight(SECTION *p)
+void drawJawsLeftRight(SECTION *section)
 {
     int a, x, y, z;
     SCALE scale;
 
     clearZbuffer();
-    p->phase += frameTime / 4;
-    a = p->phase & 65535;
+    section->phase += frameTime / 4;
+    a = section->phase & 65535;
     if (a > 32768)
         a = 65536 - a;
-    x = p->radiusX1;
-    p->open = fixMul(a * 2, x);
-    x = p->radiusX1 << 8;
+    x = section->radiusX1;
+    section->open = fixMul(a * 2, x);
+    x = section->radiusX1 << 8;
     scale.scale = 0x7fffffff / x * 2;
     x = viewX;
     y = viewY;
     z = viewZ;
-    viewX += p->open;
+    viewX += section->open;
     resize(&scale);
     drawModel(jaw2Model);
     viewX = x;
     viewY = y;
     viewZ = z;
-    viewX -= p->open;
+    viewX -= section->open;
     resize(&scale);
     drawModel(jaw1Model);
     viewX = x;
@@ -1401,42 +1401,42 @@ void drawJawsLeftRight(SECTION *p)
     viewZ = z;
 }
 
-void drawTwistedBeamTop(SECTION *p)
+void drawTwistedBeamTop(SECTION *section)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    scale[1] = 0x7fffffff / (section->radiusX1 << 8) * 2;
     resize(scale);
     drawModel(beamModel);
 }
 
-void drawTwistedBeamBot(SECTION *s)
+void drawTwistedBeamBot(SECTION *section)
 {
     SCALE scale;
 
-    scale.scale = 0x7fffffff / (s->radiusX1 << 8) * 2;
+    scale.scale = 0x7fffffff / (section->radiusX1 << 8) * 2;
     resize(&scale);
     pushTurnedMatrix(0, 0x8000, 0, 0, 0, 0);
     drawModel(beamModel);
     popMatrix();
 }
 
-void drawTwistedBeamLeft(SECTION *s)
+void drawTwistedBeamLeft(SECTION *section)
 {
     SCALE scale;
 
-    scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
+    scale.scale = 0x7fffffff / (section->radiusY1 << 8) * 2;
     resize(&scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     drawModel(beamModel);
     popMatrix();
 }
 
-void drawTwistedBeamRight(SECTION *s)
+void drawTwistedBeamRight(SECTION *section)
 {
     SCALE scale;
 
-    scale.scale = 0x7fffffff / (s->radiusY1 << 8) * 2;
+    scale.scale = 0x7fffffff / (section->radiusY1 << 8) * 2;
     resize(&scale);
     pushTurnedMatrix(0, 0xc000, 0, 0, 0, 0);
     drawModel(beamModel);
@@ -1444,19 +1444,19 @@ void drawTwistedBeamRight(SECTION *s)
 }
 
 /* The electric barrier across a tunnel */
-void drawElectricField(SECTION *s)
+void drawElectricField(SECTION *section)
 {
     int n;
     FACE face;
     GROUNDTEXTURE texture;
     VEC v;
 
-    s->phase += frameTime;
-    if (s->phase > 0x10000) {
-        s->phase &= 0xffff;
+    section->phase += frameTime;
+    if (section->phase > 0x10000) {
+        section->phase &= 0xffff;
         playSFX("electric.wav");
     }
-    n = s->phase / 0x2000 & 7;
+    n = section->phase / 0x2000 & 7;
     texture.changed = 0;
     switch ((unsigned)n) {
     case 0:
@@ -1475,8 +1475,8 @@ void drawElectricField(SECTION *s)
         return;
     }
     setTex(&texture);
-    v.x = s->radiusX1;
-    v.y = s->radiusY1;
+    v.x = section->radiusX1;
+    v.y = section->radiusY1;
     v.z = 0;
     worldToView(0, &v);
     v.x = -v.x;
@@ -1505,154 +1505,154 @@ void drawElectricField(SECTION *s)
     drawMixedFace(&face);
 }
 
-void drawCrystalTop(SECTION *p)
+void drawCrystalTop(SECTION *section)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    scale[1] = 0x7fffffff / (section->radiusX1 << 8) * 2;
     resize(scale);
 }
 
-void drawCrystalBot(SECTION *p)
+void drawCrystalBot(SECTION *section)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->radiusX1 << 8) * 2;
+    scale[1] = 0x7fffffff / (section->radiusX1 << 8) * 2;
     resize(scale);
     pushTurnedMatrix(0, 0x8000, 0, 0, 0, 0);
     popMatrix();
 }
 
-void drawCrystalLeft(SECTION *p)
+void drawCrystalLeft(SECTION *section)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->radiusY1 << 8) * 2;
+    scale[1] = 0x7fffffff / (section->radiusY1 << 8) * 2;
     resize(scale);
     pushTurnedMatrix(0, 0x4000, 0, 0, 0, 0);
     popMatrix();
 }
 
-void drawCrystalRight(SECTION *p)
+void drawCrystalRight(SECTION *section)
 {
     int scale[2];
 
-    scale[1] = 0x7fffffff / (p->radiusY1 << 8) * 2;
+    scale[1] = 0x7fffffff / (section->radiusY1 << 8) * 2;
     resize(scale);
     pushTurnedMatrix(0, 0xc000, 0, 0, 0, 0);
     popMatrix();
 }
 
 /* The iris */
-void drawIris(SECTION *s)
+void drawIris(SECTION *section)
 {
     SCALE scale;
 
-    s->phase = fixDiv(irisModel[4], irisModel[2] * irisModel[3]);
-    scale.scale = mulDiv(0x10000, 0x400, s->radiusX1);
+    section->phase = fixDiv(irisModel[4], irisModel[2] * irisModel[3]);
+    scale.scale = mulDiv(0x10000, 0x400, section->radiusX1);
     resize(&scale);
     drawModel(irisModel);
 }
 
 /* What is at the end of a section */
-void drawObstruction(SECTION *s)
+void drawObstruction(SECTION *section)
 {
-    switch (s->obstacle) {
+    switch (section->obstacle) {
     case 1:
-        drawDoorway(s);
+        drawDoorway(section);
         break;
     case 2:
-        drawClosedDoor(s, 0);
+        drawClosedDoor(section, 0);
         break;
     case 3:
-        drawClosedDoor(s, 1);
+        drawClosedDoor(section, 1);
         break;
     case 4:
-        drawBeamTop(s);
+        drawBeamTop(section);
         break;
     case 5:
-        drawBeamBot(s);
+        drawBeamBot(section);
         break;
     case 6:
-        drawBeamLeft(s);
+        drawBeamLeft(section);
         break;
     case 7:
-        drawBeamRight(s);
+        drawBeamRight(section);
         break;
     case 8:
-        slideDoorRight(s);
+        slideDoorRight(section);
         break;
     case 9:
-        slideDoorLeft(s);
+        slideDoorLeft(section);
         break;
     case 10:
-        slideDoorTop(s);
+        slideDoorTop(section);
         break;
     case 11:
-        slideDoorBottom(s);
+        slideDoorBottom(section);
         break;
     case 12:
-        drawHalfBeamTop(s);
+        drawHalfBeamTop(section);
         break;
     case 13:
-        drawHalfBeamBot(s);
+        drawHalfBeamBot(section);
         break;
     case 14:
-        drawHalfBeamLeft(s);
+        drawHalfBeamLeft(section);
         break;
     case 15:
-        drawHalfBeamRight(s);
+        drawHalfBeamRight(section);
         break;
     case 16:
-        drawRotatingHalfBeam(s);
+        drawRotatingHalfBeam(section);
         break;
     case 17:
-        drawRotatingQuarterBeam(s);
+        drawRotatingQuarterBeam(section);
         break;
     case 18:
-        drawFan(s);
+        drawFan(section);
         break;
     case 19:
-        drawJawsTopBot(s);
+        drawJawsTopBot(section);
         break;
     case 20:
-        drawJawsLeftRight(s);
+        drawJawsLeftRight(section);
         break;
     case 21:
-        drawTwistedBeamTop(s);
+        drawTwistedBeamTop(section);
         break;
     case 22:
-        drawTwistedBeamBot(s);
+        drawTwistedBeamBot(section);
         break;
     case 23:
-        drawTwistedBeamLeft(s);
+        drawTwistedBeamLeft(section);
         break;
     case 24:
-        drawTwistedBeamRight(s);
+        drawTwistedBeamRight(section);
         break;
     case 25:
-        drawElectricField(s);
+        drawElectricField(section);
         break;
     case 26:
-        drawCrystalTop(s);
+        drawCrystalTop(section);
         break;
     case 27:
-        drawCrystalBot(s);
+        drawCrystalBot(section);
         break;
     case 28:
-        drawCrystalLeft(s);
+        drawCrystalLeft(section);
         break;
     case 29:
-        drawCrystalRight(s);
+        drawCrystalRight(section);
         break;
     case 30:
-        drawIris(s);
+        drawIris(section);
         break;
     }
 }
 
 /* The walls of a section */
-void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
+void drawSectionWalls(SECTION *section, int n, GROUNDTEXTURE *textures)
 {
     int j, i, flash, k, x, y;    /* x and y: a guess, something more was declared here */
     SECTION *next;
@@ -1660,74 +1660,74 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
     FACE face;
 
     flash = 0;
-    light = s->ambient + tunnelShotLight(n);
-    if (s->obstacle == 25 && s->phase < 0x8000)
+    light = section->ambient + tunnelShotLight(n);
+    if (section->obstacle == 25 && section->phase < 0x8000)
         light += rand() & 0x1fff;
     if (n < 127) {
-        next = s + 1;
+        next = section + 1;
         if (next->obstacle == 25 && next->phase < 0x8000)
             light += rand() & 0x1fff;
     }
     if (light > 65535)
         light = 65535;
     setAmbientLight(light);
-    if (s->lightSide != -1) {
-        viewA = fixMul((s->normal + s->lightSide)->x, s->intensity);
-        viewB = fixMul((s->normal + s->lightSide)->y, s->intensity);
-        viewC = fixMul((s->normal + s->lightSide)->z, s->intensity);
+    if (section->lightSide != -1) {
+        viewA = fixMul((section->normal + section->lightSide)->x, section->intensity);
+        viewB = fixMul((section->normal + section->lightSide)->y, section->intensity);
+        viewC = fixMul((section->normal + section->lightSide)->z, section->intensity);
     } else {
         viewA = 0;
         viewB = 0;
         viewC = 0;
     }
-    if (s->flicker) {
-        s->clock += frameTime;
+    if (section->flicker) {
+        section->clock += frameTime;
         flash = 1;
-        switch (s->flicker) {
+        switch (section->flicker) {
         case 1:
-            if (s->clock & 0x10000) {
+            if (section->clock & 0x10000) {
                 viewA = viewB = viewC = 0;
                 flash = 2;
             }
             break;
         case 2:
-            if (!(s->clock & 0x18000)) {
+            if (!(section->clock & 0x18000)) {
                 viewA = viewB = viewC = 0;
                 flash = 2;
             }
             break;
         case 3:
-            if (s->clock & 0x18000) {
+            if (section->clock & 0x18000) {
                 viewA = viewB = viewC = 0;
                 flash = 2;
             }
             break;
         case 4:
-            s->clock ^= 0x100000;
-            if (s->clock & 0x100000) {
+            section->clock ^= 0x100000;
+            if (section->clock & 0x100000) {
                 viewA = viewB = viewC = 0;
                 flash = 2;
             }
             break;
         }
     }
-    if (s->rotationSpeed && !briefing) {
-        s->startAngle1 += fixMul(s->rotationSpeed, frameTime);
-        s->endAngle1 += fixMul(s->rotationSpeed, frameTime);
-        s->startAngle2 += fixMul(s->rotationSpeed, frameTime);
-        s->endAngle2 += fixMul(s->rotationSpeed, frameTime);
-        computeTunnelSectionPoints(s);
+    if (section->rotationSpeed && !briefing) {
+        section->startAngle1 += fixMul(section->rotationSpeed, frameTime);
+        section->endAngle1 += fixMul(section->rotationSpeed, frameTime);
+        section->startAngle2 += fixMul(section->rotationSpeed, frameTime);
+        section->endAngle2 += fixMul(section->rotationSpeed, frameTime);
+        computeTunnelSectionPoints(section);
     }
-    for (k = 0; k < s->sideCount; k++) {
-        worldToView(k, &s->corners[k]);
-        worldToView(100 + k, &s->outer[k]);
+    for (k = 0; k < section->sideCount; k++) {
+        worldToView(k, &section->corners[k]);
+        worldToView(100 + k, &section->outer[k]);
     }
-    for (i = 0; i < s->sideCount; i++) {
-        setTex(&textures[s->textures[i]]);
+    for (i = 0; i < section->sideCount; i++) {
+        setTex(&textures[section->textures[i]]);
         j = i + 1;
-        if (j >= s->sideCount)
+        if (j >= section->sideCount)
             j = 0;
-        if (!flash || i != s->lightSide) {
+        if (!flash || i != section->lightSide) {
             vertices[i].texture[0] = 0x10000;
             vertices[i].texture[1] = 0x10000;
             vertices[j].texture[0] = 0xff0000;
@@ -1755,12 +1755,12 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
             vertices[100 + i].texture[0] = 0x810000;
             vertices[100 + i].texture[1] = 0x7f0000;
         }
-        if (s->normal[i].x == s->normal2[i].x && s->normal[i].y == s->normal2[i].y) {
+        if (section->normal[i].x == section->normal2[i].x && section->normal[i].y == section->normal2[i].y) {
             face.count = 4;
-            face.normalX = s->normal[i].x;
-            face.normalY = s->normal[i].y;
-            face.normalZ = s->normal[i].z;
-            face.distance = s->distance[i];
+            face.normalX = section->normal[i].x;
+            face.normalY = section->normal[i].y;
+            face.normalZ = section->normal[i].z;
+            face.distance = section->distance[i];
             face.v[0] = i;
             face.v[1] = j;
             face.v[2] = 100 + j;
@@ -1771,10 +1771,10 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
                 litFace(&face);
         } else {
             face.count = 3;
-            face.normalX = s->normal[i].x;
-            face.normalY = s->normal[i].y;
-            face.normalZ = s->normal[i].z;
-            face.distance = s->distance[i];
+            face.normalX = section->normal[i].x;
+            face.normalY = section->normal[i].y;
+            face.normalZ = section->normal[i].z;
+            face.distance = section->distance[i];
             face.v[0] = i;
             face.v[1] = j;
             face.v[2] = 100 + j;
@@ -1782,10 +1782,10 @@ void drawSectionWalls(SECTION *s, int n, GROUNDTEXTURE *textures)
                 persp(&face);
             else
                 litFace(&face);
-            face.normalX = s->normal2[i].x;
-            face.normalY = s->normal2[i].y;
-            face.normalZ = s->normal2[i].z;
-            face.distance = s->distance2[i];
+            face.normalX = section->normal2[i].x;
+            face.normalY = section->normal2[i].y;
+            face.normalZ = section->normal2[i].z;
+            face.distance = section->distance2[i];
             face.v[0] = 100 + j;
             face.v[1] = 100 + i;
             face.v[2] = i;
@@ -1840,7 +1840,7 @@ void drawTunnelSection(int section)
 VEC outsideWalls(VEC *p)
 {
     int nz, e, y;
-    SECTION *s;
+    SECTION *section;
     int n, d, i, x;
     VEC out;
     int nx, z;
@@ -1854,18 +1854,18 @@ VEC outsideWalls(VEC *p)
     if (n < 0)
         return out;
     {
-        s = &tunnelSections[n];
-        x = p->x / 256 - s->x;
-        y = p->y / 256 - s->y;
+        section = &tunnelSections[n];
+        x = p->x / 256 - section->x;
+        y = p->y / 256 - section->y;
         z = p->z / 256 - (n << 12);
-        for (i = 0; i < s->sideCount; i++) {
+        for (i = 0; i < section->sideCount; i++) {
             int ny;
             int edge;
 
-            nx = s->normal[i].x;
-            ny = s->normal[i].y;
-            nz = s->normal[i].z;
-            edge = s->distance[i];
+            nx = section->normal[i].x;
+            ny = section->normal[i].y;
+            nz = section->normal[i].z;
+            edge = section->distance[i];
             d = x * nx + y * ny + z * nz;
             if (edge > d) {
                 e = edge - d;
@@ -1976,9 +1976,9 @@ int length2d(float x, float y)
 VEC hitObstacle(VEC *p, int damage)
 {
     int n, x, y, z;
-    SECTION *s;
+    SECTION *section;
     int along, dx, dy, t, a, d, sinA;
-    BODY v;
+    BODY body;
     int side, cosA, r;
     VEC at;
 
@@ -1990,75 +1990,75 @@ VEC hitObstacle(VEC *p, int damage)
     at = *p;
     z = at.z / 256 - (n << 12);
     if (z > 0 && z < 0x200) {
-        s = &tunnelSections[n];
-        x = s->x << 8;
+        section = &tunnelSections[n];
+        x = section->x << 8;
         dx = x - at.x;
-        y = s->y << 8;
+        y = section->y << 8;
         dy = y - at.y;
-        switch (s->obstacle) {
+        switch (section->obstacle) {
         case 2:
             at.x = p->x + 1;
             at.y = p->y + 1;
-            s->obstacleHealth -= damage * 4;
-            if (s->obstacleHealth <= 0) {
-                s->obstacle = 3;
-                v.at.x = at.x;
-                v.at.y = at.y;
-                v.at.z = at.z;
-                newExplosion(&v, s->radiusX1 << 8, 1, 1);
+            section->obstacleHealth -= damage * 4;
+            if (section->obstacleHealth <= 0) {
+                section->obstacle = 3;
+                body.at.x = at.x;
+                body.at.y = at.y;
+                body.at.z = at.z;
+                newExplosion(&body, section->radiusX1 << 8, 1, 1);
             }
             break;
         case 4:
-            if (-s->radiusY1 / 8 * 256 > dy)
-                at.y = s->y << 8;
+            if (-section->radiusY1 / 8 * 256 > dy)
+                at.y = section->y << 8;
             break;
         case 5:
-            if (s->radiusY1 / 8 * 256 < dy)
-                at.y = s->y << 8;
+            if (section->radiusY1 / 8 * 256 < dy)
+                at.y = section->y << 8;
             break;
         case 6:
-            if (s->radiusX1 / 8 * 256 < dx)
-                at.x = s->x << 8;
+            if (section->radiusX1 / 8 * 256 < dx)
+                at.x = section->x << 8;
             break;
         case 7:
-            if (-s->radiusX1 / 8 * 256 > dx)
-                at.x = s->x << 8;
+            if (-section->radiusX1 / 8 * 256 > dx)
+                at.x = section->x << 8;
             break;
         case 8:
-            t = (s->x - s->open + s->radiusX1) << 8;
+            t = (section->x - section->open + section->radiusX1) << 8;
             if (t > at.x)
                 at.x = t;
             break;
         case 9:
-            t = (s->x + s->open - s->radiusX1) << 8;
+            t = (section->x + section->open - section->radiusX1) << 8;
             if (t < at.x)
                 at.x = t;
             break;
         case 10:
-            t = (s->y - s->open + s->radiusY1) << 8;
+            t = (section->y - section->open + section->radiusY1) << 8;
             if (t > at.y)
                 at.y = t;
             break;
         case 11:
-            t = (s->y + s->open - s->radiusY1) << 8;
+            t = (section->y + section->open - section->radiusY1) << 8;
             if (t < at.y)
                 at.y = t;
             break;
         case 12:
             if (dy < 0)
-                at.y = s->y << 8;
+                at.y = section->y << 8;
             break;
         case 13:
             if (dy > 0)
-                at.y = s->y << 8;
+                at.y = section->y << 8;
             break;
         case 14:
             if (dx > 0)
-                at.x = s->x << 8;
+                at.x = section->x << 8;
             break;
         case 15:
             if (dx < 0)
-                at.x = s->x << 8;
+                at.x = section->x << 8;
             break;
         case 1:
         case 3:
@@ -2066,85 +2066,85 @@ VEC hitObstacle(VEC *p, int damage)
         case 17:
             break;
         case 18:
-            sinA = sine(-s->phase);
-            cosA = cosine(-s->phase);
+            sinA = sine(-section->phase);
+            cosA = cosine(-section->phase);
             side = -dx;
             a = fixMul(cosA, side) - fixMul(sinA, -dy);
             along = fixMul(sinA, side) + fixMul(cosA, -dy);
-            if (a >= 0 && a < s->radiusX1 / 16 * 256)
-                a = s->radiusX1 / 16 * 256;
-            if (a < 0 && a > -s->radiusX1 / 16 * 256)
-                a = -s->radiusX1 / 16 * 256;
-            sinA = sine(s->phase);
-            cosA = cosine(s->phase);
-            t = (s->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
-            r = (s->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
+            if (a >= 0 && a < section->radiusX1 / 16 * 256)
+                a = section->radiusX1 / 16 * 256;
+            if (a < 0 && a > -section->radiusX1 / 16 * 256)
+                a = -section->radiusX1 / 16 * 256;
+            sinA = sine(section->phase);
+            cosA = cosine(section->phase);
+            t = (section->x << 8) + (fixMul(cosA, a) - fixMul(sinA, along));
+            r = (section->y << 8) + (fixMul(sinA, a) + fixMul(cosA, along));
             at.x = t;
             at.y = r;
             break;
         case 19:
-            t = (s->y - s->open) << 8;
+            t = (section->y - section->open) << 8;
             if (t > at.y)
                 at.y = t;
-            t = (s->y + s->open) << 8;
+            t = (section->y + section->open) << 8;
             if (t < at.y)
                 at.y = t;
             break;
         case 20:
-            t = (s->x - s->open) << 8;
+            t = (section->x - section->open) << 8;
             if (t > at.x)
                 at.x = t;
-            t = (s->x + s->open) << 8;
+            t = (section->x + section->open) << 8;
             if (t < at.x)
                 at.x = t;
             break;
         case 21:
-            if (-s->radiusY1 / 8 * 256 > dy)
+            if (-section->radiusY1 / 8 * 256 > dy)
                 at.y = y;
             break;
         case 22:
-            if (s->radiusY1 / 8 * 256 < dy)
+            if (section->radiusY1 / 8 * 256 < dy)
                 at.y = y;
             break;
         case 23:
-            if (s->radiusX1 / 8 * 256 < dx)
+            if (section->radiusX1 / 8 * 256 < dx)
                 at.x = x;
             break;
         case 24:
-            if (-s->radiusX1 / 8 * 256 > dx)
+            if (-section->radiusX1 / 8 * 256 > dx)
                 at.x = x;
             break;
         case 25:
-            if (s->phase < 0x8000) {
+            if (section->phase < 0x8000) {
                 at.x = x;
                 at.y = y;
             }
             break;
         case 26:
-            if (-s->radiusY1 / 8 * 256 > dy)
+            if (-section->radiusY1 / 8 * 256 > dy)
                 at.y = y;
             break;
         case 27:
-            if (s->radiusY1 / 8 * 256 < dy)
+            if (section->radiusY1 / 8 * 256 < dy)
                 at.y = y;
             break;
         case 28:
-            if (s->radiusX1 / 8 * 256 < dx)
+            if (section->radiusX1 / 8 * 256 < dx)
                 at.x = x;
             break;
         case 29:
-            if (-s->radiusX1 / 8 * 256 > dx)
+            if (-section->radiusX1 / 8 * 256 > dx)
                 at.x = x;
             break;
         case 30:
             d = length2d(dx, dy);
-            a = s->phase & 0xffff;
+            a = section->phase & 0xffff;
             if (a > 0x8000)
                 a = 0x10000 - a;
-            r = fixMul(s->radiusX1 << 8, a);
+            r = fixMul(section->radiusX1 << 8, a);
             if (r < d) {
-                at.x = (s->x << 8) - mulDiv(dx, r, d);
-                at.y = (s->y << 8) - mulDiv(dy, r, d);
+                at.x = (section->x << 8) - mulDiv(dx, r, d);
+                at.y = (section->y << 8) - mulDiv(dy, r, d);
             }
             break;
         }
@@ -2461,7 +2461,7 @@ void writeTunnelList(char *name)
     fclose(f);
 }
 
-void drawMouthBarrier(VEC *p, SECTION *s)
+void drawMouthBarrier(VEC *p, SECTION *section)
 {
     int heading, pitch;
     VEC v;
@@ -2483,7 +2483,7 @@ void drawMouthBarrier(VEC *p, SECTION *s)
     scale.scale = 256;
     resize(&scale);
     pushTurnedMatrix(pitch, 0, heading, 0, 0, 0);
-    barrierSection = *s;
+    barrierSection = *section;
     barrierSection.phase = (gameTime & 0x7fff) - frameTime;
     drawElectricField(&barrierSection);
     popMatrix();

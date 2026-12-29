@@ -15,7 +15,7 @@ typedef struct {
 typedef struct { int kind, count; VEC normal; int distance, v[12]; } POLYGON;
 
 /* The direction a polygon faces */
-void setFaceNormal(VEC *vertices, POLYGON *f)
+void setFaceNormal(VEC *vertices, POLYGON *face)
 {
     int z, ax, ay, bx;
     VEC *p, *c;
@@ -24,12 +24,12 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     int length;
     VEC *b;
 
-    b = &vertices[f->v[1]];
-    c = &vertices[f->v[0]];
+    b = &vertices[face->v[1]];
+    c = &vertices[face->v[0]];
     ax = b->x - c->x;
     ay = b->y - c->y;
     az = b->z - c->z;
-    a = &vertices[f->v[2]];
+    a = &vertices[face->v[2]];
     bx = a->x - b->x;
     by = a->y - b->y;
     bz = a->z - b->z;
@@ -47,16 +47,16 @@ void setFaceNormal(VEC *vertices, POLYGON *f)
     x *= 2;
     y *= 2;
     z *= 2;
-    p = &vertices[f->v[0]];
+    p = &vertices[face->v[0]];
     d = p->x * x + p->y * y + p->z * z;
-    f->distance = d;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
+    face->distance = d;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
 }
 
 /* The same for one with a texture */
-void setFaceNormalUV(VEC *vertices, POLYGON *f)
+void setFaceNormalUV(VEC *vertices, POLYGON *face)
 {
     VEC *a;
     int az, length, ax;
@@ -67,12 +67,12 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     VEC *b;
     int x, bx;
 
-    b = &vertices[f->v[3]];
-    c = &vertices[f->v[0]];
+    b = &vertices[face->v[3]];
+    c = &vertices[face->v[0]];
     ax = b->x - c->x;
     ay = b->y - c->y;
     az = b->z - c->z;
-    a = &vertices[f->v[6]];
+    a = &vertices[face->v[6]];
     bx = a->x - b->x;
     by = a->y - b->y;
     bz = a->z - b->z;
@@ -93,12 +93,12 @@ void setFaceNormalUV(VEC *vertices, POLYGON *f)
     x *= 2;
     y *= 2;
     z *= 2;
-    p = &vertices[f->v[0]];
+    p = &vertices[face->v[0]];
     d = p->x * x + p->y * y + p->z * z;
-    f->distance = d;
-    f->normal.x = x;
-    f->normal.y = y;
-    f->normal.z = z;
+    face->distance = d;
+    face->normal.x = x;
+    face->normal.y = y;
+    face->normal.z = z;
 }
 
 /* Draws a model that moves: its corners are on a curve through their places at four moments (Catmull-Rom) */

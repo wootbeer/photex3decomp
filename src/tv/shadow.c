@@ -14,7 +14,7 @@ void drawSpan(SHADOW *right, int y, SHADOW *left);
 void addEdge(VERTEX *a, VERTEX *b)
 {
     int top, bottom, h, f;
-    SHADOW *e;
+    SHADOW *shadow;
     int i;
     VERTEX *t;
 
@@ -29,27 +29,27 @@ void addEdge(VERTEX *a, VERTEX *b)
             top = bottom;
             bottom = i;
         }
-        e = &edges[edgeCount];
-        e->edge[0] = top;
-        e->edge[1] = bottom;
+        shadow = &edges[edgeCount];
+        shadow->edge[0] = top;
+        shadow->edge[1] = bottom;
         if (top < firstScanline)
             firstScanline = top;
         if (bottom > lastScanline)
             lastScanline = bottom;
-        e->edge[2] = a->sx;
-        e->edge[6] = a->texture[0];
-        e->edge[8] = a->texture[1];
-        e->edge[4] = a->texture[2];
+        shadow->edge[2] = a->sx;
+        shadow->edge[6] = a->texture[0];
+        shadow->edge[8] = a->texture[1];
+        shadow->edge[4] = a->texture[2];
         h = b->sy - a->sy;
-        e->edge[3] = fixDiv(b->sx - a->sx, h);
-        e->edge[7] = fixDiv(b->texture[0] - a->texture[0], h);
-        e->edge[9] = fixDiv(b->texture[1] - a->texture[1], h);
-        e->edge[5] = fixDiv(b->texture[2] - a->texture[2], h);
+        shadow->edge[3] = fixDiv(b->sx - a->sx, h);
+        shadow->edge[7] = fixDiv(b->texture[0] - a->texture[0], h);
+        shadow->edge[9] = fixDiv(b->texture[1] - a->texture[1], h);
+        shadow->edge[5] = fixDiv(b->texture[2] - a->texture[2], h);
         f = (a->sy & 65535) ^ 65535;
-        e->edge[2] += fixMul(e->edge[3], f);
-        e->edge[6] += fixMul(e->edge[7], f);
-        e->edge[8] += fixMul(e->edge[9], f);
-        e->edge[4] += fixMul(e->edge[5], f);
+        shadow->edge[2] += fixMul(shadow->edge[3], f);
+        shadow->edge[6] += fixMul(shadow->edge[7], f);
+        shadow->edge[8] += fixMul(shadow->edge[9], f);
+        shadow->edge[4] += fixMul(shadow->edge[5], f);
         edgeCount++;
     }
 }
@@ -57,11 +57,11 @@ void addEdge(VERTEX *a, VERTEX *b)
 SHADOW *findEdge(int n, SHADOW *not)
 {
     int i;
-    SHADOW *p = edges;
+    SHADOW *shadow = edges;
 
-    for (i = 0; i < edgeCount; i++, p++)
-        if (n == p->edge[0] && p != not)
-            return p;
+    for (i = 0; i < edgeCount; i++, shadow++)
+        if (n == shadow->edge[0] && shadow != not)
+            return shadow;
     return 0;
 }
 
@@ -70,7 +70,7 @@ void fillPolygon(VERTEX *v, int count)
 {
     int i, y;
     VERTEX *p;
-    SHADOW *l, *r;
+    SHADOW *shadow, *r;
 
     polygonCount++;
     p = v;
@@ -84,32 +84,32 @@ void fillPolygon(VERTEX *v, int count)
     edgeCount = 0;
     for (i = 0; i < count; i++)
         addEdge(&v[i], &v[i + 1 < count ? i + 1 : 0]);
-    l = findEdge(firstScanline, 0);
-    if (!l)
+    shadow = findEdge(firstScanline, 0);
+    if (!shadow)
         return;
-    r = findEdge(firstScanline, l);
+    r = findEdge(firstScanline, shadow);
     if (!r)
         return;
     y = firstScanline;
     for (;; y++) {
-        if (y >= l->edge[1]) {
-            l->edge[0] = -1;
-            l = findEdge(y, r);
-            if (!l)
+        if (y >= shadow->edge[1]) {
+            shadow->edge[0] = -1;
+            shadow = findEdge(y, r);
+            if (!shadow)
                 return;
         }
         if (y >= r->edge[1]) {
             r->edge[0] = -1;
-            r = findEdge(y, l);
+            r = findEdge(y, shadow);
             if (!r)
                 return;
         }
-        drawSpan(r, y, l);
+        drawSpan(r, y, shadow);
         lineCount++;
-        l->edge[2] += l->edge[3];
-        l->edge[6] += l->edge[7];
-        l->edge[8] += l->edge[9];
-        l->edge[4] += l->edge[5];
+        shadow->edge[2] += shadow->edge[3];
+        shadow->edge[6] += shadow->edge[7];
+        shadow->edge[8] += shadow->edge[9];
+        shadow->edge[4] += shadow->edge[5];
         r->edge[2] += r->edge[3];
         r->edge[6] += r->edge[7];
         r->edge[8] += r->edge[9];

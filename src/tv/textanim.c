@@ -13,20 +13,20 @@ extern int tunnelTextureCount, groundTextureCount, levelKind;
 void findAnimatedTextures(void)
 {
     int i;
-    GROUNDTEXTURE *p;
+    GROUNDTEXTURE *texture;
     int j, found, *count;
 
     if (levelKind == 1) {
-        p = tunnelTextureList;
+        texture = tunnelTextureList;
         count = &tunnelTextureCount;
     } else {
-        p = groundTextureTable;
+        texture = groundTextureTable;
         count = &groundTextureCount;
     }
     for (i = 0; i < textureAnimCount; i++) {
         found = -1;
         for (j = 0; j < *count; j++)
-            if (strcmp(p[j].name, textureAnims[i].name) == 0) {
+            if (strcmp(texture[j].name, textureAnims[i].name) == 0) {
                 found = j;
                 break;
             }
@@ -73,29 +73,29 @@ void writeTextureAnim(char *name)
 void restoreTextures(void)
 {
     int i, n;
-    GROUNDTEXTURE *p;
+    GROUNDTEXTURE *texture;
 
     if (levelKind == 1)
-        p = tunnelTextureList;
+        texture = tunnelTextureList;
     else
-        p = groundTextureTable;
+        texture = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
         n = textureAnims[i].texture;
         if (n != -1)
-            strcpy(p[n].name, textureAnims[i].name);
+            strcpy(texture[n].name, textureAnims[i].name);
     }
 }
 
 void animateTextures(void)
 {
     int i, n, all;
-    GROUNDTEXTURE *p;
+    GROUNDTEXTURE *texture;
     TEXTUREANIM *t;
 
     if (levelKind == 1)
-        p = tunnelTextureList;
+        texture = tunnelTextureList;
     else
-        p = groundTextureTable;
+        texture = groundTextureTable;
     for (i = 0; i < textureAnimCount; i++) {
         t = &textureAnims[i];
         n = t->texture;
@@ -104,8 +104,8 @@ void animateTextures(void)
             t->clock += frameTime;
             if (all < t->clock)
                 t->clock -= all;
-            strcpy(p[n].name, t->frames[t->clock / t->time]);
-            p[n].changed = 0;
+            strcpy(texture[n].name, t->frames[t->clock / t->time]);
+            texture[n].changed = 0;
         }
     }
 }

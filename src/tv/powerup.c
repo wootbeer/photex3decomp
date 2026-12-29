@@ -117,9 +117,9 @@ void powerUpWeapon(int kind)
 }
 
 /* What the player gets. False if it is of no use now */
-int takePowerUp(POWERUP *p)
+int takePowerUp(POWERUP *powerUp)
 {
-    switch ((unsigned)p->kind) {
+    switch ((unsigned)powerUp->kind) {
     case 0:
         powerUpWeapon(3);
         displayMessage("R.T.L. (3)", 65536);
@@ -189,8 +189,8 @@ int takePowerUp(POWERUP *p)
         playSFX("power-1.wav");
         break;
     }
-    p->kind |= 0x80000000;
-    p->time = 0;
+    powerUp->kind |= 0x80000000;
+    powerUp->time = 0;
     return 1;
 }
 
@@ -199,34 +199,34 @@ void processPowerUp(void)
 {
     PLACE place;
     VEC at;
-    POWERUP *p;
+    POWERUP *powerUp;
     int i, took;
 
     for (i = 0; i < powerUpCount; i++) {
-        p = &powerUps[i];
-        if (p->kind & 0x80000000) {
+        powerUp = &powerUps[i];
+        if (powerUp->kind & 0x80000000) {
             if (!netGame)
                 continue;
-            p->time += frameTime;
-            if (p->time <= 30 << 16)
+            powerUp->time += frameTime;
+            if (powerUp->time <= 30 << 16)
                 continue;
-            p->kind &= 0x7fffffff;
-            place.at.x = p->at.x;
-            place.at.y = p->at.y;
-            place.at.z = p->at.z;
-            newSmoke(&place, p->size);
+            powerUp->kind &= 0x7fffffff;
+            place.at.x = powerUp->at.x;
+            place.at.y = powerUp->at.y;
+            place.at.z = powerUp->at.z;
+            newSmoke(&place, powerUp->size);
         }
-        if (!briefing && labs((p->at.x << 4) - (ship.x << 4) >> 4) < p->size
-            && labs((p->at.y << 4) - (ship.y << 4) >> 4) < p->size
-            && labs((p->at.z << 4) - (ship.z << 4) >> 4) < p->size) {
-            took = takePowerUp(p);
+        if (!briefing && labs((powerUp->at.x << 4) - (ship.x << 4) >> 4) < powerUp->size
+            && labs((powerUp->at.y << 4) - (ship.y << 4) >> 4) < powerUp->size
+            && labs((powerUp->at.z << 4) - (ship.z << 4) >> 4) < powerUp->size) {
+            took = takePowerUp(powerUp);
             if (netGame && took)
                 sendPowerUpTaken(i);
         } else {
-            at.x = p->at.x;
-            at.y = p->at.y;
-            at.z = p->at.z;
-            addDrawing(drawPowerUp, p, &at, p->size);
+            at.x = powerUp->at.x;
+            at.y = powerUp->at.y;
+            at.z = powerUp->at.z;
+            addDrawing(drawPowerUp, powerUp, &at, powerUp->size);
         }
     }
 }
