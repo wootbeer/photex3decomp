@@ -75,6 +75,7 @@ ours; and three variables of the C library, 4 bytes further in ours (45FAF4 in t
   `drawSomeStars` had its variables in another order, which was put back). In .bss a piece of the C library
   at 45fa00 differs from picture 121 on, though the original against itself has it the same. The build of the 770 has it too. It is the C library's own: the last result of `atan`, `atan2`, `asin` or `acos` (8 bytes, 45faf8) and a flag (45fb00).
   Ours has the same values 4 bytes further on. By the code only the library's own functions read them (`__cintrindisp1`, `__cintrindisp2`, `__ctrandisp2`), nothing of the game.
+  With `keyFrame`, `resetEnemy`, `drawTunnel` and `enemyCorner` as they are now all 27 levels were run again, 20,258 pictures: no difference in pictures, enemies and files, and in the memory only what stands here.
 - 564 of the 792 functions were called. Of the 38 that were still wrong in that build, only `joystickCalibrate` and `randomTunnel`
   were not, and nothing in the game calls these two.
 - Run later, with the 770: a new game from the menu, saved with F2 and loaded with F3 while it runs, and the same file loaded from the menu;

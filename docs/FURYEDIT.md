@@ -280,7 +280,8 @@ clicks and answers by chance (the same in both), saves its work, and closes and 
 in ours (see "What the places showed"), which changed nothing that was seen. In .data and .bss now differ:
 
 - what Windows gives: handles of the window, the thread's number, and at times those of open files. So they do with the original against itself.
-- in `objects` the address of the function that draws a power-up, as `.text` is shorter in ours (looked up word for word in one of the tunnels only).
+- in `objects` the address of the function that draws a power-up, as `.text` is shorter in ours (looked up word for word in one of the tunnels, and with the
+  source of `resetEnemy` and `drawTunnel` changed at picture 1,300 of `terran.lvl` and a new level: 43dc50 for 43dd40, four times, and otherwise only what Windows gives; 2,635 pictures, no difference).
 
 Of the original two faults were seen, both the same in ours. `createTunnel` never sets the height of a new tunnel's two ends, so what is left on the stack goes into the .TDF: the original does not even write the same file
 twice. For the comparison the stack is cleared before it in both. And placing enemies in a new level that has no kinds of enemies yet ends the editor with "Bad MRGL type".
