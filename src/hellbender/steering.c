@@ -542,7 +542,7 @@ void flyInFormation(ENEMY *enemy, ENEMYTYPE *type, int turn, int speed)
 {
     VEC last;
     int d, away, pitchDelta, headingDelta;
-    int sinA, cosA, sinB, cosB, sinC, cosC, aheadX, aheadY, aheadZ;
+    int sinA, sinB, sinC, cosA, cosB, cosC, aheadX, aheadY, aheadZ;
     int y, rise;
 
     last.x = enemy->at.x;

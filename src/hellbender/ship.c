@@ -30,7 +30,7 @@ static BODY lastShip;
 /* A matrix out of three angles */
 TEN anglesToMatrix(int pitch, int bank, int heading)
 {
-    double sinA, cosA, sinB, cosB, sinC, cosC;
+    double sinC, cosC, sinA, cosA, sinB, cosB;
     TEN out;
 
     sinA = sin(pitch * (PI / 32768.0));
